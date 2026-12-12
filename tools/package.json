@@ -16,7 +16,7 @@
     "pixelmatch": "^7.2.0",
     "pngjs": "^7.0.0",
     "puppeteer": "^25.13.0",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "sharp-phash": "^2.2.0",
     "ssim.js": "^3.5.0"
   }
