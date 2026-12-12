@@ -1,7 +1,7 @@
 plugins {
     application
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.serialization") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
 }
 
 repositories {
@@ -10,7 +10,7 @@ repositories {
 
 dependencies {
     implementation(kotlin("stdlib"))
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     // kotlin-test runs on the JUnit Platform via the Kotlin stdlib's test
     // shim, picking up the same kotlinx-serialization JSON parser used by
     // production code. JUnit Jupiter chosen over 4 for matching modern
