@@ -55,7 +55,7 @@ tasks.withType<Test>().configureEach {
 
 dependencies {
     // Compose runtime surface used by the per-property Appliers.
-    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.foundation:foundation")
@@ -63,7 +63,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
 
     // IR document decoding (core/ir).
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
     // Image loading for background-image: url()/data-URI support
     // (background/BackgroundImageRenderer.kt, effects/mask/MaskApplier.kt,
@@ -72,8 +72,8 @@ dependencies {
     // carries AsyncImage/rememberAsyncImagePainter; the network fetcher
     // moved to a separate artifact in 3.x and self-registers via
     // ServiceLoader, so http(s) URLs keep loading without loader changes.
-    implementation("io.coil-kt.coil3:coil-compose:3.6.3")
-    implementation("io.coil-kt.coil3:coil-network-okhttp:3.6.3")
+    implementation("io.coil-kt.coil3:coil-compose:3.7.0")
+    implementation("io.coil-kt.coil3:coil-network-okhttp:3.7.0")
 
     // Extractor/registry unit tests are plain JVM JUnit4.
     testImplementation("junit:junit:4.13.2")
