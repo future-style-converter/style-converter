@@ -423,8 +423,10 @@ test('CLI: a reader that closes the pipe early does not turn a holding verdict i
   const preds = Array.from({ length: 3000 }, (_, i) => ({ cell: `css-x/p${i}.html web`, from: 'f', to: 'P', confidence: 'LOW' }));
   fs.writeFileSync(path.join(dir, 'exp.json'), JSON.stringify(makeExp({ base: 'synth-open', lanes: { L1: { predictions: preds } } })));
   fs.writeFileSync(path.join(dir, 'score.json'), JSON.stringify(makeScore()));
-  // argv array, no string built from a path: bash runs "$@" | head -c 1 and reports the left side's exit.
-  const r = spawnSync('bash', ['-c', '"$@" 2>err.txt | head -c 1 >/dev/null; echo "${PIPESTATUS[0]}"', 'epipe', process.execPath, CLI, 'score.json', '--exp', 'exp.json'], { encoding: 'utf8', cwd: dir });
+  // The script is a literal and holds no path: node and the CLI travel as environment values, which bash expands as
+  // single words and never parses. bash runs the CLI | head -c 1 and reports the left side's exit.
+  const r = spawnSync('bash', ['-c', '"$T_NODE" "$T_CLI" score.json --exp exp.json 2>err.txt | head -c 1 >/dev/null; echo "${PIPESTATUS[0]}"'],
+    { encoding: 'utf8', cwd: dir, env: { ...process.env, T_NODE: process.execPath, T_CLI: CLI } });
   assert.equal(r.stdout.trim(), '0', 'piped exit');
   assert.equal(fs.readFileSync(path.join(dir, 'err.txt'), 'utf8'), '', 'no stack trace on stderr');
   const full = runNode(CLI, ['score.json', '--exp', 'exp.json'], { cwd: dir });

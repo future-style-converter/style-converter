@@ -1,6 +1,6 @@
 # Shared gate toolkit - follow-up list (closing step, 2026-12-21)
 
-96 open items (18 whole-toolkit, the rest per tool). Duplicates already merged; each row can be closed on its own.
+97 open items (19 whole-toolkit, the rest per tool). Duplicates already merged; each row can be closed on its own.
 
 ## How this list was collected
 
@@ -43,6 +43,7 @@ and run-by-path items, the no-geometry-wave design, and the four readout split f
 | W16 | Wave-55 wording kept verbatim in generic output for byte identity: "geometry-gate" label, "residual (round 6)", "revert rule 4 names", `(L6 band: ...)`, "this wave", the "(round-1 S9 ...)" guard echoes, `geometry-gate.py` operator hints, "re-frozen ref" column. Fixing needs a format switch or a new record. | grep the outputs | every future wave reads wave-55 labels | style | adjudicate, control-check, geometry, review-sheets notes, cross/forward-use-chain.md m10 |
 | W17 | git auto-maintenance can pack loose objects in tiny scratch repos (about 7 percent). Any self-test that deletes or inspects LOOSE objects or compares `.git/objects` listings can flake the way ab-arms P6 did; `gc.auto 0` plus `maintenance.auto false` per scratch repo closes it. `land-units.selftest.sh` was not inspected for this. | the P6 pattern | rare, test-only | unguarded | ab/_note.md closing step, ab/verify5.md |
 | W18 | Read-only dependency on the campaign worktree's runs through proof scripts: lanekit `proofs.sh.txt` row 9 builds its mirror with `ln -s "$TITAN_RUNS_ROOT" <mirror>/tools/titan/runs` (the shape that put a stray link inside CAMP's run on 2026-12-18); control-check's differential script has its own `ln -s $R`. Neither was re-run in the closing rounds. A re-run must `cp -cR` the runs instead. | read the two `.txt` scripts | whoever re-runs the proofs | unguarded | lanekit/verify4.md m-e, cross/write-safety.md S2 |
+| W19 | Under a locale that is not installed (`LC_ALL=fr_FR.UTF-8` on a machine without it), `ab-arms.sh` still refuses with exit 2, but its REFUSED line carries bash's `setlocale: cannot change locale` warning instead of git's reason, and bash prints that warning on stderr at each assignment (more than one stderr line). | `LC_ALL=xx_XX.UTF-8 bash tools/titan/ab-arms.sh … --dry-run` with a mistyped `--code-paths` | rare | style | `cross/linux-first-ci.md` (PR 177's first CI run) |
 
 ## ab-diff.mjs and ab-arms.sh (lane ab)
 

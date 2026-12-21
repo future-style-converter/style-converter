@@ -52,6 +52,19 @@
 # (including a failed git read and an --out that cannot be appended to).
 set -uo pipefail
 
+# A stdout that is CLOSED when the script starts (`>&-`) is decided here, once,
+# and fd 1 is then pointed at /dev/null. With fd 1 free, the next file this
+# shell opens for a redirection can land ON fd 1 (open() hands out the lowest
+# free number), and whether the `cat "$BLOCK"` at the end then fails is up to
+# the shell: it failed under bash 3.2 (macOS) and exited 0 under bash 5
+# (ubuntu-latest, the first CI run of this file). The flag decides instead.
+# The check opens no file, so it cannot itself land on fd 1: a forked subshell
+# closes ITS stderr (bash's "Bad file descriptor" line dies with it) and asks
+# for a copy of fd 1, which dup2 refuses exactly when fd 1 is not open.
+# (`: >&1` is no check: bash skips the dup when both numbers are equal.)
+STDOUT_CLOSED=0
+if ! ( exec 2>&-; exec 8>&1 ); then STDOUT_CLOSED=1; exec 1>/dev/null; fi
+
 USAGE='usage: build-hash.sh <label> [--out <file>] [--root <dir>] [--code-paths <file>]   (env TITAN_DEVICE_POOL_DIR, ADB, XCRUN)'
 refuse() { printf '%s\n  REFUSED — %s\n' "$USAGE" "$1" >&2; exit 2; }
 
@@ -181,6 +194,7 @@ if [[ $rc -gt 1 ]] || [[ "$(tail -c 2 "$BLOCK" 2>/dev/null | od -An -c | tr -d '
 fi
 cat "$ERRS" >&2
 cat "$BLOCK" 2>/dev/null; printed=$?   # its own EBADF / EPIPE line hidden: ONE REFUSED line below
+(( STDOUT_CLOSED )) && printed=1        # closed at the start: the block went to /dev/null, not to the caller
 # The append is checked too (S2): the probe above cannot see a full disk or a
 # file replaced underneath during the device calls (pinned by a test whose adb
 # stub turns --out into a directory). The block is on stdout either way.

@@ -19,6 +19,11 @@ import { pythonOrSkip, gitCommitOrSkip } from './gate-testkit.mjs';
 
 const PROSE = path.join(TITAN_DIR, 'plan', 'plan-prose.py');
 const JDIFF = path.join(TITAN_DIR, 'plan', 'json-intended-diff.py');
+// A JSON nested 100000 deep: the catch-all's one line where the interpreter raises RecursionError, or the tool's own
+// type refusal where the interpreter parses it (see the two cases that use these). The whole stderr must be one of them.
+const CATCH_ALL_DEEP = String.raw`REFUSED — could not finish: RecursionError: [^\n]*\(exit 2; TITAN_DEBUG=1 prints the stack\)\n`;
+const DEEP_PROSE = new RegExp(`^(?:${CATCH_ALL_DEEP}|usage: plan-prose\\.py [^\\n]*\\n {2}REFUSED — plan must be a JSON dict: [^\\n]*deep\\.json\\n)$`);
+const DEEP_JDIFF = new RegExp(`^(?:${CATCH_ALL_DEEP}|usage: json-intended-diff\\.py [^\\n]*\\n {2}REFUSED — before must be a JSON object: [^\\n]*deep\\.json\\n)$`);
 const FIX = path.join(TITAN_DIR, 'fixtures', 'plan-prose');
 const W55_REL = path.join('tools', 'titan', 'results', 'wave55-plan');          // the tracked wave-55 plan dir (history)
 const W55 = path.join(REPO_ROOT, W55_REL);
@@ -315,7 +320,10 @@ test('plan-prose usage refusals exit 2: --exp with --wave, a flag without its va
     [['--fill', '--exp', path.join(d, 'expectations.json'), path.join(d, 'expectations.json')], /the fill target .*expectations\.json is one of/],
     [['--fill', '--out', path.join(d, 'w55.prose.json'), '--exp', path.join(W55_REL, 'expectations.json'), '--prose', path.join(d, 'w55.prose.json')], /the fill target .*w55\.prose\.json is one of/],
     // The one top-level catch-all: an error no guard planned for (here a JSON nested past the recursion limit) is exit 2.
-    [['--check', '--exp', path.join(d, 'deep.json')], /^REFUSED — could not finish: RecursionError: [^\n]*\(exit 2; TITAN_DEBUG=1 prints the stack\)\n$/],
+    // How deep CPython's JSON parser goes is up to the build: Homebrew 3.12.12 raises RecursionError at this depth,
+    // Ubuntu's 3.12.3 (CI) parses all 100000 levels and the plan is then refused by its type guard. Either line is
+    // right; a bare Traceback, or any other text, is not (the loop below also refuses "Traceback").
+    [['--check', '--exp', path.join(d, 'deep.json')], DEEP_PROSE],
     // A derived prose value is type-checked like a given one: runOfRecord falls back to a numeric readAgainst (N3).
     [['--check', '--exp', plan({ ...without('readAgainst'), readAgainst: 7 })], /prose data runOfRecord must be a JSON string: 7/],
     // round 3 (verify2 M3): the three refusals the catch-all used to mask, each by its own message.
@@ -840,7 +848,8 @@ test('json-intended-diff usage refusals exit 2: both verdicts, 3 positionals, a 
     // round 4 (verify3 M1): the repeat on the BEFORE side only (the after side is clean) is refused too.
     [[w('dup-d0.json', '{"planDecisions": [{"id": "C1", "r": "x"}, {"id": "C1", "r": "y"}]}'), w('dup-d.json', '{"planDecisions": [{"id": "C1", "r": "y"}]}'), 'L', f, '--appends-only'], /\/planDecisions: a list keyed by id repeats an id/],
     // the one top-level catch-all: an error no guard planned for (JSON nested past the recursion limit) is exit 2 too
-    [[w('deep.json', '['.repeat(100000) + ']'.repeat(100000)), f, 'L', f], /^REFUSED — could not finish: RecursionError: [^\n]*\(exit 2; TITAN_DEBUG=1 prints the stack\)\n$/],
+    // (as in the plan-prose test above: a build that parses all 100000 levels refuses the list by its type guard instead)
+    [[w('deep.json', '['.repeat(100000) + ']'.repeat(100000)), f, 'L', f], DEEP_JDIFF],
   );
   for (const [args, re] of cases) {
     const r = py(interp, JDIFF, args);

@@ -358,7 +358,9 @@ test('slow pipe reader: a >64 KB lookup table arrives whole through `| (sleep 1;
   assert.equal(direct.code, 0, direct.err);
   assert.ok(direct.out.length > 100000, `table too small to test the pipe: ${direct.out.length}`);
   const got = path.join(tmp, 'piped.txt');
-  const r = spawnSync('bash', ['-c', '"$0" "$1" lookup css big --runs-root "$2" | (sleep 1; cat > "$3"); exit "${PIPESTATUS[0]}"', process.execPath, CELLS, root, got], { encoding: 'utf8' });
+  // The script is a literal and holds no path: the four paths travel as environment values (expanded as single words).
+  const r = spawnSync('bash', ['-c', '"$T_NODE" "$T_CELLS" lookup css big --runs-root "$T_ROOT" | (sleep 1; cat > "$T_GOT"); exit "${PIPESTATUS[0]}"'],
+    { encoding: 'utf8', env: { ...process.env, T_NODE: process.execPath, T_CELLS: CELLS, T_ROOT: root, T_GOT: got } });
   assert.equal(r.status, 0, r.stderr);
   assert.equal(fs.readFileSync(got, 'utf8').length, direct.out.length, 'the piped table was truncated');
 });

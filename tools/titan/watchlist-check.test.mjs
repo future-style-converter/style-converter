@@ -196,11 +196,11 @@ test('CLI: exit 1 when a line is unmatched, 0 with "unmatched 0" when all match;
   }
   // A real shell pipe (a FIFO) on /dev/stdin, and a process substitution
   // (a /dev/fd/<n> path, opened like a file): what a wave's shell does.
-  // The script is a literal; every value travels as an argv entry.
-  for (const script of ['printf "%s\\n" "$3" | "$0" "$1" --run "$2" --watch /dev/stdin',
-    '"$0" "$1" --run "$2" --watch <(printf "%s\\n" "$3")']) {
-    const p = spawnSync('bash', ['-c', script, process.execPath, TOOL, RUN, 'css-a/css/css-a/two.html'],
-      { encoding: 'utf8', env: { PATH: process.env.PATH } });
+  // The script is a literal and holds no path; every value travels as an environment value (expanded as one word).
+  for (const script of ['printf "%s\\n" "$T_LINE" | "$T_NODE" "$T_TOOL" --run "$T_RUN" --watch /dev/stdin',
+    '"$T_NODE" "$T_TOOL" --run "$T_RUN" --watch <(printf "%s\\n" "$T_LINE")']) {
+    const p = spawnSync('bash', ['-c', script],
+      { encoding: 'utf8', env: { PATH: process.env.PATH, T_NODE: process.execPath, T_TOOL: TOOL, T_RUN: RUN, T_LINE: 'css-a/css/css-a/two.html' } });
     assert.equal(p.status, 0, `${script}: ${p.stderr}`);
     assert.equal(p.stdout, r.out, script);
   }
@@ -236,8 +236,8 @@ test('CLI: exit 1 when a line is unmatched, 0 with "unmatched 0" when all match;
       assert.equal(p.stdout, want, `${f} on ${name} (socket)`);
     }
     for (const name of ['/dev/stdin', '-']) {
-      const p = spawnSync('bash', ['-c', 'cat "$3" | "$0" "$1" --run "$2" --watch "$4"', process.execPath, TOOL, RUN, f, name],
-        { encoding: 'utf8', env: { PATH: process.env.PATH } });
+      const p = spawnSync('bash', ['-c', 'cat "$T_FILE" | "$T_NODE" "$T_TOOL" --run "$T_RUN" --watch "$T_NAME"'],
+        { encoding: 'utf8', env: { PATH: process.env.PATH, T_NODE: process.execPath, T_TOOL: TOOL, T_RUN: RUN, T_FILE: f, T_NAME: name } });
       assert.equal(p.status, 1, `${f} on ${name} (pipe): ${p.stderr}`);
       assert.equal(p.stdout, want, `${f} on ${name} (pipe)`);
     }

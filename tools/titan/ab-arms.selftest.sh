@@ -240,9 +240,17 @@ sec_refuse() {   # T5: every refusal exits 2 with nothing touched; the cumulativ
     test "$RRC-$(errlines r5)-$(grep -c '^ab-arms.sh: REFUSED — git status failed (rc 128) .*Invalid pathspec magic' "$S/r5.err")-$(grep -c 'DRY RUN OK' "$S/r5.out")-$(repo_state "$S/r5")" = "2-1-1-0-$st5"
   # T5b3b (verify3 S1): the same refusal with the caller in a French locale. A git with catalogs (Homebrew's) answers in
   # French unless the runner pins LC_ALL=C on its git calls; where git has no catalog this check cannot fail (CI).
-  LC_ALL=fr_FR.UTF-8 LANG=fr_FR.UTF-8 LC_MESSAGES=fr_FR.UTF-8 CP_OVERRIDE="$S/code-paths.typo.txt" runner_e "$RUNNER" "$S/r5" "$S/pool5" --dry-run
-  check "T5b3b … under LC_ALL=fr_FR.UTF-8: exit $RRC, the folded git line is still git's untranslated text ('$(cut -c1-60 "$S/r5.err")…')" \
-    test "$RRC-$(errlines r5)-$(grep -c '^ab-arms.sh: REFUSED — git status failed (rc 128) .*Invalid pathspec magic' "$S/r5.err")-$(repo_state "$S/r5")" = "2-1-1-$st5"
+  # The locale must be INSTALLED: where it is not (ubuntu-latest carries C / C.UTF-8 / POSIX only), bash itself prints
+  # "setlocale: LC_ALL: cannot change locale" on stderr at every assignment, which is the machine's noise and not the
+  # runner's line — and a git that cannot switch locale cannot translate either, so there is nothing to pin. The check
+  # is then reported as NOT RUN, by name, never as passed.
+  if locale -a 2>/dev/null | grep -qiE '^fr_FR\.utf-?8$'; then
+    LC_ALL=fr_FR.UTF-8 LANG=fr_FR.UTF-8 LC_MESSAGES=fr_FR.UTF-8 CP_OVERRIDE="$S/code-paths.typo.txt" runner_e "$RUNNER" "$S/r5" "$S/pool5" --dry-run
+    check "T5b3b … under LC_ALL=fr_FR.UTF-8: exit $RRC, the folded git line is still git's untranslated text ('$(cut -c1-60 "$S/r5.err")…')" \
+      test "$RRC-$(errlines r5)-$(grep -c '^ab-arms.sh: REFUSED — git status failed (rc 128) .*Invalid pathspec magic' "$S/r5.err")-$(repo_state "$S/r5")" = "2-1-1-$st5"
+  else
+    ok "T5b3b NOT RUN — the locale fr_FR.UTF-8 is not installed on this machine (locale -a), so no translated git message can exist here"
+  fi
   rm -rf "$S/r5/runtimes"
   git -C "$S/r5" checkout -q --detach
   refusal "T5c detached HEAD, --run" "detached HEAD" --run
