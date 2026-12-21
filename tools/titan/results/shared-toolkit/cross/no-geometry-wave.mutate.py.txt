@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Mutation proof for the closing step "no-geometry wave".
+
+Each mutant: clone the mirror M (cp -cR, never W), replace ONE exact text that must occur exactly once in ONE file,
+run the named test files (whole files) with the local inputs set (environment 1 variables, real python), record every
+`not ok` test, delete the clone. A mutant is KILLED when at least one test fails. W is never touched.
+
+usage: mutate.py <mirror> <out.txt> [mutant ids...]
+"""
+import concurrent.futures as cf, os, re, shutil, subprocess, sys, tempfile
+
+CAMP = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf'
+T = 'tools/titan/'
+PLAN, PROSE, RO, WW, GEO = T + 'plan.test.mjs', T + 'plan-prose.test.mjs', T + 'readout.test.mjs', T + 'wave-workflow.test.mjs', T + 'geometry.test.mjs'
+ENG, CLI, PP, GATE = T + 'plan/plan_engine.py', T + 'plan/plan-build.py', T + 'plan/plan-prose.py', T + 'geometry/gate.py'
+VER, PRE, RUN, PROMPTS, RENDER = T + 'readout-verdict.mjs', T + 'readout-prepare.mjs', T + 'readout-run.mjs', T + 'wave-workflow/prompts.mjs', T + 'wave-workflow/render.mjs'
+
+GEO_NA = "GEOMETRY_NA = not _geo_probes and not _geo_keys and not (isinstance(_geo_gate, dict) and _geo_gate.get('residualSpecs'))"
+MUTANTS = [
+    # ── plan_engine.py: what plan-build writes ──
+    ('E1', 'flag never written (zero-key plan rendered as a keyed one)', ENG, GEO_NA, 'GEOMETRY_NA = False', [PLAN, RO]),
+    ('E2', 'count ignored: probes / keys do not stop the flag (skip taken although keys exist)', ENG, GEO_NA,
+     "GEOMETRY_NA = not (isinstance(_geo_gate, dict) and _geo_gate.get('residualSpecs'))", [PLAN, RO]),
+    ('E3', 'residual specs ignored in the zero-key test', ENG, GEO_NA, 'GEOMETRY_NA = not _geo_probes and not _geo_keys', [PLAN, RO]),
+    ('E4', 'a hand-set notApplicable on a keyed plan accepted', ENG,
+     "if isinstance(_geo_gate, dict) and 'notApplicable' in _geo_gate and not GEOMETRY_NA:", 'if False:', [PLAN, RO]),
+    ('E5', 'closingCmd still rendered on a zero-key plan', ENG, ".items() if k != 'closingCmd'}", '.items()}', [PLAN, RO]),
+    ('E6', '--geometry still passed to adjudicate', ENG, "        expectations['adjudicate'] = TOOL('adjudicateNoGeometry')", '        pass', [PLAN, RO]),
+    ('E7', 'a hand-written adjudicate --geometry accepted', ENG,
+     "if _adj != TOOL('adjudicate') or '--geometry' in TOOL('adjudicateNoGeometry'):", 'if False:', [PLAN, RO]),
+    ('E8', 'stage readOut geometry command still written', ENG, "            _st['readOut'].pop('geometry', None)", '            pass', [PLAN, RO]),
+    ('E9', 'NOT APPLICABLE report line dropped', ENG, 'if GEOMETRY_NA:       # one line', 'if False:       # one line', [PLAN, RO]),
+    ('E10', 'NOT APPLICABLE report line printed for every plan', ENG, 'if GEOMETRY_NA:       # one line', 'if True:       # one line', [PLAN, RO]),
+    ('E11', '"not applicable" sentence dropped from the plan', ENG,
+     "GEOMETRY_NA_SENTENCE = 'the plan declares no geometry key: no lane has a geometry probe and the plan names no residual specs'",
+     "GEOMETRY_NA_SENTENCE = 'n/a'", [PLAN, RO]),
+    # ── plan-build.py ──
+    ('B1', 'hand-off check ignores the waiver (zero-key plan refused)', CLI,
+     '        if path in HANDOFF_UNLESS and waived(doc, HANDOFF_UNLESS[path]):', '        if False:', [PLAN, RO]),
+    ('B2', 'hand-off waiver for any present notApplicable (blank, null-free non-string)', CLI,
+     "        node = node[t]\n    return isinstance(node, str) and node.strip() != ''", '        node = node[t]\n    return True', [PLAN]),
+    ('B5', 'closingCmd never checked (keyed plan without it written)', CLI,
+     '        if path in HANDOFF_UNLESS and waived(doc, HANDOFF_UNLESS[path]):', '        if path in HANDOFF_UNLESS:', [PLAN]),
+    ('B3', 'the no-geometry adjudicate template still passes --geometry', CLI,
+     "'adjudicateNoGeometry': 'node tools/titan/adjudicate.mjs {gateDir}/score-final.json {plan}',",
+     "'adjudicateNoGeometry': 'node tools/titan/adjudicate.mjs {gateDir}/score-final.json {plan} --geometry {gateDir}/geometry-final.json',", [PLAN, RO]),
+    ('B4', 'HANDOFF_UNLESS emptied', CLI, "HANDOFF_UNLESS = {'geometryGate.closingCmd': 'geometryGate.notApplicable'}", 'HANDOFF_UNLESS = {}', [PLAN]),
+    # ── plan-prose.py ──
+    ('P1', 'conform ignores the waiver (zero-key plan refused)', PP,
+     "        if row.get('unless') and _waived(doc, row['unless']):", '        if False:', [PLAN, PROSE]),
+    ('P2', 'a blank notApplicable waives the closing command', PP,
+     "        node = node[t]\n    return isinstance(node, str) and node.strip() != ''", '        node = node[t]\n    return isinstance(node, str)', [PLAN, PROSE]),
+    ('P3', '"does not apply" wording dropped from the record block', PP,
+     'none — the geometry gate does not apply to this wave (', 'not recorded (', [PLAN, PROSE]),
+    ('P4', 'closingCmd back to optional (no unless row)', PP,
+     "_k('R geometryGate.closingCmd str', 'record', unless='geometryGate.notApplicable')", "_k('O geometryGate.closingCmd str', 'record')", [PLAN, PROSE]),
+    # ── geometry/gate.py: the one refusal line ──
+    ('G1', 'hint dropped', GATE, "_hint = ('; this plan declares no geometry key: the read-outs skip the gate (R6 not applicable)'", "_hint = (''", [GEO]),
+    ('G2', 'hint for an empty flag', GATE, "if isinstance(_na, str) and _na.strip() else '')", "if isinstance(_na, str) else '')", [GEO]),
+    ('G3', 'hint for a non-string flag', GATE, "if isinstance(_na, str) and _na.strip() else '')", "if _na is not None else '')", [GEO]),
+    # ── readout-verdict.mjs: the two-way check ──
+    ('V1', 'flag ignored', VER, '  const flagSet = flag !== undefined && flag !== null;', '  const flagSet = false;', [RO]),
+    ('V2', 'count ignored (flag with keys = not applicable)', VER, '  if (flagSet && n > 0) return', '  if (false) return', [RO]),
+    ('V3', 'zero keys without the flag judged', VER, "  if (n === 0) return { na: false, problem:", "  if (false) return { na: false, problem:", [RO]),
+    ('V4', 'a key-less probe counts 0', VER, '      n += Math.max(1, keys.size);', '      n += keys.size;', [RO]),
+    ('V5', 'residual specs not counted', VER, "  if (gg && typeof gg.residualSpecs === 'string' && gg.residualSpecs) n += 1;", '  ;', [RO]),
+    ('V6', 'tally keys not counted', VER, 'n += plainObject(e) && Array.isArray(e.keys) ? e.keys.length : 1;', 'n += 0;', [RO]),
+    ('V7', '"not applicable" wording dropped from the step line', VER,
+     "'geometry gate — NOT APPLICABLE: the plan declares no geometry key; R6 is not judged'", "'geometry gate — skipped'", [RO]),
+    ('V8', 'a malformed flag accepted', VER, "  if (flagSet && (typeof flag !== 'string' || !flag.trim()))", '  if (false)', [RO]),
+    ('V9', 'an uncountable plan with the flag accepted', VER, '  if (flagSet && n === null)', '  if (false)', [RO]),
+    # ── readout-prepare.mjs ──
+    ('R1', 'decision ignored: gate run on a zero-key plan', PRE, '    geoNA = g.na;', '    geoNA = false;', [RO]),
+    ('R2', 'inconsistent plan judged', PRE, '    if (g.problem) throw new UsageError(', '    if (false) throw new UsageError(', [RO]),
+    ('R3', 'skip taken although keys exist', PRE, '    geoNA = g.na;', '    geoNA = true;', [RO]),
+    ('R4', '--geometry still passed (template not stripped)', PRE, '      tools.adjudicate = withoutGeometry(tools.adjudicate);', '      ;', [RO]),
+    ('R5', 'strip drops --geometry but keeps its value', PRE,
+     "const args = t.args.filter((a, i) => a !== '--geometry' && t.args[i - 1] !== '--geometry');",
+     "const args = t.args.filter((a) => a !== '--geometry');", [RO]),
+    ('R6', 'a --geometry from final.args accepted', PRE, "  if (geoNA && adj && adj.cmd && adj.cmd.args.includes('--geometry')) throw", '  if (false) throw', [RO]),
+    ('R7', 'a --geo record accepted for a zero-key plan', PRE, '      if (ctx.geoGiven) throw new UsageError(`--geo ', '      if (false) throw new UsageError(`--geo ', [RO]),
+    ('R8', 'probe step list without the sentence', PRE, 'skip: geoNA ? { geometry: GEOMETRY_NA_LINE } : {} });', 'skip: {} });', [RO]),
+    ('R9', 'final step list without the sentence', PRE, '      skip.geometry = GEOMETRY_NA_LINE;', '      ;', [RO]),
+    ('R10', 'probe kind not checked', PRE, "  if (kind !== 'open' && exp) {", "  if (kind === 'final' && exp) {", [RO]),
+    # ── readout-run.mjs ──
+    ('U1', 'final: NOT APPLICABLE heading dropped', RUN,
+     "    say(''); say(`## ${GEOMETRY_NA_LINE}`);\n  } else {\n    say(''); say('## geometryGate.closingCmd",
+     "    say('');\n  } else {\n    say(''); say('## geometryGate.closingCmd", [RO]),
+    ('U2', 'final: "R6 not applicable" dropped from the verdict line', RUN,
+     "const r6Text = ctx.geoNA ? 'R6 not applicable (no geometry key in the plan)' :", "const r6Text = ctx.geoNA ? `R6 (geometry gate) exit ${r6}` :", [RO]),
+    ('U3', 'final: verdict through finalVerdict with no R6', RUN, 'const v2 = ctx.geoNA ? gateVerdict(', 'const v2 = false ? gateVerdict(', [RO]),
+    ('U4', 'final: title names a geometry record', RUN, "${ctx.geoNA ? 'no geometry record (R6 not applicable)' : titleGeo}", '${titleGeo}', [RO]),
+    ('U5', 'final: gate run although not applicable', RUN, '  if (ctx.geoNA) {\n    // Not run,', '  if (false) {\n    // Not run,', [RO]),
+    ('U6', 'probe: NOT APPLICABLE heading dropped', RUN,
+     "    // A plan with no geometry key: rule 4 is not read, and the record says so where its exit would stand.\n    say(''); say(`## ${GEOMETRY_NA_LINE}`);",
+     "    // A plan with no geometry key: rule 4 is not read, and the record says so where its exit would stand.\n    say('');", [RO]),
+    ('U7', 'probe: "not applicable" dropped from the verdict line', RUN,
+     "const geoText = ctx.geoNA ? 'geometry not applicable (no geometry key in the plan)' :", "const geoText = ctx.geoNA ? 'geometry exit 0' :", [RO]),
+    ('U8', 'probe: verdict through probeVerdict with no geometry exit', RUN, 'const vd = ctx.geoNA ? gateVerdict(', 'const vd = false ? gateVerdict(', [RO]),
+    ('U9', 'probe: gate run although not applicable', RUN, '  if (ctx.geoNA) {\n    // A plan with no geometry key: rule 4', '  if (false) {\n    // A plan with no geometry key: rule 4', [RO]),
+    # ── wave-workflow ──
+    ('W1', 'no probe-less lane recorded', RENDER, '  if (none.length) C.noGeometryProbe = none;', '  ;', [WW]),
+    ('W2', 'key written even when empty (config of a keyed wave changes)', RENDER, '  if (none.length) C.noGeometryProbe = none;', '  C.noGeometryProbe = none;', [WW]),
+    ('W3', 'a non-list geometryProbes read as "no probe"', RENDER,
+     'return probes === undefined || probes === null || (Array.isArray(probes) && probes.length === 0);',
+     'return !Array.isArray(probes) || probes.length === 0;', [WW]),
+    ('W4', 'CLI ignores the plan', RENDER, 'const text = renderScript(lanes, { sourceName: path.basename(lanesFile), plan });',
+     'const text = renderScript(lanes, { sourceName: path.basename(lanesFile), plan: null });', [WW]),
+    ('W5', 'prompt ignores the list (self-test for every lane)', PROMPTS, '${(X.noGeometryProbe || []).includes(id) ?', '${false ?', [WW]),
+    ('W6', 'prompt gives every lane the sentence', PROMPTS, '${(X.noGeometryProbe || []).includes(id) ?', '${true ?', [WW]),
+    ('W7', 'sentence wording dropped', PROMPTS, 'so it owes no geometry self-test.', 'so it owes nothing.', [WW]),
+]
+
+
+def run_one(mirror, m):
+    mid, what, rel, old, new, tests = m
+    d = tempfile.mkdtemp(prefix=f'mut-{mid}-')
+    root = os.path.join(d, 'm')
+    subprocess.run(['cp', '-cR', mirror, root], check=True)
+    f = os.path.join(root, rel)
+    src = open(f, encoding='utf8').read()
+    n = src.count(old)
+    if n != 1:
+        shutil.rmtree(d)
+        return mid, what, f'BAD MUTANT: target occurs {n} times in {rel}', []
+    open(f, 'w', encoding='utf8').write(src.replace(old, new))
+    env = dict(os.environ, TITAN_RUNS_ROOT=f'{CAMP}/tools/titan/runs', TITAN_TREE_ROOT=CAMP)
+    env.pop('TITAN_PYTHON', None)
+    r = subprocess.run(['nice', '-n', '19', 'node', '--test', *tests], cwd=root, env=env, capture_output=True, text=True, timeout=1800)
+    fails = [l for l in r.stdout.splitlines() if re.match(r'^not ok \d+ - ', l)]
+    summ = ' · '.join(l[2:] for l in r.stdout.splitlines() if re.match(r'^# (tests|pass|fail|skipped) ', l))
+    shutil.rmtree(d)
+    return mid, what, summ, fails
+
+
+def main():
+    mirror, out = sys.argv[1], sys.argv[2]
+    pick = set(sys.argv[3:])
+    todo = [m for m in MUTANTS if not pick or m[0] in pick]
+    if not pick or 'BASE' in pick:
+        todo = [('BASE', 'no mutation (control)', ENG, GEO_NA, GEO_NA, [PLAN, PROSE, RO, WW, GEO])] + todo
+    with cf.ThreadPoolExecutor(max_workers=4) as ex, open(out, 'w') as fh:
+        for mid, what, summ, fails in ex.map(lambda m: run_one(mirror, m), todo):
+            verdict = 'CONTROL' if mid == 'BASE' else ('KILLED' if fails else 'SURVIVED')
+            line = f'{mid:4} {verdict:8} {what} | {summ}'
+            print(line, flush=True); fh.write(line + '\n')
+            for l in fails:
+                fh.write(f'       {l}\n')
+            fh.flush()
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,370 @@
+{
+ "key": "land-units",
+ "family": "land-units (plus its predecessor integrate-seams)",
+ "purposePlain": "After the lanes finish, land-units.sh turns their delivered work into the wave's \"revert units\": one git commit per unit, in a fixed order. Records come first, then each unit's own patch and then its seam patch(es), applied right before that unit's commit. In wave 55 it also has a read-only --check mode. That mode proves the whole patch series applies cumulatively, that each unit's revert chain reverse-applies on the fully landed series (done in a private copy of the files outside the repo), that the lane notes and their patch sha256 lines match, and that the generated landing-manifest.json is in sync. integrate-seams.sh (waves 52-54) is the older and simpler tool: it applies an ordered list of seam patches to the tree and commits nothing. Wave 55 folded it into land-units --check (the CUMULATIVE section).",
+ "versions": [
+  {
+   "path": "tools/titan/results/wave52-plan/integrate-seams.sh",
+   "lines": 88,
+   "tracked": true,
+   "changeFromPrevious": "First version. Hard-coded ORDER array of 35 seam / cross-lane hunk patches. `git apply --check` then `git apply` per patch, stopping at the first failure. --dry-run runs `git worktree add --detach $TMP/wt HEAD` on the real repo and carries `git diff HEAD` into it with `|| true`, so a failed carry is silent. Error file hard-coded to /tmp/claude-501-apply.err. Line 58 is a dead no-op pipeline. Exits: 0 ok, 1 FAIL, 2 worktree add failed, 3 MISSING."
+  },
+  {
+   "path": "tools/titan/results/wave53-plan/integrate-seams.sh",
+   "lines": 53,
+   "tracked": true,
+   "changeFromPrevious": "Same engine with a 5-patch wave-53 ORDER. A missing patch is now skipped ('the lane delivered none') instead of exit 3. The error file moves to ${TMPDIR}/wave53-apply.err. The dead pipeline is removed."
+  },
+  {
+   "path": "tools/titan/results/wave54-plan/integrate-seams.sh",
+   "lines": 71,
+   "tracked": true,
+   "changeFromPrevious": "Wave-54 ORDER (10 patches). Adds a SEAMS array and refuses (exit 2) when any of the 4 seam files is dirty. The error file is per-PID. The header notes (fix-r2 N6) that a real run leaves earlier patches applied after a failure. Pre-fix copy at wave54-plan/fix-r2/integrate-seams.sh.pre differs only in that header comment."
+  },
+  {
+   "path": "tools/titan/results/wave53-plan/land-units.sh",
+   "lines": 126,
+   "tracked": true,
+   "changeFromPrevious": "First land-units. Shared-tree model: the lanes edited the shared tree; the script runs `git add` on named paths and commits per unit, applying seam-N.patch just before. Host-wide `pgrep` refusal with no cwd filter. Refuses if a seam file is dirty. No --check mode. The L3 block saves 17 paths, then UNCONDITIONALLY runs `git checkout HEAD --` / `rm -f` on them, replays unit-*.patch with commits, and checks the result byte-exact with cmp. Trailer is 'Claude Fable 5.1'. Committed only after the landing (4adc107b), so it was untracked when it ran."
+  },
+  {
+   "path": "tools/titan/results/wave54-plan/land-units.sh",
+   "lines": 155,
+   "tracked": true,
+   "changeFromPrevious": "Wave-54 units, plus a records commit first (lane dirs only). Adds `--check` (lines 39-45), which redefines commit() to check that paths exist and are tolerated when a seam patch creates them (borne()), and apply() to run `git apply --check` only. THE WAVE-54 INCIDENT: before 1cde1f48 the L1 patch replay (`git checkout -q HEAD -- tools/titan/bidi-bake.mjs tools/titan/bidi-bake.test.mjs; rm -f tools/titan/bidi-marker-bake.mjs`) ran even in --check mode and wiped the lane's in-tree edits; they were restored byte-exact from the unit patches. Fix 1cde1f48 puts it behind `if (( ! CHECK ))` at lines 67-71 (+ line 76, line 78). The landing still runs checkout/rm on the real path. Variants: wave54-oof-layout/fix/land/land-units.{base,patched}.sh and reverify/land-units.patched.sh are lane-proposed L4-block edits, not separate tools."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/land-units.sh",
+   "lines": 670,
+   "tracked": true,
+   "changeFromPrevious": "Rewrite with a patch-delivery model: lanes never edit the shared tree; each delivers unit-<U>.patch, seam-<n>.patch and _note.md (with TREES:, `patch: <name> sha256 <hex>` lines and STATUS: COMPLETE). The data now lives in tables: ORDER (lines 105-136, 30 rows), OPTIONAL files (142-146) and CONSTRAINTS (151-179), checked in every mode by table_check (210-247). It generates landing-manifest.json (emit_manifest 249-291). Every mutating git call goes through tree_mut (line 332), which exits 70 in --check mode. The engine has no checkout/reset/rm/stash on the tree: a mid-unit failure is undone by reverse-applying that unit's patches (restore_unit 642-648). Adds --hold/--only/--from/--root/--contingency/--emit-manifest/--print-order/--no-revert-dry-runs and LAND_FAULT_AT. The busy-host check is filtered by cwd (387-394). It cross-checks expectations.json (402-428), checks lane notes and patch sha256 lines (431-465), and runs per-patch path rules, the cumulative series and C12 revert dry-runs in an export tree (479-594)."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/land-units.selftest.sh",
+   "lines": 486,
+   "tracked": true,
+   "changeFromPrevious": "New: a 144-check rehearsal in sections A-G plus Z. It runs in throwaway `git worktree add --detach` checkouts of the REAL repo (it writes .git/worktrees there), using synthetic patches cut with `git diff --no-index` from a scratch model, and a logging git shim. LU_SELFTEST_ONLY='E F G' runs only those sections."
+  }
+ ],
+ "canonicalSource": "tools/titan/results/wave55-plan/land-units.sh (blob b1966f33; sha256 6a3e2b7e…, byte-identical in the campaign tree, on dev 919db670 and in the new worktree), together with land-units.selftest.sh and landing-manifest.json. Reasons: (1) it is the only version where the --check mode is structurally read-only (tree_mut guard, exit 70, plus a git-shim proof). (2) Its data is already split into tables (ORDER / OPTIONAL / CONSTRAINTS / FORCE_ADD) from a mostly generic engine. (3) It is the patch-delivery model the wave skill now mandates. (4) Its history reproduces exactly: I re-ran it in a scratch clone and its --check output and all 28 landed commits match the record (see goldenRecords). The wave 53/54 scripts are shared-tree-model one-offs that hard-code paths and commits inline, so there is no engine to extract from them. integrate-seams is fully subsumed by the CUMULATIVE section of land-units --check (lines 555-567).",
+ "cli": "wave55-plan/land-units.sh [MODE] [opts]   (bash 3.2-compatible; run from anywhere; acts on --root or the repo holding the script)\nMODES:\n  --check                 read-only preflight: order, lane dirs/notes/sha256, patch rules, alone + cumulative `git apply --check`, touched paths clean at HEAD, C12 revert dry-runs in an export tree under $TMPDIR (must be outside the work tree), manifest sync, expectations.json agreement\n  (no mode)               THE LANDING: runs every --check read first, then refuses (exit 2) if there are errors (exit 1), a busy tree, a staged index, or lane files <120 s old (FRESH_SECS); then makes the records commit (git add lane dirs + git add -f FORCE_ADD) and one commit per unit (git apply --index --check; git apply --index; staged set == the patch paths; git commit)\n  --contingency L:U [--check]   one pre-registered contingency row (kind=contingency)\n  --emit-manifest         (re)writes $HERE/landing-manifest.json from the tables, atomically via .tmp.$$ then mv\n  --print-order           prints the tables\n  -h|--help               prints header lines 2..`set -uo`\nOPTS: --hold L:U[,L:U]  --only L1[,L4] (regex ^L[1-7]$)  --from L:U (earlier units must be in HEAD's history by subject prefix 'wave55 L U: ' and not reverted)  --root DIR (must be a work-tree root)  --no-revert-dry-runs\nENV: TMPDIR (the export dir lives under it; refused if it is inside ROOT), LAND_FAULT_AT=<L:U> (rehearsal fault after applying that unit), LC_ALL=C (forced)\nEXIT: 0 ok · 1 check found defects / tables inconsistent · 2 refused, nothing touched · 3 stopped mid-landing (the unit is reverse-applied, tree at the last landed commit) · 70 a mutating call reached in --check\nInputs it reads relative to $HERE: landing-manifest.json and expectations.json. Note: --check output lines 2-3 (root, branch, mktemp export dir) are nondeterministic.\nselftest: land-units.selftest.sh <scratch-dir> [LU_SELFTEST_ONLY=\"A B C D E F G\"]; exit = number of fails > 0.\nintegrate-seams.sh [--dry-run]: applies its ORDER list to the repo at dirname/../../../..; exits 0/1/2/3 (wave 52) as listed above.",
+ "inputs": [
+  {
+   "what": "lane delivery dirs: unit-<U>.patch, seam-<n>[b].patch, optional fix-S1-<U>.patch, and _note.md (TREES:, `patch: <name> sha256 <64hex>`, last STATUS: line must be COMPLETE)",
+   "pathPattern": "tools/titan/results/wave<NN>-<lane-slug>/",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "generated manifest, compared with cmp in --check",
+   "pathPattern": "tools/titan/results/wave<NN>-plan/landing-manifest.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "plan of record (plan-build.py output): lanes.*.dir/revertUnits/contingencyUnits/heldUnits, cross-checked against the ORDER table",
+   "pathPattern": "tools/titan/results/wave<NN>-plan/expectations.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "the 4 registered seam files plus the shared test file (SHARED_OK)",
+   "pathPattern": "runtimes/compose/.../core/renderer/ComponentRenderer.kt, runtimes/swiftui/.../Renderer/ComponentRenderer.swift, apps/web-harness/src/sdui/ComponentRenderer.tsx, tools/titan/extract-fixture.mjs, runtimes/compose/src/test/.../SeamReachabilityTest.kt",
+   "tracked": true,
+   "waveSpecific": false
+  },
+  {
+   "what": "FORCE_ADD: six gitignored wave-54 out/ files, force-added in the records commit (gitignored and untracked until the wave-55 landing; tracked on dev now)",
+   "pathPattern": "tools/titan/results/wave54-oof-layout/{fix,reverify}/dry/*/out/{expectations.json,watchlist.txt}",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "optional-unit planning files that must already be tracked at HEAD when no patch is delivered",
+   "pathPattern": "tools/titan/results/wave55-plan/flex-zero-gap-rules.*, tools/titan/results/wave55-gate/ab-arms55.*",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "git history (for --from / landed(): subject prefix), the process table (pgrep/lsof for the busy check), file mtimes (freshness)",
+   "pathPattern": "(runtime state)",
+   "waveSpecific": false
+  },
+  {
+   "what": "wave 52-54 integrate-seams / wave 53-54 land-units: in-tree lane edits (shared-tree model) plus the seam patches",
+   "pathPattern": "tools/titan/results/wave5{2,3,4}-<lane>/seam-*.patch, unit-*.patch, plus uncommitted shared-tree edits",
+   "tracked": true,
+   "waveSpecific": true
+  }
+ ],
+ "outputs": [
+  "git commits on the work tree: 1 records commit (subject RECORDS_SUBJECT) plus 1 per selected unit (subject 'wave55 <L> <U>: …'; body 'Revert unit … revertOrder: […] <note>', 'Landed by tools/titan/results/wave55-plan/land-units.sh (seq NN) from <patch> sha256 <16hex>…;', trailer CO)",
+  "stdout report (the orchestrator tees it, then copies it into wave<NN>-gate/landing/*.txt after the run)",
+  "landing-manifest.json (--emit-manifest only)",
+  "nothing else: the export dir under $TMPDIR is removed by trap",
+  "integrate-seams: modified working tree (patches applied, nothing committed); --dry-run: a temporary worktree registered in the real repo, then removed"
+ ],
+ "hardcodedWaveSpecifics": [
+  {
+   "location": "wave55-plan/land-units.sh:2-75",
+   "what": "header prose: wave-55 lanes, seam anchors (:159/:167/:182), order narrative",
+   "proposedParameter": "generic header; wave narrative moves into the data file's `about`"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:80,402",
+   "what": "MANIFEST and PLANJSON resolved next to the script ($HERE)",
+   "proposedParameter": "--plan-dir tools/titan/results/wave<NN>-plan (manifest + expectations + data file live there)"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:82",
+   "what": "CO trailer 'Claude Opus 5.5'",
+   "proposedParameter": "data.commitTrailer (or env LAND_TRAILER)"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:83",
+   "what": "FRESH_SECS=120",
+   "proposedParameter": "--fresh-secs, default 120"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:84-90",
+   "what": "4 seam file paths plus SHARED_OK (incl. SeamReachabilityTest.kt)",
+   "proposedParameter": "data.seamFiles {kt,swift,tsx,xf}, data.sharedPaths (defaults = today's)"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:93-98",
+   "what": "FORCE_ADD: six wave-54 out/ files",
+   "proposedParameter": "data.records.forceAdd[] (+ forceAddWithLane: L7)"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:99",
+   "what": "RECORDS_SUBJECT naming the seven wave-55 lanes",
+   "proposedParameter": "data.records.subject"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:105-136",
+   "what": "ORDER table (30 rows; subjects, notes, revertOrders)",
+   "proposedParameter": "data.units[] (same 12 pipe columns, or JSON)"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:142-146",
+   "what": "OPTIONAL files for L7:U1/U3",
+   "proposedParameter": "data.units[].trackedAtHeadIfNoPatch"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:151-179",
+   "what": "CONSTRAINTS table",
+   "proposedParameter": "data.orderConstraints[]"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:196,342",
+   "what": "subject prefix 'wave55 ' (used for commits AND for landed() --from detection)",
+   "proposedParameter": "data.subjectPrefix = 'wave<NN>'"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:200,418",
+   "what": "lane dir prefix tools/titan/results/wave55-",
+   "proposedParameter": "data.laneDirPrefix"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:272-281",
+   "what": "manifest literals: script path, wave: 55, branch campaign/applier-campaign, sources list, deliveryContract prose incl. base 0d0d3a3d and pinned anchors",
+   "proposedParameter": "data.wave / data.branch / data.sources / data.deliveryContract (copied verbatim into the manifest)"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:308,348",
+   "what": "lane regex ^L[1-7]$ and the contingency hint naming L1:NB-ios-b / L5:U1-ios-LRM",
+   "proposedParameter": "derive the lane set and the contingency list from the table"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:388",
+   "what": "busy pattern 'ab-arms5[0-9]\\.sh' (breaks at wave 60)",
+   "proposedParameter": "'ab-arms[0-9]+\\.sh' or data.busyPatterns"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:589",
+   "what": "C12 label applied to lane L4 and L5:U1-ios",
+   "proposedParameter": "data.units[].tags (e.g. 'C12')"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:664-665",
+   "what": "commit body cites tools/titan/results/wave55-plan/PLAN.md §4 and 'Landed by tools/titan/results/wave55-plan/land-units.sh (seq NN)'",
+   "proposedParameter": "data.planRef and data.landedBy (default = the shared tool's path). The golden replay must set it to the historical string to reproduce the messages"
+  },
+  {
+   "location": "wave55-plan/land-units.sh:405-423",
+   "what": "expectations.json schema coupling (lanes.<L-name>.dir/revertUnits/contingencyUnits/heldUnits; lane key = name.split('-')[0])",
+   "proposedParameter": "keep it, but behind --plan-json (optional; WARN if absent, as today)"
+  },
+  {
+   "location": "wave54-plan/land-units.sh and wave53-plan/land-units.sh (entire body)",
+   "what": "every unit, path list, subject and body inline; the L1 (w54) / L3 (w53) replay path lists",
+   "proposedParameter": "not promotable: frozen history (shared-tree model)"
+  },
+  {
+   "location": "wave5{2,3,4}-plan/integrate-seams.sh ORDER arrays (w52:22-56, w53:24-34, w54:30-41)",
+   "what": "patch lists per wave",
+   "proposedParameter": "subsumed by data.units[] apply order (the --check CUMULATIVE section)"
+  }
+ ],
+ "genericCore": "wave55-plan/land-units.sh is about 80% generic once the tables and constants above become data:\n- table parsing (190-207) and table_check invariants (210-247): seq increasing, kinds, unit-patch naming, seam spec, needs precede, revertOrder self-containment, contiguous groups, ordering constraints;\n- emit_manifest (249-291);\n- the selection logic for --only/--hold/--from/--contingency/optional plus group and needs closure (341-375);\n- the cwd-filtered busy-host check (387-394);\n- the lane-note contract (STATUS / TREES / patch sha256 / unknown or stale *.patch; 431-465);\n- per-patch rules (479-532): parse, no rename/copy, a unit patch never touches a seam, a seam patch touches exactly its own seam, no writes into records dirs or force-add paths, cross-lane only on sharedPaths, unit vs seam overlap;\n- the touched-path cleanliness check (535-552), the cumulative concatenated `git apply --check` (555-567) and the export-tree C12 revert dry-runs (570-594);\n- the contingency-on-top check (597-609);\n- the landing loop with tree_mut guard, staged-set equality, group lookahead, fault knob and LIFO reverse-apply restore (617-670).\nEverything integrate-seams did is the CUMULATIVE section.",
+ "goldenRecords": [
+  {
+   "recordPath": "tools/titan/results/wave55-gate/landing/check-shared.txt (291 lines)",
+   "producedByCommand": "bash tools/titan/results/wave55-plan/land-units.sh --check (on the campaign tree at b4f64963 with the 7 untracked lane dirs present and the 6 wave-54 out/ files on disk)",
+   "inputsNeeded": "commit b4f64963 (script b1966f33, manifest b378d575, expectations f9a4e691 = the b4f64963 copy, NOT dev's 2d850480); the lane dirs plus the force-add files as committed in records commit fb94a502; backdated mtimes (otherwise a freshness WARN appears)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes. Scratch `git clone --shared --no-checkout` at b4f64963, `git archive fb94a502 <7 lane dirs> <wave54 dry out dirs> | tar -x`, `touch -t 202610110000`, TMPDIR in the scratchpad. Output is identical except lines 2-3 (root path, '(campaign/applier-campaign)' vs '(detached)', mktemp export dir). rc 0. Replay at /private/tmp/claude-501/s/101664060237/scratchpad/map/lu-check.out"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/landing/check-throwaway.txt (291 lines)",
+   "producedByCommand": "land-units.sh --check --root <scratch>/wave55-landcheck (a throwaway at b4f64963 with the lane dirs rsynced in; root scrubbed to <scratch>)",
+   "inputsNeeded": "same as above",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes. Same replay, identical after normalizing lines 2-3."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/landing/land-units.run.txt (320 lines) plus commits fb94a502 (records) .. 5bbc2a41 (28 commits on b4f64963)",
+   "producedByCommand": "bash tools/titan/results/wave55-plan/land-units.sh (no flags) on the campaign tree at b4f64963",
+   "inputsNeeded": "as for check-shared.txt",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes. Landing in the scratch clone with fixed GIT_AUTHOR/COMMITTER env. All 28 commits have identical trees and identical full messages (`git log --format=%T%n%B` diff empty vs b4f64963..5bbc2a41). The run output is identical after normalizing lines 2-3, line 291 ('LANDING on <root> (<branch> …)') and the 8-hex short SHAs. Commit hashes differ only because of author/committer identity and dates. Replay at /private/tmp/claude-501/s/101664060237/scratchpad/map/lu-land.out"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/landing-manifest.json (sha256 f7050c38…)",
+   "producedByCommand": "land-units.sh --emit-manifest",
+   "inputsNeeded": "the script alone (tracked)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes, indirectly: the replayed --check prints 'manifest in sync with the tables', which is a cmp of the emitted JSON against the file. A direct --emit-manifest run was not done (it writes next to the script)."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/land-units.selftest.out.txt (144 passed / 0 failed; land-units.sh 6a3e2b7e, selftest 1391719c, manifest f7050c38, HEAD 55dd4cd9)",
+   "producedByCommand": "bash tools/titan/results/wave55-plan/land-units.selftest.sh <scratch>",
+   "inputsNeeded": "HEAD 55dd4cd9 with the three b4f64963 wave55-plan files overlaid (their sha256s match the record); the six gitignored wave-54 out/ files present on disk in the 'shared' tree (selftest line 324 copies them from $SHARED)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes, in a scratch clone. The first run gave 133 pass / 11 fail, all in section D, because the force-add files were absent (an undeclared precondition). After extracting them from fb94a502, LU_SELFTEST_ONLY=D gives 24/24 pass. The PASS/FAIL line list otherwise matches the record line for line. Timestamps, paths and sha prefixes in the record are not byte-comparable."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/land-units.check.shared-tree.out.txt + .proof.txt (HEAD 640276a0, script sha 06bb1f53…, exit 1 with 47 errors)",
+   "producedByCommand": "GITSHIM_LOG=<scratch>/git-calls.tsv PATH=<scratch>/gitshim:$PATH nice -n 19 bash tools/titan/results/wave55-plan/land-units.sh --check",
+   "inputsNeeded": "an earlier script version (06bb1f53, not committed as such) at 640276a0",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "not tried: the script bytes that ran are not the committed blob"
+  },
+  {
+   "recordPath": "per-lane --check records: wave55-counter-suffix-rows/{fix-r1.,}land-units-check.only-L5.out.txt, reverify-r1/land-units-check.only-L5.txt, wave55-hyphen-ios-linebox/land-units.check.L1.txt, wave55-ua-heading-margin/land-units.check.only-L4.out.txt, wave55-positioned-parent-slot/skeptic/land-units-check-L3.txt, wave55-plan/plan-skeptic-round-1.instrument-teeth.d/lu-check.run1.land-units.out.txt, wave55-plan/land-units.selftest.r1-EF.out.txt, r2-EFG.out.txt",
+   "producedByCommand": "land-units.sh --check --only <L> (different HEADs and script versions)",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "not tried (intermediate script versions and HEADs)"
+  },
+  {
+   "recordPath": "commits e330e255..276757ea (wave 53: 11 unit commits 54c8460f..276757ea; no text record)",
+   "producedByCommand": "bash tools/titan/results/wave53-plan/land-units.sh on the shared tree with the lanes' uncommitted edits",
+   "inputsNeeded": "pre-landing tree = 276757ea's tree minus the 5 seam patches (reverse-applied in reverse order) as uncommitted edits on e330e255; the script from 4adc107b (blob 9332027a = today's file)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes (reconstructed state). With a pgrep shim (a gate-driver from another session was running on the host, and wave 53/54 refuse host-wide), 11 commits come out with trees and messages identical to history. That the script bytes at run time equal 9332027a is INFERRED, but the identical output strongly supports it."
+  },
+  {
+   "recordPath": "commits 1cde1f48..d64d4c6e (wave 54: records fcf9fa9e + 17 units; no text record)",
+   "producedByCommand": "bash tools/titan/results/wave54-plan/land-units.sh (cbd2a338, post-incident) on the shared tree",
+   "inputsNeeded": "d64d4c6e's tree minus the 8 seam patches as uncommitted edits on 1cde1f48",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes (reconstructed state, pgrep shim): 18 commits with identical trees and messages"
+  },
+  {
+   "recordPath": "commit c565d2e3 (wave 52 seam integration; 34 files, 6 of them hand edits)",
+   "producedByCommand": "bash tools/titan/results/wave52-plan/integrate-seams.sh on e92683b5 (then the orchestrator's extra edits, then commit)",
+   "inputsNeeded": "e92683b5 (the script and all 35 patches are tracked there)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes for the tool's part: 'applied 35/35 patches' and all 28 touched or created paths are byte-identical to c565d2e3. The other 6 paths in c565d2e3 (SKILL.md, CaptureCanvas.swift, fixtures/combinations/README.md, watchlist.txt, section-runner.sh, gate-fixtures.txt) are hand edits, not the tool."
+  }
+ ],
+ "callersAndPointers": [
+  ".claude/skills/wave/SKILL.md:252-256 (rule: a landing script's --check runs no destructive step; cites the wave-54 land-units.sh --check incident)",
+  "docs/BACKLOG.md:58 (wave52-plan/integrate-seams.sh path)",
+  "docs/BACKLOG.md:567 (land-units.sh --check re-run if the pin gaps are taken)",
+  "docs/BACKLOG.md:758 (wave55-plan/land-units.sh ORDER row 30 — 'fix … in the next wave's copies')",
+  "docs/BACKLOG.md:4346 (wave52-plan/integrate-seams.sh path)",
+  "docs/BACKLOG.md:4722-4733 (the wave-54 incident; cites wave54-plan/land-units.sh:67-71 and 1cde1f48)",
+  "docs/BACKLOG.md:5106 (land-units.sh --check --root <throwaway> needs the untracked deliveries copied in)",
+  "docs/STATUS.md:2464 (integrate-seams.sh, c565d2e3)",
+  "tools/titan/results/corpus-v6-19.json:3, corpus-v6-20.json:3 (_note prose names the scripts)",
+  "tools/titan/results/wave55-plan/PLAN.md:19,27-28,107,112",
+  "tools/titan/results/wave55-plan/plan-prose.py:18,27,52,357 (reads landing-manifest.json to render PLAN §4; --landing flag)",
+  "tools/titan/results/wave55-plan/plan-prose.selfcheck.sh:17",
+  "tools/titan/results/wave55-plan/plan-build.py:393,884,1540,1779 (prose naming land-units.sh --contingency and rows 22/24)",
+  "tools/titan/results/wave55-plan/build-workflow.js:26,42 (MANIFEST path injected into the lane briefs' delivery contract)",
+  "tools/titan/results/wave55-plan/regen.manifest-diff.py:2-4,23 (takes land-units.sh as argv)",
+  "tools/titan/results/wave55-plan/plan-skeptic-round-1.process-holes.repro.sh:7, round-2.process-holes.repro.sh:8",
+  "tools/titan/results/wave55-plan/plan-skeptic-round-1.instrument-teeth.d/lu-check.sh:2,15; round-2 lu-check2.sh:2",
+  "tools/titan/results/wave55-S1/seamaudit.py:4 (opens wave55-plan/landing-manifest.json)",
+  "tools/titan/results/wave55-instruments/skeptic-census.py:8,12,113 (reads landing-manifest.json)",
+  "tools/titan/results/wave55-instruments/revert-states.sh:18, skeptic-revert-states.sh:22 (comments: manifest seq)",
+  "tools/titan/results/wave55-positioned-parent-slot/cut-patches.sh:32 (comment: manifest applyOrder)",
+  "tools/titan/results/wave55-gate/ab-arms55.sh:41 (comment: land-units.sh's C12 export pattern)",
+  "tools/titan/results/wave55-counter-suffix-rows/fix-r1.probe-proposal.py:6 ('land-units.sh owns *.patch')",
+  "tools/titan/results/wave54-oof-layout/fix/unit-closure-check.py:3-4,11 (PARSES the L4 block of wave54-plan/land-units.sh by default path)",
+  "tools/titan/results/wave54-oof-layout/reverify/l4-composition.py:1, fix/standalone.sh:3,6, reverify/standalone.sh:4",
+  "tools/titan/results/wave54-plan/integrate-seams.sh:7 (cites wave53-plan/integrate-seams.sh)",
+  "tools/titan/results/wave54-plan/s1-workflow.js:16, wave53-plan/s1-workflow.js:16 (RULES text names land-units.sh)",
+  "tools/titan/results/wave54-plan/fix-r1/patch-plan-md.py:14",
+  "every wave-55 unit commit body on campaign/wave55 (fb94a502..5bbc2a41) says 'Landed by tools/titan/results/wave55-plan/land-units.sh (seq NN)'",
+  "no .github/ reference and no test under tools/ or apps/ outside results/ references these files (grep found none); wave56-plan/ and wave56-gate/ have no landing tool yet"
+ ],
+ "proposedSharedForm": {
+  "path": "tools/titan/land-units.sh (engine; keep bash 3.2 plus inline node, exactly as today) + tools/titan/land-units.test.sh (ported selftest) + tools/titan/land-units.golden.sh (history replays) + tools/titan/landing/README.md (delivery contract)",
+  "cli": "tools/titan/land-units.sh --plan tools/titan/results/wave<NN>-plan/landing.tables [--check | --contingency L:U [--check] | --emit-manifest | --print-order] [--hold …] [--only …] [--from …] [--root DIR] [--no-revert-dry-runs] [--landed-by STR]; env TMPDIR, LAND_FAULT_AT. Same exit codes 0/1/2/3/70. The manifest and expectations.json resolve next to the --plan file, not next to the engine.",
+  "librarySplit": "Engine = today's lines 183-670 with every constant read from the data file. Per-wave data file wave<NN>-plan/landing.tables holds: header keys (wave, subjectPrefix, laneDirPrefix, branch, commitTrailer, recordsSubject, planRef, landedBy, freshSecs, sources, deliveryContract), then the ORDER / OPTIONAL / CONSTRAINTS / FORCE_ADD / SEAMS / SHARED_OK blocks in today's pipe format, so a wave-55 port is a cut-and-paste of lines 82-179. Plan-specific checks stay pluggable: expectations.json agreement only if present (as today). integrate-seams is retired: `--check` already does its ordered cumulative apply; for the old 'apply the series to the tree without committing' use, a `--apply-series --root <throwaway>` subcommand could be added if anyone still needs it. Leave the wave52-55 copies in place untouched: they are history, and commit bodies, BACKLOG and the wave skill cite them by path. Moving them would need shims and would break unit-closure-check.py's default path. In the wave skill, add one line pointing future waves at tools/titan/land-units.sh.",
+  "perWaveDataFile": "tools/titan/results/wave<NN>-plan/landing.tables (+ the generated landing-manifest.json beside it). A wave-55 copy, tools/titan/results/wave55-plan/landing.tables, is extracted from land-units.sh:80-179 as a test fixture (or kept under tools/titan/test-fixtures/landing/wave55.tables).",
+  "testsToWrite": [
+   "golden-check-w55: scratch `git clone --shared --no-checkout` → checkout b4f64963 → archive the 7 lane dirs + 6 wave-54 out/ files from fb94a502 → touch -t → run the shared engine --check with the wave-55 data file → diff against wave55-gate/landing/check-shared.txt after normalizing lines 2-3 (and banner line 1 if the tool name changes)",
+   "golden-land-w55: same setup, landing mode with --landed-by 'tools/titan/results/wave55-plan/land-units.sh' and planRef unchanged → `git log --format=%T%n%B b4f64963..HEAD` identical to b4f64963..5bbc2a41 (28 commits); land output equal to land-units.run.txt after normalizing root/branch/short SHAs",
+   "golden-manifest-w55: --emit-manifest into a scratch plan dir is byte-identical to wave55-plan/landing-manifest.json (sha256 f7050c38…)",
+   "golden-legacy-trees (optional): convert the wave-53/54 commits into unit patches (`git diff <c>^ <c>`), land them with the engine on e330e255 / 1cde1f48, and compare per-commit trees with history (messages will differ: different format)",
+   "port land-units.selftest.sh sections A-G to the engine, run in a scratch clone (not `git worktree add` on the real repo), using a synthetic fixture repo instead of live runtime files and anchors; section D's stale-premise class and its undeclared force-add precondition (selftest:324) must disappear",
+   "read-only proof: git-shim log of a full --check shows no add/commit/checkout/reset/rm/stash/clean and no `apply` without --check outside the export dir; HEAD/index/status snapshots byte-identical before and after; a forced mutating call in --check exits 70",
+   "data-file validation: lane set and contingency list derived from the table (no ^L[1-7]$), busy pattern matches ab-arms<any digits>.sh, a constraint naming an unknown unit fails, missing header keys fail with exit 1",
+   "bash 3.2 (/bin/bash on macOS) and GNU coreutils (stat -c / sha256sum fallbacks) both run the unit tests"
+  ]
+ },
+ "risks": [
+  "Commit bodies embed the script path ('Landed by tools/titan/results/wave55-plan/land-units.sh (seq NN)', line 665) and 'tools/titan/results/wave55-plan/PLAN.md §4' (664). A promoted tool reproduces history byte-for-byte only if both strings are parameters (landedBy/planRef); otherwise the golden test can only compare trees.",
+  "Golden inputs live only on unmerged refs: b4f64963, fb94a502, 5bbc2a41 (refs neworigin/campaign/wave55, pr/154); 1cde1f48..d64d4c6e (campaign/wave54, pr/153); e330e255..276757ea (campaign/wave53, pr/152); e92683b5/c565d2e3 (campaign/wave52, pr/151). dev only has the squashes. A branch cleanup (see memory: 90 branches were pruned on 2026-11-17) would destroy the replay inputs. Tag them (e.g. golden/landing-w5N-base, -end) before relying on them.",
+  "--check output is not byte-deterministic: line 2 (root), line 3 (branch, mktemp dir), and for the landing line 291 and the short SHAs. Goldens need a fixed normalizer (sed rules used here: root → <ROOT>, export dir → <TMP>, branch → <BR>, 'ok NN <sha8>' → <SHA>).",
+  "Undeclared preconditions: the freshness check reads mtimes, so a fresh extract WARNs in --check and refuses the landing until files are backdated; the selftest silently needs the six gitignored wave-54 out/ files present in $SHARED (selftest:324). My first selftest replay failed 11 checks in section D for exactly that reason.",
+  "The selftest runs `git worktree add`/`remove` on the REAL repo (writes .git/worktrees, leaves dangling commits). This conflicts with the 'touch nothing' rules of read-only phases; the port should use a scratch `git clone --shared`, which this mapping showed works.",
+  "Wave 53/54 land-units and all integrate-seams versions refuse on ANY gate-driver/section-runner/test-all/provision-devices process on the host (no cwd filter). During this mapping a gate-driver from another session (scratchpad ab-arms, wave55-ab-drop-U) was running, so the legacy scripts would have refused; I used a pgrep shim in the scratch clones only. Wave 55 filters by cwd, but its pattern ab-arms5[0-9] stops matching at wave 60.",
+  "integrate-seams.sh --dry-run is not read-only: `git worktree add` in the real repo, plus `git diff HEAD | git apply … || true`, which hides a failed carry. A real run leaves earlier patches applied on failure (documented in the w54 header only).",
+  "Wave 53's L3 block and wave 54's L1 block run `git checkout HEAD --` / `rm -f` on the shared tree in landing mode (in wave 53 also with no --check at all). They must never be re-run on a tree holding someone else's edits; they are history, not candidates for promotion.",
+  "expectations.json coupling: --check's 'plan' line depends on the expectations.json of the moment (b4f64963 has f9a4e691; dev has 2d850480 after the stage-1 regeneration). Replaying against dev's copy may print different plan agreement lines (INFERRED; not run).",
+  "The lane-note STATUS rule takes the LAST STATUS: line (tail -1). Notes carry several (e.g. wave55-counter-suffix-rows/_note.md has COMPLETE, PARTIAL, COMPLETE), so ordering inside notes is load-bearing.",
+  "macOS-first portability: `stat -f %m` with a `stat -c` fallback, `shasum -a 256`, and `lsof` for the cwd. Linux CI behaviour is untested (INFERRED to mostly work).",
+  "unit-closure-check.py (wave54-oof-layout/fix) parses wave54-plan/land-units.sh's inline L4 block by default path: moving or renaming that file breaks it (another reason to leave history in place)."
+ ],
+ "effort": "M: the wave-55 engine is already table-driven and proven against history. The work is lifting about 20 constants and the tables into a data file, adding landedBy/planRef/subjectPrefix parameters, and writing the three golden replays (recipe proven here). The selftest port is the costliest part: it depends on live runtime files and anchors, and must move to a synthetic fixture repo plus a scratch clone.",
+ "existingProofsAndTests": [
+  "tools/titan/results/wave55-plan/land-units.selftest.sh → land-units.selftest.out.txt: 144 passed / 0 failed (A real path; B fault knob, restore, --from, dirty path, non-applying seam, seam-in-unit patch, manifest drift, ORDER violation, exit-70 guard, busy tree; C stacked series and C12 red case; D optional units and force-add; E note guards; F SeamReachabilityTest anchors; G contingency; Z shared tree untouched). Partial earlier runs: land-units.selftest.r1-EF.out.txt (37 lines), r2-EFG.out.txt (55).",
+  "tools/titan/results/wave55-plan/land-units.check.shared-tree.proof.txt: git-shim log plus before/after snapshots proving --check is read-only on the shared tree",
+  "tools/titan/results/wave55-plan/plan-skeptic-round-{1,2}.instrument-teeth.d/lu-check{,2}.sh: independent read-only proofs in throwaways",
+  "tools/titan/results/wave55-plan/land-units.done.md and landing-selftest-fix.done.md: design and proof notes",
+  "tools/titan/results/wave55-gate/landing/check-shared.txt, check-throwaway.txt, land-units.run.txt: the pre-landing checks and landing record",
+  "tools/titan/results/wave55-gate/prelanding/censuses-and-deliveries.md: independent audit (41 patch hashes equal the notes' patch: lines; the manifest series applies with every revert chain)",
+  "wave 54: 1cde1f48 (the --check guard) plus wave54-gate/_note.md:52-56 (rehearsed in a throwaway, 18 commits, L1 replay byte-exact)",
+  "This mapping (scratchpad only, no tree touched): scratch-clone replays reproduce wave-55 --check (normalized-identical), the wave-55 landing (28 commits, trees + messages identical), the wave-54 landing (18, identical), the wave-53 landing (11, identical), the wave-52 integrate-seams (28/28 paths identical), and the wave-55 selftest (133 + 24/24 for D once force-add inputs were supplied). Artifacts: /private/tmp/claude-501/s/101664060237/scratchpad/map/{lu-check.out,lu-land.out,lu54-land.out,lu53-land.out,is52.out,lu-selftest.out,lu-selftest-D.out} and clones lu-repro, lu-st, lu54, lu53, is52 in the same dir"
+ ],
+ "dependencies": [
+  "bash (3.2-compatible; macOS /bin/bash)",
+  "git (apply --check/--index/-R/--numstat/--summary, hash-object, ls-files, diff-index, log, rev-parse, symbolic-ref, cat-file)",
+  "node (emit_manifest and the expectations.json agreement, inline heredocs)",
+  "coreutils/BSD: awk, sed, sort, cmp, diff, tar, find, stat (-f %m | -c %Y), shasum -a 256, mktemp, cut, tr",
+  "pgrep, lsof, ps (busy-host check)",
+  "python3 (selftest mkpatch only)"
+ ],
+ "openQuestions": [
+  "Should the shared tool support only the wave-55 patch-delivery model? I recommend yes. Wave 53/54 (shared-tree edits plus replays) stay frozen, and their goldens are checked only as trees after converting the history to patches.",
+  "Data file format: keep today's pipe tables (zero-risk port, bash 3.2) or move to JSON with the manifest as the single source? Today the manifest is GENERATED from the tables and plan-prose.py, build-workflow.js, seamaudit.py and skeptic-census.py read the manifest, so the manifest schema must stay stable either way.",
+  "Should new commit bodies keep citing the per-wave plan path ('Landed by …') or the shared tool path? The goldens need the historical string to be injectable.",
+  "Should integrate-seams be retired outright, or kept as `--apply-series` for a pre-integration rehearsal on a throwaway?",
+  "Who owns the golden refs (campaign/wave52..55 / pr/151..154)? They need tags or a bundle before the next branch cleanup.",
+  "Not verified: running the engine against dev's expectations.json (2d850480) instead of b4f64963's (f9a4e691); the GNU/Linux code paths; the exact script bytes behind the intermediate per-lane --check records (06bb1f53, 817c9677, …)."
+ ]
+}

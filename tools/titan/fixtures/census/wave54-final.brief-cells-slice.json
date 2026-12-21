@@ -1,0 +1,1327 @@
+{
+ "run": "wave54-final",
+ "source": "manifest.json wpt.results[test].browserRef.diffs of run wave54-final (campaign tree, read 2026-12-18), restricted to the tests the wave-55 brief-cells rows name for that run; per diff only ssim / wptPass / scoreExcluded",
+ "sections": {
+  "CSS2": {
+   "css/CSS2/css21-errata/s-11-1-1b-005.html": {
+    "web-ref": {
+     "ssim": 0.9658,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9536,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.9307,
+     "wptPass": false
+    }
+   },
+   "css/CSS2/css21-errata/s-11-1-1b-006.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9992,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9983,
+     "wptPass": true
+    }
+   }
+  },
+  "css-anchor-position": {
+   "css/css-anchor-position/anchor-position-multicol-004.html": {
+    "web-ref": {
+     "ssim": 0.9897,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9712,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9686,
+     "wptPass": true
+    }
+   },
+   "css/css-anchor-position/anchor-position-multicol-nested-001.html": {
+    "web-ref": {
+     "ssim": 0.9742,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9703,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.9573,
+     "wptPass": false
+    }
+   }
+  },
+  "css-break": {
+   "css/css-break/block-end-aligned-abspos-nested.html": {
+    "web-ref": {
+     "ssim": 0.999,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9974,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9967,
+     "wptPass": true
+    }
+   },
+   "css/css-break/block-in-inline-015-print.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9894,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9986,
+     "wptPass": true
+    }
+   }
+  },
+  "css-cascade": {
+   "css/css-cascade/all-prop-001.html": {
+    "web-ref": {
+     "ssim": 0.9689,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9641,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9642,
+     "wptPass": true
+    }
+   }
+  },
+  "css-color": {
+   "css/css-color/currentcolor-003.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": false
+    },
+    "ios-ref": {
+     "ssim": 0.7707,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.7794,
+     "wptPass": false
+    }
+   }
+  },
+  "css-counter-styles": {
+   "css/css-counter-styles/arabic-indic/css3-counter-styles-101.html": {
+    "web-ref": {
+     "ssim": 0.9932,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9943,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9736,
+     "wptPass": true
+    }
+   },
+   "css/css-counter-styles/arabic-indic/css3-counter-styles-102.html": {
+    "web-ref": {
+     "ssim": 0.9791,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9688,
+     "wptPass": null,
+     "scoreExcluded": "native-font-parity"
+    },
+    "android-ref": {
+     "ssim": 0.823,
+     "wptPass": null,
+     "scoreExcluded": "native-font-parity"
+    }
+   },
+   "css/css-counter-styles/arabic-indic/css3-counter-styles-103.html": {
+    "web-ref": {
+     "ssim": 0.9986,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9978,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9913,
+     "wptPass": true
+    }
+   },
+   "css/css-counter-styles/cjk-decimal/css3-counter-styles-001.html": {
+    "web-ref": {
+     "ssim": 0.9933,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9653,
+     "wptPass": null,
+     "scoreExcluded": "native-font-parity"
+    },
+    "android-ref": {
+     "ssim": 0.9039,
+     "wptPass": null,
+     "scoreExcluded": "native-font-parity"
+    }
+   },
+   "css/css-counter-styles/cjk-decimal/css3-counter-styles-004.html": {
+    "web-ref": {
+     "ssim": 0.9878,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.7098,
+     "wptPass": null,
+     "scoreExcluded": "native-font-parity"
+    },
+    "android-ref": {
+     "ssim": 0.6715,
+     "wptPass": null,
+     "scoreExcluded": "native-font-parity"
+    }
+   },
+   "css/css-counter-styles/cjk-decimal/css3-counter-styles-005.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.993,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9759,
+     "wptPass": true
+    }
+   },
+   "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html": {
+    "web-ref": {
+     "ssim": 0.6454,
+     "wptPass": false
+    },
+    "ios-ref": {
+     "ssim": 0.6127,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.6255,
+     "wptPass": false
+    }
+   },
+   "css/css-counter-styles/counter-suffix.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9873,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.989,
+     "wptPass": true
+    }
+   }
+  },
+  "css-flexbox": {
+   "css/css-flexbox/abspos/abspos-autopos-htb-ltr.html": {
+    "web-ref": {
+     "ssim": 0.999,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9974,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9966,
+     "wptPass": true
+    }
+   },
+   "css/css-flexbox/abspos/abspos-autopos-htb-rtl.html": {
+    "web-ref": {
+     "ssim": 0.999,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9974,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9869,
+     "wptPass": true
+    }
+   },
+   "css/css-flexbox/abspos/abspos-autopos-vlr-ltr.html": {
+    "web-ref": {
+     "ssim": 0.999,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9974,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9966,
+     "wptPass": true
+    }
+   },
+   "css/css-flexbox/abspos/abspos-autopos-vlr-rtl.html": {
+    "web-ref": {
+     "ssim": 0.999,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9974,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9966,
+     "wptPass": true
+    }
+   },
+   "css/css-flexbox/abspos/abspos-autopos-vrl-ltr.html": {
+    "web-ref": {
+     "ssim": 0.999,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9974,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9966,
+     "wptPass": true
+    }
+   },
+   "css/css-flexbox/abspos/abspos-autopos-vrl-rtl.html": {
+    "web-ref": {
+     "ssim": 0.999,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9974,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9966,
+     "wptPass": true
+    }
+   },
+   "css/css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-001.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9939,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9619,
+     "wptPass": true
+    }
+   },
+   "css/css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-002.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9925,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9635,
+     "wptPass": true
+    }
+   }
+  },
+  "css-gaps": {
+   "css/css-gaps/flex/flex-gap-decorations-006.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.8266,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.8223,
+     "wptPass": false
+    }
+   },
+   "css/css-gaps/flex/flex-gap-decorations-033.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9993,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 1,
+     "wptPass": true
+    }
+   }
+  },
+  "css-grid": {
+   "css/css-grid/abspos/grid-abspos-staticpos-align-self-001.html": {
+    "web-ref": {
+     "ssim": 0.9818,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9671,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9673,
+     "wptPass": true
+    }
+   },
+   "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-001.html": {
+    "web-ref": {
+     "ssim": 0.9789,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9657,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9646,
+     "wptPass": true
+    }
+   },
+   "css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9448,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.9441,
+     "wptPass": false
+    }
+   },
+   "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html": {
+    "web-ref": {
+     "ssim": 0.986,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9613,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9612,
+     "wptPass": true
+    }
+   },
+   "css/css-grid/abspos/grid-abspos-staticpos-justify-self-001.html": {
+    "web-ref": {
+     "ssim": 0.9862,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9662,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9667,
+     "wptPass": true
+    }
+   }
+  },
+  "css-images": {
+   "css/css-images/gradient/gradient-powerless-hue-hsl.html": {
+    "web-ref": {
+     "ssim": 0.9999,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.943,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.7542,
+     "wptPass": false
+    }
+   },
+   "css/css-images/gradient/gradient-powerless-hue-hwb.html": {
+    "web-ref": {
+     "ssim": 0.9999,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9445,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.755,
+     "wptPass": false
+    }
+   },
+   "css/css-images/gradient/gradient-powerless-hue-lch.html": {
+    "web-ref": {
+     "ssim": 0.9999,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.935,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.7013,
+     "wptPass": false
+    }
+   }
+  },
+  "css-masking": {
+   "css/css-masking/clip-path/clip-path-filter-order.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9978,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9548,
+     "wptPass": true
+    }
+   }
+  },
+  "css-position": {
+   "css/css-position/position-absolute-scrollable-overflow-zero.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9992,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9984,
+     "wptPass": true
+    }
+   },
+   "css/css-position/position-absolute-semi-replaced-stretch-button.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9783,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.9739,
+     "wptPass": false
+    }
+   },
+   "css/css-position/position-absolute-semi-replaced-stretch-input.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.4425,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.4117,
+     "wptPass": false
+    }
+   },
+   "css/css-position/position-absolute-semi-replaced-stretch-other.html": {
+    "web-ref": {
+     "ssim": 0.9965,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.4623,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.4396,
+     "wptPass": false
+    }
+   }
+  },
+  "css-tables": {
+   "css/css-tables/anonymous-table-ws-001.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9988,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9936,
+     "wptPass": true
+    }
+   }
+  },
+  "css-text": {
+   "css/css-text/bidi/bidi-lines-002.html": {
+    "web-ref": {
+     "ssim": 0.993,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.989,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9818,
+     "wptPass": true
+    }
+   },
+   "css/css-text/bidi/bidi-tab-001.html": {
+    "web-ref": {
+     "ssim": 0.9978,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9829,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9805,
+     "wptPass": true
+    }
+   },
+   "css/css-text/boundary-shaping/boundary-shaping-001.html": {
+    "web-ref": {
+     "ssim": 0.9787,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9792,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9791,
+     "wptPass": true
+    }
+   },
+   "css/css-text/boundary-shaping/boundary-shaping-002.html": {
+    "web-ref": {
+     "ssim": 0.9685,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9695,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9694,
+     "wptPass": true
+    }
+   },
+   "css/css-text/boundary-shaping/boundary-shaping-003.html": {
+    "web-ref": {
+     "ssim": 0.9777,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9781,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.978,
+     "wptPass": true
+    }
+   },
+   "css/css-text/boundary-shaping/boundary-shaping-004.html": {
+    "web-ref": {
+     "ssim": 0.9769,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9774,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9774,
+     "wptPass": true
+    }
+   },
+   "css/css-text/boundary-shaping/boundary-shaping-005.html": {
+    "web-ref": {
+     "ssim": 0.9769,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9774,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9774,
+     "wptPass": true
+    }
+   },
+   "css/css-text/boundary-shaping/boundary-shaping-006.html": {
+    "web-ref": {
+     "ssim": 0.9708,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9714,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9715,
+     "wptPass": true
+    }
+   },
+   "css/css-text/boundary-shaping/boundary-shaping-007.html": {
+    "web-ref": {
+     "ssim": 0.976,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9764,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9763,
+     "wptPass": true
+    }
+   },
+   "css/css-text/boundary-shaping/boundary-shaping-008.html": {
+    "web-ref": {
+     "ssim": 0.9785,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9789,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9788,
+     "wptPass": true
+    }
+   },
+   "css/css-text/boundary-shaping/boundary-shaping-009.html": {
+    "web-ref": {
+     "ssim": 0.9482,
+     "wptPass": false
+    },
+    "ios-ref": {
+     "ssim": 0.8919,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.7531,
+     "wptPass": false
+    }
+   },
+   "css/css-text/boundary-shaping/boundary-shaping-010.html": {
+    "web-ref": {
+     "ssim": 0.9641,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.965,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.961,
+     "wptPass": true
+    }
+   },
+   "css/css-text/hyphens/hyphenate-character-001.html": {
+    "web-ref": {
+     "ssim": 0.985,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9611,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9802,
+     "wptPass": true
+    }
+   },
+   "css/css-text/hyphens/hyphenate-character-002.html": {
+    "web-ref": {
+     "ssim": 0.9344,
+     "wptPass": false
+    },
+    "ios-ref": {
+     "ssim": 0.9534,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9249,
+     "wptPass": false
+    }
+   },
+   "css/css-text/hyphens/hyphenate-character-003.html": {
+    "web-ref": {
+     "ssim": 0.9825,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.957,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9792,
+     "wptPass": true
+    }
+   },
+   "css/css-text/hyphens/hyphenate-character-004.html": {
+    "web-ref": {
+     "ssim": 0.9832,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9477,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.9774,
+     "wptPass": true
+    }
+   },
+   "css/css-text/hyphens/hyphenate-character-005.html": {
+    "web-ref": {
+     "ssim": 0.974,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9428,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.9474,
+     "wptPass": false
+    }
+   },
+   "css/css-text/hyphens/hyphens-out-of-flow-001.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9971,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9943,
+     "wptPass": true
+    }
+   },
+   "css/css-text/hyphens/hyphens-out-of-flow-002.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9971,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9943,
+     "wptPass": true
+    }
+   },
+   "css/css-text/hyphens/hyphens-vertical-001.html": {
+    "web-ref": {
+     "ssim": 0.8909,
+     "wptPass": false
+    },
+    "ios-ref": {
+     "ssim": 0.8801,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.8819,
+     "wptPass": false
+    }
+   }
+  },
+  "css-text-decor": {
+   "css/css-text-decor/text-decoration-dotted-001.html": {
+    "web-ref": {
+     "ssim": 0.9027,
+     "wptPass": false
+    },
+    "ios-ref": {
+     "ssim": 0.5318,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.5459,
+     "wptPass": false
+    }
+   },
+   "css/css-text-decor/text-decoration-dotted-002.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.5426,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.5924,
+     "wptPass": false
+    }
+   },
+   "css/css-text-decor/text-decoration-inset-001.html": {
+    "web-ref": {
+     "ssim": 0.987,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9707,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9848,
+     "wptPass": true
+    }
+   },
+   "css/css-text-decor/text-decoration-inset-002.html": {
+    "web-ref": {
+     "ssim": 0.989,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9706,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9858,
+     "wptPass": true
+    }
+   },
+   "css/css-text-decor/text-decoration-inset-003.html": {
+    "web-ref": {
+     "ssim": 0.9859,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9706,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.984,
+     "wptPass": true
+    }
+   },
+   "css/css-text-decor/text-decoration-inset-004.html": {
+    "web-ref": {
+     "ssim": 0.9935,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9634,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9859,
+     "wptPass": true
+    }
+   },
+   "css/css-text-decor/text-decoration-inset-005.html": {
+    "web-ref": {
+     "ssim": 0.9983,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.8995,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.9,
+     "wptPass": false
+    }
+   },
+   "css/css-text-decor/text-decoration-inset-006.html": {
+    "web-ref": {
+     "ssim": 0.9985,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.8987,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.8993,
+     "wptPass": false
+    }
+   },
+   "css/css-text-decor/text-decoration-inset-009.html": {
+    "web-ref": {
+     "ssim": 0.9715,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9585,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9638,
+     "wptPass": true
+    }
+   },
+   "css/css-text-decor/text-decoration-inset-011.html": {
+    "web-ref": {
+     "ssim": 0.9948,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.6999,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.6852,
+     "wptPass": false
+    }
+   },
+   "css/css-text-decor/text-decoration-inset-014.html": {
+    "web-ref": {
+     "ssim": 0.9975,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9238,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.923,
+     "wptPass": false
+    }
+   },
+   "css/css-text-decor/text-decoration-skip-spaces-001.html": {
+    "web-ref": {
+     "ssim": 0.9525,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9753,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9389,
+     "wptPass": false
+    }
+   },
+   "css/css-text-decor/text-decoration-subelements-002.html": {
+    "web-ref": {
+     "ssim": 0.9988,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.7975,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.9047,
+     "wptPass": false
+    }
+   }
+  },
+  "css-view-transitions": {
+   "css/css-view-transitions/css-tags-paint-order-with-entry.html": {
+    "web-ref": {
+     "ssim": 0.9791,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9791,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9791,
+     "wptPass": true
+    }
+   },
+   "css/css-view-transitions/css-tags-paint-order.html": {
+    "web-ref": {
+     "ssim": 0.9791,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9791,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9791,
+     "wptPass": true
+    }
+   }
+  },
+  "css-writing-modes": {
+   "css/css-writing-modes/dynamic-offset-rtl-001.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9955,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9952,
+     "wptPass": true
+    }
+   },
+   "css/css-writing-modes/dynamic-offset-rtl-002.html": {
+    "web-ref": {
+     "ssim": 0.9956,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9966,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9953,
+     "wptPass": true
+    }
+   },
+   "css/css-writing-modes/dynamic-offset-vrl-rtl-001.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9955,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9952,
+     "wptPass": true
+    }
+   },
+   "css/css-writing-modes/dynamic-offset-vrl-rtl-002.html": {
+    "web-ref": {
+     "ssim": 0.9955,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9955,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9952,
+     "wptPass": true
+    }
+   }
+  },
+  "filter-effects": {
+   "css/filter-effects/backdrop-filter-basic-blur.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9526,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.904,
+     "wptPass": false
+    }
+   },
+   "css/filter-effects/backdrop-filter-clip-rect-zoom.html": {
+    "web-ref": {
+     "ssim": 0.9496,
+     "wptPass": null,
+     "scoreExcluded": true
+    },
+    "ios-ref": {
+     "ssim": 0.9496,
+     "wptPass": null,
+     "scoreExcluded": true
+    },
+    "android-ref": {
+     "ssim": 0.9495,
+     "wptPass": null,
+     "scoreExcluded": true
+    }
+   },
+   "css/filter-effects/backdrop-filter-clip-rect.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9961,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9559,
+     "wptPass": true
+    }
+   },
+   "css/filter-effects/backdrop-filter-edge-clipping.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9975,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9533,
+     "wptPass": true
+    }
+   },
+   "css/filter-effects/backdrop-filter-nested-border-radius-clip-2.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9998,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9689,
+     "wptPass": true
+    }
+   },
+   "css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html": {
+    "web-ref": {
+     "ssim": 0.9921,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9921,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9574,
+     "wptPass": false
+    }
+   },
+   "css/filter-effects/backdrop-filter-nested-border-radius-clip-4.html": {
+    "web-ref": {
+     "ssim": 0.9964,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9981,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.977,
+     "wptPass": true
+    }
+   },
+   "css/filter-effects/backdrop-filter-nested-border-radius-clip.html": {
+    "web-ref": {
+     "ssim": 0.9936,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9936,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9649,
+     "wptPass": true
+    }
+   },
+   "css/filter-effects/backdrop-filter-paint-order.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9975,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9533,
+     "wptPass": true
+    }
+   }
+  },
+  "selectors": {
+   "css/selectors/dir-selector-change-003.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9996,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9994,
+     "wptPass": true
+    }
+   },
+   "css/selectors/dir-selector-change-004.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9958,
+     "wptPass": true
+    },
+    "android-ref": {
+     "ssim": 0.9944,
+     "wptPass": true
+    }
+   },
+   "css/selectors/dir-style-02a.html": {
+    "web-ref": {
+     "ssim": 1,
+     "wptPass": true
+    },
+    "ios-ref": {
+     "ssim": 0.9455,
+     "wptPass": false
+    },
+    "android-ref": {
+     "ssim": 0.9425,
+     "wptPass": false
+    }
+   }
+  }
+ }
+}

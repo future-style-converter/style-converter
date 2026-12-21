@@ -1,0 +1,23 @@
+// Mutation runner: cp -> sha256 -> edit -> run the one test -> cp back -> sha256 verify.
+import fs from 'node:fs'; import crypto from 'node:crypto'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
+const W = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit/tools/titan/';
+const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
+const M = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const lines = [];
+for (const m of M) {
+  const file = W + m.file, bak = file + '.mutbak';
+  const before = sha(file);
+  fs.copyFileSync(file, bak);
+  const s = fs.readFileSync(file, 'utf8');
+  const n = s.split(m.from).length - 1;
+  if (n !== 1) { lines.push(`ERROR ${m.test}: '${m.from}' occurs ${n} times in ${m.file}`); fs.rmSync(bak); continue; }
+  fs.writeFileSync(file, s.replace(m.from, m.to));
+  const r = spawnSync(process.execPath, ['--test', `--test-name-pattern=^${esc(m.test)}`, W + m.testFile], { encoding: 'utf8' });
+  fs.copyFileSync(bak, file); fs.rmSync(bak);
+  const after = sha(file);
+  const failed = r.status !== 0 && /^not ok \d+ - /m.test(r.stdout);
+  const ran = /^# tests 1$/m.test(r.stdout) ? 1 : (r.stdout.match(/^# tests (\d+)/m) || [])[1];
+  lines.push(`${failed ? 'FAILED-AS-REQUIRED' : 'SURVIVED'} | ${m.testFile} :: ${m.test} | ${m.file}: ${JSON.stringify(m.from)} -> ${JSON.stringify(m.to)} | tests-run ${ran} | sha256 before ${before} after-restore ${after} ${before === after ? 'RESTORED' : 'NOT-RESTORED'}`);
+}
+console.log(lines.join('\n'));

@@ -1,0 +1,227 @@
+// tools/titan/fixtures/lanekit/ported/positioned-parent-slot.census.mjs.txt — the wave-55 lane-L3 positioned-parent-slot
+// census, re-written on tools/titan/lanekit.mjs. Stored as .txt (a vendored code-like fixture); lanekit.test.mjs copies
+// it to a temp dir as .mjs and runs it there with TITAN_LANEKIT = the absolute path of the lanekit.mjs under test.
+//
+// Provenance: tools/titan/results/wave55-plan/positioned-parent-slot.census.mjs,
+// blob 6a68dd90667f5426b298a89f4a24fabbb2569f25. What changed: the run lookup (lanekit requireRun; the original joined
+// the id to its own ROOT for the IR and resolved it again for the cells), the IR walk (iterDocs), the wire readers
+// (prop / has / kw / dp), the tree and the ancestor walk, and the cell lookup (loadCells keyed by stem, instead of a
+// scan of every cell of the section per lookup with a RegExp built from the section name) come from lanekit; the run is
+// a required positional (no default), flags are checked (unknown, twice, empty: exit 2), and --json is
+// checked before the walk with the kit's checkJsonTarget (never inside the run dir, never through a link) and
+// written after it. The predicates (hoists / staticPos / establishes*, classify) and the
+// print format are the original's, verbatim, so stdout and --json are the committed records byte for byte
+// (tools/titan/results/wave55-plan/positioned-parent-slot.census.{out.txt,json} on wave54-final).
+//
+// Usage: node positioned-parent-slot.census.mjs <run> [--json out.json] [--runs-root <dir>]
+// Exit 0 printed; 2 refused / could not finish (one line on stderr).
+import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+// Loading the kit is the one step outside runMain (it must happen before main exists): a missing or wrong
+// TITAN_LANEKIT, a kit that fails to load, or a module that loads but is not the kit (it lacks a function this
+// census calls, guardStdout included) stops the census from judging — one line on stderr, exit 2.
+const KIT_FUNCTIONS = ['prop', 'kw', 'dp', 'propsOf', 'tree', 'ancestors', 'iterDocs', 'loadCells', 'cellText', 'takeFlag', 'positionals', 'requireRun', 'runMain', 'UsageError', 'checkJsonTarget', 'guardStdout'];
+let lk;
+try {
+  if (!process.env.TITAN_LANEKIT) throw new Error('set TITAN_LANEKIT to the absolute path of tools/titan/lanekit.mjs');
+  lk = await import(pathToFileURL(process.env.TITAN_LANEKIT).href);
+  const missing = KIT_FUNCTIONS.filter((k) => typeof lk[k] !== 'function');
+  if (missing.length) throw new Error(`${process.env.TITAN_LANEKIT} is not the lane kit (it lacks ${missing.join(', ') || 'REPO_ROOT'})`);
+} catch (e) {
+  console.error(`REFUSED — could not load the lane kit (TITAN_LANEKIT): ${String(e?.message ?? e).split('\n')[0]}`);
+  process.exit(2);
+}
+const { prop, kw, dp, propsOf, tree, ancestors, iterDocs, loadCells, cellText, takeFlag, positionals, requireRun, runMain, UsageError, checkJsonTarget } = lk;
+const USAGE = 'usage: positioned-parent-slot.census.mjs <run> [--json out.json] [--runs-root <dir>]';
+const VALUE_FLAGS = ['--json', '--runs-root'];
+const has = (c, t) => propsOf(c).some((p) => p.type === t);
+
+// PositionExtractor.parsePositionType.
+const posOf = (c) => {
+  const k = String(kw(prop(c, 'Position')) ?? '').toLowerCase();
+  return ['relative', 'absolute', 'fixed', 'sticky'].includes(k) ? k.toUpperCase() : 'STATIC';
+};
+const INSETS = ['Top', 'Right', 'Bottom', 'Left', 'InsetBlockStart', 'InsetBlockEnd', 'InsetInlineStart', 'InsetInlineEnd'];
+// CanvasRootHoist.hasAnyInset — a RESOLVED inset on any side (PositionConfig.resolved*).
+const hasAnyInset = (c) => INSETS.some((t) => dp(prop(c, t)) !== null);
+// OutOfFlowContainingBlock.declaresAnyInset — any inset declaration whose leaf is not the primitive "auto".
+const declaresAnyInset = (c) => propsOf(c).some((p) => INSETS.includes(p.type) && p.data !== 'auto');
+// TransformContainingBlock.establishes (:112).
+const tfCb = (c) => propsOf(c).some((p) => {
+  const d = p.data;
+  switch (p.type) {
+    case 'Transform': return d && typeof d === 'object' && !Array.isArray(d) ? (d.type === 'functions' ? Array.isArray(d.list) && d.list.length > 0 : true) : false;
+    case 'Translate': case 'Rotate': case 'Scale': case 'Perspective':
+      return d && typeof d === 'object' && !Array.isArray(d) ? d.type !== 'none' : false;
+    case 'TransformStyle': return d === 'PRESERVE_3D';
+    case 'WillChange': return Array.isArray(d) && d.some((h) => h && (h.name === 'transform' || h.name === 'perspective'));
+    default: return false;
+  }
+});
+// OutOfFlowContainingBlock.establishes (:88) — an out-of-flow box never claims it for itself.
+const oofCb = (c) => {
+  const fires = propsOf(c).some((p) => {
+    const d = p.data;
+    switch (p.type) {
+      case 'Contain': return /LAYOUT|PAINT|STRICT|CONTENT/i.test(JSON.stringify(d ?? ''));
+      case 'Filter': case 'BackdropFilter': return Array.isArray(d) ? d.length > 0 : (d !== null && typeof d === 'object');
+      case 'WillChange': return Array.isArray(d) && d.some((h) => h && ['filter', 'backdrop-filter', 'contain'].includes(h.name));
+      default: return false;
+    }
+  });
+  return fires && !['ABSOLUTE', 'FIXED'].includes(posOf(c));
+};
+// CanvasRootHoist.establishesTransformContainingBlock (:231).
+const establishesTf = (c) => tfCb(c) || oofCb(c);
+// establishesUnescapableClip — approximation (banner of the original).
+const clipCb = (c) => { const d = prop(c, 'ClipPath'); return d != null && !(typeof d === 'string' && /^none$/i.test(d)); };
+// MulticolSpannerContainingBlock helpers — approximations (banner of the original).
+const isMulticol = (c) => ['ColumnCount', 'ColumnWidth'].some((t) => { const d = prop(c, t); return d != null && !(typeof d === 'string' && /^auto$/i.test(d)); });
+const isSpanner = (c) => /^all$/i.test(String(kw(prop(c, 'ColumnSpan')) ?? ''));
+// shouldHoistToCanvasRoot (:322).
+const hoists = (c, ancPos, ancTf, ancClip) => {
+  if (ancClip) return false;
+  const p = posOf(c);
+  if (p === 'FIXED') return !ancTf && declaresAnyInset(c);
+  if (p === 'ABSOLUTE') return !ancPos && !ancTf && hasAnyInset(c);
+  return false;
+};
+// rendersInFlowAsStaticPosition (:380), staticPositionOwned = false.
+const staticPos = (c, ancPos, ancTf, ancClip) => {
+  const p = posOf(c);
+  const rc1 = (p === 'ABSOLUTE' ? !hasAnyInset(c) : p === 'FIXED' ? !declaresAnyInset(c) : false) && !ancPos;
+  return rc1 || (ancClip && hoists(c, ancPos, ancTf, false));
+};
+
+// classify(): what PositionedParentFlowSlot.mount changes for this parent's out-of-flow children (original's banner).
+const classify = (p) => {
+  const cls = [];
+  const g = p.oofGeom;
+  if (g.some((x, i) => i > 0 && g.slice(0, i).some((y) => (y.h ?? 1) > 0))) cls.push('STACK');
+  if (g.some((x) => (p.width != null && x.w != null && x.w + (x.left ?? 0) > p.width + 0.5)
+    || (p.height != null && x.h != null && x.h > p.height + 0.5))) cls.push('CLAMP');
+  if (p.oofWidthAuto.some(Boolean)) cls.push('AUTO-W');
+  if (p.height == null) cls.push('AUTO-H');
+  if (p.inFlowAfterFirstOof > 0) cls.push('INFLOW');
+  if (p.direction === 'RTL' || p.composeRtl) cls.push(p.direction === 'RTL' ? 'RTL' : 'RTL(compose-only)');
+  return cls.length ? cls : ['identity'];
+};
+
+function main(argv) {
+  const args = argv.slice(2);
+  const seen = new Set();
+  for (const a of args) {
+    if (!a.startsWith('--')) continue;
+    if (!VALUE_FLAGS.includes(a)) throw new UsageError(`unknown flag ${a}`);
+    if (seen.has(a)) throw new UsageError(`${a} given twice`);
+    seen.add(a);
+    if (takeFlag(args, a) === '') throw new UsageError(`${a} given an empty value`);
+  }
+  const pos = positionals(args, VALUE_FLAGS);
+  if (pos.length !== 1) throw new UsageError('want exactly one run');
+  const run = pos[0];
+  const jsonOut = takeFlag(args, '--json') ?? null;
+  const runDir = requireRun(run, { runsRoot: takeFlag(args, '--runs-root') });
+  // The kit's --json check: directory exists and is writable, not a directory, not a symlink or hard link, not
+  // inside any run dir or runs root (a census never writes into a run, not only the one it reads).
+  if (jsonOut) checkJsonTarget(jsonOut, runDir, { runsRoot: takeFlag(args, '--runs-root') });
+  const { byStem } = loadCells(runDir);
+  const cellOf = (sec, stem, platform) => { const c = byStem.get(stem)?.[platform]; return c ? cellText(c) : null; };
+
+  const out = { run, docs: 0, docsHostInactive: 0, pairs: [], parents: [] };
+  for (const { sec, stem, comps } of iterDocs(runDir)) {
+    out.docs++;
+    const { byId, kids, roots } = tree(comps);
+    // anyOutOfFlowBox (:572), one-for-one threading.
+    const activates = (function walk(list, ancPos, ancTf, ancClip, atMc) {
+      for (const n of list) {
+        if (hoists(n, ancPos, ancTf, ancClip) || staticPos(n, ancPos, ancTf, ancClip)) return true;
+        const self = posOf(n) !== 'STATIC';
+        const childPos = atMc != null && isSpanner(n) ? (atMc || self) : (ancPos || self);
+        const childAtMc = isMulticol(n) ? childPos : atMc;
+        if (walk(kids.get(n.id) ?? [], childPos, ancTf || establishesTf(n), ancClip || clipCb(n), childAtMc)) return true;
+      }
+      return false;
+    })(roots, false, false, false, null);
+    if (!activates) out.docsHostInactive++;
+    // Inherited direction (css-writing-modes-4 §2.1): nearest ancestor-or-self declaration.
+    const dirOf = (c) => { for (const n of ancestors(c, byId)) { const d = kw(prop(n, 'Direction')); if (d) return String(d).toUpperCase(); } return 'LTR'; };
+    for (const c of comps) {
+      const pp = posOf(c);
+      if (!['ABSOLUTE', 'FIXED', 'STICKY'].includes(pp)) continue;
+      const ch = kids.get(c.id) ?? [];
+      const oof = ch.filter((k) => ['ABSOLUTE', 'FIXED'].includes(posOf(k)));
+      if (!oof.length) continue;
+      // A transform/OOF-CB parent hosting an out-of-flow child takes the Box branch instead (:3504-3512).
+      const boxBranch = establishesTf(c);
+      const parent = {
+        section: sec, stem, id: c.id, hostActivates: activates, position: pp, boxBranch,
+        display: kw(prop(c, 'Display')) ?? null, direction: dirOf(c),
+        // Compose's USED layout direction: RTL iff the box or ANY ancestor declares rtl (ComponentRenderer.kt :2189-2195).
+        composeRtl: (() => { for (const n of ancestors(c, byId)) if (String(kw(prop(n, 'Direction')) ?? '').toUpperCase() === 'RTL') return true; return false; })(),
+        width: dp(prop(c, 'Width')), height: dp(prop(c, 'Height')),
+        children: ch.length, oofChildren: oof.length,
+        inFlowBeforeOof: ch.slice(0, ch.lastIndexOf(oof.at(-1))).filter((k) => !['ABSOLUTE', 'FIXED'].includes(posOf(k))).length,
+        oofIds: oof.map((k) => k.id),
+        oofInsets: oof.map((k) => INSETS.filter((t) => prop(k, t) !== undefined && prop(k, t) !== 'auto').join('+') || 'none'),
+        oofWidthAuto: oof.map((k) => !has(k, 'Width') && !has(k, 'InlineSize')),
+        oofTexts: oof.map((k) => (typeof k.text === 'string' ? k.text.slice(0, 24) : null)),
+        oofGeom: oof.map((k) => ({ w: dp(prop(k, 'Width')), h: dp(prop(k, 'Height')), top: dp(prop(k, 'Top')), left: dp(prop(k, 'Left')) })),
+        padding: ['PaddingTop', 'PaddingRight', 'PaddingBottom', 'PaddingLeft'].map((t) => dp(prop(c, t)) ?? 0),
+        inFlowAfterFirstOof: ch.slice(ch.indexOf(oof[0]) + 1).filter((k) => !['ABSOLUTE', 'FIXED'].includes(posOf(k))).length,
+        cells: { web: cellOf(sec, stem, 'web'), ios: cellOf(sec, stem, 'ios'), android: cellOf(sec, stem, 'android') },
+      };
+      out.parents.push(parent);
+    }
+  }
+  for (const p of out.parents) p.classes = classify(p);
+
+  // ── read-out (verbatim) ──
+  const lines = [];
+  const log = (s) => lines.push(s);
+  const fmt = (p) => `[${p.classes.join(',')}] ${p.section}/${p.stem.replace(`wpt__${p.section}__`, '')} ${p.id} pos=${p.position} disp=${p.display ?? '-'} dir=${p.direction} W=${p.width ?? 'auto'} H=${p.height ?? 'auto'} kids=${p.children} oof=${p.oofChildren} inFlowBefore=${p.inFlowBeforeOof} insets=[${p.oofInsets.join(',')}] geom=[${p.oofGeom.map((x) => `${x.w ?? 'auto'}x${x.h ?? 'auto'}@${x.left ?? '-'},${x.top ?? '-'}`).join(' ')}] pad=${p.padding.join('/')} inFlowAfter=${p.inFlowAfterFirstOof} widthAuto=[${p.oofWidthAuto.map((x) => (x ? 'A' : 'd')).join('')}] | android ${p.cells.android ?? '—'} · ios ${p.cells.ios ?? '—'} · web ${p.cells.web ?? '—'}`;
+  const column = out.parents.filter((p) => !p.boxBranch);
+  const inactive = column.filter((p) => !p.hostActivates);
+  const active = column.filter((p) => p.hostActivates);
+  const docsOf = (list) => [...new Set(list.map((p) => `${p.section}/${p.stem}`))];
+  log(`run ${run}: ${out.docs} per-test IR documents, host INACTIVE on ${out.docsHostInactive}`);
+  log(`Column-loop containing-block parents (ABSOLUTE|FIXED|STICKY, ≥1 out-of-flow child, not the Box branch): ${column.length} in ${docsOf(column).length} docs`);
+  log(`  host ACTIVE (slot mounted today): ${active.length} parents in ${docsOf(active).length} docs; ≥2 oof: ${active.filter((p) => p.oofChildren >= 2).length}`);
+  log(`  host INACTIVE (slot NOT mounted today — the change): ${inactive.length} parents in ${docsOf(inactive).length} docs; ≥2 oof (stack shape): ${inactive.filter((p) => p.oofChildren >= 2).length} parents in ${docsOf(inactive.filter((p) => p.oofChildren >= 2)).length} docs`);
+  log(`Box-branch parents (transform/OOF CB, unaffected): ${out.parents.length - column.length}`);
+  log('\n== (A) host-INACTIVE parents — every pair the change mounts (the blast radius) ==');
+  for (const p of inactive) log('  ' + fmt(p));
+  log('\n== (B) host-ACTIVE parents — already mounted today (the device evidence for what the mount does) ==');
+  for (const p of active) log('  ' + fmt(p));
+  log('\n== (C) RTL Column-loop parents (any host state; CSS direction or Compose used direction) ==');
+  for (const p of column.filter((q) => q.direction === 'RTL' || q.composeRtl)) log('  ' + (p.hostActivates ? 'ACTIVE   ' : 'INACTIVE ') + fmt(p));
+  log('\n== (D) affected documents (host inactive) and their cells at ' + run + ' ==');
+  for (const d of docsOf(inactive)) {
+    const ps = inactive.filter((p) => `${p.section}/${p.stem}` === d);
+    log(`  ${d}: parents ${ps.length} (≥2 oof ${ps.filter((p) => p.oofChildren >= 2).length}) classes {${[...new Set(ps.flatMap((p) => p.classes))].join(',')}} | android ${ps[0].cells.android ?? '—'} · ios ${ps[0].cells.ios ?? '—'} · web ${ps[0].cells.web ?? '—'}`);
+  }
+  // ── (E) carrier sets per unit (capture stems; original's banner) ──
+  const stemOf = (p) => `wpt__${p.section}__${p.stem.replace(`wpt__${p.section}__`, '')}`;
+  const u1 = inactive.filter((p) => !(p.direction === 'RTL' || p.composeRtl));
+  const u1carriers = [...new Set(u1.filter((p) => p.classes.includes('STACK')).map(stemOf))].sort();
+  const u1controls = [...new Set(u1.map(stemOf))].filter((s) => !u1carriers.includes(s)).sort();
+  const u2carriers = [...new Set(column.filter((p) => p.direction === 'RTL' || p.composeRtl).map(stemOf))].sort();
+  log('\n== (E) carrier sets (android capture stems; web/ios: none; wire: none) ==');
+  log(`  U1 reach: ${u1.length} parents / ${u1.reduce((n, p) => n + p.oofChildren, 0)} out-of-flow children / ${docsOf(u1).length} docs`);
+  log(`  U1 carriers (STACK): ${u1carriers.length}  ${u1carriers.join(' ')}`);
+  log(`  U1 controls (identity/CLAMP/AUTO only): ${u1controls.length}  ${u1controls.join(' ')}`);
+  const u2 = column.filter((p) => p.direction === 'RTL' || p.composeRtl);
+  log(`  U2 reach: ${u2.length} parents / ${u2.reduce((n, p) => n + p.oofChildren, 0)} children / ${u2carriers.length} docs (host-inactive ${u2.filter((p) => !p.hostActivates).length} parents)`);
+  log(`  U2 carriers: ${u2carriers.length}  ${u2carriers.join(' ')}`);
+  log(`  union android carriers: ${[...new Set([...u1carriers, ...u2carriers])].length}`);
+  process.stdout.write(lines.join('\n') + '\n');
+  if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(out, null, 1));
+  return 0;
+}
+
+// The one catch-all: a refusal or any error nobody planned for is exit 2 with one line on stderr.
+// A reader that closes stdout early (`| head`) ends the census quietly with its code; any other stdout error is one
+// line, exit 2 (the kit's guardStdout: stdout errors arrive after runMain returned, so runMain cannot catch them).
+lk.guardStdout();
+process.exitCode = runMain(main, process.argv, USAGE);

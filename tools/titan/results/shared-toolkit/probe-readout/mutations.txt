@@ -1,0 +1,83 @@
+#1 KILLED targets=1 failed=[1] probe-readout.mjs sha 91c417cd271b→restored 91c417cd271b OK :: main guard replaced by the bare argv[1] === path test (false through a symlink: exit 0, nothing printed)
+#2 KILLED targets=2 failed=[2,5,6,7,8,9,17,18,22] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: may-move label derived from the first TWO lane-id segments ('L6-android')
+#3 KILLED targets=3,4 failed=[2,3,4,5,6,7,8,9] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: summary wording 'recorded for another lane' -> 'recorded for other lanes'
+#4 KILLED targets=4 failed=[4,6,9] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: LEAK line tail ' — bisect by commit (rule 5)' -> ' — bisect (rule 5)'
+#5 KILLED targets=5,6,7 failed=[5,6,7,9,16] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: header tag ', --sections' -> ', sections'
+#6 KILLED targets=6,7 failed=[2,3,4,6,7,8,19] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: probeDecisions.reverted ignored (decisions = [])
+#8 KILLED targets=8 failed=[2,3,4,5,6,7,8,9,12] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: show(): a pass prints 'p' instead of 'P' on the base side
+#9 KILLED targets=9 failed=[9,16] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: NOTE tail '; read anyway' -> '; read'
+#10 KILLED targets=10 failed=[9,10,21] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: ORDER guard disabled
+#11 KILLED targets=11 failed=[11] probe-readout.mjs sha 91c417cd271b→restored 91c417cd271b OK :: unknown-option refusal disabled
+#12 KILLED targets=12 failed=[9,12] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: rule 1 ignores --lanes (a non-deciding lane's carrier fires)
+#13 KILLED targets=13 failed=[5,9,13] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: rule-2 default bar -0.002 -> -0.0025
+#14 KILLED targets=14 failed=[14] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: down-preregistered bar disabled (readers-selfcheck C8 analogue)
+#15 KILLED targets=15 failed=[15] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: rule 3 floor relaxed by 0.01
+#16 KILLED targets=16 failed=[9,16] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: missing sections never detected
+#17 KILLED targets=17 failed=[2,5,6,7,8,9,13,14,16,17,18,19,21,22] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: may-move class removed (readers-selfcheck C9 analogue)
+#18 KILLED targets=18 failed=[2,5,6,7,8,9,18] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: may-move band widened to 0.01
+#19 KILLED targets=19 failed=[2,3,4,6,7,8,19] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: a reverted unit still carries its cells
+#20 KILLED targets=20 failed=[20] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: plan-vs-flag owner disagreement accepted
+#21 KILLED targets=21 failed=[21] probe-readout.mjs sha 91c417cd271b→restored 91c417cd271b OK :: plan's base wins over --base
+#22 KILLED targets=22 failed=[20,22] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: plan key mayMoveOwner ignored (only the flag counts)
+#23 KILLED targets=23 failed=[23] probe-readout-lib.mjs sha 84e4b0b64cbc→restored 84e4b0b64cbc OK :: a wave literal on a code line
+
+# skeptic round, 2026-12-18 — mutations on a CI-like mirror copy (git archive HEAD tools/titan + this lane's files; W files never edited; 4 tests skip there: 3 local-history + 1 local-run)
+baseline (no mutation): # pass 19 # fail 0 # skipped 4 
+M1 S1 repeated-flag refusal disabled: not ok 11 - usage: missing values, empty --sections entries, unknown options and plans are exit 2, never a vacuous read # pass 18 # fail 1 # skipped 4 
+M2 S2 exit 3 on unmeasured dropped: not ok 16 - sections: a narrowed read never reports another section UNMEASURED; a missing section is exit 3; strays print a NOTE # pass 18 # fail 1 # skipped 4 
+M3 S2 rule-2 bar exclusive: not ok 13 - rule 2: a fall at the bar fires (-0.002) and past it (-0.0021), inside it does not (-0.0019); undirected falls are read and exempt # pass 18 # fail 1 # skipped 4 
+M4 S2 rule 1 ignores --sections: not ok 12 - rule 1: a lost carrier fires and names its unit with the revertOrder; a non-deciding lane only records it # pass 18 # fail 1 # skipped 4 
+M5 S2 ok threshold > BAND: not ok 13 - rule 2: a fall at the bar fires (-0.002) and past it (-0.0021), inside it does not (-0.0019); undirected falls are read and exempt # pass 18 # fail 1 # skipped 4 
+M6 S3 one-side tail on every non-mnm leak: not ok 17 - non-carrier: complement and one-sided cells leak; may-move within the band is printed; LOOKED and RING-FENCED never fire # pass 18 # fail 1 # skipped 4 
+M7 S4 checkPlan skipped in resolveOwner: not ok 10 - guards: wrong order and a thresholded record are refused (exit 2) before anything is read not ok 11 - usage: missing values, empty --sections entries, unknown options and plans are exit 2, never a vacuous read # pass 17 # fail 2 # skipped 4 
+M8 S4 null lane accepted: not ok 10 - guards: wrong order and a thresholded record are refused (exit 2) before anything is read # pass 18 # fail 1 # skipped 4 
+M9 S4 looks shape unchecked: not ok 10 - guards: wrong order and a thresholded record are refused (exit 2) before anything is read # pass 18 # fail 1 # skipped 4 
+M10 S4 firing row without units accepted: not ok 10 - guards: wrong order and a thresholded record are refused (exit 2) before anything is read # pass 18 # fail 1 # skipped 4 
+M11 S5 owner unit unchecked: not ok 11 - usage: missing values, empty --sections entries, unknown options and plans are exit 2, never a vacuous read not ok 20 - may-move owner: plan key, then flag; a disagreement, a missing owner or an unknown lane is refused # pass 17 # fail 2 # skipped 4 
+M12 S6 empty sections accepted: not ok 11 - usage: missing values, empty --sections entries, unknown options and plans are exit 2, never a vacuous read # pass 18 # fail 1 # skipped 4 
+# re-run of the earlier mutations whose tests gained assertions
+old#10 ORDER guard disabled: not ok 9 not ok 10 not ok 21 # pass 16 # fail 3 
+old#11 unknown-option refusal disabled: not ok 11 # pass 18 # fail 1 
+old#12 rule 1 ignores --lanes: not ok 9 not ok 12 # pass 17 # fail 2 
+old#13 rule-2 bar -0.0025: not ok 9 not ok 13 # pass 17 # fail 2 
+old#16 missing sections never detected: not ok 9 not ok 16 # pass 17 # fail 2 
+old#20 owner disagreement accepted: not ok 20 # pass 18 # fail 1 
+
+## Verify round (2026-12-18): mutants on a CI-like mirror COPY (git archive HEAD tools/titan + lane + shared files, no .git, TITAN_RUNS_ROOT set), runner scratchpad mut.mjs; W files never edited by a mutant
+baseline pass 21 fail 0 skipped 3 lib 799dde92d3ce cli a0b277eb81b9
+KILLED   N2 S3 cur==null half: pass 20 fail 1 skipped 3 (failed: 18); restored ok
+KILLED   N2 revertUnits type: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   allow absent revertUnits: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   N2 unit object: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   N2 captures whole: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   captures !isObj part: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   captures every part: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   allow absent captures: pass 20 fail 1 skipped 3 (failed: 23); restored ok
+KILLED   N2 predictions whole: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   predictions Array part: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   predictions cell part: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   allow absent predictions: pass 19 fail 2 skipped 3 (failed: 10,23); restored ok
+KILLED   N2 unionMayMove whole: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   union !isObj part: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   union every part: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   union null allowance: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   N2 no-lanes refusal: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   lane object: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   plan object: pass 19 fail 2 skipped 3 (failed: 10,11); restored ok
+KILLED   N2 looks cell dropped: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   looks why dropped: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   looks Array part: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   allow absent looks: pass 18 fail 3 skipped 3 (failed: 3,4,10); restored ok
+KILLED   N2 S6 unconditional: pass 20 fail 1 skipped 3 (failed: 11); restored ok
+KILLED   N2 repeated exempt --lanes: pass 20 fail 1 skipped 3 (failed: 11); restored ok
+KILLED   N2 repeated exempt --exp: pass 20 fail 1 skipped 3 (failed: 11); restored ok
+KILLED   N2 repeated exempt --wave: pass 20 fail 1 skipped 3 (failed: 11); restored ok
+KILLED   record lists: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   record totals: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   record sections: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   record missingSections: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   record cell check whole: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   record cell sec part: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   record cell test part: pass 20 fail 1 skipped 3 (failed: 10); restored ok
+KILLED   N1 catch-all bypassed: pass 16 fail 5 skipped 3 (failed: 1,11,12,22,23); restored ok
+KILLED   units guard (firing row): pass 20 fail 1 skipped 3 (failed: 10); restored ok

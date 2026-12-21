@@ -1,0 +1,24 @@
+# fixtures/plan/synthetic/landing.tables — the landing tables of the synthetic wave-97 plan (plan.test.mjs, hand-off test):
+# the units the plan plan-build writes from this folder carries (L1-alpha U1-ios; L2-beta U1 + its contingency U1b), so
+# land-units.sh --check --exp <that plan> must agree with it (lane dirs, unit names, revertOrders). Synthetic, not a wave.
+wave: 97
+subjectPrefix: wave97
+laneDirPrefix: tools/titan/results/wave97-
+laneIds: L1 L2
+landedBy: tools/titan/land-units.sh
+planRef: tools/titan/results/wave97-plan/PLAN.md §4
+commitTrailer: Co-Authored-By: Synthetic Rehearsal <noreply@example.invalid>
+freshSecs: 120
+recordsSubject: wave97 lane records: synthetic (L1 alpha, L2 beta)
+recordsBody: Records, not code (synthetic rehearsal).
+[ORDER]
+01|L1|alpha|U1-ios|unit-U1-ios.patch|-|-|U1-ios|unit|-|alpha one|Synthetic.
+02|L2|beta|U1|unit-U1.patch|-|-|U1|unit|-|beta one|Synthetic.
+03|L2|beta|U1b|unit-U1b.patch|-|U1|U1b|contingency|-|CONTINGENCY re-cut of U1|Lands only with --contingency L2:U1b.
+[OPTIONAL]
+[CONSTRAINTS]
+L1:U1-ios < L2:U1 | alpha before beta
+L2:U1 < L2:U1b | the contingency sits on U1
+[FORCE_ADD]
+[MANIFEST]
+{"branch": "main", "sources": ["synthetic"]}

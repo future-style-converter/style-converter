@@ -1,0 +1,2 @@
+plan-prose --check tools/titan/results/wave55-plan/PLAN.md against expectations.json sha256 77a06f6797d26ccc…: 36 gen blocks · 43 decision ids · 46 wave54-final cell citations · 28 landing-order units (want 28)
+plan-prose --check: HOLDS

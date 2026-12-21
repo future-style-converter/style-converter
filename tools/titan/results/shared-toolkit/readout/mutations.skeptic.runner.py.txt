@@ -1,0 +1,73 @@
+# Skeptic-round mutation runner for the readout lane, on a MIRROR copy (the worktree is never edited):
+# mirror = rsync of tools/titan (no results/, no runs/) + git archive of the tracked per-wave folders the tests read.
+# For each (id, file, old, new, test-name regex, env shape): replace exactly once in the mirror -> run the targeted tests
+# -> restore from the worktree copy -> sha256 verify (mirror file == worktree file).
+import hashlib, json, os, re, subprocess, sys, shutil, tempfile
+W = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit'
+CAMP = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf'
+M = sys.argv[1]  # mirror root
+T = M + '/tools/titan/'
+LOCAL = dict(os.environ, TITAN_RUNS_ROOT=CAMP + '/tools/titan/runs', TITAN_TREE_ROOT=CAMP)
+CI = {k: v for k, v in os.environ.items() if k not in ('TITAN_RUNS_ROOT', 'TITAN_TREE_ROOT')}; CI['TITAN_PYTHON'] = '/nonexistent'
+L, R = 'readout-lib.mjs', 'readout.mjs'
+MUT = [
+ ('K1', R, "if (rc !== 0) return stop(`scoreOfRecord exit ${rc}`);", "", '^skeptic S1', 'local'),
+ ('K2', R, "if (rc !== 0) return stop(`scoreReadout exit ${rc}`);", "", '^skeptic S1', 'local'),
+ ('K3', R, "if (!ctx.geoGiven && r6 !== 0 && r6 !== 1 && r6 !== 3) return stop(", "if (false) return stop(", '^skeptic S1', 'local'),
+ ('K4', L, "return r.status === null ? 2 : r.status;", "return r.status === null ? 0 : r.status;", '^skeptic \\(unit\\)', 'ci'),
+ ('K5', L, "if (r.error) return 2;", "if (r.error) return 1;", '^non-gating steps', 'ci'),
+ ('K6', R, "const w = worstExit(rcs);", "const w = worstExit([]);", '^skeptic S3', 'ci'),
+ ('K7', R, "step('watchlist-check', runTool(T('watchlist').cmd, err).rc);", "say(`${'watchlist-check'.padEnd(28)} exit ${runTool(T('watchlist').cmd, err).rc}`);", '^skeptic S3', 'ci'),
+ ('K8', R, "${textLines(st).filter(l => l.includes(': OK ')).length} OK", "${textLines(st).length} OK", '^skeptic S3', 'ci'),
+ ('K9', R, "${textLines(text).filter(l => l.includes(': OK')).length} / ", "${textLines(text).length} / ", '^skeptic S4', 'ci'),
+ ('K10', R, "  for (const l of textLines(read(T('controlOpen').cmd.stdout)).filter(l => /^total|^wire/.test(l))) say(l);\n", "", '^skeptic S3', 'ci'),
+ ('K11', L, "args: ['{probe}', '{cur}', '--threshold', '{abThreshold}'", "args: ['{cur}', '{probe}', '--threshold', '0.9'", '^skeptic', 'ci'),
+ ('K12', L, "args: ['{cur}', '{plan}', '--base', '{pre}', '--json', '{geo}', '{runsRoot}', '{treeRoot}', '{extra}']", "args: ['{pre}', '{plan}', '--base', '{cur}', '{runsRoot}', '{treeRoot}', '{extra}']", '^skeptic \\(CI\\)', 'ci'),
+ ('K13', L, "args: ['{score5}', '{list}', '{pre}', '{cur}'", "args: ['{score5}', '{list}', '{cur}', '{pre}'", '^skeptic', 'ci'),
+ ('K14', L, "args: ['lookup', '{terms}', '{pre}', '{cur}'", "args: ['lookup', '{terms}', '{cur}', '{pre}'", '^skeptic', 'ci'),
+ ('K15', L, "args: ['{pre}', '{cur}', '{plan}', '--json', '{out}/control-open.json'", "args: ['{pre}', '{pre}', '{plan}', '--json', '{out}/control-open.json'", '^skeptic', 'ci'),
+ ('K16', R, "censusRun(ctx.curDir, { repoRoot: ctx.treeRoot })", "censusRun(ctx.preDir, { repoRoot: ctx.treeRoot })", '^skeptic S4', 'ci'),
+ ('K17', R, "if (type.startsWith('d') && !isDecimal(v)) bad(", "if (false) bad(", '^skeptic S2 S5', 'ci'),
+ ('K18', L, "    else return false;\n  }\n  return dots <= 1 && digits > 0;", "    else continue;\n  }\n  return dots <= 1 && digits > 0;", '^skeptic \\(unit\\)', 'ci'),
+ ('K19', L, "if (!exp || !exp.lanes || typeof exp.lanes !== 'object' || Array.isArray(exp.lanes)) throw", "if (!exp || !exp.lanes) throw", '^skeptic', 'ci'),
+ ('K20', R, "if (!(preDir && baseDir && sameDir(preDir, baseDir))) throw", "if (false) throw", '^skeptic S2 S5', 'ci'),
+ ('K21', R, "    pre = base;\n", "", '^skeptic S6', 'ci'),
+ ('K22', R, "for (const f of inputs) if (sameDir(o.p, f)) throw", "for (const f of inputs) if (false) throw", '^skeptic S2 S5', 'ci'),
+ ('K23', R, "for (const d of runDirs) if (insideDir(o.p, d)) throw", "for (const d of runDirs) if (false) throw", '^skeptic S2 S5', 'ci'),
+ ('K24', R, "if (s.cmd.args[i - 1] === '--json') outs.push({ p: a, kind: 'file' });", "if (false) outs.push({ p: a, kind: 'file' });", '^skeptic S2 S5', 'ci'),
+ ('K25', R, "else if (a.startsWith(`${out}/`) && !given.includes(a)) outs.push", "else if (false) outs.push", '^skeptic S2 S5', 'ci'),
+ ('K26', R, "else if (a.startsWith(`${out}/`) && !given.includes(a)) outs.push", "else if (a.startsWith(`${out}/`)) outs.push", '^skeptic S6', 'ci'),
+ ('K27', R, "if (!ok) throw new UsageError(`watchlist", "if (false) throw new UsageError(`watchlist", '^skeptic S2 S5', 'ci'),
+ ('K28', R, "if (kind === 'final' && !(fs.existsSync(", "if (false && !(fs.existsSync(", '^skeptic S2 S5', 'ci'),
+ ('K29', R, "if (blind) throw", "if (false) throw", '^skeptic S2: a census', 'ci'),
+ ('K30', L, "const n = path.posix.normalize(tool);", "const n = tool;", '^skeptic', 'ci'),
+ ('K31', L, "const low = n.toLowerCase();", "const low = n;", '^skeptic \\(unit\\)', 'ci'),
+ ('K32', L, "if (!n.startsWith('tools/titan/')) return", "if (false) return", '^skeptic', 'ci'),
+ ('K33', L, "GEOMETRY PAIR|REFUSED/", "GEOMETRY PAIR/", '^skeptic \\(unit\\)', 'ci'),
+ ('K34', L, "UNKNOWN|REFUSED/", "UNKNOWN/", '^skeptic \\(unit\\)', 'ci'),
+ ('K35', R, "say(rc === 0 ? `rows:", "say(true ? `rows:", '^skeptic S6', 'ci'),
+ ('K36', L, "stdout: '{out}/watchlist-check.{curName}.txt'", "stdout: '{out}/watchlist-check.{cur}.txt'", '^skeptic', 'ci'),
+ ('K37', R, "const recDir = flags['--out'] || data.gateDir;", "const recDir = data.gateDir;", '^skeptic S6', 'ci'),
+ ('K38', R, "catch (e) { throw new UsageError(`plan ${planTyped}: cannot read its prediction rows", "catch (e) { throw e; } if (0) { throw new UsageError(`plan ${planTyped}: cannot read its prediction rows", '^skeptic S2 S5', 'ci'),
+ ('K39', R, "if (kind === 'file' && !st.isFile()) return", "if (false) return", '^skeptic S2 S5', 'ci'),
+ ('K40', R, "    let ok = fs.statSync(vals.watch).isFile();", "    let ok = true;", '^skeptic S2 S5', 'ci'),
+ ('M13b', L, "if (low.startsWith('tools/titan/results/')) return", "if (false) return", '^a per-wave tool', 'ci'),
+ ('M26b', R, "if (kind === 'dir' && !st.isDirectory()) return", "if (false) return", '^refusals happen before', 'ci'),
+ ('M28b', R, "if (!fs.existsSync(vals.watch)) throw new UsageError(`watchlist ${vals.watch} not found", "if (false) throw new UsageError(`watchlist ${vals.watch} not found", '^refusals happen before', 'ci'),
+]
+only = sys.argv[2:]
+sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
+for mid, f, old, new, pat, shape in MUT:
+    if only and mid not in only: continue
+    p = T + f; src = W + '/tools/titan/' + f
+    s = open(p).read()
+    assert s.count(old) == 1, f'{mid}: anchor count {s.count(old)}'
+    open(p, 'w').write(s.replace(old, new))
+    try:
+        r = subprocess.run(['node', '--test', '--test-name-pattern', pat, T + 'readout.test.mjs'], cwd=M, env=LOCAL if shape == 'local' else CI, capture_output=True, text=True)
+        out = r.stdout
+        cnt = {k: re.search(rf'^# {k} (\d+)', out, re.M).group(1) for k in ['tests', 'pass', 'fail', 'skipped']}
+        failed = re.findall(r'^not ok \d+ - (.*)$', out, re.M)
+    finally:
+        shutil.copyfile(src, p)
+    print(json.dumps({'id': mid, 'file': f, 'target': pat, 'env': shape, 'fail': cnt['fail'], 'pass': cnt['pass'], 'skipped': cnt['skipped'], 'failed': failed, 'restored': sha(p) == sha(src)}), flush=True)

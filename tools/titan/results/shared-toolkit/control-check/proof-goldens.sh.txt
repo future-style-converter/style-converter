@@ -1,0 +1,41 @@
+#!/bin/bash
+# control-check golden proofs (bash). Run from W with TITAN_RUNS_ROOT set.
+set -u
+T=$(mktemp -d)
+echo "# control-check golden proofs — $(date '+%Y-%m-%d %H:%M %Z'), HEAD $(GIT_OPTIONAL_LOCKS=0 git rev-parse --short HEAD), TITAN_RUNS_ROOT=<campaign tree>/tools/titan/runs"
+echo "# sha256 control-check.mjs $(shasum -a 256 tools/titan/control-check.mjs | cut -d' ' -f1)"
+echo "# sha256 control-check-lib.mjs $(shasum -a 256 tools/titan/control-check-lib.mjs | cut -d' ' -f1)"
+echo
+echo '## G1  node tools/titan/control-check.mjs wave55-open wave55-final --wave 55 --json $T/u.json > $T/u.txt 2>&1'
+nice -n 19 node tools/titan/control-check.mjs wave55-open wave55-final --wave 55 --json $T/u.json > $T/u.txt 2>&1; echo "exit $?"
+cmp $T/u.txt tools/titan/results/wave55-gate/final/control-final-union.txt && echo "cmp txt  vs wave55-gate/final/control-final-union.txt : IDENTICAL ($(wc -c < $T/u.txt | tr -d ' ') bytes)"
+cmp $T/u.json tools/titan/results/wave55-gate/final/control-final-union.json && echo "cmp json vs wave55-gate/final/control-final-union.json: IDENTICAL ($(wc -c < $T/u.json | tr -d ' ') bytes)"
+echo
+for p in "1 wave54-final wave55-open" "2 wave55-open wave55-final"; do set -- $p
+  echo "## C$1  node tools/titan/control-check.mjs $2 $3 --no-plan --json \$T/c$1.json"
+  nice -n 19 node tools/titan/control-check.mjs $2 $3 --no-plan --json $T/c$1.json > $T/c$1.txt 2>&1; rc=$?; echo "exit $rc"
+  want=$(grep "^## $1\. " tools/titan/fixtures/control-check/wave56/control-check.calibration.txt | sed -E 's/.*exit ([0-9])$/\1/')
+  [ "$rc" = "$want" ] && echo "exit code equals the calibration header's (exit $want)"
+  grep -E '^(--no-plan:|total |wire:)' $T/c$1.txt > $T/p$1.txt
+  if [ "$1" = 2 ]; then python3 -c "import json;d=json.load(open('$T/c$1.json'));print(f\"leaks listed: {len(d['leaks'])} captures; {len(d['wireLeaks'])} wire\")" >> $T/p$1.txt; fi
+  awk -v s="## $1. " 'index($0,s)==1{f=1;next} f&&$0==""{f=0} f' tools/titan/fixtures/control-check/wave56/control-check.calibration.txt > $T/w$1.txt
+  diff $T/p$1.txt $T/w$1.txt && echo "projection calibration-quoted-lines vs vendored calibration §$1: EQUAL ($(wc -l < $T/w$1.txt | tr -d ' ') quoted lines)"
+  echo
+done
+echo '## O   node tools/titan/control-check.mjs wave54-final wave55-open --wave 54 --json $T/o.json'
+nice -n 19 node tools/titan/control-check.mjs wave54-final wave55-open --wave 54 --json $T/o.json > $T/o.txt 2>&1; echo "exit $?"
+sed -E '/^total /s/, [0-9]+ may-move, [0-9]+ ring-fenced\)$/)/' $T/o.txt | cmp - tools/titan/results/wave55-gate/control-open.txt && echo "projection v1-keys (txt) vs wave55-gate/control-open.txt: IDENTICAL"
+python3 -c "
+import json
+d=json.load(open('$T/o.json'))
+for k in ('missingCarriers','mayMove','ringFenced'): d.pop(k)
+for t in d['totals'].values(): t.pop('mayMove'); t.pop('ringFenced')
+for row in d['sections'].values():
+  for pf in row.values(): pf.pop('mayMove',None); pf.pop('ringFenced',None)
+s=json.dumps(d,indent=1,ensure_ascii=False)
+print('projection v1-keys (json) vs wave55-gate/control-open.json:', 'IDENTICAL' if s==open('tools/titan/results/wave55-gate/control-open.json').read() else 'DIFFERENT')"
+echo
+echo '## R3  node tools/titan/control-check.mjs wave55-open wave55-final --no-plan --lane L6-android-paint-order'
+nice -n 19 node tools/titan/control-check.mjs wave55-open wave55-final --no-plan --lane L6-android-paint-order >/dev/null 2>$T/r3.txt; echo "exit $?"
+grep -qF -- "--no-plan with --lane: exit 2 — $(cat $T/r3.txt)" tools/titan/fixtures/control-check/wave56/control-check.calibration.txt && echo "stderr equals the vendored calibration §3 line-2 refusal text: IDENTICAL"
+rm -rf "$T"

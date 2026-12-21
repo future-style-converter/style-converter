@@ -1,0 +1,16 @@
+{
+  "about": "Wave 55's per-wave values for tools/titan/plan/plan-prose.py, lifted verbatim from tools/titan/results/wave55-plan/plan-prose.py (git blob 999b19fed2eeb3239dcc0edb2e5bb0cf6e0d32ad): lines 83, 110, 306, 340, 291, 443/450/452 and 483-491.",
+  "runOfRecord": "wave54-final",
+  "cellsFile": "cells-wave54-final.json",
+  "openRunLabel": "wave55-open (= wave54-final)",
+  "armAgainst": "wave55-final",
+  "readerChangesLabel": "the wave-55 copies of the two gate readers",
+  "probeNoteKeys": ["onWave54Final", "teeth"],
+  "landingRules": [
+    {"before": "L4:*", "after": "L3:*", "why": "C10: SeamReachabilityTest lines land L4 → L3 → L5"},
+    {"before": "L3:*", "after": "L5:*", "why": "C10: SeamReachabilityTest lines land L4 → L3 → L5"},
+    {"before": "L1:NB-ios", "after": "L5:U3-ios", "why": "seam 6 is re-anchored by content after L1's seam 1"},
+    {"before": "L5:U2o-ios", "after": "L5:D", "why": "C7: the SUFFIX NOTE lands after U2o"},
+    {"before": "L5:U2o-android", "after": "L5:D", "why": "C7: the SUFFIX NOTE lands after U2o"}
+  ]
+}

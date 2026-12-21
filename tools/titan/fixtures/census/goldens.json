@@ -1,0 +1,54 @@
+{
+  "runs": [
+    "wave54-final",
+    "wave55-final"
+  ],
+  "commits": [],
+  "redSquare": {
+    "frozen": {
+      "path": "tools/titan/red-square-census.mjs",
+      "gitBlob": "1aa6646ea051737e2bb3d6298e334830781e800d",
+      "copiedBeside": ["tools/titan/safe-name.mjs"]
+    },
+    "records": [
+      {
+        "run": "wave54-final",
+        "record": "tools/titan/results/wave54-gate/final/red-square-census.txt",
+        "sha256": "138ba082ed45be1e81fec135cbb0863847fc0ccbdb8589a0609bf4153d635220",
+        "bytes": 338
+      },
+      {
+        "run": "wave55-final",
+        "record": "tools/titan/results/wave55-gate/final/red-square-census.txt",
+        "sha256": "1bc2bf1943255a58f5f8d5b02434a04c86eee697a9832b10142d1d9f48eaee34",
+        "bytes": 338
+      }
+    ]
+  },
+  "frameInk": {
+    "frozen": {
+      "path": "tools/titan/results/wave52-gate/frame-ink-census.mjs",
+      "gitBlob": "3385ad1ad801618cbadb3086ff5f2236d945fa2d",
+      "copiedBeside": ["tools/titan/score-gate.mjs"],
+      "refsBase": "tools/wpt/refs/9b5435e55e0b54a6cd09c1c563861eb3c999cef1"
+    },
+    "localRun": "wave55-final",
+    "localRefsRev": "white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin"
+  },
+  "docAudit": {
+    "frozen": {
+      "path": "tools/titan/results/wave55-plan/briefs-audit.cells.mjs",
+      "gitBlob": "026f2954b5aeb182a09fe50c0fb60dbcd410e3f5",
+      "copiedBeside": ["tools/titan/score-gate.mjs"]
+    },
+    "table": "tools/titan/fixtures/census/wave55.brief-cells.json",
+    "slice": "tools/titan/fixtures/census/wave54-final.brief-cells-slice.json",
+    "record": {
+      "path": "tools/titan/results/wave55-plan/briefs-audit.cells.out.txt",
+      "sha256": "5f0916814d7d0a18278bd30ad12033e3db5c1e31fb945777b7167a906aa2c0f0",
+      "bytes": 23449,
+      "projectedRows": 141
+    },
+    "projection": "wave54-final-rows: keep the lines whose third field (fields split on runs of spaces) is the slice's run id (the OK/FAIL rows that name it); drop the rows of the three runs not on this machine, the blank line and the summary line"
+  }
+}

@@ -1,0 +1,104 @@
+# skeptic repros re-run after the fixes — 2026-12-18T12:38Z, bash; the skeptic's commands; last stderr line, exit code, and whether the out dir exists
+== S1 --tree-root /nonexistent/tree
+  REFUSED — tree root /nonexistent/tree (from --tree-root /nonexistent/tree) is not a directory
+exit 2; o exists: no
+== S1 TITAN_TREE_ROOT=/nonexistent/tree
+  REFUSED — tree root /nonexistent/tree (from $TITAN_TREE_ROOT) is not a directory
+exit 2
+== S1 --refs /nonexistent
+  REFUSED — --refs /nonexistent: /nonexistent is not a directory (tree root $W, from this tree)
+exit 2
+== S1 no tree root at all (W has no tools/wpt/refs)
+  REFUSED — no refs tree: $W/tools/wpt/refs is not a directory (tree root from this tree); pass --tree-root <a tree with tools/wpt/refs> or --refs <dir>
+exit 2; o exists: no
+== S1 control: the real tree root still works
+2 cells → 1 sheet(s) in o
+exit 0
+cmp vs record: IDENTICAL
+== S2
+  REFUSED — --refs myrefs: $CAMP/myrefs is not a directory (tree root $CAMP, from $TITAN_TREE_ROOT); $T/myrefs exists — a relative --refs resolves against the tree root, pass it as an absolute path
+exit 2
+== S2 control: an absolute --refs to the same dir
+1 cells → 1 sheet(s) in o
+exit 0
+columns: re-frozen ref | p | c
+gained-01 row 1: css/css-a/t.html [web] 0.1 → 0.2 MISSING 
+== S3 missingSections
+  REFUSED — missingSections[0] in s3.json is not a {test, platform} cell: not an object
+exit 2
+== S3 odd
+  REFUSED — odd[0] in s3.json is not a {test, platform} cell: platform "desktop" is not one of web, ios, android
+exit 2
+== S4 null score
+  REFUSED — score record null.json is not a JSON object
+exit 2
+== S4 nul
+  REFUSED — nul[0] in s4.json is not a {test, platform} cell: not an object
+exit 2
+== S4 notest
+  REFUSED — notest[0] in s4.json is not a {test, platform} cell: no string "test"
+exit 2
+== S4 oneseg
+  REFUSED — oneseg[0] in s4.json is not a {test, platform} cell: test "solo.html" is not <dir>/<section>/<name>
+exit 2
+== S4 outDir is a file
+  REFUSED — outDir afile exists and is not a directory
+exit 2
+o4 exists: no
+== S4 zero-byte capture
+  REFUSED — cannot decode picture $T/r/c/sections/css-a/screenshots/wpt__css-a__t.png: Input file contains unsupported image format
+exit 2; o4z exists: no
+== S6
+  REFUSED — empty run argument (an unset shell variable?)
+exit 2; o6 exists: no
+== S7 broken manifest
+  REFUSED — cannot parse manifest $T/r/c/sections/css-a/manifest.json: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+exit 2; o7 exists: no
+== S7 a capture prints under the runs root it was looked for (--runs-root r)
+1 cells → 1 sheet(s) in o7b
+exit 0
+columns: re-frozen ref | p | c
+gained-01 row 1: css/css-a/t.html [web] 0.1 → 0.2 MISSING ref (no browserRef.path for this test in the c or p manifest) MISSING r/p/sections/css-a/screenshots/wpt__css-a__t.png MISSING r/c/sections/css-a/screenshots/wpt__css-a__t.png
+
+# verify round — verify.md N1, N2, N5 repro (script below) BEFORE the fix gave: N1 ENOTDIR exit 1 + 16-line stack; list a/b exit 1 + stack + empty oslash/; list ../esc exit 0 with esc-01.png/esc-index.txt beside out/; N2 exit 0 'MISSING myrefs/css-a/t.png' though ./myrefs/css-a/t.png exists; N5 'MISSING r/p//sections/…'. AFTER the fix:
+--N1 ENOTDIR outDir afile/sub
+exit 2 stderr-lines        1
+REFUSED — could not finish: Error: ENOTDIR: not a directory, mkdir '$T/afile/sub' (exit 2; TITAN_DEBUG=1 prints the stack)
+--N1 list a/b
+exit 2 stderr-lines        2
+usage: review-sheets.mjs <score.json> <list> <prevRun> <curRun> <outDir> [rowsPerSheet] [--runs-root <dir>] [--tree-root <dir>] [--refs <dir>]
+  REFUSED — list name "a/b" is not a plain file name (letters, digits, _ and -): it names the files written in oslash
+--N1 list ../esc
+usage: review-sheets.mjs <score.json> <list> <prevRun> <curRun> <outDir> [rowsPerSheet] [--runs-root <dir>] [--tree-root <dir>] [--refs <dir>]
+  REFUSED — list name "../esc" is not a plain file name (letters, digits, _ and -): it names the files written in out
+exit 2
+--N2 relative --refs under both roots
+usage: review-sheets.mjs <score.json> <list> <prevRun> <curRun> <outDir> [rowsPerSheet] [--runs-root <dir>] [--tree-root <dir>] [--refs <dir>]
+  REFUSED — --refs myrefs: resolves to $T/tree/myrefs (tree root $T/tree, from $TITAN_TREE_ROOT); $T/myrefs exists too — a relative --refs resolves against the tree root, pass it as an absolute path
+exit 2
+--N5 trailing slash
+1 cells → 1 sheet(s) in o5
+exit 0
+columns: re-frozen ref | p/ | c/
+gained-01 row 1: css/css-a/t.html [web] 0.1 → 0.2 MISSING r/p/sections/css-a/screenshots/wpt__css-a__t.png
+# script:
+#!/bin/bash
+# repro of verify.md N1, N2, N5 (and N4 label) against the lane's CLI; scratch under mktemp
+W=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit
+T=$(mktemp -d); cd "$T"
+ln -s "$W/node_modules" node_modules
+cat > mk.mjs <<'EOM'
+import sharp from 'sharp';
+import fs from 'node:fs';
+const b = await sharp({create:{width:40,height:40,channels:4,background:'#2040c0'}}).png().toBuffer();
+for (const f of ['r/p/sections/css-a/screenshots/wpt__css-a__t.png','r/c/sections/css-a/screenshots/wpt__css-a__t.png','refs/css-a/t.png','myrefs/css-a/t.png']) { fs.mkdirSync(f.replace(/\/[^/]*$/,''),{recursive:true}); fs.writeFileSync(f,b); }
+fs.writeFileSync('s.json', JSON.stringify({gained:[{test:'css/css-a/t.html',platform:'web',prev:0.1,cur:0.2}], 'a/b':[{test:'css/css-a/t.html',platform:'web'}], '../esc':[{test:'css/css-a/t.html',platform:'web'}]}));
+EOM
+node mk.mjs; rm mk.mjs; echo hi > afile; mkdir -p tree/myrefs sub
+R() { node "$W/tools/titan/review-sheets.mjs" "$@"; }
+echo "--N1 ENOTDIR outDir afile/sub"; R s.json gained p c afile/sub --runs-root r --refs "$T/refs" 2>err; echo "exit $? stderr-lines $(wc -l <err)"; head -2 err
+echo "--N1 list a/b"; R s.json a/b p c oslash --runs-root r --refs "$T/refs" 2>err; echo "exit $? stderr-lines $(wc -l <err)"; head -2 err; ls -d oslash 2>/dev/null && echo "oslash/ left behind: $(ls oslash | wc -l) files"
+echo "--N1 list ../esc"; (cd sub && R ../s.json ../esc p c out --runs-root ../r --refs "$T/refs" 2>&1; echo "exit $?"); ls sub
+echo "--N2 relative --refs under both roots"; TITAN_TREE_ROOT="$T/tree" R s.json gained p c o2 --runs-root r --refs myrefs 2>&1 | tail -2; echo "exit ${PIPESTATUS[0]}"; cat o2/gained-index.txt 2>/dev/null
+echo "--N5 trailing slash"; rm r/p/sections/css-a/screenshots/*.png; R s.json gained p/ c/ o5 --runs-root r --refs "$T/refs"; echo "exit $?"; cat o5/gained-index.txt
+rm -rf "$T"

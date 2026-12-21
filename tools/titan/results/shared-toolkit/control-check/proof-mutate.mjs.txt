@@ -1,0 +1,44 @@
+// Mutation harness for control-check: mutates COPIES in a mktemp mirror, never W.
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import crypto from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+const W = process.argv[2];
+const m = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-mut-'));
+const copy = (rel) => { fs.mkdirSync(path.dirname(path.join(m, rel)), { recursive: true }); fs.copyFileSync(path.join(W, rel), path.join(m, rel)); };
+for (const rel of ['tools/titan/gate-common.mjs', 'tools/titan/gate-testkit.mjs', 'tools/titan/score-gate.mjs',
+  'tools/titan/control-check.mjs', 'tools/titan/control-check-lib.mjs', 'tools/titan/control-check.test.mjs',
+  'tools/titan/fixtures/control-check/goldens.json', 'tools/titan/fixtures/control-check/wave56/control-check.mjs.txt',
+  'tools/titan/fixtures/control-check/wave56/control-check.calibration.txt',
+  'tools/titan/results/wave55-gate/control-check.mjs', 'tools/titan/results/wave55-gate/final/control-final-union.txt',
+  'tools/titan/results/wave55-gate/final/control-final-union.json', 'tools/titan/results/wave55-gate/control-open.txt',
+  'tools/titan/results/wave55-gate/control-open.json', 'tools/titan/results/wave55-plan/expectations.json',
+  'tools/titan/results/wave54-plan/expectations.json']) copy(rel);
+fs.symlinkSync(path.join(W, 'node_modules'), path.join(m, 'node_modules'));
+const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const M = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+const runTests = () => {
+  const r = spawnSync(process.execPath, ['--test', path.join(m, 'tools/titan/control-check.test.mjs')], { encoding: 'utf8', env: process.env });
+  const fails = [...r.stdout.matchAll(/^not ok (\d+) - /gm)].map((x) => Number(x[1]));
+  const total = (r.stdout.match(/^# tests (\d+)/m) || [])[1];
+  return { fails, total };
+};
+const base = runTests();
+console.log(`baseline: tests ${base.total}, failing [${base.fails}]`);
+let allOk = base.fails.length === 0;
+for (const mu of M) {
+  const f = path.join(m, mu.file);
+  const before = sha(f);
+  const pristine = fs.readFileSync(f, 'utf8');
+  const n = pristine.split(mu.from).length - 1;
+  if (n !== 1) { console.log(`#${mu.test} SETUP ERROR: "${mu.from}" occurs ${n}x in ${mu.file}`); allOk = false; continue; }
+  fs.writeFileSync(f, pristine.replace(mu.from, mu.to));
+  const r = runTests();
+  fs.writeFileSync(f, pristine);
+  const after = sha(f);
+  const ok = r.fails.includes(mu.test) && before === after;
+  if (!ok) allOk = false;
+  console.log(`#${mu.test} ${ok ? 'FAILED as required' : 'DID NOT FAIL'} — ${mu.file}: ${mu.desc} — failing tests [${r.fails}] — sha256 before ${before.slice(0, 12)} after restore ${after.slice(0, 12)}`);
+}
+const end = runTests();
+console.log(`after all restores: failing [${end.fails}]`);
+console.log(allOk && end.fails.length === 0 ? 'ALL MUTATIONS CAUGHT' : 'MUTATION RUN NOT CLEAN');
+fs.rmSync(m, { recursive: true, force: true });

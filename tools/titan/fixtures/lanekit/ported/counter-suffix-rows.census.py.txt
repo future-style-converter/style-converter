@@ -1,0 +1,159 @@
+# tools/titan/fixtures/lanekit/ported/counter-suffix-rows.census.py.txt — the wave-55 lane-L5 counter-suffix-rows census,
+# re-written on the tools/titan/lanekit package. Stored as .txt (a vendored code-like fixture); Python runs it as it is:
+#     <python> -B counter-suffix-rows.census.py.txt <run> [--runs-root <dir>]
+# It finds the package from its own location (fixtures/lanekit/ported -> tools/titan) unless TITAN_DIR names
+# another tools/titan (the mutation harness points it at a mirror).
+#
+# Provenance: tools/titan/results/wave55-plan/counter-suffix-rows.census.py, blob 45d5f3ff2ff6b3b973df9e360ff84ef37b50a464.
+# What changed: the run lookup (lanekit.runs.run_dir, i.e. gate_common: path, --runs-root, this tree's runs, then
+# $TITAN_RUNS_ROOT — instead of ROOT four folders up), the per-test IR walk (iter_docs / count_docs), the declaration
+# readers (lanekit.wire: first_data — the original prop() read the FIRST declaration; the synthetic differential
+# pins it — and inherited), the cells (lanekit.runs.cells: the scorer idiom, pinned to score-gate loadRun by a parity
+# test, instead of the hand-ported cells_of; keep='last', as cells_of assigned per key), the one top-level catch-all
+# (lanekit.main.run) and the argument check (lanekit.main.parse: the run is required). Every line of lane logic and the print format are the original's, verbatim, so the output is
+# the committed record tools/titan/results/wave55-plan/counter-suffix-rows.census.txt on wave54-final, byte for byte.
+import collections
+import json
+import os
+import sys
+import unicodedata
+
+_TITAN = os.environ.get('TITAN_DIR') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
+sys.path.insert(0, _TITAN)
+# Loading the kit is the one step outside lanekit.main.run (run is part of the kit): a kit that is absent or fails to
+# load (no geometry/geomlib beside it, a wrong TITAN_DIR) stops the census from judging — one line on stderr, exit 2.
+try:
+    from lanekit import runs, wire  # noqa: E402
+    from lanekit.main import run, parse  # noqa: E402
+except Exception as _e:  # noqa: BLE001  (the catch-all of the load step, by design)
+    print('REFUSED — could not load the lane kit from %s: %s: %s' % (_TITAN, _e.__class__.__name__, str(_e).split('\n')[0]),
+          file=sys.stderr)
+    sys.exit(2)
+
+USAGE = 'usage: counter-suffix-rows.census.py <run> [--runs-root <dir>]'
+LIST_TAGS = {'ol', 'ul', 'menu', 'dir'}
+# css-counter-styles-3 predefined styles whose `suffix` is "、" (U+3001) with no trailing space (§6.1 / §6.2 / §6.4 /
+# §7.1). Every other predefined suffix ends in U+0020 (". ", ", ", "/ ", " ").
+IDEOGRAPHIC_COMMA_STYLES = {'cjk-decimal', 'hiragana', 'hiragana-iroha', 'katakana', 'katakana-iroha',
+                            'cjk-earthly-branch', 'cjk-heavenly-stem', 'japanese-informal', 'japanese-formal',
+                            'simp-chinese-informal', 'simp-chinese-formal', 'trad-chinese-informal',
+                            'trad-chinese-formal', 'cjk-ideographic'}
+prop = wire.first_data          # the original's prop(): FIRST declaration of a type
+
+
+def first_strong(s):
+    """UAX #9 P2: the bidi class of the first L / R / AL character, or None (P3 then gives level 0, LTR)."""
+    for ch in s:
+        b = unicodedata.bidirectional(ch)
+        if b in ('L', 'R', 'AL'):
+            return b
+    return None
+
+
+def position_of(li, byid):
+    """css-lists-3 §3.5 list-style-position, inherited; the `ListStyle` shorthand counts when it says inside."""
+    for c in wire.ancestors(li, byid):
+        v = prop(c, 'ListStylePosition')
+        if v is not None:
+            return 'inside' if 'INSIDE' in json.dumps(v).upper() else 'outside'
+        s = prop(c, 'ListStyle')
+        if s is not None and 'inside' in json.dumps(s).lower():
+            return 'inside'
+    return 'outside'
+
+
+def by_doc(rows, idx=1):
+    out = collections.OrderedDict()
+    for r in rows:
+        out.setdefault((r[0], r[idx]), []).append(r)
+    return out
+
+
+def main(argv):
+    pos, flags = parse(argv, ('--runs-root',), 1, USAGE)
+    RUN = pos[0]
+    rdir = runs.run_dir(RUN, runs_root=flags.get('--runs-root'))
+    all_cells = runs.cells(rdir, keep='last')   # the original's cells_of assigned per key: the LAST key of a stem won
+    markers, comma, rtl_items, tnum, unbaked_comma = [], [], [], [], []
+    docs_cells = {}
+    for sec, stem, d in runs.iter_docs(rdir):
+        comps = d['components']
+        byid = {c['id']: c for c in comps}
+        for c in comps:
+            meta = c.get('meta') or {}
+            parent = wire.parent_of(c, byid)
+            ptag = ((parent or {}).get('meta') or {}).get('sourceTag', '').lower()
+            direction = wire.inherited(c, byid, 'Direction')
+            is_rtl = isinstance(direction, str) and direction.upper() == 'RTL'
+            # (D) every <li> under an inherited RTL direction.
+            if meta.get('sourceTag', '').lower() == 'li' and is_rtl:
+                rtl_items.append((sec, stem, c['id'], ptag, prop(c, 'Position'), meta.get('markerText')))
+            # (U3) declared FontVariantNumeric on a component whose own text holds a digit.
+            fvn = prop(c, 'FontVariantNumeric')
+            if fvn is not None:
+                tnum.append((sec, stem, c['id'], json.dumps(fvn), repr(c.get('text')),
+                             any(ch.isdigit() for ch in (c.get('text') or ''))))
+            # Markers the natives paint: an in-flow <li> child of a list container (the renderer's marker branch).
+            if meta.get('sourceTag', '').lower() != 'li' or ptag not in LIST_TAGS:
+                continue
+            lst = wire.inherited(c, byid, 'ListStyleType')
+            lst = lst if isinstance(lst, str) else None
+            if (lst or '').lower() == 'none':
+                continue
+            p = position_of(c, byid)
+            mt = meta.get('markerText')
+            if mt is None:
+                if (lst or '').lower() in IDEOGRAPHIC_COMMA_STYLES:
+                    unbaked_comma.append((sec, stem, c['id'], lst, p))
+                continue
+            fs = first_strong(mt)
+            markers.append((sec, stem, c['id'], mt, fs, 'rtl' if is_rtl else 'ltr', p, lst))
+            if mt.endswith('、'):
+                comma.append((sec, stem, c['id'], mt, p, lst))
+        docs_cells[stem] = all_cells.get(stem, {})
+
+    def cellline(stem):
+        c = docs_cells.get(stem, {})
+        return ' '.join(f'{p} {runs.cell_text(c[p])}' for p in ('web', 'ios', 'android') if p in c) or '(unscored)'
+
+    print(f'counter-suffix-rows census over {RUN}: {runs.count_docs(rdir)} per-test IR documents')
+    print(f'\n(A) baked list-item markers (meta.markerText on an <li> under ol/ul/menu/dir, list-style-type not none): {len(markers)}'
+          f' in {len(by_doc(markers))} documents')
+    cls = collections.Counter((m[4], m[5]) for m in markers)
+    print('    by (first strong bidi class, item direction): ' + ', '.join(f'{k[0] or "none"}/{k[1]} {v}' for k, v in sorted(cls.items(), key=str)))
+    print('\n(U1-ios) markers whose iOS first-strong base direction disagrees with the item direction (css-lists-3 §3.1.1):')
+    u1 = [m for m in markers if (m[4] in ('R', 'AL') and m[5] == 'ltr') or (m[5] == 'rtl')]
+    for (sec, stem), rows in by_doc(u1).items():
+        print(f'    {sec}/{stem}: ' + ', '.join(f'{r[2].rsplit("-", 1)[0]} {r[3]!r} ({r[4]}, {r[5]}, {r[6]})' for r in rows))
+        print(f'        cells: {cellline(stem)}')
+    print(f'    total: {len(u1)} markers in {len(by_doc(u1))} documents')
+    print('\n(U2) markers ending in U+3001 IDEOGRAPHIC COMMA (suffix without trailing space), by list-style-position:')
+    print('    ' + ', '.join(f'{k} {v}' for k, v in sorted(collections.Counter(c[4] for c in comma).items())))
+    for (sec, stem), rows in by_doc(comma).items():
+        pc = collections.Counter(r[4] for r in rows)
+        print(f'    {sec}/{stem}: {len(rows)} markers ({", ".join(f"{k} {v}" for k, v in sorted(pc.items()))}; '
+              f'type {sorted({r[5] for r in rows})}; e.g. {rows[0][3]!r})')
+        print(f'        cells: {cellline(stem)}')
+    print(f'    total: {len(comma)} markers in {len(by_doc(comma))} documents')
+    print(f'\n(U2-table) <li> under a U+3001-suffix list-style-type WITHOUT a baked marker (the native tables would paint "." — '
+          f'ListMarkerText.swift:45-49 / StyleListApplier.getMarker): {len(unbaked_comma)}')
+    for r in unbaked_comma:
+        print(f'    {r[0]}/{r[1]} {r[2]} {r[3]} {r[4]}')
+    print(f'\n(U3-ios) components DECLARING FontVariantNumeric: {len(tnum)} in {len(by_doc(tnum))} documents')
+    for r in tnum:
+        print(f'    {r[0]}/{r[1]} {r[2]} {r[3]} text={r[4]} digit={r[5]}')
+    for (sec, stem) in by_doc(tnum):
+        print(f'    cells {sec}/{stem}: {cellline(stem)}')
+    qd = [m for m in markers if any(ch in '0123456789' for ch in m[3])]
+    print(f'\n(Q, queued) baked markers holding an ASCII digit (UA ::marker tabular-nums reach on both natives): {len(qd)} in '
+          f'{len(by_doc(qd))} documents: ' + ', '.join(f'{sec}/{stem.split("__", 2)[-1]}' for (sec, stem) in by_doc(qd)))
+    print(f'\n(D) <li> under an inherited direction: rtl: {len(rtl_items)} in {len(by_doc(rtl_items))} documents')
+    for (sec, stem), rows in by_doc(rtl_items).items():
+        print(f'    {sec}/{stem}: {len(rows)} <li> (parent tags {sorted({r[3] for r in rows})}; Position {sorted({str(r[4]) for r in rows})}; '
+              f'markerText {sorted({str(r[5]) for r in rows})})')
+    return 0
+
+
+if __name__ == '__main__':
+    # The one catch-all (lanekit.main.run): a refusal or any error nobody planned for is exit 2, one line on stderr.
+    sys.exit(run(main, sys.argv[1:]))

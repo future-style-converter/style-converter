@@ -1,0 +1,9 @@
+frame-ink census — run wave55-final vs refs white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin
+  scored cells compared 4096 (skipped: no file / width mismatch 0)
+  clean-frame                4022
+  overrun-right              0
+  overrun-left               1
+  overrun-top                45
+  mixed                      0
+  frame-colour(all-sides)    28
+    overrun-left  android  L1 R0 T0  P 0.9981  css/filter-effects/backdrop-filter-clip-rect-2.html

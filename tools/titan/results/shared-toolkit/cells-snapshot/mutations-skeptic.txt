@@ -1,0 +1,59 @@
+# skeptic round 2026-12-18, COPY mode (mutate-copy.mjs.txt; W never written)
+## new tests, CI-like env (TITAN_RUNS_ROOT/TITAN_TREE_ROOT unset)
+FAILED-AS-REQUIRED | cells.test.mjs :: terms: the cell KEY | cell-rows.mjs: "const k = key.toLowerCase();" -> "const k = key;" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: css/ stripping per format | cell-rows.mjs: "k.replace('css/', '')" -> "k.replaceAll('css/', '')" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: css/ stripping per format | cell-rows.mjs: "const name = test.startsWith('css/') ? test.slice(4) : test;" -> "const name = test.replace('css/', '');" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: css/ stripping per format | cell-rows.mjs: "${test.startsWith('css/') ? test.slice(4) : test}  [" -> "${test.replace('css/', '')}  [" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: splitKey: | cell-rows.mjs: "const cut = key.lastIndexOf('|');" -> "const cut = key.indexOf('|');" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: refusals (skeptic) | cells.mjs: "  rejectUnknownFlags(argv, VALUE_FLAGS);\n" -> "" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: refusals (skeptic) | cells.mjs: "if (bad !== null) throw" -> "if (false) throw" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: refusals (skeptic) | cells.mjs: "for (const [k, f] of Object.entries(outs)) if (f) checkWritable(f, `--${k}`);" -> "" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: slow pipe reader | cells.mjs: "if (isMain(import.meta.url)) process.exitCode = runMain(main, process.argv.slice(2), USAGE);" -> "if (isMain(import.meta.url)) process.exit(runMain(main, process.argv.slice(2), USAGE));" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: buildSnapshot: |Δ| exactly 0.005 | corpus-snapshot.mjs: "Math.abs(c.delta) < 0.005)" -> "Math.abs(c.delta) <= 0.005)" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: buildSnapshot: |Δ| exactly 0.005 | corpus-snapshot.mjs: "v.label !== 'FAITHFUL'" -> "v.label === 'DEGENERATE'" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: refusal ORDER: the BASE half | corpus-snapshot.mjs: "if (sc.prev !== a.base || sc.cur !== a.run) throw" -> "if (sc.cur !== a.run) throw" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: args (skeptic) | corpus-snapshot.mjs: "if (typeof a[k] !== 'string' || !a[k]) throw" -> "if (typeof a[k] !== 'string') throw" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: args (skeptic) | corpus-snapshot.mjs: "if (pos.length !== 3) throw" -> "if (pos.length < 3) throw" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: args (skeptic) | corpus-snapshot.mjs: "  rejectUnknownFlags(argv);\n" -> "" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: malformed inputs (skeptic) | corpus-snapshot.mjs: "note: () => readText(notePath, notePath)," -> "note: () => fs.readFileSync(notePath, 'utf8')," | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: malformed inputs (skeptic) | corpus-snapshot.mjs: "note: () => readText(notePath, notePath)," -> "note: readText(notePath, notePath)," | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: malformed inputs (skeptic) | corpus-snapshot.mjs: "if (!isObj(r) || !Array.isArray(r.withdrawnPredictions)) throw" -> "if (!isObj(r)) throw" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: malformed inputs (skeptic) | corpus-snapshot.mjs: "if (!isObj(review)) throw" -> "if (false) throw" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: malformed inputs (skeptic) | corpus-snapshot.mjs: "if (!isObj(v) || typeof v.label !== 'string') throw" -> "if (false) throw" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: malformed inputs (skeptic) | corpus-snapshot.mjs: "if (!Array.isArray(sc[k])) throw" -> "if (false) throw" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: malformed inputs (skeptic) | corpus-snapshot.mjs: "if (!isObj(exp)) throw" -> "if (false) throw" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: malformed inputs (skeptic) | corpus-snapshot.mjs: "try { fs.writeFileSync(outPath, JSON.stringify(snap, null, 2) + '\\n'); } catch (e) { throw new UsageError(`cannot write ${outPath}: ${e.code || e.message}`); }" -> "fs.writeFileSync(outPath, JSON.stringify(snap, null, 2) + '\\n');" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: --args-root: defaults to the cwd | corpus-snapshot.mjs: "const root = takeFlag(argv, '--args-root') || '.';" -> "const root = takeFlag(argv, '--args-root') || path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: --args-root: defaults to the cwd | corpus-snapshot.mjs: "const inRoot = (p) => path.resolve(root, p);" -> "const inRoot = (p) => path.resolve(p);" | tests-run 1 skipped 0
+## slow-pipe mutation repeated 3x (CI-like)
+FAILED-AS-REQUIRED | cells.test.mjs :: slow pipe reader | cells.mjs: "if (isMain(import.meta.url)) process.exitCode = runMain(main, process.argv.slice(2), USAGE);" -> "if (isMain(import.meta.url)) process.exit(runMain(main, process.argv.slice(2), USAGE));" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: slow pipe reader | cells.mjs: "if (isMain(import.meta.url)) process.exitCode = runMain(main, process.argv.slice(2), USAGE);" -> "if (isMain(import.meta.url)) process.exit(runMain(main, process.argv.slice(2), USAGE));" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: slow pipe reader | cells.mjs: "if (isMain(import.meta.url)) process.exitCode = runMain(main, process.argv.slice(2), USAGE);" -> "if (isMain(import.meta.url)) process.exit(runMain(main, process.argv.slice(2), USAGE));" | tests-run 1 skipped 0
+## pre-existing tests re-run on the changed code, local env (mutations-rerun.input.json.txt)
+FAILED-AS-REQUIRED | cells.test.mjs :: usage: launched | cells.mjs: "if (isMain(import.meta.url))" -> "if (process.argv[1] === new URL(import.meta.url).pathname)" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: terms: | cell-rows.mjs: ".map((alt) => alt.trim().toLowerCase()" -> ".map((alt) => alt.trim()" | tests-run 2 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: lookup: one line | cell-rows.mjs: ".padEnd(78)" -> ".padEnd(76)" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: dump --json: watch-line | cell-rows.mjs: "const name = test.startsWith('css/') ? test.slice(4) : test;" -> "const name = test;" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: dump --tsv/--summary: sorted | cell-rows.mjs: "cell.ssim.toFixed(4)" -> "String(cell.ssim)" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: refusals: | cells.mjs: "if (!outs.json && !outs.tsv && !outs.summary) throw" -> "if (false) throw" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: DIFFERENTIAL lookup | cell-rows.mjs: "return '—';" -> "return '-';" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: DIFFERENTIAL dump --json | cell-rows.mjs: ".join(' · ')" -> ".join(' / ')" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: DIFFERENTIAL dump --tsv | cell-rows.mjs: "(tests listed ${s.testsListed})" -> "(tests ${s.testsListed})" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: vendored wave-56 files | fixtures/cells/wave56/cells.mjs.txt: "The planning evidence table" -> "The planning evidence tables" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: forward use: no wave literal | cells.mjs: "export const USAGE = \"usage:" -> "const W = 'wave55-final'; export const USAGE = \"usage:" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: local golden: lookup | cell-rows.mjs: "return [...keys].sort().map(" -> "return [...keys].sort().reverse().map(" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: local golden: dump <run> --json | cell-rows.mjs: "JSON.stringify({ run: runId, totals, cells }, null, 0)" -> "JSON.stringify({ run: runId, cells, totals }, null, 0)" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | cells.test.mjs :: local golden: dump <run> --tsv | cell-rows.mjs: "[${v.join(', ')}]" -> "[${v.join(',')}]" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: usage: launched | corpus-snapshot.mjs: "if (isMain(import.meta.url))" -> "if (process.argv[1] === new URL(import.meta.url).pathname)" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: golden (CI): corpus-v6-21 | corpus-snapshot.mjs: "_note: note.trim()," -> "_note: note," | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: golden (CI): corpus-v6-20 | corpus-snapshot.mjs: "installedBuilds: builds," -> "installedBuilds: builds.slice(0, 1)," | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: refusal NOT THE 0.005 | corpus-snapshot.mjs: "Math.abs(c.delta) < 0.005" -> "Math.abs(c.delta) < 0.0005" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: refusal ORDER | corpus-snapshot.mjs: "the snapshot needs" -> "the snapshot wants" | tests-run 2 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: refusal NO CELL REVIEW | corpus-snapshot.mjs: "if (review === undefined) throw" -> "if (review === null) throw" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: refusal NO INSTALLED BUILD | corpus-snapshot.mjs: "if (!builds.length) throw" -> "if (builds.length < 0) throw" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: parseBuildHashes: | corpus-snapshot.mjs: ".filter((b) => b.startsWith(`${run} `))" -> ".filter((b) => b.includes(run))" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: args: every provenance | corpus-snapshot.mjs: "if (!isIsoDate(a.date)) throw" -> "if (false) throw" | tests-run 1 skipped 0
+SURVIVED | corpus-snapshot.test.mjs :: forward use: a synthetic wave 97 | corpus-snapshot.mjs: "const root = takeFlag(argv, '--args-root') || '.';" -> "const root = '.';" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: forward use: a synthetic wave 97 | corpus-snapshot.mjs: "const watchlist = path.join(path.dirname(a.exp), 'watchlist.txt');" -> "const watchlist = 'tools/titan/results/watchlist.txt';" | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: DIFFERENTIAL: the frozen | corpus-snapshot.mjs: "(gitignored)`," -> "(git-ignored)`," | tests-run 1 skipped 0
+FAILED-AS-REQUIRED | corpus-snapshot.test.mjs :: forward use: no wave literal | corpus-snapshot.mjs: "export const USAGE = 'usage:" -> "const W = 'wave55-final'; export const USAGE = 'usage:" | tests-run 1 skipped 0

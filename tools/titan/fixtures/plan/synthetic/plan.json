@@ -1,0 +1,12 @@
+{
+ "about": "A synthetic plan for wave 97 (a wave that does not exist): two lanes, two sections, the DEFAULT tools table (no `tools` key). plan.test.mjs runs it end to end through --exp and breaks it once per plan check.",
+ "runOfRecord": "synth-final",
+ "base": "synth-open",
+ "sharedRoot": "/nonexistent/synthetic-shared-root",
+ "interpreter": "python3 -B",
+ "planDir": "tools/titan/results/wave97-plan",
+ "gateDir": "tools/titan/results/wave97-gate",
+ "laneTreePrefix": "wave97-",
+ "sectionOrder": ["sec-a", "sec-b"],
+ "modules": {"lanes": "lanes.txt", "expectations": "expectations.txt", "decisions": "decisions.txt"}
+}

@@ -1,0 +1,25 @@
+# closing-step mutation runner: mirror copy, one mutant at a time, restore + sha verify
+import hashlib, os, subprocess, sys
+M = sys.argv[1]; T = os.path.join(M, 'tools', 'titan')
+def sha(p): return hashlib.sha256(open(p,'rb').read()).hexdigest()
+MUT = [
+ ('V10', 'readout-run.mjs', "if (countedExit('score', sc) !== 0) {", "if (sc === 2) {", 'probe \\(CI\\): a step that does not judge'),
+ ('V16', 'readout-run.mjs', "const note = (step, rc) => { if (countedExit(step, rc) === 2) unjudged", "const note = (step, rc) => { if (rc === 2) unjudged", 'probe \\(CI\\): a step that does not judge'),
+ ('V9', 'readout-run.mjs', "countedExit('geometry', ge), unjudged)", "ge === 2 ? 1 : countedExit('geometry', ge), unjudged)", 'probe \\(CI\\): a step that does not judge'),
+ ('F1', 'readout.test.mjs', "'--code-paths', path.join(P97, 'code-paths.txt'), ", "", 'probe fixture'),
+]
+env = dict(os.environ); env.pop('TITAN_RUNS_ROOT', None); env.pop('TITAN_TREE_ROOT', None)
+for mid, f, old, new, pat in MUT:
+    p = os.path.join(T, f); before = sha(p); s = open(p).read()
+    assert s.count(old) == 1, (mid, 'anchor count', s.count(old))
+    open(p, 'w').write(s.replace(old, new))
+    e = dict(env)
+    if mid.startswith('F'): e['TITAN_PYTHON'] = '/opt/homebrew/bin/python3.12'
+    else: e['TITAN_PYTHON'] = '/nonexistent'
+    r = subprocess.run(['nice','-n','19','node','--test','--test-name-pattern', pat, os.path.join(T, 'readout.test.mjs')], cwd=M, env=e, capture_output=True, text=True)
+    fails = [l for l in r.stdout.splitlines() if l.startswith('# fail')]
+    passes = [l for l in r.stdout.splitlines() if l.startswith('# pass')]
+    open(p, 'w').write(s); after = sha(p)
+    assert after == before, (mid, 'restore')
+    verdict = 'KILLED' if r.returncode != 0 else 'SURVIVED'
+    print(f'{mid} {f}: {old!r} -> {new!r} :: {verdict} ({fails[0] if fails else "?"}, {passes[0] if passes else "?"}) restored sha {after[:16]}')

@@ -1,0 +1,428 @@
+{
+ "key": "lane-script-pattern",
+ "family": "lane-script-pattern",
+ "purposePlain": "Each wave lane gets a small set of throwaway planning scripts. A census reads every per-test IR document of a gate run and lists the components, documents and scored cells a proposed runtime change can reach. A geometry probe reads the frozen ref plus the web/ios/android PNGs of a few tests and prints one line per (key, platform) ending in \"→ GEOMETRY OK\" or \"→ GEOMETRY WRONG (why)\"; the ref (or web) row has to print OK or the script exits 1, and the wave's geometry-gate runs these probes from expectations.json. A replay or fakes script builds predicted or deliberately wrong PNGs out of a platform's own pixels, a replay-score scores them with the gate's composed metric (inject-wpt-block diffWebVsRef), and a look script prints colour runs. Around these, wave 55 added a self-check layer (probes-selfcheck, probes-teeth r1-r5, stage1-mutations, fix-r*.py) that runs every probe on fakes and replays to show each gating key can fail and can pass.",
+ "versions": [
+  {
+   "path": "tools/titan/results/wave53-plan/geometry_common.py",
+   "lines": 89,
+   "tracked": true,
+   "changeFromPrevious": "The only shared library that exists today: REFS constant (L15-16, refs sha 9b5435… hard-coded), DIRS, paths(run,section,test), load, dark, orange, bands, bbox, near. Imported by 23 of 42 lane .py files via sys.path.insert('../wave53-plan')."
+  },
+  {
+   "path": "wave55-plan/cbb-android.census.mjs",
+   "lines": 246,
+   "tracked": true,
+   "changeFromPrevious": "New in wave 55. Imports score-gate.mjs loadRun/resolveRunDir. Re-implements the wire helpers (first/last/pxOf/pctOf/sizeOf), the IR doc walk (L101-112) and tree() (L120-128). Sections A/B/C are lane logic."
+  },
+  {
+   "path": "wave55-plan/cbb-android.geometry.py",
+   "lines": 160,
+   "tracked": true,
+   "changeFromPrevious": "Supplementary probe. grow/core/xor_px are byte-identical copies of the functions in wave55-plan/compose-wpt-content-box-cb.geometry.py; cls/runs are near-copies of cbb-android.look.py."
+  },
+  {
+   "path": "wave55-plan/cbb-android.replay.py / .replay-score.mjs / .fakes.py / .look.py",
+   "lines": 186,
+   "tracked": true,
+   "changeFromPrevious": "55 + 24 + 55 + 52 lines. Hard-code wave54-probe and wave54-final capture paths plus the refs sha path. replay.py and fakes.py write PNGs into cbb-android-replay/ next to themselves."
+  },
+  {
+   "path": "wave55-plan/counter-suffix-rows.census.py",
+   "lines": 185,
+   "tracked": true,
+   "changeFromPrevious": "A Python census, unlike the .mjs ones. cells_of() (L39-53) is a hand port of score-gate isScored/isPass that reads manifest.json directly: the only Python re-implementation of the scorer cells among the 75 scripts."
+  },
+  {
+   "path": "wave55-plan/counter-suffix-rows.geometry.py",
+   "lines": 618,
+   "tracked": true,
+   "changeFromPrevious": "Grew through plan-skeptic rounds 1-4, fix-r1 and stage 1 (header L1-85). Its own blobs/strokes/inkmask/xor_shift/ink_sum/inkarr/moved/zones_equal/emit. Takes base as a POSITIONAL argument, has a replay:<tag> pseudo-run, and TWIN_RUN_DEFAULT='wave55-pre' (L97)."
+  },
+  {
+   "path": "wave55-plan/counter-suffix-rows.replay.py / .replay-score.mjs",
+   "lines": 158,
+   "tracked": true,
+   "changeFromPrevious": "replay.py builds 10 tags plus arms under counter-suffix-rows-replay/ and shells out to the geometry probe for each tag. A second script, regen.replay-regraft.py, later rewrites the 10 ios PNGs (+91 px each)."
+  },
+  {
+   "path": "wave55-plan/positioned-parent-slot.census.mjs",
+   "lines": 250,
+   "tracked": true,
+   "changeFromPrevious": "Imports loadRun. Its own prop/kw/dp/posOf (L35-57) and the same IR doc walk (L125-136). cellOf (L112-122) scans every cell per lookup. Optional --json writes to a given path."
+  },
+  {
+   "path": "wave55-plan/positioned-parent-slot.geometry.py",
+   "lines": 544,
+   "tracked": true,
+   "changeFromPrevious": "Own box/profile/xcorr/rowprofile/corr0/abox/comps4/ring/verdict. Base is positional (default wave54-final). Also --replay ARM and --ink-run (default 'wave55-pre', L75)."
+  },
+  {
+   "path": "wave55-plan/positioned-parent-slot.replay.py / .replay-score.mjs",
+   "lines": 162,
+   "tracked": true,
+   "changeFromPrevious": "Writes positioned-parent-slot-replay/*.png beside itself. replay-score also recomputes the coverage and colour vetoes."
+  },
+  {
+   "path": "wave54-plan/compose-wpt-content-box-cb.geometry.py -> wave55-plan copy",
+   "lines": 122,
+   "tracked": true,
+   "changeFromPrevious": "46 -> 122 lines, 116 changed diff lines: wave 55 forked the wave-54 probe to add mass, then mask, then core reasons. The wave-54 copy stays as a frozen record."
+  },
+  {
+   "path": "wave54-plan/flex-zero-gap-rules.geometry.py -> wave55-plan copy",
+   "lines": 121,
+   "tracked": true,
+   "changeFromPrevious": "118 -> 121 lines, 69 changed lines (re-fork to add the horizontal extent read)."
+  },
+  {
+   "path": "wave53-plan/rtl-marker-bake.{census.mjs,replay.py,replay-score.mjs} -> wave54-plan copies",
+   "lines": 220,
+   "tracked": true,
+   "changeFromPrevious": "Re-forked per wave: census 62 -> 136 lines (148 changed), replay 50 -> 56 (92 changed), replay-score 25 -> 28 (35 changed)."
+  },
+  {
+   "path": "wave55-plan/probes-selfcheck.py",
+   "lines": 376,
+   "tracked": true,
+   "changeFromPrevious": "Orchestrator with hard-coded per-lane sections §L1-§L7, §C4, §T, §T3-§T5 and §R. Runs geometry-gate.py --self-test, every probe's fakes/replays/arms, probes-teeth.run_all and fix-r6.zones.py --check."
+  },
+  {
+   "path": "wave55-plan/probes-teeth.py + -r2/-r3/-r4/-r5",
+   "lines": 1118,
+   "tracked": true,
+   "changeFromPrevious": "498 + 263 + 114 + 152 + 91 lines. Rounds are appended as separate modules, each loaded by importlib. make_run (L383-408) builds a symlink fake run under scratch, and gate() runs the real geometry-gate.py."
+  },
+  {
+   "path": "wave55-plan/stage1-mutations.py",
+   "lines": 152,
+   "tracked": true,
+   "changeFromPrevious": "Third fake-run builder (fake_run L24-41). Writes symlink trees into tools/titan/runs/s1mut-* inside the tree, based on wave55-pre."
+  },
+  {
+   "path": "wave55-plan/fix-r4.*.py, fix-r6.*.py",
+   "lines": 624,
+   "tracked": true,
+   "changeFromPrevious": "One-off proofs. fix-r4.expectations-diff.py and fix-r6.expectations-diff.py differ only in labels plus a 4-line 'appends only' exit check. fix-r4.teeth-r4-equiv and fix-r6.teeth-r5-equiv do the same job for different rounds. The fix-r6.zones.py residual derivation is 181 lines."
+  }
+ ],
+ "canonicalSource": "No single file is canonical. The pattern is a convention, so the library should be built from the best copy of each part:\n(1) Run/IR/cells loading: start from positioned-parent-slot.census.mjs L110-136. It uses score-gate.mjs loadRun (the gate's own isScored/isPass) and accepts both array and object component shapes. Give it a keyed Map instead of the linear cellOf scan. Drop counter-suffix-rows.census.py's hand-ported cells_of.\n(2) Pixel primitives: start from wave53-plan/geometry_common.py (already shared by 23 probes) and add the numpy primitives from counter-suffix-rows.geometry.py (inkarr, moved, xor_shift/ink_sum, zones_equal) and from cbb-android.geometry.py / compose-wpt-content-box-cb (grow, core, xor_px, which are already verbatim duplicates).\n(3) Verdict/self-check: start from counter-suffix-rows.geometry.py emit() L529-533, which prints the exact OK/WRONG line and sets the self-check flag. Generalise it so the self-check label can be set per key (ref vs web, as positioned-parent-slot.geometry.py verdict(selfcheck=...) L163-167 does).\n(4) Fake runs: start from probes-teeth.py make_run L383-408. It writes outside the repo and returns the run id relative to the real runs dir. stage1-mutations.fake_run writes inside tools/titan/runs and should not be the model.\n(5) Scoring: start from positioned-parent-slot.replay-score.mjs score() L22-27 (ssim plus the coverage and colour vetoes).",
+ "cli": "No single canonical CLI. Observed conventions, all verified from source:\n- census: `node <lane>.census.mjs [run-id]` (default wave54-final; positioned-parent-slot also takes `--json <out>`). `python3 <lane>.census.py [run-id]`. All write to stdout only. Exit 0.\n- geometry: `/opt/homebrew/bin/python3.12 -B <lane>.geometry.py <run> ...`. The base-run form is inconsistent:\n  - positional base: counter-suffix-rows (`<run> [base] [--twin-run R]`, plus pseudo-run `replay:<tag>`) and positioned-parent-slot (`<run> [<base>=wave54-final] [--replay U1|U1U2|PLAIN|U2] [--ink-run R|none]`);\n  - `--base <base>` flag: hyphen-ios-linebox, ua-heading-margin and android-paint-order (per wave55-plan/expectations.json cmd strings);\n  - no base: cbb-android (`[run] [--png label=file ...]`).\n  Exit 1 iff a self-check row (ref, or web for [W] keys) is not OK, else 0. Missing PNGs print `MISSING`.\n- replay: `python3 <lane>.replay.py` with no args. Writes `<lane>-replay/` beside the script. counter-suffix-rows prints the probe verdict lines.\n- replay-score: `node <lane>.replay-score.mjs` with no args. Prints ssim per row.\n- fakes/look: no args, `/opt/homebrew/bin/python3.12`.\n- probes-selfcheck: `python3.12 -B probes-selfcheck.py --scratch <abs> --wt <throwaway worktree> [--exp <expectations.json>] [--out <file>] [--teeth-lanes L..]`. Exit 1 on any key that never fails, any teeth violation or any residual-check failure.\n- stage1-mutations: no args. Exit 1 on any unexpected verdict.\n- No env vars are read by any of these scripts.",
+ "inputs": [
+  {
+   "what": "per-test IR documents of a gate run",
+   "pathPattern": "tools/titan/runs/<run>/sections/<sec>/per-test-ir/wpt__<sec>__<test>.json",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "section manifests (cells), via score-gate.mjs loadRun or read directly",
+   "pathPattern": "tools/titan/runs/<run>/sections/<sec>/manifest.json",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "composed captures",
+   "pathPattern": "tools/titan/runs/<run>/sections/<sec>/{screenshots,ios-screenshots,android-screenshots}/wpt__<sec>__<flat>.png",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "frozen refs (hard-coded sha + variant)",
+   "pathPattern": "tools/wpt/refs/9b5435e55e0b54a6cd09c1c563861eb3c999cef1/white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin/<sec>/<flat>.png",
+   "tracked": true,
+   "waveSpecific": false
+  },
+  {
+   "what": "lane replay/fake PNGs (committed)",
+   "pathPattern": "tools/titan/results/wave55-plan/<lane>-replay/**.png",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "previous wave's expectations (cbb census L176)",
+   "pathPattern": "tools/titan/results/wave54-plan/expectations.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "non-WPT fixtures (cbb census section C)",
+   "pathPattern": "fixtures/**/*.json (excluding wpt/)",
+   "tracked": true,
+   "waveSpecific": false
+  },
+  {
+   "what": "generated expectations, read by the self-check layer",
+   "pathPattern": "tools/titan/results/wave55-plan/expectations.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "runs absent locally that some scripts need",
+   "pathPattern": "tools/titan/runs/{wave54-probe,wave54-open,wave55-pre}",
+   "tracked": false,
+   "waveSpecific": true
+  }
+ ],
+ "outputs": [
+  "stdout records committed beside the script: <lane>.census.out.txt / counter-suffix-rows.census.txt / positioned-parent-slot.census.json (--json)",
+  "geometry verdict records: <lane>.geometry*.out.txt / .txt",
+  "replay PNG folders: <lane>-replay/** (written beside the script by replay.py / fakes.py)",
+  "replay-score records. The naming is inconsistent: cbb-android.replay.out.txt and positioned-parent-slot.replay.out.txt actually hold replay-SCORE output",
+  "probes-selfcheck.txt (atomic write beside the script) plus scratch fake runs and gate JSONs",
+  "stage1-mutations.out.txt plus tools/titan/runs/s1mut-* symlink trees (inside the tree)"
+ ],
+ "hardcodedWaveSpecifics": [
+  {
+   "location": "every census/geometry: cbb census L30, cbb geometry L143, csr census L28, csr geometry L100, pps census L30, pps geometry L79-80",
+   "what": "default run 'wave54-final' (28 of 75 lane scripts hard-code wave54-final)",
+   "proposedParameter": "required positional <run>; default taken from a per-wave lanekit.json {defaultRun}"
+  },
+  {
+   "location": "geometry_common.py L15-16; cbb replay.py L20; cbb replay-score L11; csr replay-score L15; pps replay-score L17; probes-teeth L41 (25 lane scripts in total)",
+   "what": "refs root tools/wpt/refs/9b5435…/white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin",
+   "proposedParameter": "--refs-root, defaulting to one constant in the lib (or read from the run manifest's wpt-ref)"
+  },
+  {
+   "location": "cbb replay.py L22, cbb replay-score L15, cbb look.py L41",
+   "what": "wave54-probe run id (the U1 device picture)",
+   "proposedParameter": "--probe-run"
+  },
+  {
+   "location": "csr geometry L97 TWIN_RUN_DEFAULT; pps geometry L75 INK_RUN_DEFAULT; stage1-mutations L17 BASE",
+   "what": "'wave55-pre' stage-1 decided device run",
+   "proposedParameter": "--twin-run / --ink-run from lanekit.json {twinRun}"
+  },
+  {
+   "location": "pps geometry L80, csr replay.py L34, pps replay.py L31, csr replay-score L16, probes-teeth L40 W54",
+   "what": "base run wave54-final baked into replay builders and fake-run trees",
+   "proposedParameter": "--base <run> (one flag spelling for every probe)"
+  },
+  {
+   "location": "cbb census L176-177",
+   "what": "wave54-plan/expectations.json probeDecisions 'CBB-android' cross-check",
+   "proposedParameter": "--expect-carriers <json path>#<pointer>"
+  },
+  {
+   "location": "cbb census L33",
+   "what": "ROOT_CB {w:358} canvas width",
+   "proposedParameter": "lib constant CANVAS_W from the harness viewport"
+  },
+  {
+   "location": "sys.path.insert(..,'wave53-plan') in 12+ scripts",
+   "what": "library location hard-coded to a wave-53 folder",
+   "proposedParameter": "import from tools/titan/lanekit (keep wave53-plan/geometry_common.py as a re-export shim)"
+  },
+  {
+   "location": "wave55-plan/expectations.json interpreter + probes-selfcheck L58 PY; stage1-mutations L16",
+   "what": "/opt/homebrew/bin/python3.12 -B pinned interpreter path",
+   "proposedParameter": "lanekit.json {interpreter}"
+  },
+  {
+   "location": "probes-selfcheck.py §L1-§L7 (~L130-260), P55/P54/P53 constants L60",
+   "what": "lane ids, script names, arms, tag lists and per-lane fixed/fake mappings",
+   "proposedParameter": "per-wave selfcheck.json listing {lane, script, invocations:[{argv, kind: fixed|fake|map}]}"
+  },
+  {
+   "location": "replay.py files (coordinates, tags) and geometry ROW/ZONES/CELLS tables",
+   "what": "pixel geometry of specific tests",
+   "proposedParameter": "stays lane data: it is the lane logic itself"
+  }
+ ],
+ "genericCore": "Measured on the three lanes I read end to end (scratch classifier /private/tmp/claude-501/s/101664060237/scratchpad/map/measure.py, a regex plus function-name heuristic, so treat the split as approximate):\n- cbb-android: 592 lines in 6 scripts, 413 code. About 175 boilerplate (42% of code), 224 lane logic.\n- counter-suffix-rows: 961 lines in 4 scripts, 656 code. 205 boilerplate (31%), 430 logic.\n- positioned-parent-slot: 956 lines in 4 scripts, 656 code. 187 boilerplate (29%), 449 logic.\n- All three: 2509 lines. Header prose 348, inline comments 202 (22% of lines together), blank 234. Of 1725 code lines: 567 boilerplate (33%), 55 report prints (3%), 1103 lane logic (64%).\n- The 567 boilerplate lines break down as: pixel primitives 229, wire readers (prop/kw/dp/pxOf/last) 51, run/IR/cells loading 62, PNG/path/ref plumbing 84, verdict/self-check 46, imports/ROOT/HERE 62, argv 19, report helpers 14.\n\nCorpus-wide (all 75 lane scripts in wave53/54/55-plan; 9016 lines, 6387 code):\n- 1222 code lines (19%) are an exact stripped copy of a line in another lane script. This is a lower bound: paraphrased copies are not counted.\n- 25 scripts hard-code the refs sha, 28 hard-code wave54-final, 21 re-walk per-test-ir, 13 import loadRun, 13 import diffWebVsRef.\n- 23 of 42 .py files import geometry_common through the wave53-plan sys.path hack.\n- `ref_failed=False ... sys.exit(1 if ref_failed else 0)` appears in 17-19 files. `def verdict` or `def core` appears in 11.\n\nSelf-check layer: 2270 lines (selfcheck 376, teeth r1-r5 1118, stage1 152, fix-r*.py 624). It holds three separate fake-run builders (probes-teeth.make_run, stage1-mutations.fake_run, the selfcheck §C4 inline copy), two near-identical expectations-diff scripts, and two equivalence-proof scripts.\n\nWhat becomes generic:\n- run resolver and IR doc iterator yielding (sec, stem, key, comps), with stem<->key mapping;\n- cells via loadRun, with a keyed map;\n- wire readers and tree/inherited;\n- capture/ref paths with a replay override;\n- PNG decode to numpy;\n- pixel primitives: bbox, bands, blobs, runs, colour classes, masks, XOR / grow / core, shift-XOR, zones_equal, profile / xcorr;\n- the Probe scaffold: argparse, emit, self-check labels, MISSING, exit code;\n- replay helpers (graft / move / blank / fill) writing to an explicit --out;\n- decoded-pixel compare;\n- the scoring wrapper with vetoes;\n- one fake-run builder;\n- a teeth-case runner with pre-registered verdicts.\n\nEstimated effect: about 190 boilerplate code lines per lane drop to roughly 25-40 lines of imports and calls, a cut of about 30% of each lane's code. The lane logic stays: census predicates, probe rules and tables, replay coordinates.",
+ "goldenRecords": [
+  {
+   "recordPath": "tools/titan/results/wave55-plan/cbb-android.census.out.txt",
+   "producedByCommand": "node tools/titan/results/wave55-plan/cbb-android.census.mjs wave54-final",
+   "inputsNeeded": "runs/wave54-final (IR + manifests), wave54-plan/expectations.json, fixtures/",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: re-ran to scratch, byte-identical (cmp)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/positioned-parent-slot.census.out.txt",
+   "producedByCommand": "node tools/titan/results/wave55-plan/positioned-parent-slot.census.mjs wave54-final",
+   "inputsNeeded": "runs/wave54-final",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/positioned-parent-slot.census.json",
+   "producedByCommand": "node …/positioned-parent-slot.census.mjs wave54-final --json <out>",
+   "inputsNeeded": "runs/wave54-final",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: --json written to scratch, byte-identical"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/counter-suffix-rows.census.txt",
+   "producedByCommand": "python3 tools/titan/results/wave55-plan/counter-suffix-rows.census.py wave54-final",
+   "inputsNeeded": "runs/wave54-final",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical (python3 -B, 3.9.6)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/counter-suffix-rows.replay-score.out.txt",
+   "producedByCommand": "node tools/titan/results/wave55-plan/counter-suffix-rows.replay-score.mjs",
+   "inputsNeeded": "runs/wave54-final, refs, committed counter-suffix-rows-replay/arms/*.png",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/positioned-parent-slot.replay.out.txt",
+   "producedByCommand": "node tools/titan/results/wave55-plan/positioned-parent-slot.replay-score.mjs",
+   "inputsNeeded": "runs/wave54-final, refs, positioned-parent-slot-replay/*.png",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "no: one value drifted (anchor-position-multicol-nested-001 ios 0.9704 now vs 0.9703 recorded); every other value is identical. Scorer/SSIM drift since recording (INFERRED cause)."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/positioned-parent-slot-replay/*.png (10)",
+   "producedByCommand": "python3.12 -B …/positioned-parent-slot.replay.py",
+   "inputsNeeded": "runs/wave54-final android captures",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes for pixels: run in a scratch mirror (symlinked runs/refs), 10/10 decoded-pixel identical. Bytes differ in 9/10 (PIL 12.2 encoder), so goldens must compare decoded pixels."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/counter-suffix-rows-replay/**/*.png (68 generated of 71 tracked; 3 are look-*.png)",
+   "producedByCommand": "python3.12 -B …/counter-suffix-rows.replay.py, THEN …/regen.replay-regraft.py",
+   "inputsNeeded": "runs/wave54-final",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "partly: replay.py alone in a scratch mirror gives 58/68 pixel-identical. The 10 */counter-suffix.ios.png differ by exactly 91 px, which is the regraft step (committed ok-all ios sha 13acc9b9… = regen.replay-regraft.out.txt 'post'). The two-step chain was not re-run end to end."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/cbb-android-replay/fake-{centered,unclipped,double}.png",
+   "producedByCommand": "python3.12 …/cbb-android.fakes.py",
+   "inputsNeeded": "committed cbb-android-replay/android-clip-3.png",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: pixel-identical 3/3 in a scratch mirror"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/cbb-android-replay/android-clip-3.png and cbb-android.replay.out.txt",
+   "producedByCommand": "python3.12 …/cbb-android.replay.py; node …/cbb-android.replay-score.mjs",
+   "inputsNeeded": "runs/wave54-probe (absent), runs/wave54-final, refs",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "not tried (wave54-probe not local)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/cbb-android.look.out.txt",
+   "producedByCommand": "python3.12 …/cbb-android.look.py",
+   "inputsNeeded": "runs/wave54-final, runs/wave54-probe",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "partly: the 8 wave54-final lines are identical; the 2 wave54-probe lines print MISSING locally"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/cbb-android.geometry.out.txt",
+   "producedByCommand": "python3.12 -B …/cbb-android.geometry.py wave54-final --png replay-U1U2=… F3-…= F4-…= F6-…=",
+   "inputsNeeded": "runs/wave54-final + replay PNGs",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "no: the record predates plan-skeptic rounds 1-3 (prints `corner 252` as a scalar; the current script prints a 4-list plus xor/core/failInk), so the current script cannot reproduce it"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/counter-suffix-rows.geometry.wave54-final.out.txt",
+   "producedByCommand": "python3.12 -B …/counter-suffix-rows.geometry.py wave54-final wave54-final",
+   "inputsNeeded": "runs/wave54-final",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "no: same verdicts, but summaries and [K] zones differ (record is from before round 2 and fix-r1)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/positioned-parent-slot.geometry.wave54-final.txt",
+   "producedByCommand": "python3.12 -B …/positioned-parent-slot.geometry.py wave54-final wave54-final",
+   "inputsNeeded": "runs/wave54-final",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "no: 74 diff lines (record is from before round 2: no profile/rows/mass columns). --ink-run none gives the same output as the default locally."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/counter-suffix-rows.geometry.replays.txt",
+   "producedByCommand": "python3.12 -B …/counter-suffix-rows.replay.py (stdout)",
+   "inputsNeeded": "runs/wave54-final",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "no: 350 diff lines; the current probe gives 54 WRONG vs 46 recorded. Without the regraft and wave55-pre, ok-all [T] ios reads ink 20 -> WRONG."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/probes-selfcheck.txt",
+   "producedByCommand": "python3.12 -B …/probes-selfcheck.py --scratch <abs> --wt <throwaway worktree>",
+   "inputsNeeded": "runs/wave54-final, wave54-probe, wave54-open, a throwaway worktree, geometry-gate.py, verifier sweep folders",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "not tried (inputs absent; it runs the gate and needs a worktree)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/stage1-mutations.out.txt",
+   "producedByCommand": "python3.12 -B …/stage1-mutations.py",
+   "inputsNeeded": "runs/wave55-pre (absent); writes tools/titan/runs/s1mut-*",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "not tried (input absent and it writes into the tree)"
+  }
+ ],
+ "callersAndPointers": [
+  "tools/titan/results/wave55-plan/expectations.json lanes.*.geometryProbes[].cmd: 13 probe commands, including cross-wave paths wave54-plan/hyphenate-character, ua-heading-face, rtl-marker-bake, web-out-of-flow-hyphen-box and wave53-plan/lists-bakes. These are run by wave55-plan/geometry-gate.py L157-168 (cmd.split() with <run>/<base> substitution).",
+  "tools/titan/results/wave54-plan/expectations.json: 14 geometry probe cmd paths, run by wave54-plan/geometry-gate.py",
+  "wave53-plan/geometry_common.py: imported via sys.path by 23 lane .py files plus wave54-plan/geometry-gate.py, wave55-plan/residual-read.py, plan-build.py, regen.l5-proof.py and wave53-soft-hyphen/{reverify-geometry.sh, skeptic-geometry-anchor.py, hunk patches}",
+  "wave55-plan/probes-selfcheck.py: hard-codes the paths of hyphen-ios-linebox, compose-wpt-content-box-cb, cbb-android, positioned-parent-slot, ua-heading-margin, counter-suffix-rows, android-paint-order and flex-zero-gap-rules probes, the cbb-android-replay and counter-suffix-rows-replay folders, wave54-plan/rtl-marker-bake.geometry.py and wave53-plan/lists-bakes.geometry.py (§C4); imports probes-teeth.py via importlib",
+  "wave55-plan/probes-teeth*.py, fix-r4.teeth-r4-equiv.py, fix-r6.teeth-r5-equiv.py, fix-r6.residual-on-r5.py, fix-r6.zones.py: importlib-load sibling modules by filename",
+  "wave55-plan/counter-suffix-rows.replay.py L115: shells out to counter-suffix-rows.geometry.py",
+  "tools/titan/extract-fixture.mjs:1965 (comment citing wave53-plan/nested-list-extractor.census.mjs)",
+  "tools/titan/bidi-bake.test.mjs:763-764, 942, 1046; extract-fixture-implied-close.test.mjs:12; extract-fixture-br-line-context.test.mjs:4: comments citing wave53/54-plan docs, not script imports (INFERRED from grep only)",
+  "tools/titan/results/wave54-S1/fix/replay-selftest.py (references plan-folder paths; INFERRED, grep hit only)",
+  ".claude/skills/wave/SKILL.md:272-276 (wave55-plan/probes-teeth.py, probes-selfcheck.py, probes-selfcheck.txt), :315 (wave55-plan/positioned-parent-slot.geometry.py)",
+  "docs/BACKLOG.md:381 (probes-selfcheck.txt), :462 and :3359 (wave55-plan/flex-zero-gap-rules.geometry.py), :756 and :2886 (hyphenate-character.geometry.py), :767-769 and :5127 (probes-selfcheck.py §C4, probes-teeth.py make_run), :1818 (web-root-separator.geometry.py), :1852 (composed-canvas.census.mjs), :2556 (lists-bakes.geometry.py), :4659 (*.geometry.py convention), :4816 (ua-heading-face.geometry.py)",
+  "docs/STATUS.md:3113 (wave55-plan/probes-selfcheck.txt)",
+  "many per-lane notes under tools/titan/results/wave5{3,4,5}-<lane>/_note.md and skeptic.md cite lane scripts by path (frozen records; no shim needed if the scripts stay in place)",
+  ".github/: no references found"
+ ],
+ "existingProofsAndTests": [
+  "The self-check row convention inside every geometry probe: the ref (or web) row must print OK, else exit 1. Examples: cbb-android.geometry L158-160, counter-suffix-rows.geometry L529-533 and L618, positioned-parent-slot.geometry L163-167 and L544.",
+  "replay-score calibration rows: real wave54-final captures must reproduce the cells.mjs values (counter-suffix-rows.replay-score.mjs header L5-7, positioned-parent-slot.replay-score.mjs L4-6, cbb-android.replay-score.mjs L3-5). This is a manual check: nothing asserts it.",
+  "probes-selfcheck.py + probes-teeth*.py + plan-skeptic-round-{3,4,5} sweeps: the standing rejection set (a fake must FAIL, a fixed picture must PASS). It runs through the real geometry-gate.py and is recorded in probes-selfcheck.txt.",
+  "stage1-mutations.py: re-pinned probes shown to fail on device-picture fakes (stage1-mutations.out.txt)",
+  "fix-r4/fix-r6 *-equiv.py: the teeth modules rebuild the verifier's fakes pixel-identically",
+  "There are no unit tests (vitest or pytest) for geometry_common.py or for any lane helper. Only the frozen .out.txt records exist.",
+  "Defect found: probes-selfcheck.py L218 `_px = ImageChops.difference(a.convert('RGBA'), b.convert('RGBA')).getbbox() is None` is blind to RGB differences between opaque images. Pillow's getbbox defaults to alpha_only, and the alpha difference is all 0. I verified it on PIL 12.2.0: a 1-px black-on-white change reports 'identical'. So the selfcheck line 'fresh fakes … pixel-identical' (§L6, android-paint-order-fakes) proves nothing. My own first replay comparison used the same idiom and wrongly reported the counter-suffix-rows replays as 68/68 identical; a numpy compare gives 58/68."
+ ],
+ "proposedSharedForm": {
+  "path": "tools/titan/lanekit/ (Python package: runs.py, wire.py, pixels.py, probe.py, replay.py, fakerun.py, teeth.py) + tools/titan/lanekit.mjs (JS: runs/IR iterator, wire readers, cells via score-gate loadRun, score() over diffWebVsRef + vetoes)",
+  "cli": "Lane scripts stay per wave at tools/titan/results/waveNN-plan/<lane>.<kind>.{py,mjs} and become thin.\n- Geometry: `<interp> <lane>.geometry.py <run> [--base <run>] [--replay-dir <dir>|--png label=file ...] [--twin-run <run>] [--refs-root <dir>]`. Base is always the --base flag. The positional-base forms are kept only as an old-CLI shim for frozen expectations.json cmd strings.\n- Output line contract unchanged: `<key> <label> <facts> → GEOMETRY OK|GEOMETRY WRONG (<why>)`; MISSING lines; exit 1 iff a self-check row fails.\n- Census: `node <lane>.census.mjs <run> [--json out]` / `python3 <lane>.census.py <run>`, stdout only.\n- Replay/fakes: `<lane>.replay.py --base <run> --out <dir>`. They never write beside the script by default and print a manifest of written files with decoded-pixel sha256.\n- Self-check: `python3 -m lanekit.selfcheck --wave-config waveNN-plan/selfcheck.json --scratch <abs>` replaces the hard-coded §L sections.",
+  "librarySplit": "Python lanekit:\n- runs: run_dir(run), iter_docs(run) -> (sec, stem, key, comps), stem_of(key) / key_of(stem), cells(run) through `node lanekit.mjs cells` or a port tested for parity with score-gate.\n- wire: prop / last / first / has / kw / dp / px_of / pct_of / pos_of, tree(comps), inherited().\n- paths: capture(run, sec, test, plat), ref(sec, test), replay override.\n- pixels: load_rgb -> np.int16, bbox, bands, blobs, runs, colour_class, mask(pred), xor, grow, core, moved, shift_xor, ink_level, zones_equal, profile, xcorr, corr, pixels_equal (decoded and RGBA-correct).\n- probe: Probe(argv) with emit(key, label, facts, why, selfcheck=bool) and finish() -> exit code.\n- replay: graft / move / blank / fill, save_into(out_dir).\n- fakerun: make_run(base_run, replacements, scratch) built from probes-teeth.make_run, refusing any path inside the repo.\n- teeth: Case(fid, replacements, want={key: PASS|FAIL}), run_cases(gate_cmd).\nJS lanekit.mjs: iterDocs, wire readers, cellsByStem (keyed Map over loadRun), score(cap, ref) -> {ssim, vetoes, ink}.\nwave53-plan/geometry_common.py becomes a re-export shim of lanekit.pixels / paths so the 23 importers and frozen cmd strings keep working.",
+  "perWaveDataFile": "tools/titan/results/waveNN-plan/lanekit.json: {defaultRun, baseRun, probeRun, twinRun, refsRoot, interpreter}. Plus waveNN-plan/selfcheck.json: per lane, the probe script and its invocations [{argv, kind: fixed|fake, keyMap}], which replaces probes-selfcheck.py §L1-§L7 and §C4. Lane tables (ROW, ZONES, CELLS, replay coordinates, census predicates) stay in the lane script as lane logic.",
+  "testsToWrite": [
+   "golden: lanekit-ported cbb-android / positioned-parent-slot census.mjs and counter-suffix-rows census.py on wave54-final are byte-identical to the committed .out.txt / .census.txt / census.json (all 4 verified reproducible today with the old scripts)",
+   "golden: counter-suffix-rows.replay-score on wave54-final is byte-identical to counter-suffix-rows.replay-score.out.txt",
+   "golden: ported positioned-parent-slot.replay.py --out <tmp> is decoded-pixel-identical to the 10 committed PNGs; ported cbb-android.fakes.py is pixel-identical to the 3 fakes; counter-suffix-rows replay plus the regraft step is pixel-identical to the 68 committed PNGs",
+   "golden (current behaviour, not the stale records): ported counter-suffix-rows / positioned-parent-slot / cbb-android geometry output on wave54-final is byte-identical to the OLD script's output today (snapshot taken before porting), because the committed geometry records are stale",
+   "pixels_equal regression: a 1-px RGB change between opaque images must be detected (guards against the getbbox alpha_only bug)",
+   "parity: Python cells() vs score-gate loadRun on wave54-final, every scored cell equal (retires counter-suffix-rows.census.py cells_of)",
+   "probe scaffold: a self-check row WRONG gives exit 1; MISSING gives no crash; output line regex matches geometry-gate's verdict parser",
+   "old-CLI shim: every cmd string in wave54-plan and wave55-plan expectations.json still resolves and runs (dry: --help or a parse-only mode)",
+   "fakerun: refuses a scratch path inside the repo; the returned run id resolves through runs/ when runs/ is a symlink (BACKLOG:767/5127 §C4 relpath note)",
+   "replay/fakes write nothing outside --out (scan the repo tree before and after)"
+  ]
+ },
+ "risks": [
+  "Frozen records: expectations.json cmd strings in wave54-plan and wave55-plan, geometry-gate.py, probes-selfcheck.py and many lane notes cite these exact paths. Moving or editing the old scripts breaks reproducibility of past gates. Promote by adding lanekit and porting copies; leave the old files in place, and make geometry_common.py a re-export shim only if byte-for-byte behaviour is proven.",
+  "Most committed geometry records are stale relative to their own scripts. The scripts were edited through plan-skeptic rounds 1-4, fix-r1 and stage 1 after the records were written. Golden tests must snapshot current old-script output, not the committed geometry .out.txt files.",
+  "Replay outputs come from multi-step chains (counter-suffix-rows: replay.py, then regen.replay-regraft.py). A single-script golden would wrongly fail 10/68.",
+  "PNG bytes depend on the PIL version (12.2 re-encodes differently), so goldens must compare decoded pixels. The existing selfcheck pixel compare (probes-selfcheck.py L218) is blind to RGB changes and gives false 'identical' results.",
+  "Scorer drift: the positioned-parent-slot replay-score shows 0.9703 -> 0.9704 on one ios cell with today's inject-wpt-block.mjs. Replay-score goldens are only stable while the scorer is pinned.",
+  "Pinned interpreter /opt/homebrew/bin/python3.12 -B with numpy and Pillow; the census uses system python3 3.9. Two Python environments are in play.",
+  "replay.py and fakes.py (and android-paint-order --fakes) write beside themselves; stage1-mutations writes into tools/titan/runs/s1mut-*. Running them under a live gate or in the campaign tree mutates it. The shared form must default to --out under scratch.",
+  "Inputs absent locally: wave54-probe, wave54-open and wave55-pre. cbb-android replay, replay-score and look, probes-selfcheck and stage1-mutations cannot be re-proven on this host.",
+  "CLI inconsistency (positional base vs --base) is baked into frozen cmd strings. Unifying it needs a compatibility shim.",
+  "Boilerplate percentages come from a regex and function-name classifier. Pixel-primitive counts include some lane-tuned helpers (e.g. core's 1-px band, strokes), so real savings may be a few points lower. INFERRED margin roughly ±5 points.",
+  "The self-check layer (2270 lines) is mostly lane-specific case data (coordinates, pre-registered verdicts). Only about 15-20% of it (fake-run building, gate invocation, verdict parsing, expectations diff) is generic. INFERRED from reading the outlines, not a line classification."
+ ],
+ "effort": "M: the library parts are already written (geometry_common plus verbatim copies) and four census/score goldens reproduce today, but the frozen cmd-path shims, the stale geometry records and the multi-step replay chain need care, and the wave-55 self-check layer needs a data-file redesign rather than a move.",
+ "dependencies": [
+  "tools/titan/score-gate.mjs (loadRun, resolveRunDir)",
+  "tools/titan/inject-wpt-block.mjs (diffWebVsRef, computeCoverageRatioFailed, computeColorFailed; import-safe, main gated by IS_CLI L204)",
+  "tools/titan/results/wave53-plan/geometry_common.py",
+  "tools/titan/results/waveNN-plan/geometry-gate.py (runs probes from expectations.json) and residual-read.py",
+  "Pillow 12.2 + numpy under /opt/homebrew/bin/python3.12; Node (ESM)",
+  "tools/wpt/refs/9b5435…/white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin",
+  "tools/titan/runs/<run>/sections layout from section-runner.sh"
+ ],
+ "openQuestions": [
+  "Should the committed (stale) geometry records be re-recorded with the current scripts as part of promotion, or kept as history while new goldens live under tools/titan/lanekit/test/golden/?",
+  "Is the regraft step (regen.replay-regraft.py) supposed to be folded into counter-suffix-rows.replay.py? The committed PNGs reflect both steps.",
+  "Should Python censuses be retired in favour of .mjs ones, so that cells always come from score-gate.loadRun (one scorer)?",
+  "Is wave54-probe / wave55-pre recoverable (e.g. from another host or a gate archive) so the cbb-android, selfcheck and stage1 records can be golden-tested?",
+  "Should the old-CLI shim live in geometry-gate.py (rewrite positional base to --base) or in each ported probe?",
+  "Pillow getbbox alpha_only: does the §L6 android-paint-order-fakes 'pixel-identical' claim in probes-selfcheck.txt still hold under a correct compare? Not checked: the inputs need --wt plus a fakes re-run."
+ ]
+}

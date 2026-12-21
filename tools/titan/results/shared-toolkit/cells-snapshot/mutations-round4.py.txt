@@ -1,0 +1,28 @@
+import sys, subprocess, os, shutil, json
+M=sys.argv[1]; T=M+'/tools/titan/'
+muts=[
+ ('M1 drop uncovered check','corpus-snapshot.mjs',"  if (m.uncovered.length) throw","  if (false && m.uncovered.length) throw"),
+ ('M2 drop offRecord check','corpus-snapshot.mjs',"  if (m.offRecord.length) throw","  if (false && m.offRecord.length) throw"),
+ ('M3 drop duplicate check','corpus-snapshot.mjs',"  if (m.duplicate.length) throw","  if (false && m.duplicate.length) throw"),
+ ('M4 drop run-pair check','corpus-snapshot.mjs',"if (review.run !== a.run || review.against !== a.base) throw","if (false) throw"),
+ ('M5 run only, not against','corpus-snapshot.mjs',"if (review.run !== a.run || review.against !== a.base) throw","if (review.run !== a.run) throw"),
+ ('M6 drop run==base','corpus-snapshot.mjs',"if (a.run.toLowerCase() === a.base.toLowerCase()) throw","if (false) throw"),
+ ('M7 run==base case-sensitive','corpus-snapshot.mjs',"if (a.run.toLowerCase() === a.base.toLowerCase()) throw","if (a.run === a.base) throw"),
+ ('M8 old reproduce default','corpus-snapshot.mjs',"?? `node tools/titan/adjudicate.mjs <score.json> --exp ${a.exp} --geometry ${a.gate}/geometry-final.json`","?? `node ${a.gate}/adjudicate.mjs <score.json>`"),
+ ('M9 ignore reproduceAdjudicate key','corpus-snapshot.mjs',"return a.reproduceAdjudicate ?? `","return undefined ?? `"),
+ ('M10 optional-key check dropped','corpus-snapshot.mjs',"if (k in a && (typeof a[k] !== 'string' || !a[k])) throw","if (false) throw"),
+ ('M11 loose match (lower-case)','cell-rows.mjs',"    const id = bySpelling.get(k);","    const id = bySpelling.get(k) ?? [...bySpelling].find(([s]) => s.toLowerCase() === k.toLowerCase().replace(/\\s+/g, ' '))?.[1];"),
+ ('M12 record spelling not accepted','cell-rows.mjs',"  return [watchKey(c.test, c.platform), `${c.sec}/${c.test} ${c.platform}`];","  return [watchKey(c.test, c.platform)];"),
+ ('M13 watchKey strips css/ anywhere','cell-rows.mjs',"  return `${test.startsWith('css/') ? test.slice(4) : test} ${platform}`;","  return `${test.replace('css/', '')} ${platform}`;"),
+ ('M14 uncovered in review order not record','cell-rows.mjs',"  const uncovered = cells.map","  const uncovered = [...cells].reverse().map"),
+ ('M15 reviewer: empty gained passes (coverage loop over review keys only)','corpus-snapshot.mjs',"const m = matchReviewKeys(sc.gained, Object.keys(review.gained));","const m = matchReviewKeys(sc.gained.filter((c) => Object.keys(review.gained).length), Object.keys(review.gained));"),
+]
+env={k:v for k,v in os.environ.items() if k not in ('TITAN_RUNS_ROOT','TITAN_TREE_ROOT')}; env['TITAN_PYTHON']='/nonexistent'
+for name,f,a,b in muts:
+    p=T+f; orig=open(p).read(); assert orig.count(a)==1,(name,orig.count(a))
+    open(p,'w').write(orig.replace(a,b))
+    r=subprocess.run(['nice','-n','19','node','--test','corpus-snapshot.test.mjs','cells.test.mjs'],cwd=T,env=env,capture_output=True,text=True)
+    open(p,'w').write(orig)
+    fails=[l for l in r.stdout.splitlines() if l.startswith('not ok')]
+    fl=[l for l in r.stdout.splitlines() if l.startswith('# fail')]
+    print(name,'->','FAILED' if fails else 'SURVIVED',fl,'|',' ; '.join(x[:90] for x in fails))

@@ -1,0 +1,274 @@
+{
+ "key": "shared-conventions",
+ "family": "shared-conventions",
+ "purposePlain": "This family is the code that is already shared, plus the rules any promoted gate tool has to follow. tools/titan/score-gate.mjs compares two gate runs cell by cell (gained, lost, movers, columns). gate-driver.sh runs the device gate. section-runner.sh and provision-devices.sh capture each section and boot the devices. own-processes.sh makes sure the gate only stops processes it started. feed-lib.mjs is a device-free helper module. CI, doc-staleness-check.sh, the wave skill and BACKLOG decide where a shared tool can live, how its tests are found, which doc counts must be restamped, and which pointers break if a file moves.",
+ "versions": [
+  {
+   "path": "tools/titan/score-gate.mjs",
+   "lines": 202,
+   "tracked": true,
+   "changeFromPrevious": "Shared, not forked per wave. Byte-identical in the campaign tree and the new worktree (cmp). It is the library the per-wave tools import."
+  },
+  {
+   "path": "tools/titan/score-gate.test.mjs",
+   "lines": 197,
+   "tracked": true,
+   "changeFromPrevious": "12 tests on synthetic run dirs (mkdtemp). One replays a committed record under results/ (L12_DIGEST, line 181), which is the golden-record precedent."
+  },
+  {
+   "path": "tools/titan/gate-driver.sh",
+   "lines": 305,
+   "tracked": true,
+   "changeFromPrevious": "Shared, identical in both trees. Run dir is hard-coded to $TITAN_DIR/runs/$RUN_ID (line 96)."
+  },
+  {
+   "path": "tools/titan/section-runner.sh",
+   "lines": 1009,
+   "tracked": true,
+   "changeFromPrevious": "Shared. RUNS_DIR=$TITAN_DIR/runs (line 87), RUN_DIR (line 270)."
+  },
+  {
+   "path": "tools/titan/provision-devices.sh",
+   "lines": 377,
+   "tracked": true,
+   "changeFromPrevious": "Shared. POOL_ROOT=/tmp/titan-device-pool (line 49)."
+  },
+  {
+   "path": "tools/titan/own-processes.sh",
+   "lines": 185,
+   "tracked": true,
+   "changeFromPrevious": "Shared, sourced library. Env overrides: TITAN_POOL_ROOT, GRADLE_USER_HOME, ANDROID_ADB_SERVER_PORT, TITAN_GRADLE_PIDS (header lines 23-29)."
+  },
+  {
+   "path": "tools/titan/feed-lib.mjs",
+   "lines": 554,
+   "tracked": true,
+   "changeFromPrevious": "Shared pure-helper module (a library split from feed-android/feed-ios CLIs). Precedent for the 'pure lib + thin CLI + unit test' shape."
+  },
+  {
+   "path": "tools/visual/doc-staleness-check.sh",
+   "lines": 437,
+   "tracked": true,
+   "changeFromPrevious": "Shared. Counts the tooling tests with the same non-recursive glob (line 85). Checks the newest top-level results/corpus-v*.json (lines 300-349)."
+  },
+  {
+   "path": "tools/visual/doc-staleness-lib.sh",
+   "lines": 72,
+   "tracked": true,
+   "changeFromPrevious": "doc_quotes_suite_count (line 22): the count must appear as a standalone `| N |` cell in the `tooling` table row."
+  },
+  {
+   "path": "tools/package.json",
+   "lines": 23,
+   "tracked": true,
+   "changeFromPrevious": "An npm workspace with no 'test' script (only compare scripts)."
+  },
+  {
+   "path": ".github/workflows/ci.yml",
+   "lines": 167,
+   "tracked": true,
+   "changeFromPrevious": "test-tooling job, line 101: `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs`. doc-staleness job, line 126."
+  },
+  {
+   "path": ".github/workflows/visual.yml",
+   "lines": 216,
+   "tracked": true,
+   "changeFromPrevious": "Runs only device test-all.sh jobs. No node unit tests."
+  },
+  {
+   "path": ".gitignore",
+   "lines": 110,
+   "tracked": true,
+   "changeFromPrevious": "*.log is ignored (line 21) and tools/titan/runs/ is ignored (line 86). tools/titan/results/ is NOT ignored, and 105 .log files under results were force-added."
+  },
+  {
+   "path": ".claude/skills/wave/SKILL.md",
+   "lines": 436,
+   "tracked": true,
+   "changeFromPrevious": "Sweep command at lines 43 and 171. Gate at line 189 (gate-driver.sh). Snapshot at line 375. It names no per-wave gate tool path except wave55-plan/positioned-parent-slot.geometry.py (line 315)."
+  },
+  {
+   "path": "campaign/wave56-corpus-run:tools/titan/corpus-run-of-record.txt",
+   "lines": 18,
+   "tracked": false,
+   "changeFromPrevious": "NEW on the local branch only (2 WIP commits c3d20ff9/85a4b46f on top of 919db670). It holds one run id, wave55-final, that the local-only corpus tests read."
+  },
+  {
+   "path": "campaign/wave56-corpus-run:tools/titan/corpus-run.mjs",
+   "lines": 111,
+   "tracked": false,
+   "changeFromPrevious": "NEW: the reader. Exports corpusRunId/corpusRunDir/localGateRuns(runsRoot)/corpusRunVerdict/literalRunReferences."
+  },
+  {
+   "path": "campaign/wave56-corpus-run:tools/titan/corpus-run.test.mjs",
+   "lines": 158,
+   "tracked": false,
+   "changeFromPrevious": "NEW guard. It fails if any top-level tools/titan/*.test.mjs or tools/visual/*.test.mjs (and the runtime test trees) spells `runs/wave<N>-x` or `'runs','wave<N>-x'` in code, and when the named run is missing from a machine that carries other runs."
+  }
+ ],
+ "canonicalSource": "Use tools/titan/score-gate.mjs in the new worktree (identical to the campaign copy) as the reference for both shape and conventions. It has a header that explains the WHY, exports pure functions (resolveRunDir, loadRun, diffRuns, watchCells, isScored, isPass), a main() run only when the file is executed directly, exit codes 0 and 2, and output to stdout plus an optional --json file. Its test builds synthetic run dirs in os.tmpdir() and replays one committed record. Take the run-dir lookup from corpus-run.mjs (wave56-corpus-run branch): localGateRuns(runsRoot) already takes runsRoot as a parameter so tests can point it at a synthetic tree, and the tracked pointer file is the established way to name a run without hard-coding it.",
+ "cli": "score-gate.mjs (score-gate.mjs:15-30, 156-198):\n  node tools/titan/score-gate.mjs <prev-run> <this-run> [--json out.json] [--watch cells.txt] [--movers N(default 0.01)]\n  A run is an id (resolved to <dir of score-gate.mjs>/runs/<id>) or any path containing sections/ (resolveRunDir, line 43).\n  Exit 0 = diff computed (even with losses). Exit 2 = usage error or a run dir not found. Writes only the --json path; everything else goes to stdout.\n  There is no env var.\n\ngate-driver.sh (gate-driver.sh:14-59):\n  tools/titan/gate-driver.sh <run-id> [--sections a,b,c] [--max-tests 48] [--android 1] [--ios 1] [--section-timeout-min 50] [--resume] [--skip-corpus] [--skip-fixture-net] [--force] [--plan]\n  Env: GATE_MAX_LOAD (6), GATE_MIN_FREE_MB (2048), ANDROID_SERIAL.\n  Exit 0 OK, 1 a section failed or the fixture net was non-zero, 2 refused or usage error.\n  Writes tools/titan/runs/<id>/gate-driver/{driver.log,<sec>.attemptN.log,<sec>.status,fixture-net.log/.rc,summary.txt,aggregate.log,render.log,provision.*.log}.\n\nRuns-root convention: there is NO env var. Every tool uses <script dir>/runs/<id>: gate-driver.sh:96, section-runner.sh:87, run-titan.sh:68, score-gate.mjs:44, red-square-census.mjs:147, wire-differential.sh:78 ('an id: this checkout's gitignored runs/'). An argument that is a path is accepted as-is: by score-gate and red-square-census when <arg>/sections exists, and by wire-differential when the value contains '/'.\nDevice pool: /tmp/titan-device-pool (TITAN_POOL_ROOT overrides it only in own-processes.sh).\n\nTest discovery: `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs`, unquoted and expanded by the bash shell, so it does not recurse. The same string appears in ci.yml:101, doc-staleness-check.sh:85, SKILL.md:43-44 and 171-172, and README.md:216 / CLAUDE.md:296 / docs/STATUS.md:3159.",
+ "inputs": [
+  {
+   "what": "gate run dirs (sections/<sec>/manifest.json, tests.list, screenshots/, android-screenshots/, ios-screenshots/)",
+   "pathPattern": "tools/titan/runs/<run-id>/sections/<sec>/",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "run of record pointer (only on the local branch campaign/wave56-corpus-run, not yet on dev 919db670)",
+   "pathPattern": "tools/titan/corpus-run-of-record.txt",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "watchlists consumed by score-gate --watch",
+   "pathPattern": "tools/titan/results/wave<NN>-plan/watchlist.txt",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "device pool markers",
+   "pathPattern": "/tmp/titan-device-pool/{provisioned-android,provisioned-ios,emulator-pids}",
+   "tracked": false,
+   "waveSpecific": false
+  },
+  {
+   "what": "vendored test inputs (the precedent for golden inputs that must run on CI)",
+   "pathPattern": "tools/titan/fixtures/{per-test-ir,combined-ir}/<run>/<section>/",
+   "tracked": true,
+   "waveSpecific": false
+  }
+ ],
+ "outputs": [
+  "score-gate: stdout report, plus an optional --json diff file (totals and sections in the corpus-v6 snapshot shape, plus gained/lost/movers/newlyMeasured/unmeasuredNow/missingSections/columnShorts)",
+  "gate-driver: tools/titan/runs/<id>/gate-driver/* (gitignored)",
+  "per-wave records committed by hand under tools/titan/results/wave<NN>-gate/ (e.g. score-open.txt, score-final.txt, score-final.movers0.txt and their .json siblings)",
+  "snapshots tools/titan/results/corpus-v6-<n>.json (top level; the newest one is checked by doc-staleness-check.sh:344)"
+ ],
+ "hardcodedWaveSpecifics": [
+  {
+   "location": "tools/titan/gate-driver.sh:70",
+   "what": "DEFAULT_SECTIONS: the 30 corpus sections in corpus-v6.15 capture order",
+   "proposedParameter": "leave as the default; a promoted toolkit reads the section list from the run dir (sections/*) instead of copying it"
+  },
+  {
+   "location": "tools/titan/score-gate.mjs:44, gate-driver.sh:96, section-runner.sh:87, red-square-census.mjs:147, wire-differential.sh:78",
+   "what": "runs root = <script dir>/runs. A tool run from the new worktree cannot see the campaign tree's runs by id (that worktree has no tools/titan/runs at all)",
+   "proposedParameter": "--runs-root <dir> flag plus a TITAN_RUNS_ROOT env var (proposed; no such var exists today), defaulting to <script dir>/runs. Keep the 'an arg containing sections/ is a path' rule from resolveRunDir"
+  },
+  {
+   "location": "tools/titan/wire-differential.sh:28",
+   "what": "--run default is wave55-open",
+   "proposedParameter": "default to corpusRunId() from corpus-run.mjs once that lands"
+  },
+  {
+   "location": "campaign/wave56-corpus-run:tools/titan/corpus-run-of-record.txt:18",
+   "what": "wave55-final",
+   "proposedParameter": "already a data file; it moves to the closing gate's run id at ship time"
+  },
+  {
+   "location": "tools/titan/score-gate.mjs:37-40",
+   "what": "PLATFORM_KEYS / CAPTURE_DIRS (web-ref/ios-ref/android-ref; screenshots/android-screenshots/ios-screenshots)",
+   "proposedParameter": "keep as exported constants; promoted tools must import these, not re-declare them"
+  }
+ ],
+ "genericCore": "Already generic and shared:\n- the scorer idiom: isScored = typeof ssim === 'number' && !scoreExcluded, isPass = wptPass === true (score-gate.mjs:50-51);\n- loadRun / diffRuns / watchCells / resolveRunDir;\n- the column-count rule: composed PNGs only, `__N` component PNGs excluded (score-gate.mjs:69; gate-driver.sh:228);\n- process hygiene (own-processes.sh);\n- device provisioning and the section runner.\n\nPer-wave tools are thin layers on top of score-gate.mjs. 29 tracked files under tools/titan/results import it by relative path (`../../score-gate.mjs` or `../../../score-gate.mjs`), for example wave52-gate/{ab-diff,cells,control-check,frame-ink-census,tripwires}.mjs, wave53-gate/control-check.mjs, wave54-gate/control-check.mjs and several wave54-plan census scripts. The untracked wave56-gate/control-check.mjs:62 and wave56-plan/cells.mjs:16 do the same.",
+ "goldenRecords": [
+  {
+   "recordPath": "tools/titan/results/wave55-gate/score-open.txt",
+   "producedByCommand": "node tools/titan/score-gate.mjs wave54-final wave55-open --watch tools/titan/results/wave54-plan/watchlist.txt --movers 0.005 --json tools/titan/results/wave55-gate/score-open.json (flags read back from the record's own lines 4 and the WATCHLIST/json lines)",
+   "inputsNeeded": "campaign tree tools/titan/runs/wave54-final and wave55-open (both present locally, 30 sections each) + tracked wave54-plan/watchlist.txt",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes. I re-ran it read-only without --json, output to /private/tmp/claude-501/s/101664060237/scratchpad/map/score-open.repro.txt. It is byte-identical to the record once the single 'json →' line is removed."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/score-final.txt",
+   "producedByCommand": "node tools/titan/score-gate.mjs wave55-open wave55-final --watch tools/titan/results/wave55-plan/watchlist.txt --movers 0.005 --json tools/titan/results/wave55-gate/score-final.movers0005.json",
+   "inputsNeeded": "runs wave55-open and wave55-final (present locally) + wave55-plan/watchlist.txt",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "no, not exactly. Totals, per-cell counts, per-section rows, lists and the first 726 lines match. The re-run prints 3 extra WATCHLIST rows at the end (descendant-static-position-001/-002 android, break-inside-avoid-child android). INFERRED: watchlist.txt gained 3 lines after the record was written, and both landed in one squash commit (a589df68), so history cannot show it. A golden test must pin the watchlist content, or compare only the non-watchlist sections. The new worktree's copy run with explicit run-dir paths gave identical output apart from the header line, which prints basenames."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/score-final.movers0.txt",
+   "producedByCommand": "node tools/titan/score-gate.mjs wave55-open wave55-final --watch tools/titan/results/wave55-plan/watchlist.txt --movers 0 --json tools/titan/results/wave55-gate/score-final.json",
+   "inputsNeeded": "same as above",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "not tried (same expected caveat about the watchlist tail)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-gate/score-open.txt, score-final.txt, score-final.movers0.txt, stage1/score-pre.movers0*.txt, stage2/score-probe.movers0*.txt",
+   "producedByCommand": "score-gate.mjs (the header line 'score-gate  prev=… cur=…' identifies it); exact flags are in each record's lines 4 and WATCHLIST/json lines",
+   "inputsNeeded": "wave53-final / wave54-open / stage-probe runs: NOT present locally (only wave54-final, wave55-open, wave55-final, wave56-open, wave35-webmap)",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "not tried (inputs pruned)"
+  }
+ ],
+ "callersAndPointers": [
+  "Relative ES imports of score-gate.mjs from per-wave folders (these break if score-gate.mjs moves): 29 tracked hits, `git grep -F ../../score-gate.mjs -- tools/titan/results`, including tools/titan/results/wave52-gate/ab-diff.mjs:13, cells.mjs:17, control-check.mjs:20, frame-ink-census.mjs:25, tripwires.mjs, wave53-gate/control-check.mjs, wave54-gate/control-check.mjs, wave54-plan/fix-r1/synth-movers0.mjs, wave54-plan/fix-r2/synth-probe.mjs; untracked campaign tree: wave56-gate/control-check.mjs:62, wave56-plan/cells.mjs:16",
+  "Per-wave folders also import inject-wpt-block.mjs, html-blocks.mjs, capture-browser-ref.mjs, safe-name.mjs, novel-ink.mjs, extract-fixture.mjs and degenerate-veto-probe.mjs by relative path, so none of tools/titan/*.mjs can move without shims",
+  "tools/titan/inject-wpt-block.mjs (cites score-gate.mjs), tools/titan/bidi-bake.test.mjs (cites score-gate)",
+  "tools/titan/README.md:152 (gate-driver.sh), :173-175 (score-gate usage + 'pinned in score-gate.test.mjs'), :191 'The scorer idiom'",
+  "docs/BACKLOG.md: 13 score-gate.mjs and 12 gate-driver.sh mentions. Per-wave tool paths: :58 and :4346 wave52-plan/integrate-seams.sh, :316 and :755 wave55-gate/adjudicate.mjs, :462 and :3359 wave55-plan/flex-zero-gap-rules.geometry.py, :478 wave55-gate/ab-arms55.sh, :758 wave55-plan/land-units.sh, :2792 wave52-gate/device-ab.sh, :4376 wave52-gate/cells.mjs, :4425 wave52-gate/control-check.mjs, :4438 wave52-gate/adjudicate.mjs",
+  "docs/STATUS.md:2366 (gate-driver.sh + score-gate.mjs), :2615",
+  "README.md:216, CLAUDE.md:296, docs/STATUS.md:3159: the tooling row that carries the test glob and count 2351 (checked by doc-staleness-check.sh:100-106)",
+  ".claude/skills/wave/SKILL.md:43-44 and :171-172 (sweep glob), :189 (gate-driver.sh), :233 (red-square-census.mjs), :315 (wave55-plan/positioned-parent-slot.geometry.py), :375 (corpus-v6-<n>.json)",
+  ".github/workflows/ci.yml:101 (test glob), :126 (doc-staleness)",
+  "Tests that read gate scripts by fixed path: tools/titan/own-gradle-daemons.test.mjs:182 and :207-208 (gate-driver.sh), own-processes.test.mjs:111-112 (gate-driver.sh), section-runner.test.mjs:24 and :137, :276 (section-runner.sh, provision-devices.sh), tools/visual/test-all-guards.test.mjs (provision-devices.sh)",
+  "score-gate.test.mjs:181 and inject-wpt-block.test.mjs:2361-2362 read committed records under tools/titan/results/wave52-*/ by URL",
+  "results/wave52-gate/make-corpus.mjs:66,78,99 embed 'node tools/titan/score-gate.mjs …' and 'tools/titan/gate-driver.sh …' strings into corpus snapshot reproduce fields, so moved paths would make old snapshots' reproduce recipes stale",
+  "User auto-memory (outside the repo) 'Closing-gate toolkit' points at tools/titan/results/wave5{2,3,4}-gate/"
+ ],
+ "proposedSharedForm": {
+  "path": "Top level of tools/titan/, with flat names, e.g. tools/titan/gate-adjudicate.mjs, gate-control-check.mjs, gate-ab-diff.mjs, gate-review-sheets.mjs, gate-make-snapshot.mjs, gate-build-hash.sh, each with a sibling tools/titan/<name>.test.mjs. Do NOT use a subfolder such as tools/titan/gate/: the unquoted bash glob `tools/titan/*.test.mjs` does not recurse. Tests there would be skipped by CI (ci.yml:101), by the wave skill sweep (SKILL.md:43, 171), by the doc-staleness count (doc-staleness-check.sh:85), and by the corpus-run guard (corpus-run.test.mjs:121-124 scans top-level only). A shared pure library can sit at the top level too (e.g. tools/titan/gate-lib.mjs), following feed-lib.mjs. score-gate.mjs stays where it is: 31 relative importers.",
+  "cli": "node tools/titan/gate-<tool>.mjs --prev <run-id|dir> --cur <run-id|dir> [--runs-root DIR] [--wave NN] [--data tools/titan/results/wave<NN>-gate/<tool>.config.json] [--out DIR] [--json FILE]. Rules:\n- reuse resolveRunDir semantics, extended with --runs-root or a TITAN_RUNS_ROOT env var (new; it does not exist today) so the new worktree can read the campaign tree's runs;\n- exit 0 = computed, 1 = a rule failed, 2 = usage or a missing run;\n- write only to --out/--json, never inside runs/;\n- a pure --dry-run/--plan mode for tests.\nThe default prev/cur comes from the run-of-record pointer only after corpus-run.mjs lands on dev.",
+  "librarySplit": "gate-lib.mjs: pure functions (cell keys, rule evaluation, snapshot shaping), importing PLATFORM_KEYS/isScored/isPass/loadRun from score-gate.mjs rather than copying the idiom. Each gate-<tool>.mjs is a thin argv→lib→stdout/--json main, guarded by `process.argv[1] === fileURLToPath(import.meta.url)` like score-gate.mjs:200. Per-wave folders keep only data: pre-registered rules/expectations JSON, watchlists, probe decisions, plus the committed output records. Leave the old per-wave scripts in place unedited as historical records. Do not move them, because their relative imports and the BACKLOG pointers above depend on them.",
+  "perWaveDataFile": "tools/titan/results/wave<NN>-gate/gate.config.json (run ids prev/open/probe/final, watchlist path, movers thresholds, withdrawn keys / probeDecisions, carriers), cited by the snapshot's reproduce field",
+  "testsToWrite": [
+   "Unit tests on synthetic run dirs under os.tmpdir(), same pattern as score-gate.test.mjs:50 (makeRunDiffs). These run on CI, where no runs exist.",
+   "Golden replay tests that read COMMITTED records only, e.g. results/wave55-gate/score-open.json and the adjudicate inputs, by URL like score-gate.test.mjs:181. Skip with a reason only when the record file is absent. Never read tools/titan/runs/<literal id> in code: corpus-run.test.mjs (once merged) fails on any `runs/wave<N>-x` or `'runs','wave<N>-x'` literal in a top-level test.",
+   "Opt-in local replay against live run dirs: take the run id from corpusRunId() / an env var and localGateRuns(runsRoot). Skip on CI ('no-runs'), fail on 'pruned'.",
+   "A pinned-watchlist variant of the score-final replay (the current watchlist.txt has 3 more lines than the record).",
+   "Mutation/negative check for each adjudication rule (BACKLOG rule: 'A new check must be proven able to fail'), with the mutation log committed as .txt (not .log, which .gitignore:21 ignores).",
+   "A gate-driver --plan test. None exists today, even though gate-driver.sh:38 says '--plan … (used by the test)'. No tools/*.test.mjs passes --plan."
+  ]
+ },
+ "risks": [
+  "A subfolder layout fails silently: tests under tools/titan/<sub>/ are not run by CI, the skill sweep, doc-staleness or the corpus-run guard. Nothing fails; they just never run.",
+  "Every added top-level test changes the tooling `# tests` count (skipped tests included; STATUS shows '2351 (2347 pass, 4 skipped)'). README.md:216, CLAUDE.md:296 and docs/STATUS.md:3159 must be restamped in the `| tooling … | N |` row, or the doc-staleness CI job fails (doc-staleness-check.sh:100-106, lib :28). The prose wave paragraphs in STATUS are not checked (INFERRED from the script, which only matches table rows / '(N tests').",
+  "Do not add a 'test' script to tools/package.json: the web-runtime CI job runs `npm -ws run test --if-present` (ci.yml:60), so the tooling suite would run twice (INFERRED).",
+  "Moving score-gate.mjs (or any tools/titan/*.mjs) breaks 29 tracked and 2 untracked relative imports in per-wave folders, tests that read script paths, and README/BACKLOG/SKILL pointers. Keep the paths, or leave a re-export shim.",
+  "Ordering: corpus-run.mjs, corpus-run-of-record.txt and the literal-run-id guard exist only on the local WIP branch campaign/wave56-corpus-run (2 commits over 919db670, 'verification pending'), not on dev. If the toolkit branch lands first, its tests must not name runs/<id> literals, or they will turn red when the guard lands. If the toolkit wants corpusRunId(), it depends on that branch merging first.",
+  "No runs-root env var exists. The new worktree has no tools/titan/runs, so id-based lookup fails there. Reproduction from the new worktree must pass explicit campaign-tree paths (verified: works for score-gate).",
+  "CodeQL: no workflow or config file in .github, so it is presumably the GitHub default setup (INFERRED from ci.yml:9 and BACKLOG:4370-4389). It scans all JS, including results/ lane scripts. Promoted code must avoid RegExp built from arguments (js/regex-injection, hit in wave52-gate/cells.mjs), ReDoS-prone patterns, and regex HTML sanitising. Otherwise the CodeQL check goes red and BACKLOG forbids --admin over it.",
+  "*.log is gitignored (.gitignore:21). Golden or mutation records named .log need `git add -f` (105 already force-added). Prefer .txt.",
+  "doc-staleness picks the newest top-level results/corpus-v<M>-<n>.json by regex. A promoted make-snapshot tool must keep that exact filename shape and write the snapshot at the top level, or the BACKLOG 'Current:' check goes stale.",
+  "CLAUDE.md's '≤200 lines / every line commented' rules are written for property triplets (CLAUDE.md:208-216), not tools. Recent shared tools follow them loosely: score-gate.mjs is 202 lines with header-level comments, while corpus-run.mjs and own-processes.sh comment almost every line. Treat them as a target. They are not enforced by any check (INFERRED: no linter found).",
+  "Gate-time rule (SKILL.md:197-202): while a gate runs, nothing it executes may be edited. Promoted tools that gate-driver calls (aggregate, render, scorer) inherit that freeze.",
+  "Local node is v22.21.0 while CI uses node 24. Glob behaviour comes from the shell, so it is unaffected, but reporter output used for counting could differ (doc-staleness downgrades a failed count extraction to a warning)."
+ ],
+ "effort": "S for the conventions themselves (put tools at the top level of tools/titan/, import from score-gate.mjs, restamp 3 doc rows, add a --runs-root flag), but M overall. The --runs-root/env convention is new across 5 scripts, the corpus-run guard has to merge first, and golden replays must be written against committed records (watchlist drift already shows up in score-final.txt).",
+ "dependencies": [
+  "tools/titan/score-gate.mjs (exports loadRun, diffRuns, resolveRunDir, isScored, isPass, PLATFORM_KEYS)",
+  "campaign/wave56-corpus-run: tools/titan/corpus-run.mjs + corpus-run-of-record.txt + corpus-run.test.mjs (not yet on dev)",
+  "tools/visual/doc-staleness-check.sh + doc-staleness-lib.sh (count restamping)",
+  "node:test (built-in), pngjs/sharp only if review-sheets is promoted (tools/package.json deps)"
+ ],
+ "existingProofsAndTests": [
+  "tools/titan/score-gate.test.mjs: 12 tests: idiom, per-cell gained/lost, unmeasured, newly measured, movers, column counts, missing section, watch, L12-A string stamp, plus a committed-record replay at :181-196",
+  "tools/titan/own-processes.test.mjs, own-gradle-daemons.test.mjs, own-adb-server.test.mjs: real-process tests, plus source-reading checks that gate-driver.sh stops processes only through the library (:111, :182-208)",
+  "tools/titan/section-runner.test.mjs: source pins on section-runner.sh and provision-devices.sh markers (:24, :132-137, :275-276)",
+  "tools/titan/aggregate-sections.test.mjs, feed-android.test.mjs, feed-ios.test.mjs (feed-lib)",
+  "campaign/wave56-corpus-run: corpus-run.test.mjs (pointer parse, localGateRuns on a synthetic tree, literal-run-reference scanner and repo scan)",
+  "Missing: no test runs gate-driver.sh --plan, despite gate-driver.sh:38",
+  "My own read-only reproduction: score-open.txt byte-identical (minus the json line), score-final.txt identical except the 3-line watchlist tail. Outputs are in /private/tmp/claude-501/s/101664060237/scratchpad/map/"
+ ],
+ "openQuestions": [
+  "Should the toolkit wait for campaign/wave56-corpus-run to merge, so it can use corpusRunId()/localGateRuns(runsRoot) and comply with the literal-run guard? Or should it ship its own --runs-root first?",
+  "Should a TITAN_RUNS_ROOT env var be introduced across gate-driver.sh, section-runner.sh, run-titan.sh, score-gate.mjs, red-square-census.mjs and wire-differential.sh? Today all six hard-code <script dir>/runs.",
+  "Was wave55-plan/watchlist.txt really appended after score-final.txt was recorded? (INFERRED; one squash commit a589df68 contains both.) If so, golden replays need a pinned watchlist copy.",
+  "Should per-wave scripts under results/ ever be rewritten to call the shared tool, or frozen as historical records? Rewriting breaks byte-identity with what was actually run.",
+  "Is CodeQL the default setup or an org-level config? I found no config file in the repo, so this is unverified.",
+  "I did not run gate-driver.sh --plan (the task's hard rules forbid running gate-driver, and auto mode also blocked the attempt). Its --plan output is read from source only (gate-driver.sh:102-110)."
+ ]
+}

@@ -1,0 +1,4 @@
+# DIFFERENTIAL(frozen wave-56 copy, git hash-object e9b4512265486ff0e3f45e4e70ea8adcdc288dc8, vendored) vs shared tool, --no-plan — 2026-12-18 14:51 CET
+# oracle run from a mktemp scratch mirror (tools/titan/runs -> TITAN_RUNS_ROOT link inside the mirror; node_modules link)
+## wave54-final -> wave55-open --no-plan: exit frozen 0 / shared 0; stdout+stderr IDENTICAL (9306 bytes); json IDENTICAL (12088 bytes)
+## wave55-open -> wave55-final --no-plan: exit frozen 1 / shared 1; stdout+stderr IDENTICAL (18112 bytes); json IDENTICAL (37717 bytes)

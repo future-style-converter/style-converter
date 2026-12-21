@@ -1,0 +1,21 @@
+{
+  "_": "Wave 55's read-out data for the SHARED readers (DEFAULT tools table). Values read from the wave-55 records: run ids and the band from score-open.txt / score-final.txt, the probe run and ab-diff threshold from final55-analysis.sh, the may-move owner from fixtures/probe-readout/goldens.json, the residual specs from fixtures/geometry/goldens.json, expSha256 from final55-analysis.sh's STALE guard.",
+  "gateDir": "tools/titan/results/wave55-gate",
+  "open": {
+    "prev": "wave54-final",
+    "cur": "wave55-open",
+    "band": "0.005"
+  },
+  "final": {
+    "cur": "wave55-final",
+    "band": "0.005",
+    "probeRun": "wave55-probe",
+    "abThreshold": "0.002",
+    "title": "final55-analysis",
+    "expSha256": "77a06f6797d26cccfcb2e45fd4b81967809729dfcd3abd517a7260e8da70ea00",
+    "args": {
+      "probeReadout": ["--may-move-owner", "L6-android-paint-order:U2"],
+      "geometry": ["--residual-specs", "tools/titan/fixtures/geometry/wave55_residual_specs.py"]
+    }
+  }
+}

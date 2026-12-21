@@ -1,0 +1,154 @@
+# wave-workflow mutation transcript — 2026-12-18T11:52Z; runner: the script at the end of this file (run from a scratch dir with W as argv[2])
+M1 wave-workflow/prompts.mjs: "(= dev ${X.devBase} + the committed" -> "(= dev ${X.devBase}+ the committed"
+   failed tests: 1, 2, 3, 4; restore sha256 pre dd55d4dd3bcd19f6f21d07649c5ba27e0387a0c37c8f9dec7d6994801baa8875 post dd55d4dd3bcd19f6f21d07649c5ba27e0387a0c37c8f9dec7d6994801baa8875 OK
+M2 wave-workflow/render.mjs: "filter((id) => !DONE.has(id) && (!ONLY" -> "filter((id) => (!ONLY"
+   failed tests: 2, 3, 4; restore sha256 pre 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 post 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 OK
+M3 wave-workflow/render.mjs: "if (!sk || !sk.mustFixBeforeGate) return" -> "if (!sk) return"
+   failed tests: 3, 4; restore sha256 pre 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 post 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 OK
+M4 fixtures/wave-workflow/wave55.build-workflow.gen.js.txt: "const M = args.model || 'opus'" -> "const M = args.model || 'opus' "
+   failed tests: 4; restore sha256 pre 03aea5f9082b738d1f18a823c4c8ad0e47ad313d6790348150eae5db1d5cdbe8 post 03aea5f9082b738d1f18a823c4c8ad0e47ad313d6790348150eae5db1d5cdbe8 OK
+M5 wave-workflow/render.mjs: "fs.writeFileSync(outFile, text);" -> "fs.writeFileSync(outFile, text + '\\n');"
+   failed tests: 5; restore sha256 pre 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 post 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 OK
+M6 wave-workflow/render.mjs: "if (seen.has(l.id)) throw" -> "if (false) throw"
+   failed tests: 6; restore sha256 pre 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 post 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 OK
+M7 wave-workflow/lanes.schema.json: "\"evidenceRun\", \"baseRun\", \"openRun\", \"python\"" -> "\"evidenceRun\", \"baseRun\", \"python\""
+   failed tests: 7; restore sha256 pre d61e9ed990d827fe6a02879c7c94f8ca080aa410279942f216f40018af9120a4 post d61e9ed990d827fe6a02879c7c94f8ca080aa410279942f216f40018af9120a4 OK
+M8 wave-workflow/render.mjs: "out.push(\"const M = args.model || 'opus'\");" -> "out.push(\"const M = args.model || 'opus'; const STAMP = Date.now()\");"
+   failed tests: 4, 8; restore sha256 pre 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 post 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 OK
+M9 wave-workflow/render.mjs: "(!ONLY || ONLY.has(id)))" -> "(!ONLY || [...ONLY].some((o) => id.startsWith(o))))"
+   failed tests: 4, 9; restore sha256 pre 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 post 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 OK
+M10 wave-workflow/prompts.mjs: "(0) RESUME FIRST (§8 step 3)" -> "(0)  RESUME FIRST (§8 step 3)"
+   failed tests: 1, 2, 3, 4, 10; restore sha256 pre dd55d4dd3bcd19f6f21d07649c5ba27e0387a0c37c8f9dec7d6994801baa8875 post dd55d4dd3bcd19f6f21d07649c5ba27e0387a0c37c8f9dec7d6994801baa8875 OK
+M11 wave-workflow/render.mjs: "if (a.startsWith('--') && !VALUE_FLAGS.includes(a)) throw" -> "if (false) throw"
+   failed tests: 11; restore sha256 pre 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 post 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 OK
+M12 wave-workflow/render.mjs: "if (isMain(import.meta.url)) {" -> "if (process.argv[1] === new URL(import.meta.url).pathname) {"
+   failed tests: 12; restore sha256 pre 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 post 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 OK
+M13 wave-workflow/prompts.mjs: "return n >= 0 && n < WORDS.length ?" -> "return n >= 0 && n < 3 ?"
+   failed tests: 1, 2, 3, 4, 13, 14; restore sha256 pre dd55d4dd3bcd19f6f21d07649c5ba27e0387a0c37c8f9dec7d6994801baa8875 post dd55d4dd3bcd19f6f21d07649c5ba27e0387a0c37c8f9dec7d6994801baa8875 OK
+M14 wave-workflow/prompts.mjs: "of wave ${X.wave} of the Style-Converter" -> "of wave 55 of the Style-Converter"
+   failed tests: 4, 13, 14, 16; restore sha256 pre dd55d4dd3bcd19f6f21d07649c5ba27e0387a0c37c8f9dec7d6994801baa8875 post dd55d4dd3bcd19f6f21d07649c5ba27e0387a0c37c8f9dec7d6994801baa8875 OK
+M15 wave-workflow/render.mjs: "C.worktreePrefix = `wave${lanes.wave}`;" -> "C.worktreePrefix = lanes.wave === 55 ? 'wave55' : `wave${lanes.wave}`;"
+   failed tests: 15; restore sha256 pre 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 post 103ce3083ffce566f970c0526985f0d5a7beafdc81ffa2ba519ffa6643c52771 OK
+M16 wave-workflow/prompts.mjs: "const WORDS = [" -> "const DEBUG = process.env.WW_DEBUG;\nconst WORDS = ["
+   failed tests: 16; restore sha256 pre dd55d4dd3bcd19f6f21d07649c5ba27e0387a0c37c8f9dec7d6994801baa8875 post dd55d4dd3bcd19f6f21d07649c5ba27e0387a0c37c8f9dec7d6994801baa8875 OK
+
+# runner source
+// Mutation runner for the wave-workflow lane: cp -> sha256 -> exact edit -> run -> cp back -> sha256 verify.
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import crypto from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+const W = process.argv[2];
+const T = (p) => path.join(W, 'tools/titan', p);
+const h = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const bak = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-mut-'));
+const M = [
+  ['M1', 'wave-workflow/prompts.mjs', '(= dev ${X.devBase} + the committed', '(= dev ${X.devBase}+ the committed'],
+  ['M2', 'wave-workflow/render.mjs', 'filter((id) => !DONE.has(id) && (!ONLY', 'filter((id) => (!ONLY'],
+  ['M3', 'wave-workflow/render.mjs', 'if (!sk || !sk.mustFixBeforeGate) return', 'if (!sk) return'],
+  ['M4', 'fixtures/wave-workflow/wave55.build-workflow.gen.js.txt', "const M = args.model || 'opus'", "const M = args.model || 'opus' "],
+  ['M5', 'wave-workflow/render.mjs', 'fs.writeFileSync(outFile, text);', "fs.writeFileSync(outFile, text + '\\n');"],
+  ['M6', 'wave-workflow/render.mjs', 'if (seen.has(l.id)) throw', 'if (false) throw'],
+  ['M7', 'wave-workflow/lanes.schema.json', '"evidenceRun", "baseRun", "openRun", "python"', '"evidenceRun", "baseRun", "python"'],
+  ['M8', 'wave-workflow/render.mjs', "out.push(\"const M = args.model || 'opus'\");", "out.push(\"const M = args.model || 'opus'; const STAMP = Date.now()\");"],
+  ['M9', 'wave-workflow/render.mjs', '(!ONLY || ONLY.has(id)))', '(!ONLY || [...ONLY].some((o) => id.startsWith(o))))'],
+  ['M10', 'wave-workflow/prompts.mjs', '(0) RESUME FIRST (§8 step 3)', '(0)  RESUME FIRST (§8 step 3)'],
+  ['M11', 'wave-workflow/render.mjs', "if (a.startsWith('--') && !VALUE_FLAGS.includes(a)) throw", "if (false) throw"],
+  ['M12', 'wave-workflow/render.mjs', 'if (isMain(import.meta.url)) {', 'if (process.argv[1] === new URL(import.meta.url).pathname) {'],
+  ['M13', 'wave-workflow/prompts.mjs', 'return n >= 0 && n < WORDS.length ?', 'return n >= 0 && n < 3 ?'],
+  ['M14', 'wave-workflow/prompts.mjs', 'of wave ${X.wave} of the Style-Converter', 'of wave 55 of the Style-Converter'],
+  ['M15', 'wave-workflow/render.mjs', 'C.worktreePrefix = `wave${lanes.wave}`;', "C.worktreePrefix = lanes.wave === 55 ? 'wave55' : `wave${lanes.wave}`;"],
+  ['M16', 'wave-workflow/prompts.mjs', 'const WORDS = [', 'const DEBUG = process.env.WW_DEBUG;\nconst WORDS = ['],
+];
+for (const [id, rel, from, to] of M) {
+  const f = T(rel); const b = path.join(bak, id); fs.copyFileSync(f, b);
+  const pre = h(f); const src = fs.readFileSync(f, 'utf8');
+  const n = src.split(from).length - 1;
+  if (n !== 1) { console.log(`${id} ${rel}: anchor found ${n} times — SKIPPED`); continue; }
+  fs.writeFileSync(f, src.replace(from, () => to));
+  const r = spawnSync(process.execPath, ['--test', T('wave-workflow.test.mjs')], { encoding: 'utf8', cwd: W });
+  const failed = [...r.stdout.matchAll(/^not ok (\d+)/gm)].map((m) => m[1]);
+  fs.copyFileSync(b, f); const post = h(f);
+  console.log(`${id} ${rel}: ${JSON.stringify(from)} -> ${JSON.stringify(to)}`);
+  console.log(`   failed tests: ${failed.join(', ') || 'NONE'}; restore sha256 pre ${pre} post ${post} ${pre === post ? 'OK' : 'MISMATCH'}`);
+}
+
+# SKEPTIC ROUND mutation transcript — 2026-12-18T12:29Z. Every mutation is made in a MIRROR copy (mktemp -d), never in W; W's files are not touched, so no restore digest is needed (W digests in the note were taken after the round).
+# 'failed:' lists the test numbers that went red (19 tests). '(re-pinned)': the mirror's render pin and goldens.json renderPin were regenerated from the mutated tree first, as a reviewed prompt change would do.
+## new and changed tests (S1-S7)
+X1 branch hard-coded (re-pinned): # pass 18 # fail 1  failed: 14,
+X2 windows hard-coded (re-pinned): # pass 18 # fail 1  failed: 14,
+X3 seam files hard-coded (re-pinned): # pass 18 # fail 1  failed: 14,
+X4 D18 hard-coded: # pass 18 # fail 1  failed: 14,
+X7 cross-check order-insensitive: # pass 18 # fail 1  failed: 11,
+X18 schema lane id ^L[0-9]+$: # pass 18 # fail 1  failed: 7,
+X19 validator trailing - accepted: # pass 17 # fail 2  failed: 6,7,
+X19b validator doubled - accepted: # pass 17 # fail 2  failed: 6,7,
+N1 gate plan flag never set (re-pinned): # pass 17 # fail 2  failed: 13,18,
+N2 cells verb never set (re-pinned): # pass 17 # fail 2  failed: 13,17,
+N3 empty flag value accepted: # pass 18 # fail 1  failed: 11,
+N4 unreadable --check not caught: # pass 18 # fail 1  failed: 11,
+N5 repeated flag accepted: # pass 18 # fail 1  failed: 11,
+N6 file name not checked: # pass 18 # fail 1  failed: 11,
+N7 unknown top-level key accepted: # pass 17 # fail 2  failed: 6,7,
+N8 wave range dropped: # pass 17 # fail 2  failed: 6,7,
+N9 always plural (re-pinned): # pass 18 # fail 1  failed: 6,
+N10 frozen .replace restored in skeptic (re-pinned): # pass 18 # fail 1  failed: 19,
+N11 run id check dropped: # pass 17 # fail 2  failed: 6,7,
+N12 absolute path accepted: # pass 17 # fail 2  failed: 6,7,
+N13 schema top-level additionalProperties dropped: # pass 18 # fail 1  failed: 7,
+## replay of the build-round mutations M1-M16 (tests 6, 7, 11, 13, 14 changed; synthLanes values changed)
+M1 (replay): # pass 14 # fail 5  failed: 1,2,3,4,19,
+M2 (replay): # pass 16 # fail 3  failed: 2,3,4,
+M3 (replay): # pass 17 # fail 2  failed: 3,4,
+M4 (replay): # pass 18 # fail 1  failed: 4,
+M5 (replay): # pass 18 # fail 1  failed: 5,
+M6 (replay): # pass 18 # fail 1  failed: 6,
+M8 (replay): # pass 17 # fail 2  failed: 4,8,
+M9 (replay): # pass 17 # fail 2  failed: 4,9,
+M10 (replay): # pass 13 # fail 6  failed: 1,2,3,4,10,19,
+M11 (replay): # pass 18 # fail 1  failed: 11,
+M12 (replay): # pass 18 # fail 1  failed: 12,
+M13 (replay): # pass 12 # fail 7  failed: 1,2,3,4,13,14,19,
+M14 (replay): # pass 15 # fail 4  failed: 4,13,14,16,
+M15 (replay): # pass 18 # fail 1  failed: 15,
+M16 (replay): # pass 18 # fail 1  failed: 16,
+M7 (replay, schema now one key per line): # pass 18 # fail 1  failed: 7,
+## mirror runner (mirror-mut.sh <label> <file> <anchor> <replacement> [repin])
+    #!/bin/bash
+    # usage: mirror-mut.sh <label> <file-rel> <anchor> <replacement> [repin]
+    W=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit
+    m=$(mktemp -d)
+    (cd $W && GIT_OPTIONAL_LOCKS=0 git archive HEAD tools/titan/results/wave55-plan tools/titan/results/wave52-gate/cells.mjs | tar -x -C $m)
+    mkdir -p $m/tools/titan/fixtures $m/tools/titan/geometry
+    cp $W/tools/titan/gate-common.mjs $W/tools/titan/gate-testkit.mjs $W/tools/titan/wave-workflow.test.mjs $W/tools/titan/cells.mjs $W/tools/titan/cell-rows.mjs $W/tools/titan/score-gate.mjs $W/tools/titan/gate_common.py $m/tools/titan/
+    cp $W/tools/titan/safe-name.mjs $m/tools/titan/ 2>/dev/null
+    cp -R $W/tools/titan/geometry/. $m/tools/titan/geometry/
+    cp -R $W/tools/titan/wave-workflow $m/tools/titan/
+    cp -R $W/tools/titan/fixtures/wave-workflow $m/tools/titan/fixtures/
+    f=$m/$2
+    node -e 'const fs=require("fs");const [f,a,b]=process.argv.slice(1);const s=fs.readFileSync(f,"utf8");if(s.split(a).length!==2)throw new Error("anchor count "+(s.split(a).length-1));fs.writeFileSync(f,s.replace(a,()=>b))' "$f" "$3" "$4" || exit 9
+    if [ "$5" = repin ]; then
+      (cd $m && node tools/titan/wave-workflow/render.mjs --lanes tools/titan/fixtures/wave-workflow/wave55.lanes.json --out tools/titan/fixtures/wave-workflow/wave55.build-workflow.gen.js.txt >/dev/null && node -e 'const fs=require("fs"),c=require("crypto");const f="tools/titan/fixtures/wave-workflow/";const b=fs.readFileSync(f+"wave55.build-workflow.gen.js.txt");const g=JSON.parse(fs.readFileSync(f+"goldens.json","utf8"));g.renderPin.sha256=c.createHash("sha256").update(b).digest("hex");g.renderPin.bytes=b.length;fs.writeFileSync(f+"goldens.json",JSON.stringify(g,null,2)+"\n")')
+    fi
+    out=$(cd $m && env -u NODE_TEST_CONTEXT node --test tools/titan/wave-workflow.test.mjs 2>&1)
+    echo "$1: $(echo "$out" | grep -E '^# (pass|fail)' | tr '\n' ' ') failed: $(echo "$out" | grep -E '^not ok' | sed -E 's/^not ok ([0-9]+).*/\1/' | tr '\n' ',')"
+    rm -rf $m
+
+## verify round (verify.md N1-N4), 2026-12-18 — same mirror runner as above (mirror copies only; W never mutated). 19 tests. '(re-pinned)' as above.
+V1 residualSpecs never rendered (re-pinned): # pass 17 # fail 2  failed: 13,18,
+V2 residual flag misspelled --residual-spec (re-pinned): # pass 17 # fail 2  failed: 13,18,
+V3 gate plan flag never set: # pass 17 # fail 2  failed: 13,18,
+V4 plan flag derived from cellsTool (N3 also): # pass 18 # fail 1  failed: 13,
+V5 residualSpecs allowed next to a frozen gate: # pass 18 # fail 1  failed: 6,
+V6 path spelling check dropped: # pass 17 # fail 2  failed: 6,7,
+V7 path check: only leading slash (old rule): # pass 17 # fail 2  failed: 6,7,
+V8 path check: '..' allowed: # pass 17 # fail 2  failed: 6,7,
+V9 schema path pattern back to the old one: # pass 18 # fail 1  failed: 7,
+V10 repeat refusal for --lanes only: # pass 18 # fail 1  failed: 11,
+V11 validator allows U+2029: # pass 18 # fail 1  failed: 6,
+V12 validator allows DEL: # pass 17 # fail 2  failed: 6,7,
+V13 checkText dropped for paths: # pass 17 # fail 2  failed: 6,7,
+V14 blank accepted (length check): # pass 17 # fail 2  failed: 6,7,
+V15 schema text pattern without (?=.*\S) for python: # pass 18 # fail 1  failed: 7,
+V16 test 18 plan without interpreter (the N1 state; test-file mutant): # pass 18 # fail 1  failed: 18,
+V17 optional key missing from the schema: # pass 18 # fail 1  failed: 7,
+V18 --check read error rethrown raw (the deleted existsSync guard no longer backs it): # pass 18 # fail 1  failed: 11,

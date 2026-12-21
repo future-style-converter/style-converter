@@ -1,0 +1,252 @@
+{
+ "key": "probe-readout",
+ "family": "probe-readout",
+ "purposePlain": "probe-readout reads one score-gate.mjs comparison record (base run vs probe run, written with --movers 0 so every cell is listed) next to the wave's pre-registered expectations.json. For each cell in the probed sections it applies the plan's revert rules: rule 1 is a carrier cell that went from pass to fail, rule 2 is a prediction row that fell by 0.002 or more, rule 3 is a gating row below its floor, and a leak is any non-carrier cell that moved at all. It then prints which revert units fired and the order to revert them in, and exits 0 (all rules hold), 1 (a rule fired), 2 (usage error or a malformed record) or 3 (incomplete read).",
+ "versions": [
+  {
+   "path": "/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/results/wave54-plan/probe-readout.mjs",
+   "lines": 175,
+   "tracked": true,
+   "changeFromPrevious": "First version, written in wave 54 fix r2 (R2-M2) to replace the ab-diff stage-2 read-out, whose include/exclude order printed the delta with the wrong sign. It has two guards: the ORDER guard (prev must equal --base) and the --movers 0 guard (gained+lost+movers+unmeasuredNow must equal the measured total). It implements rules 1, 2 (Δ<=-0.002, undirected rows exempt) and 3 (gating floor), plus leak signals over non-carrier cells, with probeDecisions.reverted honoured (withdrawnPredictions, mustNotMoveAfter). Hard-coded values: --base default 'wave54-open' (L44), --stage1 makes --lanes default to 'L1,L2' (L46), --exp default is the expectations.json beside the script (L43). The campaign commits 31b76944 and 0d0d3a3d hold this file byte-identical (empty git diff)."
+  },
+  {
+   "path": "/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/results/wave55-plan/probe-readout.mjs",
+   "lines": 212,
+   "tracked": true,
+   "changeFromPrevious": "Copied forward with these changes (header L4-17): (1) --sections a,b narrows the read, and a listed section absent from the record is MISSING, exit 3 (L45, L51-54, L84-89); (2) --stage1 no longer sets the lanes, so every lane decides (L44); (3) direction 'down-preregistered' moves rule 2's bar to predictedDelta-0.002 (L158-159); (4) non-carrier cells are split into four classes: must-not-move (lane lists + mustNotMoveComplement.cells + mustNotMoveAfter), unionMayMoveCaptures inside a 0.002 band, ringFenced.cells (printed, never fires), and, from campaign commit 0b29be14, probeDecisions.looks printed as LOOKED (L116-122, L170-197); (5) floorNA is printed in the tag (L151); (6) usage hardening: a flag without its value, an empty --sections entry, or an unknown --lanes prefix exits 2 (L32-63). Output strings changed too: 'MISSING probed'→'MISSING listed', 'decided at stage 2'→'not a deciding lane', a new non-carrier header and count line, 'recorded for another stage'→'recorded for another lane', the rule-2 reason gains '<= bar', and LEAK gains ' (scored on one side only)'. Campaign history: 611c9f93 (no LOOKED) → 0b29be14 (LOOKED added) = a589df68 (byte-identical, empty diff). Hard-coded values: --base 'wave55-open' (L32, L42), lane 'L6-android-paint-order' and unit 'U2' (L187-188), the text \"L6's 0.002 band\" (L170, L185-188, L197)."
+  }
+ ],
+ "canonicalSource": "Start from wave55-plan/probe-readout.mjs (the a589df68 copy, byte-identical to 0b29be14). It is a strict superset of the wave 54 logic (sections narrowing, the down-preregistered bar, may-move, ring-fence, looks, usage hardening), and I verified that it gives the same verdicts and exit codes as the wave 54 tool on the wave 54 records. Run with --base wave54-open --exp wave54-plan/expectations.json on wave54-gate/score-final.json, its only differences are 3 label lines (the non-carrier header, the count line, and 'recorded for another stage' vs 'lane'). On stage2/score-probe.json it exits 1 like the original, with 8 differing label lines. It has no imports beyond node builtins (fs, path, url), so it splits cleanly into a pure function.",
+ "cli": "node tools/titan/results/wave55-plan/probe-readout.mjs <score.json> [--stage1] [--sections a,b] [--lanes L1,L2] [--base wave55-open] [--exp <expectations.json>]\n- <score.json>: exactly one positional, written by `node tools/titan/score-gate.mjs <base> <probe> --watch <watchlist> --movers 0 --json <score.json>`.\n- --base (default 'wave55-open'): must equal score.prev, otherwise ORDER refusal, exit 2.\n- --exp (default: expectations.json in the script's own directory).\n- --stage1: the sections default to EXP.stage1Probe.sections instead of EXP.probeRun.sections, and ', stage 1' is added to the header. In the wave 54 version it also sets --lanes to L1,L2.\n- --sections a,b: overrides the run's sections. An entry outside the run's list prints a NOTE and is still read. An empty entry exits 2.\n- --lanes: comma-separated lane-id prefixes allowed to fire; other lanes are printed as 'recorded'. A prefix that matches no lane exits 2.\n- No env vars. Reads only (readFileSync); writes nothing but stdout/stderr (verified by reading the source: no write calls).\nExit codes: 0 no rule fired; 1 rule 1/2/3 or a leak fired (units printed with revertOrder); 2 usage error, ORDER refusal, NOT A --movers 0 RECORD, or unknown --lanes; 3 nothing fired but a section is MISSING or a prediction cell is UNMEASURED.\nRecords are captured as `> file 2>&1` (final54-analysis.sh:34, final55-analysis.sh:43).",
+ "inputs": [
+  {
+   "what": "score-gate --movers 0 JSON record (keys: prev, cur, totals.prev.{web,ios,android}.measured, gained/lost/movers/newlyMeasured/unmeasuredNow[{sec,test,platform,prev,cur,prevPass,curPass}], sections, missingSections)",
+   "pathPattern": "tools/titan/results/wave<NN>-gate/score-{pre,probe,stage1,stage2,final}.json (wave54: stage1/score-pre.json, stage2/score-probe.json, score-final.json; wave55: score-stage1.json, score-stage2.json, score-final.json)",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "Per-wave expectations.json generated by plan-build.py. Keys read: lanes.<id>.{revertUnits.<u>.{captures.<plat>[stems],revertOrder}, predictions[{cell,to,confidence,gating,floor,floorNA,direction,predictedDelta,units}], mustNotMove[]}, stage1Probe.sections, probeRun.sections, probeDecisions.{reverted[{lane,unit,withdrawnPredictions,mustNotMoveAfter}],looks[{cell,run,picture,why}]}, mustNotMoveComplement.cells, unionMayMoveCaptures.<plat>[stems], ringFenced.cells",
+   "pathPattern": "tools/titan/results/wave<NN>-plan/expectations.json (default = beside the script). This file is regenerated mid-wave, so every record pins its own expectations version.",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "Historical expectations versions needed to reproduce the stage records (squash-merged away from dev)",
+   "pathPattern": "git show <sha>:tools/titan/results/wave5{4,5}-plan/expectations.json. The SHAs are reachable only via remotes/neworigin/campaign/wave54|wave55 and remotes/neworigin/pr/153|154",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "Run dirs (only to regenerate the score JSON, not read by probe-readout itself)",
+   "pathPattern": "tools/titan/runs/<run-id>/ (local: wave54-final, wave55-open, wave55-final; wave54-open/pre/probe and wave55-pre/probe are NOT local)",
+   "tracked": false,
+   "waveSpecific": true
+  }
+ ],
+ "outputs": [
+  "stdout read-out (captured as `> probe-readout.txt 2>&1`). Sections: header (prev → cur, sections read, MISSING, deciding lanes); 'rule 1 — lost carriers'; 'rules 2 / 3 — prediction rows' (FIRES/ok/recorded/UNMEASURED/READ lines); non-carrier block (LEAK / MAY-MOVE / may-move / LOOKED / RING-FENCED, then a count line); summary counts; 'units named' with each unit's revertOrder; final 'PROBE: …' verdict line",
+  "stderr refusals: ORDER, NOT A --movers 0 RECORD, UNKNOWN --lanes, usage / REFUSED",
+  "exit code 0/1/2/3 (consumed by final54/55-analysis.sh only as an echoed `rc=$?`, not as a gate)"
+ ],
+ "hardcodedWaveSpecifics": [
+  {
+   "location": "wave55-plan/probe-readout.mjs:32,42 (wave54: L44)",
+   "what": "--base default 'wave55-open' / 'wave54-open', also written into the USAGE string",
+   "proposedParameter": "--base required, or read from expectations.json `base` (wave55 has a top-level `base` key; wave54 has `readAgainst`)"
+  },
+  {
+   "location": "wave55-plan/probe-readout.mjs:41 (wave54: L43)",
+   "what": "--exp default = expectations.json in the script's own directory (HERE). This breaks silently once the script moves to tools/titan/",
+   "proposedParameter": "--exp required, or --wave <NN> resolving tools/titan/results/wave<NN>-plan/expectations.json"
+  },
+  {
+   "location": "wave55-plan/probe-readout.mjs:187-188",
+   "what": "A may-move cell beyond the band names lane 'L6-android-paint-order' and unit 'U2', and the message says 'revert L6 U2'",
+   "proposedParameter": "expectations key, e.g. mayMoveOwner {lane, unit} per platform (plan-build.py emits it), with a fallback to the lane that owns unionMayMoveCaptures"
+  },
+  {
+   "location": "wave55-plan/probe-readout.mjs:170,185,186,188,197",
+   "what": "Printed text \"L6's 0.002 band\" / 'L6 may-move'",
+   "proposedParameter": "derived from the mayMoveOwner lane id"
+  },
+  {
+   "location": "wave55-plan/probe-readout.mjs:159,185 (wave54: L137)",
+   "what": "The 0.002 band (rule-2 bar and may-move band)",
+   "proposedParameter": "expectations.revertRule band (number) or a --band option, default 0.002"
+  },
+  {
+   "location": "wave54-plan/probe-readout.mjs:46",
+   "what": "--stage1 makes --lanes default to 'L1,L2' (dropped in wave 55)",
+   "proposedParameter": "expectations.stage1Probe.decidingLanes (absent = all lanes)"
+  },
+  {
+   "location": "wave55-plan/probe-readout.mjs:72,93",
+   "what": "Platform list ['web','ios','android'] and the regex ' (web|ios|android)$'",
+   "proposedParameter": "module constant (stable across waves); keep it, but export it"
+  },
+  {
+   "location": "wave55-plan/probe-readout.mjs:80,93,109",
+   "what": "Cell key format: strip the 'css/' prefix; stems are 'wpt__<sec>__<a>__<b>' ↔ '<sec>/<a>/<b>.html <plat>'",
+   "proposedParameter": "shared helper (the same idiom lives in adjudicate.mjs / control-check.mjs)"
+  },
+  {
+   "location": "wave54 vs wave55 output strings (see versions)",
+   "what": "The label wording differs between versions, so one engine cannot byte-reproduce both waves' records without a compatibility mode",
+   "proposedParameter": "--format wave54|wave55 (labels table), or accept wave55 wording and compare the wave 54 goldens on verdict lines only"
+  }
+ ],
+ "genericCore": "A pure function readProbe(score, exp, {base, stage1, sections, lanes, band}) → {lines[], fired{1,2,3,leak}, named Map, missing[], unmeasured, exitCode}. Its parts:\n- the ORDER and --movers 0 guards;\n- a carrier map built from lanes.*.revertUnits.*.captures, minus probeDecisions.reverted;\n- rule 1 (lost carriers);\n- rules 2/3 over predictions (withdrawn rows skipped; undirected rows read but exempt; down-preregistered bar);\n- the four-class non-carrier read (ring-fence / may-move with recorded looks / must-not-move / other), with any move counted as a leak;\n- the revertOrder summary and the exit code.\nThe plan semantics live in expectations.json; the engine holds no wave data except the items listed under hardcodedWaveSpecifics.",
+ "goldenRecords": [
+  {
+   "recordPath": "tools/titan/results/wave54-gate/final/probe-readout.txt",
+   "producedByCommand": "node tools/titan/results/wave54-plan/probe-readout.mjs tools/titan/results/wave54-gate/score-final.json > …/final/probe-readout.txt 2>&1 (final54-analysis.sh:34); exp = installed wave54-plan/expectations.json",
+   "inputsNeeded": "wave54-gate/score-final.json (tracked) + wave54-plan/expectations.json (tracked, sha 4c2b0c78; also matches exp@fd05b661/767cdf21)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: cmp byte-identical, exit 0"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-gate/stage2/probe-readout.restated.txt",
+   "producedByCommand": "node wave54-plan/probe-readout.mjs wave54-gate/stage2/score-probe.json > … 2>&1, with the post-stage-2 (restated) expectations",
+   "inputsNeeded": "stage2/score-probe.json (tracked) + installed wave54-plan/expectations.json",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical with the installed expectations, exit 1 (11 leak signals, as recorded)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-gate/stage2/probe-readout.txt",
+   "producedByCommand": "node wave54-plan/probe-readout.mjs wave54-gate/stage2/score-probe.json --exp <expectations at 075059e8 or 25cbd1c2> (the pre-stage-2 plan)",
+   "inputsNeeded": "stage2/score-probe.json (tracked) + historical expectations via `git show 075059e8:tools/titan/results/wave54-plan/expectations.json` (campaign/wave54 branch only)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical with exp@075059e8 or exp@25cbd1c2 (tool@31b76944 or 0d0d3a3d), exit 1 (rule 3 fired 2). The installed expectations do NOT reproduce it (L3 rows restated)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-gate/stage1/probe-readout.txt",
+   "producedByCommand": "node wave54-plan/probe-readout.mjs wave54-gate/stage1/score-pre.json --stage1 (pre-registered in wave54 expectations stage1Probe.readOut.floors, which cites path wave54-gate/score-pre.json; the actual file is stage1/score-pre.json)",
+   "inputsNeeded": "stage1/score-pre.json (tracked) + exp@075059e8 or 25cbd1c2",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical with the historical expectations; the installed one differs on 2 'recorded' tag lines"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/final/probe-readout.txt",
+   "producedByCommand": "node tools/titan/results/wave55-plan/probe-readout.mjs \"$SCORE\" > \"$OUT/probe-readout.txt\" 2>&1 (final55-analysis.sh:43, SCORE=wave55-gate/score-final.json)",
+   "inputsNeeded": "wave55-gate/score-final.json (tracked) + installed wave55-plan/expectations.json (sha 77a06f67)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical, exit 0. The FULL chain was also reproduced: score-gate.mjs wave55-open wave55-final --watch wave55-plan/watchlist.txt --movers 0 --json <scratch> from the local run dirs gave a byte-identical score-final.json, and re-reading it gave a byte-identical read-out. Needs tool ≥0b29be14 (611c9f93 lacks LOOKED)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/final/probe-readout.looks-proof.txt",
+   "producedByCommand": "A composite record. The same score-final.json is read twice, with the installed exp and with --exp <pre-looks e65366b6 = git show 821eb727:…/expectations.json>. Each read is filtered by grep -E '^non-carrier|LOOKED|MAY-MOVE|non-carrier cells read|^summary|^PROBE', and the prose header is written by hand. INFERRED filter: cut -c1-230 on the first block plus an 'exit N' line; no cut on the second",
+   "inputsNeeded": "score-final.json + installed exp + exp@821eb727 (or 00201165)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes for content: byte-identical with my reconstructed filter. The exact original filter command is not recorded anywhere (INFERRED), and the header line was copied from the record"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/stage2/wave55-probe/probe-readout.txt",
+   "producedByCommand": "node wave55-plan/probe-readout.mjs wave55-gate/score-stage2.json --sections <26 probeRun sections> (pre-registered path stage2/wave55-probe/score.json → floors.txt; the actual record names differ)",
+   "inputsNeeded": "wave55-gate/score-stage2.json (tracked) + exp@00201165 (2d2df890) or exp@821eb727 (e65366b6)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical with either historical exp, any tool version"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/stage1/wave55-pre/probe-readout.txt",
+   "producedByCommand": "node wave55-plan/probe-readout.mjs wave55-gate/score-stage1.json --sections css-counter-styles,css-flexbox,css-grid,css-masking,css-text,css-text-decor,css-writing-modes,filter-effects,selectors. It ran WITHOUT --stage1, unlike the pre-registered stage1Probe.readOut.floors string",
+   "inputsNeeded": "score-stage1.json (tracked) + exp@55dd4cd9 (b773904f, the pre-landing plan)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical only with exp@55dd4cd9 and no --stage1 (adding --stage1 changes the header)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/stage1/wave55-pre/regen/probe-readout.txt",
+   "producedByCommand": "same as above, against the regenerated plan after the stage-1 reverts",
+   "inputsNeeded": "score-stage1.json + exp@00201165 or 821eb727",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-plan/fix-r2/hooks/u2ios/probe-readout.out.txt",
+   "producedByCommand": "A planning-time hook check (wave53-final → wave54-open, then 'exit N' appended), with the expectations from plan-build.py's u2ios hook",
+   "inputsNeeded": "The hook's expectations JSON is not retained (hooks/u2ios holds only outputs). Its wave53-final→wave54-open score JSON is uncertain",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "no: tried fix-r1/score-identity-movers0.json against 4 retained expectations copies and 2 tool versions; 91-99 diff lines each. The input is not recoverable without re-running plan-build.py 31b76944 with hooks/u2ios.reverted.json (not tried)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-plan/fix-r2/post-M2.readout-*.out.txt (11 files)",
+   "producedByCommand": "wave54 probe-readout over synthetic records from fix-r2/synth-probe.mjs (synth JSONs deleted after recording) and over wave53 pairs",
+   "inputsNeeded": "wave53-final / wave53-open / wave53-probe run dirs (not local) for synth-probe.mjs",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "not tried (inputs need run dirs that are not local)"
+  }
+ ],
+ "callersAndPointers": [
+  "tools/titan/results/wave54-gate/final54-analysis.sh:7,33-35 (invokes $P/probe-readout.mjs, P=wave54-plan)",
+  "tools/titan/results/wave55-gate/final55-analysis.sh:6,42-43 (invokes tools/titan/results/wave55-plan/probe-readout.mjs; the file is generated and guarded by EXP_SHA256 / --check)",
+  "tools/titan/results/wave55-gate/final55-analysis.gen.py:60,96-97 (template string `node {P}/probe-readout.mjs \"$SCORE\"`)",
+  "tools/titan/results/wave55-plan/plan-build.py:24,101,388,996,1376 (L1376 emits the pre-registered `node {P55}/probe-readout.mjs {d}/score.json --sections … [--stage1] > {d}/floors.txt` strings),1523,1757",
+  "tools/titan/results/wave55-plan/expectations.json: stage1Probe.readOut.floors, stage1Probe.reprobes.wave55-pre-r1/-r2.readOut.floors, probeRun.readOut.floors (embedded path tools/titan/results/wave55-plan/probe-readout.mjs), revertRule[1], lanes.L6-android-paint-order.mayMoveRule, planDecisions[14]",
+  "tools/titan/results/wave54-plan/expectations.json: stage1Probe.readOut.floors, probeRun.readOut.floors (embedded path wave54-plan/probe-readout.mjs), *.readOut.executedAtPlanning, revertRule[2]",
+  "tools/titan/results/wave55-plan/readers-selfcheck.sh:10,21,37,151-205 (copies and runs probe-readout.mjs; checks C1-C12, mutations mut1/mut2 via sed on exact source lines L159 and L116, so refactoring breaks the sed patterns)",
+  "tools/titan/results/wave54-gate/adjudicate.mjs:28 and wave55-gate/adjudicate.mjs:37 (comment: 'the two guards probe-readout.mjs already has')",
+  "tools/titan/results/wave55-gate/control-check.mjs:6; wave56-gate/control-check.mjs:18 (untracked, campaign tree only; comment cites probe-readout.mjs)",
+  "tools/titan/results/wave54-gate/_note.md:86,112,119-120,155; wave55-gate/_note.md:125,140,181-183",
+  "tools/titan/results/wave55-plan/PLAN.md and *.done.md / plan-skeptic-round-*.md (many prose citations; full list from grep -rl in the results tree, see the grep output above)",
+  "docs/BACKLOG.md:4687,4691,4754,4835 (line-anchored citations into wave54-gate/stage2/probe-readout{,.restated}.txt, e.g. ':15-16', ':110-113', ':94-108', ':100-102'), 5066,5068",
+  "docs/STATUS.md:2789,3015,3126,3128",
+  "/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/.claude/skills/wave/SKILL.md:301 (cites wave55-gate/final/probe-readout.looks-proof.txt)",
+  "tools/titan/results/corpus-v6-20.json, corpus-v6-21.json (mention probe-readout; INFERRED prose/provenance strings, not opened)",
+  "~/.claude/projects/-Users-dranak-Documents-Projects-Style-Converter/memory/closing-gate-toolkit.md (cites the toolkit family)",
+  "No .github workflow, test file or script outside tools/titan/results references probe-readout (grep over docs/ .claude/ .github/ tools/ excluding results: only the docs/skill lines above). The same pointers exist in the new worktree (both trees are at 919db670)."
+ ],
+ "existingProofsAndTests": [
+  "tools/titan/results/wave55-plan/readers-selfcheck.sh section C (L151-205) with its recorded output wave55-plan/readers-selfcheck.txt:37-50. It covers C1 ORDER refusal, C2 thresholded-record refusal, C3 identity record (rule 3 fired 9), C4 wave54 pair (62 leaks), C5 --stage1/--sections MISSING behaviour, C6/C7 synthetic OK/RED (may-move band, ring-fence, complement leak, down-preregistered bar), C8/C9 mutation tests (bar disabled, may-move class removed → red), and C10-C12 usage refusals. It needs a throwaway worktree and run dirs wave54-final/wave54-open/wave54-pre (wave54-open/pre are not local)",
+  "tools/titan/results/wave54-plan/fix-r2/synth-probe.mjs plus 11 recorded post-M2.readout-*.out.txt (allmet / fall / undirected / lost / leak / missing variants, identity, reversed-order, movers0005 guard, stage1-shaped, w53probe). The synth JSONs were deleted, and regenerating them needs the wave53-final run dir",
+  "tools/titan/results/wave55-gate/final/probe-readout.looks-proof.txt: the same record read with and without probeDecisions.looks (LOOKED vs MAY-MOVE, exit 0 vs 1)",
+  "wave54-gate/stage2/probe-readout.restated.txt is documented (_note.md:119-120) as a proof that the amended rules fail on the tree that still had the unit",
+  "No node:test unit test exists; CI (.github/workflows/ci.yml:101 runs `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs`) does not cover it"
+ ],
+ "proposedSharedForm": {
+  "path": "tools/titan/probe-readout.mjs (+ tools/titan/probe-readout.test.mjs, picked up automatically by ci.yml:101; golden fixtures under tools/titan/fixtures/probe-readout/)",
+  "cli": "node tools/titan/probe-readout.mjs <score.json> --exp <expectations.json> [--base <run-id>] [--stage1] [--sections a,b] [--lanes L1,L2] [--band 0.002] [--format wave54|wave55]\n- --exp is required, or --wave <NN> as shorthand for tools/titan/results/wave<NN>-plan/expectations.json. No default beside the script.\n- --base defaults to exp.base ?? exp.readAgainst. Refuse if neither is present and --base is not given.\n- The may-move owner comes from exp.mayMoveOwner ({lane,unit}). If unionMayMoveCaptures is non-empty and no owner is declared, refuse (exit 2) rather than guess.\n- --stage1 deciding lanes come from exp.stage1Probe.decidingLanes when present (wave 54 = L1,L2).\n- --format selects the label table so both waves' goldens can be byte-matched; the default is the wave55 wording.\n- Exit codes 0/1/2/3 unchanged.\nShims: leave 3-line wrappers at wave54-plan/probe-readout.mjs and wave55-plan/probe-readout.mjs that exec the shared tool with --exp <their dir>/expectations.json, --base wave5N-open and --format wave5N. This keeps final55-analysis.sh (sha-guarded generated file), the embedded expectations.json strings and the docs pointers valid without regenerating any record.",
+  "librarySplit": "Export `readProbe(score, exp, opts) → {lines, fired, named, missing, unmeasured, exitCode}` (pure, no I/O) plus small helpers cellKey/stemOf/sectionOf (shareable with adjudicate.mjs and control-check.mjs). The CLI wrapper does argv parsing, readFileSync, printing and process.exit. The readers-selfcheck.sh mutations (sed on 'const bar = …' and 'Object.entries(EXP.unionMayMoveCaptures || {})') become unit tests that inject the mutation through options or fixtures instead of sed.",
+  "perWaveDataFile": "tools/titan/results/wave<NN>-plan/expectations.json stays the only per-wave data (generated by plan-build.py). Add to it: mayMoveOwner {lane, unit}, stage1Probe.decidingLanes (optional), revertRule band (optional, default 0.002). For past waves, keep these values in the shims rather than regenerating the sha-pinned expectations.json files.",
+  "testsToWrite": [
+   "golden: wave54 final: readProbe(wave54-gate/score-final.json, wave54-plan/expectations.json, {base:'wave54-open', format:'wave54'}) byte-equals wave54-gate/final/probe-readout.txt; exit 0",
+   "golden: wave54 stage2 restated: stage2/score-probe.json + installed wave54 exp byte-equals stage2/probe-readout.restated.txt; exit 1",
+   "golden: wave55 final: wave55-gate/score-final.json + installed wave55 exp byte-equals final/probe-readout.txt; exit 0",
+   "golden (needs vendored historical exp snapshots, about 200-560 KB each, or a git-show helper that skips if the SHA is unreachable): wave54 stage1 (exp@075059e8, --stage1), wave54 stage2 (exp@075059e8; rule 3 fired 2, exit 1), wave55 stage1 (exp@55dd4cd9, --sections 9, no --stage1), wave55 stage1 regen and stage2 (exp@821eb727)",
+   "looks proof: the same wave55 final record with exp@821eb727 gives 3 MAY-MOVE lines, leak signals 3, exit 1; with the installed exp it gives 3 LOOKED lines, exit 0",
+   "guards: ORDER refusal (prev≠base) exits 2; a thresholded record (listed≠measured) exits 2 with 'NOT A --movers 0 RECORD'",
+   "usage: a flag without its value, an empty --sections entry ('css-text,'), or an unknown --lanes prefix each exit 2; extra positionals exit 2",
+   "sections: a listed section absent from the record gives MISSING and exit 3; --sections narrowing never reports another section's gating row UNMEASURED; a stray section prints a NOTE",
+   "synthetic (built in-test by mutating a small score fixture): rule 1 lost carrier fires and names the unit; a lost carrier of a non-deciding lane is 'recorded'; a rule-2 fall at -0.0021 fires and at -0.0019 does not; an undirected fall is READ and exempt; down-preregistered: Δ=-0.003 with predictedDelta -0.0018 does not fire, -0.0039 does; rule 3 below floor and an unmeasured gating row both fire",
+   "non-carrier classes: a complement cell +0.0001 is a LEAK; may-move +0.001 is within the band; may-move +0.003 is MAY-MOVE and names mayMoveOwner; a may-move cell with a recorded look prints LOOKED and is not a leak; a ring-fenced move prints and never fires; a reverted unit's carriers become must-not-move (mustNotMoveAfter); withdrawnPredictions are skipped",
+   "mutation-sensitivity (replaces readers-selfcheck C8/C9): with band handling disabled through a test-only option, the OK synthetic turns red",
+   "no-write: the CLI writes nothing (spy on fs or run in a read-only tmp dir)",
+   "shim parity: the wave55-plan shim and the shared tool give identical bytes on wave55 final"
+  ]
+ },
+ "risks": [
+  "Golden reproduction of the stage records depends on historical expectations.json versions that exist only on remotes/neworigin/campaign/wave54|wave55 and pr/153|154 (verified with git branch -a --contains). The dev branch has one squash commit per wave. The branch cleanup of 2026-11-17 shows such refs can be pruned, so vendor the needed expectations snapshots (with sha256) into test fixtures or a tracked dir before relying on them.",
+  "Output wording differs between wave 54 and wave 55, so a single engine cannot byte-reproduce both without a format/labels switch. The verdicts and exit codes match (verified on wave54 final and stage2-restated).",
+  "The --exp default resolves relative to the script's directory (HERE). Moving the file without changing this would silently read the wrong expectations or crash, so make --exp explicit.",
+  "The lane/unit 'L6-android-paint-order U2' is hard-coded (wave55 L187-188). For wave 56 and later, a may-move class owned by another lane would be attributed to a lane that may not exist, and the summary at L206 would crash on EXP.lanes[laneId] being undefined (INFERRED from reading L205-206: `EXP.lanes[laneId].revertUnits` with an unknown laneId throws a TypeError, exit 1, which reads as 'a rule fired').",
+  "readers-selfcheck.sh C8/C9 mutate the tool with sed on exact source lines. A refactor breaks those mutations silently (the sed would no-op and C8/C9 would report NOT as required). Port them to unit tests.",
+  "final55-analysis.sh is generated and sha-guarded against expectations.json, and it hard-codes the path tools/titan/results/wave55-plan/probe-readout.mjs. Keep the old path as a shim rather than regenerating it (regenerating would change a record of history).",
+  "The pre-registered command strings inside expectations.json (stage1Probe/probeRun .readOut.floors) name paths and flags (--stage1, floors.txt, stage1/wave55-pre/score.json) that differ from what actually ran (no --stage1, probe-readout.txt, wave55-gate/score-stage1.json). The goldens must use the as-run commands verified here, not the pre-registered strings.",
+  "The wave55 tool silently ignores the wave54 ringFenced key semantics difference (the wave54 tool never read ringFenced). Re-reading wave 54 records with the wave55 engine could reclassify a ring-fenced wave 54 cell. None moved in the wave54 final/stage2 records (the verdicts matched), but this is not guaranteed for other inputs.",
+  "The may-move class membership uses stemOf(), which assumes '.html' tests and the 'wpt__' prefix. A '.xht'/'.svg' test would never match (INFERRED; I did not check the corpus for non-.html tests in unionMayMoveCaptures).",
+  "wave56 has no probe-readout copy yet (only a comment in the untracked wave56-gate/control-check.mjs:18). The next wave would fork a third copy unless the shared tool lands first."
+ ],
+ "effort": "S. It is a single 212-line, dependency-free, read-only script with tracked inputs, and 8 of its records already reproduce byte-for-byte locally. The work is parameterizing about 5 hard-coded values, adding a label-format switch, writing about 15 node:test cases, vendoring 3-4 historical expectations snapshots, and leaving two shims.",
+ "dependencies": [
+  "node builtins only (node:fs readFileSync, node:path, node:url)",
+  "Input contract from tools/titan/score-gate.mjs --json (L92-129, L194): prev/cur basenames, totals, the five cell lists, sections, missingSections",
+  "Input contract from the per-wave plan-build.py → expectations.json schema (keys listed under inputs)"
+ ],
+ "openQuestions": [
+  "Should the shared tool byte-reproduce the wave 54 wording (a --format switch), or should the wave 54 goldens be compared on verdict, exit and per-cell lines only?",
+  "Should historical expectations snapshots be vendored as test fixtures (about 1.5 MB for exp@075059e8, 55dd4cd9, 821eb727), or should the tests `git show` from the campaign refs and skip when the refs are unreachable?",
+  "Where should mayMoveOwner live: as a new plan-build.py emitted key (future waves), and/or as shim-supplied values for wave 55?",
+  "The exact filter used to build probe-readout.looks-proof.txt is not recorded. I reconstructed it (grep … | cut -c1-230 on the first block, no cut on the second), but it is INFERRED.",
+  "The u2ios hook record (wave54-plan/fix-r2/hooks/u2ios/probe-readout.out.txt) cannot be reproduced. Its expectations JSON and its score input were not retained. Is it acceptable to exclude it from the goldens?",
+  "The synthetic wave54 self-test records (fix-r2/post-M2.readout-synth-*) need the wave53-final run dir, which is not local. Should they be regenerated elsewhere, or superseded by in-test synthetic fixtures?"
+ ]
+}

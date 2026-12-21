@@ -1,0 +1,7 @@
+[
+ {"id": "C01", "file": "geometry/gate.py",
+  "old": "name = run_id(run_dir, [os.path.join(TREE, 'tools', 'titan', 'runs')])",
+  "new": "name = run_id(run_dir, gate_common.runs_roots(runs_root))",
+  "desc": "verify4 X1: probe_id resolves the canonical id against gate_common.runs_roots(runs_root) instead of <tree>/tools/titan/runs only",
+  "tests": ["a --runs-root whose run is a same-named but different dir from the tree's", "a run given as a path the probes cannot read"]}
+]

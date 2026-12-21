@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# tools/titan/results/wave56-gate/open56-readout.sh [<prev-run>] [<this-run>]
+#
+# The opening gate's read-out, as a tracked script (the wave-55 one lived in a
+# session scratchpad and was purged with it — docs/BACKLOG.md "Scratchpad
+# purge"). Read-only on both run dirs; writes its records next to itself:
+#
+#   sections-open.status.txt        the driver's per-section status lines
+#   score-open.{txt,json}           score-gate.mjs at the default mover band (0.005) + the watchlist
+#   score-open.movers0.{txt,json}   the same at --movers 0 (every same-verdict cell whose score moved at all)
+#   control-open.{txt,json}         control-check.mjs --no-plan: byte / pixel identity of every capture and wire document
+#   watchlist-check.<run>.txt       every watchlist line matches at least one scored cell
+#
+# No step's failure stops the next: an opening gate that is NOT 0 / 0 / 0 is
+# exactly the case where all five records are needed. Each step's exit code is
+# printed; the script's own exit is the worst of them.
+set -uo pipefail
+PREV="${1:-wave55-final}"
+CUR="${2:-wave56-open}"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$HERE/../../../.." && pwd)"
+WATCH="$ROOT/tools/titan/results/wave55-plan/watchlist.txt"   # the previous plan's list: the cells the last wave named
+cd "$ROOT" || exit 9
+worst=0
+step() { # <label> <command...> : run, print the exit code, keep the worst
+  local label="$1"; shift
+  "$@"; local rc=$?
+  printf '%-28s exit %s\n' "$label" "$rc"
+  (( rc > worst )) && worst=$rc
+  return 0
+}
+
+# 1. Section status: one line per section, in the driver's own words.
+for f in "tools/titan/runs/$CUR/gate-driver/"*.status; do
+  printf '%s: %s\n' "$(basename "$f" .status)" "$(cat "$f")"
+done > "$HERE/sections-open.status.txt"
+printf 'sections: %s status files, %s OK\n' "$(wc -l < "$HERE/sections-open.status.txt" | tr -d ' ')" "$(grep -c ': OK ' "$HERE/sections-open.status.txt")"
+
+# 2. The score, at the default band and at any delta.
+score() { node tools/titan/score-gate.mjs "$PREV" "$CUR" --json "$HERE/score-open$1.json" --watch "$WATCH" ${2:+--movers "$2"} > "$HERE/score-open$1.txt" 2>&1; }
+step "score (movers 0.005)" score ""
+step "score (movers 0)" score ".movers0" 0
+
+# 3. The control: every capture and every per-test IR document, no plan read.
+control() { node "$HERE/control-check.mjs" "$PREV" "$CUR" --no-plan --json "$HERE/control-open.json" > "$HERE/control-open.txt" 2>&1; }
+step "control (--no-plan)" control
+
+# 4. The watchlist still names scored cells.
+watch() { RUN="$CUR" WATCH="$WATCH" node tools/titan/results/wave52-plan/watchlist-check.mjs > "$HERE/watchlist-check.$CUR.txt" 2>&1; }
+step "watchlist-check" watch
+
+echo "--- score"
+sed -n 1,4p "$HERE/score-open.txt"
+grep -E 'per-cell' "$HERE/score-open.movers0.txt" | sed 's/^/  at any delta: /'
+echo "--- control"
+grep -E '^total|^wire' "$HERE/control-open.txt"
+echo "--- watchlist"
+head -1 "$HERE/watchlist-check.$CUR.txt"
+grep -c '^  ok' "$HERE/watchlist-check.$CUR.txt" | sed 's/^/  ok lines: /'
+exit "$worst"

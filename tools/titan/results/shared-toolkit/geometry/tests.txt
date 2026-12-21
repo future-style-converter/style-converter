@@ -1,0 +1,120 @@
+# geometry.test.mjs — verify round 2026-12-18T13:48Z
+## local inputs (TITAN_RUNS_ROOT / TITAN_TREE_ROOT = CAMP)
+# tests 103
+# pass 103
+# fail 0
+# skipped 0
+## env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT TITAN_PYTHON=/nonexistent
+# tests 103
+# pass 2
+# fail 0
+# skipped 101
+## CI-like: env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT PYTHONNOUSERSITE=1 TITAN_PYTHON=/usr/bin/python3 (3.9.6, no PIL/numpy)
+# tests 103
+# pass 85
+# fail 0
+# skipped 18
+## test names (local run)
+ok 1 - usage: gate.py launched through a symlink in os.tmpdir() with no arguments exits 2 with its usage line
+ok 2 - usage: residual_cli.py launched through a symlink in os.tmpdir() with no arguments exits 2 with its usage line
+ok 3 - forward use: no wave literal on a code line of the geometry package (comment lines only)
+ok 4 - data: the specs module is the frozen engine file's declaration block, verbatim
+ok 5 - forward use: a synthetic plan for a wave that does not exist (--exp) runs end to end, base and specs from the plan
+ok 6 - differential (CI): mixed verdicts, a gating FAIL (exit 1) — frozen gate and gate.py byte-equal
+ok 7 - differential (CI): --sections: other sections NOT PROBED, an unscoped probe not run — frozen gate and gate.py byte-equal
+ok 8 - differential (CI): --self-test on the identity pair holds (exit 0) — frozen gate and gate.py byte-equal
+ok 9 - differential (CI): --self-test violations (a tally control UNMEASURED) fail it (exit 1) — frozen gate and gate.py byte-equal
+ok 10 - differential (CI): a probe exiting non-zero is a SELF-CHECK failure (exit 1) — frozen gate and gate.py byte-equal
+ok 11 - differential (CI): a gating key UNMEASURED and no gating FAIL exits 3 — frozen gate and gate.py byte-equal
+ok 12 - differential (CI): an unknown --sections entry is refused (exit 2) — frozen gate and gate.py byte-equal
+ok 13 - differential (CI): a STALE plan (gating key of a reverted unit) is refused (exit 2) — frozen gate and gate.py byte-equal
+ok 14 - differential (CI): a lane with no probes in scope: 0 keys is refused (exit 2) — frozen gate and gate.py byte-equal
+ok 15 - refusal (exit 2): no plan named
+ok 16 - refusal (exit 2): --exp and --wave together
+ok 17 - refusal (exit 2): a flag given without its value
+ok 18 - refusal (exit 2): no --base and no "base" in the plan
+ok 19 - refusal (exit 2): --base equal to the run without --self-test
+ok 20 - refusal (exit 2): a --base with no sections/ directory
+ok 21 - refusal (exit 2): gating / tally keys with no residual declaration
+ok 22 - refusal (exit 2): an empty --lanes entry
+ok 23 - refusal (exit 2): keys without keyCells
+ok 24 - refusal (exit 2): a probe cmd off the pinned interpreter
+ok 25 - refusal (exit 2): a second positional argument
+ok 26 - unusable input (exit 2, no traceback, nothing probed): an absent run
+ok 27 - unusable input (exit 2, no traceback, nothing probed): a run given as a path the probes cannot read
+ok 28 - unusable input (exit 2, no traceback, nothing probed): the identity pair spelled another way
+ok 29 - unusable input (exit 2, no traceback, nothing probed): an empty --base value
+ok 30 - unusable input (exit 2, no traceback, nothing probed): a blank --base value
+ok 31 - unusable input (exit 2, no traceback, nothing probed): --wave of an absent plan prints the plan as typed
+ok 32 - unusable input (exit 2, no traceback, nothing probed): a plan that is not JSON
+ok 33 - unusable input (exit 2, no traceback, nothing probed): a plan path that is a directory
+ok 34 - unusable input (exit 2, no traceback, nothing probed): a plan without "interpreter"
+ok 35 - unusable input (exit 2, no traceback, nothing probed): a plan without "lanes"
+ok 36 - unusable input (exit 2, no traceback, nothing probed): a tally entry without "keys"
+ok 37 - unusable input (exit 2, no traceback, nothing probed): a reverted decision without "lane"
+ok 38 - unusable input (exit 2, no traceback, nothing probed): a --tree-root that does not exist
+ok 39 - unusable input (exit 2, no traceback, nothing probed): --json into a missing directory
+ok 40 - unusable input (exit 2, no traceback, nothing probed): --json onto a directory
+ok 41 - unusable input (exit 2, no traceback, nothing probed): --json into a read-only directory
+ok 42 - unusable input (exit 2, no traceback, nothing probed): --json onto a read-only file
+ok 43 - unusable input (exit 2, no traceback, nothing probed): a --residual-specs file that does not exist
+ok 44 - unusable input (exit 2, no traceback, nothing probed): a specs module with a syntax error
+ok 45 - unusable input (exit 2, no traceback, nothing probed): a specs cell with no platform token
+ok 46 - unusable input (exit 2, no traceback, nothing probed): a spec naming an undeclared class
+ok 47 - unusable input (exit 2, no traceback, nothing probed): a spec without "ink"
+ok 48 - unusable input (exit 2, no traceback, nothing probed): a specs module redefining a class
+ok 49 - unusable input (exit 2, no traceback, nothing probed): a spec whose ink holds a list (a type the check never foresaw)
+ok 50 - unusable input (exit 2, no traceback, nothing probed): a specs module whose WINDOWS_ALSO is an int
+ok 51 - unusable input (exit 2, no traceback, nothing probed): a specs module that calls sys.exit(0)
+ok 52 - residual_cli.py unusable input (exit 2 on stderr, no traceback): an absent run
+ok 53 - residual_cli.py unusable input (exit 2 on stderr, no traceback): an absent base
+ok 54 - residual_cli.py unusable input (exit 2 on stderr, no traceback): a specs module with a syntax error
+ok 55 - residual_cli.py unusable input (exit 2 on stderr, no traceback): an empty --base value
+ok 56 - run spellings: a run and a base given as paths under the tree read exactly what their ids read
+ok 57 - identity: the base spelled in another letter case is the run itself where the volume folds case, absent where it does not
+ok 58 - nothing measured: an existing run that captured nothing is refused, not a pass (exit 2)
+ok 59 - unplanned error: gate.py reports it in one line, exit 2 (TITAN_DEBUG=1 adds the stack)
+ok 60 - unplanned error: residual_cli.py reports it in one line, exit 2 (TITAN_DEBUG=1 adds the stack)
+ok 61 - plan coverage: tally keys of every part carry the residual read, and `requires` / `a|b` units feed the STALE guard
+ok 62 - python (stdlib): tests.test_captures.Layout.test_capture_path
+ok 63 - python (stdlib): tests.test_captures.Layout.test_cell_strips_html_only_when_present
+ok 64 - python (stdlib): tests.test_captures.Layout.test_paths_order
+ok 65 - python (stdlib): tests.test_captures.Layout.test_refs_dir
+ok 66 - python (stdlib): tests.test_plancheck.Shapes.test_every_problem_is_named
+ok 67 - python (stdlib): tests.test_plancheck.Shapes.test_load_plan_names_why_a_file_is_not_a_plan
+ok 68 - python (stdlib): tests.test_protocol.FindLine.test_contiguous_tokens_only
+ok 69 - python (stdlib): tests.test_protocol.FindLine.test_offsets
+ok 70 - python (stdlib): tests.test_protocol.FindLine.test_short_line
+ok 71 - python (stdlib): tests.test_protocol.Helpers.test_norm_and_script_of
+ok 72 - python (stdlib): tests.test_protocol.Verdict.test_contains_and_padding
+ok 73 - python (stdlib): tests.test_protocol.Verdict.test_last_hit_wins
+ok 74 - python (stdlib): tests.test_protocol.Verdict.test_missing_is_unmeasured
+ok 75 - python (stdlib): tests.test_residual_stdlib.Read.test_also_sources
+ok 76 - python (stdlib): tests.test_residual_stdlib.Read.test_missing_run_then_base
+ok 77 - python (stdlib): tests.test_residual_stdlib.Read.test_no_spec
+ok 78 - python (stdlib): tests.test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses
+ok 79 - python (stdlib): tests.test_residual_stdlib.Specs.test_check_refuses_what_the_engine_would_crash_on
+ok 80 - python (stdlib): tests.test_residual_stdlib.Specs.test_extend_refuses_a_redefined_class
+ok 81 - python (stdlib): tests.test_residual_stdlib.Specs.test_extended_classes_do_not_outlive_the_read
+ok 82 - python (stdlib): tests.test_residual_stdlib.Specs.test_load_requires_specs
+ok 83 - python (stdlib): tests.test_residual_stdlib.Specs.test_load_turns_every_failure_into_a_specs_error
+ok 84 - python (stdlib): tests.test_residual_stdlib.Specs.test_specs_module_equals_frozen_declarations
+ok 85 - python (stdlib): tests.test_residual_stdlib.Specs.test_specs_module_loads
+ok 86 - python (PIL + numpy): tests.test_engine.ReadCell.test_decided_picture_source_wired_through_windows_also
+ok 87 - python (PIL + numpy): tests.test_engine.ReadCell.test_png_pair_ok_and_fail_lines
+ok 88 - python (PIL + numpy): tests.test_engine.ReadCell.test_specs_module_classes_are_registered
+ok 89 - python (PIL + numpy): tests.test_engine.Reads.test_decided_picture_accepted_inside_a_window
+ok 90 - python (PIL + numpy): tests.test_engine.Reads.test_hole_in_a_shape_that_did_not_move
+ok 91 - python (PIL + numpy): tests.test_engine.Reads.test_identity_reads_zero
+ok 92 - python (PIL + numpy): tests.test_engine.Reads.test_moved_shape_vacates_to_background_only
+ok 93 - python (PIL + numpy): tests.test_engine.Reads.test_non_class_colour_inside_a_rect_zone
+ok 94 - python (PIL + numpy): tests.test_engine.Reads.test_paint_outside_the_zone
+ok 95 - python (PIL + numpy): tests.test_engine.Reads.test_second_component_in_a_window
+ok 96 - python (PIL + numpy): tests.test_engine.Reads.test_size_mismatch_counts_every_pixel
+ok 97 - python (PIL + numpy): tests.test_frozen_parity.Parity.test_bands_and_paths_equal_geometry_common
+ok 98 - python (PIL + numpy): tests.test_frozen_parity.Parity.test_read_arrays_equals_frozen_on_every_declared_cell
+ok 99 - python: the literal case list equals unittest discovery
+ok 100 - local golden: selftest — DIFFERENTIAL, the frozen gate (scratch mirror) and gate.py byte-equal on real runs
+ok 101 - local golden: final — DIFFERENTIAL, the frozen gate (scratch mirror) and gate.py byte-equal on real runs
+ok 102 - local golden: final — PROJECTION(drop-wave55-pre-reads) of gate.py equals the committed record
+ok 103 - local golden: residual — DIFFERENTIAL, the frozen residual read (scratch mirror) and residual_cli.py byte-equal

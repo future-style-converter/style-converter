@@ -1,0 +1,17 @@
+#!/bin/bash
+# DIFFERENTIAL: the vendored wave-56 copy (oracle, run from a mktemp scratch mirror) vs the shared tool, --no-plan,
+# on the two campaign pairs. Run from W:  TITAN_RUNS_ROOT=<campaign>/tools/titan/runs bash <this file>
+set -u
+W=$PWD; R=$TITAN_RUNS_ROOT; m=$(mktemp -d); T=$(mktemp -d)
+mkdir -p $m/tools/titan/results/wave56-gate
+cp tools/titan/score-gate.mjs $m/tools/titan/
+cp tools/titan/fixtures/control-check/wave56/control-check.mjs.txt $m/tools/titan/results/wave56-gate/control-check.mjs
+ln -s "$R" $m/tools/titan/runs; ln -s "$W/node_modules" $m/node_modules
+echo "# DIFFERENTIAL(frozen wave-56 copy, git hash-object e9b4512265486ff0e3f45e4e70ea8adcdc288dc8, vendored) vs shared tool, --no-plan — $(date '+%Y-%m-%d %H:%M %Z')"
+echo "# oracle run from a mktemp scratch mirror (tools/titan/runs -> TITAN_RUNS_ROOT link inside the mirror; node_modules link)"
+for p in "wave54-final wave55-open" "wave55-open wave55-final"; do set -- $p
+  nice -n 19 node $m/tools/titan/results/wave56-gate/control-check.mjs $1 $2 --no-plan --json $T/f.json > $T/f.txt 2>&1; fa=$?
+  nice -n 19 node tools/titan/control-check.mjs $1 $2 --no-plan --json $T/s.json > $T/s.txt 2>&1; sa=$?
+  echo "## $1 -> $2 --no-plan: exit frozen $fa / shared $sa; stdout+stderr $(cmp -s $T/f.txt $T/s.txt && echo IDENTICAL || echo DIFFERENT) ($(wc -c < $T/s.txt | tr -d ' ') bytes); json $(cmp -s $T/f.json $T/s.json && echo IDENTICAL || echo DIFFERENT) ($(wc -c < $T/s.json | tr -d ' ') bytes)"
+done
+rm -rf "$m" "$T"

@@ -1,0 +1,14 @@
+# census lane goldens, re-run 2026-12-18T15:08Z (skeptic round) from cwd = a mktemp dir
+# TITAN_RUNS_ROOT=$CAMP/tools/titan/runs TITAN_TREE_ROOT=$CAMP (CAMP = the campaign worktree)
+$ node tools/titan/cell-census.mjs red-square wave54-final   (rc=0, stderr 0 bytes)
+red-square census /Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/runs/wave54-final: scored cells 4096 | PASSING red 156 (web 22 / ios 62 / android 72) over 86 tests | FAILING red 59 (web 10 / ios 26 / android 23) over 34 tests | predicate strict-red r>200&g<80&b<80, cap>0.5%, ref<=0%
+cmp vs tools/titan/results/wave54-gate/final/red-square-census.txt: IDENTICAL (138ba082ed45be1e…)
+$ node tools/titan/cell-census.mjs red-square wave55-final   (rc=0, stderr 0 bytes)
+red-square census /Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/runs/wave55-final: scored cells 4096 | PASSING red 150 (web 22 / ios 62 / android 66) over 80 tests | FAILING red 58 (web 10 / ios 26 / android 22) over 34 tests | predicate strict-red r>200&g<80&b<80, cap>0.5%, ref<=0%
+cmp vs tools/titan/results/wave55-gate/final/red-square-census.txt: IDENTICAL (1bc2bf1943255a58…)
+
+$ frame-ink on wave55-final: shared (rc=1, stderr 0 bytes) vs frozen wave52-gate copy (scratch mirror, rc=1): stdout and --json
+IDENTICAL; stdout sha256 6c35c66b0a7a3a7c…, json sha256 62b7674e9f074e13…
+
+$ node tools/titan/doc-audit.mjs cells --cells tools/titan/fixtures/census/wave55.brief-cells.json   (exit 2: three runs absent)
+projection wave54-final-rows: 141 rows; cmp vs the record's 141 rows: IDENTICAL

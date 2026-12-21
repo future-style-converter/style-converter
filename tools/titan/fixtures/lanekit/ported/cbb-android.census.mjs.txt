@@ -1,0 +1,245 @@
+// tools/titan/fixtures/lanekit/ported/cbb-android.census.mjs.txt — the wave-55 lane-L2 cbb-android census, re-written
+// on tools/titan/lanekit.mjs. Stored as .txt (a vendored code-like fixture); lanekit.test.mjs copies it to a temp dir
+// as .mjs and runs it there with TITAN_LANEKIT = the absolute path of the lanekit.mjs under test.
+//
+// Provenance: tools/titan/results/wave55-plan/cbb-android.census.mjs, blob 430c8f9021754a90043f0c9af3d0ec393cdebcb3.
+// What changed: the run lookup (lanekit requireRun instead of ROOT/tools/titan/runs/<id>, ONE dir for both the IR walk
+// and the cells — the original resolved them separately), the IR walk (iterDocs), the wire readers, the tree and the
+// cell lookup (loadCells, keyed by stem) come from lanekit; the plan it cross-checks is --exp + --unit instead of the
+// hard-coded previous-wave path and unit; the fixtures root is --tree-root (default: this repo). Every line of lane
+// logic (sections A / B / C, the predicates, the print format) is the original's, verbatim, so the output is the
+// committed record byte for byte (tools/titan/results/wave55-plan/cbb-android.census.out.txt on wave54-final).
+//
+// Usage: node cbb-android.census.mjs <run> --exp <expectations.json> --unit <probe-decision unit>
+//        [--runs-root <dir>] [--tree-root <dir>]
+// Exit 0 printed; 2 refused / could not finish (one line on stderr).
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+// Loading the kit is the one step outside runMain (it must happen before main exists): a missing or wrong
+// TITAN_LANEKIT, a kit that fails to load, or a module that loads but is not the kit (it lacks a function this
+// census calls, guardStdout included) stops the census from judging — one line on stderr, exit 2.
+const KIT_FUNCTIONS = ['first', 'last', 'has', 'pxOf', 'pctOf', 'propsOf', 'tree', 'iterDocs', 'loadCells', 'cellText', 'takeFlag', 'positionals', 'requireRun', 'runMain', 'UsageError', 'guardStdout'];
+let lk;
+try {
+  if (!process.env.TITAN_LANEKIT) throw new Error('set TITAN_LANEKIT to the absolute path of tools/titan/lanekit.mjs');
+  lk = await import(pathToFileURL(process.env.TITAN_LANEKIT).href);
+  const missing = KIT_FUNCTIONS.filter((k) => typeof lk[k] !== 'function');
+  if (missing.length || typeof lk.REPO_ROOT !== 'string') throw new Error(`${process.env.TITAN_LANEKIT} is not the lane kit (it lacks ${missing.join(', ') || 'REPO_ROOT'})`);
+} catch (e) {
+  console.error(`REFUSED — could not load the lane kit (TITAN_LANEKIT): ${String(e?.message ?? e).split('\n')[0]}`);
+  process.exit(2);
+}
+const { first, last, has, pxOf, pctOf, propsOf, tree: lkTree, iterDocs, loadCells, cellText, takeFlag, positionals, requireRun, runMain, UsageError, REPO_ROOT } = lk;
+const USAGE = 'usage: cbb-android.census.mjs <run> --exp <expectations.json> --unit <id> [--runs-root <dir>] [--tree-root <dir>]';
+const VALUE_FLAGS = ['--exp', '--unit', '--runs-root', '--tree-root'];
+
+// The census root block: the same 358-px canvas width the wave-54 JUnit census threaded (height unknown).
+const ROOT_CB = { w: 358, h: null };
+
+// ── lane wire logic (verbatim; first / last / pxOf / pctOf come from lanekit) ──────────────────────────────────────
+function sizeOf(props, base, ...types) {
+  // sizeOf(): resolved px wins; a percentage resolves against a KNOWN base, else the axis stays unknown (null).
+  const px = pxOf(props, ...types);
+  if (px != null) return px;
+  const pct = pctOf(props, ...types);
+  if (pct != null) return base == null ? null : (pct * base) / 100;
+  return null;
+}
+// The declared box-sizing keyword, last one wins (SizingExtractor fold order); null = unset.
+const declaredBoxSizing = (props) => last(props, 'BoxSizing')?.data ?? null;
+// SizingApplier.effectiveBoxSizing: declared wins; unset is CONTENT_BOX under WPT capture, null on the dark stage.
+const effectiveBoxSizing = (props, wpt) => declaredBoxSizing(props) ?? (wpt ? 'CONTENT_BOX' : null);
+// ContainingBlockBands.subtracts (5b333c8a): WPT subtracts only for an effective non-content-box; dark stage always.
+const subtracts = (props, wpt) => (wpt ? effectiveBoxSizing(props, wpt) !== 'CONTENT_BOX' : true);
+function childCB(props, parent, wpt) {
+  // DynamicValueResolver.childContainingBlock(properties, parent, wptCaptureMode) — raw px band reads, as the runtime.
+  const w = sizeOf(props, parent.w, 'Width', 'InlineSize');
+  const h = sizeOf(props, parent.h, 'Height', 'BlockSize');
+  if (!subtracts(props, wpt)) return { w, h };
+  const bx = (pxOf(props, 'PaddingLeft', 'PaddingInlineStart') ?? 0) + (pxOf(props, 'PaddingRight', 'PaddingInlineEnd') ?? 0)
+    + (pxOf(props, 'BorderLeftWidth') ?? 0) + (pxOf(props, 'BorderRightWidth') ?? 0);
+  const by = (pxOf(props, 'PaddingTop', 'PaddingBlockStart') ?? 0) + (pxOf(props, 'PaddingBottom', 'PaddingBlockEnd') ?? 0)
+    + (pxOf(props, 'BorderTopWidth') ?? 0) + (pxOf(props, 'BorderBottomWidth') ?? 0);
+  return { w: w == null ? null : w - bx, h: h == null ? null : h - by };
+}
+function paintedBorder(props, side) {
+  // BorderSideConfig.hasBorder: width > 0 AND a style that is present and not NONE/HIDDEN.
+  const w = pxOf(props, `Border${side}Width`) ?? 0;
+  const s = last(props, `Border${side}Style`)?.data;
+  return w > 0 && typeof s === 'string' && s !== 'NONE' && s !== 'HIDDEN' ? w : 0;
+}
+function bands(props) {
+  // SizingExtractor.contentBoxInflation: px padding (a % padding counts 0 — percentIndefiniteAsZero) + painted borders.
+  const pad = (...t) => Math.max(0, pxOf(props, ...t) ?? 0);
+  return {
+    x: pad('PaddingLeft', 'PaddingInlineStart') + pad('PaddingRight', 'PaddingInlineEnd') + paintedBorder(props, 'Left') + paintedBorder(props, 'Right'),
+    y: pad('PaddingTop', 'PaddingBlockStart') + pad('PaddingBottom', 'PaddingBlockEnd') + paintedBorder(props, 'Top') + paintedBorder(props, 'Bottom'),
+  };
+}
+const posOf = (props) => last(props, 'Position')?.data ?? null;
+const isOutOfFlow = (props) => posOf(props) === 'ABSOLUTE' || posOf(props) === 'FIXED';
+const isAutoOrAbsent = (props, t) => { const d = last(props, t)?.data; return d == null || d === 'auto'; };
+const sameCB = (a, b) => a.w === b.w && a.h === b.h;
+const fmt = (cb) => `${cb.w ?? 'null'}x${cb.h ?? 'null'}`;
+const short = (id) => id.split('__').slice(-1)[0];
+const VERT = /^(VERTICAL|SIDEWAYS)/;
+const SPACING = /^(Margin|Padding|Top|Right|Bottom|Left|Inset)/;
+
+// The plan label as the record spells it: "wave-NN" for a per-wave plan path, else the path as typed.
+function planLabel(exp) {
+  const m = /(?:^|\/)wave([0-9]+)-plan\/expectations\.json$/.exec(exp);
+  return m ? `wave-${m[1]}` : exp;
+}
+
+function main(argv) {
+  const args = argv.slice(2);
+  const seen = new Set();
+  for (const a of args) {
+    if (!a.startsWith('--')) continue;
+    if (!VALUE_FLAGS.includes(a)) throw new UsageError(`unknown flag ${a}`);
+    if (seen.has(a)) throw new UsageError(`${a} given twice`);
+    seen.add(a);
+    if (takeFlag(args, a) === '') throw new UsageError(`${a} given an empty value`);
+  }
+  const pos = positionals(args, VALUE_FLAGS);
+  if (pos.length !== 1) throw new UsageError('want exactly one run');
+  const RUN = pos[0];
+  const expPath = takeFlag(args, '--exp'), unit = takeFlag(args, '--unit');
+  if (!expPath || !unit) throw new UsageError('--exp and --unit are required (the probe decision section A is checked against)');
+  const runDir = requireRun(RUN, { runsRoot: takeFlag(args, '--runs-root') });
+  const ROOT = path.resolve(takeFlag(args, '--tree-root') ?? REPO_ROOT);
+  if (!fs.existsSync(path.join(ROOT, 'fixtures'))) throw new UsageError(`no fixtures/ under ${ROOT}`);
+  // Everything is read before anything is printed: a refusal below leaves no partial read-out.
+  const exp = JSON.parse(fs.readFileSync(expPath, 'utf8'));
+  const decision = ((exp.probeDecisions && exp.probeDecisions.reverted) || []).find((r) => r.unit === unit);
+  if (!decision) throw new UsageError(`${expPath}: no probeDecisions.reverted entry for unit ${unit}`);
+  const want = decision.carriersWithdrawn.captures.android.slice().sort();
+
+  const docs = [...iterDocs(runDir)].map((d) => ({ sec: d.sec, stem: d.stem, key: d.key, comps: d.comps }));
+  const { byStem } = loadCells(runDir);
+  const cells = (d) => ['web', 'ios', 'android'].map((p) => { const c = byStem.get(d.stem)?.[p]; return `${p} ${c ? cellText(c) : '—'}`; }).join(' · ');
+  const out = [];
+  const log = (s) => out.push(s);
+
+  // ── A: U1 radius (the restored channel rule) ──────────────────────────────────────────────────────────────────
+  const aLines = [];
+  for (const d of docs) {
+    const { kids, roots } = lkTree(d.comps);
+    const walk = (n, o, w, vert) => {
+      const np = propsOf(n);
+      const wm = last(np, 'WritingMode')?.data;
+      const v = typeof wm === 'string' ? VERT.test(wm) : vert;
+      if (!sameCB(o, w)) {
+        const why = [];
+        if (isOutOfFlow(np)) {
+          const wMoved = o.w !== w.w, hMoved = o.h !== w.h;
+          const pctW = pctOf(np, 'Width', 'InlineSize') != null, pctH = pctOf(np, 'Height', 'BlockSize') != null;
+          const strW = has(np, 'Left') && has(np, 'Right') && isAutoOrAbsent(np, 'Width');
+          const strH = has(np, 'Top') && has(np, 'Bottom') && isAutoOrAbsent(np, 'Height');
+          // AbsposAutoMargin solves auto margins only between two declared opposing insets (CSS 2.1 §10.3.7 / §10.6.4).
+          const autoMW = has(np, 'Left') && has(np, 'Right') && np.some((p) => /^Margin(Left|Right)/.test(p.type) && p.data === 'auto');
+          const autoMH = has(np, 'Top') && has(np, 'Bottom') && np.some((p) => /^Margin(Top|Bottom)/.test(p.type) && p.data === 'auto');
+          const autoM = (wMoved && autoMW) || (hMoved && autoMH);
+          if ((wMoved && (pctW || strW)) || (hMoved && (pctH || strH)) || autoM) why.push('oof');
+        }
+        if (np.some((p) => SPACING.test(p.type) && /"type":"percentage"|"PERCENT"/.test(JSON.stringify(p.data)))) why.push('spc');
+        if (v && (n.text || n.meta?.runs?.length)) why.push('vtext');
+        // dyn: only a payload resolved AGAINST THE BLOCK — a PERCENT original, or an expression carrying `%`.
+        if (np.some((p) => p.data && typeof p.data === 'object' && !('srgb' in p.data) &&
+          ((p.data.original && typeof p.data.original === 'object' && p.data.original.u === 'PERCENT') ||
+           (typeof p.data.expr === 'string' && p.data.expr.includes('%'))))) why.push('dyn');
+        if (why.length) aLines.push({ d, line: `${short(n.id)} [${why.join(',')}] ${fmt(o)}->${fmt(w)}` });
+      }
+      const co = childCB(np, o, false), cw = childCB(np, w, true);
+      (kids.get(n.id) ?? []).forEach((k) => walk(k, co, cw, v));
+    };
+    roots.forEach((r) => walk(r, ROOT_CB, ROOT_CB, false));
+  }
+  const aDocs = [...new Set(aLines.map((x) => x.d))];
+  log(`# cbb-android census over ${RUN}: ${docs.length} per-test IR documents`);
+  log(`\n## A. U1 (restored ContainingBlockBands) — boxes whose incoming block differs AND that read it: ${aLines.length} boxes in ${aDocs.length} documents`);
+  for (const d of aDocs) {
+    log(`${d.stem}  [${cells(d)}]`);
+    for (const x of aLines.filter((y) => y.d === d)) log(`    ${x.line}`);
+  }
+  const got = aDocs.map((d) => d.stem).sort();
+  log(`A vs ${planLabel(expPath)} probeDecisions ${unit} android captures (${want.length}): ` +
+    (JSON.stringify(want) === JSON.stringify(got) ? 'IDENTICAL' : `DIFFER — missing ${JSON.stringify(want.filter((x) => !got.includes(x)))} extra ${JSON.stringify(got.filter((x) => !want.includes(x)))}`));
+
+  // ── B: U2 radius (the new in-flow percentage content-box band) ────────────────────────────────────────────────
+  const bRows = [];
+  for (const d of docs) {
+    const { kids, roots } = lkTree(d.comps);
+    const walk = (n, parent, pcb) => {
+      const np = propsOf(n);
+      const eff = effectiveBoxSizing(np, true);
+      const b = bands(np);
+      for (const [axis, sizeT, minT, maxT, band, pBase] of [
+        ['W', ['Width', 'InlineSize'], 'MinWidth', 'MaxWidth', b.x, pcb.w],
+        ['H', ['Height', 'BlockSize'], 'MinHeight', 'MaxHeight', b.y, pcb.h],
+      ]) {
+        const pct = pctOf(np, ...sizeT);
+        if (pct == null) continue;
+        let cls;
+        if (eff !== 'CONTENT_BOX') cls = 'border-box (declared) — untouched';
+        else if (band === 0) cls = 'zero band — untouched';
+        else if (isOutOfFlow(np)) cls = pBase != null ? 'out-of-flow, base known: % → px then Exact inflation (already right) — untouched'
+          : 'out-of-flow, base unknown: unbounded measure, fill no-op — untouched';
+        else if (has(np, minT) || has(np, maxT)) cls = 'IN-FLOW + min/max: PercentSizeClamp lane — NOT covered (named limitation)';
+        else cls = 'IN-FLOW CARRIER: fill(fraction) + band';
+        const pDisp = parent ? (last(propsOf(parent), 'Display')?.data ?? 'BLOCK(default)') : 'ROOT';
+        bRows.push({ d, cls, line: `${short(n.id)} ${axis} ${pct}% band ${band} base ${pBase ?? 'unknown'} parent ${pDisp} → ${cls}` });
+      }
+      const ccb = childCB(np, pcb, true);
+      (kids.get(n.id) ?? []).forEach((k) => walk(k, n, ccb));
+    };
+    roots.forEach((r) => walk(r, null, ROOT_CB));
+  }
+  const carriers = bRows.filter((r) => r.cls.startsWith('IN-FLOW CARRIER'));
+  const bDocs = [...new Set(carriers.map((r) => r.d))];
+  const classes = {};
+  for (const r of bRows) classes[r.cls] = (classes[r.cls] ?? 0) + 1;
+  log(`\n## B. U2 (in-flow % size under an effective content-box with a non-zero band) — ${bRows.length} percentage axes in the corpus, by class:`);
+  for (const [c, n] of Object.entries(classes).sort()) log(`    ${String(n).padStart(4)}  ${c}`);
+  log(`B carriers: ${carriers.length} axes in ${bDocs.length} documents`);
+  for (const d of bDocs) {
+    log(`${d.stem}  [${cells(d)}]${aDocs.includes(d) ? '  (also a U1 document)' : ''}`);
+    for (const r of carriers.filter((x) => x.d === d)) log(`    ${r.line}`);
+  }
+  const minmax = [...new Set(bRows.filter((r) => r.cls.includes('min/max')).map((r) => r.d))];
+  log(`B named limitation (min/max lane): ${minmax.length} documents ${JSON.stringify(minmax.map((d) => d.stem))}`);
+
+  // ── C: dark stage (committed non-WPT fixtures; U2 is WPT-gated, so this is the breadcrumb's population) ───────────
+  const cHits = [];
+  function scanFixture(file) {
+    let j; try { j = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return; }
+    const visit = (o, name) => {
+      if (!o || typeof o !== 'object') return;
+      const p = o.properties;
+      if (p && typeof p === 'object' && !Array.isArray(p) && p['box-sizing'] === 'content-box') {
+        const pctSize = ['width', 'height', 'inline-size', 'block-size'].filter((k) => typeof p[k] === 'string' && p[k].trim().endsWith('%'));
+        const band = Object.keys(p).some((k) => /^(padding|border)(-|$)/.test(k) && !/radius|color|style|image|collapse|spacing/.test(k));
+        if (pctSize.length && band) cHits.push(`${path.relative(ROOT, file)} ${name} ${pctSize.join(',')}`);
+      }
+      for (const [k, v] of Object.entries(o)) if (v && typeof v === 'object') visit(v, k);
+    };
+    visit(j, '(root)');
+  }
+  const walkDir = (dir) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const f = path.join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== 'wpt') walkDir(f); } else if (e.name.endsWith('.json')) scanFixture(f);
+  } };
+  walkDir(path.join(ROOT, 'fixtures'));
+  log(`\n## C. dark stage: committed fixtures declaring content-box with a % size and a padding/border band: ${cHits.length}`);
+  for (const h of cHits) log(`    ${h}`);
+  process.stdout.write(out.join('\n') + '\n');
+  return 0;
+}
+
+// The one catch-all: a refusal or any error nobody planned for is exit 2 with one line on stderr.
+// A reader that closes stdout early (`| head`) ends the census quietly with its code; any other stdout error is one
+// line, exit 2 (the kit's guardStdout: stdout errors arrive after runMain returned, so runMain cannot catch them).
+lk.guardStdout();
+process.exitCode = runMain(main, process.argv, USAGE);

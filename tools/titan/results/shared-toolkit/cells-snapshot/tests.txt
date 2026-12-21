@@ -1,0 +1,180 @@
+===== cells.test.mjs — local (TITAN_RUNS_ROOT/TITAN_TREE_ROOT = CAMP)
+# Subtest: usage: launched through a symlink in the temp dir with no arguments → exit 2 and the usage line
+ok 1 - usage: launched through a symlink in the temp dir with no arguments → exit 2 and the usage line
+# Subtest: terms: `|` alternatives of AND-ed words, case-insensitive plain substrings
+ok 2 - terms: `|` alternatives of AND-ed words, case-insensitive plain substrings
+# Subtest: lookup: one line per matching key across runs, padEnd 78 / 9, " → ", "—" where unscored
+ok 3 - lookup: one line per matching key across runs, padEnd 78 / 9, " → ", "—" where unscored
+# Subtest: dump --json: watch-line keys, raw ssim, [passing, scored] totals; unscored and excluded cells absent
+ok 4 - dump --json: watch-line keys, raw ssim, [passing, scored] totals; unscored and excluded cells absent
+# Subtest: dump --tsv/--summary: sorted rows with css/ kept and 4-dp ssim; per-section totals; failing cells by test
+ok 5 - dump --tsv/--summary: sorted rows with css/ kept and 4-dp ssim; per-section totals; failing cells by test
+# Subtest: refusals: unknown run, plan flags, valueless flags, empty terms, no output → exit 2, nothing written
+ok 6 - refusals: unknown run, plan flags, valueless flags, empty terms, no output → exit 2, nothing written
+# Subtest: DIFFERENTIAL lookup: the frozen wave52-gate/cells.mjs in a scratch mirror prints the same bytes
+ok 7 - DIFFERENTIAL lookup: the frozen wave52-gate/cells.mjs in a scratch mirror prints the same bytes
+# Subtest: DIFFERENTIAL dump --json: the frozen wave55-plan/snapshot-cells.mjs in a scratch mirror writes and prints the same bytes
+ok 8 - DIFFERENTIAL dump --json: the frozen wave55-plan/snapshot-cells.mjs in a scratch mirror writes and prints the same bytes
+# Subtest: DIFFERENTIAL dump --tsv/--summary: the vendored wave-56 cells.mjs in a scratch mirror writes and prints the same bytes
+ok 9 - DIFFERENTIAL dump --tsv/--summary: the vendored wave-56 cells.mjs in a scratch mirror writes and prints the same bytes
+# Subtest: vendored wave-56 files match the sha256 recorded in goldens.json (they are the oracle and a golden)
+ok 10 - vendored wave-56 files match the sha256 recorded in goldens.json (they are the oracle and a golden)
+# Subtest: forward use: no wave literal on a code line of cells.mjs or cell-rows.mjs (comments only)
+ok 11 - forward use: no wave literal on a code line of cells.mjs or cell-rows.mjs (comments only)
+# Subtest: local golden: lookup <wave-55 prediction terms> open final == wave55-gate/final/prediction-cells.txt
+ok 12 - local golden: lookup <wave-55 prediction terms> open final == wave55-gate/final/prediction-cells.txt
+# Subtest: local golden: dump <run> --json == wave55-plan/cells-wave54-final.json
+ok 13 - local golden: dump <run> --json == wave55-plan/cells-wave54-final.json
+# Subtest: local golden: dump <run> --tsv/--summary == the wave-56 TSV (sha256 + length) and summary (vendored)
+ok 14 - local golden: dump <run> --tsv/--summary == the wave-56 TSV (sha256 + length) and summary (vendored)
+# Subtest: terms: the cell KEY is lower-cased as well as the terms (case-insensitive on both sides)
+ok 15 - terms: the cell KEY is lower-cased as well as the terms (case-insensitive on both sides)
+# Subtest: css/ stripping per format: lookup drops the FIRST "css/" anywhere, json and the failing list only a LEADING one
+ok 16 - css/ stripping per format: lookup drops the FIRST "css/" anywhere, json and the failing list only a LEADING one
+# Subtest: splitKey: a "|" inside a test name stays in the name (split at the LAST "|")
+ok 17 - splitKey: a "|" inside a test name stays in the name (split at the LAST "|")
+# Subtest: refusals (skeptic, verify): unknown / unused / repeated flags, "--" lookup terms, a tab, newline or CR in a test name, an unwritable output → exit 2, nothing written
+ok 18 - refusals (skeptic, verify): unknown / unused / repeated flags, "--" lookup terms, a tab, newline or CR in a test name, an unwritable output → exit 2, nothing written
+# Subtest: slow pipe reader: a >64 KB lookup table arrives whole through `| (sleep 1; cat)` (exitCode, never process.exit)
+ok 19 - slow pipe reader: a >64 KB lookup table arrives whole through `| (sleep 1; cat)` (exitCode, never process.exit)
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2382.36325
+===== cells.test.mjs — CI-like (env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT TITAN_PYTHON=/nonexistent)
+# Subtest: usage: launched through a symlink in the temp dir with no arguments → exit 2 and the usage line
+ok 1 - usage: launched through a symlink in the temp dir with no arguments → exit 2 and the usage line
+# Subtest: terms: `|` alternatives of AND-ed words, case-insensitive plain substrings
+ok 2 - terms: `|` alternatives of AND-ed words, case-insensitive plain substrings
+# Subtest: lookup: one line per matching key across runs, padEnd 78 / 9, " → ", "—" where unscored
+ok 3 - lookup: one line per matching key across runs, padEnd 78 / 9, " → ", "—" where unscored
+# Subtest: dump --json: watch-line keys, raw ssim, [passing, scored] totals; unscored and excluded cells absent
+ok 4 - dump --json: watch-line keys, raw ssim, [passing, scored] totals; unscored and excluded cells absent
+# Subtest: dump --tsv/--summary: sorted rows with css/ kept and 4-dp ssim; per-section totals; failing cells by test
+ok 5 - dump --tsv/--summary: sorted rows with css/ kept and 4-dp ssim; per-section totals; failing cells by test
+# Subtest: refusals: unknown run, plan flags, valueless flags, empty terms, no output → exit 2, nothing written
+ok 6 - refusals: unknown run, plan flags, valueless flags, empty terms, no output → exit 2, nothing written
+# Subtest: DIFFERENTIAL lookup: the frozen wave52-gate/cells.mjs in a scratch mirror prints the same bytes
+ok 7 - DIFFERENTIAL lookup: the frozen wave52-gate/cells.mjs in a scratch mirror prints the same bytes
+# Subtest: DIFFERENTIAL dump --json: the frozen wave55-plan/snapshot-cells.mjs in a scratch mirror writes and prints the same bytes
+ok 8 - DIFFERENTIAL dump --json: the frozen wave55-plan/snapshot-cells.mjs in a scratch mirror writes and prints the same bytes
+# Subtest: DIFFERENTIAL dump --tsv/--summary: the vendored wave-56 cells.mjs in a scratch mirror writes and prints the same bytes
+ok 9 - DIFFERENTIAL dump --tsv/--summary: the vendored wave-56 cells.mjs in a scratch mirror writes and prints the same bytes
+# Subtest: vendored wave-56 files match the sha256 recorded in goldens.json (they are the oracle and a golden)
+ok 10 - vendored wave-56 files match the sha256 recorded in goldens.json (they are the oracle and a golden)
+# Subtest: forward use: no wave literal on a code line of cells.mjs or cell-rows.mjs (comments only)
+ok 11 - forward use: no wave literal on a code line of cells.mjs or cell-rows.mjs (comments only)
+# Subtest: local golden: lookup <wave-55 prediction terms> open final == wave55-gate/final/prediction-cells.txt
+ok 12 - local golden: lookup <wave-55 prediction terms> open final == wave55-gate/final/prediction-cells.txt # SKIP no gate runs on this machine (looked under: /Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit/tools/titan/runs) — local-run golden for wave55-open
+# Subtest: local golden: dump <run> --json == wave55-plan/cells-wave54-final.json
+ok 13 - local golden: dump <run> --json == wave55-plan/cells-wave54-final.json # SKIP no gate runs on this machine (looked under: /Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit/tools/titan/runs) — local-run golden for wave54-final
+# Subtest: local golden: dump <run> --tsv/--summary == the wave-56 TSV (sha256 + length) and summary (vendored)
+ok 14 - local golden: dump <run> --tsv/--summary == the wave-56 TSV (sha256 + length) and summary (vendored) # SKIP no gate runs on this machine (looked under: /Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit/tools/titan/runs) — local-run golden for wave55-final
+# Subtest: terms: the cell KEY is lower-cased as well as the terms (case-insensitive on both sides)
+ok 15 - terms: the cell KEY is lower-cased as well as the terms (case-insensitive on both sides)
+# Subtest: css/ stripping per format: lookup drops the FIRST "css/" anywhere, json and the failing list only a LEADING one
+ok 16 - css/ stripping per format: lookup drops the FIRST "css/" anywhere, json and the failing list only a LEADING one
+# Subtest: splitKey: a "|" inside a test name stays in the name (split at the LAST "|")
+ok 17 - splitKey: a "|" inside a test name stays in the name (split at the LAST "|")
+# Subtest: refusals (skeptic, verify): unknown / unused / repeated flags, "--" lookup terms, a tab, newline or CR in a test name, an unwritable output → exit 2, nothing written
+ok 18 - refusals (skeptic, verify): unknown / unused / repeated flags, "--" lookup terms, a tab, newline or CR in a test name, an unwritable output → exit 2, nothing written
+# Subtest: slow pipe reader: a >64 KB lookup table arrives whole through `| (sleep 1; cat)` (exitCode, never process.exit)
+ok 19 - slow pipe reader: a >64 KB lookup table arrives whole through `| (sleep 1; cat)` (exitCode, never process.exit)
+# tests 19
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 1974.359833
+===== corpus-snapshot.test.mjs — local (TITAN_RUNS_ROOT/TITAN_TREE_ROOT = CAMP)
+# Subtest: usage: launched through a symlink in the temp dir with no arguments → exit 2 and the usage line
+ok 1 - usage: launched through a symlink in the temp dir with no arguments → exit 2 and the usage line
+# Subtest: golden (CI): corpus-v6-21.json reproduces byte for byte from tracked inputs
+ok 2 - golden (CI): corpus-v6-21.json reproduces byte for byte from tracked inputs
+# Subtest: golden (CI): corpus-v6-20.json reproduces byte for byte from tracked inputs
+ok 3 - golden (CI): corpus-v6-20.json reproduces byte for byte from tracked inputs
+# Subtest: refusal NOT THE 0.005 RECORD: the --movers 0 record (wave54-gate/score-final.json)
+ok 4 - refusal NOT THE 0.005 RECORD: the --movers 0 record (wave54-gate/score-final.json)
+# Subtest: refusal ORDER: the wave-54 record under the wave-55 args — the full line (toolkit-proofs.txt D3b holds its prefix)
+ok 5 - refusal ORDER: the wave-54 record under the wave-55 args — the full line (toolkit-proofs.txt D3b holds its prefix)
+# Subtest: refusal NO CELL REVIEW: no final/cell-review.json, or one without a `gained` map
+ok 6 - refusal NO CELL REVIEW: no final/cell-review.json, or one without a `gained` map
+# Subtest: refusal NO INSTALLED BUILD: a build-hashes.txt with no block labelled "<run> …"
+ok 7 - refusal NO INSTALLED BUILD: a build-hashes.txt with no block labelled "<run> …"
+# Subtest: parseBuildHashes: label prefix only (an arm block naming the run is not a launch), first block, MISMATCH, missing fields
+ok 8 - parseBuildHashes: label prefix only (an arm block naming the run is not a launch), first block, MISMATCH, missing fields
+# Subtest: args: every provenance key required, no unknown key, YYYY-MM-DD date, no --exp/--wave → exit 2
+ok 9 - args: every provenance key required, no unknown key, YYYY-MM-DD date, no --exp/--wave → exit 2
+# Subtest: forward use: a synthetic wave 97 end to end — plan, gate and paths come only from the args file
+ok 10 - forward use: a synthetic wave 97 end to end — plan, gate and paths come only from the args file
+# Subtest: DIFFERENTIAL: the frozen wave55-gate/make-snapshot55.mjs (scratch copy) writes and prints the same bytes on wave 97
+ok 11 - DIFFERENTIAL: the frozen wave55-gate/make-snapshot55.mjs (scratch copy) writes and prints the same bytes on wave 97
+# Subtest: forward use: no wave literal on a code line of corpus-snapshot.mjs (comments only)
+ok 12 - forward use: no wave literal on a code line of corpus-snapshot.mjs (comments only)
+# Subtest: buildSnapshot: |Δ| exactly 0.005 is a 0.005-record mover; every label but FAITHFUL is a degenerate gain
+ok 13 - buildSnapshot: |Δ| exactly 0.005 is a 0.005-record mover; every label but FAITHFUL is a degenerate gain
+# Subtest: refusal ORDER: the BASE half — a record with the right run but another base is refused
+ok 14 - refusal ORDER: the BASE half — a record with the right run but another base is refused
+# Subtest: args (skeptic, verify): an empty value, a fourth positional, an unknown or a repeated flag → exit 2, nothing written
+ok 15 - args (skeptic, verify): an empty value, a fourth positional, an unknown or a repeated flag → exit 2, nothing written
+# Subtest: malformed inputs (skeptic): one-line refusal, exit 2, no stack trace, nothing written — in the frozen read order
+ok 16 - malformed inputs (skeptic): one-line refusal, exit 2, no stack trace, nothing written — in the frozen read order
+# Subtest: --args-root: defaults to the cwd (one cwd = one tree); given, it is where args-file paths are read
+ok 17 - --args-root: defaults to the cwd (one cwd = one tree); given, it is where args-file paths are read
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1048.246042
+===== corpus-snapshot.test.mjs — CI-like (env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT TITAN_PYTHON=/nonexistent)
+# Subtest: usage: launched through a symlink in the temp dir with no arguments → exit 2 and the usage line
+ok 1 - usage: launched through a symlink in the temp dir with no arguments → exit 2 and the usage line
+# Subtest: golden (CI): corpus-v6-21.json reproduces byte for byte from tracked inputs
+ok 2 - golden (CI): corpus-v6-21.json reproduces byte for byte from tracked inputs
+# Subtest: golden (CI): corpus-v6-20.json reproduces byte for byte from tracked inputs
+ok 3 - golden (CI): corpus-v6-20.json reproduces byte for byte from tracked inputs
+# Subtest: refusal NOT THE 0.005 RECORD: the --movers 0 record (wave54-gate/score-final.json)
+ok 4 - refusal NOT THE 0.005 RECORD: the --movers 0 record (wave54-gate/score-final.json)
+# Subtest: refusal ORDER: the wave-54 record under the wave-55 args — the full line (toolkit-proofs.txt D3b holds its prefix)
+ok 5 - refusal ORDER: the wave-54 record under the wave-55 args — the full line (toolkit-proofs.txt D3b holds its prefix)
+# Subtest: refusal NO CELL REVIEW: no final/cell-review.json, or one without a `gained` map
+ok 6 - refusal NO CELL REVIEW: no final/cell-review.json, or one without a `gained` map
+# Subtest: refusal NO INSTALLED BUILD: a build-hashes.txt with no block labelled "<run> …"
+ok 7 - refusal NO INSTALLED BUILD: a build-hashes.txt with no block labelled "<run> …"
+# Subtest: parseBuildHashes: label prefix only (an arm block naming the run is not a launch), first block, MISMATCH, missing fields
+ok 8 - parseBuildHashes: label prefix only (an arm block naming the run is not a launch), first block, MISMATCH, missing fields
+# Subtest: args: every provenance key required, no unknown key, YYYY-MM-DD date, no --exp/--wave → exit 2
+ok 9 - args: every provenance key required, no unknown key, YYYY-MM-DD date, no --exp/--wave → exit 2
+# Subtest: forward use: a synthetic wave 97 end to end — plan, gate and paths come only from the args file
+ok 10 - forward use: a synthetic wave 97 end to end — plan, gate and paths come only from the args file
+# Subtest: DIFFERENTIAL: the frozen wave55-gate/make-snapshot55.mjs (scratch copy) writes and prints the same bytes on wave 97
+ok 11 - DIFFERENTIAL: the frozen wave55-gate/make-snapshot55.mjs (scratch copy) writes and prints the same bytes on wave 97
+# Subtest: forward use: no wave literal on a code line of corpus-snapshot.mjs (comments only)
+ok 12 - forward use: no wave literal on a code line of corpus-snapshot.mjs (comments only)
+# Subtest: buildSnapshot: |Δ| exactly 0.005 is a 0.005-record mover; every label but FAITHFUL is a degenerate gain
+ok 13 - buildSnapshot: |Δ| exactly 0.005 is a 0.005-record mover; every label but FAITHFUL is a degenerate gain
+# Subtest: refusal ORDER: the BASE half — a record with the right run but another base is refused
+ok 14 - refusal ORDER: the BASE half — a record with the right run but another base is refused
+# Subtest: args (skeptic, verify): an empty value, a fourth positional, an unknown or a repeated flag → exit 2, nothing written
+ok 15 - args (skeptic, verify): an empty value, a fourth positional, an unknown or a repeated flag → exit 2, nothing written
+# Subtest: malformed inputs (skeptic): one-line refusal, exit 2, no stack trace, nothing written — in the frozen read order
+ok 16 - malformed inputs (skeptic): one-line refusal, exit 2, no stack trace, nothing written — in the frozen read order
+# Subtest: --args-root: defaults to the cwd (one cwd = one tree); given, it is where args-file paths are read
+ok 17 - --args-root: defaults to the cwd (one cwd = one tree); given, it is where args-file paths are read
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1021.237959

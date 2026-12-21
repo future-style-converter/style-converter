@@ -1,0 +1,45 @@
+# Verify-round mutation list, lane geometry (python3 -B this > mutations.json). Each: id, file (under tools/titan),
+# exact old text (must occur once), new text, the tests that must fail.
+import json
+U = 'unusable input (exit 2, no traceback, nothing probed): '
+PS = 'python (stdlib): tests.'
+PP = 'python (PIL + numpy): tests.'
+M = [
+ ('V01', 'geometry/gate.py', 'os.path.samefile(RUN_DIR, BASE_DIR)', 'os.path.realpath(RUN_DIR) == os.path.realpath(BASE_DIR)', 'N1 identity by realpath again', ['identity: the base spelled in another letter case']),
+ ('V02', 'geometry/geomlib/residual.py', "    try:\n        problems = check_specs(ns)\n    except Exception as e:", "    try:\n        problems = check_specs(ns)\n    except ZeroDivisionError as e:", 'N2 check_specs crash not a SpecsError', [PS + 'test_residual_stdlib.Specs.test_load_turns_every_failure_into_a_specs_error', U + 'a spec whose ink holds a list', U + 'a specs module whose WINDOWS_ALSO is an int']),
+ ('V03', 'geometry/geomlib/residual.py', 'except (Exception, SystemExit) as e:', 'except Exception as e:', 'N2 sys.exit in a specs module not caught', [PS + 'test_residual_stdlib.Specs.test_load_turns_every_failure_into_a_specs_error', U + 'a specs module that calls sys.exit(0)']),
+ ('V04', 'geometry/gate.py', "            open(json_out, 'a', encoding='utf-8').close()", '            pass', 'N3 --json write test removed', [U + '--json into a missing directory', U + '--json onto a directory', U + '--json into a read-only directory', U + '--json onto a read-only file']),
+ ('V05', 'geometry/gate.py', '            os.remove(json_out)', '            pass', 'N3 a created --json file left behind', [U + 'an absent run', U + 'the identity pair spelled another way']),
+ ('V06', 'geometry/gate.py', "    if not (self_test or selfcheck_fail or any(", "    if False and not (self_test or selfcheck_fail or any(", 'N6 nothing-measured refusal disabled', ['nothing measured: an existing run that captured nothing']),
+ ('V07', 'geometry/geomlib/cli.py', '    except Exception as e:', '    except ZeroDivisionError as e:', 'catch-all removed', ['unplanned error: gate.py', 'unplanned error: residual_cli.py']),
+ ('V08', 'geometry/geomlib/cli.py', "        if os.environ.get('TITAN_DEBUG'):", '        if False:', 'TITAN_DEBUG stack removed', ['unplanned error: gate.py', 'unplanned error: residual_cli.py']),
+ ('V09', 'geometry/geomlib/cli.py', "'REFUSED — could not finish: %s: %s (exit 2;", "'could not finish: %s: %s (exit 2;", 'one-line wording drifts from unfinishedLine', ['unplanned error: gate.py']),
+ ('V10', 'geometry/geomlib/classes.py', '                table.pop(n)', '                pass', 'N5 extra classes outlive the read', [PS + 'test_residual_stdlib.Specs.test_extended_classes_do_not_outlive_the_read', PP + 'test_engine.ReadCell.test_specs_module_classes_are_registered']),
+ ('V11', 'geometry/geomlib/residual.py', "with classes.extended(self.extra.get('PRED'), self.extra.get('PALETTE')):", 'with classes.extended():', 'extra classes never registered for the read', [PP + 'test_engine.ReadCell.test_specs_module_classes_are_registered']),
+ ('V12', 'geometry/gate.py', 'dict.fromkeys((os.path.basename(run_dir), os.path.basename(os.path.realpath(run_dir))))', 'dict.fromkeys((os.path.basename(run_dir),))', 'N4 link target name not tried', ['run spellings']),
+ ('V13', 'geometry/gate.py', ".replace('<base>', BASE_ID)   # the ids", ".replace('<base>', base)   # the ids", 'N4 probes handed the base as typed', ['run spellings']),
+ ('V14', 'geometry/gate.py', 'if not args[i + 1].strip():', 'if not args[i + 1]:', 'N4 blank value accepted', [U + 'a blank --base value']),
+ ('V15', 'geometry/geomlib/plancheck.py', "out.append('%s.expect is not an object of strings' % at)", 'pass', 'N4 expect shape', [PS + 'test_plancheck.Shapes.test_every_problem_is_named']),
+ ('V16', 'geometry/geomlib/plancheck.py', "out.append('%s.cmd is not a command naming a .py probe' % at)", 'pass', 'N4 cmd shape', [PS + 'test_plancheck.Shapes.test_every_problem_is_named']),
+ ('V17', 'geometry/geomlib/plancheck.py', "out.append('pictureCorrectTally is not an object')", 'pass', 'N4 tally object', [PS + 'test_plancheck.Shapes.test_every_problem_is_named']),
+ ('V18', 'geometry/geomlib/plancheck.py', "out.append('geometryGate.residualSpecs is not a path string')", 'pass', 'N4 residualSpecs shape', [PS + 'test_plancheck.Shapes.test_every_problem_is_named']),
+ ('V19', 'geometry/geomlib/plancheck.py', "if '/' not in c or not c.split('/')[0]]", 'if False]', 'N4 keyCells section', [PS + 'test_plancheck.Shapes.test_every_problem_is_named']),
+ ('V20', 'geometry/geomlib/plancheck.py', "out.append('%s.report is not a list of strings' % at)", 'pass', 'report shape', [PS + 'test_plancheck.Shapes.test_every_problem_is_named']),
+ ('V21', 'geometry/geomlib/plancheck.py', "out.append('%s.requires is not an object of unit lists' % at)", 'pass', 'requires shape', [PS + 'test_plancheck.Shapes.test_every_problem_is_named']),
+ ('V22', 'geometry/geomlib/plancheck.py', "for k in ('keyCells', 'gating', 'withdrawn', 'contains'):", "for k in ('keyCells', 'gating'):", 'withdrawn / contains maps unchecked', [PS + 'test_plancheck.Shapes.test_every_problem_is_named']),
+ ('V23', 'geometry/geomlib/plancheck.py', "return None, 'is not a JSON object'", 'return plan, None', 'a non-object plan accepted', [PS + 'test_plancheck.Shapes.test_load_plan_names_why_a_file_is_not_a_plan']),
+ ('V24', 'geometry/geomlib/plancheck.py', "req = pr.get('requires', {})", "req = pr.get('requires')", 'stricter: requires made mandatory', [PS + 'test_plancheck.Shapes.test_every_problem_is_named']),
+ ('V25', 'geometry/geomlib/residual.py', '        if aa not in _AA:', '        if False:', 'N4 aa value', [PS + 'test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses']),
+ ('V26', 'geometry/geomlib/residual.py', "        if not isinstance(spec.get('windows', []), list) or not all(_box(w) for w in spec.get('windows', [])):", '        if False:', 'N4 windows shape', [PS + 'test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses']),
+ ('V27', 'geometry/geomlib/residual.py', 'if not callable(f)]', 'if False]', 'N4 PRED callable', [PS + 'test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses']),
+ ('V28', 'geometry/geomlib/residual.py', 'len(c) == 3 and all(isinstance(x, int) for x in c))]', 'len(c) == 3)]', 'PALETTE ints', [PS + 'test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses']),
+ ('V29', 'geometry/geomlib/residual.py', '(nullable_end and i >= 2 and x is None)', '(nullable_end and x is None)', 'bands: None allowed at the start', [PS + 'test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses']),
+ ('V30', 'geometry/geomlib/residual.py', "isinstance(c[1], (list, tuple)) and isinstance(c[2], int)", "isinstance(c[1], (list, tuple))", 'mask grow not an int', [PS + 'test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses']),
+ ('V31', 'geometry/geomlib/residual.py', 'return bool(sec and test) and plat in CAPTURE_DIRS', 'return bool(sec and test)', 'any platform token', [PS + 'test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses']),
+ ('V32', 'geometry/geomlib/residual.py', "':' in src and src.split(':', 1)[0] and ", "':' in src and ", 'WINDOWS_ALSO empty run', [PS + 'test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses']),
+ ('V33', 'geometry/geomlib/residual.py', "_AA = (None, 'neutral', 'ramp', 'box', 'segment')", "_AA = ('neutral', 'ramp', 'box', 'segment')", 'stricter: aa None refused', [PS + 'test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses']),
+ ('V34', 'geometry/geomlib/residual.py', "isinstance(c[1], str) and _box(c[2], True)", "isinstance(c[1], str) and _box(c[2])", 'stricter: bands open ends refused', [PS + 'test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses']),
+ ('V35', 'geometry/geomlib/residual.py', "out.append('%s is not a dict' % where); continue", 'pass', 'spec not a dict', [PS + 'test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses']),
+ ('V36', 'geometry/geomlib/residual.py', "return ['PRED / PALETTE must be dicts']", "extra_pred, extra_pal = {}, {}", 'PRED / PALETTE type', [PS + 'test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses']),
+]
+print(json.dumps([dict(id=i, file=f, old=o, new=n, desc=d, tests=t) for i, f, o, n, d, t in M], ensure_ascii=False, indent=1))

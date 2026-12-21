@@ -1,0 +1,42 @@
+# Mutation runner for the build-hash lane: builds a minimal mirror of W's
+# tools/titan under a mktemp dir, applies one mutation at a time to a COPY,
+# runs the lane's test file there, records which tests failed, restores.
+import hashlib, os, re, shutil, subprocess, sys, tempfile, json
+W = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit'
+FILES = ['tools/titan/' + f for f in ['score-gate.mjs', 'gate-common.mjs', 'gate-testkit.mjs', 'code-paths.txt',
+  'build-hash.sh', 'build-hash.test.mjs', 'watchlist-check.mjs', 'watchlist-check.test.mjs',
+  'results/wave52-plan/watchlist-check.mjs', 'results/wave55-gate/installed-build-hash.sh',
+  'results/wave54-plan/watchlist.txt', 'results/wave55-plan/watchlist.txt',
+  'results/wave55-gate/watchlist-check.wave55-open.txt', 'results/wave54-gate/watchlist-check.wave54-final.txt',
+  'results/wave55-plan/watchlist-check.wave54-final.out.txt']]
+DIRS = ['tools/titan/fixtures/build-hash', 'tools/titan/fixtures/watchlist-check']
+m = tempfile.mkdtemp(prefix='bh-mirror-')
+for f in FILES:
+    os.makedirs(os.path.dirname(os.path.join(m, f)), exist_ok=True); shutil.copy2(os.path.join(W, f), os.path.join(m, f))
+for d in DIRS: shutil.copytree(os.path.join(W, d), os.path.join(m, d))
+sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
+env = dict(os.environ, TITAN_RUNS_ROOT='/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/runs',
+           TITAN_TREE_ROOT='/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf')
+muts = json.load(open(sys.argv[1]))
+for mu in muts:
+    target = os.path.join(m, mu['file']); before = sha(target); saved = open(target, 'rb').read()
+    src = saved.decode()
+    if mu.get('append'):
+        new = src + mu['append']
+    else:
+        n = src.count(mu['old'])
+        if n != 1: print(f"!! {mu['id']}: old text found {n} times"); continue
+        new = src.replace(mu['old'], mu['new'])
+    open(target, 'w').write(new); mutated = sha(target)
+    # env 'ci': the CI-like environment (no local runs), to show a CI test fails.
+    e = {k: v for k, v in env.items() if k not in ('TITAN_RUNS_ROOT', 'TITAN_TREE_ROOT')} if mu.get('env') == 'ci' else env
+    r = subprocess.run(['node', '--test', os.path.join(m, 'tools/titan', mu['test'])], capture_output=True, text=True, env=e)
+    failed = re.findall(r'^not ok \d+ - (.*)$', r.stdout, re.M)
+    open(target, 'wb').write(saved); after = sha(target)
+    assert after == before, mu['id']
+    print(f"{mu['id']} | {mu['file']} | {mu['desc']} | sha {before[:12]} -> {mutated[:12]} -> restored {after[:12]} | failed {len(failed)}: " + ' ;; '.join(f[:70] for f in failed))
+# final: unmutated mirror passes
+for t in ['build-hash.test.mjs', 'watchlist-check.test.mjs']:
+    r = subprocess.run(['node', '--test', os.path.join(m, 'tools/titan', t)], capture_output=True, text=True, env=env)
+    print('baseline', t, re.findall(r'^# (?:pass|fail) \d+', r.stdout, re.M))
+shutil.rmtree(m)

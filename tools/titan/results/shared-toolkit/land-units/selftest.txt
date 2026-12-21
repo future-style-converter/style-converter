@@ -1,0 +1,263 @@
+land-units.selftest.sh — engine /Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit/tools/titan/land-units.sh (sha256 fa3189bf039dfe7b…) — scratch /private/var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/tmp.v7Qf2EcVgg
+
+═══ A: the real path (L1 U1 + U2, seams in Seam.kt), the freshness guard, the contingency
+PASS  A1 --check with L1's four patches delivered is clean (exit 0)
+PASS  A2 --check left HEAD, the index and status byte-identical
+PASS  A3 every git call of --check was read-only; the only plain applies ran in the private export dir (38 calls)
+PASS  A4 the first patches apply alone on the current tree
+PASS  A5 the stacked patches (U2 on U1) are reported as STACKED, not as errors
+PASS  A6 the cumulative series applies
+PASS  A7 U1's revert dry-run [U2 U1] passes in the export tree, tagged C12 by the tables
+PASS  A8 the banner names the tables' wave
+PASS  A9 the manifest is in sync and named by basename
+PASS  A10 the plan (--exp) agrees with the table
+PASS  A11 the real path REFUSES while lane files are younger than freshSecs (exit 2)
+PASS  A12 …naming the fresh files
+PASS  A13 the refusal touched nothing
+PASS  A14 the real path lands (exit 0)
+PASS  A15 three commits in order: the records, L1 U1, L1 U2
+PASS  A16 the records commit holds exactly the lane dir (5 files)
+PASS  A17 the U1 commit holds exactly its two code paths
+PASS  A18 the committed and on-disk bytes equal the model's
+PASS  A19 the repo is clean after landing
+PASS  A20 the unit body cites its note and the tables' planRef
+PASS  A21 …the tables' landedBy, seq and both patches' sha256
+PASS  A22 …and the tables' trailer
+PASS  A23 --contingency --check before U1-b is delivered (exit 1)
+PASS  A24 …names its patch MISSING
+PASS  A25 --contingency --check with the patch delivered is clean (needs U1: found in HEAD's history) (exit 0)
+PASS  A26 --contingency lands (exit 0)
+PASS  A27 …as the new lane records then U1-b
+
+═══ B: fault knob and restore, --from, dirty path, bad seams, drift, order, exit-70 guard, busy tree, plan, selection, delivery rules
+PASS  B1 a fault after U1's patches are staged stops the landing (exit 3)
+PASS  B2 …and reverse-applies U1: HEAD = the records commit, nothing staged, tree clean
+PASS  B3 the restore is reported
+PASS  B4 re-running without --from refuses an EMPTY records commit (exit 3)
+PASS  B5 …and changed nothing
+PASS  B6 --from L1:U1 resumes (exit 0)
+PASS  B7 …landing U1 and U2 on top of the records; tree clean
+PASS  B8 --check flags a dirty touched path (exit 1)
+PASS  B9 …naming it
+PASS  B10 the real path lands nothing on a dirty path (exit 1)
+PASS  B11 …and touched nothing
+PASS  B12 --check flags a seam patch cut on the wrong context (exit 1)
+PASS  B13 …alone
+PASS  B14 …and cumulatively
+PASS  B15 --check flags a unit patch that carries the seam hunk (exit 1)
+PASS  B16 …(a unit patch edits a seam file)
+PASS  B17 …(the seam patch misses its seam file)
+PASS  B18 …(the seam patch touches a second seam file)
+PASS  B19 control: the restored delivery is clean again (exit 0)
+PASS  B20 a table edit without --emit-manifest is DRIFT (exit 1)
+PASS  B21 …reported as drift, the manifest named as typed
+PASS  B22 a constraint the order breaks fails before anything is read (exit 1)
+PASS  B23 …named
+PASS  B24 a mutating call planted in the --check path trips the guard (exit 70)
+PASS  B25 …named
+PASS  B26 …before it ran (tree unchanged)
+PASS  B27 an A/B-arm process (ab-arms.sh) whose cwd is in the tree makes the landing refuse (exit 2)
+PASS  B28 …named
+PASS  B28b …for its cwd, which was read (not an unknown cwd)
+PASS  B29 …and nothing landed
+PASS  B30 a gate process elsewhere (cwd outside the tree, not naming it) does not block (exit 0)
+PASS  B31 …and is noted as ignored
+PASS  B32 a plan whose L1 U2 revertOrder differs from the table fails (exit 1)
+PASS  B33 …named
+PASS  B34 a plan that holds L1 U2, landed without --hold, fails (exit 1)
+PASS  B35 …asking for --hold
+PASS  B36 …and agrees WITH --hold L1:U2 (exit 0)
+PASS  B48 an empty plan ({}) does not agree with the selected lane L1 (exit 1)
+PASS  B49 …named
+PASS  B50 a plan holding only another lane (L3) is refused for --only L1 (exit 1)
+PASS  B51 …named
+PASS  B52 a valid plan not named *.json is read as JSON (exit 0)
+PASS  B53 …and agrees
+PASS  B54 a zero-byte --exp is not a plan (exit 1)
+PASS  B55 …one clear line
+PASS  B56 …with no raw node output
+PASS  B57 a plan whose lane is null is not a plan (exit 1)
+PASS  B58 …one clear line
+PASS  B37 holding L2 U2 without U1 is refused (group pair) (exit 2)
+PASS  B38 …named
+PASS  B39 holding L1 U1 but not U2 (which needs it) is refused (exit 2)
+PASS  B40 …named
+PASS  B41 two lanes touching one non-shared path is an error (exit 1)
+PASS  B42 …named
+PASS  B43 …while the registered seam file is reported as shared
+PASS  B44 a unit patch writing into its lane records dir is an error (exit 1)
+PASS  B45 …named
+PASS  B46 a unit patch and its own seam patch on one path is an error (exit 1)
+PASS  B47 …named
+
+═══ C: a stacked series (L1 U1 + U2, the L2 pair) and the revert dry-runs, then a hunk inside another unit's context
+PASS  C1 --check on the stacked 4-unit series is clean (exit 0)
+PASS  C2 …and touched nothing
+PASS  C3 the stacked patches fail ALONE by construction (2), reported as STACKED
+PASS  C4 the cumulative series applies
+PASS  C5 revert dry-run OK on the landed series: L1:U1 [U2 U1]
+PASS  C5 revert dry-run OK on the landed series: L1:U2 [U2]
+PASS  C5 revert dry-run OK on the landed series: L2:U1 [U2 U1]
+PASS  C5 revert dry-run OK on the landed series: L2:U2 [U2 U1]
+PASS  C6 Seam.kt, touched by L1 and L2, is the registered shared seam file
+PASS  C7 only the tables' c12 lane carries the C12 label
+PASS  C8 the real path lands the stacked series (exit 0)
+PASS  C9 five commits in the table's order
+PASS  C10 the stacked seam file lands byte-equal to the model
+PASS  C11 the repo is clean after landing
+PASS  C12 a later lane's hunk inside an earlier unit's context: --check goes red (exit 1)
+PASS  C13 …although the forward series applies
+PASS  C14 …because the L1 revert dry-run FAILS (the instrument can fail)
+PASS  C15 the real path lands nothing when a revert dry-run fails (exit 1)
+PASS  C16 …HEAD unchanged
+
+═══ D: an optional unit with no patch (tracked / untracked / differing), a creation over a tracked file, the force-add
+PASS  D1 L3 U1 with no patch, its planning file tracked at HEAD: --check clean (exit 0)
+PASS  D2 …the optional file reads 'tracked at HEAD'
+PASS  D3 …and the force-add file is present (forceAddLane L3 selected)
+PASS  D4 a missing force-add file is an error (exit 1)
+PASS  D5 …named
+PASS  D6 an optional file that differs on disk only warns (exit 0)
+PASS  D7 …named
+PASS  D8 an optional unit whose file is NOT tracked at HEAD is an error (exit 1)
+PASS  D9 …named
+PASS  D10 a delivered optional patch that CREATES a tracked file is refused (exit 1)
+PASS  D11 …named
+PASS  D12 the real path lands L3 (U1 skipped: no patch) (exit 0)
+PASS  D13 records then L3 U2
+PASS  D14 the records commit carries the force-added (gitignored) file
+PASS  D15 the records body is the tables' recordsBody + lane dirs + forceAddNote
+
+═══ E: note guards (STATUS, TREES, patch sha256 lines, stale patches, S1 fix patches), then names unlike wave 55's
+PASS  E1 a note with no STATUS line (exit 1)
+PASS  E1 …says: no STATUS line — a lane lands only on STATUS: COMPLETE
+PASS  E2 a PARTIAL note (exit 1)
+PASS  E2 …says: STATUS: PARTIAL — killed — a lane lands only
+PASS  E3 the LAST STATUS line decides (COMPLETE then PARTIAL) (exit 1)
+PASS  E3 …says: STATUS: PARTIAL — a later line
+PASS  E4 a note with no TREES: line (exit 1)
+PASS  E4 …says: has no TREES: line
+PASS  E5 a patch whose sha256 differs from the note's (exit 1)
+PASS  E5 …says: differs from the note's
+PASS  E6 a stale patch the table does not know (exit 1)
+PASS  E6 …says: unit-U7.patch is not a patch the ORDER table names for this lane
+PASS  E7 a note line naming no file (exit 1)
+PASS  E7 …says: names seam-9.patch, which is not in the lane dir
+PASS  E8 an S1 fix patch named on its patch: line is accepted (exit 0)
+PASS  E9 the same fix patch without its line is an error (exit 1)
+PASS  E9 …says: names no 'patch: fix-S1-U1.patch sha256 <64 hex>' line
+PASS  E10 a fix patch for a unit the lane does not have is refused (exit 1)
+PASS  E10 …says: fix-S1-U9.patch is not a patch the ORDER table names
+PASS  E11 a lane dir holding a non-ASCII file name passes --check (exit 0)
+PASS  E12 …and the landing carries it (no 'non-record paths' stop) (exit 0)
+PASS  E13 …in the records commit
+PASS  E14 a unit named U[1] whose note names its patch with the right sha256 is accepted (exit 0)
+PASS  E15 …(its patch: line is found)
+
+═══ G: contingency arguments and --print-order
+PASS  G1 --contingency with no unit is a usage error (exit 2)
+PASS  G2 …named
+PASS  G3 a non-contingency unit is refused (exit 2)
+PASS  G4 …listing the table's contingency rows
+PASS  G5 a lane the tables do not list is refused (exit 2)
+PASS  G6 …named
+PASS  G7 the contingency before the unit it sits on has landed is refused (exit 2)
+PASS  G8 …named
+PASS  G9 --print-order needs only --tables (exit 0)
+PASS  G10 …and prints the contingency row
+
+═══ R: argument refusals, the tables file, the busy pattern
+PASS  R1 no arguments is a usage error (exit 2)
+PASS  R2 …printing the usage line
+PASS  R3 no --root: refused (there is no default tree) (exit 2)
+PASS  R3b …by that refusal, not a later one (skeptic S3)
+PASS  R4 no --exp: refused (there is no default plan) (exit 2)
+PASS  R5 no --manifest: refused (exit 2)
+PASS  R6 a value flag followed by another flag is a usage error (exit 2)
+PASS  R7 …named
+PASS  R8 --only with a lane the tables do not list is refused (exit 2)
+PASS  R8b …printed after the tree lines
+PASS  R8c …as the last line
+PASS  R9 --root that is not a work-tree root is refused (exit 2)
+PASS  R10 a TMPDIR inside the work tree is refused (exit 2)
+PASS  R11 --root sharing the git store of the repo holding the engine is refused (exit 2)
+PASS  R12 …named
+PASS  R13 …and --live lifts that refusal (--check only, in the scratch repo; exit 0)
+PASS  R22 run through a symlink outside the holder, a landing on the holder's own store is still refused (exit 2)
+PASS  R23 …naming the real holder
+PASS  R24 …and nothing landed
+PASS  R33 bare name found through PATH, cwd outside the holder: refused, nothing landed
+PASS  R34 a symlink found through PATH: refused, nothing landed
+PASS  R35 bare name from the holder's own directory: refused, nothing landed
+PASS  R36 a relative path: refused, nothing landed
+PASS  R37 sourced by path ($0 is the calling shell): refused, nothing landed
+PASS  R38 sourced by bare name through PATH: refused, nothing landed
+PASS  R39 read from stdin (no file: fails closed): refused, nothing landed
+PASS  R40 CDPATH exported, a relative engine path: refused, nothing landed
+PASS  R41 GIT_CEILING_DIRECTORIES above the engine: refused, nothing landed
+PASS  R42 the engine's path typed in another letter case: refused, nothing landed
+PASS  R14 a tables file without a required header key is ill-formed (no verdict: exit 2) (exit 2)
+PASS  R15 …named
+PASS  R16 an unknown header key is ill-formed (no verdict: exit 2) (exit 2)
+PASS  R17 …named
+PASS  R18 a missing tables file is refused (exit 2)
+PASS  R25 a [MANIFEST] block that is not JSON fails --emit-manifest (no verdict: exit 2) (exit 2)
+PASS  R26 …leaving nothing beside the manifest path
+PASS  R27 --manifest naming a directory is refused (exit 2)
+PASS  R28 …and nothing was written into it
+PASS  R29 --print-order with --emit-manifest is a usage error (exit 2)
+PASS  R30 …named
+PASS  R31 --check with --emit-manifest is a usage error (exit 2)
+PASS  R32 …and --check wrote no manifest
+PASS  R43 an unreadable tables file: exit 2, one stderr line
+PASS  R44 a zero-byte tables file: exit 2, one stderr line
+PASS  R45 a CRLF copy of the tables: exit 2, one stderr line
+PASS  R46 a tables file holding a NUL byte: exit 2, one stderr line
+PASS  R47 the plan passed as the tables by mistake: exit 2, one stderr line
+PASS  R48 --emit-manifest into a read-only dir: exit 2, one stderr line
+PASS  R49 node absent from PATH: exit 2, one stderr line
+PASS  R50 an unplanned status 1 (LAND_FAULT_EXIT=1) is not passed off as a verdict: exit 2, one stderr line
+PASS  R51 an unplanned status 127 (LAND_FAULT_EXIT=127): exit 2, one stderr line
+PASS  R52 a [MANIFEST] block that is not JSON under --check (the same code as --emit-manifest): exit 2, one stderr line
+PASS  R53 an unreadable --exp: exit 2, one stderr line
+PASS  R54 -h on code read from stdin (verify2 m2): exit 2, one stderr line
+PASS  R55 control: -h from the file prints the header (exit 0)
+PASS  R56 --root a repo with no commit (verify2 m5): exit 2, one stderr line
+PASS  R57 a plan agreement that printed nothing (verify2 m4): exit 2, one stderr line
+PASS  R58 an unreadable --manifest under --check: exit 2, one stderr line
+PASS  R59 --print-order with stdout closed: exit 2, one stderr line
+PASS  R60 --print-order with stdout read-only: exit 2, one stderr line
+PASS  R61 --emit-manifest with stdout closed: exit 2, one stderr line
+PASS  R62 …and no manifest was written
+PASS  R63 --check with stdout closed: exit 2, one stderr line
+PASS  R64 a landing with stdout closed: exit 2, one stderr line
+PASS  R65 …and nothing landed
+PASS  R66 -h with stdout closed: exit 2, one stderr line
+PASS  R67 a file listed then gone by the stat counts as fresh under --check (a warning, exit 0)
+PASS  R68 the landing refuses on a file listed then gone by the stat (exit 2)
+PASS  R69 …as a fresh lane file
+PASS  R70 …and nothing landed
+PASS  R71 --check with a failing freshness scan (node): exit 2, one stderr line
+PASS  R72 a landing with a failing freshness scan (node): exit 2, one stderr line
+PASS  R73 …and nothing landed
+PASS  R74 a fresh file with a newline in its name is ONE fresh file (printed with \n), exit 0
+PASS  R75 an unlistable lane subdir: exit 2, one stderr line
+PASS  R76 a failing patch listing (find -maxdepth): exit 2, one stderr line
+PASS  R77 a failing busy scan (pgrep status 3): exit 2, one stderr line
+PASS  R78 a failing index check (git diff-index --quiet): exit 2, one stderr line
+PASS  R79 a failing ignored-files scan (git ls-files): exit 2, one stderr line
+PASS  R80 a failing history read (git log, --from): exit 2, one stderr line
+PASS  R83 a plan agreement whose node failed after its verdict line: exit 2, one stderr line
+PASS  R84 a failing export-tree copy (tar): exit 2, one stderr line
+PASS  R85 a failing export-tree copy (cp -Rp): exit 2, one stderr line
+PASS  R86 a failing HEAD read (git rev-parse --short): exit 2, one stderr line
+PASS  R81 an unreadable lane note: exit 2, one stderr line
+PASS  R87 a failing records filter mid-landing: exit 3, one stderr line
+PASS  R88 …nothing committed
+PASS  R82 control: with every child healthy and stdout open the same repo lands (exit 0)
+PASS  R89 the wave-97 tables omit deliveryContract / forceAddWhy: the manifest writes both as null (records.forceAddWhy) (the documented neutral default)
+PASS  R19 the busy pattern is read from the engine: gate-driver\.sh|section-runner\.sh|test-all\.sh|provision-devices\.sh|ab-arms([0-9]+)?\.sh
+PASS  R20 it matches the shared runner ab-arms.sh, a per-wave ab-arms<NN>.sh and gate-driver.sh
+PASS  R21 …and not ab-armsX.sh
+
+SUMMARY  246 passed / 0 failed

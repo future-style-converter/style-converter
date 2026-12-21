@@ -1,0 +1,157 @@
+# ab-arms.selftest — runner <W>/tools/titan/ab-arms.sh; sections: run mL18 mperarm dry refuse fail revert against guard diff
+
+## run — T1. --run, two arms (drop-U, drop-V)
+  as required  T1 exit 0 (got 0)
+  as required  T1 HEAD restored: main at the head commit
+  as required  T1 the arm branches are gone (refs/heads = main)
+  as required  T1 '== wave97-ab-drop-U' block exactly once in build-hashes.txt (1)
+  as required  T1 final/ab-drop-U.txt and final/ab-drop-U.driver.txt written
+  as required  T1 '== wave97-ab-drop-V' block exactly once in build-hashes.txt (1)
+  as required  T1 final/ab-drop-V.txt and final/ab-drop-V.driver.txt written
+  as required  T1 build-hashes.txt = the opening block + exactly one block per arm (3 '== ' lines)
+  as required  T1 drop-U's driver ran on the U-reverted tree (branch wave97-ab-drop-U, a0, b1)
+  as required  T1 drop-V's driver ran on the V-reverted tree (branch wave97-ab-drop-V, a1, b0)
+  as required  T1 each hash block was read on its arm tree through --root (HEAD in the block != the head commit)
+  as required  T1 the block label names the wave, the arm and the include run
+  as required  T1 the read-out was asked for arm vs wave97-final at 0.002 on the arm's platforms
+  as required  T1 the read-out was pointed at --root's runs dir
+  as required  T1 the stub pool's provisioned-* markers removed
+  as required  T1 the only tracked change is build-hashes.txt (the records await the orchestrator's commit)
+  as required  T1 the records were written after the last restore (runner log order)
+  as required  T1 the reusable T1 check set reads 0 failures on the real runner
+
+## mL18 — T2. M-L18: the wave-54 order (records on the arm branch, then git checkout -f)
+  as required  T2 M-L18 is RED: 4 T1 check(s) fail (exit 7; drop-U blocks 0, drop-V blocks 0)
+  as required  T2 … and the read-outs survived (untracked), exactly as in wave 54
+
+## mperarm — T3. M-per-arm: the records after EACH restore, two arms
+  as required  T3 M-per-arm is RED: 4 T1 check(s) fail (exit 6; arm drop-V: the tree is not at ef75d1a, clean, on main before the arm — stopping (records in /private/var/fo)
+
+## dry — T4. default mode and --dry-run leave refs and files byte-identical; M-dry turns that red
+  as required  T4 no mode flag = the dry run: exit 0, 'DRY RUN OK', refs + files identical
+  as required  T4 --dry-run: exit 0, refs + files identical, the pool markers untouched
+  as required  T4 the dry run printed the driver's own --plan for both arms
+  as required  T4 the dry run names the derived records (gate dir from --wave)
+  as required  T4 the dry run left no revert-check export behind
+  as required  T4 M-dry is RED: the identity check sees the changed refs/files (exit 0)
+
+## refuse — T5. refusals: exit 2 and nothing touched
+  as required  T5a tracked change, --run — exit 2, 'tracked changes in the tree (git status --porcelain --untracked-files=no):  M src/c.txt '
+  as required  T5b an UNTRACKED file outside the code paths does not block — exit 0
+  as required  T5b2 an UNTRACKED file under a code path (runtimes/) refuses — a device run would build it — exit 2, 'code differs from HEAD (tracked, staged or UNTRACKED; results and *.md excepted): ?? runti'
+  as required  T5b3 a mistyped pathspec magic word in --code-paths over untracked code: exit 2 (want 2), 1 stderr line ('ab-arms.sh: REFUSED — git status failed (rc 128) in /priva…'), no DRY RUN OK, repo untouched
+  as required  T5b3b … under LC_ALL=fr_FR.UTF-8: exit 2, the folded git line is still git's untranslated text ('ab-arms.sh: REFUSED — git status failed (rc 128) in /priva…')
+  as required  T5c detached HEAD, --run — exit 2, 'detached HEAD: there is no branch to restore to'
+  as required  T5d a sha that is not an ancestor of HEAD — exit 2, 'arm drop-S: 8dcf0fc is not an ancestor of HEAD (nothing to revert on this branch)'
+  as required  T5e shas parent first (must be child first) — exit 2, 'arm drop-UV: 7ea1971 is not older than the sha before it (list the shas child first)'
+  as required  T5f a duplicate arm name — exit 2, 'arm 2: duplicate arm name drop-U (its run dir, branch, read-out and hash label would colli'
+  as required  T5g a section the driver does not know — exit 2, 'arm drop-U: section css-nope is not one of gate-driver.sh's corpus sections'
+  as required  T5h a platform that is not web / ios / android — exit 2, 'arm drop-U: platform mac is not web / ios / android'
+  as required  T5h2 an arm line without shas — exit 2, 'arm drop-U: needs <sections,> <platforms,> <sha…>'
+  as required  T5h3 an arms file with no arm — exit 2, 'no arm in <tmp>/full.lfY'
+  as required  T5i the arm's run dir already exists (never overwrite a capture) — exit 2, 'arm drop-U: tools/titan/runs/wave97-ab-drop-U already exists (never overwrite an arm's cap'
+  as required  T5i2 the arm's read-out already exists — exit 2, 'arm drop-U: tools/titan/results/wave97-gate/final/ab-drop-U.txt already exists'
+  as required  T5j a revert that does not apply to HEAD (W rewrote U's line) — exit 2, 'arm drop-U: the revert of 6c6467d does not apply to 7de7774: error: patch failed: src/a.tx'
+  as required  T5k a branch with the arm's run name already exists — exit 2, 'arm drop-U: branch wave97-ab-drop-U already exists (checkout -B would reset it)'
+  as required  T5l 'drop-UW W U' (child first; W rewrites U's line; not a chain) dry-runs exit 0 — revert check: arm drop-UW — the reverse of 7de7774 6c6467d applies to the tree at 7de777
+  as required  T5m 'drop-NB B N' (N creates n.txt, B extends it; not a chain) dry-runs exit 0
+  as required  T5m M-onebyone is RED on 'drop-NB B N' (each reverse alone: N's deletion does not apply over B) — exit 2
+  as required  T5l M-onebyone is RED on 'drop-UW W U' — exit 2
+  as required  T5b4 an unreadable index: exit 2 (want 2), 1 stderr line, no arm started
+
+## fail — T6. a failing driver (drop-V rc 1), a driver that never reaches attempt 1 (drop-U), a failing read-out
+  as required  T6a driver rc 1 on drop-V → exit 1, both arms recorded once, tree restored
+  as required  T6b no 'attempt 1 starting' on drop-U → a NOT READ block (once), exit 1, drop-V read normally
+  as required  T6b2 no 'attempt 1 starting' but driver rc 0 → still a NOT READ block and exit 1 (no hash = a score, not evidence)
+  as required  T6c the read-out exits 2 on drop-V → exit 7, its failure named, both blocks once, tree restored
+  as required  T6c M-abdiff is RED: the same failed read-out exits 0, not 7
+  as required  T6d an include run that is not under --root (only in $TITAN_RUNS_ROOT): exit 7 (want 7); each record is the reader's 'no run dir for wave97-final'; the other tree's 0.1 never read
+  as required  T6e the include run under --root, its tree checked (MATCH): exit 0; the real read-outs compare 2 (web,ios) and 1 (android) cells, flips P→f
+  as required  T6f a read-out of 0 cells for drop-V → exit 7 (want 7), named
+  as required  T6g git status fails before the first arm: exit 2 (want 2), 1 stderr line, no arm branch, no capture
+  as required  T6h git status fails during the restore: exit 2 (want 2), last stderr line 'ab-arms.sh: REFUSED — git status failed (rc 128)…'
+  as required  T6i SIGPIPE ignored, a 20000-line read-out: exit 0 (want 0), stderr empty (0 line: ''), 24 read-out lines echoed per arm
+
+## revert — R1-R6. revert_check on hand-written commits (base ← U ← X ← W ← N ← Y ← B; the current tree = after B)
+  as required  R0 revert_check() is extractable from the runner
+  as required  R1 'W U' — the arm INCLUDES W (rewrites U's line); not a chain (W^ = X): the cumulative reverse applies — rc 0 (want 0)
+  as required  R2 'U' alone with W on the tree: refused (the reverse of U no longer applies) — rc 1 (want 1): error: patch failed: src/a.txt:1 error: src/a.txt: patch does not apply 
+  as required  R3 'B N' — N creates n.txt, B extends it (Y between): the cumulative reverse applies — rc 0 (want 0)
+  as required  R4 'N' alone with B on the tree: refused — rc 1 (want 1): error: patch failed: src/n.txt:1 error: src/n.txt: patch does not apply 
+  as required  R4b 'W U' listed parent first ('U W'): refused — rc 1 (want 1): error: patch failed: src/a.txt:1 error: src/a.txt: patch does not apply 
+  as required  R4c 'Y' alone (a chain of one, applies) — rc 0 (want 0)
+  as required  R5a M-onebyone refuses 'W U' (the round-1 defect) — rc 1 (want 1): error: patch failed: src/a.txt:1 error: src/a.txt: patch does not apply 
+  as required  R5b M-onebyone refuses 'B N' (the round-1 defect) — rc 1 (want 1): error: patch failed: src/n.txt:1 error: src/n.txt: patch does not apply 
+  as required  R6 the current tree is byte-identical after every check (31d28145fac2)
+  as required  R6 no ab-arms-rc.* export dir left behind
+
+## against — P1-P6, AB2-AB5. the --against tree check (dry runs; each block committed, so the tree stays clean)
+  as required  P1 a block naming HEAD (no code difference): the MATCH note — 'no code difference to HEAD' present (exit 0)
+  as required  P1b …and no --against refusal (exit 0) — 'REFUSED' absent (exit 0)
+  as required  P2 a block naming the tree before K: refused — 'ran tree 6b03c66, but HEAD differs from it in code' present (exit 2)
+  as required  P2b the pathspec is the --code-paths file: without runtimes, the same tree passes — 'ran tree 6b03c66, but HEAD differs' absent (exit 0)
+  as required  P3 a block saying + uncommitted: refused — 'ran with uncommitted code' present (exit 2)
+  as required  P4 a run directory with no block: refused — 'no '== wave97-p4 corpus launch …' block' present (exit 2)
+  as required  P4b a run neither captured nor hashed: only noted — 'has not run yet' present (exit 0)
+  as required  AB2 a corpus-launch block naming HEAD with ios MISMATCH / MISSING: refused — 'reads ios MISMATCH; ios MISSING; for a platform an arm reads' present (exit 2)
+  as required  AB3 a corpus block on the old tree, then a net block naming HEAD: the corpus block is read — refused — 'ran tree 6b03c66, but HEAD differs from it in code' present (exit 2)
+  as required  AB4 two corpus-launch blocks naming different trees: refused — 'its corpus-launch blocks name different trees' present (exit 2)
+  as required  AB5 a 20000-line corpus-launch block whose first ios line reads =MISSING: refused — 'reads ios MISSING; for a platform an arm reads' present (exit 2)
+  as required  P5 MUTATION (the check removed): the old tree passes silently — 'differs from it in code' absent (exit 0)
+  as required  P6a precondition: the tree object 117432bbe0a01a1549c2be051335b34b060d5d32 was a loose file (yes), is deleted, no pack can hold it (0 packs), git cat-file -e fails
+  as required  P6 the against tree cannot be read: exit 2 (want 2), 1 stderr line ('ab-arms.sh: REFUSED — git diff failed (rc 128)…'), no 'differs' refusal
+
+## guard — G1-G14. no default tree, the same-repository guard, the explicit pool, defaults beside the runner, custom records
+  as required  G1 no --root and no AB_ROOT: exit 2, the usage line, 'no --root' (got 2)
+  as required  G2 AB_ROOT is accepted as --root: the dry run passes (exit 0)
+  as required  G3 no --wave: exit 2 (no wave default)
+  as required  G3b --wave 5x: exit 2
+  as required  G3c AB_POLL_SEC=0.5 with --run: exit 2 'want whole seconds' before anything (verify2 m4)
+  as required  G4 --root followed by a flag: exit 2 'given without a value'
+  as required  G4b a trailing --against: exit 2 'given without a value'
+  as required  G4c a path-valued --against: exit 2 'wants a run id' (it would be read off another tree; verify N2)
+  as required  G5 an unknown flag: exit 2
+  as required  G6 --root in the repository holding the runner: exit 2 before anything ('shares its git repository')
+  as required  G6b a subdirectory of that repository is the same repository: exit 2
+  as required  G6c --live lifts that guard (dry run, exit 0)
+  as required  G6d --root a linked worktree of that repository on branch side: exit 2, 'shares its git repository (<rg's own store>)', the worktree, the shared refs and the pool untouched
+  as required  G13a GIT_CEILING_DIRECTORIES=<holder>: exit 2, 'shares its git repository' (route A)
+  as required  G13b GIT_CEILING_DIRECTORIES=<the runner's own dir>: exit 2, refused the same
+  as required  G13c an exported CDPATH=. and a relative runner path: exit 2, refused the same (route B)
+  as required  G13d the bare name found through PATH from another dir: exit 2, refused the same (route C)
+  as required  G13e a symlink named ab-arms.sh found through PATH from /: exit 2, refused the same
+  as required  G13f GIT_DIR=<another store>: exit 2, refused naming rg's OWN store (git's location variables do not override --root)
+  as required  G13g the runner read from stdin: exit 2, refused 'cannot locate this script's own file' (route D)
+  as required  G13h the runner as bash -c text: exit 2, refused the same as stdin
+  as required  G13i after G13a-h: rg untouched, both pool markers still there
+  as required  G14a the runner inside a repository whose HEAD is garbage: exit 2, 'cannot tell which git repository holds this script'
+  as required  G14b --root a repository whose HEAD is garbage: exit 2, 'cannot tell which git repository --root'
+  as required  G7 --run with no pool named: exit 2 'needs the device pool named explicitly'
+  as required  G1-G7 the repo is untouched by every refusal
+  as required  G7b TITAN_DEVICE_POOL_DIR names the pool
+  as required  G8a no code-paths.txt beside the runner: refused 'no code pathspec'
+  as required  G8b --run with no reader flags: exit 0, the hasher and read-out BESIDE the runner ran once per arm
+  as required  G8c the decoy readers in --root were never reached
+  as required  G8d (m8) with no --code-paths, the hasher was given the default pathspec file beside the runner, for both arms
+  as required  G9 --help prints the header up to its sentinel (exit 0)
+  as required  G10 custom records: exit 0; rec/h.txt = opening + one block per arm; read-outs under rec/g/final
+  as required  G10b the records are printed as typed (rec/h.txt, rec/g/final/)
+  as required  G10c the default gate dir was not created
+  as required  G11 --pool-dir with another pool in the environment: exit 0; the hasher was given --pool-dir's pool for both arms
+  as required  G11c (m8) the --code-paths file named to the runner is the one the hasher was given, for both arms
+  as required  G11b the pool NOTE says it is passed to the hasher and names only gate-driver.sh / provision-devices.sh as ignoring it
+  as required  G12 interrupted after the in-arm append: exit 130 (want 130); main, clean, no arm branch; rec/h.txt byte-identical to before the arm
+  as required  G12b … and the same arms dry-run again (exit 0, no 'already has a block' refusal)
+
+## diff — DIFFERENTIAL vs the frozen ab-arms55.sh (AB_FROZEN), wave 55 layout, fixed commit dates
+  as required  D-1 the --code-paths fixture (wave55.code-paths.txt) equals the frozen runner's embedded CODE_PATHS (7 lines)
+  as required  D0 the two repos are byte-identical histories (same HEAD)
+  as required  D1 refusals: both exit 2 and list the same refusals byte for byte (REFUSED (8):)
+  as required  D2 the dry run: both exit 0
+  as required  D3 --run: the same exit code (0 / 0)
+  as required  D3 refs, HEAD and the porcelain status are the same
+  as required  D3 every record file is byte-identical (7/7: build-hashes.txt, 2 read-outs, 2 driver copies, 2 tree marks; got 7;)
+  as required  D3 the pools were emptied alike
+  as required  D3 the runs dirs hold the same arm captures
+
+ab-arms.selftest [run mL18 mperarm dry refuse fail revert against guard diff]: every check as required

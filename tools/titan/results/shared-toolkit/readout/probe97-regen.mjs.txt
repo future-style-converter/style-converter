@@ -1,0 +1,34 @@
+// Regenerate tools/titan/fixtures/readout/probe97/{expectations.json,watchlist.txt} from the shared plan-build.py and
+// fixtures/plan/synthetic (as readout.test.mjs "probe fixture (local python)" rebuilds it), with --code-paths
+// fixtures/readout/probe97/code-paths.txt: fixture inputs only, never the live tools/titan/code-paths.txt. Run from the tree root:
+//   cp tools/titan/results/shared-toolkit/readout/probe97-regen.mjs.txt "$TMP/regen.mjs" && node "$TMP/regen.mjs" "$PWD"
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
+const ROOT = process.argv[2], TITAN = path.join(ROOT, 'tools', 'titan'), SYN = path.join(TITAN, 'fixtures', 'plan', 'synthetic');
+const PY = process.env.TITAN_PYTHON || (fs.existsSync('/opt/homebrew/bin/python3.12') ? '/opt/homebrew/bin/python3.12' : 'python3');
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'probe97-regen-'));
+const spec = JSON.parse(fs.readFileSync(path.join(SYN, 'run.json'), 'utf8'));
+const CAP = ['screenshots', 'ios-screenshots', 'android-screenshots'];
+for (const [sec, tests] of Object.entries(spec.sections)) {
+  const sd = path.join(root, 'runs', 'synth-final', 'sections', sec); const results = {};
+  for (const d of CAP) fs.mkdirSync(path.join(sd, d), { recursive: true });
+  for (const [t, plats] of Object.entries(tests)) { const diffs = {};
+    for (const [p, v] of Object.entries(plats)) if (v) diffs[`${p}-ref`] = { ssim: v[0], wptPass: v[1] };
+    results[`css/${sec}/${t}.html`] = { browserRef: { diffs } };
+    for (const d of CAP) fs.writeFileSync(path.join(sd, d, `wpt__${sec}__${t}.png`), ''); }
+  fs.writeFileSync(path.join(sd, 'manifest.json'), JSON.stringify({ wpt: { results } }));
+  fs.writeFileSync(path.join(sd, 'tests.list'), Object.keys(tests).map(t => `css/${sec}/${t}.html`).join('\n') + '\n');
+}
+const plan = path.join(root, 'wave97-plan'); fs.mkdirSync(plan);
+fs.cpSync(path.join(SYN, 'probe-decisions'), path.join(plan, 'probe-decisions'), { recursive: true });
+let r = spawnSync(process.execPath, [path.join(TITAN, 'cells.mjs'), 'dump', 'synth-final', '--json', path.join(plan, 'cells-synth-final.json'), '--runs-root', path.join(root, 'runs')], { encoding: 'utf8' });
+if (r.status !== 0) throw new Error(r.stderr);
+fs.cpSync(SYN, path.join(root, 'data'), { recursive: true });
+r = spawnSync(PY, ['-B', path.join(TITAN, 'plan', 'plan-build.py'), '--exp', path.join(plan, 'expectations.json'), '--data', path.join(root, 'data', 'plan.json'), '--runs-root', path.join(root, 'runs'), '--code-paths', path.join(TITAN, 'fixtures', 'readout', 'probe97', 'code-paths.txt'), '--out', path.join(root, 'out')], { encoding: 'utf8' });
+if (r.status !== 0) throw new Error(r.stderr);
+const e = JSON.parse(fs.readFileSync(path.join(root, 'out', 'expectations.json'), 'utf8'));
+e.generatedWith = { script: 'tools/titan/plan/plan-build.py', fixture: 'fixtures/plan/synthetic (plan.json, lanes.txt, expectations.txt, decisions.txt, probe-decisions/), --code-paths fixtures/readout/probe97/code-paths.txt and the cells snapshot of its run.json, built as plan.test.mjs synthSetup() builds them; generatedWith.inputs dropped (scratch paths). readout.test.mjs regenerates the plan where Python runs and compares it with this file minus generatedWith.' };
+const dst = path.join(TITAN, 'fixtures', 'readout', 'probe97');
+fs.writeFileSync(path.join(dst, 'expectations.json'), JSON.stringify(e, null, 1) + '\n');
+fs.copyFileSync(path.join(root, 'out', 'watchlist.txt'), path.join(dst, 'watchlist.txt'));
+fs.rmSync(root, { recursive: true, force: true });
+console.log('regenerated', dst);

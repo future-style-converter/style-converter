@@ -1,0 +1,192 @@
+# review-sheets golden proof — 2026-12-18T11:58Z, W HEAD 919db670
+# env: TITAN_RUNS_ROOT=$CAMP/tools/titan/runs TITAN_TREE_ROOT=$CAMP ; node v22.21.0; sharp 0.35.6
+# G1-G3 (local): cwd = a fresh mktemp dir mirroring the relative outDir; shared CLI
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json gained wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-gained
+2 cells → 1 sheet(s) in tools/titan/results/wave55-gate/final/sheets-gained
+exit 0
+cmp gained-index.txt vs record: IDENTICAL
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json lost wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-lost
+0 cells → 0 sheet(s) in tools/titan/results/wave55-gate/final/sheets-lost
+exit 0
+cmp lost-index.txt vs record: IDENTICAL
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json movers wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-movers
+14 cells → 3 sheet(s) in tools/titan/results/wave55-gate/final/sheets-movers
+exit 0
+cmp movers-index.txt vs record: IDENTICAL
+cmp stdout vs final55-analysis.out.txt:37-39: IDENTICAL
+# PNGs (count + dimensions are the contract check; byte equality listed for information)
+sheets-gained/gained-01.png shared 924x938 record 924x938 bytes-equal
+sheets-movers/movers-01.png shared 924x2802 record 924x2802 bytes-differ
+sheets-movers/movers-02.png shared 924x2802 record 924x2802 bytes-equal
+sheets-movers/movers-03.png shared 924x938 record 924x938 bytes-equal
+count shared 4 record 4
+# G4 (local differential): frozen wave52-gate/review-sheets.mjs (blob 7f34e4a7) copied into a scratch mirror (runs + refs symlinked to CAMP), same argv
+stdout frozen vs shared: IDENTICAL
+tools/titan/results/wave55-gate/final/sheets-gained/gained-01.png frozen==shared
+tools/titan/results/wave55-gate/final/sheets-gained/gained-index.txt frozen==shared
+tools/titan/results/wave55-gate/final/sheets-lost/lost-index.txt frozen==shared
+tools/titan/results/wave55-gate/final/sheets-movers/movers-01.png frozen==shared
+tools/titan/results/wave55-gate/final/sheets-movers/movers-02.png frozen==shared
+tools/titan/results/wave55-gate/final/sheets-movers/movers-03.png frozen==shared
+tools/titan/results/wave55-gate/final/sheets-movers/movers-index.txt frozen==shared
+
+# re-run after the skeptic round — 2026-12-18T12:38Z; review-sheets.mjs sha256 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json gained wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-gained
+2 cells → 1 sheet(s) in tools/titan/results/wave55-gate/final/sheets-gained
+exit 0
+cmp gained-index.txt vs record: IDENTICAL
+G4 stdout frozen vs shared: IDENTICAL
+G4 gained-01.png frozen==shared
+G4 gained-index.txt frozen==shared
+PNG gained-01.png shared 924x938 record 924x938
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json lost wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-lost
+0 cells → 0 sheet(s) in tools/titan/results/wave55-gate/final/sheets-lost
+exit 0
+cmp lost-index.txt vs record: IDENTICAL
+G4 stdout frozen vs shared: IDENTICAL
+G4 lost-index.txt frozen==shared
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json movers wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-movers
+14 cells → 3 sheet(s) in tools/titan/results/wave55-gate/final/sheets-movers
+exit 0
+cmp movers-index.txt vs record: IDENTICAL
+G4 stdout frozen vs shared: IDENTICAL
+G4 movers-01.png frozen==shared
+G4 movers-02.png frozen==shared
+G4 movers-03.png frozen==shared
+G4 movers-index.txt frozen==shared
+PNG movers-01.png shared 924x2802 record 924x2802
+PNG movers-02.png shared 924x2802 record 924x2802
+PNG movers-03.png shared 924x938 record 924x938
+cmp stdout vs final55-analysis.out.txt:37-39: IDENTICAL
+
+# re-run after the verify round — 2026-12-18T13:51Z; review-sheets.mjs sha256 0a79aeafab04021021fd58f6a205b6d034fa4c6465cf5d6635f630285b53bd83
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json gained wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-gained
+exit 0
+cmp gained-index.txt vs record: IDENTICAL
+G4 stdout frozen vs shared: IDENTICAL
+G4 gained-01.png frozen==shared
+G4 gained-index.txt frozen==shared
+G4 file sets equal
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json lost wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-lost
+exit 0
+cmp lost-index.txt vs record: IDENTICAL
+G4 stdout frozen vs shared: IDENTICAL
+G4 lost-index.txt frozen==shared
+G4 file sets equal
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json movers wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-movers
+exit 0
+cmp movers-index.txt vs record: IDENTICAL
+G4 stdout frozen vs shared: IDENTICAL
+G4 movers-01.png frozen==shared
+G4 movers-02.png frozen==shared
+G4 movers-03.png frozen==shared
+G4 movers-index.txt frozen==shared
+G4 file sets equal
+cmp stdout vs final55-analysis.out.txt:37-39: IDENTICAL
+
+
+# re-run after round 3 — 2026-12-18T16:20Z; review-sheets.mjs sha256 5e54d49eeb4999a815d611c8804c3af35f9b87ea8afa4de8063c1e2a43a4cef3
+frozen blob 7f34e4a7 verified
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json gained wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-gained   (env TITAN_RUNS_ROOT/TITAN_TREE_ROOT = CAMP)
+exit 0
+cmp gained-index.txt vs record: IDENTICAL
+explicit-roots exit 0
+cmp gained-index.txt (explicit --runs-root/--tree-root) vs record: IDENTICAL
+G4 stdout frozen vs shared: IDENTICAL (outDir substituted)
+G4 gained-01.png frozen==shared
+G4 gained-index.txt frozen==shared
+G4 file sets equal
+PNG gained-01.png shared 924x938 record 924x938
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json lost wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-lost   (env TITAN_RUNS_ROOT/TITAN_TREE_ROOT = CAMP)
+exit 0
+cmp lost-index.txt vs record: IDENTICAL
+explicit-roots exit 0
+cmp lost-index.txt (explicit --runs-root/--tree-root) vs record: IDENTICAL
+G4 stdout frozen vs shared: IDENTICAL (outDir substituted)
+G4 lost-index.txt frozen==shared
+G4 file sets equal
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json movers wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-movers   (env TITAN_RUNS_ROOT/TITAN_TREE_ROOT = CAMP)
+exit 0
+cmp movers-index.txt vs record: IDENTICAL
+explicit-roots exit 0
+cmp movers-index.txt (explicit --runs-root/--tree-root) vs record: IDENTICAL
+G4 stdout frozen vs shared: IDENTICAL (outDir substituted)
+G4 movers-01.png frozen==shared
+G4 movers-02.png frozen==shared
+G4 movers-03.png frozen==shared
+G4 movers-index.txt frozen==shared
+G4 file sets equal
+PNG movers-01.png shared 924x2802 record 924x2802
+PNG movers-02.png shared 924x2802 record 924x2802
+PNG movers-03.png shared 924x938 record 924x938
+cmp stdout vs final55-analysis.out.txt:37-39: IDENTICAL
+(lost: empty list, no PNG on either side — record has none; the PNG-dimension loop's unmatched glob printed sharp errors, dropped here)
+# script:
+#!/usr/bin/env bash
+# Round-3 re-run of G1-G4 by CLI (cwd = mktemp dirs; frozen copy from a mktemp mirror).
+set -u
+W=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit
+C=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf
+G=tools/titan/results/wave55-gate
+echo "# re-run after round 3 — $(date -u +%Y-%m-%dT%H:%MZ); review-sheets.mjs sha256 $(shasum -a 256 "$W/tools/titan/review-sheets.mjs" | cut -c1-64)"
+a=$(mktemp -d); mkdir -p "$a/$G"; cp "$W/$G/score-final.movers0005.json" "$a/$G/"
+b=$(mktemp -d); mkdir -p "$b/$G"; cp "$W/$G/score-final.movers0005.json" "$b/$G/"
+m=$(mktemp -d); (cd "$W" && GIT_OPTIONAL_LOCKS=0 git archive HEAD tools/titan | tar -x -C "$m"); mkdir -p "$m/tools/wpt"
+ln -s "$C/tools/titan/runs" "$m/tools/titan/runs"; ln -s "$C/tools/wpt/refs" "$m/tools/wpt/refs"
+[ "$(cd "$W" && git hash-object "$m/tools/titan/results/wave52-gate/review-sheets.mjs")" = 7f34e4a7a5dfb8a26cf4b5b64f905b19018d9cb5 ] && echo "frozen blob 7f34e4a7 verified"
+ln -s "$W/node_modules" "$m/node_modules"; cp "$W/package.json" "$m/"
+: > "$a/stdout"
+for L in gained lost movers; do
+  O=$G/final/sheets-$L
+  echo "\$ node tools/titan/review-sheets.mjs $G/score-final.movers0005.json $L wave55-open wave55-final $O   (env TITAN_RUNS_ROOT/TITAN_TREE_ROOT = CAMP)"
+  (cd "$a" && TITAN_RUNS_ROOT=$C/tools/titan/runs TITAN_TREE_ROOT=$C node "$W/tools/titan/review-sheets.mjs" $G/score-final.movers0005.json $L wave55-open wave55-final $O >> "$a/stdout"); echo "exit $?"
+  cmp "$a/$O/$L-index.txt" "$W/$O/$L-index.txt" && echo "cmp $L-index.txt vs record: IDENTICAL"
+  # same with explicit roots (no env): the forward-use way
+  (cd "$b" && env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT node "$W/tools/titan/review-sheets.mjs" $G/score-final.movers0005.json $L wave55-open wave55-final $O --runs-root "$C/tools/titan/runs" --tree-root "$C" > "$b/stdout-$L"); echo "explicit-roots exit $?"
+  cmp "$b/$O/$L-index.txt" "$W/$O/$L-index.txt" && echo "cmp $L-index.txt (explicit --runs-root/--tree-root) vs record: IDENTICAL"
+  # G4: frozen copy, same argv, from the mirror
+  mo=$(cd "$m" && node tools/titan/results/wave52-gate/review-sheets.mjs $G/score-final.movers0005.json $L wave55-open wave55-final "$m/frozen-$L"); 
+  [ "$mo" = "$(tail -1 "$a/stdout" | sed "s#$O#$m/frozen-$L#")" ] && echo "G4 stdout frozen vs shared: IDENTICAL (outDir substituted)"
+  for f in "$a/$O"/*; do cmp -s "$f" "$m/frozen-$L/$(basename "$f")" && echo "G4 $(basename "$f") frozen==shared" || echo "G4 $(basename "$f") DIFFERS"; done
+  [ "$(ls "$a/$O")" = "$(ls "$m/frozen-$L")" ] && echo "G4 file sets equal"
+  for f in "$a/$O"/*.png; do echo "PNG $(basename "$f") shared $(node -e 'const s=require(process.argv[2]+"/node_modules/sharp");s(process.argv[1]).metadata().then(m=>console.log(m.width+"x"+m.height))' "$f" "$W") record $(node -e 'const s=require(process.argv[2]+"/node_modules/sharp");s(process.argv[1]).metadata().then(m=>console.log(m.width+"x"+m.height))' "$W/$O/$(basename "$f")" "$W")"; done
+done
+sed -n 37,39p "$W/$G/final/final55-analysis.out.txt" | cmp - "$a/stdout" && echo "cmp stdout vs final55-analysis.out.txt:37-39: IDENTICAL"
+rm -rf "$a" "$b" "$m"
+
+# second round-3 re-run after a comment-only trim of review-sheets.mjs (to 300 lines):
+# re-run after round 3 — 2026-12-18T16:22Z; review-sheets.mjs sha256 9258f15960f0c78fcaebe3c9c8195e060e92e4a839fd5e6e285174f9fc7ff86a
+frozen blob 7f34e4a7 verified
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json gained wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-gained   (env TITAN_RUNS_ROOT/TITAN_TREE_ROOT = CAMP)
+exit 0
+cmp gained-index.txt vs record: IDENTICAL
+explicit-roots exit 0
+cmp gained-index.txt (explicit --runs-root/--tree-root) vs record: IDENTICAL
+G4 stdout frozen vs shared: IDENTICAL (outDir substituted)
+G4 gained-01.png frozen==shared
+G4 gained-index.txt frozen==shared
+G4 file sets equal
+PNG gained-01.png shared 924x938 record 924x938
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json lost wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-lost   (env TITAN_RUNS_ROOT/TITAN_TREE_ROOT = CAMP)
+exit 0
+cmp lost-index.txt vs record: IDENTICAL
+explicit-roots exit 0
+cmp lost-index.txt (explicit --runs-root/--tree-root) vs record: IDENTICAL
+G4 stdout frozen vs shared: IDENTICAL (outDir substituted)
+G4 lost-index.txt frozen==shared
+G4 file sets equal
+$ node tools/titan/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json movers wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-movers   (env TITAN_RUNS_ROOT/TITAN_TREE_ROOT = CAMP)
+exit 0
+cmp movers-index.txt vs record: IDENTICAL
+explicit-roots exit 0
+cmp movers-index.txt (explicit --runs-root/--tree-root) vs record: IDENTICAL
+G4 stdout frozen vs shared: IDENTICAL (outDir substituted)
+G4 movers-01.png frozen==shared
+G4 movers-02.png frozen==shared
+G4 movers-03.png frozen==shared
+G4 movers-index.txt frozen==shared
+G4 file sets equal
+PNG movers-01.png shared 924x2802 record 924x2802
+PNG movers-02.png shared 924x2802 record 924x2802
+PNG movers-03.png shared 924x938 record 924x938
+cmp stdout vs final55-analysis.out.txt:37-39: IDENTICAL

@@ -1,0 +1,11 @@
+# fixtures/readout/probe97/code-paths.txt — the code-paths list the probe97 plan
+# is generated with (plan-build.py --code-paths), so the committed plan depends
+# on fixture inputs only, never on the live tools/titan/code-paths.txt.
+# Synthetic: wave 55's seven lines (wave55-gate/ab-arms55.sh:98).
+runtimes
+apps
+converter
+tools/titan
+Package.swift
+:(exclude)tools/titan/results
+:(exclude)*.md

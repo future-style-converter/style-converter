@@ -1,0 +1,27 @@
+# plan-prose lane golden transcript — 2026-12-18T12:00Z, cwd = worktree root, interpreter Python 3.12.12
+
+$ plan-prose.py --fill --out $TMP/PLAN.md --exp tools/titan/results/wave55-plan/expectations.json --prose tools/titan/fixtures/plan-prose/wave55.prose.json; cmp $TMP/PLAN.md tools/titan/results/wave55-plan/PLAN.md
+plan-prose --fill: 36 blocks rendered from expectations.json sha256 77a06f6797d26ccc… into $TMP/PLAN.md
+cmp: IDENTICAL (sha256 97a81175cdfe95cbe7027f0fab5e5ced57b2eb70f760869c964fc0865c11b0c0)
+
+$ plan-prose.py --check --wave 55 --prose tools/titan/fixtures/plan-prose/wave55.prose.json
+plan-prose --check tools/titan/results/wave55-plan/PLAN.md against expectations.json sha256 77a06f6797d26ccc…: 36 gen blocks · 43 decision ids · 46 wave54-final cell citations · 28 landing-order units (want 28)
+plan-prose --check: HOLDS
+exit 0
+
+# DIFFERENTIAL: frozen wave55-plan/plan-prose.py (blob 999b19fe, copied to a mktemp mirror) vs shared, --render <each of the 36 blocks>
+blocks compared 36, differing 0
+
+# json-intended-diff local-history goldens (git show <sha>:<path> into $TMP)
+fix-r4: exit 0 · IDENTICAL
+stage1-regen: exit 1 · IDENTICAL
+stage2-regen: exit 1 · IDENTICAL
+
+# re-run 2026-12-18 after the skeptic round (plan-prose.py c87048d1…, json-intended-diff.py e9e73e1a…)
+G1 fill: IDENTICAL (sha256 97a81175…) · G2 check: exit 0, IDENTICAL to wave55.check.expected.txt
+fix-r4: exit 0 · IDENTICAL · stage1-regen: exit 1 · IDENTICAL · stage2-regen: exit 1 · IDENTICAL
+
+# re-run 2026-12-18 after the verify round (plan-prose.py 6715a2fb…, json-intended-diff.py 3e32e50f…)
+G1 fill: IDENTICAL (sha256 97a81175…) · G2 check: exit 0, IDENTICAL to wave55.check.expected.txt
+fix-r4: exit 0 · IDENTICAL · stage1-regen: exit 1 · IDENTICAL · stage2-regen: exit 1 · IDENTICAL
+G3–G6 (differentials, in the suite): green, 20/20 with local inputs

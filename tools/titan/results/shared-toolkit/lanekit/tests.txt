@@ -1,0 +1,14 @@
+# lanekit tests, round 3, 2026-12-18T16:35Z, node v22.21.0
+1 local inputs (python3.12):        tests 62 pass 62 fail 0 skipped 0 
+1b local inputs, /usr/bin/python3 3.9.6: tests 62 pass 62 fail 0 skipped 0 
+2 CI-like (TITAN_PYTHON=/nonexistent): tests 62 pass 18 fail 0 skipped 44 
+2b CI-like with python3 present:    tests 62 pass 59 fail 0 skipped 3 
+3 campaign-like (camp-sim.sh):      tests 62 pass 61 fail 0 skipped 1 
+   ok 60 - local golden: ported cbb-android census = cbb-android.census.out.txt (IDENTICAL) # SKIP <camp-sim mirror> has no fixtures/ (a tooling-only copy of the tree): the cbb record walks it
+# lanekit tests, round 4, 2026-12-20, node v22.21.0
+1 local inputs (python3.12):        tests 62 pass 62 fail 0 skipped 0
+1b local inputs, /usr/bin/python3 3.9.6: tests 62 pass 62 fail 0 skipped 0
+2 CI-like (TITAN_PYTHON=/nonexistent): tests 62 pass 18 fail 0 skipped 44
+2b CI-like with python3 present:    tests 62 pass 59 fail 0 skipped 3
+3 campaign-like (camp-sim.sh):      tests 62 pass 61 fail 0 skipped 1
+   ok 60 - local golden: ported cbb-android census = cbb-android.census.out.txt (IDENTICAL) # SKIP <camp-sim mirror> has no fixtures/ (a tooling-only copy of the tree): the cbb record walks it

@@ -1,0 +1,31 @@
+// Mutation runner, COPY mode (skeptic round): build one mirror <m>/tools/titan
+// with the lane's files, the shared helpers, fixtures and the tracked per-wave
+// inputs the tests read; per mutation: edit the MIRROR copy -> run the one test
+// in the mirror -> restore the mirror copy from W. W is never written.
+// Usage: node mutate-copy.mjs.txt <mutations.json> [ci]   ("ci" unsets TITAN_RUNS_ROOT / TITAN_TREE_ROOT)
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
+const W = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit';
+const m = fs.mkdtempSync(path.join(os.tmpdir(), 'cells-mut-'));
+const copy = (rel) => fs.cpSync(path.join(W, rel), path.join(m, rel), { recursive: true });
+for (const f of ['cells.mjs', 'cell-rows.mjs', 'cells.test.mjs', 'corpus-snapshot.mjs', 'corpus-snapshot.test.mjs', 'gate-common.mjs', 'gate-testkit.mjs', 'score-gate.mjs',
+  'fixtures/cells', 'fixtures/corpus-snapshot', 'results/wave52-gate', 'results/wave54-gate', 'results/wave55-gate', 'results/wave55-plan',
+  'results/corpus-v6-20.json', 'results/corpus-v6-21.json']) copy(path.join('tools/titan', f));
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
+const env = { ...process.env };
+if (process.argv[3] === 'ci') { delete env.TITAN_RUNS_ROOT; delete env.TITAN_TREE_ROOT; env.TITAN_PYTHON = '/nonexistent'; }
+const out = [];
+for (const x of JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))) {
+  const file = path.join(m, 'tools/titan', x.file);
+  const s = fs.readFileSync(file, 'utf8');
+  const n = s.split(x.from).length - 1;
+  if (n !== 1) { out.push(`ERROR ${x.test}: ${JSON.stringify(x.from)} occurs ${n} times in ${x.file}`); continue; }
+  fs.writeFileSync(file, s.replace(x.from, x.to));
+  const r = spawnSync(process.execPath, ['--test', `--test-name-pattern=^${esc(x.test)}`, path.join(m, 'tools/titan', x.testFile)], { encoding: 'utf8', env });
+  fs.copyFileSync(path.join(W, 'tools/titan', x.file), file);
+  const failed = r.status !== 0 && /^not ok \d+ - /m.test(r.stdout);
+  const ran = (r.stdout.match(/^# tests (\d+)/m) || [])[1];
+  const skipped = (r.stdout.match(/^# skipped (\d+)/m) || [])[1];
+  out.push(`${failed ? 'FAILED-AS-REQUIRED' : 'SURVIVED'} | ${x.testFile} :: ${x.test} | ${x.file}: ${JSON.stringify(x.from)} -> ${JSON.stringify(x.to)} | tests-run ${ran} skipped ${skipped}`);
+}
+fs.rmSync(m, { recursive: true, force: true });
+console.log(out.join('\n'));

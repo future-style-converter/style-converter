@@ -1,0 +1,60 @@
+# tools/titan/code-paths.txt — what counts as "code a device run builds from".
+#
+# One git pathspec per line. Three tools read this ONE file so they cannot
+# drift apart: build-hash.sh (is the tree dirty in code?), ab-arms.sh (does
+# HEAD differ in code from the run an arm is compared against?) and the plan
+# engine's pre-run check. No tool embeds the list; each takes --code-paths.
+#
+# The first seven lines are wave 55's list, unchanged
+# (wave55-gate/ab-arms55.sh:98, installed-build-hash.sh:42).
+runtimes
+apps
+converter
+tools/titan
+Package.swift
+:(exclude)tools/titan/results
+:(exclude)*.md
+# The shared read-out toolkit reads a run AFTER it finished; it is not built
+# into a device run. Until wave 56 these readers lived under results/ and were
+# excluded by the line above — the lines below keep that true now that they
+# live in tools/titan/ proper. A reader with no line here is simply treated as
+# code (more refusals, never fewer); gate-common.test.mjs checks that no
+# exclude line names a file that is gone.
+:(exclude)tools/titan/fixtures
+:(exclude)tools/titan/*.test.mjs
+# The shared helpers and readers, one line each (a folder covers its files).
+# build-hash.sh and ab-arms.sh have NO line: they decide whether a device run
+# may start, so an edit to them is an edit to code.
+:(exclude)tools/titan/gate-common.mjs
+:(exclude)tools/titan/gate-testkit.mjs
+:(exclude)tools/titan/gate_common.py
+:(exclude)tools/titan/code-paths.txt
+:(exclude)tools/titan/control-check.mjs
+:(exclude)tools/titan/control-check-lib.mjs
+:(exclude)tools/titan/adjudicate.mjs
+:(exclude)tools/titan/adjudicate-lib.mjs
+:(exclude)tools/titan/probe-readout.mjs
+:(exclude)tools/titan/probe-readout-lib.mjs
+:(exclude)tools/titan/ab-diff.mjs
+:(exclude)tools/titan/ab-arms.selftest.sh
+:(exclude)tools/titan/cells.mjs
+:(exclude)tools/titan/cell-rows.mjs
+:(exclude)tools/titan/corpus-snapshot.mjs
+:(exclude)tools/titan/watchlist-check.mjs
+:(exclude)tools/titan/land-units.sh
+:(exclude)tools/titan/land-units.selftest.sh
+:(exclude)tools/titan/geometry
+:(exclude)tools/titan/wave-workflow
+:(exclude)tools/titan/plan
+:(exclude)tools/titan/review-sheets.mjs
+:(exclude)tools/titan/review-sheets-lib.mjs
+:(exclude)tools/titan/readout.mjs
+:(exclude)tools/titan/readout-lib.mjs
+:(exclude)tools/titan/readout-verdict.mjs
+:(exclude)tools/titan/readout-prepare.mjs
+:(exclude)tools/titan/readout-run.mjs
+:(exclude)tools/titan/readout-paths.mjs
+:(exclude)tools/titan/lanekit.mjs
+:(exclude)tools/titan/lanekit
+:(exclude)tools/titan/cell-census.mjs
+:(exclude)tools/titan/doc-audit.mjs

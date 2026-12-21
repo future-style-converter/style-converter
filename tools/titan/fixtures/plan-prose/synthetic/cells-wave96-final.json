@@ -1,0 +1,31 @@
+{
+ "run": "wave96-final",
+ "totals": {
+  "web": [
+   3,
+   4
+  ],
+  "ios": [
+   2,
+   4
+  ],
+  "android": [
+   1,
+   4
+  ]
+ },
+ "cells": {
+  "css-a/t1.html web": "P 0.99",
+  "css-a/t1.html ios": "f 0.9",
+  "css-a/t1.html android": "f 0.9",
+  "css-a/t2.html web": "P 0.99",
+  "css-a/t2.html ios": "f 0.9",
+  "css-a/t2.html android": "f 0.9",
+  "css-b/t1.html web": "P 0.99",
+  "css-b/t1.html ios": "f 0.9",
+  "css-b/t1.html android": "f 0.9",
+  "css-b/t2.html web": "P 0.99",
+  "css-b/t2.html ios": "f 0.9",
+  "css-b/t2.html android": "f 0.9"
+ }
+}

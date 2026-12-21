@@ -1,0 +1,27 @@
+# control-check golden proofs — 2026-12-18 14:51 CET, HEAD 919db670, TITAN_RUNS_ROOT=<campaign tree>/tools/titan/runs
+# sha256 control-check.mjs b3ac29b1ed4e81ba5e72b464cf3fd98d966c004bf27f6ac985966dd69a78d113
+# sha256 control-check-lib.mjs f10fff8ed53e76a71e97f405d92733ddc165a5d10d518512df3285e07fa73efa
+
+## G1  node tools/titan/control-check.mjs wave55-open wave55-final --wave 55 --json $T/u.json > $T/u.txt 2>&1
+exit 0
+cmp txt  vs wave55-gate/final/control-final-union.txt : IDENTICAL (14067 bytes)
+cmp json vs wave55-gate/final/control-final-union.json: IDENTICAL (32657 bytes)
+
+## C1  node tools/titan/control-check.mjs wave54-final wave55-open --no-plan --json $T/c1.json
+exit 0
+exit code equals the calibration header's (exit 0)
+projection calibration-quoted-lines vs vendored calibration §1: EQUAL (5 quoted lines)
+
+## C2  node tools/titan/control-check.mjs wave55-open wave55-final --no-plan --json $T/c2.json
+exit 1
+exit code equals the calibration header's (exit 1)
+projection calibration-quoted-lines vs vendored calibration §2: EQUAL (6 quoted lines)
+
+## O   node tools/titan/control-check.mjs wave54-final wave55-open --wave 54 --json $T/o.json
+exit 0
+projection v1-keys (txt) vs wave55-gate/control-open.txt: IDENTICAL
+projection v1-keys (json) vs wave55-gate/control-open.json: IDENTICAL
+
+## R3  node tools/titan/control-check.mjs wave55-open wave55-final --no-plan --lane L6-android-paint-order
+exit 2
+stderr equals the vendored calibration §3 line-2 refusal text: IDENTICAL

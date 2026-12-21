@@ -1,0 +1,183 @@
+# no-geometry wave — mutation sweep transcripts (runner: no-geometry-wave.mutate.py.txt; mirror under mktemp -d; env 1 variables)
+## sweep 1 (57 mutants + control)
+BASE CONTROL  no mutation (control) | tests 215 · pass 212 · fail 0 · skipped 3
+E1   KILLED   flag never written (zero-key plan rendered as a keyed one) | tests 61 · pass 59 · fail 2 · skipped 0
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+       not ok 61 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+E2   KILLED   count ignored: probes / keys do not stop the flag (skip taken although keys exist) | tests 61 · pass 57 · fail 4 · skipped 0
+       not ok 3 - plan-build: forward use — a synthetic wave-97 plan end to end through --exp (cells.mjs dump → plan-build → watchlist-check)
+       not ok 8 - plan-build: wave-55 golden from tracked inputs + the vendored run listing — watchlist IDENTICAL, expectations PROJECTION(generatedWith)
+       not ok 9 - plan-build: differential vs the frozen wave55-plan/plan-build.py (scratch mirror) on the vendored run listing
+       not ok 10 - plan-build: wave-55 golden and differential on the local run of record (local run)
+E3   KILLED   residual specs ignored in the zero-key test | tests 61 · pass 60 · fail 1 · skipped 0
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+E4   KILLED   a hand-set notApplicable on a keyed plan accepted | tests 61 · pass 60 · fail 1 · skipped 0
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+E5   KILLED   closingCmd still rendered on a zero-key plan | tests 61 · pass 59 · fail 2 · skipped 0
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+       not ok 61 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+E6   KILLED   --geometry still passed to adjudicate | tests 61 · pass 59 · fail 2 · skipped 0
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+       not ok 61 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+E7   KILLED   a hand-written adjudicate --geometry accepted | tests 61 · pass 60 · fail 1 · skipped 0
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+E8   KILLED   stage readOut geometry command still written | tests 61 · pass 60 · fail 1 · skipped 0
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+E9   KILLED   NOT APPLICABLE report line dropped | tests 61 · pass 59 · fail 2 · skipped 0
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+       not ok 61 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+E10  KILLED   NOT APPLICABLE report line printed for every plan | tests 61 · pass 58 · fail 3 · skipped 0
+       not ok 9 - plan-build: differential vs the frozen wave55-plan/plan-build.py (scratch mirror) on the vendored run listing
+       not ok 10 - plan-build: wave-55 golden and differential on the local run of record (local run)
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+E11  KILLED   "not applicable" sentence dropped from the plan | tests 61 · pass 60 · fail 1 · skipped 0
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+B1   KILLED   hand-off check ignores the waiver (zero-key plan refused) | tests 61 · pass 59 · fail 2 · skipped 0
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+       not ok 61 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+B2   SURVIVED hand-off waiver always on (keyed plan without closingCmd accepted) | tests 13 · pass 13 · fail 0 · skipped 0
+B3   KILLED   the no-geometry adjudicate template still passes --geometry | tests 61 · pass 59 · fail 2 · skipped 0
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+       not ok 61 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+B4   KILLED   HANDOFF_UNLESS emptied | tests 13 · pass 11 · fail 2 · skipped 0
+       not ok 11 - plan-build: hand-off keys — the table matches plan-prose's plan-keys.json both ways; a plan missing or mistyping one is refused once, every offender listed (exit 2, nothing written)
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+P1   KILLED   conform ignores the waiver (zero-key plan refused) | tests 38 · pass 34 · fail 1 · skipped 3
+       not ok 38 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+P2   KILLED   a blank notApplicable waives the closing command | tests 38 · pass 34 · fail 1 · skipped 3
+       not ok 38 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+P3   KILLED   "does not apply" wording dropped from the record block | tests 38 · pass 34 · fail 1 · skipped 3
+       not ok 38 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+P4   KILLED   closingCmd back to optional (no unless row) | tests 38 · pass 32 · fail 3 · skipped 3
+       not ok 15 - plan keys (round 4, F1): plan-keys.json is the tool's own table; every optional key absent or null renders neutrally and HOLDS; missing required keys are refused ONCE, all listed
+       not ok 36 - plan-build: hand-off keys — the table matches plan-prose's plan-keys.json both ways; a plan missing or mistyping one is refused once, every offender listed (exit 2, nothing written)
+       not ok 38 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+G1   KILLED   hint dropped | tests 108 · pass 107 · fail 1 · skipped 0
+       not ok 26 - refusal (exit 2): 0 keys in scope of a plan that declares no geometry key — the line carries the not-applicable hint, no record
+G2   KILLED   hint for an empty flag | tests 108 · pass 107 · fail 1 · skipped 0
+       not ok 26 - refusal (exit 2): 0 keys in scope of a plan that declares no geometry key — the line carries the not-applicable hint, no record
+G3   KILLED   hint for a non-string flag | tests 108 · pass 107 · fail 1 · skipped 0
+       not ok 26 - refusal (exit 2): 0 keys in scope of a plan that declares no geometry key — the line carries the not-applicable hint, no record
+V1   KILLED   flag ignored | tests 48 · pass 46 · fail 2 · skipped 0
+       not ok 47 - no-geometry (unit): the key count and the two-way check — flag and 0 keys is not applicable, every other mix is refused or judged as before
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+V2   KILLED   count ignored (flag with keys = not applicable) | tests 48 · pass 46 · fail 2 · skipped 0
+       not ok 47 - no-geometry (unit): the key count and the two-way check — flag and 0 keys is not applicable, every other mix is refused or judged as before
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+V3   KILLED   zero keys without the flag judged | tests 48 · pass 46 · fail 2 · skipped 0
+       not ok 47 - no-geometry (unit): the key count and the two-way check — flag and 0 keys is not applicable, every other mix is refused or judged as before
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+V4   KILLED   a key-less probe counts 0 | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 47 - no-geometry (unit): the key count and the two-way check — flag and 0 keys is not applicable, every other mix is refused or judged as before
+V5   KILLED   residual specs not counted | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 47 - no-geometry (unit): the key count and the two-way check — flag and 0 keys is not applicable, every other mix is refused or judged as before
+V6   KILLED   tally keys not counted | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 47 - no-geometry (unit): the key count and the two-way check — flag and 0 keys is not applicable, every other mix is refused or judged as before
+V7   KILLED   "not applicable" wording dropped from the step line | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 47 - no-geometry (unit): the key count and the two-way check — flag and 0 keys is not applicable, every other mix is refused or judged as before
+V8   KILLED   a malformed flag accepted | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 47 - no-geometry (unit): the key count and the two-way check — flag and 0 keys is not applicable, every other mix is refused or judged as before
+V9   KILLED   an uncountable plan with the flag accepted | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 47 - no-geometry (unit): the key count and the two-way check — flag and 0 keys is not applicable, every other mix is refused or judged as before
+R1   KILLED   decision ignored: gate run on a zero-key plan | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+R2   KILLED   inconsistent plan judged | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+R3   KILLED   skip taken although keys exist | tests 48 · pass 24 · fail 24 · skipped 0
+       not ok 11 - golden (CI): the wave-55 per-wave tools table renders every command of final55-analysis.sh (variables expanded)
+       not ok 13 - a per-wave tool or the census CLI in the tools table prints, but is refused at run time (exit 2, nothing written)
+       not ok 16 - end to end (CI): wave 97 final with --exp runs every shared reader through the DEFAULT table and HOLDS
+       not ok 18 - refusals happen before any write: STALE sha, the same run twice (link, letter case), a partial open run, a missing --score, an unwritable out
+       not ok 19 - a failing reader turns the verdict to FAILS (exit 1); a reader that refuses makes it UNFINISHED (exit 2)
+       not ok 20 - non-gating steps: a census that cannot finish records one REFUSED line and the read-out is UNFINISHED (exit 2); a tool that cannot start is exit 2
+       not ok 23 - skeptic S1: a scoring or geometry step that does not finish stops the closing read-out — UNFINISHED, exit 2, no reader runs, the older record untouched
+       not ok 25 - skeptic S4: end to end the probe→final record reads probe → final at the threshold, the census counts the CURRENT run, the cells and sheets read open → final, sections count OK lines only
+       not ok 26 - skeptic S2 S5 S7 S8 S9 S10 S11: refused before any write — band / threshold, lanes, pre ≠ base, an output that is an input, --out in a run dir, a --json path or watchlist of the wrong kind, no refs tree, a frozen tool spelled another way
+       not ok 27 - skeptic S6 S12 S13: --out takes every record; a refusing prediction lookup counts no rows; runs given as paths
+       not ok 28 - skeptic S2: a census that cannot read every scored cell's ref records one REFUSED line (the read-out is UNFINISHED, exit 2; TITAN_DEBUG prints the stack)
+       not ok 29 - round 3 N1 N7: a step that did not judge leaves either read-out UNFINISHED (exit 2) — a crashed open score, a refusing probe-readout, probe→final or sheet
+       not ok 30 - round 3 N2 N5 N6: refused before any write — --out through a symlink or a dangling link into a run, out in the probe or previous run, the data file or plan as an output, an unreadable watchlist, a tool its runner cannot load
+       not ok 31 - round 3 N3 N4: a re-read with --score and --out draws the sheets from the band record beside --score (an input); final.pre as another name of the base is the base
+       not ok 33 - round 4 A C: probe-readout exit 3 is its verdict (FAILS / HOLDS by the gating legs); exit 3 from adjudicate, the control or the cells lookup did not judge
+       not ok 34 - round 4 S1: a --score / --geo record (or the band record beside --score) of ANOTHER run is refused before any write
+       not ok 35 - round 4 S4: a current or previous run named by PATH is judged exactly like the same run named by id (canonical ids reach the paired readers)
+       not ok 36 - round 4 D: an out dir that exists BELOW a link into a run is refused before any write
+       not ok 37 - local golden: wave-55 final with the records given — 10 text records IDENTICAL, stdout PROJECTION(drop-probe-to-final-line)
+       not ok 38 - local golden: wave-55 final scoring mode — score-final.{json,movers0.txt,movers0005.json,txt} IDENTICAL (746-line watchlist)
+       not ok 42 - probe differential (CI): each stage's rendered commands equal the plan's readOut strings, and the plan's strings run one by one write byte-identical records with the same exits (stage 1 HOLDS, stage 2 FAILS)
+       not ok 43 - probe forward use (CI): a wave that does not exist — only shared tools outside results/, plan readers carry the plan, records under <gateDir>/stage<N>/<run>, --run / --sections override, no wave literal
+       not ok 44 - probe refusals (CI): before any write — the stage flag, flags of another kind, the plan's stage / base / sections, the same run twice, an unknown run, a bad threshold, a frozen tool, out in a run, no watchlist
+       not ok 45 - probe (CI): a step that does not judge leaves the stage read-out UNFINISHED (exit 2) — a refusing control or ab-diff, a scoring step that does not finish (no reader runs after it), a gating reader's unmeasured verdict is FAILS
+R4   KILLED   --geometry still passed (template not stripped) | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+R5   KILLED   strip drops --geometry but keeps its value | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+R6   KILLED   a --geometry from final.args accepted | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+R7   KILLED   a --geo record accepted for a zero-key plan | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+R8   KILLED   probe step list without the sentence | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+R9   KILLED   final step list without the sentence | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+R10  KILLED   probe kind not checked | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+U1   KILLED   final: NOT APPLICABLE heading dropped | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+U2   KILLED   final: "R6 not applicable" dropped from the verdict line | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+U3   KILLED   final: verdict through finalVerdict with no R6 | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+U4   KILLED   final: title names a geometry record | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+U5   KILLED   final: gate run although not applicable | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+U6   KILLED   probe: NOT APPLICABLE heading dropped | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+U7   KILLED   probe: "not applicable" dropped from the verdict line | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+U8   KILLED   probe: verdict through probeVerdict with no geometry exit | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+U9   KILLED   probe: gate run although not applicable | tests 48 · pass 47 · fail 1 · skipped 0
+       not ok 48 - no-geometry chain (local python): plan-build's key-less plan reaches a verdict in readout probe (stage 1 and 2) and readout final — HOLDS on good runs, exit 1 on a broken floor or control, exit 2 for an inconsistent plan
+W1   KILLED   no probe-less lane recorded | tests 21 · pass 19 · fail 2 · skipped 0
+       not ok 20 - no-geometry lanes: a lane without probes gets the one sentence and no self-test command in every role; a lane with probes keeps its text byte for byte
+       not ok 21 - no-geometry lanes: every geometry self-test command rendered for a plan with a probe-less lane exits 0 when run
+W2   KILLED   key written even when empty (config of a keyed wave changes) | tests 21 · pass 19 · fail 2 · skipped 0
+       not ok 4 - committed record: the wave-55 lanes file matches the tracked plan, its files exist, and the render pin holds
+       not ok 20 - no-geometry lanes: a lane without probes gets the one sentence and no self-test command in every role; a lane with probes keeps its text byte for byte
+W3   KILLED   a non-list geometryProbes read as "no probe" | tests 21 · pass 20 · fail 1 · skipped 0
+       not ok 20 - no-geometry lanes: a lane without probes gets the one sentence and no self-test command in every role; a lane with probes keeps its text byte for byte
+W4   KILLED   CLI ignores the plan | tests 21 · pass 20 · fail 1 · skipped 0
+       not ok 20 - no-geometry lanes: a lane without probes gets the one sentence and no self-test command in every role; a lane with probes keeps its text byte for byte
+W5   KILLED   prompt ignores the list (self-test for every lane) | tests 21 · pass 18 · fail 3 · skipped 0
+       not ok 4 - committed record: the wave-55 lanes file matches the tracked plan, its files exist, and the render pin holds
+       not ok 20 - no-geometry lanes: a lane without probes gets the one sentence and no self-test command in every role; a lane with probes keeps its text byte for byte
+       not ok 21 - no-geometry lanes: every geometry self-test command rendered for a plan with a probe-less lane exits 0 when run
+W6   KILLED   prompt gives every lane the sentence | tests 21 · pass 11 · fail 10 · skipped 0
+       not ok 1 - differential A: all seven lanes, every skeptic must-fix — frozen wave-55 script and render agree call for call
+       not ok 2 - differential B: done + only filtering and a model override — frozen and render agree
+       not ok 3 - differential C: a dead builder, a dead skeptic, a clean skeptic, a dead fixer — frozen and render agree
+       not ok 4 - committed record: the wave-55 lanes file matches the tracked plan, its files exist, and the render pin holds
+       not ok 13 - forward use: a synthetic wave-97 lanes file and plan (--exp), rendered by the CLI and run under the stub, end to end
+       not ok 14 - no stale wave literal: a made-up wave-61 render names no wave but 61 and its declared runs (60), and no "seven"
+       not ok 18 - forward use: the rendered geometry self-test command is accepted by the shared gate.py (refuses only the missing run)
+       not ok 19 - documented difference (skeptic round S7): a tree path holding "You are builder lane" is kept by the render, rewritten by the frozen copy
+       not ok 20 - no-geometry lanes: a lane without probes gets the one sentence and no self-test command in every role; a lane with probes keeps its text byte for byte
+       not ok 21 - no-geometry lanes: every geometry self-test command rendered for a plan with a probe-less lane exits 0 when run
+W7   KILLED   sentence wording dropped | tests 21 · pass 18 · fail 3 · skipped 0
+       not ok 4 - committed record: the wave-55 lanes file matches the tracked plan, its files exist, and the render pin holds
+       not ok 20 - no-geometry lanes: a lane without probes gets the one sentence and no self-test command in every role; a lane with probes keeps its text byte for byte
+       not ok 21 - no-geometry lanes: every geometry self-test command rendered for a plan with a probe-less lane exits 0 when run
+## sweep 2 (after the keyed-plan-without-closingCmd case): control + B2
+BASE CONTROL  no mutation (control) | tests 215 · pass 212 · fail 0 · skipped 3
+B2   SURVIVED hand-off waiver always on (keyed plan without closingCmd accepted) | tests 13 · pass 13 · fail 0 · skipped 0
+## sweep 3 (after the waived() assertions in test 11): B2, B4
+B2   KILLED   hand-off waiver always on (keyed plan without closingCmd accepted) | tests 13 · pass 12 · fail 1 · skipped 0
+       not ok 11 - plan-build: hand-off keys — the table matches plan-prose's plan-keys.json both ways; a plan missing or mistyping one is refused once, every offender listed (exit 2, nothing written)
+B4   KILLED   HANDOFF_UNLESS emptied | tests 13 · pass 11 · fail 2 · skipped 0
+       not ok 11 - plan-build: hand-off keys — the table matches plan-prose's plan-keys.json both ways; a plan missing or mistyping one is refused once, every offender listed (exit 2, nothing written)
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged
+## sweep 4: B5 (added)
+B5   KILLED   closingCmd never checked (keyed plan without it written) | tests 13 · pass 12 · fail 1 · skipped 0
+       not ok 13 - plan-build: a plan with no geometry key is written with geometryGate.notApplicable, no closingCmd, adjudicate without --geometry, one report line — and plan-prose / land-units accept it; a plan with keys is unchanged

@@ -1,0 +1,35 @@
+{
+  "runs": ["wave55-open", "wave55-final"],
+  "commits": [],
+  "frozen": {
+    "ab-diff": { "path": "tools/titan/results/wave52-gate/ab-diff.mjs", "blob": "13121a320698d4861a884e2d663b3ab3dba327b0" },
+    "ab-arms": { "path": "tools/titan/results/wave55-gate/ab-arms55.sh", "blob": "13f84b31cc403443be8704bd2dce607bd737c4fc" },
+    "ab-arms-selftest": { "path": "tools/titan/results/wave55-gate/ab-arms55.selftest.sh", "blob": "cd26ecfa6dc79f36f408e14f938bf64b2d2a53ba" },
+    "revert-check-proof": { "path": "tools/titan/results/wave55-gate/ab-arms55.revert-check-proof.sh", "blob": "69cb409f11fedb81b43c8df47131162e88ec836f" }
+  },
+  "refusal": {
+    "record": "tools/titan/results/wave55-gate/final/ab-drop-L6-U2.refused.txt",
+    "args": ["wave55-ab-drop-L6-U2", "wave55-final", "--threshold", "0.002", "--platforms", "android"],
+    "exit": 2,
+    "stream": "stderr"
+  },
+  "differentials": [
+    {
+      "name": "open-to-final",
+      "args": ["wave55-open", "wave55-final", "--threshold", "0.002"],
+      "frozenOutput": "tools/titan/fixtures/ab/frozen.open-to-final.txt",
+      "sha256": "9890109399b928e863e271ba2881eff0682f437dfb6737b01a7d4371e0059b0b"
+    },
+    {
+      "name": "final-to-open-ios-android",
+      "args": ["wave55-final", "wave55-open", "--threshold", "0.0005", "--platforms", "ios,android"],
+      "frozenOutput": "tools/titan/fixtures/ab/frozen.final-to-open.ios-android.txt",
+      "sha256": "28ea03ce35051e614805bf8c6904ed825b2d67a3ebd70736669cead6317a83f9"
+    }
+  ],
+  "abArms": {
+    "codePaths": "tools/titan/fixtures/ab/wave55.code-paths.txt",
+    "differentialWave": "55",
+    "forwardWave": "97"
+  }
+}

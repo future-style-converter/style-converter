@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# mirror-copy mutants for ab-diff (verify round). Usage: mut-abdiff.sh
+W=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit
+mk() { X=$(mktemp -d); T=$X/tools/titan; mkdir -p $T/fixtures $T/results/wave52-gate $T/results/wave55-gate/final
+ (cd $W/tools/titan && cp ab-diff.mjs ab-diff.test.mjs gate-common.mjs gate-testkit.mjs score-gate.mjs $T/ && cp -R fixtures/ab $T/fixtures/ \
+  && cp results/wave52-gate/ab-diff.mjs $T/results/wave52-gate/ && cp results/wave55-gate/final/ab-drop-L6-U2.refused.txt $T/results/wave55-gate/final/); echo $T; }
+mut() { node -e 'const fs=require("fs");const [f,a,b]=process.argv.slice(1);let s=fs.readFileSync(f,"utf8");if(s.split(a).length!==2){console.error("anchor");process.exit(3)}fs.writeFileSync(f,s.replace(a,()=>b))' "$@"; }
+run() { env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT node --test "$1/ab-diff.test.mjs" 2>&1 | grep -E '^# fail' ; }
+T=$(mk); echo "control: $(run $T)"
+while IFS=$'\t' read -r id a b; do
+  T=$(mk); mut $T/ab-diff.mjs "$a" "$b" || { echo "$id ANCHOR MISSING"; continue; }
+  r=$(run $T); case "$r" in "# fail 0") echo "$id SURVIVED ($r)";; *) echo "$id RED ($r)";; esac
+done <<'M'
+V1	{ ownRoot: '', env: {} }	{ env: {} }
+V2	{ ownRoot: '', env: {} }	{ ownRoot: '', env }
+V3	resolveRun(path.resolve(o.runsRoot, id), { ownRoot: '', env: {} })	resolveRun(id, { runsRoot: o.runsRoot, ownRoot: '', env: {} })
+V4	if (onlyRunsRoot && !BARE_ID.test(id)) throw	if (false) throw
+V5	/^[A-Za-z0-9][A-Za-z0-9._-]*$/	/^[A-Za-z0-9.\/][A-Za-z0-9._\/-]*$/
+V6	resolveRun(path.resolve(o.runsRoot, id), { ownRoot: '', env: {} })	resolveRun(id, { runsRoot: o.runsRoot, ownRoot: o.runsRoot, env: {} })
+M

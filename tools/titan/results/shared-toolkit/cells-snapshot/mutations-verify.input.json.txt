@@ -1,0 +1,16 @@
+[
+{"testFile":"cells.test.mjs","test":"refusals (skeptic, verify)","file":"cells.mjs","from":"if (seen.has(argv[i])) throw","to":"if (false) throw"},
+{"testFile":"cells.test.mjs","test":"refusals (skeptic, verify)","file":"cells.mjs","from":"rejectUnknownFlags(argv, FLAGS[cmd]);","to":"rejectUnknownFlags(argv, VALUE_FLAGS);"},
+{"testFile":"cells.test.mjs","test":"refusals (skeptic, verify)","file":"cells.mjs","from":"if (!fs.statSync(file).isFile()) throw","to":"if (false) throw"},
+{"testFile":"cells.test.mjs","test":"refusals (skeptic, verify)","file":"cells.mjs","from":"try { fs.accessSync(file, fs.constants.W_OK); }","to":"try { }"},
+{"testFile":"cells.test.mjs","test":"refusals (skeptic, verify)","file":"cells.mjs","from":"for (const [k, f] of Object.entries(outs)) if (f) checkWritable(f, `--${k}`);","to":""},
+{"testFile":"cells.test.mjs","test":"refusals (skeptic, verify)","file":"cell-rows.mjs","from":" || test.includes('\\n')","to":""},
+{"testFile":"cells.test.mjs","test":"refusals (skeptic, verify)","file":"cell-rows.mjs","from":" || test.includes('\\r')","to":""},
+{"testFile":"corpus-snapshot.test.mjs","test":"args (skeptic, verify)","file":"corpus-snapshot.mjs","from":"if (seen.has(argv[i])) throw","to":"if (false) throw"},
+{"testFile":"corpus-snapshot.test.mjs","test":"malformed inputs","file":"corpus-snapshot.mjs","from":"review: () => (","to":"review: ("},
+{"testFile":"corpus-snapshot.test.mjs","test":"malformed inputs","file":"corpus-snapshot.mjs","from":"hashesText: () => (","to":"hashesText: ("},
+{"testFile":"corpus-snapshot.test.mjs","test":"malformed inputs","file":"corpus-snapshot.mjs","from":"hashesText: () => (fs.existsSync(hashesFile) ? readText(hashesFile, `${a.gate}/build-hashes.txt`) : '')","to":"hashesText: () => readText(hashesFile, `${a.gate}/build-hashes.txt`)"},
+{"testFile":"corpus-snapshot.test.mjs","test":"malformed inputs","file":"corpus-snapshot.mjs","from":"note: () => readText(notePath, notePath),","to":"note: readText(notePath, notePath),"},
+{"testFile":"corpus-snapshot.test.mjs","test":"malformed inputs","file":"corpus-snapshot.mjs","from":" || typeof v.label !== 'string'","to":""},
+{"testFile":"corpus-snapshot.test.mjs","test":"malformed inputs","file":"corpus-snapshot.mjs","from":"if (isMain(import.meta.url)) process.exitCode = runMain(main, process.argv.slice(2), USAGE);","to":"if (isMain(import.meta.url)) process.exitCode = main(process.argv.slice(2));"}
+]

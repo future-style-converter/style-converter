@@ -1,0 +1,296 @@
+# lanekit mutations 2026-12-18T16:24Z  mirror /var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/lanekit-mut-jnf8JY
+# baseline: 62 tests, 0 failed, 0 skipped
+M01 KILLED lanekit.mjs: first() returns the LAST declaration — failed 1: wire: first / last / has / prop read declarations in wire order; pxOf / pctOf take the first typed hit per type
+M02 KILLED lanekit.mjs: dp: EM at 10 px instead of 16 — failed 2: wire: kw and dp accept every spelling the extractors accept, and nothing else | DIFFERENTIAL: frozen positioned-parent-slot census (blob 6a68dd90) and its port are byte-equal, stdout and --json
+M03 KILLED lanekit.mjs: tree: an unknown parent id no longer makes a root — failed 1: tree: roots and kids in document order, a missing parent makes a root, ancestors stop on a cycle
+M04 KILLED lanekit.mjs: stemOfKey: an extension may hold digits — failed 1: names: stem <-> scorer key, with no pattern built from the section name
+M05 KILLED lanekit.mjs: iterDocs: a section without per-test-ir is not skipped — failed 1: run readers: iterDocs walks sections and files sorted; loadCells keys the scorer's cells by stem
+M06 KILLED lanekit.mjs: loadCells: the last key of a stem wins — failed 1: run readers: when two keys of a section map to one stem, the first in manifest order is kept
+M07 KILLED lanekit.mjs: main guard: the bare argv[1] path test (false through a symlink) — failed 1: cli: launched through a symlink in os.tmpdir() with no arguments it refuses with the usage line (exit 2)
+M08 KILLED lanekit.mjs: --json echoed resolved, not as typed — failed 2: cli: docs and cells print the run as typed, and --json (a relative path) is echoed as typed | cli: a reader that closes the pipe early ends the tool quietly (no unhandled EPIPE stack)
+M09 KILLED lanekit.mjs: a flag given twice is accepted — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+M10 KILLED lanekit.mjs: no stdout guard (EPIPE surfaces as an unhandled event) — failed 1: cli: a reader that closes the pipe early ends the tool quietly (no unhandled EPIPE stack)
+M11 KILLED lanekit.mjs: isInsideDir compares the string, not device + inode — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+M12 KILLED lanekit.mjs: a hard-linked --json target is accepted — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+M13 KILLED lanekit.mjs: a wave literal on a code line — failed 1: forward use: no wave literal on a code line of lanekit.mjs, the lanekit package or the ports (comment lines only)
+M14 KILLED lanekit/main.py: run() turns 1 into 0 — failed 3: python (stdlib): lanekit.tests.test_main.CatchAll.test_return_value_passes | python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_after_readout_keeps_the_code_quietly | python (stdlib): lanekit.tests.test_main.StdoutFails.test_no_stdout_keeps_the_code_quietly
+M15 SURVIVED lanekit/main.py: run() has no catch-all — failed 0: 
+M16 KILLED lanekit/main.py: parse upper-cases values — failed 1: python (stdlib): lanekit.tests.test_main.Parse.test_ok
+M17 KILLED lanekit/main.py: parse accepts a flag twice — failed 1: python (stdlib): lanekit.tests.test_main.Parse.test_refusals
+M18 KILLED lanekit/main.py: parse does not count positionals — failed 2: python (stdlib): lanekit.tests.test_main.Parse.test_refusals | ports (python): no run, an empty flag or an absent run is exit 2 with ONE line on stderr
+M19 KILLED lanekit/probe.py: label padded to 7 — failed 2: python (stdlib): lanekit.tests.test_probe.Lines.test_spelling | python (stdlib): lanekit.tests.test_probe.SelfCheck.test_empty_why_is_ok
+M20 KILLED lanekit/probe.py: an explicit selfcheck=False no longer wins over the label — failed 1: python (stdlib): lanekit.tests.test_probe.SelfCheck.test_labels_and_override
+M21 KILLED lanekit/probe.py: no self-check labels at all — failed 1: python (stdlib): lanekit.tests.test_probe.SelfCheck.test_ref_row
+M22 KILLED lanekit/runs.py: cell_text reads the pass from the ssim — failed 2: python (stdlib): lanekit.tests.test_runs.Idiom.test_cell_text | DIFFERENTIAL: frozen counter-suffix-rows census (blob 45d5f3ff) and its port are byte-equal on the synthetic run
+M23 KILLED lanekit/runs.py: a boolean ssim counts as a score — failed 3: python (stdlib): lanekit.tests.test_runs.Idiom.test_is_scored | python (stdlib): lanekit.tests.test_runs.RunDir.test_cells | parity: Python cells() equals score-gate loadRun (lanekit.mjs cells --json) on the synthetic run
+M24 KILLED lanekit/runs.py: stem_of_key: an extension may hold digits — failed 1: python (stdlib): lanekit.tests.test_runs.Names.test_stem_of_key
+M25 KILLED lanekit/runs.py: test_of_stem keeps __ — failed 1: python (stdlib): lanekit.tests.test_runs.Names.test_test_of_stem
+M26 KILLED lanekit/runs.py: cells: the last key of a stem wins — failed 2: python (stdlib): lanekit.tests.test_runs.RunDir.test_cells | python (stdlib): lanekit.tests.test_runs.RunDir.test_cells_keep_last
+M27 KILLED lanekit/runs.py: iter_docs: a section without per-test-ir is not skipped — failed 1: python (stdlib): lanekit.tests.test_runs.RunDir.test_iter_docs_order
+M28 KILLED lanekit/runs.py: run_dir ignores --runs-root — failed 6: python (stdlib): lanekit.tests.test_runs.RunDir.test_run_dir | python: a stdout that is closed, not writable or full is never a traceback or exit 1 (csr port + a long read-out) | parity: Python cells() equals score-gate loadRun (lanekit.mjs cells --json) on the synthetic run | DIFFERENTIAL: frozen counter-suffix-rows census (blob 45d5f3ff) and its port are byte-equal on the synthetic run | DIFFERENTIAL: frozen counter-suffix-rows census and its port agree when two manifest keys map to one stem (last wins) | ports: a reader that closed stdout early ends each census quietly with its code (no EPIPE stack, no traceback)
+M29 KILLED lanekit/runs.py: pass is any truthy wptPass — failed 2: python (stdlib): lanekit.tests.test_runs.RunDir.test_cells | parity: Python cells() equals score-gate loadRun (lanekit.mjs cells --json) on the synthetic run
+M30 KILLED lanekit/wire.py: ancestors stops after two — failed 2: python (stdlib): lanekit.tests.test_wire.Chain.test_ancestors_and_cycle | python (stdlib): lanekit.tests.test_wire.Chain.test_inherited
+M31 KILLED lanekit/wire.py: inherited reads the LAST declaration by default — failed 1: python (stdlib): lanekit.tests.test_wire.Chain.test_inherited
+M32 KILLED lanekit/wire.py: last_data reads the first — failed 2: python (stdlib): lanekit.tests.test_wire.Chain.test_inherited | python (stdlib): lanekit.tests.test_wire.Declarations.test_first_and_last
+M33 KILLED lanekit/wire.py: has ignores null data — failed 1: python (stdlib): lanekit.tests.test_wire.Declarations.test_has
+M34 KILLED lanekit/wire.py: kw spells booleans the Python way — failed 1: python (stdlib): lanekit.tests.test_wire.Declarations.test_kw
+M35 KILLED lanekit/tests/list_cases.py: discovery sees only test_r* — failed 1: python: the literal case list equals unittest discovery
+M36 KILLED fixtures/lanekit/ported/cbb-android.census.mjs.txt: cbb port: class label changed — failed 2: DIFFERENTIAL: frozen cbb-android census (blob 430c8f90) and its port are byte-equal on the synthetic run | local golden: ported cbb-android census = cbb-android.census.out.txt (IDENTICAL)
+M37 KILLED fixtures/lanekit/ported/cbb-android.census.mjs.txt: cbb port: root block 357 px — failed 1: DIFFERENTIAL: frozen cbb-android census (blob 430c8f90) and its port are byte-equal on the synthetic run
+M38 KILLED fixtures/lanekit/ported/cbb-android.census.mjs.txt: cbb port: an unknown unit is not refused — failed 1: ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+M39 KILLED fixtures/lanekit/ported/cbb-android.census.mjs.txt: cbb port: the plan label is a fixed wave — failed 1: forward use: a synthetic plan for a wave that does not exist (--exp) drives a ported census end to end
+M40 KILLED fixtures/lanekit/ported/positioned-parent-slot.census.mjs.txt: pps port: --json indented by 2 — failed 2: DIFFERENTIAL: frozen positioned-parent-slot census (blob 6a68dd90) and its port are byte-equal, stdout and --json | local golden: ported positioned-parent-slot census = its .census.out.txt and .census.json (IDENTICAL)
+M41 KILLED fixtures/lanekit/ported/counter-suffix-rows.census.py.txt: csr port: item direction inverted — failed 3: DIFFERENTIAL: frozen counter-suffix-rows census (blob 45d5f3ff) and its port are byte-equal on the synthetic run | DIFFERENTIAL: frozen counter-suffix-rows census and its port agree when two manifest keys map to one stem (last wins) | local golden: ported counter-suffix-rows census = counter-suffix-rows.census.txt (IDENTICAL)
+S03 KILLED lanekit.mjs: stemOfKey: the extension starts at the FIRST dot — failed 2: names: stem <-> scorer key, with no pattern built from the section name | parity: Python cells() equals score-gate loadRun (lanekit.mjs cells --json) on the synthetic run
+S30 KILLED lanekit/runs.py: stem_of_key: the extension starts at the FIRST dot — failed 2: python (stdlib): lanekit.tests.test_runs.Names.test_stem_of_key | parity: Python cells() equals score-gate loadRun (lanekit.mjs cells --json) on the synthetic run
+S02 KILLED lanekit.mjs: pctOf: an untyped {value} counts — failed 1: wire: first / last / has / prop read declarations in wire order; pxOf / pctOf take the first typed hit per type
+S01 KILLED lanekit.mjs: dp: REM not resolved — failed 1: wire: kw and dp accept every spelling the extractors accept, and nothing else
+S07 NOT APPLIED (2 matches) tools/titan/lanekit.mjs: isInsideDir: no realpath (a symlinked dir below the run is missed)
+S06 KILLED lanekit.mjs: checkJsonTarget: no writability check — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+S16 KILLED lanekit.mjs: docs --json unguarded — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+S08 KILLED lanekit.mjs: guardStdout: a non-EPIPE error exits 0 — failed 1: cli: guardStdout turns a stdout error other than EPIPE into one line and exit 2
+S10 KILLED lanekit.mjs: tree: the FIRST component of a duplicated id is byId — failed 1: tree: roots and kids in document order, a missing parent makes a root, ancestors stop on a cycle
+S33 KILLED lanekit/runs.py: cells: a section without a manifest is not skipped — failed 2: python (stdlib): lanekit.tests.test_runs.RunDir.test_cells | python: a stdout that is closed, not writable or full is never a traceback or exit 1 (csr port + a long read-out)
+S38 KILLED lanekit/probe.py: emit: '' / [] read as a reason — failed 1: python (stdlib): lanekit.tests.test_probe.SelfCheck.test_empty_why_is_ok
+S53 KILLED fixtures/lanekit/ported/counter-suffix-rows.census.py.txt: csr port: prop reads the LAST declaration — failed 1: DIFFERENTIAL: frozen counter-suffix-rows census (blob 45d5f3ff) and its port are byte-equal on the synthetic run
+N01 KILLED lanekit.mjs: --json: a symbolic link is accepted — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+N02 KILLED lanekit.mjs: --json: stat instead of lstat (a link is followed) — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+N04 KILLED lanekit.mjs: docComponents: string / number components accepted — failed 2: tree: roots and kids in document order, a missing parent makes a root, ancestors stop on a cycle | cli: a wrong-shaped per-test IR document is refused (exit 2, one line naming the file), never listed
+N05 KILLED lanekit.mjs: docComponents: a non-object document accepted — failed 2: tree: roots and kids in document order, a missing parent makes a root, ancestors stop on a cycle | cli: a wrong-shaped per-test IR document is refused (exit 2, one line naming the file), never listed
+N06 KILLED lanekit.mjs: docComponents: entries not checked — failed 2: tree: roots and kids in document order, a missing parent makes a root, ancestors stop on a cycle | cli: a wrong-shaped per-test IR document is refused (exit 2, one line naming the file), never listed
+N07 NOT APPLIED (0 matches) tools/titan/lanekit.mjs: iterDocs: the refused document is not named
+N08 KILLED lanekit.mjs: isObj accepts an array — failed 1: tree: roots and kids in document order, a missing parent makes a root, ancestors stop on a cycle
+N09 KILLED fixtures/lanekit/ported/positioned-parent-slot.census.mjs.txt: pps port: --json target not checked — failed 1: ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+N10 KILLED fixtures/lanekit/ported/positioned-parent-slot.census.mjs.txt: pps port: no stdout guard — failed 1: ports: a reader that closed stdout early ends each census quietly with its code (no EPIPE stack, no traceback)
+N11 KILLED fixtures/lanekit/ported/cbb-android.census.mjs.txt: cbb port: no stdout guard — failed 1: ports: a reader that closed stdout early ends each census quietly with its code (no EPIPE stack, no traceback)
+N12 KILLED fixtures/lanekit/ported/cbb-android.census.mjs.txt: cbb port: a kit that fails to load is rethrown — failed 1: ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+N13 KILLED fixtures/lanekit/ported/positioned-parent-slot.census.mjs.txt: pps port: a kit that fails to load is rethrown — failed 1: ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+N14 KILLED fixtures/lanekit/ported/counter-suffix-rows.census.py.txt: csr port: the load step has no catch-all — failed 1: ports (python): no run, an empty flag or an absent run is exit 2 with ONE line on stderr
+N15 KILLED fixtures/lanekit/ported/counter-suffix-rows.census.py.txt: csr port: keep='first' (the frozen cells_of let the last key win) — failed 1: DIFFERENTIAL: frozen counter-suffix-rows census and its port agree when two manifest keys map to one stem (last wins)
+N16 KILLED lanekit/main.py: run: a pipe closed mid read-out exits 0 — failed 2: python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_mid_readout_is_exit_2_one_line | python: lanekit.main.run with a reader that closed stdout mid read-out is exit 2 with ONE line (no traceback)
+N17 KILLED lanekit/main.py: run: the catch-all's own failing flush is not caught — failed 4: python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_then_unplanned_error_is_exit_2_one_line | python (stdlib): lanekit.tests.test_main.StdoutFails.test_no_stdout_then_unplanned_error_names_that_error | python (stdlib): lanekit.tests.test_main.StdoutFails.test_stderr_gone_too_is_still_exit_2 | python: a stdout that is closed, not writable or full is never a traceback or exit 1 (csr port + a long read-out)
+N18 KILLED lanekit/main.py: _flush: a closed pipe after the read-out is not absorbed — failed 3: python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_after_readout_keeps_the_code_quietly | python (stdlib): lanekit.tests.test_main.ClosedPipe.test_planned_exit_keeps_its_code | ports: a reader that closed stdout early ends each census quietly with its code (no EPIPE stack, no traceback)
+N19 KILLED lanekit/main.py: _discard_stdout does nothing (the exit-time flush raises again) — failed 3: python: lanekit.main.run with a reader that closed stdout mid read-out is exit 2 with ONE line (no traceback) | python: a stdout that is closed, not writable or full is never a traceback or exit 1 (csr port + a long read-out) | ports: a reader that closed stdout early ends each census quietly with its code (no EPIPE stack, no traceback)
+N20 KILLED lanekit/main.py: run: a planned exit is not flushed first — failed 2: python (stdlib): lanekit.tests.test_main.ClosedPipe.test_planned_exit_keeps_its_code | python (stdlib): lanekit.tests.test_main.StdoutFails.test_planned_exit_with_a_lost_readout_is_exit_2
+N21 KILLED lanekit/runs.py: js_truthy: NaN is truthy — failed 1: python (stdlib): lanekit.tests.test_runs.Idiom.test_is_scored
+N22 KILLED lanekit/runs.py: js_truthy: Python truthiness for lists / dicts — failed 2: python (stdlib): lanekit.tests.test_runs.Idiom.test_is_scored | parity: Python cells() equals score-gate loadRun (lanekit.mjs cells --json) on the synthetic run
+N23 KILLED lanekit/runs.py: cells: keep is not validated — failed 1: python (stdlib): lanekit.tests.test_runs.RunDir.test_cells_keep_last
+X03 KILLED lanekit.mjs: guardStdout: EPIPE ends with 0, not the tool's own code — failed 1: cli: guardStdout turns a stdout error other than EPIPE into one line and exit 2
+X06 KILLED lanekit.mjs: checkJsonTarget: an lstat error other than ENOENT is swallowed — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+R01 KILLED lanekit/main.py: _flush: a stdout error other than a closed pipe is not absorbed — failed 1: python (stdlib): lanekit.tests.test_main.StdoutFails.test_flush_error_after_readout_is_exit_2_one_line
+R02 KILLED lanekit/main.py: _flush: no stdout (None) is not special-cased — failed 2: python (stdlib): lanekit.tests.test_main.StdoutFails.test_no_stdout_keeps_the_code_quietly | python: a stdout that is closed, not writable or full is never a traceback or exit 1 (csr port + a long read-out)
+R03 KILLED lanekit/main.py: run: a lost read-out keeps main's code — failed 2: python (stdlib): lanekit.tests.test_main.StdoutFails.test_flush_error_after_readout_is_exit_2_one_line | python: a stdout that is closed, not writable or full is never a traceback or exit 1 (csr port + a long read-out)
+R04 KILLED lanekit/main.py: run: a planned exit whose read-out was lost re-raises its code — failed 1: python (stdlib): lanekit.tests.test_main.StdoutFails.test_planned_exit_with_a_lost_readout_is_exit_2
+R05 KILLED lanekit/main.py: run: the outer line names the flush's echo, not main's error — failed 1: python (stdlib): lanekit.tests.test_main.StdoutFails.test_no_stdout_then_unplanned_error_names_that_error
+R06 KILLED lanekit/main.py: _say: a broken stderr raises — failed 1: python (stdlib): lanekit.tests.test_main.StdoutFails.test_stderr_gone_too_is_still_exit_2
+R07 KILLED lanekit.mjs: iterDocs: a document that is not JSON is not named — failed 1: cli: a wrong-shaped per-test IR document is refused (exit 2, one line naming the file), never listed
+R08 KILLED lanekit/runs.py: iter_docs: a document that is not JSON is not named — failed 1: python (stdlib): lanekit.tests.test_runs.RunDir.test_iter_docs_names_a_document_that_is_not_json
+R09 KILLED lanekit.mjs: checkJsonTarget: ANOTHER run dir on the parent chain is accepted — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+R10 KILLED lanekit.mjs: checkJsonTarget: a runs root is accepted — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+R11 KILLED lanekit.mjs: insideAnyRun: only the target directory itself is checked (no walk up) — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+R12 KILLED lanekit.mjs: lanekit.mjs: --runs-root not passed to the --json check — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+R13 KILLED fixtures/lanekit/ported/positioned-parent-slot.census.mjs.txt: pps port: --runs-root not passed to the --json check — failed 1: ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+R14 KILLED fixtures/lanekit/ported/cbb-android.census.mjs.txt: cbb port: a module that is not the kit is accepted — failed 1: ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+R15 KILLED fixtures/lanekit/ported/positioned-parent-slot.census.mjs.txt: pps port: a module that is not the kit is accepted — failed 1: ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+R16 KILLED fixtures/lanekit/ported/positioned-parent-slot.census.mjs.txt: pps port: the kit check omits guardStdout — failed 1: ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+R17 KILLED lanekit.test.mjs: test file: the temp root is not removed on exit — failed 1: cli: the test temp root is removed when the process exits
+R18 KILLED lanekit/main.py: _flush: an absorbed stdout error does not discard fd 1 (the exit-time flush raises again) — failed 1: python: a stdout that is closed, not writable or full is never a traceback or exit 1 (csr port + a long read-out)
+
+# per test: the mutations that made it fail
+M01,S02  wire: first / last / has / prop read declarations in wire order; pxOf / pctOf take the first typed hit per type
+M02,S01  wire: kw and dp accept every spelling the extractors accept, and nothing else
+M03,S10,N04,N05,N06,N08  tree: roots and kids in document order, a missing parent makes a root, ancestors stop on a cycle
+M04,S03  names: stem <-> scorer key, with no pattern built from the section name
+M05  run readers: iterDocs walks sections and files sorted; loadCells keys the scorer's cells by stem
+M06  run readers: when two keys of a section map to one stem, the first in manifest order is kept
+M07  cli: launched through a symlink in os.tmpdir() with no arguments it refuses with the usage line (exit 2)
+M08  cli: docs and cells print the run as typed, and --json (a relative path) is echoed as typed
+M09,M11,M12,S06,S16,N01,N02,X06,R09,R10,R11,R12  cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+M08,M10  cli: a reader that closes the pipe early ends the tool quietly (no unhandled EPIPE stack)
+N04,N05,N06,R07  cli: a wrong-shaped per-test IR document is refused (exit 2, one line naming the file), never listed
+S08,X03  cli: guardStdout turns a stdout error other than EPIPE into one line and exit 2
+R17  cli: the test temp root is removed when the process exits
+M14  python (stdlib): lanekit.tests.test_main.CatchAll.test_return_value_passes
+UNPROVEN  python (stdlib): lanekit.tests.test_main.CatchAll.test_unplanned_error_is_exit_2_one_line
+M14,N18  python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_after_readout_keeps_the_code_quietly
+N16  python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_mid_readout_is_exit_2_one_line
+N17  python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_then_unplanned_error_is_exit_2_one_line
+N18,N20  python (stdlib): lanekit.tests.test_main.ClosedPipe.test_planned_exit_keeps_its_code
+M16  python (stdlib): lanekit.tests.test_main.Parse.test_ok
+M17,M18  python (stdlib): lanekit.tests.test_main.Parse.test_refusals
+UNPROVEN  python (stdlib): lanekit.tests.test_main.StdoutFails.test_closed_file_is_exit_2_one_line
+R01,R03  python (stdlib): lanekit.tests.test_main.StdoutFails.test_flush_error_after_readout_is_exit_2_one_line
+M14,R02  python (stdlib): lanekit.tests.test_main.StdoutFails.test_no_stdout_keeps_the_code_quietly
+N17,R05  python (stdlib): lanekit.tests.test_main.StdoutFails.test_no_stdout_then_unplanned_error_names_that_error
+N20,R04  python (stdlib): lanekit.tests.test_main.StdoutFails.test_planned_exit_with_a_lost_readout_is_exit_2
+N17,R06  python (stdlib): lanekit.tests.test_main.StdoutFails.test_stderr_gone_too_is_still_exit_2
+UNPROVEN  python (stdlib): lanekit.tests.test_main.StdoutFails.test_write_error_mid_readout_is_exit_2_one_line
+M19  python (stdlib): lanekit.tests.test_probe.Lines.test_spelling
+M19,S38  python (stdlib): lanekit.tests.test_probe.SelfCheck.test_empty_why_is_ok
+M20  python (stdlib): lanekit.tests.test_probe.SelfCheck.test_labels_and_override
+M21  python (stdlib): lanekit.tests.test_probe.SelfCheck.test_ref_row
+M22  python (stdlib): lanekit.tests.test_runs.Idiom.test_cell_text
+M23,N21,N22  python (stdlib): lanekit.tests.test_runs.Idiom.test_is_scored
+M24,S30  python (stdlib): lanekit.tests.test_runs.Names.test_stem_of_key
+M25  python (stdlib): lanekit.tests.test_runs.Names.test_test_of_stem
+M23,M26,M29,S33  python (stdlib): lanekit.tests.test_runs.RunDir.test_cells
+M26,N23  python (stdlib): lanekit.tests.test_runs.RunDir.test_cells_keep_last
+R08  python (stdlib): lanekit.tests.test_runs.RunDir.test_iter_docs_names_a_document_that_is_not_json
+M27  python (stdlib): lanekit.tests.test_runs.RunDir.test_iter_docs_order
+M28  python (stdlib): lanekit.tests.test_runs.RunDir.test_run_dir
+M30  python (stdlib): lanekit.tests.test_wire.Chain.test_ancestors_and_cycle
+M30,M31,M32  python (stdlib): lanekit.tests.test_wire.Chain.test_inherited
+M32  python (stdlib): lanekit.tests.test_wire.Declarations.test_first_and_last
+M33  python (stdlib): lanekit.tests.test_wire.Declarations.test_has
+M34  python (stdlib): lanekit.tests.test_wire.Declarations.test_kw
+M35  python: the literal case list equals unittest discovery
+N16,N19  python: lanekit.main.run with a reader that closed stdout mid read-out is exit 2 with ONE line (no traceback)
+M28,S33,N17,N19,R02,R03,R18  python: a stdout that is closed, not writable or full is never a traceback or exit 1 (csr port + a long read-out)
+M23,M28,M29,S03,S30,N22  parity: Python cells() equals score-gate loadRun (lanekit.mjs cells --json) on the synthetic run
+M36,M37  DIFFERENTIAL: frozen cbb-android census (blob 430c8f90) and its port are byte-equal on the synthetic run
+M02,M40  DIFFERENTIAL: frozen positioned-parent-slot census (blob 6a68dd90) and its port are byte-equal, stdout and --json
+M22,M28,M41,S53  DIFFERENTIAL: frozen counter-suffix-rows census (blob 45d5f3ff) and its port are byte-equal on the synthetic run
+M28,M41,N15  DIFFERENTIAL: frozen counter-suffix-rows census and its port agree when two manifest keys map to one stem (last wins)
+M11,M38,N09,N12,N13,R09,R10,R11,R13,R14,R15,R16  ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+M28,N10,N11,N18,N19  ports: a reader that closed stdout early ends each census quietly with its code (no EPIPE stack, no traceback)
+M18,N14  ports (python): no run, an empty flag or an absent run is exit 2 with ONE line on stderr
+M13  forward use: no wave literal on a code line of lanekit.mjs, the lanekit package or the ports (comment lines only)
+M39  forward use: a synthetic plan for a wave that does not exist (--exp) drives a ported census end to end
+M36  local golden: ported cbb-android census = cbb-android.census.out.txt (IDENTICAL)
+M40  local golden: ported positioned-parent-slot census = its .census.out.txt and .census.json (IDENTICAL)
+M41  local golden: ported counter-suffix-rows census = counter-suffix-rows.census.txt (IDENTICAL)
+# 62 tests, 3 unproven
+
+# re-run with re-anchored ids (S07 / N07: the code they target moved; M15 survived the first pass — a test was added that kills it):
+# baseline: 62 tests, 0 failed, 0 skipped
+M15 KILLED lanekit/main.py: run() has no catch-all — failed 1: python: a stdout that is closed, not writable or full is never a traceback or exit 1 (csr port + a long read-out)
+S07 KILLED lanekit.mjs: isInsideDir: no realpath (a symlinked dir below the run is missed) — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+N07 KILLED lanekit.mjs: iterDocs: the refused document is not named — failed 1: cli: a wrong-shaped per-test IR document is refused (exit 2, one line naming the file), never listed
+
+# per test: the mutations that made it fail
+S07  cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+N07  cli: a wrong-shaped per-test IR document is refused (exit 2, one line naming the file), never listed
+M15  python: a stdout that is closed, not writable or full is never a traceback or exit 1 (csr port + a long read-out)
+# 62 tests, 59 unproven
+
+# added after the first pass (they kill the three tests the first pass left UNPROVEN):
+# baseline: 62 tests, 0 failed, 0 skipped
+R19 KILLED lanekit/main.py: run: an unplanned error in main is swallowed as exit 0 — failed 10: python (stdlib): lanekit.tests.test_main.CatchAll.test_unplanned_error_is_exit_2_one_line | python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_mid_readout_is_exit_2_one_line | python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_then_unplanned_error_is_exit_2_one_line | python (stdlib): lanekit.tests.test_main.StdoutFails.test_closed_file_is_exit_2_one_line | python (stdlib): lanekit.tests.test_main.StdoutFails.test_no_stdout_then_unplanned_error_names_that_error | python (stdlib): lanekit.tests.test_main.StdoutFails.test_stderr_gone_too_is_still_exit_2 | python (stdlib): lanekit.tests.test_main.StdoutFails.test_write_error_mid_readout_is_exit_2_one_line | python: lanekit.main.run with a reader that closed stdout mid read-out is exit 2 with ONE line (no traceback) | python: a stdout that is closed, not writable or full is never a traceback or exit 1 (csr port + a long read-out) | ports (python): no run, an empty flag or an absent run is exit 2 with ONE line on stderr
+R20 KILLED lanekit/main.py: run: an error met while stdout was failing is exit 1 (the verdict code) — failed 4: python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_then_unplanned_error_is_exit_2_one_line | python (stdlib): lanekit.tests.test_main.StdoutFails.test_no_stdout_then_unplanned_error_names_that_error | python (stdlib): lanekit.tests.test_main.StdoutFails.test_stderr_gone_too_is_still_exit_2 | python: a stdout that is closed, not writable or full is never a traceback or exit 1 (csr port + a long read-out)
+
+# per test: the mutations that made it fail
+R19  python (stdlib): lanekit.tests.test_main.CatchAll.test_unplanned_error_is_exit_2_one_line
+R19  python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_mid_readout_is_exit_2_one_line
+R19,R20  python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_then_unplanned_error_is_exit_2_one_line
+R19  python (stdlib): lanekit.tests.test_main.StdoutFails.test_closed_file_is_exit_2_one_line
+R19,R20  python (stdlib): lanekit.tests.test_main.StdoutFails.test_no_stdout_then_unplanned_error_names_that_error
+R19,R20  python (stdlib): lanekit.tests.test_main.StdoutFails.test_stderr_gone_too_is_still_exit_2
+R19  python (stdlib): lanekit.tests.test_main.StdoutFails.test_write_error_mid_readout_is_exit_2_one_line
+R19  python: lanekit.main.run with a reader that closed stdout mid read-out is exit 2 with ONE line (no traceback)
+R19,R20  python: a stdout that is closed, not writable or full is never a traceback or exit 1 (csr port + a long read-out)
+R19  ports (python): no run, an empty flag or an absent run is exit 2 with ONE line on stderr
+# 62 tests, 52 unproven
+
+# ROUND 4 (verify3.md S1). BEFORE the new test rows (2026-12-20T19:54Z, local inputs, baseline 62 / 0 failed / 0 skipped) — transcribed from that run's output:
+#   T01 SURVIVED (= verify3 V12)  T02 SURVIVED (= V13)  T03 SURVIVED (= V14)  T08 SURVIVED  T16 SURVIVED  T17 SURVIVED  T18 SURVIVED
+#   T04 T05 T06 T07 T09 T10 T11 T12 T13 T14 T15 KILLED
+# AFTER the new rows (same harness, same ids, plus every earlier mutant of the refusal re-run):
+# lanekit mutations 2026-12-20T20:02Z  mirror /var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/lanekit-mut-ISNqRU
+# baseline: 62 tests, 0 failed, 0 skipped
+M11 KILLED lanekit.mjs: isInsideDir compares the string, not device + inode — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+M12 KILLED lanekit.mjs: a hard-linked --json target is accepted — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+S07 KILLED lanekit.mjs: isInsideDir: no realpath (a symlinked dir below the run is missed) — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+S06 KILLED lanekit.mjs: checkJsonTarget: no writability check — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+S16 KILLED lanekit.mjs: docs --json unguarded — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+N01 KILLED lanekit.mjs: --json: a symbolic link is accepted — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+N09 KILLED fixtures/lanekit/ported/positioned-parent-slot.census.mjs.txt: pps port: --json target not checked — failed 1: ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+X06 KILLED lanekit.mjs: checkJsonTarget: an lstat error other than ENOENT is swallowed — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+R09 KILLED lanekit.mjs: checkJsonTarget: ANOTHER run dir on the parent chain is accepted — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+R10 KILLED lanekit.mjs: checkJsonTarget: a runs root is accepted — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+R11 KILLED lanekit.mjs: insideAnyRun: only the target directory itself is checked (no walk up) — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+R12 KILLED lanekit.mjs: lanekit.mjs: --runs-root not passed to the --json check — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+R13 KILLED fixtures/lanekit/ported/positioned-parent-slot.census.mjs.txt: pps port: --runs-root not passed to the --json check — failed 1: ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+T01 KILLED lanekit.mjs: insideAnyRun: fs.realpathSync(dir) -> path.resolve(dir) (verify3 V12) — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+T02 KILLED lanekit.mjs: checkJsonTarget: $TITAN_RUNS_ROOT ignored (verify3 V13) — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+T03 KILLED lanekit.mjs: checkJsonTarget: a runs root matched only as the target directory itself, not a parent (verify3 V14) — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+T04 KILLED lanekit.mjs: isInsideDir: always false — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+T05 KILLED lanekit.mjs: insideWhich: a root that does not exist is not filtered out (stat throws) — failed 6: cli: docs and cells print the run as typed, and --json (a relative path) is echoed as typed | cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | parity: Python cells() equals score-gate loadRun (lanekit.mjs cells --json) on the synthetic run | DIFFERENTIAL: frozen positioned-parent-slot census (blob 6a68dd90) and its port are byte-equal, stdout and --json | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack | local golden: ported positioned-parent-slot census = its .census.out.txt and .census.json (IDENTICAL)
+T06 KILLED lanekit.mjs: insideWhich: a hit returns null — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+T07 KILLED lanekit.mjs: insideWhich: no walk up (only the target directory compared) — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+T08 SURVIVED lanekit.mjs: insideWhich: dev ignored (inode alone) — failed 0: 
+T09 KILLED lanekit.mjs: insideAnyRun: a run is a dir holding manifest.json, not sections/ — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+T10 KILLED lanekit.mjs: insideAnyRun: the walk starts at the parent of the target directory — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+T11 KILLED lanekit.mjs: checkJsonTarget: dir is the target itself, not its directory — failed 6: cli: docs and cells print the run as typed, and --json (a relative path) is echoed as typed | cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | parity: Python cells() equals score-gate loadRun (lanekit.mjs cells --json) on the synthetic run | DIFFERENTIAL: frozen positioned-parent-slot census (blob 6a68dd90) and its port are byte-equal, stdout and --json | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack | local golden: ported positioned-parent-slot census = its .census.out.txt and .census.json (IDENTICAL)
+T12 KILLED lanekit.mjs: checkJsonTarget: a missing directory is not refused — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+T13 KILLED lanekit.mjs: checkJsonTarget: the run being read is not refused by identity — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+T14 KILLED lanekit.mjs: checkJsonTarget: the runs-root check runs before the any-run check — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+T15 KILLED lanekit.mjs: checkJsonTarget: a directory target is not refused — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+T16 KILLED lanekit.mjs: checkJsonTarget: the env default is empty (the CLI never sees $TITAN_RUNS_ROOT) — failed 2: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file | ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+T17 KILLED lanekit.mjs: checkJsonTarget: the run message names the target dir, not the run found — failed 1: cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+T18 KILLED fixtures/lanekit/ported/positioned-parent-slot.census.mjs.txt: pps port: a dir link into an unrooted run is accepted (the port skips the check when --runs-root is absent) — failed 1: ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+
+# per test: the mutations that made it fail
+UNPROVEN  wire: first / last / has / prop read declarations in wire order; pxOf / pctOf take the first typed hit per type
+UNPROVEN  wire: kw and dp accept every spelling the extractors accept, and nothing else
+UNPROVEN  tree: roots and kids in document order, a missing parent makes a root, ancestors stop on a cycle
+UNPROVEN  names: stem <-> scorer key, with no pattern built from the section name
+UNPROVEN  run readers: iterDocs walks sections and files sorted; loadCells keys the scorer's cells by stem
+UNPROVEN  run readers: when two keys of a section map to one stem, the first in manifest order is kept
+UNPROVEN  cli: launched through a symlink in os.tmpdir() with no arguments it refuses with the usage line (exit 2)
+T05,T11  cli: docs and cells print the run as typed, and --json (a relative path) is echoed as typed
+M11,M12,S07,S06,S16,N01,X06,R09,R10,R11,R12,T01,T02,T03,T04,T05,T06,T07,T09,T10,T11,T12,T13,T14,T15,T16,T17  cli: a bad flag, a doubled or empty flag, --exp / --wave, a missing run or an unwritable --json is exit 2 with no output file
+UNPROVEN  cli: a reader that closes the pipe early ends the tool quietly (no unhandled EPIPE stack)
+UNPROVEN  cli: a wrong-shaped per-test IR document is refused (exit 2, one line naming the file), never listed
+UNPROVEN  cli: guardStdout turns a stdout error other than EPIPE into one line and exit 2
+UNPROVEN  cli: the test temp root is removed when the process exits
+UNPROVEN  python (stdlib): lanekit.tests.test_main.CatchAll.test_return_value_passes
+UNPROVEN  python (stdlib): lanekit.tests.test_main.CatchAll.test_unplanned_error_is_exit_2_one_line
+UNPROVEN  python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_after_readout_keeps_the_code_quietly
+UNPROVEN  python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_mid_readout_is_exit_2_one_line
+UNPROVEN  python (stdlib): lanekit.tests.test_main.ClosedPipe.test_closed_then_unplanned_error_is_exit_2_one_line
+UNPROVEN  python (stdlib): lanekit.tests.test_main.ClosedPipe.test_planned_exit_keeps_its_code
+UNPROVEN  python (stdlib): lanekit.tests.test_main.Parse.test_ok
+UNPROVEN  python (stdlib): lanekit.tests.test_main.Parse.test_refusals
+UNPROVEN  python (stdlib): lanekit.tests.test_main.StdoutFails.test_closed_file_is_exit_2_one_line
+UNPROVEN  python (stdlib): lanekit.tests.test_main.StdoutFails.test_flush_error_after_readout_is_exit_2_one_line
+UNPROVEN  python (stdlib): lanekit.tests.test_main.StdoutFails.test_no_stdout_keeps_the_code_quietly
+UNPROVEN  python (stdlib): lanekit.tests.test_main.StdoutFails.test_no_stdout_then_unplanned_error_names_that_error
+UNPROVEN  python (stdlib): lanekit.tests.test_main.StdoutFails.test_planned_exit_with_a_lost_readout_is_exit_2
+UNPROVEN  python (stdlib): lanekit.tests.test_main.StdoutFails.test_stderr_gone_too_is_still_exit_2
+UNPROVEN  python (stdlib): lanekit.tests.test_main.StdoutFails.test_write_error_mid_readout_is_exit_2_one_line
+UNPROVEN  python (stdlib): lanekit.tests.test_probe.Lines.test_spelling
+UNPROVEN  python (stdlib): lanekit.tests.test_probe.SelfCheck.test_empty_why_is_ok
+UNPROVEN  python (stdlib): lanekit.tests.test_probe.SelfCheck.test_labels_and_override
+UNPROVEN  python (stdlib): lanekit.tests.test_probe.SelfCheck.test_ref_row
+UNPROVEN  python (stdlib): lanekit.tests.test_runs.Idiom.test_cell_text
+UNPROVEN  python (stdlib): lanekit.tests.test_runs.Idiom.test_is_scored
+UNPROVEN  python (stdlib): lanekit.tests.test_runs.Names.test_stem_of_key
+UNPROVEN  python (stdlib): lanekit.tests.test_runs.Names.test_test_of_stem
+UNPROVEN  python (stdlib): lanekit.tests.test_runs.RunDir.test_cells
+UNPROVEN  python (stdlib): lanekit.tests.test_runs.RunDir.test_cells_keep_last
+UNPROVEN  python (stdlib): lanekit.tests.test_runs.RunDir.test_iter_docs_names_a_document_that_is_not_json
+UNPROVEN  python (stdlib): lanekit.tests.test_runs.RunDir.test_iter_docs_order
+UNPROVEN  python (stdlib): lanekit.tests.test_runs.RunDir.test_run_dir
+UNPROVEN  python (stdlib): lanekit.tests.test_wire.Chain.test_ancestors_and_cycle
+UNPROVEN  python (stdlib): lanekit.tests.test_wire.Chain.test_inherited
+UNPROVEN  python (stdlib): lanekit.tests.test_wire.Declarations.test_first_and_last
+UNPROVEN  python (stdlib): lanekit.tests.test_wire.Declarations.test_has
+UNPROVEN  python (stdlib): lanekit.tests.test_wire.Declarations.test_kw
+UNPROVEN  python: the literal case list equals unittest discovery
+UNPROVEN  python: lanekit.main.run with a reader that closed stdout mid read-out is exit 2 with ONE line (no traceback)
+UNPROVEN  python: a stdout that is closed, not writable or full is never a traceback or exit 1 (csr port + a long read-out)
+T05,T11  parity: Python cells() equals score-gate loadRun (lanekit.mjs cells --json) on the synthetic run
+UNPROVEN  DIFFERENTIAL: frozen cbb-android census (blob 430c8f90) and its port are byte-equal on the synthetic run
+T05,T11  DIFFERENTIAL: frozen positioned-parent-slot census (blob 6a68dd90) and its port are byte-equal, stdout and --json
+UNPROVEN  DIFFERENTIAL: frozen counter-suffix-rows census (blob 45d5f3ff) and its port are byte-equal on the synthetic run
+UNPROVEN  DIFFERENTIAL: frozen counter-suffix-rows census and its port agree when two manifest keys map to one stem (last wins)
+M11,N09,R09,R10,R11,R13,T01,T02,T03,T04,T05,T06,T07,T11,T12,T13,T14,T16,T18  ports (js): a missing or unknown argument, an absent run, an unknown unit or no TITAN_LANEKIT is exit 2 without a stack
+UNPROVEN  ports: a reader that closed stdout early ends each census quietly with its code (no EPIPE stack, no traceback)
+UNPROVEN  ports (python): no run, an empty flag or an absent run is exit 2 with ONE line on stderr
+UNPROVEN  forward use: no wave literal on a code line of lanekit.mjs, the lanekit package or the ports (comment lines only)
+UNPROVEN  forward use: a synthetic plan for a wave that does not exist (--exp) drives a ported census end to end
+UNPROVEN  local golden: ported cbb-android census = cbb-android.census.out.txt (IDENTICAL)
+T05,T11  local golden: ported positioned-parent-slot census = its .census.out.txt and .census.json (IDENTICAL)
+UNPROVEN  local golden: ported counter-suffix-rows census = counter-suffix-rows.census.txt (IDENTICAL)
+# 62 tests, 56 unproven
+# T08 (inode without dev) is equivalent on one volume: killing it needs two mounts with one inode number; see the note, ROUND 4.

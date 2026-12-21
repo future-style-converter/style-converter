@@ -1,0 +1,48 @@
+# mirror <mktemp mirror> (removed on exit); W digests of 23 owned files recorded before the run
+KILLED | V01 | identity: the base spelled in another letter case | geometry/gate.py: N1 identity by realpath again | mirror restored OK
+KILLED | V02 | python (stdlib): tests.test_residual_stdlib.Specs.test_load_turns_every_failure_into_a_specs_error | geometry/geomlib/residual.py: N2 check_specs crash not a SpecsError | mirror restored OK
+KILLED | V02 | unusable input (exit 2, no traceback, nothing probed): a spec whose ink holds a list | geometry/geomlib/residual.py: N2 check_specs crash not a SpecsError | mirror restored OK
+KILLED | V02 | unusable input (exit 2, no traceback, nothing probed): a specs module whose WINDOWS_ALSO is an int | geometry/geomlib/residual.py: N2 check_specs crash not a SpecsError | mirror restored OK
+KILLED | V03 | python (stdlib): tests.test_residual_stdlib.Specs.test_load_turns_every_failure_into_a_specs_error | geometry/geomlib/residual.py: N2 sys.exit in a specs module not caught | mirror restored OK
+KILLED | V03 | unusable input (exit 2, no traceback, nothing probed): a specs module that calls sys.exit(0) | geometry/geomlib/residual.py: N2 sys.exit in a specs module not caught | mirror restored OK
+KILLED | V04 | unusable input (exit 2, no traceback, nothing probed): --json into a missing directory | geometry/gate.py: N3 --json write test removed | mirror restored OK
+KILLED | V04 | unusable input (exit 2, no traceback, nothing probed): --json onto a directory | geometry/gate.py: N3 --json write test removed | mirror restored OK
+KILLED | V04 | unusable input (exit 2, no traceback, nothing probed): --json into a read-only directory | geometry/gate.py: N3 --json write test removed | mirror restored OK
+KILLED | V04 | unusable input (exit 2, no traceback, nothing probed): --json onto a read-only file | geometry/gate.py: N3 --json write test removed | mirror restored OK
+KILLED | V05 | unusable input (exit 2, no traceback, nothing probed): an absent run | geometry/gate.py: N3 a created --json file left behind | mirror restored OK
+KILLED | V05 | unusable input (exit 2, no traceback, nothing probed): the identity pair spelled another way | geometry/gate.py: N3 a created --json file left behind | mirror restored OK
+KILLED | V06 | nothing measured: an existing run that captured nothing | geometry/gate.py: N6 nothing-measured refusal disabled | mirror restored OK
+KILLED | V07 | unplanned error: gate.py | geometry/geomlib/cli.py: catch-all removed | mirror restored OK
+KILLED | V07 | unplanned error: residual_cli.py | geometry/geomlib/cli.py: catch-all removed | mirror restored OK
+KILLED | V08 | unplanned error: gate.py | geometry/geomlib/cli.py: TITAN_DEBUG stack removed | mirror restored OK
+KILLED | V08 | unplanned error: residual_cli.py | geometry/geomlib/cli.py: TITAN_DEBUG stack removed | mirror restored OK
+KILLED | V09 | unplanned error: gate.py | geometry/geomlib/cli.py: one-line wording drifts from unfinishedLine | mirror restored OK
+KILLED | V10 | python (stdlib): tests.test_residual_stdlib.Specs.test_extended_classes_do_not_outlive_the_read | geometry/geomlib/classes.py: N5 extra classes outlive the read | mirror restored OK
+KILLED | V10 | python (PIL + numpy): tests.test_engine.ReadCell.test_specs_module_classes_are_registered | geometry/geomlib/classes.py: N5 extra classes outlive the read | mirror restored OK
+KILLED | V11 | python (PIL + numpy): tests.test_engine.ReadCell.test_specs_module_classes_are_registered | geometry/geomlib/residual.py: extra classes never registered for the read | mirror restored OK
+KILLED | V12 | run spellings | geometry/gate.py: N4 link target name not tried | mirror restored OK
+KILLED | V13 | run spellings | geometry/gate.py: N4 probes handed the base as typed | mirror restored OK
+KILLED | V14 | unusable input (exit 2, no traceback, nothing probed): a blank --base value | geometry/gate.py: N4 blank value accepted | mirror restored OK
+KILLED | V15 | python (stdlib): tests.test_plancheck.Shapes.test_every_problem_is_named | geometry/geomlib/plancheck.py: N4 expect shape | mirror restored OK
+KILLED | V16 | python (stdlib): tests.test_plancheck.Shapes.test_every_problem_is_named | geometry/geomlib/plancheck.py: N4 cmd shape | mirror restored OK
+KILLED | V17 | python (stdlib): tests.test_plancheck.Shapes.test_every_problem_is_named | geometry/geomlib/plancheck.py: N4 tally object | mirror restored OK
+KILLED | V18 | python (stdlib): tests.test_plancheck.Shapes.test_every_problem_is_named | geometry/geomlib/plancheck.py: N4 residualSpecs shape | mirror restored OK
+KILLED | V19 | python (stdlib): tests.test_plancheck.Shapes.test_every_problem_is_named | geometry/geomlib/plancheck.py: N4 keyCells section | mirror restored OK
+KILLED | V20 | python (stdlib): tests.test_plancheck.Shapes.test_every_problem_is_named | geometry/geomlib/plancheck.py: report shape | mirror restored OK
+KILLED | V21 | python (stdlib): tests.test_plancheck.Shapes.test_every_problem_is_named | geometry/geomlib/plancheck.py: requires shape | mirror restored OK
+KILLED | V22 | python (stdlib): tests.test_plancheck.Shapes.test_every_problem_is_named | geometry/geomlib/plancheck.py: withdrawn / contains maps unchecked | mirror restored OK
+KILLED | V23 | python (stdlib): tests.test_plancheck.Shapes.test_load_plan_names_why_a_file_is_not_a_plan | geometry/geomlib/plancheck.py: a non-object plan accepted | mirror restored OK
+KILLED | V24 | python (stdlib): tests.test_plancheck.Shapes.test_every_problem_is_named | geometry/geomlib/plancheck.py: stricter: requires made mandatory | mirror restored OK
+KILLED | V25 | python (stdlib): tests.test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses | geometry/geomlib/residual.py: N4 aa value | mirror restored OK
+KILLED | V26 | python (stdlib): tests.test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses | geometry/geomlib/residual.py: N4 windows shape | mirror restored OK
+KILLED | V27 | python (stdlib): tests.test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses | geometry/geomlib/residual.py: N4 PRED callable | mirror restored OK
+KILLED | V28 | python (stdlib): tests.test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses | geometry/geomlib/residual.py: PALETTE ints | mirror restored OK
+KILLED | V29 | python (stdlib): tests.test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses | geometry/geomlib/residual.py: bands: None allowed at the start | mirror restored OK
+KILLED | V30 | python (stdlib): tests.test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses | geometry/geomlib/residual.py: mask grow not an int | mirror restored OK
+KILLED | V31 | python (stdlib): tests.test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses | geometry/geomlib/residual.py: any platform token | mirror restored OK
+KILLED | V32 | python (stdlib): tests.test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses | geometry/geomlib/residual.py: WINDOWS_ALSO empty run | mirror restored OK
+KILLED | V33 | python (stdlib): tests.test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses | geometry/geomlib/residual.py: stricter: aa None refused | mirror restored OK
+KILLED | V34 | python (stdlib): tests.test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses | geometry/geomlib/residual.py: stricter: bands open ends refused | mirror restored OK
+KILLED | V35 | python (stdlib): tests.test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses | geometry/geomlib/residual.py: spec not a dict | mirror restored OK
+KILLED | V36 | python (stdlib): tests.test_residual_stdlib.Specs.test_check_names_every_shape_it_refuses | geometry/geomlib/residual.py: PRED / PALETTE type | mirror restored OK
+# W owned files changed during the run: none

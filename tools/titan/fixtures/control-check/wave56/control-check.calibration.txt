@@ -1,0 +1,20 @@
+# control-check.calibration.txt — tools/titan/results/wave56-gate/control-check.mjs --no-plan, calibrated 2026-12-12 on two pairs the wave-55 record already answers
+
+## 1. wave54-final -> wave55-open --no-plan   (wave-55 record: 1435 / 1435 identical x3 + wire; tools/titan/results/wave55-gate/control-open.txt)   exit 0
+--no-plan: no expectations read — every changed capture or wire document is listed as a leak
+total web: 1435 compared · 1435 identical · 0 re-encoded · 0 changed (0 carriers, 0 may-move, 0 ring-fenced)
+total ios: 1435 compared · 1435 identical · 0 re-encoded · 0 changed (0 carriers, 0 may-move, 0 ring-fenced)
+total android: 1435 compared · 1435 identical · 0 re-encoded · 0 changed (0 carriers, 0 may-move, 0 ring-fenced)
+wire: 1435 documents compared · 0 content-changed · 0 renumbered (ids only, explained by earlier carriers) · 0 outside the plan's wire carriers
+
+## 2. wave55-open -> wave55-final --no-plan   (wave-55 record: ios 4 changed, android 82 changed, web 0; tools/titan/results/wave55-gate/final/control-final-union.txt)   exit 1
+--no-plan: no expectations read — every changed capture or wire document is listed as a leak
+total web: 1435 compared · 1435 identical · 0 re-encoded · 0 changed (0 carriers, 0 may-move, 0 ring-fenced)
+total ios: 1435 compared · 1431 identical · 0 re-encoded · 4 changed (0 carriers, 0 may-move, 0 ring-fenced)
+total android: 1435 compared · 1353 identical · 0 re-encoded · 82 changed (0 carriers, 0 may-move, 0 ring-fenced)
+wire: 1435 documents compared · 0 content-changed · 0 renumbered (ids only, explained by earlier carriers) · 0 outside the plan's wire carriers
+leaks listed: 86 captures; 0 wire
+
+## 3. refusals
+no --no-plan and no wave56-plan/expectations.json: exit 2 — REFUSED — tools/titan/results/wave56-plan/expectations.json does not exist: pass --no-plan to read with no carriers (exit 2)
+--no-plan with --lane: exit 2 — REFUSED — --no-plan reads no plan, so --lane has nothing to select (exit 2)

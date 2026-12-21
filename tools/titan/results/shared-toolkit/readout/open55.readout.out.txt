@@ -1,0 +1,21 @@
+readout open: wave54-final → wave55-open · out tools/titan/results/wave55-gate
+sections: 30 status files, 30 OK
+score (movers 0.005)         exit 0
+score (movers 0)             exit 0
+control (tools/titan/results/wave54-plan/expectations.json) exit 0
+watchlist-check              exit 0
+--- score
+score-gate  prev=wave54-final  cur=wave55-open
+  prev totals: web 1243/1372  ios 1131/1362  android 1128/1362
+  cur  totals: web 1243/1372  ios 1131/1362  android 1128/1362
+  per-cell: gained 0  lost 0  newly-measured 0  unmeasured-now 0  movers(|Δ|>=0.005) 0
+  at any delta:   per-cell: gained 0  lost 0  newly-measured 0  unmeasured-now 0  movers(|Δ|>=0) 4096
+--- control
+total web: 1435 compared · 1435 identical · 0 re-encoded · 0 changed (0 carriers, 0 may-move, 0 ring-fenced)
+total ios: 1435 compared · 1435 identical · 0 re-encoded · 0 changed (0 carriers, 0 may-move, 0 ring-fenced)
+total android: 1435 compared · 1435 identical · 0 re-encoded · 0 changed (0 carriers, 0 may-move, 0 ring-fenced)
+wire: 1435 documents compared · 0 content-changed · 0 renumbered (ids only, explained by earlier carriers) · 0 outside the plan's wire carriers
+--- watchlist
+watchlist-check  run=wave55-open  scored-cells=4096  watch-lines=776  matched-cells(distinct)=782
+  ok lines: 776
+OPENING READ-OUT worst step exit 0

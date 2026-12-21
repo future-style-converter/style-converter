@@ -1,0 +1,14 @@
+{
+  "_source": "back-filled from tools/titan/results/corpus-v6-20.json (devSha, date, _snapshot, perCellDiff.against read from the record; the other values are the per-wave paths the record names)",
+  "prev": "tools/titan/results/corpus-v6-19.json",
+  "snapshot": "corpus-v6.20",
+  "run": "wave54-final",
+  "base": "wave54-open",
+  "exp": "tools/titan/results/wave54-plan/expectations.json",
+  "gate": "tools/titan/results/wave54-gate",
+  "date": "2026-10-09",
+  "devSha": "7cce3b22+wave54 (gate tree ef20c977)",
+  "against": "wave54-open (= wave53-final content on the same host: 1435 / 1435 captures byte-identical; corpus-v6.19 numbers exactly)",
+  "_reproduceAdjudicate": "explicit: corpus-v6-20.json's reproduce line names the per-wave copy wave54-gate/adjudicate.mjs (the frozen make-snapshot55 printed node <gate>/adjudicate.mjs); the shared default would name tools/titan/adjudicate.mjs",
+  "reproduceAdjudicate": "node tools/titan/results/wave54-gate/adjudicate.mjs <score.json>"
+}

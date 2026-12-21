@@ -1,0 +1,55 @@
+# control-check mutation proof — verify round, 2026-12-18 14:56 CET, 51 mutations (proof-mutations.json), copies in a mktemp mirror, TITAN_RUNS_ROOT set
+baseline: tests 20, failing []
+#1 FAILED as required — tools/titan/control-check.mjs: main guard replaced by the bare argv[1] === pathname test — failing tests [1] — sha256 before b3ac29b1ed4e after restore b3ac29b1ed4e
+#2 FAILED as required — tools/titan/control-check-lib.mjs: withdrawn carriers no longer subtracted — failing tests [2,6,11,12] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#3 FAILED as required — tools/titan/control-check-lib.mjs: alpha channel ignored in the pixel compare — failing tests [3] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#4 FAILED as required — tools/titan/control-check-lib.mjs: tests.list stem keeps its .html suffix — failing tests [4,18] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#5 FAILED as required — tools/titan/control-check-lib.mjs: pixel-identical re-encode counted as a change — failing tests [5,6,11,12] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#6 FAILED as required — tools/titan/control-check-lib.mjs: may-move read before ring-fenced — failing tests [6,11,12,15] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#7 FAILED as required — tools/titan/control-check-lib.mjs: a vanished carrier is filed as a leak, not MISSING — failing tests [7,11] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#8 FAILED as required — tools/titan/control-check-lib.mjs: section-scope refusal removed — failing tests [8,11] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#9 FAILED as required — tools/titan/control-check.mjs: two plan flags accepted — failing tests [9] — sha256 before b3ac29b1ed4e after restore b3ac29b1ed4e
+#10 FAILED as required — tools/titan/control-check-lib.mjs: recorded --no-plan/--lane refusal reworded — failing tests [10,12] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#11 FAILED as required — tools/titan/control-check-lib.mjs: JSON key order: mayMove/ringFenced before missingCarriers — failing tests [11,12,15,18] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#12 FAILED as required — tools/titan/control-check-lib.mjs: --no-plan banner not printed — failing tests [12,16,18,20] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#13 FAILED as required — tools/titan/control-check-lib.mjs: record echoes the resolved pre dir, not the id as typed — failing tests [13,15,17] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#14 FAILED as required — tools/titan/control-check-lib.mjs: a wave literal added on a code line — failing tests [14] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#15 FAILED as required — tools/titan/control-check-lib.mjs: may-move label text generalised — failing tests [6,11,12,15] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#16 FAILED as required — tools/titan/control-check-lib.mjs: --no-plan banner em dash replaced by a hyphen — failing tests [12,16,18] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#17 FAILED as required — tools/titan/control-check-lib.mjs: section scope iterated in reverse order — failing tests [11,12,15,17,18] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#2 FAILED as required — tools/titan/control-check-lib.mjs: S6: lane looked up without the own-key check (inherited members become lanes) — failing tests [2,9] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#7 FAILED as required — tools/titan/control-check-lib.mjs: S8: a size-changed carrier printed as MISSING again — failing tests [7] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#8 FAILED as required — tools/titan/control-check-lib.mjs: S2: zero compared refuses even when leaks were read — failing tests [8] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#8 FAILED as required — tools/titan/control-check-lib.mjs: S2: --sections sorted instead of read as typed — failing tests [8] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#8 FAILED as required — tools/titan/control-check-lib.mjs: S4: empty-scope refusal removed — failing tests [8] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#9 FAILED as required — tools/titan/control-check.mjs: S5: a repeated flag accepted again — failing tests [9] — sha256 before b3ac29b1ed4e after restore b3ac29b1ed4e
+#9 FAILED as required — tools/titan/control-check.mjs: S6: an empty flag value accepted again — failing tests [9] — sha256 before b3ac29b1ed4e after restore b3ac29b1ed4e
+#9 FAILED as required — tools/titan/control-check.mjs: S6: a non-object plan accepted again — failing tests [9] — sha256 before b3ac29b1ed4e after restore b3ac29b1ed4e
+#18 FAILED as required — tools/titan/control-check-lib.mjs: S1: renumbered without the running-shift match (unexplained shift) — failing tests [18] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#18 FAILED as required — tools/titan/control-check-lib.mjs: S1: renumbered with a zero shift — failing tests [18] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#18 FAILED as required — tools/titan/control-check-lib.mjs: S1: renumbered without the content (norm) check — failing tests [18] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#18 FAILED as required — tools/titan/control-check-lib.mjs: S1: a new wire document (absent before) skipped — failing tests [18] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#18 FAILED as required — tools/titan/control-check-lib.mjs: S1: wire documents in alphabetical order, not tests.list order — failing tests [18] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#18 FAILED as required — tools/titan/control-check-lib.mjs: S1: documents tests.list does not name sort first — failing tests [18] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#19 FAILED as required — tools/titan/control-check-lib.mjs: S3: tie-break by localeCompare again — failing tests [19] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#20 FAILED as required — tools/titan/control-check.mjs: S7: events buffered until the engine returns (rows lost on a crash) — failing tests [20] — sha256 before b3ac29b1ed4e after restore b3ac29b1ed4e
+#20 FAILED as required — tools/titan/control-check.mjs: S7/N1: a rejection of main() no longer reported (swallowed: exit 0, nothing on stderr) — failing tests [20] — sha256 before b3ac29b1ed4e after restore b3ac29b1ed4e
+#20 FAILED as required — tools/titan/control-check-lib.mjs: S7/N3: a capture failure no longer names the capture — failing tests [20] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#20 FAILED as required — tools/titan/control-check.mjs: N1: no uncaughtException catch-all (EPIPE: exit 1, raw stack) — failing tests [20] — sha256 before b3ac29b1ed4e after restore b3ac29b1ed4e
+#20 FAILED as required — tools/titan/control-check.mjs: N1: the print-once guard removed (one line per failed write) — failing tests [20] — sha256 before b3ac29b1ed4e after restore b3ac29b1ed4e
+#20 FAILED as required — tools/titan/control-check.mjs: N1: main's own code overrides the catch-all's exit 2 — failing tests [20] — sha256 before b3ac29b1ed4e after restore b3ac29b1ed4e
+#20 FAILED as required — tools/titan/control-check.mjs: N1: the catch-all exits 1 (the leak code) — failing tests [20] — sha256 before b3ac29b1ed4e after restore b3ac29b1ed4e
+#20 FAILED as required — tools/titan/control-check.mjs: N1: TITAN_DEBUG no longer adds the stack — failing tests [20] — sha256 before b3ac29b1ed4e after restore b3ac29b1ed4e
+#20 FAILED as required — tools/titan/control-check-lib.mjs: N3: an IR document failure no longer names the document — failing tests [20] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#20 FAILED as required — tools/titan/control-check-lib.mjs: N3: a plan-shape failure no longer names the plan — failing tests [20] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#20 FAILED as required — tools/titan/control-check-lib.mjs: N3: may-move sets built on first use again (eager build removed; failure outside the plan wrapper) — failing tests [20] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#20 FAILED as required — tools/titan/control-check-lib.mjs: N3: ring-fenced sets built on first use again (eager build removed) — failing tests [20] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#20 FAILED as required — tools/titan/control-check-lib.mjs: N3: naming loses the error class (SyntaxError/TypeError read as Error) — failing tests [20] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#20 FAILED as required — tools/titan/control-check-lib.mjs: N3: a thrown non-Error no longer wrapped — failing tests [20] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#20 FAILED as required — tools/titan/control-check-lib.mjs: N3: plan label without a file not trimmed — failing tests [20] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#18 FAILED as required — tools/titan/control-check-lib.mjs: N2: a carrier that loses components shifts later ids up (abs) — failing tests [18] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#18 FAILED as required — tools/titan/control-check-lib.mjs: N2: a document whose ids shift by different amounts takes the first shift — failing tests [18] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#18 FAILED as required — tools/titan/control-check-lib.mjs: N2: components read only as an array — failing tests [18] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+#18 FAILED as required — tools/titan/control-check-lib.mjs: N2: a negative shift printed with a plus sign — failing tests [18] — sha256 before f10fff8ed53e after restore f10fff8ed53e
+after all restores: failing []
+ALL MUTATIONS CAUGHT

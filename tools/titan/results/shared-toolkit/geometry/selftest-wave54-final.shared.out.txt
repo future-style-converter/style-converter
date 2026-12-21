@@ -1,0 +1,306 @@
+   L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox 001 web                                 PASS       [control: expected to stay PASS]
+ - L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox 001 ios                                 FAIL       [WITHDRAWN (was gating -> NB-ios; unit NB-ios reverted at wave55-pre (rule 1: lost carrier — css-text/hyphens/hyphenate-character-002.html ios P 0.9534 → f 0.9165 (rule 2 Δ-0.0369 too; predicted P ≈0.969); the 3 gating rows LINEBOX OK, the R1 signature absent (no NB-ios-b swap); PLAN §10 item 13))]
+     line: ] in-group spread [1, 1, 0, 0] glyphs 1.000 → LINEBOX WRONG (pitch: group 1 line 4 offset -1 vs its line 1 0 (run pitch ≠ the ref line box); drift: group-first offsets [0, -1, -2, -2] (want non-decreasing, each 0 or +1))
+   L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox 001 android                             PASS       [control: expected to stay PASS]
+   L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox 003 web                                 PASS       [control: expected to stay PASS]
+ - L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox 003 ios                                 FAIL       [WITHDRAWN (was gating -> NB-ios; unit NB-ios reverted at wave55-pre (rule 1: lost carrier — css-text/hyphens/hyphenate-character-002.html ios P 0.9534 → f 0.9165 (rule 2 Δ-0.0369 too; predicted P ≈0.969); the 3 gating rows LINEBOX OK, the R1 signature absent (no NB-ios-b swap); PLAN §10 item 13))]
+     line: ] in-group spread [1, 1, 0, 0] glyphs 1.000 → LINEBOX WRONG (pitch: group 1 line 4 offset -1 vs its line 1 0 (run pitch ≠ the ref line box); drift: group-first offsets [0, -1, -2, -2] (want non-decreasing, each 0 or +1))
+   L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox 003 android                             PASS       [control: expected to stay PASS]
+   L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox 004 web                                 PASS       [control: expected to stay PASS]
+ - L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox 004 ios                                 FAIL       [WITHDRAWN (was gating -> NB-ios; unit NB-ios reverted at wave55-pre (rule 1: lost carrier — css-text/hyphens/hyphenate-character-002.html ios P 0.9534 → f 0.9165 (rule 2 Δ-0.0369 too; predicted P ≈0.969); the 3 gating rows LINEBOX OK, the R1 signature absent (no NB-ios-b swap); PLAN §10 item 13))]
+     line: ] in-group spread [1, 1, 1, 0] glyphs 1.000 → LINEBOX WRONG (pitch: group 1 line 4 offset -1 vs its line 1 0 (run pitch ≠ the ref line box); drift: group-first offsets [0, -1, -2, -2] (want non-decreasing, each 0 or +1))
+   L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox 004 android                             PASS       [control: expected to stay PASS]
+ - L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox 002 ios                                 FAIL       [report: expected WRONG until the target is fixed]
+     line:  in-group spread [0, 1, 0, 0] glyphs 1.000 → LINEBOX WRONG (pitch: group 2 line 4 offset -2 vs its line 1 -1 (run pitch ≠ the ref line box); drift: group-first offsets [0, -1, -2, -2] (want non-decreasing, each 0 or +1))
+ - L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox stack boundary-shaping__boundary-shaping-001 ios FAIL       [report: expected WRONG until the target is fixed]
+     line: hyphen-ios-linebox stack boundary-shaping__boundary-shaping-001 ios tops [23, 65, 109] → STACK WRONG (displacement [0, 0, 0] vs wave54-final, want [0, -1, -2])
+ - L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox stack boundary-shaping__boundary-shaping-002 ios FAIL       [report: expected WRONG until the target is fixed]
+     line: hyphen-ios-linebox stack boundary-shaping__boundary-shaping-002 ios tops [23, 65, 109] → STACK WRONG (displacement [0, 0, 0] vs wave54-final, want [0, -1, -2])
+ - L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox stack boundary-shaping__boundary-shaping-003 ios FAIL       [report: expected WRONG until the target is fixed]
+     line: hyphen-ios-linebox stack boundary-shaping__boundary-shaping-003 ios tops [23, 65, 109] → STACK WRONG (displacement [0, 0, 0] vs wave54-final, want [0, -1, -2])
+ - L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox stack boundary-shaping__boundary-shaping-004 ios FAIL       [report: expected WRONG until the target is fixed]
+     line: hyphen-ios-linebox stack boundary-shaping__boundary-shaping-004 ios tops [23, 65, 109] → STACK WRONG (displacement [0, 0, 0] vs wave54-final, want [0, -1, -2])
+ - L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox stack boundary-shaping__boundary-shaping-005 ios FAIL       [report: expected WRONG until the target is fixed]
+     line: hyphen-ios-linebox stack boundary-shaping__boundary-shaping-005 ios tops [23, 65, 109] → STACK WRONG (displacement [0, 0, 0] vs wave54-final, want [0, -1, -2])
+ - L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox stack boundary-shaping__boundary-shaping-006 ios FAIL       [report: expected WRONG until the target is fixed]
+     line: hyphen-ios-linebox stack boundary-shaping__boundary-shaping-006 ios tops [23, 65, 113] → STACK WRONG (displacement [0, 0, 0] vs wave54-final, want [0, -1, -2])
+ - L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox stack boundary-shaping__boundary-shaping-007 ios FAIL       [report: expected WRONG until the target is fixed]
+     line: hyphen-ios-linebox stack boundary-shaping__boundary-shaping-007 ios tops [23, 65, 109] → STACK WRONG (displacement [0, 0, 0] vs wave54-final, want [0, -1, -2])
+ - L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox stack boundary-shaping__boundary-shaping-008 ios FAIL       [report: expected WRONG until the target is fixed]
+     line: hyphen-ios-linebox stack boundary-shaping__boundary-shaping-008 ios tops [23, 65, 109] → STACK WRONG (displacement [0, 0, 0] vs wave54-final, want [0, -1, -2])
+ - L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox stack text-decoration-dotted-001 ios    FAIL       [report: expected WRONG until the target is fixed]
+     line: hyphen-ios-linebox stack text-decoration-dotted-001 ios tops [137, 295, 453] → STACK WRONG (displacement [0, 0, 0] vs wave54-final, want [0, -1, -2])
+ - L1-hyphen-ios-linebox    hyphen-ios-linebox.geometry.py             hyphen-ios-linebox stack text-decoration-dotted-002 ios    FAIL       [report: expected WRONG until the target is fixed]
+     line: hyphen-ios-linebox stack text-decoration-dotted-002 ios tops [137, 295, 453] → STACK WRONG (displacement [0, 0, 0] vs wave54-final, want [0, -1, -2])
+   L1-hyphen-ios-linebox    hyphenate-character.geometry.py            hyphenate-character-001 web                                PASS       [control: expected to stay PASS]
+   L1-hyphen-ios-linebox    hyphenate-character.geometry.py            hyphenate-character-001 ios                                PASS       [control: expected to stay PASS]
+   L1-hyphen-ios-linebox    hyphenate-character.geometry.py            hyphenate-character-001 android                            PASS       [control: expected to stay PASS]
+   L1-hyphen-ios-linebox    hyphenate-character.geometry.py            hyphenate-character-003 web                                PASS       [control: expected to stay PASS]
+   L1-hyphen-ios-linebox    hyphenate-character.geometry.py            hyphenate-character-003 ios                                PASS       [control: expected to stay PASS]
+   L1-hyphen-ios-linebox    hyphenate-character.geometry.py            hyphenate-character-003 android                            PASS       [control: expected to stay PASS]
+   L1-hyphen-ios-linebox    hyphenate-character.geometry.py            hyphenate-character-004 web                                PASS       [control: expected to stay PASS]
+   L1-hyphen-ios-linebox    hyphenate-character.geometry.py            hyphenate-character-004 ios                                PASS       [control: expected to stay PASS]
+   L1-hyphen-ios-linebox    hyphenate-character.geometry.py            hyphenate-character-004 android                            PASS       [control: expected to stay PASS]
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-htb-ltr web                          PASS       [control: expected to stay PASS]
+!! L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-htb-ltr android                      FAIL       [GATING -> revert U1]
+     line: abspos/abspos-autopos-htb-ltr android {'green': (16, 88, 85, 167), 'greenPx': 5600, 'failInkPx': 4400, 'xorPx': 4400, 'core': (0, 4153)} → GEOMETRY WRONG (green (16, 88, 85, 167) vs ref (16, 88, 115, 187))
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-vlr-ltr web                          PASS       [control: expected to stay PASS]
+!! L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-vlr-ltr android                      FAIL       [GATING -> revert U1]
+     line: abspos/abspos-autopos-vlr-ltr android {'green': (16, 88, 85, 167), 'greenPx': 5600, 'failInkPx': 4400, 'xorPx': 4400, 'core': (0, 4153)} → GEOMETRY WRONG (green (16, 88, 85, 167) vs ref (16, 88, 115, 187))
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-vrl-ltr web                          PASS       [control: expected to stay PASS]
+!! L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-vrl-ltr android                      FAIL       [GATING -> revert U1]
+     line: abspos/abspos-autopos-vrl-ltr android {'green': (16, 88, 85, 167), 'greenPx': 5600, 'failInkPx': 4400, 'xorPx': 4400, 'core': (0, 4153)} → GEOMETRY WRONG (green (16, 88, 85, 167) vs ref (16, 88, 115, 187))
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-htb-rtl web                          PASS       [control: expected to stay PASS]
+ - L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-htb-rtl android                      FAIL       [report: expected WRONG until the target is fixed]
+     line: abspos/abspos-autopos-htb-rtl android {'green': (66, 88, 135, 167), 'greenPx': 4800, 'failInkPx': 6000, 'xorPx': 6800, 'core': (800, 5733)} → GEOMETRY WRONG (green (66, 88, 135, 167) vs ref (16, 88, 115, 187))
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-vlr-rtl web                          PASS       [control: expected to stay PASS]
+ - L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-vlr-rtl android                      FAIL       [report: expected WRONG until the target is fixed]
+     line: abspos/abspos-autopos-vlr-rtl android {'green': (36, 108, 105, 187), 'greenPx': 5600, 'failInkPx': 4400, 'xorPx': 4400, 'core': (0, 4074)} → GEOMETRY WRONG (green (36, 108, 105, 187) vs ref (16, 88, 115, 187))
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-vrl-rtl web                          PASS       [control: expected to stay PASS]
+ - L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-vrl-rtl android                      FAIL       [report: expected WRONG until the target is fixed]
+     line: abspos/abspos-autopos-vrl-rtl android {'green': (36, 108, 105, 187), 'greenPx': 5600, 'failInkPx': 4400, 'xorPx': 4400, 'core': (0, 4074)} → GEOMETRY WRONG (green (36, 108, 105, 187) vs ref (16, 88, 115, 187))
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-htb-ltr ios                          PASS       [control: expected to stay PASS]
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-vlr-ltr ios                          PASS       [control: expected to stay PASS]
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-vrl-ltr ios                          PASS       [control: expected to stay PASS]
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-htb-rtl ios                          PASS       [control: expected to stay PASS]
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-vlr-rtl ios                          PASS       [control: expected to stay PASS]
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     abspos/abspos-autopos-vrl-rtl ios                          PASS       [control: expected to stay PASS]
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     backdrop-filter-nested-border-radius-clip web              PASS       [control: expected to stay PASS]
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     backdrop-filter-nested-border-radius-clip ios              PASS       [control: expected to stay PASS]
+!! L2-cbb-android           compose-wpt-content-box-cb.geometry.py     backdrop-filter-nested-border-radius-clip android          FAIL       [GATING -> revert U1]
+     line: backdrop-filter-nested-border-radius-clip android {'green': (46, 26, 225, 105), 'greenPx': 14238, 'failInkPx': 5156, 'xorPx': 5140, 'core': (0, 4795)} → GEOMETRY WRONG (green (46, 26, 225, 105) vs ref (26, 26, 225, 125))
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     backdrop-filter-nested-border-radius-clip-2 web            PASS       [control: expected to stay PASS]
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     backdrop-filter-nested-border-radius-clip-2 ios            PASS       [control: expected to stay PASS]
+!! L2-cbb-android           compose-wpt-content-box-cb.geometry.py     backdrop-filter-nested-border-radius-clip-2 android        FAIL       [GATING -> revert U1]
+     line: ckdrop-filter-nested-border-radius-clip-2 android {'green': (46, 26, 225, 105), 'greenPx': 14266, 'failInkPx': 5210, 'xorPx': 5192, 'core': (0, 4854)} → GEOMETRY WRONG (green (46, 26, 225, 105) vs ref (26, 26, 225, 125))
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     backdrop-filter-nested-border-radius-clip-3 web            PASS       [control: expected to stay PASS]
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     backdrop-filter-nested-border-radius-clip-3 ios            PASS       [control: expected to stay PASS]
+!! L2-cbb-android           compose-wpt-content-box-cb.geometry.py     backdrop-filter-nested-border-radius-clip-3 android        FAIL       [GATING -> revert U2]
+     line: backdrop-filter-nested-border-radius-clip-3 android {'green': (36, 36, 195, 95), 'greenPx': 9438, 'failInkPx': 4360, 'xorPx': 9937, 'core': (0, 9547)} → GEOMETRY WRONG (green (36, 36, 195, 95) vs ref (36, 36, 235, 135))
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     backdrop-filter-nested-border-radius-clip-4 web            PASS       [control: expected to stay PASS]
+   L2-cbb-android           compose-wpt-content-box-cb.geometry.py     backdrop-filter-nested-border-radius-clip-4 ios            PASS       [control: expected to stay PASS]
+!! L2-cbb-android           compose-wpt-content-box-cb.geometry.py     backdrop-filter-nested-border-radius-clip-4 android        FAIL       [GATING -> revert U1]
+     line: backdrop-filter-nested-border-radius-clip-4 android {'green': (42, 26, 185, 89), 'greenPx': 9177, 'failInkPx': 3385, 'xorPx': 3377, 'core': (0, 3105)} → GEOMETRY WRONG (green (42, 26, 185, 89) vs ref (26, 26, 185, 105))
+   L2-cbb-android           cbb-android.geometry.py                    backdrop-filter-nested-border-radius-clip-3 web            PASS       [control: expected to stay PASS]
+   L2-cbb-android           cbb-android.geometry.py                    backdrop-filter-nested-border-radius-clip-3 ios            PASS       [control: expected to stay PASS]
+!! L2-cbb-android           cbb-android.geometry.py                    backdrop-filter-nested-border-radius-clip-3 android        FAIL       [GATING -> revert U2]
+     line:  green XOR ref 9937 px > 40 (a hole / gutted / partial #inner); core: green 0 px outside / 9547 px missing beyond the ref mask's 1-px band (±1: added green / a hole); failure ink 4360 px vs ref 0 ±2 (pink / red showing))
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [S] dir-style-02a web row6                                 PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [S] dir-style-02a web row7                                 PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [S] dir-style-02a web row9                                 PASS       [control: expected to stay PASS]
+!! L3-positioned-parent-slot positioned-parent-slot.geometry.py         [S] dir-style-02a android row6                             FAIL       [GATING -> revert U2]
+     line:  vs the ref (want ≥ 0.75 at 0 ±1); mass: 548 text px vs wave54-final row 3 577 ±2 (added / lost ink); lead: 0 px None left of x21 vs wave54-final row 3's dot 5 px (17, 14, 19, 15) (±1 px, bbox ±1: one dot, nothing else))
+!! L3-positioned-parent-slot positioned-parent-slot.geometry.py         [S] dir-style-02a android row7                             FAIL       [GATING -> revert U1]
+     line:  mass 998/998 lead 0/5 → GEOMETRY WRONG (extent x22-243 vs ref x17-243; dot: none at x15-19 y148-152; lead: 0 px None left of x21 vs wave54-final row 3's dot 5 px (17, 14, 19, 15) (±1 px, bbox ±1: one dot, nothing else))
+!! L3-positioned-parent-slot positioned-parent-slot.geometry.py         [S] dir-style-02a android row9                             FAIL       [GATING -> revert U2]
+     line:  vs the ref (want ≥ 0.75 at 0 ±1); mass: 548 text px vs wave54-final row 3 577 ±2 (added / lost ink); lead: 0 px None left of x21 vs wave54-final row 3's dot 5 px (17, 14, 19, 15) (±1 px, bbox ±1: one dot, nothing else))
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [S] bidi-tab-001 web rtl-rows                              PASS       [control: expected to stay PASS]
+!! L3-positioned-parent-slot positioned-parent-slot.geometry.py         [S] bidi-tab-001 android rtl-rows                          FAIL       [GATING -> revert U2]
+     line: G (band y86 blue x(16, 135, 266) vs ref x(16, 38, 269); band y106 blue x(124, 219, 273) vs ref x(114, 135, 273); band y186 blue x(16, 135, 266) vs ref x(16, 38, 269); band y226 blue x(16, 135, 266) vs ref x(16, 38, 269))
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [W] anchor-position-multicol-nested-001 web stack          PASS       [control: expected to stay PASS]
+!! L3-positioned-parent-slot positioned-parent-slot.geometry.py         [W] anchor-position-multicol-nested-001 android stack      FAIL       [GATING -> revert U1]
+     line: ) 0% green; cell (190,168) 0% green; cell (360,168) 0% green; ring [0, 10, 0, 0] green px outside the cells vs web [0, 0, 0, 0] ±4 (grown / merged / stacked squares); others: 600 green px outside the cells vs web 300 ±2)
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [S] dynamic-offset-rtl-001 web                             PASS       [control: expected to stay PASS]
+!! L3-positioned-parent-slot positioned-parent-slot.geometry.py         [S] dynamic-offset-rtl-001 android                         FAIL       [GATING -> revert U2]
+     line: [S] dynamic-offset-rtl-001 android magenta (186, 26, 195, 35) n 100 parent (16, 16, 115, 115) n 10000 → GEOMETRY WRONG (magenta (186, 26, 195, 35) vs ref (86, 26, 95, 35))
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [S] dynamic-offset-vrl-rtl-001 web                         PASS       [control: expected to stay PASS]
+ - L3-positioned-parent-slot positioned-parent-slot.geometry.py         [S] dynamic-offset-vrl-rtl-001 android                     FAIL       [report: expected WRONG until the target is fixed]
+     line: [S] dynamic-offset-vrl-rtl-001 android magenta (186, 26, 195, 35) n 100 parent (16, 16, 115, 115) n 10000 → GEOMETRY WRONG (magenta (186, 26, 195, 35) vs ref (86, 26, 95, 35))
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [W] dynamic-offset-rtl-002 web                             PASS       [control: expected to stay PASS]
+!! L3-positioned-parent-slot positioned-parent-slot.geometry.py         [W] dynamic-offset-rtl-002 android                         FAIL       [GATING -> revert U2]
+     line: [W] dynamic-offset-rtl-002 android magenta (126, 26, 135, 35) n 100 parent (16, 16, 115, 115) n 10000 → GEOMETRY WRONG (magenta x126 vs wire x26)
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [W] dynamic-offset-vrl-rtl-002 web                         PASS       [control: expected to stay PASS]
+ - L3-positioned-parent-slot positioned-parent-slot.geometry.py         [W] dynamic-offset-vrl-rtl-002 android                     FAIL       [report: expected WRONG until the target is fixed]
+     line: [W] dynamic-offset-vrl-rtl-002 android magenta (186, 96, 195, 105) n 100 parent (16, 16, 115, 115) n 10000 → GEOMETRY WRONG (magenta x186 vs wire x86)
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] bidi-lines-002 android                                 PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] boundary-shaping-009 android                           PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] css-tags-paint-order android                           PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] css-tags-paint-order-with-entry android                PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] dir-selector-change-003 android                        PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] dir-selector-change-004 android                        PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] block-end-aligned-abspos-nested android                PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] position-absolute-scrollable-overflow-zero android     PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] text-decoration-subelements-002 android                PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] attachment-local-positioning-3 android                 PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] attachment-local-positioning-4 android                 PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] composited-filters-under-opacity android               PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] css-transform-scale-002 android                        PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] conic-gradient-line-height-relative-units-003 android  PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] conic-gradient-line-height-relative-units-004 android  PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] dynamic-offset-vrl-001 android                         PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] dir-style-02a android unaffected-rows                  PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] dir-style-02a web                                      PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] dir-style-02a ios                                      PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] bidi-tab-001 android ltr-rows                          PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] bidi-tab-001 web                                       PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] bidi-tab-001 ios                                       PASS       [control: expected to stay PASS]
+   L3-positioned-parent-slot positioned-parent-slot.geometry.py         [C] anchor-position-multicol-004 android red               PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [M] text-decoration-inset-005 web                          PASS       [control: expected to stay PASS]
+ - L4-ua-heading-margin     ua-heading-margin.geometry.py              [M] text-decoration-inset-005 ios                          FAIL       [WITHDRAWN (was gating -> U1-ios; unit U1-ios reverted at wave55-pre (rule 3 / 4 on the same rows as U2-ios (revertOrder U2-ios → U1-ios): the UA margin places the out-of-flow heading 5 px high on iOS ('the' cap top y138 vs the ref's y143); PLAN §10 item 14))]
+     line: [M] text-decoration-inset-005 ios bands [(109, 130, 16, 191)] → GEOMETRY WRONG (band 1 y109–130 vs y130–151±1 (16px face: wave54-final + the 21 px UA margin))
+ - L4-ua-heading-margin     ua-heading-margin.geometry.py              [M] text-decoration-inset-005 android                      FAIL       [WITHDRAWN (was gating -> U1-android; unit U1-android reverted at wave55-pre (rule 3 / 4 on the same rows as U2-android (revertOrder U2-android → U1-android): the UA .67em-family block margin places the out-of-flow heading 5 px high on Compose ('the' cap top y138 vs y143); PLAN §10 item 14))]
+     line: [M] text-decoration-inset-005 android bands [(107, 131, 17, 191)] → GEOMETRY WRONG (band 1 y107–131 vs y128–152±1 (16px face: wave54-final + the 21 px UA margin))
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [M] text-decoration-inset-006 web                          PASS       [control: expected to stay PASS]
+ - L4-ua-heading-margin     ua-heading-margin.geometry.py              [M] text-decoration-inset-006 ios                          FAIL       [WITHDRAWN (was gating -> U1-ios; unit U1-ios reverted at wave55-pre (rule 3 / 4 on the same rows as U2-ios (revertOrder U2-ios → U1-ios): the UA margin places the out-of-flow heading 5 px high on iOS ('the' cap top y138 vs the ref's y143); PLAN §10 item 14))]
+     line: [M] text-decoration-inset-006 ios bands [(109, 130, 16, 194)] → GEOMETRY WRONG (band 1 y109–130 vs y130–151±1 (16px face: wave54-final + the 21 px UA margin))
+ - L4-ua-heading-margin     ua-heading-margin.geometry.py              [M] text-decoration-inset-006 android                      FAIL       [WITHDRAWN (was gating -> U1-android; unit U1-android reverted at wave55-pre (rule 3 / 4 on the same rows as U2-android (revertOrder U2-android → U1-android): the UA .67em-family block margin places the out-of-flow heading 5 px high on Compose ('the' cap top y138 vs y143); PLAN §10 item 14))]
+     line: [M] text-decoration-inset-006 android bands [(107, 131, 17, 194)] → GEOMETRY WRONG (band 1 y107–131 vs y128–152±1 (16px face: wave54-final + the 21 px UA margin))
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [M] text-decoration-inset-014 web                          PASS       [control: expected to stay PASS]
+ - L4-ua-heading-margin     ua-heading-margin.geometry.py              [M] text-decoration-inset-014 ios                          FAIL       [WITHDRAWN (was gating -> U1-ios; unit U1-ios reverted at wave55-pre (rule 3 / 4 on the same rows as U2-ios (revertOrder U2-ios → U1-ios): the UA margin places the out-of-flow heading 5 px high on iOS ('the' cap top y138 vs the ref's y143); PLAN §10 item 14))]
+     line: [M] text-decoration-inset-014 ios bands [(111, 121, 17, 133), (128, 137, 16, 84)] → GEOMETRY WRONG (band 1 y111–121 vs y128–138±1 (16px face: wave54-final + the 17 px UA margin))
+ - L4-ua-heading-margin     ua-heading-margin.geometry.py              [M] text-decoration-inset-014 android                      FAIL       [WITHDRAWN (was gating -> U1-android; unit U1-android reverted at wave55-pre (rule 3 / 4 on the same rows as U2-android (revertOrder U2-android → U1-android): the UA .67em-family block margin places the out-of-flow heading 5 px high on Compose ('the' cap top y138 vs y143); PLAN §10 item 14))]
+     line: [M] text-decoration-inset-014 android bands [(111, 122, 17, 132), (127, 138, 16, 84)] → GEOMETRY WRONG (band 1 y111–122 vs y128–139±1 (16px face: wave54-final + the 17 px UA margin))
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [M] text-decoration-inset-011 web                          PASS       [control: expected to stay PASS]
+ - L4-ua-heading-margin     ua-heading-margin.geometry.py              [M] text-decoration-inset-011 ios                          FAIL       [WITHDRAWN (was gating -> U1-ios; unit U1-ios reverted at wave55-pre (rule 3 / 4 on the same rows as U2-ios (revertOrder U2-ios → U1-ios): the UA margin places the out-of-flow heading 5 px high on iOS ('the' cap top y138 vs the ref's y143); PLAN §10 item 14))]
+     line: [M] text-decoration-inset-011 ios bands [(137, 151, 57, 184), (169, 186, 85, 183), (208, 208, 170, 185), (265, 282, 39, 184)] → GEOMETRY WRONG (band 1 y137–151 vs y158–172±1 (wave54-final + the 21 px UA margin))
+ - L4-ua-heading-margin     ua-heading-margin.geometry.py              [M] text-decoration-inset-011 android                      FAIL       [WITHDRAWN (was gating -> U1-android; unit U1-android reverted at wave55-pre (rule 3 / 4 on the same rows as U2-android (revertOrder U2-android → U1-android): the UA .67em-family block margin places the out-of-flow heading 5 px high on Compose ('the' cap top y138 vs y143); PLAN §10 item 14))]
+     line: [M] text-decoration-inset-011 android bands [(136, 155, 57, 184), (168, 187, 80, 184), (209, 209, 166, 180), (265, 283, 41, 184)] → GEOMETRY WRONG (band 1 y136–155 vs y157–176±1 (wave54-final + the 21 px UA margin))
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [F] text-decoration-inset-005 web                          PASS       [control: expected to stay PASS]
+ - L4-ua-heading-margin     ua-heading-margin.geometry.py              [F] text-decoration-inset-005 ios                          FAIL       [WITHDRAWN (was gating -> U2-ios; unit U2-ios reverted at wave55-pre (rule 3: below the 0.95 floor — css-text-decor/text-decoration-inset-005.html ios f 0.93, -006 ios f 0.9284 (predicted P ≈0.966); 4: [M] 005 / 006 ios GEOMETRY WRONG (band 1 y129-173 vs ref y134-173: the 2em heading 5 px high); stage1Decision: a gating [M] FAIL reverts U1-<p> and U2-<p>; PLAN §10 item 14))]
+     line: [F] text-decoration-inset-005 ios bands [(109, 130, 16, 191)] Δx1 -145 profile 0.516 → GEOMETRY WRONG (1 heading line band(s) vs ref 2 (bands [(109, 130, 16, 191)]))
+ - L4-ua-heading-margin     ua-heading-margin.geometry.py              [F] text-decoration-inset-005 android                      FAIL       [report: expected WRONG until the target is fixed]
+     line: [F] text-decoration-inset-005 android bands [(107, 131, 17, 191)] Δx1 -145 profile 0.479 ink b1:56/22c-86.4% → GEOMETRY WRONG (1 heading line band(s) vs ref 2 (bands [(107, 131, 17, 191)]))
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [F] text-decoration-inset-006 web                          PASS       [control: expected to stay PASS]
+ - L4-ua-heading-margin     ua-heading-margin.geometry.py              [F] text-decoration-inset-006 ios                          FAIL       [WITHDRAWN (was gating -> U2-ios; unit U2-ios reverted at wave55-pre (rule 3: below the 0.95 floor — css-text-decor/text-decoration-inset-005.html ios f 0.93, -006 ios f 0.9284 (predicted P ≈0.966); 4: [M] 005 / 006 ios GEOMETRY WRONG (band 1 y129-173 vs ref y134-173: the 2em heading 5 px high); stage1Decision: a gating [M] FAIL reverts U1-<p> and U2-<p>; PLAN §10 item 14))]
+     line: [F] text-decoration-inset-006 ios bands [(109, 130, 16, 194)] Δx1 -137 profile 0.498 → GEOMETRY WRONG (1 heading line band(s) vs ref 2 (bands [(109, 130, 16, 194)]))
+ - L4-ua-heading-margin     ua-heading-margin.geometry.py              [F] text-decoration-inset-006 android                      FAIL       [report: expected WRONG until the target is fixed]
+     line: [F] text-decoration-inset-006 android bands [(107, 131, 17, 194)] Δx1 -137 profile 0.474 ink b1:64/22c-86.3% → GEOMETRY WRONG (1 heading line band(s) vs ref 2 (bands [(107, 131, 17, 194)]))
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [F] text-decoration-inset-014 web                          PASS       [control: expected to stay PASS]
+ - L4-ua-heading-margin     ua-heading-margin.geometry.py              [F] text-decoration-inset-014 ios                          FAIL       [WITHDRAWN (was gating -> U2-ios; unit U2-ios reverted at wave55-pre (rule 3: below the 0.95 floor — css-text-decor/text-decoration-inset-005.html ios f 0.93, -006 ios f 0.9284 (predicted P ≈0.966); 4: [M] 005 / 006 ios GEOMETRY WRONG (band 1 y129-173 vs ref y134-173: the 2em heading 5 px high); stage1Decision: a gating [M] FAIL reverts U1-<p> and U2-<p>; PLAN §10 item 14))]
+     line: [F] text-decoration-inset-014 ios bands [(111, 121, 17, 133), (128, 137, 16, 84)] Δx1 -125 profile 0.454 ink b1:36/17c-85.0% → GEOMETRY WRONG (line-1 band 11 px tall (< 20: the 2em face is missing))
+ - L4-ua-heading-margin     ua-heading-margin.geometry.py              [F] text-decoration-inset-014 android                      FAIL       [WITHDRAWN (was gating -> U2-android; unit U2-android reverted at wave55-pre (rule 3: below the 0.95 floor — css-text-decor/text-decoration-inset-005.html android f 0.9147, -006 android f 0.9147 (predicted P ≈0.967); 4: [M] 005 / 006 android GEOMETRY WRONG (band 1 (127, 169) vs ref (134, 173): the heading 5 px high, the super-/subscript offsets off at the 2em face); PLAN §10 item 14))]
+     line: [F] text-decoration-inset-014 android bands [(111, 122, 17, 132), (127, 138, 16, 84)] Δx1 -126 profile 0.410 ink b1:31/17c-86.2% → GEOMETRY WRONG (line-1 band 12 px tall (< 20: the 2em face is missing))
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-001 ios                          PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-001 android                      PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-002 ios                          PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-002 android                      PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-003 ios                          PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-003 android                      PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-004 ios                          PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-004 android                      PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-009 ios                          PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-009 android                      PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-015 ios                          PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-015 android                      PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-016 ios                          PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-016 android                      PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-024 ios                          PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] text-decoration-inset-024 android                      PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] block-in-inline-015-print ios                          PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] block-in-inline-015-print android                      PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] s-11-1-1b-005 ios                                      PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-margin.geometry.py              [C] s-11-1-1b-005 android                                  PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-face.geometry.py                block-in-inline-015-print web                              PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-face.geometry.py                block-in-inline-015-print ios                              PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-face.geometry.py                block-in-inline-015-print android                          PASS       [control: expected to stay PASS]
+   L4-ua-heading-margin     ua-heading-face.geometry.py                text-decoration-inset-005 web                              PASS       [control: expected to stay PASS]
+ - L4-ua-heading-margin     ua-heading-face.geometry.py                text-decoration-inset-005 ios                              FAIL       [report: expected WRONG until the target is fixed]
+     line: text-decoration-inset-005 ios bands [(110, 130, 16, 191)] → GEOMETRY WRONG (1 heading line band(s) vs ref 2 (bands [(110, 130, 16, 191)]))
+ - L4-ua-heading-margin     ua-heading-face.geometry.py                text-decoration-inset-005 android                          FAIL       [report: expected WRONG until the target is fixed]
+     line: text-decoration-inset-005 android bands [(110, 131, 17, 191)] → GEOMETRY WRONG (1 heading line band(s) vs ref 2 (bands [(110, 131, 17, 191)]))
+   L4-ua-heading-margin     ua-heading-face.geometry.py                text-decoration-inset-006 web                              PASS       [control: expected to stay PASS]
+ - L4-ua-heading-margin     ua-heading-face.geometry.py                text-decoration-inset-006 ios                              FAIL       [report: expected WRONG until the target is fixed]
+     line: text-decoration-inset-006 ios bands [(110, 130, 16, 194)] → GEOMETRY WRONG (1 heading line band(s) vs ref 2 (bands [(110, 130, 16, 194)]))
+ - L4-ua-heading-margin     ua-heading-face.geometry.py                text-decoration-inset-006 android                          FAIL       [report: expected WRONG until the target is fixed]
+     line: text-decoration-inset-006 android bands [(110, 131, 17, 194)] → GEOMETRY WRONG (1 heading line band(s) vs ref 2 (bands [(110, 131, 17, 194)]))
+   L4-ua-heading-margin     ua-heading-face.geometry.py                text-decoration-inset-014 web                              PASS       [control: expected to stay PASS]
+ - L4-ua-heading-margin     ua-heading-face.geometry.py                text-decoration-inset-014 ios                              FAIL       [report: expected WRONG until the target is fixed]
+     line: text-decoration-inset-014 ios bands [(111, 121, 17, 133), (128, 137, 16, 84)] → GEOMETRY WRONG (line-1 band 11 px tall (< 20: the 2em face is missing))
+ - L4-ua-heading-margin     ua-heading-face.geometry.py                text-decoration-inset-014 android                          FAIL       [report: expected WRONG until the target is fixed]
+     line: text-decoration-inset-014 android bands [(111, 122, 17, 132), (127, 138, 16, 84)] → GEOMETRY WRONG (line-1 band 12 px tall (< 20: the 2em face is missing))
+   L4-ua-heading-margin     ua-heading-face.geometry.py                text-decoration-inset-011 web                              PASS       [control: expected to stay PASS]
+   L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [H] counter-suffix web                                     PASS       [control: expected to stay PASS]
+!! L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [H] counter-suffix ios                                     FAIL       [GATING -> revert U1-ios]
+     line: [H] counter-suffix ios row3:x48-48,x51-57 row4:x48-48,x51-58 → GEOMETRY WRONG (row 3 period x48-48 before the letter x51-57 (suffix on the wrong side: first-strong RTL base direction))
+   L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [H] counter-suffix android                                 PASS       [control: expected to stay PASS]
+   L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [C] counter-suffix web                                     PASS       [control: expected to stay PASS]
+!! L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [C] counter-suffix ios                                     FAIL       [GATING -> revert U2o-ios]
+     line: uffix ios row5:x29-42,x46-48|item x64|strokes 1 y(123, 124) row6:x29-42,x46-48|item x65|strokes 2 y(142, 153) → GEOMETRY WRONG (row 5 marker left x29 vs ref x33±1 (suffix gap: the "、" must end flush at the content edge))
+!! L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [C] counter-suffix android                                 FAIL       [GATING -> revert U2o-android]
+     line: x android row5:x29-42,x45-48|item x65|strokes 1 y(123, 124) row6:x30-41,x45-48|item x65|strokes 2 y(143, 153) → GEOMETRY WRONG (row 5 marker left x29 vs ref x33±1 (suffix gap: the "、" must end flush at the content edge))
+   L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [T] counter-suffix web                                     PASS       [control: expected to stay PASS]
+!! L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [T] counter-suffix ios                                     FAIL       [GATING -> revert U3-ios]
+     line: [T] counter-suffix ios row9 digit (138, 141, 214, 225) → GEOMETRY WRONG (digit ink x138-141 4 px wide vs ref 7 (proportional '1': tabular-nums not applied))
+   L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [T] counter-suffix android                                 PASS       [control: expected to stay PASS]
+   L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [L] counter-suffix web                                     PASS       [control: expected to stay PASS]
+ - L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [L] counter-suffix ios                                     FAIL       [report: expected WRONG until the target is fixed]
+     line: [L] counter-suffix ios row1 digit (49, 52, 22, 33) → GEOMETRY WRONG (digit ink x49-52 4 px wide vs ref 7 (proportional '1': tabular-nums not applied))
+ - L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [L] counter-suffix android                                 FAIL       [report: expected WRONG until the target is fixed]
+     line: [L] counter-suffix android row1 digit (49, 52, 23, 33) → GEOMETRY WRONG (digit ink x49-52 4 px wide vs ref 7 (proportional '1': tabular-nums not applied))
+   L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [K] counter-suffix web                                     PASS       [control: expected to stay PASS]
+   L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [K] counter-suffix ios                                     PASS       [control: expected to stay PASS]
+   L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [K] counter-suffix android                                 PASS       [control: expected to stay PASS]
+   L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [I] cjk-decimal/css3-counter-styles-005 web                PASS       [control: expected to stay PASS]
+!! L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [I] cjk-decimal/css3-counter-styles-005 ios                FAIL       [GATING -> revert U2i-ios]
+     line: ker x217-249 (2, fill 0.96, strokes 1 y(102, 103)) item x271 y121:marker x218-249 (2, fill 0.2, strokes 2 y(125, 142)) item x272 → GEOMETRY WRONG (line y95 item text left x271 vs ref x268±1 (inside "、" marker not flush))
+!! L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [I] cjk-decimal/css3-counter-styles-005 android            FAIL       [GATING -> revert U2i-android]
+     line: er x217-248 (2, fill 0.98, strokes 1 y(104, 105)) item x271 y121:marker x218-248 (2, fill 0.11, strokes 2 y(128, 145)) item x272 → GEOMETRY WRONG (line y95 item text left x271 vs ref x268±1 (inside "、" marker not flush))
+   L5-counter-suffix-rows   rtl-marker-bake.geometry.py                [M] counter-suffix web                                     PASS       [control: expected to stay PASS]
+   L5-counter-suffix-rows   rtl-marker-bake.geometry.py                [M] counter-suffix ios                                     PASS       [control: expected to stay PASS]
+   L5-counter-suffix-rows   rtl-marker-bake.geometry.py                [M] counter-suffix android                                 PASS       [control: expected to stay PASS]
+   L5-counter-suffix-rows   lists-bakes.geometry.py                    counter-suffix web                                         PASS       [control: expected to stay PASS]
+   L5-counter-suffix-rows   lists-bakes.geometry.py                    counter-suffix ios                                         PASS       [control: expected to stay PASS]
+   L5-counter-suffix-rows   lists-bakes.geometry.py                    counter-suffix android                                     PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [PO] backdrop-filter-clip-rect web                         PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [PO] backdrop-filter-clip-rect ios                         PASS       [control: expected to stay PASS]
+!! L6-android-paint-order   android-paint-order.geometry.py            [PO] backdrop-filter-clip-rect android                     FAIL       [GATING -> revert U1]
+     line: 10000 | red n 1136 → GEOMETRY WRONG (paint order: overlap rows red 0 / blue 416 of 416 (parent border over positioned children, CSS 2.1 App. E); menus: red bbox (163, 134, 266, 371) n 1136 vs (163,134,266,371) n 1552 ±2)
+   L6-android-paint-order   android-paint-order.geometry.py            [PO] backdrop-filter-clip-rect-zoom web                    PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [PO] backdrop-filter-clip-rect-zoom ios                    PASS       [control: expected to stay PASS]
+ - L6-android-paint-order   android-paint-order.geometry.py            [PO] backdrop-filter-clip-rect-zoom android                FAIL       [report: expected WRONG until the target is fixed]
+     line: 10000 | red n 1136 → GEOMETRY WRONG (paint order: overlap rows red 0 / blue 416 of 416 (parent border over positioned children, CSS 2.1 App. E); menus: red bbox (163, 134, 266, 371) n 1136 vs (163,134,266,371) n 1552 ±2)
+   L6-android-paint-order   android-paint-order.geometry.py            [FO] clip-path-filter-order web                            PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [FO] clip-path-filter-order ios                            PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [FO] clip-path-filter-order android                        PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [X] flex-abspos-staticpos-align-self-safe-001 web          PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [X] flex-abspos-staticpos-align-self-safe-001 ios          PASS       [control: expected to stay PASS]
+!! L6-android-paint-order   android-paint-order.geometry.py            [X] flex-abspos-staticpos-align-self-safe-001 android      FAIL       [GATING -> revert U2]
+     line:  | crossings 1152 | child fill 16560 (ref 17956) base 16560 | bbox (20, 39, 107, 335) | band 2544 (floor 1308) | lost 0 extra 0 → GEOMETRY WRONG (1152 crossing px (a parent border painted over its child, CSS 2.1 App. E))
+   L6-android-paint-order   android-paint-order.geometry.py            [X] flex-abspos-staticpos-align-self-safe-002 web          PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [X] flex-abspos-staticpos-align-self-safe-002 ios          PASS       [control: expected to stay PASS]
+!! L6-android-paint-order   android-paint-order.geometry.py            [X] flex-abspos-staticpos-align-self-safe-002 android      FAIL       [GATING -> revert U2]
+     line: id | crossings 980 | child fill 15852 (ref 17066) base 15852 | bbox (16, 44, 112, 340) | band 2448 (floor 1372) | lost 0 extra 0 → GEOMETRY WRONG (980 crossing px (a parent border painted over its child, CSS 2.1 App. E))
+   L6-android-paint-order   android-paint-order.geometry.py            [X] grid-abspos-staticpos-align-self-001 web               PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [X] grid-abspos-staticpos-align-self-001 ios               PASS       [control: expected to stay PASS]
+!! L6-android-paint-order   android-paint-order.geometry.py            [X] grid-abspos-staticpos-align-self-001 android           FAIL       [GATING -> revert U2]
+     line:  914 (ref 1056) base 914 | bbox (19, 30, 158, 230) | band 1628 (floor 1541) | lost 0 extra 0 → GEOMETRY WRONG (79 crossing px (a parent border painted over its child, CSS 2.1 App. E); child fill 914 px < 0.90 x ref 1056)
+   L6-android-paint-order   android-paint-order.geometry.py            [X] grid-abspos-staticpos-justify-self-001 web             PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [X] grid-abspos-staticpos-justify-self-001 ios             PASS       [control: expected to stay PASS]
+!! L6-android-paint-order   android-paint-order.geometry.py            [X] grid-abspos-staticpos-justify-self-001 android         FAIL       [GATING -> revert U2]
+     line: 8 (ref 1248) base 1118 | bbox (18, 19, 203, 213) | band 1924 (floor 1823) | lost 0 extra 0 → GEOMETRY WRONG (117 crossing px (a parent border painted over its child, CSS 2.1 App. E); child fill 1118 px < 0.90 x ref 1248)
+   L6-android-paint-order   android-paint-order.geometry.py            [X] grid-abspos-staticpos-align-self-vertWM-001 web        PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [X] grid-abspos-staticpos-align-self-vertWM-001 ios        PASS       [control: expected to stay PASS]
+!! L6-android-paint-order   android-paint-order.geometry.py            [X] grid-abspos-staticpos-align-self-vertWM-001 android    FAIL       [GATING -> revert U2]
+     line: droid | crossings 116 | child fill 1120 (ref 1200) base 1120 | bbox (18, 19, 179, 213) | band 1924 (floor 1828) | lost 0 extra 0 → GEOMETRY WRONG (116 crossing px (a parent border painted over its child, CSS 2.1 App. E))
+   L6-android-paint-order   android-paint-order.geometry.py            [X] grid-abspos-staticpos-align-self-rtl-001 web           PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [X] grid-abspos-staticpos-align-self-rtl-001 ios           PASS       [control: expected to stay PASS]
+!! L6-android-paint-order   android-paint-order.geometry.py            [X] grid-abspos-staticpos-align-self-rtl-001 android       FAIL       [GATING -> revert U2]
+     line: droid | crossings 112 | child fill 1110 (ref 1152) base 1110 | bbox (19, 18, 172, 230) | band 1924 (floor 1828) | lost 0 extra 0 → GEOMETRY WRONG (112 crossing px (a parent border painted over its child, CSS 2.1 App. E))
+   L6-android-paint-order   android-paint-order.geometry.py            [ID] borders-008 android                                   PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [ID] clip-path-borderBox-1e android                        PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [ID] clip-path-contentBox-1e android                       PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [ID] clip-path-paddingBox-1e android                       PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [ID] backdrop-filter-clip-rect-2 android                   PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [ID] background-clip-002 android                           PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [ID] s-11-1-1b-001 android                                 PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [ID] backdrop-filter-clip-radius-zoom android              PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [ID] grid-abspos-staticpos-align-items-center android      PASS       [control: expected to stay PASS]
+   L6-android-paint-order   android-paint-order.geometry.py            [ID] flex-abspos-staticpos-align-self-safe-003 android     PASS       [control: expected to stay PASS]
+   L7-instruments           flex-zero-gap-rules.geometry.py            flex/flex-gap-decorations-033 web                          PASS       [control: expected to stay PASS]
+   L7-instruments           flex-zero-gap-rules.geometry.py            flex/flex-gap-decorations-033 ios                          PASS       [control: expected to stay PASS]
+   L7-instruments           flex-zero-gap-rules.geometry.py            flex/flex-gap-decorations-033 android                      PASS       [control: expected to stay PASS]
+   L7-instruments           web-out-of-flow-hyphen-box.geometry.py     hyphens/hyphens-span-002 web                               PASS       [control: expected to stay PASS]
+   L7-instruments           web-out-of-flow-hyphen-box.geometry.py     hyphens/hyphens-span-002 ios                               PASS       [control: expected to stay PASS]
+   L7-instruments           web-out-of-flow-hyphen-box.geometry.py     hyphens/hyphens-span-002 android                           PASS       [control: expected to stay PASS]
+   L7-instruments           web-out-of-flow-hyphen-box.geometry.py     hyphens/hyphens-out-of-flow-001 web                        PASS       [control: expected to stay PASS]
+   L7-instruments           web-out-of-flow-hyphen-box.geometry.py     hyphens/hyphens-out-of-flow-001 ios                        PASS       [control: expected to stay PASS]
+   L7-instruments           web-out-of-flow-hyphen-box.geometry.py     hyphens/hyphens-out-of-flow-001 android                    PASS       [control: expected to stay PASS]
+   L7-instruments           web-out-of-flow-hyphen-box.geometry.py     hyphens/hyphens-out-of-flow-002 web                        PASS       [control: expected to stay PASS]
+   L7-instruments           web-out-of-flow-hyphen-box.geometry.py     hyphens/hyphens-out-of-flow-002 ios                        PASS       [control: expected to stay PASS]
+   L7-instruments           web-out-of-flow-hyphen-box.geometry.py     hyphens/hyphens-out-of-flow-002 android                    PASS       [control: expected to stay PASS]
+
+geometry-gate wave54-final (base wave54-final): 230 keys — PASS 160 · FAIL 70 (gating 28) · UNMEASURED 0 (gating 0) · probe self-check failures 0
+  by class: gating 28 (PASS 0 FAIL 28) · control 160 (PASS 160 FAIL 0) · report 27 (PASS 0 FAIL 27) · withdrawn 15 (PASS 0 FAIL 15)
+  residual (round 6): 31 gating / tally key reads on 24 cells — OK 31 · FAIL 0 · MISSING 0
+revert rule 4 names: L2-cbb-android U1, L2-cbb-android U2, L3-positioned-parent-slot U1, L3-positioned-parent-slot U2, L5-counter-suffix-rows U1-ios, L5-counter-suffix-rows U2i-android, L5-counter-suffix-rows U2i-ios, L5-counter-suffix-rows U2o-android, L5-counter-suffix-rows U2o-ios, L5-counter-suffix-rows U3-ios, L6-android-paint-order U1, L6-android-paint-order U2
+self-test: HOLDS — 0 violation(s), 0 self-check failure(s)

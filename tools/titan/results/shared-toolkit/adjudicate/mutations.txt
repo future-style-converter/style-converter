@@ -1,0 +1,116 @@
+# adjudicate mutation proof — 2026-12-18T11:43Z. Protocol: cp file to a mktemp backup -> sha256 -> exact-string edit in place -> node --test adjudicate.test.mjs -> cp back -> sha256 verify.
+# digests before the run:
+e8f09e4578a072822395e30cead67a484da2820f565086c527a3e6995dab9b7e  adjudicate.mjs
+f4eaff848b20dfc163296e48f7ea32f7327aac75dcc28740461d31d0d0f8d57b  adjudicate-lib.mjs
+aa94b20613efcd929f7afe89e31c9c16ae530f41d16aedad944b395576a04488  adjudicate.test.mjs
+M1 adjudicate-lib.mjs: drop the R5 mustNotMoveComplement walk | failed tests 1,3,8 | sha before f4eaff848b20dfc1 after restore f4eaff848b20dfc1 OK
+M2 adjudicate.mjs: CLI ignores --base | failed tests 2,3,12 | sha before e8f09e4578a07282 after restore e8f09e4578a07282 OK
+M3 adjudicate-lib.mjs: GEOMETRY PAIR wording drifts | failed tests 3,10 | sha before f4eaff848b20dfc1 after restore f4eaff848b20dfc1 OK
+M4 adjudicate-lib.mjs: R1 never fails | failed tests 3,4 | sha before f4eaff848b20dfc1 after restore f4eaff848b20dfc1 OK
+M5 adjudicate-lib.mjs: R2 newly-measured check inverted | failed tests 3,5 | sha before f4eaff848b20dfc1 after restore f4eaff848b20dfc1 OK
+M6 adjudicate-lib.mjs: R3 ignores short columns | failed tests 6 | sha before f4eaff848b20dfc1 after restore f4eaff848b20dfc1 OK
+M7 adjudicate-lib.mjs: R4: an absent gating cell counts as met | failed tests 3,7 | sha before f4eaff848b20dfc1 after restore f4eaff848b20dfc1 OK
+M8 adjudicate-lib.mjs: R5 tolerance doubled | failed tests 3,8 | sha before f4eaff848b20dfc1 after restore f4eaff848b20dfc1 OK
+M9 adjudicate-lib.mjs: R6 honesty list ignored | failed tests 3,9 | sha before f4eaff848b20dfc1 after restore f4eaff848b20dfc1 OK
+M10 adjudicate-lib.mjs: ORDER guard removed | failed tests 3,10 | sha before f4eaff848b20dfc1 after restore f4eaff848b20dfc1 OK
+M11 adjudicate-lib.mjs: plan/flag base contradiction accepted | failed tests 11 | sha before f4eaff848b20dfc1 after restore f4eaff848b20dfc1 OK
+M12 adjudicate.mjs: unknown flags silently accepted | failed tests 12 | sha before e8f09e4578a07282 after restore e8f09e4578a07282 OK
+M13 adjudicate.mjs: bare argv[1] main guard | failed tests 13 | sha before e8f09e4578a07282 after restore e8f09e4578a07282 OK
+M14 adjudicate.mjs: a wave-55 base literal forced | failed tests 2,3,12,14,15 | sha before e8f09e4578a07282 after restore e8f09e4578a07282 OK
+M15 adjudicate-lib.mjs: a wave literal on a code line | failed tests 15 | sha before f4eaff848b20dfc1 after restore f4eaff848b20dfc1 OK
+M16 adjudicate-lib.mjs: the library imports fs | failed tests 16 | sha before f4eaff848b20dfc1 after restore f4eaff848b20dfc1 OK
+# digests after the run:
+e8f09e4578a072822395e30cead67a484da2820f565086c527a3e6995dab9b7e  adjudicate.mjs
+f4eaff848b20dfc163296e48f7ea32f7327aac75dcc28740461d31d0d0f8d57b  adjudicate-lib.mjs
+aa94b20613efcd929f7afe89e31c9c16ae530f41d16aedad944b395576a04488  adjudicate.test.mjs
+# test numbering: 1 golden w55, 2 golden w54, 3 differential, 4 R1, 5 R2, 6 R3, 7 R4, 8 R5, 9 R6, 10 guards, 11 base, 12 CLI usage, 13 symlink launch, 14 forward use, 15 no wave literal, 16 pure library
+
+# mutation script (verbatim):
+import hashlib, shutil, subprocess, sys, re, os, tempfile
+T='/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit/tools/titan'
+LIB=T+'/adjudicate-lib.mjs'; CLI=T+'/adjudicate.mjs'
+M=[
+ ('M1', LIB, "    ...((exp.mustNotMoveComplement && exp.mustNotMoveComplement.cells) || []).map((c) => ['complement', c]), ...heldCells];", "    ...heldCells];", 'drop the R5 mustNotMoveComplement walk'),
+ ('M2', CLI, "chooseBase(exp, takeFlag(argv, '--base'))", "chooseBase(exp, undefined)", 'CLI ignores --base'),
+ ('M3', LIB, "`${score.prev} → ${score.cur}. Refusing.`;", "`${score.prev} → ${score.cur}. Refused.`;", 'GEOMETRY PAIR wording drifts'),
+ ('M4', LIB, "rule('R1', realLost.length === 0,", "rule('R1', true,", 'R1 never fails'),
+ ('M5', LIB, "surpriseIn = score.newlyMeasured.filter((c) => !inAllowed.has(cellKey(c)))", "surpriseIn = score.newlyMeasured.filter((c) => inAllowed.has(cellKey(c)))", 'R2 newly-measured check inverted'),
+ ('M6', LIB, "score.missingSections.length === 0 && score.columnShorts.length === 0,", "score.missingSections.length === 0,", 'R3 ignores short columns'),
+ ('M7', LIB, "if (!cell) ok = false;", "if (!cell) ok = true;", 'R4: an absent gating cell counts as met'),
+ ('M8', LIB, "Math.abs((cell.cur ?? 0) - (cell.prev ?? 0)) > MNM_TOLERANCE;", "Math.abs((cell.cur ?? 0) - (cell.prev ?? 0)) > MNM_TOLERANCE * 2;", 'R5 tolerance doubled'),
+ ('M9', LIB, "    if (stayDegenerate.has(`${test} ${c.platform}`)) return", "    if (false) return", 'R6 honesty list ignored'),
+ ('M10', LIB, "  if (score.prev !== base) {", "  if (false) {", 'ORDER guard removed'),
+ ('M11', LIB, "  if (planBase && flagValue && planBase !== flagValue) return", "  if (false) return", 'plan/flag base contradiction accepted'),
+ ('M12', CLI, "  if (unknown.length) throw new UsageError(`unknown flag ${unknown[0]}`);\n", "", 'unknown flags silently accepted'),
+ ('M13', CLI, "if (isMain(import.meta.url)) {", "if (process.argv[1] === new URL(import.meta.url).pathname) {", 'bare argv[1] main guard'),
+ ('M14', CLI, "chooseBase(exp, takeFlag(argv, '--base'))", "chooseBase({ ...exp, base: 'wave55-open' }, takeFlag(argv, '--base'))", 'a wave-55 base literal forced'),
+ ('M15', LIB, "export const MNM_TOLERANCE = 0.002;", "export const MNM_TOLERANCE = 0.002;\nconst DEFAULT_BASE = 'wave55-open';", 'a wave literal on a code line'),
+ ('M16', LIB, "export const MNM_TOLERANCE = 0.002;", "import fs from 'node:fs';\nexport const MNM_TOLERANCE = 0.002;", 'the library imports fs'),
+]
+only=sys.argv[1:]
+sha=lambda p: hashlib.sha256(open(p,'rb').read()).hexdigest()
+bk=tempfile.mkdtemp()
+for mid,f,old,new,desc in M:
+  if only and mid not in only: continue
+  s=open(f).read(); assert s.count(old)==1,(mid,s.count(old))
+  b=os.path.join(bk,os.path.basename(f)); shutil.copy2(f,b); h0=sha(f)
+  open(f,'w').write(s.replace(old,new))
+  r=subprocess.run(['node','--test','adjudicate.test.mjs'],cwd=T,capture_output=True,text=True,env={k:v for k,v in os.environ.items() if k!='NODE_TEST_CONTEXT'})
+  shutil.copy2(b,f); h1=sha(f); assert h0==h1
+  fails=[l.split(' - ',1)[1][:70] for l in r.stdout.splitlines() if l.startswith('not ok ')]
+  nums=[l.split(' - ')[0][7:] for l in r.stdout.splitlines() if l.startswith('not ok ')]
+  print(f"{mid} {os.path.basename(f)}: {desc} | failed tests {','.join(nums)} | sha before {h0[:16]} after restore {h1[:16]} {'OK' if h0==h1 else 'MISMATCH'}")
+
+# skeptic round — 2026-12-18T12:14Z. Each mutant applied to a COPY in a mktemp mirror (W never edited); 18 tests; test numbers: 1 G1, 2 G2, 3 differential, 4 R1, 5 R2, 6 R3, 7 R4, 8 R5, 9 R6, 10 guards, 11 base, 12 CLI usage, 13 symlink, 14 shape checks, 15 EPIPE, 16 forward use, 17 wave literal, 18 purity
+C0 control (must fail): # pass 16 # fail 2  failed: 4 16 
+S5a R4 verdict half dropped: # pass 17 # fail 1  failed: 7 
+S5b R5 list membership dropped: # pass 17 # fail 1  failed: 8 
+S5c R2 unmeasured-now allow-list ignored: # pass 17 # fail 1  failed: 5 
+S5d R2 newly-measured allow-list ignored: # pass 17 # fail 1  failed: 5 
+S5e movers-0 guard: cur side dropped: # pass 17 # fail 1  failed: 10 
+S5f GEOMETRY PAIR: base not compared: # pass 17 # fail 1  failed: 10 
+S5g R6: PASS verdict not required: # pass 17 # fail 1  failed: 9 
+S5h R6: line suffix not required: # pass 17 # fail 1  failed: 9 
+S1 repeated-flag refusal removed: # pass 17 # fail 1  failed: 12 
+S2 console.log back to process.stdout.write: # pass 17 # fail 1  failed: 15 
+S3 corpus-cell test without String(): # pass 17 # fail 1  failed: 3 
+S4a CLI shape refusal is a no-op: # pass 17 # fail 1  failed: 12 
+S4b planShapeError never reports: # pass 16 # fail 2  failed: 12 14 
+S4c geometryShapeError ignores rows: # pass 16 # fail 2  failed: 12 14 
+S6 PLATFORMS copied back into the library: # pass 17 # fail 1  failed: 18 
+
+# the script that produced the lines above:
+#!/bin/bash
+# Mutation proof for the skeptic round: each mutant is applied to a COPY of the
+# lane's files in a mktemp mirror (CONTRACT §1 item 4: mutate a copy where the
+# test can be pointed at one); W is never edited.
+W=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit
+mut() { # $1 label  $2 file (lib|cli)  $3 old  $4 new
+  D=$(mktemp -d)
+  (cd "$W" && GIT_OPTIONAL_LOCKS=0 git archive HEAD tools/titan/results/wave55-gate/adjudicate.mjs tools/titan/results/wave55-gate/score-final.json tools/titan/results/wave55-gate/geometry-final.json tools/titan/results/wave55-gate/final/adjudicate-final.txt tools/titan/results/wave55-plan/expectations.json tools/titan/results/wave54-gate/score-final.json tools/titan/results/wave54-gate/geometry-final.json tools/titan/results/wave54-gate/adjudicate-final.txt tools/titan/results/wave54-plan/expectations.json | tar -x -C "$D")
+  mkdir -p "$D/tools/titan/fixtures"
+  cp "$W"/tools/titan/{adjudicate.mjs,adjudicate-lib.mjs,adjudicate.test.mjs,gate-common.mjs} "$D/tools/titan/"
+  cp -R "$W/tools/titan/fixtures/adjudicate" "$D/tools/titan/fixtures/"
+  f="$D/tools/titan/adjudicate-lib.mjs"; [ "$2" = cli ] && f="$D/tools/titan/adjudicate.mjs"
+  OLD="$3" NEW="$4" node -e 'const fs=require("fs"),f=process.argv[1],s=fs.readFileSync(f,"utf8"),o=process.env.OLD;if(s.split(o).length!==2)throw new Error("mutation did not apply");fs.writeFileSync(f,s.replace(o,()=>process.env.NEW))' "$f" || { echo "$1: DID NOT APPLY"; return; }
+  out=$(cd "$D" && env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT node --test "$D/tools/titan/adjudicate.test.mjs" 2>&1)
+  echo "$1: $(echo "$out" | grep -E '^# (pass|fail)' | tr '\n' ' ') failed: $(echo "$out" | grep -E '^not ok' | sed -E 's/^not ok ([0-9]+) .*/\1/' | tr '\n' ' ')"
+  rm -rf "$D"
+}
+mut "C0 control (must fail)" lib 'score.lost.filter((c) => !lostAllowed.has(cellKey(c)))' 'score.lost.filter((c) => true)'
+mut "S5a R4 verdict half dropped" lib 'ok = (cell.curPass === wantPass) && ' 'ok = '
+mut "S5b R5 list membership dropped" lib "const moved = cell.list === 'lost' || cell.list === 'gained' || cell.list === 'unmeasuredNow' || cell.list === 'newlyMeasured' || " 'const moved = '
+mut "S5c R2 unmeasured-now allow-list ignored" lib 'score.unmeasuredNow.filter((c) => !outAllowed.has(cellKey(c)))' 'score.unmeasuredNow.filter((c) => true)'
+mut "S5d R2 newly-measured allow-list ignored" lib 'score.newlyMeasured.filter((c) => !inAllowed.has(cellKey(c)))' 'score.newlyMeasured.filter((c) => true)'
+mut "S5e movers-0 guard: cur side dropped" lib ' || listedCur !== measuredOn(score.totals.cur)) {' ') {'
+mut "S5f GEOMETRY PAIR: base not compared" lib ' || geometry.base !== score.prev)) {' ')) {'
+mut "S5g R6: PASS verdict not required" lib "if (row.verdict !== 'PASS' || !row.line.endsWith(RC.lineEndsWith)) return" 'if (!row.line.endsWith(RC.lineEndsWith)) return'
+mut "S5h R6: line suffix not required" lib "if (row.verdict !== 'PASS' || !row.line.endsWith(RC.lineEndsWith)) return" "if (row.verdict !== 'PASS') return"
+mut "S1 repeated-flag refusal removed" cli '  if (repeated) throw new UsageError(`${repeated} given more than once`);' ''
+mut "S2 console.log back to process.stdout.write" cli "if (r.stdout.length) console.log(r.stdout.join('\n'));" "if (r.stdout.length) process.stdout.write(r.stdout.join('\n') + '\n');"
+mut "S3 corpus-cell test without String()" lib 'const s = String(name); return' 'const s = name; return'
+mut "S4a CLI shape refusal is a no-op" cli '  if (err) throw new UsageError(`${file} is not ${what}: ${err}`);' ''
+mut "S4b planShapeError never reports" lib "  if (!isObj(exp)) return 'not a JSON object';" '  return null;'
+mut "S4c geometryShapeError ignores rows" lib "  if (!Array.isArray(geometry.rows)) return 'rows is not a list';" ''
+mut "S6 PLATFORMS copied back into the library" lib "import { PLATFORMS, revertedDecisions } from './gate-common.mjs';" "import { revertedDecisions } from './gate-common.mjs';
+const PLATFORMS = ['web', 'ios', 'android'];"

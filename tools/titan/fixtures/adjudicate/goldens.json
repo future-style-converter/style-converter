@@ -1,0 +1,28 @@
+{
+  "runs": [],
+  "commits": [],
+  "records": [
+    {
+      "record": "tools/titan/results/wave55-gate/final/adjudicate-final.txt",
+      "sha256": "44c6a944dcf622e7b183c768ac246eb14af2d38721c3103b952f13efe7b1dbfa",
+      "bytes": 19177,
+      "args": ["tools/titan/results/wave55-gate/score-final.json", "--geometry", "tools/titan/results/wave55-gate/geometry-final.json", "--wave", "55"],
+      "exit": 0,
+      "note": "base from the plan's `base` key (wave55-open); inputs tracked: score-final.json c471c5f2…, geometry-final.json 00f04cd6…, wave55-plan/expectations.json 77a06f67…"
+    },
+    {
+      "record": "tools/titan/results/wave54-gate/adjudicate-final.txt",
+      "sha256": "f1ffbdfdf426a0f02cd0e66d2866110b41dbf771b796103cba314f420475454c",
+      "bytes": 24583,
+      "args": ["tools/titan/results/wave54-gate/score-final.json", "--geometry", "tools/titan/results/wave54-gate/geometry-final.json", "--exp", "tools/titan/results/wave54-plan/expectations.json", "--base", "wave54-open"],
+      "exit": 0,
+      "note": "the wave-54 plan has no `base` key, so --base wave54-open is passed (CONTRACT §2: the value is recorded here); inputs tracked: score-final.json 51bf07f0…, geometry-final.json e7ab1a04…, wave54-plan/expectations.json 4c2b0c78…"
+    }
+  ],
+  "frozen": {
+    "path": "tools/titan/results/wave55-gate/adjudicate.mjs",
+    "blob": "54e02a380a34e3c59017b77e8867e2e493595b30",
+    "sha256": "262d22c32a66ec3063fa19c549c0aec4786dbf46a19be4166823fd92c54d58f4",
+    "note": "the differential oracle; copied into a scratch mirror by the test and run with explicit --exp / --base"
+  }
+}

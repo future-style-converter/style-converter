@@ -1,0 +1,48 @@
+{
+ "about": "Goldens of the plan-prose lane (tools/titan/plan-prose.test.mjs). No run dir is read by either tool, so runs is empty. commits are the wave-55 commits whose expectations.json / plan-build.py the three diff records were made from; they are reachable only through the wave-55 PR ref (not on dev), so CI skips those rows.",
+ "runs": [],
+ "commits": [
+  "611c9f932bcfefa147a35f6c5f356d42709ddf84",
+  "4e789976d32aa29463833b405c9fce0a8a3d2118",
+  "55dd4cd93b902142f87e3555e7f5706ce775d18d",
+  "821eb7274e881624384292e9bb9b1466c9e8d838"
+ ],
+ "frozenSources": {
+  "tools/titan/results/wave55-plan/plan-prose.py": "999b19fed2eeb3239dcc0edb2e5bb0cf6e0d32ad",
+  "tools/titan/results/wave55-plan/regen.expectations-diff.py": "03137f7fe663c3c7263cc75a800cc9d3f5868171",
+  "tools/titan/results/wave55-plan/fix-r4.expectations-diff.py": "2c7efb0ea1b5ae35067eaa54139471389ff371ef",
+  "tools/titan/results/wave55-plan/fix-r6.expectations-diff.py": "23703dacdc69128ab70b55cfeab5b12c4b46545e"
+ },
+ "diffRecords": [
+  {
+   "record": "tools/titan/results/wave55-plan/fix-r4.expectations-diff.txt",
+   "commits": ["611c9f932bcfefa147a35f6c5f356d42709ddf84", "4e789976d32aa29463833b405c9fce0a8a3d2118"],
+   "before": "611c9f932bcfefa147a35f6c5f356d42709ddf84:tools/titan/results/wave55-plan/expectations.json",
+   "after": "4e789976d32aa29463833b405c9fce0a8a3d2118:tools/titan/results/wave55-plan/expectations.json",
+   "generator": "4e789976d32aa29463833b405c9fce0a8a3d2118:tools/titan/results/wave55-plan/plan-build.py",
+   "label": "round-3 bytes (fix-r3, HEAD 611c9f93)",
+   "flags": ["--record", "fix-r4.expectations-diff.txt", "--to", "the round-4 regeneration"],
+   "exit": 0
+  },
+  {
+   "record": "tools/titan/results/wave55-plan/stage1-regen.expectations-diff.txt",
+   "commits": ["55dd4cd93b902142f87e3555e7f5706ce775d18d", "821eb7274e881624384292e9bb9b1466c9e8d838"],
+   "before": "55dd4cd93b902142f87e3555e7f5706ce775d18d:tools/titan/results/wave55-plan/expectations.json",
+   "after": "821eb7274e881624384292e9bb9b1466c9e8d838:tools/titan/results/wave55-plan/expectations.json",
+   "generator": "821eb7274e881624384292e9bb9b1466c9e8d838:tools/titan/results/wave55-plan/plan-build.py",
+   "label": "b773904f (pre-stage-1)",
+   "flags": ["--record", "fix-r6.expectations-diff.txt", "--to", "the round-6 regeneration", "--appends-only"],
+   "exit": 1
+  },
+  {
+   "record": "tools/titan/results/wave55-plan/stage2-regen.expectations-diff.txt",
+   "commits": ["821eb7274e881624384292e9bb9b1466c9e8d838"],
+   "before": "821eb7274e881624384292e9bb9b1466c9e8d838:tools/titan/results/wave55-plan/expectations.json",
+   "after": "HEAD:tools/titan/results/wave55-plan/expectations.json",
+   "generator": "HEAD:tools/titan/results/wave55-plan/plan-build.py",
+   "label": "e65366b6 (stage 2)",
+   "flags": ["--record", "fix-r6.expectations-diff.txt", "--to", "the round-6 regeneration", "--appends-only"],
+   "exit": 1
+  }
+ ]
+}

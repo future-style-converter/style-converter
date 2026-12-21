@@ -1,0 +1,2 @@
+# tools/titan/fixtures/plan/synthetic/decisions.txt — phase 3 of the synthetic wave-97 plan (after the probe decisions).
+expectations['planDecisions'] = [{'id': 'S1', 'conflict': 'synthetic', 'resolution': f'{len(PROBE)} probe sections, gating flips {N_GATING_FLIPS}'}]

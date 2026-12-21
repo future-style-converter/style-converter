@@ -1,0 +1,21 @@
+# Round-4 mutation list, lane geometry (python3 -B this > mutations.json); harness: mutate-verify.mjs.txt (mirror copy
+# of tools/titan under mktemp -d, never in place). Each: id, file (under tools/titan), exact old text, new text, tests.
+import json
+C = 'canonical run id: a run and a base typed as a path'
+CP = 'canonical run id: the residual read labels a base'
+RID = 'python (stdlib): tests.test_captures.RunId.test_run_id_names_the_dir_by_its_own_name'
+M = [
+ ('W01', 'geometry/gate.py', "json.dump({'run': RUN_ID, 'base': BASE_ID,", "json.dump({'run': run, 'base': base,", 'S4 reviewer mutant: the record carries the run / base as typed', [C, CP]),
+ ('W02', 'geometry/gate.py', "print(f'\\ngeometry-gate {RUN_ID} (base {BASE_ID}{scope}):", "print(f'\\ngeometry-gate {run} (base {base}{scope}):", 'summary line as typed', [C]),
+ ('W03', 'geometry/geomlib/captures.py', "names = list(dict.fromkeys((os.path.basename(os.path.realpath(run_dir)), os.path.basename(os.path.abspath(run_dir)))))", "names = [os.path.basename(os.path.abspath(run_dir))]", 'link-target name never tried', [C, RID]),
+ ('W04', 'geometry/geomlib/captures.py', "names = list(dict.fromkeys((os.path.basename(os.path.realpath(run_dir)), os.path.basename(os.path.abspath(run_dir)))))", "names = list(dict.fromkeys((os.path.basename(os.path.abspath(run_dir)), os.path.basename(os.path.realpath(run_dir)))))", 'as-named before the link target (an alias inside the root names itself)', [C, RID]),
+ ('W05', 'geometry/geomlib/captures.py', "names = list(dict.fromkeys((os.path.basename(os.path.realpath(run_dir)), os.path.basename(os.path.abspath(run_dir)))))", "names = [os.path.basename(os.path.realpath(run_dir))]", 'as-named fallback removed (a root entry linked outside loses its id)', [C, RID]),
+ ('W06', 'geometry/geomlib/captures.py', "            if same(os.path.join(root, entry)):\n                return entry", "            if False:\n                return entry", 'scan fallback removed', [RID]),
+ ('W07', 'geometry/geomlib/captures.py', "key=lambda e: (os.path.islink(os.path.join(root, e)), e)", "key=lambda e: e", 'scan prefers a link (alias) over the real entry', [RID]),
+ ('W08', 'geometry/gate.py', "RESIDUAL.read(RUN_DIR, BASE_DIR, BASE_ID, cell)", "RESIDUAL.read(RUN_DIR, BASE_DIR, base, cell)", 'gate residual label as typed', [CP]),
+ ('W09', 'geometry/residual_cli.py', "r = res.read(run_dir, base_dir, base_label, c)", "r = res.read(run_dir, base_dir, base, c)", 'residual_cli label as typed', [CP]),
+ ('W10', 'geometry/geomlib/captures.py', "            return os.path.samefile(c, run_dir)", "            return c == run_dir", 'identity by string, not by dir', [C, RID]),
+ ('W12', 'geometry/residual_cli.py', "or os.path.basename(os.path.abspath(base_dir))", "or base", 'base outside every root labelled as typed', [CP]),
+ ('W11', 'geometry/geomlib/captures.py', "roots = [r for r in dict.fromkeys(roots) if r and os.path.isdir(r)]", "roots = list(roots)", 'missing / None roots not skipped', [RID]),
+]
+print(json.dumps([dict(id=i, file=f, old=o, new=n, desc=d, tests=t) for i, f, o, n, d, t in M], indent=1))

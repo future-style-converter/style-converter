@@ -1,0 +1,54 @@
+# wave-workflow DIFFERENTIAL proof — 2026-12-18T11:52Z, W HEAD 919db670
+# command: node <scratch>/proof.mjs (same stub-harness and argSets the test uses)
+frozen   tools/titan/results/wave55-plan/build-workflow.js blob 93dc00e585ed8fcdb733c790e7d8a04510ac0d54 sha256 06adae9155a0db7de7266b74fc8d36520efd498daf67ed72e44a83f225d64e5e
+rendered render.mjs --lanes tools/titan/fixtures/wave-workflow/wave55.lanes.json sha256 03aea5f9082b738d1f18a823c4c8ad0e47ad313d6790348150eae5db1d5cdbe8 bytes 19013
+A-all-lanes-all-must-fix: args={"tree":"/TREE","head":"HEADSHA","sp":"/SP"} policy={}
+  frozen   transcript sha256 380fec56252a711acc8495f541f941675112d3a47d9ea84b52f45b333e312d4a (30 calls, 28 agent, 297585 chars)
+  rendered transcript sha256 380fec56252a711acc8495f541f941675112d3a47d9ea84b52f45b333e312d4a (30 calls)
+  BYTE-EQUAL (meta + calls + return value)
+B-done-only-model: args={"tree":"/T2","head":"abc1234","sp":"/sp2","done":["L1","L2"],"only":["L1","L3","L5"],"model":"sonnet"} policy={}
+  frozen   transcript sha256 52dd03020cefb508b41b11df7eada78e7da6cc67777267cc292fff20c2da6250 (10 calls, 8 agent, 85661 chars)
+  rendered transcript sha256 52dd03020cefb508b41b11df7eada78e7da6cc67777267cc292fff20c2da6250 (10 calls)
+  BYTE-EQUAL (meta + calls + return value)
+C-died-and-clean: args={"tree":"/TREE","head":"HEADSHA","sp":"/SP","done":["L7"]} policy={"died":["build:L1-hyphen-ios-linebox","skeptic:L2","fix:L4"],"clean":["L3"]}
+  frozen   transcript sha256 28f2abaf7c6ef15f66bf2a17a2514e1679185682a73b4f88879ede5475324dfd (19 calls, 17 agent, 183457 chars)
+  rendered transcript sha256 28f2abaf7c6ef15f66bf2a17a2514e1679185682a73b4f88879ede5475324dfd (19 calls)
+  BYTE-EQUAL (meta + calls + return value)
+
+# render --check against the committed render pin (--wave 55 cross-check)
+render --check: tools/titan/fixtures/wave-workflow/wave55.build-workflow.gen.js.txt matches tools/titan/fixtures/wave-workflow/wave55.lanes.json
+exit 0
+
+# SKEPTIC ROUND re-run — 2026-12-18T12:29Z, W HEAD 919db670; the render pin was regenerated (command-shape flags + lane-count noun joined C), the oracle side is unchanged
+# command: node proof2.mjs $W (source below; same stub-harness and argSets the test uses)
+rendered sha256 9cf719ed58110c2c6ff2a55080696ce54615198bc5e5c00397a6e1e0b9918fdb bytes 19140 (pin 9cf719ed58110c2c6ff2a55080696ce54615198bc5e5c00397a6e1e0b9918fdb 19140)
+A-all-lanes-all-must-fix: frozen 380fec56252a711acc8495f541f941675112d3a47d9ea84b52f45b333e312d4a (30 calls, 28 agent) rendered 380fec56252a711acc8495f541f941675112d3a47d9ea84b52f45b333e312d4a (30 calls) BYTE-EQUAL
+B-done-only-model: frozen 52dd03020cefb508b41b11df7eada78e7da6cc67777267cc292fff20c2da6250 (10 calls, 8 agent) rendered 52dd03020cefb508b41b11df7eada78e7da6cc67777267cc292fff20c2da6250 (10 calls) BYTE-EQUAL
+C-died-and-clean: frozen 28f2abaf7c6ef15f66bf2a17a2514e1679185682a73b4f88879ede5475324dfd (19 calls, 17 agent) rendered 28f2abaf7c6ef15f66bf2a17a2514e1679185682a73b4f88879ede5475324dfd (19 calls) BYTE-EQUAL
+# render --check against the regenerated pin (--wave 55 cross-check)
+render --check: tools/titan/fixtures/wave-workflow/wave55.build-workflow.gen.js.txt matches tools/titan/fixtures/wave-workflow/wave55.lanes.json
+exit 0
+# proof2.mjs
+    import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
+    const W = process.argv[2];
+    const { renderScript } = await import(path.join(W, 'tools/titan/wave-workflow/render.mjs'));
+    const { runWorkflow } = await import(path.join(W, 'tools/titan/fixtures/wave-workflow/stub-harness.mjs'));
+    const G = JSON.parse(fs.readFileSync(path.join(W, 'tools/titan/fixtures/wave-workflow/goldens.json'), 'utf8'));
+    const frozen = fs.readFileSync(path.join(W, G.frozen.path), 'utf8');
+    const lanes = JSON.parse(fs.readFileSync(path.join(W, G.lanes), 'utf8'));
+    const rendered = renderScript(lanes, { sourceName: 'wave55.lanes.json' });
+    const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+    console.log(`rendered sha256 ${sha(rendered)} bytes ${Buffer.byteLength(rendered)} (pin ${G.renderPin.sha256} ${G.renderPin.bytes})`);
+    for (const set of G.argSets) {
+      const t = async (src) => { const r = await runWorkflow(src, JSON.parse(JSON.stringify(set.args)), set.policy); return { s: JSON.stringify({ meta: r.meta, calls: r.calls, result: r.result }), n: r.calls.length, a: r.calls.filter((c) => c.kind === 'agent').length }; };
+      const f = await t(frozen), g = await t(rendered);
+      console.log(`${set.name}: frozen ${sha(f.s)} (${f.n} calls, ${f.a} agent) rendered ${sha(g.s)} (${g.n} calls) ${f.s === g.s ? 'BYTE-EQUAL' : 'DIFFER'}`);
+    }
+
+## verify round re-run, 2026-12-18 (after the N1-N4 fixes; transcripts unchanged, render pin regenerated for the optional --residual-specs clause)
+A-all-lanes-all-must-fix IDENTICAL 299258 380fec56252a711acc8495f541f941675112d3a47d9ea84b52f45b333e312d4a 380fec56252a711acc8495f541f941675112d3a47d9ea84b52f45b333e312d4a
+B-done-only-model IDENTICAL 86144 52dd03020cefb508b41b11df7eada78e7da6cc67777267cc292fff20c2da6250 52dd03020cefb508b41b11df7eada78e7da6cc67777267cc292fff20c2da6250
+C-died-and-clean IDENTICAL 184482 28f2abaf7c6ef15f66bf2a17a2514e1679185682a73b4f88879ede5475324dfd 28f2abaf7c6ef15f66bf2a17a2514e1679185682a73b4f88879ede5475324dfd
+render --check: tools/titan/fixtures/wave-workflow/wave55.build-workflow.gen.js.txt matches tools/titan/fixtures/wave-workflow/wave55.lanes.json
+exit=0
+render pin: sha256 cf6c59a2060f708ffed2725b5921887e8b1a118af6931b4fd4d1788ef70e6865, 19221 B (was 9cf719ed…8fdb / 19140 B); the only diff is rule (4)'s template source line in the emitted rules() function

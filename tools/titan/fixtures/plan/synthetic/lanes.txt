@@ -1,0 +1,34 @@
+# tools/titan/fixtures/plan/synthetic/lanes.txt — phase 1 of the synthetic wave-97 plan (plan.test.mjs; not a real wave).
+# Executed by tools/titan/plan/plan_engine.py in its namespace: pred / note / probe / caps / cells_of / T / stem are the
+# engine's. L1 carries one iOS capture with a gating geometry key; L2 one Android capture (an f→f row) and a contingency
+# unit; the ring-fenced test and one cross-lane must-not-move line show the printed exclusions.
+A1, A2, A3 = T('sec-a', 'a1'), T('sec-a', 'a2'), T('sec-a', 'a3')
+B1, B2 = T('sec-b', 'b1'), T('sec-b', 'b2')
+L1 = {
+  'dir': 'tools/titan/results/wave97-alpha',   # the lane dir land-units.sh --check compares with <laneDirPrefix><slug>
+  'captureCarriers': caps(ios=[stem(A1)]),
+  'wireCarriers': [],
+  'predictions': [pred(f'{A1} ios', 'f 0.93', 'P ≈0.96', 'flip (synthetic)', 'HIGH', floor=PASS, gating=True, units=('U1-ios',))],
+  'mustNotMove': cells_of([A2]) + [f'{B1} android', f"{T('sec-b', 'ring')} web"],
+  'geometryProbes': [probe(f'{PY} tools/titan/results/wave97-plan/alpha.geometry.py <run>',
+                           {f'[A] a1 ios': GEO_OK, f'[A] a2 ios': GEO_OK},
+                           {f'[A] a1 ios': f'{A1} ios', f'[A] a2 ios': f'{A2} ios'},
+                           gating={f'[A] a1 ios': 'U1-ios'})],
+  'revertUnits': {'U1-ios': {'commit': 'synthetic U1-ios', 'captures': caps(ios=[stem(A1)]), 'wire': [], 'revertOrder': ['U1-ios']}},
+  'probeSections': ['sec-a'],
+  'stage1Sections': ['sec-a'],
+}
+L2 = {
+  'dir': 'tools/titan/results/wave97-beta',   # the lane dir land-units.sh --check compares with <laneDirPrefix><slug>
+  'captureCarriers': caps(android=[stem(B1)]),
+  'wireCarriers': [],
+  'predictions': [pred(f'{B1} android', 'f 0.92', 'f ≈0.94', 'rise (synthetic)', 'MED', units=('U1',), floorNA=FLOOR_NA)],
+  'mustNotMove': [f'{B2} android', f'{A1} ios'],
+  'geometryProbes': [],
+  'revertUnits': {'U1': {'commit': 'synthetic U1', 'captures': caps(android=[stem(B1)]), 'wire': [], 'revertOrder': ['U1']}},
+  'contingencyUnits': {'U1b': {'commit': 'synthetic U1b', 'captures': caps(android=[stem(B1)]), 'wire': [], 'revertOrder': ['U1b'], 'base': 'U1'}},
+  'probeSections': ['sec-b'],
+  'stage1Sections': ['sec-b'],
+}
+lanes = {'L1-alpha': L1, 'L2-beta': L2}
+RING = T('sec-b', 'ring')

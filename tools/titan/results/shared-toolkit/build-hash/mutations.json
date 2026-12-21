@@ -1,0 +1,568 @@
+[
+ {
+  "id": "W1",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "bare argv[1] main guard instead of isMain",
+  "old": "if (isMain(import.meta.url)) process.exitCode",
+  "new": "if (process.argv[1] === new URL(import.meta.url).pathname) process.exitCode"
+ },
+ {
+  "id": "W2",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "S6: missing run back to a bare line naming no root",
+  "old": "const runDir = requireRun(opts.run, { runsRoot: opts.runsRoot, env });",
+  "new": "const runDir = (() => { try { return requireRun(opts.run, { runsRoot: opts.runsRoot, env }); } catch { throw new UsageError(`run dir not found for ${opts.run}`); } })();"
+ },
+ {
+  "id": "W2b",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "unknown flags silently ignored",
+  "old": "if (a.startsWith('--') && !known.includes(a)) throw",
+  "new": "if (false) throw"
+ },
+ {
+  "id": "W3",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "hit count padStart(4) -> padStart(3)",
+  "old": "padStart(4)",
+  "new": "padStart(3)"
+ },
+ {
+  "id": "W3b",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "distinct count ignores platform",
+  "old": "`${r.sec}/${r.test}|${r.platform}`",
+  "new": "`${r.sec}/${r.test}`"
+ },
+ {
+  "id": "W4",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "exit 0 even when a line is unmatched",
+  "old": "return rep.unmatched.length ? 1 : 0;",
+  "new": "return 0;"
+ },
+ {
+  "id": "W5",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "--runs-root dropped from run resolution",
+  "old": "{ runsRoot: opts.runsRoot, env }",
+  "new": "{ env }"
+ },
+ {
+  "id": "W5b",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "env RUN wins over --run flag (re-targeted in round 3 to the flag() helper)",
+  "old": "const run = flag('--run', env.RUN);",
+  "new": "const run = env.RUN || flag('--run', env.RUN);"
+ },
+ {
+  "id": "W6",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "'unmatched 0' -> 'unmatched: 0'",
+  "old": "'  unmatched 0'",
+  "new": "'  unmatched: 0'"
+ },
+ {
+  "id": "W6b",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "watch lines no longer trimmed",
+  "old": "lines.map(l => l.trim()).filter",
+  "new": "lines.map(l => l).filter"
+ },
+ {
+  "id": "W7",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/fixtures/watchlist-check/wave55.watchlist-746.txt",
+  "desc": "pinned list gains one of the dropped lines",
+  "append": "css-view-transitions/break-inside-avoid-child.html android\n"
+ },
+ {
+  "id": "W8",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "code line with a wave literal",
+  "append": "export const STALE = 'wave55-final';\n"
+ },
+ {
+  "id": "B1",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "no-label refusal reworded",
+  "old": "refuse \"no label given\"",
+  "new": "refuse \"label missing\""
+ },
+ {
+  "id": "B2",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "top-of-work-tree check removed",
+  "old": "[[ \"$(cd \"$TOP\" && pwd -P)\" == \"$ROOT\" ]] || refuse",
+  "new": "true || refuse"
+ },
+ {
+  "id": "B2b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "symlink resolution loop removed (HERE = link dir)",
+  "old": "while [[ -L \"$SRC\" ]]; do",
+  "new": "while false; do"
+ },
+ {
+  "id": "B3",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "serial from the LAST pool line",
+  "old": "$(head -1 \"$POOL/provisioned-android\" 2>/dev/null)",
+  "new": "$(tail -1 \"$POOL/provisioned-android\" 2>/dev/null)"
+ },
+ {
+  "id": "B3b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "pool dir ignores TITAN_DEVICE_POOL_DIR",
+  "old": "POOL=\"${TITAN_DEVICE_POOL_DIR:-/tmp/titan-device-pool}\"",
+  "new": "POOL=/tmp/titan-device-pool"
+ },
+ {
+  "id": "B4",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "--out truncated instead of appended",
+  "old": "cat \"$BLOCK\" >>\"$OUT\"",
+  "new": "cat \"$BLOCK\" >\"$OUT\""
+ },
+ {
+  "id": "B4b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "--out ignored (stdout only)",
+  "old": "if [[ -n \"$OUT\" ]] && ! cat",
+  "new": "if false && ! cat"
+ },
+ {
+  "id": "B5",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "android MISMATCH no longer sets rc",
+  "old": "echo \"android  MISMATCH\"; rc=1;",
+  "new": "echo \"android  MISMATCH\";"
+ },
+ {
+  "id": "B5b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "rc lost in the block subshell (re-targeted in round 3: `exit \"$rc\"` dropped)",
+  "old": "( emit_block; exit \"$rc\" ) >\"$BLOCK\" 2>\"$ERRS\"; rc=$?",
+  "new": "( emit_block ) >\"$BLOCK\" 2>\"$ERRS\"; rc=$?"
+ },
+ {
+  "id": "B6",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "ANDROID_SERIAL ignored",
+  "old": "SERIAL=\"${ANDROID_SERIAL:-$(head",
+  "new": "SERIAL=\"${NO_SUCH_VAR:-$(head"
+ },
+ {
+  "id": "B7",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "untracked files not seen",
+  "old": "status --porcelain --untracked-files=all -- \"${SPECS[@]}\"",
+  "new": "status --porcelain --untracked-files=no -- \"${SPECS[@]}\""
+ },
+ {
+  "id": "B7b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "--code-paths value ignored, always the default file (re-targeted in round 3 to the once() line)",
+  "old": "once \"$CODE_PATHS\" \"$1\"; CODE_PATHS=\"$2\"; shift 2 ;;",
+  "new": "once \"$CODE_PATHS\" \"$1\"; shift 2 ;;"
+ },
+ {
+  "id": "B8",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/code-paths.txt",
+  "desc": "default code-paths file loses its fixtures exclude",
+  "old": ":(exclude)tools/titan/fixtures\n",
+  "new": ""
+ },
+ {
+  "id": "B8b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "default code-paths = the wave-55 fixture",
+  "old": "CODE_PATHS=\"${CODE_PATHS:-$HERE/code-paths.txt}\"",
+  "new": "CODE_PATHS=\"${CODE_PATHS:-$HERE/fixtures/build-hash/wave55.code-paths.txt}\""
+ },
+ {
+  "id": "B9",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "asset line text drifts by one word",
+  "old": "compare digests only with the same asset line)",
+  "new": "compare digests only with the same asset)"
+ },
+ {
+  "id": "B9b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "dirty lines indented 2 not 3",
+  "old": "sed 's/^/   /'",
+  "new": "sed 's/^/  /'"
+ },
+ {
+  "id": "B10",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "code line with a wave literal",
+  "append": "OLD_GATE=wave55-gate\n"
+ },
+ {
+  "id": "B11",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "S1: failed git status no longer refused",
+  "old": "  || refuse \"git status over the code paths failed",
+  "new": "  || true \"git status over the code paths failed"
+ },
+ {
+  "id": "B11b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "S1: missing HEAD no longer refused",
+  "old": "  || refuse \"--root $ROOT has no HEAD commit\"",
+  "new": "  || true"
+ },
+ {
+  "id": "B13",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "S3: unknown flags silently eaten",
+  "old": "    --*)          refuse \"unknown flag $1\" ;;",
+  "new": "    --*)          shift ;;"
+ },
+ {
+  "id": "B13b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "S3: a flag accepted as another flag's value",
+  "old": " && \"$2\" != --* ]]",
+  "new": " ]]"
+ },
+ {
+  "id": "B13c",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "S3: an empty flag value accepted",
+  "old": " && -n \"$2\" && ",
+  "new": " && "
+ },
+ {
+  "id": "B14",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "S4: $ADB ignored (ANDROID_HOME adb used)",
+  "old": "ADB=\"${ADB:-${ANDROID_HOME",
+  "new": "ADB=\"${NOPE:-${ANDROID_HOME"
+ },
+ {
+  "id": "B14b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "S4: $XCRUN ignored (PATH xcrun used)",
+  "old": "XCRUN=\"${XCRUN:-xcrun}\"",
+  "new": "XCRUN=xcrun"
+ },
+ {
+  "id": "B14c",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "S4: CR no longer stripped",
+  "old": " | tr -d '\\r')\"",
+  "new": ")\""
+ },
+ {
+  "id": "B14d",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "S4: temp-file trap removed (re-targeted in round 3 to the trap that covers both temp files)",
+  "old": "trap 'rm -f \"$BLOCK\" \"$ERRS\"' EXIT\n",
+  "new": ""
+ },
+ {
+  "id": "B14e",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "S4: UDID from the LAST pool line",
+  "old": "UDID=\"$(head -1",
+  "new": "UDID=\"$(tail -1"
+ },
+ {
+  "id": "W10",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "S8: empty / comment-only list accepted",
+  "old": "if (!lines.some(l => l.trim() && !l.trim().startsWith('#'))) throw",
+  "new": "if (false) throw"
+ },
+ {
+  "id": "W11",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/fixtures/watchlist-check/wave55.watchlist-746.txt",
+  "desc": "S4: two adjacent lines of the pinned list swapped (CI-like env)",
+  "env": "ci",
+  "old": "css-text/hyphens/hyphenate-character-001.html ios\ncss-text/hyphens/hyphenate-character-003.html ios\n",
+  "new": "css-text/hyphens/hyphenate-character-003.html ios\ncss-text/hyphens/hyphenate-character-001.html ios\n"
+ },
+ {
+  "id": "B12",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "N2: --out probe removed",
+  "old": "if [[ -n \"$OUT\" ]]; then { : >>\"$OUT\"; } 2>/dev/null || refuse \"--out cannot be appended to: $OUT\"; fi\n",
+  "new": ""
+ },
+ {
+  "id": "B12b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "N2: failed --out probe not refused",
+  "old": "|| refuse \"--out cannot be appended to: $OUT\"",
+  "new": "|| true"
+ },
+ {
+  "id": "B12c",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "N2: --out probe moved after the device calls (re-targeted in round 3)",
+  "old": "if [[ -n \"$OUT\" ]]; then { : >>\"$OUT\"; } 2>/dev/null || refuse \"--out cannot be appended to: $OUT\"; fi\nemit_block() {\n  # DIRTY / HEAD_SHORT were read (and checked) above. Documentation under the\n  # build trees (*.md) is excluded by the code-paths file, not here.\n  echo \"== $LABEL — $(date -u +%Y-%m-%dT%H:%M:%SZ) — HEAD $HEAD_SHORT$( [[ -z \"$DIRTY\" ]] || echo ' + uncommitted code changes (tracked or untracked)')\"\n  # Which uncommitted source files the build contains (an exclude arm lists its patch here), untracked ones included.\n  [[ -z \"$DIRTY\" ]] || sed 's/^/   /' <<<\"$DIRTY\"\n  built_apk=\"$(shasum -a 1 \"$APK\" 2>/dev/null | cut -d' ' -f1)\"\n  on_device=\"$(\"$ADB\" -s \"$SERIAL\" shell \"sha1sum \\$(pm path $PKG | head -1 | sed 's/^package://')\" 2>/dev/null | cut -d' ' -f1 | tr -d '\\r')\"\n  echo \"android  serial=${SERIAL:-none}  built app-debug.apk sha1=${built_apk:-MISSING}  installed base.apk sha1=${on_device:-MISSING}\"\n  if [[ -n \"$built_apk\" && \"$built_apk\" == \"$on_device\" ]]; then echo \"android  MATCH\"; else echo \"android  MISMATCH\"; rc=1; fi\n  container=\"$(\"$XCRUN\" simctl get_app_container \"$UDID\" \"$PKG\" app 2>/dev/null)\"\n  built_app=\"$( [[ -d \"$APP\" ]] && bundle_digest \"$APP\" )\"\n  on_sim=\"$( [[ -d \"$container\" ]] && bundle_digest \"$container\" )\"\n  echo \"ios      udid=${UDID:-none}  built .app digest=${built_app:-MISSING}  installed .app digest=${on_sim:-MISSING}\"\n  if [[ -n \"$built_app\" && \"$built_app\" == \"$on_sim\" ]]; then echo \"ios      MATCH\"; else echo \"ios      MISMATCH\"; rc=1; fi\n  asset_ios=\"$( [[ -f \"$APP/tmpOutput.json\" ]] && shasum -a 1 \"$APP/tmpOutput.json\" | cut -d' ' -f1 )\"\n  asset_and=\"$( [[ -f \"$APK\" ]] && unzip -l \"$APK\" assets/tmpOutput.json >/dev/null 2>&1 && unzip -p \"$APK\" assets/tmpOutput.json | shasum -a 1 | cut -d' ' -f1 )\"\n  echo \"asset    sha1 ios=${asset_ios:-MISSING} android=${asset_and:-MISSING}  (the last test-all IR both bundles embed: compare digests only with the same asset line)\"\n  echo\n}\n# The block's temp file is checked (verify2 M1): on a full or size-limited\n# $TMPDIR every echo fails, and digests compared from a half-written block\n# would read as a MISMATCH verdict (exit 1). The block must end in its closing\n# blank line — the asset line then \"\\n\\n\" — or nothing is printed or\n# appended. A SUBSHELL, because bash 3.2 keeps the text of a failed echo\n# buffered and flushes it into this shell's next builtin output (the REFUSED\n# line below); the stale buffer dies with the subshell.\n( emit_block; exit \"$rc\" ) >\"$BLOCK\" 2>\"$ERRS\"; rc=$?\n",
+  "new": "emit_block() {\n  # DIRTY / HEAD_SHORT were read (and checked) above. Documentation under the\n  # build trees (*.md) is excluded by the code-paths file, not here.\n  echo \"== $LABEL — $(date -u +%Y-%m-%dT%H:%M:%SZ) — HEAD $HEAD_SHORT$( [[ -z \"$DIRTY\" ]] || echo ' + uncommitted code changes (tracked or untracked)')\"\n  # Which uncommitted source files the build contains (an exclude arm lists its patch here), untracked ones included.\n  [[ -z \"$DIRTY\" ]] || sed 's/^/   /' <<<\"$DIRTY\"\n  built_apk=\"$(shasum -a 1 \"$APK\" 2>/dev/null | cut -d' ' -f1)\"\n  on_device=\"$(\"$ADB\" -s \"$SERIAL\" shell \"sha1sum \\$(pm path $PKG | head -1 | sed 's/^package://')\" 2>/dev/null | cut -d' ' -f1 | tr -d '\\r')\"\n  echo \"android  serial=${SERIAL:-none}  built app-debug.apk sha1=${built_apk:-MISSING}  installed base.apk sha1=${on_device:-MISSING}\"\n  if [[ -n \"$built_apk\" && \"$built_apk\" == \"$on_device\" ]]; then echo \"android  MATCH\"; else echo \"android  MISMATCH\"; rc=1; fi\n  container=\"$(\"$XCRUN\" simctl get_app_container \"$UDID\" \"$PKG\" app 2>/dev/null)\"\n  built_app=\"$( [[ -d \"$APP\" ]] && bundle_digest \"$APP\" )\"\n  on_sim=\"$( [[ -d \"$container\" ]] && bundle_digest \"$container\" )\"\n  echo \"ios      udid=${UDID:-none}  built .app digest=${built_app:-MISSING}  installed .app digest=${on_sim:-MISSING}\"\n  if [[ -n \"$built_app\" && \"$built_app\" == \"$on_sim\" ]]; then echo \"ios      MATCH\"; else echo \"ios      MISMATCH\"; rc=1; fi\n  asset_ios=\"$( [[ -f \"$APP/tmpOutput.json\" ]] && shasum -a 1 \"$APP/tmpOutput.json\" | cut -d' ' -f1 )\"\n  asset_and=\"$( [[ -f \"$APK\" ]] && unzip -l \"$APK\" assets/tmpOutput.json >/dev/null 2>&1 && unzip -p \"$APK\" assets/tmpOutput.json | shasum -a 1 | cut -d' ' -f1 )\"\n  echo \"asset    sha1 ios=${asset_ios:-MISSING} android=${asset_and:-MISSING}  (the last test-all IR both bundles embed: compare digests only with the same asset line)\"\n  echo\n}\n# The block's temp file is checked (verify2 M1): on a full or size-limited\n# $TMPDIR every echo fails, and digests compared from a half-written block\n# would read as a MISMATCH verdict (exit 1). The block must end in its closing\n# blank line — the asset line then \"\\n\\n\" — or nothing is printed or\n# appended. A SUBSHELL, because bash 3.2 keeps the text of a failed echo\n# buffered and flushes it into this shell's next builtin output (the REFUSED\n# line below); the stale buffer dies with the subshell.\n( emit_block; exit \"$rc\" ) >\"$BLOCK\" 2>\"$ERRS\"; rc=$?\nif [[ -n \"$OUT\" ]]; then { : >>\"$OUT\"; } 2>/dev/null || refuse \"--out cannot be appended to: $OUT\"; fi\n"
+ },
+ {
+  "id": "B15",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "N2: post-append failure ignored (bare cat >>)",
+  "old": "if [[ -n \"$OUT\" ]] && ! cat \"$BLOCK\" >>\"$OUT\"; then",
+  "new": "if [[ -n \"$OUT\" ]] && ! cat \"$BLOCK\" >>\"$OUT\" && false; then"
+ },
+ {
+  "id": "B15b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "N2: post-append refusal loses its exit 2",
+  "old": "could not append the block to --out %s\\n' \"$OUT\" >&2; exit 2",
+  "new": "could not append the block to --out %s\\n' \"$OUT\" >&2"
+ },
+ {
+  "id": "B16",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "N3: code-paths lines no longer trimmed",
+  "old": "  line=\"${line#\"${line%%[![:space:]]*}\"}\"; line=\"${line%\"${line##*[![:space:]]}\"}\"   # trim both ends\n",
+  "new": ""
+ },
+ {
+  "id": "B16b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "N3: last line without newline dropped (re-targeted in round 3 to the fd-3 read)",
+  "old": "while IFS= read -r line <&3 || [[ -n \"$line\" ]]; do",
+  "new": "while IFS= read -r line <&3; do"
+ },
+ {
+  "id": "W9",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "N4: isFile() guard back (refuses a piped list) (re-targeted in round 3)",
+  "old": "  const lines = fs.readFileSync(watchSource(opts.watch)",
+  "new": "  if (!fs.statSync(opts.watch).isFile()) throw new UsageError('watchlist is not a file');\n  const lines = fs.readFileSync(watchSource(opts.watch)"
+ },
+ {
+  "id": "W9b",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "N1/S7: runMain catch-all bypassed (throws escape as a stack, exit 1)",
+  "old": "process.exitCode = runMain(argv => main(argv), process.argv.slice(2), USAGE);",
+  "new": "process.exitCode = main(process.argv.slice(2));"
+ },
+ {
+  "id": "W9c",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "S7: an unreadable run read as \"unmatched\" (exit 1) (re-targeted in round 3)",
+  "old": "try { loaded = loadRun(runDir); } catch (e) { if (e instanceof Error) e.message = `run ${runDir}: ${e.message}`; throw e; }",
+  "new": "try { loaded = loadRun(runDir); } catch { return 1; }"
+ },
+ {
+  "id": "R1",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "X1: stdin names no longer read fd 0 (path opened as typed)",
+  "old": "return STDIN_NAMES.includes(watch) ? 0 : watch;",
+  "new": "return watch;"
+ },
+ {
+  "id": "R1b",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "X1: /dev/stdin dropped from the stdin names (the Linux ENXIO case)",
+  "old": "['-', '/dev/stdin', '/dev/fd/0']",
+  "new": "['-', '/dev/fd/0']"
+ },
+ {
+  "id": "R1c",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "X1 (own): stdin match by prefix (/dev/fd/3 read as stdin)",
+  "old": "return STDIN_NAMES.includes(watch) ? 0 : watch;",
+  "new": "return STDIN_NAMES.some(n => watch.startsWith(n)) ? 0 : watch;"
+ },
+ {
+  "id": "R2",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "M5: empty flag value falls back to env again",
+  "old": "if (v === '') throw new UsageError(`${name} given an empty value`);",
+  "new": ""
+ },
+ {
+  "id": "R3",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "M4: repeated value flag accepted (first wins)",
+  "old": "for (const f of known) if (argv.filter(a => a === f).length > 1) throw",
+  "new": "for (const f of known) if (false) throw"
+ },
+ {
+  "id": "R3b",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "M4 (own): repeat check skips --runs-root",
+  "old": "for (const f of known) if (argv.filter",
+  "new": "for (const f of known.slice(0, 2)) if (argv.filter"
+ },
+ {
+  "id": "R4",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "M6: run dir no longer prefixed on a loadRun error",
+  "old": "e.message = `run ${runDir}: ${e.message}`;",
+  "new": ""
+ },
+ {
+  "id": "R4b",
+  "test": "watchlist-check.test.mjs",
+  "file": "tools/titan/watchlist-check.mjs",
+  "desc": "M6 (own): loadRun error rewrapped as a plain Error (class lost)",
+  "old": "if (e instanceof Error) e.message = `run ${runDir}: ${e.message}`; throw e;",
+  "new": "throw new Error(`run ${runDir}: ${e.message}`);"
+ },
+ {
+  "id": "R5",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "M1: block temp-file check removed",
+  "old": "if [[ $rc -gt 1 ]] || [[ \"$(tail -c 2 \"$BLOCK\" 2>/dev/null | od -An -c | tr -d ' ')\" != '\\n\\n' ]]; then",
+  "new": "if false; then"
+ },
+ {
+  "id": "R5b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "M1 (own): block written in THIS shell again (bash 3.2 stale buffer leaks into the refusal)",
+  "old": "( emit_block; exit \"$rc\" ) >\"$BLOCK\" 2>\"$ERRS\"; rc=$?",
+  "new": "emit_block >\"$BLOCK\" 2>\"$ERRS\""
+ },
+ {
+  "id": "R5c",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "M1 (own): block stderr not held (bash's write-error lines reach stderr)",
+  "old": "( emit_block; exit \"$rc\" ) >\"$BLOCK\" 2>\"$ERRS\"; rc=$?",
+  "new": "( emit_block; exit \"$rc\" ) >\"$BLOCK\"; rc=$?"
+ },
+ {
+  "id": "R5d",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "M1 (own): held block stderr never replayed",
+  "old": "cat \"$ERRS\" >&2\n",
+  "new": "\n"
+ },
+ {
+  "id": "R6",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "M2: directory code-paths check removed (falls to 'no pathspec')",
+  "old": "[[ ! -d \"$CODE_PATHS\" ]] || refuse",
+  "new": "true || refuse"
+ },
+ {
+  "id": "R6b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "M2: back to -f (a process substitution is 'not found')",
+  "old": "[[ -e \"$CODE_PATHS\" ]] || refuse \"code-paths file not found",
+  "new": "[[ -f \"$CODE_PATHS\" ]] || refuse \"code-paths file not found"
+ },
+ {
+  "id": "R7",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "M3: unreadable code-paths not refused at open",
+  "old": "{ exec 3<\"$CODE_PATHS\"; } 2>/dev/null || refuse \"code-paths file cannot be read: $CODE_PATHS\"",
+  "new": "exec 3<\"$CODE_PATHS\""
+ },
+ {
+  "id": "R8",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "M4: repeated value flag accepted (last wins)",
+  "old": "once() { [[ -z \"$1\" ]] || refuse",
+  "new": "once() { true || refuse"
+ },
+ {
+  "id": "R9",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "M4: failed stdout write ignored (exit 0)",
+  "old": "if [[ $printed -ne 0 ]]; then",
+  "new": "if false; then"
+ },
+ {
+  "id": "R9b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "M4 (own): stdout check moved BEFORE the append (record lost)",
+  "old": "cat \"$BLOCK\" 2>/dev/null; printed=$?",
+  "new": "cat \"$BLOCK\" 2>/dev/null || { printf '  REFUSED — could not write the block to stdout\\n' >&2; exit 2; }; printed=0"
+ },
+ {
+  "id": "R9c",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "M4 (own): cat's own EBADF line not hidden (two lines)",
+  "old": "cat \"$BLOCK\" 2>/dev/null; printed=$?",
+  "new": "cat \"$BLOCK\"; printed=$?"
+ },
+ {
+  "id": "X1b",
+  "test": "build-hash.test.mjs",
+  "file": "tools/titan/build-hash.sh",
+  "desc": "X1/P1 class: a failed git status read as clean (the ab lane's P1)",
+  "old": "  || refuse \"git status over the code paths failed (see git's message above): $CODE_PATHS\"",
+  "new": "  || true"
+ }
+]

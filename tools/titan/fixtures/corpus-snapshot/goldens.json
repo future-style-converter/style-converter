@@ -1,0 +1,18 @@
+{
+  "runs": [],
+  "commits": [],
+  "snapshots": [
+    {
+      "record": "tools/titan/results/corpus-v6-21.json",
+      "score": "tools/titan/results/wave55-gate/score-final.movers0005.json",
+      "note": "wave55.note.txt",
+      "args": "wave55.args.json"
+    },
+    {
+      "record": "tools/titan/results/corpus-v6-20.json",
+      "score": "tools/titan/results/wave54-gate/score-final.movers0005.json",
+      "note": "wave54.note.txt",
+      "args": "wave54.args.json"
+    }
+  ]
+}

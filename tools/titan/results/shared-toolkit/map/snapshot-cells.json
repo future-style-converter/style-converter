@@ -1,0 +1,326 @@
+{
+ "key": "snapshot-cells",
+ "family": "snapshot-cells (two sub-families on top of score-gate.mjs loadRun: (A) cell read-outs, meaning lookup or full dump of every scored cell of a run: wave52-gate/cells.mjs, wave54-plan/snapshot-cells.mjs, wave55-plan/snapshot-cells.mjs, wave56-plan/cells.mjs; (B) corpus snapshot generators that write tools/titan/results/corpus-v6-<n>.json from score-gate --json records: wave52-gate/make-corpus.mjs, wave54-gate/make-snapshot54.mjs, wave55-gate/make-snapshot55.mjs)",
+ "purposePlain": "Sub-family A reads one or more gate run dirs using the scorer's own loader (score-gate.mjs loadRun, so \"scored\" and \"pass\" mean what the gate means). It either prints chosen cells side by side across runs (cells.mjs lookup) or freezes every scored cell of one run into a file (a JSON map or a TSV plus summary) that planning scripts check prediction \"from\" values against. Sub-family B takes the scorer's --json diff record for base -> final, plus the wave's prose note, the previous corpus snapshot, expectations.json, build-hashes.txt and cell-review.json, and writes that wave's published corpus-v6-<n>.json. No number in it is typed by hand.",
+ "versions": [
+  {
+   "path": "tools/titan/results/wave50-S6/cells.mjs",
+   "tracked": true,
+   "changeFromPrevious": "ANCESTOR, out of strict scope: an independent skeptic reader that re-implements the idiom (not loadRun) and dumps extra diagnostics per pair. Usage <runId> <terms> [section]. Listed only because BACKLOG.md:4377 cites it next to the wave52 copy (CodeQL #19)."
+  },
+  {
+   "path": "tools/titan/results/wave52-gate/cells.mjs",
+   "lines": 28,
+   "tracked": true,
+   "changeFromPrevious": "First loadRun-based lookup. Args: '<terms>' <run>...; terms are '|' alternatives of space-separated case-insensitive substrings (no RegExp; this was the CodeQL js/regex-injection fix). Prints one line per matching key, with one 'P|f ssim' column per run."
+  },
+  {
+   "path": "tools/titan/results/wave54-plan/snapshot-cells.mjs",
+   "lines": 33,
+   "tracked": true,
+   "changeFromPrevious": "New tool. Same loadRun, but dumps ALL scored cells of one run to <HERE>/cells-<run>.json {run, totals:{web:[pass,scored],...}, cells:{'<sec>/<path>.html <platform>':'P 0.9818'}}. Default run is hard-coded to 'wave53-final' (line 18). Writes beside itself (line 31)."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/snapshot-cells.mjs",
+   "lines": 33,
+   "tracked": true,
+   "changeFromPrevious": "diff -u vs the wave54 copy: only the header comment (lines 2, 10-11) and the default run 'wave53-final' -> 'wave54-final' (line 18) changed. Pure re-fork, because the script writes into its own directory."
+  },
+  {
+   "path": "tools/titan/results/wave56-plan/cells.mjs",
+   "lines": 54,
+   "tracked": false,
+   "changeFromPrevious": "UNTRACKED re-write of the dump with a different output format: cells.<run>.tsv (section\\ttest\\tplatform\\tPASS|FAIL\\tssim.toFixed(4), with keys keeping the 'css/' prefix and sorted per section) plus cells.<run>.summary.txt (per-section pass/measured per platform with testsListed, TOTAL, and failing cells grouped by test). The run arg is required (exit 2). It still writes beside itself (lines 49-50)."
+  },
+  {
+   "path": "tools/titan/results/wave52-gate/make-corpus.mjs",
+   "lines": 107,
+   "tracked": true,
+   "changeFromPrevious": "First generator (wrote corpus-v6-18.json). Positional args <record.json> <calib.json> <cell-review.json> <note.txt> <out.json>. Hard-coded: prev = ../corpus-v6-17.json (line 24), WHY_DEGENERATE text table (34-43), _snapshot/devSha/date (51-56), criterion/canvasBoundary prose (59-61), wave52-plan watchlist in scorer string (66), build-hashes.txt beside script (95), reproduce prose (99). Shape v6.18: instrumentOnly is an object built from a calibration record, plus renderGained/renderLost/faithfulGains, degenerateGains as {cell,why} objects, installedBuilds with a match boolean; it has no moverCells and no probeReverts. Reads cell-review.json as .cells[] with .final==='DEGENERATE'. Exit 2 on usage, exit 1 on a missing WHY line or a stray degenerate."
+  },
+  {
+   "path": "(missing) wave-53 twin that wrote corpus-v6-19.json",
+   "tracked": false,
+   "changeFromPrevious": "make-snapshot54.mjs:2-3 says 'the wave-53 twin of this script' wrote corpus-v6-19.json. No such file exists under results/wave53-*; the grep found nothing. INFERRED: it lived in a session scratchpad and was never committed, so corpus-v6-19 has no reproducing script."
+  },
+  {
+   "path": "tools/titan/results/wave54-gate/make-snapshot54.mjs",
+   "lines": 42,
+   "tracked": true,
+   "changeFromPrevious": "A rewrite, not a diff of make-corpus ('copied from the session scratchpad at ship time'). Args <score.movers0005.json> <note.txt> <out.json>. Every wave-54 constant is hard-coded with cwd-relative paths: corpus-v6-19.json (7), wave54-plan/expectations.json (9), wave54-gate/build-hashes.txt with block filter b.includes('wave54-final') (11), corpus-v6.20 / artifact / DEV_SHA default '7cce3b22+wave54' / date 2026-10-09 (16-21), 'against' and 'scorer' prose (26-27), wave54-gate/final/cell-review.json read as a .gained map with .label !== 'FAITHFUL' (33-34), reproduce (39). New shape v6.20: static fields copied from prev, moverCells, degenerateGains as strings, instrumentOnly:[] , probeReverts from expectations.probeDecisions.reverted, installedBuilds {launch,android,androidMatch,ios,iosMatch}. It has no refusals and no exit codes."
+  },
+  {
+   "path": "tools/titan/results/wave55-gate/make-snapshot55.mjs",
+   "lines": 94,
+   "tracked": true,
+   "changeFromPrevious": "make-snapshot54 parameterized: --prev --snapshot --run --base --exp --gate --date --against options (defaults are wave 55's, lines 34-41), watchlist = dirname(exp)/watchlist.txt (67), scorer string built from base/run (80), reproduce names <gate>/adjudicate.mjs (91). Four refusals added, each exit 2 with nothing written: ORDER (51), NOT THE 0.005 RECORD (52-53), NO CELL REVIEW (54-57), NO INSTALLED BUILD (65). The build-hash block is now matched by LABEL prefix '<run> ' (62), not includes, so A/B arm blocks are excluded. Still hard-codes R='tools/titan/results' relative to cwd (33), DEV_SHA default '0d0d3a3d+wave55' (73), --date default = today UTC (40), and wave-specific --against default prose (41). Output is byte-identical to make-snapshot54 on the wave-54 inputs (verified)."
+  }
+ ],
+ "canonicalSource": "Sub-family B: start from wave55-gate/make-snapshot55.mjs. It is already option-driven, carries the four refusals, and I reproduced BOTH corpus-v6-20.json (wave-54 inputs) and corpus-v6-21.json (wave-55 defaults + --date 2026-10-13) byte-for-byte with it. Its predecessor make-snapshot54 is fully subsumed (also byte-identical on v6-20). make-corpus.mjs (v6.18 shape) is a different, older schema. Keep it as a frozen record, or at most as a legacy profile. Sub-family A: start from wave52-gate/cells.mjs (lookup, the most-cited, used by the final54/55 analysis scripts) and wave55-plan/snapshot-cells.mjs (JSON dump, proven by readers-selfcheck.sh). Fold in wave56-plan/cells.mjs's TSV + summary as a second dump format. All three of these already import loadRun/resolveRunDir from tools/titan/score-gate.mjs, so they differ only in argument handling and output formatting. score-gate.mjs is identical in both trees (diff -q clean; both HEADs 919db670).",
+ "cli": "wave52-gate/cells.mjs: `node tools/titan/results/wave52-gate/cells.mjs '<terms>' <run> [<run> ...]`. Runs are run-ids under tools/titan/runs/ or paths with sections/ (score-gate resolveRunDir). Stdout: one line per key, `key.replace('css/','').padEnd(78)`, then columns `'P|f <ssim>'.padEnd(9)` joined by ' → ', with '—' where unscored. Exit 0. No args prints nothing and exits 0. An unknown run crashes with a node:path TypeError (loadRun(null)), exit 1, verified.\nwave54/55-plan/snapshot-cells.mjs: `node tools/titan/results/wave55-plan/snapshot-cells.mjs [run]` (default wave53-final / wave54-final). Writes <script dir>/cells-<run>.json (JSON.stringify(...,null,0)+'\\n') and prints a one-line summary. Exit 2 if there is no run dir.\nwave56-plan/cells.mjs: `node tools/titan/results/wave56-plan/cells.mjs <run>`. Writes <script dir>/cells.<run>.tsv and cells.<run>.summary.txt, and prints TOTAL plus a failing count. Exit 2 on usage or no run dir.\nmake-corpus.mjs: `node tools/titan/results/wave52-gate/make-corpus.mjs <record.json> <calib.json> <cell-review.json> <note.txt> <out.json>`. Exit 2 usage, exit 1 on a degenerate cell with no WHY line or a stray DEGENERATE label; build-hashes.txt is read from the script dir.\nmake-snapshot54.mjs: `DEV_SHA=... node tools/titan/results/wave54-gate/make-snapshot54.mjs <score.movers0005.json> <note.txt> <out.json>`, run from the repo root. No exit codes (uncaught throw on bad input).\nmake-snapshot55.mjs: `DEV_SHA=<sha+waveNN (gate tree ...)> node tools/titan/results/wave55-gate/make-snapshot55.mjs <score.movers0005.json> <note.txt> <out.json> [--prev corpus.json] [--snapshot corpus-v6.NN] [--run waveNN-final] [--base waveNN-open] [--exp expectations.json] [--gate gate-dir] [--date YYYY-MM-DD] [--against prose]`, run from the repo root (paths are cwd-relative). Exit 0 'wrote ...'. Exit 2: usage (positional count != 3), ORDER, NOT THE 0.005 RECORD, NO CELL REVIEW, NO INSTALLED BUILD. Reads only the files named. Writes only <out.json>.",
+ "inputs": [
+  {
+   "what": "gate run dirs: per-section manifest.json (wpt.results[test].browserRef.diffs[web-ref|ios-ref|android-ref]), tests.list, composed capture dirs",
+   "pathPattern": "tools/titan/runs/<run-id>/sections/<sec>/{manifest.json,tests.list,screenshots,ios-screenshots,android-screenshots}",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "score-gate --json diff record base->final at --movers 0.005 (snapshot source); make-corpus also used a calibration record",
+   "pathPattern": "tools/titan/results/wave<NN>-gate/score-final.movers0005.json (w54,w55); wave52-gate/score-ship.json + score-calib.json (w52)",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "wave prose note (the _note field, written by hand)",
+   "pathPattern": "wave52-gate/corpus-v6-18.note.md (w52); for w54/w55 no separate file, the note exists only inside the corpus JSON itself (toolkit-proofs D1 extracts it back out)",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "previous corpus snapshot (static fields wptRef, bucket, passThreshold, criterion, sampling, canvasBoundary carry over)",
+   "pathPattern": "tools/titan/results/corpus-v6-<n-1>.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "expectations.json (probeDecisions.reverted -> probeReverts); its sibling watchlist.txt is only named in the scorer string",
+   "pathPattern": "tools/titan/results/wave<NN>-plan/{expectations.json,watchlist.txt}",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "installed-build hash blocks ('== <label> ...' then 'android  serial=' / 'android  MATCH' / 'ios      udid=' / 'ios      MATCH' at fixed column spacing)",
+   "pathPattern": "tools/titan/results/wave<NN>-gate/build-hashes.txt",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "cell review verdicts: w52 schema .cells[] with .final; w54+ schema .gained{'<sec>/<test> <platform>':{label,what}}",
+   "pathPattern": "wave52-gate/cell-review.json; wave<NN>-gate/final/cell-review.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "lookup terms (cells.mjs), sometimes stored in a file",
+   "pathPattern": "argv, or wave54-gate/stage2/prediction-terms.txt (final54-analysis.sh:46); inline literal in final55-analysis.sh:57",
+   "tracked": true,
+   "waveSpecific": true
+  }
+ ],
+ "outputs": [
+  "stdout lookup table (cells.mjs), redirected by callers to wave5{3,4,5}-gate/{final,probe,stage1/*,stage2/*}/prediction-cells.txt",
+  "tools/titan/results/wave54-plan/cells-{wave53-final,wave53-open,wave54-open}.json and wave55-plan/cells-wave54-final.json (snapshot-cells JSON)",
+  "tools/titan/results/wave56-plan/cells.wave55-final.tsv + cells.wave55-final.summary.txt (untracked)",
+  "tools/titan/results/corpus-v6-18.json (make-corpus from score-ship.json), corpus-v6-20.json (make-snapshot54; also reproduced by make-snapshot55), corpus-v6-21.json (make-snapshot55)"
+ ],
+ "hardcodedWaveSpecifics": [
+  {
+   "location": "wave54-plan/snapshot-cells.mjs:18, wave55-plan/snapshot-cells.mjs:18",
+   "what": "default run id 'wave53-final' / 'wave54-final'",
+   "proposedParameter": "required positional <run>; no default"
+  },
+  {
+   "location": "wave54-plan/snapshot-cells.mjs:31, wave55-plan/snapshot-cells.mjs:31, wave56-plan/cells.mjs:49-50",
+   "what": "output written beside the script (HERE). This is the reason each wave re-forks the file",
+   "proposedParameter": "--out <path> (required), or --out-dir <wave-plan dir>"
+  },
+  {
+   "location": "wave52-gate/make-corpus.mjs:24",
+   "what": "prev snapshot fixed to ../corpus-v6-17.json",
+   "proposedParameter": "--prev"
+  },
+  {
+   "location": "wave52-gate/make-corpus.mjs:34-43",
+   "what": "WHY_DEGENERATE one-line reasons per wave-52 test stem (data in code)",
+   "proposedParameter": "per-wave data: the w54+ cell-review.json .gained[k].what already carries this; legacy profile reads a JSON side file"
+  },
+  {
+   "location": "wave52-gate/make-corpus.mjs:51-61,66,99",
+   "what": "_snapshot 'corpus-v6.18', devSha '5d9ed628+wave52', date '2026-10-05', criterion/canvasBoundary amendments prose, wave52-plan watchlist path, reproduce prose",
+   "proposedParameter": "--snapshot, --dev-sha, --date, per-wave args file fields criterionAppend/canvasBoundary, --exp (watchlist derived)"
+  },
+  {
+   "location": "wave52-gate/make-corpus.mjs:95",
+   "what": "build-hashes.txt read from the script's own dir",
+   "proposedParameter": "--gate <dir>"
+  },
+  {
+   "location": "wave54-gate/make-snapshot54.mjs:7,9,11,16-21,26-27,33,39",
+   "what": "corpus-v6-19.json, wave54-plan/expectations.json, wave54-gate/build-hashes.txt (+ includes('wave54-final') filter), corpus-v6.20, artifact, DEV_SHA default '7cce3b22+wave54', date 2026-10-09, against/scorer prose, wave54-gate/final/cell-review.json, reproduce",
+   "proposedParameter": "already parameterized in make-snapshot55 (--prev/--exp/--gate/--snapshot/--run/--base/--date/--against)"
+  },
+  {
+   "location": "wave55-gate/make-snapshot55.mjs:33",
+   "what": "R='tools/titan/results' relative to cwd (must run from repo root)",
+   "proposedParameter": "resolve relative to the script (TITAN_DIR like score-gate.mjs:35) or require absolute/explicit paths"
+  },
+  {
+   "location": "wave55-gate/make-snapshot55.mjs:34-41",
+   "what": "defaults corpus-v6-20.json, corpus-v6.21, wave55-final, wave55-open, wave55-plan/expectations.json, wave55-gate, and the wave-54-specific --against prose",
+   "proposedParameter": "all required (no wave defaults), or read from a per-wave args file tools/titan/results/wave<NN>-gate/snapshot.args.json"
+  },
+  {
+   "location": "wave55-gate/make-snapshot55.mjs:40",
+   "what": "--date defaults to today UTC: not deterministic, so a re-run on a later day does not reproduce the record",
+   "proposedParameter": "--date required"
+  },
+  {
+   "location": "wave55-gate/make-snapshot55.mjs:73",
+   "what": "DEV_SHA env default '0d0d3a3d+wave55'",
+   "proposedParameter": "--dev-sha required (env accepted as fallback, never a wave default)"
+  },
+  {
+   "location": "wave55-gate/make-snapshot55.mjs:87",
+   "what": "instrumentOnly always [] (assumes no calibration run)",
+   "proposedParameter": "--calib <score.json> optional, producing make-corpus's instrumentOnly lists; [] when absent"
+  },
+  {
+   "location": "wave55-final55-analysis.sh:57 / final54-analysis.sh:11,46",
+   "what": "callers pin run ids wave55-open/final, wave54-open/final and the wave52-gate/cells.mjs path",
+   "proposedParameter": "callers keep pointing at the frozen copy; new waves call tools/titan/cells.mjs lookup"
+  }
+ ],
+ "genericCore": "Generic engine: (1) score-gate.mjs resolveRunDir + loadRun (already shared and tracked, score-gate.mjs:43-92); (2) the cell-row iterator: for each section, for each [key 'css/<sec>/<path>.html|<platform>', {ssim, pass}], build per-platform pass/measured totals (duplicated in snapshot-cells.mjs:22-30 and wave56 cells.mjs:26-37); (3) three formatters over those rows: lookup table (cells.mjs:24-28), JSON map 'P|f ssim' keyed '<sec>/<path>.html <platform>' (snapshot-cells.mjs:27,32), TSV + summary (wave56 cells.mjs:32-52); (4) plain-text term matcher ('|' alternatives of AND-ed lowercase substrings, cells.mjs:20-21, identical in wave50-S6); (5) the snapshot assembler: copy static fields from prev, totals/sections from score.cur, perCellDiff lists via fmt '<sec>/<test> <platform> <prev> -> <cur>', moverCells with signed delta, degenerateGains from cell-review, probeReverts from expectations, installedBuilds parsed from build-hashes.txt by label prefix, and the four refusals (make-snapshot55.mjs:48-94). Everything else (run ids, snapshot id, dates, dev sha, 'against' prose, the note) is per-wave data.",
+ "goldenRecords": [
+  {
+   "recordPath": "tools/titan/results/corpus-v6-21.json",
+   "producedByCommand": "DEV_SHA=\"0d0d3a3d+wave55 (gate tree 26cd6610)\" node tools/titan/results/wave55-gate/make-snapshot55.mjs tools/titan/results/wave55-gate/score-final.movers0005.json <note = corpus-v6-21._note> <out> --date 2026-10-13 (all other options at wave-55 defaults), cwd = repo root",
+   "inputsNeeded": "wave55-gate/score-final.movers0005.json, corpus-v6-20.json, wave55-plan/expectations.json, wave55-gate/build-hashes.txt, wave55-gate/final/cell-review.json, the _note text (only stored inside corpus-v6-21.json). All tracked; no run dir needed.",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: re-ran from the campaign tree root writing to /private/tmp/claude-501/s/101664060237/scratchpad/map/snapshot-cells/v6-21.repro55.json; cmp byte-identical"
+  },
+  {
+   "recordPath": "tools/titan/results/corpus-v6-20.json",
+   "producedByCommand": "DEV_SHA=\"<v6-20 devSha>\" node tools/titan/results/wave54-gate/make-snapshot54.mjs tools/titan/results/wave54-gate/score-final.movers0005.json <note> <out>; equivalently make-snapshot55.mjs ... --prev corpus-v6-19.json --snapshot corpus-v6.20 --run wave54-final --base wave54-open --exp tools/titan/results/wave54-plan/expectations.json --gate tools/titan/results/wave54-gate --date 2026-10-09 --against \"<v6-20 perCellDiff.against>\" (toolkit-proofs.sh:183-191 D1)",
+   "inputsNeeded": "wave54-gate/score-final.movers0005.json, corpus-v6-19.json, wave54-plan/expectations.json, wave54-gate/build-hashes.txt, wave54-gate/final/cell-review.json, note/devSha/against extracted from corpus-v6-20.json itself. All tracked.",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes, BOTH scripts: /private/tmp/claude-501/s/101664060237/scratchpad/map/snapshot-cells/v6-20.repro54.json and v6-20.repro55.json are cmp byte-identical to corpus-v6-20.json"
+  },
+  {
+   "recordPath": "tools/titan/results/corpus-v6-18.json",
+   "producedByCommand": "node tools/titan/results/wave52-gate/make-corpus.mjs tools/titan/results/wave52-gate/score-ship.json tools/titan/results/wave52-gate/score-calib.json tools/titan/results/wave52-gate/cell-review.json tools/titan/results/wave52-gate/corpus-v6-18.note.md <out>",
+   "inputsNeeded": "those four tracked files + corpus-v6-17.json + wave52-gate/build-hashes.txt (script dir). All tracked.",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes with score-ship.json: /private/tmp/claude-501/s/101664060237/scratchpad/map/snapshot-cells/v6-18.score-ship.json is byte-identical. score-final.json is refused (exit 1: hyphens-span-001 android labelled DEGENERATE but not gained)."
+  },
+  {
+   "recordPath": "tools/titan/results/corpus-v6-19.json",
+   "producedByCommand": "unknown: the 'wave-53 twin' of make-snapshot54 (make-snapshot54.mjs:2-3) is not in the tree",
+   "inputsNeeded": "wave53 records exist (wave53-gate/...), but there is no script",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "no (no generator committed). INFERRED that the shared tool could reproduce it with a v6.20-shape profile; not tried"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/cells-wave54-final.json",
+   "producedByCommand": "node tools/titan/results/wave55-plan/snapshot-cells.mjs wave54-final (cwd repo root; writes beside the script)",
+   "inputsNeeded": "tools/titan/runs/wave54-final (gitignored)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: ran a copy in a scratch mirror (/private/tmp/claude-501/s/101664060237/scratchpad/map/snapshot-cells/mirror, runs symlinked read-only); cmp identical. Also proven by wave55-plan/readers-selfcheck.sh:59-60"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-plan/cells-wave53-final.json, cells-wave53-open.json, cells-wave54-open.json",
+   "producedByCommand": "node tools/titan/results/wave54-plan/snapshot-cells.mjs <run> for each run",
+   "inputsNeeded": "tools/titan/runs/{wave53-final,wave53-open,wave54-open}",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "no: those run dirs are not present locally (only wave35-webmap, wave54-final, wave55-open, wave55-final, wave56-open)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave56-plan/cells.wave55-final.tsv + cells.wave55-final.summary.txt (UNTRACKED)",
+   "producedByCommand": "node tools/titan/results/wave56-plan/cells.mjs wave55-final",
+   "inputsNeeded": "tools/titan/runs/wave55-final",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: scratch-mirror copy, both files cmp identical. But the golden is untracked (another session owns wave56-plan)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/final/prediction-cells.txt",
+   "producedByCommand": "node tools/titan/results/wave52-gate/cells.mjs '<terms literal at final55-analysis.sh:57>' wave55-open wave55-final > prediction-cells.txt 2>&1",
+   "inputsNeeded": "tools/titan/runs/{wave55-open,wave55-final}",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: cmp identical (output at /private/tmp/claude-501/s/101664060237/scratchpad/map/snapshot-cells/pc55.txt)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-gate/final/prediction-cells.txt (and wave53-gate/{final,probe}, wave54-gate/stage2, wave55-gate/stage1/wave55-pre, stage2/wave55-probe prediction-cells.txt)",
+   "producedByCommand": "node tools/titan/results/wave52-gate/cells.mjs \"$(cat wave54-gate/stage2/prediction-terms.txt)\" wave54-open wave54-final (final54-analysis.sh:46); stage/probe variants INFERRED to be the same call with other run pairs",
+   "inputsNeeded": "wave54-open (not local), wave53-*, wave55-pre / wave55-probe (not local)",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "no: run dirs absent (cells.mjs crashed with a TypeError on wave54-open)"
+  }
+ ],
+ "callersAndPointers": [
+  "tools/titan/results/wave54-gate/final54-analysis.sh:46 (executes wave52-gate/cells.mjs)",
+  "tools/titan/results/wave55-gate/final55-analysis.sh:57 (executes wave52-gate/cells.mjs)",
+  "tools/titan/results/wave55-gate/final55-analysis.gen.py:50,111 (generates the line above)",
+  "tools/titan/results/wave54-S1/pred-cells-check.py:2,10 (subprocess wave52-gate/cells.mjs)",
+  "tools/titan/results/wave53-plan/s1-workflow.js:36 and wave54-plan/s1-workflow.js:36 (agent prompt text naming wave52-gate/cells.mjs)",
+  "tools/titan/results/wave54-plan/plan-build.py:8-9,17 (usage of wave54-plan/snapshot-cells.mjs; reads cells-wave53-final.json); :942-953 corpusSnapshotSource names wave52-gate/make-corpus.mjs (stale: make-snapshot54 was what ran)",
+  "tools/titan/results/wave55-plan/plan-build.py:8-9,51 (snapshot-cells usage), :1433-1440 (corpusSnapshotSource names wave55-gate/make-snapshot55.mjs; written into wave55-plan/expectations.json)",
+  "tools/titan/results/wave55-plan/plan-prose.py:10,17,50,83-84,452 (reads cells-wave54-final.json, names snapshot-cells.mjs)",
+  "tools/titan/results/wave55-plan/plan-prose.selfcheck.sh:4,17,36,78,85",
+  "tools/titan/results/wave55-plan/readers-selfcheck.sh:5,37,59-60 (copies and runs snapshot-cells.mjs; byte-compare proof)",
+  "tools/titan/results/wave55-gate/readers-calibration.sh:157 (reads cells-wave54-final.json)",
+  "tools/titan/results/wave55-gate/toolkit-proofs.sh:15-16,27,181-213 (section D proofs of make-snapshot55)",
+  "tools/titan/results/wave55-plan/plan-skeptic-round-2.process-holes.repro.sh:178-179",
+  "lane readers of the JSON dump output (not the script): wave55-hyphen-ios-linebox/census.py:13,88; wave55-positioned-parent-slot/census/summarize.py:11; wave55-counter-suffix-rows/census-l5.py:39; wave54-label-chrome/census.mjs:8,41; wave54-hyphenate-character/carrier-cells.py:3; wave55-plan/plan-skeptic-round-2.generator-truth.d/scripts/{l1.py:3,l2.py:30,r6-synth.py:2}",
+  "readers of the TSV output (untracked): wave56-plan/mine-w55-leftovers.{rtl-oof-census.py:11,rtl-band-census.py:15,b4-bail-census.py:14}, wave56-plan/mine-item0-transforms-staticpos.rtl-census.mjs:15",
+  "wave54-oof-layout/plan-hunk/*.py and wave54-oof-layout/skeptic/plan-hunk-dry/*.py, wave54-plan/skeptic-r1/regen/**/plan-build.py, wave54-plan/fix-r2/patch-plan-{build,md}.py:102-203 (frozen copies citing snapshot-cells / make-corpus / cells.mjs)",
+  "docs/BACKLOG.md:4376-4377 (CodeQL lesson cites wave52-gate/cells.mjs and wave50-S6/cells.mjs), docs/BACKLOG.md:4449 ('cells.mjs <regex> <run>' recipe; also stale, since it is no longer a regex)",
+  "docs/BACKLOG.md:36,54,271 and docs/STATUS.md:2693,2875,2902 cite corpus-v6-20/21.json (outputs; unaffected by a move)",
+  ".claude/skills/wave/SKILL.md:375-383 (Phase 6 step 2 says 'Write corpus-v6-<n>.json (same shape as the previous)' and names no generator; it should point at the shared tool)",
+  "tools/titan/README.md:53,177-185 (snapshot shape / reproduce line; names no generator)",
+  ".github/workflows/ci.yml:101 and .github/PULL_REQUEST_TEMPLATE.md:24 run `node --test tools/titan/*.test.mjs`, so a new tools/titan/<tool>.test.mjs is picked up by CI automatically",
+  "tools/titan/score-gate.test.mjs:20 (tests loadRun/diffRuns on synthetic run dirs: the pattern to copy)",
+  "many lane _note.md / skeptic.md files under results/wave53-*..wave55-* cite cells.mjs read-outs in prose (historical, no shim needed)"
+ ],
+ "proposedSharedForm": {
+  "path": "tools/titan/cells.mjs (read-outs) + tools/titan/corpus-snapshot.mjs (snapshot generator) + tools/titan/lib/cell-rows.mjs (shared iterator, totals and formatters; imports loadRun/resolveRunDir from ../score-gate.mjs, which stays unchanged as scorer of record)",
+  "cli": "node tools/titan/cells.mjs lookup '<terms>' <run> [<run>...]   (stdout byte-identical to wave52-gate/cells.mjs; exit 2 with a message on an unknown run instead of a TypeError; exit 2 on empty terms)\nnode tools/titan/cells.mjs dump <run> --json <out>   (byte-identical to snapshot-cells cells-<run>.json)\nnode tools/titan/cells.mjs dump <run> --tsv <out.tsv> [--summary <out.txt>]   (byte-identical to wave56-plan/cells.mjs; the summary header must keep naming the same source string)\nnode tools/titan/corpus-snapshot.mjs --args tools/titan/results/wave<NN>-gate/snapshot.args.json <score.movers0005.json> <note.txt> <out.json>\n   or with every field on the command line: --prev --snapshot --run --base --exp --gate --date --dev-sha --against (all REQUIRED, no wave defaults; paths resolved against the repo root derived from the script location, not cwd). Optional --calib <score.json> for instrumentOnly lists. Exit 0 wrote; exit 2 usage / ORDER / NOT THE 0.005 RECORD / NO CELL REVIEW / NO INSTALLED BUILD / missing required option; nothing written on refusal.",
+  "librarySplit": "lib/cell-rows.mjs: rowsOf(run) -> [{sec,key,test,platform,ssim,pass}], totals(rows), matchTerms(terms) (the plain-substring matcher, CodeQL-safe), and fmtLookup/fmtJsonMap/fmtTsv/fmtSummary. corpus-snapshot.mjs exports buildSnapshot({prev, score, exp, review, buildHashes, note, args}) as a PURE function (no fs) plus parseBuildHashes(text, run) and a thin CLI main(). That lets tests call it on fixtures without the filesystem.",
+  "perWaveDataFile": "tools/titan/results/wave<NN>-gate/snapshot.args.json = {prev, snapshot, run, base, exp, gate, date, devSha, against}, committed with the wave. Backfill files for wave54 and wave55 so the golden tests can read them. The prose note stays a committed text file (wave<NN>-gate/corpus-v6-<n>.note.md, as wave 52 did), not only inside the JSON.",
+  "testsToWrite": [
+   "tools/titan/cells.test.mjs: synthetic run dirs in os.tmpdir() (as in score-gate.test.mjs) -> lookup output exact bytes (padEnd 78/9, ' → ', '—' for unscored, 'css/' stripped); term matcher (AND within an alternative, OR across '|', case-insensitive, regex metacharacters taken literally); dump --json and --tsv/--summary exact bytes and totals; excluded/non-number ssim cells never appear; unknown run -> exit 2 (not a crash)",
+   "tools/titan/corpus-snapshot.test.mjs (CI-safe, every input tracked): buildSnapshot on the wave-55 inputs + backfilled args == corpus-v6-21.json byte-for-byte; on the wave-54 inputs == corpus-v6-20.json byte-for-byte; the same output compared against corpus-v6-19.json totals must differ (the D2 'can fail' check)",
+   "port toolkit-proofs.sh section D refusals into node tests: --movers 0 record (wave54-gate/score-final.json) -> NOT THE 0.005 RECORD; mismatched base/run -> ORDER; gate dir without final/cell-review.json -> NO CELL REVIEW; build-hashes without a '<run> ' block -> NO INSTALLED BUILD; no output file on any refusal; an A/B arm block whose body names the run is not counted (2 builds vs 3 under the includes() mutation)",
+   "parseBuildHashes unit test incl. first-block '== ' handling and MISMATCH lines",
+   "missing required option (e.g. no --date) -> exit 2 (guards the today-default nondeterminism)",
+   "LOCAL-ONLY golden script (skips with a notice when tools/titan/runs/<id> is absent, never in CI): dump wave54-final --json == wave55-plan/cells-wave54-final.json; lookup <final55-analysis.sh:57 terms> wave55-open wave55-final == wave55-gate/final/prediction-cells.txt; dump wave55-final --tsv/--summary == wave56-plan files (only once those are committed)",
+   "optional legacy profile test: if a --shape v6.18 mode is kept, make-corpus inputs (score-ship.json, score-calib.json, cell-review.json, corpus-v6-18.note.md, corpus-v6-17.json, wave52 build-hashes) == corpus-v6-18.json byte-for-byte"
+  ]
+ },
+ "risks": [
+  "Moving or deleting the per-wave copies breaks executable callers: final54-analysis.sh:46, final55-analysis.sh:57, final55-analysis.gen.py:111, wave54-S1/pred-cells-check.py:10, readers-selfcheck.sh:37,59, toolkit-proofs.sh:182-209, plan-build.py usage lines. Recommendation: promote by COPY and leave the wave copies in place as frozen records. No shim is needed if nothing is moved.",
+  "Byte-identity is fragile in formatting details: lookup padEnd(78)/padEnd(9) and the ' → ' separator; JSON dump uses indent 0 with keys stripped of 'css/'; TSV keeps 'css/' and uses ssim.toFixed(4) while the JSON uses the raw number (identical today, since 0 of 4096 wave54-final ssims have >4 decimals, but they would diverge if the injector ever writes more digits); snapshot uses indent 2 + '\\n'. Insertion order of JSON keys must be kept.",
+  "--date defaults to today in make-snapshot55.mjs:40, and DEV_SHA/--against default to wave-55 values (73, 41). A promoted tool that keeps defaults would silently stamp wrong provenance. Make them required.",
+  "Cwd-relative paths (make-snapshot54/55 R='tools/titan/results') mean the tool only works from the repo root; the proofs rely on that. Changing resolution must not alter the strings embedded in the output (scorer/reproduce fields embed the paths exactly as passed, e.g. watchlist = dirname(--exp)+'/watchlist.txt'). So the golden tests must pass the same relative spellings.",
+  "build-hashes.txt parsing depends on exact column spacing ('android  serial', 'ios      udid'); a change to installed-build-hash.sh output format would silently drop fields (they become undefined and are omitted from the JSON).",
+  "cell-review.json schema changed between wave 52 (.cells[].final) and wave 54+ (.gained{}.label/.what). The v6.18 shape (make-corpus) and the v6.20+ shape are different documents; one tool reproducing both needs a profile switch. Simpler: freeze make-corpus.",
+  "corpus-v6-19.json has no committed generator (make-snapshot54.mjs:2-3 mentions a wave-53 twin; not found). Not reproducible today; INFERRED that a v6.20-profile run on wave53 inputs might match, not tried.",
+  "The wave56-plan folder (cells.mjs and its TSV/summary golden) is UNTRACKED and owned by the campaign session; a test against it cannot land until those files are committed.",
+  "Golden checks for the cell dumps need gitignored run dirs. Only wave54-final, wave55-open, wave55-final, wave56-open (and wave35-webmap) exist locally, so cells-wave53-*.json, cells-wave54-open.json and the wave53/54/stage prediction-cells.txt cannot be re-verified. CI has no run dirs at all, so those tests must be local-only.",
+  "wave52-gate/cells.mjs crashes (node:path TypeError, exit 1) on an unknown run and prints nothing, exit 0, with no args. Callers redirect 2>&1 into the record, so a fixed tool with clean exit-2 messages changes failure-path bytes (success-path bytes unchanged).",
+  "Stale doc pointers: BACKLOG.md:4449 describes cells.mjs as taking a '<regex>' (it has taken plain terms since the CodeQL fix); wave54-plan/plan-build.py:942-953 and wave54-plan/expectations.json name make-corpus.mjs as the corpusSnapshotSource reader although make-snapshot54 wrote v6-20 (INFERRED from the make-snapshot54 header + byte reproduction).",
+  "CodeQL: any new matcher must stay substring-based (BACKLOG.md:4370-4377 js/regex-injection lesson)."
+ ],
+ "effort": "M: the engines are small (28-107 lines each) and already share loadRun, and every snapshot golden (v6-18/20/21) reproduces from tracked files so it can run in CI. The work is in pinning exact output bytes across three formats, making all provenance fields required, backfilling per-wave args/note files, and porting the toolkit-proofs D refusals into node tests.",
+ "dependencies": [
+  "tools/titan/score-gate.mjs (resolveRunDir, loadRun, isScored/isPass; identical in both trees at 919db670)",
+  "node:fs, node:path, node:url only (no npm deps)",
+  "score-gate.mjs --json record shape (prev, cur, totals, sections, gained/lost/movers/newlyMeasured/unmeasuredNow with sec/test/platform/prev/cur/delta)",
+  "installed-build-hash.sh output format (build-hashes.txt)",
+  "cell-review.json schema produced by review-sheets.mjs plus readers (closing-gate-toolkit family)",
+  "expectations.json probeDecisions.reverted schema (plan-build.py family)"
+ ],
+ "existingProofsAndTests": [
+  "tools/titan/results/wave55-gate/toolkit-proofs.sh section D (lines 181-213) + recorded output toolkit-proofs.txt:140-150: make-snapshot55 reproduces corpus-v6-20 byte-for-byte on wave-54 inputs (D1a/D1b), can-fail check vs v6-19 (D2), four refusals (D3a-d), no output file on refusal (D3e), label-filter mutation (D4). All passed as recorded.",
+  "tools/titan/results/wave55-plan/readers-selfcheck.sh:37,59-60 + readers-selfcheck.txt: snapshot-cells.mjs run in a throwaway worktree reproduces cells-wave54-final.json byte-for-byte",
+  "tools/titan/score-gate.test.mjs (CI via ci.yml:101): loadRun/diffRuns/isScored/isPass/watchCells on synthetic run dirs. No test exists for any file in this family.",
+  "My own read-only re-runs this session (outputs in /private/tmp/claude-501/s/101664060237/scratchpad/map/snapshot-cells/): corpus-v6-18 (make-corpus + score-ship.json), corpus-v6-20 (make-snapshot54 AND make-snapshot55), corpus-v6-21 (make-snapshot55 --date 2026-10-13), cells-wave54-final.json, cells.wave55-final.tsv + summary, wave55-gate/final/prediction-cells.txt: all cmp byte-identical"
+ ],
+ "openQuestions": [
+  "Should the shared generator keep a v6.18 'legacy' profile (make-corpus: calibration instrumentOnly lists, WHY table, renderGained/faithfulGains), or freeze make-corpus as a record and support only the v6.20+ shape? Wave 52 was the only calibration wave; a --calib option could fold instrumentOnly lists into the v6.20 shape, but that changes the shape for future waves.",
+  "Where should the wave prose note live? Wave 52 committed corpus-v6-18.note.md; waves 54/55 kept the note only inside the JSON. Should a committed note file be required going forward?",
+  "Who commits wave56-plan/cells.mjs and its TSV/summary (campaign session), so they can serve as a tracked golden?",
+  "Was corpus-v6-19 produced by a script recoverable from workflow journals (per the scratchpad-purge memory)? If found, it would add a fourth snapshot golden.",
+  "Should 'lookup' and 'dump' share one script (subcommands) or stay two files (cells.mjs / snapshot-cells.mjs) to keep the names that existing docs and prompts use?"
+ ]
+}

@@ -1,0 +1,19 @@
+Q1 A: probe-readout exit 3 not a verdict (the round-3 table) → # tests 40 / # fail 2 KILLED [32 - round 4 A (unit): countedExit is each reader's DOCUMENTED exits — ev; 33 - round 4 A C: probe-readout exit 3 is its verdict (FAILS / HOLDS by t] restored=True
+Q2 C: countedExit dropped for adjudicate / control (verify3 C, reviewer) → # tests 40 / # fail 1 KILLED [33 - round 4 A C: probe-readout exit 3 is its verdict (FAILS / HOLDS by t] restored=True
+Q3 C: non-gating step unjudged only on rc 2 (verify3 C, reviewer) → # tests 40 / # fail 1 KILLED [33 - round 4 A C: probe-readout exit 3 is its verdict (FAILS / HOLDS by t] restored=True
+Q4 D: existing ancestor real-pathed only when a link (verify3 D, reviewer) → # tests 40 / # fail 1 KILLED [36 - round 4 D: an out dir that exists BELOW a link into a run is refused] restored=True
+Q5 minor 1: a sheet exit 1 is a verdict → # tests 40 / # fail 1 KILLED [32 - round 4 A (unit): countedExit is each reader's DOCUMENTED exits — ev] restored=True
+Q6 minor 1: ab-diff / cells exit 1 a verdict → # tests 40 / # fail 1 KILLED [32 - round 4 A (unit): countedExit is each reader's DOCUMENTED exits — ev] restored=True
+Q7 a default for unknown steps → # tests 40 / # fail 1 KILLED [32 - round 4 A (unit): countedExit is each reader's DOCUMENTED exits — ev] restored=True
+Q8 S1: given records never compared → # tests 40 / # fail 1 KILLED [34 - round 4 S1: a --score / --geo record (or the band record beside --sc] restored=True
+Q9 S1: the band record beside --score not compared → # tests 40 / # fail 1 KILLED [34 - round 4 S1: a --score / --geo record (or the band record beside --sc] restored=True
+Q10 S1: the pre / base half not compared → # tests 40 / # fail 1 KILLED [34 - round 4 S1: a --score / --geo record (or the band record beside --sc] restored=True
+Q11 S1: the record run compared as typed → # tests 40 / # fail 1 KILLED [35 - round 4 S4: a current or previous run named by PATH is judged exactl] restored=True
+Q12 S4: geometry gets the run as typed → # tests 40 / # fail 3 KILLED [10 - fill / render / steps: an unknown placeholder or a missing value is ; 22 - skeptic (CI): every DEFAULT command renders its pinned argv, record ; 35 - round 4 S4: a current or previous run named by PATH is judged exactl] restored=True
+Q13 S4: adjudicate --base as typed → # tests 40 / # fail 3 KILLED [10 - fill / render / steps: an unknown placeholder or a missing value is ; 22 - skeptic (CI): every DEFAULT command renders its pinned argv, record ; 35 - round 4 S4: a current or previous run named by PATH is judged exactl] restored=True
+Q14 S4: probe-readout --base as typed → # tests 40 / # fail 2 KILLED [22 - skeptic (CI): every DEFAULT command renders its pinned argv, record ; 35 - round 4 S4: a current or previous run named by PATH is judged exactl] restored=True
+Q15 S4: argOf always the id → # tests 40 / # fail 1 KILLED [35 - round 4 S4: a current or previous run named by PATH is judged exactl] restored=True
+Q16 S4: argOf always the dir → # tests 40 / # fail 1 KILLED [35 - round 4 S4: a current or previous run named by PATH is judged exactl] restored=True
+Q17 S4: canonical id from the typed name → # tests 40 / # fail 1 KILLED [35 - round 4 S4: a current or previous run named by PATH is judged exactl] restored=True
+Q18 B: the EPIPE handler removed → # tests 40 / # fail 1 KILLED [15 - a reader that closes stdout early (| true) is one REFUSED line and e] restored=True
+mirror /var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/readout-r4-mut-kz669sbv

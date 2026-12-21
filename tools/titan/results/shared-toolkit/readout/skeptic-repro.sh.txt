@@ -1,0 +1,43 @@
+W=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit
+S=/private/tmp/claude-501/s/101664060237/scratchpad
+RO="node $W/tools/titan/readout.mjs"
+unset TITAN_RUNS_ROOT TITAN_TREE_ROOT
+rm -rf $S/world; node $S/mkworld.mjs $S/world $W/tools/titan/gate-common.mjs; WD=$S/world
+A="--data $WD/readout97.json --exp $WD/plan97/expectations.json --runs-root $WD/runs --tree-root $WD/tree"
+echo "== S1"; X=$(mktemp -d); cd $X
+$RO final $A --geo $WD/geo97.json > r1.txt 2>&1; echo "run 1 exit $?"
+cp $WD/runs/synth-final/sections/css-sx/manifest.json $S/man.bak
+printf '{"wpt": {"results": {' > $WD/runs/synth-final/sections/css-sx/manifest.json
+$RO final $A --geo $WD/geo97.json > r2.txt 2> e2.txt; echo "run 2 exit $?"; grep -E '^rc=|^adjudicate exit|^FINAL' r2.txt
+cp $S/man.bak $WD/runs/synth-final/sections/css-sx/manifest.json
+echo "== S2"; X=$(mktemp -d); cd $X
+$RO final --data $WD/readout97.json --exp $WD/plan97/expectations.json --runs-root $WD/runs --tree-root $WD/no-such-tree --geo $WD/geo97.json > o.txt 2>&1; echo "exit $?"; grep -E '^red-square|^REFUSED|^FINAL' o.txt | cut -c1-150
+echo "== S5"; X=$(mktemp -d); cd $X; jq '.open.band="0.005x"' $WD/readout97.json > d.json; $RO open --data d.json --exp $WD/plan97/expectations.json --runs-root $WD/runs --tree-root $WD/tree > o.txt 2>&1; echo "exit $?"; grep -E 'movers 0.005x|worst|REFUSED' o.txt
+echo "== S6"; X=$(mktemp -d); O=$(mktemp -d); cd $X; $RO final $A --geo $WD/geo97.json --out $O/records > /dev/null 2>&1; echo "exit $?"; find . -type f | sort
+echo "== S7a"; X=$(mktemp -d); cd $X; $RO final $A --geo $WD/geo97.json > /dev/null 2>&1
+mkdir in; cp g97/score-final.json in/score.json; rm -rf g97; mkdir -p g97/final; ln in/score.json g97/final/probe-readout.txt
+shasum -a 256 in/score.json | cut -c1-12; $RO final $A --geo $WD/geo97.json --score in/score.json > o.txt 2>&1; echo "exit $?"; shasum -a 256 in/score.json | cut -c1-12
+echo "== S7d"; X=$(mktemp -d); cd $X; cp -R $WD/runs runs
+$RO final --data $WD/readout97.json --exp $WD/plan97/expectations.json --runs-root $X/runs --tree-root $WD/tree --geo $WD/geo97.json --out $X/runs/synth-final/sections/css-sx > o.txt 2>&1; echo "exit $?"; tail -1 o.txt | cut -c1-120
+echo "== S8"; X=$(mktemp -d); cd $X
+for t in tools/titan/results/wave55-gate/adjudicate.mjs ./tools/titan/results/wave55-gate/adjudicate.mjs tools/titan/../titan/results/wave55-gate/adjudicate.mjs tools//titan/results/x.mjs tools/titan/Results/x.mjs tools/titan/./red-square-census.mjs ../../bin/echo; do
+  jq --arg t "$t" '.tools={final:{adjudicate:{run:"node",tool:$t,args:["{score}","--geometry","{geo}"],stdout:"{out}/adjudicate-final.txt",merge:true}}}' $WD/readout97.json > d.json
+  echo "$t $($RO final --data d.json --exp $WD/plan97/expectations.json --runs-root $WD/runs --tree-root $WD/tree --geo $WD/geo97.json --print | grep '^adjudicate' | grep -c 'run refused')"
+done
+echo "== S9"; X=$(mktemp -d); cd $X; mkdir p; jq '.lanes=5' $WD/plan97/expectations.json > p/expectations.json; cp $WD/plan97/watchlist.txt p/
+$RO final --data $WD/readout97.json --exp p/expectations.json --runs-root $WD/runs --tree-root $WD/tree --geo $WD/geo97.json > o.txt 2>&1; echo "exit $?"; grep -E 'prediction rows|^FINAL|REFUSED' o.txt | cut -c1-100
+echo "== S11"; X=$(mktemp -d); cd $X; mkdir p; cp $WD/plan97/expectations.json p/; mkdir p/watchlist.txt
+$RO final --data $WD/readout97.json --exp p/expectations.json --runs-root $WD/runs --tree-root $WD/tree --geo $WD/geo97.json > o.txt 2> e.txt; echo "exit $? stderr lines $(wc -l < e.txt) stack lines $(grep -c '^    at ' e.txt)"
+X=$(mktemp -d); cd $X; mkdir -p g97/score-final.json
+$RO final $A --geo $WD/geo97.json > o.txt 2> e.txt; echo "exit $? stack lines $(grep -c '^    at ' e.txt) files written: $(find . -type f ! -name o.txt ! -name e.txt | wc -l)"
+echo "== S12"; X=$(mktemp -d); cd $X
+jq '.tools={final:{predictionCells:{run:"node",tool:"tools/titan/cells.mjs",args:["lookup","{terms}","{pre}","{cur}","--no-such-flag"],stdout:"{out}/prediction-cells.txt",merge:true}}}' $WD/readout97.json > d.json
+$RO final --data d.json --exp $WD/plan97/expectations.json --runs-root $WD/runs --tree-root $WD/tree --geo $WD/geo97.json > o.txt 2>&1; echo "exit $?"; grep -E '^rows|prediction cells|^FINAL' o.txt | cut -c1-60
+echo "== S13"; X=$(mktemp -d); cd $X
+jq --arg r "$WD/runs" '.open.prev=($r+"/synth-prev") | .open.cur=($r+"/synth-open")' $WD/readout97.json > d.json
+$RO open --data d.json --exp $WD/plan97/expectations.json --tree-root $WD/tree > o.txt 2>&1; echo "exit $?"; find g97 -name '*watchlist-check*'
+jq --arg r "$WD/runs" '.final.pre=($r+"/synth-open")' $WD/readout97.json > d2.json
+$RO final --data d2.json --exp $WD/plan97/expectations.json --runs-root $WD/runs --tree-root $WD/tree --geo $WD/geo97.json > o.txt 2>&1; echo "exit $?"; tail -1 o.txt | cut -c1-60
+echo "== S10-like (pre contradicts base)"; X=$(mktemp -d); cd $X
+jq '.final.pre="synth-prev"' $WD/readout97.json > d3.json
+$RO final --data d3.json --exp $WD/plan97/expectations.json --runs-root $WD/runs --tree-root $WD/tree --geo $WD/geo97.json > o.txt 2>e.txt; echo "exit $?"; grep -A2 '^adjudicate exit' o.txt; cat e.txt | tail -1

@@ -1,0 +1,154 @@
+{
+ "key": "ownership-and-hazards",
+ "lens": "File ownership, inter-lane dependencies and concurrency. NEW = /Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit, CAMP = /Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf, R = tools/titan/results. Everything below was checked in the trees; reproductions wrote only under /private/tmp/claude-501/s/101664060237/scratchpad/lens-3B8FGY. Note: tools/titan/gate-common.mjs and gate-common.test.mjs appeared in NEW during this review, so section 4 was checked against the real file.",
+ "blocking": [
+  {
+   "issue": "TITAN_RUNS_ROOT alone cannot reproduce records from NEW. NEW has no tools/titan/runs and no tools/wpt/refs (both gitignored), and several inputs are resolved against a repo root, not a runs root: the frozen geometry probes the shared gate must spawn, the residual read, review-sheets, and red-square-census. The failure is silent: tools print MISSING or zero counts and exit 0.",
+   "evidence": "R/wave53-plan/geometry_common.py:13-27 and R/wave55-plan/residual-read.py:41,50 build both paths from their own file location; R/wave55-plan/geometry-gate.py:168 spawns each expectations cmd with cwd=ROOT; 13 distinct cmds name frozen scripts in wave53/54/55-plan. Run from NEW with TITAN_RUNS_ROOT set: lists-bakes.geometry.py prints MISSING for ref and all three captures, rc 0; residual-read.py prints MISSING for every cell. tools/titan/red-square-census.mjs:110 resolves manifest ref paths against REPO_ROOT and its CLI (:141-157) has no override: run from NEW on CAMP's wave55-final it exits 0 with 'PASSING red 0 ... FAILING red 0'; the record R/wave55-gate/final/red-square-census.txt says 150 / 58. R/wave52-gate/review-sheets.mjs:22,34 and R/wave55-plan/plan-build.py:125-128 (FileNotFoundError from NEW) do the same. A symlink is not a fix: in a scratch repo with the same two .gitignore lines, symlinks at tools/titan/runs and tools/wpt show as untracked (the patterns at .gitignore:80,86 are directory-only).",
+   "contractEdit": "Section 2 Parameters, add: 'Tree root: a tool that reads tools/wpt/refs, resolves a manifest browserRef.path, or spawns a frozen per-wave script takes --tree-root <dir> / env TITAN_TREE_ROOT (default REPO_ROOT). Refs and manifest paths resolve against it; frozen probes are spawned with cwd = tree root. This worktree has neither tools/wpt nor tools/titan/runs: local goldens run with TITAN_RUNS_ROOT=<campaign>/tools/titan/runs TITAN_TREE_ROOT=<campaign>. Never create a tools/titan/runs or tools/wpt symlink here. red-square-census.mjs is not edited: call censusRun(runDir, { repoRoot }) as a library, never its CLI.' Section 2 Tests, local-run golden: add 'and the tree root from TITAN_TREE_ROOT'. Section 4, add: resolveTreeRoot({ treeRoot, env }) -> absolute dir; treeRootFromArgs(argv); localTreeOrSkip(t) -> dir or t.skip.",
+   "lanes": "geometry, readout, review-census, lanekit, plan-build"
+  },
+  {
+   "issue": "Nothing forbids running a frozen per-wave original in place to get a baseline, and the done definition (golden proof) invites it. Many of them write beside themselves or into their wave folder by default, which rewrites tracked history in NEW or writes into CAMP. Lanes also cannot undo it, since checkout and restore are forbidden.",
+   "evidence": "R/wave55-plan/plan-build.py:73-74 (OUT defaults to HERE) with :1822,:1872 rewrites expectations.json and watchlist.txt; R/wave55-gate/installed-build-hash.sh:28,59 appends to the tracked build-hashes.txt and calls adb and simctl (:47,:50); R/wave55-gate/ab-arms55.selftest.sh:29 rewrites its tracked .out.txt with a new timestamp; R/wave55-gate/final55-analysis.sh:15 defaults OUT to wave55-gate/final; R/wave55-plan/snapshot-cells.mjs:31-32 and CAMP R/wave56-plan/cells.mjs:49-50 write beside themselves; R/wave52-gate/tripwires.mjs:35 writes frame-ink-census.final.json beside itself; R/wave55-plan/land-units.sh:318 (--emit-manifest) writes beside itself; R/wave55-plan/land-units.selftest.sh:51-52 runs git worktree add / remove on the enclosing repo; R/wave55-plan/plan-prose.py:416 rewrites PLAN.md.",
+   "contractEdit": "Section 1, add a bullet: 'Never run a frozen per-wave original in place, in either tree. These write beside themselves or into their wave folder by default: plan-build.py (without --out), plan-prose.py --fill, snapshot-cells.mjs, wave56-plan/cells.mjs, installed-build-hash.sh, ab-arms5x.selftest.sh, land-units.sh --emit-manifest, land-units.selftest.sh (git worktree add on the enclosing repo), final5x-analysis.sh (default OUT), wave52-gate/tripwires.mjs, *.geometry.py --fakes, readers-calibration.sh, toolkit-proofs.sh, fix-r6.zones.py --write. For a baseline, copy the script and what it reads beside itself into a mktemp -d dir, or pass an explicit out path under $TMPDIR, and run Python with -B. If a tracked file under wave5*-*/ changed anyway, put it back with git show HEAD:<path> > <path> and say so in the note.'",
+   "lanes": "all; most exposed: plan-build, build-hash, ab, land-units, cells-snapshot, review-census, readout"
+  },
+  {
+   "issue": "The two self-tests the contract tells lanes to port both act on, or assert on, the enclosing shared repo. Ported as they are, they break the section 1 git rule and fail under twelve concurrent lanes, because other lanes and the campaign session change what they snapshot. Their relative paths also break when the files move two levels up.",
+   "evidence": "land-units.selftest.sh:34,51-52 git worktree add / remove on $SHARED; :48-49,:91,:483-484 (Z1) compare git status --short --untracked-files=all of the shared tree before and after, which every other lane's new file changes; :485 (Z2) reads the repo's worktree list; :324 copies gitignored-era files from $SHARED. ab-arms55.selftest.sh:37,243 (T7) hashes for-each-ref + worktree list + stash list of the enclosing repo (refs and stash are shared by all three worktrees, including CAMP's session); :38,245 compare a listing of the real /tmp/titan-device-pool; :29 tees its transcript beside itself; :25 SH and ab-arms55.sh:71 AB_ROOT are HERE/../../../.., which from tools/titan/ is .../Style-Converter/.claude.",
+   "contractEdit": "Section 2 Tests, add: 'A ported self-test (a) builds every repository with git init or git clone --shared inside its own mktemp -d; never git worktree add / remove, a branch or a stash on the enclosing repo; (b) makes no assertion on the enclosing repo (status, for-each-ref, worktree list, stash list) or on /tmp/titan-device-pool; (c) writes nothing beside itself: the transcript goes to stdout and the .test.mjs driver holds it; (d) takes its root from an explicit argument, never from HERE/../../../..; the .test.mjs driver asserts that root is outside REPO_ROOT.' Section 1, git-work bullet: after 'mktemp -d under $TMPDIR' add '(git init, or git clone --shared of this repo's object store; never a worktree of it)'.",
+   "lanes": "land-units, ab"
+  },
+  {
+   "issue": "land-units' busy guard collides with the ab self-test whenever both test files run at once, which node --test does by default (CI and the orchestrator's sweep). The guard lists matching processes host-wide and counts one whose cwd it cannot read as busy; the landing then refuses with exit 2. The ab self-test starts many short-lived processes named gate-driver.sh. Separately, the guard's pattern does not match the shared runner's new name, so a landing would not see a running arm.",
+   "evidence": "R/wave55-plan/land-units.sh:388-393: pgrep -f 'gate-driver\\.sh|section-runner\\.sh|test-all\\.sh|provision-devices\\.sh|ab-arms5[0-9]\\.sh', then lsof for the cwd, and '-z \"$cwd\"' is busy; :619 dies with exit 2 in landing mode; :394 prints a busy / note line in --check (changes golden output). ab-arms55.selftest.sh:46-61 stubs gate-driver.sh; ab-arms55.sh:211 runs it with --plan (exits at once) for every arm of every dry run and refusal. Reproduction in scratch with the same pgrep + lsof lines against a stub living 0.15 s: 77 of 532 listed pids came back with an empty cwd. .github/workflows/ci.yml:101 runs all tools/titan/*.test.mjs in one node --test. Contract section 3 names the runner ab-arms.sh; 'ab-arms5[0-9]\\.sh' does not match it.",
+   "contractEdit": "Section 3, land-units row, add: 'the busy pattern becomes gate-driver\\.sh|section-runner\\.sh|test-all\\.sh|provision-devices\\.sh|ab-arms([0-9]+)?\\.sh (the shared runner is ab-arms.sh). land-units.selftest.sh runs the engine with a pgrep shim first on PATH that lists only the pids the self-test planted, because the guard treats an unreadable cwd as busy and ab-arms.selftest.sh starts short-lived gate-driver.sh stubs at the same time. Goldens of --check output drop the host lines (\"  note    pid\", \"  busy\", \"  host\") by a named projection.'",
+   "lanes": "land-units, ab"
+  },
+  {
+   "issue": "The interface between ab-arms.sh (ab lane) and build-hash.sh (build-hash lane) is not pinned, and both are stage 1. The ab self-test stubs the hasher, so no test catches a mismatch; the first real arm on devices would. The same two tools touch host-global device state that belongs to the campaign session, and section 1's throwaway-repo rule does not cover that.",
+   "evidence": "ab-arms55.sh:76 HASHER path, :257 calls it with one positional label and reads stdout, :286 needs a '== <run> ' line, :148-163 parse '== <against> corpus launch', '— HEAD <sha>', '+ uncommitted', MISMATCH, '=MISSING' out of build-hashes.txt; R/wave55-gate/make-snapshot55.mjs:61-65 parses the same blocks (cells-snapshot lane). installed-build-hash.sh:28 writes beside itself, which in tools/titan/ would be tools/titan/build-hashes.txt; with section 2's 'no implicit default' the build-hash lane will likely require --out, which ab-arms.sh does not pass. installed-build-hash.sh:32,47 runs the real adb, :50 xcrun simctl, :34-35 read the hard-coded /tmp/titan-device-pool. ab-arms55.sh:72,251 rm -f $POOL/provisioned-* with the real pool as default. ab-arms55.sh:76-77,113,223 take the driver, own-processes.sh, hasher and ab-diff from AB_ROOT; after the move a lane could point them beside the script, and the self-test would then start the real tools/titan/gate-driver.sh.",
+   "contractEdit": "Section 3, add 'Interfaces between stage-1 lanes': 'build-hash.sh <label> [--out <file>] prints its block on stdout always and appends it to --out only when given (no default beside itself). The block text is wave 55's, unchanged. Env: TITAN_DEVICE_POOL_DIR (default /tmp/titan-device-pool), ADB, XCRUN. ab-arms.sh takes --wave <NN> and --gate-dir <dir> (no wave default), calls bash \"$AB_ROOT/tools/titan/build-hash.sh\" \"<label>\" with no --out and reads stdout, and finds gate-driver.sh, own-processes.sh, build-hash.sh and ab-diff.mjs under $AB_ROOT/tools/titan/, never beside itself; its self-test stubs all four and fails if a real one is reached.' Section 1, no-devices bullet, add: 'build-hash.sh is run only with ADB and XCRUN pointing at stubs; every run of ab-arms.sh or build-hash.sh sets TITAN_DEVICE_POOL_DIR to a mktemp dir; nothing reads or writes /tmp/titan-device-pool.'",
+   "lanes": "ab, build-hash, cells-snapshot"
+  },
+  {
+   "issue": "The stage split is wrong for readout. Its final mode runs review-sheets, which the review-census lane builds in the same stage 2, so readout cannot finish or prove its wave-55 final golden until a sibling lane is done. Its depends-on list also omits ab-diff and red-square-census.",
+   "evidence": "R/wave55-gate/final55-analysis.sh:53 runs wave52-gate/review-sheets.mjs for gained / lost / movers; :50 runs ab-diff.mjs; :54 runs red-square-census.mjs; :57 cells.mjs; :39,43,46 adjudicate, probe-readout, control-check. Contract section 3: readout and review-census are both stage 2, and readout's list is 'control-check, adjudicate, probe-readout, watchlist-check, cells, geometry gate, score-gate'. review-sheets.mjs itself imports only node built-ins and sharp (:13-20), not cell-rows.",
+   "contractEdit": "Section 3: move the readout row to a new 'Stage 3 (after stage 2)' table with depends on 'control-check, adjudicate, probe-readout, watchlist-check, cells, ab-diff, geometry gate, review-sheets (review-census lane), red-square-census (as a library, with repoRoot), score-gate'. Alternative if three stages are unwanted: move review-sheets.mjs and its test into a stage-1 lane of its own, since it does not need cell-rows.",
+   "lanes": "readout, review-census"
+  },
+  {
+   "issue": "The Python interpreter is not pinned, and section 2 lets a Python-driven test skip when PIL is missing. On this host that is a silent skip: the default python3 only sees PIL through the user site, and the harness tells agents to use -I on files they did not write. A lane can report green with no Python test having run.",
+   "evidence": "python3 on PATH is /usr/bin/python3 3.9.6 (PIL 11.3.0, numpy 2.0.2); with -I it raises ModuleNotFoundError for PIL. /opt/homebrew/bin/python3.12 is 3.12.12 (PIL 12.2.0, numpy 2.4.4) and works with -I. pytest is installed on neither; scipy only on 3.9. R/wave55-plan/expectations.json interpreter is '/opt/homebrew/bin/python3.12 -B'; geometry-gate.py:113-116 refuses (exit 2) a cmd without that prefix; plan-build.py:113-117 records the earlier 'no PIL' incident and embeds the string. No workflow under .github installs Python packages.",
+   "contractEdit": "Section 2 Layout, Python bullet, add: 'The interpreter is $TITAN_PYTHON, else /opt/homebrew/bin/python3.12 when it exists, else python3; always with -B, never -I or -s. Tests are stdlib unittest (pytest is not installed); no scipy. A Python group skips only for a module it imports (the plan engine imports none of PIL / numpy). On this host a skipped Python test is a failure: the lane note states the interpreter, the PIL and numpy versions and how many Python tests RAN. Expectations cmds keep their literal /opt/homebrew/bin/python3.12 -B prefix.'",
+   "lanes": "geometry, plan-build, lanekit"
+  }
+ ],
+ "nonBlocking": [
+  {
+   "issue": "Section 4 no longer matches gate-common.mjs, and one message differs by a word from every per-wave reader, which costs three lanes a deviation when a record holds that refusal line.",
+   "evidence": "tools/titan/gate-common.mjs exports requireRun (:66), positionals (:93), planPathFromArgs (:133), runMain (:139), none of them in section 4; takeFlag (:77) does not mutate argv, while the per-wave opt() splices. gate-common.mjs:81 says '<flag> given without its value'; R/wave55-gate/adjudicate.mjs:65, R/wave55-gate/control-check.mjs:63, R/wave55-plan/probe-readout.mjs:37 and R/wave55-plan/readers-selfcheck.txt:30,42,43 say 'given without a value'. R/wave55-gate/final/ab-drop-L6-U2.refused.txt is exactly 'no run dir for wave55-ab-drop-L6-U2', which requireRun plus runMain would not print.",
+   "contractEdit": "Section 4: replace the listing with the file's real exports and add 'takeFlag / hasFlag do not mutate argv; use positionals(argv, valueFlags) for the rest'. In gate-common.mjs:81 change the text to 'given without a value'. Add: 'requireRun and runMain word NEW refusals; where a committed record holds a refusal line, the tool prints the recorded text.'"
+  },
+  {
+   "issue": "Helpers that three or more lanes will otherwise each re-implement are missing from gate-common. score-gate.mjs and red-square-census.mjs keep the capture-dir table private and neither may be edited.",
+   "evidence": "Cell key: adjudicate.mjs:105, probe-readout.mjs:80, snapshot-cells.mjs:27, wave56-plan/cells.mjs:48. Capture dirs: score-gate.mjs:40 and red-square-census.mjs:87 (both not exported), wave56-gate/control-check.mjs:117, review-sheets.mjs:23. Capture stem / path: probe-readout.mjs:93, wave56-gate/control-check.mjs:204, review-sheets.mjs:33-34. Reverted decisions: wave56-gate/control-check.mjs:95, adjudicate.mjs:140, probe-readout.mjs:101, make-snapshot55.mjs:66. Totals line: adjudicate.mjs:119, score-gate.mjs fmtTot (not exported), snapshot-cells.mjs:33. sharp: wave56-gate/control-check.mjs:66, review-sheets.mjs:20, tripwires.mjs:26, each via createRequire on a path derived from the script's depth.",
+   "contractEdit": "Section 4, add: PLATFORMS = ['web','ios','android']; CAPTURE_DIRS = { web:'screenshots', ios:'ios-screenshots', android:'android-screenshots' }; cellKey({ test, platform }) -> '<test without css/> <platform>'; captureStem(cellOrTest) -> 'wpt__<sec>__<path joined by __>'; capturePath(runDir, cell) -> absolute PNG path; loadPlan(file) -> parsed expectations; revertedDecisions(exp) -> exp.probeDecisions?.reverted ?? []; fmtTotals(t) -> 'web P/M  ios P/M  android P/M'; requireSharp() -> the sharp module resolved from REPO_ROOT; sha256File(file) -> hex."
+  },
+  {
+   "issue": "Map families do not line up with lanes, and several maps propose things the contract forbids or gives to another lane. A builder that follows its map will write a file another lane owns.",
+   "evidence": "map/review-and-census.json proposedSharedForm lists tools/titan/residual-read.py and mutation-check.py (the contract gives the residual engine to geometry). map/lane-script-pattern.json proposes lanekit/pixels.py, paths.py, probe.py, which duplicate map/geometry.json's geomlib primitives.py, captures.py, probe.py; both maps claim grow / core / xor_px. map/plan-build.json proposes tools/titan/snapshot-cells.mjs (the contract gives the dump to cells.mjs). Shims in per-wave folders are proposed by map/ab-arms.json, build-hash-and-readouts.json, review-and-census.json and lane-script-pattern.json; subfolder tests or tools by ab-arms.json (tools/titan/test/), build-hash-and-readouts.json (tools/titan/gate/), snapshot-cells.json (tools/titan/lib/).",
+   "contractEdit": "Top of the contract, add: 'Where a map's proposedSharedForm disagrees with this file (paths, shims, test locations, which lane builds what), this file wins.' Section 3, add: 'build-hash-and-readouts.json feeds two lanes (build-hash, readout). review-census builds no residual-read and no mutation-check. geometry/geomlib owns every path, pixel-primitive, colour-class and Probe module, including the primitives map/lane-script-pattern.json lists (inkarr, moved, xor_shift, zones_equal, grow, core, xor_px); lanekit imports geomlib and adds only runs / wire readers, replay, fakerun, teeth, selfcheck and lanekit.mjs. plan-build builds no snapshot-cells.mjs.'"
+  },
+  {
+   "issue": "Python tools have no shared equivalent of resolveRun, and stage-2 Python lanes have no stated import path to geomlib.",
+   "evidence": "plan-build.py:125-128 and residual-read.py:46-51 each build the run path themselves; section 4 is JavaScript only; section 3 lists plan-build's dependency as 'cells.mjs dump' alone.",
+   "contractEdit": "Section 3, geometry row, add: 'geomlib/paths.py exports resolve_run(id_or_path, runs_root=None, env=os.environ) and tree_root(tree_root=None, env=os.environ) with the same order as gate-common.' plan-build and lanekit rows: add 'geometry/geomlib (paths)' to depends on. Section 2 Layout: 'Python packages are imported with PYTHONPATH=tools/titan/geometry:tools/titan, set by the .test.mjs driver and by each CLI's own bootstrap.'"
+  },
+  {
+   "issue": "Read-only git in a tree shared by twelve agents can still take the index lock, and git status is not in the allowed list although agents run it by habit. The orchestrator's later git add can fail on a lock a lane's status holds.",
+   "evidence": "Contract section 1 allows show, diff, log, grep, cat-file, ls-files. The per-wave tools already avoid the refresh: ab-arms55.sh:94 and installed-build-hash.sh:42 use --no-optional-locks.",
+   "contractEdit": "Section 1, read-only git sentence: add 'status is allowed too; run every git command with GIT_OPTIONAL_LOCKS=0 (or git --no-optional-locks) so none of them refreshes the index.'"
+  },
+  {
+   "issue": "Twelve lanes on this host can stop the campaign session from gating: the gate driver refuses a busy host.",
+   "evidence": "tools/titan/gate-driver.sh:74,153-154 refuse when the 1-minute load is 6 or more. Before any lane started, load was 3.1 on 10 cores with 16 GB. CAMP holds an in-progress wave 56 (untracked wave56-gate, wave56-plan).",
+   "contractEdit": "Section 1, add: 'Heavy steps (Python image goldens, self-tests, git clone) run under nice -n 19; node --test runs with --test-concurrency=2.' Orchestrator: confirm with the campaign session that no gate is planned while the lanes run."
+  },
+  {
+   "issue": "Small ownership gaps: tools/titan/fixtures/README.md has no owner although every lane adds a folder under it; the 746-line wave-55 watchlist is needed as a fixture by two lanes; the control-check lane's source is an untracked file in another session's tree that can change during the build.",
+   "evidence": "Section 1's orchestrator list names tools/titan/README.md but not tools/titan/fixtures/README.md (its rules: verbatim, provenance in the path). map/build-hash-and-readouts.json: the watchlist grew from 746 to 749 lines after the record; both the watchlist-check golden and the score-final golden need the 746-line state. CAMP git status shows R/wave56-gate and R/wave56-plan untracked.",
+   "contractEdit": "Section 1, orchestrator-owned list: add tools/titan/fixtures/README.md; 'a lane documents its fixtures in fixtures/<tool>/README.md'. Section 3, readout row: 'reads the pinned watchlist from fixtures/watchlist-check/ (build-hash lane), does not copy it'. Section 3, control-check row: 'copy the wave-56 source and its calibration record into fixtures/control-check/ first and record git hash-object <file> (no -w) as the provenance sha'."
+  },
+  {
+   "issue": "land-units' history goldens need commits that live only on remote-tracking refs; the three test tiers do not cover that case.",
+   "evidence": "b4f64963, fb94a502 and 5bbc2a41 exist locally but only refs/remotes/neworigin/campaign/wave55 and refs/remotes/neworigin/pr/154 contain b4f64963; a CI checkout will not have them.",
+   "contractEdit": "Section 2 Tests, add a fourth tier: 'Local-git golden: needs commits that are not on dev. The shas come from fixtures/<tool>/goldens.json; the test skips with the reason when git cat-file -e <sha>^{commit} fails; it works in a git clone --shared under mktemp -d.'"
+  }
+ ],
+ "confirmed": [
+  "No file a lane owns in section 3 exists today under NEW tools/titan/, and no two lanes own the same path; fixtures/<tool>/ names do not clash with the existing combined-ir and per-test-ir.",
+  "The flat-layout rule is right: .github/workflows/ci.yml:101 runs 'node --test tools/visual/*.test.mjs tools/titan/*.test.mjs', which does not recurse.",
+  "These stage-1 lanes need no other stage-1 lane's output to build or test: control-check, adjudicate, probe-readout, cells-snapshot, watchlist-check, wave-workflow. They import only score-gate.mjs and read tracked records.",
+  "The stage-2 placement of plan-build (after cells.mjs), lanekit (after geomlib) and review-census (after cell-rows) is right.",
+  "R/wave55-plan and R/wave55-gate are byte-identical in NEW and CAMP; expectations.json sha256 is 77a06f67..., the value final55-analysis.sh:13 checks; score-gate.mjs is identical in both trees.",
+  "Python output does not depend on the interpreter for what was tried: all 13 geometry probe cmds of wave-55 expectations and residual-read.py give byte-identical stdout and exit code under 3.9.6 / PIL 11.3 and 3.12.12 / PIL 12.2 on wave55-final vs wave55-open; plan-build.py gives identical expectations.json and watchlist.txt under both, equal to the committed files. All 53 Python files in wave55-plan parse under 3.9.",
+  "Running those probes and plan-build (with --out in scratch) in CAMP with -B wrote nothing there: no __pycache__, git status unchanged. __pycache__/ is gitignored (.gitignore:110).",
+  "sharp 0.35.6 and pngjs resolve from NEW tools/titan through the root node_modules; no tools/node_modules is needed.",
+  "Existing tools/titan tests use no fixed port and no fixed temp path; own-processes tests kill only children they start; no existing test uses Python.",
+  "ab-arms.sh run with --run against NEW would be refused by its own check while untracked files sit under tools/titan (ab-arms55.sh:98-99,108); its dry run only reads.",
+  "The goldens.json rule (no run-id literal in test source) matches the literal-run guard waiting on campaign/wave56-corpus-run.",
+  "gate-common.mjs resolveRun follows the order section 2 states and, like score-gate's resolveRunDir, requires sections/; its tests use mkdtemp."
+ ],
+ "notVerified": [
+  "No self-test was run; the land-units and ab-arms self-test findings are from their source, plus the scratch reproduction of the pgrep / lsof race.",
+  "That adb with no device starts an adb server is general adb behaviour, not tested here (adb was not run).",
+  "Whether lsof exists on the CI image; without it the land-units guard would count every matching process as busy.",
+  "plan-build.py stdout differs from the committed plan-build.out.txt when run with --out; not investigated.",
+  "Golden reproducibility of each tool beyond what is stated above; that is the other reviewers' lens.",
+  "Disclosure: early in this review I ran git log and git status once in CAMP without GIT_OPTIONAL_LOCKS=0. Neither changes content, but that status may have refreshed CAMP's index stat cache. Every later git call used GIT_OPTIONAL_LOCKS=0."
+ ],
+ "perLaneScope": [
+  {
+   "lane": "geometry",
+   "v1Scope": "geomlib owns paths (resolve_run, tree_root, refs), every pixel primitive both maps list, colour classes, the Probe harness and the residual engine. gate.py takes --tree-root and spawns frozen probes with cwd = tree root. Interpreter as pinned above; unittest only.",
+   "outOfScope": "scipy; re-export shims in wave53-plan; wave-54 compat mode unless small."
+  },
+  {
+   "lane": "ab",
+   "v1Scope": "ab-arms.sh with --wave and --gate-dir, the four helpers resolved under AB_ROOT, the pinned build-hash call. Self-test in git init repos only, with no assertion on the enclosing repo or the real device pool and no file written beside itself.",
+   "outOfScope": "T7's enclosing-repo and real-pool checks; against-proof via git worktree add."
+  },
+  {
+   "lane": "build-hash",
+   "v1Scope": "build-hash.sh <label> [--out], with TITAN_DEVICE_POOL_DIR / ADB / XCRUN env, tested only with stubs. It owns the pinned 746-line watchlist fixture.",
+   "outOfScope": "Any run with the real adb, xcrun or /tmp/titan-device-pool."
+  },
+  {
+   "lane": "land-units",
+   "v1Scope": "Busy pattern matching ab-arms.sh; self-test in a scratch clone or git init repo with a pgrep shim; history goldens as local-git goldens in a git clone --shared.",
+   "outOfScope": "git worktree add on the enclosing repo; Z1 / Z2 checks of the shared tree."
+  },
+  {
+   "lane": "readout",
+   "v1Scope": "Stage 3. Passes resolved absolute run dirs to score-gate (its CLI does not read TITAN_RUNS_ROOT) and calls censusRun with repoRoot.",
+   "outOfScope": "The red-square-census CLI; its own copy of the watchlist fixture."
+  },
+  {
+   "lane": "review-census",
+   "v1Scope": "review-sheets, cell-census, tripwires, doc-audit, each with --tree-root for refs.",
+   "outOfScope": "residual-read, mutation-check, shims in wave52-gate."
+  },
+  {
+   "lane": "lanekit",
+   "v1Scope": "Runs / wire readers, replay, fakerun, teeth, selfcheck, lanekit.mjs; imports geomlib.",
+   "outOfScope": "Its own pixels, paths or probe modules; a geometry_common.py shim."
+  },
+  {
+   "lane": "plan-build",
+   "v1Scope": "Reads cells through cells.mjs dump and runs through geomlib resolve_run; tests skip only groups that import PIL.",
+   "outOfScope": "A snapshot-cells.mjs of its own; running the frozen plan-build.py without --out."
+  }
+ ]
+}

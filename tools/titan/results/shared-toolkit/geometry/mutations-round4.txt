@@ -1,0 +1,19 @@
+# mirror /var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/geometry-mut-PXTriK (removed on exit); W digests of 23 owned files recorded before the run
+KILLED | W01 | canonical run id: a run and a base typed as a path | geometry/gate.py: S4 reviewer mutant: the record carries the run / base as typed | mirror restored OK
+KILLED | W01 | canonical run id: the residual read labels a base | geometry/gate.py: S4 reviewer mutant: the record carries the run / base as typed | mirror restored OK
+KILLED | W02 | canonical run id: a run and a base typed as a path | geometry/gate.py: summary line as typed | mirror restored OK
+KILLED | W03 | canonical run id: a run and a base typed as a path | geometry/geomlib/captures.py: link-target name never tried | mirror restored OK
+KILLED | W03 | python (stdlib): tests.test_captures.RunId.test_run_id_names_the_dir_by_its_own_name | geometry/geomlib/captures.py: link-target name never tried | mirror restored OK
+KILLED | W04 | canonical run id: a run and a base typed as a path | geometry/geomlib/captures.py: as-named before the link target (an alias inside the root names itself) | mirror restored OK
+KILLED | W04 | python (stdlib): tests.test_captures.RunId.test_run_id_names_the_dir_by_its_own_name | geometry/geomlib/captures.py: as-named before the link target (an alias inside the root names itself) | mirror restored OK
+KILLED | W05 | canonical run id: a run and a base typed as a path | geometry/geomlib/captures.py: as-named fallback removed (a root entry linked outside loses its id) | mirror restored OK
+KILLED | W05 | python (stdlib): tests.test_captures.RunId.test_run_id_names_the_dir_by_its_own_name | geometry/geomlib/captures.py: as-named fallback removed (a root entry linked outside loses its id) | mirror restored OK
+KILLED | W06 | python (stdlib): tests.test_captures.RunId.test_run_id_names_the_dir_by_its_own_name | geometry/geomlib/captures.py: scan fallback removed | mirror restored OK
+KILLED | W07 | python (stdlib): tests.test_captures.RunId.test_run_id_names_the_dir_by_its_own_name | geometry/geomlib/captures.py: scan prefers a link (alias) over the real entry | mirror restored OK
+KILLED | W08 | canonical run id: the residual read labels a base | geometry/gate.py: gate residual label as typed | mirror restored OK
+KILLED | W09 | canonical run id: the residual read labels a base | geometry/residual_cli.py: residual_cli label as typed | mirror restored OK
+KILLED | W10 | canonical run id: a run and a base typed as a path | geometry/geomlib/captures.py: identity by string, not by dir | mirror restored OK
+KILLED | W10 | python (stdlib): tests.test_captures.RunId.test_run_id_names_the_dir_by_its_own_name | geometry/geomlib/captures.py: identity by string, not by dir | mirror restored OK
+KILLED | W12 | canonical run id: the residual read labels a base | geometry/residual_cli.py: base outside every root labelled as typed | mirror restored OK
+KILLED | W11 | python (stdlib): tests.test_captures.RunId.test_run_id_names_the_dir_by_its_own_name | geometry/geomlib/captures.py: missing / None roots not skipped | mirror restored OK
+# W owned files changed during the run: none

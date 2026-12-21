@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# lanekit golden proofs — run as: bash proofs.sh.txt > proofs.txt   (from anywhere; reads W, writes only to mktemp)
+# Needs TITAN_RUNS_ROOT (a runs root holding wave54-final). Every comparison is cmp (bytes), never by eye.
+set -u
+W="$(cd "$(dirname "$0")/../../../../.." && pwd)"
+T="$W/tools/titan"; P="$T/results/wave55-plan"; F="$T/fixtures/lanekit/ported"
+t="$(mktemp -d)"
+echo "# lanekit proofs $(date -u +%Y-%m-%dT%H:%MZ)  W=$(GIT_OPTIONAL_LOCKS=0 git -C "$W" rev-parse --short HEAD)+untracked  node $(node --version)"
+echo "# TITAN_RUNS_ROOT=${TITAN_RUNS_ROOT:-unset}"
+cp "$F/cbb-android.census.mjs.txt" "$t/cbb.mjs"; cp "$F/positioned-parent-slot.census.mjs.txt" "$t/pps.mjs"
+cd "$W"
+row() { # row <name> <produced> <record>
+  if cmp -s "$2" "$3"; then echo "IDENTICAL  $1  sha256 $(shasum -a 256 < "$2" | cut -c1-16)  bytes $(wc -c < "$2" | tr -d ' ')"; else echo "DIFFERENT  $1"; cmp "$2" "$3"; fi
+}
+TITAN_LANEKIT="$T/lanekit.mjs" node "$t/cbb.mjs" wave54-final --exp tools/titan/results/wave54-plan/expectations.json --unit CBB-android > "$t/cbb.txt"; echo "rc=$? cbb port"
+row "cbb-android.census.out.txt" "$t/cbb.txt" "$P/cbb-android.census.out.txt"
+TITAN_LANEKIT="$T/lanekit.mjs" node "$t/pps.mjs" wave54-final --json "$t/pps.json" > "$t/pps.txt"; echo "rc=$? pps port"
+row "positioned-parent-slot.census.out.txt" "$t/pps.txt" "$P/positioned-parent-slot.census.out.txt"
+row "positioned-parent-slot.census.json" "$t/pps.json" "$P/positioned-parent-slot.census.json"
+for py in /opt/homebrew/bin/python3.12 /usr/bin/python3; do
+  [ -x "$py" ] || { echo "skip $py (absent)"; continue; }
+  PYTHONDONTWRITEBYTECODE=1 "$py" -B "$F/counter-suffix-rows.census.py.txt" wave54-final > "$t/csr.txt"; echo "rc=$? csr port under $py ($("$py" -c 'import sys; print(sys.version.split()[0])'))"
+  row "counter-suffix-rows.census.txt [$py]" "$t/csr.txt" "$P/counter-suffix-rows.census.txt"
+done
+node "$T/lanekit.mjs" cells wave54-final > "$t/cells.txt"; echo "rc=$? lanekit cells wave54-final: $(head -1 "$t/cells.txt")"
+node "$T/lanekit.mjs" docs wave54-final > "$t/docs.txt"; echo "rc=$? lanekit docs wave54-final: $(head -1 "$t/docs.txt")"
+# skeptic round: every per-test IR document of the three local runs still reads (docComponents now refuses wrong shapes)
+for r in wave54-final wave55-open wave55-final; do
+  node "$T/lanekit.mjs" docs "$r" > "$t/d.txt" 2> "$t/d.err"; echo "rc=$? lanekit docs $r: $(head -1 "$t/d.txt") stderr-lines=$(wc -l < "$t/d.err" | tr -d ' ')"
+done
+# skeptic round: a reader that leaves early (| true) — each JS port ends with its code and an empty stderr (deterministic:
+# node reports EPIPE after main returned, and guardStdout ends with the code main set)
+( set -o pipefail; TITAN_LANEKIT="$T/lanekit.mjs" node "$t/cbb.mjs" wave54-final --exp tools/titan/results/wave54-plan/expectations.json --unit CBB-android 2> "$t/e1" | true ); echo "rc=$? cbb port | true  stderr-lines=$(wc -l < "$t/e1" | tr -d ' ')"
+( set -o pipefail; TITAN_LANEKIT="$T/lanekit.mjs" node "$t/pps.mjs" wave54-final 2> "$t/e2" | true ); echo "rc=$? pps port | true  stderr-lines=$(wc -l < "$t/e2" | tr -d ' ')"
+# round 3: the csr port's outcome under `| true` depends on the host — 0 when its read-out fits the pipe and Python's
+# block buffer (macOS: 16 KiB; the wave54-final read-out is 15,703 B), 2 when the pipe closes mid read-out (a 4 KiB
+# Linux pipe, or PYTHONUNBUFFERED=1). The row records the RULE, which holds on every host: rc 0 with an empty stderr,
+# or rc 2 with exactly one line; never 1, never a traceback.
+rule() { # rule <name> <rc> <stderr file>
+  n=$(wc -l < "$3" | tr -d ' ')
+  if { [ "$2" = 0 ] && [ "$n" = 0 ]; } || { [ "$2" = 2 ] && [ "$n" = 1 ] && ! grep -q Traceback "$3"; }; then echo "RULE-HOLDS  $1  (rc 0 + empty stderr, or rc 2 + one line)"; else echo "RULE-BROKEN  $1  rc=$2 stderr-lines=$n"; cat "$3"; fi
+}
+for u in "" 1; do
+  ( set -o pipefail; PYTHONUNBUFFERED=$u PYTHONDONTWRITEBYTECODE=1 python3 -B "$F/counter-suffix-rows.census.py.txt" wave54-final 2> "$t/e3" | true ); rule "csr port | true${u:+ (PYTHONUNBUFFERED=1)}" $? "$t/e3"
+done
+# round 3: a stdout that is closed (>&-) or not writable (fd 1 read-only: EBADF, the OSError path of a full disk)
+for p in cbb pps csr; do
+  case $p in
+    cbb) cmd=(env TITAN_LANEKIT="$T/lanekit.mjs" node "$t/cbb.mjs" wave54-final --exp tools/titan/results/wave54-plan/expectations.json --unit CBB-android) ;;
+    pps) cmd=(env TITAN_LANEKIT="$T/lanekit.mjs" node "$t/pps.mjs" wave54-final) ;;
+    csr) cmd=(env PYTHONDONTWRITEBYTECODE=1 python3 -B "$F/counter-suffix-rows.census.py.txt" wave54-final) ;;
+  esac
+  "${cmd[@]}" 2> "$t/c1" >&-;        echo "rc=$? $p port >&-  stderr-lines=$(wc -l < "$t/c1" | tr -d ' ')"
+  "${cmd[@]}" 2> "$t/c2" 1</dev/null; echo "rc=$? $p port 1</dev/null  stderr-lines=$(wc -l < "$t/c2" | tr -d ' ')  $(cut -c1-60 "$t/c2")"
+done
+# round 3: --json into ANOTHER run (a copy of wave54-final's sec manifest layout, built in mktemp) is refused, nothing written
+o="$t/runs/other-open/sections/s"; mkdir -p "$o/per-test-ir"; echo '{}' > "$o/manifest.json"; cp "$o/manifest.json" "$t/m0"
+node "$T/lanekit.mjs" docs wave54-final --json "$o/manifest.json" > /dev/null 2> "$t/j1"; echo "rc=$? lanekit docs --json <another run>/sections/s/manifest.json  $(tail -1 "$t/j1" | sed 's|/[^ ]*/other-open|<t>/other-open|g' | cut -c1-110)  manifest $(cmp -s "$o/manifest.json" "$t/m0" && echo unchanged || echo CHANGED)"
+TITAN_LANEKIT="$T/lanekit.mjs" node "$t/pps.mjs" wave54-final --json "$o/manifest.json" > /dev/null 2> "$t/j2"; echo "rc=$? pps port --json <another run>/sections/s/manifest.json  $(tail -1 "$t/j2" | sed 's|/[^ ]*/other-open|<t>/other-open|g' | cut -c1-110)  manifest $(cmp -s "$o/manifest.json" "$t/m0" && echo unchanged || echo CHANGED)"
+# skeptic round: frozen csr census (scratch mirror; cells_of assigns, last key wins) vs the port (keep='last') on all three runs
+m="$t/mirror"; mkdir -p "$m/tools/titan/results/wave55-plan"; cp "$P/counter-suffix-rows.census.py" "$m/tools/titan/results/wave55-plan/"
+ln -s "$TITAN_RUNS_ROOT" "$m/tools/titan/runs"
+for r in wave54-final wave55-open wave55-final; do
+  ( cd "$m" && PYTHONDONTWRITEBYTECODE=1 python3 -B tools/titan/results/wave55-plan/counter-suffix-rows.census.py "$r" > "$t/f.txt" )
+  PYTHONDONTWRITEBYTECODE=1 python3 -B "$F/counter-suffix-rows.census.py.txt" "$r" > "$t/p.txt"
+  row "DIFFERENTIAL csr frozen vs port on $r" "$t/p.txt" "$t/f.txt"
+done
+rm -rf "$t"

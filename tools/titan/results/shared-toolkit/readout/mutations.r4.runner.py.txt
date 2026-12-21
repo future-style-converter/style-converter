@@ -1,0 +1,44 @@
+# Round-4 mutation runner (readout lane): mirror copy, one mutant at a time, CI shape, restore + verify.
+import subprocess, shutil, os, hashlib, sys, tempfile
+W='/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit'
+M=tempfile.mkdtemp(prefix='readout-r4-mut-')
+os.makedirs(f'{M}/tools/titan/results')
+subprocess.run(['rsync','-a','--exclude','results','--exclude','runs',f'{W}/tools/titan/',f'{M}/tools/titan/'],check=True)
+subprocess.run(f"cd {W} && GIT_OPTIONAL_LOCKS=0 git archive HEAD tools/titan/results/wave55-gate tools/titan/results/wave55-plan tools/titan/results/wave52-gate tools/titan/results/wave52-plan tools/titan/results/wave54-plan | tar -x -C {M}",shell=True,check=True)
+shutil.copy(f'{W}/package.json',M); os.symlink(f'{W}/node_modules',f'{M}/node_modules')
+env={k:v for k,v in os.environ.items() if k not in ('TITAN_RUNS_ROOT','TITAN_TREE_ROOT')}; env['TITAN_PYTHON']='/nonexistent'
+sha=lambda f: hashlib.sha256(open(f,'rb').read()).hexdigest()
+L='readout-lib.mjs'; C='readout.mjs'; T='readout.test.mjs'
+MUT=[
+ ('Q1','A: probe-readout exit 3 not a verdict (the round-3 table)',L,"  probeReadout: [0, 1, 3],\n","  probeReadout: [0, 1],\n"),
+ ('Q2','C: countedExit dropped for adjudicate / control (verify3 C, reviewer)',C,"finalVerdict(r6, countedExit('adjudicate', adj), countedExit('control', ctl), unjudged)","finalVerdict(r6, adj, ctl, unjudged)"),
+ ('Q3','C: non-gating step unjudged only on rc 2 (verify3 C, reviewer)',C,"if (countedExit(step, rc) === 2) unjudged.push(","if (rc === 2) unjudged.push("),
+ ('Q4','D: existing ancestor real-pathed only when a link (verify3 D, reviewer)',C,"    if (fs.existsSync(up)) return fs.realpathSync(up);","    if (fs.existsSync(up)) return link ? fs.realpathSync(up) : up;"),
+ ('Q5','minor 1: a sheet exit 1 is a verdict',L,"  sheets: [0],\n","  sheets: [0, 1],\n"),
+ ('Q6','minor 1: ab-diff / cells exit 1 a verdict',L,"  probeToFinal: [0],\n","  probeToFinal: [0, 1],\n"),
+ ('Q7','a default for unknown steps',L,"  if (!verdicts) throw new Error(`countedExit: no documented verdict exits for step \"${step}\"`);\n","  if (!verdicts) return typeof rc === 'number' && [0, 1].includes(rc) ? rc : 2;\n"),
+ ('Q8','S1: given records never compared',C,"  if (kind === 'final') givenRecordsOfThisRun(flags, ctx, vals);\n",""),
+ ('Q9','S1: the band record beside --score not compared',C,"    if (fs.existsSync(vals.score5)) records.push(['the band record beside --score,', vals.score5, 'prev', 'cur']);\n",""),
+ ('Q10','S1: the pre / base half not compared',C,"    if (d[preKey] !== vals.preId || d[curKey] !== vals.curId) {","    if (d[curKey] !== vals.curId) {"),
+ ('Q11','S1: the record run compared as typed',C,"preId: idOf(preDir, pre), curId: idOf(curDir, cur),","preId: idOf(preDir, pre), curId: cur,"),
+ ('Q12','S4: geometry gets the run as typed',L,"args: ['{curRun}', '{plan}', '--base', '{preRun}',","args: ['{cur}', '{plan}', '--base', '{pre}',"),
+ ('Q13','S4: adjudicate --base as typed',L,"args: ['{score}', '{plan}', '--base', '{preId}', '--geometry',","args: ['{score}', '{plan}', '--base', '{pre}', '--geometry',"),
+ ('Q14','S4: probe-readout --base as typed',L,"args: ['{score}', '{plan}', '--base', '{preId}', '{extra}'], stdout: '{out}/probe-readout.txt'","args: ['{score}', '{plan}', '--base', '{pre}', '{extra}'], stdout: '{out}/probe-readout.txt'"),
+ ('Q15','S4: argOf always the id',C,"    return back && sameDir(back, dir) ? path.basename(dir) : dir;","    return path.basename(dir);"),
+ ('Q16','S4: argOf always the dir',C,"    return back && sameDir(back, dir) ? path.basename(dir) : dir;","    return dir;"),
+ ('Q17','S4: canonical id from the typed name',C,"  const idOf = (dir, typed) => path.basename(dir || typed);","  const idOf = (dir, typed) => path.basename(typed);"),
+ ('Q18','B: the EPIPE handler removed',C,"  process.stdout.on('error', (e) => { process.stderr.write(`${unfinishedLine(e)}\\n`); process.exit(2); });\n",""),
+]
+only=sys.argv[1:]
+for mid,desc,f,a,b in MUT:
+    if only and mid not in only: continue
+    src=f'{W}/tools/titan/{f}'; dst=f'{M}/tools/titan/{f}'
+    s=open(dst).read(); n=s.count(a)
+    if n!=1: print(f'{mid} ANCHOR COUNT {n} — skipped',flush=True); continue
+    open(dst,'w').write(s.replace(a,b))
+    r=subprocess.run(['nice','-n','19','node','--test','tools/titan/readout.test.mjs'],cwd=M,env=env,capture_output=True,text=True)
+    lines=[l for l in r.stdout.split('\n') if l.startswith('# tests') or l.startswith('# fail')]
+    failed=[l for l in r.stdout.split('\n') if l.startswith('not ok')]
+    shutil.copy(src,dst); restored=sha(src)==sha(dst)
+    print(f"{mid} {desc} → {' / '.join(lines)} {'KILLED' if failed else 'SURVIVED'} [{'; '.join(x[7:80] for x in failed)}] restored={restored}",flush=True)
+print('mirror',M)

@@ -1,0 +1,26 @@
+R1 open step pushes the raw exit → # pass 0 / # fail 1 FAILED [1 - round 3 N1 N7: a step that did not judge leaves either read-out UNFINISHED (exi] restored=True
+R2 open verdict line never UNFINISHED → # pass 0 / # fail 2 FAILED [1 - skeptic S3: open — a leaking control or an unmatched watchlist line is worst ex; 2 - round 3 N1 N7: a step that did not judge leaves either read-out UNFINISHED (exi] restored=True
+R3 score steps: exit 1 is a verdict → # pass 0 / # fail 2 FAILED [1 - finalVerdict and worstExit: HOLDS only on 0/0/0; a refusal is UNFINISHED (exit ; 2 - round 3 N1 N7: a step that did not judge leaves either read-out UNFINISHED (exi] restored=True
+R4 a refusing census not counted → # pass 0 / # fail 2 FAILED [1 - non-gating steps: a census that cannot finish records one REFUSED line and the ; 2 - skeptic S2: a census that cannot read every scored cell's ref records one REFUS] restored=True
+R5 probe-readout refusal not counted → # pass 0 / # fail 1 FAILED [1 - round 3 N1 N7: a step that did not judge leaves either read-out UNFINISHED (exi] restored=True
+R6 probe→final refusal not counted → # pass 0 / # fail 1 FAILED [1 - round 3 N1 N7: a step that did not judge leaves either read-out UNFINISHED (exi] restored=True
+R7 sheet refusal not counted → # pass 0 / # fail 1 FAILED [1 - round 3 N1 N7: a step that did not judge leaves either read-out UNFINISHED (exi] restored=True
+R8 prediction lookup refusal not counted → # pass 0 / # fail 1 FAILED [1 - skeptic S6 S12 S13: --out takes every record; a refusing prediction lookup coun] restored=True
+R9 finalVerdict ignores the unjudged list → # pass 0 / # fail 2 FAILED [1 - finalVerdict and worstExit: HOLDS only on 0/0/0; a refusal is UNFINISHED (exit ; 2 - non-gating steps: a census that cannot finish records one REFUSED line and the ] restored=True
+R10 existing ancestor not real-pathed → # pass 0 / # fail 1 FAILED [1 - round 3 N2 N5 N6: refused before any write — --out through a symlink or a dangl] restored=True
+R11 dangling symlink check off → # pass 0 / # fail 1 FAILED [1 - round 3 N2 N5 N6: refused before any write — --out through a symlink or a dangl] restored=True
+R12 run dirs without the probe run → # pass 0 / # fail 1 FAILED [1 - round 3 N2 N5 N6: refused before any write — --out through a symlink or a dangl] restored=True
+R13 run dirs without the previous / base run → # pass 0 / # fail 1 FAILED [1 - round 3 N2 N5 N6: refused before any write — --out through a symlink or a dangl] restored=True
+R14 inputs without the data file → # pass 0 / # fail 1 FAILED [1 - round 3 N2 N5 N6: refused before any write — --out through a symlink or a dangl] restored=True
+R15 inputs without the plan → # pass 0 / # fail 1 FAILED [1 - round 3 N2 N5 N6: refused before any write — --out through a symlink or a dangl] restored=True
+R16 watchlist R_OK check deleted → # pass 0 / # fail 1 FAILED [1 - round 3 N2 N5 N6: refused before any write — --out through a symlink or a dangl] restored=True
+R17 control summary grep without REFUSED → # pass 0 / # fail 1 FAILED [1 - skeptic (unit): runRefusal normalises the path, spawnExit counts no-start / sig] restored=True
+R18 band record under --out even with --score → # pass 0 / # fail 1 FAILED [1 - round 3 N3 N4: a re-read with --score and --out draws the sheets from the band ] restored=True
+R19 the given band record is not an input → # pass 0 / # fail 1 FAILED [1 - round 3 N3 N4: a re-read with --score and --out draws the sheets from the band ] restored=True
+R20 alias pre keeps the alias dir → # pass 0 / # fail 1 FAILED [1 - round 3 N3 N4: a re-read with --score and --out draws the sheets from the band ] restored=True
+R21 tool isFile check off → # pass 0 / # fail 1 FAILED [1 - round 3 N2 N5 N6: refused before any write — --out through a symlink or a dangl] restored=True
+R22 runnerProblem accepts any extension → # pass 0 / # fail 2 FAILED [1 - finalVerdict and worstExit: HOLDS only on 0/0/0; a refusal is UNFINISHED (exit ; 2 - round 3 N2 N5 N6: refused before any write — --out through a symlink or a dangl] restored=True
+R23 census TITAN_DEBUG stack not printed → # pass 0 / # fail 1 FAILED [1 - skeptic S2: a census that cannot read every scored cell's ref records one REFUS] restored=True
+R24 open watchlist step counted with the score rule → # pass 0 / # fail 1 FAILED [1 - skeptic S3: open — a leaking control or an unmatched watchlist line is worst ex] restored=True
+R25 open step line hides the counted note → # pass 0 / # fail 1 FAILED [1 - round 3 N1 N7: a step that did not judge leaves either read-out UNFINISHED (exi] restored=True
+mirror (a mktemp dir, removed after the run)

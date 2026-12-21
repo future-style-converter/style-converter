@@ -1,0 +1,65 @@
+KILLED | usage: gate.py launched | M01: geometry/gate.py: realpath -> abspath | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | usage: residual_cli.py launched | M02: geometry/residual_cli.py: realpath -> abspath | sha before c4b674398e5a0a72 restored c4b674398e5a0a72 OK
+KILLED | forward use: no wave literal | M03: geometry/geomlib/captures.py: a wave literal on a code line | sha before c002f6c3bbc30aa4 restored c002f6c3bbc30aa4 OK
+KILLED | data: the specs module is the frozen | M04: fixtures/geometry/wave55_residual_specs.py: one recorded window coordinate changed | sha before 62e050c12ac115d3 restored 62e050c12ac115d3 OK
+KILLED | test_specs_module_equals_frozen_declarations | M04: fixtures/geometry/wave55_residual_specs.py: one recorded window coordinate changed | sha before 62e050c12ac115d3 restored 62e050c12ac115d3 OK
+KILLED | forward use: a synthetic plan | M05: geometry/gate.py: plan base ignored | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | refusal (exit 2): --base equal to the run | M05: geometry/gate.py: plan base ignored | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | forward use: a synthetic plan | M06: geometry/gate.py: plan geometryGate.residualSpecs ignored | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | forward use: a synthetic plan | M07: geometry/geomlib/residual.py: numpy engine imported before the path checks | sha before 2296a75a426a15e6 restored 2296a75a426a15e6 OK
+KILLED | test_missing_run_then_base | M07: geometry/geomlib/residual.py: numpy engine imported before the path checks | sha before 2296a75a426a15e6 restored 2296a75a426a15e6 OK
+KILLED | differential (CI): mixed verdicts | M08: geometry/gate.py: control FAIL mark changed | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | differential (CI): --sections | M09: geometry/gate.py: NOT PROBED line text | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | differential (CI): --self-test on the identity pair | M10: geometry/gate.py: self-test HOLDS text | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | differential (CI): --self-test violations | M11: geometry/gate.py: self-test FAILS text | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | differential (CI): a probe exiting non-zero | M12: geometry/gate.py: self-check line text | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | differential (CI): a gating key UNMEASURED | M13: geometry/gate.py: exit 3 -> 4 | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | differential (CI): an unknown --sections | M14: geometry/gate.py: unknown-scope text | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+SURVIVED | refusal (exit 2): an empty --lanes | M14: geometry/gate.py: unknown-scope text | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | differential (CI): a STALE plan | M15: geometry/gate.py: STALE text | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | differential (CI): a lane with no probes | M16: geometry/gate.py: 0-keys text | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | refusal (exit 2): no plan named | M17: geometry/gate.py: usage refusals exit 1 | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | refusal (exit 2): --exp and --wave | M17: geometry/gate.py: usage refusals exit 1 | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | refusal (exit 2): a flag given without | M17: geometry/gate.py: usage refusals exit 1 | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | refusal (exit 2): no --base and no | M18: geometry/gate.py: missing base not refused | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | refusal (exit 2): --base equal to the run | M19: geometry/gate.py: identity base not refused | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | refusal (exit 2): a --base with no sections | M20: geometry/gate.py: absent base not refused | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | refusal (exit 2): gating / tally keys | M21: geometry/gate.py: undeclared residual not refused | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | refusal (exit 2): an empty --lanes | M22: geometry/gate.py: empty lanes entry accepted | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | refusal (exit 2): keys without keyCells | M23: geometry/gate.py: keys without keyCells not refused | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | refusal (exit 2): a probe cmd off | M24: geometry/gate.py: off-interpreter cmd not refused | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | refusal (exit 2): a second positional | M25: geometry/gate.py: extra positional accepted | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | test_capture_path | M26: geometry/geomlib/captures.py: capture file prefix | sha before c002f6c3bbc30aa4 restored c002f6c3bbc30aa4 OK
+KILLED | test_paths_order | M26: geometry/geomlib/captures.py: capture file prefix | sha before c002f6c3bbc30aa4 restored c002f6c3bbc30aa4 OK
+KILLED | test_cell_strips_html_only_when_present | M27: geometry/geomlib/captures.py: strip 5 chars always | sha before c002f6c3bbc30aa4 restored c002f6c3bbc30aa4 OK
+KILLED | test_refs_dir | M28: geometry/geomlib/captures.py: refs dir name | sha before c002f6c3bbc30aa4 restored c002f6c3bbc30aa4 OK
+KILLED | test_paths_order | M29: geometry/geomlib/captures.py: label order | sha before c002f6c3bbc30aa4 restored c002f6c3bbc30aa4 OK
+KILLED | test_offsets | M30: geometry/geomlib/protocol.py: 4 token offsets | sha before f6c074911de555db restored f6c074911de555db OK
+KILLED | test_contiguous_tokens_only | M31: geometry/geomlib/protocol.py: non-contiguous match | sha before f6c074911de555db restored f6c074911de555db OK
+SURVIVED | test_short_line | M32: geometry/geomlib/protocol.py: prefix match | sha before f6c074911de555db restored f6c074911de555db OK
+KILLED | test_norm_and_script_of | M33: geometry/geomlib/protocol.py: last .py token | sha before f6c074911de555db restored f6c074911de555db OK
+KILLED | test_last_hit_wins | M34: geometry/geomlib/protocol.py: first hit wins | sha before f6c074911de555db restored f6c074911de555db OK
+KILLED | test_missing_is_unmeasured | M35: geometry/geomlib/protocol.py: only last line checked for MISSING | sha before f6c074911de555db restored f6c074911de555db OK
+KILLED | test_contains_and_padding | M36: geometry/geomlib/protocol.py: expected string not normalised | sha before f6c074911de555db restored f6c074911de555db OK
+KILLED | test_also_sources | M37: geometry/geomlib/residual.py: sources of other cells used | sha before 2296a75a426a15e6 restored 2296a75a426a15e6 OK
+KILLED | test_missing_run_then_base | M38: geometry/geomlib/residual.py: run/base swapped | sha before 2296a75a426a15e6 restored 2296a75a426a15e6 OK
+KILLED | test_no_spec | M39: geometry/geomlib/residual.py: NO SPEC text | sha before 2296a75a426a15e6 restored 2296a75a426a15e6 OK
+KILLED | test_load_requires_specs | M40: geometry/geomlib/residual.py: no SPECS accepted | sha before 2296a75a426a15e6 restored 2296a75a426a15e6 OK
+KILLED | test_specs_module_loads | M41: fixtures/geometry/wave55_residual_specs.py: one declaration dropped | sha before 62e050c12ac115d3 restored 62e050c12ac115d3 OK
+KILLED | test_identity_reads_zero | M42: geometry/geomlib/residual_engine.py: every pixel differs | sha before a41965251d8f0904 restored a41965251d8f0904 OK
+KILLED | test_paint_outside_the_zone | M43: geometry/geomlib/residual_engine.py: outside read disabled | sha before a41965251d8f0904 restored a41965251d8f0904 OK
+KILLED | test_moved_shape_vacates_to_background_only | M44: geometry/geomlib/residual_engine.py: vacated colour check removed | sha before a41965251d8f0904 restored a41965251d8f0904 OK
+KILLED | test_hole_in_a_shape_that_did_not_move | M45: geometry/geomlib/residual_engine.py: hole check removed | sha before a41965251d8f0904 restored a41965251d8f0904 OK
+KILLED | test_non_class_colour_inside_a_rect_zone | M46: geometry/geomlib/residual_engine.py: neutral AA not accepted | sha before a41965251d8f0904 restored a41965251d8f0904 OK
+KILLED | test_second_component_in_a_window | M47: geometry/geomlib/residual_engine.py: second component ignored | sha before a41965251d8f0904 restored a41965251d8f0904 OK
+KILLED | test_size_mismatch_counts_every_pixel | M48: geometry/geomlib/residual_engine.py: size mismatch counts rows | sha before a41965251d8f0904 restored a41965251d8f0904 OK
+KILLED | test_decided_picture_accepted_inside_a_window | M49: geometry/geomlib/residual_engine.py: decided picture ignored | sha before a41965251d8f0904 restored a41965251d8f0904 OK
+KILLED | test_png_pair_ok_and_fail_lines | M50: geometry/geomlib/residual.py: OK line text | sha before 2296a75a426a15e6 restored 2296a75a426a15e6 OK
+KILLED | test_read_arrays_equals_frozen_on_every_declared_cell | M51: geometry/geomlib/residual_engine.py: band zone one row short | sha before a41965251d8f0904 restored a41965251d8f0904 OK
+KILLED | test_bands_and_paths_equal_geometry_common | M52: geometry/geomlib/pixels.py: band gap off by one | sha before db7d26c3db86d1dd restored db7d26c3db86d1dd OK
+KILLED | the literal case list equals unittest discovery | M53: geometry/tests/test_protocol.py: a case not in the literal list | sha before ce2649e5a85a8397 restored ce2649e5a85a8397 OK
+KILLED | local golden: selftest | M54: geometry/gate.py: summary label | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | local golden: final — DIFFERENTIAL | M55: geometry/gate.py: line tail one char shorter | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | local golden: final — PROJECTION | M56: geometry/gate.py: JSON contains '' instead of null | sha before 250c74571f99a093 restored 250c74571f99a093 OK
+KILLED | local golden: residual | M57: geometry/residual_cli.py: cell column width | sha before c4b674398e5a0a72 restored c4b674398e5a0a72 OK
+KILLED | test_short_line | M32b: geometry/geomlib/protocol.py: a truncated line matches the key's prefix (range + compare) | sha before f6c074911de555db restored f6c074911de555db OK
