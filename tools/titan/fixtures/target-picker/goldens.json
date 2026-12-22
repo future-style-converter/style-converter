@@ -1,0 +1,85 @@
+{
+  "runs": ["wave55-final"],
+  "commits": [],
+  "recorded": "2026-12-22, the first and only recorded run of the backtest; see results/target-picker/notes/B-back.md",
+  "historySha256": "95126c169ba2a26274783899b57710dd03d8c7dd437f705f0ba56041a500dbb1",
+  "backtest": {
+    "schema": "target-picker-backtest/1",
+    "documentsFrom": "wave54-final",
+    "budget": 150,
+    "shuffles": 10000,
+    "seed": 1,
+    "holds": true,
+    "exitCode": 0,
+    "rules": [
+      {"name":"beats chance","picker":50,"mustExceed":45,"holds":true},
+      {"name":"not one wave only","picker":14,"mustExceed":10.285896904761914,"holds":true},
+      {"name":"earns its extra rule","picker":50,"mustExceed":35.25,"holds":true}
+    ],
+    "all": {"waves":[52,53,54],"wins":132,"failing":1994,"picker":50,"size":35.25,"randomMean":28.52437190476191,"randomHigh":45},
+    "later": {"waves":[53,54],"wins":43,"failing":1261,"picker":14,"size":12,"randomMean":10.285896904761914,"randomHigh":20},
+    "waves": [
+    {"wave":52,"judged":true,"tests":332,"failing":733,"wins":89,"picker":36,"size":23.25,"firstGroups":42,"families":16,"groups":207,"randomMean":18.238474999999987,"randomHigh":32, "winningGroups": [
+      {"rank":1,"tied":false,"name":"css-counter-styles/cssom/cssom-negative-setter-invalid +5","counted":16,"failing":16,"wins":8},
+      {"rank":2,"tied":false,"name":"css-writing-modes/ch-units-vrl","counted":14,"failing":20,"wins":4},
+      {"rank":4,"tied":true,"name":"css-view-transitions/fractional-box-with-overflow-children-new +3","counted":12,"failing":12,"wins":12},
+      {"rank":6,"tied":false,"name":"css-gaps/flex/flex-gap-decorations","counted":11,"failing":12,"wins":3},
+      {"rank":9,"tied":true,"name":"css-color/display-p3-linear","counted":9,"failing":9,"wins":9},
+      {"rank":19,"tied":true,"name":"css-cascade/import-conditional","counted":6,"failing":6,"wins":6},
+      {"rank":19,"tied":true,"name":"css-masking/clip-path/clip-path-ellipse","counted":6,"failing":6,"wins":6},
+      {"rank":26,"tied":true,"name":"css-position/position-absolute-semi-replaced-stretch-button +2","counted":4,"failing":8,"wins":1},
+      {"rank":30,"tied":true,"name":"css-contain/contain-inline-size-bfc-floats","counted":4,"failing":4,"wins":2},
+      {"rank":33,"tied":false,"name":"css-tables/collapsed-border-sideways-rl-rtl-overflow +2","counted":3,"failing":9,"wins":3},
+      {"rank":34,"tied":true,"name":"css-text/hyphens/hyphens-out-of-flow +1","counted":3,"failing":6,"wins":3},
+      {"rank":37,"tied":true,"name":"CSS2/css21-errata/s-11-1-1b","counted":3,"failing":4,"wins":2},
+      {"rank":40,"tied":true,"name":"css-color/color-mix-percents","counted":3,"failing":3,"wins":3},
+      {"rank":40,"tied":true,"name":"css-counter-styles/armenian/css3-counter-styles","counted":3,"failing":3,"wins":1},
+      {"rank":84,"tied":true,"name":"css-anchor-position/anchor-position-multicol","counted":2,"failing":4,"wins":1},
+      {"rank":84,"tied":true,"name":"css-text/hyphens/hyphens-auto-last-word +1","counted":2,"failing":4,"wins":2},
+      {"rank":88,"tied":true,"name":"css-counter-styles/counter-suffix +1","counted":2,"failing":3,"wins":2},
+      {"rank":108,"tied":true,"name":"css-display/display-contents-float","counted":2,"failing":2,"wins":2},
+      {"rank":108,"tied":true,"name":"css-flexbox/align-items","counted":2,"failing":2,"wins":2},
+      {"rank":108,"tied":true,"name":"css-overflow/line-clamp/block-ellipsis","counted":2,"failing":2,"wins":1},
+      {"rank":108,"tied":true,"name":"css-text-decor/text-decoration-propagation-shadow","counted":2,"failing":2,"wins":2},
+      {"rank":108,"tied":true,"name":"css-text/hyphens/hyphens-auto","counted":2,"failing":2,"wins":1},
+      {"rank":108,"tied":true,"name":"css-transforms/composited-under-rotateY-180deg-preserve","counted":2,"failing":2,"wins":2},
+      {"rank":108,"tied":true,"name":"css-writing-modes/forms/input-range-zero-inline-size","counted":2,"failing":2,"wins":2},
+      {"rank":147,"tied":true,"name":"filter-effects/backdrop-filter-basic-blur","counted":1,"failing":2,"wins":1},
+      {"rank":167,"tied":true,"name":"css-backgrounds/background-clip-content-box","counted":1,"failing":1,"wins":1},
+      {"rank":167,"tied":true,"name":"css-flexbox/abspos/position-absolute-containing-block","counted":1,"failing":1,"wins":1},
+      {"rank":167,"tied":true,"name":"css-images/cross-fade-target-alpha","counted":1,"failing":1,"wins":1},
+      {"rank":167,"tied":true,"name":"css-multicol/abspos-containing-block-outside-spanner","counted":1,"failing":1,"wins":1},
+      {"rank":167,"tied":true,"name":"css-text/hyphens/hyphens-manual-inline","counted":1,"failing":1,"wins":1},
+      {"rank":167,"tied":true,"name":"css-transforms/css-transform-inherit-scale","counted":1,"failing":1,"wins":1},
+      {"rank":167,"tied":true,"name":"css-writing-modes/flexbox_align-items-stretch-writing-modes","counted":1,"failing":1,"wins":1},
+      {"rank":167,"tied":true,"name":"selectors/has-visited","counted":1,"failing":1,"wins":1}
+    ]},
+    {"wave":53,"judged":true,"tests":291,"failing":637,"wins":13,"picker":0,"size":0,"firstGroups":6,"families":4,"groups":188,"randomMean":3.0261333333333327,"randomHigh":9, "winningGroups": [
+      {"rank":15,"tied":true,"name":"css-backgrounds/background-attachment-margin-root","counted":6,"failing":6,"wins":6},
+      {"rank":33,"tied":true,"name":"css-display/display-contents-root-background","counted":3,"failing":3,"wins":3},
+      {"rank":33,"tied":true,"name":"css-text/hyphens/hyphens-out-of-flow +1","counted":3,"failing":3,"wins":2},
+      {"rank":98,"tied":true,"name":"css-contain/contain-inline-size-bfc-floats","counted":2,"failing":2,"wins":2}
+    ]},
+    {"wave":54,"judged":true,"tests":285,"failing":624,"wins":30,"picker":14,"size":12,"firstGroups":14,"families":14,"groups":185,"randomMean":7.259763571428578,"randomHigh":16, "winningGroups": [
+      {"rank":4,"tied":false,"name":"css-text/hyphens/hyphenate-character","counted":9,"failing":14,"wins":9},
+      {"rank":5,"tied":false,"name":"css-ui/box-sizing","counted":9,"failing":10,"wins":3},
+      {"rank":11,"tied":false,"name":"css-contain/contain-content","counted":7,"failing":8,"wins":2},
+      {"rank":22,"tied":false,"name":"css-position/position-absolute-semi-replaced-stretch-button +2","counted":4,"failing":7,"wins":1},
+      {"rank":25,"tied":true,"name":"css-gaps/flex/flex-gap-decorations","counted":4,"failing":4,"wins":2},
+      {"rank":74,"tied":true,"name":"css-masking/clip-path/clip-path-filter-order","counted":2,"failing":3,"wins":3},
+      {"rank":94,"tied":true,"name":"filter-effects/backdrop-filter-edge-clipping +1","counted":2,"failing":2,"wins":2},
+      {"rank":118,"tied":false,"name":"css-text/bidi/bidi-lines +1","counted":1,"failing":4,"wins":1},
+      {"rank":119,"tied":true,"name":"css-multicol/balance-grid-container","counted":1,"failing":3,"wins":1},
+      {"rank":130,"tied":true,"name":"css-cascade/scope-pseudo-element","counted":1,"failing":2,"wins":1},
+      {"rank":130,"tied":true,"name":"filter-effects/backdrop-filter-containing-block","counted":1,"failing":2,"wins":2},
+      {"rank":148,"tied":true,"name":"css-break/block-in-inline-015-print","counted":1,"failing":1,"wins":1},
+      {"rank":148,"tied":true,"name":"css-text/hyphens/hyphens-out-of-flow","counted":1,"failing":1,"wins":1},
+      {"rank":148,"tied":true,"name":"filter-effects/backdrop-filter-clip-rect","counted":1,"failing":1,"wins":1}
+    ]},
+    {"wave":55,"judged":false,"tests":270,"failing":594,"wins":2,"picker":0,"size":0,"firstGroups":0,"families":0,"groups":178,"randomMean":0.50865,"randomHigh":2, "winningGroups": [
+      {"rank":29,"tied":false,"name":"selectors/dir-style","counted":3,"failing":4,"wins":1},
+      {"rank":177,"tied":true,"name":"filter-effects/backdrop-filter-nested-border-radius-clip","counted":0,"failing":1,"wins":1}
+    ]}
+    ]
+  }
+}

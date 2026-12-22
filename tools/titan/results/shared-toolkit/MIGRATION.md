@@ -12,6 +12,26 @@ the next wave uses them.
 
 ## 1. Order of the switch
 
+> **Correction, 2026-12-22. The text of this section below is superseded where it says that wave 56 is mid-flight.**
+> Wave 56 was stopped at the owner's request on 2026-12-12 (campaign worktree, untracked:
+> `tools/titan/results/wave56-gate/_note.md`, "STOPPED at the owner's request"). Its opening run `wave56-open` has 1 of
+> 30 sections and was never scored. No plan and no lane brief was written; what `wave56-plan/` holds, besides a table
+> of the scored cells of `wave55-final`, is unreviewed scratch. So there is no running wave to protect, and the order
+> of the switch is the owner's decision again. Two options:
+>
+> - **Wave 56 restarts on its per-wave copies**, and steps 1 to 5 below apply as written. It needs: the rest of the
+>   opening run (`gate-driver.sh wave56-open --skip-fixture-net --resume` continues it, on the same tree only), its
+>   per-wave read-out `open56-readout.sh`, a plan made from the start, and the other per-wave tools copied from wave 55
+>   as before. Boot the seed simulator first and let the host settle; the installed-build record in
+>   `_note.md` holds only if nothing rebuilt the harness apps since. Sections 2 and 3 wait until it is merged; wave 57 is the first wave on the shared tools.
+> - **Wave 56 restarts as the first wave on the shared tools.** It needs: this toolkit on dev after a green first Linux
+>   run (step 1), then sections 2 and 3 applied as one docs-only PR (step 3) before the wave starts, then step 4 with
+>   56 in place of 57, and a complete opening run. The shared tools have so far been run end to end only on a synthetic
+>   wave.
+>
+> With either option: the repair of the twelve tests that lost their saved runs is on the local, unmerged branch
+> `campaign/wave56-corpus-run` (STATUS: PARTIAL). Until it lands, three Swift tests (`IRDecodeSeamTests`) fail on this machine.
+
 The current wave (56) is mid-flight in the campaign worktree: its `wave56-gate/` and `wave56-plan/` exist there,
 untracked, and its open read-out runs the per-wave `open56-readout.sh`. Nothing below touches it.
 
@@ -32,6 +52,9 @@ untracked, and its open read-out runs the per-wave `open56-readout.sh`. Nothing 
    campaign worktree, so the SKILL.md edit reaches it at the campaign tree's next resync to dev.
 
 ## 2. `.claude/skills/wave/SKILL.md`
+
+> **Note, 2026-12-22.** The line numbers below are those of `SKILL.md` on dev at commit `919db670`, before the target-picker
+> blocks were added to it. They no longer match; search for the quoted texts instead.
 
 | where | current text (quoted) | proposed replacement |
 |---|---|---|

@@ -21,7 +21,14 @@ background work runs. Stop the loop and report when the wave ships.
 
 1. **Branch identity** (recycled worktrees silently spawn on the attic
    branch, which must NEVER be pushed — see BACKLOG standing
-   constraints): `git fetch neworigin dev && git checkout -f -B
+   constraints): `git fetch neworigin dev`. N is the wave named in the
+   heading "Next-wave obligations (wave N opens with these)" of
+   `git show neworigin/dev:docs/BACKLOG.md`. If the branch `campaign/wave<N>`
+   (that exact name: `git branch --list campaign/wave<N>`) already exists, the
+   wave is being resumed: `git checkout campaign/wave<N>` and skip the rest
+   of this step (its unfinished work is kept, so the clean-status check does
+   not apply, and the health check of step 5 below may be red only for that
+   work's own new tests and counts). Otherwise: `git checkout -f -B
    campaign/applier-campaign neworigin/dev`; verify the tip is the last
    wave's merge commit and `git status --short` is empty.
 2. Fresh-worktree provisioning if missing — follow BACKLOG "Operational
@@ -57,7 +64,8 @@ background work runs. Stop the loop and report when the wave ships.
 7. **Snapshot sanity**: the latest `tools/titan/results/corpus-v*.json`
    must name the previous gate's run-id in BOTH `artifact` and `reproduce
    --run-id` (retro A2#0: v6-15 pointed at wave48-final for the wave-49
-   gate). Fix it before attributing any delta.
+   gate). Fix it before attributing any delta. (A resumed wave leaves out
+   a snapshot that this wave itself wrote.)
 8. **Read `docs/BACKLOG.md`** — obligations first (they may mandate an
    opening step, e.g. a calibration gate after instrument changes), then
    the ranked queue. Every pointer you act on must resolve: a tracked path,
@@ -68,6 +76,53 @@ background work runs. Stop the loop and report when the wave ships.
    way).
 
 ## Phase 1 — plan the lanes
+
+**The target picker's real test** (the next two planned waves; a third only
+if `forward verdict` finds too few lanes). Which wave is this one?
+`git ls-files 'tools/titan/results/wave*-plan/target-picker-won.json'` lists
+the waves already counted (leave this wave's own out): none = this is the
+first. If BACKLOG records a final verdict from an earlier wave, the test is
+over (a resumed wave that recorded it itself may run `forward verdict` again
+for step 8's lines; it writes nothing): skip the lane
+quota of step 2, step 3 and Phase 6's `forward` commands; step 1 and the
+tried rows of "Picker close" stay. The picker groups the failing tests; its order says where to look first, not
+what will be won (`tools/titan/results/target-picker/README.md`). `<plan>`
+below is `tools/titan/results/wave<N>-plan`; `mkdir -p` it first. Order:
+opening run, rank and commit, choose lanes, build the plan, class and commit,
+then builders.
+
+1. If `<plan>/target-picker-rank.json` is already committed (a resumed wave),
+   do not rank again. Else, BEFORE any lane is chosen, on the newest complete
+   run (`wave<N>-open` if it ran in full, else the run that the last corpus
+   snapshot's `artifact` names):
+   `node tools/titan/target-picker.mjs rank <run> --tried
+   tools/titan/target-picker-tried.tsv --top 25 --json
+   <plan>/target-picker-rank.json --html <plan>/target-picker-rank.html`.
+   Commit the JSON alone, now, on `campaign/wave<N>` (create it here).
+2. If `<plan>/target-picker-class.json` is already committed (a resumed
+   wave), skip steps 2 and 3: the lanes are the ones in that file.
+   Take at least 3 lanes from groups ranked 20 or less, and at least 2 from
+   the backlog queue, chosen as earlier waves chose them, never weak on
+   purpose. Open the pictures first (page gone on a resume: run `rank` again
+   with `--html` only, no `--json`): a group is a guess, and the mining below
+   is still owed. A group with tried rows or a recorded wall needs a new
+   idea, not a retry. Every lane predicts its cells as before; a lane that
+   predicts no failing cell to pass is not counted: note it in PLAN.md if it
+   came from the picker. When the lanes are chosen, delete
+   `<plan>/target-picker-rank.html`: git does not ignore it.
+3. When the plan is built, before any builder lane or probe run
+   (`expectations.json` comes from plan-build and PLAN.md is written by hand:
+   `tools/titan/GATE-TOOLKIT.md` (c), steps 2 and 5):
+   `node tools/titan/target-picker.mjs forward class
+   <plan>/target-picker-rank.json <plan>/expectations.json --json
+   <plan>/target-picker-class.json`. It refuses a plan with a cell row whose
+   `from` or `to` does not say `P` or `f` first, and only one of them.
+   Correct that row where plan-build reads it (`lanes.txt` with the shared
+   plan tool), build the plan again, then class again; never edit
+   `expectations.json` by hand, the next build would undo it. Commit the file
+   with the plan and copy each lane's class (picker / other / none) into
+   PLAN.md. The classes never change afterwards, also when a probe decision
+   rebuilds the plan.
 
 From the backlog queue + the latest gate's run dir
 (`tools/titan/runs/wave<N-1>-final/`), pick 6–9 builder lanes with
@@ -371,10 +426,44 @@ through `tools/visual/animation-sweep.sh`.
 
 ## Phase 6 — ship
 
+**Picker close** (`<plan>` as in Phase 1). Do this AFTER step 2 below has
+written this wave's corpus snapshot and before step 5's commit. `<run of
+record>` is the run that the snapshot's `artifact` names, not always
+`wave<N>-final` (wave 52 shipped from `wave52-ship`):
+`node tools/titan/target-picker.mjs forward close
+<plan>/target-picker-class.json <run of record> --record
+tools/titan/results/corpus-v6-<n>.json --json <plan>/target-picker-won.json`.
+The ranking, class and won files stay together in `<plan>`, unedited: the
+tool refuses them otherwise. Then add to `tools/titan/target-picker-tried.tsv`
+(never the frozen `tried-v1.tsv`) one row per cell that failed at the opening
+and was predicted to pass but was missed, held or reverted, and per failing
+cell recorded as a `wall` (columns: the picker README, "Applied"), and run
+Phase 1's `rank` command once on `<run of record>` without `--json` /
+`--html`: it must exit 0. In step 4 also record in BACKLOG which waves of the
+picker's test are done, with the paths of their won files. Because the merge
+is squashed, dev will not show when the ranking and the classes were
+committed: step 2 writes the hash and date of both commits into the corpus
+note BEFORE `forward close` runs (the won file records the snapshot's sha256,
+so the snapshot is not edited afterwards), and step 5 repeats them in the
+pull request text.
+
+In the SECOND such wave, as part of step 4 (a later edit would be thrown away
+by the next Phase 0): `node tools/titan/target-picker.mjs forward verdict
+<first plan>/target-picker-won.json <second plan>/target-picker-won.json`
+(exit 0 keep, 1 drop, 2 not tested or refused). If it says "not tested", the
+next wave is the third and last: do the same steps and give all three won
+files to the same command. Record the final verdict (keep, drop, or "not
+tested" after the third wave) in BACKLOG, still before step 5's commit.
+Step 8's report quotes the `Verdict:` line word for word, with the two "won
+per lane" lines; the owner decides what happens to the order and to these
+two blocks (do not remove them yourself).
+
 1. Kill emulators/extra sims.
 2. Write `tools/titan/results/corpus-v6-<n>.json` (same shape as the
    previous; `_note` carries the full wave story including honest
-   losses, instrument events, and prediction misses). **`artifact` and
+   losses, instrument events, and prediction misses; while the picker's
+   test runs, also the hash and date of the ranking commit and of the
+   class commit: "Picker close" above runs after this step). **`artifact` and
    `reproduce --run-id` MUST equal THIS gate's run-id** — check them
    against the run dir you scored (`ls tools/titan/runs/`), never copy them
    forward (A2#0/A1#4: v6-15 named wave48-final for the wave-49 gate, and
@@ -404,7 +493,8 @@ through `tools/visual/animation-sweep.sh`.
    (`ComponentRenderer.kt` `toBoxAlignment()` call site), and re-run the
    Phase-3 pointer audit on the final tree — it proves the file exists,
    not the line, so read each one.
-5. Branch `campaign/wave<N>`, `git add -A` (check for strays first),
+5. On `campaign/wave<N>` (create it if Phase 1 did not), `git add -A` (check
+   for strays first; `target-picker-rank.html` is one),
    commit with the full story + `Co-Authored-By: Claude Fable 5.1
    <noreply@anthropic.com>`, push, PR to dev with
    `-R future-style-converter/style-converter` (gh's default repo is an

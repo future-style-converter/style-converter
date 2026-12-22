@@ -1,0 +1,157 @@
+{
+ "schema": "target-picker-forward-class/1",
+ "wave": 97,
+ "ranking": {
+  "file": "rank.json",
+  "run": "synth-open",
+  "generatedAt": "2001-01-01T00:00:00.000Z",
+  "history": true,
+  "sha256": "47ef390380c416ac3f37a52e529715f1e5832d1f7f66fbbb168ca28d1532131a"
+ },
+ "plan": {
+  "sha256": "5937774d6f0e1e35ed1bd32635dadfd4086e8297f7ecdf1069e61e72ad8a56a3",
+  "probed": false
+ },
+ "rule": {
+  "firstGroups": 20,
+  "moreThan": "half"
+ },
+ "lanes": [
+  {
+   "lane": "L1-first",
+   "class": "picker",
+   "inFirstGroups": 4,
+   "targets": [
+    {
+     "cell": "css/sec-a/one-a.html web",
+     "rank": 1
+    },
+    {
+     "cell": "css/sec-a/one-a.html ios",
+     "rank": 1
+    },
+    {
+     "cell": "css/sec-a/one-a.html android",
+     "rank": 1
+    },
+    {
+     "cell": "css/sec-a/twenty-a.html web",
+     "rank": 20
+    },
+    {
+     "cell": "css/sec-a/late-b.html ios",
+     "rank": 22
+    }
+   ],
+   "left": {
+    "staysFailing": 0,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L2-half",
+   "class": "other",
+   "inFirstGroups": 1,
+   "targets": [
+    {
+     "cell": "css/sec-a/two-a.html ios",
+     "rank": 2
+    },
+    {
+     "cell": "css/sec-a/late-a.html web",
+     "rank": 22
+    }
+   ],
+   "left": {
+    "staysFailing": 0,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L3-late",
+   "class": "other",
+   "inFirstGroups": 0,
+   "targets": [
+    {
+     "cell": "css/sec-a/late-a.html ios",
+     "rank": 22
+    },
+    {
+     "cell": "css/sec-a/late-a.html android",
+     "rank": 22
+    },
+    {
+     "cell": "css/sec-a/last.html web",
+     "rank": 24
+    }
+   ],
+   "left": {
+    "staysFailing": 0,
+    "alreadyPassing": 1,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L4-pictures",
+   "class": "none",
+   "inFirstGroups": 0,
+   "targets": [],
+   "left": {
+    "staysFailing": 1,
+    "alreadyPassing": 1,
+    "notCells": 1
+   }
+  },
+  {
+   "lane": "L5-odd-rows",
+   "class": "picker",
+   "inFirstGroups": 1,
+   "targets": [
+    {
+     "cell": "css/sec-a/twenty-b.html android",
+     "rank": 20
+    }
+   ],
+   "left": {
+    "staysFailing": 0,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  }
+ ],
+ "leftOut": {
+  "noGroup": [
+   {
+    "lane": "L5-odd-rows",
+    "cell": "css/sec-a/unknown.html web"
+   }
+  ],
+  "notFailing": [
+   {
+    "lane": "L5-odd-rows",
+    "cell": "css/sec-a/twenty-b.html web"
+   }
+  ]
+ },
+ "planSaysPass": [],
+ "failingThen": [
+  "css/sec-a/last.html web",
+  "css/sec-a/late-a.html android",
+  "css/sec-a/late-a.html ios",
+  "css/sec-a/late-a.html web",
+  "css/sec-a/late-b.html ios",
+  "css/sec-a/nineteen.html web",
+  "css/sec-a/one-a.html android",
+  "css/sec-a/one-a.html ios",
+  "css/sec-a/one-a.html web",
+  "css/sec-a/one-b.html web",
+  "css/sec-a/twenty-a.html ios",
+  "css/sec-a/twenty-a.html web",
+  "css/sec-a/twenty-b.html android",
+  "css/sec-a/two-a.html android",
+  "css/sec-a/two-a.html ios"
+ ],
+ "seal": "c4f211460b02b1113ee3e3408fe71a64f6f78dd7c5c53e6d4c55221f142f13ab"
+}

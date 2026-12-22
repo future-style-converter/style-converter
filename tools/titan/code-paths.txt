@@ -58,3 +58,20 @@ Package.swift
 :(exclude)tools/titan/lanekit
 :(exclude)tools/titan/cell-census.mjs
 :(exclude)tools/titan/doc-audit.mjs
+# The target picker reads a finished run before a wave is planned. Its note
+# and its list of tried cells are data that change when a wave closes; neither
+# reaches a device build.
+:(exclude)tools/titan/target-picker.mjs
+:(exclude)tools/titan/target-picker-read.mjs
+:(exclude)tools/titan/target-picker-sections.mjs
+:(exclude)tools/titan/target-picker-testkit.mjs
+:(exclude)tools/titan/target-picker-lib.mjs
+:(exclude)tools/titan/target-picker-backtest.mjs
+:(exclude)tools/titan/target-picker-print.mjs
+:(exclude)tools/titan/target-picker-html.mjs
+:(exclude)tools/titan/target-picker-forward.mjs
+:(exclude)tools/titan/target-picker-forward-rule.mjs
+:(exclude)tools/titan/target-picker-forward-files.mjs
+:(exclude)tools/titan/target-picker-forward-print.mjs
+:(exclude)tools/titan/target-picker-note.txt
+:(exclude)tools/titan/target-picker-tried.tsv

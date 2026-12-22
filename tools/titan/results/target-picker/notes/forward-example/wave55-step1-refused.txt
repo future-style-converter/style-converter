@@ -1,0 +1,13 @@
+ILLUSTRATION, NOT EVIDENCE: the rule was written after wave 55.
+It was meant to show the three steps on wave 55. It stops at step 1, because that wave's plan cannot be read by the rule.
+
+$ node tools/titan/target-picker.mjs rank wave55-open --tried tools/titan/fixtures/target-picker/tried-v1.tsv --json rank.json
+  (exit 0. The frozen list of tried cells already holds outcomes of wave 55, which nobody knew when wave 55 was planned.)
+
+$ node tools/titan/target-picker.mjs forward class rank.json tools/titan/results/wave55-plan/expectations.json --json class.json
+  REFUSED — tools/titan/results/wave55-plan/expectations.json: cannot read 3 prediction rows, and none is guessed: L6-android-paint-order row 24 "css-images/gradient/gradient-powerless-hue-hsl.html android": to "+0.0002-0.0003 (replay), stays f" is not one of "P ..." and "f ..."; L6-android-paint-order row 25 "css-images/gradient/gradient-powerless-hue-hwb.html android": to "+0.0002-0.0003 (replay), stays f" is not one of "P ..." and "f ..."; L6-android-paint-order row 26 "css-images/gradient/gradient-powerless-hue-lch.html android": to "+0.0002-0.0003 (replay), stays f" is not one of "P ..." and "f ...". Correct the plan's data file (lanes.txt) and build the plan again: a change made in expectations.json is lost at the next build
+  (exit 2, nothing written)
+
+Why: 3 of the plan's 90 prediction rows, all in lane L6-android-paint-order, say what will happen to the score and not
+whether the cell passes ("P ...") or fails ("f ..."). A person reads "stays f" further on in the text; the rule reads only the first
+letter and guesses nothing. No class file exists, so steps 2 and 3 were not run on wave 55.

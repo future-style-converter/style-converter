@@ -1,0 +1,157 @@
+# Made on 2026-12-22 with the LIVE tried file: node tools/titan/target-picker.mjs rank wave55-final --tried tools/titan/target-picker-tried.tsv --html <scratch>/p.html
+TARGET PICKER  run wave55-final  30 of 30 planned sections, manifest of 2026-10-12, 4096 cells scored, 592 failing in 269 tests, 177 groups
+History: 45 tried rows read, newest 2026-10-21; this run's manifest is of 2026-10-12. If a wave closed after 2026-10-21, check that its rows were added to the tried file; this tool cannot tell.
+33 failing cells marked tried.
+A score says how close our picture is to the browser's picture (the reference); 1 = identical. A cell is one test on one platform: it passes with 0.95 or more and no rule against it.
+Groups are a guess from test names and similar converted documents. Open the pictures before staffing.
+"counted" only sorts this list. It is not a prediction. "failing" is the most a fix could win in the group.
+Backtest on waves 52-54: the order did better than chance (a fit to known data, not proof; most of it from one wave).
+Groups were checked from their pictures by reviewer agents: 12 of 15 held.
+
+rank counted failing tried blank tests  web/iOS/And  score/veto/both  at risk  linked  group
+   1      12      12     0     0     6        3/4/5           12/0/0       15  name    css-break/borders
+        share: BorderBottomColor=HOTPINK (8), BorderLeftColor=HOTPINK (8), BorderRightColor=HOTPINK (8)
+   2       9      25     0     0     9        8/8/9           8/1/16        2  mixed   css-break/block-max-height +1
+        share: nothing rare
+   3       9       9     0     0     3        3/3/3            0/0/9        0  mixed   css-view-transitions/auto-name-from-id-shadow +2
+        share: ViewTransitionName=AUTO (3), ViewTransitionName=NONE (9), tag main (9)
+   4       8      12     0     0     4        4/4/4           12/0/0        0  mixed   css-position/position-absolute-root-element-flex +3
+        share: BorderBottomStyle=DASHED (14), BorderLeftStyle=DASHED (14), BorderRightStyle=DASHED (14)
+   5       8       8     0     0     3        2/3/3            0/8/0       31  mixed   css-counter-styles/cssom/cssom-negative-setter +2
+        share: ListStyleType=FOO (16), ListStylePosition=INSIDE (62), has ListStylePosition (62)
+   6       7      12     0     0     4        4/4/4           12/0/0        0  name    css-lists/counter
+        share: CounterReset=C (4), CounterIncrement=C (5), has CounterIncrement (21)
+   7       7       9     0     0     3        3/3/3            2/6/1        6  mixed   css-pseudo/first-letter-exclude-block-child-marker +2
+        share: ListStyleType=DECIMAL (12), Display=LIST_ITEM (18), ListStylePosition=INSIDE (62)
+  8=       7       7     0     0     4        0/3/4            7/0/0       62  name    css-ui/box-sizing
+        share: Height=AUTO (29), tag img (29), Width=AUTO (30)
+  8=       7       7     0     0     3        1/3/3            0/5/2        5  name    css-values/attr-style-sharing
+        share: nothing rare
+  10       6       7     0     0     5        1/3/3            0/3/4       56  name    css-sizing/aspect-ratio/abspos
+        share: has AspectRatio (49)
+  11       6       6     0     0     2        2/2/2            3/0/3        0  mixed   css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element +1
+        share: ViewTransitionName=HIDDEN (18), ViewTransitionName=TARGET (22), ViewTransitionName=NAMED (47)
+  12       5      21     8     1     9        3/9/9           19/0/2       30  name    css-text-decor/text-decoration-inset
+        share: has TextDecorationColor (33)
+        tried: 6 cells, held in wave 54 lane L5 (tools/titan/results/wave54-plan/PLAN.md:1632)
+        tried: 8 cells, reverted in wave 55 lane L4 (tools/titan/results/wave55-plan/expectations.json)
+  13       5      12     0     0     4        4/4/4           12/0/0        0  mixed   css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional +3
+        share: tag label (5), TextOrientation=SIDEWAYS (8), has TextOrientation (14)
+ 14=       5       6     0     0     3        0/3/3            4/0/2        9  name    css-contain/contain-content
+        share: Contain=CONTENT (5), BackgroundColor=BLUE (43), has Contain (71)
+ 14=       5       6     0     0     2        2/2/2            3/3/0        9  name    css-ui/caret-color-block-shape-text-color
+        share: CaretShape=BLOCK (4), Generic=CARET-COLOR (5), has CaretShape (6)
+ 14=       5       6     0     0     3        0/3/3            6/0/0        3  name    css-writing-modes/abs-pos-border-offset
+        share: WritingMode=HORIZONTAL_TB (24), WritingMode=VERTICAL_LR (33), Direction=LTR (48)
+  17       5       5     0     0     2        1/2/2            0/2/3       21  mixed   css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom +1
+        share: AnimationDelay=S (9), AnimationDirection=NORMAL (9), has AnimationDelay (9)
+  18       4      16    10     0     6        4/6/6           14/0/2        8  name    css-writing-modes/ch-units-vrl
+        share: TextOrientation=UPRIGHT (10), has TextOrientation (14), Height=CH (16)
+        tried: 4 cells, missed in wave 52 lane L8 (tools/titan/results/target-picker/map/lane-history.md:64)
+        tried: 6 cells, wall in wave 52 lane L8 (docs/BACKLOG.md:2235)
+  19       4       8     0     0     4        0/4/4            4/0/4        4  mixed   css-images/gradient/gradient-powerless-hue-hsl +3
+        share: BackgroundImage=HWB (4), Transform=PERCENT (5), BackgroundImage=SRGB (7)
+  20       4       6     0     0     2        2/2/2            4/0/2        0  mixed   css-pseudo/first-letter-exclude-inline-child-marker +1
+        share: Generic=INLINE FLOW-ROOT LIST-ITEM (2), tag ibi (2), tag ibo (2)
+
+What the columns mean:
+  rank             position. 8= means several groups tie for 8th
+  counted          only for sorting, not a prediction. For each test: the most platforms that fail with scores within 0.005 of each other, not counting tried or blank ones (at least 1; 0 if every failing platform was tried). Added over the tests of the group
+  failing          all failing cells in the group: the most a fix could win here
+  tried            failing cells that an earlier wave aimed at and missed, held back or reverted, or that are recorded as not winnable. They add 0 to counted
+  blank            failing cells where nothing was drawn. They get no same-score credit
+  tests            failing tests in the group
+  web/iOS/And      failing cells per platform
+  score/veto/both  why cells fail: score too low / score fine but a rule fails it (a veto) / both, so two things must be fixed
+  at risk          passing cells in the group's own tests, in tests of the same name family, or in tests with similar documents (average similarity 0.60 or more; 0 = nothing rare in common). A fix might break them. Not the full risk
+  linked           name = names that differ only by a number or letter; mixed = different names joined because their documents are alike, check these first; single = one test
+  group            the first name family in the group (test names without their numbers); +2 means that two more families are in it
+  share            rare features that all tests of the group have, with the number of documents that have them
+
+After rank 22 the order means little: 154 groups count 3 or fewer.
+
+Largest groups not shown above:
+  rank 24=, counted 3, failing 6, tried 3, tests 3: css-position/position-absolute-semi-replaced-stretch-button +2
+  rank 24=, counted 3, failing 6, tried 0, tests 3: css-tables/collapsed-border-sideways-rl-rtl-overflow +2
+  rank 54=, counted 2, failing 6, tried 0, tests 2: css-text/hanging-punctuation/hanging-punctuation-block-bound +1
+  rank 54=, counted 2, failing 6, tried 0, tests 2: css-values/calc-in-media-queries
+  rank 54=, counted 2, failing 6, tried 0, tests 2: css-writing-modes/direction-upright
+
+Nothing drawn (15 tests):
+  These are not claimed to share a cause.
+  css/css-cascade/scope-visited.html: web, iOS, Android; tags: requires-script-mutation, requires-shadow-dom, requires-visited-pseudo
+  css/css-color/color-layers-no-blend-mode.html: web, iOS, Android; tags: requires-script-mutation
+  css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html: web, iOS, Android; tags: requires-form-control-rendering, requires-script-mutation, requires-shadow-dom
+  css/css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html: web, iOS, Android; tags: requires-form-control-rendering, requires-script-mutation, requires-shadow-dom
+  css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html: web, iOS, Android; tags: requires-form-control-rendering, requires-script-mutation, requires-shadow-dom
+  css/css-images/gradient/gradient-eval-predefined-color-spaces.html: web, iOS, Android; tags: requires-script-mutation
+  css/css-masking/clip-path/clip-path-inset-round-rendering.html: iOS
+  css/css-multicol/broken-column-rule-1.html: iOS; tags: requires-fragmentation, requires-multicol-fragmentation
+  css/css-text-decor/text-decoration-inset-025.html: Android; tags: requires-fragmentation
+  css/css-values/calc-in-media-queries-001.html: web, iOS, Android
+  css/css-values/calc-in-media-queries-002.html: web, iOS, Android
+  css/css-view-transitions/empty-render-target-capture.html: Android; tags: requires-view-transitions
+  css/css-writing-modes/direction-propagation-body-contain-root.html: web, iOS, Android; tags: requires-containment, requires-script-mutation
+  css/selectors/invalidation/nth-child-in-shadow-root.html: web, iOS, Android; tags: requires-script-mutation, requires-shadow-dom
+  css/selectors/invalidation/nth-child-of-in-shadow-root.html: web, iOS, Android; tags: requires-script-mutation, requires-shadow-dom
+
+Failed only by a rule (47 tests):
+  Check first whether the rule or the picture is wrong.
+  presence = the reference shows something and our picture is nearly empty; colour = the colours differ too much; coverage = far more or far less is drawn than in the reference.
+  coverage (28):
+    css/css-anchor-position/anchor-center-no-default.html
+    css/css-anchor-position/anchor-position-multicol-nested-001.html
+    css/css-backgrounds/background-attachment-350.html
+    css/css-break/block-end-aligned-abspos-with-overflow.html
+    css/css-break/block-max-height-004.html
+    css/css-cascade/revert-layer-015.html
+    css/css-cascade/scope-pseudo-element.html
+    css/css-color/animation/contrast-color-interpolation.html
+    css/css-contain/contain-inline-size-grid-auto-fit.html
+    css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html
+    css/css-counter-styles/cssom/cssom-negative-setter.html
+    css/css-counter-styles/cssom/cssom-pad-setter.html
+    css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html
+    css/css-flexbox/abspos/flexbox-abspos-child-002.html
+    css/css-position/position-absolute-semi-replaced-stretch-button.html
+    css/css-pseudo/first-letter-skip-marker.html
+    css/css-pseudo/first-line-and-marker.html
+    css/css-pseudo/first-line-inherited-no-transition.html
+    css/css-sizing/aspect-ratio/abspos-007.html
+    css/css-text/hyphens/hyphens-auto-min-content.html
+    css/css-ui/caret-color-block-shape-text-color-002.html
+    css/css-ui/caret-shape-block-color-001.html
+    css/css-values/attr-style-sharing-2.html
+    css/css-values/attr-style-sharing-3.html
+    css/css-view-transitions/animation-name-ua-prefix.html
+    css/selectors/featureless-002.html
+    css/selectors/featureless-003.html
+    css/selectors/featureless-004.html
+  colour (11):
+    css/css-backgrounds/background-334.html
+    css/css-break/abspos-in-offset-relpos.html
+    css/css-images/gradient/gradient-decreasing-hue-lch.html
+    css/css-images/gradient/gradient-increasing-hue-lch.html
+    css/css-multicol/abspos-multicol-in-second-outer-clipped.html
+    css/css-tables/anonymous-table-cell-margin-collapsing.html
+    css/css-tables/colspan-004.html
+    css/css-transforms/backface-visibility-hidden-003.html
+    css/css-transforms/backface-visibility-hidden-004.html
+    css/css-values/calc-in-media-queries-001.html
+    css/css-values/calc-in-media-queries-002.html
+  coverage + presence (7):
+    css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html
+    css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html
+    css/css-multicol/broken-column-rule-1.html
+    css/css-view-transitions/empty-render-target-capture.html
+    css/css-writing-modes/direction-propagation-body-contain-root.html
+    css/selectors/invalidation/nth-child-in-shadow-root.html
+    css/selectors/invalidation/nth-child-of-in-shadow-root.html
+  colour + coverage + presence (1):
+    css/css-view-transitions/html-becomes-fixed.html
+
+Cells that the scorer leaves out on purpose, neither passing nor failing here: 209.
+Tried cells that pass now: 5.
+
+Not known to this tool: the cause, the files to change, the effort. A cell that is not marked tried means only that no record was found.
+0 of 324 pictures not found

@@ -1,0 +1,984 @@
+{
+ "summary": {
+  "held": 12,
+  "judged": 15,
+  "mark": 9,
+  "verdict": "usable",
+  "readers": "Three reader agents, not a person; none had built the tool. Five groups each: review/picture-check-1.md, -2.md, -3.md. They looked at full-size side-by-side montages of the reference, web, iOS and Android pictures.",
+  "caveats": [
+   "Run: wave55-final. Ranks and the choice of the 15 groups (the first with two or more tests) come from the ranking with the frozen history file fixtures/target-picker/tried-v1.tsv. With the live file css-writing-modes/ch-units-vrl stands lower, and css-ui/caret-color-block-shape-text-color, which nobody has judged, is among the first 15.",
+   "Not holding: css-break/borders (one fault in exactly 3 of 6 tests: half, not more than half), css-sizing/aspect-ratio/abspos, css-contain/contain-content.",
+   "Judgement call: css-text-decor/text-decoration-inset holds on underline ends that do not move, but other faults in the same pictures are more visible.",
+   "Holding means that most tests of a group show one same fault on one platform. It does not prove one cause.",
+   "No second reader judged the same group. The orchestrator looked at two tests of css-lists/counter and agreed.",
+   "The words are the readers' own, copied. Where a reader wrote one line for several tests or platforms, or \"same\", it is repeated here for each failing cell."
+  ]
+ },
+ "groups": [
+  {
+   "rank": 1,
+   "group": "css-break/borders",
+   "tests": [
+    {
+     "test": "css/css-break/borders-002.html",
+     "platform": "ios",
+     "fault": "box not split over columns; one tall narrow box in the second column"
+    },
+    {
+     "test": "css/css-break/borders-003.html",
+     "platform": "web",
+     "fault": "box cut into two short side-by-side column pieces where the reference shows one tall box; lower part and bottom border missing"
+    },
+    {
+     "test": "css/css-break/borders-003.html",
+     "platform": "ios",
+     "fault": "box cut into two short side-by-side column pieces where the reference shows one tall box; lower part and bottom border missing"
+    },
+    {
+     "test": "css/css-break/borders-003.html",
+     "platform": "android",
+     "fault": "box cut into two short side-by-side column pieces where the reference shows one tall box; lower part and bottom border missing"
+    },
+    {
+     "test": "css/css-break/borders-004.html",
+     "platform": "web",
+     "fault": "box cut into two short side-by-side column pieces where the reference shows one tall box; lower part and bottom border missing"
+    },
+    {
+     "test": "css/css-break/borders-004.html",
+     "platform": "ios",
+     "fault": "box cut into two short side-by-side column pieces where the reference shows one tall box; lower part and bottom border missing"
+    },
+    {
+     "test": "css/css-break/borders-004.html",
+     "platform": "android",
+     "fault": "box cut into two short side-by-side column pieces where the reference shows one tall box; lower part and bottom border missing"
+    },
+    {
+     "test": "css/css-break/borders-005.html",
+     "platform": "web",
+     "fault": "box cut into two short side-by-side column pieces where the reference shows one tall box; lower part and bottom border missing"
+    },
+    {
+     "test": "css/css-break/borders-005.html",
+     "platform": "ios",
+     "fault": "box cut into two short side-by-side column pieces where the reference shows one tall box; lower part and bottom border missing"
+    },
+    {
+     "test": "css/css-break/borders-005.html",
+     "platform": "android",
+     "fault": "box cut into two short side-by-side column pieces where the reference shows one tall box; lower part and bottom border missing"
+    },
+    {
+     "test": "css/css-break/borders-006.html",
+     "platform": "android",
+     "fault": "paragraph wraps to more lines, so all boxes sit one line (20 px) lower"
+    },
+    {
+     "test": "css/css-break/borders-007.html",
+     "platform": "android",
+     "fault": "paragraph wraps to more lines, so all boxes sit one line (20 px) lower"
+    }
+   ],
+   "holds": false,
+   "why": "The largest shared fault is 003 to 005, 3 of 6 on any one platform: half, not more than half. (DESIGN.md 9.2 said \"at least half\", under which it would hold; the amendment wins.)"
+  },
+  {
+   "rank": 2,
+   "group": "css-break/block-max-height +1",
+   "tests": [
+    {
+     "test": "css/css-break/block-max-height-001.html",
+     "platform": "web",
+     "fault": "column fills about 20 px wider than the reference; the overflow fourth column at the right edge missing"
+    },
+    {
+     "test": "css/css-break/block-max-height-001.html",
+     "platform": "ios",
+     "fault": "no columns; blocks stacked down the left in one narrow strip, AFTER mostly lost"
+    },
+    {
+     "test": "css/css-break/block-max-height-001.html",
+     "platform": "android",
+     "fault": "content only in the middle column, BEFORE and AFTER pushed to the two sides"
+    },
+    {
+     "test": "css/css-break/block-max-height-001b.html",
+     "platform": "web",
+     "fault": "column fills about 20 px wider than the reference; the overflow fourth column at the right edge missing"
+    },
+    {
+     "test": "css/css-break/block-max-height-001b.html",
+     "platform": "ios",
+     "fault": "no columns; blocks stacked down the left in one narrow strip, AFTER mostly lost"
+    },
+    {
+     "test": "css/css-break/block-max-height-001b.html",
+     "platform": "android",
+     "fault": "content only in the middle column, BEFORE and AFTER pushed to the two sides"
+    },
+    {
+     "test": "css/css-break/block-max-height-002.html",
+     "platform": "web",
+     "fault": "column fills about 20 px wider than the reference; the overflow fourth column at the right edge missing"
+    },
+    {
+     "test": "css/css-break/block-max-height-002.html",
+     "platform": "ios",
+     "fault": "no columns; blocks stacked down the left in one narrow strip, AFTER mostly lost"
+    },
+    {
+     "test": "css/css-break/block-max-height-002.html",
+     "platform": "android",
+     "fault": "content only in the middle column, BEFORE and AFTER pushed to the two sides"
+    },
+    {
+     "test": "css/css-break/block-max-height-002b.html",
+     "platform": "web",
+     "fault": "column fills about 20 px wider than the reference; the overflow fourth column at the right edge missing"
+    },
+    {
+     "test": "css/css-break/block-max-height-002b.html",
+     "platform": "ios",
+     "fault": "no columns; blocks stacked down the left in one narrow strip, AFTER mostly lost"
+    },
+    {
+     "test": "css/css-break/block-max-height-002b.html",
+     "platform": "android",
+     "fault": "content only in the middle column, BEFORE and AFTER pushed to the two sides"
+    },
+    {
+     "test": "css/css-break/block-max-height-003.html",
+     "platform": "web",
+     "fault": "column fills about 20 px wider than the reference; the overflow fourth column at the right edge missing"
+    },
+    {
+     "test": "css/css-break/block-max-height-003.html",
+     "platform": "ios",
+     "fault": "no columns; blocks stacked down the left in one narrow strip, AFTER mostly lost"
+    },
+    {
+     "test": "css/css-break/block-max-height-003.html",
+     "platform": "android",
+     "fault": "content only in the middle column, BEFORE and AFTER pushed to the two sides"
+    },
+    {
+     "test": "css/css-break/block-max-height-003b.html",
+     "platform": "web",
+     "fault": "column fills about 20 px wider than the reference; the overflow fourth column at the right edge missing"
+    },
+    {
+     "test": "css/css-break/block-max-height-003b.html",
+     "platform": "ios",
+     "fault": "no columns; blocks stacked down the left in one narrow strip, AFTER mostly lost"
+    },
+    {
+     "test": "css/css-break/block-max-height-003b.html",
+     "platform": "android",
+     "fault": "content only in the middle column, BEFORE and AFTER pushed to the two sides"
+    },
+    {
+     "test": "css/css-break/block-max-height-004.html",
+     "platform": "android",
+     "fault": "the purple bars are missing and a stray small bordered piece appears (different fault)"
+    },
+    {
+     "test": "css/css-break/block-min-height-001.html",
+     "platform": "web",
+     "fault": "column fills about 20 px wider than the reference; the overflow fourth column at the right edge missing"
+    },
+    {
+     "test": "css/css-break/block-min-height-001.html",
+     "platform": "ios",
+     "fault": "no columns; blocks stacked down the left in one narrow strip, AFTER mostly lost"
+    },
+    {
+     "test": "css/css-break/block-min-height-001.html",
+     "platform": "android",
+     "fault": "content only in the middle column, BEFORE and AFTER pushed to the two sides"
+    },
+    {
+     "test": "css/css-break/block-min-height-001b.html",
+     "platform": "web",
+     "fault": "column fills about 20 px wider than the reference; the overflow fourth column at the right edge missing"
+    },
+    {
+     "test": "css/css-break/block-min-height-001b.html",
+     "platform": "ios",
+     "fault": "no columns; blocks stacked down the left in one narrow strip, AFTER mostly lost"
+    },
+    {
+     "test": "css/css-break/block-min-height-001b.html",
+     "platform": "android",
+     "fault": "content only in the middle column, BEFORE and AFTER pushed to the two sides"
+    }
+   ],
+   "holds": true,
+   "why": "8 of 9 on each platform."
+  },
+  {
+   "rank": 3,
+   "group": "css-view-transitions/auto-name-from-id-shadow +2",
+   "tests": [
+    {
+     "test": "css/css-view-transitions/auto-name-from-id-shadow.html",
+     "platform": "web",
+     "fault": "white page instead of purple, squares at the untransitioned place (top left, stacked diagonally, not side by side); no yellow square"
+    },
+    {
+     "test": "css/css-view-transitions/auto-name-from-id-shadow.html",
+     "platform": "ios",
+     "fault": "white page instead of purple, squares at the untransitioned place (top left, stacked diagonally, not side by side); no yellow square"
+    },
+    {
+     "test": "css/css-view-transitions/auto-name-from-id-shadow.html",
+     "platform": "android",
+     "fault": "white page instead of purple, squares at the untransitioned place (top left, stacked diagonally, not side by side); no yellow square"
+    },
+    {
+     "test": "css/css-view-transitions/auto-name-from-id.html",
+     "platform": "web",
+     "fault": "white page instead of purple, squares at the untransitioned place (top left, stacked diagonally, not side by side)"
+    },
+    {
+     "test": "css/css-view-transitions/auto-name-from-id.html",
+     "platform": "ios",
+     "fault": "white page instead of purple, squares at the untransitioned place (top left, stacked diagonally, not side by side)"
+    },
+    {
+     "test": "css/css-view-transitions/auto-name-from-id.html",
+     "platform": "android",
+     "fault": "white page instead of purple, squares at the untransitioned place (top left, stacked diagonally, not side by side)"
+    },
+    {
+     "test": "css/css-view-transitions/auto-name.html",
+     "platform": "web",
+     "fault": "white page instead of purple, squares at the untransitioned place (top left, stacked diagonally, not side by side)"
+    },
+    {
+     "test": "css/css-view-transitions/auto-name.html",
+     "platform": "ios",
+     "fault": "white page instead of purple, squares at the untransitioned place (top left, stacked diagonally, not side by side)"
+    },
+    {
+     "test": "css/css-view-transitions/auto-name.html",
+     "platform": "android",
+     "fault": "white page instead of purple, squares at the untransitioned place (top left, stacked diagonally, not side by side)"
+    }
+   ],
+   "holds": true,
+   "why": "3 of 3 on all platforms."
+  },
+  {
+   "rank": 4,
+   "group": "css-position/position-absolute-root-element-flex +3",
+   "tests": [
+    {
+     "test": "css/css-position/position-absolute-root-element-flex.html",
+     "platform": "web",
+     "fault": "text stays at the page corner, outside the dashed border, which crosses it (reference has the text inside the border); box ends about 35 px higher"
+    },
+    {
+     "test": "css/css-position/position-absolute-root-element-flex.html",
+     "platform": "ios",
+     "fault": "text stays at the page corner, outside the dashed border, which crosses it (reference has the text inside the border); box ends about 35 px higher"
+    },
+    {
+     "test": "css/css-position/position-absolute-root-element-flex.html",
+     "platform": "android",
+     "fault": "box collapsed to a single dashed line across the text"
+    },
+    {
+     "test": "css/css-position/position-absolute-root-element-grid.html",
+     "platform": "web",
+     "fault": "text stays at the page corner, outside the dashed border, which crosses it (reference has the text inside the border); box ends about 35 px higher"
+    },
+    {
+     "test": "css/css-position/position-absolute-root-element-grid.html",
+     "platform": "ios",
+     "fault": "text stays at the page corner, outside the dashed border, which crosses it (reference has the text inside the border); box ends about 35 px higher"
+    },
+    {
+     "test": "css/css-position/position-absolute-root-element-grid.html",
+     "platform": "android",
+     "fault": "box collapsed to a single dashed line across the text"
+    },
+    {
+     "test": "css/css-position/position-fixed-root-element-flex.html",
+     "platform": "web",
+     "fault": "text stays at the page corner, outside the dashed border, which crosses it (reference has the text inside the border)"
+    },
+    {
+     "test": "css/css-position/position-fixed-root-element-flex.html",
+     "platform": "ios",
+     "fault": "text stays at the page corner, outside the dashed border, which crosses it (reference has the text inside the border)"
+    },
+    {
+     "test": "css/css-position/position-fixed-root-element-flex.html",
+     "platform": "android",
+     "fault": "box collapsed to a single dashed line across the text"
+    },
+    {
+     "test": "css/css-position/position-fixed-root-element-grid.html",
+     "platform": "web",
+     "fault": "text stays at the page corner, outside the dashed border, which crosses it (reference has the text inside the border)"
+    },
+    {
+     "test": "css/css-position/position-fixed-root-element-grid.html",
+     "platform": "ios",
+     "fault": "text stays at the page corner, outside the dashed border, which crosses it (reference has the text inside the border)"
+    },
+    {
+     "test": "css/css-position/position-fixed-root-element-grid.html",
+     "platform": "android",
+     "fault": "box collapsed to a single dashed line across the text"
+    }
+   ],
+   "holds": true,
+   "why": "4 of 4."
+  },
+  {
+   "rank": 5,
+   "group": "css-counter-styles/cssom/cssom-negative-setter +2",
+   "tests": [
+    {
+     "test": "css/css-counter-styles/cssom/cssom-negative-setter.html",
+     "platform": "ios",
+     "fault": "\"-3. -2. -1.\" instead of \"(3). (2). (1).\""
+    },
+    {
+     "test": "css/css-counter-styles/cssom/cssom-negative-setter.html",
+     "platform": "android",
+     "fault": "\"-3. -2. -1.\" instead of \"(3). (2). (1).\""
+    },
+    {
+     "test": "css/css-counter-styles/cssom/cssom-pad-setter.html",
+     "platform": "web",
+     "fault": "\"1. 2. 3.\" instead of \"001. 002. 003.\""
+    },
+    {
+     "test": "css/css-counter-styles/cssom/cssom-pad-setter.html",
+     "platform": "ios",
+     "fault": "\"1. 2. 3.\" instead of \"001. 002. 003.\""
+    },
+    {
+     "test": "css/css-counter-styles/cssom/cssom-pad-setter.html",
+     "platform": "android",
+     "fault": "\"1. 2. 3.\" instead of \"001. 002. 003.\""
+    },
+    {
+     "test": "css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html",
+     "platform": "web",
+     "fault": "\"1. 2. 3.\" instead of \"(A) (B) (C)\""
+    },
+    {
+     "test": "css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html",
+     "platform": "ios",
+     "fault": "\"1. 2. 3.\" instead of \"(A) (B) (C)\""
+    },
+    {
+     "test": "css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html",
+     "platform": "android",
+     "fault": "\"1. 2. 3.\" instead of \"(A) (B) (C)\""
+    }
+   ],
+   "holds": true,
+   "why": "One kind of error: the counter style the script sets is not applied, default numbers shown. 3 of 3 on iOS and Android."
+  },
+  {
+   "rank": 6,
+   "group": "css-lists/counter",
+   "tests": [
+    {
+     "test": "css/css-lists/counter-001.html",
+     "platform": "web",
+     "fault": "whole text about 20 px lower"
+    },
+    {
+     "test": "css/css-lists/counter-001.html",
+     "platform": "ios",
+     "fault": "first counter line broken into one number per line"
+    },
+    {
+     "test": "css/css-lists/counter-001.html",
+     "platform": "android",
+     "fault": "first counter line broken into one number per line"
+    },
+    {
+     "test": "css/css-lists/counter-002.html",
+     "platform": "web",
+     "fault": "about 20 px lower"
+    },
+    {
+     "test": "css/css-lists/counter-002.html",
+     "platform": "ios",
+     "fault": "one roman numeral per line"
+    },
+    {
+     "test": "css/css-lists/counter-002.html",
+     "platform": "android",
+     "fault": "one roman numeral per line"
+    },
+    {
+     "test": "css/css-lists/counter-003.html",
+     "platform": "web",
+     "fault": "about 20 px lower"
+    },
+    {
+     "test": "css/css-lists/counter-003.html",
+     "platform": "ios",
+     "fault": "both counter lines, one numeral per line"
+    },
+    {
+     "test": "css/css-lists/counter-003.html",
+     "platform": "android",
+     "fault": "both counter lines, one numeral per line"
+    },
+    {
+     "test": "css/css-lists/counter-004.html",
+     "platform": "web",
+     "fault": "about 20 px lower"
+    },
+    {
+     "test": "css/css-lists/counter-004.html",
+     "platform": "ios",
+     "fault": "both lines, one Georgian numeral per line"
+    },
+    {
+     "test": "css/css-lists/counter-004.html",
+     "platform": "android",
+     "fault": "both lines, one Georgian numeral per line"
+    }
+   ],
+   "holds": true,
+   "why": "4 of 4 show the one-per-line break on iOS and on Android (and 4 of 4 the 20 px shift on web). High confidence."
+  },
+  {
+   "rank": 7,
+   "group": "css-pseudo/first-letter-exclude-block-child-marker +2",
+   "tests": [
+    {
+     "test": "css/css-pseudo/first-letter-exclude-block-child-marker.html",
+     "platform": "web",
+     "fault": "\"marker\" word missing, numbers instead, no green \"i\", lower half overprinted"
+    },
+    {
+     "test": "css/css-pseudo/first-letter-exclude-block-child-marker.html",
+     "platform": "ios",
+     "fault": "\"marker\" missing, doubled markers, overprinted text, no green \"i\""
+    },
+    {
+     "test": "css/css-pseudo/first-letter-exclude-block-child-marker.html",
+     "platform": "android",
+     "fault": "same kind as iOS: \"marker\" missing, doubled markers, overprinted text, no green \"i\""
+    },
+    {
+     "test": "css/css-pseudo/first-letter-skip-marker.html",
+     "platform": "web",
+     "fault": "\"::marker\" text replaced by number/bullet, no green \"i\""
+    },
+    {
+     "test": "css/css-pseudo/first-letter-skip-marker.html",
+     "platform": "ios",
+     "fault": "\"::marker\" text replaced by number/bullet, no green \"i\""
+    },
+    {
+     "test": "css/css-pseudo/first-letter-skip-marker.html",
+     "platform": "android",
+     "fault": "\"::marker\" text replaced by number/bullet, no green \"i\""
+    },
+    {
+     "test": "css/css-pseudo/first-line-and-marker.html",
+     "platform": "web",
+     "fault": "cyan first-line background missing, third row indented"
+    },
+    {
+     "test": "css/css-pseudo/first-line-and-marker.html",
+     "platform": "ios",
+     "fault": "cyan background missing"
+    },
+    {
+     "test": "css/css-pseudo/first-line-and-marker.html",
+     "platform": "android",
+     "fault": "cyan background missing"
+    }
+   ],
+   "holds": true,
+   "why": "The two first-letter tests (2 of 3) share, on every platform, custom marker text replaced by the default marker and the green first letter missing. The third shows a related but different error and was not counted. Medium confidence."
+  },
+  {
+   "rank": 8,
+   "group": "css-ui/box-sizing",
+   "tests": [
+    {
+     "test": "css/css-ui/box-sizing-012.html",
+     "platform": "android",
+     "fault": "second green rectangle too narrow"
+    },
+    {
+     "test": "css/css-ui/box-sizing-013.html",
+     "platform": "ios",
+     "fault": "second rectangle far too short"
+    },
+    {
+     "test": "css/css-ui/box-sizing-013.html",
+     "platform": "android",
+     "fault": "second rectangle far too short"
+    },
+    {
+     "test": "css/css-ui/box-sizing-022.html",
+     "platform": "ios",
+     "fault": "the two differ: one pushed down/shorter, the other too tall"
+    },
+    {
+     "test": "css/css-ui/box-sizing-022.html",
+     "platform": "android",
+     "fault": "the two differ: one pushed down/shorter, the other too tall"
+    },
+    {
+     "test": "css/css-ui/box-sizing-023.html",
+     "platform": "ios",
+     "fault": "the two differ in width (one narrow, one wide)"
+    },
+    {
+     "test": "css/css-ui/box-sizing-023.html",
+     "platform": "android",
+     "fault": "the two differ in width (one narrow, one wide)"
+    }
+   ],
+   "holds": true,
+   "why": "4 of 4 on Android, 3 of 3 on iOS: the two boxes that must be equal are sized differently. The direction of the error varies by test. High confidence."
+  },
+  {
+   "rank": 8,
+   "group": "css-values/attr-style-sharing",
+   "tests": [
+    {
+     "test": "css/css-values/attr-style-sharing-1.html",
+     "platform": "ios",
+     "fault": "green background spans the full width; \"not green\" wraps to line 2"
+    },
+    {
+     "test": "css/css-values/attr-style-sharing-1.html",
+     "platform": "android",
+     "fault": "green background spans the full width; \"not green\" wraps to line 2"
+    },
+    {
+     "test": "css/css-values/attr-style-sharing-2.html",
+     "platform": "web",
+     "fault": "green background and \"not green\" both missing"
+    },
+    {
+     "test": "css/css-values/attr-style-sharing-2.html",
+     "platform": "ios",
+     "fault": "green background and \"not green\" both missing"
+    },
+    {
+     "test": "css/css-values/attr-style-sharing-2.html",
+     "platform": "android",
+     "fault": "green background and \"not green\" both missing"
+    },
+    {
+     "test": "css/css-values/attr-style-sharing-3.html",
+     "platform": "ios",
+     "fault": "green background spans the full width"
+    },
+    {
+     "test": "css/css-values/attr-style-sharing-3.html",
+     "platform": "android",
+     "fault": "green background spans the full width"
+    }
+   ],
+   "holds": true,
+   "why": "2 of 3 show the full-width green background on iOS and on Android. Test -2 is a different error. High confidence for iOS and Android."
+  },
+  {
+   "rank": 10,
+   "group": "css-writing-modes/ch-units-vrl",
+   "tests": [
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-001.html",
+     "platform": "web",
+     "fault": "green square is a thin sliver"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-001.html",
+     "platform": "ios",
+     "fault": "sliver, shorter; blue and orange moved up"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-001.html",
+     "platform": "android",
+     "fault": "sliver, shorter; blue and orange moved up"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-002.html",
+     "platform": "web",
+     "fault": "green square is a thin sliver"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-002.html",
+     "platform": "ios",
+     "fault": "sliver, shorter; blue and orange moved up"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-002.html",
+     "platform": "android",
+     "fault": "sliver, shorter; blue and orange moved up"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-005.html",
+     "platform": "ios",
+     "fault": "sliver"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-005.html",
+     "platform": "android",
+     "fault": "sliver"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-006.html",
+     "platform": "ios",
+     "fault": "sliver"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-006.html",
+     "platform": "android",
+     "fault": "sliver"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-007.html",
+     "platform": "web",
+     "fault": "green is a tall rectangle (twice the height)"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-007.html",
+     "platform": "ios",
+     "fault": "green is a tall rectangle (twice the height)"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-007.html",
+     "platform": "android",
+     "fault": "green is a tall rectangle (twice the height)"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-008.html",
+     "platform": "web",
+     "fault": "green is a tall rectangle (twice the height)"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-008.html",
+     "platform": "ios",
+     "fault": "green is a tall rectangle (twice the height)"
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-008.html",
+     "platform": "android",
+     "fault": "green is a tall rectangle (twice the height)"
+    }
+   ],
+   "holds": true,
+   "why": "4 of 6 show the green box collapsed to a sliver on iOS and on Android. -007/-008 also get the same box's size wrong. High confidence."
+  },
+  {
+   "rank": 11,
+   "group": "css-sizing/aspect-ratio/abspos",
+   "tests": [
+    {
+     "test": "css/css-sizing/aspect-ratio/abspos-007.html",
+     "platform": "ios",
+     "fault": "green square missing"
+    },
+    {
+     "test": "css/css-sizing/aspect-ratio/abspos-007.html",
+     "platform": "android",
+     "fault": "green square missing"
+    },
+    {
+     "test": "css/css-sizing/aspect-ratio/abspos-008.html",
+     "platform": "android",
+     "fault": "green square far too big (fills the width)"
+    },
+    {
+     "test": "css/css-sizing/aspect-ratio/abspos-009.html",
+     "platform": "ios",
+     "fault": "green box stretched to full width"
+    },
+    {
+     "test": "css/css-sizing/aspect-ratio/abspos-014.html",
+     "platform": "ios",
+     "fault": "green square missing"
+    },
+    {
+     "test": "css/css-sizing/aspect-ratio/abspos-014.html",
+     "platform": "android",
+     "fault": "green square far too big"
+    },
+    {
+     "test": "css/css-sizing/aspect-ratio/abspos-016.html",
+     "platform": "web",
+     "fault": "green box stretched to full width"
+    }
+   ],
+   "holds": false,
+   "why": "No single fault reaches 3 of 5 on any platform: iOS missing 2 (007, 014) and stretched 1; Android too big 2 (008, 014) and missing 1; web stretched 1. High confidence."
+  },
+  {
+   "rank": 12,
+   "group": "css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element +1",
+   "tests": [
+    {
+     "test": "css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html",
+     "platform": "web",
+     "fault": "large pink view-transition backdrop missing; blue box and green dot are right"
+    },
+    {
+     "test": "css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html",
+     "platform": "ios",
+     "fault": "large pink view-transition backdrop missing; blue box and green dot are right"
+    },
+    {
+     "test": "css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html",
+     "platform": "android",
+     "fault": "large pink view-transition backdrop missing; blue box and green dot are right"
+    },
+    {
+     "test": "css/css-view-transitions/element-with-overflow.html",
+     "platform": "web",
+     "fault": "lower light-green box with blue outline (the new view-transition image) missing; a green dot that should be hidden shows"
+    },
+    {
+     "test": "css/css-view-transitions/element-with-overflow.html",
+     "platform": "ios",
+     "fault": "lower light-green box with blue outline (the new view-transition image) missing; a green dot that should be hidden shows"
+    },
+    {
+     "test": "css/css-view-transitions/element-with-overflow.html",
+     "platform": "android",
+     "fault": "lower light-green box with blue outline (the new view-transition image) missing; a green dot that should be hidden shows"
+    }
+   ],
+   "holds": true,
+   "why": "2 of 2 on every platform show the page as it was before the view transition, with nothing the transition should paint; one plausible cause (view transitions not run), confirmed by a look at the two test sources. Medium confidence."
+  },
+  {
+   "rank": 13,
+   "group": "css-text-decor/text-decoration-inset",
+   "tests": [
+    {
+     "test": "css/css-text-decor/text-decoration-inset-005.html",
+     "platform": "ios",
+     "fault": "heading small and not bold; underline not extended past the phrase"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-005.html",
+     "platform": "android",
+     "fault": "same as iOS: small heading, underline not extended"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-006.html",
+     "platform": "ios",
+     "fault": "heading small and not bold; underline not trimmed"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-006.html",
+     "platform": "android",
+     "fault": "same as iOS: small heading, underline not trimmed"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-007.html",
+     "platform": "ios",
+     "fault": "underline runs under the whole line, not shifted 10px"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-007.html",
+     "platform": "android",
+     "fault": "underline under the whole line, not shifted"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-008.html",
+     "platform": "ios",
+     "fault": "underline under the whole line, not trimmed"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-008.html",
+     "platform": "android",
+     "fault": "underline under the whole line, not trimmed"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-011.html",
+     "platform": "ios",
+     "fault": "Arabic text tiny and coloured underlines missing"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-011.html",
+     "platform": "android",
+     "fault": "Arabic text tiny and coloured underlines missing"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-012.html",
+     "platform": "web",
+     "fault": "all text underlined, not just 'brown'; 'fox' wraps to a second column"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-012.html",
+     "platform": "ios",
+     "fault": "vertical text drawn horizontally; all text underlined"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-012.html",
+     "platform": "android",
+     "fault": "vertical text kept, but underline runs the whole line, not just \"brown\" shifted"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-013.html",
+     "platform": "web",
+     "fault": "all text underlined; 'fox' wraps to a second column"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-013.html",
+     "platform": "ios",
+     "fault": "vertical text drawn horizontally; all text underlined"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-013.html",
+     "platform": "android",
+     "fault": "underline runs the whole line, not just \"brown\" shifted"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-014.html",
+     "platform": "ios",
+     "fault": "heading small; underline not extended"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-014.html",
+     "platform": "android",
+     "fault": "heading small; underline not extended"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-025.html",
+     "platform": "web",
+     "fault": "text wraps differently and box layout differs"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-025.html",
+     "platform": "ios",
+     "fault": "boxes overlap and text does not wrap as in the reference"
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-025.html",
+     "platform": "android",
+     "fault": "nothing drawn"
+    }
+   ],
+   "holds": true,
+   "why": "7 of 9 (005-008, 012-014) on both iOS and Android have underline ends not moved as text-decoration-inset asks; caveat: other faults (lost heading size, lost vertical writing, underline over the whole line) are often more visible. Medium confidence."
+  },
+  {
+   "rank": 14,
+   "group": "css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional +3",
+   "tests": [
+    {
+     "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html",
+     "platform": "web",
+     "fault": "control drawn that the reference does not show; red bars misplaced, overlapping text"
+    },
+    {
+     "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html",
+     "platform": "ios",
+     "fault": "second block: red bar lies horizontal with control under it; first bar longer and higher"
+    },
+    {
+     "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html",
+     "platform": "android",
+     "fault": "control drawn beside red bar; bars misplaced, overlapping text, block spacing off"
+    },
+    {
+     "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html",
+     "platform": "web",
+     "fault": "control drawn that the reference does not show; red bars misplaced, overlapping text"
+    },
+    {
+     "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html",
+     "platform": "ios",
+     "fault": "second block: red bar lies horizontal with control under it; first bar longer and higher"
+    },
+    {
+     "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html",
+     "platform": "android",
+     "fault": "control drawn beside red bar; bars misplaced, overlapping text, block spacing off"
+    },
+    {
+     "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html",
+     "platform": "web",
+     "fault": "control drawn that the reference does not show; red bars misplaced, overlapping text"
+    },
+    {
+     "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html",
+     "platform": "ios",
+     "fault": "second block: red bar lies horizontal with control under it; first bar longer and higher"
+    },
+    {
+     "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html",
+     "platform": "android",
+     "fault": "control drawn beside red bar; bars misplaced, overlapping text, block spacing off"
+    },
+    {
+     "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html",
+     "platform": "web",
+     "fault": "control drawn that the reference does not show; red bars misplaced, overlapping text"
+    },
+    {
+     "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html",
+     "platform": "ios",
+     "fault": "second block: red bar lies horizontal with control under it; first bar longer and higher"
+    },
+    {
+     "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html",
+     "platform": "android",
+     "fault": "control drawn beside red bar; bars misplaced, overlapping text, block spacing off"
+    }
+   ],
+   "holds": true,
+   "why": "4 of 4 show the identical error on each platform. High confidence."
+  },
+  {
+   "rank": 15,
+   "group": "css-contain/contain-content",
+   "tests": [
+    {
+     "test": "css/css-contain/contain-content-001.html",
+     "platform": "ios",
+     "fault": "orange box drops below the blue box instead of sitting beside it"
+    },
+    {
+     "test": "css/css-contain/contain-content-001.html",
+     "platform": "android",
+     "fault": "orange box drops below the blue box instead of sitting beside it"
+    },
+    {
+     "test": "css/css-contain/contain-content-002.html",
+     "platform": "ios",
+     "fault": "middle green stripe twice as tall, lower stripes pushed down"
+    },
+    {
+     "test": "css/css-contain/contain-content-002.html",
+     "platform": "android",
+     "fault": "middle green stripe twice as tall, lower stripes pushed down"
+    },
+    {
+     "test": "css/css-contain/contain-content-004.html",
+     "platform": "ios",
+     "fault": "table broken: large blue fill, red shown, PASS out of place"
+    },
+    {
+     "test": "css/css-contain/contain-content-004.html",
+     "platform": "android",
+     "fault": "table broken: large blue fill, red shown, PASS out of place"
+    }
+   ],
+   "holds": false,
+   "why": "Three visibly different errors (float placement, stripe height, table layout); no fault appears in two tests, though all may involve containment. High confidence."
+  }
+ ]
+}
