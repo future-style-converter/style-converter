@@ -1399,7 +1399,8 @@ appeared in a pass/fail expression. Neither gating metric sees colour
 the way a person does:
 
 - **pixelmatch** at `threshold: 0.25` cannot fire on a uniform lightness
-  shift below **66/255** (measured: black vs mid-grey scores as
+  shift below **66/255** (pixelmatch 7 figure; the setting is 0.23 and the
+  range 54–65 since version 8. Measured then: black vs mid-grey scores as
   IDENTICAL), so Δpx routinely reads 0.00% on a blatant recolour.
 - **SSIM** is structural. Repaint a shape in the wrong colour without
   moving an edge and it barely moves.
@@ -2043,7 +2044,8 @@ the loose threshold was the only thing absorbing cross-rasteriser AA,
 at the price of a colour blind spot of 66/255 uniform (198/255 pure
 blue) — the hole the blur bug shipped through at Δpx 0.00%.
 
-New blind spot: ~6/255 uniform, ~17/255 pure blue. The AA detector now
+New blind spot: ~6/255 uniform, ~17/255 pure blue (pixelmatch 7 figures —
+see the next section for version 8). The AA detector now
 absorbs the antialiasing the loose threshold used to.
 
 Cost, exactly as the derivation predicted: **three newly-failing pairs**,
@@ -2062,6 +2064,28 @@ threshold — verified, `BASELINE=1` clean on all 327.
 Residual risk, carried forward honestly: pixelmatch's AA detector can
 also suppress a genuine 1px hairline shift. SSIM remains the backstop
 for that class — it is SSIM's largest unique-catch category.
+
+## pixelmatch 8: both thresholds re-set (2026-12-24)
+
+pixelmatch 8 replaced its colour-difference formula, so the old threshold
+numbers no longer meant the same thing. Both were re-set **downwards**
+(stricter), from measurements under both versions:
+
+| setting | threshold | smallest grey shift counted |
+|---|---|---|
+| cross-platform and baseline gates (AA detection on) | 0.02 → **0.019** | 6 → 2–6 of 255, depending on the grey |
+| WPT triage labels, study's "shipping" row (AA detection off) | 0.25 → **0.23** | 66 → 54–65 of 255, depending on the grey |
+
+On the 408 committed baseline pairs: 0 verdicts changed, 0 triage labels
+changed. The 2% pixel limit, SSIM 0.95, ΔE95 5.0, the ledger and the
+baselines are untouched. **Pixel percentages recorded in this file before
+this date are version 7 readings and are not comparable with new ones.**
+
+Not fully recoverable: changes to a single colour channel on a bright
+saturated colour (extra red on cyan, extra blue on yellow) now need a much
+larger shift to count, at any usable threshold. No other gate catches those:
+ΔE2000 also rates them barely visible (1–2, against a limit of 5). Method, full tables and what is unmeasured:
+[`tools/visual/pixelmatch-8-recalibration.md`](../tools/visual/pixelmatch-8-recalibration.md).
 
 ## Wave 48 (2026-08-30) — first lane wave on the new instrument
 

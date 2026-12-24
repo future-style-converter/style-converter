@@ -59,16 +59,55 @@ const BASELINE_DIR = join(ROOT, 'tools', 'visual', 'baseline');
 const LEDGER_PATH = join(ROOT, 'tools', 'visual', 'cross-platform-expectations.json');
 
 // ── Metric option sets ──────────────────────────────────────────────────────
-// SHIPPING: exactly diffPair's options (compare-screenshots.mjs). Reminder
-// from the corrected STATUS note: includeAA:true DISABLES AA detection, so
-// threshold 0.25 is the only thing absorbing cross-rasterizer AA — and it
-// makes the metric blind to uniform shifts below 66/255 (blue: 198/255).
-export const SHIPPING_PIXELMATCH_OPTS = Object.freeze({ threshold: 0.25, includeAA: true });
-// STRICT: the inverse trade — near-exact colour budget (fires on uniform
-// shifts above ~6/255) with pixelmatch's own AA detector ON (includeAA:false
-// = "do not skip AA detection"), so rasterizer edge pixels are excused by
+// Both thresholds were re-set for pixelmatch 8, which measures colour distance
+// in OKLab (|lightness| + chroma) instead of YIQ. Under version 7 the smallest
+// counted grey shift was one number (66 at 0.25, 6 at 0.02) whatever grey it
+// started from; under version 8 it depends on the starting grey, so it is a
+// RANGE. Rule used: the largest round threshold at which no grey needs a
+// bigger shift than before, and for each of red, green and blue at least as
+// many starting colours got stricter as got looser. Numbers, and the bright
+// saturated colours that no threshold can restore: pixelmatch-8-recalibration.md.
+//
+// SHIPPING: the loose option set (what diffPair used until 2026-08-29 and what
+// tools/titan/inject-wpt-block.mjs still uses). includeAA:true DISABLES AA
+// detection, so the threshold alone absorbs cross-rasterizer AA — and leaves
+// the metric blind to grey shifts below 54–65/255, depending on the grey.
+// Was 0.25 under version 7.
+export const SHIPPING_PIXELMATCH_OPTS = Object.freeze({ threshold: 0.23, includeAA: true });
+// STRICT: diffPair's options today (compare-screenshots.mjs) — near-exact
+// colour budget (fires on grey shifts from 2–6/255) with pixelmatch's own AA
+// detector ON (includeAA:false), so rasterizer edge pixels are excused by
 // structure rather than by a colour budget wide enough to hide a recolour.
-export const STRICT_PIXELMATCH_OPTS = Object.freeze({ threshold: 0.02, includeAA: false });
+// Was 0.02 under version 7.
+export const STRICT_PIXELMATCH_OPTS = Object.freeze({ threshold: 0.019, includeAA: false });
+// The smallest grey shift each option set counts, as [lowest, highest] over
+// every starting grey and both directions. Measured, not derived: the controls
+// and the unit test both fail if a pixelmatch upgrade moves either end.
+export const SHIPPING_GREY_BOUNDARY = Object.freeze([54, 65]);
+export const STRICT_GREY_BOUNDARY = Object.freeze([2, 6]);
+
+// Smallest counted shift from one starting grey, on an 8×8 opaque field.
+// dir +1 lightens, −1 darkens; null = no reachable shift is counted.
+export function greyBoundary(from, dir, opts) {
+  const flat = (v) => {
+    const px = new Uint8Array(8 * 8 * 4).fill(v);
+    for (let i = 3; i < px.length; i += 4) px[i] = 255;          // opaque, see runControls
+    return px;
+  };
+  const base = flat(from);
+  for (let d = 1; from + dir * d >= 0 && from + dir * d <= 255; d++) {
+    if (pixelmatch(base, flat(from + dir * d), null, 8, 8, opts) === 64) return d;
+  }
+  return null;
+}
+
+// [lowest, highest] greyBoundary over all 256 greys and both directions.
+export function greyBoundaryRange(opts) {
+  const found = [];
+  for (let v = 0; v < 256; v++) for (const dir of [1, -1]) found.push(greyBoundary(v, dir, opts));
+  const hit = found.filter((d) => d !== null);
+  return [Math.min(...hit), Math.max(...hit)];
+}
 // Edge classifier: a diff pixel is "edge-class" if EITHER image has a hard
 // colour boundary (>32/255 on any channel) at a 4-neighbour — i.e. the
 // difference sits on rasterized structure. Flat-class diffs (interior fills,
@@ -152,7 +191,9 @@ export const CANDIDATES = Object.freeze([
   // C3 — Δpx dead-slack removal: healthy max is 0.855%, so 1% costs nothing.
   { id: 'C3-dE2-px1', ssim: 0.95, dpxCur: 1, dE95: 2, dpxStrict: null },
   // C4 — add the strict pixelmatch variant as a fourth gate: healthy max
-  // 2.927%, buggy-blur minimum 5.25% → 3.5 splits the gap.
+  // 2.927%, buggy-blur minimum 5.25% → 3.5 splits the gap. (2026-08-29
+  // figures. On today's baselines under pixelmatch 8: 1.043% and 6.34%, so
+  // 3.5 still splits it, with more room on both sides.)
   { id: 'C4-proposal', ssim: 0.95, dpxCur: 1, dE95: 2, dpxStrict: 3.5 },
   // C5 — SSIM-tightening demonstrator: what catching perspective-by-SSIM
   // would cost (it sits at 0.9884; even 0.96 already fails 15 healthy pairs).
@@ -181,7 +222,9 @@ export const CALIBRATION = Object.freeze([
   {
     bug: 'sepia-approximation (iOS)', rev: '6c427b02^', component: '035_Filter_Sepia',
     pairs: ['iOS-web', 'iOS-Android'],
-    recorded: { 'iOS-web': { ssim: 0.9814, dpxCur: 0.164, dE95: 23.35 }, 'iOS-Android': { ssim: 0.9573, dpxCur: 0.57, dE95: 23.35 } },
+    // dpxCur re-recorded for pixelmatch 8 at 0.23 (0.164 / 0.57 under version 7
+    // at 0.25, which missed the wrong fill colour itself); ssim + dE95 unchanged.
+    recorded: { 'iOS-web': { ssim: 0.9814, dpxCur: 7.123, dE95: 23.35 }, 'iOS-Android': { ssim: 0.9573, dpxCur: 7.528, dE95: 23.35 } },
     tol: { ssim: 0.0005, dpxCur: 0.005, dE95: 0.005 },           // recorded straight off this pipeline → exact
   },
   {
@@ -267,7 +310,7 @@ export async function runControls() {
   // branch scores ANY colour pair as identical, the exact trap that produced
   // the wrong 132 blind-spot figure in STATUS). 32×32 default because
   // ssim.js 'fast' needs its 11×11 window to fit; the blind-spot probes use
-  // 8×8 (pixelmatch only, no window constraint).
+  // 8×8 inside greyBoundary (pixelmatch only, no window constraint).
   const flat = (v, W = 32, H = 32) => {
     const img = new PNG({ width: W, height: H });
     for (let i = 0; i < img.data.length; i += 4) { img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
@@ -278,13 +321,12 @@ export async function runControls() {
   if (idRow.ssim !== 1 || idRow.dpxCur !== 0 || idRow.dpxStrict !== 0 || idRow.dE95 !== 0) {
     failures.push(`identity control scored ${JSON.stringify(idRow)} — expected perfect`);
   }
-  // Control 2 — the measured pixelmatch blind-spot boundary (STATUS
-  // 2026-08-28 correction): a uniform grey shift of 65 is silent under the
-  // shipping options, 66 fires; the strict variant fires on both.
-  const at = (va, vb, opts) => pixelmatch(flat(va, 8, 8).data, flat(vb, 8, 8).data, null, 8, 8, opts);
-  if (at(0, 65, SHIPPING_PIXELMATCH_OPTS) !== 0) failures.push('shipping opts fired on a 65/255 uniform shift — blind spot moved');
-  if (at(0, 66, SHIPPING_PIXELMATCH_OPTS) !== 64) failures.push('shipping opts silent on a 66/255 uniform shift — blind spot moved');
-  if (at(0, 65, STRICT_PIXELMATCH_OPTS) !== 64) failures.push('strict opts silent on a 65/255 uniform shift — variant miswired');
+  // Control 2 — the measured pixelmatch blind-spot boundaries, over every
+  // starting grey (one starting grey is not enough: see the option sets above).
+  for (const [name, opts, want] of [['shipping', SHIPPING_PIXELMATCH_OPTS, SHIPPING_GREY_BOUNDARY], ['strict', STRICT_PIXELMATCH_OPTS, STRICT_GREY_BOUNDARY]]) {
+    const got = greyBoundaryRange(opts);
+    if (got[0] !== want[0] || got[1] !== want[1]) failures.push(`${name} opts first count a grey shift at ${got.join('–')}/255, expected ${want.join('–')} — blind spot moved`);
+  }
   // Control 3 — padding: a half-height image against a full one must read
   // massively different (magenta sentinel vs content), proving the ASYNC
   // padToCanvas was awaited and the sentinel is live. A forgotten await
