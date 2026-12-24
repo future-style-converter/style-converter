@@ -226,7 +226,9 @@ function replayClone(t, tag) {
   git(['clone', '-q', '--shared', '--no-checkout', REPO_ROOT, c]);
   assert.equal(fs.realpathSync(git(['-C', c, 'rev-parse', '--show-toplevel']).trim()), c);
   for (const [k, v] of [['user.name', 'Replay'], ['user.email', 'replay@example.invalid'], ['commit.gpgsign', 'false']]) git(['-C', c, 'config', k, v]);
-  git(['-C', c, 'checkout', '-q', '-b', rp.branch, rp.base]);
+  // -B, not -b: cloned from a checkout that is itself on rp.branch (the campaign worktree), the clone already has a
+  // branch of that name and -b refuses; -B creates it or moves it to rp.base, the same end state either way
+  git(['-C', c, 'checkout', '-q', '-B', rp.branch, rp.base]);
   const tar = run('git', ['-C', REPO_ROOT, 'archive', rp.laneDirsFrom, ...rp.laneDirs, ...rp.forceAddDirs], { encoding: 'buffer' });
   assert.equal(tar.status, 0, String(tar.stderr));
   assert.equal(run('tar', ['-x', '-C', c], { input: tar.stdout }).status, 0);
