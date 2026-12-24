@@ -67,9 +67,9 @@ test('C18 a write that fails leaves the old files whole and nothing else behind'
   fs.writeFileSync(json, 'old json'); fs.writeFileSync(html, 'old page');
   fs.chmodSync(json, 0o600);
   // The limit on file size stands in for a full disk: the JSON fits, the page does not.
-  // The shell is started here and not through start(): the script is a literal, and each path is its own argument ("$@").
-  const limited = spawnSync('bash', ['-c', 'ulimit -f "$1"; shift; exec "$@"', 'bash', String(blocks), process.execPath, TOOL, 'rank', at('synth'), '--no-history', '--json', json, '--html', html],
-    { encoding: 'utf8', cwd: tmp, env, maxBuffer: 1 << 26 });
+  // The script is a literal and holds no path: the limit and the five paths travel as environment values (expanded as single words).
+  const limited = spawnSync('bash', ['-c', 'ulimit -f "$T_BLOCKS"; exec "$T_NODE" "$T_TOOL" rank "$T_RUN" --no-history --json "$T_JSON" --html "$T_HTML"'],
+    { encoding: 'utf8', cwd: tmp, maxBuffer: 1 << 26, env: { ...env, T_BLOCKS: String(blocks), T_NODE: process.execPath, T_TOOL: TOOL, T_RUN: at('synth'), T_JSON: json, T_HTML: html } });
   const r = { code: limited.status, out: limited.stdout, err: limited.stderr };
   assert.deepEqual([r.code, r.out], [2, ''], r.err);
   assert.match(r.err, /^REFUSED — could not finish: Error: EFBIG/);
