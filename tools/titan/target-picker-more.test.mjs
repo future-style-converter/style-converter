@@ -67,7 +67,10 @@ test('C18 a write that fails leaves the old files whole and nothing else behind'
   fs.writeFileSync(json, 'old json'); fs.writeFileSync(html, 'old page');
   fs.chmodSync(json, 0o600);
   // The limit on file size stands in for a full disk: the JSON fits, the page does not.
-  const r = start('bash', ['-c', 'ulimit -f "$1"; shift; exec "$@"', 'bash', String(blocks), process.execPath, TOOL, ...RANK, ...both]);
+  // The shell is started here and not through start(): the script is a literal, and each path is its own argument ("$@").
+  const limited = spawnSync('bash', ['-c', 'ulimit -f "$1"; shift; exec "$@"', 'bash', String(blocks), process.execPath, TOOL, 'rank', at('synth'), '--no-history', '--json', json, '--html', html],
+    { encoding: 'utf8', cwd: tmp, env, maxBuffer: 1 << 26 });
+  const r = { code: limited.status, out: limited.stdout, err: limited.stderr };
   assert.deepEqual([r.code, r.out], [2, ''], r.err);
   assert.match(r.err, /^REFUSED — could not finish: Error: EFBIG/);
   assert.deepEqual([fs.readdirSync(dir).sort(), read(json), read(html)], [['a.json', 'b.html'], 'old json', 'old page']);
