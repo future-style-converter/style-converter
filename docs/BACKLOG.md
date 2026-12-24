@@ -4058,7 +4058,8 @@ platform; they are not folded into a rendering wave.
   gate)** — margins under it: ΔE95 45% headroom, dpxStrict healthy max
   2.927% vs the 3.5% bar — with
   the blur acid test passing under it; only the pixelmatch half (0.02 +
-  AA detection) landed. `tools/visual/cross-platform-gate.mjs:90
+  AA detection; 0.019 since pixelmatch 8, whose dpxStrict readings on today's
+  baselines are healthy max 1.043% / weakest blur pair 6.335%) landed. `tools/visual/cross-platform-gate.mjs:90
   DEFAULT_DELTA_E_THRESHOLD = 5.0` still gates and no dpxStrict gate exists.
   Decision: flip both after one device run confirms committed baselines ==
   live captures (the noise floor says they must; the flip is the wrong

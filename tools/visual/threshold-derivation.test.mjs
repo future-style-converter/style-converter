@@ -15,6 +15,7 @@ import {
   SHIPPING_PIXELMATCH_OPTS, STRICT_PIXELMATCH_OPTS, EDGE_GRADIENT,
   isEdgePixel, scorePair, percentile, pairFails, CANDIDATES, CALIBRATION,
   verifyAgainstRecorded, runControls,
+  greyBoundary, greyBoundaryRange, SHIPPING_GREY_BOUNDARY, STRICT_GREY_BOUNDARY,
 } from './threshold-derivation.mjs';
 
 // Same CJS interop as the module under test.
@@ -45,26 +46,34 @@ function rect(img, x0, y0, w, h, [r, g, b]) {
 
 // ── The two pixelmatch option sets ──────────────────────────────────────────
 
-test('shipping opts keep the measured 66/255 uniform blind spot; strict opts close it', () => {
-  // Uniform grey shifts on an 8×8 opaque field: the YIQ budget at threshold
-  // 0.25 works out to d > 66.0 (chroma rows cancel; 0.5053·d² > 2200.94).
+test('no grey is harder to see than under pixelmatch 7: shipping fires by 65/255, strict by 6/255', () => {
+  // Uniform grey shifts on an 8×8 opaque field. pixelmatch 8 measures in OKLab,
+  // which is not linear in the byte value, so the boundary depends on the
+  // starting grey; from black alone these would read 54 and 2 and hide the
+  // looser end. Version 7 fired at 66 and 6 from EVERY grey — the upper ends
+  // below must never exceed those without a stated decision.
+  assert.deepEqual(greyBoundaryRange(SHIPPING_PIXELMATCH_OPTS), [54, 65], 'shipping boundary moved');
+  assert.deepEqual(greyBoundaryRange(STRICT_PIXELMATCH_OPTS), [2, 6], 'strict boundary moved');
+  assert.deepEqual([SHIPPING_GREY_BOUNDARY, STRICT_GREY_BOUNDARY], [[54, 65], [2, 6]], 'the exported pins are what the study controls check');
+  // The same facts through a direct call from black, so a bug in greyBoundary
+  // cannot vouch for itself.
   const count = (d, opts) => pixelmatch(fill(8, 8, [0, 0, 0]).data, fill(8, 8, [d, d, d]).data, null, 8, 8, opts);
-  assert.equal(count(65, SHIPPING_PIXELMATCH_OPTS), 0, 'shipping must be silent at 65 — boundary moved');
-  assert.equal(count(66, SHIPPING_PIXELMATCH_OPTS), 64, 'shipping must fire at 66 — boundary moved');
-  // Strict budget: 35215·0.02² = 14.09 → uniform d > 5.28. 5 silent, 6 fires.
-  assert.equal(count(5, STRICT_PIXELMATCH_OPTS), 0, 'strict must be silent at 5/255');
-  assert.equal(count(6, STRICT_PIXELMATCH_OPTS), 64, 'strict must fire at 6/255');
+  assert.equal(greyBoundary(0, 1, SHIPPING_PIXELMATCH_OPTS), 54);
+  assert.equal(count(53, SHIPPING_PIXELMATCH_OPTS), 0, 'shipping must be silent at 53 from black — boundary moved');
+  assert.equal(count(54, SHIPPING_PIXELMATCH_OPTS), 64, 'shipping must fire at 54 from black — boundary moved');
+  assert.equal(count(1, STRICT_PIXELMATCH_OPTS), 0, 'strict must be silent at 1/255 from black');
+  assert.equal(count(2, STRICT_PIXELMATCH_OPTS), 64, 'strict must fire at 2/255 from black');
 });
 
 test('strict opts run the AA detector, shipping opts disable it', () => {
-  // pixelmatch's includeAA flag means "SKIP AA detection" — the inversion
+  // pixelmatch's includeAA:true means AA detection never runs — the inversion
   // the corrected comment in compare-screenshots.mjs documents. Pin the
   // wiring on both sides so a flag flip cannot pass silently.
   assert.equal(SHIPPING_PIXELMATCH_OPTS.includeAA, true, 'shipping: AA detection must stay OFF (numbers recorded that way)');
   assert.equal(STRICT_PIXELMATCH_OPTS.includeAA, false, 'strict: AA detection must stay ON — its whole point');
   // Behavioural half: an antialiased-shaped pixel (grey step between a dark
   // and a bright region, differing between the images) is counted under
-  // shipping-with-0.02 but excused once the detector runs. Geometry: a
+  // shipping-with-the-strict-threshold but excused once the detector runs. Geometry: a
   // vertical black/white edge whose boundary column carries the mid-grey on
   // one side only — pixelmatch's antialiased() sees a pixel with both
   // darker and brighter 8-neighbours and ≥3 equal neighbours, its
@@ -73,8 +82,8 @@ test('strict opts run the AA detector, shipping opts disable it', () => {
   const a = fill(W, H, [255, 255, 255]); rect(a, 0, 0, 4, H, [0, 0, 0]);
   const b = fill(W, H, [255, 255, 255]); rect(b, 0, 0, 4, H, [0, 0, 0]);
   rect(b, 4, 0, 1, H, [128, 128, 128]);                      // AA-like column on b only
-  const noAA = pixelmatch(a.data, b.data, null, W, H, { threshold: 0.02, includeAA: true });
-  const withAA = pixelmatch(a.data, b.data, null, W, H, { threshold: 0.02, includeAA: false });
+  const noAA = pixelmatch(a.data, b.data, null, W, H, { ...STRICT_PIXELMATCH_OPTS, includeAA: true });
+  const withAA = pixelmatch(a.data, b.data, null, W, H, STRICT_PIXELMATCH_OPTS);
   assert.ok(noAA > 0, 'without the detector the AA column must count');
   assert.ok(withAA < noAA, 'the detector must excuse at least part of the AA column');
 });
@@ -96,7 +105,7 @@ test('isEdgePixel: flat interiors are not edges, hard boundaries are', () => {
 test('scorePair classifies a flat recolour vs a 1px shift correctly', async () => {
   // Flat recolour: same 10×10 box, interior colour moved 40/255 — every
   // strict-diff pixel is interior, so edgeShare must be ~0 and dE95 must
-  // fire while the SHIPPING pixel metric (blind below 66) reads 0.
+  // fire while the SHIPPING pixel metric (blind to a shift this small) reads 0.
   const bg = [26, 26, 46];                                    // canonical capture ground
   const a1 = fill(40, 40, bg); rect(a1, 10, 10, 20, 20, [200, 60, 60]);
   const b1 = fill(40, 40, bg); rect(b1, 10, 10, 20, 20, [160, 60, 60]);
@@ -150,10 +159,11 @@ test('the candidate table gates what it claims to gate', () => {
   // catch/cost table; if the shipped thresholds change, change C0 WITH them.
   assert.deepEqual({ ssim: current.ssim, dpxCur: current.dpxCur, dE95: current.dE95, dpxStrict: current.dpxStrict }, { ssim: 0.95, dpxCur: 2, dE95: 5, dpxStrict: null });
   // The blur acid test, pinned as maths: blur's weakest live pair read dE95
-  // 2.287 (recomputed from 215b377b^). The current gate must MISS it and
+  // 2.287 (recomputed from 215b377b^; the two pixel readings are pixelmatch 8's,
+  // 0.032 and 5.253 under version 7). The current gate must MISS it and
   // every dE-tightened candidate must CATCH it — that asymmetry is the
   // entire reason the study exists.
-  const blurWeakest = { ssim: 0.975, dpxCur: 0.032, dE95: 2.287, dpxStrict: 5.253 };
+  const blurWeakest = { ssim: 0.975, dpxCur: 0.253, dE95: 2.287, dpxStrict: 6.335 };
   assert.equal(pairFails(blurWeakest, current), false, 'C0 passing blur is the finding, not a bug in the test');
   for (const id of ['C1-dE2', 'C3-dE2-px1', 'C4-proposal']) {
     assert.equal(pairFails(blurWeakest, CANDIDATES.find((c) => c.id === id)), true, `${id} must catch the weakest blur pair`);

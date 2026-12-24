@@ -334,9 +334,12 @@ explicit per-fixture commands (zsh does not word-split unquoted vars).
 ## Instrument notes (read before quoting a number)
 
 **pixelmatch settings differ between the two pipelines on purpose.**
-`inject-wpt-block.mjs diffWebVsRef` runs pixelmatch at `threshold: 0.25,
-includeAA: true` (pre-flip); `tools/visual/compare-screenshots.mjs` runs
-`0.02 / includeAA: false` since the 2026-08-29 flip. TITAN's
+`inject-wpt-block.mjs diffWebVsRef` runs pixelmatch at `threshold: 0.23,
+includeAA: true` (the pre-flip sensitivity); `tools/visual/compare-screenshots.mjs`
+runs `0.019 / includeAA: false`, the 2026-08-29 flip. Both numbers were re-set
+for pixelmatch 8 (they were 0.25 and 0.02), so a `pixelMismatchedPct` recorded
+before that bump is not comparable with a later one — see
+`tools/visual/pixelmatch-8-recalibration.md`. TITAN's
 `pixelMismatchedPct` feeds only the triage `divergence` labels, whose series
 is historical; `wptPass` and the fuzzy quantities are unaffected. An older
 comment claiming parity was wrong (finding A9#7).

@@ -102,8 +102,10 @@ export const DEFAULT_DELTA_E_THRESHOLD = 5.0;
  *
  *   · pixelmatch's YIQ budget at threshold 0.25 cannot fire on a uniform
  *     lightness shift below 66/255 UNDER THE PRE-2026-08-29 SETTINGS
- *     (threshold 0.25, AA detection off; since the flip to 0.02 + AA-on
- *     the blind spot is ~6/255 uniform, ~17/255 pure blue) — measured
+ *     (threshold 0.25, AA detection off; since the flip to the strict
+ *     threshold + AA-on, now 0.019 on pixelmatch 8, a grey shift counts from
+ *     2–6/255, but bright saturated colours can hide far more:
+ *     pixelmatch-8-recalibration.md) — measured
  *     then: black vs mid-grey scored as
  *     IDENTICAL), so Δpx routinely reads 0.00% on a blatant recolour.
  *   · SSIM is structural. Repaint a shape in the wrong colour without
