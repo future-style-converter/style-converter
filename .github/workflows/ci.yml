@@ -147,6 +147,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Compose runtime — IR conformance decode (31 goldens)
         run: cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest --tests '*SchemaConformanceTest*' --no-daemon
+      # The step above compiles only the :runtime library. The harness APP has its
+      # own compileSdk and dependency list, and only an app build runs
+      # :app:checkDebugAarMetadata, which fails when a dependency needs a newer
+      # compileSdk than the app declares (PR #182: Compose 1.13 needed 37.1, and
+      # every check stayed silent about it). No emulator and no converted fixture
+      # needed: tmpOutput.json is gitignored and only read when the app launches.
+      - name: Android harness app — debug build
+        run: cd apps/android-harness && ./gradlew :app:assembleDebug --no-daemon
 
   swiftui-conformance:
     # Native decoder gate for the SwiftUI runtime — same rationale as
