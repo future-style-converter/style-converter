@@ -109,10 +109,14 @@
 //                           Δpx+ΔE; Edge_InsetRoundShadow iOS-Android on
 //                           SSIM+Δpx)
 //
+// Both tallies above are pixelmatch 7 readings. Since the bump to version 8
+// (threshold 0.019) every reported Δpx is on a new scale and must not be
+// compared with a figure recorded before it — pixelmatch-8-recalibration.md.
+//
 // SSIM is still the LARGEST unique contributor and the only metric that
 // sees antialiased-curve structure. `pixelmatch` now contributes unique
 // signal too (the blur rows) — that is what the flip bought — but it stays
-// blind to any uniform lightness shift below ~6/255 (66/255 before the
+// blind to a grey shift below 2–6/255, depending on the grey (66/255 before the
 // flip; see the threshold note at its call site). Removing SSIM on the
 // strength of a caveat with zero carriers would blind the gate to its
 // largest catch class.
@@ -953,12 +957,15 @@ async function loadPng(path) {
  */
 async function diffPair(a, b, W, H, diffFilename) {
   const diff = new PNG({ width: W, height: H });
-  // THE DERIVED SETTINGS (threshold-derivation.mjs, 2026-08-29 flip).
+  // THE DERIVED SETTINGS (threshold-derivation.mjs, 2026-08-29 flip; threshold
+  // re-set 0.02 → 0.019 for pixelmatch 8, see the last paragraph). The numbers
+  // in the next two paragraphs are the version 7 measurements that motivated
+  // the flip.
   //
   // The old pair was `threshold: 0.25, includeAA: true` — and both numbers
   // were compensating for each other rather than expressing a tolerance:
-  // includeAA: true means AA detection NEVER RUNS (pixelmatch's JSDoc:
-  // "whether to SKIP anti-aliasing detection"; gate `!includeAA && …`),
+  // includeAA: true means AA detection NEVER RUNS (pixelmatch's own gate
+  // is `!includeAA && antialiased(…)`),
   // so 0.25 was the only thing absorbing cross-rasterizer AA — at the
   // price of a colour blind spot of 66/255 uniform (198/255 pure blue).
   // The blur bug shipped through exactly that hole: Δpx read 0.00% while
@@ -980,8 +987,18 @@ async function diffPair(a, b, W, H, diffFilename) {
   // The zero A/A noise floor is what makes this safe: byte-identical
   // baseline pairs score 0 mismatches at ANY threshold, so the baseline
   // gate is untouched by construction.
+  //
+  // Version 8 measures in OKLab instead of YIQ, so 0.02 no longer means what it
+  // did. At 0.019 a grey shift registers from 2–6/255 depending on the grey
+  // (was 6 for all), and red, green and blue are each stricter from more
+  // starting colours than they are looser. Bright saturated colours are the
+  // exception no threshold fixes — cyan needs a red shift of 69/255 where
+  // version 7 needed 10, and nothing else here catches it (ΔE2000 rates that
+  // shift about 1.2, under the 5.0 limit). On the 408
+  // committed baseline pairs: 0 verdicts and 0 labels changed, 0 pixels that
+  // version 7 counted were lost. tools/visual/pixelmatch-8-recalibration.md.
   const mismatched = pixelmatch(a.data, b.data, diff.data, W, H, {
-    threshold: 0.02,
+    threshold: 0.019,
     includeAA: false,
     diffColor: [255, 80, 80],
     alpha: 0.15,
@@ -1162,8 +1179,8 @@ async function compareBaseline(name, normalized, canvasW, canvasH, captures = {}
     //
     // ΔE joined the expression with the cross-platform promotion: it was
     // computed on every pair and gated nothing, while pixelmatch cannot
-    // fire on a uniform lightness shift below 66/255 (pre-flip; ~6/255
-    // since 2026-08-29) and SSIM barely
+    // fire on a uniform lightness shift below 66/255 (pre-flip; at most
+    // 6/255 since 2026-08-29) and SSIM barely
     // moves when a shape is repainted in the wrong colour. See
     // cross-platform-gate.mjs for the measured rows that motivated it.
     const regressed = pairRegressed(pair, { ssimThreshold, pixelThreshold, deltaEThreshold });

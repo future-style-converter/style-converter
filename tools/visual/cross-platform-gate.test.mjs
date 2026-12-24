@@ -61,8 +61,8 @@ test('a large colour error fails even when SSIM and pixel%% are clean', () => {
   // The hole this metric closes. Measured on the live corpus:
   // 009_Backdrop_Saturate_OverStripes scored ΔE95 24.92 at SSIM 0.9778 and
   // Δpx 0.00% — a blatant recolour that both other metrics waved through,
-  // because pixelmatch's YIQ budget cannot fire on a lightness shift below
-  // 66/255 and SSIM is structural.
+  // because pixelmatch at the settings of the day could not fire on a
+  // lightness shift below 66/255 and SSIM is structural.
   assert.equal(
     pairRegressed({ ssim: 0.9778, pixelMismatchedPct: 0, labDeltaE: { p95: 24.92 } }, OPTS),
     true,

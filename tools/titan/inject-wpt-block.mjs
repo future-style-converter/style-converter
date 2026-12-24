@@ -437,9 +437,9 @@ async function diffWebVsRef(webPath, refPath) {
   const A = await padToCanvas(a, W, H);
   const B = await padToCanvas(b, W, H);
 
-  // Pixelmatch — DELIBERATELY the PRE-FLIP settings (threshold 0.25,
+  // Pixelmatch — DELIBERATELY the PRE-FLIP settings (loose threshold,
   // includeAA: true). These are NOT compare-screenshots.mjs's, which has run
-  // `threshold: 0.02, includeAA: false` since the 2026-08-29 threshold flip
+  // the strict threshold with `includeAA: false` since the 2026-08-29 flip
   // (docs/STATUS.md "The threshold flip landed"; tools/visual/
   // compare-screenshots.mjs diffPair). An earlier version of this comment
   // claimed the two pipelines shared a threshold; they have differed since
@@ -448,18 +448,26 @@ async function diffWebVsRef(webPath, refPath) {
   // form a HISTORICAL series across every corpus-v* snapshot, and flipping
   // mid-series without a stated decision rule would silently re-label the
   // past. What that does and does not touch: the `divergence` labels are
-  // TRIAGE-ONLY and carry pixelmatch's pre-flip 66/255 luma blind spot;
+  // TRIAGE-ONLY and carry the loose setting's blind spot (grey shifts
+  // below 54–65/255, depending on the grey);
   // `wptPass` never reads them (it is SSIM / <meta fuzzy> / the vetoes), and
   // the WPT-native fuzzy quantities computed a few lines below are an exact
   // per-channel pass with no threshold at all, so they are unaffected. A
   // future flip here needs its own decision rule and a re-labelled baseline.
+  //
+  // 0.25 → 0.23 with pixelmatch 8 (new colour formula) is NOT that flip: it
+  // keeps the pre-flip sensitivity. Left at 0.25, version 8 would miss grey
+  // shifts version 7 counted (71/255 needed on a light grey, was 66). Rule and
+  // numbers: tools/visual/pixelmatch-8-recalibration.md. The recorded
+  // `pixelMismatchedPct` series still breaks here: percentages from before the
+  // bump are not comparable with later ones.
   // Deliberately still the UNION frame: mismatch COUNTS (which the WPT
   // fuzzy budgets consume) must keep seeing overflow ink pixel-for-pixel,
   // and union counting is already honest for counts (white-vs-white adds
   // zero mismatches — only means can be diluted, not counts).
   const diff = new PNG({ width: W, height: H });
   const mismatched = pixelmatch(A.data, B.data, diff.data, W, H, {
-    threshold: 0.25,
+    threshold: 0.23,
     includeAA: true,
   });
   const pixelPct = (mismatched / (W * H)) * 100;
@@ -497,8 +505,8 @@ async function diffWebVsRef(webPath, refPath) {
   // COUNT of pixels that differ AT ALL. checkFuzzyMatch used to substitute
   // (a) labDeltaE.max — CIEDE2000 units on a 0–100-ish scale, computed on a
   // 1-in-4 subsample — for the per-channel budget, and (b) pixelmatch's
-  // YIQ-thresholded count (threshold 0.25, blind to uniform shifts up to
-  // 66/255 luma) for the raw count. Both substitutions understate the
+  // thresholded count (at the time 0.25 on YIQ, blind to uniform shifts up
+  // to 66/255 luma) for the raw count. Both substitutions understate the
   // diff, so out-of-budget pairs were rescued into wptPass. Measured while
   // verifying: 400 pixels differing by channel delta 135 read as
   // pixelmatch count 0. One exact pass, no thresholds, no sampling.

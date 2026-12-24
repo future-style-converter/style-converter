@@ -2159,27 +2159,28 @@ test('EXECUTED REPRO: the wave-48 hole, and that the switch closes it', async ()
 // ── retro R8b (A9#7): the two pipelines' pixelmatch settings, pinned ────────
 //
 // inject-wpt-block.mjs (diffWebVsRef) DELIBERATELY runs pixelmatch at the
-// pre-flip `threshold: 0.25, includeAA: true`; tools/visual/compare-screenshots
-// .mjs (diffPair) runs the 2026-08-29 derived `threshold: 0.02, includeAA:
-// false`. A comment in inject claimed parity for months after they diverged.
+// pre-flip sensitivity, `threshold: 0.23, includeAA: true` (0.25 before
+// pixelmatch 8); tools/visual/compare-screenshots.mjs (diffPair) runs the
+// 2026-08-29 derived `threshold: 0.019, includeAA: false` (0.02 before
+// pixelmatch 8 — tools/visual/pixelmatch-8-recalibration.md). A comment in inject claimed parity for months after they diverged.
 // TITAN's setting feeds only the triage `divergence` labels (a historical
 // series across every corpus-v* snapshot) — never `wptPass` — so it must not
 // be flipped mid-series without a stated decision rule and a re-labelled
 // baseline. This pin turns the NEXT silent divergence (either side moving)
 // into a failing test rather than a stale comment. Source-text pins, because
 // neither diff function is exported and both read their options inline.
-test('pixelmatch options: inject stays pre-flip (0.25/includeAA true); compare-screenshots stays post-flip (0.02/includeAA false)', async () => {
+test('pixelmatch options: inject stays pre-flip (0.23/includeAA true); compare-screenshots stays post-flip (0.019/includeAA false)', async () => {
   const inject = await fs.readFile(new URL('./inject-wpt-block.mjs', import.meta.url), 'utf8');
   const compare = await fs.readFile(new URL('../visual/compare-screenshots.mjs', import.meta.url), 'utf8');
   // Exactly ONE pixelmatch call per file, so the option object below is THE one.
   const injCalls = inject.match(/pixelmatch\(A\.data, B\.data, diff\.data, W, H, \{[^}]*\}\)/gs) ?? [];
   assert.equal(injCalls.length, 1, 'inject must have exactly one pixelmatch call (diffWebVsRef)');
-  assert.match(injCalls[0], /\{\s*threshold: 0\.25,\s*includeAA: true,\s*\}/,
-    'inject is DELIBERATELY pre-flip: threshold 0.25, includeAA true (labels are a historical series)');
+  assert.match(injCalls[0], /\{\s*threshold: 0\.23,\s*includeAA: true,\s*\}/,
+    'inject is DELIBERATELY pre-flip: threshold 0.23, includeAA true (labels are a historical series)');
   const cmpCalls = compare.match(/pixelmatch\(a\.data, b\.data, diff\.data, W, H, \{[^}]*\}\)/gs) ?? [];
   assert.equal(cmpCalls.length, 1, 'compare-screenshots must have exactly one pixelmatch call (diffPair)');
-  assert.match(cmpCalls[0], /threshold: 0\.02,\s*includeAA: false,/,
-    'compare-screenshots is post-flip: threshold 0.02, includeAA false (2026-08-29 derivation)');
+  assert.match(cmpCalls[0], /threshold: 0\.019,\s*includeAA: false,/,
+    'compare-screenshots is post-flip: threshold 0.019, includeAA false (2026-08-29 derivation, re-set for pixelmatch 8)');
   // And inject's own comment must tell the truth about the difference.
   const banner = inject.slice(inject.indexOf('async function diffWebVsRef'), inject.indexOf('const mismatched = pixelmatch(A.data'));
   assert.match(banner, /PRE-FLIP settings/, 'the diffWebVsRef comment must name the pre-flip choice');
