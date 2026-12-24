@@ -8,6 +8,10 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+// Android-only extension property (ui-graphics) that hands back the
+// android.graphics.Paint behind a Compose Paint. It replaces the common
+// member asFrameworkPaint(), which Compose 1.13 rejects at compile time.
+import androidx.compose.ui.graphics.nativePaint
 // The wave-43 CSS-opacity mechanism — the unbounded saveLayerAlpha group.
 // `filter: opacity()` reuses it verbatim (see applyForegroundFilters) so the
 // filter function and the property can never drift apart in clip physics.
@@ -446,7 +450,12 @@ object FilterApplier {
                 val paint = Paint().apply {
                     color = shadow.color
                     if (blur > 0f) {
-                        asFrameworkPaint().maskFilter =
+                        // Compose's Paint has no mask-filter property, so set
+                        // it on the android.graphics.Paint underneath, reached
+                        // through ui-graphics' Paint.nativePaint. It is the live
+                        // object, not a copy, so the drawRect below sees the blur
+                        // (android.graphics.Paint#setMaskFilter).
+                        nativePaint.maskFilter =
                             android.graphics.BlurMaskFilter(
                                 dropShadowMaskRadius(blur),
                                 android.graphics.BlurMaskFilter.Blur.NORMAL)

@@ -8,9 +8,16 @@ plugins {
 
 android {
     namespace = "com.styleconverter.test"
-    // compileSdk 37 (Android 17): required by androidx.core 1.19 and
-    // androidx.lifecycle 2.11 AAR metadata (minCompileSdk=37).
-    compileSdk = 37
+    // compileSdk 37.1 (Android 17, first minor release): Compose 1.13 and
+    // Coil 3.7 declare minCompileSdk=37.1 in their AAR metadata, and AGP's
+    // checkDebugAarMetadata task fails the app build on anything lower. A
+    // minor release can't be written as `compileSdk = 37`, hence AGP 9's
+    // release(…) block. This only widens the APIs visible at compile time.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.styleconverter.test"
@@ -65,23 +72,23 @@ dependencies {
     // MainActivity + screenshot/ui glue; all styling lives in the library.
     implementation(project(":runtime"))
 
-    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
     implementation("androidx.activity:activity-compose:1.13.0")
-    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
     // Image loading library for background-image: url()/data-URI support.
     // Coil 3 (io.coil-kt.coil3 coordinates — wave-8 #36 migration), kept
     // in lockstep with the :runtime library's version. The OkHttp network
     // artifact self-registers via ServiceLoader in 3.x, so http(s) images
     // keep loading with the default singleton loader.
-    implementation("io.coil-kt.coil3:coil-compose:3.6.3")
-    implementation("io.coil-kt.coil3:coil-network-okhttp:3.6.3")
+    implementation("io.coil-kt.coil3:coil-compose:3.7.0")
+    implementation("io.coil-kt.coil3:coil-network-okhttp:3.7.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
