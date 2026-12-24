@@ -1,0 +1,35 @@
+# Regenerates goldens.txt beside it (run as: bash goldens.sh.txt > goldens.txt, cwd = W).
+# Every line below "$ " is the command exactly as run; outputs are verbatim except
+# one mechanical substitution: the mktemp dir path is replaced by <tmp> and the
+# CAMP path by <CAMP> (sed, nothing else). Inputs: TITAN_RUNS_ROOT=<CAMP>/tools/titan/runs.
+set -u
+CAMP=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf
+export TITAN_RUNS_ROOT=$CAMP/tools/titan/runs
+T=$(mktemp -d)
+S() { sed -e "s#$T#<tmp>#g" -e "s#$CAMP#<CAMP>#g"; }
+x() { echo "\$ $*" | S; bash -c "$*" 2>&1 | S; echo "rc=${PIPESTATUS[0]}"; }
+c() { if cmp -s "$1" "$2"; then echo "cmp $1 $2: IDENTICAL" | S; else echo "cmp $1 $2: DIFFERENT" | S; fi; }
+echo "# cells-snapshot golden transcript — $(date -u +%Y-%m-%dT%H:%MZ), W at $(GIT_OPTIONAL_LOCKS=0 git rev-parse --short HEAD) + lane files"
+echo
+x node tools/titan/corpus-snapshot.mjs tools/titan/results/wave55-gate/score-final.movers0005.json tools/titan/fixtures/corpus-snapshot/wave55.note.txt $T/v6-21.json --args tools/titan/fixtures/corpus-snapshot/wave55.args.json
+c $T/v6-21.json tools/titan/results/corpus-v6-21.json; echo
+x node tools/titan/corpus-snapshot.mjs tools/titan/results/wave54-gate/score-final.movers0005.json tools/titan/fixtures/corpus-snapshot/wave54.note.txt $T/v6-20.json --args tools/titan/fixtures/corpus-snapshot/wave54.args.json
+c $T/v6-20.json tools/titan/results/corpus-v6-20.json; echo
+echo "# row 3: refusals on wave-54 inputs; records: wave55-gate/toolkit-proofs.txt D3a / D3b (both truncated there)"
+x node tools/titan/corpus-snapshot.mjs tools/titan/results/wave54-gate/score-final.json tools/titan/fixtures/corpus-snapshot/wave54.note.txt $T/d3a.json --args tools/titan/fixtures/corpus-snapshot/wave54.args.json
+x node tools/titan/corpus-snapshot.mjs tools/titan/results/wave54-gate/score-final.movers0005.json tools/titan/fixtures/corpus-snapshot/wave54.note.txt $T/d3b.json --args tools/titan/fixtures/corpus-snapshot/wave55.args.json
+echo "ls d3a/d3b outputs: $(ls $T/d3a.json $T/d3b.json 2>/dev/null | wc -l | tr -d ' ') written"; echo
+x "node tools/titan/cells.mjs lookup \"\$(cat tools/titan/fixtures/cells/wave55.prediction-terms.txt)\" wave55-open wave55-final > $T/prediction-cells.txt"
+echo "lines=$(wc -l < $T/prediction-cells.txt | tr -d ' ')"
+c $T/prediction-cells.txt tools/titan/results/wave55-gate/final/prediction-cells.txt; echo
+x node tools/titan/cells.mjs dump wave54-final --json $T/cells-wave54-final.json
+c $T/cells-wave54-final.json tools/titan/results/wave55-plan/cells-wave54-final.json; echo
+x node tools/titan/cells.mjs dump wave55-final --tsv $T/c.tsv --summary $T/c.summary.txt
+c $T/c.tsv $CAMP/tools/titan/results/wave56-plan/cells.wave55-final.tsv
+echo "sha256 $(shasum -a 256 < $T/c.tsv | cut -d' ' -f1) bytes $(wc -c < $T/c.tsv | tr -d ' ')"
+c $T/c.summary.txt $CAMP/tools/titan/results/wave56-plan/cells.wave55-final.summary.txt
+c $T/c.summary.txt tools/titan/fixtures/cells/wave56/cells.wave55-final.summary.txt; echo
+echo "# S1 (skeptic): the lookup table through a slow pipe reader equals the file-redirected one"
+x "node tools/titan/cells.mjs lookup css wave54-final wave55-final > $T/full.txt; wc -lc < $T/full.txt"
+x "node tools/titan/cells.mjs lookup css wave54-final wave55-final | (sleep 1; wc -lc); echo node rc=\${PIPESTATUS[0]}"
+rm -rf "$T"

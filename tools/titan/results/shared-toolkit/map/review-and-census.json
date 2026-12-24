@@ -1,0 +1,388 @@
+{
+ "key": "review-and-census",
+ "family": "review-and-census (wave52-gate: review-sheets.mjs, tripwires.mjs, frame-ink-census.mjs, closing-fixes-mutations.py; wave55-plan: residual-read.py, briefs-audit.{anchors,cells,pointers}.mjs; for comparison, the shared tools/titan/red-square-census.mjs and degenerate-veto-probe.mjs)",
+ "purposePlain": "These are the after-the-gate reading tools. They turn a scored run into things a person can check. review-sheets draws side-by-side contact sheets (reference | before | after) for every gained, lost or moved cell. frame-ink-census and red-square-census walk every scored cell and count a pixel pattern the scorer cannot see (ink in the 16 px padding frame; red ink where the reference has none). tripwires checks the mechanism claims each wave-52 lane registered in advance. residual-read fails a geometry key when paint shows up outside the zone that key declared. The briefs-audit trio checks that every path, file:line anchor and quoted cell score in the planning briefs matches the tree and the runs. closing-fixes-mutations breaks each line of a fix on purpose and checks that exactly the named unit tests go red.",
+ "versions": [
+  {
+   "path": "tools/titan/results/wave52-gate/review-sheets.mjs",
+   "lines": 62,
+   "tracked": true,
+   "changeFromPrevious": "ONLY version (one commit, cdb8a845, wave 52; byte-identical in the new worktree). No forks: waves 53, 54 and 55 call this wave-52 file in place (final54-analysis.sh:42, final55-analysis.sh:53)."
+  },
+  {
+   "path": "tools/titan/results/wave52-gate/tripwires.mjs",
+   "lines": 114,
+   "tracked": true,
+   "changeFromPrevious": "ONLY version (cdb8a845). Every check in it is hard-coded wave-52 lane data. No later wave re-forked it."
+  },
+  {
+   "path": "tools/titan/results/wave52-gate/frame-ink-census.mjs",
+   "lines": 75,
+   "tracked": true,
+   "changeFromPrevious": "ONLY version (cdb8a845). Rewrites the planner's purged scratchpad frame-census.mjs from the method text recorded in wave52-plan/frame-ink-census.json (header lines 4-18)."
+  },
+  {
+   "path": "tools/titan/results/wave52-gate/closing-fixes-mutations.py",
+   "lines": 129,
+   "tracked": true,
+   "changeFromPrevious": "ONLY version (cdb8a845)."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/residual-read.py",
+   "lines": 361,
+   "tracked": true,
+   "changeFromPrevious": "ONLY committed version (a589df68, wave 55). But lines 137-149 (WINDOWS_BEGIN..WINDOWS_END) are machine-rewritten in place by wave55-plan/fix-r6.zones.py --write (fix-r6.zones.py:127-136). The file is part code, part generated data."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/briefs-audit.anchors.mjs",
+   "lines": 51,
+   "tracked": true,
+   "changeFromPrevious": "ONLY version (a589df68). Its suffix index and path regex are a trimmed copy of the ones in briefs-audit.pointers.mjs (same suffix-index code, narrower EXT list)."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/briefs-audit.cells.mjs",
+   "lines": 182,
+   "tracked": true,
+   "changeFromPrevious": "ONLY version (a589df68). Lines 13-161 are 187 transcribed expectation rows; lines 163-182 are a generic checker."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/briefs-audit.pointers.mjs",
+   "lines": 129,
+   "tracked": true,
+   "changeFromPrevious": "ONLY version (a589df68). Its cell check (CELL_RE, lines 64 and 113-124) does the same job as briefs-audit.cells.mjs, but finds cells in free text with a regex instead of reading a transcribed table."
+  },
+  {
+   "path": "tools/titan/red-square-census.mjs",
+   "lines": 157,
+   "tracked": true,
+   "changeFromPrevious": "Already shared (comparison target). Pure exported functions (redPct, isScored, captureName, censusRun, summarize) plus a main-guarded CLI. Uses safe-name.mjs for capture names and manifest browserRef.path for the ref. Tests: red-square-census.test.mjs (202 lines)."
+  },
+  {
+   "path": "tools/titan/degenerate-veto-probe.mjs",
+   "lines": 266,
+   "tracked": true,
+   "changeFromPrevious": "Already shared (comparison target). Same shape as red-square-census, but imported by inject-wpt-block.mjs:100 as a library, and disarmed unless TITAN_DEGENERATE_VETO=1. Tests: degenerate-veto-probe.test.mjs (210 lines)."
+  }
+ ],
+ "canonicalSource": "No consecutive versions exist: every family file was committed once and never changed (git log shows only cdb8a845 for the wave-52 files and a589df68 for the wave-55 files). So there is nothing to diff between waves. The real choice is which existing shape the promoted tools should copy. Use tools/titan/red-square-census.mjs as the template. It is the only family member already in the shape we want: (1) pure exported functions with a CLI behind an `import.meta.url` main guard (lines 141-157); (2) capture names from the canonical safe-name.mjs (line 41, captureName lines 81-84) instead of the hand-rolled `split('/').slice(2).join('__')` in review-sheets.mjs:33 and frame-ink-census.mjs:44; (3) ref path taken from the manifest's browserRef.path (line 110) instead of a hard-coded refs SHA and CANVAS_REV dir (review-sheets.mjs:22, frame-ink-census.mjs:32); (4) a node:test file with frozen-constant pins, a synthetic run dir and a visibly skipped real-run layer; (5) its records reproduce byte for byte (verified below). Starting points per tool: review-sheets.mjs as is, plus a --refs parameter; frame-ink-census.mjs folded in as a second predicate of a shared per-cell census engine taken from censusRun; the generic half of residual-read.py (lines 155-346); briefs-audit.pointers.mjs as the base of a doc auditor (it is a superset of anchors.mjs's resolver).",
+ "cli": "review-sheets.mjs: `node tools/titan/results/wave52-gate/review-sheets.mjs <score.json> <list> <prevRun> <curRun> <outDir> [rowsPerSheet=6]`. list = a key of the score-gate JSON (gained|lost|movers|newlyMeasured). Exit 2 on a usage error or a missing list. Writes <outDir>/<list>-NN.png and <outDir>/<list>-index.txt, and prints `N cells → K sheet(s) in <outDir>`. Reads runs from tools/titan/runs/<run>/sections/<sec>/{screenshots,ios-screenshots,android-screenshots}/wpt__<sec>__<stem>.png and refs from the hard-coded tools/wpt/refs/9b5435e5…/white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin/<sec>/<stem>.png. Needs sharp, resolved from the repo root, which is computed as 4 levels up from the script.\nframe-ink-census.mjs: `node …/frame-ink-census.mjs <run-id> <refs-rev-dir-name> [--json out.json]`. The rev dir name is joined under a hard-coded WPT SHA dir (line 32). Exit 2 on a missing run or ref tree; exit 1 when overrun-right + overrun-left > 0; else 0. Stdout: class counts plus up to 40 rows per overrun class. Uses sharp.concurrency(1).\ntripwires.mjs: `node …/tripwires.mjs <final-run> <opening-run> <refs-rev-dir-name> [calibration-run]`. Exit 1 when any tripwire trips, exit 2 on a usage error or a missing run. SIDE EFFECT: it spawns frame-ink-census.mjs with `--json <script dir>/frame-ink-census.final.json` (line 35), so every run overwrites a committed record inside the tree.\nclosing-fixes-mutations.py: `python3 tools/titan/results/wave52-gate/closing-fixes-mutations.py` (no args). Needs JDK 21 via /usr/libexec/java_home and runs `./gradlew :runtime:testDebugUnitTest --tests …` in apps/android-harness. It REWRITES runtime source files in place, then restores them with a sha-256 check, and deletes the build/test-results TEST-*.xml files. Writes closing-fixes-mutations.log next to itself. Exit 0 when every mutation is killed by exactly its named tests, else 1.\nresidual-read.py: `python3 -B …/residual-read.py <run> --base <base> [cell …]` (default: every cell in SPECS, sorted). Prints `<cell> <OK|FAIL|MISSING|NO SPEC> <line>`. Exit 1 if any cell is not OK, 2 on a usage error. Read-only. Needs numpy and PIL; the system python3 has them, `python3 -I` does not. Also imported as a module (read, read_arrays, SPECS, WINDOWS, zone, grow) via importlib by geometry-gate.py:99-101 and others.\nbriefs-audit.pointers.mjs: `node …/briefs-audit.pointers.mjs <tracked-list.txt>` (tracked-list = `git ls-files` at 0d0d3a3d). Stdout only; always exits 0.\nbriefs-audit.anchors.mjs: `node …/briefs-audit.anchors.mjs <tracked-list.txt> [brief-stem]`. Stdout only; exits 0.\nbriefs-audit.cells.mjs: `node …/briefs-audit.cells.mjs` (no args). Stdout only; always exits 0, even with FAIL rows.\nred-square-census.mjs (shared): `node tools/titan/red-square-census.mjs <runId|runDir> [--json out.json] [--section <sec>]`. Exit 2 on a missing run dir, else 0. The one-line summary contains the absolute runDir.",
+ "inputs": [
+  {
+   "what": "Run dirs (manifests + composed captures) scored by score-gate.mjs loadRun / isScored",
+   "pathPattern": "tools/titan/runs/<runId>/sections/<sec>/{manifest.json,screenshots,ios-screenshots,android-screenshots}/wpt__<sec>__<stem>.png",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "Frozen browser refs (gitignored, and MUTABLE: anchor-position-multicol-nested-001.png has mtime Dec 12 2026, after the wave-55 record)",
+   "pathPattern": "tools/wpt/refs/9b5435e55e0b54a6cd09c1c563861eb3c999cef1/<canvas-rev>/<sec>/<stem>.png",
+   "tracked": false,
+   "waveSpecific": false
+  },
+  {
+   "what": "score-gate.mjs JSON record holding the gained/lost/movers lists (review-sheets input)",
+   "pathPattern": "tools/titan/results/wave<NN>-gate/score-final.movers0005.json (and stage records)",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "Gate-driver attempt logs and per-section extract.log (tripwires T-L12 / T-L1)",
+   "pathPattern": "tools/titan/runs/<run>/gate-driver/<sec>.attemptN*, tools/titan/runs/<run>/sections/css-view-transitions/extract.log",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "Compose runtime sources and JVM test results (closing-fixes-mutations)",
+   "pathPattern": "runtimes/compose/src/main/java/com/styleconverter/runtime/{lists/ListItemMarkerGate.kt,spacing/ChUnitMetrics.kt,spacing/SpacingResolve.kt}; runtimes/compose/build/test-results/testDebugUnitTest/TEST-*.xml",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "residual-read per-cell declarations (SPECS) and recorded windows (WINDOWS, WINDOWS_ALSO, which points at device run wave55-pre)",
+   "pathPattern": "tools/titan/results/wave55-plan/residual-read.py lines 82-151",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "Lane briefs being audited, plus a `git ls-files` snapshot passed as a file",
+   "pathPattern": "tools/titan/results/wave55-plan/{hyphen-ios-linebox,cbb-android,positioned-parent-slot,ua-heading-margin,counter-suffix-rows,android-paint-order,instruments}.md; <tracked-list.txt> (`git ls-files` at 0d0d3a3d, NOT committed)",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "Transcribed expectation rows (brief, line, run, test, platform, 'P 0.9611'|'unscored')",
+   "pathPattern": "tools/titan/results/wave55-plan/briefs-audit.cells.mjs lines 13-161",
+   "tracked": true,
+   "waveSpecific": true
+  }
+ ],
+ "outputs": [
+  "review-sheets: <outDir>/<list>-NN.png (magenta-gutter contact sheets; 3 tiles of 300×460 per row, each the top-left 390×600 of the picture) and <outDir>/<list>-index.txt (row → test [platform] prev → cur, plus MISSING paths)",
+  "frame-ink-census: stdout counts per class (clean-frame, overrun-right, overrun-left, overrun-top, mixed, frame-colour(all-sides)); optional --json {run, refs, pad, tolerance, compared, skipped, counts, cells[]}; exit code is the tripwire verdict",
+  "tripwires: stdout `ok|TRIP <id> <text>` lines plus REPORT lines; exit 1 on any trip; side effect: overwrites wave52-gate/frame-ink-census.final.json",
+  "closing-fixes-mutations: closing-fixes-mutations.log next to the script, mirrored to stdout",
+  "residual-read: stdout per cell `<cell> <state> residual o / v / n vs <base>`; as a library it returns dicts {state, outside, vacated, nonClass, line}, which geometry-gate.py embeds in geometry-*.json rows[].residual",
+  "briefs-audit.*: stdout only (redirected by hand to briefs-audit.{pointers,anchors,cells}.out.txt)",
+  "red-square-census: stdout one-line summary; optional --json {runDir, predicate, summary, cells}"
+ ],
+ "hardcodedWaveSpecifics": [
+  {
+   "location": "review-sheets.mjs:18, frame-ink-census.mjs:27, tripwires.mjs:25, residual-read.py:41, closing-fixes-mutations.py:19, briefs-audit.*.mjs:13/28",
+   "what": "Repo root computed as 4 directory levels above the script (tools/titan/results/<wave>/). Moving a script to tools/titan/ silently gives the wrong REPO.",
+   "proposedParameter": "Compute from the tools/titan/ location (2 levels), as red-square-census.mjs:44 does, or take --repo"
+  },
+  {
+   "location": "review-sheets.mjs:22; frame-ink-census.mjs:32",
+   "what": "Refs tree hard-coded: WPT SHA 9b5435e5… plus CANVAS_REV dir white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin (review-sheets fully; frame-ink-census hard-codes the SHA and takes the rev dir as argv)",
+   "proposedParameter": "--refs <dir>, defaulting to the manifest's browserRef.path per cell (as red-square-census.mjs:110 does)"
+  },
+  {
+   "location": "review-sheets.mjs:33,34; frame-ink-census.mjs:44-45; residual-read.py:46-51",
+   "what": "Hand-rolled stem derivation (`split('/').slice(2).join('__')`), not safe-name.mjs's safe(fixtureStem()). Could diverge for test names that safe() rewrites (INFERRED; not tested)",
+   "proposedParameter": "Import captureName from safe-name.mjs (JS); a python port pinned against it by a cross-language test"
+  },
+  {
+   "location": "review-sheets.mjs:36,42",
+   "what": "Tile geometry: 300×460 box, gutter 6, crop 390×600",
+   "proposedParameter": "--tile WxH --crop WxH, defaults unchanged so the records stay byte-identical"
+  },
+  {
+   "location": "tripwires.mjs:9-14, 35-112",
+   "what": "The whole check list is wave-52 lane data: T-L2 expects 0/0 against wave 51's 208/84; T-L1 frame-ring colour rgb(255,182,193) on exactly 4 fractional-box tests; T-L12 absence-only=19 and blank ≤45; T-L4 four abspos-auto-sizing-fit-content-percentage-00N Android captures byte-identical; T-L6 orange rows 161–163 / 171–175 on two floats-clear tests; REPORT on filter-effects/backdrop-filter-basic-blur",
+   "proposedParameter": "Per-wave data file tools/titan/results/wave<NN>-gate/tripwires.spec.mjs exporting [{id, kind: 'census'|'logCount'|'byteIdentical'|'colourRows'|'blankSetDiff'|'report', args, expect}]; a generic runner tools/titan/tripwires.mjs --spec <file> <final> <open> [--calib <run>]"
+  },
+  {
+   "location": "tripwires.mjs:35",
+   "what": "Spawns frame-ink-census.mjs from its own dir and writes --json into its own dir (a write into the tree on every run)",
+   "proposedParameter": "--json-out <path>, default none; call the census as a library, not a subprocess"
+  },
+  {
+   "location": "frame-ink-census.mjs:36,75",
+   "what": "PAD=16, TOL=8; the exit rule counts only overrun-right + overrun-left",
+   "proposedParameter": "Frozen constants exported and pinned (like RED_SQUARE_PREDICATE); --fail-on <classes>"
+  },
+  {
+   "location": "closing-fixes-mutations.py:20-69",
+   "what": "Wave-52 fix files, 9 mutation tuples (old text, new text, expected red tests), 2 test classes",
+   "proposedParameter": "Per-wave mutation spec JSON {files, tests, gradleTask, cwd, mutations[]}; generic runner tools/titan/mutation-check.py --spec <json> --log <path>"
+  },
+  {
+   "location": "closing-fixes-mutations.py:81-85",
+   "what": "JDK lookup via /usr/libexec/java_home -v 21 and a ./gradlew task in apps/android-harness",
+   "proposedParameter": "Spec fields testCommand / cwd; JAVA_HOME taken from env if set"
+  },
+  {
+   "location": "residual-read.py:59-80 (PRED, PALETTE)",
+   "what": "Colour predicates named after wave-55 lanes (L2 strict green, cbb run colours, L3, L6, L1 core, L4 dark)",
+   "proposedParameter": "Keep a generic predicate library; per-wave specs refer to predicates by name, and new ones are declared in the spec as {rgb, tol} or a channel-box form"
+  },
+  {
+   "location": "residual-read.py:82-133 (SPECS) and 137-151 (WINDOWS_ALSO, WINDOWS)",
+   "what": "Per-cell zone declarations for the wave-55 gating keys, recorded windows, and WINDOWS_ALSO pointing at run wave55-pre",
+   "proposedParameter": "tools/titan/results/wave55-plan/residual-specs.json (SPECS, WINDOWS, WINDOWS_ALSO); fix-r6.zones.py --write must then rewrite the JSON, not the .py; the engine takes --specs <json>"
+  },
+  {
+   "location": "residual-read.py:279-286 (also_pics)",
+   "what": "A missing WINDOWS_ALSO capture is silently skipped (an empty list), turning recorded-OK cells into FAIL with no message (seen locally: safe-001/002 FAIL with 32/30 non-class px because wave55-pre is absent)",
+   "proposedParameter": "Refuse (state MISSING-ALSO, exit 2) when a declared ALSO source is absent"
+  },
+  {
+   "location": "briefs-audit.anchors.mjs:14-16; briefs-audit.pointers.mjs:29-31,35",
+   "what": "Brief list (7 wave-55 lane stems), PLAN dir wave55-plan, extra untracked dirs wave55-plan/wave55-gate",
+   "proposedParameter": "--docs <glob or list> --extra-dir <dir>…"
+  },
+  {
+   "location": "briefs-audit.pointers.mjs:51,62,64,94-96,114",
+   "what": "Runs wave54-final/-open/-probe/-ab-drop-U3b/wave53-final; default evidence run 'wave54-final'; CELL_RE run-id pattern `wave5\\d-`; capture lookups pinned to runs/wave54-final",
+   "proposedParameter": "--runs a,b,c --default-run <id>; run-id regex `wave\\d+-[A-Za-z0-9-]+`"
+  },
+  {
+   "location": "briefs-audit.pointers.mjs:107",
+   "what": "Commit sha 5b333c8a and words baked into the NEW-but-exists exemption regex",
+   "proposedParameter": "--new-exempt <regex> in the per-wave invocation"
+  },
+  {
+   "location": "briefs-audit.cells.mjs:13-161",
+   "what": "187 transcribed expectation rows",
+   "proposedParameter": "Per-wave data file wave<NN>-plan/brief-cells.json; generic `doc-audit.mjs cells --expect <json>`; exit 1 on any FAIL (today it always exits 0)"
+  },
+  {
+   "location": "tripwires.mjs:22, frame-ink-census.mjs:25, briefs-audit.cells.mjs:10, briefs-audit.pointers.mjs:25",
+   "what": "Relative import '../../score-gate.mjs' (breaks when the file moves)",
+   "proposedParameter": "'./score-gate.mjs' once the file lives in tools/titan/"
+  }
+ ],
+ "genericCore": "Five reusable engines sit under the wave data:\n(1) A scored-cell walker, already written twice: red-square-census.mjs censusRun (lines 94-124) and frame-ink-census.mjs (lines 40-68). For each section manifest it keeps the cells that pass isScored, resolves the capture (captureName via safe-name.mjs) and the ref (manifest browserRef.path, or --refs), decodes both, and applies a pluggable per-cell predicate or classifier. red-square (strict red, cap >0.5 %, ref 0 %) and frame-ink (16 px frame, tolerance 8, 6 classes) are two predicates of one engine.\n(2) A contact-sheet renderer (review-sheets.mjs:36-61). It takes [{test, platform, prev, cur}] plus a list of image sources per column and writes PNG sheets and an index. Nothing in it is wave-specific apart from the refs path.\n(3) A pre-registered check runner (tripwires.mjs:31-32 verdict/trip-count/exit, plus the check primitives at lines 41-103): log-line counts, per-section last-attempt log totals, a blank-capture set diff between two runs, byte-identity of named captures, row ranges of a colour, and REPORT cells. The expectations are per-wave data.\n(4) A residual/zone engine (residual-read.py:155-346: grow, row_bands, zone, _box_aa, _segment, _persistent, _components, read_arrays, read). It is generic given a spec dict per cell.\n(5) A document auditor: the suffix-index path resolver, line-range checks, file:L and bare :L anchor binding, and the regex-found and transcribed cell checks against loadRun at the precision the cell is written in (pointers.mjs:43-124, anchors.mjs:19-51, cells.mjs:163-182).\nclosing-fixes-mutations.py:72-125 is a generic mutate → run tests → restore (sha-checked) → compare red set harness; only its MUTATIONS table and test command are wave data.",
+ "goldenRecords": [
+  {
+   "recordPath": "tools/titan/results/wave55-gate/final/sheets-{gained,lost,movers}/{gained,lost,movers}-index.txt",
+   "producedByCommand": "for list in gained lost movers; do node tools/titan/results/wave52-gate/review-sheets.mjs tools/titan/results/wave55-gate/score-final.movers0005.json $list wave55-open wave55-final tools/titan/results/wave55-gate/final/sheets-$list; done   (final55-analysis.sh:53 with defaults from line 15/17)",
+   "inputsNeeded": "score-final.movers0005.json (tracked), runs wave55-open + wave55-final (local), refs tree (local)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: re-ran into the scratchpad (outDir only); all 3 index.txt files byte-identical"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/final/sheets-gained/gained-01.png, sheets-movers/movers-0{1,2,3}.png",
+   "producedByCommand": "same as above",
+   "inputsNeeded": "same as above; the refs tree must be unchanged since 2026-10-21",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "partly: gained-01, movers-02 and movers-03 byte-identical. movers-01.png DIFFERS in 197 px (bbox x27-283 y35-45, max channel Δ14), all inside the row-1 ref tile (css-anchor-position/anchor-position-multicol-nested-001). That ref PNG has mtime 2026-12-12, after the record commit a589df68 (2026-10-21), so the 'frozen' refs were rewritten. Gate PNG goldens on ref hashes."
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-gate/final/sheets-*/ *-index.txt + PNGs; wave54-gate/stage2/sheets-*; wave53-gate/final/sheets-*; wave55-gate/stage1/wave55-pre/sheets-*; wave55-gate/stage2/wave55-probe/sheets-*",
+   "producedByCommand": "final54-analysis.sh:42 (`review-sheets.mjs $G/score-final.movers0005.json $list wave54-open wave54-final $OUT/sheets-$list`); the stage1/stage2/wave53 commands are INFERRED to be the analogous analysis scripts (not read)",
+   "inputsNeeded": "wave54-open, wave54-probe, wave53-*, wave55-pre, wave55-probe run dirs",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "not tried: only wave54-final of the needed runs is local; a missing prev run would render grey tiles and add MISSING to the index"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-gate/final/red-square-census.txt",
+   "producedByCommand": "node tools/titan/red-square-census.mjs wave54-final > …  (final54-analysis.sh:43)",
+   "inputsNeeded": "run wave54-final; script must sit at the campaign path because the absolute runDir is in the output",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical (stdout only, from the campaign tree path)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/final/red-square-census.txt",
+   "producedByCommand": "node tools/titan/red-square-census.mjs wave55-final > …  (final55-analysis.sh)",
+   "inputsNeeded": "run wave55-final",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical"
+  },
+  {
+   "recordPath": "tools/titan/results/wave53-gate/final/red-square-census.txt; wave54-gate/stage2/red-square-census.txt",
+   "producedByCommand": "node tools/titan/red-square-census.mjs wave53-final / wave54-probe",
+   "inputsNeeded": "runs wave53-final, wave54-probe",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "not tried (runs absent)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/briefs-audit.cells.out.txt",
+   "producedByCommand": "node tools/titan/results/wave55-plan/briefs-audit.cells.mjs > briefs-audit.cells.out.txt",
+   "inputsNeeded": "runs wave54-final, wave54-open, wave54-probe, wave54-ab-drop-U3b",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "partly: re-ran to stdout; all 141 wave54-final rows byte-identical to the record; the other 46 rows print RUN-MISSING (3 of the 4 runs absent)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/briefs-audit.pointers.out.txt",
+   "producedByCommand": "git ls-files > <tracked.txt> at 0d0d3a3d; node tools/titan/results/wave55-plan/briefs-audit.pointers.mjs <tracked.txt> > briefs-audit.pointers.out.txt  (briefs-audit.md:29-35)",
+   "inputsNeeded": "tree at 0d0d3a3d (line counts and existence), the untracked wave55-plan/gate contents as of that day, runs wave54-final/-open/-probe/-ab-drop-U3b/wave53-final",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "not tried: needs a 0d0d3a3d checkout (e.g. a git archive into the scratchpad) and 4 absent runs; the untracked-dir state at audit time cannot be rebuilt"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/briefs-audit.anchors.out.txt",
+   "producedByCommand": "node tools/titan/results/wave55-plan/briefs-audit.anchors.mjs <tracked.txt at 0d0d3a3d> > briefs-audit.anchors.out.txt",
+   "inputsNeeded": "source tree at 0d0d3a3d (it prints target line text) and the briefs as they were then",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "not tried: possible via `git archive 0d0d3a3d` into the scratchpad with the script copied in (INFERRED). HEAD has moved, so running against the current tree would differ"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/geometry-final.json rows[].residual (24 cells)",
+   "producedByCommand": "geometry-gate.py (imports residual-read.py); direct equivalent: python3 -B tools/titan/results/wave55-plan/residual-read.py wave55-final --base wave55-open",
+   "inputsNeeded": "runs wave55-final, wave55-open, plus wave55-pre (WINDOWS_ALSO identity source)",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "partly: CLI re-run gives OK 0/0/0 on 22 of 24 cells, matching the record. flex-abspos-staticpos-align-self-safe-001/-002 android FAIL locally (32 / 30 non-class px) where the record says OK, because wave55-pre is absent and also_pics skips it silently (INFERRED cause, consistent with residual-read.py:279-320)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave52-gate/tripwires.txt / tripwires-ship.txt",
+   "producedByCommand": "node tools/titan/results/wave52-gate/tripwires.mjs wave52-final wave52-open white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin  (tripwires.txt; no calib arg, INFERRED from its old-format T-L12 line); tripwires-ship.txt = same with wave52-ship as final plus a calibration run id (INFERRED; exact ids not recorded)",
+   "inputsNeeded": "runs wave52-final/-ship/-open/calibration, with gate-driver logs",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "no: no wave52 run dirs are local; also, running it would overwrite frame-ink-census.final.json in the tree"
+  },
+  {
+   "recordPath": "tools/titan/results/wave52-gate/frame-ink-census.final.json",
+   "producedByCommand": "written as a side effect of tripwires.mjs (line 35) on its last invocation: run wave52-ship, refs white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin (from the JSON's own 'run'/'refs' fields)",
+   "inputsNeeded": "run wave52-ship",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "no (run absent). _note.md:35 claims wave51-fix reproduces 3717/208/84/23/38/47 against wave52-plan/frame-ink-census.json; wave51-fix is also absent"
+  },
+  {
+   "recordPath": "tools/titan/results/wave52-gate/closing-fixes-mutations.log",
+   "producedByCommand": "python3 tools/titan/results/wave52-gate/closing-fixes-mutations.py",
+   "inputsNeeded": "Compose sources at the cdb8a845 state, JDK 21, gradle",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "no: forbidden in this phase (gradle, and it edits source in place). The anchors may no longer be unique at HEAD (INFERRED)"
+  }
+ ],
+ "callersAndPointers": [
+  "docs/BACKLOG.md:4444 (review-sheets.mjs described as the gate step), :4448 (tripwires.mjs), :1825 (frame-ink-census.mjs 'beside it'), :2260 (closing-fixes-mutations.log), :5016 (residual-read.py WINDOWS_ALSO / fix-r6.zones.py --write)",
+  "docs/BACKLOG.md:1417, :1824, :2668, :3077, :3907 cite wave52-gate/tripwires-ship.txt (a record; it stays where it is)",
+  "docs/BACKLOG.md:986, :1728 (red-square-census.mjs and its wave54 record); :1001, :3852, :4324 (degenerate-veto-probe.mjs)",
+  "docs/STATUS.md:2539 (wave52-gate/closing-fixes-mutations.log); :2213, :3018-3019 (red-square-census.mjs and its wave54/55 records)",
+  ".claude/skills/wave/SKILL.md:279 (wave55-plan/residual-read.py WINDOWS_ALSO); :220 (`node tools/titan/red-square-census.mjs <run-id>`)",
+  "tools/titan/README.md:51, :332, :344, :349 (red-square-census)",
+  "tools/titan/results/wave54-gate/final54-analysis.sh:42 (calls wave52-gate/review-sheets.mjs by path), :43 (red-square-census)",
+  "tools/titan/results/wave55-gate/final55-analysis.sh:53 and its generator final55-analysis.gen.py:107 (call wave52-gate/review-sheets.mjs by path)",
+  "tools/titan/results/wave55-plan/PLAN.md:2545 (review-sheets path), :2917 (residual-read.py wave55-pre --base wave55-open)",
+  "tools/titan/results/wave52-gate/tripwires.mjs:35 (spawns ./frame-ink-census.mjs from its own dir)",
+  "tools/titan/results/wave55-plan/geometry-gate.py:99-101 (importlib loads residual-read.py from its own dir)",
+  "tools/titan/results/wave55-plan/fix-r6.zones.py:30, :137 (imports residual-read.py) and :127-136 (rewrites its WINDOWS block in place)",
+  "tools/titan/results/wave55-plan/fix-r6.residual-on-r5.py:21, stage1-mutations.py:133 (runs residual-read.py as a CLI), probes-selfcheck.py:24/118/132, plan-skeptic-round-7.verify.d/{arms7,fakes7,common7}.py, wave55-counter-suffix-rows/fix-r1.residual-u3.measure.py (grep hits; import mechanism INFERRED)",
+  "tools/titan/results/wave55-plan/briefs-audit.md:29-35 (how to regenerate the three out.txt files), PLAN.md:7/377/562/1683/1909, seam-registry.md:8, land-units.sh:20/89/152/273/528 (cite briefs-audit.md findings, not the scripts)",
+  "tools/titan/results/wave52-gate/_note.md:35, :91; tools/titan/results/wave52-docs/_note-ship.md:112 (lists the wave52-gate toolkit)",
+  "tools/titan/inject-wpt-block.mjs:100 and inject-wpt-block.test.mjs:1931-1939 (import degenerate-veto-probe.mjs)",
+  ".github/workflows/ci.yml:101 (`node --test tools/visual/*.test.mjs tools/titan/*.test.mjs`: top level only, no subdirectories)",
+  "tools/titan/results/wave56-gate/_note.md:68 (untracked; mentions the red-square canonical-cell test skip)"
+ ],
+ "existingProofsAndTests": [
+  "tools/titan/red-square-census.test.mjs (202 lines): frozen predicate pins, synthetic run dir with counts known by construction (mutation test), canonical wave49-final cell with a visible skip, and a full-run pin under TITAN_CENSUS_FULL=1. Runs in CI through the ci.yml:101 glob.",
+  "tools/titan/degenerate-veto-probe.test.mjs (210 lines): pre-registered constants, synthetic displacement cases, bar-mutation flips, arming gate.",
+  "frame-ink-census.mjs: no test file. The only proof is the prose claim in wave52-gate/_note.md:35 that it reproduces the planner's wave51-fix numbers 3717/208/84/23/38/47 (wave51-fix run not local; unverified).",
+  "tripwires.mjs: no test. Its tripwires.txt record shows it CAN trip (2 tripped, then 1 in tripwires-ship.txt), which is evidence that it can fail.",
+  "closing-fixes-mutations.py IS a negative-control proof (9 mutations, all 'RED as expected', every restore sha-checked; closing-fixes-mutations.log). It has no test of its own.",
+  "residual-read.py: exercised by wave55-plan/stage1-mutations.py (fakes must FAIL; stage1-mutations.out.txt), probes-selfcheck.py §R, fix-r6.zones.py --check (re-derives WINDOWS; fix-r6.zones.out.txt / .stage1.out.txt: '46 fixed pictures read 0 / 0 / 0'), and fix-r6.residual-on-r5.py (the round-5 fakes). None of these are in CI; all need wave55 run dirs.",
+  "review-sheets.mjs and the briefs-audit trio: no tests. Their only checks are the committed index.txt / out.txt records."
+ ],
+ "proposedSharedForm": {
+  "path": "tools/titan/ (flat, because ci.yml:101 only globs tools/titan/*.test.mjs): review-sheets.mjs, cell-census.mjs (engine) with red-square-census.mjs kept as a thin shim plus frame-ink-census.mjs as a predicate module, tripwires.mjs (runner), residual-read.py (engine) + residual_specs loader, doc-audit.mjs (subcommands pointers|anchors|cells), mutation-check.py (runner)",
+  "cli": "node tools/titan/review-sheets.mjs <score.json> <list> <prevRun> <curRun> <outDir> [--rows 6] [--refs <dir>|--refs-from-manifest] [--tile 300x460] [--crop 390x600]\nnode tools/titan/cell-census.mjs <runId|runDir> --predicate red-square|frame-ink [--refs <dir>] [--section s] [--json out] [--fail-on overrun-right,overrun-left]\nnode tools/titan/tripwires.mjs --spec tools/titan/results/wave<NN>-gate/tripwires.spec.mjs <final> <open> [--calib <run>] [--refs <dir>] [--census-json <out>]   (writes nothing unless --census-json is given)\npython3 tools/titan/residual-read.py <run> --base <base> --specs tools/titan/results/wave<NN>-plan/residual-specs.json [cell …]   (exit 2 when a WINDOWS_ALSO source is missing)\nnode tools/titan/doc-audit.mjs pointers|anchors --docs <md…> --tracked <ls-files.txt> [--extra-dir d] [--runs a,b] [--default-run id] [--new-exempt re]\nnode tools/titan/doc-audit.mjs cells --expect tools/titan/results/wave<NN>-plan/brief-cells.json   (exit 1 on any FAIL)\npython3 tools/titan/mutation-check.py --spec tools/titan/results/wave<NN>-gate/mutations.json --log <path>   (refuses to run on a tree with uncommitted changes)",
+  "librarySplit": "JS: every tool exports pure functions (censusRun(runDir,{predicate}), framePredicate, redSquarePredicate, renderSheets(cells, columns, opts), runTripwires(spec, ctx), auditPointers/auditAnchors/auditCells) and keeps its CLI behind the import.meta.url main guard, as red-square-census.mjs:141 does. Capture names always come from safe-name.mjs; run loading from score-gate.mjs loadRun/isScored. Python: residual_read engine functions stay importable by path (importlib) for geometry-gate.py; specs load from JSON. Keep thin shims at the old wave paths (wave52-gate/review-sheets.mjs re-exporting and forwarding argv) so final54/55-analysis.sh, PLAN.md and BACKLOG pointers keep working, or edit those callers in the same PR.",
+  "perWaveDataFile": "tools/titan/results/wave52-gate/tripwires.spec.mjs (T-L1..T-L12 + REPORT, values copied verbatim); tools/titan/results/wave52-gate/mutations.json (the 9 MUTATIONS tuples + test classes + gradle task); tools/titan/results/wave55-plan/residual-specs.json (SPECS, WINDOWS, WINDOWS_ALSO, extra PRED/PALETTE entries); tools/titan/results/wave55-plan/brief-cells.json (the 187 ROWS) plus a doc-audit invocation line in briefs-audit.md",
+  "testsToWrite": [
+   "golden: review-sheets over wave55-gate/score-final.movers0005.json gained/lost/movers with wave55-open/wave55-final → the 3 index.txt files byte-identical (local-only; visible skip when runs are absent); PNG equality only for rows whose ref sha256 matches a recorded hash list",
+   "golden: red-square predicate via cell-census on wave54-final and wave55-final → byte-identical to wave5{4,5}-gate/final/red-square-census.txt (note: the absolute runDir is in the line, so normalise it or keep the shim printing the same path)",
+   "synthetic: frame-ink classifier on hand-built PNGs: one case per class (left/right/top/all/mixed/clean), the TOL=8 boundary (Δ8 clean, Δ9 differs), width mismatch skipped, height mismatch compared over shared rows; pin PAD/TOL frozen",
+   "synthetic: tripwires runner: each primitive trips on a crafted run dir and stays quiet on the control; exit code = trip count > 0; no file written without --census-json",
+   "golden: wave52 tripwires.spec.mjs fed a stub ctx reproducing the exact tripwires-ship.txt text lines (format pin), since the wave52 runs are not local",
+   "residual: refactor equivalence: the old residual-read.py and the new engine+JSON give identical (o,v,n) for every declared cell on wave55-final vs wave55-open (22/24 locally); plus a test that a missing WINDOWS_ALSO source yields MISSING/exit 2, not FAIL",
+   "residual: synthetic fakes (off-colour speck outside the zone, a vacated hole beside persistent ink, a second component in a window) each FAIL, porting stage1-mutations.py / round-5 fakes to synthetic arrays",
+   "doc-audit cells: the 141 wave54-final rows of briefs-audit.cells.out.txt reproduce byte-identically from brief-cells.json; precision rule (0.5·10^-dec) pinned at the boundary; 'unscored' rows",
+   "doc-audit pointers/anchors: synthetic repo + brief exercising suffix resolution, '…/' tokens, AMBIGUOUS, OUT-OF-RANGE, bare :L binding to same-line vs previous-line file, and the blank-line context reset",
+   "mutation-check: a toy spec over a tiny node:test target (not gradle) where one mutation survives → exit 1, and restore is sha-verified even when the test command throws",
+   "cross-language: python capture_path == JS captureName for a nested test and for a name safe() rewrites"
+  ]
+ },
+ "risks": [
+  "The refs tree is gitignored and was rewritten after the records (ref PNG mtime 2026-12-12 against record 2026-10-21; this made movers-01.png differ). Any PNG golden must be gated on recorded ref hashes, or it will report false regressions.",
+  "red-square-census records embed the absolute run dir path of the campaign worktree. A promoted copy run from tools/titan in another worktree prints a different path, so the byte comparison fails unless the shim or a normaliser keeps the path.",
+  "tripwires.mjs writes wave52-gate/frame-ink-census.final.json on every run (line 35). A naive 'reproduce history' run overwrites a committed record. closing-fixes-mutations.py edits runtime source in place and deletes test-result XMLs; it must only run in a disposable worktree.",
+  "residual-read.py is co-owned by a generator: fix-r6.zones.py --write rewrites lines 137-149 by regex on '# WINDOWS_BEGIN/END'. Moving the specs to JSON means changing fix-r6.zones.py, plus probes-selfcheck.py and stage1-mutations.py, which load the .py by path via importlib. There are at least 8 importers (see callers), all resolved relative to their own dir.",
+  "residual-read silently skips missing WINDOWS_ALSO captures (also_pics). Locally that turns two recorded OK cells into FAIL with no diagnostic. A promoted version should refuse, but that changes behaviour, so it needs a pinned equivalence test first.",
+  "Stem derivation differs: review-sheets, frame-ink-census and residual-read hand-roll the stem, while red-square-census uses safe(fixtureStem()). Unifying on safe-name.mjs could change outputs for names that safe() rewrites (INFERRED; no such cell found in the reproduced records).",
+  "ci.yml:101 globs only tools/titan/*.test.mjs (no recursion). Tests placed in a subfolder would silently not run in CI. Tests that need run dirs must skip visibly (the red-square-census.test.mjs pattern), because CI has no runs.",
+  "briefs-audit pointers/anchors outputs depend on the tree at 0d0d3a3d and on the untracked wave55-plan/gate contents as they were then. Neither is fully reconstructable, so those two records cannot serve as byte goldens; only the cells record (141/187 rows locally) can.",
+  "Callers reference the wave-52 path directly (final54-analysis.sh:42, final55-analysis.sh:53, final55-analysis.gen.py:107, PLAN.md:2545, BACKLOG:4444/4448/1825). Without shims at the old paths, re-running historical analysis scripts breaks.",
+  "briefs-audit.cells.mjs and .pointers.mjs always exit 0 even with FAIL rows. Making the shared tool exit non-zero changes how any wrapper reads it.",
+  "Most goldens need runs that are not local (wave52-*, wave53-final, wave54-open/-probe/-ab-drop-U3b, wave55-pre/-probe). Only wave54-final, wave55-open, wave55-final and wave56-open (plus wave35-webmap) are present, so the history proof covers only part of each tool."
+ ],
+ "effort": "L. Eight scripts with five different engines. review-sheets, cell-census and doc-audit cells are S/M each and have local goldens. tripwires and mutation-check need a spec-format design. residual-read needs JSON specs, a change to its generator (fix-r6.zones.py) and a pinned behaviour equivalence across 8 importers.",
+ "dependencies": [
+  "tools/titan/score-gate.mjs (loadRun, resolveRunDir, isScored)",
+  "tools/titan/safe-name.mjs (safe, fixtureStem); red-square-census.mjs only",
+  "sharp 0.35.6 from the workspace node_modules (review-sheets, frame-ink-census, tripwires); pngjs (red-square-census, degenerate-veto-probe)",
+  "tools/visual/compare-screenshots-metrics.mjs (SEMANTIC_PRESENCE_TOLERANCE; degenerate-veto-probe)",
+  "python3 with numpy + PIL (residual-read.py; the system python3 works, `python3 -I` lacks PIL); PLAN cites /opt/homebrew/bin/python3.12",
+  "JDK 21 + gradle + apps/android-harness (closing-fixes-mutations.py)",
+  "gitignored tools/titan/runs/<run>/ and tools/wpt/refs/<sha>/<rev>/"
+ ],
+ "openQuestions": [
+  "Exact argv of the tripwires-ship.txt invocation (which calibration run id, and whether wave52-ship was the final arg). It is not recorded anywhere I read.",
+  "Whether wave53-gate/final and the wave54 stage2 / wave55 stage1-stage2 sheets were made by the same review-sheets argv as final54/55-analysis.sh. I did not read their generating scripts.",
+  "Should frame-ink-census and red-square-census share one CLI (cell-census --predicate) while keeping red-square-census.mjs as the documented entry point (README, SKILL.md:220)? Or should frame-ink stay a separate thin CLI?",
+  "Should the shared residual engine keep the library-by-path import contract (importlib from geometry-gate.py) or become a package that geometry gates import? This depends on how the geometry-gate family is promoted.",
+  "Is the 2026-12-12 ref rewrite under tools/wpt/refs/…/rootbg-uamargin intentional (a wave-56 re-freeze)? If so, which records are still valid PNG goldens?",
+  "Does closing-fixes-mutations still apply at HEAD (are the anchors unique)? Not checked, because running it requires gradle and source edits."
+ ]
+}

@@ -1,0 +1,16 @@
+. "$SETUP"   # the SETUP block of skeptic.md (W, CAMP, RO, WD, A); WD = the synthetic world built by its mkworld.mjs
+echo "== N1"; X=$(mktemp -d); cd $X; cp -R $WD/runs runs
+printf '{"wpt": {"results": {' > runs/synth-prev/sections/css-sx/manifest.json
+$RO open --data $WD/readout97.json --exp $WD/plan97/expectations.json --runs-root $X/runs --tree-root $WD/tree 2>/dev/null | grep -E 'exit|UNFINISHED'; echo "exit ${PIPESTATUS[0]}"
+echo "== N2"; X=$(mktemp -d); cd $X; cp -R $WD/runs runs; mkdir -p runs/synth-final/rec; ln -s runs/synth-final/rec outlink
+$RO final --data $WD/readout97.json --exp $WD/plan97/expectations.json --runs-root $X/runs --tree-root $WD/tree --geo $WD/geo97.json --out outlink > /dev/null 2>&1; echo "exit $?"; ls runs/synth-final/rec | wc -l
+echo "== N3"; X=$(mktemp -d); cd $X; $RO final $A --geo $WD/geo97.json > /dev/null 2>&1
+$RO final $A --geo $WD/geo97.json --score g97/score-final.json --out reread | grep -A1 '^## review sheets'; echo "exit ${PIPESTATUS[0]}"
+echo "== N4"; X=$(mktemp -d); cd $X; ln -s $WD/runs/synth-open alias-run; jq '.final.pre="alias-run"' $WD/readout97.json > d.json
+$RO final --data d.json --exp $WD/plan97/expectations.json --runs-root $WD/runs --tree-root $WD/tree --geo $WD/geo97.json 2>/dev/null | grep -E '^adjudicate exit|ORDER|^FINAL'; echo "exit ${PIPESTATUS[0]}"
+echo "== N5"; X=$(mktemp -d); cd $X
+for t in tools/titan/results tools/titan/fixtures tools/titan/README.md tools/titan/build-hash.sh; do
+jq --arg t $t '.tools={final:{adjudicate:{run:"node",tool:$t,args:["{score}"],stdout:"{out}/adjudicate-final.txt",merge:true}}}' $WD/readout97.json > d.json
+rm -rf g97; $RO final --data d.json --exp $WD/plan97/expectations.json --runs-root $WD/runs --tree-root $WD/tree --geo $WD/geo97.json 2>&1 | grep -E '^adjudicate exit|^FINAL|REFUSED'; echo "$t exit ${PIPESTATUS[0]}"; done
+echo "== N7"; X=$(mktemp -d); cd $X; cp -R $WD/tree tree; rm tree/tools/wpt/refs/r/css-sx/t0.png
+$RO final --data $WD/readout97.json --exp $WD/plan97/expectations.json --runs-root $WD/runs --tree-root $X/tree --geo $WD/geo97.json 2>/dev/null | grep -E 'REFUSED|^FINAL'; echo "exit ${PIPESTATUS[0]}"

@@ -1,0 +1,14 @@
+{
+  "runs": [],
+  "commits": [],
+  "differential": {
+    "oracle": "tools/titan/results/wave55-gate/installed-build-hash.sh",
+    "oracleBlob": "890be6e9712832d0d9bc20908fcc0e5430370108",
+    "oracleEdit": "the two literal occurrences of /tmp/titan-device-pool are replaced by the scratch pool dir (CONTRACT §1: nothing reads the real pool); no other byte changes",
+    "inputs": "synthetic: a git-init repo under os.tmpdir() with a stored-zip apk and a 3-file .app, stubbed adb / xcrun / date on PATH, a mktemp device pool; scenarios match, dirty-mismatch, missing",
+    "compared": "stdout, stderr and the appended record file, byte for byte; exit codes differ by design (oracle always 0)"
+  },
+  "notReproducible": [
+    "tools/titan/results/wave5{2,3,4,5}-gate/build-hashes.txt: device state and wall-clock timestamps"
+  ]
+}

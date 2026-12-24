@@ -1,0 +1,38 @@
+// Verify-round mutation harness, lane geometry: every mutant is applied to a MIRROR COPY of tools/titan under
+// mktemp -d (never in place): mirror file edited -> the mirror's geometry.test.mjs run on the target tests -> the mirror
+// file restored from W. W's owned files are hashed before and after the whole run and must be unchanged.
+// Usage: node mutate-verify.mjs <W> <mutations.json> <out.txt>
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process';
+const [W, list, outFile] = process.argv.slice(2);
+const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const M = fs.mkdtempSync(path.join(os.tmpdir(), 'geometry-mut-'));
+process.on('exit', () => fs.rmSync(M, { recursive: true, force: true }));
+const T = path.join(W, 'tools', 'titan'), MT = path.join(M, 'tools', 'titan');
+// The mirror: tools/titan without results/, plus the frozen per-wave folders the tests read.
+fs.cpSync(T, MT, { recursive: true, filter: s => !s.startsWith(path.join(T, 'results') + path.sep) || /results\/wave5[345]-(plan|gate)(\/|$)/.test(s) });
+const owned = [...fs.readdirSync(path.join(T, 'geometry'), { recursive: true }).map(f => path.join('geometry', f)), 'geometry.test.mjs',
+  ...fs.readdirSync(path.join(T, 'fixtures', 'geometry')).map(f => path.join('fixtures', 'geometry', f))].filter(f => fs.statSync(path.join(T, f)).isFile());
+const before = Object.fromEntries(owned.map(f => [f, sha(path.join(T, f))]));
+const muts = JSON.parse(fs.readFileSync(list, 'utf8'));
+const out = [`# mirror ${M} (removed on exit); W digests of ${owned.length} owned files recorded before the run`];
+for (const m of muts) {
+  const f = path.join(MT, m.file);
+  const src = fs.readFileSync(f, 'utf8');
+  const n = src.split(m.old).length - 1;
+  if (n !== 1) { out.push(`!! ${m.id}: old text found ${n} times in ${m.file}`); continue; }
+  fs.writeFileSync(f, src.replace(m.old, m.new));
+  const r = spawnSync('nice', ['-n', '19', 'node', '--test', `--test-name-pattern=${m.tests.map(esc).join('|')}`, path.join(MT, 'geometry.test.mjs')], { encoding: 'utf8', env: process.env, maxBuffer: 64 << 20 });
+  fs.copyFileSync(path.join(T, m.file), f);
+  const restored = sha(f) === before[m.file] ? 'mirror restored OK' : 'MIRROR NOT RESTORED';
+  const failed = [...r.stdout.matchAll(/^not ok \d+ - (.*)$/gm)].map(x => x[1]);
+  const passed = [...r.stdout.matchAll(/^ok \d+ - (.*)$/gm)].map(x => x[1]).filter(x => !/# SKIP/.test(x));
+  for (const t of m.tests) {
+    const hit = failed.find(x => x.includes(t)); const survived = passed.find(x => x.includes(t));
+    out.push(`${hit ? 'KILLED' : survived ? 'SURVIVED' : 'NOT RUN'} | ${m.id} | ${t} | ${m.file}: ${m.desc} | ${restored}`);
+  }
+  console.error(out.slice(-m.tests.length).join('\n'));
+}
+const changed = owned.filter(f => sha(path.join(T, f)) !== before[f]);
+out.push(`# W owned files changed during the run: ${changed.length ? changed.join(', ') : 'none'}`);
+fs.writeFileSync(outFile, out.join('\n') + '\n');

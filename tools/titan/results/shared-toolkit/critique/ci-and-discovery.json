@@ -1,0 +1,143 @@
+{
+ "key": "ci-and-discovery",
+ "lens": "test discovery, CI and repo checks",
+ "blocking": [
+  {
+   "issue": "Local-run goldens never run in any sweep, and a pruned run skips silently instead of failing. This is the failure class the corpus-run guard exists to stop. Per-tool goldens.json passes the guard's scan but defeats its intent.",
+   "evidence": "CONTRACT.md:119-124 takes the runs root from TITAN_RUNS_ROOT only and skips when it is unset. tools/titan/gate-common.mjs:155-165 (localRunOrSkip) skips on an unset env var even though resolveRun (gate-common.mjs:58) would find tools/titan/runs/. No sweep sets the variable: .github/workflows/ci.yml:101, .claude/skills/wave/SKILL.md:43-44 and :171-172, tools/visual/doc-staleness-check.sh:85; a repo-wide grep finds TITAN_RUNS_ROOT only in gate-common.mjs, its test, the contract and one map file. So after the lane's one manual run, every local-run golden skips on every machine, including the campaign tree that has the runs. The guard on campaign/wave56-corpus-run is three-state: corpus-run.mjs:85-89 (no-runs, present, pruned) and corpus-run.test.mjs:147-158 (skip only on no-runs, FAIL on pruned). localRunOrSkip has two states. The scan (corpus-run.test.mjs:118-143) reads only top-level *.test.mjs, so run ids moved into N goldens.json files pass it while recreating 'each test names a run of its own' one indirection away. tools/titan/fixtures/README.md:3-10 records this exact history (A8#3). The campaign tree holds only wave35-webmap, wave54-final, wave55-final, wave55-open and wave56-open, and SKILL.md:38-39 prunes to 'current + previous gate + wave35-webmap', so wave54-final and wave55-open are next to go.",
+   "contractEdit": "Replace the 'Local-run golden' bullet (lines 119-124) with: \"Local-run golden: needs a run dir. Run ids live in the lane's tracked `tools/titan/fixtures/<tool>/goldens.json` under a top-level key `\"runs\": [\"<id>\", ...]` (fixed schema, so one guard can enumerate every file). The runs root is `$TITAN_RUNS_ROOT`, else `tools/titan/runs/`. `localRunOrSkip(t, id)` is three-state, like corpus-run.mjs on campaign/wave56-corpus-run: no gate run under the root (CI, fresh clone, this worktree without the env var) -> t.skip with the reason; the run is there -> the test runs; other gate runs are there but this id is not -> the test FAILS, naming the goldens.json to re-key or the slice to vendor. Name the fewest runs you can; prefer the run of record (wave55-final). The lane runs these with TITAN_RUNS_ROOT=<campaign tree>/tools/titan/runs and records the result.\" In §4 change the last line to: \"localRunOrSkip(t, id) -> the run dir; skips only when the runs root holds no gate run; fails when it holds runs but not this id\" and add \"localGateRuns(root) -> ids of dirs holding sections/\". Orchestrator: change gate-common.mjs:155-165 to match and add one test in gate-common.test.mjs that reads every fixtures/*/goldens.json and applies the same verdict.",
+   "lanes": "all lanes with a local-run golden; orchestrator (gate-common.mjs)"
+  },
+  {
+   "issue": "The contract does not require a static test list, so the tooling '# tests' count can differ between CI and the campaign machine. The doc-staleness job then fails on the stamped row.",
+   "evidence": "CONTRACT.md:62-66 asks for 'one test() per Python case or group' that 'SKIPS' when the interpreter is missing, without saying how tests are registered. Experiment on Node 22.21 in a temp dir: a top-level test that calls t.skip() or carries { skip } is still counted, but (a) a parent that skips before registering 3 t.test() subtests counts 1 instead of 4, (b) tests registered from a spawned interpreter's listing count 3 with it and 1 without, (c) describe({ skip }) around 3 it() drops all 3. One file gave '# tests 9' against '# tests 4', and a second gave 9 against 6. tools/visual/doc-staleness-check.sh:85 takes that number and :100-106 fails unless README.md:216, CLAUDE.md:296 and docs/STATUS.md:3159 quote it in the tooling row; CI runs the script at ci.yml:103-126.",
+   "contractEdit": "Add to §2 'Tests': \"The set of tests is STATIC. Every test is a top-level test() registered at import time from a literal list in the .test.mjs, never from interpreter output, a directory listing, or which goldens are on disk. A skip is t.skip(reason) or { skip: reason } on that one test. Do not wrap tests in describe({ skip }), and do not skip a parent before it registers t.test() subtests; drivers use no subtests. '# tests' for your file must be the same number with and without runs, Python and PIL: run it twice (`node --test <file>` and `env -u TITAN_RUNS_ROOT TITAN_PYTHON=/nonexistent node --test <file>`) and put both '# tests' lines in the note under TESTS.\"",
+   "lanes": "geometry, plan-build, lanekit, land-units, ab, and every lane with skip-capable goldens"
+  },
+  {
+   "issue": "The Python interpreter is unspecified, and §0.2 ('they run on CI') contradicts §2 ('CI may have neither'). Three lanes will each pick their own interpreter.",
+   "evidence": "This machine has /usr/bin/python3 3.9.6 (PIL 11.3.0, numpy 2.0.2) and /opt/homebrew/bin/python3.12 (PIL 12.2.0, numpy 2.4.4). tools/titan/results/wave55-plan/geometry-gate.py:40 and :119 pin the Homebrew path and refuse probe cmds off it. A driver spawning that path skips on CI even for the plan suite, which map/plan-build.json risks[9] says uses only json, os and re. A driver spawning `python3` runs 3.9 locally while the goldens were recorded under 3.12. ci.yml:95-101 installs only Node, with no pip step. No existing tools/titan or tools/visual *.test.mjs spawns Python (grep), so there is no precedent to copy. CONTRACT.md:18 says unit tests 'run on CI'; lines 64-66 let the whole Python suite skip there.",
+   "contractEdit": "Add to §4: \"pythonOrSkip(t, { modules = [] }) -> the interpreter path, or t.skip(reason) and null. The interpreter is `$TITAN_PYTHON`, else `python3` on PATH, always spawned with -B so no __pycache__ is written in the tree. `modules` are imported as a probe, and the skip reason names the missing one.\" Add to §2 Layout after line 66: \"Python code must run on 3.9 through 3.12. A stdlib-only suite (plan) passes modules: [] so it runs wherever python3 exists. Only suites that import PIL or numpy may skip for them. A golden recorded under the wave's pinned interpreter (expectations.json `interpreter`) runs under that interpreter when it exists, else it skips.\" Change §0 item 2 to: \"unit tests on synthetic inputs pass. JS and shell tests and stdlib-only Python tests run on CI. Python tests that need PIL or numpy run on the campaign machine and skip on CI (no pip step is added in this branch), and the lane note says so.\"",
+   "lanes": "geometry, plan-build, lanekit; orchestrator (gate-common.mjs)"
+  },
+  {
+   "issue": "Fixtures that mirror a run-dir layout land in gitignored paths. Lanes cannot run git add, so they will not notice, and the 'skip when a record file is absent' rule turns the missing file into a permanent silent skip on CI.",
+   "evidence": ".gitignore:3 `build/`, :21 `*.log` and :24 `out/` match at any depth. `git check-ignore -v` reports tools/titan/fixtures/land-units/wave54/out/a.txt (rule :24), tools/titan/fixtures/build-hash/android/app/build/outputs/apk/debug/app-debug.apk (rule :3), tools/titan/fixtures/plan/build/x (rule :3) and tools/titan/fixtures/ab/arm.log (rule :21) as ignored. A real section dir (runs/wave55-final/sections/CSS2/) contains `out/`, `report/` and eight `*.log` files, so a vendored slice hits these names. The repo already carries 158 tracked-but-ignored files (105 .log, 53 under out/) that needed force-adds. CONTRACT.md:68-70 and :152-155 send vendored inputs to fixtures/<tool>/, line 34 forbids git add, and lines 117-118 allow a skip when a record is absent.",
+   "contractEdit": "Add to §2 Layout: \"Under fixtures/ and the package folders, no path component may be named `out`, `build`, `.build`, `node_modules` or `__pycache__`, and no file may end in `.log` or `.class`; all are gitignored (.gitignore:3, 21, 24, 27, 33, 53, 110) and would never be committed. If a tool needs that layout, keep flat fixture files and build the layout in a temp dir inside the test. Before STATUS: COMPLETE run `git ls-files --others --ignored --exclude-standard -- <each owned path>` (read-only); the output must be empty and is pasted in the note under FILES.\" Replace the last sentence of the 'Committed-record golden' bullet (line 118) with: \"A missing file under tools/titan/fixtures/, or in a per-wave folder that exists, FAILS the test. Skip only when the whole per-wave folder is absent (wave56-gate/ and wave56-plan/ are untracked today), with the reason.\"",
+   "lanes": "all; highest risk for build-hash, land-units, cells-snapshot, geometry, plan-build"
+  },
+  {
+   "issue": "Tests for the git-by-nature tools will be green on this Mac and red on CI. The contract moves them to throwaway repos but gives no rule for git identity or Linux userland.",
+   "evidence": "ci.yml:91 runs the tooling job on ubuntu-latest. tools/titan/results/wave55-plan/land-units.sh:636 and :665 run `git commit` with no identity flags. Its selftest uses `git worktree add` on the real repo (land-units.selftest.sh:50-52), which CONTRACT.md:38-40 forbids, so the throwaway-repo setup is new code for that lane. Only the ab selftest sets identity (wave55-gate/ab-arms55.selftest.sh:43: `git init -q -b main`, user.name, user.email, commit.gpgsign false). This machine has a global git identity, so a missing one cannot show up locally. land-units.sh:459 is macOS-first: `stat -f %m \"$f\" 2>/dev/null || stat -c %Y \"$f\"`. wave55-gate/installed-build-hash.sh:32 and :50 default to $HOME/Library/Android/sdk and call xcrun. No existing tooling test runs git (grep), so CI has no precedent.",
+   "contractEdit": "Append to the §1 bullet at lines 38-40: \"Make each throwaway repo with `git init -q -b main <dir>` and set user.name, user.email and commit.gpgsign=false in THAT repo's config (model: wave55-gate/ab-arms55.selftest.sh:43). Never rely on global git config: CI has none.\" Add to §2 Shape: \"Tools and tests must run on macOS (bash 3.2, BSD userland) and on ubuntu-latest (bash 5, GNU coreutils). Do not use a BSD-first fallback such as `stat -f ... || stat -c ...`; get mtimes and hashes from node or python. A test that needs a macOS-only or device binary (xcrun, adb, lsof) stubs it on PATH, or skips that one test with the reason (model: tools/titan/own-processes.test.mjs:54). Drivers spawn scripts as `bash <path>` (model: tools/titan/wire-differential.test.mjs:120), never by exec bit.\"",
+   "lanes": "land-units, ab, build-hash"
+  }
+ ],
+ "nonBlocking": [
+  {
+   "issue": "The main guard in the contract makes a CLI do nothing and exit 0 when it is run from a path under $TMPDIR on macOS. Exit 0 means 'holds' in the contract, and $TMPDIR is the mandated scratch location.",
+   "evidence": "CONTRACT.md:73-74 prescribes `process.argv[1] === fileURLToPath(import.meta.url)`. Experiment on Node 22.21: a CLI with that guard written under os.tmpdir() (/var/folders/..., whose realpath is /private/var/folders/...) and spawned by that path gives status 0 and empty stdout; spawned by its realpath it runs main. tools/titan/score-gate.mjs:200 has the same weakness (path.resolve does not resolve symlinks). $TMPDIR here is /var/folders/.../T/.",
+   "contractEdit": "Replace line 73-74 with: \"Split a pure library (no fs, no process) from a thin CLI. The CLI's main runs only behind `isMain(import.meta.url)` from gate-common.mjs, which compares fs.realpathSync(process.argv[1]) with the module path. The plain argv[1] comparison is false under /var/folders and /tmp on macOS, so a copy run from $TMPDIR exits 0 having done nothing.\" Add `isMain(metaUrl) -> boolean` to §4."
+  },
+  {
+   "issue": "A `node --test` spawned from inside a test file runs no files and exits 0.",
+   "evidence": "Experiment on Node 22.21: an outer test spawning `node --test sub/inner.test.mjs`, where the inner test always fails, gets status 0 and the warning 'node:test run() is being called recursively within a test file. skipping running files.' With NODE_TEST_CONTEXT deleted from the child env the status is 1.",
+   "contractEdit": "Add to §2 Tests: \"A driver or selftest never spawns `node --test`: under the runner the child inherits NODE_TEST_CONTEXT, runs nothing and exits 0. Import the code, or spawn the CLI itself. If a nested run is unavoidable, delete NODE_TEST_CONTEXT from the child's env.\""
+  },
+  {
+   "issue": "The 'no runs/wave<N> literal' rule is stated only for local-run goldens, but the guard's scan also flags synthetic trees spelled as path.join arguments.",
+   "evidence": "The regex from campaign/wave56-corpus-run:tools/titan/corpus-run.mjs:101, applied to sample lines: `path.join(tmp, 'runs', 'wave90-final')` is FLAGGED; a bare id passed as an argument, a results/wave55-gate/ path and a goldens.json read are not. It gives 0 hits on the new gate-common.test.mjs. corpus-run.test.mjs:97 shows the accepted form: `join(root, 'runs', 'fake')`.",
+   "contractEdit": "Move the rule out of the local-run bullet into its own line under 'Tests': \"No non-comment line of a top-level .test.mjs may spell `runs/wave<N>-<x>` or `'runs', 'wave<N>-<x>'`, in any tier, including synthetic trees and expected strings. Name synthetic runs without the wave shape (`prev`, `cur`, `r1`). The guard on campaign/wave56-corpus-run fails on it once that branch merges.\""
+  },
+  {
+   "issue": "The contract gives docs to the orchestrator but never states the restamp task or the rows.",
+   "evidence": "doc-staleness-check.sh:100-106 with doc-staleness-lib.sh:28 requires the live count in the `| tooling ... | N |` row of README.md:216, CLAUDE.md:296 and docs/STATUS.md:3159 (all 2351 today). SKILL.md:176-178 names the same stamp. docs/STATUS.md:3088 repeats 'tooling 2351 (2347 pass, 4 skipped)' in prose that no check reads. CONTRACT.md:43-47 lists the files as orchestrator-owned and stops there.",
+   "contractEdit": "Add \"## 6. Orchestrator close-out\": \"After stage 2: run `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` once on the merged tree, with and without TITAN_RUNS_ROOT (the '# tests' number must be equal). Stamp it into the tooling row of README.md:216, CLAUDE.md:296 and docs/STATUS.md:3159, and into the prose at docs/STATUS.md:3088. Then `bash tools/visual/doc-staleness-check.sh` must exit 0.\""
+  },
+  {
+   "issue": "tools/titan/fixtures/README.md has no owner, its 'Verbatim' rule contradicts synthetic per-tool fixtures, and campaign/wave56-corpus-run edits the same file.",
+   "evidence": "tools/titan/fixtures/README.md:12-18 says every file is byte-verbatim from a run and must not be hand-edited. CONTRACT.md:68-70 puts synthetic fixtures in the same folder. The file is absent from the shared-file list at CONTRACT.md:43-46. `git diff --stat 919db670 campaign/wave56-corpus-run` shows 2 changed lines in it.",
+   "contractEdit": "In §1 add `tools/titan/fixtures/README.md` to the shared files the orchestrator owns. In §2 Layout add: \"Each fixtures/<tool>/ carries its own short README.md saying, per file, whether it is verbatim (from which record or run) or synthetic.\""
+  },
+  {
+   "issue": "The CodeQL bullet covers JS only, but Python is already an analysed language and three lanes add Python.",
+   "evidence": "`gh api repos/future-style-converter/style-converter/code-scanning/default-setup` returns languages actions, java-kotlin, javascript, javascript-typescript, python, typescript; query_suite default; threat_model remote. 472 .py files are already tracked, so no new analysis starts, but alerts in new files count against the PR. docs/BACKLOG.md:4370-4389 records 11 such alerts in PR #151 and forbids --admin over them.",
+   "contractEdit": "Extend line 87-88: \"CodeQL also analyses Python and workflow files. In Python: no regex with nested or overlapping quantifiers on external text, no subprocess with shell=True and no os.system; pass argv lists. Vendored code-like fixtures are read in place from the per-wave folder or stored as .txt, not copied as new .js, .mjs or .py.\""
+  },
+  {
+   "issue": "Optional: the scorer's view of a whole run is small enough to vendor once, which would turn most local-run goldens into committed-record goldens that run on CI.",
+   "evidence": "loadRun (tools/titan/score-gate.mjs:54-84) over runs/wave55-final yields 4096 cells; serialised with testsListed and columns it is 363,919 bytes, 27,792 gzipped. The raw manifests it comes from total 25.7 MB per run. tools/titan/score-gate.test.mjs:181-196 already replays a committed digest through a synthetic run dir.",
+   "contractEdit": "If adopted, add to §4: \"materializeRun(id, tmpDir) -> a synthetic run dir built from the orchestrator-owned `tools/titan/fixtures/runs/<id>.cells.json.gz`.\" Add to §2 Tests: \"A golden that reads only what loadRun reads uses materializeRun and is a committed-record golden; local-run goldens are for tools that read PNGs or per-test IR.\" The digest must store the raw diff fields that isScored and isPass read."
+  },
+  {
+   "issue": "A dangling symlink anywhere under tools/ breaks an existing test.",
+   "evidence": "tools/visual/pad-canvas.test.mjs:164-179 walks all of tools/ with an unguarded statSync, as does corpus-run.test.mjs:105-116 on the WIP branch.",
+   "contractEdit": "Add to §2 Layout: \"No symlinks under fixtures/ or the package folders.\""
+  },
+  {
+   "issue": "map/ holds a file that is not a family map.",
+   "evidence": "tools/titan/results/shared-toolkit/map/pps.census.json (125 KB, keys run, docs, docsHostInactive, pairs, parents) has the output shape of wave55-plan/positioned-parent-slot.census.mjs, not the map schema. CONTRACT.md:4-5 tells lanes map/ holds one family map per file.",
+   "contractEdit": "Orchestrator: remove it from map/ before launch. No contract text change."
+  }
+ ],
+ "confirmed": [
+  "Flat layout rule is right: ci.yml:101, SKILL.md:43-44 and :171-172, and doc-staleness-check.sh:85 all use the unquoted, non-recursive glob tools/titan/*.test.mjs.",
+  "tools/package.json has no test script, so `npm -ws run test --if-present` (ci.yml:60) does not run the tooling suite twice; pngjs, sharp and ajv are already dependencies there.",
+  "On Node 22.21 '# tests' counts a statically registered top-level test whether it passes, calls t.skip() or carries { skip }, so skipping on CI does not move the doc count when the test list is static.",
+  "A test's own stdout line such as 'tests 99999' does appear as '# tests 99999' in the TAP stream, but doc-staleness-check.sh:85 takes the last match, which is the real summary.",
+  "Spawning `bash` by name from a tooling test has precedent that already runs in CI (own-processes.test.mjs:47, wire-differential.test.mjs:120).",
+  "Records as .txt, not .log, is right (.gitignore:21); __pycache__/ is ignored (.gitignore:110).",
+  "The planned names do not collide: no existing top-level tools/titan file matches any §3 tool name, fixtures/<tool>/ does not clash with README.md, combined-ir/ or per-test-ir/, and campaign/wave56-corpus-run adds only corpus-run.mjs, corpus-run.test.mjs, corpus-run-of-record.txt and per-test-ir/wave55-final/.",
+  "`git check-ignore` reports tools/titan/fixtures/wpt/x, fixtures/perf/x, geometry/tests/test_x.py, geometry/geomlib/__init__.py, plan/plan-build.py, wave-workflow/README.md and results/shared-toolkit/<lane>/_note.md as NOT ignored (the fixtures/perf/ and fixtures/wpt/ rules are root-anchored).",
+  "apps/ios-harness/project.yml:108 and :110 reference two specific fixture files, not the folder, so new fixtures are not bundled into the iOS test target.",
+  "goldens.json satisfies the letter of the literal-run scan: it reads only top-level *.test.mjs plus the Kotlin, Swift and TS test trees (corpus-run.test.mjs:118-143).",
+  "Python is not a newly scanned language: CodeQL default setup already lists python and 472 .py files are tracked.",
+  "geometry-gate.py, residual-read.py, geometry_common.py, plan-build.py and plan-prose.py all parse under the system python3 3.9.6.",
+  "An un-awaited t.test() subtest fails and is cancelled on Node 22.21, so the local runner is the stricter one on that point."
+ ],
+ "notVerified": [
+  "Node 24 behaviour: no Node 24 is installed here, so the count experiments, the nested-runner no-op and the default reporter on a non-TTY were run on 22.21 only. I do not know whether doc-staleness-check.sh:85 extracts a count on CI or falls into its warn-and-skip branch (:86-92).",
+  "ubuntu-latest contents: whether python3 is on PATH, whether PIL and numpy are absent, and whether lsof and shasum exist. I also did not execute GNU `stat -f %m`; the claim that land-units.sh:459 misbehaves on Linux rests on reading the line, not on running it.",
+  "That `git commit` fails on a GitHub runner without identity config was not run; it rests on the runner having no global git identity.",
+  "Runtime of the ported land-units and ab selftests against the 15-minute limits of the test-tooling and doc-staleness jobs (ci.yml:92, :115).",
+  "The live tooling count on this branch: I did not run the full sweep, to avoid any write in the tree, so 2351 is the documented number and excludes the new gate-common.test.mjs.",
+  "The corpus-run guard is WIP (its note ends 'STATUS: PARTIAL', verification pending); its scan regex and verdict may change before it reaches dev."
+ ],
+ "perLaneScope": [
+  {
+   "lane": "orchestrator (gate-common.mjs, before stage 1)",
+   "v1Scope": "Make localRunOrSkip three-state with tools/titan/runs/ as the default root; add localGateRuns, pythonOrSkip and isMain; add one guard test that enumerates fixtures/*/goldens.json. Add the close-out section and take ownership of tools/titan/fixtures/README.md. Remove map/pps.census.json.",
+   "outOfScope": "Importing corpus-run.mjs (not on dev yet); adding a pip step or any other .github change."
+  },
+  {
+   "lane": "geometry",
+   "v1Scope": "Driver uses pythonOrSkip(t, { modules: ['PIL', 'numpy'] }) with a literal list of test names. Goldens run under the wave's pinned interpreter when it exists. No PNG fixture under a path component named out or build.",
+   "outOfScope": "Running on CI in this branch; the PIL-dependent tests skip there and the note says so."
+  },
+  {
+   "lane": "plan-build",
+   "v1Scope": "Driver uses pythonOrSkip(t, { modules: [] }) so the stdlib-only suite runs wherever python3 exists, CI included. Code must run on Python 3.9 through 3.12.",
+   "outOfScope": "Any dependency on the Homebrew python3.12 path in unit tests."
+  },
+  {
+   "lane": "lanekit",
+   "v1Scope": "Split tests into stdlib-only (modules: []) and pixel tests (PIL, numpy) so only the second group skips on CI. Static test list in lanekit.test.mjs.",
+   "outOfScope": "Dynamic discovery of Python cases."
+  },
+  {
+   "lane": "land-units",
+   "v1Scope": "Selftest in a `git init -q -b main` throwaway repo with identity and gpgsign set in that repo's config. Replace the stat -f / stat -c fallback at the line ported from land-units.sh:459. Driver spawns `bash <path>`. No fixture dir named out.",
+   "outOfScope": "`git worktree add` or `git clone --shared` against this worktree."
+  },
+  {
+   "lane": "ab",
+   "v1Scope": "Keep the identity setup of ab-arms55.selftest.sh:43 in the ported selftest. If the real ab-diff.mjs is run from the throwaway repo under $TMPDIR, it must use the realpath main guard or it exits 0 with no output.",
+   "outOfScope": "Any --run path."
+  },
+  {
+   "lane": "build-hash",
+   "v1Scope": "Unit tests stub adb, xcrun and unzip on PATH, since installed-build-hash.sh:32 and :50 are macOS and device only. Fixtures must not use a build/ path component or an .apk under one.",
+   "outOfScope": "Reading a real installed build."
+  }
+ ]
+}

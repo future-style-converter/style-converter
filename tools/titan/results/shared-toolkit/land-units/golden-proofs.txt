@@ -1,0 +1,33 @@
+land-units golden proofs — 2026-12-18 12:07 UTC
+engine tools/titan/land-units.sh sha256 c18995ec90e72879ddf533c9648236d253db4172972bf55babc7c893f436f5f8 (builder run 1; the blocks below were recorded at this digest)
+re-run 2026-12-18 (verify round) at engine sha256 4b3dca3064ba3d00824201c268f89e9bd7eacfe0d5bf680cf4334f070d3ecabb through land-units.test.mjs: G1 IDENTICAL, G5 and G6 projections identical, G6 log IDENTICAL (28 commits) — '# tests 15 # pass 15 # fail 0'
+tables tools/titan/fixtures/land-units/wave55.landing.tables sha256 d67a7eddc27e8e714f65c0c68ddc99cec74b49b637f84ca6d247ebc477f37139
+
+== 1. --emit-manifest vs tools/titan/results/wave55-plan/landing-manifest.json (blob b378d575)
+IDENTICAL (cmp: no difference; sha256 f7050c387f06728c325be132a33d4cd74981393087a914361c6903dd939aacc9)
+
+== 2. replay at b4f64963 in a git clone --shared --no-checkout throwaway; lane dirs + force-add files from fb94a502 (git archive), backdated 2026-10-11
+--check exit 0
+check-shared.txt: PROJECTION(root-and-export-dir: lines 2-3 dropped) identical; full diff below
+    2,3c2,3
+    < root    /private/var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/tmp.nC9u5yq7tn/lu
+    < HEAD    b4f64963 (campaign/applier-campaign)   export dir (private, removed at exit): /private/var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/tmp.nC9u5yq7tn/tmp/land-units.t3Nbd5
+    ---
+    > root    /Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf
+    > HEAD    b4f64963 (campaign/applier-campaign)   export dir (private, removed at exit): /private/var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/land-units.2gZ6xX
+check-throwaway.txt: PROJECTION(root-and-export-dir: lines 2-3 dropped) identical; full diff below
+    2,3c2,3
+    < root    /private/var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/tmp.nC9u5yq7tn/lu
+    < HEAD    b4f64963 (campaign/applier-campaign)   export dir (private, removed at exit): /private/var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/tmp.nC9u5yq7tn/tmp/land-units.t3Nbd5
+    ---
+    > root    <scratch>/wave55-landcheck
+    > HEAD    b4f64963 (detached)   export dir (private, removed at exit): /private/var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/land-units.M6PhO6
+landing exit 0
+land-units.run.txt: PROJECTION(root-and-export-dir + LANDING root + 8-hex new commit ids) identical
+  lines that differ before projection: 32
+git log --format=%T%n%B b4f64963..HEAD: IDENTICAL to b4f64963..5bbc2a41 (28 commits: trees and full messages)
+
+Round 4 re-run (2026-12-20), engine fa3189bf039dfe7b…: G1 --emit-manifest from wave55.landing.tables, cmp vs
+tools/titan/results/wave55-plan/landing-manifest.json: IDENTICAL (34140 bytes, sha256 f7050c387f06728c…). G2-G6 green inside
+the test runs (env 1 and 2: 15/15; camp-sim: 13 pass + G5/G6 skipped, no .git in the mirror). This supersedes the m8-stale
+'verify-round engine 4b3dca30…' line above as the latest re-run.

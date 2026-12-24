@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Round-3 mutants for lane ab: each on a fresh mirror copy of tools/titan's top-level files under mktemp -d; W is never edited.
+# usage: bash mut.sh <W>   — prints one line per mutant: id, sections run, result (RED = at least one check NOT as required)
+set -uo pipefail
+W="$1"; T="$W/tools/titan"; SELF="$T/ab-arms.selftest.sh"; CP="$T/fixtures/ab/wave55.code-paths.txt"
+before="$(shasum -a 256 "$T/ab-arms.sh" "$T/ab-arms.selftest.sh" | cut -c1-16 | tr '\n' ' ')"
+mirror() { local m; m="$(mktemp -d)"; m="$(cd "$m" && pwd -P)"; mkdir -p "$m/tools/titan"; cp "$T"/*.mjs "$T"/*.sh "$T"/code-paths.txt "$m/tools/titan/"; echo "$m"; }
+one() {  # <id> <sections> <old> <new> [<old> <new>]
+  local id="$1" secs="$2"; shift 2; local m; m="$(mirror)"
+  node -e 'const fs=require("fs");const [f,...p]=process.argv.slice(1);let s=fs.readFileSync(f,"utf8");for(let i=0;i<p.length;i+=2){if(s.split(p[i]).length!==2){console.error("ANCHOR "+p[i]);process.exit(3)}s=s.replace(p[i],()=>p[i+1])}fs.writeFileSync(f,s)' "$m/tools/titan/ab-arms.sh" "$@" || { echo "$id  ANCHOR NOT FOUND"; return; }
+  local out; out="$(AB_CODE_PATHS="$CP" bash "$SELF" "$m/work" "$m/tools/titan/ab-arms.sh" $secs 2>&1)"
+  local red; red="$(grep '!! NOT as required' <<<"$out" | sed 's/^ *!! NOT as required  //' | cut -c1-14 | tr '\n' ',' )"
+  if [[ -n "$red" ]]; then echo "$id [$secs] RED — $red"; else echo "$id [$secs] GREEN (survived)"; fi
+  rm -rf "$m"
+}
+m="$(mirror)"; out="$(AB_CODE_PATHS="$CP" bash "$SELF" "$m/work" "$m/tools/titan/ab-arms.sh" refuse fail against guard 2>&1)"; echo "CONTROL [refuse fail against guard] $(tail -1 <<<"$out")"; rm -rf "$m"
+one MP1 refuse 'code_dirty() { git_read status' 'code_dirty() { gitr status'
+one MP2 refuse '    CDIRTY="$(code_dirty)" || exit 2;' '    CDIRTY="$(code_dirty)";'
+one MP3 refuse '  DIRTY="$(tracked_dirty)" || exit 2;' '  DIRTY="$(tracked_dirty)";'
+one MP4 fail 'td="$(tracked_dirty)" || exit 2; cdirty="$(code_dirty)" || exit 2' 'td="$(tracked_dirty)"; cdirty="$(code_dirty)"'
+one MP5 fail '  local td; td="$(tracked_dirty)" || exit 2 ' '  local td; td="$(tracked_dirty)" '
+one MP6 "refuse fail" 'rc=$?; (( rc == 0 )) || git_failed "$rc" "$@"; [[ -z "$out" ]]' 'rc=$?; true || git_failed "$rc" "$@"; [[ -z "$out" ]]'
+one MP7 against '  elif ! git_test diff --quiet' '  elif ! gitr diff --quiet'
+one MP8 against 'local rc=$?; (( rc <= 1 )) || git_failed "$rc" "$@"; return "$rc"; }' 'local rc=$?; return "$rc"; }'
+one MP9 refuse '  echo "ab-arms.sh: REFUSED — git $1 failed' '  echo "$USAGE" >&2; echo "ab-arms.sh: REFUSED — git $1 failed'
+one MP10 guard '[[ "$POLL" =~ ^[0-9]+$ && "$WAIT_MAX" =~ ^[0-9]+$ ]] ||' 'true ||'
+one MP11 fail '${STAGE:+ (stopped mid-run: records in $STAGE)}' ''
+after="$(shasum -a 256 "$T/ab-arms.sh" "$T/ab-arms.selftest.sh" | cut -c1-16 | tr '\n' ' ')"
+echo "W before: $before"; echo "W after:  $after"

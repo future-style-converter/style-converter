@@ -1,0 +1,182 @@
+// lanekit mutation harness. Copy to a temp dir as .mjs and run:  node <copy>.mjs <W> [ID,ID,…] > mutations.txt
+// (the optional id list runs only those mutations; the per-test block then covers only them).
+// It NEVER edits W: it builds a mktemp -d mirror of the files lanekit.test.mjs reads, verifies the mirror's suite
+// is green, then applies each mutation to the MIRROR copy, runs the mirror's lanekit.test.mjs, records which tests
+// failed, and restores the file (sha256 checked after each restore). The last block lists, per test, the
+// mutations that killed it; a test that no mutation killed is printed as UNPROVEN.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+
+const W = path.resolve(process.argv[2]);
+const m = fs.mkdtempSync(path.join(os.tmpdir(), 'lanekit-mut-'));
+const T = 'tools/titan';
+const copy = (rel) => { fs.mkdirSync(path.dirname(path.join(m, rel)), { recursive: true }); fs.cpSync(path.join(W, rel), path.join(m, rel), { recursive: true }); };
+for (const rel of ['tools/package.json', `${T}/lanekit.mjs`, `${T}/lanekit.test.mjs`, `${T}/lanekit`, `${T}/score-gate.mjs`, `${T}/gate-common.mjs`,
+  `${T}/gate-testkit.mjs`, `${T}/gate_common.py`, `${T}/geometry/geomlib`, `${T}/fixtures/lanekit`, `${T}/results/wave54-plan/expectations.json`,
+  ...['cbb-android.census.mjs', 'cbb-android.census.out.txt', 'positioned-parent-slot.census.mjs', 'positioned-parent-slot.census.out.txt',
+    'positioned-parent-slot.census.json', 'counter-suffix-rows.census.py', 'counter-suffix-rows.census.txt'].map((f) => `${T}/results/wave55-plan/${f}`),
+  'fixtures']) copy(rel);
+const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const env = { ...process.env, PYTHONDONTWRITEBYTECODE: '1' };
+
+function runSuite() {
+  const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', path.join(m, T, 'lanekit.test.mjs')], { encoding: 'utf8', env, timeout: 180000 });
+  const lines = (r.stdout || '').split('\n');
+  const failed = lines.filter((l) => /^not ok \d+ - /.test(l)).map((l) => l.replace(/^not ok \d+ - /, '').replace(/ # .*$/, ''));
+  const all = lines.filter((l) => /^(not )?ok \d+ - /.test(l)).map((l) => l.replace(/^(not )?ok \d+ - /, '').replace(/ # .*$/, ''));
+  const skipped = lines.filter((l) => /^ok \d+ - .* # SKIP/.test(l)).length;
+  return { failed, all, skipped, timedOut: r.error && r.error.code === 'ETIMEDOUT' };
+}
+
+const L = `${T}/lanekit.mjs`, R = `${T}/lanekit/runs.py`, Wi = `${T}/lanekit/wire.py`, Pr = `${T}/lanekit/probe.py`, Mn = `${T}/lanekit/main.py`;
+const CB = `${T}/fixtures/lanekit/ported/cbb-android.census.mjs.txt`, PP = `${T}/fixtures/lanekit/ported/positioned-parent-slot.census.mjs.txt`;
+const CS = `${T}/fixtures/lanekit/ported/counter-suffix-rows.census.py.txt`, LC = `${T}/lanekit/tests/list_cases.py`;
+const MUT = [
+  ['M01', L, 'first() returns the LAST declaration', 'export const first = (props, type) => props.find(', 'export const first = (props, type) => props.findLast('],
+  ['M02', L, 'dp: EM at 10 px instead of 16', 'return o.v * 16;', 'return o.v * 10;'],
+  ['M03', L, 'tree: an unknown parent id no longer makes a root', 'if (p && byId.has(p)) {', 'if (p) {'],
+  ['M04', L, 'stemOfKey: an extension may hold digits', "(ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z'))) rest", "(ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9'))) rest"],
+  ['M05', L, 'iterDocs: a section without per-test-ir is not skipped', "    if (!fs.existsSync(dir)) continue;\n    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {", "    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {"],
+  ['M06', L, 'loadCells: the last key of a stem wins', 'if (!(platform in row)) row[platform] = v;', 'row[platform] = v;'],
+  ['M07', L, 'main guard: the bare argv[1] path test (false through a symlink)', 'if (isMain(import.meta.url)) {', 'if (process.argv[1] && path.resolve(process.argv[1]) === new URL(import.meta.url).pathname) {'],
+  ['M08', L, '--json echoed resolved, not as typed', 'console.log(`json → ${o.json}`);', 'console.log(`json → ${path.resolve(o.json)}`);'],
+  ['M09', L, 'a flag given twice is accepted', "if (seen.has(a)) throw new UsageError(`${a} given twice`);", ''],
+  ['M10', L, 'no stdout guard (EPIPE surfaces as an unhandled event)', '  guardStdout();\n  process.exitCode', '  process.exitCode'],
+  ['M11', L, 'isInsideDir compares the string, not device + inode', 'const hit = ids.find(([, r]) => s.dev === r.dev && s.ino === r.ino);', 'const hit = ids.find(([p]) => d === p);'],
+  ['M12', L, 'a hard-linked --json target is accepted', 'if (l && l.nlink > 1) throw', 'if (l && l.nlink > 99) throw'],
+  ['M13', L, 'a wave literal on a code line', "const USAGE = 'usage: node", "const STALE = 'wave54-final';\nconst USAGE = 'usage: node"],
+  ['M14', Mn, 'run() turns 1 into 0', '        return rc\n    try:', '        return rc and 0\n    try:'],
+  ['M15', Mn, 'run() has no catch-all', '        return _catch_all(body)', '        return body()'],
+  ['M16', Mn, 'parse upper-cases values', 'flags[a] = v', 'flags[a] = v.upper()'],
+  ['M17', Mn, 'parse accepts a flag twice', 'if a in flags:', 'if False:'],
+  ['M18', Mn, 'parse does not count positionals', 'if len(pos) != n_positional:', 'if False:'],
+  ['M19', Pr, 'label padded to 7', "'%-8s' % label if label else '', facts", "'%-7s' % label if label else '', facts"],
+  ['M20', Pr, 'an explicit selfcheck=False no longer wins over the label', '(label in self.selfcheck_labels) if selfcheck is None else bool(selfcheck)', '(label in self.selfcheck_labels) or bool(selfcheck)'],
+  ['M21', Pr, 'no self-check labels at all', 'self.selfcheck_labels = tuple(selfcheck_labels)', 'self.selfcheck_labels = tuple()'],
+  ['M22', R, 'cell_text reads the pass from the ssim', "'P' if cell[1] else 'f'", "'P' if cell[0] else 'f'"],
+  ['M23', R, 'a boolean ssim counts as a score', 'and not isinstance(s, bool) and not', 'and not'],
+  ['M24', R, 'stem_of_key: an extension may hold digits', "if ext and all(('a' <= ch <= 'z') or ('A' <= ch <= 'Z') for ch in ext):", "if ext and all(('a' <= ch <= 'z') or ('A' <= ch <= 'Z') or ch.isdigit() for ch in ext):"],
+  ['M25', R, 'test_of_stem keeps __', "return '/'.join(stem[len('wpt__%s__' % sec):].split('__'))", "return '__'.join(stem[len('wpt__%s__' % sec):].split('__'))"],
+  ['M26', R, 'cells: the last key of a stem wins', "if keep == 'last' or plat not in row:", 'if True:'],
+  ['M27', R, 'iter_docs: a section without per-test-ir is not skipped', "        if not os.path.isdir(d):\n            continue\n        for f in sorted", '        for f in sorted'],
+  ['M28', R, 'run_dir ignores --runs-root', 'return gate_common.require_run(id_or_path, runs_root=runs_root)', 'return gate_common.require_run(id_or_path, runs_root=None)'],
+  ['M29', R, 'pass is any truthy wptPass', "(x['ssim'], x.get('wptPass') is True)", "(x['ssim'], bool(x.get('wptPass')))"],
+  ['M30', Wi, 'ancestors stops after two', 'while c is not None and id(c) not in seen:', 'while c is not None and len(seen) < 2:'],
+  ['M31', Wi, 'inherited reads the LAST declaration by default', 'def inherited(c, byid, t, read=first_data):', 'def inherited(c, byid, t, read=None):\n    read = read or last_data'],
+  ['M32', Wi, 'last_data reads the first', 'for p in reversed(props_of(c)):', 'for p in props_of(c):'],
+  ['M33', Wi, 'has ignores null data', "return any(p.get('type') == t for p in props_of(c))", "return any(p.get('type') == t and p.get('data') is not None for p in props_of(c))"],
+  ['M34', Wi, 'kw spells booleans the Python way', "return 'true' if d else 'false'", "return 'True' if d else 'False'"],
+  ['M35', LC, 'discovery sees only test_r*', "pattern='test_*.py'", "pattern='test_r*.py'"],
+  ['M36', CB, 'cbb port: class label changed', "cls = 'zero band — untouched';", "cls = 'zero band - untouched';"],
+  ['M37', CB, 'cbb port: root block 357 px', 'const ROOT_CB = { w: 358, h: null };', 'const ROOT_CB = { w: 357, h: null };'],
+  ['M38', CB, 'cbb port: an unknown unit is not refused', "if (!decision) throw new UsageError(`${expPath}: no probeDecisions.reverted entry for unit ${unit}`);", ''],
+  ['M39', CB, 'cbb port: the plan label is a fixed wave', 'return m ? `wave-${m[1]}` : exp;', "return m ? 'wave-54' : exp;"],
+  ['M40', PP, 'pps port: --json indented by 2', 'fs.writeFileSync(jsonOut, JSON.stringify(out, null, 1));', 'fs.writeFileSync(jsonOut, JSON.stringify(out, null, 2));'],
+  ['M41', CS, 'csr port: item direction inverted', "'rtl' if is_rtl else 'ltr', p, lst))", "'ltr' if is_rtl else 'rtl', p, lst))"],
+  // ── skeptic round (2026-12-18): the reviewer's 12 surviving mutants, verbatim anchors ──
+  ['S03', L, 'stemOfKey: the extension starts at the FIRST dot', "const dot = rest.lastIndexOf('.');", "const dot = rest.indexOf('.');"],
+  ['S30', R, 'stem_of_key: the extension starts at the FIRST dot', "dot = rest.rfind('.')", "dot = rest.find('.')"],
+  ['S02', L, 'pctOf: an untyped {value} counts', "d.type === 'percentage' && ", ''],
+  ['S01', L, 'dp: REM not resolved', "['EM', 'REM'].includes(", "['EM'].includes("],
+  ['S07', L, 'isInsideDir: no realpath (a symlinked dir below the run is missed)', 'for (let d = fs.realpathSync(dir); ; d = path.dirname(d)) {\n    const s = fs.statSync(d);', 'for (let d = path.resolve(dir); ; d = path.dirname(d)) {\n    const s = fs.statSync(d);'],
+  ['S06', L, 'checkJsonTarget: no writability check', "  try { fs.accessSync(dir, fs.constants.W_OK); } catch { throw new UsageError(`--json ${json}: directory not writable`); }\n", ''],
+  ['S16', L, 'docs --json unguarded', 'if (o.json) checkJsonTarget', "if (o.json && o.cmd === 'cells') checkJsonTarget"],
+  ['S08', L, 'guardStdout: a non-EPIPE error exits 0', '    process.exit(2);\n  });', '    process.exit(0);\n  });'],
+  ['S10', L, 'tree: the FIRST component of a duplicated id is byId', 'new Map(comps.map((c) => [c.id, c]))', 'new Map([...comps].reverse().map((c) => [c.id, c]))'],
+  ['S33', R, 'cells: a section without a manifest is not skipped', '        if not os.path.exists(mp):\n            continue\n', ''],
+  ['S38', Pr, "emit: '' / [] read as a reason", "'GEOMETRY OK' if not why else", "'GEOMETRY OK' if why is None else"],
+  ['S53', CS, 'csr port: prop reads the LAST declaration', 'prop = wire.first_data', 'prop = wire.last_data'],
+  // ── skeptic round: every branch added in this round ──
+  ['N01', L, '--json: a symbolic link is accepted', 'if (l && l.isSymbolicLink()) throw', 'if (false) throw'],
+  ['N02', L, '--json: stat instead of lstat (a link is followed)', 'l = fs.lstatSync(json)', 'l = fs.statSync(json)'],
+  ['N04', L, 'docComponents: string / number components accepted', 'isObj(c) ? Object.values(c) : null', 'Object.values(Object(c))'],
+  ['N05', L, 'docComponents: a non-object document accepted', 'if (!isObj(doc)) throw', 'if (false) throw'],
+  ['N06', L, 'docComponents: entries not checked', 'if (!list.every(isObj)) throw', 'if (false) throw'],
+  ['N07', L, 'iterDocs: the refused document is not named', "        throw new TypeError(`${path.join(sec, 'per-test-ir', f)}: ${e.message}`);", '        throw e;'],
+  ['N08', L, 'isObj accepts an array', "typeof x === 'object' && !Array.isArray(x);", "typeof x === 'object';"],
+  ['N09', PP, 'pps port: --json target not checked', "  if (jsonOut) checkJsonTarget(jsonOut, runDir, { runsRoot: takeFlag(args, '--runs-root') });\n", ''],
+  ['N10', PP, 'pps port: no stdout guard', 'lk.guardStdout();\n', ''],
+  ['N11', CB, 'cbb port: no stdout guard', 'lk.guardStdout();\n', ''],
+  ['N12', CB, 'cbb port: a kit that fails to load is rethrown', '} catch (e) {\n  console.error(`REFUSED — could not load', '} catch (e) {\n  throw e;\n  console.error(`REFUSED — could not load'],
+  ['N13', PP, 'pps port: a kit that fails to load is rethrown', '} catch (e) {\n  console.error(`REFUSED — could not load', '} catch (e) {\n  throw e;\n  console.error(`REFUSED — could not load'],
+  ['N14', CS, 'csr port: the load step has no catch-all', 'except Exception as _e:', 'except SyntaxError as _e:'],
+  ['N15', CS, "csr port: keep='first' (the frozen cells_of let the last key win)", "runs.cells(rdir, keep='last')", 'runs.cells(rdir)'],
+  ['N16', Mn, 'run: a pipe closed mid read-out exits 0', '            _say(PIPE_CLOSED)\n            return 2', '            _say(PIPE_CLOSED)\n            return 0'],
+  ['N17', Mn, "run: the catch-all's own failing flush is not caught", "    except Exception as e:  # noqa: BLE001  (geomlib's handler", "    except ZeroDivisionError as e:  # noqa: BLE001  (geomlib's handler"],
+  ['N18', Mn, '_flush: a closed pipe after the read-out is not absorbed', '        sys.stdout.flush()\n    except BrokenPipeError:\n        _discard_stdout()', '        sys.stdout.flush()\n    except ZeroDivisionError:\n        _discard_stdout()'],
+  ['N19', Mn, '_discard_stdout does nothing (the exit-time flush raises again)', '        os.dup2(fd, sys.stdout.fileno())', '        pass'],
+  ['N20', Mn, 'run: a planned exit is not flushed first', '            lost = _flush()                   # a planned exit', '            lost = None                   # a planned exit'],
+  ['N21', R, 'js_truthy: NaN is truthy', 'return v == v and v != 0', 'return v != 0'],
+  ['N22', R, 'js_truthy: Python truthiness for lists / dicts', '    return True\n\n\ndef is_scored', '    return bool(v)\n\n\ndef is_scored'],
+  ['N23', R, 'cells: keep is not validated', "    if keep not in ('first', 'last'):", '    if False:'],
+  // round 3 (verify.md N1-N7): the reviewer's two survivors, then every branch added or changed this round.
+  ['X03', L, 'guardStdout: EPIPE ends with 0, not the tool\'s own code', 'process.exit(process.exitCode ?? 0)', 'process.exit(0)'],
+  ['X06', L, 'checkJsonTarget: an lstat error other than ENOENT is swallowed', "catch (e) { if (e.code !== 'ENOENT') throw e; }", 'catch (e) { }'],
+  ['R01', Mn, '_flush: a stdout error other than a closed pipe is not absorbed', '    except Exception as e:  # noqa: BLE001  (EBADF, ENOSPC', '    except ZeroDivisionError as e:  # noqa: BLE001  (EBADF, ENOSPC'],
+  ['R02', Mn, '_flush: no stdout (None) is not special-cased', '    if sys.stdout is None:\n        return None\n', ''],
+  ['R03', Mn, 'run: a lost read-out keeps main\'s code', '            _say(_lost(lost))\n            return 2\n        return rc', '            _say(_lost(lost))\n            return rc\n        return rc'],
+  ['R04', Mn, 'run: a planned exit whose read-out was lost re-raises its code', '            if lost is None:\n                raise', '            if True:\n                raise'],
+  ['R05', Mn, "run: the outer line names the flush's echo, not main's error", '_say(_unfinished_line(e.__context__ if e.__context__ is not None else e))', '_say(_unfinished_line(e))'],
+  ['R06', Mn, '_say: a broken stderr raises', "        print(line, file=sys.stderr)\n    except Exception:  # noqa: BLE001", "        print(line, file=sys.stderr)\n    except ZeroDivisionError:  # noqa: BLE001"],
+  ['R07', L, 'iterDocs: a document that is not JSON is not named', "try { doc = JSON.parse(fs.readFileSync(file, 'utf8')); comps = docComponents(doc); }", "doc = JSON.parse(fs.readFileSync(file, 'utf8')); try { comps = docComponents(doc); }"],
+  ['R08', R, 'iter_docs: a document that is not JSON is not named', '                except ValueError as e:', '                except ZeroDivisionError as e:'],
+  ['R09', L, 'checkJsonTarget: ANOTHER run dir on the parent chain is accepted', '  if (run) throw new UsageError(', '  if (false) throw new UsageError('],
+  ['R10', L, 'checkJsonTarget: a runs root is accepted', '  if (root) throw new UsageError(', '  if (false) throw new UsageError('],
+  ['R11', L, 'insideAnyRun: only the target directory itself is checked (no walk up)', "    if (fs.existsSync(path.join(d, 'sections'))) return d;", "    if (fs.existsSync(path.join(d, 'sections'))) return d; return null;"],
+  ['R12', L, 'lanekit.mjs: --runs-root not passed to the --json check', 'checkJsonTarget(o.json, runDir, { runsRoot: o.runsRoot })', 'checkJsonTarget(o.json, runDir)'],
+  ['R13', PP, 'pps port: --runs-root not passed to the --json check', "checkJsonTarget(jsonOut, runDir, { runsRoot: takeFlag(args, '--runs-root') })", 'checkJsonTarget(jsonOut, runDir)'],
+  ['R14', CB, 'cbb port: a module that is not the kit is accepted', "  if (missing.length || typeof lk.REPO_ROOT !== 'string') throw", '  if (false) throw'],
+  ['R15', PP, 'pps port: a module that is not the kit is accepted', '  if (missing.length) throw', '  if (false) throw'],
+  ['R16', PP, 'pps port: the kit check omits guardStdout', "'checkJsonTarget', 'guardStdout'];", "'checkJsonTarget'];"],
+  ['R17', `${T}/lanekit.test.mjs`, 'test file: the temp root is not removed on exit', "process.once('exit', () => { try { fs.rmSync(tmpRoot", "process.once('beforeExitNever', () => { try { fs.rmSync(tmpRoot"],
+  // round 4 (verify3.md S1): every line of the --json "never into ANY run / runs root" refusal, lanekit.mjs 200-247.
+  ['T01', L, 'insideAnyRun: fs.realpathSync(dir) -> path.resolve(dir) (verify3 V12)', "function insideAnyRun(dir) {\n  for (let d = fs.realpathSync(dir);", "function insideAnyRun(dir) {\n  for (let d = path.resolve(dir);"],
+  ['T02', L, 'checkJsonTarget: $TITAN_RUNS_ROOT ignored (verify3 V13)', 'insideWhich(dir, runsRoots({ runsRoot, env }))', 'insideWhich(dir, runsRoots({ runsRoot, env: {} }))'],
+  ['T03', L, 'checkJsonTarget: a runs root matched only as the target directory itself, not a parent (verify3 V14)', 'const root = insideWhich(dir, runsRoots({ runsRoot, env }));', 'const root = runsRoots({ runsRoot, env }).find((r) => fs.existsSync(r) && fs.realpathSync(r) === fs.realpathSync(dir)) || null;'],
+  ['T04', L, 'isInsideDir: always false', 'return insideWhich(dir, [runDir]) !== null;', 'return false;'],
+  ['T05', L, 'insideWhich: a root that does not exist is not filtered out (stat throws)', 'const ids = dirs.filter((d) => fs.existsSync(d)).map(', 'const ids = dirs.map('],
+  ['T06', L, 'insideWhich: a hit returns null', '    if (hit) return hit[0];', '    if (hit) return null;'],
+  ['T07', L, 'insideWhich: no walk up (only the target directory compared)', '    if (hit) return hit[0];\n    if (path.dirname(d) === d) return null;', '    if (hit) return hit[0];\n    return null;'],
+  ['T08', L, 'insideWhich: dev ignored (inode alone)', 'const hit = ids.find(([, r]) => s.dev === r.dev && s.ino === r.ino);', 'const hit = ids.find(([, r]) => s.ino === r.ino);'],
+  ['T09', L, 'insideAnyRun: a run is a dir holding manifest.json, not sections/', "    if (fs.existsSync(path.join(d, 'sections'))) return d;", "    if (fs.existsSync(path.join(d, 'manifest.json'))) return d;"],
+  ['T10', L, 'insideAnyRun: the walk starts at the parent of the target directory', "function insideAnyRun(dir) {\n  for (let d = fs.realpathSync(dir);", "function insideAnyRun(dir) {\n  for (let d = path.dirname(fs.realpathSync(dir));"],
+  ['T11', L, 'checkJsonTarget: dir is the target itself, not its directory', 'const dir = path.dirname(path.resolve(json));', 'const dir = path.resolve(json);'],
+  ['T12', L, 'checkJsonTarget: a missing directory is not refused', "  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) throw new UsageError(`--json ${json}: no such directory`);\n", ''],
+  ['T13', L, 'checkJsonTarget: the run being read is not refused by identity', '  if (isInsideDir(dir, runDir)) throw', '  if (false) throw'],
+  ['T14', L, 'checkJsonTarget: the runs-root check runs before the any-run check', "  const run = insideAnyRun(dir);\n  if (run) throw new UsageError(`--json ${json} is inside a run dir (${run})`);\n  const root = insideWhich(dir, runsRoots({ runsRoot, env }));\n  if (root) throw new UsageError(`--json ${json} is inside a runs root (${root})`);", "  const root = insideWhich(dir, runsRoots({ runsRoot, env }));\n  if (root) throw new UsageError(`--json ${json} is inside a runs root (${root})`);\n  const run = insideAnyRun(dir);\n  if (run) throw new UsageError(`--json ${json} is inside a run dir (${run})`);"],
+  ['T15', L, 'checkJsonTarget: a directory target is not refused', '  if (l && l.isDirectory()) throw', '  if (false) throw'],
+  ['T16', L, 'checkJsonTarget: the env default is empty (the CLI never sees $TITAN_RUNS_ROOT)', '{ runsRoot, env = process.env } = {}', '{ runsRoot, env = {} } = {}'],
+  ['T17', L, 'checkJsonTarget: the run message names the target dir, not the run found', 'is inside a run dir (${run})`', 'is inside a run dir (${dir})`'],
+  ['T18', PP, 'pps port: a dir link into an unrooted run is accepted (the port skips the check when --runs-root is absent)', "  if (jsonOut) checkJsonTarget(", "  if (jsonOut && takeFlag(args, '--runs-root')) checkJsonTarget("],
+  ['R18', Mn, '_flush: an absorbed stdout error does not discard fd 1 (the exit-time flush raises again)', '    except Exception as e:  # noqa: BLE001  (EBADF, ENOSPC, a closed file: the read-out was lost)\n        _discard_stdout()', '    except Exception as e:  # noqa: BLE001  (EBADF, ENOSPC, a closed file: the read-out was lost)\n        pass'],
+  ['R19', Mn, 'run: an unplanned error in main is swallowed as exit 0', '        except BrokenPipeError:\n            _discard_stdout()                 # mid read-out', '        except Exception:\n            return 0\n        except BrokenPipeError:\n            _discard_stdout()                 # mid read-out'],
+  ['R20', Mn, 'run: an error met while stdout was failing is exit 1 (the verdict code)', '        _say(_unfinished_line(e.__context__ if e.__context__ is not None else e))\n        return 2', '        _say(_unfinished_line(e.__context__ if e.__context__ is not None else e))\n        return 1'],
+];
+
+const base = runSuite();
+console.log(`# lanekit mutations ${new Date().toISOString().slice(0, 16)}Z  mirror ${m}`);
+console.log(`# baseline: ${base.all.length} tests, ${base.failed.length} failed, ${base.skipped} skipped${base.failed.length ? ' — ' + base.failed.join(' | ') : ''}`);
+if (base.failed.length || base.skipped) { console.log('# baseline not green and complete: stop'); process.exit(1); }
+const killers = new Map(base.all.map((n) => [n, []]));
+const only = process.argv[3] ? new Set(process.argv[3].split(',')) : null;
+for (const [id, rel, what, from, to] of MUT.filter((x) => !only || only.has(x[0]))) {
+  const f = path.join(m, rel);
+  const orig = fs.readFileSync(f, 'utf8');
+  const before = sha(f);
+  const n = orig.split(from).length - 1;
+  if (n !== 1) { console.log(`${id} NOT APPLIED (${n} matches) ${rel}: ${what}`); continue; }
+  fs.writeFileSync(f, orig.replace(from, to));
+  const r = runSuite();
+  fs.writeFileSync(f, orig);
+  const restored = sha(f) === before;
+  for (const t of r.failed) killers.get(t)?.push(id);
+  console.log(`${id} ${r.failed.length ? 'KILLED' : 'SURVIVED'}${r.timedOut ? ' (timeout)' : ''} ${rel.replace(`${T}/`, '')}: ${what} — failed ${r.failed.length}: ${r.failed.join(' | ')}${restored ? '' : '  RESTORE-MISMATCH'}`);
+}
+console.log('\n# per test: the mutations that made it fail');
+let unproven = 0;
+for (const [t, ids] of killers) { if (!ids.length) unproven++; console.log(`${ids.length ? ids.join(',') : 'UNPROVEN'}  ${t}`); }
+console.log(`# ${killers.size} tests, ${unproven} unproven`);
+fs.rmSync(m, { recursive: true, force: true });

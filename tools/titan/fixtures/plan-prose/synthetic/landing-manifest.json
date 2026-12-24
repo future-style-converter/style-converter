@@ -1,0 +1,69 @@
+{
+ "about": "SYNTHETIC landing manifest for the plan-prose forward-use test; not generated",
+ "units": [
+  {
+   "seq": 1,
+   "lane": "L1",
+   "unit": "U1",
+   "kind": "unit",
+   "seams": [],
+   "revertOrder": [
+    "U1"
+   ]
+  },
+  {
+   "seq": 2,
+   "lane": "L2",
+   "unit": "U1",
+   "kind": "unit",
+   "seams": [
+    {
+     "patch": "tools/titan/results/wave97-beta-lane/seam-1.patch",
+     "seamFile": "runtimes/compose/ComponentRenderer.kt"
+    }
+   ],
+   "revertOrder": [
+    "U1"
+   ]
+  },
+  {
+   "seq": 3,
+   "lane": "L2",
+   "unit": "U2",
+   "kind": "unit",
+   "seams": [],
+   "revertOrder": [
+    "U2",
+    "U1"
+   ]
+  }
+ ],
+ "counts": {
+  "revertUnits": 3,
+  "optional": [],
+  "contingency": []
+ },
+ "seamFiles": {
+  "kt": "runtimes/compose/ComponentRenderer.kt",
+  "swift": "runtimes/swiftui/ComponentRenderer.swift",
+  "tsx": "apps/web-harness/ComponentRenderer.tsx",
+  "xf": "tools/titan/extract-fixture.mjs"
+ },
+ "orderConstraints": [
+  {
+   "before": "L1:U1",
+   "after": "L2:U1",
+   "why": "S1"
+  }
+ ],
+ "deliveryContract": {
+  "unit-<U>.patch": "one per unit",
+  "notes": [
+   "a",
+   "b"
+  ]
+ },
+ "sharedPaths": [
+  "tools/titan/code-paths.txt"
+ ]
+}

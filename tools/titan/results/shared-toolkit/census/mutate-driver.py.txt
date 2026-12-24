@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+# Mutation driver for the census lane: each row mutates ONE file in the mirror
+# copy, runs ONE test (by its number, via --test-name-pattern on its title),
+# requires that test to report "not ok", then restores the file and verifies
+# its sha256.
+import hashlib, json, os, re, subprocess, sys
+
+# The mirror path; run with env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT (CI
+# tier). Round 3: argv "camp" reads a second mirror whose tools/titan/runs
+# holds planted runs (wave54-open, two, nope) and whose tools/wpt/refs exists
+# — the campaign-tree shape — and runs only the CAMP rows.
+M = open('/private/tmp/claude-501/s/101664060237/scratchpad/census-mut' + ('-camp' if sys.argv[1:] == ['camp'] else '') + '.txt').read().strip()
+T = os.path.join(M, 'tools', 'titan')
+CC, DA, FX = 'cell-census.mjs', 'doc-audit.mjs', 'fixtures/census/wave54-final.brief-cells-slice.json'
+
+MUT = [
+  # (test file, test number, file, old, new, description)
+  ('cell-census', 1, CC, 'pad: 16,', 'pad: 17,', 'PAD 16 -> 17'),
+  ('cell-census', 2, CC, ".slice(2).join('__')", ".slice(1).join('__')", 'stem keeps the section'),
+  ('cell-census', 3, CC, '> tol) return true', '>= tol) return true', 'tolerance > -> >='),
+  ('cell-census', 4, CC, "if (left && right && top) return 'frame-colour(all-sides)'", "if (left && right) return 'frame-colour(all-sides)'", 'all-sides needs only left+right'),
+  ('cell-census', 5, CC, '.slice(0, FRAME_INK.listMax)', '.slice(0, FRAME_INK.listMax + 1)', 'row cap 40 -> 41'),
+  ('cell-census', 6, CC, 'over ${p.tests} tests', 'over ${p.total} tests', 'passing tests count = cell total'),
+  ('cell-census', 7, CC, 'if (isMain(import.meta.url))', 'if (process.argv[1] === new URL(import.meta.url).pathname)', 'bare argv[1] main guard'),
+  ('cell-census', 8, DA, "    if (seen.has(a)) throw new UsageError(`${a} given twice`);\n", '', 'doubled flag accepted'),
+  ('cell-census', 9, CC, "if (!isDir(path.join(treeRoot, 'tools', 'wpt', 'refs'))) throw", "if (false) throw", 'no refs-tree refusal'),
+  ('cell-census', 9, CC, 'isDir(here) && !sameDir(here, refs))', "isDir(here) && fs.realpathSync(here) !== fs.realpathSync(refs))", 'identity by realpath, not dev+ino (case variant)'),
+  ('cell-census', 10, CC, "try { fs.accessSync(path.dirname(abs), fs.constants.W_OK); } catch { throw new UsageError(`--json ${json}: ${path.dirname(abs)} is not a writable directory`); }", '', 'no writable-parent check'),
+  ('cell-census', 11, CC, '    return runMain(() => { throw e; }, argv, USAGE);', '    throw e;', 'no catch-all'),
+  ('cell-census', 12, CC, "label: mode === 'red-square' && !asPath ? dir : runArg", 'label: dir', 'typed path printed resolved'),
+  ('cell-census', 13, CC, 'if (!n) { skipped++; why.width++; continue; }', 'if (!n) { why.width++; continue; }', 'width mismatch not counted as skipped'),
+  ('cell-census', 14, CC, "predicate: 'r>200&&g<80&&b<80; cap>0.5%; ref<=0%'", "predicate: 'r>200&&g<80&&b<80; cap>0.50%; ref<=0%'", 'json predicate text'),
+  ('cell-census', 15, CC, 'tolerance: FRAME_INK.tol', 'tol: FRAME_INK.tol', 'json key renamed'),
+  ('cell-census', 16, CC, 'repoRoot: job.treeRoot', 'repoRoot: job.dir', 'refs resolved against the run dir'),
+  ('cell-census', 13, CC, 'sharp(file).ensureAlpha().raw()', 'sharp(file).raw()', 'no ensureAlpha (RGB captures misread)'),
+  ('cell-census', 18, DA, "const PLAN_FLAGS = ['--exp', '--wave', '--no-plan'];", "const PLAN_FLAGS = ['--exp', '--no-plan'];", '--wave not refused as a plan flag'),
+  ('cell-census', 19, DA, "const WANT =", "const wave55 = 1; const WANT =", 'wave literal on a code line'),
+  ('cell-census', 8, DA, "if (takeFlag(argv, a) === '') throw", "if (false) throw", 'empty flag value accepted'),
+  ('cell-census', 8, CC, "if (m !== mode) for (const f of flags) if (argv.includes(f)) throw", "if (false) for (const f of flags) if (argv.includes(f)) throw", 'other mode flag accepted'),
+  ('cell-census', 8, CC, "if (runArg === '') throw", "if (false) throw", 'empty run argument accepted'),
+  ('cell-census', 9, CC, "sec !== undefined && (sec.includes('/') || sec.includes('\\\\') || sec === '.' || sec === '..' || !isDir", "sec !== undefined && (!isDir", '--section traversal accepted'),
+  ('cell-census', 10, CC, "if (isDir(abs)) throw new UsageError(`--json ${json} is a directory`);", "", '--json directory not refused up front'),
+  ('cell-census', 10, CC, "if (!isDir(path.dirname(abs))) throw", "if (false) throw", '--json parent that is a file not refused up front'),
+  ('cell-census', 12, CC, "note: noCap ?", "note: false ?", 'missing-capture note dropped'),
+  ('doc-audit', 1, DA, ": !PLATFORMS.includes(r[4]) ?", ": false ?", 'platform not checked'),
+  ('doc-audit', 7, DA, "if (res.missing.length) {", "if (false) {", 'missing run exits by verdict'),
+  ('doc-audit', 1, DA, r"[Pf] \d+(?:\.\d+)?", r"[Pf] \d*(?:\.\d+)?", 'expected regex accepts ".9"'),
+  ('doc-audit', 2, DA, '0.5 * 10 ** -dec', '1 * 10 ** -dec', 'tolerance one unit'),
+  ('doc-audit', 3, DA, 'if (!run) return undefined;', 'if (!run) return null;', 'absent run reads as unscored'),
+  ('doc-audit', 4, DA, "${pass ? 'OK  ' : 'FAIL'}", "${pass ? 'OK ' : 'FAIL'}", 'OK padding'),
+  ('doc-audit', 5, DA, 'if (isMain(import.meta.url))', 'if (process.argv[1] === new URL(import.meta.url).pathname)', 'bare argv[1] main guard'),
+  ('doc-audit', 6, DA, "if (pos[0] === 'pointers' || pos[0] === 'anchors') throw", "if (false) throw", 'pointers/anchors not named'),
+  ('doc-audit', 7, DA, 'return res.bad ? 1 : 0;', 'return 0;', 'FAIL exits 0'),
+  ('doc-audit', 8, DA, "`${c.pass ? 'P' : 'f'} ${c.ssim}`;", "`${c.pass ? 'P' : 'f'} ${c.ssim.toFixed(4)}`;", 'got printed to 4 decimals'),
+  ('doc-audit', 9, DA, '(runs: ${runIds(rows)', '(runs ${runIds(rows)', 'summary wording'),
+  ('doc-audit', 10, FX, '"ssim": 0.9611', '"ssim": 0.9612', 'vendored slice value'),
+  ('doc-audit', 11, DA, 'resolveRun(id, { runsRoot, env, ownRoot', 'resolveRun(id, { env, ownRoot', '--runs-root ignored'),
+
+  # ---- skeptic round (S1-S8): every branch added in this round
+  ('cell-census', 20, CC, 'if (!r.compared) throw', 'if (false) throw', 'S1 frame-ink with 0 compared not refused'),
+  ('cell-census', 13, CC, 'note: r.skipped ?', 'note: false ?', 'S1 partial-compare note dropped'),
+  ('cell-census', 13, CC, 'skipped++; why.cap++; continue;', 'skipped++; why.ref++; continue;', 'S1 no-capture skip counted as no-ref'),
+  ('cell-census', 13, CC, 'skipped++; why.width++; continue;', 'skipped++; continue;', 'S1 width skip not counted by reason'),
+  ('cell-census', 20, CC, 'if (!res.cells.length) throw', 'if (false) throw', 'S2 red-square with no scored cell not refused'),
+  ('cell-census', 20, CC, 'if (noRef.length) throw', 'if (noRef.length === res.cells.length) throw', 'S2 only an all-missing refs tree refused'),
+  ('cell-census', 20, CC, 'res.cells.filter((c) => c.refRedPct === null)', 'res.cells.filter((c) => c.refRedPct === null && c.capRedPct === null)', 'S7a a missing ref with a capture is not refused'),
+  ('cell-census', 12, CC, 'res.cells.filter((c) => c.capRedPct === null).length', 'res.cells.filter((c) => c.capRedPct === undefined).length', 'S2 missing captures not counted'),
+  ('doc-audit', 13, DA, 'if (!told) { told = true; log(', '{ log(', 'S3 guard logs every error'),
+  ('doc-audit', 13, DA, '(exit 2)`); } onBroken(); });', '(exit 2)`); } });', 'S3 guard does not set the code'),
+  ('cell-census', 23, CC, "() => { process.exitCode = 2; });", "() => {});", 'S3 cell-census broken stdout keeps the verdict code'),
+  ('doc-audit', 13, DA, "() => { process.exitCode = 2; });", "() => {});", 'S3 doc-audit broken stdout keeps the verdict code'),
+  ('cell-census', 23, CC, "  guardStdout(process.stdout, 'cell-census', () => { process.exitCode = 2; });\n", '', 'S3 cell-census stdout unguarded'),
+  ('doc-audit', 13, DA, "  guardStdout(process.stdout, 'doc-audit', () => { process.exitCode = 2; });\n", '', 'S3 doc-audit stdout unguarded'),
+  ('cell-census', 22, CC, "if (insideAny(abs, [dir,", "if (false && insideAny(abs, [dir,", 'S4 --json inside run/refs accepted'),
+  ('cell-census', 22, CC, "[dir, ...readDirs(dir), path.join(treeRoot, 'tools', 'wpt', 'refs'), job.refs]", "[dir, ...readDirs(dir), job.refs]", 'S4 tree refs dir not guarded'),
+  ('cell-census', 22, CC, "path.join(treeRoot, 'tools', 'wpt', 'refs'), job.refs].filter(Boolean)", "path.join(treeRoot, 'tools', 'wpt', 'refs')].filter(Boolean)", 'S4 absolute --refs not guarded'),
+  ('cell-census', 22, DA, 'for (let p = fs.realpathSync(path.dirname(file)); ;', 'for (let p = path.dirname(file); ;', 'S4 ancestors not resolved (symlinked path)'),
+  ('cell-census', 22, DA, 'if (dirs.some((d) => sameDir(p, d))) return true;', 'if (dirs.some((d) => p === d)) return true;', 'S4 ancestor identity by string (letter case)'),
+  ('cell-census', 22, DA, "try { fs.writeFileSync(tmp, text, { flag: 'wx' }); fs.renameSync(tmp, file); }", "try { fs.writeFileSync(file, text); }", 'S4 write in place (through a hard link)'),
+  ('cell-census', 22, DA, "{ flag: 'wx' }", "{ flag: 'w' }", 'S4 temp written through a planted symlink'),
+  ('cell-census', 22, DA, 'catch (e) { fs.rmSync(tmp, { force: true }); throw e; }', 'catch (e) { throw e; }', 'S4 temp left on failure'),
+  ('doc-audit', 12, DA, 'if (!secs.length) throw', 'if (false) throw', 'S5 empty sections/ accepted'),
+  ('cell-census', 20, DA, 'if (!secs.length) throw', 'if (false) throw', 'S5 empty sections/ accepted (cell-census)'),
+  ('doc-audit', 12, DA, "e.code === 'ENOENT' ? 'missing' :", "false ? 'missing' :", 'S5 missing manifest not named'),
+  ('doc-audit', 12, DA, 'if (!isObj(m) || !isObj(m.wpt)', 'if (!isObj(m.wpt)', 'S5 top-level shape unchecked'),
+  ('doc-audit', 12, DA, ' || !isObj(m.wpt.results)) throw', ') throw', 'S5 wpt.results shape unchecked'),
+  ('doc-audit', 12, DA, "typeof v === 'object' && !Array.isArray(v);", "typeof v === 'object';", 'S5 arrays taken for objects'),
+  ('doc-audit', 12, DA, 'const br = isObj(r) ? r.browserRef : undefined,', 'const br = r.browserRef,', 'S5 a null result crashes instead of refusing'),
+  ('doc-audit', 12, DA, ": Object.keys(PLATFORM_KEYS).some((k) => wrongType(diffs[k])) ?", ": false ?", 'S5 platform diff shape unchecked'),
+  ('cell-census', 21, DA, ': refPath && !(isObj(br) && br.path) &&', ': false && !(isObj(br) && br.path) &&', 'S5 scored result without browserRef.path accepted'),
+  ('doc-audit', 12, DA, 'Object.values(diffs).some(isScored)', 'Object.values(diffs).some(Boolean)', 'S5 refPath required on unscored results'),
+  ('doc-audit', 12, DA, '.filter((s) => (!sections || sections.includes(s)) && isDirAt', '.filter((s) => isDirAt', 'S5 sections option ignored'),
+  ('cell-census', 21, CC, 'checkRun(dir, { sections: job.sections, refPath: true })', 'checkRun(dir, { sections: job.sections, refPath: false })', 'S5 red-square does not ask for refPath'),
+  ('cell-census', 21, CC, 'checkRun(dir, { sections: job.sections, refPath: true })', 'checkRun(dir, { sections: null, refPath: true })', 'S5 red-square --section checks every section'),
+  ('cell-census', 21, CC, "    checkRun(dir);\n", '', 'S5 frame-ink does not check the manifests'),
+  ('doc-audit', 12, DA, '    if (d) checkRun(d);', '    if (false) checkRun(d);', 'S5 doc-audit does not check the manifests'),
+  ('cell-census', 24, CC, "import fs from 'node:fs';\n", "import fs from 'node:fs';\nimport './red-square-census.mjs';\n", 'S6 red-square-census imported statically'),
+  ('doc-audit', 14, DA, 'export function need(mod) { if (mod.loadError) throw mod.loadError; return mod; }', 'export function need(mod) { return mod; }', 'S6 need() does not rethrow the load error'),
+  ('doc-audit', 14, DA, 'export async function load(spec) { try { return await import(spec); } catch (e) { return { loadError: e }; } }', 'export async function load(spec) { return import(spec); }', 'S6 a failed import is not caught'),
+  ('cell-census', 18, CC, "resolveTreeRoot({ treeRoot: at(takeFlag(argv, '--tree-root')), env, ownRoot })", "resolveTreeRoot({ treeRoot: at(takeFlag(argv, '--tree-root')), env: {}, ownRoot })", 'S7b $TITAN_TREE_ROOT ignored'),
+
+  # ---- round 3 (N1-N5 of verify.md): every branch added or changed
+  ('cell-census', 20, CC, 'if (noCap === res.cells.length) throw', 'if (false) throw', 'N1 no capture readable not refused (reviewer)'),
+  ('cell-census', 12, CC, 'if (noCap === res.cells.length) throw', 'if (noCap > 0) throw', 'N1 any missing capture refused (end to end)'),
+  ('cell-census', 14, CC, 'if (noCap === res.cells.length) throw', 'if (noCap > 0) throw', 'N1 any missing capture refused (differential)'),
+  ('cell-census', 25, DA, '        : isObj(br) && wrongType(br.diffs) ?', '        : isObj(br) && !isObj(br.diffs) ?', 'N2 diffs null refused (reviewer)'),
+  ('doc-audit', 12, DA, '        : isObj(br) && wrongType(br.diffs) ?', '        : isObj(br) && !isObj(br.diffs) ?', 'N2 diffs null refused (doc-audit)'),
+  ('cell-census', 25, DA, 'const wrongType = (v) => v !== null && v !== undefined && !isObj(v);', 'const wrongType = (v) => v !== undefined && !isObj(v);', 'N2 null at any level refused'),
+  ('doc-audit', 12, DA, 'const wrongType = (v) => v !== null && v !== undefined && !isObj(v);', 'const wrongType = (v) => v !== undefined && !isObj(v);', 'N2 null at any level refused (doc-audit)'),
+  ('cell-census', 25, DA, ': wrongType(br) ?', ': !isObj(br) ?', 'N2 browserRef null / absent refused'),
+  ('cell-census', 21, DA, ': wrongType(br) ?', ': false ?', 'N2 browserRef type unchecked'),
+  ('cell-census', 25, DA, '.some((k) => wrongType(diffs[k])) ?', '.some((k) => false) ?', 'N2 platform diff type unchecked (parity list)'),
+  ('cell-census', 25, DA, "        : isObj(br) && wrongType(br.diffs) ?", "        : false ?", 'N2 diffs type unchecked'),
+  ('cell-census', 25, DA, ' && isDirAt(path.join(base, s)));', ');', 'N3 a stray non-directory read as a section (reviewer)'),
+  ('doc-audit', 12, DA, ' && isDirAt(path.join(base, s)));', ');', 'N3 a stray non-directory read as a section (doc-audit)'),
+  ('cell-census', 21, DA, ' && isDirAt(path.join(base, s)));', ');', 'N3 a stray non-directory read as a section (.DS_Store, both modes)'),
+  ('cell-census', 25, DA, ' && isDirAt(path.join(base, s)));', " && !s.startsWith('.'));", 'N3 dotfiles skipped instead of non-directories'),
+  ('cell-census', 22, CC, 'if ((job.refFiles || []).some((f) => sameEntry(abs, f))) throw', 'if (false) throw', 'N5 a ref outside tools/wpt/refs not guarded (reviewer)'),
+  ('cell-census', 22, CC, '.map((p) => path.resolve(treeRoot, p));', '.map((p) => path.resolve(dir, p));', 'N5 guarded refs resolved against the run dir'),
+  ('cell-census', 22, DA, "if (isObj(br) && typeof br.path === 'string' && br.path) refs.push(br.path);", '', 'N5 checkRun returns no refs'),
+  ('doc-audit', 12, DA, "if (isObj(br) && typeof br.path === 'string' && br.path) refs.push(br.path);", '', 'N5 checkRun returns no refs (doc-audit)'),
+  ('cell-census', 22, DA, 'return x.dev === y.dev && x.ino === y.ino; } catch { return false; }\n}\n\n// True', 'return a === b; } catch { return false; }\n}\n\n// True', 'N5 entry identity by string (re-cased spelling)'),
+  ('cell-census', 22, CC, '[dir, ...readDirs(dir), path.join', '[dir, path.join', 'N5 symlinked section / capture dirs not guarded'),
+  ('cell-census', 22, CC, 'return [...secs, ...secs.flatMap(', 'return [...secs, ...[].flatMap(', 'N5 symlinked capture dir not guarded'),
+]
+
+# Rows run only on the "camp" mirror (its own runs and refs planted): each
+# fails only where the tree holds a run or refs of its own (item N4).
+CAMP = [
+  ('doc-audit', 8, DA, "ownRoot: ownRoot && path.join(ownRoot, 'tools', 'titan', 'runs') });", '});', 'N4 main ignores ownRoot (wave54-open in the tree runs)'),
+  ('cell-census', 8, CC, 'resolveRun(runArg, { runsRoot, env, ownRoot: ownRuns })', 'resolveRun(runArg, { runsRoot, env })', 'N4 prepare ignores ownRoot for runs (nope in the tree runs)'),
+  ('doc-audit', 7, 'doc-audit.test.mjs', '  const cli = cliCopy();\n', '  const cli = CLI;\n', 'N4 exit-code test drives the tree CLI (two in the tree runs)'),
+  ('cell-census', 18, 'cell-census.test.mjs', "spawnSync(process.execPath, [toolCopy(), 'red-square'", "spawnSync(process.execPath, [CLI, 'red-square'", 'N4 forward use drives the tree CLI (tree has tools/wpt/refs; the reviewer case)'),
+]
+
+def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
+
+def title(test_file, n):
+  src = open(os.path.join(T, f'{test_file}.test.mjs')).read()
+  titles = re.findall(r"^test\('((?:[^'\\]|\\.)*)'", src, re.M)
+  return titles[n - 1].replace("\\'", "'")
+
+# Optional argv: "local" runs only the rows whose test is a local-run test
+# (cell-census 16/17, doc-audit 10), to be run WITH TITAN_RUNS_ROOT and
+# TITAN_TREE_ROOT set; without it every other row runs (CI tier).
+LOCAL = {('cell-census', 16), ('cell-census', 17), ('doc-audit', 10)}
+want_local = sys.argv[1:] == ['local']
+MUT = CAMP if sys.argv[1:] == ['camp'] else [m for m in MUT if ((m[0], m[1]) in LOCAL) == want_local]
+rows = []
+for tf, n, f, old, new, desc in MUT:
+  p = os.path.join(T, f)
+  before = sha(p)
+  src = open(p).read()
+  assert src.count(old) == 1, (f, old, src.count(old))
+  open(p, 'w').write(src.replace(old, new))
+  t = title(tf, n)
+  pat = '^' + re.escape(t) + '$'
+  r = subprocess.run(['nice', '-n', '19', 'node', '--test', '--test-name-pattern', pat, os.path.join(T, f'{tf}.test.mjs')], cwd=M, capture_output=True, text=True)
+  open(p, 'w').write(src)
+  after = sha(p)
+  failed = re.search(rf'^not ok \d+ - {re.escape(t)}', r.stdout, re.M) is not None
+  ran = re.search(rf'^(not )?ok \d+ - {re.escape(t)}', r.stdout, re.M) is not None and '# SKIP' not in [l for l in r.stdout.split('\n') if t in l and l.startswith(('ok', 'not ok'))][0]
+  rows.append((tf, n, desc, f, failed and ran, before == after))
+  print(f"{tf} #{n} [{f}] {desc}: {'FAILED (killed)' if failed else 'PASSED (SURVIVED)'}; restored sha256 {'ok' if before == after else 'MISMATCH'} {after[:12]}", flush=True)
+
+bad = [r for r in rows if not (r[4] and r[5])]
+print(f'\n{len(rows)} mutations, {len(rows) - len(bad)} killed and restored, {len(bad)} problems')
+sys.exit(1 if bad else 0)

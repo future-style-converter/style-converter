@@ -1,0 +1,191 @@
+# Mutation harness for the plan-build lane (skeptic round: + the S7 survivors and this round's code; mutants whose
+# line the round rewrote are listed in GONE): each mutant is applied to a MIRROR copy (never W), the whole
+# plan.test.mjs runs, and the failing test numbers are recorded. Usage: mutate.py <W> <outfile> [workers]
+import concurrent.futures as cf, json, os, re, shutil, subprocess, sys, tempfile
+W, OUT = sys.argv[1], sys.argv[2]
+NW = int(sys.argv[3]) if len(sys.argv) > 3 else 4
+T = os.path.join(W, 'tools', 'titan')
+ENG, CLI = 'plan/plan_engine.py', 'plan/plan-build.py'
+
+def src(rel):
+    return open(os.path.join(T, rel), encoding='utf-8').read()
+
+muts = []  # (id, file, old, new) — old must occur exactly once at the line given
+def auto(rel, pattern, make, tag):
+    lines = src(rel).split('\n')
+    for i, l in enumerate(lines):
+        if re.match(pattern, l):
+            muts.append((f'{tag}{i+1}', rel, i, l, make(l)))
+auto(ENG, r'^\s*assert ', lambda l: l.replace('assert ', 'assert True or ', 1), 'E-assert@')
+auto(ENG, r'.*raise UsageError\(', lambda l: l.replace('raise UsageError(', 'UsageError(', 1), 'E-usage@')
+auto(CLI, r'.*raise UsageError\(', lambda l: l.replace('raise UsageError(', 'UsageError(', 1), 'C-usage@')
+def hand(mid, rel, old, new, whole=False):
+    # whole=True: `old` is the WHOLE line (stripped), for substrings that occur on more than one line
+    lines = src(rel).split('\n')
+    hits = [i for i, l in enumerate(lines) if (l.strip() == old if whole else old in l)]
+    if not hits:
+        GONE.append(mid); return None      # an original mutant whose line this round rewrote
+    assert len(hits) == 1, (mid, old, hits)
+    muts.append((mid, rel, hits[0], lines[hits[0]], lines[hits[0]].replace(old, new, 1)))
+GONE = []
+hand('C-assert-exit', CLI, '        code = 1', '        code = 2')
+hand('C-other-exit', CLI, "    except BaseException as e:  # noqa", "    except ZeroDivisionError as e:  # noqa")
+hand('C-first-line', CLI, "return str(e).split('\\n')[0]", "return str(e)")
+hand('C-debug-stack', CLI, "if os.environ.get('TITAN_DEBUG'):", "if False:")
+hand('C-argv-record', CLI, 'argv_record += [a, argv[i + 1]]', 'pass')
+hand('C-default-tool', CLI, "'adjudicate': 'node tools/titan/adjudicate.mjs", "'adjudicate': 'node tools/titan/results/x/adjudicate.mjs")
+hand('C-default-plan', CLI, "'controls': ('node tools/titan/control-check.mjs {base} {run} {plan}", "'controls': ('node tools/titan/control-check.mjs {base} {run}")
+hand('C-usage-text', CLI, "USAGE = ('usage: plan-build.py", "USAGE = ('Usage: plan-build.py")
+hand('C-help-exit', CLI, "        print(USAGE)\n", "        print(USAGE)\n")  if False else None
+hand('C-help', CLI, "if argv in (['-h'], ['--help']):", "if False:")
+hand('C-bytecode', CLI, 'sys.dont_write_bytecode = True', 'sys.dont_write_bytecode = False')
+hand('C-reconfigure', CLI, "stream.reconfigure(encoding='utf-8')", "pass")
+hand('C-realpath', CLI, 'HERE = os.path.dirname(os.path.realpath(__file__))', 'HERE = os.path.dirname(os.path.abspath(__file__))')
+hand('C-out-twice', CLI, "if a in opts:", "if False:")
+hand('C-value-check', CLI, "if v is None or v == '' or v.startswith('--'):", "if v is None:")
+hand('C-flag-unknown', CLI, "if a not in VALUE_FLAGS:", "if a not in VALUE_FLAGS and a.startswith('-'):")
+hand('C-plan-dir-accept', CLI, "if not str(e).startswith(prefix):", "if True:")
+hand('C-script-shown', CLI, "'scriptShown': os.path.relpath(os.path.realpath(__file__), gate_common.REPO_ROOT),", "'scriptShown': 'tools/titan/plan/plan_build.py',")
+hand('C-threshold', CLI, "float(data.get('passThreshold', 0.95))", "float(data.get('passThreshold', 0.9))")
+hand('C-staged-write', CLI, "os.replace(tmp, final)", "pass")
+hand('C-default-order', CLI, "order_file, order = default_section_order(gate_common.REPO_ROOT)", "order_file, order = None, ['sec-a', 'sec-b']")
+hand('C-placeholder-scan', CLI, "if name and all(ch.isalnum() or ch == '_' for ch in name):", "if False:")
+hand('E-print-shadow', ENG, "    REPORT.append(' '.join(str(a) for a in args))", "    pass")
+hand('E-track-data', ENG, "_track(CFG['dataFile'])", "CFG['dataFile']")
+hand('E-track-codepaths', ENG, "_track(CFG['codePathsFile'])", "CFG['codePathsFile']")
+hand('E-hashread', ENG, "else echo 'no new launch within 1800 s", "else echo 'no new launch within 1799 s")
+hand('E-readout-d', ENG, """d = f'{GATE_DIR}/{"stage1" if stage1 else "stage2"}/{run}'""", """d = f'{GATE_DIR}/{"stage2"}/{run}'""")
+hand('E-tool-single-pass', ENG, "out.append(str(values[name_]) if name_ in values else tpl[j:k + 1])", "out.append(tpl[j:k + 1])")
+hand('E-shell-word', ENG, "return p if all(ch.isalnum() or ch in '._/-' for ch in p) else f\"'{p}'\"", "return p")
+hand('E-prefix', ENG, "pre = CFG['laneTreePrefix']", "pre = 'wave'")
+hand('E-append-only', ENG, "if os.path.exists(_installed):", "if False:")
+hand('E-contingency-order', ENG, "_u['revertOrder'] = [_c['unit']] + _u['revertOrder']", "pass")
+hand('E-arms-withdrawn', ENG, "    expectations['abArmsWithdrawn'] = _wd_arms", "    pass")
+hand('E-withdraw-gating', ENG, "p.update(gating=False, floor=None)", "pass")
+hand('E-restate', ENG, "p['restated'] = RESTATE[p['cell']].get('why', 'PLAN §10')", "pass")
+hand('E-ring-mnm', ENG, "excluded.append((lane_name, l, 'RING-FENCED')); continue", "continue")
+hand('E-mnm-exclude', ENG, "            excluded.append((lane_name, l, o))", "            pass")
+hand('E-component-png', ENG, r"if _f.endswith('.png') and not re.search(r'__\d+\.png$', _f):", "if _f.endswith('.png'):")
+hand('E-holds-report', ENG, """_holds = [f"{k} {bool(v.get('held'))}" for k, v in HOLDS.items() if isinstance(v, dict)]""", "_holds = []")
+hand('E-union-tail', ENG, "'· wire carriers', len(wire_owner), *report_union_tail())", "'· wire carriers', len(wire_owner))")
+hand('E-before-excl', ENG, "report_before_exclusions()\nprint", "report_before_exclusions()\nprint") if False else None
+hand('E-before-excl-call', ENG, "report_before_exclusions()", "pass") if src(ENG).count("report_before_exclusions()") == 1 else None
+hand('E-watch-extra', ENG, "for _title, _lines in WATCH_EXTRA:", "for _title, _lines in []:")
+hand('E-ring-block', ENG, "    block(WATCH_RING_TITLE, ring_cells)", "    pass")
+hand('E-json-ascii', ENG, "EXPECTATIONS_TEXT = json.dumps(expectations, indent=1, ensure_ascii=False)", "EXPECTATIONS_TEXT = json.dumps(expectations, indent=1)")
+hand('E-bash-n', ENG, "_bn = subprocess.run(['bash', '-n']", "_bn = subprocess.run(['true']")
+hand('E-check-look', ENG, "    check_look(_k)", "    pass")
+hand('E-hook-disjoint', ENG, "after_disjoint()\n", "after_disjoint()\n") if False else None
+hand('E-looks-default', ENG, "    assert not LOOKS, 'looks.json has rows", "    assert True or not LOOKS, 'looks.json has rows") if False else None
+hand('E-import-guard', ENG, "if '__plan_cfg__' not in globals():", "if False:")
+
+# ── skeptic round (S1-S10): the skeptic's survivors (S7) and the code this round added ──
+hand('S7-contingency-every-unit', ENG, "if _n != _c['unit'] and _base_u in _u['revertOrder'] and _c['unit'] not in _u['revertOrder']:", "if _n != _c['unit'] and _c['unit'] not in _u['revertOrder']:")
+hand('S7-demote-units', ENG, "or r['unit'] not in p.get('requires', p['units']) or 'demotedFrom' in p:", "or r['unit'] not in p['units'] or 'demotedFrom' in p:")
+hand('S7-regate-units', ENG, "need = [u for u in p.get('requires', p['units']) if (name, u) in rev]", "need = [u for u in p['units'] if (name, u) in rev]")
+hand('S7-drops-no-child', ENG, "return [x for c in child for x in (f'{c}-S1*', c)] + [f'{u}-S1*' for u in units_] + list(units_)", "return [f'{u}-S1*' for u in units_] + list(units_)")
+hand('S7-arm-keeps-unit', ENG, "_arms.append(dict(_a, units=_left, drops=drops(_a['lane'], *_left), narrowedBy=_why))", "_arms.append(_a)")
+hand('S7-carriers-ignore-kept', ENG, "carriersWithdrawn={'captures': {p: [s for s in unit['captures'][p] if s not in still[p]] for p in PLATS},", "carriersWithdrawn={'captures': {p: list(unit['captures'][p]) for p in PLATS},")
+hand('S7-key-units-no-requires', ENG, "return set(probe_.get('requires', {}).get(key) or probe_['gating'][key].split('|'))", "return set(probe_['gating'][key].split('|'))")
+hand('S7-maymove-not-emitted', ENG, "**({'mayMoveWithdrawn': may_wd} if may_wd else {})))", "**({})))")
+hand('S7-maymove-old-shape', ENG, "**({'mayMoveWithdrawn': may_wd} if may_wd else {})))", "**({'mayMoveWithdrawn': {'android': may_wd}} if may_wd else {})))")
+hand('S7-append-reverted-run', ENG, "assert (r['lane'], r['unit'], r['run']) in _have,", "assert any((r['lane'], r['unit']) == h[:2] for h in _have),")
+hand('S7-append-looks-run', ENG, "k['cell'] == r['cell'] and k['run'] == r['run'] for k in LOOKS", "k['cell'] == r['cell'] for k in LOOKS")
+hand('S7-default-data-name', CLI, "data_file = opts.get('--data') or os.path.join(plan_dir, 'plan.json')", "data_file = opts.get('--data') or os.path.join(plan_dir, 'plan-data.json')")
+hand('S7-wave-root', CLI, "return gate_common.plan_path(exp=opts.get('--exp'), wave=opts.get('--wave'))", "return gate_common.plan_path(exp=opts.get('--exp'), wave=opts.get('--wave'), repo_root=gate_common.TITAN_DIR)")
+hand('S7-order-file-untracked', ENG, "_track(CFG['sectionOrderFile'])", "pass")
+hand('S7-probe-order-sorted', ENG, "in_order = lambda secs: [s for s in ORDER if s in set(secs)]", "in_order = lambda secs: sorted(secs)")
+hand('S7-restate-no-filter', ENG, "p.update({k: v for k, v in RESTATE[p['cell']].items() if k in ('to', 'floor', 'floorNA', 'confidence', 'gating', 'kind', 'direction', 'directionWhy')})", "p.update(RESTATE[p['cell']])")
+hand('S7-tmp-cleanup', CLI, "os.remove(tmp)", "pass")
+hand('S7-matches-exact', ENG, "return [t for t in TESTS if pattern_test in f'{t.split(\"/\")[0]}/css/{t}']", "return [t for t in TESTS if pattern_test == t]")
+hand('S7-gating-flips-all', ENG, "N_GATING_FLIPS = sum(1 for l in lanes.values() for p in l['predictions'] if p['gating'] and p['from'].startswith('f') and p['to'].startswith('P'))", "N_GATING_FLIPS = sum(1 for l in lanes.values() for p in l['predictions'] if p['gating'])")
+hand('R-optimize-guard', CLI, "if not __debug__:", "if False:")
+hand('R-catch-base', CLI, "except BaseException as e:  # noqa", "except Exception as e:  # noqa")
+hand('R-devnull', CLI, "os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())", "pass")
+_cl = src(CLI).split('\n'); _i = _cl.index('    sys.stdout.flush()')     # main's flush (the top-level one is indented deeper)
+muts.append(('R-flush-in-main', CLI, _i, _cl[_i], '    pass'))
+# (R-report-write — print(*REPORT, sep='\n') for the one write — is EQUIVALENT: same bytes, and main's flush still raises; dropped)
+hand('R-threshold-range', CLI, "if 'passThreshold' in data and not 0 < data['passThreshold'] <= 1:", "if False:")
+hand('R-threshold-upper', CLI, "if 'passThreshold' in data and not 0 < data['passThreshold'] <= 1:", "if 'passThreshold' in data and not 0 < data['passThreshold'] <= 2:")
+hand('R-run-id-chars', CLI, "if not safe_chars(data[k], '._-'):", "if not safe_chars(data[k], '._/-'):")
+hand('R-dir-absolute', CLI, "if data[k].startswith('/') or not safe_chars(data[k], '._/-'):", "if not safe_chars(data[k], '._/-'):")
+hand('R-dir-chars', CLI, "if data[k].startswith('/') or not safe_chars(data[k], '._/-'):", "if data[k].startswith('/'):")
+hand('R-dir-keys', CLI, "for k in ('planDir', 'gateDir'):", "for k in ('planDir',):")
+hand('R-plandir-basename', CLI, "if os.path.basename(data['planDir'].rstrip('/')) != os.path.basename(plan_dir):", "if False:")
+hand('R-decision-call', CLI, "check_decision(k, f)", "pass")
+hand('R-rows-list', CLI, "if not isinstance(data, list):", "if False:")
+hand('R-row-object', CLI, "if not isinstance(row, dict) or not all(isinstance(row.get(k), str) and row[k] for k in ROW_KEYS[kind]):", "if not isinstance(row, dict):")
+hand('R-row-types', CLI, "if not isinstance(row, dict) or not all(isinstance(row.get(k), str) and row[k] for k in ROW_KEYS[kind]):", "if not isinstance(row, dict) or not all(k in row for k in ROW_KEYS[kind]):")
+hand('R-map-of-objects', CLI, "if not isinstance(data, dict) or not all(isinstance(v, dict) for v in data.values()):", "if not isinstance(data, dict):")
+hand('R-restate-bool', CLI, "if k not in RESTATE_KEYS or isinstance(v, bool) != (RESTATE_KEYS[k] is bool)", "if k not in RESTATE_KEYS")
+hand('R-restate-unknown', CLI, "if k not in RESTATE_KEYS or isinstance(v, bool) != (RESTATE_KEYS[k] is bool)", "if k not in RESTATE_KEYS and isinstance(v, bool) != (RESTATE_KEYS.get(k) is bool)")
+hand('R-restate-direction', CLI, "if bad or row.get('direction', DIRECTIONS[0]) not in DIRECTIONS:", "if bad:")
+hand('R-restate-loop', CLI, "for cell, row in (data.items() if kind == 'restate' else ()):", "for cell, row in ():")
+hand('R-scan-ident', CLI, "if name and all(ch.isalnum() or ch == '_' for ch in name):", "if False:")
+hand('R-scan-restart', CLI, "i = j + 1", "i = k + 1 if k > j else j + 1", whole=True)
+hand('R-render', CLI, "return ''.join(s if kind == 'text' else (str(values[s]) if s in values else '{' + s + '}') for kind, s in scan(tpl))", "return tpl")
+hand('R-unclosed-call', CLI, "if unclosed(tpl):", "if False:")
+hand('R-unclosed-blank', CLI, "if m > j + 1 and (m == len(tpl) or tpl[m].isspace()):", "if m > j + 1 and m == len(tpl):")
+hand('R-io-call', CLI, "check_inputs_not_outputs(opts['--out'], [data_file, code_paths_file, *modules.values(), *decisions.values()])", "pass")
+hand('R-io-samefile', CLI, "if os.path.exists(f) and os.path.samefile(i, f):", "if os.path.exists(f) and os.path.realpath(i) == os.path.realpath(f):")
+hand('R-io-data', CLI, "check_inputs_not_outputs(opts['--out'], [data_file, code_paths_file, *modules.values(), *decisions.values()])", "check_inputs_not_outputs(opts['--out'], [code_paths_file, *modules.values(), *decisions.values()])")
+hand('R-sections-isdir', ENG, "RUN_SECTIONS = sorted(d for d in os.listdir(RUNDIR) if os.path.isdir(os.path.join(RUNDIR, d)))", "RUN_SECTIONS = sorted(os.listdir(RUNDIR))")
+hand('R-lane-ids', ENG, "if _bad_ids:", "if False:")
+hand('R-residual-cond', ENG, "if 'tools/titan/geometry/gate.py' in TOOLS['geometry'] and '--residual-specs' not in TOOLS['geometry']:", "if False:")
+hand('R-residual-tally', ENG, "+ [k for e in TALLY['full'] + TALLY['part'] + TALLY['paintOrderOnly'] for k in e['keys']])", ")")
+hand('R-tool-render', ENG, "return CFG['render'](TOOLS[name], values)", "return TOOLS[name]")
+muts = [m for m in muts if m]
+# a mutant that adds a wave literal on a code line (test 7)
+muts.append(('E-wave-literal', ENG, None, None, "_UNUSED = 'wave55-plan'"))
+
+def make_mirror():
+    m = tempfile.mkdtemp(prefix='pb-mut-')
+    def ign(d, names):
+        if os.path.realpath(d) == os.path.realpath(os.path.join(T, 'results')):
+            return [n for n in names if not n.startswith('wave55-')]
+        return [n for n in names if n in ('node_modules', '__pycache__')]
+    shutil.copytree(T, os.path.join(m, 'tools', 'titan'), ignore=ign, symlinks=True)
+    if os.path.isdir(os.path.join(W, 'node_modules')):
+        os.symlink(os.path.join(W, 'node_modules'), os.path.join(m, 'node_modules'))   # the readers test-3 runs need the workspace deps
+    return m
+
+ENV = dict(os.environ, TITAN_PYTHON='/opt/homebrew/bin/python3.12')
+def run_one(m, mut):
+    mid, rel, i, old, new = mut
+    f = os.path.join(m, 'tools', 'titan', rel)
+    orig = open(f, encoding='utf-8').read()
+    lines = orig.split('\n')
+    if i is None:
+        lines.insert(lines.index('import hashlib, json, os, re, subprocess') + 1, new)
+    else:
+        assert lines[i] == old, mid
+        lines[i] = new
+    open(f, 'w', encoding='utf-8').write('\n'.join(lines))
+    try:
+        r = subprocess.run(['nice', '-n', '19', 'node', '--test', os.path.join(m, 'tools', 'titan', 'plan.test.mjs')],
+                           capture_output=True, text=True, env=ENV, timeout=900)
+    finally:
+        open(f, 'w', encoding='utf-8').write(orig)
+    failed = [int(x) for x in re.findall(r'^not ok (\d+) ', r.stdout, re.M)]
+    return mid, failed
+
+mirrors = [make_mirror() for _ in range(NW)]
+import queue, threading
+q = queue.Queue(); [q.put(x) for x in muts]
+res = {}
+def worker(m):
+    while True:
+        try: mut = q.get_nowait()
+        except queue.Empty: return
+        mid, failed = run_one(m, mut)
+        res[mid] = failed
+        print(mid, failed, flush=True)
+ts = [threading.Thread(target=worker, args=(m,)) for m in mirrors]
+[t.start() for t in ts]; [t.join() for t in ts]
+# baseline on a clean mirror: zero failures
+base = subprocess.run(['node', '--test', os.path.join(mirrors[0], 'tools', 'titan', 'plan.test.mjs')], capture_output=True, text=True, env=ENV)
+res['_baseline'] = [int(x) for x in re.findall(r'^not ok (\d+) ', base.stdout, re.M)]
+json.dump({'mutants': {m[0]: {'file': m[1], 'line': (m[2] + 1) if m[2] is not None else None, 'old': m[3], 'new': m[4], 'failed': res.get(m[0])} for m in muts}, 'baseline': res['_baseline']}, open(OUT, 'w'), indent=1, ensure_ascii=False)
+for m in mirrors: shutil.rmtree(m, ignore_errors=True)
+print('gone', GONE)
+print('done', len(muts), 'survivors', [k for k, v in res.items() if k != '_baseline' and not v])

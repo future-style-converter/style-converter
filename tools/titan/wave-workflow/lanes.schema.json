@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tools/titan/wave-workflow/lanes.schema.json",
+  "title": "lanes.json — one wave's BUILD fan-out data for tools/titan/wave-workflow/render.mjs",
+  "description": "Everything a wave changes in its builder/skeptic/fix/re-verify Workflow script. Paths are relative to the tree root the Workflow gets as args.tree. render.mjs validates the same required keys (a test pins this file against render.mjs REQUIRED and PATH_KEYS). Unknown keys are refused (additionalProperties false); every string is one non-blank line.",
+  "type": "object",
+  "required": [
+    "wave",
+    "profile",
+    "branch",
+    "devBase",
+    "evidenceRun",
+    "baseRun",
+    "openRun",
+    "python",
+    "deliveryDecision",
+    "buildTagline",
+    "windows",
+    "seamFiles",
+    "paths",
+    "lanes"
+  ],
+  "properties": {
+    "wave": {
+      "type": "integer",
+      "description": "the wave number; names the meta, the lane dirs (tools/titan/results/wave<N>-<lane>) and the worktrees (<sp>/wave<N>-<role>-<id>); 10..9999 (two to four digits, as --wave)",
+      "minimum": 10,
+      "maximum": 9999
+    },
+    "profile": {
+      "type": "string",
+      "enum": [
+        "own-worktree-v1"
+      ],
+      "description": "the rules profile in prompts.mjs (own-worktree-v1 = the wave-55 lane model: own worktree per role, unit/seam patch delivery checked by land-units.sh --check)",
+      "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u2028\\u2029]+$"
+    },
+    "branch": {
+      "type": "string",
+      "description": "the shared tree's branch, quoted in the HARD RULES line",
+      "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u2028\\u2029]+$"
+    },
+    "devBase": {
+      "type": "string",
+      "description": "the dev sha HEAD sits on, quoted as (= dev <sha> + the committed plan …)",
+      "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u2028\\u2029]+$"
+    },
+    "evidenceRun": {
+      "type": "string",
+      "description": "the run whose per-test IR, captures and geometry the lanes pin on (a run id, never a path)",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*$"
+    },
+    "baseRun": {
+      "type": "string",
+      "description": "the --base run of the geometry gate self-test (a run id, never a path)",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*$"
+    },
+    "openRun": {
+      "type": "string",
+      "description": "the opening-gate run the evidence run equals (quoted as (= <openRun>'s)) (a run id, never a path)",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*$"
+    },
+    "python": {
+      "type": "string",
+      "description": "the interpreter prefix of the geometry gate command",
+      "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u2028\\u2029]+$"
+    },
+    "deliveryDecision": {
+      "type": "string",
+      "description": "the PLAN §0 decision id the meta description cites for patch delivery (wave 55: D18)",
+      "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u2028\\u2029]+$"
+    },
+    "buildTagline": {
+      "type": "string",
+      "description": "the clause after '<N> lanes, ' in the builder prompt",
+      "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u2028\\u2029]+$"
+    },
+    "windows": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u2028\\u2029]+$"
+      },
+      "description": "this wave's device windows, joined by ', ' in rule (7)",
+      "minItems": 1
+    },
+    "seamFiles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u2028\\u2029]+$"
+      },
+      "description": "the seam files no lane edits directly, joined by ', ' in rule (2)",
+      "minItems": 1
+    },
+    "paths": {
+      "type": "object",
+      "required": [
+        "plan",
+        "expectations",
+        "manifest",
+        "briefDir",
+        "cellsTool",
+        "refsDir",
+        "geometryGate"
+      ],
+      "properties": {
+        "plan": {
+          "type": "string",
+          "pattern": "^(?=.*\\S)(?!(?:.*/)?\\.{1,2}(?:/|$))[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+(?:/[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+)*$"
+        },
+        "expectations": {
+          "type": "string",
+          "pattern": "^(?=.*\\S)(?!(?:.*/)?\\.{1,2}(?:/|$))[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+(?:/[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+)*$"
+        },
+        "manifest": {
+          "type": "string",
+          "description": "landing-manifest.json (patch names, deliveryContract)",
+          "pattern": "^(?=.*\\S)(?!(?:.*/)?\\.{1,2}(?:/|$))[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+(?:/[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+)*$"
+        },
+        "briefDir": {
+          "type": "string",
+          "description": "dir holding <lane name>.md briefs",
+          "pattern": "^(?=.*\\S)(?!(?:.*/)?\\.{1,2}(?:/|$))[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+(?:/[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+)*$"
+        },
+        "cellsTool": {
+          "type": "string",
+          "description": "the cells reader the skeptic runs as node <cellsTool> '<terms>' <evidenceRun>",
+          "pattern": "^(?=.*\\S)(?!(?:.*/)?\\.{1,2}(?:/|$))[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+(?:/[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+)*$"
+        },
+        "refsDir": {
+          "type": "string",
+          "description": "frozen WPT refs dir (gitignored; read from the shared tree)",
+          "pattern": "^(?=.*\\S)(?!(?:.*/)?\\.{1,2}(?:/|$))[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+(?:/[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+)*$"
+        },
+        "geometryGate": {
+          "type": "string",
+          "pattern": "^(?=.*\\S)(?!(?:.*/)?\\.{1,2}(?:/|$))[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+(?:/[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+)*$"
+        },
+        "residualSpecs": {
+          "type": "string",
+          "description": "OPTIONAL: the residual declarations module (SPECS) the shared geometry gate reads; rendered as --residual-specs <tree>/<path> in rule (4). Only with a shared geometryGate (render.mjs refuses it next to a frozen copy). Without it the plan must carry geometryGate.residualSpecs, or the shared gate refuses every gating key.",
+          "pattern": "^(?=.*\\S)(?!(?:.*/)?\\.{1,2}(?:/|$))[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+(?:/[^/\\u0000-\\u001f\\u007f\\u2028\\u2029]+)*$"
+        }
+      },
+      "additionalProperties": false,
+      "description": "relative to the tree root (args.tree), in the one normal spelling (no leading '/', no empty, '.' or '..' segment: the spelling decides the command shape). A cellsTool / geometryGate under tools/titan/results/ is a frozen per-wave copy and keeps the wave-55 command shape — even a copy of a shared tool placed there; anything else is a shared tool: the gate gets --exp <expectations> (and --residual-specs when paths.residualSpecs is set), cells gets the lookup subcommand"
+    },
+    "lanes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^L[0-9]+[a-z]?$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

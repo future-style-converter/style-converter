@@ -1,0 +1,359 @@
+[
+ {
+  "test": 1,
+  "file": "tools/titan/control-check.mjs",
+  "desc": "main guard replaced by the bare argv[1] === pathname test",
+  "from": "if (isMain(import.meta.url)) {",
+  "to": "if (process.argv[1] === new URL(import.meta.url).pathname) {"
+ },
+ {
+  "test": 2,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "withdrawn carriers no longer subtracted",
+  "from": "(stems || []).filter((s) => !withdrawnCap(pf).has(s))",
+  "to": "(stems || []).filter((s) => true)"
+ },
+ {
+  "test": 3,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "alpha channel ignored in the pixel compare",
+  "from": "for (let c = 0; c < 4; c++)",
+  "to": "for (let c = 0; c < 3; c++)"
+ },
+ {
+  "test": 4,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "tests.list stem keeps its .html suffix",
+  "from": ".replace(/\\.html?$/, '')",
+  "to": ""
+ },
+ {
+  "test": 5,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "pixel-identical re-encode counted as a change",
+  "from": "if (!d) { r.reencoded++; return; }",
+  "to": "if (!d && false) { r.reencoded++; return; }"
+ },
+ {
+  "test": 6,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "may-move read before ring-fenced",
+  "from": "else if (ring.has(stem)) {",
+  "to": "else if (ring.has(stem) && !may.has(stem)) {"
+ },
+ {
+  "test": 7,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "a vanished carrier is filed as a leak, not MISSING",
+  "from": "(allowed.has(stem) ? out.missingCarriers : out.leaks)",
+  "to": "(out.leaks)"
+ },
+ {
+  "test": 8,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "section-scope refusal removed",
+  "from": "if (scopeBad.length) {",
+  "to": "if (false) {"
+ },
+ {
+  "test": 9,
+  "file": "tools/titan/control-check.mjs",
+  "desc": "two plan flags accepted",
+  "from": "if (planFlags.length !== 1) {",
+  "to": "if (planFlags.length === 0) {"
+ },
+ {
+  "test": 10,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "recorded --no-plan/--lane refusal reworded",
+  "from": "so --lane has nothing to select (exit 2)';",
+  "to": "so --lane has nothing to select';"
+ },
+ {
+  "test": 11,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "JSON key order: mayMove/ringFenced before missingCarriers",
+  "from": "wireRenumbered: [], missingCarriers: [] };",
+  "to": "wireRenumbered: [], mayMove: [], ringFenced: [], missingCarriers: [] };"
+ },
+ {
+  "test": 12,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "--no-plan banner not printed",
+  "from": "if (noPlan) log(NO_PLAN_BANNER);",
+  "to": ""
+ },
+ {
+  "test": 13,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "record echoes the resolved pre dir, not the id as typed",
+  "from": "const out = { pre: preId, post: postId,",
+  "to": "const out = { pre, post: postId,"
+ },
+ {
+  "test": 14,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "a wave literal added on a code line",
+  "from": "export const USAGE =",
+  "to": "export const LIT = 'wave55';\nexport const USAGE ="
+ },
+ {
+  "test": 15,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "may-move label text generalised",
+  "from": "(L6 band: its score is bound by R5)`);",
+  "to": "(band: its score is bound by R5)`);"
+ },
+ {
+  "test": 16,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "--no-plan banner em dash replaced by a hyphen",
+  "from": "'--no-plan: no expectations read — every",
+  "to": "'--no-plan: no expectations read - every"
+ },
+ {
+  "test": 17,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "section scope iterated in reverse order",
+  "from": "[...new Set([...preSecs, ...postSecs])].sort();",
+  "to": "[...new Set([...preSecs, ...postSecs])].sort().reverse();"
+ },
+ {
+  "test": 2,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "S6: lane looked up without the own-key check (inherited members become lanes)",
+  "from": "laneId && Object.prototype.hasOwnProperty.call(lanes, laneId) ? lanes[laneId] : null",
+  "to": "laneId ? lanes[laneId] : null"
+ },
+ {
+  "test": 7,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "S8: a size-changed carrier printed as MISSING again",
+  "from": "if (allowed.has(c.stem) && !('px' in c)) {",
+  "to": "if (allowed.has(c.stem) && c.note) {"
+ },
+ {
+  "test": 8,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "S2: zero compared refuses even when leaks were read",
+  "from": "comparedPerSec[sec] === 0 && !(out.leaks.some((l) => l.sec === sec))",
+  "to": "comparedPerSec[sec] === 0"
+ },
+ {
+  "test": 8,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "S2: --sections sorted instead of read as typed",
+  "from": "const scope = only ? [...only] :",
+  "to": "const scope = only ? [...only].sort() :"
+ },
+ {
+  "test": 8,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "S4: empty-scope refusal removed",
+  "from": "if (!scope.length) return refuse(",
+  "to": "if (false) return refuse("
+ },
+ {
+  "test": 9,
+  "file": "tools/titan/control-check.mjs",
+  "desc": "S5: a repeated flag accepted again",
+  "from": "if (twice.length) throw",
+  "to": "if (false) throw"
+ },
+ {
+  "test": 9,
+  "file": "tools/titan/control-check.mjs",
+  "desc": "S6: an empty flag value accepted again",
+  "from": "if (blank.length) throw",
+  "to": "if (false) throw"
+ },
+ {
+  "test": 9,
+  "file": "tools/titan/control-check.mjs",
+  "desc": "S6: a non-object plan accepted again",
+  "from": "if (!noPlan && (exp === null ||",
+  "to": "if (false && (exp === null ||"
+ },
+ {
+  "test": 18,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "S1: renumbered without the running-shift match (unexplained shift)",
+  "from": "Number.isFinite(shift) && shift === runShift && shift !== 0",
+  "to": "Number.isFinite(shift) && shift !== 0"
+ },
+ {
+  "test": 18,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "S1: renumbered with a zero shift",
+  "from": "Number.isFinite(shift) && shift === runShift && shift !== 0",
+  "to": "Number.isFinite(shift) && shift === runShift"
+ },
+ {
+  "test": 18,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "S1: renumbered without the content (norm) check",
+  "from": "if (a && norm(a) === norm(b) && Number.isFinite(shift)",
+  "to": "if (a && Number.isFinite(shift)"
+ },
+ {
+  "test": 18,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "S1: a new wire document (absent before) skipped",
+  "from": "if (io.exists(fa) && io.sha1(fa) === io.sha1(fb)) return;",
+  "to": "if (!io.exists(fa) || io.sha1(fa) === io.sha1(fb)) return;"
+ },
+ {
+  "test": 18,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "S1: wire documents in alphabetical order, not tests.list order",
+  "from": "files.sort((x, y) => rank(x) - rank(y) || (x < y ? -1 : x > y ? 1 : 0));",
+  "to": "files.sort((x, y) => (x < y ? -1 : x > y ? 1 : 0));"
+ },
+ {
+  "test": 18,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "S1: documents tests.list does not name sort first",
+  "from": "?? 1e9;",
+  "to": "?? -1;"
+ },
+ {
+  "test": 19,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "S3: tie-break by localeCompare again",
+  "from": "|| (x < y ? -1 : x > y ? 1 : 0));",
+  "to": "|| x.localeCompare(y));"
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check.mjs",
+  "desc": "S7: events buffered until the engine returns (rows lost on a crash)",
+  "from": "return (await controlCheck(cfg, io)).code;",
+  "to": "const ev = cfg.onEvent; cfg.onEvent = null; const res = await controlCheck(cfg, io); res.events.forEach(ev); return res.code;"
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check.mjs",
+  "desc": "S7/N1: a rejection of main() no longer reported (swallowed: exit 0, nothing on stderr)",
+  "from": "main(process.argv.slice(2)).then((c) => { if (!failed) process.exitCode = c; });",
+  "to": "main(process.argv.slice(2)).then((c) => { if (!failed) process.exitCode = c; }, () => {});"
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "S7/N3: a capture failure no longer names the capture",
+  "from": "await naming(`capture ",
+  "to": "await ((w, st) => st())(`capture "
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check.mjs",
+  "desc": "N1: no uncaughtException catch-all (EPIPE: exit 1, raw stack)",
+  "from": "process.on('uncaughtException', fail);",
+  "to": ""
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check.mjs",
+  "desc": "N1: the print-once guard removed (one line per failed write)",
+  "from": "if (failed) return;\n",
+  "to": ""
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check.mjs",
+  "desc": "N1: main's own code overrides the catch-all's exit 2",
+  "from": "if (!failed) process.exitCode = c;",
+  "to": "process.exitCode = c;"
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check.mjs",
+  "desc": "N1: the catch-all exits 1 (the leak code)",
+  "from": "  process.exitCode = 2;\n}",
+  "to": "  process.exitCode = 1;\n}"
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check.mjs",
+  "desc": "N1: TITAN_DEBUG no longer adds the stack",
+  "from": "if (process.env.TITAN_DEBUG) process.stderr.write",
+  "to": "if (false) process.stderr.write"
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "N3: an IR document failure no longer names the document",
+  "from": "await naming(`IR document ",
+  "to": "await ((w, st) => st())(`IR document "
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "N3: a plan-shape failure no longer names the plan",
+  "from": "await naming(`plan ",
+  "to": "await ((w, st) => st())(`plan "
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "N3: may-move sets built on first use again (eager build removed; failure outside the plan wrapper)",
+  "from": "const may = perPlatform(mayMoveSrc), ring = perPlatform(ringSrc);\n  return {\n    carriers, wireCarriers, withdrawnLine,\n    mayMove: (pf) => may[pf],\n    ringCaps: (pf) => ring[pf],",
+  "to": "const ring = perPlatform(ringSrc);\n  return {\n    carriers, wireCarriers, withdrawnLine,\n    mayMove: (pf) => new Set(mayMoveSrc[pf] || []),\n    ringCaps: (pf) => ring[pf],"
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "N3: ring-fenced sets built on first use again (eager build removed)",
+  "from": "const may = perPlatform(mayMoveSrc), ring = perPlatform(ringSrc);\n  return {\n    carriers, wireCarriers, withdrawnLine,\n    mayMove: (pf) => may[pf],\n    ringCaps: (pf) => ring[pf],",
+  "to": "const may = perPlatform(mayMoveSrc);\n  return {\n    carriers, wireCarriers, withdrawnLine,\n    mayMove: (pf) => may[pf],\n    ringCaps: (pf) => new Set(ringSrc[pf] || []),"
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "N3: naming loses the error class (SyntaxError/TypeError read as Error)",
+  "from": "const err = e instanceof Error ? e : new Error(String(e));",
+  "to": "const err = new Error(e && e.message);"
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "N3: a thrown non-Error no longer wrapped",
+  "from": "e instanceof Error ? e : new Error(String(e))",
+  "to": "e instanceof Error ? e : e"
+ },
+ {
+  "test": 20,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "N3: plan label without a file not trimmed",
+  "from": "`plan ${cfg.planFile || ''}`.trim()",
+  "to": "`plan ${cfg.planFile || ''}`"
+ },
+ {
+  "test": 18,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "N2: a carrier that loses components shifts later ids up (abs)",
+  "from": "runShift += cb.length - ca.length; ",
+  "to": "runShift += Math.abs(cb.length - ca.length); "
+ },
+ {
+  "test": 18,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "N2: a document whose ids shift by different amounts takes the first shift",
+  "from": "const shift = shifts.size === 1 ? [...shifts][0] : NaN;",
+  "to": "const shift = shifts.size >= 1 ? [...shifts][0] : NaN;"
+ },
+ {
+  "test": 18,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "N2: components read only as an array",
+  "from": "(Array.isArray(d.components) ? d.components : Object.values(d.components ?? {}))",
+  "to": "(d.components)"
+ },
+ {
+  "test": 18,
+  "file": "tools/titan/control-check-lib.mjs",
+  "desc": "N2: a negative shift printed with a plus sign",
+  "from": "shift ${r.shift >= 0 ? '+' : ''}${r.shift}",
+  "to": "shift +${r.shift}"
+ }
+]

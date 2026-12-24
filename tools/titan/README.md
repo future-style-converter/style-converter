@@ -415,6 +415,52 @@ column assertion itself (`NATIVE_SHORT`), and `assertPlatformColumns`
   while lanes are live: `node --test tools/titan/<file>.test.mjs`,
   `bash -n tools/titan/*.sh`.
 
+## Shared gate toolkit
+
+Waves 52–56 each copied their gate helper scripts into
+`results/wave<NN>-gate/` and `results/wave<NN>-plan/` and edited the run ids
+and paths by hand. The shared toolkit is ONE tested copy of each helper here
+in `tools/titan/`: a wave passes its runs as ids or paths, its plan as
+`--exp <expectations.json>` or `--wave <NN>` (there is no default plan), and
+writes only data files. Exit codes everywhere: `0` computed / holds · `1` the
+tool's own verdict · `2` it could not judge (one line on stderr). The
+per-wave copies stay as the record of their waves and are not run in place.
+**`GATE-TOOLKIT.md`** is the full guide: terms, the tool table, the verified
+runbook of a whole wave (including a wave with no geometry key), the data
+files a wave writes, the four test environments and the known limits.
+
+| tool | question it answers | command | replaces (frozen) |
+|---|---|---|---|
+| `control-check.mjs` (+ `-lib`) | are all captures and per-test IR documents byte-identical between two runs except what the plan names (carriers, may-move, ring-fenced)? exit 0 holds / 1 leak / 2 refused | `node tools/titan/control-check.mjs <pre> <post> (--exp F \| --wave NN \| --no-plan) [--lane id] [--sections a,b] [--json out]` | `wave5{3,4,5,6}-gate/control-check.mjs` |
+| `adjudicate.mjs` (+ `-lib`) | closing-gate rules R1–R5 (+ R6 read-out) from the `--movers 0` score of record, the plan and the geometry JSON; exit 0 hold / 1 broke / 2 refused | `node tools/titan/adjudicate.mjs <score.json> (--exp F \| --wave NN) [--base run] [--geometry F]` | `wave5{3,4,5}-gate/adjudicate.mjs` |
+| `probe-readout.mjs` (+ `-lib`) | revert rules 1/2/3 + must-not-move read off one probe's `--movers 0` record; exit 0 holds / 1 fired / 2 refused / 3 incomplete | `node tools/titan/probe-readout.mjs <score.json> (--exp F \| --wave NN) [--base id] [--stage1] [--sections a,b] [--lanes L1,L2] [--may-move-owner lane:unit]` | `wave5{4,5}-plan/probe-readout.mjs` |
+| `ab-diff.mjs` | per-cell A/B read-out: flips first, then \|Δ\| ≥ threshold (Δ = include − exclude); exit 0 / 2 | `node tools/titan/ab-diff.mjs <excludeRun> <includeRun> [--threshold 0.002] [--platforms web,ios,android] [--runs-root D [--only-runs-root]]` | `wave52-gate/ab-diff.mjs` |
+| `ab-arms.sh` | device A/B arm runner (one unit reverted per arm); dry run by default; records written after the last verified restore. Self-test `ab-arms.selftest.sh` via `ab-arms.test.mjs` | `bash tools/titan/ab-arms.sh <arms-file> --root <checkout> --wave NN [--dry-run \| --run] [--against run] [--pool-dir D] [--live] …` | `wave55-gate/ab-arms55.sh` |
+| `cells.mjs` (+ `cell-rows.mjs`) | cell read-outs of gate runs: `lookup` (stdout table) and `dump` (never writes beside itself) | `node tools/titan/cells.mjs lookup '<terms>' <run>…` · `node tools/titan/cells.mjs dump <run> --json/--tsv/--summary <out>` | `wave52-gate/cells.mjs`, `wave5{4,5}-plan/snapshot-cells.mjs`, `wave56-plan/cells.mjs` |
+| `corpus-snapshot.mjs` | writes `results/corpus-v6-<n>.json` from the `--movers 0.005` record, the wave note and `snapshot.args.json`; refuses without a cell review covering every gained cell; reproduces corpus-v6-20/21 byte for byte | `node tools/titan/corpus-snapshot.mjs <score.movers0005.json> <note.txt> <out.json> --args <snapshot.args.json>` | `wave55-gate/make-snapshot55.mjs` |
+| `build-hash.sh` | are the installed emulator / simulator apps byte-identical to the built ones? one labelled block on stdout, appended to `--out`; exit 0 MATCH / 1 MISMATCH / 2 | `bash tools/titan/build-hash.sh <label> [--out F] [--root D] [--code-paths F]` (env `TITAN_DEVICE_POOL_DIR`, `ADB`, `XCRUN`) | `wave5x-gate/installed-build-hash.sh` |
+| `watchlist-check.mjs` | does every watchlist line match a scored cell (`unmatched 0`)? | `node tools/titan/watchlist-check.mjs --run <id\|path> --watch <file>` | `wave52-plan/watchlist-check.mjs` |
+| `land-units.sh` | land a wave's delivered patches as its revert units (records commit + one commit per unit); `--check` is read-only. Self-test `land-units.selftest.sh` via `land-units.test.mjs`; rehearsal env `LAND_FAULT_AT`, `LAND_FAULT_EXIT`, `LAND_LSOF_FALLBACK`, `LAND_PROC_DIR`; a report that cannot be written is exit 2 (exit 3 once the landing has committed) | `bash tools/titan/land-units.sh --tables <plan>/landing.tables --manifest F --exp F --root D [--check \| --emit-manifest \| --print-order]` (example tables: `fixtures/land-units/wave55.landing.tables`) | `wave55-plan/land-units.sh` |
+| `geometry/gate.py` | the geometry gate (R6 / revert rule 4): a plan's geometry probes for a run/base pair, a verdict per key, the residual read on gating / tally keys, a JSON record for adjudicate. PIL / numpy cases skip on CI | `python3 -B tools/titan/geometry/gate.py <run> (--exp F \| --wave NN) [--base run] [--residual-specs F] [--json out] [--self-test]` | `wave55-plan/geometry-gate.py` |
+| `geometry/residual_cli.py` (+ `geometry/geomlib/`) | the residual read alone; `geomlib` is the shared pixel library (captures, primitives, colour classes, residual engine) | `python3 -B tools/titan/geometry/residual_cli.py <run> --base <base> --residual-specs F [cell …]` | `wave55-plan/residual-read.py`, `wave53-plan/geometry_common.py` |
+| `wave-workflow/render.mjs` | generate a wave's BUILD Workflow script (builder → skeptic → fix → re-verify per lane, profile own-worktree-v1) from its `lanes.json`; `--check` detects drift of a committed render | `node tools/titan/wave-workflow/render.mjs --lanes <lanes.json> [--exp F \| --wave NN] [--out F \| --check F]` | the per-wave `wave<NN>-plan/build-workflow.js` copies |
+| `plan/plan-prose.py` | renders / checks the `<!-- gen:NAME -->` blocks of a wave's PLAN.md from its expectations.json, plan-build report, cells snapshot and landing manifest | `python3 -B tools/titan/plan/plan-prose.py (--fill [--out F] \| --check \| --render NAME) (--exp F \| --wave NN) [--prose F]` | `wave55-plan/plan-prose.py` |
+| `plan/json-intended-diff.py` | structural diff of two expectations.json: plain / `--appends-only` / `--intended F` | `python3 -B tools/titan/plan/json-intended-diff.py <before> <after> <label> <generator> [--appends-only \| --intended F]` | `wave55-plan/{regen,fix-r4,fix-r6}.expectations-diff.py` |
+| `review-sheets.mjs` (+ `-lib`) | contact sheets (ref \| prev \| cur) + an index for one list (gained / lost / movers / newlyMeasured) of a score JSON; exit 0 written / 2 refused | `node tools/titan/review-sheets.mjs <score.json> <list> <prevRun> <curRun> <outDir> [rows] [--runs-root D] [--tree-root D] [--refs D]` | `wave52-gate/review-sheets.mjs` |
+| `readout.mjs` (+ `readout-lib`, `-verdict`, `-prepare`, `-run`, `-paths`) | the gate read-out: `open` (exit = worst step), `probe` (a stage-1 / stage-2 device probe) and `final` (exit 0 HOLDS / 1 FAILS / 2 UNFINISHED or refused); every command rendered from a tools table (default = the shared tools) | `node tools/titan/readout.mjs <open\|final\|probe> --data <gate>/readout.json (--exp F \| --wave NN \| --no-plan) [--stage 1\|2] [--score F] [--geo F] [--out D] [--print]` | `wave54-gate/final54-analysis.sh`, `wave55-gate/final55-analysis.{gen.py,sh}`, `wave56-gate/open56-readout.sh`, the lost `wave55-gate/stage-readout55.sh` |
+| `plan/plan-build.py` (+ `plan/plan_engine.py`) | writes a wave's `expectations.json` + `watchlist.txt` from `plan.json` and three data modules; refuses (exit 1) a plan that fails a check; wave-55 data in `fixtures/plan/wave55/` | `python3 -B tools/titan/plan/plan-build.py (--exp F \| --wave NN) --out <plan dir>` | `wave5{4,5}-plan/plan-build.py` |
+| `lanekit.mjs` (+ `lanekit/`) | the readers a lane census / probe is written on: run + IR walk, wire readers, cells via score-gate `loadRun`; ported wave-55 censuses in `fixtures/lanekit/ported/` | `node tools/titan/lanekit.mjs docs\|cells <run> [--runs-root D] [--json F]` | the readers of `wave55-plan/cbb-android.census.mjs` and `positioned-parent-slot.census.mjs` |
+| `cell-census.mjs` | per-cell pixel censuses: `red-square` (`censusRun` of red-square-census.mjs with `--tree-root`) and `frame-ink` (capture ink in the ref's 16 px frame); exit 0 / 1 frame-ink overrun / 2 | `node tools/titan/cell-census.mjs red-square <run> [--section s] [--json F]` · `node tools/titan/cell-census.mjs frame-ink <run> --refs <rev-dir> [--json F]` | `wave52-gate/frame-ink-census.mjs` |
+| `doc-audit.mjs` | checks the cell scores a planning document quotes against the runs it names (`cells` mode, table in a per-wave JSON); exit 0 / 1 FAIL / 2 | `node tools/titan/doc-audit.mjs cells --cells <brief-cells.json> [--runs-root D]` | `wave55-plan/briefs-audit.cells.mjs` (pointers / anchors not built) |
+
+Shared helpers: `gate-common.mjs` (tools), `gate-testkit.mjs` (tests),
+`gate_common.py` (the Python twin) and `code-paths.txt` — the ONE list of
+"code a device run builds from" that `build-hash.sh`, `ab-arms.sh` and the
+plan's pre-run check read. Fixtures are under `fixtures/<tool>/`, each with a
+README saying per file whether it is verbatim or synthetic. Python tools run
+with the plan's interpreter (`/opt/homebrew/bin/python3.12 -B` on the
+campaign machine).
+
 ## Buckets (bucket-wpt.mjs)
 
 | bucket | meaning | pipeline |

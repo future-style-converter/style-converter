@@ -1,0 +1,69 @@
+{
+  "runs": [],
+  "commits": [],
+  "frozen": {
+    "path": "tools/titan/results/wave55-plan/build-workflow.js",
+    "gitBlob": "93dc00e585ed8fcdb733c790e7d8a04510ac0d54",
+    "sha256": "06adae9155a0db7de7266b74fc8d36520efd498daf67ed72e44a83f225d64e5e"
+  },
+  "lanes": "tools/titan/fixtures/wave-workflow/wave55.lanes.json",
+  "renderPin": {
+    "file": "tools/titan/fixtures/wave-workflow/wave55.build-workflow.gen.js.txt",
+    "sha256": "b3d6ddfd9ecad16bafb0f4df4194eafcd3cfb357e72568cbb7ebba8f49aa3ae6",
+    "bytes": 19392
+  },
+  "argSets": [
+    {
+      "name": "A-all-lanes-all-must-fix",
+      "args": {
+        "tree": "/TREE",
+        "head": "HEADSHA",
+        "sp": "/SP"
+      },
+      "policy": {},
+      "agentCalls": 28
+    },
+    {
+      "name": "B-done-only-model",
+      "args": {
+        "tree": "/T2",
+        "head": "abc1234",
+        "sp": "/sp2",
+        "done": [
+          "L1",
+          "L2"
+        ],
+        "only": [
+          "L1",
+          "L3",
+          "L5"
+        ],
+        "model": "sonnet"
+      },
+      "policy": {},
+      "agentCalls": 8
+    },
+    {
+      "name": "C-died-and-clean",
+      "args": {
+        "tree": "/TREE",
+        "head": "HEADSHA",
+        "sp": "/SP",
+        "done": [
+          "L7"
+        ]
+      },
+      "policy": {
+        "died": [
+          "build:L1-hyphen-ios-linebox",
+          "skeptic:L2",
+          "fix:L4"
+        ],
+        "clean": [
+          "L3"
+        ]
+      },
+      "agentCalls": 17
+    }
+  ]
+}

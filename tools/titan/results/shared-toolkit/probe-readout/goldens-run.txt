@@ -1,0 +1,81 @@
+# probe-readout golden proofs, run 2026-12-18T11:46Z in W (HEAD 919db670); node v22.21.0
+## w55-final (CI)
+node tools/titan/probe-readout.mjs tools/titan/results/wave55-gate/score-final.json --wave 55 --may-move-owner L6-android-paint-order:U2 > out 2>&1
+rc=0
+cmp: IDENTICAL (10381 bytes)
+## w55-stage1 (local-history, plan = git show 55dd4cd9:tools/titan/results/wave55-plan/expectations.json)
+node tools/titan/probe-readout.mjs tools/titan/results/wave55-gate/score-stage1.json --exp <plan@55dd4cd9> --sections css-counter-styles,css-flexbox,css-grid,css-masking,css-text,css-text-decor,css-writing-modes,filter-effects,selectors --may-move-owner L6-android-paint-order:U2 > out 2>&1
+rc=1
+cmp: IDENTICAL (14005 bytes)
+## w55-stage1-regen (local-history, plan = git show 00201165:tools/titan/results/wave55-plan/expectations.json)
+node tools/titan/probe-readout.mjs tools/titan/results/wave55-gate/score-stage1.json --exp <plan@00201165> --sections css-counter-styles,css-flexbox,css-grid,css-masking,css-text,css-text-decor,css-writing-modes,filter-effects,selectors --may-move-owner L6-android-paint-order:U2 > out 2>&1
+rc=1
+cmp: IDENTICAL (10693 bytes)
+## w55-stage2 (local-history, plan = git show 00201165:tools/titan/results/wave55-plan/expectations.json)
+node tools/titan/probe-readout.mjs tools/titan/results/wave55-gate/score-stage2.json --exp <plan@00201165> --sections CSS2,css-anchor-position,css-backgrounds,css-break,css-cascade,css-contain,css-counter-styles,css-display,css-flexbox,css-gaps,css-grid,css-images,css-lists,css-masking,css-multicol,css-overflow,css-position,css-tables,css-text,css-text-decor,css-transforms,css-values,css-view-transitions,css-writing-modes,filter-effects,selectors --may-move-owner L6-android-paint-order:U2 > out 2>&1
+rc=1
+cmp: IDENTICAL (10154 bytes)
+## w54-final (CI, PROJECTION(wave54-labels)): raw diff below; the four label lines are what the projection maps
+node tools/titan/probe-readout.mjs tools/titan/results/wave54-gate/score-final.json --wave 54 --base wave54-open > out 2>&1
+rc=0
+94,95c94,95
+< non-carrier cells — must-not-move (any move = leak signal), may-move (0.002 band), ring-fenced (report only):
+<   3426 non-carrier cells read (649 must-not-move lines, 0 may-move of which 0 moved within the band); 0 leak signal(s)
+---
+> leak signals (score side of rule 5) — non-carrier cells that moved at all:
+>   3426 non-carrier cells read (649 of them must-not-move lines); 0 leak signal(s)
+97c97
+< summary: rule 1 fired 0 · rule 2 fired 0 · rule 3 fired 0 · leak signals 0 · undirected falls read 0 · unmeasured 0 · recorded for another lane 0
+---
+> summary: rule 1 fired 0 · rule 2 fired 0 · rule 3 fired 0 · leak signals 0 · undirected falls read 0 · unmeasured 0 · recorded for another stage 0
+## w54-stage2-restated (CI, PROJECTION(wave54-labels)): raw diff below; the four label lines are what the projection maps
+node tools/titan/probe-readout.mjs tools/titan/results/wave54-gate/stage2/score-probe.json --wave 54 --base wave54-open > out 2>&1
+rc=1
+94c94
+< non-carrier cells — must-not-move (any move = leak signal), may-move (0.002 band), ring-fenced (report only):
+---
+> leak signals (score side of rule 5) — non-carrier cells that moved at all:
+106c106
+<   3426 non-carrier cells read (649 must-not-move lines, 0 may-move of which 0 moved within the band); 11 leak signal(s)
+---
+>   3426 non-carrier cells read (649 of them must-not-move lines); 11 leak signal(s)
+108c108
+< summary: rule 1 fired 0 · rule 2 fired 0 · rule 3 fired 0 · leak signals 11 · undirected falls read 0 · unmeasured 0 · recorded for another lane 0
+---
+> summary: rule 1 fired 0 · rule 2 fired 0 · rule 3 fired 0 · leak signals 11 · undirected falls read 0 · unmeasured 0 · recorded for another stage 0
+110c110
+< PROBE: revert rules fired — revert the named units (leaks: bisect; may-move: look first)
+---
+> PROBE: revert rules fired — revert the named units (leaks: bisect)
+
+# skeptic round, 2026-12-18 — goldens re-run by hand after the fixes (cwd W)
+w55-final exit 0 IDENTICAL    10381
+w55-stage1 exit 1 IDENTICAL    14005
+w55-stage1-regen exit 1 IDENTICAL    10693
+w55-stage1-regen@821eb727 exit 1 IDENTICAL    10693
+w55-stage2 exit 1 IDENTICAL    10154
+w54-final exit 0; changed lines vs record: 6
+< non-carrier cells — must-not-move (any move = leak signal), may-move (0.002 band), ring-fenced (report only):
+<   3426 non-carrier cells read (649 must-not-move lines, 0 may-move of which 0 moved within the band); 0 leak signal(s)
+> leak signals (score side of rule 5) — non-carrier cells that moved at all:
+>   3426 non-carrier cells read (649 of them must-not-move lines); 0 leak signal(s)
+< summary: rule 1 fired 0 · rule 2 fired 0 · rule 3 fired 0 · leak signals 0 · undirected falls read 0 · unmeasured
+> summary: rule 1 fired 0 · rule 2 fired 0 · rule 3 fired 0 · leak signals 0 · undirected falls read 0 · unmeasured
+w54-stage2-restated exit 1; changed lines vs record: 8
+< non-carrier cells — must-not-move (any move = leak signal), may-move (0.002 band), ring-fenced (report only):
+> leak signals (score side of rule 5) — non-carrier cells that moved at all:
+<   3426 non-carrier cells read (649 must-not-move lines, 0 may-move of which 0 moved within the band); 11 leak signal(s
+>   3426 non-carrier cells read (649 of them must-not-move lines); 11 leak signal(s)
+< summary: rule 1 fired 0 · rule 2 fired 0 · rule 3 fired 0 · leak signals 11 · undirected falls read 0 · unmeasure
+> summary: rule 1 fired 0 · rule 2 fired 0 · rule 3 fired 0 · leak signals 11 · undirected falls read 0 · unmeasure
+< PROBE: revert rules fired — revert the named units (leaks: bisect; may-move: look first)
+> PROBE: revert rules fired — revert the named units (leaks: bisect)
+
+## Verify round re-run, 2026-12-18 (lib 799dde92d3ce, cli a0b277eb81b9); same commands as above, plans by git show
+w55-final rc=0 IDENTICAL 10381 B
+w55-stage1 rc=1 IDENTICAL 14005 B
+w55-stage1-regen rc=1 IDENTICAL 10693 B
+w55-stage1-regen@821eb727 rc=1 IDENTICAL 10693 B
+w55-stage2 rc=1 IDENTICAL 10154 B
+w54-final rc=0 changed: 94,95c94,95 97c97 
+w54-stage2-restated rc=1 changed: 94c94 106c106 108c108 110c110 

@@ -1,0 +1,38 @@
+{
+ "about": "Goldens of tools/titan/land-units.sh. No gate run is read. The two history replays need commits that only the wave-55 PR ref reaches (CI clones at depth 1 and skips them): b4f64963 (the tree the landing ran on, with land-units.sh b1966f33, landing-manifest.json b378d575 and expectations.json f9a4e691), fb94a502 (the records commit: the lane dirs and the six force-added wave-54 out/ files are read from it with git archive) and 5bbc2a41 (the last of the 28 landed commits).",
+ "runs": [],
+ "commits": [
+  "b4f64963fd121e5b9038d6b8ea4822ff33138ba0",
+  "fb94a502bc173e79de1738bbaf7150ae669b0573",
+  "5bbc2a41d7342f1f93d7b6ef0c2466b7f8cf5ec3"
+ ],
+ "frozenEngine": {
+  "path": "tools/titan/results/wave55-plan/land-units.sh",
+  "blob": "b1966f33d4f6e434c5315a1f3c15d9fac44a2007"
+ },
+ "replay": {
+  "base": "b4f64963fd121e5b9038d6b8ea4822ff33138ba0",
+  "branch": "campaign/applier-campaign",
+  "laneDirsFrom": "fb94a502bc173e79de1738bbaf7150ae669b0573",
+  "laneDirs": [
+   "tools/titan/results/wave55-instruments",
+   "tools/titan/results/wave55-android-paint-order",
+   "tools/titan/results/wave55-ua-heading-margin",
+   "tools/titan/results/wave55-cbb-android",
+   "tools/titan/results/wave55-positioned-parent-slot",
+   "tools/titan/results/wave55-counter-suffix-rows",
+   "tools/titan/results/wave55-hyphen-ios-linebox"
+  ],
+  "forceAddDirs": [
+   "tools/titan/results/wave54-oof-layout/fix/dry",
+   "tools/titan/results/wave54-oof-layout/reverify/dry"
+  ],
+  "backdate": "2026-10-11T00:00:00Z",
+  "lastLanded": "5bbc2a41d7342f1f93d7b6ef0c2466b7f8cf5ec3",
+  "landedCommits": 28,
+  "records": {
+   "check": ["tools/titan/results/wave55-gate/landing/check-shared.txt", "tools/titan/results/wave55-gate/landing/check-throwaway.txt"],
+   "landing": "tools/titan/results/wave55-gate/landing/land-units.run.txt"
+  }
+ }
+}

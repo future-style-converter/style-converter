@@ -1,0 +1,49 @@
+{
+ "runs": ["wave54-final", "wave55-final", "wave55-open"],
+ "commits": [],
+ "frozen": {
+  "gate": "tools/titan/results/wave55-plan/geometry-gate.py",
+  "gateBlob": "4fe13399c1dba144fd08bf4bf8abcfbecc6ab195",
+  "residual": "tools/titan/results/wave55-plan/residual-read.py",
+  "residualBlob": "5f37efd912b3ac8cc854c83ca22d4306b61509bd",
+  "residualDataLines": [82, 151],
+  "common": "tools/titan/results/wave53-plan/geometry_common.py",
+  "commonBlob": "3b0f84da8d199d209df336e2d4205405f3d24c4c",
+  "probeDirs": ["tools/titan/results/wave53-plan", "tools/titan/results/wave54-plan", "tools/titan/results/wave55-plan"]
+ },
+ "specs": "tools/titan/fixtures/geometry/wave55_residual_specs.py",
+ "specsCount": 35,
+ "plan": "tools/titan/results/wave55-plan/expectations.json",
+ "goldens": {
+  "selftest": {
+   "kind": "DIFFERENTIAL",
+   "args": ["wave54-final", "--base", "wave54-final", "--self-test"],
+   "exit": 0
+  },
+  "final": {
+   "kind": "DIFFERENTIAL + PROJECTION",
+   "args": ["wave55-final", "--base", "wave55-open"],
+   "exit": 1,
+   "recordJson": "tools/titan/results/wave55-gate/geometry-final.json",
+   "recordOut": "tools/titan/results/wave55-gate/geometry-final.out.txt",
+   "projection": {
+    "name": "drop-wave55-pre-reads",
+    "why": "the 5 gating keys whose probe or residual reads the decided device pictures of run wave55-pre (pruned 2026-11-17; positioned-parent-slot INK_RUN, counter-suffix-rows TWIN_RUN, residual WINDOWS_ALSO) and the summary counts they change",
+    "dropRows": [
+     ["L3-positioned-parent-slot", "[S] bidi-tab-001 android rtl-rows"],
+     ["L5-counter-suffix-rows", "[H] counter-suffix ios"],
+     ["L5-counter-suffix-rows", "[T] counter-suffix ios"],
+     ["L6-android-paint-order", "[X] flex-abspos-staticpos-align-self-safe-001 android"],
+     ["L6-android-paint-order", "[X] flex-abspos-staticpos-align-self-safe-002 android"]
+    ],
+    "dropTopKeys": ["gatingFail"],
+    "dropOutPrefixes": ["geometry-gate ", "  by class: ", "  residual (round 6): ", "revert rule 4 names: "]
+   }
+  },
+  "residual": {
+   "kind": "DIFFERENTIAL",
+   "args": ["wave55-final", "--base", "wave55-open"],
+   "exit": 1
+  }
+ }
+}

@@ -1,0 +1,215 @@
+{
+  "runs": [
+    "wave55-open",
+    "wave55-final"
+  ],
+  "commits": [],
+  "frozen": {
+    "path": "tools/titan/results/wave52-gate/review-sheets.mjs",
+    "gitBlob": "7f34e4a7a5dfb8a26cf4b5b64f905b19018d9cb5",
+    "refsDir": "tools/wpt/refs/9b5435e55e0b54a6cd09c1c563861eb3c999cef1/white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin"
+  },
+  "stdoutRecord": {
+    "file": "tools/titan/results/wave55-gate/final/final55-analysis.out.txt",
+    "sha256": "eded961d4a2a6ace63e0cfe71bda30dd25066af5510a17be66a9f772c194eb80",
+    "lines": [
+      37,
+      39
+    ],
+    "recordsIndexes": [
+      9,
+      10,
+      11
+    ]
+  },
+  "localGolden": {
+    "recordsIndexes": [
+      9,
+      10,
+      11
+    ],
+    "note": "wave-55 final: run with the real runs wave55-open / wave55-final and the frozen refs (local tier)"
+  },
+  "records": [
+    {
+      "score": "tools/titan/results/wave53-gate/final/score-final.json",
+      "list": "gained",
+      "prev": "wave53-open",
+      "cur": "wave53-final",
+      "outDir": "tools/titan/results/wave53-gate/final/sheets-gained",
+      "index": "tools/titan/results/wave53-gate/final/sheets-gained/gained-index.txt",
+      "sha256": "aab423a910bcb859945a0904851b6de0bb837ba4632dd1342e4033926a5271df",
+      "bytes": 1329
+    },
+    {
+      "score": "tools/titan/results/wave53-gate/final/score-final.json",
+      "list": "lost",
+      "prev": "wave53-open",
+      "cur": "wave53-final",
+      "outDir": "tools/titan/results/wave53-gate/final/sheets-lost",
+      "index": "tools/titan/results/wave53-gate/final/sheets-lost/lost-index.txt",
+      "sha256": "0c62551d624d5c2101b4ed8b443a674cbff89bb74c748fb4758d16a6f25a39ed",
+      "bytes": 53
+    },
+    {
+      "score": "tools/titan/results/wave53-gate/final/score-final.json",
+      "list": "movers",
+      "prev": "wave53-open",
+      "cur": "wave53-final",
+      "outDir": "tools/titan/results/wave53-gate/final/sheets-movers",
+      "index": "tools/titan/results/wave53-gate/final/sheets-movers/movers-index.txt",
+      "sha256": "bdd7079fce80fd030d9c351982a1cf52e167f2e082452d38ff70c10e0aede859",
+      "bytes": 1225
+    },
+    {
+      "score": "tools/titan/results/wave54-gate/score-final.movers0005.json",
+      "list": "gained",
+      "prev": "wave54-open",
+      "cur": "wave54-final",
+      "outDir": "tools/titan/results/wave54-gate/final/sheets-gained",
+      "index": "tools/titan/results/wave54-gate/final/sheets-gained/gained-index.txt",
+      "sha256": "394a00f6c343d3480889c5f491ce92618a79d1a6eea81eecb6305cde7af0cee6",
+      "bytes": 2744
+    },
+    {
+      "score": "tools/titan/results/wave54-gate/score-final.movers0005.json",
+      "list": "lost",
+      "prev": "wave54-open",
+      "cur": "wave54-final",
+      "outDir": "tools/titan/results/wave54-gate/final/sheets-lost",
+      "index": "tools/titan/results/wave54-gate/final/sheets-lost/lost-index.txt",
+      "sha256": "ffaf2e97c9b908fc96b394062ffd2027708d1656be9e7a0c4286154fc5fd2f35",
+      "bytes": 53
+    },
+    {
+      "score": "tools/titan/results/wave54-gate/score-final.movers0005.json",
+      "list": "movers",
+      "prev": "wave54-open",
+      "cur": "wave54-final",
+      "outDir": "tools/titan/results/wave54-gate/final/sheets-movers",
+      "index": "tools/titan/results/wave54-gate/final/sheets-movers/movers-index.txt",
+      "sha256": "cb1d1ac7d6933ae45a233ab7c706da2981ada436d37fe5767b9d2b3100d1d998",
+      "bytes": 4425
+    },
+    {
+      "score": "tools/titan/results/wave54-gate/stage2/score-probe.movers0005.json",
+      "list": "gained",
+      "prev": "wave54-open",
+      "cur": "wave54-probe",
+      "outDir": "tools/titan/results/wave54-gate/stage2/sheets-gained",
+      "index": "tools/titan/results/wave54-gate/stage2/sheets-gained/gained-index.txt",
+      "sha256": "f0ec690f9d8b6119a6226a63d4c46208d1a18c0cd52a7e4c78dffa6686bfe2b4",
+      "bytes": 2857
+    },
+    {
+      "score": "tools/titan/results/wave54-gate/stage2/score-probe.movers0005.json",
+      "list": "lost",
+      "prev": "wave54-open",
+      "cur": "wave54-probe",
+      "outDir": "tools/titan/results/wave54-gate/stage2/sheets-lost",
+      "index": "tools/titan/results/wave54-gate/stage2/sheets-lost/lost-index.txt",
+      "sha256": "830864a89e2e72a7027953812f336cf4283c29519005ff30413a07326e11cd1a",
+      "bytes": 53
+    },
+    {
+      "score": "tools/titan/results/wave54-gate/stage2/score-probe.movers0005.json",
+      "list": "movers",
+      "prev": "wave54-open",
+      "cur": "wave54-probe",
+      "outDir": "tools/titan/results/wave54-gate/stage2/sheets-movers",
+      "index": "tools/titan/results/wave54-gate/stage2/sheets-movers/movers-index.txt",
+      "sha256": "a3a54542a0c04bb7e4d562ddeec2b88f461d114e0a77bbafded111288ec7a2d9",
+      "bytes": 5187
+    },
+    {
+      "score": "tools/titan/results/wave55-gate/score-final.movers0005.json",
+      "list": "gained",
+      "prev": "wave55-open",
+      "cur": "wave55-final",
+      "outDir": "tools/titan/results/wave55-gate/final/sheets-gained",
+      "index": "tools/titan/results/wave55-gate/final/sheets-gained/gained-index.txt",
+      "sha256": "6b8f03af68157c2fb0ec8e4d555dbf14aa6d4ff066b28cdf071e097105f92e54",
+      "bytes": 243
+    },
+    {
+      "score": "tools/titan/results/wave55-gate/score-final.movers0005.json",
+      "list": "lost",
+      "prev": "wave55-open",
+      "cur": "wave55-final",
+      "outDir": "tools/titan/results/wave55-gate/final/sheets-lost",
+      "index": "tools/titan/results/wave55-gate/final/sheets-lost/lost-index.txt",
+      "sha256": "6a822b6771d9c5e5b525f43d18689c1f18d26f3c61f8a5922207629a1907587a",
+      "bytes": 53
+    },
+    {
+      "score": "tools/titan/results/wave55-gate/score-final.movers0005.json",
+      "list": "movers",
+      "prev": "wave55-open",
+      "cur": "wave55-final",
+      "outDir": "tools/titan/results/wave55-gate/final/sheets-movers",
+      "index": "tools/titan/results/wave55-gate/final/sheets-movers/movers-index.txt",
+      "sha256": "cd5838f8e6e1898517910a002e502c7f93790061c3f6fe1b32a38435a162cbd8",
+      "bytes": 1537
+    },
+    {
+      "score": "tools/titan/results/wave55-gate/score-stage1.movers0005.json",
+      "list": "gained",
+      "prev": "wave55-open",
+      "cur": "wave55-pre",
+      "outDir": "tools/titan/results/wave55-gate/stage1/wave55-pre/sheets-gained",
+      "index": "tools/titan/results/wave55-gate/stage1/wave55-pre/sheets-gained/gained-index.txt",
+      "sha256": "cb4a1a4475f978a2c68cf9444ab1d6eae77e097571258d8e31ca6e951973b377",
+      "bytes": 516
+    },
+    {
+      "score": "tools/titan/results/wave55-gate/score-stage1.movers0005.json",
+      "list": "lost",
+      "prev": "wave55-open",
+      "cur": "wave55-pre",
+      "outDir": "tools/titan/results/wave55-gate/stage1/wave55-pre/sheets-lost",
+      "index": "tools/titan/results/wave55-gate/stage1/wave55-pre/sheets-lost/lost-index.txt",
+      "sha256": "a4438ba4bead0d66779a1a3aeaa4bc433ae70138ca3a0b11911b453d807f67f1",
+      "bytes": 139
+    },
+    {
+      "score": "tools/titan/results/wave55-gate/score-stage1.movers0005.json",
+      "list": "movers",
+      "prev": "wave55-open",
+      "cur": "wave55-pre",
+      "outDir": "tools/titan/results/wave55-gate/stage1/wave55-pre/sheets-movers",
+      "index": "tools/titan/results/wave55-gate/stage1/wave55-pre/sheets-movers/movers-index.txt",
+      "sha256": "af2733617bb5b1669e16b0ff29aa3d78c5b4c0aab80a6749515991da1531d884",
+      "bytes": 1718
+    },
+    {
+      "score": "tools/titan/results/wave55-gate/score-stage2.movers0005.json",
+      "list": "gained",
+      "prev": "wave55-open",
+      "cur": "wave55-probe",
+      "outDir": "tools/titan/results/wave55-gate/stage2/wave55-probe/sheets-gained",
+      "index": "tools/titan/results/wave55-gate/stage2/wave55-probe/sheets-gained/gained-index.txt",
+      "sha256": "af9c9bb0693d805fa42aac30740b8af93ac0a60cba745be956388ecff4d8f39f",
+      "bytes": 243
+    },
+    {
+      "score": "tools/titan/results/wave55-gate/score-stage2.movers0005.json",
+      "list": "lost",
+      "prev": "wave55-open",
+      "cur": "wave55-probe",
+      "outDir": "tools/titan/results/wave55-gate/stage2/wave55-probe/sheets-lost",
+      "index": "tools/titan/results/wave55-gate/stage2/wave55-probe/sheets-lost/lost-index.txt",
+      "sha256": "668ad259e5fec5606fade5e2d26eed117177bd1b1841c91eb2213ccb59fcba58",
+      "bytes": 53
+    },
+    {
+      "score": "tools/titan/results/wave55-gate/score-stage2.movers0005.json",
+      "list": "movers",
+      "prev": "wave55-open",
+      "cur": "wave55-probe",
+      "outDir": "tools/titan/results/wave55-gate/stage2/wave55-probe/sheets-movers",
+      "index": "tools/titan/results/wave55-gate/stage2/wave55-probe/sheets-movers/movers-index.txt",
+      "sha256": "ba761158325f258ee42ffd4a1370b6a3acf50ee0f68ec21f9c3d13312166b270",
+      "bytes": 1537
+    }
+  ]
+}

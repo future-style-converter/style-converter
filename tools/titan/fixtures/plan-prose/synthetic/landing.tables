@@ -1,0 +1,22 @@
+wave: 97
+subjectPrefix: wave97
+laneDirPrefix: tools/titan/results/wave97-
+laneIds: L1 L2
+landedBy: tools/titan/land-units.sh
+planRef: tools/titan/results/wave97-plan/PLAN.md §4
+commitTrailer: Co-Authored-By: Synthetic Rehearsal <noreply@example.invalid>
+freshSecs: 120
+recordsSubject: wave97 lane records
+recordsBody: Records, not code.
+seam.kt: runtimes/compose/ComponentRenderer.kt
+sharedOk: runtimes/compose/ComponentRenderer.kt
+[ORDER]
+01|L1|alpha-lane|U1|unit-U1.patch|-|-|U1|unit|-|alpha|Synthetic.
+02|L2|beta-lane|U1|unit-U1.patch|seam-1.patch@kt|-|U1|unit|-|beta one|Synthetic.
+03|L2|beta-lane|U2|unit-U2.patch|-|U1|U2,U1|unit|-|beta two|Synthetic.
+[OPTIONAL]
+[CONSTRAINTS]
+L1:U1 < L2:U1 | S1
+[FORCE_ADD]
+[MANIFEST]
+{"branch": "main", "sources": ["synthetic"]}

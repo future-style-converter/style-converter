@@ -1,0 +1,69 @@
+# round-4 mutation runner: one fresh mirror per mutant under mktemp -d; W is never touched. Mutants of plan-build's own
+# files, plus DRIFT mutants of the other side of the hand-off (plan-prose's key table / renderer, land-units' plan read),
+# applied to the mirror copy only: the hand-off test must fail when either side drifts.
+import os, re, shutil, subprocess, sys, tempfile, concurrent.futures as cf
+W = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit'
+C = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf'
+CLI, T = 'tools/titan/plan/plan-build.py', 'tools/titan/plan.test.mjs'
+SYN = 'tools/titan/fixtures/plan/synthetic'
+M = [
+ ('H-no-check-call', CLI, "    check_handoff(json.loads(ns['RESULT']['expectations.json']))", "    pass"),
+ ('H-null-present', CLI, "if key not in parent or (value is None and typ != 'any'):", "if key not in parent:"),
+ ('H-any-null-missing', CLI, "if key not in parent or (value is None and typ != 'any'):", "if key not in parent or value is None:"),
+ ('H-walk-star', CLI, "            if t == '*' and isinstance(node, dict):", "            if False:"),
+ ('H-walk-list', CLI, "            elif t == '[]' and isinstance(node, list):", "            elif False:"),
+ ('H-walk-named', CLI, "            elif t not in ('*', '[]') and isinstance(node, dict) and t in node:", "            elif False:"),
+ ('H-walk-parent-type', CLI, "for node, shown in nodes if isinstance(node, dict)]", "for node, shown in nodes if node is not None]"),
+ ('H-type-check', CLI, "            elif HANDOFF_TYPES[typ] and not isinstance(value, HANDOFF_TYPES[typ]):", "            elif False:"),
+ ('H-cmd-empty', CLI, "            elif typ == 'cmd' and not value.strip():", "            elif False:"),
+ ('H-dir-rule', CLI, "            elif typ == 'dir' and not all(safe_id(seg) for seg in value.split('/')):", "            elif False:"),
+ ('H-union-narrow', CLI, "'dict|list': (dict, list)", "'dict|list': (dict,)"),
+ ('H-missing-only-first', CLI, "missing.append(f'{shown} [{who}]')", "missing[:] = missing[:0] + [f'{shown} [{who}]']"),
+ ('H-wrong-not-reported', CLI, "            ([f\"{len(wrong)} key(s) of the wrong type: {', '.join(wrong)}\"] if wrong else [])) +", "            []) +"),
+ ('H-row-dir-dropped', CLI, " lanes.*.dir dir L,P;", ""),
+ ('H-row-dir-str', CLI, " lanes.*.dir dir L,P;", " lanes.*.dir str L,P;"),
+ ('H-row-prose-dropped', CLI, " planDecisions[].id str P;", ""),
+ ('H-row-expected-dropped', CLI, " expected.lost list A;", ""),
+ ('H-row-score-str', CLI, "scoreOfRecord cmd R,A,P", "scoreOfRecord str R,A,P"),
+ ('H-tool-closing-gone', CLI, "    'geometryClosing': ('{py} tools/titan/geometry/gate.py {run} {plan} --base {base} --json {gateDir}/geometry-final.json'\n                        ' > {gateDir}/geometry-final.out.txt'),\n", ""),
+ ('H-tool-score-wrong-out', CLI, "' --json {gateDir}/score-final.json > {gateDir}/score-final.movers0.txt'", "' --json {gateDir}/score.json > {gateDir}/score-final.movers0.txt'"),
+ ('H-tool-closing-noplan', CLI, "'{py} tools/titan/geometry/gate.py {run} {plan} --base {base} --json {gateDir}/geometry-final.json'", "'{py} tools/titan/geometry/gate.py {run} --base {base} --json {gateDir}/geometry-final.json'"),
+ # the data side: the forward-use plan stops supplying a consumed key (the reviewer's F1 case)
+ ('D-syn-no-dir', f'{SYN}/lanes.txt', "  'dir': 'tools/titan/results/wave97-alpha',   # the lane dir land-units.sh --check compares with <laneDirPrefix><slug>\n", ""),
+ ('D-syn-wrong-dir', f'{SYN}/lanes.txt', "'dir': 'tools/titan/results/wave97-beta'", "'dir': 'tools/titan/results/wave97-gamma'"),
+ # drift on the OTHER side of the hand-off (mirror copies only)
+ ('X-prose-new-required', 'tools/titan/plan/plan-prose.py', "_k('O scoreOfRecord str', 'record')", "_k('R scoreOfRecordX str', 'record')"),
+ ('X-prose-keys-json', 'tools/titan/fixtures/plan-prose/plan-keys.json', '"key": "readAgainst",\n   "required": true,\n   "type": "str"', '"key": "readAgainst",\n   "required": true,\n   "type": "dict"'),
+ ('X-prose-dir-renamed', 'tools/titan/plan/plan-prose.py', "_k('O lanes.*.dir str', _LANE_FACTS)", "_k('O lanes.*.laneDir str', _LANE_FACTS)"),
+ ('X-landunits-dir-key', 'tools/titan/land-units.sh', "if (`${dirp}${m.slug}` !== l.dir)", "if (`${dirp}${m.slug}` !== l.laneDir)"),
+]
+only = sys.argv[1:]
+def build():
+    m = tempfile.mkdtemp(prefix='pb-mut4-')
+    os.makedirs(f'{m}/tools/titan/results')
+    for e in os.listdir(f'{W}/tools/titan'):
+        if e in ('results', 'runs'): continue
+        src = f'{W}/tools/titan/{e}'
+        (shutil.copytree if os.path.isdir(src) else shutil.copy2)(src, f'{m}/tools/titan/{e}', **({'symlinks': True} if os.path.isdir(src) else {}))
+    for d in os.listdir(f'{W}/tools/titan/results'):
+        if d.startswith('wave55-'): shutil.copytree(f'{W}/tools/titan/results/{d}', f'{m}/tools/titan/results/{d}')
+    os.symlink(f'{W}/node_modules', f'{m}/node_modules')
+    shutil.copy2(f'{W}/package.json', f'{m}/package.json')
+    return m
+def run(mut):
+    name, f, old, new = mut
+    m = build()
+    p = f'{m}/{f}'; s = open(p).read()
+    if name != 'BASELINE':
+        assert s.count(old) == 1, (name, s.count(old)); open(p, 'w').write(s.replace(old, new))
+    env = dict(os.environ, TITAN_RUNS_ROOT=f'{C}/tools/titan/runs', TITAN_TREE_ROOT=C, TITAN_PYTHON='/opt/homebrew/bin/python3.12')
+    r = subprocess.run(['nice', '-n', '19', 'node', '--test', f'{m}/{T}'], capture_output=True, text=True, env=env)
+    fails = re.findall(r'^not ok (\d+)', r.stdout, re.M)
+    total = re.findall(r'^# tests (\d+)', r.stdout, re.M)
+    shutil.rmtree(m)
+    return name, fails, total
+todo = [('BASELINE', CLI, '', '')] + [x for x in M if not only or x[0] in only]
+with cf.ThreadPoolExecutor(4) as ex:
+    res = list(ex.map(run, todo))
+for name, fails, total in res:
+    print(f"{name:26s} {'KILLED by test ' + ','.join(fails) if fails else 'SURVIVED'}  (tests {total})")

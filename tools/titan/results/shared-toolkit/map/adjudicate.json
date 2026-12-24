@@ -1,0 +1,271 @@
+{
+ "key": "adjudicate",
+ "family": "adjudicate (closing-gate adjudicator: score-gate JSON + expectations.json [+ geometry JSON] -> rule verdict R1-R6, exit 0/1/2)",
+ "purposePlain": "After a wave's closing device gate, adjudicate.mjs checks the measured result against rules the plan wrote down before the gate ran. It reads the per-cell diff that score-gate.mjs writes (gained / lost / movers / newly-measured / unmeasured-now). It prints one ok/FAIL line per rule and names every cell involved. The rules: no unexpected lost cells, no unexpected change in which cells are measured, no missing section or short column, every gating prediction meets its floor, every must-not-move cell stays within 0.002, and flips onto degenerate cells are reported, not counted as gains. Exit 0 means R1-R5 hold, 1 means a rule broke (do not ship), and 2 (wave 54+) means the input cannot be adjudicated.",
+ "versions": [
+  {
+   "path": "/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/results/wave52-gate/adjudicate.mjs",
+   "lines": 91,
+   "tracked": true,
+   "changeFromPrevious": "Original. A DIFFERENT RULE FAMILY from 53+: it takes three score JSONs, `<record> <calib> <render>`, and has no expectations.json. R1: record.lost is a subset of calib.lost. R2: render.lost = 0. R3: record.unmeasuredNow = calib.unmeasuredNow + L6_OUT. R4: render.unmeasuredNow is exactly the 2 L6 cells. R5: no missing sections or short columns. It also prints gain attribution (instrument vs render). Hard-coded wave data: the L6_OUT regex /css3-counter-styles-008\\.html$/ for non-web platforms (line 34), and `render.unmeasuredNow.length === 2` (line 73). Cell key is `${test} [${platform}]`."
+  },
+  {
+   "path": "/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/results/wave53-gate/adjudicate.mjs",
+   "lines": 110,
+   "tracked": true,
+   "changeFromPrevious": "Full rewrite to read pre-registered data. It takes one score JSON. EXP comes from a hard-coded REPO/tools/titan/results/wave53-plan/expectations.json, where REPO = HERE/../../../.. (lines 25-27). Rules: R1 lost is a subset of EXP.expected.lost. R2 unmeasuredNow / newlyMeasured are subsets of EXP.expected.*. R3 holes. R4 gating predictions with a floor (curPass matches `to` and cur >= floor; an absent cell counts as a miss). R5 lanes.*.mustNotMove plus probeDecisions.reverted[].mustNotMoveAfter: not in lost/gained/one-sided and |delta| <= 0.002. R6 degenerateByConstruction gains are printed (read-out only). Cell key becomes `${test minus css/} ${platform}`. Hard-coded string 'WITHDRAWN at wave53-probe' (line 74). An absent cell means 'unchanged (not in any list)' because the record used --movers 0.005."
+  },
+  {
+   "path": "/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/results/wave54-plan/{fix-r2,fix-r3}/adjudicate.mjs.pre, {fix-r2,skeptic-r2,skeptic-r3}/adjudicate-exp-arg.mjs",
+   "lines": 113,
+   "tracked": true,
+   "changeFromPrevious": "Intermediate forks made during wave-54 plan-skeptic and fix rounds. fix-r2/.pre and skeptic-r2/exp-arg differ from w53 by 4 lines: the expectations path is wave54-plan, or EXP comes from process.argv[3]. fix-r3/.pre and the r3 exp-arg differ by about 29 lines (partial guards). They were inputs to the synthetic *.adjudicate.out.txt proofs under wave54-plan/. These are scratch forks, not part of the lineage to promote."
+  },
+  {
+   "path": "/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/results/wave54-gate/adjudicate.mjs",
+   "lines": 197,
+   "tracked": true,
+   "changeFromPrevious": "Adds flags: --exp <path> (default wave54-plan/expectations.json), --base <run> (default wave54-open) and --geometry <json>. Adds three exit-2 guards. ORDER: score.prev !== base. NOT A --movers 0 RECORD: the listed cells must equal the measured totals on both sides. GEOMETRY PAIR: geometry.run/base must equal score.cur/prev. Message changes: WITHDRAWN at `${d.run} (unit ${d.unit})`; demotedFrom is printed; the absent-cell text becomes 'not in any list (scored on neither side)'. R6 gains a retirement rule driven by EXP.degenerateRetirementCheck {lane, script, lineEndsWith, units[platform], keys[test]}: a cell is retired when its units were not reverted AND the geometry row PASSes and ends with lineEndsWith. The R1-R5 bodies are unchanged from w53."
+  },
+  {
+   "path": "/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/results/wave55-gate/adjudicate.mjs",
+   "lines": 216,
+   "tracked": true,
+   "changeFromPrevious": "Defaults move to wave55-plan / wave55-open. opt() refuses a flag given without a value, or with a value starting with -- (exit 2, lines 61-66). R5 also walks EXP.mustNotMoveComplement.cells, labelled 'complement' (lines 168-169). R6 reads EXP.stayDegenerateEvenIfPass first and never retires a listed cell (lines 187, 192). This is a strict superset: VERIFIED that the w55 file run with `--exp wave54-plan/expectations.json --base wave54-open` reproduces wave54-gate/adjudicate-final.txt byte-for-byte. Stale comment: the header (line 26) names hyphenate-character.geometry.py, but the code reads RC.script (BACKLOG.md:755 flags it)."
+  },
+  {
+   "path": "/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/results/wave56-gate/ (untracked)",
+   "lines": 0,
+   "tracked": false,
+   "changeFromPrevious": "No adjudicate.mjs yet, and wave56-plan has no expectations.json yet (32 mining files only). This is the right moment to promote before wave 56 forks a sixth copy."
+  }
+ ],
+ "canonicalSource": "Start from wave55-gate/adjudicate.mjs, the latest and a strict superset of 54. It already takes --exp, --base and --geometry. Re-run read-only, with explicit flags it reproduces both the wave54 record (adjudicate-final.txt) and the wave55 record byte-for-byte. Wave 53 differs only in what the 54/55 changes added: the guards, which would refuse the 53 thresholded record with exit 2, and three message strings. Wave 52 is a separate three-record 'calibration' mode with wave-specific exceptions hard-coded. Port it as an optional data-driven mode, or leave it frozen as history.",
+ "cli": "Wave 55 canonical: `node tools/titan/results/wave55-gate/adjudicate.mjs <score.json> [--geometry <geometry.json>] [--base <run>=wave55-open] [--exp <expectations.json>=REPO/tools/titan/results/wave55-plan/expectations.json]`. REPO is resolved as dirname(script)/../../../.. (lines 57-58), so the default --exp only works while the file sits 4 levels deep. Exactly one positional argument is allowed. A flag without a value, or an extra or missing positional, gives a usage message on stderr and exit 2. The score JSON must come from `node tools/titan/score-gate.mjs <base> <run> --movers 0 --json <out>`: 'ORDER' (exit 2) if score.prev != base; 'NOT A --movers 0 RECORD' (exit 2) if gained+lost+movers+unmeasuredNow != the prev measured total, or gained+lost+movers+newlyMeasured != the cur total. The geometry JSON must come from `geometry-gate.py <run> --base <base> --json` with {run, base, rows[{script,key,verdict,line}]}; a mismatched pair gives 'GEOMETRY PAIR' (exit 2). Output goes to stdout: a header, the rule lines `ok  R<n> …` / `FAIL R<n> …` with the named cells, the predictions table, DEGENERATE / RETIRED blocks, and a final `ADJUDICATION: R1–R5 hold` or `ADJUDICATION: N rule(s) broken — do not ship`. Exit 0 = R1-R5 hold, 1 = a rule broke, 2 = refused. No environment variables. It writes no files (it uses only readFileSync and console; verified from the source).",
+ "inputs": [
+  {
+   "what": "score-gate diff JSON (score of record, --movers 0 from wave 54 on; --movers 0.005 in wave 53; wave 52 used three of them)",
+   "pathPattern": "tools/titan/results/wave<NN>-gate/score-final.json (w53: wave53-gate/{final/score-final.json,probe/score-probe.json}; w52: wave52-gate/score-{final,calib,final-vs-calib,ship,ship-vs-calib}.json)",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "pre-registered expectations (fields read: expected.{lost,unmeasuredNow,newlyMeasured}; lanes.<id>.{predictions[{cell,from,to,confidence,gating,floor,demotedFrom}],mustNotMove}; probeDecisions.reverted[{run,unit,lane,withdrawnPredictions,mustNotMoveAfter}]; mustNotMoveComplement.cells; degenerateByConstruction; degenerateRetirementCheck{lane,script,lineEndsWith,units,keys}; stayDegenerateEvenIfPass; scoreOfRecord (message text only)). Generated by wave<NN>-plan/plan-build.py",
+   "pathPattern": "tools/titan/results/wave<NN>-plan/expectations.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "geometry-gate JSON (R6 retirement only; rows matched by script and key, verdict PASS, line ends with lineEndsWith)",
+   "pathPattern": "tools/titan/results/wave<NN>-gate/geometry-final.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "run dirs: NOT read by adjudicate directly. They are only needed to regenerate the score and geometry JSONs (score-gate.mjs / geometry-gate.py read tools/titan/runs/<run>/)",
+   "pathPattern": "tools/titan/runs/<run>/ (gitignored; local: wave54-final, wave55-open, wave55-final, wave56-open, wave35-webmap)",
+   "tracked": false,
+   "waveSpecific": true
+  }
+ ],
+ "outputs": [
+  "stdout report (redirected by callers to the tracked record file), exit code 0/1/2",
+  "Records: wave52-gate/adjudication.txt (failing first attempt), wave52-gate/adjudication-ship.txt, wave53-gate/probe/adjudicate-probe.txt, wave53-gate/final/adjudicate-final.txt, wave54-gate/adjudicate-final.txt, wave55-gate/final/adjudicate-final.txt",
+  "Its exit code is consumed by final54-analysis.sh:30 and final55-analysis.sh:39 (ADJ=$?), which feed the 'FINAL READ-OUT HOLDS/FAILS' verdict line"
+ ],
+ "hardcodedWaveSpecifics": [
+  {
+   "location": "wave55-gate/adjudicate.mjs:67 (w54:52, w53:27)",
+   "what": "default expectations path tools/titan/results/wave55-plan/expectations.json, resolved from REPO = dirname(script)/../../../.. (lines 57-58)",
+   "proposedParameter": "--exp required, or derived from --wave NN as <repoRoot>/tools/titan/results/waveNN-plan/expectations.json, with repoRoot from `git rev-parse --show-toplevel` or cwd. Not script-relative depth"
+  },
+  {
+   "location": "wave55-gate/adjudicate.mjs:68 (w54:53)",
+   "what": "default --base 'wave55-open'",
+   "proposedParameter": "--base required, or derived as waveNN-open from --wave; optionally read from EXP (e.g. EXP.readAgainst / scoreOfRecord) if a field is standardized"
+  },
+  {
+   "location": "wave55-gate/adjudicate.mjs:60 USAGE string",
+   "what": "wave55 ids baked into the usage text",
+   "proposedParameter": "generic usage text"
+  },
+  {
+   "location": "wave55-gate/adjudicate.mjs:175 (all 53+)",
+   "what": "must-not-move tolerance 0.002",
+   "proposedParameter": "--mnm-tolerance (default 0.002), or EXP.mustNotMoveTolerance"
+  },
+  {
+   "location": "wave55-gate/adjudicate.mjs:85,119,149,213 (all versions)",
+   "what": "platform list ['web','ios','android'] and the cell-suffix regex / (web|ios|android)$/",
+   "proposedParameter": "keep as a library constant (stable across waves)"
+  },
+  {
+   "location": "wave55-gate/adjudicate.mjs:105",
+   "what": "key normalization: strip a leading 'css/' from the scorer's test path to match the plan's cell names",
+   "proposedParameter": "library constant (shared with probe-readout.mjs / control-check)"
+  },
+  {
+   "location": "wave53-gate/adjudicate.mjs:74",
+   "what": "literal 'WITHDRAWN at wave53-probe' (54+ prints `${d.run} (unit ${d.unit})`)",
+   "proposedParameter": "--compat w53 message variant (only needed for byte-identity with wave-53 records)"
+  },
+  {
+   "location": "wave53-gate/adjudicate.mjs:77 vs w54+:153",
+   "what": "absent-cell text 'unchanged (not in any list)' vs 'not in any list (scored on neither side)'",
+   "proposedParameter": "follows from --allow-thresholded / --compat w53"
+  },
+  {
+   "location": "wave54+/adjudicate.mjs guards (w55:79-102)",
+   "what": "ORDER / --movers 0 guards. The wave-53 records were adjudicated on a --movers 0.005 record and are refused (exit 2) by the 54/55 engine (VERIFIED)",
+   "proposedParameter": "--allow-thresholded (legacy; restores w53 semantics: an absent key means 'unchanged within threshold')"
+  },
+  {
+   "location": "wave52-gate/adjudicate.mjs:34,63,72-73",
+   "what": "L6_OUT = /css3-counter-styles-008\\.html$/ on non-web; render.unmeasuredNow must be exactly 2; the 'all five rules hold' string",
+   "proposedParameter": "a `calib` subcommand with a per-wave data file (allowedUnmeasured cells list, expected render unmeasured count), or leave wave 52 frozen and out of scope"
+  },
+  {
+   "location": "wave55-gate/adjudicate.mjs:2-52 header comments",
+   "what": "wave-specific prose: 'EMPTY this wave', 'hyphenate-character.geometry.py' (stale), PLAN §6 refs",
+   "proposedParameter": "move the prose to a README / docstring; leave the per-wave notes in expectations.json"
+  }
+ ],
+ "genericCore": "Given (score diff, expectations, optional geometry, base):\n(1) Input guards: ORDER, the --movers 0 completeness check, and the geometry pair check.\n(2) Index every listed cell by normalized key -> {cell, list}.\n(3) R1: lost is a subset of expected.lost.\n(4) R2: unmeasuredNow and newlyMeasured are subsets of expected.\n(5) R3: missingSections and columnShorts are empty.\n(6) R4: walk every lane's predictions. Skip non-corpus cells (printed as 'read elsewhere') and predictions withdrawn via probeDecisions. For gating rows with a floor: curPass equals `to` starting with P, and cur >= floor. An absent cell is a miss.\n(7) R5: the union of lane mustNotMove, mustNotMoveComplement.cells and probeDecisions mustNotMoveAfter. A cell fails if it sits in lost/gained/one-sided lists or moved |cur-prev| > tolerance.\n(8) R6, read-out only: degenerateByConstruction gains, unless retired. Retirement needs: not on the stayDegenerateEvenIfPass list, no reverted unit in degenerateRetirementCheck.units[platform], and a geometry row (script, keys[test]+platform) with PASS and lineEndsWith.\n(9) A per-platform gain summary and the verdict line.\nAll of this is wave-independent. The wave data lives entirely in expectations.json, plus the base run id and the file paths.",
+ "goldenRecords": [
+  {
+   "recordPath": "tools/titan/results/wave55-gate/final/adjudicate-final.txt",
+   "producedByCommand": "node tools/titan/results/wave55-gate/adjudicate.mjs tools/titan/results/wave55-gate/score-final.json --geometry tools/titan/results/wave55-gate/geometry-final.json  (from repo root; = expectations.json `adjudicate`, final55-analysis.sh:39). Exit 0",
+   "inputsNeeded": "wave55-gate/score-final.json (887 KB), wave55-gate/geometry-final.json, wave55-plan/expectations.json (560 KB). All tracked, and present in the new worktree too",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: re-ran read-only in the campaign tree, cmp byte-identical, rc 0"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-gate/adjudicate-final.txt",
+   "producedByCommand": "node tools/titan/results/wave54-gate/adjudicate.mjs tools/titan/results/wave54-gate/score-final.json --geometry tools/titan/results/wave54-gate/geometry-final.json  (final54-analysis.sh:30; expectations.json `adjudicate`). Exit 0",
+   "inputsNeeded": "wave54-gate/score-final.json, wave54-gate/geometry-final.json, wave54-plan/expectations.json (tracked)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical with the w54 script, AND byte-identical with the w55 script plus `--exp tools/titan/results/wave54-plan/expectations.json --base wave54-open` (proves the w55 engine is generic over 54)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave53-gate/final/adjudicate-final.txt",
+   "producedByCommand": "node tools/titan/results/wave53-gate/adjudicate.mjs tools/titan/results/wave53-gate/final/score-final.json. Exit 0",
+   "inputsNeeded": "wave53-gate/final/score-final.json (--movers 0.005 record), wave53-plan/expectations.json (tracked)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes with the w53 script (byte-identical). NO with the w55 engine: exit 2 'NOT A --movers 0 RECORD: 26 cells listed against 4096'. Needs a legacy/compat mode"
+  },
+  {
+   "recordPath": "tools/titan/results/wave53-gate/probe/adjudicate-probe.txt",
+   "producedByCommand": "node tools/titan/results/wave53-gate/adjudicate.mjs tools/titan/results/wave53-gate/probe/score-probe.json, run BEFORE probeDecisions was added to wave53-plan/expectations.json. Exit 1 (R2, R3, R5 FAIL, by design: a partial probe run)",
+   "inputsNeeded": "wave53-gate/probe/score-probe.json plus the pre-probe expectations.json. That version is not in git history (wave 53 was squash-merged as 7cce3b22, the only commit touching the file)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "no as-is: the current expectations gives 6 diff hunks (WITHDRAWN rows, R4 14 vs 17, R5 373/12 vs 367/7). YES after deleting the `probeDecisions` key from a scratch copy of expectations.json and running a scratch copy of the script pointed at it: byte-identical. The golden test must build that input by stripping probeDecisions"
+  },
+  {
+   "recordPath": "tools/titan/results/wave52-gate/adjudication.txt",
+   "producedByCommand": "node tools/titan/results/wave52-gate/adjudicate.mjs tools/titan/results/wave52-gate/score-final.json tools/titan/results/wave52-gate/score-calib.json tools/titan/results/wave52-gate/score-final-vs-calib.json. Exit 1 (the failing first attempt, R1 and R2)",
+   "inputsNeeded": "three tracked wave52-gate score JSONs",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical, rc 1 (the command was not documented; I worked out the argument triple and confirmed it by the identical output)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave52-gate/adjudication-ship.txt",
+   "producedByCommand": "node tools/titan/results/wave52-gate/adjudicate.mjs tools/titan/results/wave52-gate/score-ship.json tools/titan/results/wave52-gate/score-calib.json tools/titan/results/wave52-gate/score-ship-vs-calib.json. Exit 0",
+   "inputsNeeded": "three tracked wave52-gate score JSONs",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: byte-identical, rc 0"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/readers-calibration.txt (section J) and toolkit-proofs.txt (section A)",
+   "producedByCommand": "bash tools/titan/results/wave55-gate/readers-calibration.sh / toolkit-proofs.sh. These build synthetic records with score-gate.mjs on wave54-open/wave54-final run dirs, apply mutations in a THROWAWAY worktree ($WT), and record a timestamp and HEAD",
+   "inputsNeeded": "tools/titan/runs/wave54-open (NOT present locally; only wave54-final is), wave54-final, plus a scratch worktree",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "not tried: the scripts write into a worktree and the output carries a timestamp and HEAD, so not byte-reproducible. Use them as the spec for synthetic unit tests, not as goldens"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-plan/{fix-r1,fix-r2,skeptic-r1,skeptic-r2,skeptic-r3}/**/*.adjudicate*.out.txt (about 30 files)",
+   "producedByCommand": "intermediate forks (adjudicate.mjs.pre, adjudicate-exp-arg.mjs) on synthetic records built by synth-*.mjs into scratch",
+   "inputsNeeded": "synthetic JSONs, mostly regenerated into /tmp scratch",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "not tried: they record pre-final behaviour, so they are not goldens for the promoted tool"
+  }
+ ],
+ "callersAndPointers": [
+  "tools/titan/results/wave55-gate/final55-analysis.sh:39 runs `node tools/titan/results/wave55-gate/adjudicate.mjs \"$SCORE\" --geometry \"$GEO\"`; ADJ=$? feeds the verdict at :62",
+  "tools/titan/results/wave55-gate/final55-analysis.gen.py:93 emits that line from E['adjudicate'] (the generator for the script above; final55-analysis.sh --check / sha checks bind them)",
+  "tools/titan/results/wave54-gate/final54-analysis.sh:29-31 runs `node $G/adjudicate.mjs $G/score-final.json --geometry $G/geometry-final.json > $G/adjudicate-final.txt`",
+  "tools/titan/results/wave55-plan/plan-build.py:1429 emits expectations['adjudicate'] = `node {G55}/adjudicate.mjs …`; also :1431-1456 (closingGateFiles, readerChanges['adjudicate.mjs'], 'calibrated'), :1465 adjudicateCalibrations, :1695-1696, :1785-1786, :1840. The next wave's plan-build.py must emit the shared path",
+  "tools/titan/results/wave54-plan/plan-build.py (15 hits; emits wave54 expectations `adjudicate`, `adjudicateCalibrations`)",
+  "tools/titan/results/wave55-plan/expectations.json (10 hits: `adjudicate`, readerChanges, adjudicateCalibrations) and wave54-plan/expectations.json (5)",
+  "tools/titan/results/wave55-gate/readers-calibration.sh:115-198 runs `node $G/adjudicate.mjs`; its mutations assert exact code strings exist once (lines 149-154, 184-187)",
+  "tools/titan/results/wave55-gate/toolkit-proofs.sh:27,36-45,92-110 hashes, greps and mutates wave55-gate/adjudicate.mjs; diffs against wave54-gate/adjudicate.mjs",
+  "tools/titan/results/wave55-gate/make-snapshot55.mjs:11 (comment: the adjudicate.mjs the `reproduce` line names)",
+  "tools/titan/results/wave54-plan/probe-readout.mjs:25 (comment: withdrawn predictions handled 'as adjudicate.mjs does'; sibling logic to keep in step)",
+  "docs/BACKLOG.md:23-25 cites wave55-gate/final/adjudicate-final.txt; :239 wave52-gate/adjudication.txt; :315-316 and :755 wave55-gate/adjudicate.mjs; :4438-4443 wave52-gate/adjudicate.mjs and adjudication.txt; :4695-4702 `wave54-gate/adjudicate.mjs:151-159` (a LINE-NUMBER citation, so the file must stay frozen); :5057-5061",
+  "docs/STATUS.md:2884 cites wave55-gate/final/adjudicate-final.txt; :2640, :2700, :2732, :2881, :3118-3119 mention the adjudicator / R5 / R6 in prose",
+  "tools/titan/results/wave54-gate/_note.md:42,139-140,154; wave55-gate/_note.md:175-182; wave55-gate/toolkit.done.md:18,40-56,192",
+  "tools/titan/results/corpus-v6-18.json, -19, -20 (2 each), -21 (1): _note / reproduce text cites the adjudicator records",
+  "tools/titan/results/wave52-docs/_note-ship.md (4), wave53-plan/PLAN.md (3), wave53-plan/plan-build.py (1), wave54-plan/PLAN.md (20), wave55-plan/PLAN.md (22), plus many wave54/55 plan-skeptic files (history; no change needed)",
+  ".claude/skills/wave/SKILL.md:291 (prose: 'the closing read-out then failed adjudicate R5'); no path citation found in SKILL.md",
+  "User auto-memory ~/.claude/projects/.../memory/closing-gate-toolkit.md:11-56 names wave52-gate/adjudicate.mjs and the per-wave copying procedure (update after promotion; outside the repo)",
+  ".github/workflows/ci.yml:101 runs `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs`. No current caller, but a new tools/titan/adjudicate.test.mjs would be picked up by CI automatically"
+ ],
+ "proposedSharedForm": {
+  "path": "tools/titan/adjudicate.mjs (CLI) + tools/titan/adjudicate-lib.mjs (pure: adjudicate({score, exp, geometry, base, geometryPath, opts}) -> {lines: string[], exit: 0|1|2}; no fs or process inside) + tools/titan/adjudicate.test.mjs + tools/titan/fixtures/adjudicate/ (small synthetic records)",
+  "cli": "node tools/titan/adjudicate.mjs <score.json> --exp <expectations.json> --base <run> [--geometry <geometry.json>] [--mnm-tolerance 0.002] [--allow-thresholded] [--compat w53]\n  --wave NN  shorthand: --exp tools/titan/results/waveNN-plan/expectations.json --base waveNN-open, resolved from the repo root (git rev-parse or cwd), NOT from the script depth\n  calib subcommand (optional, wave-52 lineage): node tools/titan/adjudicate.mjs calib <record.json> <calib.json> <render.json> --allowed-out <cells.txt|regex> --render-unmeasured <N>\n  Exit codes unchanged: 0 hold / 1 broke / 2 refused or usage error. Byte-identical stdout to wave55-gate/adjudicate.mjs in default mode.",
+  "librarySplit": "The lib exports key(), indexScore(), guards(), and rules r1-r5 plus r6ReadOut(), each returning {ok, lines}. The CLI does arg parsing, file reads and process.exit. Shared helpers (key normalization 'css/' strip, withdrawn/held-cell derivation from probeDecisions) could later be shared with probe-readout.mjs and control-check.mjs. Per-wave data stays in waveNN-plan/expectations.json (already the case since 53). Wave 52's L6_OUT and the '=== 2' check become a data file wave52-gate/adjudicate.calib.json only if the calib mode is ported. Keep every per-wave adjudicate.mjs copy FROZEN in place (docs cite line numbers; records name them). Optionally add a one-line header 'superseded by tools/titan/adjudicate.mjs'. Do NOT turn them into shims, which would change the file bytes that toolkit-proofs.sh hashes.",
+  "perWaveDataFile": "tools/titan/results/wave<NN>-plan/expectations.json (unchanged schema; optionally add mustNotMoveTolerance and baseRun fields). The next plan-build.py should emit `adjudicate: node tools/titan/adjudicate.mjs <G>/score-final.json --geometry <G>/geometry-final.json --exp <P>/expectations.json --base waveNN-open`",
+  "testsToWrite": [
+   "golden: w55 default mode on wave55-gate/score-final.json + geometry-final.json + wave55-plan/expectations.json == wave55-gate/final/adjudicate-final.txt byte-for-byte, exit 0",
+   "golden: w54 inputs + --exp wave54-plan/expectations.json --base wave54-open == wave54-gate/adjudicate-final.txt, exit 0",
+   "golden (compat): w53 final with --allow-thresholded --compat w53 == wave53-gate/final/adjudicate-final.txt, exit 0",
+   "golden (compat): w53 probe with expectations minus probeDecisions (built in a tmp dir) == wave53-gate/probe/adjudicate-probe.txt, exit 1",
+   "golden (calib, if ported): wave52 adjudication.txt (exit 1) and adjudication-ship.txt (exit 0) with an allowed-out data file reproducing L6_OUT",
+   "guard: w53 thresholded record without --allow-thresholded gives exit 2 'NOT A --movers 0 RECORD'",
+   "guard: ORDER, where score.prev != --base gives exit 2",
+   "guard: geometry JSON for another run pair gives exit 2 'GEOMETRY PAIR'",
+   "usage: --exp / --geometry without a value gives exit 2 'given without a value'; an extra positional gives exit 2",
+   "R1: a synthetic lost cell outside expected.lost gives FAIL R1, exit 1 (toolkit-proofs A3/A7 equivalent)",
+   "R4: identity record (nothing landed) misses every gating f->P row (readers-calibration J1); all-met synthetic holds (J2)",
+   "R5: one complement cell +0.003 gives FAIL R5 labelled 'complement' (J3); +0.002 exactly holds (boundary); a held probe-revert cell that moved is labelled probe-revert:<unit>",
+   "R6: stayDegenerateEvenIfPass cell never RETIRED even with a PASS geometry row (J6); a reverted unit blocks retirement; no --geometry means nothing retired",
+   "lib purity: adjudicate() does no fs/process calls (import the lib in a test with fs mocked or check that it has no imports)"
+  ]
+ },
+ "risks": [
+  "Location-relative default: REPO = dirname(script)/../../../.. (w55:57-58). Moved to tools/titan/, the default --exp path resolves outside the repo. Make --exp/--base required, or resolve from the repo root.",
+  "The wave-53 records cannot be reproduced by the 54/55 engine (VERIFIED exit 2 on the thresholded record; message strings differ at w53:74,77). Byte-identity for wave 53 needs an explicit legacy/compat mode, or wave 53 is declared out of golden scope.",
+  "The wave53 probe golden depends on an expectations.json state that no longer exists in git (squash 7cce3b22). It is reproducible only by stripping probeDecisions, which I VERIFIED works. Write the test to build that input; don't commit a second expectations copy.",
+  "Frozen per-wave copies must not be edited or replaced by shims: BACKLOG.md:4696 cites `wave54-gate/adjudicate.mjs:151-159` by line, toolkit-proofs.sh hashes wave55-gate/adjudicate.mjs, and the readers-calibration.sh mutations assert exact code strings.",
+  "final55-analysis.sh is GENERATED from expectations.json and checked by sha (F0/F4 in readers-calibration). Repointing it to the shared tool means regenerating it. Leave the wave-55 artifacts alone and change only the next wave's plan-build.py emitters.",
+  "Wave 52 is a different rule family (three records, calibration attribution). Folding it into the same CLI risks muddling R-numbering: its R3/R4/R5 are not 53+'s R3/R4/R5. Prefer a separate `calib` subcommand, or leave it frozen.",
+  "INFERRED semantic nit (not changed by any version): R4 requires cur >= floor even when `to` is a fail verdict (wantPass false). For a gating P->f prediction the floor would be read as a minimum. Probably never exercised; check before generalizing.",
+  "INFERRED: the R5 total counts duplicate cells if a cell is in both a lane's mustNotMove and the complement or held cells. Counts like 'must-not-move cells 4087' may include duplicates. Golden byte-identity requires keeping this behaviour.",
+  "INFERRED: R6 also matches by suffix ([...degenerate].some(t => c.test.endsWith(t))), which could over-match short entries. Entries are full relative paths today.",
+  "Paths appear in output only on error or missing-row branches (`no … row in ${geometryPath}`, the ORDER message). VERIFIED that the current golden records contain no input paths, so running tests with absolute paths stays byte-identical on these goldens. A future record that hits those branches would depend on how the path is spelled.",
+  "Large golden inputs (w55 expectations 560 KB, score 887 KB) are already tracked. Tests read them in place, so nothing new is committed, but the tests then depend on those historical files never being edited.",
+  "The sibling logic in probe-readout.mjs (withdrawn -> must-not-move) and control-check.mjs (complement, may-move classes) overlaps. Promoting adjudicate alone leaves the duplication in place."
+ ],
+ "effort": "M: the w55 engine is already parameterized and proven generic over wave 54. The work is a lib/CLI split, required flags in place of script-relative defaults, about 15 tests including 4-6 byte-identity goldens on tracked inputs, an optional compat mode for 53 and calib mode for 52, and updating the next plan-build.py emitter. No device or run-dir dependency.",
+ "existingProofsAndTests": [
+  "No unit tests exist (no tools/titan/*adjudicate*.test.mjs). CI would pick one up via ci.yml:101.",
+  "wave55-gate/readers-calibration.sh -> readers-calibration.txt section J (J1-J7: identity misses R4, all-met holds, complement +0.003 FAIL R5, ORDER exit 2, thresholded exit 2, mutation without complement read goes blind, stayDegenerate J6/J6b, --exp without a value exit 2). Synthetic records come from score-gate.mjs on wave54 run dirs; mutations run in a throwaway worktree.",
+  "wave55-gate/toolkit-proofs.sh -> toolkit-proofs.txt section A (A0a-c repointing audit: code delta vs w54 = 19 lines; A3/A7 lost-cell plus R1-blinded mutation; synthetic records from wave54-gate/score-final.json).",
+  "wave54-plan/{fix-r1,fix-r2,fix-r3,skeptic-r1,skeptic-r2,skeptic-r3,verify-r3}/ about 30 *.adjudicate*.out.txt: synthetic and floor proofs from the wave-54 plan rounds (synth-movers0.mjs, synth-closing-r3.mjs, synth-geometry.py).",
+  "wave55-plan/plan-skeptic-round-{1,2}.* rec/run-adj.sh, r6-synth.py: adversarial reader checks; wave55-plan/plan-skeptic-round-5.verify.d/adjudicate5.py (a Python re-implementation used as an independent cross-check, INFERRED from the name; not read).",
+  "wave55-plan/expectations.json `adjudicateCalibrations` and wave54-plan/expectations.json `adjudicateCalibrations`: the calibration inputs and outcomes, pre-registered.",
+  "This mapping run: all 6 committed records reproduced byte-for-byte read-only (5 directly, the w53 probe via stripped probeDecisions), and the w55 engine reproduces w54. Scratch outputs are in /private/tmp/claude-501/s/101664060237/scratchpad/map/adjudicate/."
+ ],
+ "dependencies": [
+  "node (ESM; node:fs, node:path, node:url only; no npm packages)",
+  "tools/titan/score-gate.mjs JSON shape: {prev, cur, totals.{prev,cur}.{web,ios,android}.{passing,measured}, gained/lost/movers/newlyMeasured/unmeasuredNow [{sec,test,platform,prev,cur,prevPass,curPass}], missingSections, columnShorts} (score-gate.mjs:100-129)",
+  "geometry-gate.py JSON shape {run, base, rows[{script,key,verdict,line,…}]} (tools/titan/results/wave55-plan/geometry-gate.py; per-wave copy, a separate family)",
+  "expectations.json schema emitted by waveNN-plan/plan-build.py (per-wave generator, a separate family)"
+ ],
+ "openQuestions": [
+  "Must the shared tool reproduce wave 52 (the calibration mode) and wave 53 (thresholded, pre-guard) byte-for-byte, or are goldens for 54 and 55 enough? This decides whether the --compat w53 / calib modes are worth building.",
+  "Should --base default from a field in expectations.json (e.g. a new baseRun), so the plan, not the operator, fixes it?",
+  "Should the per-wave copies get a 'superseded by' header line, given that toolkit-proofs.sh hashes the wave-55 file and BACKLOG cites wave-54 line numbers? My recommendation is to leave them untouched.",
+  "Is plan-skeptic-round-5 adjudicate5.py an independent re-implementation worth keeping as a differential oracle? I did not read it.",
+  "Should the R4 floor semantics for gating predictions whose `to` is a fail, and the R5 duplicate counting, be fixed? Either change breaks byte-identity, so it would go behind a version flag."
+ ]
+}

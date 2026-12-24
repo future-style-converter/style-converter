@@ -1,0 +1,165 @@
+# lane ab — mutation proofs, 2026-12-18T11:56:57Z. Protocol: cp target -> sha256 -> exact-string edit -> node --test --test-name-pattern <test> -> cp back -> sha256 verify (the tests import / spawn the tool at its own path, so a copy cannot be pointed at).
+M00 ab-diff.test.mjs /^rules:/ — sort without flips-first: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 6a0e141dbd07bc8d after-restore 6a0e141dbd07bc8d restored
+M01 ab-diff.test.mjs /^report:/ — absent-section lines dropped: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 6a0e141dbd07bc8d after-restore 6a0e141dbd07bc8d restored
+M02 ab-diff.test.mjs /^parseArgs:/ — --wave/--exp refusal removed: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 6a0e141dbd07bc8d after-restore 6a0e141dbd07bc8d restored
+M03 ab-diff.test.mjs /^CLI through/ — bare argv[1] main guard: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 6a0e141dbd07bc8d after-restore 6a0e141dbd07bc8d restored
+M04 ab-diff.test.mjs /^committed record:/ — refusal wording changed: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 6a0e141dbd07bc8d after-restore 6a0e141dbd07bc8d restored
+M05 ab-diff.test.mjs /^DIFFERENTIAL \(CI\)/ — threshold >= becomes >: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 6a0e141dbd07bc8d after-restore 6a0e141dbd07bc8d restored
+M06 ab-diff.test.mjs /^DIFFERENTIAL \(local runs\): open-to-final/ — flip labels swapped: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 6a0e141dbd07bc8d after-restore 6a0e141dbd07bc8d restored
+M07 ab-diff.test.mjs /^DIFFERENTIAL \(local runs\): final-to-open/ — flip labels swapped: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 6a0e141dbd07bc8d after-restore 6a0e141dbd07bc8d restored
+M08 ab-diff.test.mjs /^forward use/ — a wave literal in code: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 6a0e141dbd07bc8d after-restore 6a0e141dbd07bc8d restored
+M09 ab-arms.test.mjs /^self-test run:/ — read-out no longer pointed at --root's runs: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before c811792e48b860c8 after-restore c811792e48b860c8 restored
+M10 ab-arms.test.mjs /^self-test mL18:/ — STEP-RECORDS sentinel drifted: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before c811792e48b860c8 after-restore c811792e48b860c8 restored
+M11 ab-arms.test.mjs /^self-test mperarm:/ — STEP-RESTORE sentinel drifted: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before c811792e48b860c8 after-restore c811792e48b860c8 restored
+M12 ab-arms.test.mjs /^self-test dry:/ — dry run falls through to --run: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before c811792e48b860c8 after-restore c811792e48b860c8 restored
+M13 ab-arms.test.mjs /^self-test refuse:/ — child-first refusal removed: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before c811792e48b860c8 after-restore c811792e48b860c8 restored
+M14 ab-arms.test.mjs /^self-test fail:/ — NOT READ no longer sets exit 1 (and its 7-check): rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before c811792e48b860c8 after-restore c811792e48b860c8 restored
+M15 ab-arms.test.mjs /^self-test revert:/ — cumulative reverse only checked, never applied: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before c811792e48b860c8 after-restore c811792e48b860c8 restored
+M16 ab-arms.test.mjs /^self-test against:/ — + uncommitted refusal removed: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before c811792e48b860c8 after-restore c811792e48b860c8 restored
+M17 ab-arms.test.mjs /^self-test guard:/ — same-repository guard removed: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before c811792e48b860c8 after-restore c811792e48b860c8 restored
+M18 ab-arms.test.mjs /^self-test diff:/ — hash-block label differs from the frozen: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before c811792e48b860c8 after-restore c811792e48b860c8 restored
+M19 ab-arms.test.mjs /^CLI through/ — usage exits 1: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before c811792e48b860c8 after-restore c811792e48b860c8 restored
+M20 ab-arms.test.mjs /^forward use/ — a wave literal in code: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before c811792e48b860c8 after-restore c811792e48b860c8 restored
+
+# --- skeptic round, 2026-12-18: harness M00-M31 (M09 anchor updated for --only-runs-root; M21-M31 new), in place, TITAN_RUNS_ROOT=<CAMP>/tools/titan/runs ---
+M00 ab-diff.test.mjs /^rules:/ — sort without flips-first: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 7a86b9409d491889 after-restore 7a86b9409d491889 restored
+M01 ab-diff.test.mjs /^report:/ — absent-section lines dropped: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 7a86b9409d491889 after-restore 7a86b9409d491889 restored
+M02 ab-diff.test.mjs /^parseArgs:/ — --wave/--exp refusal removed: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 7a86b9409d491889 after-restore 7a86b9409d491889 restored
+M03 ab-diff.test.mjs /^CLI through/ — bare argv[1] main guard: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 7a86b9409d491889 after-restore 7a86b9409d491889 restored
+M04 ab-diff.test.mjs /^committed record:/ — refusal wording changed: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 7a86b9409d491889 after-restore 7a86b9409d491889 restored
+M05 ab-diff.test.mjs /^DIFFERENTIAL \(CI\)/ — threshold >= becomes >: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 7a86b9409d491889 after-restore 7a86b9409d491889 restored
+M06 ab-diff.test.mjs /^DIFFERENTIAL \(local runs\): open-to-final/ — flip labels swapped: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 7a86b9409d491889 after-restore 7a86b9409d491889 restored
+M07 ab-diff.test.mjs /^DIFFERENTIAL \(local runs\): final-to-open/ — flip labels swapped: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 7a86b9409d491889 after-restore 7a86b9409d491889 restored
+M08 ab-diff.test.mjs /^forward use/ — a wave literal in code: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 7a86b9409d491889 after-restore 7a86b9409d491889 restored
+M09 ab-arms.test.mjs /^self-test run:/ — read-out no longer pointed at --root's runs: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M10 ab-arms.test.mjs /^self-test mL18:/ — STEP-RECORDS sentinel drifted: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M11 ab-arms.test.mjs /^self-test mperarm:/ — STEP-RESTORE sentinel drifted: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M12 ab-arms.test.mjs /^self-test dry:/ — dry run falls through to --run: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M13 ab-arms.test.mjs /^self-test refuse:/ — child-first refusal removed: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M14 ab-arms.test.mjs /^self-test fail:/ — NOT READ no longer sets exit 1 (and its 7-check): rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M15 ab-arms.test.mjs /^self-test revert:/ — cumulative reverse only checked, never applied: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M16 ab-arms.test.mjs /^self-test against:/ — + uncommitted refusal removed: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M17 ab-arms.test.mjs /^self-test guard:/ — same-repository guard removed: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M18 ab-arms.test.mjs /^self-test diff:/ — hash-block label differs from the frozen: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M19 ab-arms.test.mjs /^CLI through/ — usage exits 1: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M20 ab-arms.test.mjs /^forward use/ — a wave literal in code: rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M21 ab-diff.test.mjs /^parseArgs:/ — --only-runs-root without --runs-root accepted: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 7a86b9409d491889 after-restore 7a86b9409d491889 restored
+M22 ab-diff.test.mjs /^inherited defects/ — split at the FIRST '|' (the frozen defect): rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 7a86b9409d491889 after-restore 7a86b9409d491889 restored
+M23 ab-diff.test.mjs /^inherited defects/ — a run with no section read out as 0 cells: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 7a86b9409d491889 after-restore 7a86b9409d491889 restored
+M24 ab-diff.test.mjs /^inherited defects/ — a corrupt manifest is a stack trace again: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 7a86b9409d491889 after-restore 7a86b9409d491889 restored
+M25 ab-diff.test.mjs /^forward use/ — --only-runs-root still falls back to $TITAN_RUNS_ROOT: rc=1 pass=0 fail=1 skipped=0 → RED; ab-diff.mjs sha256 before 7a86b9409d491889 after-restore 7a86b9409d491889 restored
+M26 ab-arms.test.mjs /^self-test fail:/ — the runner no longer restricts the read-out to --root (S1): rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M27 ab-arms.test.mjs /^self-test fail:/ — a 0-cell read-out verified (S4): rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M28 ab-arms.test.mjs /^self-test guard:/ — the pool not given to the hasher (S2): rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M29 ab-arms.test.mjs /^self-test guard:/ — no truncate on interrupt (S3): rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M30 ab-arms.test.mjs /^self-test guard:/ — the stale NOTE text (S2): rc=1 pass=0 fail=1 skipped=0 → RED; ab-arms.sh sha256 before f69e4ea54bd74429 after-restore f69e4ea54bd74429 restored
+M31 ab-arms.test.mjs /^self-test diff:/ — the code-paths fixture drifts (S5): rc=1 pass=0 fail=1 skipped=0 → RED; fixtures/ab/wave55.code-paths.txt sha256 before 62e8ca76bee4eb97 after-restore 62e8ca76bee4eb97 restored
+
+## verify round (2026-12-18, verify.md N1/N2) — mutants on MIRROR COPIES under mktemp -d (W never edited); harness = the block below
+# ab-diff.mjs mutants, each on a fresh copy of ab-diff.mjs + ab-diff.test.mjs + gate-common/gate-testkit/score-gate + fixtures/ab + the frozen wave52 copy + the refusal record; test run with env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT
+# V1 ownRoot '' dropped (own-tree runs/ consulted again — the reviewer's N1 mutant in the new shape)
+# V2 env {} -> env ($TITAN_RUNS_ROOT consulted again)
+# V3 the joined <runs-root>/<id> replaced by the bare id (cwd-relative lookup comes back)
+# V4 the bare-id refusal removed (N2: a path id under --only-runs-root)
+# V5 BARE_ID admits '/' and a leading '.'
+# V6 the pre-round lookup restored: resolveRun(id, { runsRoot, ownRoot: runsRoot, env: {} })
+control: # fail 0
+V1 RED (# fail 1)
+V2 RED (# fail 1)
+V3 RED (# fail 1)
+V4 RED (# fail 1)
+V5 RED (# fail 1)
+V6 RED (# fail 1)
+# ab-arms.sh mutant on a copy at <tmp>/tools/titan/ab-arms.sh, self-test section guard: the --against run-id check replaced by 'true || usage_exit'
+  G4c RED (rc=1: '!! NOT as required  G4c a path-valued --against …'; 24 of 25 as required); control on W's runner: rc=0, 25 / 25
+W digests (first 16 hex) ab-diff.mjs ab-arms.sh before: ee553620ecc881a3 4d9715eedc1bd2bc  after: ee553620ecc881a3 4d9715eedc1bd2bc 
+
+# round 3 (verify2 P1 + m4), 2026-12-18T16:37:29Z: mirror copies under mktemp -d, driver mutations.round3.sh.txt; W's ab-arms.sh / ab-arms.selftest.sh never edited by the driver
+CONTROL [refuse fail against guard] ab-arms.selftest [refuse fail against guard]: every check as required
+MP1 [refuse] RED — T5b3 a mistype,
+MP2 [refuse] RED — T5b3 a mistype,
+MP3 [refuse] RED — T5b4 an unread,
+MP4 [fail] RED — T6g git status,
+MP5 [fail] RED — T6h git status,
+MP6 [refuse fail] RED — T5b3 a mistype,T5b4 an unread,T6g git status,T6h git status,
+MP7 [against] RED — P6 the against,
+MP8 [against] RED — P6 the against,
+MP9 [refuse] RED — T5b3 a mistype,T5b4 an unread,
+MP10 [guard] RED — G3c AB_POLL_SE,G6c --live lif,G1-G7 the repo,G8b --run with,
+MP11 [fail] RED — T6g git status,T6h git status,
+W before: ce1b2c14d40d53c8 a29f7ec4f0dcd751 
+W after:  ce1b2c14d40d53c8 a29f7ec4f0dcd751 
+
+## ROUND 4 (2026-12-20; driver mutations.round4.py.txt; each mutant a mirror copy under mktemp -d, run by the W self-test sections named)
+MR1 RED rc=2 [reviewer WS-S1 route C: $0 instead of BASH_SOURCE] :: !! NOT as required  G13d the bare name found through PATH from another dir: exit 2, refuse | !! NOT as required  G13e a symlink named ab-arms.sh found through PATH from /: exit 2, ref | ab-arms.selftest [guard]: 2 check(s) NOT as required
+MR2 RED rc=1 [reviewer route B: CDPATH no longer unset] :: !! NOT as required  G13c an exported CDPATH=. and a relative runner path: exit 2, refused  | ab-arms.selftest [guard]: 1 check(s) NOT as required
+MR3 RED rc=1 [reviewer route A: GIT_CEILING_DIRECTORIES no longer cleared] :: !! NOT as required  G13a GIT_CEILING_DIRECTORIES=<holder>: exit 2, 'shares its git reposit | ab-arms.selftest [guard]: 1 check(s) NOT as required
+MR4 RED rc=6 [reviewer route D: empty HERE no longer refused] :: !! NOT as required  G13g the runner read from stdin: exit 0, refused 'cannot locate this s | !! NOT as required  G13h the runner as bash -c text: exit 2, refused the same as stdin | !! NOT as required  G13i after G13a-h: rg untouched, both pool markers still there | !! NOT as required  G1-G7 the repo is untouched by every refusal
+MR5 RED rc=4 [own: fail-open again (repo_shaped never sees a repo)] :: !! NOT as required  G14a the runner inside a repository whose HEAD is garbage: exit 0, 'ca | !! NOT as required  G1-G7 the repo is untouched by every refusal | !! NOT as required  G8b --run with no reader flags: exit 2, the hasher and read-out BESIDE | !! NOT as required  G8d (m8) with no --code-paths, the hasher was given the default pathsp
+MR6 RED rc=15 [own: everything looks like a repo (a runner outside any repo refused)] :: !! NOT as required  G2 AB_ROOT is accepted as --root: the dry run passes (exit 2) | !! NOT as required  G3c AB_POLL_SEC=0.5 with --run: exit 2 'want whole seconds' before any | !! NOT as required  G14b --root a repository whose HEAD is garbage: exit 2, 'cannot tell w | !! NOT as required  G7 --run with no pool named: exit 2 'needs the device pool named expli
+MR7 RED rc=1 [own: GIT_DIR no longer cleared] :: !! NOT as required  G13f GIT_DIR=<another store>: exit 2, refused naming rg's OWN store (g | ab-arms.selftest [guard]: 1 check(s) NOT as required
+MR8 RED rc=2 [m8: the hasher no longer gets --code-paths] :: !! NOT as required  G8d (m8) with no --code-paths, the hasher was given the default pathsp | !! NOT as required  G11c (m8) the --code-paths file named to the runner is the one the has | ab-arms.selftest [guard]: 2 check(s) NOT as required
+MR9 RED rc=1 [own m8: the hasher gets the default file, not the one named] :: !! NOT as required  G11c (m8) the --code-paths file named to the runner is the one the has | ab-arms.selftest [guard]: 1 check(s) NOT as required
+MR10 RED rc=1 [verify3 S1: the runner's git reads no longer pinned to C] :: !! NOT as required  T5b3b … under LC_ALL=fr_FR.UTF-8: exit 2, the folded git line is still | ab-arms.selftest [refuse]: 1 check(s) NOT as required
+MR11 RED rc=13 [own: the store comparison never matches] :: !! NOT as required  G6 --root in the repository holding the runner: exit 2 before anything | !! NOT as required  G6b a subdirectory of that repository is the same repository: exit 2 | !! NOT as required  G6c --live lifts that guard (dry run, exit 2) | !! NOT as required  G13a GIT_CEILING_DIRECTORIES=<holder>: exit 2, 'shares its git reposit
+MR12 GREEN rc=2 [own: the self-test no longer exports LC_ALL=C (expected GREEN: no check reads git text the runner does not pin)] :: 
+W digests before == after: True ('5ee22e959f9792d785fdd4a0a3152712f77e5ad858bd2b1ac4b06732f99ecf2e', '87a56e722624e562d261fec020d2d706bb41542fc358d48c4e07134d57a560c5')
+
+## CLOSING STEP (2026-12-20) — driver mutations.closing.sh.txt, mirror copies under mktemp -d (paths redacted; truncated multibyte characters dropped)
+== C0 control (closing code) [against fail guard] selftest exit 0: 65 as required, 0 NOT
+== X10 common_dir reads --git-dir (verify4 N1) [guard] selftest exit 2: 38 as required, 3 NOT
+     !! NOT as required  G6d --root a linked worktree of that repository on branch side: exit 0, 'shares its git repository (<rg's own store>)', the worktree, the shared refs and the pool untouched
+     !! NOT as required  G13i after G13a-h: rg untouched, both pool markers still there
+   ab-arms.selftest [guard]: 2 check(s) NOT as required
+        |   against: wave97-final has not run yet (no run dir, no block) — its tree is checked once it has
+        | ab-arms (run) — wave97 · root <tmp…> · branch side · BASE 82cc568
+        |   revert check: arm drop-U — the reverse of 09a52af applies to the tree at 82cc568 (git apply -R --check)
+        |   revert check: arm drop-V — the reverse of 4a38062 applies to the tree at 82cc568 (git apply -R --check)
+        |   NOTE: the pool <tmp…> is honoured by this runner and passed to the h
+        |   arm drop-U: git checkout -B wave97-ab-drop-U 82cc568; git revert --no-edit 09a52af; rm -f <tmp…>
+== MC1 the read-out echo back to | head -24 [fail] selftest exit 1: 10 as required, 2 NOT
+     !! NOT as required  T6i SIGPIPE ignored, a 20000-line read-out: exit 0 (want 0), stderr empty (2 line: 'grep: stdout: Broken pipe
+   ab-arms.selftest [fail]: 1 check(s) NOT as required
+        | r15.out of the latest runner call (6119 bytes):
+        |   against: wave97-final has not run yet (no run dir, no block) — its tree is checked once it has
+        | ab-arms (run) — wave97 · root <tmp…> · branch main · BASE d71e6b5 
+        |   revert check: arm drop-U — the reverse of c0e7d70 applies to the tree at d71e6b5 (git apply -R --check)
+        |   revert check: arm drop-V — the reverse of 201205a applies to the tree at d71e6b5 (git apply -R --check)
+        |   NOTE: the pool <tmp…> is honoured by this runner and passed to the 
+== MC2 the MISSING read back to grep | grep -q [against] selftest exit 1: 13 as required, 2 NOT
+     !! NOT as required  AB5 a 20000-line corpus-launch block whose first ios line reads =MISSING: refused — 'reads ios MISSING; for a platform an arm reads' present (exit 0)
+   ab-arms.selftest [against]: 1 check(s) NOT as required
+        | ra.out of the latest runner call (1736 bytes):
+        |   against: wave97-ab5's corpus launch ran tree 49d503c and installed it (MATCH) — no code difference to HEAD (pathspec: <tmp…>
+        | ab-arms (dry) — wave97 · root <tmp…> · branch main · BASE 1ff93d0 ·
+        |   revert check: arm drop-X — the reverse of ce2afe5 applies to the tree at 1ff93d0 (git apply -R --check)
+        |   NOTE: the pool <tmp…> is honoured by this runner and passed to the h
+        |   arm drop-X: git checkout -B wave97-ab-drop-X 1ff93d0; git revert --no-edit ce2afe5; rm -f <tmp…>
+== MC3 git_failed back to | head -1 (equivalent on every input the tests reach) [refuse fail against] selftest exit 0: 47 as required, 0 NOT
+== MC4 the self-test packs rx before the rm (the measured root cause, made deterministic) [against] selftest exit 2: 12 as required, 3 NOT
+     !! NOT as required  P6a precondition: the tree object 117432bbe0a01a1549c2be051335b34b060d5d32 was a loose file (no), is deleted, no pack can hold it (1 packs), git cat-file -e fails
+     !! NOT as required  P6 the against tree cannot be read: exit 2 (want 2), 0 stderr line ('…'), no 'differs' refusal
+   ab-arms.selftest [against]: 2 check(s) NOT as required
+        | rx.out of the latest runner call (2603 bytes):
+        | ab-arms (dry) — wave97 · root <tmp…> · branch main · BASE a9acb9d ·
+        |   revert check: arm drop-U — the reverse of f86639d applies to the tree at a9acb9d (git apply -R --check)
+        |   revert check: arm drop-V — the reverse of cd10a5c applies to the tree at a9acb9d (git apply -R --check)
+        |   NOTE: the pool <tmp…> is honoured by this runner and passed to the h
+        |   arm drop-U: git checkout -B wave97-ab-drop-U a9acb9d; git revert --no-edit f86639d; rm -f <tmp…>
+== MC5 the loose-object path computed wrongly [against] selftest exit 2: 12 as required, 3 NOT
+     !! NOT as required  P6a precondition: the tree object 117432bbe0a01a1549c2be051335b34b060d5d32 was a loose file (no), is deleted, no pack can hold it (0 packs), git cat-file -e fails
+     !! NOT as required  P6 the against tree cannot be read: exit 2 (want 2), 0 stderr line ('…'), no 'differs' refusal
+   ab-arms.selftest [against]: 2 check(s) NOT as required
+        | rx.out of the latest runner call (2603 bytes):
+        | ab-arms (dry) — wave97 · root <tmp…> · branch main · BASE 95cf2e1 ·
+        |   revert check: arm drop-U — the reverse of 8366a44 applies to the tree at 95cf2e1 (git apply -R --check)
+        |   revert check: arm drop-V — the reverse of ef56723 applies to the tree at 95cf2e1 (git apply -R --check)
+        |   NOTE: the pool <tmp…> is honoured by this runner and passed to the h
+        |   arm drop-U: git checkout -B wave97-ab-drop-U 95cf2e1; git revert --no-edit 8366a44; rm -f <tmp…>
+== MC6 PRE-closing self-test + the forced repack (contract-audit S1 symptom) [against] selftest exit 1: 11 as required, 2 NOT
+     !! NOT as required  P6 the against tree cannot be read: exit 2 (want 2), 0 stderr line ('…'), no 'differs' refusal
+   ab-arms.selftest [against]: 1 check(s) NOT as required
+W digests before == after:
+   49c6258ea70d447c7a8dbe6d8e700f62663d7a5b7817b2ececab74f916aff0d4  ab-arms.sh
+   b5b44db3595b48d38dd5409ead53f5364184b555c036fdce48a2cdf2d0629947  ab-arms.selftest.sh
+   51a8a7d9b56e57c2ebb4e36bc149d88186be5e2684c1673bba0f60ae7ffe92e5  ab-arms.test.mjs

@@ -1,0 +1,51 @@
+# Round-3 mutation runner (readout lane): mirror copy, one mutant at a time, CI shape, restore + verify.
+import subprocess, shutil, os, hashlib, sys, tempfile
+W='/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit'
+M=tempfile.mkdtemp(prefix='readout-r3-mut-')
+os.makedirs(f'{M}/tools/titan/results')
+subprocess.run(['rsync','-a','--exclude','results','--exclude','runs',f'{W}/tools/titan/',f'{M}/tools/titan/'],check=True)
+subprocess.run(f"cd {W} && GIT_OPTIONAL_LOCKS=0 git archive HEAD tools/titan/results/wave55-gate tools/titan/results/wave55-plan tools/titan/results/wave52-gate tools/titan/results/wave52-plan tools/titan/results/wave54-plan | tar -x -C {M}",shell=True,check=True)
+shutil.copy(f'{W}/package.json',M); os.symlink(f'{W}/node_modules',f'{M}/node_modules')
+env={k:v for k,v in os.environ.items() if k not in ('TITAN_RUNS_ROOT','TITAN_TREE_ROOT')}; env['TITAN_PYTHON']='/nonexistent'
+sha=lambda f: hashlib.sha256(open(f,'rb').read()).hexdigest()
+L='readout-lib.mjs'; C='readout.mjs'
+MUT=[
+ ('R1','open step pushes the raw exit',C,"    rcs.push(c);","    rcs.push(rc);",'round 3 N1'),
+ ('R2','open verdict line never UNFINISHED',L,"return w === 2 ? `OPENING","return false ? `OPENING",'round 3 N1|skeptic S3'),
+ ('R3','score steps: exit 1 is a verdict',L,"scoreOfRecord: [0], scoreReadout: [0], scoreOpen: [0], scoreOpenMovers0: [0],","scoreOfRecord: [0], scoreReadout: [0], scoreOpen: [0, 1], scoreOpenMovers0: [0, 1],",'finalVerdict and worstExit|round 3 N1'),
+ ('R4','a refusing census not counted',C,"  if (!census.ok) unjudged.push('census');\n","",'non-gating steps|skeptic S2: a census'),
+ ('R5','probe-readout refusal not counted',C,"say(`rc=${note('probe-readout', 'probeReadout', runTool(T('probeReadout').cmd, err).rc)}`);","say(`rc=${runTool(T('probeReadout').cmd, err).rc}`);",'round 3 N1'),
+ ('R6','probe→final refusal not counted',C,"say(`rc=${note('probe → final', 'probeToFinal', runTool(ab.cmd, err).rc)}`);","say(`rc=${runTool(ab.cmd, err).rc}`);",'round 3 N1'),
+ ('R7','sheet refusal not counted',C,"      note(s.id, 'sheets', r.rc);\n","",'round 3 N1'),
+ ('R8','prediction lookup refusal not counted',C,"const rc = note('prediction cells', 'predictionCells', runTool(pc.cmd, err).rc);","const rc = runTool(pc.cmd, err).rc;",'skeptic S6 S12 S13'),
+ ('R9','finalVerdict ignores the unjudged list',L,"const holds = r6 === 0 && adj === 0 && ctl === 0 && unjudged.length === 0;","const holds = r6 === 0 && adj === 0 && ctl === 0;",'finalVerdict and worstExit|non-gating steps'),
+ ('R10','existing ancestor not real-pathed',C,"    if (fs.existsSync(up)) return fs.realpathSync(up);","    if (fs.existsSync(up)) return up;",'round 3 N2'),
+ ('R11','dangling symlink check off',C,"    if (link) throw new UsageError","    if (false) throw new UsageError",'round 3 N2'),
+ ('R12','run dirs without the probe run',C,"const runDirs = [preDir, curDir, vals.probeDir]","const runDirs = [preDir, curDir]",'round 3 N2'),
+ ('R13','run dirs without the previous / base run',C,"const runDirs = [preDir, curDir, vals.probeDir]","const runDirs = [curDir, vals.probeDir]",'round 3 N2'),
+ ('R14','inputs without the data file',C,"const inputs = [dataFile, ...given,","const inputs = [...given,",'round 3 N2'),
+ ('R15','inputs without the plan',C,"exp ? planPath({ exp: flags['--exp'], wave: flags['--wave'] }) : null]\n    .filter","null]\n    .filter",'round 3 N2'),
+ ('R16','watchlist R_OK check deleted',C,"    try { fs.accessSync(vals.watch, fs.constants.R_OK); } catch { ok = false; }\n","",'round 3 N2'),
+ ('R17','control summary grep without REFUSED',L,"control: { re: /withdrawn|LEAK|^total|^wire|CONTROL|REFUSED/","control: { re: /withdrawn|LEAK|^total|^wire|CONTROL/",'skeptic \\(unit\\)'),
+ ('R18','band record under --out even with --score',C,"score5: flags['--score'] ? `${path.dirname(flags['--score'])}/score-final.movers0005.json` : `${G}/score-final.movers0005.json`,","score5: `${G}/score-final.movers0005.json`,",'round 3 N3'),
+ ('R19','the given band record is not an input',C,"ctx.scoreGiven ? vals.score5 : null];","null];",'round 3 N3'),
+ ('R20','alias pre keeps the alias dir',C,"    preDir = baseDir;","    // preDir = baseDir;",'round 3 N3'),
+ ('R21','tool isFile check off',C,"fs.statSync(path.join(REPO_ROOT, s.cmd.tool)).isFile() ? runnerProblem","true ? runnerProblem",'round 3 N2'),
+ ('R22','runnerProblem accepts any extension',L,"return (RUNNER_EXT[run] || []).includes(ext) ? null","return true ? null",'finalVerdict and worstExit|round 3 N2'),
+ ('R23','census TITAN_DEBUG stack not printed',C,"    if (process.env.TITAN_DEBUG) err((e && e.stack) || String(e));","",'skeptic S2: a census'),
+ ('R24','open watchlist step counted with the score rule',C,"step('watchlist-check', 'watchlist',","step('watchlist-check', 'scoreOpen',",'skeptic S3'),
+ ('R25','open step line hides the counted note',C,"${c !== rc ? ' (did not finish: counted as 2)' : ''}","",'round 3 N1'),
+]
+only=sys.argv[1:]
+for mid,desc,f,a,b,pat in MUT:
+    if only and mid not in only: continue
+    src=f'{W}/tools/titan/{f}'; dst=f'{M}/tools/titan/{f}'
+    s=open(dst).read(); n=s.count(a)
+    if n!=1: print(f'{mid} ANCHOR COUNT {n} — skipped'); continue
+    open(dst,'w').write(s.replace(a,b))
+    r=subprocess.run(['node','--test','--test-name-pattern',pat,'tools/titan/readout.test.mjs'],cwd=M,env=env,capture_output=True,text=True)
+    lines=[l for l in r.stdout.split('\n') if l.startswith('# pass') or l.startswith('# fail')]
+    failed=[l for l in r.stdout.split('\n') if l.startswith('not ok')]
+    shutil.copy(src,dst); restored=sha(src)==sha(dst)
+    print(f"{mid} {desc} → {' / '.join(lines)} {'FAILED' if failed else 'SURVIVED'} [{'; '.join(x[7:90] for x in failed)}] restored={restored}",flush=True)
+print('mirror',M)

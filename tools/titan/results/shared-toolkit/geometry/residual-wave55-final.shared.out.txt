@@ -1,0 +1,35 @@
+css-anchor-position/anchor-position-multicol-nested-001.html android           OK       residual 0 / 0 / 0 vs wave55-open
+css-counter-styles/cjk-decimal/css3-counter-styles-005.html android            OK       residual 0 / 0 / 0 vs wave55-open
+css-counter-styles/cjk-decimal/css3-counter-styles-005.html ios                OK       residual 0 / 0 / 0 vs wave55-open
+css-counter-styles/counter-suffix.html android                                 OK       residual 0 / 0 / 0 vs wave55-open
+css-counter-styles/counter-suffix.html ios                                     OK       residual 0 / 0 / 0 vs wave55-open
+css-flexbox/abspos/abspos-autopos-htb-ltr.html android                         OK       residual 0 / 0 / 0 vs wave55-open
+css-flexbox/abspos/abspos-autopos-vlr-ltr.html android                         OK       residual 0 / 0 / 0 vs wave55-open
+css-flexbox/abspos/abspos-autopos-vrl-ltr.html android                         OK       residual 0 / 0 / 0 vs wave55-open
+css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-001.html android      FAIL     residual: 0 px differ from wave55-open OUTSIDE the declared change zone, 0 vacated px not background, 32 non-class px inside it (each must be 0: paint the key's reads never see)
+css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-002.html android      FAIL     residual: 0 px differ from wave55-open OUTSIDE the declared change zone, 0 vacated px not background, 30 non-class px inside it (each must be 0: paint the key's reads never see)
+css-grid/abspos/grid-abspos-staticpos-align-self-001.html android              OK       residual 0 / 0 / 0 vs wave55-open
+css-grid/abspos/grid-abspos-staticpos-align-self-rtl-001.html android          OK       residual 0 / 0 / 0 vs wave55-open
+css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html android       OK       residual 0 / 0 / 0 vs wave55-open
+css-grid/abspos/grid-abspos-staticpos-justify-self-001.html android            OK       residual 0 / 0 / 0 vs wave55-open
+css-text-decor/text-decoration-inset-005.html android                          OK       residual 0 / 0 / 0 vs wave55-open
+css-text-decor/text-decoration-inset-005.html ios                              OK       residual 0 / 0 / 0 vs wave55-open
+css-text-decor/text-decoration-inset-006.html android                          OK       residual 0 / 0 / 0 vs wave55-open
+css-text-decor/text-decoration-inset-006.html ios                              OK       residual 0 / 0 / 0 vs wave55-open
+css-text-decor/text-decoration-inset-011.html android                          OK       residual 0 / 0 / 0 vs wave55-open
+css-text-decor/text-decoration-inset-011.html ios                              OK       residual 0 / 0 / 0 vs wave55-open
+css-text-decor/text-decoration-inset-014.html android                          OK       residual 0 / 0 / 0 vs wave55-open
+css-text-decor/text-decoration-inset-014.html ios                              OK       residual 0 / 0 / 0 vs wave55-open
+css-text/bidi/bidi-tab-001.html android                                        OK       residual 0 / 0 / 0 vs wave55-open
+css-text/hyphens/hyphenate-character-001.html ios                              OK       residual 0 / 0 / 0 vs wave55-open
+css-text/hyphens/hyphenate-character-003.html ios                              OK       residual 0 / 0 / 0 vs wave55-open
+css-text/hyphens/hyphenate-character-004.html ios                              OK       residual 0 / 0 / 0 vs wave55-open
+css-writing-modes/dynamic-offset-rtl-001.html android                          OK       residual 0 / 0 / 0 vs wave55-open
+css-writing-modes/dynamic-offset-rtl-002.html android                          OK       residual 0 / 0 / 0 vs wave55-open
+css-writing-modes/dynamic-offset-vrl-rtl-001.html android                      OK       residual 0 / 0 / 0 vs wave55-open
+filter-effects/backdrop-filter-clip-rect.html android                          OK       residual 0 / 0 / 0 vs wave55-open
+filter-effects/backdrop-filter-nested-border-radius-clip-2.html android        OK       residual 0 / 0 / 0 vs wave55-open
+filter-effects/backdrop-filter-nested-border-radius-clip-3.html android        OK       residual 0 / 0 / 0 vs wave55-open
+filter-effects/backdrop-filter-nested-border-radius-clip-4.html android        OK       residual 0 / 0 / 0 vs wave55-open
+filter-effects/backdrop-filter-nested-border-radius-clip.html android          OK       residual 0 / 0 / 0 vs wave55-open
+selectors/dir-style-02a.html android                                           OK       residual 0 / 0 / 0 vs wave55-open

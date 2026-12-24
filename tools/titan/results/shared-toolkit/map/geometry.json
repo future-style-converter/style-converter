@@ -1,0 +1,304 @@
+{
+ "key": "geometry",
+ "family": "geometry (geometry_common.py library + geometry-gate.py runner + residual-read.py + per-lane <lane>.geometry.py probes)",
+ "purposePlain": "At the end of a wave, each lane writes a small Python \"geometry probe\". It opens the frozen browser reference PNG and the web, iOS and Android captures of a few WPT tests, measures where things actually are (ink bands, colour runs, bounding boxes, green masks) and prints one line per (test, platform) ending in an exact verdict string such as \"→ GEOMETRY OK\" or \"→ GEOMETRY WRONG (why)\". geometry-gate.py is the runner. It reads the probes and their expected strings from the wave's expectations.json, runs every probe for a run/base pair, and gives each expected key PASS / FAIL / UNMEASURED / NOT PROBED. It sorts keys into gating, control, report and withdrawn, names the unit a failing gating key reverts, and writes a JSON record that adjudicate.mjs reads. Since wave 55 it also applies a pixel-exact \"residual\" read (residual-read.py) to every gating key and every tally key.",
+ "versions": [
+  {
+   "path": "tools/titan/results/wave53-plan/geometry_common.py",
+   "lines": 89,
+   "tracked": true,
+   "changeFromPrevious": "Origin (2026-10-08, 7cce3b22). The shared PIL helpers: ROOT, REFS (hard-coded ref sha + variant), DIRS (platform capture folders), paths(run, section, test), load, dark, orange, bands, bbox, near. It never changed after this. Every wave-54/55 probe still imports it through sys.path.insert(.., '..', 'wave53-plan')."
+  },
+  {
+   "path": "tools/titan/results/wave53-plan/{canvas-root,display-table-body,float-avoid,lists-bakes,soft-hyphen}.geometry.py",
+   "lines": 420,
+   "tracked": true,
+   "changeFromPrevious": "Wave-53 probes (66-102 lines each). There was no runner: they were run by hand and matched against expectations by eye. display-table-body re-declares its own REF (line 20) instead of using geometry_common."
+  },
+  {
+   "path": "tools/titan/results/wave54-plan/geometry-gate.py",
+   "lines": 154,
+   "tracked": true,
+   "changeFromPrevious": "First runner. It reads lanes.*.geometryProbes from expectations.json, substitutes <run>/<base>, and runs each cmd under nice -n 19 with cwd=ROOT. Verdicts are PASS/FAIL/UNMEASURED; classes are gating/withdrawn/control/report. The STALE guard checks probeDecisions.reverted. Exit codes: 0, 1 (gating FAIL or probe self-check), 2 (STALE), 3 (gating UNMEASURED). It has --lanes, --json, --exp and --self-test. Default base is 'wave54-open'. The script token is cmd.split()[1]."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/geometry-gate.py",
+   "lines": 242,
+   "tracked": true,
+   "changeFromPrevious": "From diff -u against wave54: (1) --sections with keyCells: an out-of-scope key prints NOT PROBED, and a probe with no key in scope is not run. (2) The script token is the first *.py token, and a cmd that does not start with expectations.interpreter is refused (exit 2). (3) Default base is 'wave55-open'. (4) An empty or unknown scope is refused (exit 2), and so is 0 keys. (5) A flag without its value, an empty --lanes/--sections entry, --base == run (except with --self-test), and a base with no sections/ dir are all usage errors (exit 2). (6) The residual read: it imports residual-read.py from beside itself by spec_from_file_location. A residual turns PASS into FAIL or UNMEASURED, and a gating or tally key whose cell has no residual SPEC is refused (exit 2). JSON rows gain cell, section and residual; the top level gains sections and notProbed. The class and exit semantics are unchanged."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/residual-read.py",
+   "lines": 361,
+   "tracked": true,
+   "changeFromPrevious": "New in wave 55, round 6. Generic numpy engine: zone() handles mask / bands / rect, plus grow, row_bands (a numpy re-implementation of geometry_common.bands), _box_aa, _segment, _persistent, _components, read_arrays and read(). It is mixed with wave-55 data: PRED/PALETTE colour classes (lines 61-80), the SPECS per-cell declarations for wave-55 cells (lines 83-133), and the WINDOWS_ALSO/WINDOWS literal (lines 137-149). That literal is rewritten in place by wave55-plan/fix-r6.zones.py --write (fix-r6.zones.py:135). It has its own capture_path() (line 46) that duplicates geometry_common.paths with a different signature."
+  },
+  {
+   "path": "tools/titan/results/wave54-plan/*.geometry.py (12 probes)",
+   "lines": 1240,
+   "tracked": true,
+   "changeFromPrevious": "46-138 lines each. Nine of the 12 import geometry_common. hyphenate-character.geometry.py:26-28 and label-chrome-all-reset.geometry.py:24 re-declare ROOT/REFS themselves. Default run is 'wave53-final'."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/*.geometry.py (9 probes)",
+   "lines": 2853,
+   "tracked": true,
+   "changeFromPrevious": "121-618 lines each. Two are wave-55 copies of wave-54 probes: compose-wpt-content-box-cb adds the green-mask XOR, core and fail-ink ±2 reasons, and flex-zero-gap-rules adds the RGAPS row reads. Both copies are kept so the wave-54 bytes stay as the record. cbb-android duplicates the grow/core/xor_px/green-mask helpers from compose-wpt-content-box-cb word for word. android-paint-order (lines 61-79) and hyphen-ios-linebox (line 41) re-declare REFS/DIRS/path/arr. counter-suffix-rows, positioned-parent-slot and ua-heading-margin are 479-618 lines, about 20% comments, and each carries its own profile/xcorr/blob/twin helpers."
+  }
+ ],
+ "canonicalSource": "Runner: start from tools/titan/results/wave55-plan/geometry-gate.py. It is a strict superset of the wave-54 runner (diff -u shows only additions plus the default base), every refusal from plan-skeptic rounds 1/2/5 is in it, and its JSON schema is the one wave55-gate/adjudicate.mjs consumes. Residual engine: wave55-plan/residual-read.py lines 155-346 (engine only). Lines 61-149 (PRED/PALETTE/SPECS/WINDOWS) become per-wave data. Library: geometry_common.py is the seed (paths/load/bands/bbox/near). It should take in the helpers that were later re-implemented across probes: numpy loading (android-paint-order arr, residual rgb), grow/core/xor_px (cbb-android:66-107 = wave55 compose-wpt-content-box-cb:57-95), runs_on/same_runs (flex-zero-gap-rules, cbb-android:50-111), profile/xcorr/corr0 (positioned-parent-slot:113-142), row_bands/components (residual-read:164-276), and the colour-class predicates (residual-read PRED, which lists which probe owns each class).",
+ "cli": "/opt/homebrew/bin/python3.12 -B tools/titan/results/wave55-plan/geometry-gate.py <run> [--base wave55-open] [--lanes L1,L4] [--sections a,b] [--json out.json] [--exp expectations.json] [--self-test]\n- <run>: one positional argument, resolved as tools/titan/runs/<run>/sections. Fake runs are passed as relative paths such as ../results/<fake> (flex-zero-gap-rules header). --base defaults to wave55-open (line 67). --exp defaults to expectations.json beside the script (line 71).\n- Each probe cmd from the exp has '<run>' and '<base>' replaced and runs as ['nice','-n','19'] + cmd.split() with cwd=ROOT (line 168). stdout lines are whitespace-normalised. find_line matches the key's tokens within the first 3 token offsets. PASS = the line ends in norm(expect[key]) and contains contains[key]. A hit containing 'MISSING' gives UNMEASURED.\n- Exit codes: 0 = every in-scope gating key PASS. 1 = a gating FAIL, or a probe exited non-zero (the probe's own ref self-check). 2 = usage error, empty/unknown scope, 0 keys, STALE exp (a gating key needs a reverted unit), a cmd off exp.interpreter, a key without keyCells, a gating/tally key without a residual SPEC, base == run without --self-test, or a base with no sections/. 3 = no gating FAIL but a gating key is UNMEASURED. --self-test: exit 0 only if every gating key FAILs, every control PASSes and every report key FAILs.\n- stdout: one row per key ('!!' gating FAIL, '!c' control FAIL, ' ?' unmeasured, ' -' other FAIL), then the summary lines 'geometry-gate <run> (base <base>…): N keys — …', 'by class', 'residual (round 6)', 'revert rule 4 names:', CONTROL FAILS and UNMEASURED GATING KEYS.\n- No environment variables. The interpreter must have PIL and numpy. Run it with -B (or PYTHONDONTWRITEBYTECODE=1), or the probes write __pycache__ beside wave53-plan/geometry_common.py (plan-build.py:116 comment).\n- Wave-54 runner: python3 tools/titan/results/wave54-plan/geometry-gate.py <run> [--base wave54-open] [--lanes] [--json] [--exp] [--self-test]. Exit codes 0/1/2/3 as above without the scope/interpreter/residual refusals. Malformed flags raise IndexError, which exits 1.\n- residual-read.py standalone: <run> --base <base> [cell …]. Exit 1 if any cell is not OK. Read-only.\n- Probes: '<probe>.geometry.py [run] [base | --base b] [--png label=file …] [--twin-run r | --ink-run r | --face-run r] [--fakes | --replays]'. Exit 1 when the probe's own ref row is not OK. WARNING: android-paint-order.geometry.py --fakes WRITES PNGs into wave55-plan/android-paint-order-fakes/ (lines 289-360). The main modes write nothing (verified by grep for save/open-w/makedirs).",
+ "inputs": [
+  {
+   "what": "Expectations (lanes.*.geometryProbes[]: cmd, expect, gating, withdrawn, report, contains, requires, keyCells; interpreter; probeDecisions.reverted; pictureCorrectTally), generated by plan-build.py",
+   "pathPattern": "tools/titan/results/wave<NN>-plan/expectations.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "Composed captures per run/section/platform",
+   "pathPattern": "tools/titan/runs/<run>/sections/<section>/{screenshots,ios-screenshots,android-screenshots}/wpt__<section>__<test with / -> __>.png",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "Frozen browser reference PNGs",
+   "pathPattern": "tools/wpt/refs/9b5435e55e0b54a6cd09c1c563861eb3c999cef1/white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin/<section>/<test __>.png (gitignored, .gitignore:80; present locally)",
+   "tracked": false,
+   "waveSpecific": false
+  },
+  {
+   "what": "Residual per-cell declarations + recorded AA windows + WINDOWS_ALSO device-picture sources",
+   "pathPattern": "tools/titan/results/wave55-plan/residual-read.py lines 83-149 (WINDOWS block rewritten by fix-r6.zones.py --write)",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "Hard-coded secondary runs read by probes and the residual (decided device pictures, pre-fix pictures)",
+   "pathPattern": "tools/titan/runs/{wave54-final, wave55-pre}/… (wave55-pre is NOT present locally)",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "Probe-local replay/fake PNGs (only in --replay/--png/--replays modes)",
+   "pathPattern": "tools/titan/results/wave55-plan/<lane>-replay/*.png, plan-skeptic-round-*.fakes/",
+   "tracked": true,
+   "waveSpecific": true
+  }
+ ],
+ "outputs": [
+  "stdout read-out (redirected by the closing scripts to tools/titan/results/wave<NN>-gate/geometry-final.out.txt)",
+  "--json record: {run, base, sections, rows[{lane, script, key, cell, section, verdict, class, gatingUnit, withdrawn, expected, contains, line, residual}], gatingFail, selfCheckFail, gatingUnmeasured, notProbed}. The schema is an interface: wave5{4,5}-gate/adjudicate.mjs reads run/base (GEOMETRY PAIR check, wave55 adjudicate.mjs:98-99) and rows[].script/key/verdict (line 197), and final55-analysis.sh recomputes R6 from gatingFail/selfCheckFail/gatingUnmeasured when GEO is given (line 34)",
+  "exit code = R6 of the wave's revert rules"
+ ],
+ "hardcodedWaveSpecifics": [
+  {
+   "location": "wave53-plan/geometry_common.py:13 (also every probe, residual-read.py:41, geometry-gate.py:50)",
+   "what": "ROOT computed as 4 directories above the script. This only works while the file sits in tools/titan/results/<wave>/",
+   "proposedParameter": "Library resolves the repo root by walking up to the .git or tools/titan marker, overridable with --repo-root / GEOM_ROOT"
+  },
+  {
+   "location": "geometry_common.py:15-16; display-table-body.geometry.py:20; hyphenate-character.geometry.py:27; android-paint-order.geometry.py:62; hyphen-ios-linebox.geometry.py:41; probes-teeth.py:38",
+   "what": "Ref corpus sha 9b5435e5… and variant 'white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin', copied into 6+ probes",
+   "proposedParameter": "--refs-root, default read from one per-wave data key (expectations.json 'refs') or tools/titan/WPT_REF plus a variant name"
+  },
+  {
+   "location": "geometry_common.py:18,29; residual-read.py:42,46-51; android-paint-order.geometry.py:64-73; positioned-parent-slot.geometry.py:91-104; counter-suffix-rows.geometry.py:105",
+   "what": "Section-runner capture layout (DIRS, wpt__<sec>__<flat>.png) re-implemented 5 times. residual's version also strips .html",
+   "proposedParameter": "A single Captures(runs_root, refs_root).path(run, section, test, platform) in the library"
+  },
+  {
+   "location": "wave55-plan/geometry-gate.py:67,52,79-80 (wave54: line 'wave54-open')",
+   "what": "Default --base = the wave's opening run, and refusal text that names wave55-open",
+   "proposedParameter": "--base required (no default), or default from expectations.json geometryGate.base"
+  },
+  {
+   "location": "wave55-plan/geometry-gate.py:71",
+   "what": "Default --exp = expectations.json beside the script",
+   "proposedParameter": "--exp required (or --wave NN resolving tools/titan/results/wave<NN>-plan/expectations.json)"
+  },
+  {
+   "location": "wave55-plan/geometry-gate.py:82,89",
+   "what": "Runs root fixed at tools/titan/runs/",
+   "proposedParameter": "--runs-root (default tools/titan/runs); also accept an absolute run directory"
+  },
+  {
+   "location": "wave55-plan/geometry-gate.py:100",
+   "what": "residual-read.py loaded from beside the gate by file path",
+   "proposedParameter": "--residual <specs file>, default from expectations.json (e.g. geometryGate.residualSpecs); the engine itself lives in the shared lib"
+  },
+  {
+   "location": "wave55-plan/residual-read.py:61-80,78-80,83-133,137-149",
+   "what": "PRED colour classes, PALETTE, SPECS for wave-55 cells, WINDOWS/WINDOWS_ALSO literal rewritten in place by fix-r6.zones.py",
+   "proposedParameter": "Per-wave data file tools/titan/results/wave<NN>-plan/residual-specs.json (cells -> zone/ink/aa/palette/windows/also). PRED/PALETTE become a shared class registry that the specs extend"
+  },
+  {
+   "location": "wave55-plan/residual-read.py:43",
+   "what": "Tolerances NEUTRAL/RAMP/SEG/BOX/FLAT = 2/3/3/14/10 measured on wave-55 pictures",
+   "proposedParameter": "Defaults in the engine, overridable per spec in residual-specs.json"
+  },
+  {
+   "location": "wave55-plan/counter-suffix-rows.geometry.py:97,100,112",
+   "what": "TWIN_RUN_DEFAULT='wave55-pre', default run 'wave54-final', paths('wave54-final', …) as a fixed pre-fix reference",
+   "proposedParameter": "Per-wave probe config (decided-run / pre-fix-run) passed as flags from the expectations cmd, e.g. '--twin-run <decided>'"
+  },
+  {
+   "location": "wave55-plan/positioned-parent-slot.geometry.py:75,79-80",
+   "what": "INK_RUN_DEFAULT='wave55-pre'; default run/base 'wave54-final'",
+   "proposedParameter": "--ink-run in the expectations cmd; no defaults inside the probe"
+  },
+  {
+   "location": "wave55-plan/android-paint-order.geometry.py:292-377,388-390",
+   "what": "wave54-final hard-coded for fakes/replays; default base 'wave55-open'; default run 'wave54-final'",
+   "proposedParameter": "--pre-run / --base flags supplied by the expectations cmd"
+  },
+  {
+   "location": "wave55-plan/hyphen-ios-linebox.geometry.py:190,195,253",
+   "what": "base='wave55-open' and cap('wave54-final') as the frozen pre-unit picture",
+   "proposedParameter": "--base / --pre-run flags"
+  },
+  {
+   "location": "wave55-plan/ua-heading-margin.geometry.py:65-68",
+   "what": "base_run default 'wave54-final', FACE_RUN default None ('wave55-pre' after stage 1)",
+   "proposedParameter": "--base / --face-run in the expectations cmd"
+  },
+  {
+   "location": "every wave54/55 probe ('run = … else wave53-final / wave54-final')",
+   "what": "The default run id is the previous wave's evidence run",
+   "proposedParameter": "Run made a required positional argument through the shared Probe argv parser"
+  },
+  {
+   "location": "wave55-plan/expectations.json interpreter + every cmd",
+   "what": "Pinned interpreter '/opt/homebrew/bin/python3.12 -B' (a Homebrew/macOS path)",
+   "proposedParameter": "Keep as exp.interpreter. The shared runner may accept --interpreter to override for CI and records the interpreter used in the JSON"
+  }
+ ],
+ "genericCore": "Everything in wave55-plan/geometry-gate.py except the default base, the default --exp and the wave-55 refusal text: argv parsing with refusals, scope validation, the STALE / interpreter / keyCells / undeclared-residual guards, probe subprocess execution with <run>/<base> substitution, find_line plus exact-suffix and contains matching, the verdict × class matrix, the summary, the JSON record, the --self-test contract and the exit codes. Also the residual engine (residual-read.py:155-346: zone, grow, row_bands, _box_aa, _segment, _persistent, _components, read_arrays, read) and geometry_common's capture locator and pixel primitives. What makes a lane probe 300-600 lines is mostly boilerplate re-implemented in each one: argv/default-run handling (`run = args[0] if args else 'wave54-final'`, --png extras, --base/--twin-run/--ink-run), ref-first iteration over (ref, web, ios, android) with MISSING handling, the 'key label {meas} → GEOMETRY OK/WRONG (r1; r2)' line protocol, and the 'ref row must be OK, else exit 1' self-check. On top of that come copy-pasted primitives (grow/core/xor_px/green_mask appear twice word for word; runs/same_runs three times; verdict five times; ink four times; core four times; grow three times, per a count of `def` names across probes), colour predicates re-declared with slightly different thresholds in each probe (green is p[1] in 120-136 in L2, >100 in L3 and >=100 in L6), and pure-Python pixel loops where residual-read already uses numpy. A shared library with Captures, the colour-class registry, numpy primitives (mask, bbox, bands, runs_on, same_runs, xor, core, components, profile/xcorr, glyph identity vs a twin run) and a Probe harness (argv, iteration, emit, self-check, fakes/replays modes writing only to a given scratch dir) would let a probe declare only its cases table, its rule's measurements and its reasons. That is roughly 30-60 lines for the 46-160-line family, while the 500-line probes would keep their bespoke reads (row/letter profiles, twin logic) but drop about 150 lines of plumbing (INFERRED: estimate from the line and def counts, not a port).",
+ "goldenRecords": [
+  {
+   "recordPath": "tools/titan/results/wave55-gate/geometry-final.json + geometry-final.out.txt",
+   "producedByCommand": "/opt/homebrew/bin/python3.12 -B tools/titan/results/wave55-plan/geometry-gate.py wave55-final --base wave55-open --json tools/titan/results/wave55-gate/geometry-final.json > tools/titan/results/wave55-gate/geometry-final.out.txt (expectations.json geometryGate.closingCmd; run by wave55-gate/final55-analysis.sh:35)",
+   "inputsNeeded": "runs wave55-final, wave55-open, wave54-final (all local); refs (local, gitignored); run wave55-pre (decided device pictures read by positioned-parent-slot INK_RUN, counter-suffix-rows TWIN_RUN, residual-read WINDOWS_ALSO): ABSENT locally. HEAD bytes of wave55-plan/* (a589df68) match the record commit",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "partial. I re-ran it read-only into /private/tmp/claude-501/s/101664060237/scratchpad/map/geometry/geometry-final.repro.{json,out.txt} (exit 1; the campaign tree's git status was unchanged). 225 of 230 JSON rows are byte-identical. The 5 that differ are exactly the wave55-pre-dependent gating keys: L3 '[S] bidi-tab-001 android rtl-rows', L5 '[H]' and '[T] counter-suffix ios', and L6 '[X] flex-abspos-staticpos-align-self-safe-001/-002 android' (residual 32 / 30 non-class px without the WINDOWS_ALSO identity). Restore the handful of wave55-pre PNGs and full byte identity is expected (INFERRED)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-gate/geometry-final.json + geometry-final.out.txt",
+   "producedByCommand": "python3 tools/titan/results/wave54-plan/geometry-gate.py wave54-final --base wave54-open --json tools/titan/results/wave54-gate/geometry-final.json > …/geometry-final.out.txt 2>&1 (wave54-gate/final54-analysis.sh:26)",
+   "inputsNeeded": "wave54-final (local), refs (local), wave54-open (ABSENT; read only by L1's rtl-marker-bake/lists-bakes <run> <base>)",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "partial. I re-ran with --lanes L2,L3,L4,L5,L6 under /usr/bin/python3 3.9.6 -B with PYTHONDONTWRITEBYTECODE=1, output in the scratchpad: 170 of 170 rows identical to the record. The 15 L1 rows were not tried because wave54-open is missing"
+  },
+  {
+   "recordPath": "(new, not committed) whole-wave self-test on the pre-fix identity pair",
+   "producedByCommand": "/opt/homebrew/bin/python3.12 -B tools/titan/results/wave55-plan/geometry-gate.py wave54-final --base wave54-final --self-test --json <scratch> (also run by wave55-gate/readers-calibration.sh:202, output to temp only)",
+   "inputsNeeded": "wave54-final + refs (local)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes, run now: exit 0, 'self-test: HOLDS', 230 keys, gating 28/28 FAIL, control 160/160 PASS, report 27/27 FAIL, residual 31 OK. It is fully local, which makes it the best golden to freeze into the shared tool's tests (scratchpad selftest.{json,out.txt})"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/geometry-stage1.json, geometry-stage1.regen.json (+ stage1/wave55-pre/geometry.txt, probe-*.txt, regen/geometry.txt)",
+   "producedByCommand": "geometry-gate.py wave55-pre --base wave55-open --sections css-counter-styles,css-flexbox,css-grid,css-masking,css-text,css-text-decor,css-writing-modes,filter-effects,selectors --json … (via stage-readout55.sh stage1 wave55-pre, per wave55-gate/_note.md:80-82; that script is not in the campaign tree)",
+   "inputsNeeded": "run wave55-pre (ABSENT). geometry-stage1.json also predates the stage-1 probe edits (stage1-probe-edits.py) and the expectations regeneration, so only HEAD-era bytes could match regen.json",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "no (wave55-pre missing; the stage1 record came from pre-edit probe/exp bytes)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/geometry-stage2.json",
+   "producedByCommand": "geometry-gate.py wave55-probe --base wave55-open --sections <26 sections> --json … (stage-readout55.sh stage2 wave55-probe, _note.md:136-137)",
+   "inputsNeeded": "run wave55-probe (ABSENT)",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "no (wave55-probe missing)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-plan/geometry-gate.wave53-final.out.txt, geometry-gate.wave53-probe.L1L2.out.txt; wave54-S1/geometry-gate.selftest.out.txt; wave53-gate/{probe,final}/geometry-*.txt",
+   "producedByCommand": "wave54 runner on wave53-final --base wave53-open (--self-test) / wave53-probe --lanes L1,L2; the wave-53 per-probe outputs were run by hand",
+   "inputsNeeded": "runs wave53-open / wave53-probe / wave53-final (ABSENT)",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "no (runs pruned)"
+  }
+ ],
+ "callersAndPointers": [
+  "tools/titan/results/wave55-gate/final55-analysis.sh:35 (runs wave55-plan/geometry-gate.py; generated by final55-analysis.gen.py from expectations geometryGate.closingCmd, sha-pinned at line 13)",
+  "tools/titan/results/wave55-gate/final55-analysis.sh:34 (recomputes R6 from the geometry JSON fields)",
+  "tools/titan/results/wave54-gate/final54-analysis.sh:26-27",
+  "tools/titan/results/wave55-gate/readers-calibration.sh:170-171,202-214 (writes synthetic geometry JSON, runs the gate --self-test)",
+  "tools/titan/results/wave55-gate/toolkit-proofs.sh:39 and toolkit-proofs.txt:11,57; toolkit.done.md:35",
+  "tools/titan/results/wave55-gate/adjudicate.mjs:31,46,50,98-99,195-197 (consumes JSON: run, base, rows[].script/key/verdict)",
+  "tools/titan/results/wave54-gate/adjudicate.mjs:26,41,84,176",
+  "tools/titan/results/wave55-plan/expectations.json:226,240,254 + geometryGate.cmd/closingCmd + every lanes.*.geometryProbes[].cmd (paths into wave53/54/55-plan)",
+  "tools/titan/results/wave55-plan/plan-build.py:116,288,358,412,519,636,646,760,832,838 (generates those cmd strings with P53/P54/P55 path constants)",
+  "tools/titan/results/wave54-plan/expectations.json + wave54-plan/plan-build.py (wave-54 cmds)",
+  "tools/titan/results/wave53-plan/plan-build.py (imports geometry_common)",
+  "tools/titan/results/wave55-plan/probes-teeth.py, probes-teeth-r{2..5}.py, probes-selfcheck.py (run the real geometry-gate.py on fake run trees; probes-teeth.py:38 re-declares REFS)",
+  "tools/titan/results/wave55-plan/fix-r6.zones.py:135 (rewrites residual-read.py's WINDOWS block in place)",
+  "tools/titan/results/wave55-plan/stage1-mutations.py, fix-r6.*.py, regen.l5-proof.py, cbb-android.look.py, ua-heading-margin.wave54-probe-on-arms.py (import geometry_common / residual-read)",
+  "tools/titan/results/wave54-plan/{compose-table-body-cell.corroborate.py, rtl-marker-bake.look.py, web-out-of-flow-hyphen-box.replay.py} (import geometry_common)",
+  "tools/titan/results/wave53-soft-hyphen/skeptic-geometry-anchor.py; wave55-counter-suffix-rows/{fix-r1.h-twin.measure.py, fix-r1.probe-proposal.py, fix-r1.u3-boxes.measure.py, skeptic-model-u3.py} (import geometry_common)",
+  "Lane notes citing commands (history only): wave54-table-body-cell/_note.md:155,204, geometry.out.txt:31,46; wave55-ua-heading-margin/_note.md:172,257; wave55-hyphen-ios-linebox/geometry-selftest.*.txt:1; wave55-positioned-parent-slot/_note.md:109; wave54-ua-heading-face/_note.md:138,312",
+  "docs/BACKLOG.md:462,756,1818,2064,2556,2886,2887,3359,4659,5016 (probe and residual-read.py paths)",
+  ".claude/skills/wave/SKILL.md:235,279 (wave55-plan/residual-read.py WINDOWS_ALSO),315 (wave55-plan/positioned-parent-slot.geometry.py)",
+  "No pointer found in .github/ (no Python in CI) or in tools/titan/*.mjs / *.sh outside results/"
+ ],
+ "proposedSharedForm": {
+  "path": "tools/titan/geometry/ — geomlib/ (package: captures.py, classes.py, primitives.py, residual.py, probe.py), gate.py (runner), residual_cli.py, tests/ (+ tests/fixtures/ with a tiny synthetic run tree + expectations, and frozen golden JSON/out files)",
+  "cli": "python3 -B tools/titan/geometry/gate.py <run> --base <base> --exp tools/titan/results/wave<NN>-plan/expectations.json [--lanes] [--sections] [--json] [--self-test] [--runs-root tools/titan/runs] [--refs-root …] [--residual-specs <file>] [--interpreter <py>]. Exit codes and JSON schema are identical to wave55-plan/geometry-gate.py; the JSON also records 'interpreter' and 'exp' sha256. Probes become: `from geomlib.probe import Probe; p = Probe(argv, refs_required=True); for case in CASES: for cap in p.captures(case): p.emit(case.key, cap, meas, reasons)`, with p.require_run(name) failing loudly (MISSING, so UNMEASURED) when a named secondary run (twin/ink/face/pre-fix) is absent",
+  "librarySplit": "Generic engine in tools/titan/geometry/geomlib: Captures (root/ref/run path layout, PIL plus numpy load, MISSING), the colour-class registry (named predicates with a documented owner, extensible per wave), primitives (mask, bbox, bands/row_bands, runs_on/same_runs, xor_px, grow/core, components, profiles/xcorr/corr0, glyph identity vs a twin), the residual engine, the Probe harness (argv, ref-first iteration, line protocol, ref self-check exit 1, --fakes/--replays writing only to --scratch). Per-wave data stays in the wave folder: expectations.json (probe cmds now call the shared runner and pass every secondary run id as an explicit flag), residual-specs.json (SPECS + WINDOWS + WINDOWS_ALSO, which fix-r6.zones-style tools write instead of rewriting Python source), and the lane probe scripts (cases plus bespoke rule) importing geomlib. Old wave folders stay byte-frozen as records; their copies of geometry-gate.py, residual-read.py and geometry_common.py are not moved, so no pointer breaks and no shim is required. Optionally, a later wave's plan-build switches its P constants to the shared runner.",
+  "perWaveDataFile": "tools/titan/results/wave<NN>-plan/expectations.json (existing; add geometryGate.base, geometryGate.residualSpecs, refs) + tools/titan/results/wave<NN>-plan/residual-specs.json",
+  "testsToWrite": [
+   "Golden A (fully local): the shared runner reproduces the wave55 self-test 'wave54-final --base wave54-final --self-test' byte-for-byte against a frozen copy of today's output (HOLDS, 230 keys), running the frozen wave55-plan probes and exp",
+   "Golden B: shared runner on 'wave55-final --base wave55-open --exp wave55-plan/expectations.json' matches wave55-gate/geometry-final.json row-for-row on the 225 rows not needing wave55-pre, and on all 230 (and the .out.txt byte-for-byte) once the wave55-pre decided pictures are restored or pinned as fixtures",
+   "Golden C: shared runner on 'wave54-final --base wave54-open --lanes L2,L3,L4,L5,L6 --exp wave54-plan/expectations.json' matches the 170 recorded rows of wave54-gate/geometry-final.json (verify that the wave-54 behaviour (no interpreter pin, no residual, no keyCells) is preserved behind a compat mode, or keep it as a documented non-goal)",
+   "CLI refusal unit tests on a synthetic exp plus a tiny PNG run tree: base == run (2), base with no sections/ (2), flag without value (2), empty '--lanes L1,' entry (2), unknown section/lane (2), 0 keys (2), STALE reverted unit (2), cmd off interpreter (2), key without keyCells (2), gating key without residual spec (2), gating FAIL (1), probe non-zero exit means self-check (1), gating MISSING (3), all PASS (0), NOT PROBED counting with --sections",
+   "find_line / norm unit tests (key at token offset 0-2, run-id prefix, padded columns, last hit wins, MISSING hit means UNMEASURED)",
+   "Residual engine tests on synthetic arrays: a fixed picture reads 0/0/0; paint outside the zone, a vacated hole beside persistent class ink, a non-class colour in the zone and a second component in a window each FAIL; size mismatch counts every pixel",
+   "Library equivalence tests: geomlib bands == geometry_common.bands == residual row_bands on the same masks; Captures.path == geometry_common.paths == residual capture_path for the same cells",
+   "Port proof: each wave54/55 probe run with geomlib-backed helpers prints byte-identical stdout to the frozen copy on wave54-final and wave55-final (diff -u is empty)",
+   "Missing secondary run: a probe given --twin-run/--ink-run naming an absent run prints MISSING (UNMEASURED), never a silent verdict change (the defect found here)",
+   "Write-guard test: running the gate and probes in default mode with -B leaves the repo tree unchanged (git status before/after); --fakes writes only under --scratch"
+  ]
+ },
+ "risks": [
+  "Secondary runs disappear without any error (verified): if wave55-pre is missing, counter-suffix-rows (TWIN_RUN, lines 190-193, 398-403), positioned-parent-slot (INK_RUN, line 333) and residual-read also_pics (line 285) quietly drop that reference instead of printing MISSING. On the local tree, 4 gating keys PASS→FAIL and the exit goes 0→1. The current tool cannot reproduce wave 55's own closing record after the 2026-11-17 run prune. The shared tool must treat a named reference run as a required input.",
+  "The golden inputs are mostly gitignored run dirs that get pruned: only wave54-final, wave55-open and wave55-final remain. wave54-open, wave55-pre, wave55-probe and all wave53 runs are gone. Byte-for-byte proof of history is limited to the 225/230 + 170/185 rows plus the self-test unless the needed PNGs are pinned as tracked fixtures (the wave55-pre cells number about 5-6: bidi-tab-001 android, counter-suffix ios (+android?), flex-abspos-staticpos-align-self-safe-001/-002 android, backdrop-filter-nested-border-radius-clip-3 android; INFERRED from WINDOWS_ALSO, TWIN_RUN and INK_RUN usage). I found no other copy of them on this machine.",
+  "The refs (tools/wpt/refs/9b5435e5…) are gitignored too (.gitignore:80). A fresh clone or CI has none, so golden tests can only run on this Mac unless fixtures are vendored.",
+  "Interpreter coupling: wave-55 cmds pin /opt/homebrew/bin/python3.12, and the gate refuses others (exit 2). CI has no Python at all (no python in .github/workflows; tests are npm workspaces / node --test). A Python test suite needs either a node wrapper or a new CI job.",
+  "Wave-54 behaviour is not the same as wave-55: no interpreter pin, script token = cmd.split()[1], no residual, IndexError on a bad flag. A single shared runner that is 'wave-55 semantics' will refuse wave-54 expectations (no keyCells → exit 2; INFERRED from lines 121-123). Reproducing wave-54 records needs a compat flag or must be accepted as a non-goal.",
+  "--self-test with base == run is the only path that bypasses the identity refusal. Tests must keep it, because readers-calibration.sh:202 relies on it.",
+  "Running probes without -B (or without PYTHONDONTWRITEBYTECODE) writes __pycache__ into wave53-plan/ (a tracked record folder); plan-build.py:116 records an incident of exactly this. android-paint-order.geometry.py --fakes writes PNGs into wave55-plan/. Both must stay out of any read-only replay.",
+  "residual-read.py is a data file that fix-r6.zones.py rewrites by regex in place (WINDOWS_BEGIN/END). Moving SPECS into JSON changes that generator, and its --check re-derivation must be proven equal (SKILL.md:279 rule: a generated literal records its inputs).",
+  "The JSON schema is an interface for adjudicate.mjs (two copies) and final55-analysis.sh. Renaming fields or changing row order breaks the GEOMETRY PAIR check and the R6 recomputation.",
+  "find_line takes the LAST matching line and matches only within the first 3 token offsets. Probes that print several lines per key (counter-suffix-rows, android-paint-order) depend on this ordering, so a library emit() that reorders lines changes verdicts.",
+  "Probe colour predicates differ slightly between probes (for example, green thresholds in compose-wpt-content-box-cb vs positioned-parent-slot vs android-paint-order). Unifying them in a registry without keeping each probe's exact thresholds would change verdicts, so the port must keep per-probe predicates byte-equivalent.",
+  "I could not verify: stage-readout55.sh (cited in wave55-gate/_note.md:80,136) is not present in the campaign tree, so the exact stage1/stage2 commands are INFERRED from expectations.json lines 226-254. The '30 lines per probe' size is an estimate (INFERRED), not a port. That the full wave55 record would be byte-identical with wave55-pre restored is INFERRED from the 5 diffs all tracing to wave55-pre reads."
+ ],
+ "effort": "M. The runner and the residual engine already exist as one generic file each (copy, parameterize, test). Four things make it more than S: the library port across about 20 probes needs per-probe byte-identity proofs, the residual SPECS have to move to data together with the fix-r6.zones generator, the golden inputs need pinning (pruned runs, gitignored refs), and Python tests are new to CI.",
+ "dependencies": [
+  "Python 3 with Pillow and numpy (the pinned /opt/homebrew/bin/python3.12 for wave-55 cmds; /usr/bin/python3 3.9.6 worked for wave-54 cmds)",
+  "tools/titan/runs/<run>/sections/* from tools/titan/gate-driver.sh / section-runner (gitignored)",
+  "tools/wpt/refs/<sha>/<variant>/ frozen refs (gitignored)",
+  "tools/titan/results/wave<NN>-plan/expectations.json generated by plan-build.py",
+  "wave<NN>-gate/adjudicate.mjs and final<NN>-analysis.sh as consumers of the JSON/exit",
+  "nice (subprocess wrapper)"
+ ],
+ "existingProofsAndTests": [
+  "--self-test contract built into geometry-gate.py (wave54 and wave55): on the pre-fix pair every gating key FAILs, every control PASSes, every report key FAILs. Re-run now on wave54-final identity: HOLDS, exit 0",
+  "wave54-S1/geometry-gate.selftest.out.txt and fix/geometry-gate.selftest.post-fix.out.txt, wave54-S1/geom-fakes.replay.out.txt (wave-54 runner and probe fakes; the wave53 runs they read are gone)",
+  "wave55-plan/probes-selfcheck.py + probes-selfcheck.txt: every gating key FAILs today or on a fake and PASSes its replay; §T runs probes-teeth.py + probes-teeth-r2..r5.py (the standing rejection set: fake run trees read through the REAL gate) and the round-3/4/5 sweep generators. Writes probes-selfcheck.txt beside itself and a SCRATCH dir, so it is NOT read-only",
+  "wave55-plan/fix-r6.zones.py --check (re-derives the residual windows; fix-r6.zones.out.txt / fix-r6.zones.stage1.out.txt: 46 fixed pictures 0/0/0), fix-r6.residual-on-r5.py (704 round-5 fakes), fix-r6.verdicts.sh / verdicts-preserved.out.txt, fix-r6.teeth-r5-equiv.py",
+  "wave55-plan/stage1-mutations.py + stage1-mutations.out.txt (19 fakes on the stage-1 window/INK_RUN/TWIN edits, 0 violations)",
+  "Per-probe --fakes / --replays modes and their records: android-paint-order.geometry.fakes.txt / .replays.txt, hyphen-ios-linebox.geometry.fakes.out.txt / replays.out.txt, counter-suffix-rows.geometry.replays*.txt, positioned-parent-slot.geometry.control-can-fail.txt, flex-zero-gap-rules.fakes-run.sh + flex-zero-gap-rules.geometry.out.txt, cbb-android.fakes.py, ua-heading-margin.fakes.py",
+  "Every probe's built-in ref self-check (exit 1 when the ref row is not OK), which the gate surfaces as 'SELF-CHECK FAILED'",
+  "wave55-gate/readers-calibration.sh F1-F4 (geometry JSON into final55-analysis.sh: identity FAILS, all-met HOLDS, STALE exp refused) and toolkit-proofs.sh A6 (a geometry JSON of the wrong pair gives a GEOMETRY PAIR refusal, exit 2)",
+  "No unit tests, no node tests and no CI coverage exist for any geometry file"
+ ],
+ "openQuestions": [
+  "Can the wave55-pre decided device pictures (about 5-6 PNGs) be recovered from anywhere (a backup, another machine, a PR artifact) and committed as tracked fixtures? Without them wave 55's closing record cannot be fully reproduced.",
+  "Should the shared tool vendor the subset of refs and captures its golden tests read (a few dozen PNGs) so the tests run in CI, or are the goldens a local-only proof?",
+  "Must the shared runner reproduce wave-54 semantics (no keyCells/residual/interpreter pin) through a compat flag, or is wave-55 semantics from now on acceptable, with the wave-54 golden kept as a 'frozen copy reproduces' proof only?",
+  "Python tests: run them through a node --test wrapper inside the existing tooling suite, or add a Python CI job? Which interpreter should CI pin, given the Homebrew path in expectations?",
+  "Should lane probes keep living in wave<NN>-plan/ (importing the shared geomlib) or move to a shared tools/titan/geometry/probes/ catalogue when they are re-used across waves? Wave 55 already re-used 5 wave-53/54 probes by path, and copied two to change them.",
+  "Where is stage-readout55.sh? It is cited by wave55-gate/_note.md:80,136 but absent from the campaign tree (maybe untracked, lost in the scratchpad purge, or renamed).",
+  "Should residual SPECS become JSON (which loses the Python comments that carry the per-cell rationale) or a small per-wave Python data module the engine imports?"
+ ]
+}

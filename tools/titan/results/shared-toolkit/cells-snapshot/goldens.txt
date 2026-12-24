@@ -1,0 +1,48 @@
+# cells-snapshot golden transcript — 2026-12-20T19:57Z, W at 919db670 + lane files
+
+$ node tools/titan/corpus-snapshot.mjs tools/titan/results/wave55-gate/score-final.movers0005.json tools/titan/fixtures/corpus-snapshot/wave55.note.txt <tmp>/v6-21.json --args tools/titan/fixtures/corpus-snapshot/wave55.args.json
+wrote <tmp>/v6-21.json totals {"web":{"passing":1243,"measured":1372},"ios":{"passing":1131,"measured":1362},"android":{"passing":1130,"measured":1362}} gained 2 lost 0 movers 14 builds 6 probeReverts 5 degenerateGains 0
+rc=0
+cmp <tmp>/v6-21.json tools/titan/results/corpus-v6-21.json: IDENTICAL
+
+$ node tools/titan/corpus-snapshot.mjs tools/titan/results/wave54-gate/score-final.movers0005.json tools/titan/fixtures/corpus-snapshot/wave54.note.txt <tmp>/v6-20.json --args tools/titan/fixtures/corpus-snapshot/wave54.args.json
+wrote <tmp>/v6-20.json totals {"web":{"passing":1243,"measured":1372},"ios":{"passing":1131,"measured":1362},"android":{"passing":1128,"measured":1362}} gained 30 lost 0 movers 51 builds 2 probeReverts 1 degenerateGains 4
+rc=0
+cmp <tmp>/v6-20.json tools/titan/results/corpus-v6-20.json: IDENTICAL
+
+# row 3: refusals on wave-54 inputs; records: wave55-gate/toolkit-proofs.txt D3a / D3b (both truncated there)
+$ node tools/titan/corpus-snapshot.mjs tools/titan/results/wave54-gate/score-final.json tools/titan/fixtures/corpus-snapshot/wave54.note.txt <tmp>/d3a.json --args tools/titan/fixtures/corpus-snapshot/wave54.args.json
+NOT THE 0.005 RECORD: 4015 of its 4066 movers have |Δ| < 0.005 (e.g. css-anchor-position/css/css-anchor-position/anchor-center-002.html android Δ 0); the snapshot's source is the --movers 0.005 record (expectations.json corpusSnapshotSource). Refusing (nothing written).
+rc=2
+$ node tools/titan/corpus-snapshot.mjs tools/titan/results/wave54-gate/score-final.movers0005.json tools/titan/fixtures/corpus-snapshot/wave54.note.txt <tmp>/d3b.json --args tools/titan/fixtures/corpus-snapshot/wave55.args.json
+ORDER: tools/titan/results/wave54-gate/score-final.movers0005.json is score-gate.mjs wave54-open → wave54-final, the snapshot needs wave55-open → wave55-final. Refusing (nothing written).
+rc=2
+ls d3a/d3b outputs: 0 written
+
+$ node tools/titan/cells.mjs lookup "$(cat tools/titan/fixtures/cells/wave55.prediction-terms.txt)" wave55-open wave55-final > <tmp>/prediction-cells.txt
+rc=0
+lines=222
+cmp <tmp>/prediction-cells.txt tools/titan/results/wave55-gate/final/prediction-cells.txt: IDENTICAL
+
+$ node tools/titan/cells.mjs dump wave54-final --json <tmp>/cells-wave54-final.json
+wave54-final: 4096 scored cells — web 1243/1372 · ios 1131/1362 · android 1128/1362 → <tmp>/cells-wave54-final.json
+rc=0
+cmp <tmp>/cells-wave54-final.json tools/titan/results/wave55-plan/cells-wave54-final.json: IDENTICAL
+
+$ node tools/titan/cells.mjs dump wave55-final --tsv <tmp>/c.tsv --summary <tmp>/c.summary.txt
+TOTAL                    web 1243/1372  ios 1131/1362  android 1130/1362
+cells 4096, failing 592 over 269 tests
+rc=0
+cmp <tmp>/c.tsv <CAMP>/tools/titan/results/wave56-plan/cells.wave55-final.tsv: IDENTICAL
+sha256 6d364e192b9ebf25b3a99439550ce2f7310628867638acbeee2b971a6dd073af bytes 333943
+cmp <tmp>/c.summary.txt <CAMP>/tools/titan/results/wave56-plan/cells.wave55-final.summary.txt: IDENTICAL
+cmp <tmp>/c.summary.txt tools/titan/fixtures/cells/wave56/cells.wave55-final.summary.txt: IDENTICAL
+
+# S1 (skeptic): the lookup table through a slow pipe reader equals the file-redirected one
+$ node tools/titan/cells.mjs lookup css wave54-final wave55-final > <tmp>/full.txt; wc -lc < <tmp>/full.txt
+    4096  422674
+rc=0
+$ node tools/titan/cells.mjs lookup css wave54-final wave55-final | (sleep 1; wc -lc); echo node rc=${PIPESTATUS[0]}
+    4096  422674
+node rc=0
+rc=0

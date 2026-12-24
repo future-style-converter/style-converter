@@ -1,0 +1,59 @@
+# Mutation runner for the readout lane: for each (file, old, new, test-name regex):
+# sha256 before -> replace exactly once -> run the targeted tests -> restore -> sha256 verify.
+import hashlib, json, os, re, subprocess, sys, shutil
+W = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit'
+T = W + '/tools/titan/'
+M = [
+ ('M1','readout.mjs', "if (a in flags) throw", "if (false) throw", '^parseArgs: a flag twice'),
+ ('M2','readout.mjs', "if (planFlags.length > 1) throw", "if (planFlags.length > 9) throw", '^parseArgs: one kind'),
+ ('M3','readout.mjs', "if (!k.startsWith('_') && !['gateDir', 'open', 'final', 'tools'].includes(k))", "if (false)", '^checkData'),
+ ('M4','readout-lib.mjs', "if (p.kind === 'non-corpus') continue;", "", '^predictionTerms: final55'),
+ ('M5','readout-lib.mjs', "const terms = [...set].sort();", "const terms = [...set];", '^golden \\(CI\\): predictionTerms'),
+ ('M6','readout-lib.mjs', "if (typeof v === 'string' || Array.isArray(v)) return v.length > 0;", "if (typeof v === 'string' || Array.isArray(v)) return true;", '^geoR6'),
+ ('M7','readout-lib.mjs', "const byte = (a, b) => Buffer.compare(Buffer.from(a.file), Buffer.from(b.file));", "const byte = (a, b) => (a.file.slice(0, -7) < b.file.slice(0, -7) ? -1 : 1);", '^sectionStatusText'),
+ ('M8','readout-lib.mjs', "return b.length <= n ? line : b.subarray(0, n).toString('utf8');", "return line.slice(0, n);", '^grepHeadCut'),
+ ('M9','readout-lib.mjs', "const refused = [r6, adj, ctl].some(x => x === 2 || typeof x !== 'number');", "const refused = false;", '^finalVerdict'),
+ ('M10','readout-lib.mjs', "if (!VALUE_KEYS.includes(name)) throw", "if (false) throw", '^fill / render'),
+ ('M11','fixtures/readout/wave55.frozen.readout.json', '"--threshold",\n          "{abThreshold}"', '"--threshold",\n          "0.003"', '^golden \\(CI\\): the wave-55 per-wave'),
+ ('M12','readout-lib.mjs', "args: ['{score}', '{plan}', '--base', '{pre}', '--geometry', '{geo}', '{extra}']", "args: ['{score}', '--base', '{pre}', '--geometry', '{geo}', '{extra}']", '^forward \\(CI\\)'),
+ ('M13','readout-lib.mjs', "if (tool.startsWith('tools/titan/results/')) return", "if (false) return", '^a per-wave tool'),
+ ('M14','readout.mjs', "if (isMain(import.meta.url)) {", "if (process.argv[1] === new URL(import.meta.url).pathname) {", '^launched through a symlink'),
+ ('M15','readout-lib.mjs', "args: ['{pre}', '{cur}', '{plan}', '--json', '{out}/control-final-union.json', '{runsRoot}', '{extra}']", "args: ['{pre}', '{cur}', '{plan}', '--json', '{out}/control-final-union.json', '{extra}']", '^end to end \\(CI\\): wave 97 final'),
+ ('M16','readout-lib.mjs', "'--watch', '{watch}', '--movers', '{band}'], stdout: '{out}/score-open.txt'", "'--watch', '{watch}'], stdout: '{out}/score-open.txt'", '^end to end \\(CI\\): wave 97 open'),
+ ('M17','readout.mjs', "if (preDir && curDir && sameDir(preDir, curDir)) throw", "if (false) throw", '^refusals happen before'),
+ ('M18','readout.mjs', "const v2 = finalVerdict(r6, adj, ctl);", "const v2 = finalVerdict(r6, 0, ctl);", '^a failing reader'),
+ ('M19','readout-lib.mjs', "censusCut: 200,", "censusCut: 199,", '^local golden: wave-55 final with'),
+ ('M20','readout-lib.mjs', "args: ['{preDir}', '{curDir}', '--watch', '{watch}', '--movers', '{band}', '--json', '{score5}']", "args: ['{preDir}', '{curDir}', '--watch', '{watch}', '--movers', '0.01', '--json', '{score5}']", '^local golden: wave-55 final scoring'),
+ ('M21','readout-lib.mjs', "'--json', '{out}/score-open.movers0.json', '--movers', '0']", "'--json', '{out}/score-open.movers0.json', '--movers', '0', '--watch', '{watch}']", '^local golden: wave-55 open'),
+ ('M22','readout-lib.mjs', "export const SHEET_LISTS = ['gained', 'lost', 'movers'];", "export const SHEET_LISTS = ['gained', 'lost', 'movers']; const W_ = 'wave55';", '^forward use: no wave literal'),
+ ('M23','readout.mjs', "  process.stdout.on('error', (e) => { process.stderr.write(`${unfinishedLine(e)}\\n`); process.exit(2); });\n", "", '^a reader that closes stdout'),
+ ('M24','readout.mjs', "if (!sec.abThreshold) throw", "if (false) throw", '^refusals happen before'),
+ ('M25','readout.mjs', "if (!geo || typeof geo !== 'object' || Array.isArray(geo)) throw", "if (!geo) throw", '^refusals happen before'),
+ ('M26','readout.mjs', "if (dir ? !st.isDirectory() : !st.isFile()) return", "if (false) return", '^refusals happen before'),
+ ('M27','readout.mjs', "if (!fs.existsSync(path.join(REPO_ROOT, s.cmd.tool))) throw", "if (false) throw", '^refusals happen before'),
+ ('M28','readout.mjs', "&& !print && !fs.existsSync(vals.watch)) throw", "&& false) throw", '^refusals happen before'),
+ ('M29','readout.mjs', "} catch (e) { line = unfinishedLine(e); }", "} catch (e) { throw e; }", '^non-gating steps'),
+ ('M30','readout.mjs', "return { rc: 2, text }; }", "return { rc: 1, text }; }", '^non-gating steps'),
+ ('M31','readout.mjs', "    if (missing.length) throw", "    if (false) throw", '^refusals happen before'),
+ ('M32','readout.mjs', "if (sec.expSha256 && sha256File(file) !== sec.expSha256) {", "if (false) {", '^refusals happen before'),
+]
+only = sys.argv[1:]
+env = dict(os.environ, TITAN_RUNS_ROOT='/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/runs', TITAN_TREE_ROOT='/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf')
+sha = lambda p: hashlib.sha256(open(p,'rb').read()).hexdigest()
+for mid, f, old, new, pat in M:
+    if only and mid not in only: continue
+    p = T + f
+    before = sha(p); bak = p + '.mutbak'
+    shutil.copyfile(p, bak)
+    s = open(p).read()
+    assert s.count(old) == 1, f'{mid}: anchor count {s.count(old)}'
+    open(p, 'w').write(s.replace(old, new))
+    try:
+        r = subprocess.run(['node', '--test', '--test-name-pattern', pat, T + 'readout.test.mjs'], cwd=W, env=env, capture_output=True, text=True)
+        out = r.stdout
+        cnt = {k: re.search(rf'^# {k} (\d+)', out, re.M).group(1) for k in ['tests', 'pass', 'fail', 'skipped']}
+        failed = re.findall(r'^not ok \d+ - (.*)$', out, re.M)
+    finally:
+        shutil.copyfile(bak, p); os.remove(bak)
+    after = sha(p)
+    print(json.dumps({'id': mid, 'file': f, 'target': pat, 'fail': cnt['fail'], 'pass': cnt['pass'], 'skipped': cnt['skipped'], 'failed': failed, 'shaBefore': before[:16], 'shaAfter': after[:16], 'restored': before == after}), flush=True)

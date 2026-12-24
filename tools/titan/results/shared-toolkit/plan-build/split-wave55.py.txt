@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+# Split recipe: builds tools/titan/fixtures/plan/wave55/{lanes,expectations,decisions}.txt from the frozen
+# tools/titan/results/wave55-plan/plan-build.py (blob 50772ae00b0fe24b892457156e8d3182f046323e) by line ranges.
+# Every data line is a frozen line, byte for byte, except: hook bodies are indented 4 spaces inside a def,
+# `global _shared` is added to after_disjoint, `may_wd` is returned by on_revert, the report hooks return /
+# print the frozen expressions, and beforeEveryDeviceRun (frozen 1554-1561) becomes BEFORE_EVERY_DEVICE_RUN().
+# Usage: python3 -B split-wave55.py <frozen plan-build.py> <out dir>
+import sys, os
+src = open(sys.argv[1], encoding='utf-8').read().split('\n')
+out = sys.argv[2]
+L = lambda a, b=None: src[a - 1:(b if b else a)]           # 1-indexed, inclusive
+ind = lambda lines: ['    ' + l if l else l for l in lines]
+SHA = '50772ae00b0fe24b892457156e8d3182f046323e'
+def hdr(name, what):
+    return [f'# tools/titan/fixtures/plan/wave55/{name} — wave-55 plan data for tools/titan/plan/plan_engine.py ({what}).',
+            f'# Moved VERBATIM from tools/titan/results/wave55-plan/plan-build.py (blob {SHA}); each block cites its frozen',
+            '# lines. Executed by the engine in its own namespace (exec, not import): every engine name (RUN, BASE, PY, HERE,',
+            '# CELLS, CAPS, pred, note, probe, lanes, …) is in scope, and every name defined here is seen by the engine.',
+            '# Stored as .txt (CONTRACT §2: vendored code-like fixtures). Not a script: run it through plan-build.py.', '']
+lanes = hdr('lanes.txt', 'phase 1: censuses, the seven lanes, the hooks') + [
+    '# ── prologue: the wave-55 names the frozen setup lines held (frozen lines 91, 97-105, 118-119) ──',
+    'P55, G55 = PLAN_DIR, GATE_DIR             # frozen line 118: now plan.json planDir / gateDir',
+    "P54, P53 = 'tools/titan/results/wave54-plan', 'tools/titan/results/wave53-plan'     # frozen line 119",
+    "L4_GO_SMALL = bool(HOLDS.get('goSmall', {}).get('held'))   # frozen line 91 (holds.json; the dry-run --go-small flag is now --holds FILE)",
+] + L(97, 105) + [''] + L(236, 1110) + [
+    '',
+    '# ── engine hooks: the wave-55 lines inside the frozen engine (bodies verbatim, indented into a def) ──',
+    'def check_look(_k):                        # frozen line 109 (the picture rule of looks.json rows)',
+] + L(109) + [
+    'def after_disjoint():                      # frozen lines 1146-1150 (C2), run right after the disjointness check',
+    '    global _shared',
+] + ind(L(1146, 1150)) + [
+    'RING = BBLUR                               # frozen line 1153 (the ring-fenced test)',
+    'def apply_looks():                         # frozen lines 1176-1183 (looks become L6 prediction rows)',
+] + ind(L(1176, 1183)) + [
+    'def after_order():                         # frozen lines 1225-1228 (L6 stage-2 sections)',
+] + ind(L(1225, 1228)) + [
+    'def check_reverted_row(_r):                # frozen lines 1265-1267 (GO-SMALL vs a U2-android revert row)',
+] + L(1265, 1267) + [
+    'def on_revert(r, lane):                    # frozen lines 1319-1326 (a reverted L6 U2 / U1 withdraws may-move)',
+] + [l[4:] if l.startswith('    ') else l for l in L(1319, 1326)] + [
+    '    return may_wd',
+    'def report_union_tail():                   # frozen lines 1886-1887 (the may-move part of one report line)',
+    "    return ('· may-move android', len(expectations['unionMayMoveCaptures']['android']),",
+] + ['    ' + L(1887)[0].lstrip()[:-1] + ')'] + [
+    'def report_before_exclusions():            # frozen line 1927',
+] + ind(L(1927)) + ['']
+exp = hdr('expectations.txt', 'phase 2: the A/B arms, the expectations dict, the tally, the watchlist text') + \
+    L(1387, 1390) + L(1396, 1418) + L(1420) + [''] + L(1422, 1553) + [
+    "  'beforeEveryDeviceRun': BEFORE_EVERY_DEVICE_RUN(),   # frozen lines 1554-1561: the engine renders it from --code-paths and plan.json sharedRoot / laneTreePrefix",
+] + L(1562, 1647) + L(1655, 1660) + [''] + L(1681, 1689) + [
+    '',
+    '# ── watchlist.txt: the header, the ring-fence block title and the extra block (frozen lines 1832-1843, 1851-1857) ──',
+    'WATCH_HEADER = [',
+] + L(1833, 1842) + [
+    ']',
+    "WATCH_RING_TITLE = 'RING-FENCED, report only (a generic mechanism may move it — L6 U2, D2; never a target, never carved out)'",
+    "WATCH_EXTRA = [('Queued by the briefs, not staffed this wave — read at the gate so the queue is re-trued from measurements', [",
+] + L(1853, 1856) + [
+    "  + ['css-anchor-position/anchor-position-multicol-007.html android'])]",
+    '']
+dec = hdr('decisions.txt', 'phase 3, after the probe decisions: re-counted prose and the PLAN §9 planDecisions') + \
+    L(1692, 1698) + [''] + L(1735, 1812) + ['']
+os.makedirs(out, exist_ok=True)
+for n, lines in (('lanes.txt', lanes), ('expectations.txt', exp), ('decisions.txt', dec)):
+    open(os.path.join(out, n), 'w', encoding='utf-8').write('\n'.join(lines))

@@ -1,0 +1,1959 @@
+{
+ "mutants": {
+  "E-assert@66": {
+   "file": "plan/plan_engine.py",
+   "line": 66,
+   "old": "assert len(LOOKED) == len(LOOKS), 'looks.json: one row per cell'",
+   "new": "assert True or len(LOOKED) == len(LOOKS), 'looks.json: one row per cell'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@95": {
+   "file": "plan/plan_engine.py",
+   "line": 95,
+   "old": "    assert test.endswith('.html'), test",
+   "new": "    assert True or test.endswith('.html'), test",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@109": {
+   "file": "plan/plan_engine.py",
+   "line": 109,
+   "old": "    assert len(hits) == 1, f'resolve({name!r}): {hits[:4]}'",
+   "new": "    assert True or len(hits) == 1, f'resolve({name!r}): {hits[:4]}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@118": {
+   "file": "plan/plan_engine.py",
+   "line": 118,
+   "old": "    assert line in CELLS, f'not a scored cell of {RUN}: {line}'",
+   "new": "    assert True or line in CELLS, f'not a scored cell of {RUN}: {line}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@138": {
+   "file": "plan/plan_engine.py",
+   "line": 138,
+   "old": "    assert snap is not None, f'prediction on an unscored cell: {line}'",
+   "new": "    assert True or snap is not None, f'prediction on an unscored cell: {line}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@140": {
+   "file": "plan/plan_engine.py",
+   "line": 140,
+   "old": "    assert ' '.join(frm.split()[:2]) == snap, f'{line}: brief says \"{frm}\", {RUN} says \"{snap}\"'",
+   "new": "    assert True or ' '.join(frm.split()[:2]) == snap, f'{line}: brief says \"{frm}\", {RUN} says \"{snap}\"'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@148": {
+   "file": "plan/plan_engine.py",
+   "line": 148,
+   "old": "    assert row['directionWhy'] != 'MISSING', f'{line}: an undirected / down-preregistered row needs its own directionWhy'",
+   "new": "    assert True or row['directionWhy'] != 'MISSING', f'{line}: an undirected / down-preregistered row needs its own directionWhy'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@149": {
+   "file": "plan/plan_engine.py",
+   "line": 149,
+   "old": "    assert set(row['requires']) <= set(row['units']), f'{line}: requires names a unit the row does not carry'",
+   "new": "    assert True or set(row['requires']) <= set(row['units']), f'{line}: requires names a unit the row does not carry'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@150": {
+   "file": "plan/plan_engine.py",
+   "line": 150,
+   "old": "    assert row['direction'] in ('up-or-stay', 'undirected', 'down-preregistered'), row",
+   "new": "    assert True or row['direction'] in ('up-or-stay', 'undirected', 'down-preregistered'), row",
+   "failed": []
+  },
+  "E-assert@151": {
+   "file": "plan/plan_engine.py",
+   "line": 151,
+   "old": "    assert row['direction'] != 'undirected' or not gating, f'{line}: a gating row must have a direction'",
+   "new": "    assert True or row['direction'] != 'undirected' or not gating, f'{line}: a gating row must have a direction'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@152": {
+   "file": "plan/plan_engine.py",
+   "line": 152,
+   "old": "    assert row['direction'] != 'down-preregistered' or isinstance(row.get('predictedDelta'), float), f'{line}: predictedDelta'",
+   "new": "    assert True or row['direction'] != 'down-preregistered' or isinstance(row.get('predictedDelta'), float), f'{line}: predictedDelta'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@153": {
+   "file": "plan/plan_engine.py",
+   "line": 153,
+   "old": "    assert not gating or floor == PASS, f'{line}: a gating floor is the pass threshold {PASS} (the magnitude is `to`)'",
+   "new": "    assert True or not gating or floor == PASS, f'{line}: a gating floor is the pass threshold {PASS} (the magnitude is `to`)'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@155": {
+   "file": "plan/plan_engine.py",
+   "line": 155,
+   "old": "        assert floor is None and not gating and row.get('floorNA'), f'{line}: an f→f row carries floorNA, never a floor'",
+   "new": "        assert True or floor is None and not gating and row.get('floorNA'), f'{line}: an f→f row carries floorNA, never a floor'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@165": {
+   "file": "plan/plan_engine.py",
+   "line": 165,
+   "old": "    assert cmd.startswith(PY + ' '), f'probe cmd not on the pinned interpreter (C14): {cmd}'",
+   "new": "    assert True or cmd.startswith(PY + ' '), f'probe cmd not on the pinned interpreter (C14): {cmd}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@166": {
+   "file": "plan/plan_engine.py",
+   "line": 166,
+   "old": "    assert set(keyCells) == set(expect), f'{script_of(cmd)}: keyCells {sorted(set(expect) ^ set(keyCells))[:4]}'",
+   "new": "    assert True or set(keyCells) == set(expect), f'{script_of(cmd)}: keyCells {sorted(set(expect) ^ set(keyCells))[:4]}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@169": {
+   "file": "plan/plan_engine.py",
+   "line": 169,
+   "old": "        assert p in PLATS and stem(t) in CAPS[p], f'{script_of(cmd)} {k}: no {p} capture of {t} in {RUN}'",
+   "new": "        assert True or p in PLATS and stem(t) in CAPS[p], f'{script_of(cmd)} {k}: no {p} capture of {t} in {RUN}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@191": {
+   "file": "plan/plan_engine.py",
+   "line": 191,
+   "old": "    assert not LOOKS, 'looks.json has rows, but the wave data defines no apply_looks() hook to place them'",
+   "new": "    assert True or not LOOKS, 'looks.json has rows, but the wave data defines no apply_looks() hook to place them'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@219": {
+   "file": "plan/plan_engine.py",
+   "line": 219,
+   "old": "    assert _c['lane'] in lanes and _c['unit'] in lanes[_c['lane']].get('contingencyUnits', {}), \\",
+   "new": "    assert True or _c['lane'] in lanes and _c['unit'] in lanes[_c['lane']].get('contingencyUnits', {}), \\",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@233": {
+   "file": "plan/plan_engine.py",
+   "line": 233,
+   "old": "            assert s not in owner[plat], f'{s} [{plat}] is a carrier of both {owner[plat][s]} and {name}'",
+   "new": "            assert True or s not in owner[plat], f'{s} [{plat}] is a carrier of both {owner[plat][s]} and {name}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@238": {
+   "file": "plan/plan_engine.py",
+   "line": 238,
+   "old": "        assert s not in wire_owner, f'wire {s} is a carrier of both {wire_owner[s]} and {name}'",
+   "new": "        assert True or s not in wire_owner, f'wire {s} is a carrier of both {wire_owner[s]} and {name}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@251": {
+   "file": "plan/plan_engine.py",
+   "line": 251,
+   "old": "    assert all(stem(RING) not in union[p] for p in PLATS), 'the ring-fenced test is a carrier'",
+   "new": "    assert True or all(stem(RING) not in union[p] for p in PLATS), 'the ring-fenced test is a carrier'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@275": {
+   "file": "plan/plan_engine.py",
+   "line": 275,
+   "old": "assert len(named) + len(complement) + len(carrier_cells) + len(ring_cells) + len(LOOKED) == len(CELLS), 'the complement does not partition the scored cells'",
+   "new": "assert True or len(named) + len(complement) + len(carrier_cells) + len(ring_cells) + len(LOOKED) == len(CELLS), 'the complement does not partition the scored cells'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@281": {
+   "file": "plan/plan_engine.py",
+   "line": 281,
+   "old": "        assert os.path.exists(png), f'carrier capture missing in {RUN}: {plat} {s}'",
+   "new": "        assert True or os.path.exists(png), f'carrier capture missing in {RUN}: {plat} {s}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@283": {
+   "file": "plan/plan_engine.py",
+   "line": 283,
+   "old": "    assert os.path.exists(os.path.join(RUNDIR, section_of(s), 'per-test-ir', s + '.json')), f'wire carrier IR missing: {s}'",
+   "new": "    assert True or os.path.exists(os.path.join(RUNDIR, section_of(s), 'per-test-ir', s + '.json')), f'wire carrier IR missing: {s}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@289": {
+   "file": "plan/plan_engine.py",
+   "line": 289,
+   "old": "        assert covered == set(lane['captureCarriers'][plat]), f'{name} [{plat}] revert units {sorted(covered)} != carriers'",
+   "new": "        assert True or covered == set(lane['captureCarriers'][plat]), f'{name} [{plat}] revert units {sorted(covered)} != carriers'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@290": {
+   "file": "plan/plan_engine.py",
+   "line": 290,
+   "old": "    assert {s for u in lane['revertUnits'].values() for s in u['wire']} == set(lane['wireCarriers']), f'{name} wire units'",
+   "new": "    assert True or {s for u in lane['revertUnits'].values() for s in u['wire']} == set(lane['wireCarriers']), f'{name} wire units'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@292": {
+   "file": "plan/plan_engine.py",
+   "line": 292,
+   "old": "        assert all(x in lane['revertUnits'] for x in u['revertOrder']), f'{name}: revertOrder names an unknown unit {u[\"revertOrder\"]}'",
+   "new": "        assert True or all(x in lane['revertUnits'] for x in u['revertOrder']), f'{name}: revertOrder names an unknown unit {u[\"revertOrder\"]}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@294": {
+   "file": "plan/plan_engine.py",
+   "line": 294,
+   "old": "        assert all(u in lane['revertUnits'] for u in p['units']), f'{name} {p[\"cell\"]} names an unknown unit {p[\"units\"]}'",
+   "new": "        assert True or all(u in lane['revertUnits'] for u in p['units']), f'{name} {p[\"cell\"]} names an unknown unit {p[\"units\"]}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@298": {
+   "file": "plan/plan_engine.py",
+   "line": 298,
+   "old": "            assert carrier_of(p['cell']) == name, f'{name} predicts {p[\"cell\"]} but it is not its carrier ({carrier_of(p[\"cell\"])})'",
+   "new": "            assert True or carrier_of(p['cell']) == name, f'{name} predicts {p[\"cell\"]} but it is not its carrier ({carrier_of(p[\"cell\"])})'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@300": {
+   "file": "plan/plan_engine.py",
+   "line": 300,
+   "old": "                assert stem(test) in lane['revertUnits'][u]['captures'][plat], f'{name} {p[\"cell\"]}: unit {u} does not carry it'",
+   "new": "                assert True or stem(test) in lane['revertUnits'][u]['captures'][plat], f'{name} {p[\"cell\"]}: unit {u} does not carry it'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@303": {
+   "file": "plan/plan_engine.py",
+   "line": 303,
+   "old": "assert not _unpredicted, f'scored carrier cells without a prediction row: {_unpredicted[:6]}'",
+   "new": "assert True or not _unpredicted, f'scored carrier cells without a prediction row: {_unpredicted[:6]}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@309": {
+   "file": "plan/plan_engine.py",
+   "line": 309,
+   "old": "assert sorted(ORDER) == RUN_SECTIONS, 'gate section list drifted'",
+   "new": "assert True or sorted(ORDER) == RUN_SECTIONS, 'gate section list drifted'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@317": {
+   "file": "plan/plan_engine.py",
+   "line": 317,
+   "old": "        assert section_of(s) in PROBE, f'carrier {plat} {s} sits in an unprobed section'",
+   "new": "        assert True or section_of(s) in PROBE, f'carrier {plat} {s} sits in an unprobed section'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@325": {
+   "file": "plan/plan_engine.py",
+   "line": 325,
+   "old": "            assert hit, f'{name} {u}: no native carrier in a stage-1 section — the unit would first be read at the stage-2 probe'",
+   "new": "            assert True or hit, f'{name} {u}: no native carrier in a stage-1 section — the unit would first be read at the stage-2 probe'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@331": {
+   "file": "plan/plan_engine.py",
+   "line": 331,
+   "old": "        assert carrier_of(line) is None, f'{name} must-not-move {line} is a carrier of {carrier_of(line)}'",
+   "new": "        assert True or carrier_of(line) is None, f'{name} must-not-move {line} is a carrier of {carrier_of(line)}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@333": {
+   "file": "plan/plan_engine.py",
+   "line": 333,
+   "old": "    assert carrier_of(line) is None",
+   "new": "    assert True or carrier_of(line) is None",
+   "failed": []
+  },
+  "E-assert@338": {
+   "file": "plan/plan_engine.py",
+   "line": 338,
+   "old": "assert len({(_r['lane'], _r['unit']) for _r in REVERTED}) == len(REVERTED), 'probe-decisions/reverted.json: one row per UNIT (a unit named twice)'",
+   "new": "assert True or len({(_r['lane'], _r['unit']) for _r in REVERTED}) == len(REVERTED), 'probe-decisions/reverted.json: one row per UNIT (a unit named twice)'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@341": {
+   "file": "plan/plan_engine.py",
+   "line": 341,
+   "old": "    assert _r['lane'] in lanes, f\"reverted row names no lane: {_r['lane']}\"",
+   "new": "    assert True or _r['lane'] in lanes, f\"reverted row names no lane: {_r['lane']}\"",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@343": {
+   "file": "plan/plan_engine.py",
+   "line": 343,
+   "old": "    assert _r['unit'] in lanes[_r['lane']]['revertUnits'], \\",
+   "new": "    assert True or _r['unit'] in lanes[_r['lane']]['revertUnits'], \\",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@352": {
+   "file": "plan/plan_engine.py",
+   "line": 352,
+   "old": "        assert (r['lane'], r['unit'], r['run']) in _have, f\"decision row dropped: {r['lane']} {r['unit']} at {r['run']} is in the installed expectations.json but not in {os.path.relpath(_REVERTED_FILE, ROOT)} (append-only)\"",
+   "new": "        assert True or (r['lane'], r['unit'], r['run']) in _have, f\"decision row dropped: {r['lane']} {r['unit']} at {r['run']} is in the installed expectations.json but not in {os.path.relpath(_REVERTED_FILE, ROOT)} (append-only)\"",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@354": {
+   "file": "plan/plan_engine.py",
+   "line": 354,
+   "old": "        assert any(x['lane'] == c['lane'] and x['unit'] == c['unit'] for x in CONTINGENCY), f\"contingency row dropped: {c['lane']} {c['unit']} (append-only)\"",
+   "new": "        assert True or any(x['lane'] == c['lane'] and x['unit'] == c['unit'] for x in CONTINGENCY), f\"contingency row dropped: {c['lane']} {c['unit']} (append-only)\"",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@357": {
+   "file": "plan/plan_engine.py",
+   "line": 357,
+   "old": "            assert 'restated' not in _p or _p['cell'] in RESTATE, f\"RESTATE row dropped: {_p['cell']} (append-only)\"",
+   "new": "            assert True or 'restated' not in _p or _p['cell'] in RESTATE, f\"RESTATE row dropped: {_p['cell']} (append-only)\"",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@359": {
+   "file": "plan/plan_engine.py",
+   "line": 359,
+   "old": "        assert any(k['cell'] == r['cell'] and k['run'] == r['run'] for k in LOOKS), f\"looks row dropped: {r['cell']} at {r['run']} (append-only)\"",
+   "new": "        assert True or any(k['cell'] == r['cell'] and k['run'] == r['run'] for k in LOOKS), f\"looks row dropped: {r['cell']} at {r['run']} (append-only)\"",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@400": {
+   "file": "plan/plan_engine.py",
+   "line": 400,
+   "old": "    assert set(RESTATE) <= _placed, f'RESTATE names a cell with no prediction row: {sorted(set(RESTATE) - _placed)[:4]}'",
+   "new": "    assert True or set(RESTATE) <= _placed, f'RESTATE names a cell with no prediction row: {sorted(set(RESTATE) - _placed)[:4]}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@410": {
+   "file": "plan/plan_engine.py",
+   "line": 410,
+   "old": "                assert p['cell'] in RESTATE and 'gating' in RESTATE[p['cell']] and 'why' in RESTATE[p['cell']], \\",
+   "new": "                assert True or p['cell'] in RESTATE and 'gating' in RESTATE[p['cell']] and 'why' in RESTATE[p['cell']], \\",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@412": {
+   "file": "plan/plan_engine.py",
+   "line": 412,
+   "old": "                assert p.get('floor') == PASS, f'{p[\"cell\"]}: RESTATE re-gates it without the {PASS} floor'",
+   "new": "                assert True or p.get('floor') == PASS, f'{p[\"cell\"]}: RESTATE re-gates it without the {PASS} floor'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@469": {
+   "file": "plan/plan_engine.py",
+   "line": 469,
+   "old": "assert len({a['arm'] for a in ARMS}) == len(ARMS), 'two A/B arms share a name: their run id <wave>-ab-<arm> would collide (ab-arms.sh refuses)'",
+   "new": "assert True or len({a['arm'] for a in ARMS}) == len(ARMS), 'two A/B arms share a name: their run id <wave>-ab-<arm> would collide (ab-arms.sh refuses)'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@477": {
+   "file": "plan/plan_engine.py",
+   "line": 477,
+   "old": "        assert k in _keys, f'tally key missing from every geometryProbes: {k}'",
+   "new": "        assert True or k in _keys, f'tally key missing from every geometryProbes: {k}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@478": {
+   "file": "plan/plan_engine.py",
+   "line": 478,
+   "old": "        assert e['cell'].rsplit(' ', 1)[1] in k.split(), f'tally key platform differs: {e}'",
+   "new": "        assert True or e['cell'].rsplit(' ', 1)[1] in k.split(), f'tally key platform differs: {e}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@479": {
+   "file": "plan/plan_engine.py",
+   "line": 479,
+   "old": "    assert e['cell'] in _pcells and _pcells[e['cell']]['from'].startswith('P'), f'tally cell is not a P→P prediction row: {e[\"cell\"]}'",
+   "new": "    assert True or e['cell'] in _pcells and _pcells[e['cell']]['from'].startswith('P'), f'tally cell is not a P→P prediction row: {e[\"cell\"]}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@485": {
+   "file": "plan/plan_engine.py",
+   "line": 485,
+   "old": "        assert rep_ <= set(pr['expect']), f'{ln}: report key not in expect: {rep_ - set(pr[\"expect\"])}'",
+   "new": "        assert True or rep_ <= set(pr['expect']), f'{ln}: report key not in expect: {rep_ - set(pr[\"expect\"])}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@486": {
+   "file": "plan/plan_engine.py",
+   "line": 486,
+   "old": "        assert not rep_ & set(pr.get('gating', {})), f'{ln}: a key is both gating and report'",
+   "new": "        assert True or not rep_ & set(pr.get('gating', {})), f'{ln}: a key is both gating and report'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@487": {
+   "file": "plan/plan_engine.py",
+   "line": 487,
+   "old": "        assert set(pr.get('gating', {})) <= set(pr['expect']), f'{ln}: gating key not in expect'",
+   "new": "        assert True or set(pr.get('gating', {})) <= set(pr['expect']), f'{ln}: gating key not in expect'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@488": {
+   "file": "plan/plan_engine.py",
+   "line": 488,
+   "old": "        assert set(pr.get('contains', {})) <= set(pr['expect']), f'{ln}: contains key not in expect'",
+   "new": "        assert True or set(pr.get('contains', {})) <= set(pr['expect']), f'{ln}: contains key not in expect'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@489": {
+   "file": "plan/plan_engine.py",
+   "line": 489,
+   "old": "        assert not set(pr.get('dropped', {})) & set(pr['expect']), f'{ln}: a dropped key is still expected'",
+   "new": "        assert True or not set(pr.get('dropped', {})) & set(pr['expect']), f'{ln}: a dropped key is still expected'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@491": {
+   "file": "plan/plan_engine.py",
+   "line": 491,
+   "old": "            assert k in pr['gating'], f'{ln}: requires names a non-gating key {k}'",
+   "new": "            assert True or k in pr['gating'], f'{ln}: requires names a non-gating key {k}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@492": {
+   "file": "plan/plan_engine.py",
+   "line": 492,
+   "old": "            assert all(u in l['revertUnits'] for u in pr['requires'][k]), f'{ln}: requires names an unknown unit'",
+   "new": "            assert True or all(u in l['revertUnits'] for u in pr['requires'][k]), f'{ln}: requires names an unknown unit'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@494": {
+   "file": "plan/plan_engine.py",
+   "line": 494,
+   "old": "            assert all(u in l['revertUnits'] for u in v.split('|')), f'{ln}: gating key {k} names an unknown unit {v}'",
+   "new": "            assert True or all(u in l['revertUnits'] for u in v.split('|')), f'{ln}: gating key {k} names an unknown unit {v}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@496": {
+   "file": "plan/plan_engine.py",
+   "line": 496,
+   "old": "            assert owner[p].get(stem(t)) == ln, f'{ln}: gating key {k} reads {pr[\"keyCells\"][k]}, a carrier of {owner[p].get(stem(t))}'",
+   "new": "            assert True or owner[p].get(stem(t)) == ln, f'{ln}: gating key {k} reads {pr[\"keyCells\"][k]}, a carrier of {owner[p].get(stem(t))}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@504": {
+   "file": "plan/plan_engine.py",
+   "line": 504,
+   "old": "    assert not _needs or (isinstance(_spec, str) and _spec), \\",
+   "new": "    assert True or not _needs or (isinstance(_spec, str) and _spec), \\",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@540": {
+   "file": "plan/plan_engine.py",
+   "line": 540,
+   "old": "assert _sd <= set(_pcells), f'stayDegenerateEvenIfPass names a cell with no prediction row: {sorted(_sd - set(_pcells))}'",
+   "new": "assert True or _sd <= set(_pcells), f'stayDegenerateEvenIfPass names a cell with no prediction row: {sorted(_sd - set(_pcells))}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@542": {
+   "file": "plan/plan_engine.py",
+   "line": 542,
+   "old": "assert _kd <= _sd, f'a prediction kind says DEGENERATE even if P but stayDegenerateEvenIfPass omits it: {sorted(_kd - _sd)}'",
+   "new": "assert True or _kd <= _sd, f'a prediction kind says DEGENERATE even if P but stayDegenerateEvenIfPass omits it: {sorted(_kd - _sd)}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@551": {
+   "file": "plan/plan_engine.py",
+   "line": 551,
+   "old": "    assert _bn.returncode == 0, f'beforeEveryDeviceRun does not parse as bash (bash -n exit {_bn.returncode}): {_bn.stderr.strip()}'",
+   "new": "    assert True or _bn.returncode == 0, f'beforeEveryDeviceRun does not parse as bash (bash -n exit {_bn.returncode}): {_bn.stderr.strip()}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@552": {
+   "file": "plan/plan_engine.py",
+   "line": 552,
+   "old": "    assert not re.search(r'\\(never|\\(the ', expectations['beforeEveryDeviceRun']), 'beforeEveryDeviceRun carries prose: it belongs in beforeEveryDeviceRunNote'",
+   "new": "    assert True or not re.search(r'\\(never|\\(the ', expectations['beforeEveryDeviceRun']), 'beforeEveryDeviceRun carries prose: it belongs in beforeEveryDeviceRunNote'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@584": {
+   "file": "plan/plan_engine.py",
+   "line": 584,
+   "old": "    assert len(hit) == 1, f'watch line {l!r} matches {len(hit)} tests: {hit[:4]}'",
+   "new": "    assert True or len(hit) == 1, f'watch line {l!r} matches {len(hit)} tests: {hit[:4]}'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@586": {
+   "file": "plan/plan_engine.py",
+   "line": 586,
+   "old": "        assert l in CELLS, f'watch line {l!r} is not a scored cell'",
+   "new": "        assert True or l in CELLS, f'watch line {l!r} is not a scored cell'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@588": {
+   "file": "plan/plan_engine.py",
+   "line": 588,
+   "old": "        assert any(scored(test, p) for p in PLATS), f'watch line {l!r} has no scored cell'",
+   "new": "        assert True or any(scored(test, p) for p in PLATS), f'watch line {l!r} has no scored cell'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@593": {
+   "file": "plan/plan_engine.py",
+   "line": 593,
+   "old": "assert all(p['floor'] == PASS for p in gating), 'every gating prediction floors at the pass threshold'",
+   "new": "assert True or all(p['floor'] == PASS for p in gating), 'every gating prediction floors at the pass threshold'",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@594": {
+   "file": "plan/plan_engine.py",
+   "line": 594,
+   "old": "assert all(p['gating'] for l in lanes.values() for p in l['predictions']",
+   "new": "assert True or all(p['gating'] for l in lanes.values() for p in l['predictions']",
+   "failed": [
+    4
+   ]
+  },
+  "E-assert@598": {
+   "file": "plan/plan_engine.py",
+   "line": 598,
+   "old": "assert all(c.startswith(PY + ' ') for c in _cmds), 'C14: a probe cmd off the pinned interpreter'",
+   "new": "assert True or all(c.startswith(PY + ' ') for c in _cmds), 'C14: a probe cmd off the pinned interpreter'",
+   "failed": [
+    4
+   ]
+  },
+  "E-usage@74": {
+   "file": "plan/plan_engine.py",
+   "line": 74,
+   "old": "    raise UsageError(f'no cells snapshot of the run of record beside the plan: {_snap_file} '",
+   "new": "    UsageError(f'no cells snapshot of the run of record beside the plan: {_snap_file} '",
+   "failed": [
+    2
+   ]
+  },
+  "E-usage@207": {
+   "file": "plan/plan_engine.py",
+   "line": 207,
+   "old": "    raise UsageError(f\"the lanes data module {CFG['modules']['lanes']} defines no `lanes` dict\")",
+   "new": "    UsageError(f\"the lanes data module {CFG['modules']['lanes']} defines no `lanes` dict\")",
+   "failed": [
+    2
+   ]
+  },
+  "E-usage@211": {
+   "file": "plan/plan_engine.py",
+   "line": 211,
+   "old": "    raise UsageError(f\"lane ids are '<short>-<name>' (e.g. 'L1-alpha'): {_bad_ids}\")",
+   "new": "    UsageError(f\"lane ids are '<short>-<name>' (e.g. 'L1-alpha'): {_bad_ids}\")",
+   "failed": [
+    2
+   ]
+  },
+  "E-usage@467": {
+   "file": "plan/plan_engine.py",
+   "line": 467,
+   "old": "    raise UsageError(f\"the expectations data module {CFG['modules']['expectations']} defines no `expectations` dict\")",
+   "new": "    UsageError(f\"the expectations data module {CFG['modules']['expectations']} defines no `expectations` dict\")",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@85": {
+   "file": "plan/plan-build.py",
+   "line": 85,
+   "old": "            raise UsageError(f'unknown argument: {a}' if a.startswith('-') else f'unexpected positional argument: {a}')",
+   "new": "            UsageError(f'unknown argument: {a}' if a.startswith('-') else f'unexpected positional argument: {a}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@87": {
+   "file": "plan/plan-build.py",
+   "line": 87,
+   "old": "            raise UsageError(f'{a} given twice')",
+   "new": "            UsageError(f'{a} given twice')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@90": {
+   "file": "plan/plan-build.py",
+   "line": 90,
+   "old": "            raise UsageError(f'{a} given without a value')",
+   "new": "            UsageError(f'{a} given without a value')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@107": {
+   "file": "plan/plan-build.py",
+   "line": 107,
+   "old": "            raise UsageError(f'plan directory not found: {os.path.dirname(f)}')",
+   "new": "            UsageError(f'plan directory not found: {os.path.dirname(f)}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@115": {
+   "file": "plan/plan-build.py",
+   "line": 115,
+   "old": "        raise UsageError(f'--out is not a directory: {out}')",
+   "new": "        UsageError(f'--out is not a directory: {out}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@120": {
+   "file": "plan/plan-build.py",
+   "line": 120,
+   "old": "        raise UsageError(f'--out cannot be written: {out}')",
+   "new": "        UsageError(f'--out cannot be written: {out}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@124": {
+   "file": "plan/plan-build.py",
+   "line": 124,
+   "old": "            raise UsageError(f'--out target is not a writable regular file: {f}')",
+   "new": "            UsageError(f'--out target is not a writable regular file: {f}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@137": {
+   "file": "plan/plan-build.py",
+   "line": 137,
+   "old": "        raise UsageError(f'cannot read the decision file {path}: {e}')",
+   "new": "        UsageError(f'cannot read the decision file {path}: {e}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@140": {
+   "file": "plan/plan-build.py",
+   "line": 140,
+   "old": "            raise UsageError(f'{path}: {kind}.json must be a JSON list of rows, not {type(data).__name__}')",
+   "new": "            UsageError(f'{path}: {kind}.json must be a JSON list of rows, not {type(data).__name__}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@143": {
+   "file": "plan/plan-build.py",
+   "line": 143,
+   "old": "                raise UsageError(f'{path}: every {kind}.json row is an object with the string keys {list(ROW_KEYS[kind])}: {row!r}')",
+   "new": "                UsageError(f'{path}: every {kind}.json row is an object with the string keys {list(ROW_KEYS[kind])}: {row!r}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@146": {
+   "file": "plan/plan-build.py",
+   "line": 146,
+   "old": "        raise UsageError(f'{path}: {kind}.json must be a JSON object of objects')",
+   "new": "        UsageError(f'{path}: {kind}.json must be a JSON object of objects')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@151": {
+   "file": "plan/plan-build.py",
+   "line": 151,
+   "old": "            raise UsageError(f'{path}: restate row {cell!r} has an unknown key or a wrong type / value in {bad or [\"direction\"]} '",
+   "new": "            UsageError(f'{path}: restate row {cell!r} has an unknown key or a wrong type / value in {bad or [\"direction\"]} '",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@195": {
+   "file": "plan/plan-build.py",
+   "line": 195,
+   "old": "        raise UsageError(f'cannot read the per-wave data {path}: {e}')",
+   "new": "        UsageError(f'cannot read the per-wave data {path}: {e}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@197": {
+   "file": "plan/plan-build.py",
+   "line": 197,
+   "old": "        raise UsageError(f'{path}: the per-wave data must be a JSON object')",
+   "new": "        UsageError(f'{path}: the per-wave data must be a JSON object')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@200": {
+   "file": "plan/plan-build.py",
+   "line": 200,
+   "old": "        raise UsageError(f'{path}: unknown key(s) {unknown}')",
+   "new": "        UsageError(f'{path}: unknown key(s) {unknown}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@204": {
+   "file": "plan/plan-build.py",
+   "line": 204,
+   "old": "                raise UsageError(f'{path}: missing key {k}')",
+   "new": "                UsageError(f'{path}: missing key {k}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@208": {
+   "file": "plan/plan-build.py",
+   "line": 208,
+   "old": "            raise UsageError(f'{path}: {k} must be a non-empty JSON {t.__name__}')",
+   "new": "            UsageError(f'{path}: {k} must be a non-empty JSON {t.__name__}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@211": {
+   "file": "plan/plan-build.py",
+   "line": 211,
+   "old": "        raise UsageError(f\"{path}: passThreshold must be a number in (0, 1], got {data['passThreshold']}\")",
+   "new": "        UsageError(f\"{path}: passThreshold must be a number in (0, 1], got {data['passThreshold']}\")",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@215": {
+   "file": "plan/plan-build.py",
+   "line": 215,
+   "old": "            raise UsageError(f'{path}: {k} must be a run id of letters, digits and ._- (not a path: --runs-root says where runs live)')",
+   "new": "            UsageError(f'{path}: {k} must be a run id of letters, digits and ._- (not a path: --runs-root says where runs live)')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@219": {
+   "file": "plan/plan-build.py",
+   "line": 219,
+   "old": "            raise UsageError(f'{path}: {k} must be a relative path of letters, digits and ._/- (it is embedded in shell commands)')",
+   "new": "            UsageError(f'{path}: {k} must be a relative path of letters, digits and ._/- (it is embedded in shell commands)')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@222": {
+   "file": "plan/plan-build.py",
+   "line": 222,
+   "old": "        raise UsageError(f'{path}: sharedRoot must be an absolute path of letters, digits and ._/- (it is embedded in a shell string)')",
+   "new": "        UsageError(f'{path}: sharedRoot must be an absolute path of letters, digits and ._/- (it is embedded in a shell string)')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@224": {
+   "file": "plan/plan-build.py",
+   "line": 224,
+   "old": "        raise UsageError(f'{path}: laneTreePrefix must be letters, digits and ._- (it is embedded in a shell string)')",
+   "new": "        UsageError(f'{path}: laneTreePrefix must be letters, digits and ._- (it is embedded in a shell string)')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@226": {
+   "file": "plan/plan-build.py",
+   "line": 226,
+   "old": "        raise UsageError(f'{path}: modules must name exactly {list(MODULES)}, each a file')",
+   "new": "        UsageError(f'{path}: modules must name exactly {list(MODULES)}, each a file')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@228": {
+   "file": "plan/plan-build.py",
+   "line": 228,
+   "old": "        raise UsageError(f'{path}: sectionOrder must be a non-empty list of section names')",
+   "new": "        UsageError(f'{path}: sectionOrder must be a non-empty list of section names')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@232": {
+   "file": "plan/plan-build.py",
+   "line": 232,
+   "old": "            raise UsageError(f'{path}: unknown tool {name!r} (known: {sorted(DEFAULT_TOOLS)})')",
+   "new": "            UsageError(f'{path}: unknown tool {name!r} (known: {sorted(DEFAULT_TOOLS)})')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@234": {
+   "file": "plan/plan-build.py",
+   "line": 234,
+   "old": "            raise UsageError(f'{path}: tool {name} must be a non-empty string')",
+   "new": "            UsageError(f'{path}: tool {name} must be a non-empty string')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@239": {
+   "file": "plan/plan-build.py",
+   "line": 239,
+   "old": "                raise UsageError(f'{path}: tool {name} names an unknown placeholder {{{token}}}')",
+   "new": "                UsageError(f'{path}: tool {name} names an unknown placeholder {{{token}}}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@241": {
+   "file": "plan/plan-build.py",
+   "line": 241,
+   "old": "            raise UsageError(f'{path}: tool {name} has an unclosed placeholder {unclosed(tpl)!r}')",
+   "new": "            UsageError(f'{path}: tool {name} has an unclosed placeholder {unclosed(tpl)!r}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@253": {
+   "file": "plan/plan-build.py",
+   "line": 253,
+   "old": "    raise UsageError(f'no DEFAULT_SECTIONS line in {f}: give plan.json sectionOrder')",
+   "new": "    UsageError(f'no DEFAULT_SECTIONS line in {f}: give plan.json sectionOrder')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@263": {
+   "file": "plan/plan-build.py",
+   "line": 263,
+   "old": "                raise UsageError(f'an input is also an output of this run: {i} is {f}')",
+   "new": "                UsageError(f'an input is also an output of this run: {i} is {f}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@270": {
+   "file": "plan/plan-build.py",
+   "line": 270,
+   "old": "        raise UsageError('--out <dir> is required (nothing is written beside the script)')",
+   "new": "        UsageError('--out <dir> is required (nothing is written beside the script)')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@275": {
+   "file": "plan/plan-build.py",
+   "line": 275,
+   "old": "        raise UsageError(f'no per-wave data: {data_file} does not exist (give --data <plan.json>)')",
+   "new": "        UsageError(f'no per-wave data: {data_file} does not exist (give --data <plan.json>)')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@279": {
+   "file": "plan/plan-build.py",
+   "line": 279,
+   "old": "        raise UsageError(f\"{data_file}: planDir {data['planDir']} does not name the plan directory {plan_dir}\")",
+   "new": "        UsageError(f\"{data_file}: planDir {data['planDir']} does not name the plan directory {plan_dir}\")",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@284": {
+   "file": "plan/plan-build.py",
+   "line": 284,
+   "old": "            raise UsageError(f'{data_file}: modules.{k} not found: {f}')",
+   "new": "            UsageError(f'{data_file}: modules.{k} not found: {f}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@289": {
+   "file": "plan/plan-build.py",
+   "line": 289,
+   "old": "        raise UsageError(f'code-paths file has no pathspec: {code_paths_file}')",
+   "new": "        UsageError(f'code-paths file has no pathspec: {code_paths_file}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@291": {
+   "file": "plan/plan-build.py",
+   "line": 291,
+   "old": "        raise UsageError(f\"a pathspec in {code_paths_file} holds a single quote (it is embedded in a shell string)\")",
+   "new": "        UsageError(f\"a pathspec in {code_paths_file} holds a single quote (it is embedded in a shell string)\")",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@296": {
+   "file": "plan/plan-build.py",
+   "line": 296,
+   "old": "            raise UsageError(f'decision file not found: {f}')",
+   "new": "            UsageError(f'decision file not found: {f}')",
+   "failed": [
+    2
+   ]
+  },
+  "C-usage@328": {
+   "file": "plan/plan-build.py",
+   "line": 328,
+   "old": "        raise UsageError('the plan checks are asserts, which python -O / PYTHONOPTIMIZE compiles out: run without them')",
+   "new": "        UsageError('the plan checks are asserts, which python -O / PYTHONOPTIMIZE compiles out: run without them')",
+   "failed": [
+    2
+   ]
+  },
+  "C-assert-exit": {
+   "file": "plan/plan-build.py",
+   "line": 370,
+   "old": "        code = 1",
+   "new": "        code = 2",
+   "failed": [
+    4
+   ]
+  },
+  "C-other-exit": {
+   "file": "plan/plan-build.py",
+   "line": 371,
+   "old": "    except BaseException as e:  # noqa: BLE001 — the exit-code rule: anything that stops the tool is exit 2, one line",
+   "new": "    except ZeroDivisionError as e:  # noqa: BLE001 — the exit-code rule: anything that stops the tool is exit 2, one line",
+   "failed": [
+    2
+   ]
+  },
+  "C-first-line": {
+   "file": "plan/plan-build.py",
+   "line": 354,
+   "old": "    return str(e).split('\\n')[0]",
+   "new": "    return str(e)",
+   "failed": [
+    4
+   ]
+  },
+  "C-debug-stack": {
+   "file": "plan/plan-build.py",
+   "line": 374,
+   "old": "        if os.environ.get('TITAN_DEBUG'):",
+   "new": "        if False:",
+   "failed": [
+    2
+   ]
+  },
+  "C-argv-record": {
+   "file": "plan/plan-build.py",
+   "line": 309,
+   "old": "            argv_record += [a, argv[i + 1]]",
+   "new": "            pass",
+   "failed": [
+    5,
+    9
+   ]
+  },
+  "C-default-tool": {
+   "file": "plan/plan-build.py",
+   "line": 60,
+   "old": "    'adjudicate': 'node tools/titan/adjudicate.mjs {gateDir}/score-final.json {plan} --geometry {gateDir}/geometry-final.json',",
+   "new": "    'adjudicate': 'node tools/titan/results/x/adjudicate.mjs {gateDir}/score-final.json {plan} --geometry {gateDir}/geometry-final.json',",
+   "failed": [
+    3,
+    6
+   ]
+  },
+  "C-default-plan": {
+   "file": "plan/plan-build.py",
+   "line": 56,
+   "old": "    'controls': ('node tools/titan/control-check.mjs {base} {run} {plan} --sections {sections} --json {d}/controls.json > {d}/controls.txt'",
+   "new": "    'controls': ('node tools/titan/control-check.mjs {base} {run} --sections {sections} --json {d}/controls.json > {d}/controls.txt'",
+   "failed": [
+    3,
+    6
+   ]
+  },
+  "C-usage-text": {
+   "file": "plan/plan-build.py",
+   "line": 37,
+   "old": "USAGE = ('usage: plan-build.py (--exp <expectations.json> | --wave <NN>) --out <dir> [--data <plan.json>] [--runs-root <dir>] '",
+   "new": "USAGE = ('Usage: plan-build.py (--exp <expectations.json> | --wave <NN>) --out <dir> [--data <plan.json>] [--runs-root <dir>] '",
+   "failed": [
+    1,
+    2
+   ]
+  },
+  "C-help": {
+   "file": "plan/plan-build.py",
+   "line": 324,
+   "old": "    if argv in (['-h'], ['--help']):",
+   "new": "    if False:",
+   "failed": [
+    1
+   ]
+  },
+  "C-bytecode": {
+   "file": "plan/plan-build.py",
+   "line": 29,
+   "old": "sys.dont_write_bytecode = True              # no __pycache__ beside gate_common.py, whatever the interpreter flags",
+   "new": "sys.dont_write_bytecode = False              # no __pycache__ beside gate_common.py, whatever the interpreter flags",
+   "failed": [
+    3
+   ]
+  },
+  "C-reconfigure": {
+   "file": "plan/plan-build.py",
+   "line": 360,
+   "old": "            stream.reconfigure(encoding='utf-8')",
+   "new": "            pass",
+   "failed": [
+    3
+   ]
+  },
+  "C-realpath": {
+   "file": "plan/plan-build.py",
+   "line": 30,
+   "old": "HERE = os.path.dirname(os.path.realpath(__file__))   # real path: a symlink or a PATH launch still finds the engine",
+   "new": "HERE = os.path.dirname(os.path.abspath(__file__))   # real path: a symlink or a PATH launch still finds the engine",
+   "failed": [
+    1
+   ]
+  },
+  "C-out-twice": {
+   "file": "plan/plan-build.py",
+   "line": 86,
+   "old": "        if a in opts:",
+   "new": "        if False:",
+   "failed": [
+    2
+   ]
+  },
+  "C-value-check": {
+   "file": "plan/plan-build.py",
+   "line": 89,
+   "old": "        if v is None or v == '' or v.startswith('--'):",
+   "new": "        if v is None:",
+   "failed": [
+    2
+   ]
+  },
+  "C-flag-unknown": {
+   "file": "plan/plan-build.py",
+   "line": 84,
+   "old": "        if a not in VALUE_FLAGS:",
+   "new": "        if a not in VALUE_FLAGS and a.startswith('-'):",
+   "failed": [
+    2
+   ]
+  },
+  "C-plan-dir-accept": {
+   "file": "plan/plan-build.py",
+   "line": 103,
+   "old": "        if not str(e).startswith(prefix):",
+   "new": "        if True:",
+   "failed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    9
+   ]
+  },
+  "C-script-shown": {
+   "file": "plan/plan-build.py",
+   "line": 315,
+   "old": "        'scriptShown': os.path.relpath(os.path.realpath(__file__), gate_common.REPO_ROOT),",
+   "new": "        'scriptShown': 'tools/titan/plan/plan_build.py',",
+   "failed": [
+    3,
+    8,
+    10
+   ]
+  },
+  "C-threshold": {
+   "file": "plan/plan-build.py",
+   "line": 318,
+   "old": "        'laneTreePrefix': data['laneTreePrefix'], 'passThreshold': float(data.get('passThreshold', 0.95)),",
+   "new": "        'laneTreePrefix': data['laneTreePrefix'], 'passThreshold': float(data.get('passThreshold', 0.9)),",
+   "failed": [
+    3,
+    4,
+    5
+   ]
+  },
+  "C-staged-write": {
+   "file": "plan/plan-build.py",
+   "line": 342,
+   "old": "            os.replace(tmp, final)",
+   "new": "            pass",
+   "failed": [
+    1,
+    3,
+    5,
+    8,
+    9,
+    10
+   ]
+  },
+  "C-default-order": {
+   "file": "plan/plan-build.py",
+   "line": 303,
+   "old": "        order_file, order = default_section_order(gate_common.REPO_ROOT)",
+   "new": "        order_file, order = None, ['sec-a', 'sec-b']",
+   "failed": [
+    2,
+    3,
+    4
+   ]
+  },
+  "C-placeholder-scan": {
+   "file": "plan/plan-build.py",
+   "line": 166,
+   "old": "        if name and all(ch.isalnum() or ch == '_' for ch in name):",
+   "new": "        if False:",
+   "failed": [
+    2,
+    3,
+    8,
+    9,
+    10
+   ]
+  },
+  "E-print-shadow": {
+   "file": "plan/plan_engine.py",
+   "line": 38,
+   "old": "    REPORT.append(' '.join(str(a) for a in args))",
+   "new": "    pass",
+   "failed": [
+    2,
+    3,
+    5,
+    8,
+    9,
+    10
+   ]
+  },
+  "E-track-data": {
+   "file": "plan/plan_engine.py",
+   "line": 58,
+   "old": "_track(CFG['dataFile'])                     # plan.json and the code-paths file are inputs too (they change content)",
+   "new": "CFG['dataFile']                     # plan.json and the code-paths file are inputs too (they change content)",
+   "failed": [
+    3,
+    8,
+    9,
+    10
+   ]
+  },
+  "E-track-codepaths": {
+   "file": "plan/plan_engine.py",
+   "line": 59,
+   "old": "_track(CFG['codePathsFile'])",
+   "new": "CFG['codePathsFile']",
+   "failed": [
+    3,
+    8,
+    9,
+    10
+   ]
+  },
+  "E-hashread": {
+   "file": "plan/plan_engine.py",
+   "line": 423,
+   "old": "            \"else echo 'no new launch within 1800 s: no hash read — record why'; fi   \"",
+   "new": "            \"else echo 'no new launch within 1799 s: no hash read — record why'; fi   \"",
+   "failed": [
+    8,
+    9,
+    10
+   ]
+  },
+  "E-readout-d": {
+   "file": "plan/plan_engine.py",
+   "line": 428,
+   "old": "    d = f'{GATE_DIR}/{\"stage1\" if stage1 else \"stage2\"}/{run}'",
+   "new": "    d = f'{GATE_DIR}/{\"stage2\"}/{run}'",
+   "failed": [
+    3,
+    8,
+    9,
+    10
+   ]
+  },
+  "E-shell-word": {
+   "file": "plan/plan_engine.py",
+   "line": 448,
+   "old": "    return p if all(ch.isalnum() or ch in '._/-' for ch in p) else f\"'{p}'\"",
+   "new": "    return p",
+   "failed": [
+    3,
+    8,
+    9,
+    10
+   ]
+  },
+  "E-prefix": {
+   "file": "plan/plan_engine.py",
+   "line": 453,
+   "old": "    pre = CFG['laneTreePrefix']",
+   "new": "    pre = 'wave'",
+   "failed": [
+    3,
+    8,
+    9,
+    10
+   ]
+  },
+  "E-append-only": {
+   "file": "plan/plan_engine.py",
+   "line": 347,
+   "old": "if os.path.exists(_installed):",
+   "new": "if False:",
+   "failed": [
+    4
+   ]
+  },
+  "E-contingency-order": {
+   "file": "plan/plan_engine.py",
+   "line": 226,
+   "old": "            _u['revertOrder'] = [_c['unit']] + _u['revertOrder']",
+   "new": "            pass",
+   "failed": [
+    5,
+    9
+   ]
+  },
+  "E-arms-withdrawn": {
+   "file": "plan/plan_engine.py",
+   "line": 524,
+   "old": "    expectations['abArmsWithdrawn'] = _wd_arms",
+   "new": "    pass",
+   "failed": [
+    5,
+    8,
+    9,
+    10
+   ]
+  },
+  "E-withdraw-gating": {
+   "file": "plan/plan_engine.py",
+   "line": 379,
+   "old": "                p.update(gating=False, floor=None)",
+   "new": "                pass",
+   "failed": [
+    5,
+    8,
+    9,
+    10
+   ]
+  },
+  "E-restate": {
+   "file": "plan/plan_engine.py",
+   "line": 405,
+   "old": "                p['restated'] = RESTATE[p['cell']].get('why', 'PLAN §10')",
+   "new": "                pass",
+   "failed": [
+    5
+   ]
+  },
+  "E-ring-mnm": {
+   "file": "plan/plan_engine.py",
+   "line": 259,
+   "old": "            excluded.append((lane_name, l, 'RING-FENCED')); continue",
+   "new": "            continue",
+   "failed": [
+    3,
+    9,
+    10
+   ]
+  },
+  "E-mnm-exclude": {
+   "file": "plan/plan_engine.py",
+   "line": 264,
+   "old": "            excluded.append((lane_name, l, o))",
+   "new": "            pass",
+   "failed": [
+    3,
+    9,
+    10
+   ]
+  },
+  "E-component-png": {
+   "file": "plan/plan_engine.py",
+   "line": 89,
+   "old": "                if _f.endswith('.png') and not re.search(r'__\\d+\\.png$', _f):",
+   "new": "                if _f.endswith('.png'):",
+   "failed": [
+    4
+   ]
+  },
+  "E-holds-report": {
+   "file": "plan/plan_engine.py",
+   "line": 599,
+   "old": "_holds = [f\"{k} {bool(v.get('held'))}\" for k, v in HOLDS.items() if isinstance(v, dict)]",
+   "new": "_holds = []",
+   "failed": [
+    5,
+    9,
+    10
+   ]
+  },
+  "E-union-tail": {
+   "file": "plan/plan_engine.py",
+   "line": 603,
+   "old": "print('expectations.json: union capture carriers', {p: len(v) for p, v in union.items()}, '· wire carriers', len(wire_owner), *report_union_tail())",
+   "new": "print('expectations.json: union capture carriers', {p: len(v) for p, v in union.items()}, '· wire carriers', len(wire_owner))",
+   "failed": [
+    9,
+    10
+   ]
+  },
+  "E-watch-extra": {
+   "file": "plan/plan_engine.py",
+   "line": 573,
+   "old": "for _title, _lines in WATCH_EXTRA:",
+   "new": "for _title, _lines in []:",
+   "failed": [
+    4,
+    8,
+    9,
+    10
+   ]
+  },
+  "E-ring-block": {
+   "file": "plan/plan_engine.py",
+   "line": 572,
+   "old": "    block(WATCH_RING_TITLE, ring_cells)",
+   "new": "    pass",
+   "failed": [
+    8,
+    9,
+    10
+   ]
+  },
+  "E-json-ascii": {
+   "file": "plan/plan_engine.py",
+   "line": 553,
+   "old": "EXPECTATIONS_TEXT = json.dumps(expectations, indent=1, ensure_ascii=False)",
+   "new": "EXPECTATIONS_TEXT = json.dumps(expectations, indent=1)",
+   "failed": [
+    8,
+    9,
+    10
+   ]
+  },
+  "E-bash-n": {
+   "file": "plan/plan_engine.py",
+   "line": 550,
+   "old": "    _bn = subprocess.run(['bash', '-n'], input=expectations['beforeEveryDeviceRun'], capture_output=True, text=True)",
+   "new": "    _bn = subprocess.run(['true'], input=expectations['beforeEveryDeviceRun'], capture_output=True, text=True)",
+   "failed": [
+    4
+   ]
+  },
+  "E-check-look": {
+   "file": "plan/plan_engine.py",
+   "line": 213,
+   "old": "    check_look(_k)",
+   "new": "    pass",
+   "failed": [
+    4
+   ]
+  },
+  "E-import-guard": {
+   "file": "plan/plan_engine.py",
+   "line": 27,
+   "old": "if '__plan_cfg__' not in globals():",
+   "new": "if False:",
+   "failed": [
+    2
+   ]
+  },
+  "S7-contingency-every-unit": {
+   "file": "plan/plan_engine.py",
+   "line": 225,
+   "old": "        if _n != _c['unit'] and _base_u in _u['revertOrder'] and _c['unit'] not in _u['revertOrder']:",
+   "new": "        if _n != _c['unit'] and _c['unit'] not in _u['revertOrder']:",
+   "failed": [
+    9
+   ]
+  },
+  "S7-demote-units": {
+   "file": "plan/plan_engine.py",
+   "line": 388,
+   "old": "            if p['cell'] in gone or p['kind'] == 'non-corpus' or r['unit'] not in p.get('requires', p['units']) or 'demotedFrom' in p:",
+   "new": "            if p['cell'] in gone or p['kind'] == 'non-corpus' or r['unit'] not in p['units'] or 'demotedFrom' in p:",
+   "failed": [
+    9
+   ]
+  },
+  "S7-regate-units": {
+   "file": "plan/plan_engine.py",
+   "line": 408,
+   "old": "            need = [u for u in p.get('requires', p['units']) if (name, u) in rev]",
+   "new": "            need = [u for u in p['units'] if (name, u) in rev]",
+   "failed": [
+    9
+   ]
+  },
+  "S7-drops-no-child": {
+   "file": "plan/plan_engine.py",
+   "line": 444,
+   "old": "    return [x for c in child for x in (f'{c}-S1*', c)] + [f'{u}-S1*' for u in units_] + list(units_)",
+   "new": "    return [f'{u}-S1*' for u in units_] + list(units_)",
+   "failed": [
+    9
+   ]
+  },
+  "S7-arm-keeps-unit": {
+   "file": "plan/plan_engine.py",
+   "line": 518,
+   "old": "        _arms.append(dict(_a, units=_left, drops=drops(_a['lane'], *_left), narrowedBy=_why))",
+   "new": "        _arms.append(_a)",
+   "failed": [
+    9
+   ]
+  },
+  "S7-carriers-ignore-kept": {
+   "file": "plan/plan_engine.py",
+   "line": 396,
+   "old": "                        carriersWithdrawn={'captures': {p: [s for s in unit['captures'][p] if s not in still[p]] for p in PLATS},",
+   "new": "                        carriersWithdrawn={'captures': {p: list(unit['captures'][p]) for p in PLATS},",
+   "failed": [
+    9
+   ]
+  },
+  "S7-key-units-no-requires": {
+   "file": "plan/plan_engine.py",
+   "line": 363,
+   "old": "    return set(probe_.get('requires', {}).get(key) or probe_['gating'][key].split('|'))",
+   "new": "    return set(probe_['gating'][key].split('|'))",
+   "failed": [
+    9
+   ]
+  },
+  "S7-maymove-not-emitted": {
+   "file": "plan/plan_engine.py",
+   "line": 398,
+   "old": "                        **({'mayMoveWithdrawn': may_wd} if may_wd else {})))",
+   "new": "                        **({})))",
+   "failed": [
+    9
+   ]
+  },
+  "S7-maymove-old-shape": {
+   "file": "plan/plan_engine.py",
+   "line": 398,
+   "old": "                        **({'mayMoveWithdrawn': may_wd} if may_wd else {})))",
+   "new": "                        **({'mayMoveWithdrawn': {'android': may_wd}} if may_wd else {})))",
+   "failed": [
+    9
+   ]
+  },
+  "S7-append-reverted-run": {
+   "file": "plan/plan_engine.py",
+   "line": 352,
+   "old": "        assert (r['lane'], r['unit'], r['run']) in _have, f\"decision row dropped: {r['lane']} {r['unit']} at {r['run']} is in the installed expectations.json but not in {os.path.relpath(_REVERTED_FILE, ROOT)} (append-only)\"",
+   "new": "        assert any((r['lane'], r['unit']) == h[:2] for h in _have), f\"decision row dropped: {r['lane']} {r['unit']} at {r['run']} is in the installed expectations.json but not in {os.path.relpath(_REVERTED_FILE, ROOT)} (append-only)\"",
+   "failed": [
+    4
+   ]
+  },
+  "S7-append-looks-run": {
+   "file": "plan/plan_engine.py",
+   "line": 359,
+   "old": "        assert any(k['cell'] == r['cell'] and k['run'] == r['run'] for k in LOOKS), f\"looks row dropped: {r['cell']} at {r['run']} (append-only)\"",
+   "new": "        assert any(k['cell'] == r['cell'] for k in LOOKS), f\"looks row dropped: {r['cell']} at {r['run']} (append-only)\"",
+   "failed": [
+    4
+   ]
+  },
+  "S7-default-data-name": {
+   "file": "plan/plan-build.py",
+   "line": 273,
+   "old": "    data_file = opts.get('--data') or os.path.join(plan_dir, 'plan.json')",
+   "new": "    data_file = opts.get('--data') or os.path.join(plan_dir, 'plan-data.json')",
+   "failed": [
+    3
+   ]
+  },
+  "S7-wave-root": {
+   "file": "plan/plan-build.py",
+   "line": 100,
+   "old": "        return gate_common.plan_path(exp=opts.get('--exp'), wave=opts.get('--wave'))",
+   "new": "        return gate_common.plan_path(exp=opts.get('--exp'), wave=opts.get('--wave'), repo_root=gate_common.TITAN_DIR)",
+   "failed": [
+    3
+   ]
+  },
+  "S7-order-file-untracked": {
+   "file": "plan/plan_engine.py",
+   "line": 308,
+   "old": "    _track(CFG['sectionOrderFile'])",
+   "new": "    pass",
+   "failed": [
+    3
+   ]
+  },
+  "S7-probe-order-sorted": {
+   "file": "plan/plan_engine.py",
+   "line": 310,
+   "old": "in_order = lambda secs: [s for s in ORDER if s in set(secs)]",
+   "new": "in_order = lambda secs: sorted(secs)",
+   "failed": [
+    3
+   ]
+  },
+  "S7-restate-no-filter": {
+   "file": "plan/plan_engine.py",
+   "line": 404,
+   "old": "                p.update({k: v for k, v in RESTATE[p['cell']].items() if k in ('to', 'floor', 'floorNA', 'confidence', 'gating', 'kind', 'direction', 'directionWhy')})",
+   "new": "                p.update(RESTATE[p['cell']])",
+   "failed": [
+    5
+   ]
+  },
+  "S7-tmp-cleanup": {
+   "file": "plan/plan-build.py",
+   "line": 346,
+   "old": "                os.remove(tmp)",
+   "new": "                pass",
+   "failed": [
+    2
+   ]
+  },
+  "S7-matches-exact": {
+   "file": "plan/plan_engine.py",
+   "line": 577,
+   "old": "    return [t for t in TESTS if pattern_test in f'{t.split(\"/\")[0]}/css/{t}']",
+   "new": "    return [t for t in TESTS if pattern_test == t]",
+   "failed": [
+    4
+   ]
+  },
+  "S7-gating-flips-all": {
+   "file": "plan/plan_engine.py",
+   "line": 438,
+   "old": "N_GATING_FLIPS = sum(1 for l in lanes.values() for p in l['predictions'] if p['gating'] and p['from'].startswith('f') and p['to'].startswith('P'))",
+   "new": "N_GATING_FLIPS = sum(1 for l in lanes.values() for p in l['predictions'] if p['gating'])",
+   "failed": [
+    5
+   ]
+  },
+  "R-optimize-guard": {
+   "file": "plan/plan-build.py",
+   "line": 327,
+   "old": "    if not __debug__:",
+   "new": "    if False:",
+   "failed": [
+    2
+   ]
+  },
+  "R-catch-base": {
+   "file": "plan/plan-build.py",
+   "line": 371,
+   "old": "    except BaseException as e:  # noqa: BLE001 — the exit-code rule: anything that stops the tool is exit 2, one line",
+   "new": "    except Exception as e:  # noqa: BLE001 — the exit-code rule: anything that stops the tool is exit 2, one line",
+   "failed": [
+    2
+   ]
+  },
+  "R-devnull": {
+   "file": "plan/plan-build.py",
+   "line": 383,
+   "old": "        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())",
+   "new": "        pass",
+   "failed": [
+    2
+   ]
+  },
+  "R-flush-in-main": {
+   "file": "plan/plan-build.py",
+   "line": 349,
+   "old": "    sys.stdout.flush()",
+   "new": "    pass",
+   "failed": [
+    2
+   ]
+  },
+  "R-threshold-range": {
+   "file": "plan/plan-build.py",
+   "line": 210,
+   "old": "    if 'passThreshold' in data and not 0 < data['passThreshold'] <= 1:",
+   "new": "    if False:",
+   "failed": [
+    2
+   ]
+  },
+  "R-threshold-upper": {
+   "file": "plan/plan-build.py",
+   "line": 210,
+   "old": "    if 'passThreshold' in data and not 0 < data['passThreshold'] <= 1:",
+   "new": "    if 'passThreshold' in data and not 0 < data['passThreshold'] <= 2:",
+   "failed": [
+    2
+   ]
+  },
+  "R-run-id-chars": {
+   "file": "plan/plan-build.py",
+   "line": 214,
+   "old": "        if not safe_chars(data[k], '._-'):",
+   "new": "        if not safe_chars(data[k], '._/-'):",
+   "failed": [
+    2
+   ]
+  },
+  "R-dir-absolute": {
+   "file": "plan/plan-build.py",
+   "line": 218,
+   "old": "        if data[k].startswith('/') or not safe_chars(data[k], '._/-'):",
+   "new": "        if not safe_chars(data[k], '._/-'):",
+   "failed": [
+    2
+   ]
+  },
+  "R-dir-chars": {
+   "file": "plan/plan-build.py",
+   "line": 218,
+   "old": "        if data[k].startswith('/') or not safe_chars(data[k], '._/-'):",
+   "new": "        if data[k].startswith('/'):",
+   "failed": [
+    2
+   ]
+  },
+  "R-dir-keys": {
+   "file": "plan/plan-build.py",
+   "line": 217,
+   "old": "    for k in ('planDir', 'gateDir'):",
+   "new": "    for k in ('planDir',):",
+   "failed": [
+    2
+   ]
+  },
+  "R-plandir-basename": {
+   "file": "plan/plan-build.py",
+   "line": 278,
+   "old": "    if os.path.basename(data['planDir'].rstrip('/')) != os.path.basename(plan_dir):",
+   "new": "    if False:",
+   "failed": [
+    2
+   ]
+  },
+  "R-decision-call": {
+   "file": "plan/plan-build.py",
+   "line": 297,
+   "old": "        check_decision(k, f)",
+   "new": "        pass",
+   "failed": [
+    2
+   ]
+  },
+  "R-rows-list": {
+   "file": "plan/plan-build.py",
+   "line": 139,
+   "old": "        if not isinstance(data, list):",
+   "new": "        if False:",
+   "failed": [
+    2
+   ]
+  },
+  "R-row-object": {
+   "file": "plan/plan-build.py",
+   "line": 142,
+   "old": "            if not isinstance(row, dict) or not all(isinstance(row.get(k), str) and row[k] for k in ROW_KEYS[kind]):",
+   "new": "            if not isinstance(row, dict):",
+   "failed": [
+    2
+   ]
+  },
+  "R-row-types": {
+   "file": "plan/plan-build.py",
+   "line": 142,
+   "old": "            if not isinstance(row, dict) or not all(isinstance(row.get(k), str) and row[k] for k in ROW_KEYS[kind]):",
+   "new": "            if not isinstance(row, dict) or not all(k in row for k in ROW_KEYS[kind]):",
+   "failed": [
+    2
+   ]
+  },
+  "R-map-of-objects": {
+   "file": "plan/plan-build.py",
+   "line": 145,
+   "old": "    if not isinstance(data, dict) or not all(isinstance(v, dict) for v in data.values()):",
+   "new": "    if not isinstance(data, dict):",
+   "failed": [
+    2
+   ]
+  },
+  "R-restate-bool": {
+   "file": "plan/plan-build.py",
+   "line": 148,
+   "old": "        bad = sorted(k for k, v in row.items() if k not in RESTATE_KEYS or isinstance(v, bool) != (RESTATE_KEYS[k] is bool)",
+   "new": "        bad = sorted(k for k, v in row.items() if k not in RESTATE_KEYS",
+   "failed": [
+    2
+   ]
+  },
+  "R-restate-unknown": {
+   "file": "plan/plan-build.py",
+   "line": 148,
+   "old": "        bad = sorted(k for k, v in row.items() if k not in RESTATE_KEYS or isinstance(v, bool) != (RESTATE_KEYS[k] is bool)",
+   "new": "        bad = sorted(k for k, v in row.items() if k not in RESTATE_KEYS and isinstance(v, bool) != (RESTATE_KEYS.get(k) is bool)",
+   "failed": [
+    2
+   ]
+  },
+  "R-restate-direction": {
+   "file": "plan/plan-build.py",
+   "line": 150,
+   "old": "        if bad or row.get('direction', DIRECTIONS[0]) not in DIRECTIONS:",
+   "new": "        if bad:",
+   "failed": [
+    2
+   ]
+  },
+  "R-restate-loop": {
+   "file": "plan/plan-build.py",
+   "line": 147,
+   "old": "    for cell, row in (data.items() if kind == 'restate' else ()):",
+   "new": "    for cell, row in ():",
+   "failed": [
+    2
+   ]
+  },
+  "R-scan-ident": {
+   "file": "plan/plan-build.py",
+   "line": 166,
+   "old": "        if name and all(ch.isalnum() or ch == '_' for ch in name):",
+   "new": "        if False:",
+   "failed": [
+    2,
+    3,
+    8,
+    9,
+    10
+   ]
+  },
+  "R-scan-restart": {
+   "file": "plan/plan-build.py",
+   "line": 170,
+   "old": "            i = j + 1",
+   "new": "            i = k + 1 if k > j else j + 1",
+   "failed": [
+    3
+   ]
+  },
+  "R-render": {
+   "file": "plan/plan-build.py",
+   "line": 176,
+   "old": "    return ''.join(s if kind == 'text' else (str(values[s]) if s in values else '{' + s + '}') for kind, s in scan(tpl))",
+   "new": "    return tpl",
+   "failed": [
+    3,
+    8,
+    9,
+    10
+   ]
+  },
+  "R-unclosed-call": {
+   "file": "plan/plan-build.py",
+   "line": 240,
+   "old": "        if unclosed(tpl):",
+   "new": "        if False:",
+   "failed": [
+    2
+   ]
+  },
+  "R-unclosed-blank": {
+   "file": "plan/plan-build.py",
+   "line": 185,
+   "old": "        if m > j + 1 and (m == len(tpl) or tpl[m].isspace()):",
+   "new": "        if m > j + 1 and m == len(tpl):",
+   "failed": [
+    2
+   ]
+  },
+  "R-io-call": {
+   "file": "plan/plan-build.py",
+   "line": 299,
+   "old": "    check_inputs_not_outputs(opts['--out'], [data_file, code_paths_file, *modules.values(), *decisions.values()])",
+   "new": "    pass",
+   "failed": [
+    2
+   ]
+  },
+  "R-io-samefile": {
+   "file": "plan/plan-build.py",
+   "line": 262,
+   "old": "            if os.path.exists(f) and os.path.samefile(i, f):",
+   "new": "            if os.path.exists(f) and os.path.realpath(i) == os.path.realpath(f):",
+   "failed": [
+    2
+   ]
+  },
+  "R-io-data": {
+   "file": "plan/plan-build.py",
+   "line": 299,
+   "old": "    check_inputs_not_outputs(opts['--out'], [data_file, code_paths_file, *modules.values(), *decisions.values()])",
+   "new": "    check_inputs_not_outputs(opts['--out'], [code_paths_file, *modules.values(), *decisions.values()])",
+   "failed": [
+    2
+   ]
+  },
+  "R-sections-isdir": {
+   "file": "plan/plan_engine.py",
+   "line": 81,
+   "old": "RUN_SECTIONS = sorted(d for d in os.listdir(RUNDIR) if os.path.isdir(os.path.join(RUNDIR, d)))",
+   "new": "RUN_SECTIONS = sorted(os.listdir(RUNDIR))",
+   "failed": [
+    3
+   ]
+  },
+  "R-lane-ids": {
+   "file": "plan/plan_engine.py",
+   "line": 210,
+   "old": "if _bad_ids:",
+   "new": "if False:",
+   "failed": [
+    2
+   ]
+  },
+  "R-residual-cond": {
+   "file": "plan/plan_engine.py",
+   "line": 500,
+   "old": "if 'tools/titan/geometry/gate.py' in TOOLS['geometry'] and '--residual-specs' not in TOOLS['geometry']:",
+   "new": "if False:",
+   "failed": [
+    4
+   ]
+  },
+  "R-residual-tally": {
+   "file": "plan/plan_engine.py",
+   "line": 502,
+   "old": "                    + [k for e in TALLY['full'] + TALLY['part'] + TALLY['paintOrderOnly'] for k in e['keys']])",
+   "new": "                    )",
+   "failed": [
+    4
+   ]
+  },
+  "R-tool-render": {
+   "file": "plan/plan_engine.py",
+   "line": 185,
+   "old": "    return CFG['render'](TOOLS[name], values)",
+   "new": "    return TOOLS[name]",
+   "failed": [
+    3,
+    8,
+    9,
+    10
+   ]
+  },
+  "E-wave-literal": {
+   "file": "plan/plan_engine.py",
+   "line": null,
+   "old": null,
+   "new": "_UNUSED = 'wave55-plan'",
+   "failed": [
+    7
+   ]
+  }
+ },
+ "baseline": []
+}

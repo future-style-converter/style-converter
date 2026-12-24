@@ -1,0 +1,248 @@
+{
+ "key": "control-check",
+ "family": "control-check",
+ "purposePlain": "control-check compares two gate runs (a \"pre\" run and a \"post\" run under tools/titan/runs/<id>/sections/<sec>/) capture by capture and wire document by wire document. Every composed PNG on web/iOS/Android and every per-test IR JSON must be identical unless the plan named it as something allowed to change. A byte difference gets decoded: identical pixels count as \"re-encoded\", not a leak. Allowed classes are carriers, plus may-move and ring-fenced from wave 55 on. A wire document whose only change is the component-id counter, shifted by an earlier carrier, counts as \"renumbered\". Anything else that changed, appeared or vanished is a LEAK, and the run exits 1. The tool is the byte-identity \"control\" the closing gate, the probes and the opening gate run (R4 / R4b in the plans).",
+ "versions": [
+  {
+   "path": "tools/titan/results/wave52-gate/control-check.mjs",
+   "lines": 67,
+   "tracked": true,
+   "changeFromPrevious": "Origin. A different algorithm from all later copies: the carriers are hard-coded wire-shape predicates for wave 52's two fixes, not read from a plan. The ch fix (Android) is any per-test IR with \"u\":\"CH\" (line 38). The li fix (iOS+Android) is an <li> whose last Display is not LIST_ITEM (lines 41-44). The check is sha1 only, with no pixel decode. Only post-run sections and post-side PNGs are iterated. There is no wire control, no --json, no flags. Output columns: changed/carriers/outside-carriers (line 61). Exit 1 on a leak, 2 on usage."
+  },
+  {
+   "path": "tools/titan/results/wave53-gate/control-check.mjs",
+   "lines": 158,
+   "tracked": true,
+   "changeFromPrevious": "Rewrite, generalised. Carriers come from <REPO>/tools/titan/results/wave53-plan/expectations.json, hard-coded at line 40: unionCaptureCarriers/unionWireCarriers, or lanes.<id> with --lane. probeDecisions.reverted[].carriersWithdrawn is subtracted (lines 51-58). A sha1 miss is decoded with sharp: equal pixels → re-encoded, otherwise changed with px/maxDelta (lines 64-74). The wire control and the renumbering rule are new (lines 106-148). New flags --sections and --json. Iteration still covers the post side only. A flag without its value is silently eaten (line 43)."
+  },
+  {
+   "path": "tools/titan/results/wave54-gate/control-check.mjs",
+   "lines": 158,
+   "tracked": true,
+   "changeFromPrevious": "One line: the expectations path at line 41 changes wave53-plan → wave54-plan. Otherwise byte-identical (verified with diff -u)."
+  },
+  {
+   "path": "tools/titan/results/wave55-gate/control-check.mjs",
+   "lines": 228,
+   "tracked": true,
+   "changeFromPrevious": "Expectations path → wave55-plan (line 56). New capture classes: MAY-MOVE (unionMayMoveCaptures[pf], or lanes.<id>.mayMove) and RING-FENCED (ringFenced.captures[pf]), ring-fenced checked first (lines 93-96, 143-146). The scope is now the union of both runs' sections: a section missing from one run, or a mistyped --sections name, is refused with exit 2 (lines 83-92). Both sides' PNGs and IR docs are iterated, so a vanished capture or doc is a LEAK (lines 128-135, 171-179). A carrier present on one side only is MISSING → exit 2 after the JSON is written (lines 222-225). A listed section that compared 0 captures → exit 2 before the JSON is written (lines 214-216). A flag with no value → exit 2. The JSON gains missingCarriers/mayMove/ringFenced, plus mayMove/ringFenced in totals. The total line becomes '(N carriers, N may-move, N ring-fenced)'."
+  },
+  {
+   "path": "tools/titan/results/wave56-gate/control-check.mjs",
+   "lines": 248,
+   "tracked": false,
+   "changeFromPrevious": "UNTRACKED (campaign tree only). Expectations path → wave56-plan (line 72), and the file must exist unless --no-plan is given (exit 2 otherwise, line 75). New bare flag --no-plan: it swaps in EMPTY_PLAN (line 74), so every change is a leak; it prints a banner line, and --no-plan together with --lane → exit 2 (line 90). Usage strings updated. Everything else is identical to wave55 (diff -u verified: only header, lines 69-77 and 90 differ)."
+  }
+ ],
+ "canonicalSource": "Start from wave56-gate/control-check.mjs. It is a strict superset of wave55 (diff -u shows --no-plan plus the path change only), and wave55 itself is a strict superset of the wave-53/54 rule plus the skeptic-round hardening (S1/S3/S5). It is also the only copy that already treats \"no plan\" as a first-class mode, which is what a shared opening-gate tool needs. Caveat: it is untracked in the campaign tree, so commit it (or a copy) into the new branch first. Its whole calibration was re-run read-only (see goldenRecords) and matched. Do not try to fold in wave52's semantics: wire-shape predicates, sha1-only, a different output format. Those are a dead algorithm, superseded at wave 53.",
+ "cli": "node tools/titan/results/wave56-gate/control-check.mjs <preRun> <postRun> [--no-plan] [--lane <laneId>] [--sections a,b,c] [--json <out.json>]\n- <preRun>/<postRun>: a run id under tools/titan/runs/, or a path containing sections/. Resolved by resolveRunDir, imported from '../../score-gate.mjs' (score-gate.mjs:43-47).\n- Expectations: hard-coded <REPO>/tools/titan/results/wave56-plan/expectations.json, with REPO = 4 dirs above the script (line 65). Required unless --no-plan.\n- --lane: uses lanes.<id>.captureCarriers / wireCarriers / mayMove instead of the union.\n- --sections: restricts the scope. Every listed section must exist in both runs.\n- --json: writes the full result object, JSON.stringify(out,null,1). This is the ONLY file write. Note that the size-mismatch px Infinity serialises as null.\n- stdout: one row per section×platform, LEAK / RING-FENCED / may-move / MISSING / WIRE LEAK lines, total and wire lines, renumbered lines, and a final 'CONTROL HOLDS' or 'CONTROL FAILED' line. Refusals go to stderr.\n- sharp is loaded through createRequire(<REPO>/package.json) with concurrency 1 (lines 66-67).\n- Exit codes: 0 means holds. 1 means a leak (capture or wire). 2 means a usage error, a missing expectations file, an unknown lane, --no-plan with --lane, a flag without a value, a section absent from one run, a section that compared 0 captures, or a carrier present on one side only.\n- No env vars are read.\n- Older copies take the same CLI without --no-plan. wave52 takes only <pre> <post>.",
+ "inputs": [
+  {
+   "what": "pre run: composed PNGs per platform (screenshots/, ios-screenshots/, android-screenshots/; component PNGs ending __N.png are excluded) and per-test-ir/*.json",
+   "pathPattern": "tools/titan/runs/<preRun>/sections/<sec>/{screenshots,ios-screenshots,android-screenshots,per-test-ir}/",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "post run: the same dirs, plus tests.list (sets the wire iteration order for the renumbering rule; the post run's own list is used)",
+   "pathPattern": "tools/titan/runs/<postRun>/sections/<sec>/{...,tests.list}",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "plan expectations. Keys read: lanes.<id>.{captureCarriers{web,ios,android},wireCarriers,mayMove}, unionCaptureCarriers, unionWireCarriers, unionMayMoveCaptures (wave55+), ringFenced.captures (wave55+), probeDecisions.reverted[].carriersWithdrawn{captures{pf},wire}. GENERATED by that wave's plan-build.py (e.g. wave55-plan/plan-build.py:1584-1586 writes the union sets; :1328 writes carriersWithdrawn after the probe reverts; lane captureCarriers at :302/:433/:554/:669/:776/:980)",
+   "pathPattern": "tools/titan/results/wave<NN>-plan/expectations.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "resolveRunDir from score-gate.mjs (relative import)",
+   "pathPattern": "tools/titan/score-gate.mjs",
+   "tracked": true,
+   "waveSpecific": false
+  },
+  {
+   "what": "sharp npm module (repo root node_modules)",
+   "pathPattern": "<REPO>/node_modules/sharp",
+   "tracked": false,
+   "waveSpecific": false
+  }
+ ],
+ "outputs": [
+  "stdout report: per-section rows, LEAK / WIRE LEAK / RING-FENCED / may-move / MISSING lines, total lines, wire line, renumbered lines, verdict. By convention it is redirected 2>&1 to tools/titan/results/wave<NN>-gate/control-<label>.txt",
+  "optional --json result object {pre,post,lane,sections{sec:{pf:{compared,identical,reencoded,changed[],carriers[],mayMove?,ringFenced?}}},totals{pf:{compared,identical,reencoded,changed,carriers,mayMove,ringFenced}},leaks[],wireLeaks[],wireRenumbered[],missingCarriers[],mayMove[],ringFenced[],wire{compared,changed,renumbered}}. The wave53/54 shape lacks missingCarriers/mayMove/ringFenced; early wave-53 records also lack wireRenumbered",
+  "exit code 0/1/2, consumed by final54-analysis.sh:38, final55-analysis.sh:46 (CTL=$?), open56-readout.sh:45, readers-calibration.sh want()"
+ ],
+ "hardcodedWaveSpecifics": [
+  {
+   "location": "wave56-gate/control-check.mjs:72 (wave55:56, wave54:41, wave53:40)",
+   "what": "expectations path tools/titan/results/wave<NN>-plan/expectations.json",
+   "proposedParameter": "--plan <path to expectations.json> (required unless --no-plan). Alternatively --wave <NN> resolving to tools/titan/results/wave<NN>-plan/expectations.json"
+  },
+  {
+   "location": "wave56-gate/control-check.mjs:65 REPO = HERE/../../../..",
+   "what": "repo-root depth assumes the script lives at tools/titan/results/waveNN-gate/",
+   "proposedParameter": "compute from the new location (tools/titan → ../..), or use git rev-parse; used for sharp and for the plan path"
+  },
+  {
+   "location": "wave56-gate/control-check.mjs:62 import '../../score-gate.mjs'",
+   "what": "relative import depth",
+   "proposedParameter": "'./score-gate.mjs' once the tool lives in tools/titan/"
+  },
+  {
+   "location": "wave56-gate/control-check.mjs:117 DIRS",
+   "what": "platform → screenshot dir map {web:'screenshots',ios:'ios-screenshots',android:'android-screenshots'}, and the composed-capture filter /__\\d+\\.png$/ (line 146)",
+   "proposedParameter": "keep as a library constant (harness layout, not wave data); export it so tests can import it"
+  },
+  {
+   "location": "wave56-gate/control-check.mjs:177",
+   "what": "the may-move print text '(L6 band: its score is bound by R5)' names wave 55's lane L6",
+   "proposedParameter": "print a generic text, or the lane that owns the stem. Note this changes the stdout bytes of any record with may-move rows; wave55 final-union.txt has 32 of them, so a byte-golden needs the old string kept or a --legacy-text switch"
+  },
+  {
+   "location": "wave56-gate/control-check.mjs:2-56 header; usage example '--lane L6-android-paint-order'",
+   "what": "stacked per-wave provenance headers. wave55-gate/toolkit-proofs.sh:114 greps the file text for 'wave54' (B0a) and :116 greps for required strings",
+   "proposedParameter": "replace with one doc header. Keep the per-wave copies frozen so those text-greps still pass"
+  },
+  {
+   "location": "wave52-gate/control-check.mjs:38-47",
+   "what": "carrier predicates hard-coded to wave-52 fixes (CH unit, li Display≠LIST_ITEM)",
+   "proposedParameter": "none. Superseded by expectations carriers; leave frozen as history"
+  },
+  {
+   "location": "EMPTY_PLAN wave56:74",
+   "what": "empty-plan object duplicating the key set the reads touch",
+   "proposedParameter": "library normalisePlan(exp|null) that fills defaults, so wave53/54 plans (no unionMayMoveCaptures) and --no-plan share one path"
+  }
+ ],
+ "genericCore": "Everything except the plan path is generic, and stays generic in the shared tool:\n(1) Scope: resolve both runs, take the union of the section sets (or --sections), and refuse with exit 2 on a section present in one run only or a section that compared 0 captures.\n(2) Per platform, iterate the union of both sides' composed PNGs. One-sided → LEAK (or MISSING refusal if it is a carrier). Equal sha1 → identical. Otherwise decode with sharp: equal RGBA → re-encoded, else changed {px,maxDelta}, with a size mismatch giving px=Infinity.\n(3) Classify each changed capture in order: carrier, ring-fenced, may-move, leak.\n(4) Wire: every per-test-ir JSON. One-sided before-only → WIRE LEAK. Iterate in post tests.list order (the stem is 'wpt__'+path with / replaced by __). A byte difference that is identical after stripping the -NNN suffix from id/parent, where all ids shift by one amount equal to the running component-count delta of the earlier content-changed docs, is 'renumbered'. Otherwise it is a content change: a wire carrier or a WIRE LEAK.\n(5) Withdrawn carriers come from probeDecisions.reverted.\n(6) Totals, JSON and the verdict.\nThe only per-wave DATA is expectations.json, which already exists per wave under wave<NN>-plan/ and is generated by plan-build.py. No new per-wave data file is needed.",
+ "goldenRecords": [
+  {
+   "recordPath": "tools/titan/results/wave55-gate/final/control-final-union.json + control-final-union.txt (tracked)",
+   "producedByCommand": "node tools/titan/results/wave55-gate/control-check.mjs wave55-open wave55-final --json tools/titan/results/wave55-gate/final/control-final-union.json > .../control-final-union.txt 2>&1 (final55-analysis.sh:46 with PRE=wave55-open CUR=wave55-final). Reads wave55-plan/expectations.json as committed (5 reverts; 28 capture stems withdrawn)",
+   "inputsAvailableLocally": true,
+   "inputsNeeded": "runs wave55-open and wave55-final (both local, gitignored), wave55-plan/expectations.json (tracked)",
+   "verifiedReproducible": "yes. I re-ran it read-only with --json into the scratchpad: both JSON and TXT came out byte-identical (cmp). Rich case: ios 4 carriers, android 49 carriers, 32 may-move, 1 ring-fenced, 0 leaks, 28 withdrawn stems. This is the best golden for the wave55/56 output format"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/control-open.json + control-open.txt (tracked, commit 640276a0)",
+   "producedByCommand": "node tools/titan/results/wave54-gate/control-check.mjs wave54-final wave55-open --json .../wave55-gate/control-open.json > .../control-open.txt 2>&1. Run with the WAVE-54 copy, as wave55-gate/_note.md:29-31 states, so it reads wave54-plan/expectations.json (14 withdrawn stems)",
+   "inputsAvailableLocally": true,
+   "inputsNeeded": "runs wave54-final, wave55-open (local), wave54-plan/expectations.json (tracked)",
+   "verifiedReproducible": "yes with the wave54 copy: JSON and TXT byte-identical. With the wave55 copy it does NOT reproduce. The txt differs on the withdrawn line (14 vs 28 stems, because it reads the other plan) and on the 3 total lines (extra may-move/ring-fenced columns), and the JSON gains keys. Projected to the wave-54 key set, the wave55 output is equal. So a shared tool reproduces this record byte-for-byte only with --plan wave54-plan/expectations.json AND a legacy (v1) output format; otherwise use a projection test"
+  },
+  {
+   "recordPath": "tools/titan/results/wave56-gate/control-check.calibration.txt (UNTRACKED)",
+   "producedByCommand": "node tools/titan/results/wave56-gate/control-check.mjs wave54-final wave55-open --no-plan (exit 0), then ... wave55-open wave55-final --no-plan (exit 1), then the two refusals. The file is a HAND-ASSEMBLED excerpt (grep of the --no-plan, total and wire lines plus a 'leaks listed' count), not raw output",
+   "inputsAvailableLocally": true,
+   "inputsNeeded": "runs wave54-final, wave55-open, wave55-final (local). No plan needed. The refusal case needs wave56-plan/expectations.json to be ABSENT (it is absent today)",
+   "verifiedReproducible": "yes. All quoted lines matched on a re-run (1435×3 identical + wire 1435/0 for exit 0; ios 4 / android 82 changed, 86 capture leaks, 0 wire for exit 1; both refusal messages, exit 2). I also checked that the 86 --no-plan leaks equal exactly the carriers ∪ may-move ∪ ring-fenced ∪ leaks of the wave-55 final-union record"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/readers-calibration.txt K1-K15 (tracked)",
+   "producedByCommand": "bash tools/titan/results/wave55-gate/readers-calibration.sh <throwaway-worktree> <scratch>. It WRITES readers-calibration.txt into the shared tree via tee and creates mutated copies in the worktree, so it is not runnable under this phase's rules",
+   "inputsAvailableLocally": false,
+   "inputsNeeded": "wave54-final (local) for K1 and K4-K15 synthetic runs; wave54-open (NOT local) for K2/K3-fail; python3.12; a throwaway worktree",
+   "verifiedReproducible": "not tried (the script writes into the tree). The output is timestamped and carries the HEAD sha, so it is not byte-golden anyway. Use it as a spec of test cases, not as a golden"
+  },
+  {
+   "recordPath": "wave55-gate/control-stage1.json, control-stage1.regen.json, control-stage2.json; stage1/wave55-pre/control.txt, regen/control.txt; stage2/wave55-probe/control.txt",
+   "producedByCommand": "node tools/titan/results/wave55-gate/control-check.mjs wave55-open wave55-pre --sections css-counter-styles,css-flexbox,css-grid,css-masking,css-text,css-text-decor,css-writing-modes,filter-effects,selectors --json ... (PLAN.md:2112); stage2: wave55-open wave55-probe --sections <26> (PLAN.md:2139). stage1.json and stage1.regen.json differ because expectations.json was regenerated after the stage-1 revert (0 vs 22 leaks)",
+   "inputsAvailableLocally": false,
+   "inputsNeeded": "runs wave55-pre, wave55-probe (not in tools/titan/runs/). stage1.json also needs the PRE-revert expectations.json, which is not in git as a separate blob: the whole wave was squashed into a589df68 (INFERRED from git log showing a single commit)",
+   "verifiedReproducible": "no. The runs are not local"
+  },
+  {
+   "recordPath": "wave54-gate/control-open.*, control-calib-identity.json, control-calib-wave53pair.json, control-final-union.*, stage1/control-pre.*, stage2/control-probe.*; wave54-plan/fix-r1|fix-r2|skeptic-r2/control-*.json",
+   "producedByCommand": "wave54-gate/control-check.mjs with pairs wave53-final→wave54-open, wave53-open→wave53-final, wave54-open→wave54-final (final54-analysis.sh:38), wave54-open→wave54-pre/probe --sections …",
+   "inputsAvailableLocally": false,
+   "inputsNeeded": "runs wave53-open, wave53-final, wave54-open, wave54-pre, wave54-probe (none local; only wave54-final is)",
+   "verifiedReproducible": "no. The runs are not local"
+  },
+  {
+   "recordPath": "wave53-gate/control-*.json, wave53-gate/{probe,final}/control-*.{json,txt}; wave52-gate/control-probe.txt",
+   "producedByCommand": "wave53 copy (or an earlier uncommitted intra-wave-53 revision: control-calib-*.json and control-hh-probe.json lack the wireRenumbered key, so they predate the renumbering rule); wave52 copy for control-probe.txt (pair ids not recorded in the file)",
+   "inputsAvailableLocally": false,
+   "inputsNeeded": "runs wave52-*, wave53-* (not local)",
+   "verifiedReproducible": "no. The runs are not local, and some records came from a script revision that was never committed"
+  }
+ ],
+ "callersAndPointers": [
+  "tools/titan/results/wave56-gate/open56-readout.sh:11,45 (UNTRACKED): runs $HERE/control-check.mjs $PREV $CUR --no-plan --json $HERE/control-open.json. The live caller for the next opening gate",
+  "tools/titan/results/wave55-gate/final55-analysis.sh:46 and final55-analysis.gen.py:100: the generator emits the path tools/titan/results/wave55-gate/control-check.mjs",
+  "tools/titan/results/wave54-gate/final54-analysis.sh:38: node $G/control-check.mjs $PRE $CUR --json $G/control-final-union.json",
+  "tools/titan/results/wave55-gate/readers-calibration.sh:2,5,36-37,66,71,89,94,106,111-112,198: copies and mutates $G/control-check.mjs inside a worktree",
+  "tools/titan/results/wave55-gate/toolkit-proofs.sh:4,10,27,112-120: sha256-hashes the file, greps its text for 'wave54' (B0a) and for required strings (B0b), runs it on wave54-open→wave54-final",
+  "tools/titan/results/wave55-plan/readers-selfcheck.sh:14,225,237-249: cp's wave55-gate/control-check.mjs into a worktree and runs it",
+  "tools/titan/results/wave55-plan/plan-skeptic-round-1.instrument-teeth.d/run-cc.sh:3 (absolute path into the campaign worktree) and cc_runs.py:1",
+  "tools/titan/results/wave55-plan/plan-skeptic-round-{1,2}.process-holes.repro.sh:40 / :180: grep the file for specific source lines",
+  "tools/titan/results/wave55-plan/plan-build.py:995,1045,1378,1443-1456,1476,1790,1840: emits control-check command strings into expectations.json/PLAN.md (e.g. :1378 'controls': node {G55}/control-check.mjs {BASE} {run} --sections ...)",
+  "tools/titan/results/wave55-plan/PLAN.md:42,120,353,2112,2139 (38 citing files in wave55-plan in total)",
+  "tools/titan/results/wave54-plan/plan-build.py:813,919,987,1023; fix-r2/patch-plan-md.py:116,124,149; fix-r2/patch-plan-build.py:169; probe-readout.mjs:23; skeptic-r1/exp-keys.mjs:1; skeptic-r3/control-on-carriers.py:2 (37 citing files in wave54-plan)",
+  "tools/titan/results/wave53-plan/plan-build.py:443-490 (14 citing files in wave53-plan)",
+  "tools/titan/results/wave54-oof-layout/plan-hunk/*.py and skeptic/plan-hunk-dry/*.py (14 files)",
+  "tools/titan/results/corpus-v6-18.json, corpus-v6-19.json, corpus-v6-20.json: cite control-check (one each)",
+  "docs/BACKLOG.md:4425 (wave52-gate/control-check.mjs <pre-fix> <probe>), :4646 (wave53-gate/control-check.mjs renumbering rule), :4765 (control-check.mjs). Identical in the campaign tree and the new worktree",
+  "runtimes/swiftui/Tests/StyleConverterRuntimeTests/SoftHyphenPolicyTests.swift:242: prose mention only ('the closing gate's control-check')",
+  "No citations in docs/STATUS.md, .github/workflows/{ci.yml,visual.yml}, tools/titan/*.mjs|*.sh|*.test.mjs, or .claude/skills/wave/SKILL.md (SKILL.md:232 says 'the control' generically when describing carriersWithdrawn)",
+  "User memory (outside the repo): ~/.claude/projects/-Users-dranak-Documents-Projects-Style-Converter/memory/closing-gate-toolkit.md:14,33,41 and quiet-host-gate.md:56 (wave53-gate path); MEMORY.md:20",
+  "143 files under the campaign tree cite 'control-check' in total (grep -rIl, excluding node_modules and runs)"
+ ],
+ "existingProofsAndTests": [
+  "No unit test exists. No *.test.mjs imports or runs any control-check copy (grep of tools/titan/*.test.mjs is empty)",
+  "wave56-gate/control-check.calibration.txt: 2 historical pairs + 2 refusals for --no-plan. Re-verified today, matched",
+  "wave55-gate/readers-calibration.sh → readers-calibration.txt K1-K15. Identity holds; the wave-54 pair fails; --lane with an empty carrier set; a synthetic post run with 1-px nudges reads as may-move / RING-FENCED / LEAK; mutation K6 (may-move class removed) turns red; K7/K8/K11 scope refusals; K9/K10 vanished capture/doc → LEAK; K12 mutation (no pre-side read) holds again; K13 vanished carrier → exit 2; K14 mutation; K15 flag without value → exit 2. This is the de-facto test spec and should be ported to node:test with synthetic run fixtures",
+  "wave55-gate/toolkit-proofs.sh B: wave54-open→wave54-final under wave-55 carriers FAILS and every leak is accounted against wave54 final-union (needs wave54-open, not local)",
+  "wave55-plan/readers-selfcheck.sh:225-249: a one-pixel nudge on a may-move capture",
+  "wave55-plan/plan-skeptic-round-1.instrument-teeth.d/run-cc.sh + cc_runs.py: fake post runs (symlinks to wave54-final) for the blind/refusal paths; output in wave55-plan/fix-r1.control-check-cases.out.txt",
+  "wave54-plan/fix-r1/control-calib-C1..C4b.{json,txt}: calibration of the wave-54 copy (C1 wave53 original verdict reproduced, C2 identity, C3 wave53 pair fails, C4 lane L7)",
+  "wave53-gate/control-calib-{calib-final,preview-ship,crosshost}.json: the wave-53 §6 calibrations (leaks on wave52-calib→final, 0/0 on preview→ship, cross-host re-encode 236)",
+  "wave52-gate/control-probe.txt: the wave-52 probe verdict (CONTROL HOLDS, 336 captures over 7 sections)"
+ ],
+ "proposedSharedForm": {
+  "path": "tools/titan/control-check.mjs (CLI) + tools/titan/control-check-lib.mjs (pure functions) + tools/titan/control-check.test.mjs",
+  "cli": "node tools/titan/control-check.mjs <preRun> <postRun> (--plan <expectations.json> | --no-plan) [--lane <id>] [--sections a,b] [--json out.json] [--format v1|v2 (default v2; v1 = wave53/54 key set and total-line text, only so the wave55 control-open golden can be byte-reproduced; optional)]. Same exit codes as the wave56 copy (0 holds / 1 leak / 2 refused). --plan is REQUIRED unless --no-plan, so the plan path is never implicit. Optionally accept --wave NN as sugar for --plan tools/titan/results/waveNN-plan/expectations.json.",
+  "librarySplit": "lib exports: DIRS + the composed-capture filter; normalisePlan(exp|null, laneId) → {captureCarriers{pf:Set}, wireCarriers:Set, mayMove{pf:Set}, ringFenced{pf:Set}, withdrawn} (fills the wave53/54-missing keys, applies carriersWithdrawn, and returns EMPTY for --no-plan); pixelDiff(a,b) (sharp injected); classifyCapture(stem, pf, plan) → 'carrier'|'ring-fenced'|'may-move'|'leak'; testsListOrder(listText) → Map; wireCompare(filesA, filesB, order, readers, wireCarriers) → {changed, renumbered, leaks} (the renumbering rule as a pure function over parsed docs); compareRuns(pre, post, plan, {sections}) → out object; formatReport(out, {format}) → string. The CLI does only argv parsing, resolveRunDir from ./score-gate.mjs, writing --json, and exit codes. Per-wave data stays as is: tools/titan/results/wave<NN>-plan/expectations.json (generated by that wave's plan-build.py). No new per-wave file is needed. Leave the per-wave copies wave52..55-gate/control-check.mjs frozen as history: toolkit-proofs.sh and the skeptic repro scripts hash/grep their exact text, and the records cite them. For wave 56, open56-readout.sh:45 should call the shared tool with --no-plan, and the untracked wave56-gate copy should be dropped or reduced to a one-line shim.",
+  "perWaveDataFile": "none new: tools/titan/results/wave<NN>-plan/expectations.json (keys lanes, unionCaptureCarriers, unionWireCarriers, unionMayMoveCaptures, ringFenced.captures, probeDecisions.reverted[].carriersWithdrawn), passed via --plan",
+  "testsToWrite": [
+   "golden G1 (local runs): --plan tools/titan/results/wave55-plan/expectations.json wave55-open wave55-final --json → byte-equal to wave55-gate/final/control-final-union.json, stdout byte-equal to control-final-union.txt (skip with a clear message when tools/titan/runs/wave55-{open,final} are absent, e.g. in CI)",
+   "golden G2 (local runs): --plan wave54-plan/expectations.json wave54-final wave55-open → equal to wave55-gate/control-open.json after projecting to the v1 key set (or byte-equal with --format v1); txt equal with --format v1",
+   "golden G3 (local runs): --no-plan on both wave56 calibration pairs → the exact total/wire lines and leak counts in wave56-gate/control-check.calibration.txt (exit 0 / exit 1, 86 capture leaks); also assert that the leak set equals carriers∪mayMove∪ringFenced∪leaks of G1",
+   "unit, synthetic runs built in a tmp dir (tiny generated PNGs + small IR docs, so no device runs are needed): identity holds (exit 0); 1-px change on a non-carrier → LEAK exit 1; on a carrier → holds; on a ring-fenced stem that is also may-move → reported RING-FENCED (order check); on a may-move stem → may-move not leak; byte-different but pixel-identical PNG (re-encode with different compression) → re-encoded, not leak; size mismatch → changed with px Infinity (and JSON null)",
+   "unit: scope refusals (port K7/K8/K11): a mistyped --sections, a section in one run only without --sections, a listed section comparing 0 captures → exit 2; flag without value → exit 2; missing --plan and no --no-plan → exit 2; --no-plan with --lane → exit 2; unknown --lane → exit 2",
+   "unit: vanished capture → LEAK 'absent after' (K9); vanished IR doc → WIRE LEAK (K10); vanished CARRIER → exit 2 MISSING (K13); new capture absent before → leak",
+   "unit: wire renumbering. A carrier that gains +k components shifts later docs by +k → renumbered with explainedBy; a shift not equal to the running delta → WIRE LEAK; a content change plus a shift → content change; a leak that shifts the counter is tagged '(LEAK)' in later explainedBy; files not named in tests.list sort last",
+   "unit: probeDecisions.reverted carriersWithdrawn removes stems from both the capture and wire carriers (a change on a withdrawn stem → LEAK) and prints the withdrawn line with the right counts",
+   "unit: normalisePlan on a wave53-shaped plan (no unionMayMoveCaptures) behaves like the wave53/54 copy",
+   "mutation-style tests (as readers-calibration did): disabling the pre-side read, the may-move class or the missing-carrier branch must make a named test fail"
+  ]
+ },
+ "risks": [
+  "Byte-golden fragility: the stdout text embeds the wave-55 lane name ('L6 band: its score is bound by R5', wave56:177) and the 'carriers withdrawn' count from whichever plan is read. Any cosmetic cleanup breaks the G1 txt golden (32 may-move rows). Keep the strings verbatim, or gate the cleanup behind the format flag",
+  "The wave55 control-open record was produced by the WAVE-54 copy (v1 format, wave54 plan), not the wave55 copy. A promoted v2 tool cannot byte-reproduce it without a v1 output mode. Verified: the wave55 copy differs on 4 txt lines and on the JSON keys",
+  "Asymmetry in the refusals (carried over from wave55): the missing-carrier refusal exits 2 AFTER writing --json (wave56:241-245), while the empty-section refusal exits 2 BEFORE writing it (wave56:236). Callers that read the JSON after exit 2 may see a stale or partial record. Decide and test deliberately, but G1/G2 never hit these paths",
+  "Ring-fenced and may-move stems that appear or vanish on one side are classified as LEAK (the note path at wave56:153-154 checks only carriers). INFERRED to be intended; not documented",
+  "Capture carriers are matched by stem per platform with no section key. This is safe only because stems embed the section (wpt__<sec>__...). INFERRED from the stem format in records",
+  "Most historical records (all of wave 53, wave 54, and wave 55 stage1/stage2) cannot be reproduced locally: their runs (wave52-*, wave53-*, wave54-open/pre/probe, wave55-pre/probe) are not in tools/titan/runs/. Some wave-53 records came from an uncommitted script revision (no wireRenumbered key)",
+  "control-stage1.json vs control-stage1.regen.json shows the same pair read with two different expectations.json states. Only the post-revert state is in git (wave 55 is squashed into a589df68), so a record's verdict depends on a plan version that may no longer exist",
+  "Moving or replacing the per-wave copies would break toolkit-proofs.sh (it sha256-hashes and text-greps the file), readers-calibration.sh, readers-selfcheck.sh, the skeptic repro scripts (absolute path into the campaign worktree), and the generated command strings in expectations.json/PLAN.md. Recommendation: do not move them; add the shared tool alongside",
+  "wave56-gate/control-check.mjs, calibration.txt and open56-readout.sh are UNTRACKED in a tree another session owns. The shared tool's branch must not assume they will land; coordinate the switch of open56-readout.sh:45",
+  "Runtime dependency on sharp resolved from the repo root, and on the score-gate.mjs export resolveRunDir. A shared tool must keep sharp.concurrency(1) (it runs beside gates). Goldens G1-G3 each took about 1-2 s locally with nice 19",
+  "PNG decode equality depends on the installed sharp/libvips version. A re-encode-vs-change verdict could differ on another host. INFERRED; not tested across sharp versions"
+ ],
+ "effort": "S. The engine is about 200 lines and already generic apart from one hard-coded path and two relative-depth assumptions. Three byte/semantic goldens are reproducible from local runs today, and readers-calibration K1-K15 is a ready test spec. Only the synthetic-run fixtures and an optional v1 format add work.",
+ "dependencies": [
+  "tools/titan/score-gate.mjs (resolveRunDir export, lines 43-47)",
+  "sharp (repo-root node_modules, via createRequire on package.json)",
+  "node:crypto sha1, node:fs",
+  "tools/titan/results/wave<NN>-plan/expectations.json produced by wave<NN>-plan/plan-build.py (carriers, mayMove, ringFenced, probeDecisions)",
+  "gate run layout from section-runner/gate-driver: sections/<sec>/{screenshots,ios-screenshots,android-screenshots,per-test-ir,tests.list}"
+ ],
+ "openQuestions": [
+  "Should the shared tool keep a v1 output mode just to byte-reproduce wave55-gate/control-open.*, or is a projection-equality test acceptable for that one record?",
+  "Should the wave-55-specific may-move print text be preserved verbatim (G1 byte-golden) or generalised (G1 then becomes a JSON-only golden plus a normalised-text check)?",
+  "Will wave 56's untracked control-check.mjs / open56-readout.sh be committed by the campaign session before or after the shared tool lands? That decides whether open56-readout.sh:45 is edited in this branch or there",
+  "Should --plan be mandatory (explicit), or default to the newest tools/titan/results/wave*-plan/expectations.json? Implicit defaults are what forced the per-wave forks",
+  "Should the JSON-written-then-exit-2 behaviour on missing carriers be kept (it is in every v2 record path) or unified with the empty-section refusal?"
+ ]
+}

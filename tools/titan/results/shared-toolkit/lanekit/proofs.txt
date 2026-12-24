@@ -1,0 +1,31 @@
+# lanekit proofs 2026-12-20T20:04Z  W=919db670+untracked  node v22.21.0
+# TITAN_RUNS_ROOT=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/runs
+rc=0 cbb port
+IDENTICAL  cbb-android.census.out.txt  sha256 0a2c29bbc0f0fc58  bytes 3561
+rc=0 pps port
+IDENTICAL  positioned-parent-slot.census.out.txt  sha256 3301bfe3d5ee5af7  bytes 40412
+IDENTICAL  positioned-parent-slot.census.json  sha256 c20a6627ba6b1d1c  bytes 125498
+rc=0 csr port under /opt/homebrew/bin/python3.12 (3.12.12)
+IDENTICAL  counter-suffix-rows.census.txt [/opt/homebrew/bin/python3.12]  sha256 30d73242e62737ed  bytes 15703
+rc=0 csr port under /usr/bin/python3 (3.9.6)
+IDENTICAL  counter-suffix-rows.census.txt [/usr/bin/python3]  sha256 30d73242e62737ed  bytes 15703
+rc=0 lanekit cells wave54-final: lanekit cells over wave54-final: 4096 scored cells in 1373 documents
+rc=0 lanekit docs wave54-final: lanekit docs over wave54-final: 1435 per-test IR documents
+rc=0 lanekit docs wave54-final: lanekit docs over wave54-final: 1435 per-test IR documents stderr-lines=0
+rc=0 lanekit docs wave55-open: lanekit docs over wave55-open: 1435 per-test IR documents stderr-lines=0
+rc=0 lanekit docs wave55-final: lanekit docs over wave55-final: 1435 per-test IR documents stderr-lines=0
+rc=0 cbb port | true  stderr-lines=0
+rc=0 pps port | true  stderr-lines=0
+RULE-HOLDS  csr port | true  (rc 0 + empty stderr, or rc 2 + one line)
+RULE-HOLDS  csr port | true (PYTHONUNBUFFERED=1)  (rc 0 + empty stderr, or rc 2 + one line)
+rc=0 cbb port >&-  stderr-lines=0
+rc=2 cbb port 1</dev/null  stderr-lines=1  REFUSED — could not finish: Error: EBADF: bad file descrip
+rc=0 pps port >&-  stderr-lines=0
+rc=2 pps port 1</dev/null  stderr-lines=1  REFUSED — could not finish: Error: EBADF: bad file descrip
+rc=0 csr port >&-  stderr-lines=0
+rc=2 csr port 1</dev/null  stderr-lines=1  REFUSED — could not finish: writing stdout failed: OSError
+rc=2 lanekit docs --json <another run>/sections/s/manifest.json    REFUSED — --json <t>/other-open/sections/s/manifest.json is inside a run dir (<t>/other-open)  manifest unchanged
+rc=2 pps port --json <another run>/sections/s/manifest.json    REFUSED — --json <t>/other-open/sections/s/manifest.json is inside a run dir (<t>/other-open)  manifest unchanged
+IDENTICAL  DIFFERENTIAL csr frozen vs port on wave54-final  sha256 30d73242e62737ed  bytes 15703
+IDENTICAL  DIFFERENTIAL csr frozen vs port on wave55-open  sha256 00a153549569c7ba  bytes 15702
+IDENTICAL  DIFFERENTIAL csr frozen vs port on wave55-final  sha256 0b9ffec4134db94b  bytes 15704

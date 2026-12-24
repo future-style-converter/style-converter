@@ -1,0 +1,98 @@
+M01 [engine copy] no arguments exits 0 silently -> test "cli: run through a symlink…": FAILED (mutation caught)
+M02 [engine copy] the freshness refusal is disabled -> test "selftest A:…": FAILED (mutation caught)
+M04 [engine copy] the revert dry-run never reverse-applies -> test "selftest C:…": FAILED (mutation caught)
+M05 [engine copy] a missing force-add file is not an error -> test "selftest D:…": FAILED (mutation caught)
+M06 [engine copy] the STATUS: COMPLETE rule is disabled -> test "selftest E:…": FAILED (mutation caught)
+M07 [engine copy] any unit is accepted as a contingency -> test "selftest G:…": FAILED (mutation caught)
+M08 [engine copy] the shared-git-store refusal is disabled -> test "selftest R:…": FAILED (mutation caught)
+M09 [engine copy] a wave-55 literal default in code -> test "forward use:…": FAILED (mutation caught)
+M10 [tables copy] one ORDER note changed (manifest drifts) -> test "golden: --emit-manifest…": FAILED (mutation caught)
+M11 [tables copy] a constraint row is no longer verbatim -> test "golden: the wave-55 tables fixture…": FAILED (mutation caught)
+M12 [engine copy] the idle-host line reworded -> test "differential: the frozen wave-55 engine and the shared one print…": FAILED (mutation caught)
+M13 [engine copy] the commit body drops the patch sha256 list -> test "differential: the frozen wave-55 engine and the shared one land…": FAILED (mutation caught)
+M14 [engine copy] the C12 label is dropped -> test "local-history golden: the wave-55 --check…": FAILED (mutation caught)
+M15 [tables copy] planRef loses its section -> test "local-history golden: the wave-55 landing…": FAILED (mutation caught)
+(M03 re-run after the pgrep shim learned to honor the -f pattern; first run: NOT CAUGHT)
+M03 [engine copy] the busy pattern reverts to the per-wave ab-arms5[0-9] (misses ab-arms.sh) -> test "selftest B:…": FAILED (mutation caught)
+owned-file digests unchanged: True   (builder run 1's files, before the skeptic and verify rounds changed them; the current digests are in _note.md FILES)
+  c18995ec90e72879ddf533c9648236d253db4172972bf55babc7c893f436f5f8  c18995ec90e72879ddf533c9648236d253db4172972bf55babc7c893f436f5f8  tools/titan/land-units.sh
+  c0968269d6657519be5a3f39b2983eff3d475611b167a7b49d8c2a6d6b54497f  c0968269d6657519be5a3f39b2983eff3d475611b167a7b49d8c2a6d6b54497f  tools/titan/land-units.selftest.sh
+  2a9413369a53fb408e9b0c4add3b5b93ac9ac89f43274da1103348501709f581  2a9413369a53fb408e9b0c4add3b5b93ac9ac89f43274da1103348501709f581  tools/titan/land-units.test.mjs
+  d67a7eddc27e8e714f65c0c68ddc99cec74b49b637f84ca6d247ebc477f37139  d67a7eddc27e8e714f65c0c68ddc99cec74b49b637f84ca6d247ebc477f37139  tools/titan/fixtures/land-units/wave55.landing.tables
+  d7bd10fbad065eaf142da46112766b85854280e42ca90b511e6121dbbe08e16c  d7bd10fbad065eaf142da46112766b85854280e42ca90b511e6121dbbe08e16c  tools/titan/fixtures/land-units/goldens.json
+
+## Skeptic round (2026-12-18): each mutation on a COPY of land-units.sh, run as land-units.selftest.sh <scratch> <copy> with LU_SELFTEST_ONLY=<section>
+- S1-nolinkresolve: SUMMARY  30 passed / 3 failed — R22 R23 R24 
+- S2-refusal-rewrites-index: SUMMARY  26 passed / 1 failed — A13 
+- S3-noroot: SUMMARY  32 passed / 1 failed — R3b 
+- S4-no-lane-presence: SUMMARY  53 passed / 4 failed — B48 B49 B50 B51 
+- S5-require: SUMMARY  54 passed / 3 failed — B52 B53 B55 
+- S7a-tmp-left: SUMMARY  32 passed / 1 failed — R26 
+- S7b-dir-ok: SUMMARY  31 passed / 2 failed — R27 R28 
+- S7c-modes-free: SUMMARY  29 passed / 4 failed — R29 R30 R31 R32 
+- S8-hint: SUMMARY  9 passed / 1 failed — G6 
+- S9a-quoted: SUMMARY  22 passed / 2 failed — E12 E13 
+- S9b-sed: SUMMARY  22 passed / 2 failed — E14 E15 
+- S10 (G2 golden): LAND_UNITS_TABLES=<tables copy> with c12 / forceAddLane / forceAddNote / planRef / landedBy / subjectPrefix / laneDirPrefix / recordsBody each changed alone: '# fail 1' for each of the 8
+- owned files unchanged by the mutation runs (copies only); sha256 as in _note.md FILES
+
+## Verify round (2026-12-18): each mutation on a COPY under mktemp -d, run as land-units.selftest.sh <scratch> <copy> with LU_SELFTEST_ONLY=<section>
+- N1-M1 seed from $0 (keeps the fail-closed check): R  38 passed / 4 failed — R33 R34 R37 R38
+- N1-M2 fail-closed line deleted: R  41 passed / 1 failed — R39 (exit 0, commits 1 -> 4: a landing from stdin on the holder's store)
+- N1-M3 the same-git-store refusal deleted: R  30 passed / 12 failed — R11 R12 R22 R23 R24 R33-R39
+- N1-M5 the pre-round guard ($0 seed, no fail-closed): R  35 passed / 7 failed — R33 exits 0 with commits 1 -> 4 (verify N1 reproduced as written), R34-R39
+- N2-M4 the --only lane check moved back before the banner: R  41 passed / 1 failed — R8b
+- N5-M6 the plan-agreement catch-all removed (`} finally {}`): B  56 passed / 3 failed — B55 B56 B58
+- N4 tables copy with `laneIds: … L8`: LAND_UNITS_TABLES=<copy> node --test --test-name-pattern='^golden: the wave-55 tables' → '# fail 1' ('laneIds vs the frozen lane regex')
+- owned-file sha256s identical before and after every mutation run (copies only)
+
+## Round 3 (verify2 X1 + m1-m5), 2026-12-18
+Engine under test sha256 e370eb636d15997581e9cfb2fe4f77fbcf85e940b109e7521a3eda25cdb88926 (copied to a scratch file; each mutant is a copy under mktemp -d, run through land-units.selftest.sh <scratch> <mutant>; owned files never edited for a mutation).
+M1 trap passes any status 1: section R SUMMARY  60 passed / 1 failed — failed R50 — CAUGHT
+M2 die no longer marks a verdict: section B SUMMARY  57 passed / 2 failed — failed B10 B22 — CAUGHT
+M3 CDPATH kept: section R SUMMARY  58 passed / 3 failed — failed R40 R41 R42 — CAUGHT
+M4 stores compared as strings: section R SUMMARY  60 passed / 1 failed — failed R42 — CAUGHT
+M5 ceiling not cleared: section R SUMMARY  59 passed / 2 failed — failed R41 R42 — CAUGHT
+M6 TERR exits 1: section R SUMMARY  58 passed / 3 failed — failed R14 R16 R47 — CAUGHT
+M7 no CRLF check: section R SUMMARY  60 passed / 1 failed — failed R45 — CAUGHT
+M8 no NUL check: section R SUMMARY  60 passed / 1 failed — failed R46 — CAUGHT
+M9 no node check: section R SUMMARY  60 passed / 1 failed — failed R49 — CAUGHT
+M10 emit failure exits 1: section R SUMMARY  59 passed / 2 failed — failed R25 R48 — CAUGHT
+M11 no verdict-line check: section R SUMMARY  60 passed / 1 failed — failed R57 — CAUGHT
+M12 no-commit root not refused: section R SUMMARY  60 passed / 1 failed — failed R56 — CAUGHT
+M13 -h without a file: section R SUMMARY  60 passed / 1 failed — failed R54 — CAUGHT
+M14 unreadable --exp not refused: section R SUMMARY  60 passed / 1 failed — failed R53 — CAUGHT
+M15 unreadable manifest not refused: section R SUMMARY  60 passed / 1 failed — failed R58 — CAUGHT
+M16 manifest child stderr not captured: section R SUMMARY  60 passed / 1 failed — failed R52 — CAUGHT
+M17 no empty check: section R SUMMARY  60 passed / 1 failed — failed R44 — CAUGHT
+M18 no readable check: section R SUMMARY  60 passed / 1 failed — failed R43 — CAUGHT
+M19 the --check SUMMARY exit 1 unmarked: section B SUMMARY  46 passed / 13 failed — failed B8 B12 B15 B20 B32 B34 B48 B50 B54 B57 B41 B44 B46 — CAUGHT
+Pre-round engine (4b3dca30…, a leftover copy in $TMPDIR) against the round-3 self-test, section R: SUMMARY 40 passed / 21 failed — R14 R16 R25 R40-R54 R56-R58 (R55 is the control and passes on both).
+Differential (emitDifference) with LAND_UNITS_ENGINE=<pre-round engine>: '# tests 1 / # pass 0 / # fail 1' (expected 2, actual 1).
+
+Round 4 (2026-12-20; verify3 S1, verify-integrity S3, forward-use F2). Engine fa3189bf… / self-test 0c7cac77…; each mutant a COPY
+of the engine under mktemp -d, run as the self-test's <engine> argument, section R (92 rows). M2-M6 ran against the
+self-test before R74 was tightened and R83-R89 added (rows they hit are unchanged); the rest against the final self-test.
+M2 no per-file catch (a vanished file throws): FAILED R67 R69 | ['SUMMARY  89 passed / 2 failed']
+M3 a vanished file counts as NOT fresh: FAILED R67 R68 R69 R70 R73 R74 R84 R85 R87 R88 R82 | ['SUMMARY  80 passed / 11 failed']
+M4 the banner write unchecked: FAILED R59 R60 R61 R63 R64 | ['SUMMARY  86 passed / 5 failed']
+M5 the banner checked in the main shell (no subshell): FAILED R59 R60 R61 R63 R64 | ['SUMMARY  86 passed / 5 failed']
+M6 -h write unchecked: FAILED R66 | ['SUMMARY  90 passed / 1 failed']
+M7 pgrep status unchecked: FAILED R77 | ['SUMMARY  91 passed / 1 failed']
+M8 a failed index check read as staged: FAILED R78 | ['SUMMARY  91 passed / 1 failed']
+M9 ignored-files scan unchecked: FAILED R79 | ['SUMMARY  91 passed / 1 failed']
+M10 patch listing unchecked: FAILED R76 | ['SUMMARY  91 passed / 1 failed']
+M11 git log unchecked in landed(): FAILED R80 | ['SUMMARY  91 passed / 1 failed']
+M12 unreadable note not refused: FAILED R81 | ['SUMMARY  91 passed / 1 failed']
+M13 lane-dir listing unchecked: FAILED R75 R83 | ['SUMMARY  90 passed / 2 failed']
+M14 names split on newlines, not NUL: FAILED R67 R74 R87 R82 | ['SUMMARY  88 passed / 4 failed']
+M1 reviewer: the freshness scan's status is not checked: FAILED R71 R72 R73 R74 R84 R85 R87 R88 R82 | ['SUMMARY  83 passed / 9 failed']
+M15 plan-agreement node status unchecked: FAILED R83 | ['SUMMARY  91 passed / 1 failed']
+M16 tar unchecked: FAILED R84 | ['SUMMARY  91 passed / 1 failed']
+M17 cp -Rp unchecked: FAILED R85 | ['SUMMARY  91 passed / 1 failed']
+M18 HEAD rev-parse unchecked: FAILED R86 | ['SUMMARY  91 passed / 1 failed']
+M19 records filter unchecked: FAILED R87 R88 R82 | ['SUMMARY  89 passed / 3 failed']
+M20 newline not escaped in the printed name: FAILED R74 | ['SUMMARY  91 passed / 1 failed']
+M21 the pre-round newline split in find and node: FAILED R67 R68 R69 R70 R73 R74 R84 R85 R87 R88 R82 | ['SUMMARY  81 passed / 11 failed']
+M22 deliveryContract defaults to {} (not null): FAILED R89 | ['SUMMARY  91 passed / 1 failed']
+All 22 caught. The real engine: three concurrent R runs 92/0 each (no flake).

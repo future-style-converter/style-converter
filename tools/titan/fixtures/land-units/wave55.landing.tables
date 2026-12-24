@@ -1,0 +1,119 @@
+# wave55.landing.tables — the wave-55 per-wave data for tools/titan/land-units.sh.
+# Verbatim from tools/titan/results/wave55-plan/land-units.sh (blob b1966f33d4f6e434c5315a1f3c15d9fac44a2007):
+# the constants of lines 80-99, the ORDER table (105-136), the OPTIONAL files (142-146), the CONSTRAINTS (151-179),
+# and the manifest literals of emit_manifest (271-281). Lines starting with # are comments; header keys are `key: value`.
+wave: 55
+subjectPrefix: wave55
+laneDirPrefix: tools/titan/results/wave55-
+laneIds: L1 L2 L3 L4 L5 L6 L7
+landedBy: tools/titan/results/wave55-plan/land-units.sh
+planRef: tools/titan/results/wave55-plan/PLAN.md §4
+commitTrailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+freshSecs: 120
+recordsSubject: wave55 lane records: the lanes' notes, skeptic reports, fix passes, unit and seam patches, censuses and mutation logs (L1 hyphen-ios-linebox, L2 cbb-android, L3 positioned-parent-slot, L4 ua-heading-margin, L5 counter-suffix-rows, L6 android-paint-order, L7 instruments)
+recordsBody: Records, not code: every revert unit below holds only its code paths, so each reverts alone (PLAN.md §4).
+forceAddLane: L7
+forceAddNote: ; plus the six wave-54 out/ files instruments.md:300 hands to this commit (force-added)
+c12: L4 L5:U1-ios
+seam.kt: runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt
+seam.swift: runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift
+seam.tsx: apps/web-harness/src/sdui/ComponentRenderer.tsx
+seam.xf: tools/titan/extract-fixture.mjs
+sharedOk: runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift runtimes/compose/src/test/java/com/styleconverter/runtime/core/renderer/SeamReachabilityTest.kt
+[ORDER]
+01|L7|instruments|U1|unit-U1.patch|-|-|U1|optional|-|the flex-gap probe's wave-55 copy (+ the blue row-rule horizontal extent), its fakes and outputs, re-executed — records only|OPTIONAL: no patch when the re-execution left the copy (tracked since a2a37a8e) byte-identical (instruments §4 U1); then its files must be tracked at HEAD (checked). C4 / X6: its flex-gap-decorations-033 keys are CONTROL.
+02|L7|instruments|U2|unit-U2.patch|-|-|U2|unit|-|tools/titan/wire-differential.{sh,mjs} + pins — a gate-flag wire differential that can fail (identical / renumbered / content-changed / one-sided; refuses its own checkout)|Tooling; executed by no gate. [W-L7a] runs it before U5 may land.
+03|L7|instruments|U3|unit-U3.patch|-|-|U3|optional|-|ab-arms55.sh + its self-test — the A/B arm runner writes its records after the tree is restored|OPTIONAL: the gate-toolkit stage wrote the runner into wave55-gate/ at planning (wave55-gate/toolkit.done.md); no patch when it is committed with the gate records, and then its files must be tracked at HEAD (checked). The runner of every A/B arm (L1 drop-NB-ios, L4 drop-L4-U2, L6 drop-L6-U2).
+04|L7|instruments|U4|unit-U4.patch|-|-|U4|unit|-|spec 03 §4.1 renderer-latitude paragraph and the web citations (InertOutOfFlowWordJoin.ts, InlineRuns.ts; InlineRunsLatitudeCitation pins)|Comments, one console string and one spec paragraph: no pixel, no wire byte (schema/conformance byte-identical).
+05|L7|instruments|U6-compose|unit-U6-compose.patch|-|-|U6-compose|unit|-|pins C1-C7 on the wave-54 Compose hyphenate-character and out-of-flow containing-block code — tests only|Tests only.
+06|L7|instruments|U6-swift|unit-U6-swift.patch|-|-|U6-swift|unit|-|pins S1-S6 on the wave-54 SwiftUI hyphenate-character cascade and out-of-flow containing-block branches — tests only|Tests only.
+07|L7|instruments|U6-web|unit-U6-web.patch|-|-|U6-web|unit|-|pins W1-W6 on InertOutOfFlowWordJoin's branches — tests only|Tests only.
+08|L7|instruments|U6-tooling|unit-U6-tooling.patch|-|-|U6-tooling|unit|-|pins T1-T2 on label-chrome-check — tests only|Tests only.
+09|L7|instruments|U5|unit-U5.patch|-|-|U5|unit|-|the marker paint decline lists maskImage / mixBlendMode (bidi-marker-paint.mjs MARKER_PAINT_INITIAL; bidi-bake.test.mjs S6-2) — predicted wire-identical|Lands only after [W-L7a] holds (C3: U5's claim is wire-only); otherwise land with --hold L7:U5.
+10|L6|android-paint-order|U1|unit-U1.patch|-|-|U2,U1|unit|-|PO-selfpaint-android: a Compose self-painted border band paints behind its content (BehindContentBorder; CSS 2.1 Appendix E) — device-gated at stage 1|revertOrder [U2, U1]: U2's fast path calls U1's painter.
+11|L6|android-paint-order|U2|unit-U2.patch|-|U1|U2|unit|-|PO-sides-android: the legacy Compose border sides move inner of the background and paint behind content (BorderSideApplier, BordersFacade, three StyleApplier call-site lines)|C13: lands before L2, whose StyleApplier chain claims cite symbols, not lines. C2: never reverted for another lane's carrier.
+12|L6|android-paint-order|U3|unit-U3.patch|-|-|U3|unit|-|FO-pin: filter then clip on the verbatim clip-path-filter-order wire (EffectsClipFilterOrderTest) — test only|Test only.
+13|L4|ua-heading-margin|U1-android|unit-U1-android.patch|seam-1.patch@kt|-|U2-android,U1-android|unit|-|the UA .67em-family block margin of an out-of-flow heading under WPT capture on Compose (UaPositionedHeadingMargin; HTML §15.3.6, css-position-3 §2.1)|Seam 1 (ComponentRenderer.kt :1157-1165) lands before seam 3; revertOrder [U2-android, U1-android] (C12 dry-run).
+14|L4|ua-heading-margin|U1-ios|unit-U1-ios.patch|seam-2.patch@swift|-|U2-ios,U1-ios|unit|-|the SwiftUI twin of the out-of-flow heading's UA block margin (UAPositionedHeadingMargin; the mergedPreUA hoist in mergedProperties)|Seam 2 (ComponentRenderer.swift :340-356) lands before seam 4; revertOrder [U2-ios, U1-ios] (C12 dry-run).
+15|L4|ua-heading-margin|U2-android|unit-U2-android.patch|seam-3.patch@kt|U1-android|U2-android|unit|-|the held folded-host heading face restored on Compose (UAHeadingFoldGate) — 005 / 006 android stayDegenerateEvenIfPass|D1: GO; --hold L4:U2-android is the GO-SMALL fallback. Seam 3 sits on seam 1's 3-line context.
+16|L4|ua-heading-margin|U2-ios|unit-U2-ios.patch|seam-4.patch@swift|U1-ios|U2-ios|unit|-|the held folded-host heading face restored on SwiftUI (UAHeadingFoldGate.swift; seam 4 on top of seam 2)|Seam 4 reads seam 2's mergedPreUA: apply 2 then 4, revert 4 then 2.
+17|L2|cbb-android|U1|unit-U1.patch|seam-1.patch@kt|-|U2,U1|unit|cbb|CBB-android re-landed (5b333c8a): under WPT capture a content-box box publishes its declared size to its children's containing block (ContainingBlockBands; CSS 2.1 §10.1-§10.2)|Never without U2 (cbb-android §4): U2 is checked on top before this commit and is the next commit; revert U2 then U1, together. C8: the dark-stage breadcrumb row rides in DynamicValueResolverTest.
+18|L2|cbb-android|U2|unit-U2.patch|-|U1|U2,U1|unit|cbb|the in-flow percentage of a content-box box gets its containing block's content band at layout time (PercentContentBoxBand; CSS 2.1 §10.2)|Never without U1; revert U2 then U1, together.
+19|L3|positioned-parent-slot|U1|unit-U1.patch|seam-1.patch@kt|-|U2,U1|unit|-|composed-capture engagement: a positioned parent's flow slot mounts under composed capture for LTR parents (PositionedParentSlotGate) — device-gated at stage 1|revertOrder [U2, U1]. PLAIN (no !parentRtl guard) never ships.
+20|L3|positioned-parent-slot|U2|unit-U2.patch|-|U1|U2|unit|-|the RTL physical-left origin of a positioned parent's flow slot (PositionedParentRtlOrigin; the gate's RTL branch)|U2 is the RTL branch of U1's gate file: a U1 revert reverts U2 first.
+21|L5|counter-suffix-rows|U1-ios|unit-U1-ios.patch|seam-1.patch@swift|-|U1-ios|unit|-|a list marker whose natural direction differs from its item's is bidi-isolated on SwiftUI (ListMarkerBidi; css-lists-3 §3.1.1, css-writing-modes-4 §2.2, UAX #9)|C12: its revert is dry-run with U2i-ios applied (ComponentRenderer.swift :4646 / :4650).
+22|L5|counter-suffix-rows|U2o-ios|unit-U2o-ios.patch|seam-2.patch@swift|-|D,U2i-ios,U2o-ios|unit|-|a U+3001-suffixed outside marker hangs with no stand-in gap on SwiftUI (ListMarkerSuffixGap; css-counter-styles-3 §6)|U2o lands before U2i; a U2o revert reverts D, then U2i, first (round 1 S1: D's SUFFIX NOTE is true only with U2o).
+23|L5|counter-suffix-rows|U2i-ios|-|seam-3.patch@swift|U2o-ios|U2i-ios|unit|-|the inside-marker HStack takes the same suffix gap on SwiftUI (seam only)|Seam only: consumes ListMarkerSuffixGap (U2o-ios).
+24|L5|counter-suffix-rows|U2o-android|unit-U2o-android.patch|seam-4.patch@kt|-|D,U2i-android,U2o-android|unit|-|the Compose twin of the outside-marker suffix gap (ListMarkerSuffixGap.kt)|C10: its SeamReachabilityTest.kt line rides seam 4, cut on HEAD after "images/ImageCandidateChain.kt", (round 1 M1). A U2o revert reverts D, then U2i, first (S1).
+25|L5|counter-suffix-rows|U2i-android|-|seam-5.patch@kt|U2o-android|U2i-android|unit|-|the Compose inside-marker Row takes the same suffix gap (seam only)|D5: css3-counter-styles-005 android -0.0018 is pre-registered (down-preregistered).
+26|L1|hyphen-ios-linebox|NB-ios|unit-NB-ios.patch|seam-1.patch@swift|-|NB-ios|unit|-|a declared-normal WPT run on iOS lays out on Blink's rounded line box (NormalLineBox; CSS 2.1 §10.8.1) — device-gated at stage 1|Additive on the wave-54 U3b: revert NB-ios BEFORE U3b, never U3b alone.
+27|L5|counter-suffix-rows|U3-ios|unit-U3-ios.patch|seam-6.patch@swift|-|U3-ios|unit|-|tabular digits on a SwiftUI label run (font-variant-numeric tabular-nums as Font.monospacedDigit(); css-fonts-4)|Seam 6 lands after L1's seam 1 (seam-registry §2), re-anchored by content.
+28|L5|counter-suffix-rows|D|unit-D.patch|-|U2o-ios,U2o-android|D|unit|-|comment-only: the list-marker RTL and twin notes corrected, and the counter-style-table SUFFIX NOTE (C7)|C7: after U2o (a U+3001 suffix has no stand-in gap). No pixel, no wire byte.
+29|L1|hyphen-ios-linebox|NB-ios-b|unit-NB-ios-b.patch|seam-1b.patch@swift|NB-ios|NB-ios-b|contingency|-|CONTINGENCY — a pinned declared-normal run pads 0 above and 2x half-leading below (NormalLineBox.verticalPads)|Lands only with --contingency L1:NB-ios-b, after the stage-1 probe prints `anchor: group 1 line 1 offset 1` and nothing else; NB-ios's revertOrder then becomes [NB-ios-b, NB-ios].
+30|L5|counter-suffix-rows|U1-ios-LRM|unit-U1-ios-LRM.patch|-|U1-ios|U1-ios-LRM|contingency|-|CONTINGENCY — the LRM fallback re-cut: the painted marker is wrapped in LRM … LRM instead of LRI … PDI (no isolate run, so no fallback face grows the marker's line box)|Lands only with --contingency L5:U1-ios-LRM, and only on precedence (ii) of expectations.json lanes.L5-counter-suffix-rows.stage1Decision: the stage-1 probe's [H] counter-suffix ios line carries a GEOMETRY reason (blob count, the period before the letter, the letter or the period off the ref's x ±2 / rows ±1, the letter fill), or the recorded look shows the H-low shape — never on a twin-only `ink:` or `residual:` line (such a line goes to the PLAN §7 stage-1 step-8 recorded look first, precedence (i); only a wrong look there counts as the GEOMETRY reason). It edits the file U1-ios creates, so U1-ios's revertOrder then becomes [U1-ios-LRM, U1-ios].
+[OPTIONAL]
+L7:U1 | tools/titan/results/wave55-plan/flex-zero-gap-rules.geometry.py tools/titan/results/wave55-plan/flex-zero-gap-rules.fakes-run.sh tools/titan/results/wave55-plan/flex-zero-gap-rules.geometry.out.txt
+L7:U3 | tools/titan/results/wave55-gate/ab-arms55.sh tools/titan/results/wave55-gate/ab-arms55.selftest.sh tools/titan/results/wave55-gate/ab-arms55.selftest.out.txt
+[CONSTRAINTS]
+L6:U2 < L2:U1 | C13 (briefs-audit §8): L6 U2 adds StyleApplier.kt lines above L2's quoted chain, so L2 lands on the tree that holds them
+L4:U2-android < L3:U1 | C10: SeamReachabilityTest.kt's writers land L4 → L3 → L5 (§4 order; each line patch-borne and cut on HEAD at its pinned anchor — round 1 M1 — so any order applies)
+L3:U2 < L5:U2o-android | C10 (L5's line rides seam 4)
+L4:U2-android < L2:U1 | seam-registry §6, ComponentRenderer.kt: L4 s1 → L4 s3 → L2 s1 → L3 s1 → L5 s4 → L5 s5
+L2:U1 < L3:U1 | seam-registry §6, ComponentRenderer.kt
+L3:U1 < L5:U2o-android | seam-registry §6, ComponentRenderer.kt
+L5:U2o-android < L5:U2i-android | seam-registry §6, ComponentRenderer.kt; counter-suffix-rows §4 "land order U2o before U2i"
+L4:U1-android < L4:U2-android | seam-registry §1: seam 1 → seam 3 (one shared 3-line context)
+L4:U1-ios < L4:U2-ios | seam-registry §2: seam 2 → seam 4 (seam 4 reads seam 2's mergedPreUA)
+L4:U2-ios < L5:U1-ios | seam-registry §6, ComponentRenderer.swift: L4 s2 → L4 s4 → L5 s1 → s2 → s3 → L1 s1 → L5 s6
+L5:U1-ios < L5:U2o-ios | seam-registry §6, ComponentRenderer.swift
+L5:U2o-ios < L5:U2i-ios | seam-registry §6, ComponentRenderer.swift; counter-suffix-rows §4
+L5:U2i-ios < L1:NB-ios | seam-registry §6, ComponentRenderer.swift
+L1:NB-ios < L5:U3-ios | seam-registry §2: "land L1 first and re-anchor seam 6 by content"
+L5:U2o-ios < L5:D | C7: unit D after U2o
+L5:U2o-android < L5:D | C7: unit D after U2o
+L2:U1 < L2:U2 | cbb-android §4: land U1 → U2, never apart (group cbb)
+L3:U1 < L3:U2 | positioned-parent-slot §4: landing and revert order U1 then U2
+L6:U1 < L6:U2 | android-paint-order §4: U2's fast path calls U1's painter
+L7:U1 < L7:U2 | instruments §4: U1 → U2 → U3 → U4 → U6-* → U5
+L7:U2 < L7:U3 | instruments §4
+L7:U3 < L7:U4 | instruments §4
+L7:U4 < L7:U6-compose | instruments §4
+L7:U6-tooling < L7:U5 | instruments §4: U5 last of L7 (after [W-L7a])
+L7:U5 < L6:U1 | PLAN §4: tooling first, as wave 54
+L1:NB-ios < L1:NB-ios-b | hyphen-ios-linebox §9 R1: the contingency sits on NB-ios
+L5:U1-ios < L5:U1-ios-LRM | counter-suffix-rows §9 R1 (round 2, S2): the LRM re-cut sits on U1-ios (it edits ListMarkerBidi.swift, which U1-ios creates)
+[FORCE_ADD]
+tools/titan/results/wave54-oof-layout/fix/dry/h1h2/out/expectations.json
+tools/titan/results/wave54-oof-layout/fix/dry/h1h2/out/watchlist.txt
+tools/titan/results/wave54-oof-layout/fix/dry/h2/out/expectations.json
+tools/titan/results/wave54-oof-layout/fix/dry/h2/out/watchlist.txt
+tools/titan/results/wave54-oof-layout/reverify/dry/h1h2/out/expectations.json
+tools/titan/results/wave54-oof-layout/reverify/dry/h1h2/out/watchlist.txt
+[MANIFEST]
+{
+ "about": "GENERATED by land-units.sh --emit-manifest from the ORDER and CONSTRAINTS tables at the top of land-units.sh; never hand-edited (land-units.sh --check fails on drift)",
+ "script": "tools/titan/results/wave55-plan/land-units.sh",
+ "wave": 55,
+ "branch": "campaign/applier-campaign",
+ "sources": [
+  "tools/titan/results/wave55-plan/seam-registry.md (§1, §2, §5, §6)",
+  "tools/titan/results/wave55-plan/briefs-audit.md (§8 C7, C10, C12, C13)",
+  "tools/titan/results/wave55-plan/plan-build.py (lanes.*.revertUnits, L7 landingOrder)",
+  "the seven briefs, §4 Units"
+ ],
+ "forceAddWhy": "instruments.md:300: the six gitignored wave-54 L4 dry-run out/ files are force-added in the records commit (committed with L7 records)",
+ "deliveryContract": {
+  "unitPatch": "unit-<U>.patch: the unit's owned files; absent only for a seam-only unit",
+  "seamPatch": "seam-<n>.patch: one hunk set in exactly ONE seam file (the registered one) + its patch-borne test files",
+  "cutOn": "the tree it lands on (records + every earlier unit); a patch cut on 0d0d3a3d is fine wherever no earlier patch touched its context. SeamReachabilityTest.kt (round 1, M1): cut on HEAD at the writer's PINNED anchor — L4 seams 1 → 3 after \"content/PseudoGeneratedBox.kt\", (:159), L5 seam 4 after \"images/ImageCandidateChain.kt\", (:167), L3 seam 1 → unit-U2 after \"transforms/TransformInheritance.kt\", (:182); never appended at whatever the list's end is when the patch lands — L3's pinned anchor is the LAST entry at HEAD, and L3 still cuts AT that anchor (the other two writers insert above it, so the three land in any order: land-units.selftest.sh F; pre-landing regeneration, PLAN §10 item 8)",
+  "note": "_note.md (round 1, M3): `TREES: <worktree path>` written FIRST (before any build); one section per unit naming exactly its paths; one line `patch: <name> sha256 <64 hex>` per delivered patch, written after the final restore; `revertStatesCompiled:` — every state of the unit's revertOrder chains compiled and its focused tests run on the lane's worktree (round 1, S12); ends `STATUS: COMPLETE` (anything else is refused by --check)",
+  "forbidden": [
+   "a unit patch touching a seam file",
+   "a seam patch touching another seam file",
+   "a patch touching a lane records dir",
+   "two lanes touching one path outside sharedPaths",
+   "a unit patch and its own seam patch touching one path",
+   "renames and copies"
+  ]
+ }
+}

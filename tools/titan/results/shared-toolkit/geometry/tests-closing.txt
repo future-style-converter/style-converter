@@ -1,0 +1,11 @@
+# closing step 2026-12-20, tools/titan/geometry.test.mjs
+e1: # tests 107 # pass 107 # fail 0 # skipped 0 
+e2: # tests 107 # pass 2 # fail 0 # skipped 105 
+e2b: # tests 107 # pass 88 # fail 0 # skipped 19 
+e3: # tests 107 # pass 107 # fail 0 # skipped 0 
+
+# mutants (mutate-verify.mjs.txt, mirror copy, env 1):
+# mirror /var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/geometry-mut-w0PcI8 (removed on exit); W digests of 23 owned files recorded before the run
+KILLED | C01 | a --runs-root whose run is a same-named but different dir from the tree's | geometry/gate.py: verify4 X1: probe_id resolves the canonical id against gate_common.runs_roots(runs_root) instead of <tree>/tools/titan/runs only | mirror restored OK
+SURVIVED | C01 | a run given as a path the probes cannot read | geometry/gate.py: verify4 X1: probe_id resolves the canonical id against gate_common.runs_roots(runs_root) instead of <tree>/tools/titan/runs only | mirror restored OK
+# W owned files changed during the run: none

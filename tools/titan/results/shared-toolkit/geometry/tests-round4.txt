@@ -1,0 +1,10 @@
+# geometry lane, round 4 (2026-12-20) — tools/titan/geometry.test.mjs in the three environments + python 3.9
+1 local inputs (TITAN_RUNS_ROOT / TITAN_TREE_ROOT = CAMP):      # tests 106  # pass 106  # fail 0  # skipped 0
+2 CI-like (env -u TITAN_*, TITAN_PYTHON=/nonexistent):           # tests 106  # pass 2    # fail 0  # skipped 104
+3 campaign-like (camp-sim.sh CAMP $(mktemp -u) <file>):         # tests 106  # pass 106  # fail 0  # skipped 0
+  CI-like + TITAN_PYTHON=/usr/bin/python3 (3.9.6, no PIL/numpy): # tests 106  # pass 87   # fail 0  # skipped 19
+callers (grep -l gate.py / residual_cli in tools/titan/*.test.mjs), env 2 / env 2 with /usr/bin/python3 / env 1:
+  adjudicate.test.mjs   18/18 pass · 18/18 · 18/18
+  plan.test.mjs         10 tests: 1 pass 9 skip · 9 pass 1 skip · 10/10
+  readout.test.mjs      40 tests: 37 pass 3 skip · 37 pass 3 skip · 40/40
+  wave-workflow.test.mjs 19 tests: 18 pass 1 skip · 19/19 · 19/19

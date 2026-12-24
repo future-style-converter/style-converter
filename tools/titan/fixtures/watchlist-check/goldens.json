@@ -1,0 +1,35 @@
+{
+  "runs": ["wave54-final", "wave55-open"],
+  "commits": [],
+  "records": [
+    {
+      "record": "tools/titan/results/wave55-gate/watchlist-check.wave55-open.txt",
+      "run": "wave55-open",
+      "watch": "tools/titan/results/wave54-plan/watchlist.txt",
+      "why": "the opening gate checked the PREVIOUS plan's list (776 lines) against the new run"
+    },
+    {
+      "record": "tools/titan/results/wave54-gate/watchlist-check.wave54-final.txt",
+      "run": "wave54-final",
+      "watch": "tools/titan/results/wave54-plan/watchlist.txt",
+      "why": "closing-gate check of the wave-54 list"
+    },
+    {
+      "record": "tools/titan/results/wave55-plan/watchlist-check.wave54-final.out.txt",
+      "run": "wave54-final",
+      "watch": "tools/titan/fixtures/watchlist-check/wave55.watchlist-746.txt",
+      "why": "plan-time check of the wave-55 list as it stood BEFORE the post-gate regeneration added 3 L6 lines (the 746-line version is not in git history; squashed into a589df68)"
+    }
+  ],
+  "pinnedListDerivation": {
+    "file": "tools/titan/fixtures/watchlist-check/wave55.watchlist-746.txt",
+    "from": "tools/titan/results/wave55-plan/watchlist.txt",
+    "fromSha256": "77f5873f1378cd427b4a78be9177d8faf9a2a35593df44fc5ce2937faa75c679",
+    "how": "grep -v -x -F of the three lines below; every other line (comments included) verbatim",
+    "droppedLines": [
+      "css-grid/abspos/descendant-static-position-001.html android",
+      "css-grid/abspos/descendant-static-position-002.html android",
+      "css-view-transitions/break-inside-avoid-child.html android"
+    ]
+  }
+}

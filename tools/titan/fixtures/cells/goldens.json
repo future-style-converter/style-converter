@@ -1,0 +1,32 @@
+{
+  "runs": ["wave54-final", "wave55-open", "wave55-final"],
+  "commits": [],
+  "lookup": {
+    "runs": ["wave55-open", "wave55-final"],
+    "terms": "wave55.prediction-terms.txt",
+    "expect": "tools/titan/results/wave55-gate/final/prediction-cells.txt"
+  },
+  "json": {
+    "run": "wave54-final",
+    "expect": "tools/titan/results/wave55-plan/cells-wave54-final.json"
+  },
+  "tsv": {
+    "run": "wave55-final",
+    "tsvSha256": "6d364e192b9ebf25b3a99439550ce2f7310628867638acbeee2b971a6dd073af",
+    "tsvBytes": 333943,
+    "tsvRecord": "campaign tree tools/titan/results/wave56-plan/cells.wave55-final.tsv (untracked, too large to vendor; pinned by sha256 + length on 2026-12-18)",
+    "summary": "wave56/cells.wave55-final.summary.txt"
+  },
+  "vendored": {
+    "wave56/cells.mjs.txt": {
+      "from": "campaign tree tools/titan/results/wave56-plan/cells.mjs (untracked; git hash-object 1addf14794406af38d85564a515956ca760561ce)",
+      "copied": "2026-12-18",
+      "sha256": "e265364b62f304f71eae40205e3063accfaa9a2cccefb1a9b0014d567638230f"
+    },
+    "wave56/cells.wave55-final.summary.txt": {
+      "from": "campaign tree tools/titan/results/wave56-plan/cells.wave55-final.summary.txt (untracked)",
+      "copied": "2026-12-18",
+      "sha256": "3929a2add8bea8b081a0fe2062bf43870d7cae8e297a601b446d4159e79acf74"
+    }
+  }
+}

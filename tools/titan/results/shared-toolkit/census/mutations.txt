@@ -1,0 +1,253 @@
+cell-census #1 [cell-census.mjs] PAD 16 -> 17: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #2 [cell-census.mjs] stem keeps the section: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #3 [cell-census.mjs] tolerance > -> >=: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #4 [cell-census.mjs] all-sides needs only left+right: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #5 [cell-census.mjs] row cap 40 -> 41: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #6 [cell-census.mjs] passing tests count = cell total: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #7 [cell-census.mjs] bare argv[1] main guard: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #8 [cell-census.mjs] doubled flag accepted: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #9 [cell-census.mjs] no refs-tree refusal: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #9 [cell-census.mjs] identity by realpath, not dev+ino (case variant): FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #10 [cell-census.mjs] no writable-parent check: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #11 [cell-census.mjs] no catch-all: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #12 [cell-census.mjs] typed path printed resolved: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #13 [cell-census.mjs] width mismatch not counted as skipped: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #14 [cell-census.mjs] json predicate text: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #15 [cell-census.mjs] json key renamed: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #16 [cell-census.mjs] refs resolved against the run dir: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #17 [cell-census.mjs] no ensureAlpha (RGB captures misread): FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #18 [cell-census.mjs] --wave not refused as a plan flag: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #19 [doc-audit.mjs] wave literal on a code line: FAILED (killed); restored sha256 ok a23f722ab433
+cell-census #8 [cell-census.mjs] empty flag value accepted: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #8 [cell-census.mjs] other mode flag accepted: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #8 [cell-census.mjs] empty run argument accepted: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #9 [cell-census.mjs] --section traversal accepted: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #10 [cell-census.mjs] --json directory not refused up front: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #10 [cell-census.mjs] --json parent that is a file not refused up front: FAILED (killed); restored sha256 ok 738f87b16802
+cell-census #12 [cell-census.mjs] unread-cell note dropped: FAILED (killed); restored sha256 ok 738f87b16802
+doc-audit #1 [doc-audit.mjs] platform not checked: FAILED (killed); restored sha256 ok a23f722ab433
+doc-audit #7 [doc-audit.mjs] missing run exits by verdict: FAILED (killed); restored sha256 ok a23f722ab433
+doc-audit #1 [doc-audit.mjs] expected regex accepts ".9": FAILED (killed); restored sha256 ok a23f722ab433
+doc-audit #2 [doc-audit.mjs] tolerance one unit: FAILED (killed); restored sha256 ok a23f722ab433
+doc-audit #3 [doc-audit.mjs] absent run reads as unscored: FAILED (killed); restored sha256 ok a23f722ab433
+doc-audit #4 [doc-audit.mjs] OK padding: FAILED (killed); restored sha256 ok a23f722ab433
+doc-audit #5 [doc-audit.mjs] bare argv[1] main guard: FAILED (killed); restored sha256 ok a23f722ab433
+doc-audit #6 [doc-audit.mjs] pointers/anchors not named: FAILED (killed); restored sha256 ok a23f722ab433
+doc-audit #7 [doc-audit.mjs] FAIL exits 0: FAILED (killed); restored sha256 ok a23f722ab433
+doc-audit #8 [doc-audit.mjs] got printed to 4 decimals: FAILED (killed); restored sha256 ok a23f722ab433
+doc-audit #9 [doc-audit.mjs] summary wording: FAILED (killed); restored sha256 ok a23f722ab433
+doc-audit #10 [fixtures/census/wave54-final.brief-cells-slice.json] vendored slice value: FAILED (killed); restored sha256 ok c774951e9a92
+doc-audit #11 [doc-audit.mjs] --runs-root ignored: FAILED (killed); restored sha256 ok a23f722ab433
+
+40 mutations, 40 killed and restored, 0 problems
+
+# ===== SKEPTIC ROUND re-run, 2026-12-18 (driver mutate-driver.py.txt, mirror rebuilt from W) =====
+# CI tier: env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT python3 -B mutate-driver.py.txt
+cell-census #1 [cell-census.mjs] PAD 16 -> 17: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #2 [cell-census.mjs] stem keeps the section: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #3 [cell-census.mjs] tolerance > -> >=: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #4 [cell-census.mjs] all-sides needs only left+right: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #5 [cell-census.mjs] row cap 40 -> 41: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #6 [cell-census.mjs] passing tests count = cell total: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #7 [cell-census.mjs] bare argv[1] main guard: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #8 [doc-audit.mjs] doubled flag accepted: FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #9 [cell-census.mjs] no refs-tree refusal: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #9 [cell-census.mjs] identity by realpath, not dev+ino (case variant): FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #10 [cell-census.mjs] no writable-parent check: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #11 [cell-census.mjs] no catch-all: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #12 [cell-census.mjs] typed path printed resolved: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #13 [cell-census.mjs] width mismatch not counted as skipped: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #14 [cell-census.mjs] json predicate text: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #15 [cell-census.mjs] json key renamed: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #13 [cell-census.mjs] no ensureAlpha (RGB captures misread): FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #18 [doc-audit.mjs] --wave not refused as a plan flag: FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #19 [doc-audit.mjs] wave literal on a code line: FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #8 [doc-audit.mjs] empty flag value accepted: FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #8 [cell-census.mjs] other mode flag accepted: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #8 [cell-census.mjs] empty run argument accepted: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #9 [cell-census.mjs] --section traversal accepted: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #10 [cell-census.mjs] --json directory not refused up front: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #10 [cell-census.mjs] --json parent that is a file not refused up front: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #12 [cell-census.mjs] missing-capture note dropped: FAILED (killed); restored sha256 ok 0004a62d2b3f
+doc-audit #1 [doc-audit.mjs] platform not checked: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #7 [doc-audit.mjs] missing run exits by verdict: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #1 [doc-audit.mjs] expected regex accepts ".9": FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #2 [doc-audit.mjs] tolerance one unit: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #3 [doc-audit.mjs] absent run reads as unscored: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #4 [doc-audit.mjs] OK padding: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #5 [doc-audit.mjs] bare argv[1] main guard: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #6 [doc-audit.mjs] pointers/anchors not named: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #7 [doc-audit.mjs] FAIL exits 0: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #8 [doc-audit.mjs] got printed to 4 decimals: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #9 [doc-audit.mjs] summary wording: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #11 [doc-audit.mjs] --runs-root ignored: FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #20 [cell-census.mjs] S1 frame-ink with 0 compared not refused: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #13 [cell-census.mjs] S1 partial-compare note dropped: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #13 [cell-census.mjs] S1 no-capture skip counted as no-ref: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #13 [cell-census.mjs] S1 width skip not counted by reason: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #20 [cell-census.mjs] S2 red-square with no scored cell not refused: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #20 [cell-census.mjs] S2 only an all-missing refs tree refused: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #20 [cell-census.mjs] S7a a missing ref with a capture is not refused: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #12 [cell-census.mjs] S2 missing captures not counted: FAILED (killed); restored sha256 ok 0004a62d2b3f
+doc-audit #13 [doc-audit.mjs] S3 guard logs every error: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #13 [doc-audit.mjs] S3 guard does not set the code: FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #23 [cell-census.mjs] S3 cell-census broken stdout keeps the verdict code: FAILED (killed); restored sha256 ok 0004a62d2b3f
+doc-audit #13 [doc-audit.mjs] S3 doc-audit broken stdout keeps the verdict code: FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #23 [cell-census.mjs] S3 cell-census stdout unguarded: FAILED (killed); restored sha256 ok 0004a62d2b3f
+doc-audit #13 [doc-audit.mjs] S3 doc-audit stdout unguarded: FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #22 [cell-census.mjs] S4 --json inside run/refs accepted: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #22 [cell-census.mjs] S4 tree refs dir not guarded: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #22 [cell-census.mjs] S4 absolute --refs not guarded: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #22 [doc-audit.mjs] S4 ancestors not resolved (symlinked path): FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #22 [doc-audit.mjs] S4 ancestor identity by string (letter case): FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #22 [doc-audit.mjs] S4 write in place (through a hard link): FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #22 [doc-audit.mjs] S4 temp written through a planted symlink: FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #22 [doc-audit.mjs] S4 temp left on failure: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #12 [doc-audit.mjs] S5 empty sections/ accepted: FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #20 [doc-audit.mjs] S5 empty sections/ accepted (cell-census): FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #12 [doc-audit.mjs] S5 missing manifest not named: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #12 [doc-audit.mjs] S5 top-level shape unchecked: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #12 [doc-audit.mjs] S5 wpt.results shape unchecked: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #12 [doc-audit.mjs] S5 arrays taken for objects: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #12 [doc-audit.mjs] S5 a null result crashes instead of refusing: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #12 [doc-audit.mjs] S5 platform diff shape unchecked: FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #21 [doc-audit.mjs] S5 scored result without browserRef.path accepted: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #12 [doc-audit.mjs] S5 refPath required on unscored results: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #12 [doc-audit.mjs] S5 sections option ignored: FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #21 [cell-census.mjs] S5 red-square does not ask for refPath: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #21 [cell-census.mjs] S5 red-square --section checks every section: FAILED (killed); restored sha256 ok 0004a62d2b3f
+cell-census #21 [cell-census.mjs] S5 frame-ink does not check the manifests: FAILED (killed); restored sha256 ok 0004a62d2b3f
+doc-audit #12 [doc-audit.mjs] S5 doc-audit does not check the manifests: FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #24 [cell-census.mjs] S6 red-square-census imported statically: FAILED (killed); restored sha256 ok 0004a62d2b3f
+doc-audit #14 [doc-audit.mjs] S6 need() does not rethrow the load error: FAILED (killed); restored sha256 ok ddc706e9d1d8
+doc-audit #14 [doc-audit.mjs] S6 a failed import is not caught: FAILED (killed); restored sha256 ok ddc706e9d1d8
+cell-census #18 [cell-census.mjs] S7b $TITAN_TREE_ROOT ignored: FAILED (killed); restored sha256 ok 0004a62d2b3f
+
+79 mutations, 79 killed and restored, 0 problems
+# local tier (rows whose test is a local-run test): TITAN_RUNS_ROOT=$CAMP/tools/titan/runs TITAN_TREE_ROOT=$CAMP python3 -B mutate-driver.py.txt local
+cell-census #16 [cell-census.mjs] refs resolved against the run dir: FAILED (killed); restored sha256 ok 0004a62d2b3f
+doc-audit #10 [fixtures/census/wave54-final.brief-cells-slice.json] vendored slice value: FAILED (killed); restored sha256 ok c774951e9a92
+
+2 mutations, 2 killed and restored, 0 problems
+# S8 (test-side fix), by hand in the mirror: doc-audit.test.mjs '[shared, 'cells'' -> '[CLI, 'cells'' with <mirror>/tools/titan/runs/wave54-open/sections created:
+not ok 1 - differential: frozen wave-55 cells auditor (mirror copy) vs shared CLI + vendored table — stdout bytes, all runs and one absent
+restored sha256 82c1b525a3d1be0338ef7f007c54965e5dcabb2349ae0cf4e5933397ea70ed80 (= W)
+# unmutated, same runs dir created: ok 9 (differential); not ok 10 = the designed 'pruned' verdict of localRunOrSkip (gate runs present, wave54-final absent)
+
+# ROUND 3 (2026-12-18), driver mutate-driver.py.txt (round-3 version), mirror rebuilt from W
+## CI tier (env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT)
+cell-census #1 [cell-census.mjs] PAD 16 -> 17: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #2 [cell-census.mjs] stem keeps the section: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #3 [cell-census.mjs] tolerance > -> >=: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #4 [cell-census.mjs] all-sides needs only left+right: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #5 [cell-census.mjs] row cap 40 -> 41: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #6 [cell-census.mjs] passing tests count = cell total: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #7 [cell-census.mjs] bare argv[1] main guard: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #8 [doc-audit.mjs] doubled flag accepted: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #9 [cell-census.mjs] no refs-tree refusal: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #9 [cell-census.mjs] identity by realpath, not dev+ino (case variant): FAILED (killed); restored sha256 ok a706b452343d
+cell-census #10 [cell-census.mjs] no writable-parent check: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #11 [cell-census.mjs] no catch-all: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #12 [cell-census.mjs] typed path printed resolved: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #13 [cell-census.mjs] width mismatch not counted as skipped: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #14 [cell-census.mjs] json predicate text: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #15 [cell-census.mjs] json key renamed: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #13 [cell-census.mjs] no ensureAlpha (RGB captures misread): FAILED (killed); restored sha256 ok a706b452343d
+cell-census #18 [doc-audit.mjs] --wave not refused as a plan flag: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #19 [doc-audit.mjs] wave literal on a code line: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #8 [doc-audit.mjs] empty flag value accepted: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #8 [cell-census.mjs] other mode flag accepted: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #8 [cell-census.mjs] empty run argument accepted: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #9 [cell-census.mjs] --section traversal accepted: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #10 [cell-census.mjs] --json directory not refused up front: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #10 [cell-census.mjs] --json parent that is a file not refused up front: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #12 [cell-census.mjs] missing-capture note dropped: FAILED (killed); restored sha256 ok a706b452343d
+doc-audit #1 [doc-audit.mjs] platform not checked: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #7 [doc-audit.mjs] missing run exits by verdict: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #1 [doc-audit.mjs] expected regex accepts ".9": FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #2 [doc-audit.mjs] tolerance one unit: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #3 [doc-audit.mjs] absent run reads as unscored: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #4 [doc-audit.mjs] OK padding: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #5 [doc-audit.mjs] bare argv[1] main guard: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #6 [doc-audit.mjs] pointers/anchors not named: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #7 [doc-audit.mjs] FAIL exits 0: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #8 [doc-audit.mjs] got printed to 4 decimals: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #9 [doc-audit.mjs] summary wording: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #11 [doc-audit.mjs] --runs-root ignored: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #20 [cell-census.mjs] S1 frame-ink with 0 compared not refused: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #13 [cell-census.mjs] S1 partial-compare note dropped: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #13 [cell-census.mjs] S1 no-capture skip counted as no-ref: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #13 [cell-census.mjs] S1 width skip not counted by reason: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #20 [cell-census.mjs] S2 red-square with no scored cell not refused: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #20 [cell-census.mjs] S2 only an all-missing refs tree refused: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #20 [cell-census.mjs] S7a a missing ref with a capture is not refused: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #12 [cell-census.mjs] S2 missing captures not counted: FAILED (killed); restored sha256 ok a706b452343d
+doc-audit #13 [doc-audit.mjs] S3 guard logs every error: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #13 [doc-audit.mjs] S3 guard does not set the code: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #23 [cell-census.mjs] S3 cell-census broken stdout keeps the verdict code: FAILED (killed); restored sha256 ok a706b452343d
+doc-audit #13 [doc-audit.mjs] S3 doc-audit broken stdout keeps the verdict code: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #23 [cell-census.mjs] S3 cell-census stdout unguarded: FAILED (killed); restored sha256 ok a706b452343d
+doc-audit #13 [doc-audit.mjs] S3 doc-audit stdout unguarded: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #22 [cell-census.mjs] S4 --json inside run/refs accepted: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #22 [cell-census.mjs] S4 tree refs dir not guarded: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #22 [cell-census.mjs] S4 absolute --refs not guarded: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #22 [doc-audit.mjs] S4 ancestors not resolved (symlinked path): FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #22 [doc-audit.mjs] S4 ancestor identity by string (letter case): FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #22 [doc-audit.mjs] S4 write in place (through a hard link): FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #22 [doc-audit.mjs] S4 temp written through a planted symlink: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #22 [doc-audit.mjs] S4 temp left on failure: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #12 [doc-audit.mjs] S5 empty sections/ accepted: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #20 [doc-audit.mjs] S5 empty sections/ accepted (cell-census): FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #12 [doc-audit.mjs] S5 missing manifest not named: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #12 [doc-audit.mjs] S5 top-level shape unchecked: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #12 [doc-audit.mjs] S5 wpt.results shape unchecked: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #12 [doc-audit.mjs] S5 arrays taken for objects: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #12 [doc-audit.mjs] S5 a null result crashes instead of refusing: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #12 [doc-audit.mjs] S5 platform diff shape unchecked: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #21 [doc-audit.mjs] S5 scored result without browserRef.path accepted: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #12 [doc-audit.mjs] S5 refPath required on unscored results: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #12 [doc-audit.mjs] S5 sections option ignored: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #21 [cell-census.mjs] S5 red-square does not ask for refPath: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #21 [cell-census.mjs] S5 red-square --section checks every section: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #21 [cell-census.mjs] S5 frame-ink does not check the manifests: FAILED (killed); restored sha256 ok a706b452343d
+doc-audit #12 [doc-audit.mjs] S5 doc-audit does not check the manifests: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #24 [cell-census.mjs] S6 red-square-census imported statically: FAILED (killed); restored sha256 ok a706b452343d
+doc-audit #14 [doc-audit.mjs] S6 need() does not rethrow the load error: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #14 [doc-audit.mjs] S6 a failed import is not caught: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #18 [cell-census.mjs] S7b $TITAN_TREE_ROOT ignored: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #20 [cell-census.mjs] N1 no capture readable not refused (reviewer): FAILED (killed); restored sha256 ok a706b452343d
+cell-census #12 [cell-census.mjs] N1 any missing capture refused (end to end): FAILED (killed); restored sha256 ok a706b452343d
+cell-census #14 [cell-census.mjs] N1 any missing capture refused (differential): FAILED (killed); restored sha256 ok a706b452343d
+cell-census #25 [doc-audit.mjs] N2 diffs null refused (reviewer): FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #12 [doc-audit.mjs] N2 diffs null refused (doc-audit): FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #25 [doc-audit.mjs] N2 null at any level refused: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #12 [doc-audit.mjs] N2 null at any level refused (doc-audit): FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #25 [doc-audit.mjs] N2 browserRef null / absent refused: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #21 [doc-audit.mjs] N2 browserRef type unchecked: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #25 [doc-audit.mjs] N2 platform diff type unchecked (parity list): FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #25 [doc-audit.mjs] N2 diffs type unchecked: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #25 [doc-audit.mjs] N3 a stray non-directory read as a section (reviewer): FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #12 [doc-audit.mjs] N3 a stray non-directory read as a section (doc-audit): FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #21 [doc-audit.mjs] N3 a stray non-directory read as a section (.DS_Store, both modes): FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #25 [doc-audit.mjs] N3 dotfiles skipped instead of non-directories: FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #22 [cell-census.mjs] N5 a ref outside tools/wpt/refs not guarded (reviewer): FAILED (killed); restored sha256 ok a706b452343d
+cell-census #22 [cell-census.mjs] N5 guarded refs resolved against the run dir: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #22 [doc-audit.mjs] N5 checkRun returns no refs: FAILED (killed); restored sha256 ok 560cb4a0790d
+doc-audit #12 [doc-audit.mjs] N5 checkRun returns no refs (doc-audit): FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #22 [doc-audit.mjs] N5 entry identity by string (re-cased spelling): FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #22 [cell-census.mjs] N5 symlinked section / capture dirs not guarded: FAILED (killed); restored sha256 ok a706b452343d
+cell-census #22 [cell-census.mjs] N5 symlinked capture dir not guarded: FAILED (killed); restored sha256 ok a706b452343d
+
+101 mutations, 101 killed and restored, 0 problems
+## local tier (TITAN_RUNS_ROOT/TITAN_TREE_ROOT = CAMP)
+cell-census #16 [cell-census.mjs] refs resolved against the run dir: FAILED (killed); restored sha256 ok a706b452343d
+doc-audit #10 [fixtures/census/wave54-final.brief-cells-slice.json] vendored slice value: FAILED (killed); restored sha256 ok c774951e9a92
+
+2 mutations, 2 killed and restored, 0 problems
+## camp tier (mirror with tools/wpt/refs and planted runs wave54-open, nope, two)
+doc-audit #8 [doc-audit.mjs] N4 main ignores ownRoot (wave54-open in the tree runs): FAILED (killed); restored sha256 ok 560cb4a0790d
+cell-census #8 [cell-census.mjs] N4 prepare ignores ownRoot for runs (nope in the tree runs): FAILED (killed); restored sha256 ok a706b452343d
+doc-audit #7 [doc-audit.test.mjs] N4 exit-code test drives the tree CLI (two in the tree runs): FAILED (killed); restored sha256 ok 8da8924a00a9
+cell-census #18 [cell-census.test.mjs] N4 forward use drives the tree CLI (tree has tools/wpt/refs; the reviewer case): FAILED (killed); restored sha256 ok 688a1f860e46
+
+4 mutations, 4 killed and restored, 0 problems

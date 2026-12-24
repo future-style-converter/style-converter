@@ -1,0 +1,36 @@
+# Round 4 mutation transcript (adjudicate). Mirror: cp -cR of W/tools/titan into a mktemp dir; mutants applied there only;
+# tests run in environment 2 from the mirror; each restore sha256-checked against the pre-mutation digests below.
+M0-none: # pass 18 # fail 0  failing: 
+  restored OK
+M1(reviewer S2: no SAME RUN guard): # pass 15 # fail 3  failing: not ok 3:differential: the frozen wave-55 copy and the shared tool agr|not ok 10:guards: ORDER, a thresholded record and a geometry JSON for |not ok 12:CLI: usage refusals exit 2 (flag without value, wrong positi|
+  restored OK
+M2(reviewer S4: raw-string GEOMETRY PAIR): # pass 16 # fail 2  failing: not ok 3:differential: the frozen wave-55 copy and the shared tool agr|not ok 10:guards: ORDER, a thresholded record and a geometry JSON for |
+  restored OK
+M3(runId identity): # pass 15 # fail 3  failing: not ok 3:differential: the frozen wave-55 copy and the shared tool agr|not ok 10:guards: ORDER, a thresholded record and a geometry JSON for |not ok 11:base: the plan key wins, the flag is required without it, an|
+  restored OK
+M4(chooseBase raw compare): # pass 17 # fail 1  failing: not ok 11:base: the plan key wins, the flag is required without it, an|
+  restored OK
+M5(CLI alias check off): # pass 17 # fail 1  failing: not ok 12:CLI: usage refusals exit 2 (flag without value, wrong positi|
+  restored OK
+M6(SAME RUN before ORDER): # pass 17 # fail 1  failing: not ok 10:guards: ORDER, a thresholded record and a geometry JSON for |
+  restored OK
+M7(runId: no .. folding): # pass 17 # fail 1  failing: not ok 10:guards: ORDER, a thresholded record and a geometry JSON for |
+  restored OK
+M8(CLI alias: any two resolved dirs): # pass 17 # fail 1  failing: not ok 12:CLI: usage refusals exit 2 (flag without value, wrong positi|
+  restored OK
+M9(GEOMETRY base raw): # pass 17 # fail 1  failing: not ok 10:guards: ORDER, a thresholded record and a geometry JSON for |
+  restored OK
+M10(ORDER raw compare): # pass 18 # fail 0  failing: 
+  restored OK
+M11(SAME RUN raw compare): # pass 17 # fail 1  failing: not ok 10:guards: ORDER, a thresholded record and a geometry JSON for |
+  restored OK
+not ok 10 - guards: ORDER, a thresholded record and a geometry JSON for another pair are refused (exit 2)
+# pass 17
+# fail 1
+
+# mutation helper (mut.py):
+import sys
+f, old, new = sys.argv[1], sys.argv[2], sys.argv[3]
+s = open(f).read()
+assert s.count(old) == 1, (f, old)
+open(f, 'w').write(s.replace(old, new))

@@ -1,0 +1,443 @@
+{
+ "wave": 97,
+ "readAgainst": "wave96-final",
+ "base": "wave97-open",
+ "interpreter": "/opt/homebrew/bin/python3.12 -B",
+ "scoreOfRecord": "node tools/titan/score-gate.mjs wave97-open wave97-final",
+ "adjudicate": "node tools/titan/adjudicate.mjs --wave 97 wave97-final",
+ "closingGateFiles": {
+  "score-final.json": "score-gate · adjudicate · never review-sheets"
+ },
+ "scoreReadout": "node tools/titan/score-gate.mjs wave97-open wave97-final --movers 0",
+ "corpusSnapshotSource": "wave97-final",
+ "readerChanges": {
+  "adjudicate.mjs": "none"
+ },
+ "controlCalibrations": [
+  {
+   "pair": "a vs a",
+   "expect": "HOLDS",
+   "record": "synthetic"
+  }
+ ],
+ "adjudicateCalibrations": [
+  {
+   "input": "synthetic",
+   "expect": "PASS",
+   "record": "synthetic"
+  }
+ ],
+ "openingGate": {
+  "cmd": "bash tools/titan/gate-driver.sh --run wave97-open",
+  "expect": "equal to wave96-final",
+  "alsoRun": [
+   "node tools/titan/score-gate.mjs wave96-final wave97-open"
+  ],
+  "onDivergence": "stop",
+  "recorded": "not yet"
+ },
+ "stage1Probe": {
+  "runId": "wave97-pre",
+  "sections": [
+   "css-a"
+  ],
+  "cmd": "bash tools/titan/gate-driver.sh --run wave97-pre --sections css-a",
+  "hashRead": "bash tools/titan/build-hash.sh wave97-pre",
+  "decides": [
+   "L1:U1"
+  ],
+  "readWith": "the geometry gate",
+  "unitCoverage": {
+   "L1:U1": {
+    "stage1": "1/1",
+    "stage2Only": []
+   },
+   "L2:U1": {
+    "stage1": "0/1",
+    "stage2Only": [
+     "wpt__css-b__t1"
+    ]
+   }
+  },
+  "readOut": {
+   "score": "node tools/titan/score-gate.mjs wave97-open wave97-pre",
+   "order": "base first"
+  }
+ },
+ "probeRun": {
+  "runId": "wave97-probe",
+  "sections": [
+   "css-a",
+   "css-b"
+  ],
+  "cmd": "bash tools/titan/gate-driver.sh --run wave97-probe",
+  "readOut": {
+   "score": "node tools/titan/score-gate.mjs wave97-open wave97-probe"
+  },
+  "notProbed": [
+   "css-c"
+  ],
+  "keysFirstReadAtTheGate": [
+   "l2 key"
+  ]
+ },
+ "geometryGate": {
+  "closingCmd": "python3 -B tools/titan/geometry/gate.py --wave 97 wave97-final",
+  "what": "every gating key"
+ },
+ "revertRule": [
+  "1: lost carrier — revert the unit",
+  "2: below the floor — revert the unit"
+ ],
+ "beforeEveryDeviceRun": "bash -c true",
+ "wireRenumbering": {
+  "rule": "no renumbering",
+  "expectedShadow": [],
+  "noShadowFrom": "no lane"
+ },
+ "expected": {
+  "lost": [],
+  "unmeasuredNow": [],
+  "newlyMeasured": [
+   "css-b/t9.html web"
+  ],
+  "fixtureNet": 0
+ },
+ "abArms": [
+  {
+   "arm": "drop-L2-U2",
+   "lane": "L2-beta-lane",
+   "units": [
+    "U2"
+   ],
+   "against": "wave97-final",
+   "when": "after the gate",
+   "sections": [
+    "css-b"
+   ],
+   "platforms": [
+    "android"
+   ],
+   "drops": [
+    "U2"
+   ],
+   "expect": "l2 key FAIL"
+  },
+  {
+   "arm": "drop-L1-U1",
+   "lane": "L1-alpha-lane",
+   "units": [
+    "U1"
+   ],
+   "when": "after the gate",
+   "sections": [
+    "css-a"
+   ],
+   "platforms": [
+    "android"
+   ],
+   "expect": "l1 key FAIL"
+  }
+ ],
+ "abRead": {
+  "runId": "wave97-ab-<arm>",
+  "runner": "tools/titan/ab-arms.sh",
+  "cmd": "node tools/titan/ab-diff.mjs wave97-final wave97-ab-<arm>",
+  "order": "base first"
+ },
+ "unionCaptureCarriers": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-a__t1",
+   "wpt__css-b__t1"
+  ]
+ },
+ "unionWireCarriers": [],
+ "unionMayMoveCaptures": {
+  "web": [],
+  "ios": [],
+  "android": []
+ },
+ "mustNotMoveComplement": {
+  "count": 3,
+  "rule": "every other scored cell",
+  "cells": []
+ },
+ "degenerateByConstruction": [
+  "css-b/t1.html"
+ ],
+ "degenerateRetirement": "by its key",
+ "degenerateRetirementCheck": {
+  "script": "l2.geometry.py",
+  "lineEndsWith": "→ OK",
+  "units": {
+   "web": [],
+   "ios": [],
+   "android": [
+    "U1"
+   ]
+  },
+  "keys": {
+   "css-b/t1.html": "l2 key"
+  }
+ },
+ "stayDegenerateEvenIfPass": [
+  "css-a/t2.html web — a blank test"
+ ],
+ "recordedWall": [
+  "css-a/t3.html ios"
+ ],
+ "ringFenced": {
+  "test": "css-a/t4.html",
+  "rule": "never a carrier"
+ },
+ "lanes": {
+  "L1-alpha-lane": {
+   "dir": "tools/titan/results/wave97-alpha-lane",
+   "briefs": [
+    "docs/briefs/L1.md"
+   ],
+   "ownership": {
+    "owned": [
+     "runtimes/x/L1.kt"
+    ],
+    "seams": [],
+    "readOnly": [
+     "tools/titan/score-gate.mjs"
+    ]
+   },
+   "captureCarriers": {
+    "web": [],
+    "ios": [],
+    "android": [
+     "wpt__css-a__t1"
+    ]
+   },
+   "wireCarriers": [],
+   "carrierRule": "every capture of the test",
+   "stage1Sections": [
+    "css-a"
+   ],
+   "probeSections": [
+    "css-a"
+   ],
+   "predictions": [
+    {
+     "cell": "css-a/t1.html android",
+     "from": "f 0.9",
+     "to": "P ≈0.97",
+     "kind": "flip",
+     "confidence": "HIGH",
+     "floor": 0.95,
+     "gating": true,
+     "geometry": "OK",
+     "units": [
+      "U1"
+     ],
+     "direction": "up"
+    },
+    {
+     "cell": "the instrument row (not scored)",
+     "from": "—",
+     "to": "—",
+     "kind": "non-corpus",
+     "confidence": "LOW",
+     "floor": null,
+     "floorNA": true,
+     "gating": false,
+     "units": []
+    }
+   ],
+   "mustNotMove": [
+    "css-a/t2.html web"
+   ],
+   "geometryProbes": [
+    {
+     "cmd": "/opt/homebrew/bin/python3.12 -B tools/titan/results/wave97-plan/l1.geometry.py wave96-final",
+     "expect": {
+      "l1 key": "OK",
+      "l1 key ctl": "SAME"
+     },
+     "keyCells": {
+      "l1 key": "css-a/t1.html android",
+      "l1 key ctl": "css-a/t2.html android"
+     },
+     "gating": {
+      "l1 key": "U1"
+     },
+     "report": [],
+     "onWave96Final": "OK on the run of record",
+     "teeth": "a fake fails it"
+    }
+   ],
+   "revertUnits": {
+    "U1": {
+     "commit": "wave97 L1 U1",
+     "captures": {
+      "web": [],
+      "ios": [],
+      "android": [
+       "wpt__css-a__t1"
+      ]
+     },
+     "wire": [],
+     "revertOrder": [
+      "U1"
+     ]
+    }
+   },
+   "stage1Decision": "L1: revert on a gating FAIL"
+  },
+  "L2-beta-lane": {
+   "dir": "tools/titan/results/wave97-beta-lane",
+   "briefs": [
+    "docs/briefs/L2.md"
+   ],
+   "ownership": {
+    "owned": [
+     "runtimes/x/L2.kt"
+    ],
+    "seams": [
+     "seam 1: ComponentRenderer.kt"
+    ],
+    "readOnly": [
+     "tools/titan/score-gate.mjs"
+    ]
+   },
+   "captureCarriers": {
+    "web": [],
+    "ios": [],
+    "android": [
+     "wpt__css-b__t1"
+    ]
+   },
+   "wireCarriers": [],
+   "carrierRule": {
+    "U1": "the first unit",
+    "U2": "the second unit"
+   },
+   "stage1Sections": [],
+   "probeSections": [
+    "css-b"
+   ],
+   "predictions": [
+    {
+     "cell": "css-b/t1.html android",
+     "from": "f 0.9",
+     "to": "P ≈0.97",
+     "kind": "flip",
+     "confidence": "HIGH",
+     "floor": 0.95,
+     "gating": true,
+     "geometry": "OK",
+     "units": [
+      "U1"
+     ],
+     "direction": "up"
+    },
+    {
+     "cell": "the instrument row (not scored)",
+     "from": "—",
+     "to": "—",
+     "kind": "non-corpus",
+     "confidence": "LOW",
+     "floor": null,
+     "floorNA": true,
+     "gating": false,
+     "units": []
+    }
+   ],
+   "mustNotMove": [
+    "css-b/t2.html web"
+   ],
+   "geometryProbes": [
+    {
+     "cmd": "/opt/homebrew/bin/python3.12 -B tools/titan/results/wave97-plan/l2.geometry.py wave96-final",
+     "expect": {
+      "l2 key": "OK",
+      "l2 key ctl": "SAME"
+     },
+     "keyCells": {
+      "l2 key": "css-b/t1.html android",
+      "l2 key ctl": "css-b/t2.html android"
+     },
+     "gating": {
+      "l2 key": "U1"
+     },
+     "report": [],
+     "onWave96Final": "OK on the run of record",
+     "teeth": "a fake fails it"
+    }
+   ],
+   "revertUnits": {
+    "U1": {
+     "commit": "wave97 L2 U1",
+     "captures": {
+      "web": [],
+      "ios": [],
+      "android": [
+       "wpt__css-b__t1"
+      ]
+     },
+     "wire": [],
+     "revertOrder": [
+      "U1"
+     ]
+    },
+    "U2": {
+     "commit": "wave97 L2 U2",
+     "captures": {
+      "web": [],
+      "ios": [],
+      "android": [
+       "wpt__css-b__t1"
+      ]
+     },
+     "wire": [],
+     "revertOrder": [
+      "U2",
+      "U1"
+     ]
+    }
+   },
+   "stage1Decision": "L2: revert on a gating FAIL"
+  }
+ },
+ "pictureCorrectTally": {
+  "rule": "every key OK",
+  "full": [
+   {
+    "cell": "css-a/t1.html android",
+    "keys": [
+     "l1.geometry.py l1 key"
+    ]
+   }
+  ],
+  "part": [],
+  "paintOrderOnly": [],
+  "withdrawn": [],
+  "paintOrderOnlyRule": "a paint-order-only key is never counted"
+ },
+ "planDecisions": [
+  {
+   "id": "C1",
+   "conflict": "a | b",
+   "resolution": "pick a"
+  },
+  {
+   "id": "D1",
+   "conflict": "c",
+   "resolution": "pick c"
+  }
+ ],
+ "planProse": {
+  "landingRules": [
+   {
+    "before": "L1:*",
+    "after": "L2:*",
+    "why": "S1: the alpha seam lands first"
+   }
+  ]
+ }
+}

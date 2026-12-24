@@ -1,0 +1,148 @@
+{
+  "_": "Wave 55 read-out data with the wave-55 PER-WAVE tools table: the readers final55-analysis.sh ran, at their frozen paths. Print-only: readout.mjs refuses to RUN a tool under tools/titan/results/. Golden: every rendered command equals the matching command of the tracked final55-analysis.sh with its variable defaults expanded (readout.test.mjs).",
+  "gateDir": "tools/titan/results/wave55-gate",
+  "open": {
+    "prev": "wave54-final",
+    "cur": "wave55-open",
+    "band": "0.005"
+  },
+  "final": {
+    "cur": "wave55-final",
+    "band": "0.005",
+    "probeRun": "wave55-probe",
+    "abThreshold": "0.002",
+    "title": "final55-analysis",
+    "expSha256": "77a06f6797d26cccfcb2e45fd4b81967809729dfcd3abd517a7260e8da70ea00",
+    "args": {
+      "probeReadout": [
+        "--may-move-owner",
+        "L6-android-paint-order:U2"
+      ],
+      "geometry": [
+        "--residual-specs",
+        "tools/titan/fixtures/geometry/wave55_residual_specs.py"
+      ]
+    }
+  },
+  "tools": {
+    "final": {
+      "scoreOfRecord": {
+        "run": "node",
+        "tool": "tools/titan/score-gate.mjs",
+        "args": [
+          "{pre}",
+          "{cur}",
+          "--watch",
+          "{watch}",
+          "--movers",
+          "0",
+          "--json",
+          "{score}"
+        ],
+        "stdout": "{score0Txt}"
+      },
+      "scoreReadout": {
+        "run": "node",
+        "tool": "tools/titan/score-gate.mjs",
+        "args": [
+          "{pre}",
+          "{cur}",
+          "--watch",
+          "{watch}",
+          "--movers",
+          "{band}",
+          "--json",
+          "{score5}"
+        ],
+        "stdout": "{score5Txt}"
+      },
+      "geometry": {
+        "run": "python",
+        "tool": "tools/titan/results/wave55-plan/geometry-gate.py",
+        "args": [
+          "{cur}",
+          "--base",
+          "{pre}",
+          "--json",
+          "{geo}"
+        ],
+        "stdout": "{geoTxt}"
+      },
+      "adjudicate": {
+        "run": "node",
+        "tool": "tools/titan/results/wave55-gate/adjudicate.mjs",
+        "args": [
+          "{score}",
+          "--geometry",
+          "{geo}"
+        ],
+        "stdout": "{out}/adjudicate-final.txt",
+        "merge": true
+      },
+      "probeReadout": {
+        "run": "node",
+        "tool": "tools/titan/results/wave55-plan/probe-readout.mjs",
+        "args": [
+          "{score}"
+        ],
+        "stdout": "{out}/probe-readout.txt",
+        "merge": true
+      },
+      "control": {
+        "run": "node",
+        "tool": "tools/titan/results/wave55-gate/control-check.mjs",
+        "args": [
+          "{pre}",
+          "{cur}",
+          "--json",
+          "{out}/control-final-union.json"
+        ],
+        "stdout": "{out}/control-final-union.txt",
+        "merge": true
+      },
+      "probeToFinal": {
+        "run": "node",
+        "tool": "tools/titan/results/wave52-gate/ab-diff.mjs",
+        "args": [
+          "{probe}",
+          "{cur}",
+          "--threshold",
+          "{abThreshold}"
+        ],
+        "stdout": "{out}/probe-to-final.txt",
+        "merge": true
+      },
+      "sheets": {
+        "run": "node",
+        "tool": "tools/titan/results/wave52-gate/review-sheets.mjs",
+        "args": [
+          "{score5}",
+          "{list}",
+          "{pre}",
+          "{cur}",
+          "{out}/sheets-{list}"
+        ]
+      },
+      "census": {
+        "run": "node",
+        "tool": "tools/titan/red-square-census.mjs",
+        "args": [
+          "{cur}"
+        ],
+        "stdout": "{out}/red-square-census.txt",
+        "merge": true
+      },
+      "predictionCells": {
+        "run": "node",
+        "tool": "tools/titan/results/wave52-gate/cells.mjs",
+        "args": [
+          "{terms}",
+          "{pre}",
+          "{cur}"
+        ],
+        "stdout": "{out}/prediction-cells.txt",
+        "merge": true
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+# adjudicate golden proofs — 2026-12-18T11:42Z, HEAD 919db670529892aff5eb88e0c8745c2f7023d981, node v22.21.0
+# cwd = /Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit (repo root of the shared-gate-toolkit worktree); outputs written to a mktemp dir, compared with cmp
+
+$ node tools/titan/adjudicate.mjs tools/titan/results/wave55-gate/score-final.json --geometry tools/titan/results/wave55-gate/geometry-final.json --wave 55
+exit 0  stderr bytes 0
+cmp vs tools/titan/results/wave55-gate/final/adjudicate-final.txt: IDENTICAL
+sha256 out    44c6a944dcf622e7b183c768ac246eb14af2d38721c3103b952f13efe7b1dbfa
+sha256 record 44c6a944dcf622e7b183c768ac246eb14af2d38721c3103b952f13efe7b1dbfa
+
+$ node tools/titan/adjudicate.mjs tools/titan/results/wave54-gate/score-final.json --geometry tools/titan/results/wave54-gate/geometry-final.json --exp tools/titan/results/wave54-plan/expectations.json --base wave54-open
+exit 0  stderr bytes 0
+cmp vs tools/titan/results/wave54-gate/adjudicate-final.txt: IDENTICAL
+sha256 out    f1ffbdfdf426a0f02cd0e66d2866110b41dbf771b796103cba314f420475454c
+sha256 record f1ffbdfdf426a0f02cd0e66d2866110b41dbf771b796103cba314f420475454c
+
+$ node tools/titan/adjudicate.mjs tools/titan/results/wave54-gate/score-final.json --exp tools/titan/results/wave54-plan/expectations.json   # no base anywhere
+usage: adjudicate.mjs <score.json> (--exp <expectations.json> | --wave <NN>) [--base <run>] [--geometry <geometry.json>]
+  REFUSED — no base run: the plan has no `base` key, so --base <run> is required
+exit 2
+
+$ node tools/titan/adjudicate.mjs tools/titan/results/wave55-gate/score-final.json --wave 55 --base wave54-open   # contradicts the plan
+usage: adjudicate.mjs <score.json> (--exp <expectations.json> | --wave <NN>) [--base <run>] [--geometry <geometry.json>]
+  REFUSED — --base wave54-open contradicts the plan's base wave55-open
+exit 2
+
+# skeptic round re-run — 2026-12-18T12:13Z, HEAD 919db670529892aff5eb88e0c8745c2f7023d981, node v22.21.0
+G1 exit 0  stderr bytes 0  cmp: IDENTICAL  sha256 44c6a944dcf622e7b183c768ac246eb14af2d38721c3103b952f13efe7b1dbfa
+G2 exit 0  stderr bytes 0  cmp: IDENTICAL  sha256 f1ffbdfdf426a0f02cd0e66d2866110b41dbf771b796103cba314f420475454c
+G3 differential: test 3 passes (13 synthetic cases incl. the new oddCells row: a prediction with no cell and one with a numeric cell)
+
+## verify round (2026-12-18), after removing the shape checks and adding the empty-value refusal
+G1 node tools/titan/adjudicate.mjs tools/titan/results/wave55-gate/score-final.json --geometry tools/titan/results/wave55-gate/geometry-final.json --wave 55
+   exit 0, stderr 0 B, cmp IDENTICAL to wave55-gate/final/adjudicate-final.txt (sha256 44c6a944dcf622e7…)
+G2 node tools/titan/adjudicate.mjs tools/titan/results/wave54-gate/score-final.json --geometry tools/titan/results/wave54-gate/geometry-final.json --exp tools/titan/results/wave54-plan/expectations.json --base wave54-open
+   exit 0, stderr 0 B, cmp IDENTICAL to wave54-gate/adjudicate-final.txt (sha256 f1ffbdfdf426a0f0…)
+G3 test 3: 14 synthetic cases (new: frozenAccepts), frozen vs shared stdout/stderr/exit deepEqual, both environments green

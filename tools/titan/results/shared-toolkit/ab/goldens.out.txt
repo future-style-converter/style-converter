@@ -1,0 +1,17 @@
+# lane ab — golden commands, run 2026-12-20T20:07:59Z in W with TITAN_RUNS_ROOT=<CAMP>/tools/titan/runs; cwd for ab-diff = an empty mktemp dir (round 4 re-run; ab-diff.mjs unchanged this round)
+## G1 refusal record (CI): node tools/titan/ab-diff.mjs wave55-ab-drop-L6-U2 wave55-final --threshold 0.002 --platforms android
+rc=2  stdout bytes=0
+cmp stderr vs tools/titan/results/wave55-gate/final/ab-drop-L6-U2.refused.txt: IDENTICAL (sha256 8cf0f8a7c5a23e1a)
+frozen blob (git rev-parse HEAD:tools/titan/results/wave52-gate/ab-diff.mjs): 13121a320698d4861a884e2d663b3ab3dba327b0
+## DIFFERENTIAL (local) open-to-final: ab-diff.mjs wave55-open wave55-final --threshold 0.002 vs frozen wave52-gate/ab-diff.mjs from a scratch mirror
+frozen rc=0
+shared rc=0
+cmp shared vs frozen: IDENTICAL (3110 bytes, sha256 9890109399b928e8)
+cmp shared vs tools/titan/fixtures/ab/frozen.open-to-final.txt: IDENTICAL
+shared, env unset, --runs-root <CAMP runs> --only-runs-root: rc=0; cmp vs vendored: IDENTICAL
+## DIFFERENTIAL (local) final-to-open-ios-android: ab-diff.mjs wave55-final wave55-open --threshold 0.0005 --platforms ios,android vs frozen wave52-gate/ab-diff.mjs from a scratch mirror
+frozen rc=0
+shared rc=0
+cmp shared vs frozen: IDENTICAL (3808 bytes, sha256 28ea03ce35051e61)
+cmp shared vs tools/titan/fixtures/ab/frozen.final-to-open.ios-android.txt: IDENTICAL
+shared, env unset, --runs-root <CAMP runs> --only-runs-root: rc=0; cmp vs vendored: IDENTICAL

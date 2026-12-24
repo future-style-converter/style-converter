@@ -1,0 +1,361 @@
+# review-sheets mutation transcript — 2026-12-18T12:01Z; test file sha256 3a2e3f789c30bb6db331da35b242c17647d2b5b9a1a472615e327558a084e37e
+# protocol: copy to mktemp -> sha256 -> exact-string edit in place -> node --test (local inputs set) -> copy back -> sha256 verify
+M1 review-sheets-lib.mjs: "else if (stem.endsWith('.htm')) stem = stem.slice(0, -4);" -> ''
+   failed tests: 1, 5, 11   sha before d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac after d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac RESTORED
+M2 review-sheets-lib.mjs: "padStart(2, '0')" -> "padStart(3, '0')"
+   failed tests: 2, 3, 5, 6, 9, 10, 11, 12, 13, 14   sha before d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac after d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac RESTORED
+M3 review-sheets-lib.mjs: "${cell.prev ?? '—'}" -> "${cell.prev || '—'}"
+   failed tests: 3, 5, 11   sha before d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac after d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac RESTORED
+M4 review-sheets-lib.mjs: "${lines.join('\\n')}\\n`" -> "${lines.join('\\n')}`"
+   failed tests: 3, 5, 6, 9, 10, 11, 12, 13, 14   sha before d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac after d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac RESTORED
+M5 review-sheets-lib.mjs: 'tileW: 300, tileH: 460, gutter: 6,' -> 'tileW: 300, tileH: 460, gutter: 5,'
+   failed tests: 4, 5, 9, 10, 11, 12, 13, 14   sha before d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac after d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac RESTORED
+M6 review-sheets-lib.mjs: 'width: Math.min(g.cropW, width)' -> 'width: g.cropW > width ? width - 1 : g.cropW'
+   failed tests: 4, 11   sha before d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac after d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac RESTORED
+M7 review-sheets-lib.mjs: 'return n >= 1 ? n : null;' -> 'return n >= 0 ? n : null;'
+   failed tests: 2, 7   sha before d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac after d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac RESTORED
+M8 review-sheets-lib.mjs: 'const base = runIsPath ? stripTrailingSlash(runArg) : `tools/titan/run' -> 'const base = `tools/titan/runs/${runArg}`;'
+   failed tests: 3, 6   sha before d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac after d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac RESTORED
+M9 review-sheets.mjs: 'refs: refsArg === undefined ? null :' -> 'refs: true ? null :'
+   failed tests: 6, 9, 10   sha before fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 after fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 RESTORED
+M10 review-sheets.mjs: "if (a.startsWith('--') && !VALUE_FLAGS.includes(a)) throw" -> "if (a.startsWith('--') && !VALUE_FLAGS.includes(a) && false) throw"
+   failed tests: 7   sha before fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 after fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 RESTORED
+M11 review-sheets.mjs: 'for (const f of PLAN_FLAGS) if (argv.includes(f)) throw new UsageError' -> 'const VALUE_FLAGS2 = 0;'
+   failed tests: 7   sha before fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 after fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 RESTORED
+M12 review-sheets.mjs: 'if (isMain(import.meta.url)) process.exitCode' -> 'if (process.argv[1] === new URL(import.meta.url).pathname) process.exi'
+   failed tests: 8   sha before fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 after fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 RESTORED
+M13 review-sheets.mjs: "background: '#888888'" -> "background: '#808080'"
+   failed tests: 5, 11   sha before fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 after fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 RESTORED
+M14 review-sheets.mjs: 'return summaryLine(job.cells.length, job.rows, job.outDir);' -> 'return summaryLine(job.cells.length, job.rows, job.outAbs);'
+   failed tests: 5, 9, 11, 12, 13, 14   sha before fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 after fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 RESTORED
+M15 review-sheets.mjs: "position: 'left top'" -> "position: 'centre'"
+   failed tests: 11   sha before fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 after fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 RESTORED
+M16 review-sheets.mjs: "const PLAN_FLAGS = ['--exp', '--wave', '--no-plan'];" -> "const PLAN_FLAGS = ['--exp', '--wave', '--no-plan']; const OLD = 'wave"
+   failed tests: 15   sha before fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 after fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 RESTORED
+M17 review-sheets-lib.mjs: 'export const USAGE =' -> "import fs from 'node:fs';\nexport const USAGE ="
+   failed tests: 16   sha before d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac after d872239025b602d0e31bfddf2024bf093501e76ab58c3f91ac4f6bbfe99ce6ac RESTORED
+M18 review-sheets.mjs: 'const opts = { runsRoot, env };' -> 'const opts = { runsRoot: undefined, env };'
+   failed tests: 5, 6, 7, 9, 10, 11, 12   sha before fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 after fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 RESTORED
+M19 review-sheets.mjs: 'for (const r of [job.cur, job.prev]) {' -> 'for (const r of [job.cur]) {'
+   failed tests: 5   sha before fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 after fe7e6b1051ad2477284183df89d31fd86ed1d89f1a5de6ffc6d37dd2d7079230 RESTORED
+
+# the script that produced this transcript:
+import hashlib, os, shutil, subprocess, sys, tempfile, re
+W = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit'
+T = W + '/tools/titan/'
+CLI, LIB = T + 'review-sheets.mjs', T + 'review-sheets-lib.mjs'
+M = [
+ ('M1', LIB, "  else if (stem.endsWith('.htm')) stem = stem.slice(0, -4);\n", ''),
+ ('M2', LIB, "padStart(2, '0')", "padStart(3, '0')"),
+ ('M3', LIB, "${cell.prev ?? '—'}", "${cell.prev || '—'}"),
+ ('M4', LIB, "${lines.join('\\n')}\\n`", "${lines.join('\\n')}`"),
+ ('M5', LIB, "tileW: 300, tileH: 460, gutter: 6,", "tileW: 300, tileH: 460, gutter: 5,"),
+ ('M6', LIB, "width: Math.min(g.cropW, width)", "width: g.cropW > width ? width - 1 : g.cropW"),
+ ('M7', LIB, "return n >= 1 ? n : null;", "return n >= 0 ? n : null;"),
+ ('M8', LIB, "const base = runIsPath ? stripTrailingSlash(runArg) : `tools/titan/runs/${runArg}`;", "const base = `tools/titan/runs/${runArg}`;"),
+ ('M9', CLI, "refs: refsArg === undefined ? null :", "refs: true ? null :"),
+ ('M10', CLI, "if (a.startsWith('--') && !VALUE_FLAGS.includes(a)) throw", "if (a.startsWith('--') && !VALUE_FLAGS.includes(a) && false) throw"),
+ ('M11', CLI, "for (const f of PLAN_FLAGS) if (argv.includes(f)) throw new UsageError(`${f}: review-sheets reads no plan`);", "const VALUE_FLAGS2 = 0;"),
+ ('M12', CLI, "if (isMain(import.meta.url)) process.exitCode", "if (process.argv[1] === new URL(import.meta.url).pathname) process.exitCode"),
+ ('M13', CLI, "background: '#888888'", "background: '#808080'"),
+ ('M14', CLI, "return summaryLine(job.cells.length, job.rows, job.outDir);", "return summaryLine(job.cells.length, job.rows, job.outAbs);"),
+ ('M15', CLI, "position: 'left top'", "position: 'centre'"),
+ ('M16', CLI, "const PLAN_FLAGS = ['--exp', '--wave', '--no-plan'];", "const PLAN_FLAGS = ['--exp', '--wave', '--no-plan']; const OLD = 'wave55-open';"),
+ ('M17', LIB, "export const USAGE =", "import fs from 'node:fs';\nexport const USAGE ="),
+ ('M18', CLI, "const opts = { runsRoot, env };", "const opts = { runsRoot: undefined, env };"),
+ ('M19', CLI, "for (const r of [job.cur, job.prev]) {", "for (const r of [job.cur]) {"),
+]
+only = sys.argv[1:]
+env = dict(os.environ, TITAN_RUNS_ROOT='/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/runs', TITAN_TREE_ROOT='/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf')
+sha = lambda f: hashlib.sha256(open(f, 'rb').read()).hexdigest()
+bk = tempfile.mkdtemp()
+for name, f, old, new in M:
+    if only and name not in only: continue
+    before = sha(f); b = os.path.join(bk, os.path.basename(f)); shutil.copy2(f, b)
+    s = open(f, encoding='utf8').read()
+    assert s.count(old) == 1, (name, 'anchor count', s.count(old))
+    open(f, 'w', encoding='utf8').write(s.replace(old, new))
+    try:
+        r = subprocess.run(['node', '--test', T + 'review-sheets.test.mjs'], capture_output=True, text=True, env=env, cwd=W)
+        failed = re.findall(r'^not ok (\d+) - (.*)$', r.stdout, re.M)
+    finally:
+        shutil.copy2(b, f)
+    after = sha(f)
+    print(f"{name} {os.path.basename(f)}: {old.strip()[:70]!r} -> {new.strip()[:70]!r}")
+    print(f"   failed tests: {', '.join(n for n, _ in failed) or 'NONE'}   sha before {before} after {after} {'RESTORED' if before == after else 'MISMATCH'}")
+
+# skeptic-round mutation transcript — test file sha256 05b20e39640e9c23e95cfc64202522fcca09328e8ed25e883cf5cec6ff057dad; review-sheets.mjs 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779; review-sheets-lib.mjs 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6
+M1 review-sheets-lib.mjs: "else if (stem.endsWith('.htm')) stem = stem.slice(0, -4);" -> ''
+   failed tests: 1, 5, 13   sha before 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 after 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 RESTORED
+M2 review-sheets-lib.mjs: "padStart(2, '0')" -> "padStart(3, '0')"
+   failed tests: 2, 3, 5, 6, 9, 11, 12, 13, 14, 15, 16   sha before 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 after 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 RESTORED
+M3 review-sheets-lib.mjs: "${cell.prev ?? '—'}" -> "${cell.prev || '—'}"
+   failed tests: 3, 5, 13   sha before 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 after 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 RESTORED
+M4 review-sheets-lib.mjs: "${lines.join('\\n')}\\n`" -> "${lines.join('\\n')}`"
+   failed tests: 3, 5, 6, 9, 11, 12, 13, 14, 15, 16   sha before 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 after 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 RESTORED
+M5 review-sheets-lib.mjs: 'tileW: 300, tileH: 460, gutter: 6,' -> 'tileW: 300, tileH: 460, gutter: 5,'
+   failed tests: 4, 5, 11, 12, 13, 14, 15, 16   sha before 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 after 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 RESTORED
+M6 review-sheets-lib.mjs: 'width: Math.min(g.cropW, width)' -> 'width: g.cropW > width ? width - 1 : g.cropW'
+   failed tests: 4, 13   sha before 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 after 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 RESTORED
+M7 review-sheets-lib.mjs: 'return n >= 1 ? n : null;' -> 'return n >= 0 ? n : null;'
+   failed tests: 2, 7   sha before 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 after 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 RESTORED
+M8 review-sheets-lib.mjs: 'return runIsPath ? stripTrailingSlash(runArg) :' -> 'return false ? stripTrailingSlash(runArg) :'
+   failed tests: 3, 6, 9   sha before 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 after 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 RESTORED
+M9 review-sheets.mjs: 'refs = { arg: refsArg, dir };' -> 'refs = null;'
+   failed tests: 6, 7, 11, 12   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+M10 review-sheets.mjs: "if (a.startsWith('--') && !VALUE_FLAGS.includes(a)) throw" -> "if (a.startsWith('--') && !VALUE_FLAGS.includes(a) && false) throw"
+   failed tests: 7   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+M11 review-sheets.mjs: 'for (const f of PLAN_FLAGS) if (argv.includes(f)) throw new UsageError' -> 'const VALUE_FLAGS2 = 0;'
+   failed tests: 7   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+M12 review-sheets.mjs: 'if (isMain(import.meta.url)) process.exitCode' -> 'if (process.argv[1] === new URL(import.meta.url).pathname) process.exi'
+   failed tests: 10   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+M13 review-sheets.mjs: "background: '#888888'" -> "background: '#808080'"
+   failed tests: 5, 13   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+M14 review-sheets.mjs: 'return summaryLine(job.cells.length, job.rows, job.outDir);' -> 'return summaryLine(job.cells.length, job.rows, job.outAbs);'
+   failed tests: 5, 9, 11, 13, 14, 15, 16   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+M15 review-sheets.mjs: "position: 'left top'" -> "position: 'centre'"
+   failed tests: 9, 13   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+M16 review-sheets.mjs: "const PLAN_FLAGS = ['--exp', '--wave', '--no-plan'];" -> "const PLAN_FLAGS = ['--exp', '--wave', '--no-plan']; const OLD = 'wave"
+   failed tests: 17   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+M17 review-sheets-lib.mjs: 'export const USAGE =' -> "import fs from 'node:fs';\nexport const USAGE ="
+   failed tests: 18   sha before 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 after 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 RESTORED
+M18 review-sheets.mjs: 'const opts = { runsRoot, env };' -> 'const opts = { runsRoot: undefined, env };'
+   failed tests: 5, 6, 7, 8, 9, 11, 12, 13, 14   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+M19 review-sheets.mjs: 'for (const r of [job.cur, job.prev]) {' -> 'for (const r of [job.cur]) {'
+   failed tests: 5   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N1 review-sheets-lib.mjs: 'if (!platforms.includes(cell.platform)) return' -> 'if (false) return'
+   failed tests: 3, 7   sha before 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 after 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 RESTORED
+N2 review-sheets-lib.mjs: 'parts.length < 3 || !parts[1] ||' -> 'parts.length < 3 ||'
+   failed tests: 3   sha before 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 after 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 RESTORED
+N3 review-sheets-lib.mjs: '`${stripTrailingSlash(shownRoot)}/${runArg}`' -> '`tools/titan/runs/${runArg}`'
+   failed tests: 3, 5, 9   sha before 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 after 6ff4db8b6e00d5e224a306544f9145e11565640c1454df2c95922370e1c849a6 RESTORED
+N4 review-sheets.mjs: "if (score === null || typeof score !== 'object' || Array.isArray(score" -> 'if (false) throw'
+   failed tests: 7   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N5 review-sheets.mjs: 'if (why) throw new UsageError' -> 'if (false) throw new UsageError'
+   failed tests: 7   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N6 review-sheets.mjs: "if (arg === '') throw new UsageError" -> 'if (false) throw new UsageError'
+   failed tests: 7   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N7 review-sheets.mjs: 'if (!isDir(treeRoot) && !(refsArg !== undefined && path.isAbsolute(ref' -> 'if (false) throw'
+   failed tests: 7   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N8 review-sheets.mjs: 'if (!isDir(dir)) {' -> 'if (false) {'
+   failed tests: 7   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N9 review-sheets.mjs: '!path.isAbsolute(refsArg) && isDir(here) ?' -> 'false ?'
+   failed tests: 7   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N10 review-sheets.mjs: "} else if (!isDir(path.join(treeRoot, 'tools', 'wpt', 'refs'))) {" -> '} else if (false) {'
+   failed tests: 7   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N11 review-sheets.mjs: 'if (fs.existsSync(outAbs) && !isDir(outAbs)) throw' -> 'if (false) throw'
+   failed tests: 7   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N12 review-sheets.mjs: 'throw new UsageError(`cannot parse manifest ${file}: ${e.message}`);' -> 'r = null;'
+   failed tests: 8   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N13 review-sheets.mjs: 'throw new UsageError(`cannot decode picture ${file}: ${e.message}`);' -> 'throw e;'
+   failed tests: 8   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N14 review-sheets.mjs: 'const refOf = manifestRefLookup(job);' -> 'const refOf = manifestRefLookup(job); fs.mkdirSync(job.outAbs, { recur'
+   failed tests: 8   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N15 review-sheets.mjs: 'for (const r of [job.cur, job.prev]) {' -> 'for (const r of [job.prev, job.cur]) {'
+   failed tests: 8, 9   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N16 review-sheets.mjs: 'resolveTreeRoot({ treeRoot: treeRootArg === undefined ? undefined : pa' -> 'resolveTreeRoot({ treeRoot: treeRootArg, env })'
+   failed tests: 7, 9   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N17 review-sheets.mjs: "const asPath = isDir(path.join(path.resolve(cwd, arg), 'sections'));" -> "const asPath = isDir(path.join(path.resolve(arg), 'sections'));"
+   failed tests: 9   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N18 review-sheets.mjs: 'hit ? runDisplayBase(arg, false, hit[1]) : dir' -> "runDisplayBase(arg, false, 'tools/titan/runs')"
+   failed tests: 5, 9   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+N19 review-sheets.mjs: 'if (!(e instanceof UsageError)) throw e;' -> 'throw e;'
+   failed tests: 8   sha before 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 after 665078bfe176cbe6dedf25cd89fd7a0aa1c053fd06e5db78e15a5c9f4939e779 RESTORED
+
+# the script that produced the skeptic-round transcript:
+import hashlib, os, shutil, subprocess, sys, tempfile, re
+W = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit'
+T = W + '/tools/titan/'
+CLI, LIB = T + 'review-sheets.mjs', T + 'review-sheets-lib.mjs'
+M = [
+ # the pre-round mutants, re-run against the changed test file (M8/M9 anchors moved with the code)
+ ('M1', LIB, "  else if (stem.endsWith('.htm')) stem = stem.slice(0, -4);\n", ''),
+ ('M2', LIB, "padStart(2, '0')", "padStart(3, '0')"),
+ ('M3', LIB, "${cell.prev ?? '—'}", "${cell.prev || '—'}"),
+ ('M4', LIB, "${lines.join('\\n')}\\n`", "${lines.join('\\n')}`"),
+ ('M5', LIB, "tileW: 300, tileH: 460, gutter: 6,", "tileW: 300, tileH: 460, gutter: 5,"),
+ ('M6', LIB, "width: Math.min(g.cropW, width)", "width: g.cropW > width ? width - 1 : g.cropW"),
+ ('M7', LIB, "return n >= 1 ? n : null;", "return n >= 0 ? n : null;"),
+ ('M8', LIB, "return runIsPath ? stripTrailingSlash(runArg) :", "return false ? stripTrailingSlash(runArg) :"),
+ ('M9', CLI, "refs = { arg: refsArg, dir };", "refs = null;"),
+ ('M10', CLI, "if (a.startsWith('--') && !VALUE_FLAGS.includes(a)) throw", "if (a.startsWith('--') && !VALUE_FLAGS.includes(a) && false) throw"),
+ ('M11', CLI, "for (const f of PLAN_FLAGS) if (argv.includes(f)) throw new UsageError(`${f}: review-sheets reads no plan`);", "const VALUE_FLAGS2 = 0;"),
+ ('M12', CLI, "if (isMain(import.meta.url)) process.exitCode", "if (process.argv[1] === new URL(import.meta.url).pathname) process.exitCode"),
+ ('M13', CLI, "background: '#888888'", "background: '#808080'"),
+ ('M14', CLI, "return summaryLine(job.cells.length, job.rows, job.outDir);", "return summaryLine(job.cells.length, job.rows, job.outAbs);"),
+ ('M15', CLI, "position: 'left top'", "position: 'centre'"),
+ ('M16', CLI, "const PLAN_FLAGS = ['--exp', '--wave', '--no-plan'];", "const PLAN_FLAGS = ['--exp', '--wave', '--no-plan']; const OLD = 'wave55-open';"),
+ ('M17', LIB, "export const USAGE =", "import fs from 'node:fs';\nexport const USAGE ="),
+ ('M18', CLI, "const opts = { runsRoot, env };", "const opts = { runsRoot: undefined, env };"),
+ ('M19', CLI, "for (const r of [job.cur, job.prev]) {", "for (const r of [job.cur]) {"),
+ # skeptic round
+ ('N1', LIB, "  if (!platforms.includes(cell.platform)) return", "  if (false) return"),
+ ('N2', LIB, "parts.length < 3 || !parts[1] ||", "parts.length < 3 ||"),
+ ('N3', LIB, "`${stripTrailingSlash(shownRoot)}/${runArg}`", "`tools/titan/runs/${runArg}`"),
+ ('N4', CLI, "if (score === null || typeof score !== 'object' || Array.isArray(score)) throw", "if (false) throw"),
+ ('N5', CLI, "    if (why) throw new UsageError", "    if (false) throw new UsageError"),
+ ('N6', CLI, "if (arg === '') throw new UsageError", "if (false) throw new UsageError"),
+ ('N7', CLI, "if (!isDir(treeRoot) && !(refsArg !== undefined && path.isAbsolute(refsArg))) throw", "if (false) throw"),
+ ('N8', CLI, "    if (!isDir(dir)) {\n", "    if (false) {\n"),
+ ('N9', CLI, "!path.isAbsolute(refsArg) && isDir(here) ?", "false ?"),
+ ('N10', CLI, "} else if (!isDir(path.join(treeRoot, 'tools', 'wpt', 'refs'))) {", "} else if (false) {"),
+ ('N11', CLI, "if (fs.existsSync(outAbs) && !isDir(outAbs)) throw", "if (false) throw"),
+ ('N12', CLI, "          throw new UsageError(`cannot parse manifest ${file}: ${e.message}`);", "          r = null;"),
+ ('N13', CLI, "      throw new UsageError(`cannot decode picture ${file}: ${e.message}`);", "      throw e;"),
+ ('N14', CLI, "  const refOf = manifestRefLookup(job);\n", "  const refOf = manifestRefLookup(job); fs.mkdirSync(job.outAbs, { recursive: true });\n"),
+ ('N15', CLI, "for (const r of [job.cur, job.prev]) {", "for (const r of [job.prev, job.cur]) {"),
+ ('N16', CLI, "resolveTreeRoot({ treeRoot: treeRootArg === undefined ? undefined : path.resolve(cwd, treeRootArg), env })", "resolveTreeRoot({ treeRoot: treeRootArg, env })"),
+ ('N17', CLI, "const asPath = isDir(path.join(path.resolve(cwd, arg), 'sections'));", "const asPath = isDir(path.join(path.resolve(arg), 'sections'));"),
+ ('N18', CLI, "hit ? runDisplayBase(arg, false, hit[1]) : dir", "runDisplayBase(arg, false, 'tools/titan/runs')"),
+ ('N19', CLI, "    if (!(e instanceof UsageError)) throw e;\n", "    throw e;\n"),
+]
+only = sys.argv[1:]
+env = dict(os.environ, TITAN_RUNS_ROOT='/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/runs', TITAN_TREE_ROOT='/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf')
+sha = lambda f: hashlib.sha256(open(f, 'rb').read()).hexdigest()
+for name, f, old, new in M:  # check every anchor first
+    c = open(f, encoding='utf8').read().count(old)
+    if c != 1: print('ANCHOR', name, c); sys.exit(3)
+print(f"# skeptic-round mutation transcript — test file sha256 {sha(T + 'review-sheets.test.mjs')}; review-sheets.mjs {sha(CLI)}; review-sheets-lib.mjs {sha(LIB)}", flush=True)
+bk = tempfile.mkdtemp()
+for name, f, old, new in M:
+    if only and name not in only: continue
+    before = sha(f); b = os.path.join(bk, os.path.basename(f)); shutil.copy2(f, b)
+    s = open(f, encoding='utf8').read()
+    open(f, 'w', encoding='utf8').write(s.replace(old, new))
+    try:
+        r = subprocess.run(['node', '--test', T + 'review-sheets.test.mjs'], capture_output=True, text=True, env=env, cwd=W)
+        failed = re.findall(r'^not ok (\d+) - (.*)$', r.stdout, re.M)
+    finally:
+        shutil.copy2(b, f)
+    after = sha(f)
+    print(f"{name} {os.path.basename(f)}: {old.strip()[:70]!r} -> {new.strip()[:70]!r}")
+    print(f"   failed tests: {', '.join(n for n, _ in failed) or 'NONE'}   sha before {before} after {after} {'RESTORED' if before == after else 'MISMATCH'}", flush=True)
+
+# verify round (verify.md N1–N6) — 2026-12-18; each mutant applied to a fresh mirror (git archive HEAD tools/titan + lane files + gate-common/gate-testkit), never in W
+# files: review-sheets.mjs 0a79aeaf…, review-sheets-lib.mjs b17b2ab8…, review-sheets.test.mjs 62206d5a…
+V0 control (no mutation): # tests 18, failed []
+V1 cli: non-UsageError rethrown (no catch-all): # tests 18, failed [7]
+V2 list-name check removed: # tests 18, failed [7]
+V3 ambiguity ignored when the tree dir exists: # tests 18, failed [7]
+V4 same-dir (realpath) exemption dropped: # tests 18, failed [7]
+V5 absolute --refs exemption from the tree-root check dropped: # tests 18, failed [7]
+V6 absent manifest read anyway: # tests 18, failed [9]
+V7 label: env case reads "this tree": # tests 18, failed [7]
+V8 label: always $TITAN_TREE_ROOT: # tests 18, failed [7]
+V9 ownRoot not forwarded: # tests 18, failed [7]
+V10 lib: trailing slash of an id kept: # tests 18, failed [3]
+
+# the script that produced it:
+// verify-round mutants: each applied to a fresh MIRROR copy (git archive HEAD tools/titan + the lane's and
+// the shared helpers' untracked files), never in W. Prints which tests failed per mutant.
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { execFileSync, spawnSync } from 'node:child_process';
+const W = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit';
+const copy = ['review-sheets.mjs', 'review-sheets-lib.mjs', 'review-sheets.test.mjs', 'gate-common.mjs', 'gate-testkit.mjs', 'fixtures/review-sheets/goldens.json', 'fixtures/review-sheets/README.md'];
+const M = [
+  ['V1 cli: non-UsageError rethrown (no catch-all)', 'review-sheets.mjs', 'return runMain(() => { throw e; }, argv, USAGE);', 'if (!(e.name === "UsageError")) throw e; return runMain(() => { throw e; }, argv, USAGE);'],
+  ['V2 list-name check removed', 'review-sheets.mjs', 'if (!PLAIN_NAME.test(list))', 'if (false)'],
+  ['V3 ambiguity ignored when the tree dir exists', 'review-sheets.mjs', 'if (!inTree || inCwd) {', 'if (!inTree) {'],
+  ['V4 same-dir (realpath) exemption dropped', 'review-sheets.mjs', '&& isDir(here) && realOrNull(here) !== realOrNull(dir)', '&& isDir(here)'],
+  ['V5 absolute --refs exemption from the tree-root check dropped', 'review-sheets.mjs', "if (!isDir(treeRoot) && !(refsArg !== undefined && path.isAbsolute(refsArg)))", 'if (!isDir(treeRoot))'],
+  ['V6 absent manifest read anyway', 'review-sheets.mjs', 'if (fs.existsSync(file)) {', 'if (true) {'],
+  ['V7 label: env case reads "this tree"', 'review-sheets.mjs', "treeRoot === envTree ? '$TITAN_TREE_ROOT' : 'this tree'", "'this tree'"],
+  ['V8 label: always $TITAN_TREE_ROOT', 'review-sheets.mjs', "treeRoot === envTree ? '$TITAN_TREE_ROOT' : 'this tree'", "'$TITAN_TREE_ROOT'"],
+  ['V9 ownRoot not forwarded', 'review-sheets.mjs', 'env, ownRoot });', 'env });'],
+  ['V10 lib: trailing slash of an id kept', 'review-sheets-lib.mjs', '`${stripTrailingSlash(shownRoot)}/${stripTrailingSlash(runArg)}`', '`${stripTrailingSlash(shownRoot)}/${runArg}`'],
+];
+const env = { ...process.env, TITAN_RUNS_ROOT: '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/runs', TITAN_TREE_ROOT: '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf' };
+for (const [name, file, from, to] of [['V0 control (no mutation)', null, null, null], ...M]) {
+  const m = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-mut-'));
+  execFileSync('bash', ['-c', `cd "${W}" && GIT_OPTIONAL_LOCKS=0 git archive HEAD tools/titan | tar -x -C "${m}"`]);
+  for (const f of copy) { fs.mkdirSync(path.dirname(path.join(m, 'tools/titan', f)), { recursive: true }); fs.copyFileSync(path.join(W, 'tools/titan', f), path.join(m, 'tools/titan', f)); }
+  fs.symlinkSync(path.join(W, 'node_modules'), path.join(m, 'node_modules'));
+  fs.copyFileSync(path.join(W, 'package.json'), path.join(m, 'package.json'));
+  if (file) {
+    const p = path.join(m, 'tools/titan', file); const s = fs.readFileSync(p, 'utf8');
+    if (s.split(from).length !== 2) { console.log(`${name}: ANCHOR NOT UNIQUE`); continue; }
+    fs.writeFileSync(p, s.replace(from, to));
+  }
+  const r = spawnSync(process.execPath, ['--test', 'tools/titan/review-sheets.test.mjs'], { cwd: m, env, encoding: 'utf8' });
+  const failed = [...r.stdout.matchAll(/^not ok (\d+)/gm)].map((x) => x[1]);
+  const tests = (r.stdout.match(/^# tests (\d+)/m) || [])[1];
+  console.log(`${name}: # tests ${tests}, failed [${failed.join(', ')}]`);
+  fs.rmSync(m, { recursive: true, force: true });
+}
+
+# ROUND 3 mutants (verify2.md X1 + minors) — 2026-12-18T16:21Z; each in a fresh mktemp mirror, never W; env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT (so tests 14/15 skip: no runs in the mirror)
+R0-control (refs-in-tree=0): # pass 16 # fail 0  failed: 
+R0-control-refs (refs-in-tree=1): # pass 16 # fail 0  failed: 
+X1-before (old test file, refs-in-tree=1): not ok 16 # pass 15 # fail 1 
+R1-test16-tree-root-dropped (refs-in-tree=1): # pass 15 # fail 1  failed: 16 
+R2-cli-tree-root-ignored (refs-in-tree=0): # pass 9 # fail 7  failed: 5 6 7 8 9 13 16 
+R3-own-runs-label-XX (refs-in-tree=0): # pass 15 # fail 1  failed: 9 
+R4-ownRunsRoot-not-forwarded (refs-in-tree=0): # pass 15 # fail 1  failed: 9 
+R5-realpath-half-dropped (refs-in-tree=0): # pass 15 # fail 1  failed: 7 
+R6-no-root-fallback-arg (refs-in-tree=0): # pass 15 # fail 1  failed: 9 
+R7-read-failure-says-parse (refs-in-tree=0): # pass 15 # fail 1  failed: 8 
+R8-test7-noOwnRuns-dropped-and-own-root-has-nope (refs-in-tree=0): # pass 16 # fail 0  failed: 
+  (R8 was malformed: its rewrite never put a run named 'nope' under the own runs root, so the guard was never exercised. It proves nothing; it was removed from the script and replaced by R9a-c below.)
+R9a-guards-intact (own runs hold nope, c): # pass 16 # fail 2  failed: 14 15 
+R9b-test7-guard-dropped (own runs hold nope, c): # pass 15 # fail 3  failed: 7 14 15 
+R9c-test9-viaEnv-guard-dropped (own runs hold nope, c): # pass 15 # fail 3  failed: 9 14 15 
+(R9: the mirror's tools/titan/runs holds empty-sectioned run dirs 'nope' and 'c' — tests 14/15 then FAIL by design: gate runs present, wave55 ids absent — localRunOrSkip's 'pruned' state; the rows to read are 7 and 9)
+# script:
+#!/usr/bin/env bash
+# Round-3 mutants of lane review-sheets, each in a FRESH mirror under mktemp -d (never W).
+set -u
+W=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit
+C=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf
+mirror() { # $1 = 1 to add an (empty) tools/wpt/refs, as in a campaign tree
+  local m; m=$(mktemp -d)
+  (cd "$W" && GIT_OPTIONAL_LOCKS=0 git archive HEAD tools/titan | tar -x -C "$m")
+  cp "$W"/tools/titan/{gate-common.mjs,gate-testkit.mjs,review-sheets.mjs,review-sheets-lib.mjs,review-sheets.test.mjs} "$m/tools/titan/"
+  mkdir -p "$m/tools/titan/fixtures/review-sheets"; cp "$W"/tools/titan/fixtures/review-sheets/* "$m/tools/titan/fixtures/review-sheets/"
+  cp "$W/package.json" "$m/"; ln -s "$W/node_modules" "$m/node_modules"
+  [ "$1" = 1 ] && mkdir -p "$m/tools/wpt/refs"
+  echo "$m"
+}
+run() { # label refs file old new [envmode]
+  local label=$1 refs=$2 file=$3 old=$4 new=$5 m out
+  m=$(mirror "$refs")
+  if [ -n "$old" ]; then
+    node -e 'const fs=require("fs");const[f,a,b]=process.argv.slice(1);const s=fs.readFileSync(f,"utf8");if(s.split(a).length!==2){console.error("ANCHOR NOT UNIQUE/ABSENT");process.exit(3)}fs.writeFileSync(f,s.replace(a,()=>b))' "$m/tools/titan/$file" "$old" "$new" || { echo "$label: anchor problem"; rm -rf "$m"; return; }
+  fi
+  out=$(cd "$m" && env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT node --test tools/titan/review-sheets.test.mjs 2>&1)
+  echo "$label (refs-in-tree=$refs): $(echo "$out" | grep -E '^# (pass|fail)' | tr '\n' ' ') failed: $(echo "$out" | grep -E '^not ok' | sed -E 's/^not ok ([0-9]+).*/\1/' | tr '\n' ' ')"
+  rm -rf "$m"
+}
+run R0-control 0 x '' ''
+run R0-control-refs 1 x '' ''
+cp /private/tmp/claude-501/s/101664060237/scratchpad/r3/orig/review-sheets.test.mjs /private/tmp/claude-501/s/101664060237/scratchpad/r3/orig-test.mjs
+# X1 before/after: the pre-round test file in a tree that holds tools/wpt/refs
+m=$(mirror 1); cp /private/tmp/claude-501/s/101664060237/scratchpad/r3/orig/review-sheets.test.mjs "$m/tools/titan/review-sheets.test.mjs"
+echo "X1-before (old test file, refs-in-tree=1): $(cd "$m" && env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT node --test tools/titan/review-sheets.test.mjs 2>&1 | grep -E '^(not ok|# (pass|fail))' | sed -E 's/ - .*//' | tr '\n' ' ')"; rm -rf "$m"
+run R1-test16-tree-root-dropped 1 review-sheets.test.mjs "'--tree-root', path.join(root, 't')];" "];"
+run R2-cli-tree-root-ignored 0 review-sheets.mjs "treeRoot: treeRootArg === undefined ? undefined : path.resolve(cwd, treeRootArg), env, ownRoot" "treeRoot: undefined, env, ownRoot"
+run R3-own-runs-label-XX 0 review-sheets.mjs "[ownRunsRoot, 'tools/titan/runs']" "[ownRunsRoot, 'XX']"
+run R4-ownRunsRoot-not-forwarded 0 review-sheets.mjs "const opts = { runsRoot, env, ownRoot: ownRunsRoot };" "const opts = { runsRoot, env };"
+run R5-realpath-half-dropped 0 review-sheets.mjs "realOrNull(here) !== realOrNull(dir)" "here !== dir"
+run R6-no-root-fallback-arg 0 review-sheets.mjs "hit ? runDisplayBase(arg, false, hit[1]) : dir };" "hit ? runDisplayBase(arg, false, hit[1]) : arg };"
+run R7-read-failure-says-parse 0 review-sheets.mjs 'cannot read manifest ${file}' 'cannot parse manifest ${file}'
+# R9: the own-runs guards in tests 7 and 9, shown in a mirror whose tools/titan/runs holds run dirs named "nope" and "c"
+own() { # label old new
+  local m out; m=$(mirror 1); mkdir -p "$m/tools/titan/runs/nope/sections" "$m/tools/titan/runs/c/sections"
+  if [ -n "$2" ]; then node -e 'const fs=require("fs");const[f,a,b]=process.argv.slice(1);const s=fs.readFileSync(f,"utf8");if(s.split(a).length!==2){console.error("ANCHOR");process.exit(3)}fs.writeFileSync(f,s.replace(a,()=>b))' "$m/tools/titan/review-sheets.test.mjs" "$2" "$3" || { echo "$1 anchor"; return; }; fi
+  out=$(cd "$m" && env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT node --test tools/titan/review-sheets.test.mjs 2>&1)
+  echo "$1 (own runs hold nope, c): $(echo "$out" | grep -E '^# (pass|fail)' | tr '\n' ' ') failed: $(echo "$out" | grep -E '^not ok' | sed -E 's/^not ok ([0-9]+).*/\1/' | tr '\n' ' ')"
+  rm -rf "$m"
+}
+own R9a-guards-intact '' ''
+own R9b-test7-guard-dropped "{ cwd, env: {}, ownRunsRoot: noOwnRuns, ...opts }" "{ cwd, env: {}, ...opts }"
+own R9c-test9-viaEnv-guard-dropped "env: { TITAN_RUNS_ROOT: path.join(work, 'rr') }, ownRunsRoot: path.join(work, 'no-own-runs') }" "env: { TITAN_RUNS_ROOT: path.join(work, 'rr') } }"
+# R9: the own-runs guards in tests 7 and 9, shown in a mirror whose tools/titan/runs holds run dirs named "nope" and "c"
+own() { # label old new
+  local m out; m=$(mirror 1); mkdir -p "$m/tools/titan/runs/nope/sections" "$m/tools/titan/runs/c/sections"
+  if [ -n "$2" ]; then node -e 'const fs=require("fs");const[f,a,b]=process.argv.slice(1);const s=fs.readFileSync(f,"utf8");if(s.split(a).length!==2){console.error("ANCHOR");process.exit(3)}fs.writeFileSync(f,s.replace(a,()=>b))' "$m/tools/titan/review-sheets.test.mjs" "$2" "$3" || { echo "$1 anchor"; return; }; fi
+  out=$(cd "$m" && env -u TITAN_RUNS_ROOT -u TITAN_TREE_ROOT node --test tools/titan/review-sheets.test.mjs 2>&1)
+  echo "$1 (own runs hold nope, c): $(echo "$out" | grep -E '^# (pass|fail)' | tr '\n' ' ') failed: $(echo "$out" | grep -E '^not ok' | sed -E 's/^not ok ([0-9]+).*/\1/' | tr '\n' ' ')"
+  rm -rf "$m"
+}
+own R9a-guards-intact '' ''
+own R9b-test7-guard-dropped "{ cwd, env: {}, ownRunsRoot: noOwnRuns, ...opts }" "{ cwd, env: {}, ...opts }"
+own R9c-test9-viaEnv-guard-dropped "env: { TITAN_RUNS_ROOT: path.join(work, 'rr') }, ownRunsRoot: path.join(work, 'no-own-runs') }" "env: { TITAN_RUNS_ROOT: path.join(work, 'rr') } }"

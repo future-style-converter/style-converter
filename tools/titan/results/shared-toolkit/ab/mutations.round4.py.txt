@@ -1,0 +1,36 @@
+# round-4 mirror-copy mutant driver (stored beside the note as mutations.round4.py.txt). argv: W scratch
+import sys, os, shutil, subprocess, hashlib
+W, SCR = sys.argv[1], sys.argv[2]
+T = os.path.join(W, 'tools/titan')
+RUN, ST = os.path.join(T, 'ab-arms.sh'), os.path.join(T, 'ab-arms.selftest.sh')
+dig = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
+before = (dig(RUN), dig(ST))
+M = [
+ ('MR1', 'runner', 'SELF="${BASH_SOURCE[0]:-}"; HERE=""', 'SELF="$0"; HERE=""', ['guard'], 'reviewer WS-S1 route C: $0 instead of BASH_SOURCE'),
+ ('MR2', 'runner', 'unset CDPATH GIT_DIR', 'unset GIT_DIR', ['guard'], 'reviewer route B: CDPATH no longer unset'),
+ ('MR3', 'runner', 'GIT_NAMESPACE GIT_CEILING_DIRECTORIES ', 'GIT_NAMESPACE ', ['guard'], 'reviewer route A: GIT_CEILING_DIRECTORIES no longer cleared'),
+ ('MR4', 'runner', '  [[ -n "$HERE" ]] || usage_exit "cannot locate', '  true || usage_exit "cannot locate', ['guard'], 'reviewer route D: empty HERE no longer refused'),
+ ('MR5', 'runner', '[[ -z "$d" || "$d" == / ]] && return 1; d="$(dirname "$d")"; done; }', 'return 1; done; }', ['guard'], 'own: fail-open again (repo_shaped never sees a repo)'),
+ ('MR6', 'runner', '  [[ -e "$d/.git" || ( -f "$d/HEAD" && -d "$d/objects" && -d "$d/refs" ) ]] && return 0', '  return 0', ['guard'], 'own: everything looks like a repo (a runner outside any repo refused)'),
+ ('MR7', 'runner', 'unset CDPATH GIT_DIR GIT_WORK_TREE', 'unset CDPATH GIT_WORK_TREE', ['guard'], 'own: GIT_DIR no longer cleared'),
+ ('MR8', 'runner', '--root "$ROOT" --code-paths "$CODE_PATHS_FILE" >', '--root "$ROOT" >', ['guard'], 'm8: the hasher no longer gets --code-paths'),
+ ('MR9', 'runner', '--root "$ROOT" --code-paths "$CODE_PATHS_FILE" >', '--root "$ROOT" --code-paths "$HERE/code-paths.txt" >', ['guard'], 'own m8: the hasher gets the default file, not the one named'),
+ ('MR10', 'runner', 'gitr() { LC_ALL=C git', 'gitr() { git', ['refuse'], 'verify3 S1: the runner\'s git reads no longer pinned to C'),
+ ('MR11', 'runner', '-n "$SELF_COMMON" && "$ROOT_COMMON" -ef "$SELF_COMMON"', '-n "$SELF_COMMON" && "$ROOT_COMMON" == "x$SELF_COMMON"', ['guard'], 'own: the store comparison never matches'),
+ ('MR12', 'selftest', 'export LC_ALL=C\n', '\n', ['refuse'], 'own: the self-test no longer exports LC_ALL=C (expected GREEN: no check reads git text the runner does not pin)'),
+]
+for mid, which, old, new, secs, why in M:
+    d = os.path.join(SCR, 'mut4', mid); os.makedirs(d, exist_ok=True)
+    src = RUN if which == 'runner' else ST
+    s = open(src).read(); assert s.count(old) == 1, (mid, old)
+    dst = os.path.join(d, os.path.basename(src)); open(dst, 'w').write(s.replace(old, new))
+    runner = dst if which == 'runner' else RUN
+    st = dst if which == 'selftest' else ST
+    env = dict(os.environ); env['AB_CODE_PATHS'] = os.path.join(T, 'fixtures/ab/wave55.code-paths.txt')
+    for k in ('AB_ROOT', 'TITAN_DEVICE_POOL_DIR', 'TITAN_RUNS_ROOT'): env.pop(k, None)
+    if mid == 'MR12': env.update(LC_ALL='fr_FR.UTF-8', LANG='fr_FR.UTF-8')
+    r = subprocess.run(['nice', '-n', '19', 'bash', st, os.path.join(d, 'work'), runner] + secs, capture_output=True, text=True, env=env)
+    bad = [l.strip() for l in r.stdout.splitlines() if 'NOT as required' in l]
+    print(f"{mid} {'RED' if bad else 'GREEN'} rc={r.returncode} [{why}] :: " + ' | '.join(b[:90] for b in bad[:4]))
+after = (dig(RUN), dig(ST))
+print('W digests before == after:', before == after, before)

@@ -50,3 +50,34 @@ The composition-test convert used by `tools/visual/expected-captures.test.mjs`
 lives beside that test's other inputs at
 `tools/visual/fixtures/composition-test.ir.json` (a fresh
 `:converter:run` of `fixtures/composition-test.json`, 42 components).
+
+## Shared gate toolkit fixtures
+
+One folder per tool of the shared gate toolkit (`tools/titan/GATE-TOOLKIT.md`).
+These folders mix VERBATIM copies (of a tracked per-wave record, a run, or an
+untracked campaign file, with its sha256 and copy date in `goldens.json`) and
+SYNTHETIC inputs; each folder's own `README.md` says which file is which.
+Every `goldens.json` has the keys `"runs"` (the local gate runs a test needs;
+it skips where no gate run exists and FAILS where other runs exist but this one
+was pruned) and `"commits"`. A committed fixture is generated from fixture
+inputs only, never from a live file of the tree.
+
+| fixture | pin |
+|---|---|
+| `ab/` — ab-diff / ab-arms goldens: `goldens.json` (runs wave55-open, wave55-final), two vendored outputs of the frozen wave52 ab-diff.mjs (local differential oracles), wave 55's 7-line code pathspec. See `ab/README.md` | `tools/titan/ab-diff.test.mjs`, `tools/titan/ab-arms.test.mjs` |
+| `adjudicate/` — goldens.json (runs [], commits [], the two record digests + argv, the frozen differential oracle's blob); no vendored inputs — the wave-54/55 score, geometry and plan files are read in place | `tools/titan/adjudicate.test.mjs` |
+| `build-hash/` — wave-55 code pathspecs for the differential; everything else is built at test time | `tools/titan/build-hash.test.mjs` |
+| `watchlist-check/` — the pinned 746-line wave-55 watchlist (input of `wave55-plan/watchlist-check.wave54-final.out.txt`; readout reads it here) | `tools/titan/watchlist-check.test.mjs`, `tools/titan/readout.test.mjs` |
+| `cells/` — goldens.json (local-run ids + TSV pin), wave-55 lookup terms, vendored wave-56 cells.mjs + summary | `tools/titan/cells.test.mjs` |
+| `corpus-snapshot/` — back-filled wave-54/55 snapshot args + notes extracted from corpus-v6-20/21 | `tools/titan/corpus-snapshot.test.mjs` |
+| `census/` — goldens.json, the wave-55 brief-cells table (from the frozen ROWS) and a 25 KB slice of wave54-final manifests | `tools/titan/cell-census.test.mjs`, `tools/titan/doc-audit.test.mjs` |
+| `control-check/` — goldens.json (run ids, records, frozen oracles), `wave56/` verbatim copies of the untracked wave-56 control-check.mjs (.txt) and its calibration record (sha256 + copy date in goldens.json) | `tools/titan/control-check.test.mjs` |
+| `geometry/` — goldens.json (runs wave54-final, wave55-final, wave55-open; frozen paths + blob shas; the named projection), `wave55_residual_specs.py` (verbatim residual-read.py:82-151 under a header) | `tools/titan/geometry.test.mjs` |
+| `land-units/` — `wave55.landing.tables` (wave 55's tables, constants and manifest literals, moved verbatim out of the frozen script) and the goldens; file-by-file provenance in `land-units/README.md` | `tools/titan/land-units.test.mjs` |
+| `lanekit/` — goldens.json (run wave54-final), `ported/*.txt`: the three wave-55 censuses re-written on the kit (code stored as .txt) | `tools/titan/lanekit.test.mjs` |
+| `plan/` — wave-55 plan data (verbatim split of `wave55-plan/plan-build.py`, blob 50772ae0), the `wave54-final` capture listing + one IR document (CI golden), a synthetic wave-97 plan, and `synthetic/landing.tables` (the hand-off test); see `plan/README.md` | `tools/titan/plan.test.mjs` |
+| `plan-prose/` — wave-55 prose data, the regen allowlist, the wave-55 --check record, and a synthetic wave-97 plan (see its README) | `tools/titan/plan-prose.test.mjs` |
+| `probe-readout/` — `goldens.json` (the golden table; runs `wave55-open`, `wave55-final`; plan commits `55dd4cd9`, `00201165`). Nothing is vendored; the inputs are tracked per-wave records read in place | `tools/titan/probe-readout.test.mjs` |
+| `readout/` — probe97/ (the plan plan-build.py writes for fixtures/plan/synthetic, generatedWith replaced; the probe differential's plan); goldens.json (runs wave54-final/wave55-open/wave55-final, commits [], the frozen-table markers, the local goldens' record lists, provenance of the vendored open56-readout.sh.txt); wave55.readout.json (wave-55 read-out data, shared readers) and wave55.frozen.readout.json (the same plus the per-wave tools table, print-only); wave56/open56-readout.sh.txt verbatim (untracked source, provenance only); synthetic runs built in os.tmpdir() | `tools/titan/readout.test.mjs` |
+| `review-sheets/` — goldens.json (runs wave55-open/wave55-final for the local tier, commits [], the frozen oracle's blob, and the table of the 18 committed *-index.txt records with the score JSON + run ids that made each); nothing vendored, all synthetic PNGs are built in os.tmpdir() | `tools/titan/review-sheets.test.mjs` |
+| `wave-workflow/` — wave55.lanes.json (wave 55's lanes data, back-filled from wave55-plan/build-workflow.js), the committed wave-55 render (.txt), the Workflow stub harness, goldens.json (runs [], commits []) | `tools/titan/wave-workflow.test.mjs` |

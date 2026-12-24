@@ -1,0 +1,77 @@
+# round-3 mutation runner: one fresh mirror per mutant under mktemp -d; W is never touched.
+import json, os, re, shutil, subprocess, sys, tempfile, concurrent.futures as cf
+W = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit'
+C = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf'
+CLI, ENG = 'tools/titan/plan/plan-build.py', 'tools/titan/plan/plan_engine.py'
+M = [
+ ('N1-old-settle', CLI, '''    for stream in (sys.stdout, sys.stderr):
+        try:
+            if stream is not None:
+                stream.flush()
+        except BaseException:  # noqa: BLE001
+            try:
+                os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
+            except BaseException:  # noqa: BLE001
+                pass''', '''    try:
+        sys.stdout.flush()
+    except OSError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())'''),
+ ('N1-no-upfront-stdout', CLI, 'if sys.stdout is None:                  # refuse BEFORE', 'if False:                  # refuse BEFORE'),
+ ('N1-emit-no-none-check', CLI, '''    if sys.stdout is None:
+        raise UsageError(STDOUT_CLOSED)
+    sys.stdout.write(text)''', '''    sys.stdout.write(text)'''),
+ ('N1-complain-print', CLI, '''        if sys.stderr is not None:
+            sys.stderr.write(text + '\\n')''', '''        if True:
+            print(text, file=sys.stderr)'''),
+ ('N1-settle-no-dup2', CLI, '''                os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())''', '''                pass'''),
+ ('N1-catchall-exception', CLI, 'except BaseException as e:  # noqa: BLE001 — the exit-code rule', 'except Exception as e:  # noqa: BLE001 — the exit-code rule'),
+ ('N5-no-staging-check', CLI, 'if os.path.lexists(staging_name(out, n)):', 'if False:'),
+ ('N5-open-w', CLI, "with open(tmp, 'x', encoding='utf-8') as fh:", "with open(tmp, 'w', encoding='utf-8') as fh:"),
+ ('N5-track-before-open', CLI, '''            with open(tmp, 'x', encoding='utf-8') as fh:
+                created.append((tmp, os.path.join(out, name)))''', '''            created.append((tmp, os.path.join(out, name)))
+            with open(tmp, 'x', encoding='utf-8') as fh:'''),
+ ('N4-global-set', CLI, "if kind == 'ph' and token not in TOOL_PLACEHOLDERS[name]:", "if kind == 'ph' and token not in _READOUT | {'label'}:"),
+ ('N4-render-literal', CLI, '''    if missing:
+        raise UsageError''', '''    if False:
+        raise UsageError'''),
+ ('N4-render-literal-b', CLI, "return ''.join(s if kind == 'text' else str(values[s]) for kind, s in scan(tpl))", "return ''.join(s if kind == 'text' else str(values.get(s, '{' + s + '}')) for kind, s in scan(tpl))"),
+ ('N4-scan-no-dollar', CLI, "if name and (j == 0 or tpl[j - 1] != '$') and all(", "if name and all("),
+ ('N2-unclosed-end', CLI, 'if m > j + 1 and (m == len(tpl) or tpl[m].isspace()):', 'if m > j + 1 and (tpl[m:m + 1].isspace()):'),
+ ('N2-threshold-0', CLI, "not 0 < data['passThreshold'] <= 1", "not 0 <= data['passThreshold'] <= 1"),
+ ('N2-row-empty-key', CLI, 'isinstance(row.get(k), str) and row[k] for k', 'isinstance(row.get(k), str) for k'),
+ ('N2-lane-halves', ENG, "'-' in n and all(n.split('-', 1))", "'-' in n"),
+ ('N2-residual-exemption', ENG, "if 'tools/titan/geometry/gate.py' in TOOLS['geometry'] and '--residual-specs' not in TOOLS['geometry']:", "if 'tools/titan/geometry/gate.py' in TOOLS['geometry']:"),
+ ('N2-modules-not-inputs', CLI, '[data_file, code_paths_file, *modules.values(), *decisions.values()]', '[data_file, code_paths_file, *decisions.values()]'),
+ ('N2-plandir-strip', CLI, "all(safe_id(seg) for seg in data[k].split('/'))", "all(safe_id(seg) for seg in data[k].strip('/').split('/'))"),
+ ('N6-id-first-char', CLI, "return safe_chars(value, '._-') and value[0].isalnum()", "return safe_chars(value, '._-')"),
+ ('N6-dir-segments', CLI, "all(safe_id(seg) for seg in data[k].split('/'))", "safe_chars(data[k], '._/-') and not data[k].startswith('/')"),
+]
+only = sys.argv[1:]
+def build():
+    m = tempfile.mkdtemp(prefix='pb-mut3-')
+    os.makedirs(f'{m}/tools/titan/results')
+    for e in os.listdir(f'{W}/tools/titan'):
+        if e in ('results', 'runs'): continue
+        src = f'{W}/tools/titan/{e}'
+        (shutil.copytree if os.path.isdir(src) else shutil.copy2)(src, f'{m}/tools/titan/{e}')
+    for d in os.listdir(f'{W}/tools/titan/results'):
+        if d.startswith('wave55-'): shutil.copytree(f'{W}/tools/titan/results/{d}', f'{m}/tools/titan/results/{d}')
+    os.symlink(f'{W}/node_modules', f'{m}/node_modules')
+    shutil.copy2(f'{W}/package.json', f'{m}/package.json')
+    return m
+def run(mut):
+    name, f, old, new = mut
+    m = build()
+    p = f'{m}/{f}'; s = open(p).read()
+    if name != 'BASELINE':
+        assert s.count(old) == 1, (name, s.count(old)); open(p, 'w').write(s.replace(old, new))
+    env = dict(os.environ, TITAN_RUNS_ROOT=f'{C}/tools/titan/runs', TITAN_TREE_ROOT=C, TITAN_PYTHON='/opt/homebrew/bin/python3.12')
+    r = subprocess.run(['nice', '-n', '19', 'node', '--test', f'{m}/tools/titan/plan.test.mjs'], capture_output=True, text=True, env=env)
+    fails = re.findall(r'^not ok (\d+)', r.stdout, re.M)
+    shutil.rmtree(m)
+    return name, fails
+todo = [('BASELINE', CLI, '', '')] + [x for x in M if not only or x[0] in only]
+with cf.ThreadPoolExecutor(5) as ex:
+    res = list(ex.map(run, todo))
+for name, fails in res:
+    print(f"{name:28s} {'KILLED by test ' + ','.join(fails) if fails else 'SURVIVED'}")

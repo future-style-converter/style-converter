@@ -1,0 +1,31 @@
+== N1
+score (movers 0.005)         exit 1 (did not finish: counted as 2)
+score (movers 0)             exit 1 (did not finish: counted as 2)
+control ($WD/plan97/expectations.json) exit 0
+watchlist-check              exit 0
+OPENING READ-OUT UNFINISHED — worst step exit 2 (did not judge: score (movers 0.005), score (movers 0))
+exit 2
+== N2
+exit 2
+       0
+== N3
+## review sheets (gained / lost / movers of the 0.005 record) + red-square census
+1 cells → 1 sheet(s) in reread/sheets-gained
+exit 0
+== N4
+adjudicate exit 0
+FINAL READ-OUT HOLDS — R6 (geometry gate) exit 0 · adjudicate exit 0 · union control exit 0 (outputs: g97/final/)
+exit 0
+== N5
+  REFUSED — step adjudicate: tools/titan/results is not a file
+tools/titan/results exit 2
+  REFUSED — step adjudicate: tools/titan/fixtures is not a file
+tools/titan/fixtures exit 2
+  REFUSED — step adjudicate: tools/titan/README.md is not a node script (.mjs / .js / .cjs)
+tools/titan/README.md exit 2
+  REFUSED — step adjudicate: tools/titan/build-hash.sh is not a node script (.mjs / .js / .cjs)
+tools/titan/build-hash.sh exit 2
+== N7
+REFUSED — could not finish: Error: 3 of 6 scored cells have no readable ref under $X/tree: the census cannot count them (exit 2; TITAN_DE
+FINAL READ-OUT UNFINISHED — R6 (geometry gate) exit 0 · adjudicate exit 0 · union control exit 0 · did not judge: census (outputs: g97/final/)
+exit 2

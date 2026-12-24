@@ -1,0 +1,107 @@
+# before the fixes
+== S1
+run 1 exit 0
+run 2 exit 0
+rc=1
+rc=1
+adjudicate exit 0
+rc=0
+rc=2
+FINAL READ-OUT HOLDS — R6 (geometry gate) exit 0 · adjudicate exit 0 · union control exit 0 (outputs: g97/final/)
+== S2
+exit 0
+red-square census /private/tmp/claude-501/s/101664060237/scratchpad/world/runs/synth-final: scored cells 6 | PASSING red 0 (web 0 / ios 0 / android 0)
+FINAL READ-OUT HOLDS — R6 (geometry gate) exit 0 · adjudicate exit 0 · union control exit 0 (outputs: g97/final/)
+== S5
+exit 0
+score (movers 0.005x)        exit 0
+OPENING READ-OUT worst step exit 0
+== S6
+exit 0
+./g97/score-final.json
+./g97/score-final.movers0.txt
+./g97/score-final.movers0005.json
+./g97/score-final.txt
+== S7a
+cf9d112b610f
+exit 0
+562c9da4e842
+== S7d
+exit 0
+FINAL READ-OUT HOLDS — R6 (geometry gate) exit 0 · adjudicate exit 0 · union control exit 0 (outputs: /var/folders/3
+== S8
+tools/titan/results/wave55-gate/adjudicate.mjs 1
+./tools/titan/results/wave55-gate/adjudicate.mjs 0
+tools/titan/../titan/results/wave55-gate/adjudicate.mjs 0
+tools//titan/results/x.mjs 0
+tools/titan/Results/x.mjs 0
+tools/titan/./red-square-census.mjs 0
+../../bin/echo 0
+== S9
+exit 0
+## every prediction row, open → final (terms emitted from the 0 prediction rows' tests by the gene
+the plan has no corpus prediction rows
+FINAL READ-OUT HOLDS — R6 (geometry gate) exit 0 · adjudicate exit 0 · union control exit 0 (out
+== S11
+exit 2 stderr lines       34 stack lines 12
+exit 2 stack lines 6 files written:       15
+== S12
+exit 0
+rows: 2
+FINAL READ-OUT HOLDS — R6 (geometry gate) exit 0 · adjudi
+== S13
+exit 0
+g97/watchlist-check.
+exit 2
+FINAL READ-OUT UNFINISHED — R6 (geometry gate) exit 0 · a
+== S10-like (pre contradicts base)
+exit 2
+adjudicate exit 2
+
+## probe-readout over the closing record (rules 1-3 + leak signals over probeRun's sections; 0 expected)
+# after the fixes
+== S1
+run 1 exit 0
+run 2 exit 2
+rc=1
+FINAL READ-OUT UNFINISHED — scoreOfRecord exit 1: no reader runs on a record this read-out did not produce (outputs: g97/final/)
+== S2
+exit 2
+== S5
+exit 2
+  REFUSED — d.json: open.band "0.005x" must be a non-negative decimal (e.g. "0.005")
+== S6
+exit 0
+== S7a
+cf9d112b610f
+exit 2
+cf9d112b610f
+== S7d
+exit 2
+  REFUSED — output: /var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/tmp.GThY3ItvWw/runs/synth-final/sections/css-sx i
+== S8
+tools/titan/results/wave55-gate/adjudicate.mjs 1
+./tools/titan/results/wave55-gate/adjudicate.mjs 1
+tools/titan/../titan/results/wave55-gate/adjudicate.mjs 1
+tools//titan/results/x.mjs 1
+tools/titan/Results/x.mjs 1
+tools/titan/./red-square-census.mjs 1
+../../bin/echo 1
+== S9
+exit 2
+  REFUSED — plan p/expectations.json: cannot read its prediction rows ("lanes" must be an object o
+== S11
+exit 2 stderr lines        2 stack lines 0
+exit 2 stack lines 0 files written:        0
+== S12
+exit 0
+prediction cells rc=2 (no rows counted: the lookup did not f
+FINAL READ-OUT HOLDS — R6 (geometry gate) exit 0 · adjudi
+== S13
+exit 0
+g97/watchlist-check.synth-open.txt
+exit 0
+FINAL READ-OUT HOLDS — R6 (geometry gate) exit 0 · adjudi
+== S10-like (pre contradicts base)
+exit 2
+  REFUSED — final.pre synth-prev is not the plan's base synth-open: the plan readers judge against the base (drop final.pre, or read with the plan of that base)

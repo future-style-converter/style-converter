@@ -1,0 +1,12 @@
+# build-hash lane — golden commands, re-run (round 4) 2026-12-20T19:50:44Z in W at HEAD 919db670
+# TITAN_RUNS_ROOT=<CAMP>/tools/titan/runs; outputs to a mktemp dir; compared with cmp
+$ node tools/titan/watchlist-check.mjs --run wave55-open --watch tools/titan/results/wave54-plan/watchlist.txt
+  rc=0  bytes=49886  sha256=02659fb7bfff0fc0a6b72ff51f5655d1d20c9c680ed45ded42c78501a8bcbf7c  stderr-bytes=0
+  cmp vs tools/titan/results/wave55-gate/watchlist-check.wave55-open.txt: IDENTICAL
+$ node tools/titan/watchlist-check.mjs --run wave54-final --watch tools/titan/results/wave54-plan/watchlist.txt
+  rc=0  bytes=49887  sha256=da2551589baddb93448f20246d874f817611f62722dd152ee21fe8b76ced69f3  stderr-bytes=0
+  cmp vs tools/titan/results/wave54-gate/watchlist-check.wave54-final.txt: IDENTICAL
+$ node tools/titan/watchlist-check.mjs --run wave54-final --watch tools/titan/fixtures/watchlist-check/wave55.watchlist-746.txt
+  rc=0  bytes=51775  sha256=3746799b0259a59058fe548a84cb80bb40f6319c67b5d8193aa57b03ad072ee3  stderr-bytes=0
+  cmp vs tools/titan/results/wave55-plan/watchlist-check.wave54-final.out.txt: IDENTICAL
+# build-hash.sh rows (DIFFERENTIAL vs frozen wave-55 copy, 3 scenarios) are test 9 of build-hash.test.mjs; watchlist DIFFERENTIAL is test 6 of watchlist-check.test.mjs: both green in all three environments this run.

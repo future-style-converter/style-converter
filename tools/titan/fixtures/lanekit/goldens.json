@@ -1,0 +1,26 @@
+{
+ "runs": ["wave54-final"],
+ "commits": [],
+ "records": [
+  {
+   "port": "ported/cbb-android.census.mjs.txt",
+   "argv": ["wave54-final", "--exp", "tools/titan/results/wave54-plan/expectations.json", "--unit", "CBB-android"],
+   "treeRoot": "the repository (fixtures/ walked by section C)",
+   "stdout": "tools/titan/results/wave55-plan/cbb-android.census.out.txt",
+   "frozen": "tools/titan/results/wave55-plan/cbb-android.census.mjs"
+  },
+  {
+   "port": "ported/positioned-parent-slot.census.mjs.txt",
+   "argv": ["wave54-final", "--json", "<tmp>/positioned-parent-slot.census.json"],
+   "stdout": "tools/titan/results/wave55-plan/positioned-parent-slot.census.out.txt",
+   "json": "tools/titan/results/wave55-plan/positioned-parent-slot.census.json",
+   "frozen": "tools/titan/results/wave55-plan/positioned-parent-slot.census.mjs"
+  },
+  {
+   "port": "ported/counter-suffix-rows.census.py.txt",
+   "argv": ["wave54-final"],
+   "stdout": "tools/titan/results/wave55-plan/counter-suffix-rows.census.txt",
+   "frozen": "tools/titan/results/wave55-plan/counter-suffix-rows.census.py"
+  }
+ ]
+}

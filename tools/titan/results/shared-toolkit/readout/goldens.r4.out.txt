@@ -1,0 +1,38 @@
+# readout lane — golden replays, 2026-12-20 20:54 +0100, TITAN_RUNS_ROOT/TITAN_TREE_ROOT = the campaign tree (round 4)
+## G-final: readout final --wave 55 --score/--geo given (mirror cwd)
+exit 0  stderr bytes 0
+IDENTICAL  tools/titan/results/wave55-gate/final/sections.status.txt
+IDENTICAL  tools/titan/results/wave55-gate/final/adjudicate-final.txt
+IDENTICAL  tools/titan/results/wave55-gate/final/probe-readout.txt
+IDENTICAL  tools/titan/results/wave55-gate/final/control-final-union.txt
+IDENTICAL  tools/titan/results/wave55-gate/final/control-final-union.json
+IDENTICAL  tools/titan/results/wave55-gate/final/sheets-gained/gained-index.txt
+IDENTICAL  tools/titan/results/wave55-gate/final/sheets-lost/lost-index.txt
+IDENTICAL  tools/titan/results/wave55-gate/final/sheets-movers/movers-index.txt
+IDENTICAL  tools/titan/results/wave55-gate/final/red-square-census.txt
+IDENTICAL  tools/titan/results/wave55-gate/final/prediction-cells.txt
+input unchanged  tools/titan/results/wave55-gate/score-final.json
+input unchanged  tools/titan/results/wave55-gate/geometry-final.json
+input unchanged  tools/titan/results/wave55-gate/score-final.movers0005.json
+stdout vs tools/titan/results/wave55-gate/final/final55-analysis.out.txt (diff):
+34c34
+< no wave55-probe run (a calibration run)
+---
+> rc=0
+## G-scoring: readout final --wave 55 --geo given, 746-line watchlist at the recorded path (mirror cwd)
+exit 0  stderr bytes 0
+IDENTICAL  tools/titan/results/wave55-gate/score-final.json
+IDENTICAL  tools/titan/results/wave55-gate/score-final.movers0.txt
+IDENTICAL  tools/titan/results/wave55-gate/score-final.movers0005.json
+IDENTICAL  tools/titan/results/wave55-gate/score-final.txt
+## G-open: readout open --wave 54 (mirror cwd)
+exit 0  stderr bytes 0
+IDENTICAL  tools/titan/results/wave55-gate/sections-open.status.txt
+IDENTICAL  tools/titan/results/wave55-gate/score-open.txt
+IDENTICAL  tools/titan/results/wave55-gate/score-open.json
+IDENTICAL  tools/titan/results/wave55-gate/score-open.movers0.txt
+IDENTICAL  tools/titan/results/wave55-gate/score-open.movers0.json
+IDENTICAL  tools/titan/results/wave55-gate/watchlist-check.wave55-open.txt
+DIFFERENT  tools/titan/results/wave55-gate/control-open.txt (expected for control-open.*: PROJECTION(v1-keys), checked in readout.test.mjs)
+DIFFERENT  tools/titan/results/wave55-gate/control-open.json (expected for control-open.*: PROJECTION(v1-keys), checked in readout.test.mjs)
+OPENING READ-OUT worst step exit 0

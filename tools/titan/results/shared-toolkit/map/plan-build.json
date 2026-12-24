@@ -1,0 +1,365 @@
+{
+ "key": "plan-build",
+ "family": "plan-build (closing-gate plan generator: plan-build.py + plan-prose.py + probe-decisions/*.json + regen/expectations-diff helpers + snapshot-cells.mjs input producer)",
+ "purposePlain": "plan-build.py turns a wave's lane plan (which cells each lane may change, its predictions, its revert units and geometry probes, and its must-not-move cells) into the two files the closing gate reads: expectations.json, read by adjudicate.mjs, control-check.mjs, geometry-gate.py, probe-readout.mjs, land-units.sh and the final-analysis generator, and watchlist.txt, read by score-gate.mjs --watch. It checks the plan against the run of record before writing anything. Each lane may only touch its own carriers; every \"from\" score must match the frozen cells snapshot; every carrier must have a capture; revert units must cover the carriers exactly; must-not-move lines must name real scored cells. After a probe it applies the recorded decisions (reverts, restates, contingencies, looks, holds) and regenerates both files. plan-prose.py (wave 55 only) then re-renders, or with --check verifies, every generated number inside PLAN.md.",
+ "versions": [
+  {
+   "path": "tools/titan/results/wave53-plan/plan-build.py",
+   "lines": 571,
+   "tracked": true,
+   "changeFromPrevious": "First version; there was no wave-52 generator, and wave 52's hand-typed watchlist had 11 dead lines. Lane dicts L1-L5 sit at lines 46-374. The generic code is only about 28 lines (377-404: disjointness, revert-unit coverage, probe-section union, must-not-move consistency). The expectations dict is written inline at lines 405-524, including probeDecisions typed by hand (492-516). The watchlist is written at 527-561. No CLI: it always writes beside itself (HERE, lines 525 and 561) and never reads the run dir."
+  },
+  {
+   "path": "tools/titan/results/wave54-plan/plan-build.py",
+   "lines": 1267,
+   "tracked": true,
+   "changeFromPrevious": "Diff with wave 53: 1656 changed lines; every lane is new (L1-L7, lines 112-706). New generic machinery: --out / --reverted / --restate options (lines 24-35); RUN constant plus the cells-<RUN>.json snapshot; stem / test_of / cells_of / cell helpers that refuse unscored cells (46-69); pred() checks each 'from' against the snapshot and adds units / direction / requires (78-101); note() and caps(); mnm() must-not-move filtering with printed exclusions (727-735); carrier PNG / IR existence checks in runs/<RUN> (768-775); ORDER (the gate-driver DEFAULT_SECTIONS) asserted equal to listdir(RUNDIR) (792-796); every carrier section must be probed; probe_decisions() withdraws, demotes and restates (846-907) from the REVERTED/RESTATE tables, which are still edited in the script itself (821-836); PROBE_READOUT command strings (909-925)."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/plan-build.py",
+   "lines": 1930,
+   "tracked": true,
+   "changeFromPrevious": "Diff with wave 54: 888 lines removed, 1551 added; again all lane data is new (L1-L7, lines 237-1108). Generic additions: decisions moved out to committed append-only files probe-decisions/{reverted,restate,contingency,holds,looks}.json, read by default (lines 80-91, 1112-1125, 1260-1284), with an append-only check against the installed expectations.json (1270-1284); generatedWith (argv plus sha256 of every input, lines 85-90 and 1815); the complement rule (1173-1186) with a partition assertion; a may-move class (L6-specific, 1146-1150); a ring-fence (1152-1156); contingency units; looks; A/B arms (1387-1420); a stage-1 probe; the pinned interpreter PY; a `bash -n` check of beforeEveryDeviceRun (1816-1821); and a watchlist assertion that each line matches exactly one test (1859-1871). Size: lane data, census glue and per-wave prose are about 75% of the 224 KB."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/plan-prose.py",
+   "lines": 526,
+   "tracked": true,
+   "changeFromPrevious": "Wave 55 only. Renders the <!-- gen:NAME --> blocks of PLAN.md from expectations.json, plan-build.out.txt, cells-wave54-final.json and landing-manifest.json. --fill writes PLAN.md (line 416). --check is read-only and runs checks 1-7: blocks equal a fresh render; §9 rows exist for planDecisions; hand-typed 'wave54-final <cell>' citations are correct; landing order respects revertOrder plus the wave-55 rules C10, NB-ios before U3-ios, and C7 (lines ~483-493); lane headings exist; manifest units match; no hand-typed regenerable count (STRAY regexes at line 499)."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/plan-prose.selfcheck.sh",
+   "lines": 88,
+   "tracked": true,
+   "changeFromPrevious": "Wave 55 only. A mutation proof that plan-prose --check can fail: 17 mutations M1-M17 run on scratch copies. M11 runs `plan-build.py --go-small --out <scratch>`. The record is plan-prose.out.txt."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/probe-decisions/{reverted,restate,contingency,holds,looks}.json",
+   "tracked": true,
+   "changeFromPrevious": "New in wave 55. They replace wave 54's in-script REVERTED/RESTATE tables. The state at HEAD: reverted 5 rows (L1 NB-ios, L4 U2-ios/U2-android/U1-*); restate {}; contingency []; holds {goSmall: held false}; looks 3 rows (L6 may-move stems)."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/regen.expectations-diff.py",
+   "lines": 98,
+   "tracked": true,
+   "changeFromPrevious": "A one-off structural JSON diff of expectations.json before and after a regeneration, checked against a hand-written INTENDED path allowlist. Siblings fix-r4.expectations-diff.py and fix-r6.expectations-diff.py are the same walk with different allowlists. fix-r6's copy also produced stage2-regen.expectations-diff.txt."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/regen.manifest-diff.py",
+   "lines": 31,
+   "tracked": true,
+   "changeFromPrevious": "A one-off structural diff of landing-manifest.json; it expects exactly /deliveryContract/cutOn to differ."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/regen.l5-proof.py, regen.replay-regraft.py, regen.selfcheck-rg.py",
+   "lines": 308,
+   "tracked": true,
+   "changeFromPrevious": "One-off L5 proofs and edits for the pre-landing regeneration (PIL / numpy, pinned sha256s, git show HEAD). Not part of the generator: they belong to the probe and self-check families. regen.replay-regraft.py rewrites replay PNGs in place unless --check is given; regen.selfcheck-rg.py appends to probes-selfcheck.txt."
+  },
+  {
+   "path": "tools/titan/results/wave54-plan/snapshot-cells.mjs and wave55-plan/snapshot-cells.mjs",
+   "lines": 33,
+   "tracked": true,
+   "changeFromPrevious": "Input producer for plan-build. The two copies differ only in the header and the default run (wave53-final vs wave54-final). Each writes cells-<run>.json into its OWN directory (HERE), which is why it was forked."
+  }
+ ],
+ "canonicalSource": "Start the engine from wave55-plan/plan-build.py. It is the only version with committed decision inputs, generatedWith hashing, the append-only check, the complement/partition assertion, looks, contingency and the A/B arm machinery. It is also verified to reproduce its committed outputs byte for byte at 7 history points (see goldenRecords). Do not port its lane blocks (lines 237-1108), the ARMS list (1396-1418), TALLY (1633-1654) or planDecisions (1736-1811) as engine code; they are wave-55 data. wave53 and wave54 should stay frozen legacy: their output schemas differ (wave 53 has no units/direction/requires/readAgainst; wave 54 has no complement, generatedWith or may-move), so one engine cannot emit their bytes without version switches. Their goldens are better proved by running the frozen copies (which reproduce today) than by the new engine.",
+ "cli": "wave55 (canonical): `/opt/homebrew/bin/python3.12 -B tools/titan/results/wave55-plan/plan-build.py [--out DIR] [--reverted FILE] [--restate FILE] [--contingency FILE] [--looks FILE] [--go-small]`.\n- Unknown arguments fail with AssertionError (exit 1).\n- --out: the directory is created; it is excluded from generatedWith.argv because it never changes content.\n- The decision files default to probe-decisions/*.json beside the script. holds.json is always read from there; it has no override flag. --go-small is the same as holds.json goSmall.held.\n- Reads: cells-wave54-final.json plus the census files beside the script (via load()); tools/titan/runs/wave54-final/sections/** (os.listdir, os.path.exists, and one per-test-ir JSON at line 944); HERE/expectations.json for the append-only check; three lane census .out.txt files under wave55-hyphen-ios-linebox/ and wave55-android-paint-order/.\n- Writes: OUT/expectations.json and OUT/watchlist.txt. The report goes to stdout; the orchestrator redirects it into plan-build.out.txt by hand.\n- Runs `bash -n` on a string (a syntax check only, nothing executes).\n- Exit codes: 0 OK; 1 on any assertion (a plan error) or a Python exception. There are no other codes.\n- No env vars.\n- Prerequisite step: `node tools/titan/results/wave55-plan/snapshot-cells.mjs wave54-final` writes cells-wave54-final.json beside itself.\n\nPost-check: `RUN=wave54-final WATCH=tools/titan/results/wave55-plan/watchlist.txt node tools/titan/results/wave52-plan/watchlist-check.mjs` must print 'unmatched 0'.\n\nplan-prose: `/opt/homebrew/bin/python3.12 -B tools/titan/results/wave55-plan/plan-prose.py --fill|--check [PLAN.md] [--exp F] [--cells F] [--report F] [--landing F] [--render NAME]`. Exit 0 HOLDS, 1 violations, 2 usage. --fill rewrites PLAN.md in place; --check and --render write nothing.\n\nwave54: `python3 tools/titan/results/wave54-plan/plan-build.py [--out DIR] [--reverted F] [--restate F]`. The --out dir must already exist (no makedirs). It needs tools/titan/runs/wave53-final.\n\nwave53: `python3 tools/titan/results/wave53-plan/plan-build.py`. No arguments; it always overwrites expectations.json and watchlist.txt beside itself.",
+ "inputs": [
+  {
+   "what": "per-lane census JSON / text written by each family's census script",
+   "pathPattern": "tools/titan/results/wave<NN>-plan/<family>.census.json | *.census.out.txt | *.census.txt | *.crossings-scan.out.txt | *.maymove-medium.out.txt",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "lane-dir census records (wave 55 only)",
+   "pathPattern": "tools/titan/results/wave55-hyphen-ios-linebox/census.out.txt, wave55-android-paint-order/{fix-r1,reverify-r1}/census.out.txt",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "frozen scored-cell snapshot of the run of record (written by snapshot-cells.mjs from score-gate.mjs loadRun)",
+   "pathPattern": "tools/titan/results/wave<NN>-plan/cells-<prev>-final.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "run-of-record directory: section list, capture PNG existence, per-test-ir existence, one IR read (wave 55 line 944)",
+   "pathPattern": "tools/titan/runs/<prev>-final/sections/<sec>/{screenshots,ios-screenshots,android-screenshots,per-test-ir}/",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "committed append-only probe decisions (wave 55)",
+   "pathPattern": "tools/titan/results/wave55-plan/probe-decisions/{reverted,restate,contingency,holds,looks}.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "previously installed expectations.json, read for the append-only check",
+   "pathPattern": "tools/titan/results/wave55-plan/expectations.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "hand-written lane data inside the script: carriers, predictions with from/to/confidence/floor, revert units and their commit text, geometry probes and keys, stage1Decision prose, arms, tally, planDecisions, revertRule prose, calibrations",
+   "pathPattern": "plan-build.py lines 237-1108, 1387-1420, 1422-1811 (wave 55)",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "plan-prose inputs: PLAN.md with gen blocks, plan-build.out.txt (the stdout report), landing-manifest.json (land-units.sh --emit-manifest), cells snapshot",
+   "pathPattern": "tools/titan/results/wave55-plan/{PLAN.md,plan-build.out.txt,landing-manifest.json,cells-wave54-final.json}",
+   "tracked": true,
+   "waveSpecific": true
+  }
+ ],
+ "outputs": [
+  "tools/titan/results/wave<NN>-plan/expectations.json (indent 1, ensure_ascii False). Read by wave<NN>-gate/adjudicate.mjs (EXP.lanes, mustNotMoveComplement, probeDecisions, scoreOfRecord, expected, degenerate*, stayDegenerateEvenIfPass), control-check.mjs (union carriers, may-move, ring-fence), wave55-plan/geometry-gate.py (EXP['lanes'], interpreter), probe-readout.mjs, land-units.sh, final55-analysis.gen.py, readers-calibration.sh, ab-arms55.sh and make-snapshot55.mjs. wave56-gate/control-check.mjs:72 already hard-codes tools/titan/results/wave56-plan/expectations.json, which does not exist yet.",
+  "tools/titan/results/wave<NN>-plan/watchlist.txt (score-gate.mjs --watch; wave52-plan/watchlist-check.mjs; wave56-gate/open56-readout.sh:22 reads wave55-plan/watchlist.txt)",
+  "stdout report, redirected by hand into plan-build.out.txt / stage1-regen.plan-build.out.txt (plan-prose renders it verbatim as gen:report)",
+  "plan-prose --fill: rewrites PLAN.md gen blocks in place",
+  "regen/fix-r*/stage*-regen.expectations-diff.txt (structural diff records, stdout of *.expectations-diff.py)"
+ ],
+ "hardcodedWaveSpecifics": [
+  {
+   "location": "wave55-plan/plan-build.py:93-94 (wave54 :37, wave53: implicit)",
+   "what": "RUN='wave54-final' (run of record) and BASE='wave55-open'",
+   "proposedParameter": "--run-of-record / --base, or plan.json {runOfRecord, base}"
+  },
+  {
+   "location": "wave55-plan/plan-build.py:78",
+   "what": "SHARED_ROOT absolute path of the trusting-bohr worktree, rendered verbatim into expectations.json beforeEveryDeviceRun (line 1554) and its note (1563)",
+   "proposedParameter": "plan.json sharedRoot. Golden runs must pass the historical value."
+  },
+  {
+   "location": "wave55-plan/plan-build.py:117-119",
+   "what": "PY='/opt/homebrew/bin/python3.12 -B'; P55/G55/P54/P53 path constants inside every rendered command string",
+   "proposedParameter": "plan.json {interpreter, planDir, gateDir, priorPlanDirs}"
+  },
+  {
+   "location": "wave55-plan/plan-build.py:1815 (generatedWith.script)",
+   "what": "the literal f'{P55}/plan-build.py' is recorded in the output, so a moved script changes the golden bytes",
+   "proposedParameter": "--record-script-as (default: the real path); the golden test passes the historical value"
+  },
+  {
+   "location": "wave55-plan/plan-build.py:1219-1223 (wave54 :792-796)",
+   "what": "ORDER = a copy of gate-driver.sh DEFAULT_SECTIONS (gate-driver.sh:70), asserted equal to listdir(RUNDIR)",
+   "proposedParameter": "parse DEFAULT_SECTIONS from tools/titan/gate-driver.sh, or --sections-file"
+  },
+  {
+   "location": "wave55-plan/plan-build.py:183 (all versions)",
+   "what": "PASS=0.95 floor; every gating floor must equal it (assert near line 1876)",
+   "proposedParameter": "plan.json passThreshold (keep 0.95 default)"
+  },
+  {
+   "location": "wave55-plan/plan-build.py:91, 1265-1268, 1403-1407",
+   "what": "L4_GO_SMALL / holds.json goSmall is tied to L4-ua-heading-margin U2-android, and the drop-L4-U2 arm narrows on it",
+   "proposedParameter": "a generic holds.json {lane, unit, held, run, why}[] consumed by the engine; arms declared in data"
+  },
+  {
+   "location": "wave55-plan/plan-build.py:105, 1146-1150, 1175-1184, 1227-1228, 1323",
+   "what": "may-move logic hard-wired to L6 (L6['mayMove'], sharedStems, MAY_MOVE_PICTURES, looks rows forced units=('U2',), the css-color exclusion from L6 probeSections, withdrawal when L6 U1/U2 is reverted)",
+   "proposedParameter": "lane attribute mayMove {platform: stems, pictures, withdrawnBy: [units], probeExclude: [sections]} that any lane may carry; looks rows name their unit"
+  },
+  {
+   "location": "wave55-plan/plan-build.py:1153",
+   "what": "RING = BBLUR (filter-effects/backdrop-filter-basic-blur)",
+   "proposedParameter": "plan.json ringFenced: [tests]"
+  },
+  {
+   "location": "wave55-plan/plan-build.py:1396-1420",
+   "what": "ARMS list (drop-NB-ios, drop-L4-U2, drop-L6-U2) and allowed against values ('wave55-final','wave55-pre')",
+   "proposedParameter": "per-wave arms data; allowed against = {finalRun, stage1Run}"
+  },
+  {
+   "location": "wave55-plan/plan-build.py:1346-1385",
+   "what": "HASH_READ / PROBE_READOUT strings embed wave55-gate/<stage>/<run> paths, wave52-gate/ab-diff.mjs and wave55-plan/probe-readout.mjs",
+   "proposedParameter": "templated from plan.json tool paths (and from the promoted shared tool paths once they exist)"
+  },
+  {
+   "location": "wave55-plan/plan-build.py:1852-1857",
+   "what": "the watchlist's 'Queued by the briefs, not staffed' block lists specific cells",
+   "proposedParameter": "per-wave data watchExtra: [{title, lines}]"
+  },
+  {
+   "location": "wave55-plan/plan-build.py:1422-1622, 1633-1811",
+   "what": "expectations prose: revertRule text, controlCalibrations, adjudicateCalibrations, openingGate, readerChanges, pictureCorrectTally, planDecisions C1-D41",
+   "proposedParameter": "per-wave data module or JSON/YAML (prose), merged by the engine"
+  },
+  {
+   "location": "wave53-plan/plan-build.py:525,561; wave54-plan/plan-build.py OUT default HERE",
+   "what": "outputs written beside the script; wave54 --out requires an existing dir",
+   "proposedParameter": "--plan-dir and --out (makedirs) in the shared tool"
+  },
+  {
+   "location": "wave55-plan/plan-prose.py:53-55, CITE regex ~line 444, landing rules ~483-493, STRAY line 499",
+   "what": "cells-wave54-final.json default; 'wave54-final' citation regex; wave-55 landing-order constraints (C10 L4→L3→L5, NB-ios before U3-ios, C7 D after U2o); STRAY phrase list; §9/§10 section numbering; lane heading format",
+   "proposedParameter": "--run-of-record for the citation regex and cells; landingConstraints moved into the lanes data or expectations.json; STRAY as config"
+  },
+  {
+   "location": "wave5{4,5}-plan/snapshot-cells.mjs:18,32",
+   "what": "default run id and output into its own directory",
+   "proposedParameter": "tools/titan/snapshot-cells.mjs <run> --out <path>"
+  },
+  {
+   "location": "regen.expectations-diff.py:11-40, fix-r4/fix-r6.expectations-diff.py",
+   "what": "INTENDED path allowlists and labels typed into the script",
+   "proposedParameter": "generic json-diff tool with --intended intended.json --label"
+  }
+ ],
+ "genericCore": "The generic engine in wave 55 is about 45 KB of 224 KB: helpers at lines 61-236, the engine at 1111-1386, and dump/watchlist/report at 1812-1930. Everything else is wave data or prose, or census glue that is code but wave-specific (for example section_lines and _l6_growth parsing census .out.txt files, with count asserts). In wave 54 the generic part is about 26 KB of 135 KB; in wave 53 about 2 KB of 57 KB. The generic core:\n(1) Cell algebra: stem, test_of, section_of, scored, cell, cells_of and caps over a cells-<run>.json snapshot plus a CAPS index of the run dir.\n(2) Row constructors: pred() checks 'from' against the snapshot and handles units, requires, direction and floor rules; note(); probe() with keyCells/gating/report/requires.\n(3) Validators: per-platform capture and wire disjointness across lanes; revert units covering carriers exactly and revertOrder naming known units; every prediction on its own lane's carrier and unit; every carrier capture/IR present in the run of record; ORDER equal to the run sections; every carrier and geometry key in a probed section; native units covered at stage 1; must-not-move filtered through mnm() with printed exclusions; the complement partition (named + complement + carriers + ring + looked == all scored cells); every scored carrier predicted; every HIGH/MED-HIGH→P row gating; gating floors equal to PASS; probe cmds using the pinned interpreter; `bash -n` on the device guard.\n(4) Decision application: contingency landing with revertOrder prepend; REVERTED withdraws carriers, predictions and geometry keys and demotes 'requires' rows; RESTATE; looks become non-gating rows and leave the complement; append-only check against the installed file; arms withdrawn with reverted units; the tally withdrawn by key.\n(5) Emitters: expectations.json with generatedWith (argv + sha256 inputs), and watchlist.txt via block() dedup with the exactly-one-test match rule.\n(6) Report to stdout.\nplan-prose's block/fill/check mechanism and the structural JSON walk in *-diff.py are also generic; their renderers and allowlists are wave-specific.",
+ "goldenRecords": [
+  {
+   "recordPath": "tools/titan/results/wave55-plan/expectations.json + watchlist.txt (HEAD a589df68 = dev 919db670)",
+   "producedByCommand": "/opt/homebrew/bin/python3.12 -B tools/titan/results/wave55-plan/plan-build.py (argv [] per generatedWith)",
+   "inputsNeeded": "the 20 generatedWith inputs (all tracked; sha256 verified equal) + tools/titan/runs/wave54-final + installed expectations.json (append-only check)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes. I ran it read-only from the campaign tree with --out into the scratchpad; both files are byte-identical to the committed ones (stdout: reverted 5, 749 watch lines)."
+  },
+  {
+   "recordPath": "wave55-plan/{expectations.json,watchlist.txt,plan-build.out.txt} at 611c9f93, 4e789976, 55dd4cd9 (remote ref neworigin/campaign/wave55)",
+   "producedByCommand": "plan-build.py (no args) at that commit; stdout → plan-build.out.txt",
+   "inputsNeeded": "git archive of wave55-plan and the lane dirs at the commit. For 55dd4cd9 the lane census .out.txt files are not in that commit; take them from fb94a502 (their sha256 matches generatedWith). Plus runs/wave54-final.",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes, all three outputs (expectations, watchlist, stdout) are byte-identical at each of the 3 commits (scratch mirror, runs symlinked)."
+  },
+  {
+   "recordPath": "wave55-plan/{expectations.json,watchlist.txt,stage1-regen.plan-build.out.txt} at 00201165, 821eb727; expectations+watchlist at 334e2fde",
+   "producedByCommand": "plan-build.py at that commit (decisions read from probe-decisions/*.json)",
+   "inputsNeeded": "git archive at the commit + runs/wave54-final",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes. expectations and watchlist are byte-identical at all 3 commits; stdout equals stage1-regen.plan-build.out.txt at 00201165 and 821eb727. At 334e2fde the stdout differs from stage1-regen.plan-build.out.txt, as expected: the stage-2 stdout was never recorded."
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-plan/expectations.json + watchlist.txt (HEAD) and at db6e8aa0, 31b76944, 029139fd, 25cbd1c2, 075059e8, fd05b661, 767cdf21; plan-build.out.txt at the first six",
+   "producedByCommand": "python3 tools/titan/results/wave54-plan/plan-build.py [--out DIR]",
+   "inputsNeeded": "tracked wave54-plan files + tools/titan/runs/wave53-final (NOT local; pruned)",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "yes, but only with os.path.exists and os.listdir stubbed for runs/ (wrapper scratchpad/map/stubrun.py). expectations and watchlist are byte-identical at HEAD and all 7 commits; stdout equals plan-build.out.txt at 6 of them. At HEAD/767cdf21 it differs at one line, because the .out.txt predates the REVERTED edit. The carrier-capture existence asserts were not exercised, since the run dir is absent."
+  },
+  {
+   "recordPath": "tools/titan/results/wave53-plan/expectations.json + watchlist.txt (HEAD) and at 1f5112cc, 4e9b69df, 568fd5be, 63326995",
+   "producedByCommand": "python3 tools/titan/results/wave53-plan/plan-build.py (writes beside itself, so run in a copy)",
+   "inputsNeeded": "6 tracked *.census.json beside it; no run dir",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes, byte-identical at HEAD and all 4 commits (run in scratch copies). NO at 4adc107b: that commit's expectations.json has hhProbe.measured and wireRenumbering, which its plan-build.py does not emit, so it was committed out of sync with the generator. Exclude it."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/cells-wave54-final.json",
+   "producedByCommand": "node tools/titan/results/wave55-plan/snapshot-cells.mjs wave54-final",
+   "inputsNeeded": "tools/titan/runs/wave54-final manifests + tools/titan/score-gate.mjs loadRun",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes. I re-implemented the script's 15-line body in scratch, importing the same loadRun and writing to the scratchpad; byte-identical."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/stage2-regen.expectations-diff.txt",
+   "producedByCommand": "python3 tools/titan/results/wave55-plan/fix-r6.expectations-diff.py <exp@821eb727> <exp@334e2fde> 'e65366b6 (stage 2)' <plan-build.py@334e2fde>",
+   "inputsNeeded": "two historical expectations.json (git) + the plan-build.py blob",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes, byte-identical (exit 1, because its allowlist is fix-r6's; the committed record says 'appends only: NO')."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/regen.expectations-diff.txt, fix-r4/fix-r6.expectations-diff.txt",
+   "producedByCommand": "regen.expectations-diff.py / fix-r{4,6}.expectations-diff.py <before> <after> <label> <plan-build.py>",
+   "inputsNeeded": "before expectations sha 8fbfc83a… (regen) etc.",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "not tried. INFERRED: the 'before' versions (e.g. 8fbfc83a) are none of the 6 committed wave-55 versions I hashed, so they were probably never committed."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/PLAN.md (gen blocks)",
+   "producedByCommand": "plan-prose.py --fill (check: --check)",
+   "inputsNeeded": "expectations.json, plan-build.out.txt, landing-manifest.json, cells-wave54-final.json",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes for --check: it ran read-only and printed HOLDS (36 blocks, 43 decision ids, 46 citations, 28 units). --fill was not run, because it writes into the tree."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/plan-prose.out.txt",
+   "producedByCommand": "SCRATCH=<dir> bash tools/titan/results/wave55-plan/plan-prose.selfcheck.sh",
+   "inputsNeeded": "the plan files above + plan-build.py --go-small",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "no. I re-ran it with SCRATCH in the scratchpad: 17 of 18 cases RED, and M11 fails because `plan-build.py --go-small` now exits 1. The later probe-decisions/reverted.json holds an L4 U2-android revert row, and plan-build refuses that together with --go-small. The record dates from 2026-10-12 and the self-check is stale at HEAD."
+  }
+ ],
+ "callersAndPointers": [
+  ".claude/skills/wave/SKILL.md:264 (plan-build.py is not the whole regeneration chain)",
+  ".claude/skills/wave/SKILL.md:297 (looks.json rows that plan-build.py turns into prediction rows)",
+  "docs/BACKLOG.md:362-379 (post-decision regeneration recipe: run plan-build.py, then plan-prose.py --fill / --check, probe-decisions/*.json)",
+  "docs/BACKLOG.md:4694 (cites wave54-plan/plan-build.py:832)",
+  "docs/BACKLOG.md:4750 (cites wave54-plan/plan-build.py:821-826 REVERTED)",
+  "docs/BACKLOG.md:4842 (25cbd1c2 hand-offs through plan-build.py)",
+  "tools/titan/results/wave56-gate/control-check.mjs:72 (hard-codes tools/titan/results/wave56-plan/expectations.json, which a wave-56 plan-build must produce)",
+  "tools/titan/results/wave56-gate/open56-readout.sh:22 (reads wave55-plan/watchlist.txt)",
+  "tools/titan/results/wave55-gate/{adjudicate.mjs, control-check.mjs, final55-analysis.gen.py, final55-analysis.sh, readers-calibration.sh, ab-arms55.sh, ab-arms55.against-proof.sh, make-snapshot55.mjs, toolkit-proofs.sh} (read wave55-plan/expectations.json)",
+  "tools/titan/results/wave55-plan/{geometry-gate.py, land-units.sh, land-units.selftest.sh, probe-readout.mjs, fix-r6.zones.py, build-workflow.js, plan-prose.py, plan-prose.selfcheck.sh, fix-r3.guard-proof.sh, fix-r3/fix-r4.teeth-before-after.sh, fix-r4/fix-r6.expectations-diff.py, instruments.renumber-rule.mjs, cbb-android.census.mjs, plan-skeptic-round-1.*.d/*} (read expectations.json beside them)",
+  "tools/titan/results/wave54-gate/adjudicate.mjs:43,168 (cites plan-build.py --out and degenerateRetirementCheck)",
+  "tools/titan/results/wave54-gate/{control-check.mjs, final54-analysis.sh, make-snapshot54.mjs}, wave54-plan/probe-readout.mjs (read wave54-plan/expectations.json)",
+  "tools/titan/results/wave53-gate/{adjudicate.mjs, control-check.mjs} (read wave53-plan/expectations.json)",
+  "tools/titan/results/wave54-S1/fix/{mutate-planbuild.py, hooks-check.py} (run wave54-plan/plan-build.py in a mini export; hooks-check.py also uses git show HEAD:tools/titan/results/wave54-plan/plan-build.py)",
+  "tools/titan/results/wave53-soft-hyphen/reverify-geometry.sh:12,42-47 and hunk-for-orchestrator-2.patch (patch and regenerate wave53-plan/plan-build.py)",
+  "tools/titan/results/wave54-oof-layout/{hunk-for-orchestrator-1,2.patch, plan-hunk/*, fix/plan-dry-run.sh, reverify/plan-hunks-dry.sh} (patch wave54-plan/plan-build.py)",
+  "tools/titan/results/wave5{3,4,5}-plan/PLAN.md (13 / 41 / many references), wave55-plan/generator.done.md, regen.done.md, fix-r*.done.md",
+  "tools/titan/bidi-bake.test.mjs:895 (comment cites the expectations.json carrierRule key; no test executes plan-build)",
+  "No .github workflow or tools/titan/*.test.mjs runs plan-build or plan-prose (git grep found nothing)."
+ ],
+ "existingProofsAndTests": [
+  "No unit tests. No *.test.mjs or pytest covers plan-build.py or plan-prose.py.",
+  "wave55-plan/plan-prose.selfcheck.sh → plan-prose.out.txt: 17 mutations + M11 regeneration. M11 is stale at HEAD (fails now; see goldenRecords).",
+  "wave55-plan/fix-r2.generator-dryruns.out.txt: dry runs of contingency / GO-SMALL / bad-row refusals via --out / --reverted / --contingency.",
+  "wave55-plan/plan-skeptic-round-1.generator-truth.d/ (gt-checks.py, keys-check.py, l*-census.py) and round-2 generator-truth: independent re-derivation of carrier sets and keys.",
+  "wave55-plan/regen.l5-proof.py → regen.l5-proof.out.txt; regen.manifest-diff.py; regen.expectations-diff.py and fix-r4/fix-r6.expectations-diff.py: structural before/after diffs with an intended-path allowlist.",
+  "wave54-S1/fix/mutate-planbuild.py → mutations.plan-build.out.txt; wave54-S1/fix/hooks-check.py (HEAD vs fixed generator on recorded --reverted hooks); wave54-S1/fix/plan-build.regen.out.txt and verify.md §(c) (determinism: two --out runs byte-identical, stdout == plan-build.out.txt).",
+  "wave53-soft-hyphen/reverify-geometry.sh → reverify-geometry.txt §4 (unpatched regen byte-identical to HEAD; patched regen equals the patched expectations).",
+  "The generator's own internal asserts (about 60 in wave 55) are its real self-test, run on every invocation.",
+  "This mapping session (scratch only): 3 HEAD versions and 15 historical commit points reproduced byte-identically; cells-wave54-final.json reproduced; plan-prose --check HOLDS. Wrapper and outputs are under /private/tmp/claude-501/s/101664060237/scratchpad/map/plan-build/."
+ ],
+ "proposedSharedForm": {
+  "path": "tools/titan/plan/ — plan_engine.py (library), plan-build.py (CLI), plan-prose.py (CLI), json-intended-diff.py (CLI), plus a promoted tools/titan/snapshot-cells.mjs",
+  "cli": "python3.12 -B tools/titan/plan/plan-build.py --plan-dir tools/titan/results/wave<NN>-plan [--out DIR] [--check] [--decisions DIR] [--reverted F --restate F --contingency F --looks F --holds F] [--record-script-as PATH] [--report FILE]\n- Reads <plan-dir>/plan.json: {wave, runOfRecord, base, stage1Run, probeRun, finalRun, sharedRoot, interpreter, gateDir, passThreshold, ringFenced, sections:'gate-driver'}.\n- Reads <plan-dir>/plan_lanes.py: the lane data module, built with the engine's pred/note/probe/caps/cells_of API. It exports LANES, ARMS, TALLY, PLAN_DECISIONS, EXPECTATIONS_TEXT, WATCH_EXTRA and optional derive hooks.\n- --check regenerates into a temp dir and cmp's against the installed expectations.json / watchlist.txt / plan-build.out.txt (exit 0 identical, 1 differs, 2 usage). This makes the report a real file instead of a hand redirect.\n- Exit 1 on a plan assertion, 2 on usage or missing inputs.\n\nsnapshot: node tools/titan/snapshot-cells.mjs <run> --out <plan-dir>/cells-<run>.json\n\nprose: python3.12 -B tools/titan/plan/plan-prose.py --plan-dir … --fill|--check. The run-of-record citation regex comes from plan.json; landing constraints come from the lane data (expectations.json landingConstraints), not code.\n\ndiff: tools/titan/plan/json-intended-diff.py <before> <after> --intended <file.json> --label <text>",
+  "librarySplit": "plan_engine.py: cell algebra, row constructors, validators, decision application (contingency / reverted / restate / looks / holds, generic over lanes), complement and may-move as generic lane attributes, emitters (expectations + watchlist + report), generatedWith, the bash -n guard. Per wave: plan.json (scalars and paths) plus plan_lanes.py (the lane blocks, census glue, prose and arms), which stays Python because the census glue is code with count asserts. probe-decisions/*.json stay per wave and append-only. Wave 53 and wave 54 stay as frozen legacy scripts; do not port them.",
+  "perWaveDataFile": "tools/titan/results/wave<NN>-plan/plan.json + plan_lanes.py + probe-decisions/{reverted,restate,contingency,holds,looks}.json + cells-<runOfRecord>.json",
+  "testsToWrite": [
+   "Golden for wave 55: port wave55 lines 237-1108 / 1387-1420 / 1422-1811 into wave55-plan/plan_lanes.py plus plan.json (sharedRoot = the trusting-bohr path, --record-script-as tools/titan/results/wave55-plan/plan-build.py). The shared engine must emit expectations.json and watchlist.txt byte-identical to HEAD, and stdout identical to the reproduced report. Also replay the decision history: with probe-decisions trimmed to the 611c9f93 / 00201165 / 821eb727 / 334e2fde states, match those commits' outputs.",
+   "Legacy goldens: a test that runs the frozen wave53 and wave54 plan-build.py copies in a temp mirror (wave54 with the runs/ existence stub, or a fixture run dir) and cmp's against committed outputs at HEAD and the commits listed in goldenRecords. Exclude w53 4adc107b.",
+   "Fixture-run unit tests on a tiny synthetic cells snapshot plus a fake run dir (2 sections, 3 platforms): disjointness refusal; revert-unit coverage refusal; a 'from' mismatch refusal; an unscored must-not-move refusal; the watch line exactly-one-test rule; the complement partition; probe-section coverage.",
+   "Decision tests: a reverted unit withdraws carriers, predictions and geometry keys and demotes requires-rows; RESTATE re-gates only with a floor and why; contingency prepends to revertOrder; a looks row on a non-may-move stem is refused; append-only refuses a dropped row; holds plus a conflicting revert row is refused.",
+   "Mutation proofs (the 'a check must be proven able to fail' rule): each validator has a mutation that turns it red, mirroring wave54-S1/fix/mutate-planbuild.py and plan-prose.selfcheck.sh.",
+   "plan-prose: port the selfcheck M1-M17 to the shared CLI; rewrite M11 to use a decision-file mutation instead of --go-small.",
+   "snapshot-cells: output byte-identical to wave55-plan/cells-wave54-final.json from runs/wave54-final (verified possible here)."
+  ]
+ },
+ "risks": [
+  "Most of every version is wave data, not engine (wave 55: about 75% of bytes). 'Promoting plan-build' therefore really means designing a lane-data format and porting wave 55's 870 lines of lane blocks, which include census-parsing code with count asserts (e.g. section_lines, _l6_growth, line 944 reading a per-test IR). A pure JSON data file would not capture this; plan_lanes.py has to stay code.",
+  "The engine semantics changed every wave (from-verification in 54; complement, may-move, looks, contingency, append-only and generatedWith in 55). One engine cannot reproduce wave 53/54 bytes without version switches; keep those as frozen legacy.",
+  "Byte-identity traps baked into the outputs: generatedWith.script records the literal script path (line 1815); generatedWith.inputs uses paths relative to ROOT, which is derived as HERE/../../../.. (line 75); SHARED_ROOT (line 78) is an absolute worktree path inside beforeEveryDeviceRun. Moving the script or the tree changes the golden bytes unless these are parameters.",
+  "plan-prose's gen:report block renders plan-build.out.txt verbatim, but that file is a hand-redirected stdout. At HEAD it is the PLANNING-stage report (reverted 0, gating 44) while expectations.json is post-stage-2 (reverted 5, gating 27), and --check still HOLDS. The prose check cannot see a stale report. The shared tool should write the report itself and --check it.",
+  "plan-prose.selfcheck.sh is stale at HEAD: M11 (`plan-build.py --go-small`) is now refused by plan-build's own GO-SMALL assert because reverted.json holds an L4 U2-android row. Re-running the self-check reports '1 mutation NOT caught'.",
+  "wave54's golden needs tools/titan/runs/wave53-final, which is not local (pruned). I verified it only with os.path.exists/os.listdir stubbed, so the carrier-capture existence asserts were not exercised.",
+  "wave53 commit 4adc107b has an expectations.json that its plan-build.py does not produce (hhProbe.measured, wireRenumbering added out of band). Exclude it from goldens and treat it as evidence that the file was once hand-edited.",
+  "Historical goldens rely on remote refs (neworigin/campaign/wave55, neworigin/pr/154, and the campaign commits for 53/54). If those refs are pruned (memory: the 2026-11-17 branch cleanup), the history points vanish. Snapshot the needed blobs into test fixtures, or pin the commits.",
+  "Many consumers (adjudicate/control-check/geometry-gate/probe-readout/land-units/final-analysis, each forked per wave) depend on the exact expectations.json schema and on the path tools/titan/results/wave<NN>-plan/expectations.json. wave56-gate/control-check.mjs:72 already expects wave56-plan/expectations.json. The shared plan-build must keep emitting into the per-wave plan dir, at least until the reader family is promoted too.",
+  "Interpreter pinning: wave 55 asserts every probe cmd starts with /opt/homebrew/bin/python3.12 -B and records it in expectations.json. I ran wave 53/54 under python3.12 and they still matched, but a shared tool must keep the interpreter as data (INFERRED: other Pythons would produce the same bytes, since only json, os and re are used).",
+  "Running wave53 in place overwrites its committed outputs (no --out). Any proof must run in a copy, as I did.",
+  "regen.replay-regraft.py rewrites PNGs in the tree and regen.selfcheck-rg.py appends to probes-selfcheck.txt. They are one-off mutators and must not be promoted as part of this family."
+ ],
+ "effort": "L. The engine extraction is about 1.5k lines of well-asserted Python, but the work is dominated by designing the lane-data API, porting wave 55's ~870 lines of lane and census glue plus about 200 lines of prose and arms, making the may-move / holds / ring logic generic, parameterizing the byte-identity traps, and building fixture-run tests plus legacy golden harnesses for three waves and 15+ history points.",
+ "dependencies": [
+  "tools/titan/score-gate.mjs (loadRun / resolveRunDir, used by snapshot-cells.mjs; its watchCells substring rule is mirrored by the watchlist matching)",
+  "tools/titan/gate-driver.sh DEFAULT_SECTIONS (line 70), copied as ORDER",
+  "tools/titan/results/wave52-plan/watchlist-check.mjs (post-check: 'unmatched 0')",
+  "land-units.sh --emit-manifest → landing-manifest.json (plan-prose input)",
+  "per-family census scripts in wave<NN>-plan (*.census.mjs/py) that produce the census inputs",
+  "tools/titan/runs/<runOfRecord>/ (gitignored run dir)",
+  "/opt/homebrew/bin/python3.12 (wave 55 pinned interpreter), bash (bash -n), node",
+  "Downstream readers that consume expectations.json: wave<NN>-gate/adjudicate.mjs, control-check.mjs, wave<NN>-plan/geometry-gate.py, probe-readout.mjs, final<NN>-analysis.gen.py"
+ ],
+ "openQuestions": [
+  "Should the shared engine own the expectations.json schema (versioned, e.g. schemaVersion) so the reader family (adjudicate/control-check/geometry-gate/probe-readout) can be promoted against one contract? Or should the schema stay wave-defined?",
+  "Is it acceptable for the wave-55 golden to require --record-script-as and the historical sharedRoot? The alternative is to mask generatedWith.script and beforeEveryDeviceRun* in the comparison.",
+  "Should the may-move class, holds (GO-SMALL), contingency and looks become first-class generic lane features, or stay per-wave hooks in plan_lanes.py? Wave 56 has no plan yet, so nothing shows which of these it needs.",
+  "Who owns the stdout report: make plan-build.out.txt a generated artifact checked by --check (fixing the stale gen:report issue), or have plan-prose stop rendering it?",
+  "Should wave-55's committed (stale) plan-prose.out.txt / selfcheck be refreshed before promotion, or recorded as a known-stale proof?",
+  "INFERRED, not verified: the regen.expectations-diff.txt / fix-r4 / fix-r6 'before' expectations (e.g. 8fbfc83a…) were never committed. I only hashed the 6 commits on neworigin/campaign/wave55 that touch the file; other refs were not searched."
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "about": "The synthetic run of record of the forward-use plan (plan.test.mjs builds it under os.tmpdir() as runs/synth-final: a manifest per section in score-gate's shape, tests.list, and an EMPTY composed PNG per test and platform). [ssim, wptPass] per platform; null = captured but not scored (sec-a/u1.html android exercises the unscored-cell checks).",
+ "sections": {
+  "sec-a": {"a1": {"web": [0.99, true], "ios": [0.93, false], "android": [0.97, true]},
+            "a2": {"web": [0.98, true], "ios": [0.96, true], "android": [0.96, true]},
+            "a3": {"web": [1, true], "ios": [0.97, true], "android": [0.9, false]},
+            "u1": {"web": [0.99, true], "ios": [0.99, true], "android": null}},
+  "sec-b": {"b1": {"web": [0.99, true], "ios": [0.98, true], "android": [0.92, false]},
+            "b2": {"web": [0.99, true], "ios": [0.99, true], "android": [0.99, true]},
+            "ring": {"web": [0.99, true], "ios": [0.99, true], "android": [0.99, true]}}
+ }
+}

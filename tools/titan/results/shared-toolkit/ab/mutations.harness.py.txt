@@ -1,0 +1,59 @@
+import hashlib, os, shutil, subprocess, sys, tempfile
+W = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit'
+T = W + '/tools/titan/'
+def sha(p): return hashlib.sha256(open(p,'rb').read()).hexdigest()
+M = [
+ # (test file, name pattern, target, old, new, description)
+ ('ab-diff.test.mjs','^rules:','ab-diff.mjs',"rows.sort((p, q) => isFlip(p) - isFlip(q) || ","rows.sort((p, q) => ","sort without flips-first"),
+ ('ab-diff.test.mjs','^report:','ab-diff.mjs',"  const lines = result.absent.map(sec => `section ${sec}: absent from ${includeId} — not compared`);\n  lines.push(`A/B","  const lines = [];\n  lines.push(`A/B","absent-section lines dropped"),
+ ('ab-diff.test.mjs','^parseArgs:','ab-diff.mjs',"    if (a === '--wave' || a === '--exp') throw","    if (false) throw","--wave/--exp refusal removed"),
+ ('ab-diff.test.mjs','^CLI through','ab-diff.mjs',"if (isMain(import.meta.url)) {","if (process.argv[1] === new URL(import.meta.url).pathname) {","bare argv[1] main guard"),
+ ('ab-diff.test.mjs','^committed record:','ab-diff.mjs',"err(`no run dir for ${id}\\n`)","err(`no run dir for \"${id}\"\\n`)","refusal wording changed"),
+ ('ab-diff.test.mjs','^DIFFERENTIAL \\(CI\\)','ab-diff.mjs',"else if (Math.abs(delta) >= threshold)","else if (Math.abs(delta) > threshold)","threshold >= becomes >"),
+ ('ab-diff.test.mjs','^DIFFERENTIAL \\(local runs\\): open-to-final','ab-diff.mjs',"kind: b.pass ? 'flip f→P' : 'flip P→f'","kind: b.pass ? 'flip P→f' : 'flip f→P'","flip labels swapped"),
+ ('ab-diff.test.mjs','^DIFFERENTIAL \\(local runs\\): final-to-open','ab-diff.mjs',"kind: b.pass ? 'flip f→P' : 'flip P→f'","kind: b.pass ? 'flip P→f' : 'flip f→P'","flip labels swapped"),
+ ('ab-diff.test.mjs','^forward use','ab-diff.mjs',"export const USAGE =","const WAVE_DEFAULT = 'wave55';\nexport const USAGE =","a wave literal in code"),
+ ('ab-arms.test.mjs','^self-test run:','ab-arms.sh',' --runs-root "$ROOT/tools/titan/runs" --only-runs-root >"$OUT/ab-$arm.txt"',' >"$OUT/ab-$arm.txt"',"read-out no longer pointed at --root's runs"),
+ ('ab-arms.test.mjs','^self-test mL18:','ab-arms.sh','# STEP-RECORDS (step 8)','# records (step 8)',"STEP-RECORDS sentinel drifted"),
+ ('ab-arms.test.mjs','^self-test mperarm:','ab-arms.sh','# STEP-RESTORE (steps 6-7','# restore (steps 6-7',"STEP-RESTORE sentinel drifted"),
+ ('ab-arms.test.mjs','^self-test dry:','ab-arms.sh','if [[ "$MODE" == dry ]]; then echo "DRY RUN OK','if false; then echo "DRY RUN OK',"dry run falls through to --run"),
+ ('ab-arms.test.mjs','^self-test refuse:','ab-arms.sh','|| { refuse "arm $arm: $s is not older than the sha before it (list the shas child first)"; shok=0; }','|| true',"child-first refusal removed"),
+ ('ab-arms.test.mjs','^self-test fail:','ab-arms.sh','RC=$(( RC > 1 ? RC : 1 )); fi\n','fi\n',"NOT READ no longer sets exit 1 (and its 7-check)") ,
+ ('ab-arms.test.mjs','^self-test revert:','ab-arms.sh','(cd "$X" && GIT_CEILING_DIRECTORIES="$X" git apply -R 2>&1)','(cd "$X" && GIT_CEILING_DIRECTORIES="$X" git apply -R --check 2>&1)',"cumulative reverse only checked, never applied"),
+ ('ab-arms.test.mjs','^self-test against:','ab-arms.sh','elif grep -q "+ uncommitted" <<<"$AGAINST_BLOCKS"; then','elif false; then',"+ uncommitted refusal removed"),
+ ('ab-arms.test.mjs','^self-test guard:','ab-arms.sh','if [[ -n "$ROOT_COMMON" && "$ROOT_COMMON" == "$SELF_COMMON" && "$LIVE" != 1 ]]; then','if false; then',"same-repository guard removed"),
+ ('ab-arms.test.mjs','^self-test diff:','ab-arms.sh','LABEL[i]="$run (A/B arm of $WAVE:','LABEL[i]="$run (A/B arm for $WAVE:',"hash-block label differs from the frozen"),
+ ('ab-arms.test.mjs','^CLI through','ab-arms.sh','echo "  REFUSED — $1" >&2; exit 2; }','echo "  REFUSED — $1" >&2; exit 1; }',"usage exits 1"),
+ ('ab-arms.test.mjs','^forward use','ab-arms.sh','PLATS_OK=" web ios android "','PLATS_OK=" web ios android "; X=wave55',"a wave literal in code"),
+ # --- skeptic round (S1-S6): the changed / added tests ---
+ ('ab-diff.test.mjs','^parseArgs:','ab-diff.mjs',"if (onlyRunsRoot && !runsRoot) throw","if (false) throw","--only-runs-root without --runs-root accepted"),
+ ('ab-diff.test.mjs','^inherited defects','ab-diff.mjs',"const cut = k.lastIndexOf('|');","const cut = k.indexOf('|');","split at the FIRST '|' (the frozen defect)"),
+ ('ab-diff.test.mjs','^inherited defects','ab-diff.mjs',"if (Object.keys(run.sections).length === 0) {","if (false) {","a run with no section read out as 0 cells"),
+ ('ab-diff.test.mjs','^inherited defects','ab-diff.mjs',"try { run = loadRun(dir); } catch (e) { err(`cannot read run ${id}: ${e.message}\\n`); return 2; }","run = loadRun(dir);","a corrupt manifest is a stack trace again"),
+ ('ab-diff.test.mjs','^forward use','ab-diff.mjs',"ownRoot: o.runsRoot, env: {} })","ownRoot: o.runsRoot, env })","--only-runs-root still falls back to $TITAN_RUNS_ROOT"),
+ ('ab-arms.test.mjs','^self-test fail:','ab-arms.sh',' --only-runs-root >"$OUT/ab-$arm.txt"',' >"$OUT/ab-$arm.txt"',"the runner no longer restricts the read-out to --root (S1)"),
+ ('ab-arms.test.mjs','^self-test fail:','ab-arms.sh',"grep -q '^compared 0 cells' \"$OUT/ab-$arm.txt\" && bad+=","false && bad+=","a 0-cell read-out verified (S4)"),
+ ('ab-arms.test.mjs','^self-test guard:','ab-arms.sh','TITAN_DEVICE_POOL_DIR="$POOL" bash "$HASHER"','bash "$HASHER"',"the pool not given to the hasher (S2)"),
+ ('ab-arms.test.mjs','^self-test guard:','ab-arms.sh','[[ -z "$CUR_I" ]] || truncate_untracked_record "$CUR_I"',':',"no truncate on interrupt (S3)"),
+ ('ab-arms.test.mjs','^self-test guard:','ab-arms.sh','and passed to the hasher (TITAN_DEVICE_POOL_DIR); gate-driver.sh and provision-devices.sh read','; gate-driver.sh, provision-devices.sh and the hasher read',"the stale NOTE text (S2)"),
+ ('ab-arms.test.mjs','^self-test diff:','fixtures/ab/wave55.code-paths.txt','Package.swift\n','',"the code-paths fixture drifts (S5)"),
+]
+only = sys.argv[1:]
+env = dict(os.environ)
+bk = tempfile.mkdtemp()
+for i,(tf,pat,tgt,old,new,desc) in enumerate(M):
+    if only and str(i) not in only: continue
+    p = T + tgt; b = os.path.join(bk, os.path.basename(tgt) + '.bak')
+    shutil.copy2(p, b); before = sha(p)
+    s = open(p).read(); assert s.count(old)==1, (tgt, old)
+    open(p,'w').write(s.replace(old,new,1))
+    r = subprocess.run(['node','--test','--test-name-pattern',pat,T+tf], capture_output=True, text=True, env=env, cwd=W, timeout=600)
+    out = r.stdout
+    def num(k):
+        for l in out.splitlines():
+            if l.startswith('# '+k+' '): return int(l.split()[2])
+        return -1
+    shutil.copy2(b, p); after = sha(p)
+    ok = before == after
+    print(f"M{i:02d} {tf} /{pat}/ — {desc}: rc={r.returncode} pass={num('pass')} fail={num('fail')} skipped={num('skipped')} → {'RED' if num('fail')>0 else 'NOT RED'}; {tgt} sha256 before {before[:16]} after-restore {after[:16]} {'restored' if ok else 'NOT RESTORED'}", flush=True)
+    if not ok: sys.exit('restore failed')

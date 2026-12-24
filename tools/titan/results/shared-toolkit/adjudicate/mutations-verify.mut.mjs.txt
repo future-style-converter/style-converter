@@ -1,0 +1,11 @@
+// mut.mjs <file> <name> <from> <to>: exact single-occurrence replace, run tests, restore, report failing test numbers.
+import fs from 'node:fs'; import { spawnSync } from 'node:child_process'; import crypto from 'node:crypto';
+const [file, name, from, to] = process.argv.slice(2);
+const orig = fs.readFileSync(file, 'utf8'); const h = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 12);
+const n = orig.split(from).length - 1;
+if (n !== 1) { console.log(`${name}: SKIP (pattern found ${n} times)`); process.exit(0); }
+fs.writeFileSync(file, orig.replace(from, to));
+const r = spawnSync(process.execPath, ['--test', 'adjudicate.test.mjs'], { cwd: process.env.T, encoding: 'utf8' });
+fs.writeFileSync(file, orig);
+const failed = [...r.stdout.matchAll(/^not ok (\d+)/gm)].map((m) => m[1]);
+console.log(`${name}: ${failed.length ? 'failed tests ' + failed.join(', ') : 'SURVIVED (pass all)'}  [restored ${h(fs.readFileSync(file,'utf8'))} = ${h(orig)}]`);

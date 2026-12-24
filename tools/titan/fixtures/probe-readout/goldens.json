@@ -1,0 +1,72 @@
+{
+ "runs": ["wave55-open", "wave55-final"],
+ "commits": ["55dd4cd93b902142f87e3555e7f5706ce775d18d", "0020116540e8c8af18538d03b6db58ca4b9458b1"],
+ "mayMoveOwner": "L6-android-paint-order:U2",
+ "mayMoveOwnerWhy": "wave 55's probe-readout.mjs hard-coded name('L6-android-paint-order', ['U2']) (wave55-plan/probe-readout.mjs:187); its plan has no mayMoveOwner key, so every wave-55 golden passes --may-move-owner with this value",
+ "planPath": "tools/titan/results/wave55-plan/expectations.json",
+ "records": {
+  "w55-final": {
+   "score": "tools/titan/results/wave55-gate/score-final.json",
+   "plan": "--wave 55",
+   "args": [],
+   "record": "tools/titan/results/wave55-gate/final/probe-readout.txt",
+   "exit": 0,
+   "result": "IDENTICAL",
+   "ci": true
+  },
+  "w55-final-from-runs": {
+   "score": "regenerated in-test: score-gate.mjs loadRun/diffRuns(wave55-open, wave55-final, moverThreshold 0) — must equal tools/titan/results/wave55-gate/score-final.json byte for byte",
+   "plan": "--wave 55",
+   "args": [],
+   "record": "tools/titan/results/wave55-gate/final/probe-readout.txt",
+   "exit": 0,
+   "result": "IDENTICAL",
+   "ci": false
+  },
+  "w55-stage1": {
+   "score": "tools/titan/results/wave55-gate/score-stage1.json",
+   "planCommit": "55dd4cd93b902142f87e3555e7f5706ce775d18d",
+   "args": ["--sections", "css-counter-styles,css-flexbox,css-grid,css-masking,css-text,css-text-decor,css-writing-modes,filter-effects,selectors"],
+   "record": "tools/titan/results/wave55-gate/stage1/wave55-pre/probe-readout.txt",
+   "exit": 1,
+   "result": "IDENTICAL",
+   "ci": false
+  },
+  "w55-stage1-regen": {
+   "score": "tools/titan/results/wave55-gate/score-stage1.json",
+   "planCommit": "0020116540e8c8af18538d03b6db58ca4b9458b1",
+   "args": ["--sections", "css-counter-styles,css-flexbox,css-grid,css-masking,css-text,css-text-decor,css-writing-modes,filter-effects,selectors"],
+   "record": "tools/titan/results/wave55-gate/stage1/wave55-pre/regen/probe-readout.txt",
+   "exit": 1,
+   "result": "IDENTICAL",
+   "ci": false
+  },
+  "w55-stage2": {
+   "score": "tools/titan/results/wave55-gate/score-stage2.json",
+   "planCommit": "0020116540e8c8af18538d03b6db58ca4b9458b1",
+   "args": ["--sections", "CSS2,css-anchor-position,css-backgrounds,css-break,css-cascade,css-contain,css-counter-styles,css-display,css-flexbox,css-gaps,css-grid,css-images,css-lists,css-masking,css-multicol,css-overflow,css-position,css-tables,css-text,css-text-decor,css-transforms,css-values,css-view-transitions,css-writing-modes,filter-effects,selectors"],
+   "record": "tools/titan/results/wave55-gate/stage2/wave55-probe/probe-readout.txt",
+   "exit": 1,
+   "result": "IDENTICAL",
+   "ci": false
+  },
+  "w54-final": {
+   "score": "tools/titan/results/wave54-gate/score-final.json",
+   "plan": "--wave 54",
+   "args": ["--base", "wave54-open"],
+   "record": "tools/titan/results/wave54-gate/final/probe-readout.txt",
+   "exit": 0,
+   "result": "PROJECTION(wave54-labels)",
+   "ci": true
+  },
+  "w54-stage2-restated": {
+   "score": "tools/titan/results/wave54-gate/stage2/score-probe.json",
+   "plan": "--wave 54",
+   "args": ["--base", "wave54-open"],
+   "record": "tools/titan/results/wave54-gate/stage2/probe-readout.restated.txt",
+   "exit": 1,
+   "result": "PROJECTION(wave54-labels)",
+   "ci": true
+  }
+ }
+}

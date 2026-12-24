@@ -1,0 +1,31 @@
+{
+ "about": "Wave 55's pre-landing regeneration allowlist, the INTENDED dict of tools/titan/results/wave55-plan/regen.expectations-diff.py (git blob 03137f7fe663c3c7263cc75a800cc9d3f5868171) lines 11-40, evaluated verbatim (its f-strings expanded); key order kept.",
+ "paths": {
+  "/generatedWith/inputs/tools/titan/results/wave55-hyphen-ios-linebox/census.out.txt": "L1: the radius 58 / 18 / 4 SAME is asserted from the lane census (§10 item 3)",
+  "/generatedWith/inputs/tools/titan/results/wave55-android-paint-order/fix-r1/census.out.txt": "L6: the growth stem is asserted from the lane census (§10 item 2)",
+  "/generatedWith/inputs/tools/titan/results/wave55-android-paint-order/reverify-r1/census.out.txt": "L6: … and from the re-verifier's census",
+  "/lanes/L1-hyphen-ios-linebox/carrierRule/NB-ios": "L1 SHOULD: 60 / 19 / 5 SAME → 58 / 18 / 4 SAME, all-prop-001 outside",
+  "/lanes/L1-hyphen-ios-linebox/revertUnits/NB-ios/commit": "L1: \"the 5 SAME controls\" → the in-radius SAME controls + all-prop-001 (0 runs)",
+  "/lanes/L1-hyphen-ios-linebox/contingencyUnits/NB-ios-b/trigger": "L1 SHOULD (skeptic should-fix 1): the R1 signature",
+  "/lanes/L1-hyphen-ios-linebox/stage1Decision": "L1 SHOULD: the R1 signature routes to --contingency L1:NB-ios-b, re-probe requires the SAME controls byte-identical",
+  "/lanes/L4-ua-heading-margin/ownership/owned[3]": "L4 NIT: headingStandsDown KEPT (the lane's decision 1), not removed",
+  "/lanes/L4-ua-heading-margin/revertUnits/U2-android/commit": "L4 NIT: the same, in the unit commit text",
+  "/lanes/L5-counter-suffix-rows/carrierRule/U3-ios": "L5 MUST (fix-r1): U3-ios repaints 6 glyphs in 4 rows; the capture set is unchanged",
+  "/lanes/L5-counter-suffix-rows/predictions[0]/to": "L5 MUST (fix-r1 a): the replay grafted only the 1",
+  "/lanes/L5-counter-suffix-rows/predictions[0]/kind": "L5: rows 3-6 and 9 → 9-12",
+  "/lanes/L5-counter-suffix-rows/predictions[0]/confidence": "L5 MUST (fix-r1 a): MED-HIGH → MED",
+  "/lanes/L5-counter-suffix-rows/predictions[0]/geometry": "L5 R5: [H] / [T] ios twin-only WRONG at wave55-pre → the look; OK from wave55-probe",
+  "/lanes/L5-counter-suffix-rows/stage1Decision": "L5 R4 / R5: the precedence and the wave55-pre key predictions",
+  "/lanes/L5-counter-suffix-rows/geometryProbes[0]/teeth": "L5 R1-R3: the probe edit, the residual SPEC and the re-grafted replays (proofs named)",
+  "/lanes/L6-android-paint-order/carrierRule/U2": "L6 MUST: the growth stem by rule + U2's clip condition (29 bands / 26 documents keep the base chain)",
+  "/lanes/L6-android-paint-order/mayMove/android": "L6 MUST: + wpt__css-display__display-contents-dynamic-pseudo-insertion-001 (unscored)",
+  "/lanes/L6-android-paint-order/mayMoveRule": "L6 MUST (fix-r1 item 4): the opacity-group and UA-widget-replica pictures",
+  "/lanes/L6-android-paint-order/stage1Decision": "L6 MUST: the same three pictures in the decision",
+  "/lanes/L6-android-paint-order/revertUnits/U1/commit": "L6: + P5a-f",
+  "/lanes/L6-android-paint-order/revertUnits/U2/commit": "L6: the clip condition + P3h / P3i",
+  "/unionMayMoveCaptures/android": "L6: + wpt__css-display__display-contents-dynamic-pseudo-insertion-001 (the union may-move set is L6's)",
+  "/stayDegenerateEvenIfPass[6]": "L5: the honesty-list note reads rows 3-6 and 9-12 (U3-ios is run-wide)",
+  "/planDecisions[id=C5]/resolution": "L1: the tripwire keeps 3 in-radius controls (all-prop-001 outside), not 4",
+  "/planDecisions[id=D41]": "the regeneration's own decision row"
+ }
+}

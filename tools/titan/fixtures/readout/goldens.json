@@ -1,0 +1,89 @@
+{
+  "runs": ["wave54-final", "wave55-open", "wave55-final"],
+  "commits": [],
+  "predictionTermCount": 73,
+  "frozenTable": {
+    "_": "CI golden, PROJECTION(expanded-sh-commands): every command of the tracked final55-analysis.sh, its shell variables expanded to the script's own defaults, equals the step the wave-55 per-wave tools table (wave55.frozen.readout.json) renders.",
+    "script": "tools/titan/results/wave55-gate/final55-analysis.sh",
+    "blob": "fd4d42539009c544889eafa22080c368f82c0737",
+    "generator": "tools/titan/results/wave55-gate/final55-analysis.gen.py",
+    "generatorBlob": "a754296f9990973f7121b106770c15436e62424e",
+    "wave": "55",
+    "markers": {
+      "scoreOfRecord": "--movers 0 --json \"$SCORE\"",
+      "scoreReadout": "--movers 0.005 --json \"$SCORE5\"",
+      "geometry": "geometry-gate.py \"$CUR\"",
+      "adjudicate": "adjudicate.mjs \"$SCORE\"",
+      "probeReadout": "probe-readout.mjs \"$SCORE\"",
+      "control": "control-check.mjs \"$PRE\"",
+      "probeToFinal": "ab-diff.mjs",
+      "sheets": "review-sheets.mjs",
+      "census": "red-square-census.mjs \"$CUR\"",
+      "predictionCells": "cells.mjs '"
+    }
+  },
+  "final": {
+    "_": "local golden: readout final with the records given (the re-read of record, wave55-gate/_note.md), cwd = a mirror of the relative record paths",
+    "wave": "55",
+    "score": "tools/titan/results/wave55-gate/score-final.json",
+    "geo": "tools/titan/results/wave55-gate/geometry-final.json",
+    "copy": [
+      "tools/titan/results/wave55-gate/score-final.json",
+      "tools/titan/results/wave55-gate/geometry-final.json",
+      "tools/titan/results/wave55-gate/score-final.movers0005.json"
+    ],
+    "identical": [
+      "tools/titan/results/wave55-gate/final/sections.status.txt",
+      "tools/titan/results/wave55-gate/final/adjudicate-final.txt",
+      "tools/titan/results/wave55-gate/final/probe-readout.txt",
+      "tools/titan/results/wave55-gate/final/control-final-union.txt",
+      "tools/titan/results/wave55-gate/final/control-final-union.json",
+      "tools/titan/results/wave55-gate/final/sheets-gained/gained-index.txt",
+      "tools/titan/results/wave55-gate/final/sheets-lost/lost-index.txt",
+      "tools/titan/results/wave55-gate/final/sheets-movers/movers-index.txt",
+      "tools/titan/results/wave55-gate/final/red-square-census.txt",
+      "tools/titan/results/wave55-gate/final/prediction-cells.txt"
+    ],
+    "stdoutRecord": "tools/titan/results/wave55-gate/final/final55-analysis.out.txt",
+    "dropLine": 34,
+    "dropLineNow": "no wave55-probe run (a calibration run)",
+    "dropWhy": "line 34 is the probe→final differential's rc; the run wave55-probe was pruned, so the step is skipped here (its record final/probe-to-final.txt is NOT REPRODUCIBLE)"
+  },
+  "scoring": {
+    "_": "local golden: readout final scoring mode (no --score), geometry record given; the watchlist as it stood at the closing gate (746 lines) is read from the watchlist-check lane's pinned fixture, placed at the path the record names",
+    "wave": "55",
+    "geo": "tools/titan/results/wave55-gate/geometry-final.json",
+    "watchAs": "tools/titan/results/wave55-plan/watchlist.txt",
+    "watchFrom": "tools/titan/fixtures/watchlist-check/wave55.watchlist-746.txt",
+    "identical": [
+      "tools/titan/results/wave55-gate/score-final.json",
+      "tools/titan/results/wave55-gate/score-final.movers0.txt",
+      "tools/titan/results/wave55-gate/score-final.movers0005.json",
+      "tools/titan/results/wave55-gate/score-final.txt"
+    ]
+  },
+  "open": {
+    "_": "local golden: readout open --wave 54 (the PREVIOUS plan: its watchlist and carriers, as the wave-55 opening records used — map/build-hash-and-readouts.json)",
+    "wave": "54",
+    "watch": "tools/titan/results/wave54-plan/watchlist.txt",
+    "identical": [
+      "tools/titan/results/wave55-gate/sections-open.status.txt",
+      "tools/titan/results/wave55-gate/score-open.txt",
+      "tools/titan/results/wave55-gate/score-open.json",
+      "tools/titan/results/wave55-gate/score-open.movers0.txt",
+      "tools/titan/results/wave55-gate/score-open.movers0.json",
+      "tools/titan/results/wave55-gate/watchlist-check.wave55-open.txt"
+    ],
+    "controlTxt": "tools/titan/results/wave55-gate/control-open.txt",
+    "controlJson": "tools/titan/results/wave55-gate/control-open.json"
+  },
+  "vendored": {
+    "wave56/open56-readout.sh.txt": {
+      "source": "tools/titan/results/wave56-gate/open56-readout.sh (untracked in the campaign tree trusting-bohr-bd6fbf)",
+      "sha256": "40aa06640e11415309a202eecf4a31f41394ab1b5c012e666afc3222bec7bd4c",
+      "gitHashObject": "e967be414511588b55ffd7a49f6ee40178c90541",
+      "copied": "2026-12-18T15:20+01:00",
+      "use": "provenance only (the opening step runner and summary lines); no wave-56 open record exists"
+    }
+  }
+}

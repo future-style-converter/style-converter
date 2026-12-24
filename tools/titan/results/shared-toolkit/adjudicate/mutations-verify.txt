@@ -1,0 +1,14 @@
+# verify-round mutants (2026-12-18), each applied to a COPY in a mktemp mirror holding the lane files,
+# gate-common.mjs, fixtures/adjudicate and the eight tracked golden inputs/records; never in place.
+# Script: mut.mjs <file> <name> <from> <to> (exact single-occurrence replace, node --test, restore, digest check).
+control: identity edit (no-op): SURVIVED (pass all)  [restored 7cd598f79f8b = 7cd598f79f8b]
+N3a movers-0 guard: prev side dropped: failed tests 10  [restored 7cd598f79f8b = 7cd598f79f8b]
+N3b R5: gained alone is not a move: failed tests 8  [restored 7cd598f79f8b = 7cd598f79f8b]
+N3c R5: unmeasuredNow alone is not a move: failed tests 8  [restored 7cd598f79f8b = 7cd598f79f8b]
+N3d R5: newlyMeasured alone is not a move: failed tests 8  [restored 7cd598f79f8b = 7cd598f79f8b]
+N3e R4: gating with no floor enforced: failed tests 3, 7  [restored 7cd598f79f8b = 7cd598f79f8b]
+N5 empty-value refusal removed: failed tests 12  [restored 7b7ee21b0f92 = 7b7ee21b0f92]
+N1 catch-all bypassed (main called directly, a throw exits 1 with a stack): failed tests 12, 13, 14, 16  [restored 7b7ee21b0f92 = 7b7ee21b0f92]
+N1 partial read-out on stdout before a throw: failed tests 1, 2, 3, 14, 18  [restored 7cd598f79f8b = 7cd598f79f8b]
+N2 a plan shape refusal re-added (expected.unmeasuredNow): failed tests 3  [restored 7b7ee21b0f92 = 7b7ee21b0f92]
+N2 a geometry shape refusal re-added (rows): failed tests 3  [restored 7b7ee21b0f92 = 7b7ee21b0f92]

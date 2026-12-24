@@ -1,0 +1,13 @@
+# readout lane — closing-step mutants, 2026-12-20. Mirror: rsync of tools/titan (no runs/, no results/shared-toolkit/)
+# under mktemp -d, node_modules linked inside the mirror; runner mutations.closing.runner.py.txt; each file restored
+# and sha-verified after its mutant. V* run in the CI shape (TITAN_PYTHON=/nonexistent), F1 with python 3.12.
+V10 readout-run.mjs: "if (countedExit('score', sc) !== 0) {" -> 'if (sc === 2) {' :: KILLED (# fail 1, # pass 0) restored sha 6505327699e4294a
+V16 readout-run.mjs: 'const note = (step, rc) => { if (countedExit(step, rc) === 2) unjudged' -> 'const note = (step, rc) => { if (rc === 2) unjudged' :: KILLED (# fail 1, # pass 0) restored sha 6505327699e4294a
+V9 readout-run.mjs: "countedExit('geometry', ge), unjudged)" -> "ge === 2 ? 1 : countedExit('geometry', ge), unjudged)" :: KILLED (# fail 1, # pass 0) restored sha 6505327699e4294a
+F1 readout.test.mjs: "'--code-paths', path.join(P97, 'code-paths.txt'), " -> '' :: KILLED (# fail 1, # pass 0) restored sha 420a0a35267a2fea
+# Failing assertions (re-run per mutant): V10 status expected 2, actual 0 (the re-probe printed HOLDS over run 1's
+# score.json); V16 expected 2, actual 0 (HOLDS over an ab-diff exit 1); V9 expected 2, actual 1 (FAILS over a
+# refusing geometry gate). Control, unmutated mirror: # pass 1 / # fail 0.
+# Live-file proof (item 2), mirror, environment 1 (local inputs), whole readout.test.mjs: per-test ok/not-ok lines
+# with the mirror's code-paths.txt as is vs with ':(exclude)tools/titan/closing-step-probe-line.mjs' appended:
+# identical (46 / 46 pass both); the line removed again, sha ffc585c7… as before.

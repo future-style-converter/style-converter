@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# mutations.closing.sh — the closing-step mutants of the ab lane (stored .txt). Each mutant is a MIRROR copy of
+# tools/titan's top-level files under mktemp -d; W is never edited (digests checked before and after).
+# usage: bash mutations.closing.sh.txt <W> <orig-mirror (pre-closing copy of tools/titan top-level files)>
+set -uo pipefail
+W="$1"; ORIG="$2"; T="$(mktemp -d)"; CP="$W/tools/titan/fixtures/ab/wave55.code-paths.txt"
+before="$(cd "$W/tools/titan" && shasum -a 256 ab-arms.sh ab-arms.selftest.sh ab-arms.test.mjs)"
+mirror() { local m="$T/$1"; mkdir -p "$m/tools/titan"; cp "$W"/tools/titan/*.mjs "$W"/tools/titan/*.sh "$W/tools/titan/code-paths.txt" "$m/tools/titan/"; echo "$m/tools/titan"; }
+mut() {  # <file> <old> <new> — exact string, must occur once
+  node -e 'const fs=require("fs");const [f,a,b]=process.argv.slice(1);let s=fs.readFileSync(f,"utf8");if(s.split(a).length!==2){console.error("anchor not found once: "+a);process.exit(3)}fs.writeFileSync(f,s.replace(a,()=>b))' "$@"; }
+run() {  # <tag> <titan dir> <sections…> — prints the NOT lines and the verdict
+  local tag="$1" d="$2"; shift 2; local S; S="$(mktemp -d "$T/s.XXXX")"
+  AB_CODE_PATHS="$CP" nice -n 19 bash "$d/ab-arms.selftest.sh" "$S/work" "$d/ab-arms.sh" "$@" >"$S/t.txt" 2>&1; local rc=$?
+  echo "== $tag [$*] selftest exit $rc: $(grep -c '^  as required' "$S/t.txt") as required, $(grep -c 'NOT as required' "$S/t.txt") NOT"
+  grep -E 'NOT as required' "$S/t.txt" | cut -c1-200 | sed 's/^/   /'
+  grep -E '^     \| ' "$S/t.txt" | head -6 | cut -c1-160 | sed 's/^/   /'
+}
+d="$(mirror control)"; run "C0 control (closing code)" "$d" against fail guard
+d="$(mirror X10)"; mut "$d/ab-arms.sh" 'rev-parse --git-common-dir 2>/dev/null)" && cd "$d"' 'rev-parse --git-dir 2>/dev/null)" && cd "$d"'
+run "X10 common_dir reads --git-dir (verify4 N1)" "$d" guard
+d="$(mirror MC1)"; mut "$d/ab-arms.sh" "| awk 'NR <= 24' | cut -c1-170" "| head -24 | cut -c1-170"
+run "MC1 the read-out echo back to | head -24" "$d" fail
+d="$(mirror MC2)"; mut "$d/ab-arms.sh" 'grep -q "=MISSING" <<<"$(grep -E "^$p " <<<"$AGAINST_BLOCKS")"' 'grep -E "^$p " <<<"$AGAINST_BLOCKS" | grep -q "=MISSING"'
+run "MC2 the MISSING read back to grep | grep -q" "$d" against
+d="$(mirror MC3)"; mut "$d/ab-arms.sh" 'why="$(gitr "$@" 2>&1 >/dev/null)"; why="${why%%$'"'"'\n'"'"'*}"' 'why="$(gitr "$@" 2>&1 >/dev/null | head -1)"'
+run "MC3 git_failed back to | head -1 (equivalent on every input the tests reach)" "$d" refuse fail against
+d="$(mirror MC4)"; mut "$d/ab-arms.selftest.sh" '  git -C "$S/rx" commit -q -am "block"
+' '  git -C "$S/rx" commit -q -am "block"; git -C "$S/rx" repack -q -a -d   # MUTATION MC4: what the background maintenance did
+'
+run "MC4 the self-test packs rx before the rm (the measured root cause, made deterministic)" "$d" against
+d="$(mirror MC5)"; mut "$d/ab-arms.selftest.sh" 'local XL="$S/rx/.git/objects/${XT:0:2}/${XT:2}"' 'local XL="$S/rx/.git/objects/${XT:0:2}/${XT:3}"'
+run "MC5 the loose-object path computed wrongly" "$d" against
+# The PRE-closing self-test with the same forced repack: the reviewer's symptom, reproduced on demand.
+m="$T/orig/tools/titan"; mkdir -p "$m"; cp "$ORIG"/* "$m/"
+mut "$m/ab-arms.selftest.sh" '  git -C "$S/rx" commit -q -am "block"; rm -f' '  git -C "$S/rx" commit -q -am "block"; git -C "$S/rx" repack -q -a -d; rm -f'
+run "MC6 PRE-closing self-test + the forced repack (contract-audit S1 symptom)" "$m" against
+after="$(cd "$W/tools/titan" && shasum -a 256 ab-arms.sh ab-arms.selftest.sh ab-arms.test.mjs)"
+[[ "$before" == "$after" ]] && echo "W digests before == after:" || echo "W DIGESTS CHANGED"; echo "$after" | sed 's/^/   /'
+rm -rf "$T"

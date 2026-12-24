@@ -1,0 +1,30 @@
+// Mutation harness for the geometry lane: cp -> sha256 -> edit -> run targeted tests -> cp back -> sha256 verify.
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process';
+const W = '/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit';
+const T = path.join(W, 'tools/titan');
+const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const muts = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const out = [];
+for (const m of muts) {
+  const f = path.join(T, m.file);
+  const bak = path.join('/private/tmp/claude-501/s/101664060237/scratchpad/mut', path.basename(f) + '.bak');
+  fs.copyFileSync(f, bak);
+  const before = sha(f);
+  const src = fs.readFileSync(f, 'utf8');
+  const n = src.split(m.old).length - 1;
+  if (n !== 1) { out.push(`!! ${m.id}: old text found ${n} times in ${m.file}`); continue; }
+  fs.writeFileSync(f, src.replace(m.old, m.new));
+  const pat = m.tests.map(esc).join('|');
+  const r = spawnSync('nice', ['-n', '19', 'node', '--test', `--test-name-pattern=${pat}`, path.join(T, 'geometry.test.mjs')], { encoding: 'utf8', env: process.env, maxBuffer: 64 << 20 });
+  fs.copyFileSync(bak, f);
+  const after = sha(f);
+  const failed = [...r.stdout.matchAll(/^not ok \d+ - (.*)$/gm)].map(x => x[1]);
+  const passed = [...r.stdout.matchAll(/^ok \d+ - (.*)$/gm)].map(x => x[1]).filter(x => !/# SKIP/.test(x));
+  for (const t of m.tests) {
+    const hit = failed.find(x => x.includes(t)); const survived = passed.find(x => x.includes(t));
+    out.push(`${hit ? 'KILLED' : survived ? 'SURVIVED' : 'NOT RUN'} | ${t} | ${m.id}: ${m.file}: ${m.desc} | sha before ${before.slice(0, 16)} restored ${after.slice(0, 16)} ${before === after ? 'OK' : 'MISMATCH'}`);
+  }
+  console.error(out.slice(-m.tests.length).join('\n'));
+}
+fs.writeFileSync(process.argv[3], out.join('\n') + '\n');

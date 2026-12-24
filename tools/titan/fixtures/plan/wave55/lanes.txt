@@ -1,0 +1,940 @@
+# tools/titan/fixtures/plan/wave55/lanes.txt — wave-55 plan data for tools/titan/plan/plan_engine.py (phase 1: censuses, the seven lanes, the hooks).
+# Moved VERBATIM from tools/titan/results/wave55-plan/plan-build.py (blob 50772ae00b0fe24b892457156e8d3182f046323e); each block cites its frozen
+# lines. Executed by the engine in its own namespace (exec, not import): every engine name (RUN, BASE, PY, HERE,
+# CELLS, CAPS, pred, note, probe, lanes, …) is in scope, and every name defined here is seen by the engine.
+# Stored as .txt (CONTRACT §2: vendored code-like fixtures). Not a script: run it through plan-build.py.
+
+# ── prologue: the wave-55 names the frozen setup lines held (frozen lines 91, 97-105, 118-119) ──
+P55, G55 = PLAN_DIR, GATE_DIR             # frozen line 118: now plan.json planDir / gateDir
+P54, P53 = 'tools/titan/results/wave54-plan', 'tools/titan/results/wave53-plan'     # frozen line 119
+L4_GO_SMALL = bool(HOLDS.get('goSmall', {}).get('held'))   # frozen line 91 (holds.json; the dry-run --go-small flag is now --holds FILE)
+# ── may-move looks (stage 2, PLAN §10 item 17). mayMoveRule: "a may-move non-carrier with |Δ| > 0.002 stops the ship until its
+# picture shows one of three pre-registered pictures" — the plan said what decides it and nothing said how adjudicate.mjs
+# (which reads the complement, not the may-move class) learns the decision. A look recorded here (append-only, like the other
+# decision files) is ENCODED as a non-gating, undirected prediction row of the lane that owns the may-move class: R4 asks
+# nothing of it, rule 2 exempts it (read and labelled), probe-readout prints it as a prediction, and it leaves the complement, so
+# R5 no longer holds it to the band. Never a tolerance: the band stays 0.002 for every other may-move cell, and a look names its
+# picture (one of the three) and its evidence (a §10 item). A row for a cell that is not a may-move stem, or whose picture is not
+# one of the three, is refused.
+MAY_MOVE_PICTURES = ('a band now under its child', "the band now inside the element's opacity group", 'a UA-widget replica now over the band')
+
+
+# ── the censuses (each re-derived at planning by its own script: generator.done.md §2) ─────────────────────────────────
+l1c = load('hyphen-ios-linebox.census.json')
+l3c = load('positioned-parent-slot.census.json')
+l4c = load('ua-heading-margin.census.json')
+l6c = load('android-paint-order.census.json')
+def section_lines(fname, start, stop=None):
+    """The lines of a census read-out between a header line starting with `start` and the next starting with `stop`."""
+    out, on = [], False
+    for l in open(_track(os.path.join(HERE, fname))):
+        if l.startswith(start):
+            on = True; continue
+        if on and stop and l.startswith(stop):
+            break
+        if on:
+            out.append(l.rstrip('\n'))
+    assert on, f'{fname}: no section {start!r}'
+    return out
+
+# Round 6 (plan-skeptic round 5 M1-M6, D40): every lane's stage-1 decision on its residual reads (geometry-gate.py, residual-read.py).
+R6_STAGE1 = (' Round 6 (D40): a gating / tally key whose only reason is `residual:` (the device picture differs from wave55-open outside the key\'s '
+             'declared change zone) is decided by the recorded look of PLAN §7 stage 1 step 8 — right: `fix-r6.zones.py --also wave55-pre:<cell> --write` '
+             're-records that cell\'s windows from the device capture (a probe edit with the step-6 regeneration); wrong: it reverts like any gating FAIL; '
+             'never a tolerance')
+
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+# L1 · hyphen-ios-linebox — NB-ios: a declared-`normal` WPT run on iOS lays out on Blink's rounded line box.
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+HC = {n: T('css-text', 'hyphens', f'hyphenate-character-00{n}') for n in (1, 2, 3, 4, 5)}
+BSH = {n: T('css-text', 'boundary-shaping', f'boundary-shaping-0{n:02d}') for n in range(1, 11)}
+TDD = {n: T('css-text-decor', f'text-decoration-dotted-00{n}') for n in (1, 2)}
+DISC = T('css-counter-styles', 'counter-style-at-rule', 'disclosure-styles')
+l1_ios = l1c['captureCarriers']['ios']
+assert sorted(l1_ios) == sorted(stem(t) for t in [HC[1], HC[2], HC[3], HC[4], TDD[1], TDD[2]] + [BSH[n] for n in range(1, 9)]), l1_ios
+assert not l1c['captureCarriers']['web'] and not l1c['captureCarriers']['android'] and not l1c['wireCarriers']
+l1_radius = [test_of(s) for s in l1c['mustNotMoveInRadius']['ios']]
+assert len(l1_radius) == 5 and DISC in l1_radius
+# Pre-landing regeneration (PLAN §10 item 4; regen.done.md) — the L1 lane's own census (wave55-hyphen-ios-linebox/census.out.txt,
+# written independently of the brief's .census.mjs, guard by guard from the delivered predicate) SHRANK the radius by one
+# document: all-prop-001's `all: initial` resets its line-height, so NB-ios never reaches it. The brief's 60 components in 19
+# documents (5 SAME) become 58 in 18 (4 SAME / DECLINED). all-prop-001 ios STAYS a named must-not-move row (l1_radius above, the
+# brief's census): outside the radius a move there is a leak to bisect, never R1 evidence about NB-ios's snapping. Asserted here.
+_l1n = open(_track(os.path.join(HERE, '..', 'wave55-hyphen-ios-linebox', 'census.out.txt'))).read().split('\n')
+_l1a = next(i for i, l in enumerate(_l1n) if l.startswith('(1) declared-normal text runs:'))
+_l1b = next(i for i, l in enumerate(_l1n) if l.startswith('(2) per document'))
+_l1rows = [l.split() for l in _l1n[_l1a + 1:_l1b] if l.strip()]
+assert _l1n[_l1a] == '(1) declared-normal text runs: 71 in 18 documents', _l1n[_l1a]
+assert (len(_l1rows), len({(r[1], r[2]) for r in _l1rows}), len({r[1] for r in _l1rows})) == (71, 58, 18), 'the L1 census radius moved'
+l1_same = sorted({'wpt__' + r[1] for r in _l1rows if r[0] in ('SAME', 'DECLINED')})
+assert l1_same == sorted(stem(t) for t in l1_radius if t != T('css-cascade', 'all-prop-001')), l1_same
+assert not any('all-prop-001' in r[1] for r in _l1rows) and len(l1_same) == 4
+BSU = {1: '0.9792', 2: '0.9694', 3: '0.9781', 4: '0.9774', 5: '0.9774', 6: '0.9714', 7: '0.9764', 8: '0.9789'}   # radius replay U
+LB = f'{PY} {P55}/hyphen-ios-linebox.geometry.py <run> --base <base>'     # --base: the glyph-identity reference (round 1, M7)
+lb_stack = {f'hyphen-ios-linebox stack {stem(t)[len("wpt__css-text__"):] if t.startswith("css-text/") else stem(t)[len("wpt__css-text-decor__"):]} ios': t
+            for t in [BSH[n] for n in range(1, 9)] + [TDD[1], TDD[2]]}
+L1 = {
+  'dir': 'tools/titan/results/wave55-hyphen-ios-linebox',
+  'briefs': ['hyphen-ios-linebox.md'],
+  'ownership': {'owned': ['NEW runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/line/NormalLineBox.swift',
+                          'NEW runtimes/swiftui/Tests/StyleConverterRuntimeTests/NormalLineBoxTests.swift',
+                          'tools/titan/results/wave55-hyphen-ios-linebox/'],
+                'seams': ['ComponentRenderer.swift seam 1 (PlaceholderLabel line-box block :5055-5160; seam-registry §2 order 6)',
+                          'ComponentRenderer.swift seam 1b (:5335) — CONTINGENCY NB-ios-b only'],
+                'readOnly': ['LineBoxMetrics.swift', 'LineHeightNormal.swift', 'LineHeightExtractor.swift', 'StyleBuilder.swift (L5 adds +2 lines)',
+                             'TypographyAggregate.swift (L5 adds +1 field)', 'GreedyLineBreaker.swift', 'SpentHyphen.swift', 'InlineRunFlow.swift',
+                             'tools/titan/extract-fixture.mjs (U3b stays)', 'every Compose and web file']},
+  'captureCarriers': caps(ios=l1_ios),
+  'wireCarriers': [],
+  'carrierRule': {'NB-ios': l1c['rule'] + ': 58 text components (71 declared-normal runs) in 18 documents — the lane\'s census '
+                            '(wave55-hyphen-ios-linebox/census.out.txt): all-prop-001 is OUTSIDE the radius (`all: initial` resets its '
+                            'line-height), the brief\'s 60 in 19 counted it; 14 iOS captures move '
+                            '(4 TARGET multi-line runs + 10 MOVES stacked one-line runs: Libertine 36 42→41, Inter 92 112→111); 4 SAME / DECLINED '
+                            '(disclosure-styles — L5\'s U1-ios carrier by C5 —, anonymous-table-ws-001 and boundary-shaping-010: one-line box '
+                            'unchanged; hyphens-vertical-001 is a vertical run DECLINED by the horizontal-writing-mode guard — '
+                            'D22: TextKit draws it on 3 lines while the singleLineText proxy reads 1, so without the guard NB-ios would pin it '
+                            'to one 19-px box); web 0 · android 0 · wire 0 (hyphen-ios-linebox.census.out.txt (4)-(5))'},
+  'stage1Sections': ['css-text'],
+  'probeSections': ['css-text', 'css-text-decor', 'css-cascade', 'css-counter-styles', 'css-tables'],
+  'predictions': [
+    pred(f'{HC[1]} ios', 'P 0.9611', 'P ≈0.978 (replay Rm 0.978; drop-U3b arm 0.9778; ceiling R0 0.9803; §9 R1 risk arm 0.9628)',
+         'picture-correctness (P→P): in-run pitch 19, group firsts on the ref rows', 'MED', PASS, True, ['NB-ios'], 'LINEBOX OK'),
+    pred(f'{HC[3]} ios', 'P 0.957', 'P ≈0.976 (Rm 0.9759; arm 0.9758; R0 0.9785; R1 0.9592)',
+         'picture-correctness (P→P): in-run pitch 19, group firsts on the ref rows', 'MED', PASS, True, ['NB-ios'], 'LINEBOX OK'),
+    pred(f'{HC[4]} ios', 'f 0.9477', 'P ≈0.975 (Rm 0.975; arm 0.9742; R0 0.9782; R1 0.9556)', 'flip (the wave-54 U3b drift removed)',
+         'MED', PASS, True, ['NB-ios'], 'LINEBOX OK'),
+    pred(f'{HC[2]} ios', 'P 0.9534', 'P ≈0.969 (Rm 0.9691; arm 0.9692); the TextKit emergency breaks stay',
+         'mover up — DEGENERATE even if P (TextKit emergency breaks tati/on, atio/n: not a hyphenation position)', 'MED', None, False, ['NB-ios'],
+         'LINEBOX OK (report key)'),
+  ] + [pred(f'{BSH[n]} ios', CELLS[f'{BSH[n]} ios'], f'P, the same to ±0.0001 (radius replay U {BSU[n]})',
+            'stacked one-line runs: boxes 2 / 3 up 1 / 2 rows (web\'s and Android\'s stacking); score flat', 'MED-HIGH', PASS, True, ['NB-ios'],
+            'STACK OK (report key)',
+            # D4: the brief's "flat (undirected, within 0.002)" is restated up-or-stay — the replay pre-registers ±0.0001,
+            # so a fall of 0.002 contradicts it; the plan rule (MED-HIGH ⇒ floor) gives the 0.95 floor the brief left blank.
+            directionWhy='D4: the replay pre-registers |Δ| ≤ 0.0001; rule 2 (Δ ≤ −0.002) cannot fire on the predicted picture')
+       for n in range(1, 9)]
+    + [pred(f'{TDD[n]} ios', CELLS[f'{TDD[n]} ios'], f'f ≈{v} (radius replay U), stays f', 'mover up, stays f (divs 2 / 3 up 1 / 2 rows)',
+            'LOW-MED', None, False, ['NB-ios'], 'STACK OK (report key)', floorNA=FLOOR_NA)
+       for n, v in ((1, '0.5355'), (2, '0.5472'))],
+  'mustNotMove': sorted(set(
+      cells_of([t for t in l1_radius if t != DISC], ('ios',))           # C5: disclosure-styles ios is L5's U1-ios carrier
+      + cells_of([HC[1], HC[3], HC[4]], ('web', 'android'))             # U3b's lifts (wave 54): byte-identical, HIGH
+      + [k for k in CELLS if k.startswith('css-text/')])),              # §8 KEEP: css-text outside the carriers (mnm() filters)
+  'geometryProbes': [
+    probe(LB,
+          {**{f'hyphen-ios-linebox 00{n} {p}': 'LINEBOX OK' for n in (1, 3, 4) for p in PLATS},
+           'hyphen-ios-linebox 002 ios': 'LINEBOX OK', **{k: 'STACK OK' for k in lb_stack}},
+          {**{f'hyphen-ios-linebox 00{n} {p}': f'{HC[n]} {p}' for n in (1, 3, 4) for p in PLATS},
+           'hyphen-ios-linebox 002 ios': f'{HC[2]} ios', **{k: f'{t} ios' for k, t in lb_stack.items()}},
+          gating={f'hyphen-ios-linebox 00{n} ios': 'NB-ios' for n in (1, 3, 4)},
+          report=['hyphen-ios-linebox 002 ios'] + sorted(lb_stack),
+          reasonToUnit={'pitch:': 'NB-ios (or the wave-54 U3b reverted underneath it)', 'drift:': 'NB-ios (or U3b reverted underneath it)',
+                        'anchor:': 'alone: swap in the contingency NB-ios-b (revertRule 8), re-probe css-text', 'lines:': 'not this lane (wave-54 U2-ios / U3)',
+                        'glyphs:': 'NB-ios (a line-box unit moved glyphs or broke lines: read the picture against wave55-open)'},
+          onWave54Final='3 gating rows WRONG (pitch: group 1 line 4 offset -1; drift [0, -1, -2, -2]); 6 web/android controls OK; 002 ios and the 10 stack rows WRONG (report); every ref row OK; exit 0',
+          teeth=('--fakes (6 fakes built from the REF\'s own pixels: white, whole+1, u3b-today, drop-u3b, no-u3b, g4+2) all rejected on 001/003/004; --replay Rm/Rw/R0 print the 3 gating rows OK; R1 prints the NB-ios-b `anchor:` trigger; Rd prints drift (probes-selfcheck.txt §L1). '
+                 'Round 1 (instrument-teeth M7) added `glyphs:` — every line\'s ink crop equals the base capture\'s same line, translated by whole rows only (correlation ≥ 0.97, same count): '
+                 'text ±2/±3x, one line +3x, a missing hyphenate-character (003 / 004) and two swapped lines are WRONG; the standing fakes are probes-selfcheck.txt §T. '
+                 'Round 2: four new fakes (one hyphen removed, one cell cut, one run +1x, all +1x) are all WRONG; the tally\'s hyphenate-character-001 / -003 ios controls '
+                 'pass the fixed pictures and reject a cut last cell / a missing hyphen (probes-teeth-r2.py). '
+                 'Round 3 (verify M2, D38): `ink:` — each line\'s ink mask = the base line\'s ±2 px (XOR, same crop): a blob in a line or a glyph painted twice is WRONG (probes-teeth-r3.py). '
+                 'Round 4 (D39): that XOR counts both nested masks (min < 200 and the core, min < 100) and is summed over the lines — a 1-px smear that only darkens a glyph\'s edge is WRONG (probes-selfcheck.txt §T4). '
+                 'Round 6 (verify-r5 M4, D40): geometry-gate.py\'s RESIDUAL read (residual-read.py) on the 3 gating keys and the 2 tally controls — outside the lines\' crop rows (the probe\'s own core bands ±3, x < 140, capture ∪ base) the capture = the base pixel for pixel, the vacated rows white, every changed px inside a grey: a faint 3×3 between word groups and a faint 30-px line below the text are WRONG (probes-teeth-r5.py; probes-selfcheck.txt §T5)')),
+    probe(f'{PY} {P54}/hyphenate-character.geometry.py <run>',
+          {f'hyphenate-character-00{n} {p}': GEO_OK for n in (1, 3, 4) for p in PLATS},
+          {f'hyphenate-character-00{n} {p}': f'{HC[n]} {p}' for n in (1, 3, 4) for p in PLATS},
+          restated=('wave-54 probe, registered unchanged as CONTROLS: its gating 001 / 003 ios (U2-ios|U3) and its report rows shipped; its ±4-px '
+                    'tops cannot see 0(f) (OK on wave54-final AND on the drop-U3b arm) so it guards the glyph and the line count only; the ios '
+                    'keys sit on L1 carriers (a FAIL there is read in the cell review: R4 cannot see a carrier)')),
+  ],
+  'revertUnits': {
+    'NB-ios': {'commit': 'NEW StyleEngine/typography/line/NormalLineBox.swift (usedLineHeight declines a non-horizontal run: D22) + NEW Tests/…/NormalLineBoxTests.swift '
+                         '(pins P1-P8, mutations M1-M8; P8 = hyphens-vertical-001 __2-320 verbatim → nil, M8 drops the guard; the Catalyst pin logs lineCountIsExact / '
+                         'renderedLineCount for the in-radius SAME controls and all-prop-001 — 0 declared-normal runs: outside the radius) + tools/titan/results/wave55-hyphen-ios-linebox/seam-1.patch (ComponentRenderer.swift PlaceholderLabel: '
+                         'cut :5055-5069, insert `let usedLineHeight = NormalLineBox.usedLineHeight(…, horizontalWritingMode: horizontalWritingMode)` after :5151-5152, '
+                         're-insert the `leading` statement reading it, :5154 → usedLineHeight)',
+               'captures': caps(ios=l1_ios), 'wire': [], 'revertOrder': ['NB-ios'],
+               'crossWave': ('NB-ios is ADDITIVE on the wave-54 U3b (on the tree): after NB-ios lands U3b is load-bearing on iOS. Revert NB-ios BEFORE '
+                             'U3b, never U3b alone (replay Rd: 004 ios P → f)')},
+  },
+  'contingencyUnits': {
+    'NB-ios-b': {'base': 'NB-ios', 'trigger': ('the three gating rows print `LINEBOX WRONG` with the reason `anchor: group 1 line 1 offset 1` and nothing else (§9 R1); '
+                                               'the iOS css-text movers outside the 12 carriers, if any, are only the in-radius one-line SAME controls '
+                                               '(boundary-shaping-010; anonymous-table-ws-001, read at wave55-probe), each EXACTLY one row low — the R1 '
+                                               'signature (pre-landing regeneration, L1 skeptic should-fix 1): NB-ios-b\'s top pad 0 restores them too'),
+                 'commit': 'ComponentRenderer.swift seam-1b (:5335 `.padding(.vertical, leading.halfLeading)` → `NormalLineBox.verticalPads` (top 0 / bottom 2× half-leading for a pinned declared-normal run; (half, half) otherwise)) + NormalLineBox.verticalPads + its pin',
+                 'captures': caps(ios=l1_ios), 'wire': [], 'revertOrder': ['NB-ios-b'],
+                 'onLand': 'append it to probe-decisions/contingency.json (D25) and re-run this script: it becomes a revert unit, NB-ios\'s revertOrder becomes [NB-ios-b, NB-ios], the drop-NB-ios arm drops it first, re-probe css-text (a pre-registered stage1Probe.reprobes id)'},
+  },
+  'stage1Decision': ('at wave55-pre (union carriers): KEEP NB-ios iff the 3 gating rows print `→ LINEBOX OK`; 001 / 003 / 004 ios ≥ 0.95; iOS '
+                     'boundary-shaping-010 and hyphens-vertical-001 byte-identical; no iOS css-text cell outside the 12 css-text carriers moves ≥ 0.002 '
+                     '(the iOS clauses only: NB-ios is a Swift-only seam). Web / Android css-text captures outside the union carriers (L3: '
+                     'bidi-tab-001, hyphenate-character-005 android; L6 may-move stems: |Δ| ≤ 0.002) are rule-5 must-not-move for EVERY lane: a '
+                     'move there is bisected to its commit (probe-readout.mjs names none), never an NB-ios revert by itself (round 2, '
+                     'generator-truth S1). The only reason `anchor: … offset 1` → swap to NB-ios-b, re-probe css-text. The R1 SIGNATURE — the gating '
+                     'reason is `anchor: group 1 line 1 offset 1` only AND the iOS movers outside the carriers are only in-radius one-line SAME controls '
+                     '(boundary-shaping-010 at stage 1; anonymous-table-ws-001 at wave55-probe), each exactly one row low (disclosure-styles ios\'s '
+                     'horizontal runs are SAME too: on L5\'s U1-ios carrier the same one-row move is R1\'s, never an L5 revert by itself) — is the world NB-ios-b was '
+                     'built for: it routes to `land-units.sh --contingency L1:NB-ios-b` (never a revert of NB-ios), and the pre-registered '
+                     'wave55-pre-r1 re-probe must then print the 3 gating rows `→ LINEBOX OK` and those SAME controls byte-identical to wave55-open '
+                     '(pre-landing regeneration, L1 skeptic should-fix 1; PLAN §10 item 4). Any other WRONG on the 3 gating rows or an iOS clause '
+                     '→ revert NB-ios (one commit; after NB-ios-b, its revertOrder). css-cascade / css-counter-styles / css-tables / css-text-decor '
+                     'radius rows: read at wave55-probe') + R6_STAGE1,
+}
+
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+# L2 · cbb-android — U1 re-lands CBB-android (5b333c8a), U2 adds the in-flow % content-box band; a PAIR.
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+NBR = {k: T('filter-effects', f'backdrop-filter-nested-border-radius-clip{k}') for k in ('', '-2', '-3', '-4')}
+APOS = {k: T('css-flexbox', 'abspos', f'abspos-autopos-{k}') for k in ('htb-ltr', 'vlr-ltr', 'vrl-ltr', 'htb-rtl', 'vlr-rtl', 'vrl-rtl')}
+SRS = {k: T('css-position', f'position-absolute-semi-replaced-stretch-{k}') for k in ('button', 'input', 'other')}
+G006 = T('css-gaps', 'flex', 'flex-gap-decorations-006')
+l2_stems = sorted({l.split()[0] for l in section_lines('cbb-android.census.out.txt', '## A.', '## B.') if l.startswith('wpt__')})
+assert l2_stems == sorted(stem(t) for t in [*NBR.values(), *APOS.values(), *SRS.values(), G006]), l2_stems
+l2_u2 = sorted({l.split()[0] for l in section_lines('cbb-android.census.out.txt', 'B carriers', '## C.') if l.startswith('wpt__')})
+assert l2_u2 == [stem(NBR['-3'])], l2_u2
+# Round 1 (instrument-teeth M1): the WAVE-55 copy of the wave-54 probe, + the green-mass reason (the wave-54 file is a record).
+CBBG, CBB2 = f'{PY} {P55}/compose-wpt-content-box-cb.geometry.py <run>', f'{PY} {P55}/cbb-android.geometry.py <run>'
+AP_KEY = lambda k, p: f'abspos/abspos-autopos-{k} {p}'
+NB_KEY = lambda k, p: f'backdrop-filter-nested-border-radius-clip{k} {p}'
+RTL_LINE = 'GEOMETRY WRONG (green (16, 88, 105, 187) vs ref (16, 88, 115, 187))'
+CROSS = T('css-images', 'cross-fade-target-alpha')
+VIEWPORT = [T('css-multicol', f'abspos-autopos-contained-by-viewport-00{n}') for n in (0, 1)]
+L2 = {
+  'dir': 'tools/titan/results/wave55-cbb-android',
+  'briefs': ['cbb-android.md'],
+  'ownership': {'owned': ['NEW runtimes/compose/src/main/java/com/styleconverter/runtime/core/variables/ContainingBlockBands.kt (= git show 5b333c8a)',
+                          'runtimes/compose/src/main/java/com/styleconverter/runtime/core/variables/DynamicValueResolver.kt (defaulted param :207-210 + one condition before :238)',
+                          'runtimes/compose/src/test/java/com/styleconverter/runtime/core/variables/DynamicValueResolverTest.kt',
+                          'NEW runtimes/compose/src/main/java/com/styleconverter/runtime/sizing/PercentContentBoxBand.kt',
+                          'runtimes/compose/src/main/java/com/styleconverter/runtime/sizing/SizingApplier.kt (two one-line call sites after :123 / :132 + one comment line)',
+                          'NEW runtimes/compose/src/test/java/com/styleconverter/runtime/sizing/PercentContentBoxBandTest.kt',
+                          'NEW (patch-borne, seam 1) runtimes/compose/src/test/java/com/styleconverter/runtime/core/renderer/ChildContainingBlockSeamWiringTest.kt',
+                          'tools/titan/results/wave55-cbb-android/'],
+                'seams': ['ComponentRenderer.kt seam 1 (:1950-1951 childContainingBlock named argument; seam-registry §1 order 3)'],
+                'readOnly': ['SizingExtractor.kt', 'ExactWidthOverflow.kt', 'PercentSizeClamp.kt', 'StyleApplier.kt (L6 owns; C13: cite the chain by symbol)',
+                             'LayoutFacade.kt', 'OverflowApplier', 'BackdropModifier.kt', 'AbsposInsetStretch.kt', 'VerticalTextFlowLayout.kt',
+                             'ContentBoxRelativeInflationTest.kt (C9: its stale "future work" phrase goes to the closing docs pass)']},
+  'captureCarriers': caps(android=l2_stems),
+  'wireCarriers': [],
+  'carrierRule': {
+    'U1': 'ContainingBlockBands.subtracts(properties, wptCaptureMode): under WPT capture an effective content-box publishes its declared size; a box is a carrier when its incoming block differs AND it reads it (oof / spc / vtext / dyn): 33 boxes in 14 documents, android only (cbb-android.census.out.txt A; identical to wave-54 probeDecisions CBB-android carriersWithdrawn)',
+    'U2': 'PercentContentBoxBand.owns: WPT capture, content-box, a Relative(PERCENT) size, a non-zero band, PercentSizeClamp not owning the axis: 2 of the 122 percentage axes, #middle (0-172) W and H of nested-border-radius-clip-3 — already a U1 carrier (census B)',
+  },
+  'stage1Sections': ['filter-effects'],
+  'probeSections': ['filter-effects', 'css-flexbox', 'css-position', 'css-gaps', 'css-images', 'css-multicol'],
+  'predictions': [
+    pred(f'{NBR["-3"]} android', 'f 0.9574', 'P ≈0.999 (replay on Android\'s own re-laid probe pixels 0.9999; siblings at device probe 1 / 1 / 0.9999)',
+         'flip (the 0(g) target: #middle\'s band added at layout time)', 'MED-HIGH', PASS, True, ['U1', 'U2'], GEO_OK),
+    pred(f'{NBR[""]} android', 'P 0.9649', 'P ≈1 (device: wave54-probe 1)', 'short box → faithful', 'HIGH', PASS, True, ['U1'], GEO_OK),
+    pred(f'{NBR["-2"]} android', 'P 0.9689', 'P ≈1 (device: wave54-probe 1)', 'short box → faithful', 'HIGH', PASS, True, ['U1'], GEO_OK),
+    pred(f'{NBR["-4"]} android', 'P 0.977', 'P ≈0.9999 (device: wave54-probe)', 'short box → faithful', 'HIGH', PASS, True, ['U1'], GEO_OK),
+  ] + [pred(f'{APOS[k]} android', 'P 0.9966 DEGENERATE', 'P 0.9967 faithful (device: wave54-probe)', 'red-ink DEGENERATE → faithful', 'HIGH', PASS, True, ['U1'], GEO_OK)
+       for k in ('htb-ltr', 'vlr-ltr', 'vrl-ltr')]
+    + [pred(f'{APOS["htb-rtl"]} android', 'P 0.9869', 'P 0.9966 (device: wave54-probe); the picture becomes the iOS line (GEOMETRY WRONG)',
+            'mover up — DEGENERATE even if P: the 10-px RTL static-position residue (green x16-105, red x106-115) is both natives\', not this lane (cbb-android R6)',
+            'HIGH', PASS, True, ['U1'], RTL_LINE)]
+    + [pred(f'{APOS[k]} android', 'P 0.9966', 'P 0.9966 (device Δ 0); the picture changes to the iOS line',
+            'flat — DEGENERATE even if P: the 10-px RTL static-position residue (cbb-android R6)', 'HIGH', PASS, True, ['U1'], RTL_LINE)
+       for k in ('vlr-rtl', 'vrl-rtl')]
+    + [pred(f'{SRS[k]} android', CELLS[f'{SRS[k]} android'], f'f ≈{v} (device: wave54-probe), stays f', 'up, stays f (the native control chrome is not this unit\'s)',
+            'HIGH', None, False, ['U1'], floorNA=FLOOR_NA) for k, v in (('button', '0.9843'), ('input', '0.4555'), ('other', '0.4679'))]
+    + [pred(f'{G006} android', 'f 0.8223', 'f 0.8223 (device Δ 0)', 'U1 side reader (vtext)', 'MED', None, False, ['U1'], floorNA=FLOOR_NA,
+            direction='undirected', directionWhy='a vtext side reader of the corrected block (296×296 → 300×300); device Δ 0 at wave54-probe, no sign pre-registered')],
+  'mustNotMove': sorted(set(cells_of([test_of(s) for s in l2_stems], ('web', 'ios')) + cells_of([CROSS]) + cells_of(VIEWPORT)
+                            + [k for k in CELLS if k.startswith('filter-effects/') and not k.endswith(' android')])),   # §8 read 4: 48/48 web + iOS
+  'geometryProbes': [
+    probe(CBBG,
+          {**{AP_KEY(k, p): GEO_OK for k in APOS for p in ('web', 'android')},
+           **{AP_KEY(k, 'ios'): GEO_OK for k in ('htb-ltr', 'vlr-ltr', 'vrl-ltr')},
+           **{AP_KEY(k, p): RTL_LINE for k in ('htb-rtl', 'vlr-rtl', 'vrl-rtl') for p in ('ios', 'android')},
+           **{NB_KEY(k, p): GEO_OK for k in ('', '-2', '-3', '-4') for p in PLATS}},
+          {**{AP_KEY(k, p): f'{APOS[k]} {p}' for k in APOS for p in PLATS}, **{NB_KEY(k, p): f'{NBR[k]} {p}' for k in NBR for p in PLATS}},
+          gating={**{AP_KEY(k, 'android'): 'U1' for k in ('htb-ltr', 'vlr-ltr', 'vrl-ltr')},
+                  **{NB_KEY(k, 'android'): 'U1' for k in ('', '-2', '-4')}, NB_KEY('-3', 'android'): 'U2'},
+          requires={NB_KEY('-3', 'android'): ['U1', 'U2']},
+          report=[AP_KEY(k, 'android') for k in ('htb-rtl', 'vlr-rtl', 'vrl-rtl')],
+          contains={**{AP_KEY(k, 'android'): "'green': (16, 88, 115, 187)" for k in ('htb-ltr', 'vlr-ltr', 'vrl-ltr')},
+                    NB_KEY('', 'android'): "'green': (26, 26, 225, 125)", NB_KEY('-2', 'android'): "'green': (26, 26, 225, 125)",
+                    NB_KEY('-4', 'android'): "'green': (26, 26, 185, 105)", NB_KEY('-3', 'android'): "'green': (36, 36, 235, 135)"},
+          restated=('the wave-54 probe re-used as a WAVE-55 COPY (wave 54 withdrew its 7 CBB-android keys at wave54-probe): plan-skeptic round 1 (instrument-teeth M1) '
+                    'added the green-mass reason after the bbox reason — |strict-green px − the ref\'s| ≤ max(40, 0.5 %), so a hollow box (396 px), two corner '
+                    'pixels or a 30-px gap inside the right bbox is WRONG; round 2 (M2) REPLACED it with `mask:` — |green XOR ref| ≤ 40 px pixelwise (passing ≤ 28; '
+                    'a 7×7 hole 49-77, a moved corner radius 283-339) — and the fail ink bound 2 % of the mass with ±2 px (passing 0; a 2×100 sliver 200); the 3 '
+                    'android *-rtl rows expect U1\'s measured residue line (report), the 3 iOS *-rtl rows that line verbatim (control) — the bbox reason still '
+                    'comes first, so both strings are unchanged'),
+          onWave54Final='7 gating FAIL; 20 controls PASS; the 3 report keys FAIL against the U1 line (htb-rtl (66, 88, 135, 167), vlr/vrl (36, 108, 105, 187))',
+          onWave54Probe='U1\'s 6 gating keys PASS; clip-3 FAILs (green (36, 36, 215, 115)): on the old unit\'s own picture the gate names U2; the 3 report keys print exactly the U1 line'),
+    probe(CBB2, {NB_KEY('-3', p): GEO_OK for p in PLATS}, {NB_KEY('-3', p): f'{NBR["-3"]} {p}' for p in PLATS},
+          gating={NB_KEY('-3', 'android'): 'U2'}, requires={NB_KEY('-3', 'android'): ['U1', 'U2']},
+          teeth=('adds `bands:` and `corner:` to the bbox rule: rejects F3 centered / F4 unclipped / F6 double (F4 and F6 PASS the re-used rule at P 0.9841 / 0.9956), accepts the U1+U2 replay; wave54-probe (U1 only) FAILs (probes-selfcheck.txt §L2). '
+                 'Round 1 (instrument-teeth M2): `corner:` counts all FOUR 20×20 corner squares (ref [251, 250, 252, 252], each ±8) and the green mass is read — '
+                 'gut-cross (957 px) and square-3-corners ([400, 400, 400, 254]) are WRONG (probes-selfcheck.txt §T). Round 2 (M2): the mass is REPLACED by `mask:` '
+                 '(|green XOR ref| ≤ 40 px pixelwise) and the fail ink (pink / red) must equal the ref\'s ±2 — a 2×40 pink sliver above row 80 and a 7×7 hole clear of the scanlines are WRONG. '
+                 'Round 3 (verify M2, D38; both L2 probes): `core:` — green outside the ref mask\'s 1-px AA band ≤ 1 and ref green missing inside it ≤ 1: a blob in a rounded corner\'s cut-out and a 3×3 hole under the 40-px XOR are WRONG (probes-teeth-r3.py). '
+                 'Round 6 (verify-r5 M1, D40): the RESIDUAL read on all eight L2 keys — outside strict green ∪ the backdrop pink (capture ∪ base; the autopos rows green ∪ red) and the recorded windows (the corner arcs\' anti-aliasing; clip-3\'s #middle band, derived from the U2 replay\'s own diff) the capture = the base, every changed px inside them strict green, or in a window a flat run colour / an arc pixel: a 50 % second box (+10000 px), black / #66ccff / #cccccc / yellow specks and lines anywhere are WRONG (probes-teeth-r5.py; probes-selfcheck.txt §T5)')),
+  ],
+  'revertUnits': {
+    'U1': {'commit': 'CBB-android re-landed (5b333c8a, the revert of 8deddc19): NEW core/variables/ContainingBlockBands.kt + DynamicValueResolver.kt (defaulted wptCaptureMode + one condition) + DynamicValueResolverTest rows (census path → wave54-final; C8: + the `ContainingBlock[dark-stage-content-box-bands]` breadcrumb-assertion row, mutation: delete its markUnhandled) + tools/titan/results/wave55-cbb-android/seam-1.patch (ComponentRenderer.kt :1950-1951 `wptCaptureMode = wptCaptureModeForStretch`, patch-borne ChildContainingBlockSeamWiringTest.kt)',
+           'captures': caps(android=l2_stems), 'wire': [], 'revertOrder': ['U2', 'U1']},
+    'U2': {'commit': 'NEW sizing/PercentContentBoxBand.kt (owns / targetPx / percentFillPlusBand, breadcrumbs) + SizingApplier.kt two `else if` call sites (after :123 / :132) + NEW PercentContentBoxBandTest.kt (P-U2-1..6, mutations M-U2a..f)',
+           'captures': caps(android=l2_u2), 'wire': [], 'revertOrder': ['U2', 'U1']},
+  },
+  'pair': 'U1 never without U2 and U2 never without U1 (cbb-android §4, R3; BACKLOG 0(g)): land U1 → U2, revert U2 → U1 always together',
+  'stage1Decision': ('at wave55-pre (union carriers): (1) compose-wpt-content-box-cb.geometry.py — the 4 nested-clip android lines end in GEOMETRY OK '
+                     'with their contains strings (the autopos rows are in css-flexbox, also in the stage-1 union: their 3 gating keys are READ, not '
+                     'MISSING); (2) cbb-android.geometry.py clip-3 android OK; (3) clip-3 android ≥ 0.95 (≈0.999), clip / -2 / -4 ≈1; (4) filter-effects '
+                     'web and iOS decoded-pixel identical to wave55-open; Android changes only on the union carriers (L2 nested-clip ×4, L6 clip-rect / '
+                     '-zoom) and L6\'s may-move stems. A FAIL on read 1 or 2 reverts U2, then U1 (the pair)') + R6_STAGE1,
+}
+
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+# L3 · positioned-parent-slot — U1 composed-capture engagement (LTR parents), U2 RTL physical-left origin.
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_e = {l.split(':')[0].strip(): l.split(':', 1)[1].split() for l in section_lines('positioned-parent-slot.census.out.txt', '== (E)', None) if ':' in l}
+l3_u1 = sorted(_e['U1 carriers (STACK)'][1:]); l3_u1_ctl = sorted(_e['U1 controls (identity/CLAMP/AUTO only)'][1:]); l3_u2 = sorted(_e['U2 carriers'][1:])
+assert len(l3_u1) == 3 and len(l3_u1_ctl) == 13 and len(l3_u2) == 7 and len(set(l3_u1) | set(l3_u2)) == 9, (l3_u1, l3_u2)
+DS2A, BTAB = T('selectors', 'dir-style-02a'), T('css-text', 'bidi', 'bidi-tab-001')
+DOF = {k: T('css-writing-modes', f'dynamic-offset-{k}') for k in ('rtl-001', 'rtl-002', 'vrl-rtl-001', 'vrl-rtl-002', 'vrl-001')}
+MCN, MC4 = T('css-anchor-position', 'anchor-position-multicol-nested-001'), T('css-anchor-position', 'anchor-position-multicol-004')
+assert set(l3_u1) == {stem(DS2A), stem(MCN), stem(MC4)} and set(l3_u2) == {stem(DS2A), stem(BTAB), stem(HC[5])} | {stem(DOF[k]) for k in ('rtl-001', 'rtl-002', 'vrl-rtl-001', 'vrl-rtl-002')}
+# The 40 host-ACTIVE LTR documents mounted today (positioned-parent-slot.md §6 "must not move"), from the census parents.
+l3_active = sorted({p['stem'] for p in l3c['parents'] if p['hostActivates'] and not p['boxBranch'] and not p['composeRtl']})
+assert len(l3_active) == 40, len(l3_active)
+PPS = f'{PY} {P55}/positioned-parent-slot.geometry.py <run> <base>'
+# [C] identity controls: the name the probe prints → its test. C6: anchor-center-safe-rtl is DROPPED (unscored, L6 may-move:
+# an L6 band move would read as an L3 control failure); the probe still prints it.
+L3_C = {n: resolve(n) for n in ('bidi-lines-002', 'boundary-shaping-009', 'css-tags-paint-order', 'css-tags-paint-order-with-entry',
+                                'dir-selector-change-003', 'dir-selector-change-004', 'block-end-aligned-abspos-nested',
+                                'position-absolute-scrollable-overflow-zero', 'text-decoration-subelements-002', 'attachment-local-positioning-3',
+                                'attachment-local-positioning-4', 'composited-filters-under-opacity', 'css-transform-scale-002',
+                                'conic-gradient-line-height-relative-units-003', 'conic-gradient-line-height-relative-units-004', 'dynamic-offset-vrl-001')}
+L3_C_DROPPED = {'[C] anchor-center-safe-rtl android': 'C6: unscored and in L6\'s may-move set — an L6 band move would read as an L3 control failure; attributed by the drop-L6-U2 arm instead'}
+l3_keys = {
+  **{f'[S] dir-style-02a {p} {r}': f'{DS2A} {p}' for p in ('web', 'android') for r in ('row6', 'row7', 'row9')},
+  **{f'[S] bidi-tab-001 {p} rtl-rows': f'{BTAB} {p}' for p in ('web', 'android')},
+  **{f'[W] anchor-position-multicol-nested-001 {p} stack': f'{MCN} {p}' for p in ('web', 'android')},
+  **{f'[S] dynamic-offset-{k} {p}': f'{DOF[k]} {p}' for k in ('rtl-001', 'vrl-rtl-001') for p in ('web', 'android')},
+  **{f'[W] dynamic-offset-{k} {p}': f'{DOF[k]} {p}' for k in ('rtl-002', 'vrl-rtl-002') for p in ('web', 'android')},
+  **{f'[C] {n} android': f'{t} android' for n, t in L3_C.items()},
+  '[C] dir-style-02a android unaffected-rows': f'{DS2A} android', '[C] dir-style-02a web': f'{DS2A} web', '[C] dir-style-02a ios': f'{DS2A} ios',
+  '[C] bidi-tab-001 android ltr-rows': f'{BTAB} android', '[C] bidi-tab-001 web': f'{BTAB} web', '[C] bidi-tab-001 ios': f'{BTAB} ios',
+  '[C] anchor-position-multicol-004 android red': f'{MC4} android',
+}
+l3_gating = {'[S] dir-style-02a android row6': 'U2', '[S] dir-style-02a android row7': 'U1', '[S] dir-style-02a android row9': 'U2',
+             '[S] bidi-tab-001 android rtl-rows': 'U2', '[W] anchor-position-multicol-nested-001 android stack': 'U1',
+             '[S] dynamic-offset-rtl-001 android': 'U2', '[W] dynamic-offset-rtl-002 android': 'U2'}
+L3 = {
+  'dir': 'tools/titan/results/wave55-positioned-parent-slot',
+  'briefs': ['positioned-parent-slot.md'],
+  'ownership': {'owned': ['NEW runtimes/compose/src/main/java/com/styleconverter/runtime/layout/position/PositionedParentSlotGate.kt (U1; U2 adds its RTL branch)',
+                          'NEW runtimes/compose/src/main/java/com/styleconverter/runtime/layout/position/PositionedParentRtlOrigin.kt (U2)',
+                          'runtimes/compose/src/main/java/com/styleconverter/runtime/layout/position/PositionedParentFlowSlot.kt (U1 comment; U2 defaulted rtlOrigin + one .then)',
+                          'NEW …/test/…/layout/position/PositionedParentSlotGateTest.kt (U1)', 'NEW …/test/…/layout/position/PositionedParentRtlOriginTest.kt (U2)',
+                          'runtimes/compose/src/test/java/com/styleconverter/runtime/core/renderer/SeamReachabilityTest.kt (U1 line patch-borne in seam 1; U2 line in U2\'s commit, directly under it; C10 / round 1 M1: both cut on HEAD at the PINNED anchor — after `"transforms/TransformInheritance.kt",` (:182))',
+                          'NEW (patch-borne, seam 1) …/core/renderer/PositionedParentSlotSeamWiringTest.kt', 'tools/titan/results/wave55-positioned-parent-slot/'],
+                'seams': ['ComponentRenderer.kt seam 1 (:3633-3661 outOfFlowSlotMount; seam-registry §1 order 4)'],
+                'readOnly': ['CanvasRootHoist.kt (reserved to L3, no hunk)', 'PositionedParentFlowSlotTest.kt (stays green)', 'PositionApplier.kt',
+                             'PositionedAncestorAnchor.kt', 'every web / iOS file']},
+  'captureCarriers': caps(android=sorted(set(l3_u1) | set(l3_u2))),
+  'wireCarriers': [],
+  'carrierRule': {
+    'U1': 'engage = hostActive || (composedCapture && !parentRtl): every host-inactive Column-loop parent of a composed capture is mounted (53 parents / 17 documents reached); the carriers are the STACK class (an out-of-flow child after one of non-zero height): 3 documents; 13 reached documents are identity / CLAMP / AUTO controls (positioned-parent-slot.census.out.txt (E))',
+    'U2': 'an RTL parent (LocalLayoutDirection Rtl) with a px Width whose child resolves an inline inset gets the physical-left origin (any host state): 11 parents / 7 documents (7 host-inactive, 4 active)',
+  },
+  'stage1Sections': ['selectors', 'css-text', 'css-writing-modes'],
+  'probeSections': ['selectors', 'css-anchor-position', 'css-text', 'css-writing-modes', 'css-backgrounds', 'css-break', 'css-position',
+                    'css-text-decor', 'css-view-transitions', 'css-transforms', 'css-images', 'css-counter-styles'],
+  'predictions': [
+    pred(f'{DS2A} android', 'f 0.9425', 'P ≈0.987 (replay U1+U2 0.9866, no veto)', 'flip (row 7\'s dot by U1; rows 6 / 9 un-mirrored by U2)', 'MED-HIGH', PASS, True,
+         ['U1', 'U2'], GEO_OK,
+         fallbackIfReverted={'U2': 'f ≈0.943 (replay U1 0.9428), gated by `[S] … row7` only, floor n/a (stays f) — RESTATE it with this text and a PLAN §10 why'}),
+    pred(f'{BTAB} android', 'P 0.9805', 'P ≈0.990 (replay 0.9901)', 'DEGENERATE → faithful (the four RTL rows\' `0` on the ref x)', 'MED-HIGH', PASS, True, ['U2'], GEO_OK),
+    pred(f'{DOF["rtl-001"]} android', 'P 0.9952', 'P ≈1 (replay 1)', 'DEGENERATE → faithful (magenta inside the yellow box)', 'MED-HIGH', PASS, True, ['U2'], GEO_OK),
+    pred(f'{DOF["rtl-002"]} android', 'P 0.9953', 'P ≈0.9956 (web\'s picture)', 'flat — DEGENERATE even if P: the ref is post-script and the wire lacks the scripted inset',
+         'MED', PASS, True, ['U2'], GEO_OK),
+    pred(f'{DOF["vrl-rtl-001"]} android', 'P 0.9952', 'P ≈1 (replay 1)', 'DEGENERATE → faithful (report key: the vertical-rl path is not traced, R2)',
+         'MED', PASS, True, ['U2'], 'GEOMETRY OK (report key)'),
+    pred(f'{DOF["vrl-rtl-002"]} android', 'P 0.9952', 'P ≈0.9955 (web\'s picture)', 'flat — DEGENERATE even if P: the ref is post-script and the wire lacks the scripted inset',
+         'MED', PASS, True, ['U2'], 'GEOMETRY OK (report key)'),
+    pred(f'{MCN} android', 'f 0.9573', 'f ≈0.969 (replay 0.9688; the coverage veto holds: ratio 2.07 > 2) — NOT a flip', 'mover up, stays f (mechanism gated by `[W] … stack`)',
+         'MED', None, False, ['U1'], GEO_OK, floorNA=FLOOR_NA),
+    pred(f'{MC4} android', 'P 0.9686', 'P, |Δ| ≤ 0.01 (red unchanged)', 'LOW mover — DEGENERATE even if P: its red stays visible', 'LOW', None, False, ['U1'],
+         direction='undirected', directionWhy='where the mounted green children land inside Compose\'s multicol clipping was not determined (R6); rule 1 (P → f) still binds it'),
+    pred(f'{HC[5]} android', 'f 0.9474', 'f, undirected (its kashida run moves 4.5 px left)', 'LOW mover', 'LOW', None, False, ['U2'], floorNA=FLOOR_NA,
+         direction='undirected', directionWhy='the score direction of a 4.5-px kashida-run shift was not determined (R not-determined 4)'),
+  ],
+  'mustNotMove': sorted(set(cells_of([test_of(s) for s in l3_u1_ctl], ('android',)) + cells_of([test_of(s) for s in l3_active], ('android',))
+                            + cells_of([DS2A, BTAB], ('web', 'ios')) + [k for k in CELLS if k.startswith('selectors/')])),
+  'geometryProbes': [
+    probe(PPS, {k: GEO_OK for k in l3_keys}, l3_keys, gating=l3_gating,
+          requires={k: ['U1', 'U2'] for k, u in l3_gating.items() if u == 'U2'},
+          report=['[S] dynamic-offset-vrl-rtl-001 android', '[W] dynamic-offset-vrl-rtl-002 android'],
+          contains={k: 'identical to <base>' for k in l3_keys if k.startswith('[C]')},
+          dropped=L3_C_DROPPED,
+          neverShip='U1 without the RTL guard ("PLAIN", the BACKLOG\'s literal "drop the LocalActive gate"): dir-style-02a passes DEGENERATE at 0.9663 with rows 6 / 9 blank and bidi-tab-001 drops to 0.977 — rows 6 / 9 print `no ink in the row`',
+          onWave54Final='all 7 gating WRONG, both report WRONG, every control OK (wave54-final wave54-final, exit 0)',
+          teeth=('--replay U1U2 OK on every android gating key; U1 OK only on row7 + stack; U2 OK only on the dynamic-offset rows; PLAIN / today / iOS-mirrored / U1-only / bidi-tab PLAIN / stacked squares / mounted-mirrored all rejected; wave54-open → wave54-final turns 2 identity controls WRONG (the controls can fail). '
+                 'Round 1 (instrument-teeth M3): dir-style rows read the ink-column profile (peak ≥ 0.75 at shift 0 ±1), bidi-tab each band\'s blue px ±20 % and left edge ±1, stack the 1-px ring outside each cell = web\'s ±4, '
+                 '[S] dynamic-offset the magenta count ±5, [W] dynamic-offset the full bbox = web\'s ±1 and 100 ±5 px (vrl-rtl twins too) — gut / mirror / ±2-3x / grown / slab / stacked / hollow / ±3y / wider are WRONG (probes-selfcheck.txt §T). '
+                 'Round 2 (M1): dir rows `rows:` (the ink-row profile peaks at shift 0 ±1: text ±2y / upside down WRONG), bidi `order:` (each RTL band\'s blue column profile at shift 0 ≥ 0.80: a mirrored run WRONG) and '
+                 '`boxes:` (the yellow inline-blocks = the ref ±1: erased WRONG), stack `red:` (0) and `others:` (green outside the cells = web ±10 %: the other squares erased WRONG), '
+                 'dynamic-offset `parent:` (the yellow parent bbox = the ref / web ±1 and yellow + magenta inside it ±1 %: erased / +3x WRONG; vrl-rtl twins too). '
+                 'Round 3 (verify M2, D38): dir rows `rows:` peak ≥ 0.97, `mass:` text ink = the base\'s row 3 (rows 6 / 9) / row 7 ±2, `lead:` the dot ±1, `yext:` the ink rows ±1; bidi `ink:` per RTL band against the base\'s blue components; '
+                 'stack `others:` = web ±2 — row ghosts, horizontal copies, doubled dots / glyphs and 2×2 / 3×3 strays are WRONG (probes-teeth-r3.py; probes-selfcheck.txt §T3). '
+                 'Round 6 (verify-r5 M2, D40): the RESIDUAL read — bidi outside the blue runs and the recorded \'0\'-glyph windows, stack outside the green squares, dyn outside the magenta child (capture ∪ base) = the base; a vacated px beside class ink that stayed is a hole; '
+                 'the dyn magenta count ±2 (was ±5: a 2×2 of the parent\'s yellow over the child equals the base there) — faint run / parent / square copies (+216 … +9900 px), black strays on the stack picture and yellow over a run box are WRONG (probes-teeth-r5.py); the dir rows 6 / 7 / 9 read their three row bands (lime / blue text anti-aliasing only)')),
+  ],
+  'revertUnits': {
+    'U1': {'commit': 'NEW layout/position/PositionedParentSlotGate.kt (engages + slotModifier + breadcrumbs) + PositionedParentFlowSlot.kt :87-89 comment + NEW PositionedParentSlotGateTest.kt + tools/titan/results/wave55-positioned-parent-slot/seam-1.patch (ComponentRenderer.kt :3633-3661 → PositionedParentSlotGate.slotModifier(…), patch-borne PositionedParentSlotSeamWiringTest.kt and the SeamReachabilityTest U1 line, inserted after `"transforms/TransformInheritance.kt",` (:182), cut on HEAD)',
+           'captures': caps(android=l3_u1), 'wire': [], 'revertOrder': ['U2', 'U1']},
+    'U2': {'commit': 'NEW layout/position/PositionedParentRtlOrigin.kt + the gate\'s RTL branch + PositionedParentFlowSlot.mount(…, rtlOrigin = false) + NEW PositionedParentRtlOriginTest.kt + the SeamReachabilityTest U2 line (directly under U1\'s line at the :182 anchor)',
+           'captures': caps(android=l3_u2), 'wire': [], 'revertOrder': ['U2'],
+           'dependsOn': 'U1 (U2 is the RTL branch of U1\'s gate file): a U1 revert reverts U2 first (U1 revertOrder [U2, U1]); U2-only rows list U2 alone, their gating keys require U1 + U2'},
+  },
+  'neverShip': 'PLAIN (U1 without the `!parentRtl` guard): a pre-registered DEGENERATE pass',
+  'stage1Decision': ('at wave55-pre (union carriers): positioned-parent-slot.geometry.py wave55-pre wave55-open — `[S] dir-style-02a android row6 / row7 / '
+                     'row9 → GEOMETRY OK`; `[C] dir-selector-change-003 / -004 android`, `dir-style-02a android unaffected-rows`, web, ios each `identical '
+                     'to wave55-open → GEOMETRY OK`; dir-style-02a android ≥ 0.95 (≈0.987); every other ANDROID selectors capture outside the union '
+                     'carriers byte-identical (L6 may-move nth-child-of-attr-largedom android: |Δ| ≤ 0.002). css-text (bidi-tab-001 rtl-rows) and css-writing-modes '
+                     '(dynamic-offset-rtl-001 / -002) are in the stage-1 union (the audit\'s extension): their U2 keys are READ at wave55-pre. Row 6 / 9 / '
+                     'rtl-rows / dynamic-offset not OK, or the cell < 0.95 → revert U2; row 7 not OK, or an Android selectors capture outside the union '
+                     'carriers moved and the rule-5 bisect lands on U1 / U2 → revert U2, then U1; a web / iOS selectors move is never L3\'s (rule 5 '
+                     'bisects it; round 2, generator-truth S1). css-anchor-position (`[W] … stack`) is first read at wave55-probe') + R6_STAGE1,
+}
+
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+# L4 · ua-heading-margin — U1 the UA margin of a positioned heading (both natives); U2 the held folded-host face.
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+INS = {n: T('css-text-decor', f'text-decoration-inset-{n}') for n in ('001', '002', '003', '004', '005', '006', '007', '008', '009', '011', '012',
+                                                                       '013', '014', '015', '016', '024')}
+BII = T('css-break', 'block-in-inline-015-print')
+S005, S006 = T('CSS2', 'css21-errata', 's-11-1-1b-005'), T('CSS2', 'css21-errata', 's-11-1-1b-006')
+_l4_carrier_lines = section_lines('ua-heading-margin.census.out.txt', 'CARRIER STEMS', 'U2 RADIUS')
+l4_fire = sorted(l.strip().split('/')[1] for l in _l4_carrier_lines if l.strip())
+assert l4_fire == sorted(stem(t) for t in (S005, T('css-anchor-position', 'anchor-center-safe-rtl'), INS['005'], INS['006'], INS['011'], INS['014'])), l4_fire
+L4_CAR = [INS[n] for n in ('005', '006', '011', '014')]       # the heading scope keeps 4 of the 6 firing documents
+L4_U2 = [INS[n] for n in ('005', '006', '014')]               # 011 stands down (Bailed) — byte-identical under U2
+l4_h1_docs = sorted({r['key'].replace('css/', '', 1) for r in l4c['rows'] if any(h['tag'] == 'h1' and h['pos'] == 'ABSOLUTE' for h in r['hits'])})
+assert len(l4_h1_docs) == 16 and set(L4_CAR) <= set(l4_h1_docs), l4_h1_docs
+L4_ANCHORS = [INS[n] for n in ('001', '002', '003', '004', '009', '015', '016', '024', '007', '008', '012', '013')]
+UHM = f'{PY} {P55}/ua-heading-margin.geometry.py <run> --base <base>'     # --base: the crop identity read (round 2, M4)
+ik = lambda tag, n, p: f'[{tag}] text-decoration-inset-{n} {p}'
+l4_keys = {**{ik('M', n, p): f'{INS[n]} {p}' for n in ('005', '006', '014', '011') for p in PLATS},
+           **{ik('F', n, p): f'{INS[n]} {p}' for n in ('005', '006', '014') for p in PLATS},
+           **{f'[C] text-decoration-inset-{n} {p}': f'{INS[n]} {p}' for n in ('001', '002', '003', '004', '009', '015', '016', '024') for p in ('ios', 'android')},
+           **{f'[C] block-in-inline-015-print {p}': f'{BII} {p}' for p in ('ios', 'android')},
+           **{f'[C] s-11-1-1b-005 {p}': f'{S005} {p}' for p in ('ios', 'android')}}
+l4_gating = {**{ik('M', n, 'ios'): 'U1-ios' for n in ('005', '006', '014', '011')}, **{ik('M', n, 'android'): 'U1-android' for n in ('005', '006', '014', '011')},
+             **{ik('F', n, 'ios'): 'U2-ios' for n in ('005', '006', '014')}, ik('F', '014', 'android'): 'U2-android'}
+l4_requires = {**{ik('F', n, 'ios'): ['U1-ios', 'U2-ios'] for n in ('005', '006', '014')}, ik('F', '014', 'android'): ['U1-android', 'U2-android']}
+UAF = f'{PY} {P54}/ua-heading-face.geometry.py <run>'
+uaf_keys = {**{f'{t} {p}': f'{T("css-break", t) if t.startswith("block") else T("css-text-decor", t)} {p}'
+               for t in ('block-in-inline-015-print', 'text-decoration-inset-005', 'text-decoration-inset-006', 'text-decoration-inset-014') for p in PLATS},
+            'text-decoration-inset-011 web': f'{INS["011"]} web'}
+L4 = {
+  'dir': 'tools/titan/results/wave55-ua-heading-margin',
+  'briefs': ['ua-heading-margin.md'],
+  'ownership': {'owned': ['NEW runtimes/compose/…/spacing/UaPositionedHeadingMargin.kt + NEW …/spacing/UaPositionedHeadingMarginTest.kt',
+                          'NEW (patch-borne, seam 1) …/spacing/UaPositionedHeadingMarginSeamWiringTest.kt',
+                          '…/typography/UAElementFontRuleSeamWiringTest.kt (patch-borne edits only: seam 1 handoff token, seam 3 fontStep token)',
+                          '…/typography/UAElementFontRule.kt (U1 header sentence :26-27; U2 kdoc: headingStandsDown KEPT — superseded at seam 3, no caller after it; deletion queued, PLAN §10 item 7)', '…/typography/UAElementFontRuleTest.kt (U2 retargets)',
+                          'RESTORED …/typography/UAHeadingFoldGate.kt + UAHeadingFoldGateTest.kt (held copies, SHA256SUMS 12/12)',
+                          'NEW runtimes/swiftui/…/StyleEngine/spacing/UAPositionedHeadingMargin.swift + Tests/…/UAPositionedHeadingMarginTests.swift',
+                          'NEW (patch-borne, seam 2) Tests/…/UAPositionedHeadingMarginSeamWiringTests.swift',
+                          'StyleEngine/typography/UAElementFontRule.swift (docs only)', 'Tests/…/UAElementFontRuleTests.swift (U2 held diff)',
+                          'RESTORED StyleEngine/typography/UAHeadingFoldGate.swift + Tests/…/UAHeadingFoldGateTests.swift (held copies)',
+                          'SeamReachabilityTest.kt module lines for UaPositionedHeadingMargin.kt (seam 1) and UAHeadingFoldGate.kt (seam 3, directly under it), patch-borne (C10), cut on HEAD at the PINNED anchor after `"content/PseudoGeneratedBox.kt",` (:159) (round 1 M1)',
+                          'tools/titan/results/wave55-ua-heading-margin/'],
+                'seams': ['ComponentRenderer.kt seam 1 (:1157-1165, U1-android) and seam 3 (:1161, U2-android): apply 1 → 3, revert 3 → 1',
+                          'ComponentRenderer.swift seam 2 (:340-356, U1-ios) and seam 4 (:352-356, U2-ios): apply 2 → 4, revert 4 → 2'],
+                'readOnly': ['UaBlockMarginFontBasis.{kt,swift}', 'UaBlockChildMargins.kt', 'UABlockMargin.swift', 'MarginCollapsePlanner.swift', 'ComposedRootStack.swift',
+                             'MonospaceUAFontSize.{kt,swift}', 'DynamicValueResolver.kt (L2\'s: re-run the pins if L2 changes fontSizePxOf semantics)',
+                             'InlineRunFold.kt / InlineRunFlow.swift / InlineSpanRing.{kt,swift}', 'layout/position/** (L3)', 'LineBoxMetrics.swift (L1)']},
+  'captureCarriers': caps(ios=[stem(t) for t in L4_CAR], android=[stem(t) for t in L4_CAR]),
+  'wireCarriers': [],
+  'carrierRule': {
+    'U1': 'UaPositionedHeadingMargin: WPT capture, tag h1-h6, own Position ABSOLUTE|FIXED, ≥1 undeclared block edge, horizontal writing mode → MarginTop / MarginBottom = uaBlockMarginEm(tag) × the UA-cascade face: fires on 7 components in 6 documents, the heading scope keeps 4 documents (inset-005 / -006 / -011 / -014); the 12 declared-margin abspos <h1> documents are identity (author wins per edge); the out-of-scope abspos <p> documents (s-11-1-1b-005, anchor-center-safe-rtl; -006\'s hoisted root is T6\'s, not U1\'s — round-2 generator-truth N2) are logged once',
+    'U2': 'UAHeadingFoldGate.standsDown: a heading with children stands down iff its runs do not fold — exactly 4 hosts; 005 / 006 / 014 Folded (the face applies), 011 Bailed (identical under U2)',
+  },
+  'stage1Sections': ['css-text-decor'],
+  'probeSections': ['css-text-decor', 'css-break', 'CSS2'],
+  'predictions': [
+    pred(f'{INS["005"]} ios', 'f 0.8995', 'P ≈0.966 (arm C 0.9976 minus the iOS raster allowance: 0.9631-0.9695)', 'flip (margin + 2em face + the iOS wrap)', 'MED', PASS, True,
+         ['U1-ios', 'U2-ios'], GEO_OK),
+    pred(f'{INS["006"]} ios', 'f 0.8987', 'P ≈0.966 (0.9632-0.9696)', 'flip', 'MED', PASS, True, ['U1-ios', 'U2-ios'], GEO_OK),
+    pred(f'{INS["014"]} ios', 'f 0.9238', 'P ≈0.967 (0.9635-0.9699; no monospace anchor, R6)', 'flip', 'MED-LOW', PASS, True, ['U1-ios', 'U2-ios'], GEO_OK),
+    pred(f'{INS["014"]} android', 'f 0.923', 'P ≈0.985 (0.9832-0.9861)', 'flip (definite 16ch width: the wrap is right)', 'MED', PASS, True, ['U1-android', 'U2-android'], GEO_OK),
+    # C11: [M]-gated and predicted P → the 0.95 floor; the stayDegenerateEvenIfPass label still stops any claim.
+    pred(f'{INS["005"]} android', 'f 0.9', 'P ≈0.967 (0.9655-0.9684)', 'flip in score only — DEGENERATE even if P: Compose measures the abspos heading unbounded, "fox" stays on line 1 clipped at x390 (R2); never claimed',
+         'MED-LOW', PASS, True, ['U1-android', 'U2-android'], '[M] GEOMETRY OK; [F] report (1 heading line band vs ref 2)'),
+    pred(f'{INS["006"]} android', 'f 0.8993', 'P ≈0.967 (0.9656-0.9685)', 'flip in score only — DEGENERATE even if P: no wrap (R2); never claimed',
+         'MED-LOW', PASS, True, ['U1-android', 'U2-android'], '[M] GEOMETRY OK; [F] report (1 heading line band vs ref 2)'),
+    pred(f'{INS["011"]} ios', 'f 0.6999', 'f ≈0.712 (arm M 0.7106-0.714)', 'mover up, stays f (the margin is a pure translation; the face stands down)', 'MED', None, False,
+         ['U1-ios'], GEO_OK, floorNA=FLOOR_NA),
+    pred(f'{INS["011"]} android', 'f 0.6852', 'f ≈0.691 (arm M 0.6896-0.6933)', 'mover up, stays f', 'MED', None, False, ['U1-android'], GEO_OK, floorNA=FLOOR_NA),
+  ],
+  'mustNotMove': sorted(set(cells_of(L4_ANCHORS, ('ios', 'android')) + cells_of(l4_h1_docs, ('web',)) + cells_of([BII, S005, S006], ('ios', 'android')))),
+  'geometryProbes': [
+    probe(UHM, {k: GEO_OK for k in l4_keys}, l4_keys, gating=l4_gating, requires=l4_requires,
+          report=[ik('F', '005', 'android'), ik('F', '006', 'android')],
+          onWave54Final='all 8 [M] native rows WRONG; all 6 [F] native rows WRONG; every [C], ref and web row OK (exit 0): gating 14 FAIL, report 2 FAIL, controls PASS',
+          teeth=('--arm T / R (painted basis) / X2 (double margin) / B (face, no margin) / C4 (4 px low) all WRONG on [M]; U1 / C / D OK on [M] ×8; [F] OK only on C and D (D keeps 005 / 006 android WRONG: the report rows) — probes-selfcheck.txt §L4. '
+                 'Round 1 (instrument-teeth M4 + S4): [M] with the 2em face reads the heading\'s band LIST against the ref (tops / bottoms ±1, left ±3, line-1 right ±12, same count; 005 / 006 android band 1 only: Compose does not wrap), '
+                 'with today\'s face every band = wave54-final + the margin ±1 and x ±1; [F] gains the same band rule (tops ±1, was ±3) — +12x, +3y, −2y, line 2 removed and line 1 cut to 40 % are WRONG (probes-selfcheck.txt §T). '
+                 'Round 2 (M4): today\'s face and 011 `crop:` (every band\'s ink = the BASE capture\'s band + the margin, correlation ≥ 0.97; --base), the 2em face and [F] `profile:` (line 1\'s '
+                 'column profile = the ref\'s at |shift| ≤ 12, ≥ 0.95) — line 1 mirrored / thirds swapped and 011 band 1 mirrored are WRONG; a 10-px clip of line 1\'s last glyph still passes '
+                 'while X1_TOL = 12 (S1: re-set at stage 1 from the device faces; probes-teeth-r2.py names it, §9 D33). '
+                 'Round 3 (verify M2, D38): today\'s face / 011 `ink:` (each band\'s ink mask = the base band + the margin, XOR ≤ 2) and face-present `face ink:` (the ref\'s component count, dark px ±6 %). '
+                 'Round 4 (verify M1, D39): face-present natives `face xor:` — every band\'s ink (two nested masks) = the face reference\'s at its best whole-px shift (±3 x, ±1 y), XOR ≤ 2 over the band\'s rows ±2 and the whole width; '
+                 'the Compose no-wrap rows read every band when the picture wraps and, when it does not, line 1 left of the ref\'s right edge plus "fox" against the ref\'s line 2 moved there; the reference is the frozen ref until the stage-1 step-8 edit sets FACE_RUN = wave55-pre — '
+                 '"brownn", the heading copied 1 px, "fox" copied 5 px right, round 3\'s named 2×2 blob on a 014 glyph and D33\'s clip-10 are WRONG (probes-teeth-r4.py). '
+                 'Round 6 (verify-r5 M3, D40): the RESIDUAL read on all 12 keys — outside the dark bands\' rows ±2 (capture ∪ base, from y96 / 011 y112 to y399: the rows `face xor:` / `ink:` read) the capture = the base, the vacated rows white, every changed px inside a grey: a faint 3×3 below the heading and a faint or iOS-grey (127,127,127) 30-px line at y276-368 are WRONG (probes-teeth-r5.py)')),
+    probe(UAF, {k: GEO_OK for k in uaf_keys}, uaf_keys,
+          report=[f'text-decoration-inset-{n} {p}' for n in ('005', '006', '014') for p in ('ios', 'android')],
+          dropped={f'text-decoration-inset-011 {p}': ('C4: superseded by `[M] text-decoration-inset-011 ' + p + '` (gating U1-' + p + '): U1 moves 011 by 21 px by design, '
+                                                      'so this wave-54 CONTROL fails on L4\'s units (ua-heading-margin.wave54-probe-on-arms.out.txt)') for p in ('ios', 'android')},
+          restated=('C4: the wave-54 probe restated — block-in-inline-015-print android was gating (wave-54 U1-android, shipped) → control; the '
+                    '005 / 006 / 014 natives stay report (a second reader of [F]: under arm D the iOS three and 014 android print OK, 005 / 006 '
+                    'android stay `1 heading line band(s) vs ref 2`); the inset-011 natives are DROPPED (`dropped`)')),
+  ],
+  'revertUnits': {
+    'U1-android': {'commit': 'NEW spacing/UaPositionedHeadingMargin.kt + test + UAElementFontRule.kt (one doc line) + tools/titan/results/wave55-ua-heading-margin/seam-1.patch (ComponentRenderer.kt after :1162 + :1165 re-point; patch-borne UaPositionedHeadingMarginSeamWiringTest.kt, the UAElementFontRuleSeamWiringTest.kt handoff token, the SeamReachabilityTest module line after `"content/PseudoGeneratedBox.kt",` (:159), cut on HEAD)',
+                   'captures': caps(android=[stem(t) for t in L4_CAR]), 'wire': [], 'revertOrder': ['U2-android', 'U1-android']},
+    'U1-ios': {'commit': 'NEW StyleEngine/spacing/UAPositionedHeadingMargin.swift + tests + UAElementFontRule.swift (one doc bullet) + seam-2.patch (ComponentRenderer.swift mergedProperties :340-356: mergedPreUA hoist, fontProperties, UAPositionedHeadingMargin.apply; patch-borne UAPositionedHeadingMarginSeamWiringTests.swift)',
+               'captures': caps(ios=[stem(t) for t in L4_CAR]), 'wire': [], 'revertOrder': ['U2-ios', 'U1-ios']},
+    'U2-android': {'commit': 'RESTORED typography/UAHeadingFoldGate.kt + UAHeadingFoldGateTest.kt + UAElementFontRule.kt (headingStandsDown KEPT for rule 2b — the unit compiles without seam 3; its kdoc says superseded; deletion queued) + UAElementFontRuleTest.kt retargets + seam-3.patch (ComponentRenderer.kt :1161 standsDown = UAHeadingFoldGate.standsDown(component, listUaProperties); patch-borne fontStep token + the SeamReachabilityTest line directly under seam 1\'s at the :159 anchor)',
+                   'captures': caps(android=[stem(t) for t in L4_U2]), 'wire': [], 'revertOrder': ['U2-android']},
+    'U2-ios': {'commit': 'RESTORED StyleEngine/typography/UAHeadingFoldGate.swift + UAHeadingFoldGateTests.swift + UAElementFontRuleTests.swift (held diff) + UAElementFontRule.swift (docs) + seam-4.patch (ComponentRenderer.swift :352-356 on top of seam 2)',
+               'captures': caps(ios=[stem(t) for t in L4_U2]), 'wire': [], 'revertOrder': ['U2-ios']},
+  },
+  'dryRuns': 'the lane proves both revert orders of seam 3 / seam 1 and seam 4 / seam 2 in a `git archive` export tree (ua-heading-margin R8; C12)',
+  'stage1Decision': ('at wave55-pre (union carriers): ua-heading-margin.geometry.py — a gating [M] FAIL reverts U1-<p> and U2-<p>; a gating [F] FAIL reverts '
+                     'U2-<p>; a fall ≥ 0.002 on a directed row reverts its unit; the [F] 005 / 006 android report rows decide nothing. Round 2 '
+                     '(instrument-teeth S1): read `Δx1` on every face-present [M] / [F] native line and set X1_TOL = max |Δ| + 2 (today ±12, which '
+                     'rests on WEB\'s face) by a probe edit committed with named paths and a regeneration BEFORE wave55-probe, recorded in §10 — '
+                     'a decision on the face keys is taken only after that re-read. Then the probe-time A/B arm drop-L4-U2 (abArms) on '
+                     'css-text-decor, read against arm M. css-break / CSS2 controls: read at wave55-probe. Round 4 (D39): a face-present native line '
+                     'whose only reason is `face xor:` (against Chromium\'s ref: a device face sits 1768-2510 px level-XOR from it) is decided by the '
+                     'recorded look of PLAN §7 stage 1 step 8, never by widening FACE_XOR_TOL; the same probe edit sets FACE_RUN_DEFAULT = \'wave55-pre\' '
+                     'for the face keys kept') + R6_STAGE1,
+}
+if L4_GO_SMALL:      # D1's alternative: hold U2-android (no DEGENERATE pass carried); Android +0, the four Android rows rise f→f
+    L4['heldUnits'] = {'U2-android': 'HELD (GO-SMALL, ua-heading-margin §4): the Compose relative-parent abspos shrink-to-fit is not on the tree, so 005 / 006 android would pass DEGENERATE'}
+    del L4['revertUnits']['U2-android']
+    L4['revertUnits']['U1-android']['revertOrder'] = ['U1-android']
+    L4['predictions'] = [p for p in L4['predictions'] if not p['cell'].endswith(' android') or p['cell'].startswith(INS['011'])] + [
+        pred(f'{INS[n]} android', CELLS[f'{INS[n]} android'], f'f ≈{v} (arm M, U1 alone), stays f', 'mover up, stays f (GO-SMALL: the face is held)', 'MED', None, False,
+             ['U1-android'], GEO_OK, floorNA=FLOOR_NA) for n, v in (('005', '0.9121'), ('006', '0.9117'), ('014', '0.9328'))]
+    L4['captureCarriers'] = caps(ios=[stem(t) for t in L4_CAR], android=[stem(t) for t in L4_CAR])
+    _g = L4['geometryProbes'][0]
+    _g['gating'].pop(ik('F', '014', 'android')); _g['requires'].pop(ik('F', '014', 'android')); _g['report'].append(ik('F', '014', 'android'))
+
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+# L5 · counter-suffix-rows — U1-ios marker isolate, U2o / U2i the U+3001 suffix gap (both natives), U3-ios tabular, D.
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+CS = T('css-counter-styles', 'counter-suffix')
+CJK = {n: T('css-counter-styles', 'cjk-decimal', f'css3-counter-styles-00{n}') for n in (1, 4, 5)}
+_u2 = section_lines('counter-suffix-rows.census.txt', '(U2) markers ending', '(U2-table)')
+l5_u2_docs = sorted({re.search(r'(wpt__\S+?):', l).group(1) for l in _u2 if 'wpt__' in l})
+assert l5_u2_docs == sorted([stem(CS)] + [stem(t) for t in CJK.values()]), l5_u2_docs
+_u1 = section_lines('counter-suffix-rows.census.txt', '(U1-ios) markers', '(U2) markers')
+assert any(stem(CS) in l for l in _u1) and any('total: 2 markers in 1 documents' in l for l in _u1)
+_d = section_lines('counter-suffix-rows.census.txt', '(D) <li> under an inherited', None)
+assert _d and '6 in 1 documents' in open(_track(os.path.join(HERE, 'counter-suffix-rows.census.txt'))).read()
+CSR = f'{PY} {P55}/counter-suffix-rows.geometry.py <run> <base>'
+csr_keys = {**{f'[{t}] counter-suffix {p}': f'{CS} {p}' for t in ('H', 'C', 'T', 'L', 'K') for p in PLATS},
+            **{f'[I] cjk-decimal/css3-counter-styles-005 {p}': f'{CJK[5]} {p}' for p in PLATS}}
+L5 = {
+  'dir': 'tools/titan/results/wave55-counter-suffix-rows',
+  'briefs': ['counter-suffix-rows.md'],
+  'ownership': {'owned': ['NEW runtimes/swiftui/…/StyleEngine/lists/ListMarkerBidi.swift (U1-ios) + ListMarkerBidiTests.swift',
+                          'NEW …/StyleEngine/lists/ListMarkerSuffixGap.swift (U2o-ios) + ListMarkerSuffixGapTests.swift', '…/lists/ListMarkerRow.swift (gapPt doc only)',
+                          '…/typography/font-variant/FontVariantNumericApplier.swift + TypographyAggregate.swift (+1 field) + Renderer/StyleBuilder.swift (+2 lines) + FontVariantNumericTabularTests.swift (U3-ios)',
+                          'NEW runtimes/compose/…/lists/ListMarkerSuffixGap.kt (U2o-android) + ListMarkerSuffixGapTest.kt', '…/lists/ListMarkerRow.kt (KDoc only)',
+                          'D (comment-only): ListMarkerOutsideHang.swift / .kt, KoreanHangulFormal.swift, ListMarkerText.swift, ListMarkerStyle.swift, and (C7) tools/titan/counter-style-table.mjs:21-23 SUFFIX NOTE (after U2o)',
+                          'SeamReachabilityTest.kt module line for lists/ListMarkerSuffixGap.kt, patch-borne in seam 4 (C10), cut on HEAD at the PINNED anchor after `"images/ImageCandidateChain.kt",` (:167) (round 1 M1)', 'tools/titan/results/wave55-counter-suffix-rows/'],
+                'seams': ['ComponentRenderer.swift seam 1 (U1-ios :3973/:4561/:4602/:4626/:4650), seam 2 (U2o-ios :4618), seam 3 (U2i-ios :4646), seam 6 (U3-ios :5537, ≈:5538 after L1)',
+                          'ComponentRenderer.kt seam 4 (U2o-android :4482), seam 5 (U2i-android :4665)'],
+                'readOnly': ['ListMarkerOutsideHang geometry', 'ListMarkerTextStyle.kt', 'ScriptFallbackFonts.swift', 'InheritedText.swift',
+                             'counter-style-bake.mjs / counter-style-author.mjs', 'bidi-marker-bake.mjs', 'every web file']},
+  'captureCarriers': caps(ios=[stem(CS), stem(DISC)] + [stem(t) for t in CJK.values()], android=[stem(CS)] + [stem(t) for t in CJK.values()]),
+  'wireCarriers': [],
+  'carrierRule': {
+    'U1-ios': 'a painted marker whose UAX #9 natural direction ≠ the item direction: 2 baked markers (counter-suffix א. / ב.) + the 6 rtl <li> of disclosure-styles (identity predicted: a single neutral glyph has no order)',
+    'U2o/U2i': 'a marker string ending in U+3001: 36 markers in 4 documents (2 outside: counter-suffix; 34 inside: css3-counter-styles-001 / -004 / -005); the 71 unbaked U+3001-type <li> are NOT reached (the key is the string)',
+    'U3-ios': ('a component declaring FontVariantNumeric: 6 components, all in counter-suffix (not inherited on either native); pre-landing '
+               'regeneration (L5 fix-r1, skeptic defect 1): Font.monospacedDigit() turns on Inter\'s WHOLE `tnum` for the run, so inside its one '
+               'capture U3-ios repaints 6 glyphs in 4 rows — row 9\'s \'1\' (one.tf), the periods of rows 9-12 (period.tf) and row 10\'s \'2\' '
+               '(two.tf) (fix-r1.inter-tnum / u3-glyph-census / u3-boxes.measure); the capture set is unchanged (1)'),
+    'D': 'comment-only (five stale comments + the counter-style-table.mjs SUFFIX NOTE): no build output changes',
+  },
+  'stage1Sections': ['css-counter-styles'],
+  'probeSections': ['css-counter-styles'],
+  'predictions': [
+    pred(f'{CS} ios', 'P 0.9873', 'P ≈0.993 (replay, all three arms; U1 0.9897 · U2o 0.9903 · U3 0.9875 · U1+U2o 0.9927 — the replay grafted only '
+         'row 9\'s \'1\': U3-ios\'s five other tabular glyphs, ≤ 0.31 px each toward the ref\'s advances, are not modelled (L5 fix-r1))',
+         'picture-correctness (P→P) rows 3-6 and 9-12 — DEGENERATE even if P until [H] [C] [T] [K] ios print OK (retired then)', 'MED', PASS, True,
+         ['U1-ios', 'U2o-ios', 'U3-ios'],
+         'GEOMETRY OK from wave55-probe on; at wave55-pre [H] ios and [T] ios are predicted WRONG on the twin `ink:` read only (no same-rasterizer '
+         'twin before stage 1) → the step-8 recorded look → TWIN_RUN_DEFAULT = \'wave55-pre\' (L5 fix-r1 R5)', requires=[],
+         requiresWhy='additive: each arm alone replays up (0.9897 / 0.9903 / 0.9875), so the 0.95 floor is reachable with any subset; the magnitude needs all three'),
+    pred(f'{CS} android', 'P 0.989', 'P ≈0.9924 (replay U2o)', 'picture-correctness (P→P) rows 5-6 — DEGENERATE even if P until [C] [K] android print OK (retired then)',
+         'MED-HIGH', PASS, True, ['U2o-android'], GEO_OK),
+    pred(f'{CJK[5]} ios', 'P 0.993', 'P ≈0.997 (replay 0.9971)', 'picture-correctness (P→P): the inside "、" marker flush', 'MED', PASS, True, ['U2i-ios'], GEO_OK),
+    # D5: the brief pre-registers a FALL (Android's 2-4 px vertical offset and lighter CJK face dominate); rule 2 is read from it.
+    pred(f'{CJK[5]} android', 'P 0.9759', 'P ≈0.974 (replay 0.9741: down 0.0018, pre-registered)', 'picture-correctness (P→P) with a pre-registered score fall',
+         'LOW-MED', PASS, True, ['U2i-android'], GEO_OK, direction='down-preregistered', predictedDelta=-0.0018,
+         directionWhy='D5: replay Δ −0.0018 (horizontally right; the vertical offset dominates the SSIM); rule 2 fires at Δ ≤ −0.0038; kept iff [I] android OK and ≥ 0.95'),
+    pred(f'{DISC} ios', 'f 0.6127', 'f 0.6127, byte-identical (read the picture if it moves)', 'U1-ios identity carrier (6 `•` markers wrapped in RLI…PDI)', 'MED', None, False,
+         ['U1-ios'], floorNA=FLOOR_NA),
+  ] + [note(f'{CJK[n]} ios / android: unscored (scoreExcluded native-font-parity) — the item text moves −3 / −4 px under U2i (capture carriers only)', [f'U2i-{p}' for p in ('ios', 'android')])
+       for n in (1, 4)],
+  'mustNotMove': sorted(set([k for k in CELLS if k.startswith('css-counter-styles/') and k != f'{DISC} android']   # C5: disclosure android = L6 may-move
+                            + cells_of([CS], ('web',)))),
+  'geometryProbes': [
+    probe(CSR, {k: GEO_OK for k in csr_keys}, csr_keys,
+          gating={'[H] counter-suffix ios': 'U1-ios', '[C] counter-suffix ios': 'U2o-ios', '[C] counter-suffix android': 'U2o-android',
+                  '[T] counter-suffix ios': 'U3-ios', '[I] cjk-decimal/css3-counter-styles-005 ios': 'U2i-ios',
+                  '[I] cjk-decimal/css3-counter-styles-005 android': 'U2i-android'},
+          requires={'[I] cjk-decimal/css3-counter-styles-005 ios': ['U2o-ios', 'U2i-ios'], '[I] cjk-decimal/css3-counter-styles-005 android': ['U2o-android', 'U2i-android']},
+          report=['[L] counter-suffix ios', '[L] counter-suffix android'],
+          onWave54Final='gating 6/6 FAIL · control 10/10 PASS · report 2/2 FAIL (base wave54-final, exit 0, every ref row OK)',
+          teeth=('replay:<tag> — ok-all OK on every gating key; H-broken / H-nodot / H-flush / H-low / C-shift8 / C-nocomma / C-space-only / I-wholeline / K-leak each turn exactly their own key WRONG (probes-selfcheck.txt §L5). '
+                 'Round 1 (instrument-teeth M5): [I] ≥ 2 marker blobs ending at the ref ±2 and the ideograph\'s fill ≤ the ref\'s + 0.25, [C] the ideograph width ±2, [T] the digit rows ±1 and fill ≤ 60 %, '
+                 '[H] the letter fill ≤ 60 %, [K] the natives\' item-text box x64-389 × y64-159 — the 、 erased, a block marker, a gutted ideograph, a bar / low \'1\', block letters and erased item text are WRONG (probes-selfcheck.txt §T). '
+                 'Round 2 (M3): [C] the ideograph\'s stroke count and ink rows = the ref\'s (rows 5 / 6 trading 一 / 二, or 3 px low, WRONG), [H] each letter nearest the SAME row\'s ref letter and the period\'s rows ±1 '
+                 '(swapped letters / a low period WRONG), [T] and [K] ios row 9 outside the digit window = the base (erased / moved item text WRONG), [I] the stroke count = the ref\'s and the marker rows = the BASE\'s ±1. '
+                 'Round 3 (verify M2, D38): [C] / [I] natives `ink:` against the base (rows 5-6 marker zone / 005 item zone translated, 005 marker zone unmoved, XOR ≤ 2). '
+                 'Round 4 (verify M3 / M4, D39): every `ink:` read counts both nested masks; [H] natives — rows 3-4 x0-63 = a native\'s own two glyphs (iOS\'s, or Android\'s: the ok-all graft), each moved by whole px; '
+                 '[T] natives — the digit window = Android\'s tabular \'1\' (TWIN_RUN = wave55-pre added from stage 1); [C] (x0-63) and [I] summed over their zones; [I] 005 outside its line windows = the base — '
+                 'the [H] zone copied 1 px, a doubled-glyph sliver, the [T] window copied 1 px down and a 2×2 / 3×3 blob beside the \'1\' are WRONG (probes-teeth-r4.py). '
+                 'Round 6 (D40): the RESIDUAL read on the 6 gating keys and the [K] controls — outside the [H] / [C] / [T] / [I] zones the capture = the base (the [K] pixel identity, now on every key), every changed px inside a grey; the round-5 sweep accepted nothing here (> 2 px) and still does not. '
+                 'Pre-landing regeneration (L5 fix-r1 R1-R3; regen.l5-proof.out.txt): U3-ios\'s `tnum` is run-wide, so ios\'s base-identity zones skip the five other run boxes (rows 9-12 x130-135, row 10 x136-150) and [T] ios reads them — '
+                 'one dot / one digit blob at the ref\'s place ±1 (fill ≤ 60 %) and the twin `ink:` summed with the digit window; the residual SPEC declares the two rects; the standing replays re-graft the boxes from Android\'s base '
+                 '(regen.replay-regraft.py): the correct-U3 picture reads [T] ios `ink:` only without a decided twin and OK with it, [K] ios OK, residual 0 / 0 / 0; the lane\'s 11 wrong pictures (a period / the \'2\' erased, moved ±2, a block, '
+                 'a 2×2 blob, copied 1 px down, the row-11 letter erased) are each rejected; every committed replay\'s verdicts are unchanged')),
+    probe(f'{PY} {P54}/rtl-marker-bake.geometry.py <run> <base>',
+          {f'[M] counter-suffix {p}': GEO_OK for p in PLATS}, {f'[M] counter-suffix {p}': f'{CS} {p}' for p in PLATS},
+          contains={'[M] counter-suffix web': 'rows 0-207 identical to <base>'},
+          restated=('C4: the wave-54 [M] keys (gating Mprime, shipped) → CONTROLS on the RTL rows 9-12; `rows 0-207 identical to <base>` DROPPED on ios / '
+                    'android (L5 U1 / U2o move rows 3-6 / 5-6 by design; L5\'s [K] replaces it), KEPT on web (no web unit). Executed on L5\'s ok-all replay '
+                    'pixels: the three verdicts stay OK (probes-selfcheck.txt §C4). The [P] bidi-lines rows are not registered (no wave-55 carrier; R4 guards them)')),
+    probe(f'{PY} {P53}/lists-bakes.geometry.py <run> <base>',
+          {f'counter-suffix {p}': GEO_OK for p in PLATS}, {f'counter-suffix {p}': f'{CS} {p}' for p in PLATS},
+          contains={'counter-suffix web': 'rows 0-207 identical to <base>'},
+          restated='C4: as rtl-marker-bake — the wave-53/54 counter-suffix keys become controls, the rows-0-207 clause kept on web only; counter-reset-reversed-nested is not registered (css-lists, no wave-55 carrier)'),
+  ],
+  'revertUnits': {
+    'U1-ios': {'commit': 'NEW lists/ListMarkerBidi.swift + ListMarkerBidiTests.swift + seam-1.patch (ComponentRenderer.swift markerPlacement itemIsRTL + `painted` at :4602 / :4626 / :4650)',
+               'captures': caps(ios=[stem(CS), stem(DISC)]), 'wire': [], 'revertOrder': ['U1-ios'],
+               'dryRun': 'C12: revert U1-ios with U2i-ios applied (:4646 / :4650 neighbourhood) in an export tree before stage 1'},
+    'U2o-ios': {'commit': 'NEW lists/ListMarkerSuffixGap.swift + ListMarkerSuffixGapTests.swift + ListMarkerRow.swift (doc) + seam-2.patch (:4618)',
+                'captures': caps(ios=[stem(CS)]), 'wire': [], 'revertOrder': ['D', 'U2i-ios', 'U2o-ios'],
+                'revertOrderWhy': 'round 1 S1 (C7): unit D\'s SUFFIX NOTE is true only while U2o is on the tree, so a U2o revert reverts D first'},
+    'U2i-ios': {'commit': 'seam-3.patch only (ComponentRenderer.swift :4646 HStack spacing → ListMarkerSuffixGap.points(forMarker:))',
+                'captures': caps(ios=[stem(t) for t in CJK.values()]), 'wire': [], 'revertOrder': ['U2i-ios'],
+                'dependsOn': 'U2o-ios (consumes ListMarkerSuffixGap): a U2o-ios revert reverts U2i-ios first'},
+    'U2o-android': {'commit': 'NEW lists/ListMarkerSuffixGap.kt + ListMarkerSuffixGapTest.kt + ListMarkerRow.kt (KDoc) + seam-4.patch (ComponentRenderer.kt :4482, patch-borne SeamReachabilityTest line after `"images/ImageCandidateChain.kt",` (:167), cut on HEAD)',
+                    'captures': caps(android=[stem(CS)]), 'wire': [], 'revertOrder': ['D', 'U2i-android', 'U2o-android'],
+                    'revertOrderWhy': 'round 1 S1 (C7): unit D\'s SUFFIX NOTE is true only while U2o is on the tree, so a U2o revert reverts D first'},
+    'U2i-android': {'commit': 'seam-5.patch only (ComponentRenderer.kt :4665 .padding(end = ListMarkerSuffixGap.gapDp(marker)))',
+                    'captures': caps(android=[stem(t) for t in CJK.values()]), 'wire': [], 'revertOrder': ['U2i-android'],
+                    'dependsOn': 'U2o-android (consumes ListMarkerSuffixGap): a U2o-android revert reverts U2i-android first'},
+    'U3-ios': {'commit': 'FontVariantNumericApplier.swift + TypographyAggregate.swift (+tabularNums) + StyleBuilder.swift (+2 lines) + FontVariantNumericTabularTests.swift + seam-6.patch (labelFont: .monospacedDigit())',
+               'captures': caps(ios=[stem(CS)]), 'wire': [], 'revertOrder': ['U3-ios']},
+    'D': {'commit': 'comment-only: ListMarkerOutsideHang.swift (re-cut hunk-for-orchestrator-1.patch, its false sentence corrected) / .kt, KoreanHangulFormal.swift, ListMarkerText.swift, ListMarkerStyle.swift + (C7) tools/titan/counter-style-table.mjs:21-23 SUFFIX NOTE (after U2o: a U+3001 suffix has no stand-in gap)',
+          'captures': caps(), 'wire': [], 'revertOrder': ['D']},
+  },
+  'degenerateRetirement': {f'{CS} ios': ['[H] counter-suffix ios', '[C] counter-suffix ios', '[T] counter-suffix ios', '[K] counter-suffix ios'],
+                           f'{CS} android': ['[C] counter-suffix android', '[K] counter-suffix android'],
+                           'rule': 'counter-suffix-rows §6: the stayDegenerateEvenIfPass label is retired at the closing gate iff EVERY listed key prints → GEOMETRY OK on wave55-final AND none of the cell\'s units is reverted (a cell review read; adjudicate.mjs reads gains only)'},
+  'stage1Decision': ('at wave55-pre (union carriers): counter-suffix-rows.geometry.py wave55-pre wave55-open — [C] ios / android and [I] ios / android OK; '
+                     '[H] ios and [T] ios predicted WRONG on the twin `ink:` read ONLY (no same-rasterizer twin draws the reordered marker glyphs or the '
+                     'tabular run before stage 1) → the step-8 recorded look, then TWIN_RUN_DEFAULT = \'wave55-pre\' and OK from wave55-probe on (pre-landing '
+                     'regeneration, L5 fix-r1 R5); the 10 controls OK ([K] ios included: U3-ios\'s five run boxes are carved out of it and read by [T] ios, '
+                     'R1), [L] natives WRONG; the residual read 0 / 0 / 0 on counter-suffix ios / android and -005 ×2 (R3); counter-suffix ios ≈0.993 (MED: '
+                     'U3-ios\'s other glyphs are not in the replay) / android ≈0.992 / web 1, -005 ios ≈0.997 / android ≈0.974, every carrier P and ≥ 0.95; the '
+                     'other css-counter-styles captures decoded-pixel identical to wave55-open (disclosure-styles android: L6 may-move, |Δ| ≤ 0.002); per-test IR '
+                     'of all 48 documents byte-identical. PRECEDENCE (pre-registered before stage 1, L5 fix-r1 R4): (i) an [H] ios / [T] ios line whose only '
+                     'reason is `ink:` (the twin) or `residual:` goes to the step-8 recorded look FIRST — a right picture sets TWIN_RUN_DEFAULT = '
+                     '\'wave55-pre\' (for `residual:`, the D40 fix-r6.zones.py --also record), a wrong one counts as that key\'s GEOMETRY reason ((ii) for [H] ios, (iii) for [T] ios); (ii) the LRM contingency '
+                     'fires only on an [H] ios GEOMETRY reason (blob count, the period before the letter, the letter or the period off the ref\'s x ±2 / '
+                     'rows ±1, the letter fill) or on a look that shows the H-low shape — never on a twin-only `ink:` or `residual:` line (the LRM re-cut '
+                     'also reorders the glyphs: its re-probe would be twin-only WRONG again); (iii) a [T] ios GEOMETRY reason (the digit\'s width / '
+                     'position / rows / fill, a U3 run-box glyph, a row-9 zone) reverts U3-ios; (iv) a [K] ios FAIL whose differing pixels all lie in '
+                     'U3-ios\'s run boxes (rows 9-12 x130-135, row 10 x136-150) is U3-ios\'s, never U1-ios\'s — "U1 first" applies to rows 3-4 x0-63. '
+                     'Any other non-OK gating key reverts ITS unit (U2i before U2o; D first on a U2o revert); U2i-android kept iff [I] android OK and '
+                     '≥ 0.95; (ii) fired → the LRM fallback re-cut of U1 (contingencyUnits U1-ios-LRM: an appended probe-decisions/contingency.json row, '
+                     'landed by land-units.sh --contingency L5:U1-ios-LRM), re-probe (a pre-registered stage1Probe.reprobes id) — OK, or twin-only with a '
+                     'right look, keeps U1-ios + U1-ios-LRM; a geometry reason again → revert U1-ios (after U1-ios-LRM: its revertOrder). Round 4 (D39): '
+                     'an [H] / [T] native line whose only reason is the twin `ink:` (another rasterizer\'s glyph) is decided by the recorded look of PLAN §7 '
+                     'stage 1 step 8, never by widening INK_TOL; the same probe edit sets TWIN_RUN_DEFAULT = \'wave55-pre\'') + R6_STAGE1,
+  # Round 2 (process-holes S2): the stage-1 swap between "keep U1-ios" and "revert U1-ios" is pre-registered like L1 NB-ios-b,
+  # so it has a generator encoding and a landing row before stage 1 (never improvised at the probe).
+  'contingencyUnits': {
+    'U1-ios-LRM': {'base': 'U1-ios', 'trigger': '[H] counter-suffix ios prints WRONG, or its picture is H-low-shaped (the isolate face grew the marker line box), while [C] / [T] / [K] ios are OK (counter-suffix-rows.md §9 R1)',
+                   'commit': 'tools/titan/results/wave55-counter-suffix-rows/unit-U1-ios-LRM.patch: lists/ListMarkerBidi.swift wraps the painted marker in LRM … LRM instead of LRI … PDI (no isolate run, so no fallback face for the controls) + its pin; ON TOP of U1-ios (it edits the file U1-ios creates)',
+                   'captures': caps(ios=[stem(CS), stem(DISC)]), 'wire': [], 'revertOrder': ['U1-ios-LRM'],
+                   'onLand': 'append it to probe-decisions/contingency.json (D25) and re-run this script: it becomes a revert unit, U1-ios\'s revertOrder becomes [U1-ios-LRM, U1-ios], re-probe css-counter-styles (a pre-registered stage1Probe.reprobes id)'},
+  },
+}
+
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+# L6 · android-paint-order — U1 self-paint band behind content, U2 legacy band behind content, U3 the filter→clip pin.
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_scan = open(_track(os.path.join(HERE, 'android-paint-order.crossings-scan.out.txt'))).read().split('\n')
+_i_car = next(i for i, l in enumerate(_scan) if l.startswith('U2 android capture carriers'))
+_i_may = next(i for i, l in enumerate(_scan) if l.startswith('U2 may-move set'))
+l6_u2 = sorted(l.strip() for l in _scan[_i_car + 1:_i_may] if l.strip().startswith('wpt__'))
+l6_may_raw = sorted(l.strip() for l in _scan[_i_may + 1:] if l.strip().startswith('wpt__'))
+assert len(l6_u2) == 25 and len(l6_may_raw) == 252, (len(l6_u2), len(l6_may_raw))
+# D21 (round 1, generator-truth M2): the scan's may-move source counts a band only when Border*Width.px > 0; Compose also
+# paints logical sides, shorthands, width keywords and — applyMediumDefault — a visible style with NO width at 3 dp. The
+# census android-paint-order.maymove-medium.py reproduces the scan's 252 under the explicit rule (control arm, asserted)
+# and lists what Compose's rule adds; none of the additions crosses (no new carrier).
+_mm = section_lines('android-paint-order.maymove-medium.out.txt', 'MEDIUM-DEFAULT ADDITIONS', 'END ADDITIONS')
+l6_may_medium = sorted(l.strip() for l in _mm if l.strip().startswith('wpt__'))
+_mmtxt = open(_track(os.path.join(HERE, 'android-paint-order.maymove-medium.out.txt'))).read()
+assert '(1) the brief\'s explicit-px rule (crossings-scan structural_docs): 252 documents' in _mmtxt, 'the medium census no longer reproduces the scan'
+assert 'carriers among the additions: 0' in _mmtxt and not set(l6_may_medium) & set(l6_may_raw), 'a medium-default addition is a carrier / already counted'
+assert len(l6_may_medium) == 26, len(l6_may_medium)
+l6_u1 = sorted(r['stem'] for r in l6c['u1'])
+assert l6_u1 == ['wpt__filter-effects__backdrop-filter-clip-rect', 'wpt__filter-effects__backdrop-filter-clip-rect-zoom'], l6_u1
+# D2 (an under-reported radius, fixed here): census (2b) — a legacy-bordered component with opacity < 1 moves its band
+# INSIDE ColorApplier's opacity group under U2 (android-paint-order §9 R3), whether or not it has a child; the 252-stem
+# scan predicate (a child or own text) misses it. Exactly one in the corpus: the ring-fenced basic-blur.
+l6_opacity = sorted(r['stem'] for r in l6c['opacityBordered'])
+assert l6_opacity == ['wpt__filter-effects__backdrop-filter-basic-blur'] and l6_opacity[0] not in l6_may_raw
+# Pre-landing regeneration (PLAN §10 item 3; regen.done.md) — L6's own behavioural census (Compose's extractConfig → applyConfig over
+# all 10 719 components of the 1435 wave54-final per-test IR documents, on the delivered fix-r1 patches) found ONE exposed android
+# capture outside carriers ∪ mayMove ∪ sharedStems ∪ ring-fence: a KEPT `display: contents` box with pseudos (Compose's
+# ContentsUnboxing.isUnboxable is false when the box carries pseudos, so the box keeps its legacy band) whose band now paints behind
+# its ::after. It joins mayMove BY RULE, asserted three ways: the lane's census and the independent re-verifier's census each name
+# exactly this one growth stem on a pseudo exposure (wave55-android-paint-order/fix-r1/census.out.txt, reverify-r1/census.out.txt),
+# and its run-of-record IR is that box (Display CONTENTS, pseudos, a four-side visible band). Unscored on android, so the complement
+# and the watchlist are unchanged; predicted identical (MED: the ::after ink starts 1 px inside the content box).
+def _l6_growth(rel, head):
+    t = open(_track(os.path.join(HERE, '..', 'wave55-android-paint-order', rel))).read().split('\n')
+    i = [k for k, l in enumerate(t) if l.startswith(head)]
+    assert len(i) == 1, (rel, head, i)
+    n = int(re.search(r'GROWTH (\d+)$', t[i[0]])[1])
+    rows = t[i[0] + 1:i[0] + 1 + n]
+    assert all(r.startswith('   wpt__') for r in rows), (rel, rows)
+    return [(r.split()[0].rstrip(':'), r) for r in rows]
+_g1, _g2 = _l6_growth('fix-r1/census.out.txt', 'fix: inside the plan set'), _l6_growth('reverify-r1/census.out.txt', 'fix-r1 movers (U1 + non-clipping U2)')
+assert [s for s, _ in _g1] == [s for s, _ in _g2] == ['wpt__css-display__display-contents-dynamic-pseudo-insertion-001'], (_g1, _g2)
+assert ' pseudos U2' in _g1[0][1] and ' pseudo U2' in _g2[0][1], (_g1, _g2)
+l6_contents_pseudo = [_g1[0][0]]
+_ir = json.load(open(os.path.join(RUNDIR, section_of(l6_contents_pseudo[0]), 'per-test-ir', l6_contents_pseudo[0] + '.json')))   # the run of record (read, never hashed: gitignored)
+_kept = [c for c in _ir['components'] if {'type': 'Display', 'data': 'CONTENTS'} in c['properties'] and c.get('pseudos')
+         and all(any(p_['type'] == f'Border{side}Width' and p_['data'].get('px', 0) > 0 for p_ in c['properties']) for side in ('Top', 'Right', 'Bottom', 'Left'))
+         and all({'type': f'Border{side}Style', 'data': 'SOLID'} in c['properties'] for side in ('Top', 'Right', 'Bottom', 'Left'))]
+assert len(_kept) == 1, _kept
+assert l6_contents_pseudo[0] in CAPS['android'] and f'{test_of(l6_contents_pseudo[0])} android' not in CELLS, 'the growth stem is scored on android, or has no capture'
+assert not set(l6_contents_pseudo) & (set(l6_may_raw) | set(l6_may_medium) | set(l6_opacity))
+BBLUR = T('filter-effects', 'backdrop-filter-basic-blur')
+CR, CRZ = T('filter-effects', 'backdrop-filter-clip-rect'), T('filter-effects', 'backdrop-filter-clip-rect-zoom')
+CPFO = T('css-masking', 'clip-path', 'clip-path-filter-order')
+XK = ['flex-abspos-staticpos-align-self-safe-001', 'flex-abspos-staticpos-align-self-safe-002', 'grid-abspos-staticpos-align-self-001',
+      'grid-abspos-staticpos-justify-self-001', 'grid-abspos-staticpos-align-self-vertWM-001', 'grid-abspos-staticpos-align-self-rtl-001']
+XT = {k: resolve(k) for k in XK}
+assert all(stem(t) in l6_u2 for t in XT.values())
+ID = ['borders-008', 'clip-path-borderBox-1e', 'clip-path-contentBox-1e', 'clip-path-paddingBox-1e', 'backdrop-filter-clip-rect-2', 'background-clip-002',
+      's-11-1-1b-001', 'backdrop-filter-clip-radius-zoom', 'grid-abspos-staticpos-align-items-center', 'flex-abspos-staticpos-align-self-safe-003']
+IDT = {k: resolve(k) for k in ID}
+GSAFE = resolve('grid-abspos-staticpos-align-self-safe-001')
+GRAD = [resolve(f'gradient__gradient-powerless-hue-{k}') for k in ('hsl', 'hwb', 'lch')]
+l6_rest = sorted(set(test_of(s) for s in l6_u2) - set(XT.values()) - {GSAFE} - set(GRAD))
+assert len(l6_rest) == 15, len(l6_rest)
+APO = f'{PY} {P55}/android-paint-order.geometry.py <run> --base <base>'
+l6_keys = {**{f'[PO] backdrop-filter-clip-rect {p}': f'{CR} {p}' for p in PLATS}, **{f'[PO] backdrop-filter-clip-rect-zoom {p}': f'{CRZ} {p}' for p in PLATS},
+           **{f'[FO] clip-path-filter-order {p}': f'{CPFO} {p}' for p in PLATS},
+           **{f'[X] {k} {p}': f'{XT[k]} {p}' for k in XK for p in PLATS}, **{f'[ID] {k} android': f'{IDT[k]} android' for k in ID}}
+assert len(l6_keys) == 46 - 9, len(l6_keys)     # the brief's 46 keys minus its 9 ref rows (the probe's own self-check, exit 1)
+L6 = {
+  'dir': 'tools/titan/results/wave55-android-paint-order',
+  'briefs': ['android-paint-order.md'],
+  'ownership': {'owned': ['NEW runtimes/compose/…/borders/BehindContentBorder.kt (U1) + NEW BehindContentBorderTest.kt', '…/borders/radius/BorderRadiusApplier.kt (U1 :207 + kdoc)',
+                          '…/test/…/borders/BorderRadiusSelfPaintTest.kt (U1)', '…/borders/sides/BorderSideApplier.kt (U2: defaulted behindContent + two one-line conditions)',
+                          '…/borders/BordersFacade.kt (U2)', 'runtimes/compose/src/main/java/com/styleconverter/runtime/StyleApplier.kt (U2: three call-site lines at :753-754)',
+                          'NEW …/borders/sides/BorderSidesBehindContentTest.kt (U2)', 'NEW …/effects/EffectsClipFilterOrderTest.kt (U3, test only)',
+                          'tools/titan/results/wave55-android-paint-order/'],
+                'seams': [], 'readOnly': ['EffectsFacade.kt', 'FilterApplier.kt', 'FilterExtractor.kt', 'ColorApplier.kt', 'OutlineApplier.kt', 'BorderImageApplier.kt',
+                                          'TableApplier.kt', 'all three ComponentRenderers', 'InlineRunFold.kt']},
+  'captureCarriers': caps(android=l6_u1 + l6_u2),
+  'wireCarriers': [],
+  'carrierRule': {
+    'U1': 'BorderRadiusApplier.selfPaintsWithoutClip route (10 bordered components): the band paints behind content — carriers are the parents with a child that can paint into the band, 2 parents in 2 documents (clip-rect, clip-rect-zoom); the 8 other self-paint documents are identity ([ID] keys on 5)',
+    'U2': ('the legacy route (1428 explicit-px bordered components; 1963 under Compose\'s own side resolution — D21): the band moves inner of ColorApplier and paints behind content — capture carriers: '
+           'android crossing excess ≥ 20 with web / iOS within 5, 25 captures (android-paint-order.crossings-scan.out.txt); may-move: every document with a bordered component that has a non-<br> '
+           'child or own text (252 explicit-px + 26 D21 additions: logical sides, shorthands and the 3-dp MEDIUM default, android-paint-order.maymove-medium.out.txt) + D2 the opacity-bordered '
+           'component of census (2b) (1) + the fix-r1 census growth by rule: a kept `display: contents` box with pseudos whose band now paints behind its '
+           '::after (1; wave55-android-paint-order/fix-r1/census.out.txt, reverify-r1). Pre-landing regeneration (L6 fix-r1, skeptic D1): the band paints '
+           'behind content only on a box that does NOT clip (`!config.overflow.shouldClip` — css-overflow-3 §3: a clipping box\'s content stops at its '
+           'padding edge, so the base content-then-band chain is the faithful one there): the 29 clipping legacy bands in 26 documents keep the base chain '
+           'byte-for-byte (census I1-I5; pins P3h / P3i), and 19 may-move stems are now over-coverage (harmless)'),
+    'U3': 'test only: no carrier',
+  },
+  'mayMove': {'android': sorted((set(l6_may_raw) | set(l6_may_medium) | set(l6_opacity) | set(l6_contents_pseudo)) - set(l6_u1) - set(l6_u2))},    # other lanes' carriers subtracted below (C2)
+  'mayMoveRule': ('a changed android capture in this set is NOT a leak (control-check: may-move); its score keeps R5\'s 0.002 band (each cell is a '
+                  'must-not-move cell — of mustNotMoveComplement or of a lane\'s named list: R5 and probe-readout give both the same 0.002 band, and '
+                  'read may-move first; round-1 N1); a may-move non-carrier with |Δ| > 0.002 stops the ship until its picture shows one of three '
+                  'pre-registered pictures: a band now under its child (android-paint-order §6); the band now inside the element\'s opacity group '
+                  '(css-color-4 §3.3: anchor-center-overflow-003, 48 bands into their 20 % groups; basic-blur too, ring-fenced); or a UA-widget '
+                  'replica now over the band (flex-gap-decorations-023: the BUTTON replica overflows its band, replay Δ +0.0007, DEGENERATE, never '
+                  'claimed) — pre-landing regeneration, L6 fix-r1 item 4. Other lanes\' carriers are subtracted (C2) — their moves are theirs, attributed by the drop-L6-U2 '
+                  'arm inside its sections and BY RULE outside them. Withdrawn (emptied) when L6 U2 or U1 is reverted at a probe (round 1, M4)'),
+  'stage1Sections': ['filter-effects', 'css-masking', 'css-flexbox', 'css-grid'],
+  'probeSections': [],      # filled below: the carriers' and keys' sections + every may-move section but css-color (§ PROBE)
+  'predictions': [
+    pred(f'{CR} android', 'P 0.9559', 'P ≈0.957 (replay 0.9574)', 'picture-correctness (P→P): the menus\' red over the navbar band, CSS 2.1 App. E', 'HIGH', PASS, True, ['U1'], GEO_OK),
+    pred(f'{XT["flex-abspos-staticpos-align-self-safe-001"]} android', 'P 0.9619', 'P ≈0.994 (replay 0.9938)', 'picture-correctness: crossings 1152 → 0', 'MED-HIGH', PASS, True, ['U2'], GEO_OK),
+    pred(f'{XT["flex-abspos-staticpos-align-self-safe-002"]} android', 'P 0.9635', 'P ≈0.991 (replay 0.991, a lower bound: §7)', 'picture-correctness: crossings 980 → 0', 'MED-HIGH', PASS, True, ['U2'], GEO_OK),
+  ] + [pred(f'{XT[k]} android', CELLS[f'{XT[k]} android'], f'P ≈{v} (replay)', 'picture-correctness: crossings → 0 (score flat)', 'MED', PASS, True, ['U2'], GEO_OK)
+       for k, v in (('grid-abspos-staticpos-align-self-001', '0.9672'), ('grid-abspos-staticpos-justify-self-001', '0.9667'),
+                    ('grid-abspos-staticpos-align-self-vertWM-001', '0.9613'), ('grid-abspos-staticpos-align-self-rtl-001', '0.9645'))]
+    + [pred(f'{t} android', CELLS[f'{t} android'], f'{CELLS[f"{t} android"].split()[0]} ±0.0005 (replay); crossings expected 0, not keyed', 'flat; never claimed (no key)', 'MED',
+            None, False, ['U2'], **({'floorNA': FLOOR_NA} if CELLS[f'{t} android'].startswith('f') else {})) for t in l6_rest]
+    + [pred(f'{GSAFE} android', CELLS[f'{GSAFE} android'], 'f ≈0.9448 (replay), stays f', 'LOW mover, stays f', 'LOW', None, False, ['U2'], floorNA=FLOOR_NA)]
+    + [pred(f'{t} android', CELLS[f'{t} android'], '+0.0002-0.0003 (replay), stays f', 'flat, stays f (its f is dominated by other defects)', 'LOW', None, False, ['U2'], floorNA=FLOOR_NA)
+       for t in GRAD]
+    + [note(f'{CRZ} android: unscored (scoreEligible false) — overlap rows red 416 / blue 0 under U1, read by its [PO] report key', ['U1']),
+       note('U3 FO-pin: EffectsClipFilterOrderTest red under both mutations (clip below the filter; drop-shadow dropped), green restored — its only gate is its mutation log', ['U3']),
+       note('[W1] optional evidence window: Filter_DropShadow_NoBlur android #111-class strip ≥ 900 px → 0(k)(2) closes as "rendered"; 0 → a next-wave unit (radius 3 components); cropped frame → UNMEASURABLE', ['U3'])],
+  'mustNotMove': sorted(set(cells_of([IDT[k] for k in ID], ('android',)) + cells_of([CPFO]) + cells_of([test_of(s) for s in l6_u1 + l6_u2], ('web', 'ios')))),
+  'geometryProbes': [
+    probe(APO, {k: GEO_OK for k in l6_keys}, l6_keys,
+          gating={'[PO] backdrop-filter-clip-rect android': 'U1', **{f'[X] {k} android': 'U2' for k in XK}},
+          report=['[PO] backdrop-filter-clip-rect-zoom android'],
+          contains={f'[ID] {k} android': 'identical to <base>' for k in ID},
+          blindSpot='[FO] cannot see a DROPPED shadow (FO-shadow-dropped = the ref prints OK): it is a control; U3 is the order\'s proof',
+          onWave54Final='wave54-final --base wave54-open: 38 OK · 8 WRONG (exactly the 7 gating + the 1 report key), exit 0',
+          teeth=('--fakes: PO-today / band-dropped / menus-dropped / menus-through-navbar / backdrop-lost, FO-filter-after-clip / blurred-edge / box-20px-low, X-border-across-children / children-dropped / today all WRONG on their reason; --replays: U1 [PO] OK, U2 [X] OK on 5 of 6 (safe-002\'s replay keeps 50 crossing px: a replay artifact, the row\'s lower bound) — probes-selfcheck.txt §L6. '
+                 'Round 1 (instrument-teeth M6): [X] also reads the child-fill bbox (= the BASE capture\'s ±1), the fill (≥ 0.98 × base) and the band (dark px ≥ 0.9 × min(base, ref)) — '
+                 'border-erased, child ±3, child-shrunk and child-scrambled are WRONG; [PO] reads the navbar\'s whole blue (+ overlap red − 416) ≥ 0.95 × 866 — navbar-sides-erased (320) is WRONG (probes-selfcheck.txt §T). '
+                 'Round 2 (M5): [X] reads the child fill against the base pixel for pixel — `lost` ≤ 4 and `extra` (outside dilate₁(base fill ∪ base band)) ≤ 4: one of 22-26 children moved 3 px inside the union bbox is WRONG. '
+                 'Round 3 (verify M2, D38): [X] `extra` ≤ 1, [PO] red n and pink ±2. '
+                 'Round 4 (verify M2, D39): `extra` counts fill outside base fill ∪ base band ∪ the band\'s 1-px ring where the base is not white (no ring around the base FILL) — '
+                 'a child fill drawn again 1 px off (+24 … +500 px), a 1-px smear and a 1×4 bar of fill are WRONG (probes-teeth-r4.py); one stray fill px reads 1 (the 2-px floor). '
+                 'Round 6 (verify-r5 M5 / M6, D40): the RESIDUAL read — [X] outside the child fill, [PO] outside the menus\' red (capture ∪ base) the capture = the base: black / purple / parent-yellow paint on white, faint child / parent copies and whole-picture ghosts (+2056 … +6294 px), blue specks below the navbar and pink outside its counted box are WRONG (probes-teeth-r5.py)')),
+  ],
+  'revertUnits': {
+    'U1': {'commit': 'PO-selfpaint-android: NEW borders/BehindContentBorder.kt (behindContentBorder + drawInOrder + the androidx band arithmetic) + BorderRadiusApplier.kt :207 + kdoc + NEW BehindContentBorderTest.kt (P1, P2; fix-r1 P5a-f: the rect / rounded painters\' draw and clip calls through a recording DrawScope, the cache dropped on a width / brush / shape change, the generic branch\'s tint and mask config) + BorderRadiusSelfPaintTest.kt :158-185',
+           'captures': caps(android=l6_u1), 'wire': [], 'revertOrder': ['U2', 'U1']},
+    'U2': {'commit': 'PO-sides-android: BorderSideApplier.kt (defaulted behindContent + two one-line conditions) + BordersFacade.kt (sidesBehindContent + applySidesBehindContent) + StyleApplier.kt :753-754 three call-site lines, gated on `!config.overflow.shouldClip` (fix-r1: a clipping box keeps the base chain — css-overflow-3 §3) + NEW BorderSidesBehindContentTest.kt (P3a-g; fix-r1 P3h / P3i: a clipping INSET input and a clipping SOLID box keep their base bands)',
+           'captures': caps(android=l6_u2), 'wire': [], 'revertOrder': ['U2']},
+    'U3': {'commit': 'FO-pin: NEW effects/EffectsClipFilterOrderTest.kt (P4, test only)', 'captures': caps(), 'wire': [], 'revertOrder': ['U3']},
+  },
+  'stage1Decision': ('at wave55-pre (union carriers): android-paint-order.geometry.py wave55-pre --base wave55-open, then geometry-gate.py --lanes L6 --sections '
+                     '<stage 1>; control-check over the four sections: web and iOS byte-identical; Android changed ⊆ the union carriers ∪ L6 mayMove. U2 '
+                     'is reverted on an [X] android gating WRONG, a U2 [ID] row WRONG that L6 caused (clip-radius-zoom, grid align-items-center, flex '
+                     'safe-003), an Android mover outside the union carriers ∪ mayMove that the rule-5 bisect lands on U2 (round 2, generator-truth S1: '
+                     'L2 / L3\'s Compose units are on the same tree), or a mayMove non-carrier with |Δ| > 0.002 whose picture shows '
+                     'none of mayMoveRule\'s three pictures (a band now under its child; the band now inside the element\'s opacity group; a UA-widget '
+                     'replica now over the band — pre-landing regeneration, L6 fix-r1) — C2: never for another lane\'s carrier. U1 is reverted on `[PO] backdrop-filter-clip-rect '
+                     'android` WRONG or a U1 [ID] row WRONG (clip-path-*Box-1e, clip-rect-2); U2 goes first. The [ID] rows outside the probe sections and '
+                     'U2\'s 3 css-images carriers are read at wave55-probe') + R6_STAGE1,
+}
+
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+# L7 · instruments — no corpus picture changes; every target is a must-not-move (instruments.md §6).
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+G033 = T('css-gaps', 'flex', 'flex-gap-decorations-033')
+OOF1, OOF2 = T('css-text', 'hyphens', 'hyphens-out-of-flow-001'), T('css-text', 'hyphens', 'hyphens-out-of-flow-002')
+SPAN2 = T('css-text', 'hyphens', 'hyphens-span-002')
+_bb = section_lines('instruments.census.out.txt', '## (2)', '## (3)')
+l7_baked = sorted(l.split()[0].replace('css/', '', 1) for l in _bb if l.strip().startswith('css/') and '.html' in l.split()[0])
+assert len(l7_baked) == 17 and CS in l7_baked, l7_baked
+L7 = {
+  'dir': 'tools/titan/results/wave55-instruments',
+  'briefs': ['instruments.md'],
+  'ownership': {'owned': ['U1 tools/titan/results/wave55-plan/flex-zero-gap-rules.geometry.py (+ .fakes-run.sh, .geometry.out.txt, instruments-flex-gap-fakes/)',
+                          'U2 NEW tools/titan/wire-differential.{sh,mjs,test.mjs}', 'U3 NEW tools/titan/results/wave55-gate/ab-arms55.{sh,selftest.sh,selftest.out.txt}',
+                          'U4 schema/spec/03-children.md (one unnumbered §4.1 paragraph) + runtimes/web/src/renderer/InertOutOfFlowWordJoin.ts :32 + InlineRuns.ts :52/:167/:174 + NEW runtimes/web/tests/renderer/InlineRunsLatitudeCitation.test.ts (+ optional U4c ComposedRootSeparator.ts one TODO line)',
+                          'U5 tools/titan/bidi-marker-paint.mjs + tools/titan/bidi-bake.test.mjs', 'U6 the 21 pins in 8 test files (instruments §4 U6)',
+                          'tools/titan/results/wave55-instruments/_note.md'],
+                'seams': [], 'readOnly': ['every wave-54 record (flex-zero-gap-rules.geometry.py f71565f1…, wl3-wire-differential.sh 54b71953…, ab-arms54.sh e8478700…)']},
+  'captureCarriers': caps(), 'wireCarriers': [],
+  'carrierRule': 'none in the corpus: U5 is the only owned path on the extract route and is predicted wire-identical over its 17 bidi-baked documents (instruments.census.out.txt (2)); every capture of the radius is a must-not-move',
+  'stage1Sections': [], 'probeSections': ['css-gaps', 'css-text', 'css-counter-styles'],
+  'predictions': [
+    note('U2 wire-differential: calibration on the parked wave-54 trees prints `identical 1397 · content-changed 23 · renumbered 15 · one-sided 0`, exit 0; with counter-suffix deleted from the expect file exit 5; the mis-invocation shape exit 4 — HIGH', ['U2']),
+    note('U2 pins P1-P6 green; mutations M1-M5 each red then restored — HIGH', ['U2']),
+    note('U3 ab-arms55.selftest.sh: exit 0, HEAD restored, the hash block present once, final/ab-drop-U.{txt,driver.txt} written, the real pool dir untouched, this repo\'s refs unchanged; M-L18 red, M-dry byte-identical — HIGH', ['U3']),
+    note('U4: node schema/conformance/run.mjs 39/39 valid, byte-identical; InlineRunsLatitudeCitation pins (a) / (b) red under their mutations — HIGH', ['U4']),
+    note('U5 [W-L7a] (Chromium + converter, no device): `::marker` and chain maskImage / mixBlendMode read `none` / `normal`; wire-differential over css-anchor-position, css-backgrounds, css-counter-styles, css-text, css-writing-modes, selectors → exit 0, content-changed 0 · renumbered 0 · one-sided 0; --classify-only with counter-suffix pre-registered → exit 5. Any other result: U5 does not land (C3: U5\'s claim is wire-only)', ['U5']),
+    note('U6: 21 pins (C1-C7, S1-S6, W1-W6, T1-T2), each mutation red → restore → green, sha256-verified, in a throwaway worktree — HIGH', ['U6-compose', 'U6-swift', 'U6-web', 'U6-tooling']),
+  ],
+  # C3: counter-suffix ios / android (L5 carriers) and dir-style-02a / bidi-tab-001 / hyphenate-character-005 android (L3 carriers) leave
+  # L7's capture list (mnm() excludes and prints them); they stay wire-identity rows of U5 ([W-L7a]).
+  'mustNotMove': sorted(set(cells_of([G033]) + cells_of(l7_baked) + cells_of([OOF2]) + cells_of([OOF1], ('web',)))),
+  'geometryProbes': [
+    probe(f'{PY} {P55}/flex-zero-gap-rules.geometry.py <run>', {f'flex/flex-gap-decorations-033 {p}': GEO_OK for p in PLATS},
+          {f'flex/flex-gap-decorations-033 {p}': f'{G033} {p}' for p in PLATS},
+          restated=('C4 / X6: the WAVE-55 copy (U1: + the blue row-rule horizontal extent, rows y65 / y115) replaces the wave-54 file, whose 033 ios / '
+                    'android keys were GATING (GAP-ios / GAP-android, shipped): CONTROL here. The wave-54 file is not registered'),
+          teeth='fake-blue-r1-short5 / r2-lshort4 / r1-lshort2 / r1-split1 / r1-moved5 / r2-hshift2 / blue-none WRONG ×3 on the copy (the wave-54 probe passed the first five); blue-r1-short1 OK by design (1-px tolerance) — probes-selfcheck.txt §L7'),
+    probe(f'{PY} {P54}/web-out-of-flow-hyphen-box.geometry.py <run>',
+          {f'hyphens/{t} {p}': GEO_OK for t in ('hyphens-span-002', 'hyphens-out-of-flow-001', 'hyphens-out-of-flow-002') for p in PLATS},
+          {f'hyphens/{t} {p}': f'{T("css-text", "hyphens", t)} {p}' for t in ('hyphens-span-002', 'hyphens-out-of-flow-001', 'hyphens-out-of-flow-002') for p in PLATS},
+          restated='the wave-54 probe, unchanged: its gating `hyphens/hyphens-out-of-flow-002 web` (W1, shipped) is U4\'s CONTROL (a comment + a console string must not move it); the other 8 rows are controls as in wave 54'),
+  ],
+  'revertUnits': {u: {'commit': c, 'captures': caps(), 'wire': [], 'revertOrder': [u]} for u, c in (
+    ('U1', 'records only: the wave-55 flex-gap probe copy + its fakes and outputs'),
+    ('U2', 'NEW tools/titan/wire-differential.{sh,mjs,test.mjs}'),
+    ('U3', 'NEW tools/titan/results/wave55-gate/ab-arms55.{sh,selftest.sh,selftest.out.txt}'),
+    ('U4', 'schema/spec/03-children.md §4.1 latitude paragraph + the four web citations + InlineRunsLatitudeCitation.test.ts'),
+    ('U5', 'bidi-marker-paint.mjs MARKER_PAINT_INITIAL +maskImage / +mixBlendMode + bidi-bake.test.mjs S6-2 rows — lands only after [W-L7a] holds'),
+    ('U6-compose', 'C1-C7 pins'), ('U6-swift', 'S1-S6 pins'), ('U6-web', 'W1-W6 pins'), ('U6-tooling', 'T1-T2 pins'))},
+  'landingOrder': ['U1', 'U2', 'U3', 'U4', 'U6-compose', 'U6-swift', 'U6-web', 'U6-tooling', 'U5'],
+  'stage1Decision': 'none: L7 requests no device window (U5 is proven by [W-L7a]); its §6 rows in css-counter-styles / css-text are read with the union carrier set at wave55-pre and wave55-probe',
+}
+
+lanes = {'L1-hyphen-ios-linebox': L1, 'L2-cbb-android': L2, 'L3-positioned-parent-slot': L3, 'L4-ua-heading-margin': L4,
+         'L5-counter-suffix-rows': L5, 'L6-android-paint-order': L6, 'L7-instruments': L7}
+
+# ── engine hooks: the wave-55 lines inside the frozen engine (bodies verbatim, indented into a def) ──
+def check_look(_k):                        # frozen line 109 (the picture rule of looks.json rows)
+    assert _k['picture'] in MAY_MOVE_PICTURES, f"looks.json {_k['cell']}: the picture must be one of mayMoveRule's three: {_k['picture']}"
+def after_disjoint():                      # frozen lines 1146-1150 (C2), run right after the disjointness check
+    global _shared
+    # C2: L6's may-move set never holds another lane's carrier — those stems are the other lane's, attributed by the arm.
+    _shared = sorted(s for s in L6['mayMove']['android'] if s in owner['android'])
+    L6['sharedStems'] = {s: owner['android'][s] for s in _shared}
+    L6['mayMove']['android'] = sorted(s for s in L6['mayMove']['android'] if s not in owner['android'])
+    assert all(s in CAPS['android'] for s in L6['mayMove']['android']), 'a may-move stem has no android capture'
+RING = BBLUR                               # frozen line 1153 (the ring-fenced test)
+def apply_looks():                         # frozen lines 1176-1183 (looks become L6 prediction rows)
+    for _k in LOOKS:
+        _lane = lanes[_k['lane']]; _stem = 'wpt__' + _k['cell'].rsplit(' ', 1)[0].replace('.html', '').replace('/', '__')
+        assert _stem in _lane.get('mayMove', {}).get('android', []), f"looks.json {_k['cell']}: not a may-move stem of {_k['lane']} (withdrawn, or never one)"
+        assert carrier_of(_k['cell']) is None and _k['cell'] not in named, f"looks.json {_k['cell']}: a carrier or a named must-not-move cell, not a may-move non-carrier"
+        _lane['predictions'].append(pred(_k['cell'], _k['open'], _k['probe'], f"may-move stem looked at ({_k['run']}): {_k['picture']} — never claimed", 'MED',
+                                         units=('U2',), direction='undirected',
+                                         directionWhy=f"a may-move non-carrier beyond the 0.002 band whose picture is mayMoveRule's \"{_k['picture']}\" ({_k['why'].split(':')[0]}); read and labelled, never a revert by itself (rule 2 exempt)",
+                                         lookedAt={'run': _k['run'], 'picture': _k['picture'], 'why': _k['why']}))
+def after_order():                         # frozen lines 1225-1228 (L6 stage-2 sections)
+    # L6's stage-2 sections: its carriers, keys and every may-move section but css-color (D7: two may-move stems and no
+    # carrier, read at the closing gate as wave 54 read its unprobed sections).
+    L6['probeSections'] = in_order({section_of(s) for s in L6['captureCarriers']['android'] + L6['mayMove']['android']} - {'css-color'}
+                                   | {c.split('/')[0] for pr in L6['geometryProbes'] for c in pr['keyCells'].values()})
+def check_reverted_row(_r):                # frozen lines 1265-1267 (GO-SMALL vs a U2-android revert row)
+    assert not (L4_GO_SMALL and _r['lane'] == 'L4-ua-heading-margin' and _r['unit'] == 'U2-android'), \
+        ('GO-SMALL is decided BEFORE the landing only (round 2, process-holes S7): once U2-android has landed, the same outcome is a rule-4 '
+         'revert row of U2-android — never holds.json goSmall.held with that row')
+def on_revert(r, lane):                    # frozen lines 1319-1326 (a reverted L6 U2 / U1 withdraws may-move)
+    # Round 1 (process-holes M4): the may-move class exists only because L6 U2 moves the legacy band; a reverted U2 (or U1,
+    # whose revert reverts U2 first) WITHDRAWS it — those captures must be decoded-pixel identical again (R4 / rule 5), and
+    # R5's 0.002 band no longer hides a sub-0.002 leak of another lane into them.
+    may_wd = []
+    if r['lane'] == 'L6-android-paint-order' and r['unit'] in ('U2', 'U1') and lane.get('mayMove', {}).get('android'):
+        may_wd = lane['mayMove']['android']
+        lane['mayMove'] = {'android': []}
+        lane['mayMoveWithdrawn'] = {'android': may_wd, 'by': f"{r['unit']} reverted at {r['run']} (rule {r['rule']})"}
+    return {'android': may_wd} if may_wd else {}   # the withdrawn may-move stems per platform (the engine files them as mayMoveWithdrawn)
+def report_union_tail():                   # frozen lines 1886-1887 (the may-move part of one report line)
+    return ('· may-move android', len(expectations['unionMayMoveCaptures']['android']),
+    f'(raw {len(l6_may_raw)} + D21 medium {len(l6_may_medium)} + (2b) {len(l6_opacity)} + fix-r1 growth {len(l6_contents_pseudo)} − shared {len(_shared)} − L6 carriers' + (' — WITHDRAWN: L6 U2 reverted)' if L6.get('mayMoveWithdrawn') else ')'))
+def report_before_exclusions():            # frozen line 1927
+    print(f'L6 shared stems (C2, in the raw may-move set but another lane\'s carrier): {len(_shared)}: ' + ', '.join(f'{s} ({o})' for s, o in L6['sharedStems'].items()))

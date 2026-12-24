@@ -1,0 +1,61 @@
+# Round-4 readout-probe (F5) mutation runner: mirror copy, one mutant at a time, restore + verify.
+# Env per row: 'ci' = CI shape (no runs, no tree, TITAN_PYTHON=/nonexistent); 'py' = TITAN_PYTHON=/usr/bin/python3 (the
+# local-python fixture test). Each row runs the probe tests only (--test-name-pattern probe) plus the old tests a shared
+# change could break (finalVerdict / the split helpers) when the row says so.
+import subprocess, shutil, os, hashlib, sys, tempfile
+W='/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit'
+M=tempfile.mkdtemp(prefix='readout-r4probe-mut-')
+os.makedirs(f'{M}/tools/titan/results')
+subprocess.run(['rsync','-a','--exclude','results','--exclude','runs',f'{W}/tools/titan/',f'{M}/tools/titan/'],check=True)
+subprocess.run(f"cd {W} && GIT_OPTIONAL_LOCKS=0 git archive HEAD tools/titan/results/wave55-gate tools/titan/results/wave55-plan tools/titan/results/wave52-gate tools/titan/results/wave52-plan tools/titan/results/wave54-plan | tar -x -C {M}",shell=True,check=True)
+shutil.copy(f'{W}/package.json',M); os.symlink(f'{W}/node_modules',f'{M}/node_modules')
+base={k:v for k,v in os.environ.items() if k not in ('TITAN_RUNS_ROOT','TITAN_TREE_ROOT')}
+ENV={'ci':{**base,'TITAN_PYTHON':'/nonexistent'},'py':{**base,'TITAN_PYTHON':'/usr/bin/python3'}}
+sha=lambda f: hashlib.sha256(open(f,'rb').read()).hexdigest()
+L='readout-lib.mjs'; V='readout-verdict.mjs'; P='readout-prepare.mjs'; R='readout-run.mjs'; C='readout.mjs'; F='fixtures/readout/probe97/expectations.json'
+PAT='probe'
+MUT=[
+ ('P1','step order: score before abDiff',L,"  probe: ['abDiff', 'score', 'floors', 'controls', 'geometry'],","  probe: ['score', 'abDiff', 'floors', 'controls', 'geometry'],",'ci',PAT),
+ ('P2','floors template without {stage1}',L,"'--sections', '{sections}', '{stage1}', '{extra}'], stdout: '{out}/floors.txt'","'--sections', '{sections}', '{extra}'], stdout: '{out}/floors.txt'",'ci',PAT),
+ ('P3','--stage1 on both stages',P,"    stage1: stage === '1' ? ['--stage1'] : [],","    stage1: ['--stage1'],",'ci',PAT),
+ ('P4','stages swapped',L,"export const PROBE_STAGES = { 1: 'stage1Probe', 2: 'probeRun' };","export const PROBE_STAGES = { 1: 'probeRun', 2: 'stage1Probe' };",'ci',PAT),
+ ('P5','default ab threshold 0.003',L,"export const PROBE_AB_THRESHOLD = '0.002';","export const PROBE_AB_THRESHOLD = '0.003';",'ci',PAT),
+ ('P6','probeVerdict ignores unjudged',V,"  return gateVerdict([floors, controls, geometry], unjudged);","  return gateVerdict([floors, controls, geometry], []);",'ci',PAT),
+ ('P7','score stop removed',R,"  if (countedExit('score', sc) !== 0) {","  if (false) {",'ci',PAT),
+ ('P8','a refusing abDiff not noted',R,"  say(`abDiff exit ${note('abDiff', runTool(T('abDiff'), err).rc)}`);","  say(`abDiff exit ${runTool(T('abDiff'), err).rc}`);",'ci',PAT),
+ ('P9','floors exit 3 not a verdict',V,"  abDiff: [0], score: [0], floors: [0, 1, 3], controls: [0, 1],","  abDiff: [0], score: [0], floors: [0, 1], controls: [0, 1],",'ci',PAT),
+ ('P10','gating exits passed raw to the verdict',R,"  const vd = probeVerdict(countedExit('floors', fl), countedExit('controls', ct), countedExit('geometry', ge), unjudged);","  const vd = probeVerdict(fl, ct, ge, unjudged);",'ci',PAT),
+ ('P11','record dir not stage<N>/<run>',P,"  const out = flags['--out'] || `${data.gateDir}/stage${stage}/${path.basename(cur)}`;","  const out = flags['--out'] || `${data.gateDir}/stage-${stage}/${path.basename(cur)}`;",'ci',PAT),
+ ('P12','score-gate given the ids',L,"    score: { run: 'node', tool: 'tools/titan/score-gate.mjs', args: ['{preDir}', '{curDir}',","    score: { run: 'node', tool: 'tools/titan/score-gate.mjs', args: ['{pre}', '{cur}',",'ci',PAT),
+ ('P13','controls without --sections',L,"args: ['{pre}', '{cur}', '{plan}', '--sections', '{sections}', '--json', '{out}/controls.json'","args: ['{pre}', '{cur}', '{plan}', '--json', '{out}/controls.json'",'ci',PAT),
+ ('P14','duplicate-section check off',P,"  if (dup) throw new UsageError(`${where} names ${dup} twice`);\n","",'ci',PAT),
+ ('P15','base-required check off',P,"  if (!pre) throw new UsageError(`plan ${planTyped} has no \"base\": the stage readers judge against the plan's base`);\n","",'ci',PAT),
+ ('P16','same-run check off (probe)',P,"  if (preDir && curDir && sameDir(preDir, curDir)) throw new UsageError(`${pre} and ${cur} are the same run dir: a read-out of a run against itself judges nothing`);\n  const out = flags['--out'] || `${data.gateDir}/stage","  const out = flags['--out'] || `${data.gateDir}/stage",'ci',PAT),
+ ('P17','--stage value not checked',C,"  if (kind === 'probe' && flags['--stage'] !== '1' && flags['--stage'] !== '2') {","  if (kind === 'probe' && !flags['--stage']) {",'ci',PAT),
+ ('P18','probe outputs not checked',P,"  checkOutputs({ out, list, given: [watch], inputs: [dataFile, watch, planFile], runDirs: [preDir, curDir] });\n","",'ci',PAT),
+ ('P19','probe tools not checked',P,"  if (print) return ctx;\n  checkRunnable(list);\n  checkOutputs({ out, list, given: [watch]","  if (print) return ctx;\n  checkOutputs({ out, list, given: [watch]",'ci',PAT),
+ ('P20','probe watchlist not checked',P,"  if (!print) checkWatch(watch);\n","",'ci',PAT),
+ ('P21','--run ignored',P,"  const cur = flags['--run'] || fromPlan('runId', '--run <id>');","  const cur = fromPlan('runId', '--run <id>');",'ci',PAT),
+ ('P22','--sections ignored',P,"  const sections = flags['--sections'] ? flags['--sections'].split(',') : fromPlan('sections', '--sections <a,b>');","  const sections = fromPlan('sections', '--sections <a,b>');",'ci',PAT),
+ ('P23','--stage accepted by final',C,"  final: ['--data', '--exp', '--wave', '--score', '--geo', '--out', '--runs-root', '--tree-root'],","  final: ['--data', '--exp', '--wave', '--score', '--geo', '--out', '--runs-root', '--tree-root', '--stage'],",'ci',PAT),
+ ('P24','probe data section required',P,"  const sec = kind === 'probe' && d.probe === undefined ? {} : d[kind];","  const sec = d[kind];",'ci',PAT),
+ ('P25','plan interpreter ignored',P,"const interpreterOf = (exp, env) => (exp && typeof exp.interpreter === 'string' && exp.interpreter.trim() ?","const interpreterOf = (exp, env) => (false ?",'ci',PAT),
+ ('P26','probe.abThreshold ignored',P,"    abThreshold: sec.abThreshold || PROBE_AB_THRESHOLD, sections: sections.join(','),","    abThreshold: PROBE_AB_THRESHOLD, sections: sections.join(','),",'ci',PAT),
+ ('P27','the empty-name section check off',P,"!sections.every(s => typeof s === 'string' && s && !s.includes(','))","!sections.every(s => typeof s === 'string')",'ci',PAT),
+ ('P28','gateVerdict: a refused gating reader is FAILS',V,"  const refused = gating.some(x => x === 2 || typeof x !== 'number') || unjudged.length > 0;","  const refused = unjudged.length > 0;",'ci','probe|finalVerdict'),
+ ('P29','fixture drifts from plan-build (one floor)',F,'"floor": 0.95,','"floor": 0.94,','py','probe fixture'),
+ ('P30','checkOutputs: inside-run test off (all kinds)','readout-paths.mjs',"    for (const d of runDirs.filter(Boolean)) if (insideDir(o.p, d)) throw","    for (const d of []) if (insideDir(o.p, d)) throw",'ci','probe refusals|N2'),
+]
+only=sys.argv[1:]
+for mid,desc,f,a,b,envk,pat in MUT:
+    if only and mid not in only: continue
+    src=f'{W}/tools/titan/{f}'; dst=f'{M}/tools/titan/{f}'
+    s=open(dst).read(); n=s.count(a)
+    if n!=1: print(f'{mid} ANCHOR COUNT {n} — skipped',flush=True); continue
+    open(dst,'w').write(s.replace(a,b))
+    r=subprocess.run(['nice','-n','19','node','--test','--test-name-pattern',pat,'tools/titan/readout.test.mjs'],cwd=M,env=ENV[envk],capture_output=True,text=True)
+    lines=[l for l in r.stdout.split('\n') if l.startswith('# tests') or l.startswith('# fail')]
+    failed=[l for l in r.stdout.split('\n') if l.startswith('not ok')]
+    shutil.copy(src,dst); restored=sha(src)==sha(dst)
+    print(f"{mid} [{envk}] {desc} → {' / '.join(lines)} {'KILLED' if failed else 'SURVIVED'} [{'; '.join(x[7:90] for x in failed)}] restored={restored}",flush=True)
+print('mirror',M)

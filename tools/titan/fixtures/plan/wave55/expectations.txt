@@ -1,0 +1,291 @@
+# tools/titan/fixtures/plan/wave55/expectations.txt — wave-55 plan data for tools/titan/plan/plan_engine.py (phase 2: the A/B arms, the expectations dict, the tally, the watchlist text).
+# Moved VERBATIM from tools/titan/results/wave55-plan/plan-build.py (blob 50772ae00b0fe24b892457156e8d3182f046323e); each block cites its frozen
+# lines. Executed by the engine in its own namespace (exec, not import): every engine name (RUN, BASE, PY, HERE,
+# CELLS, CAPS, pred, note, probe, lanes, …) is in scope, and every name defined here is seen by the engine.
+# Stored as .txt (CONTRACT §2: vendored code-like fixtures). Not a script: run it through plan-build.py.
+
+# ── the A/B arms (round 1: generator-truth S1-S3, process-holes S8) ─────────────────────────────────────────────────
+# Each arm names its lane, the unit(s) it drops, the run it is read AGAINST, and `drops`: what the arm tree reverts, child
+# first — a landed contingency on the unit (it calls the unit's code: the arm tree would not build without its revert),
+# every `<unit>-S1…` fix commit (resolved from git log when the arms file is built, PLAN §8), then the unit itself.
+ARMS = [
+  {'arm': 'drop-NB-ios', 'lane': 'L1-hyphen-ios-linebox', 'units': ['NB-ios'], 'when': 'closing gate', 'against': 'wave55-final',
+   'sections': ['css-text', 'css-text-decor'], 'platforms': ['ios'], 'drops': drops('L1-hyphen-ios-linebox', 'NB-ios'),
+   'expect': ('exactly 6 cells differ (ab-diff lists a flip or |Δ| ≥ 0.002): hyphenate-character-001 / -002 / -003 / -004 ios, Δ (final − arm) ≈ '
+              '+0.017 / +0.016 / +0.019 / +0.027 (-004 a flip), and text-decoration-dotted-001 / -002 ios ≈ +0.004 / +0.005; boundary-shaping-001…008 '
+              'ios within 0.0002 (not listed); hyphens-vertical-001 ios byte-identical (D22: the vertical guard declines it); any other differing iOS '
+              'cell is a leak. With NB-ios-b landed the arm drops NB-ios-b, then NB-ios: the same 6 cells')},
+  {'arm': 'drop-L4-U2', 'lane': 'L4-ua-heading-margin', 'units': ['U2-ios'] if L4_GO_SMALL else ['U2-ios', 'U2-android'], 'against': 'wave55-pre',
+   'when': ('probe time: right after the wave55-pre read-out, BEFORE any stage-1 revert or swap commit (HEAD == the wave55-pre tree, '
+            'proved by its hash block; ab-arms55.sh refuses otherwise — round 1, S5)'),
+   'sections': ['css-text-decor'], 'platforms': ['ios'] if L4_GO_SMALL else ['ios', 'android'],
+   'drops': drops('L4-ua-heading-margin', *(['U2-ios'] if L4_GO_SMALL else ['U2-ios', 'U2-android'])),     # round 2 (S7): GO-SMALL narrows the arm
+   'expect': ('the arm is U1 alone (arm M): 005 ios ≈0.9167 / android ≈0.9121; 006 ≈0.9164 / ≈0.9117; 014 ≈0.9336 / ≈0.9328 — every one up from '
+              'wave55-open and f (MED-HIGH); read against wave55-pre, Δ (pre − arm) on those six cells is U2\'s own contribution; the inset-011 '
+              'natives are identical (U2 stands down on 011)')},
+  {'arm': 'drop-L6-U2', 'lane': 'L6-android-paint-order', 'units': ['U2'], 'when': 'closing gate', 'against': 'wave55-final', 'platforms': ['android'],
+   'sections': in_order({section_of(s) for s in L6['revertUnits']['U2']['captures']['android']} | {section_of(s) for s in _shared} | {'filter-effects'}),
+   'drops': drops('L6-android-paint-order', 'U2'),
+   'expect': ('the 25 U2 carriers return to wave55-open (crossings back); C2: the shared L2 / L3 stems (sharedStems) show what L6 U2 does to them — their '
+              'own lanes\' keys are read on the closing run; filter-effects (round-1 S2): U1\'s clip-rect / clip-rect-zoom identical (U1 stays) and '
+              'basic-blur android shows D2\'s ring-fenced band move (report only); L6 may-move stems OUTSIDE these sections are attributed by '
+              'mayMoveRule, not by this arm')},
+]
+assert all(a['against'] in ('wave55-final', 'wave55-pre') for a in ARMS)
+
+expectations = {
+  'wave': 55,
+  'readAgainst': RUN,
+  'base': BASE,
+  'interpreter': PY,
+  'scoreOfRecord': (f'node tools/titan/score-gate.mjs {BASE} wave55-final --watch {P55}/watchlist.txt'
+                    f' --movers 0 --json {G55}/score-final.json > {G55}/score-final.movers0.txt'),
+  'adjudicate': f'node {G55}/adjudicate.mjs {G55}/score-final.json --geometry {G55}/geometry-final.json',
+  'closingGateFiles': {
+    f'{G55}/score-final.json': ('scoreOfRecord (--movers 0). Read by adjudicate.mjs (R1-R5, R6 read-out) and by nothing else; adjudicate.mjs refuses every '
+                                f'other record: exit 2 ORDER (prev is not {BASE}) or NOT A --movers 0 RECORD'),
+    f'{G55}/score-final.movers0005.json': (f'scoreReadout (--movers 0.005). Read by {G55}/make-snapshot55.mjs (corpusSnapshotSource) and the PR mover list ONLY; never '
+                                           'adjudicated (adjudicate.mjs exits 2 on it; make-snapshot55.mjs exits 2 NOT THE 0.005 RECORD on the --movers 0 one)'),
+    f'{G55}/geometry-final.json': ('geometryGate.closingCmd. R6 is that command\'s EXIT; adjudicate.mjs --geometry reads its rows only to retire a '
+                                   'degenerateByConstruction gain, and refuses it (exit 2 GEOMETRY PAIR) unless run/base equal the score record\'s cur/prev'),
+  },
+  'scoreReadout': (f'node tools/titan/score-gate.mjs {BASE} wave55-final --watch {P55}/watchlist.txt --movers 0.005 --json {G55}/score-final.movers0005.json'
+                   f' > {G55}/score-final.txt   (the human-readable mover list for the PR; adjudicates nothing)'),
+  'corpusSnapshotSource': (f'{G55}/score-final.movers0005.json (the <score.movers0005.json> of {G55}/make-snapshot55.mjs — D20, round-1 S4: the wave-55 '
+                           'snapshot generator, refusing ORDER / NOT THE 0.005 RECORD / NO CELL REVIEW / NO INSTALLED BUILD; its perCellDiff.movers counts '
+                           '|Δ| >= 0.005 as its scorer string says — score-final.json, the --movers 0 record, would publish ≈4000)'),
+  # The wave-55 copies of control-check.mjs / adjudicate.mjs read three things the wave-54 copies did not; both are WRITTEN (this
+  # wave's generator stage) and calibrated before they are trusted (generator.done.md §6).
+  'readerChanges': {
+    'control-check.mjs': (f'{G55}/control-check.mjs = the wave-54 copy with the expectations path → {P55}/expectations.json and two classes: a '
+                          'changed capture of ringFenced.captures is "RING-FENCED — report plainly" (read FIRST: basic-blur android is also in L6 '
+                          'mayMove, D2), one in unionMayMoveCaptures[<platform>] (or lanes.<id>.mayMove with --lane) is "may-move" (not a leak: its '
+                          'score is bound by adjudicate R5 through mustNotMoveComplement)'),
+    'adjudicate.mjs': (f'{G55}/adjudicate.mjs = the wave-54 copy with the expectations path → {P55}/expectations.json, --base default {BASE}, '
+                       'R5 also walking mustNotMoveComplement.cells (labelled "complement"), and (round 2, generator-truth S2) R6 never retiring a '
+                       'cell stayDegenerateEvenIfPass lists (inset-005 / -006 android stay DEGENERATE whatever their [F] row prints)'),
+    'roundTwo': ('control-check.mjs refuses (exit 2) when a CARRIER capture is present on one side only (instrument-teeth S3: a carrier may change, '
+                 'never vanish); every reader refuses a flag given without its value (exit 2, S5); geometry-gate.py refuses --base equal to the run '
+                 'outside --self-test and a --base run without sections/ (S2)'),
+    'calibrated': (f'{G55}/readers-calibration.sh → {G55}/readers-calibration.txt (K1-K14 control-check, J1-J6 adjudicate; each new branch is '
+                   'shown load-bearing by a mutated copy run in a throwaway worktree)'),
+  },
+  'controlCalibrations': [
+    {'pair': 'wave54-final -> wave54-final (= wave54-final -> wave55-open: the opening gate measured them byte-identical)', 'expect': 'HOLDS', 'record': f'{G55}/readers-calibration.txt K1'},
+    {'pair': 'wave54-open -> wave54-final', 'expect': 'FAILS with leaks: wave 54\'s landed changes are not wave-55 carriers (the wave-55 carrier set can fail)', 'record': 'K2'},
+    {'pair': 'both pairs, --lane L7-instruments (an EMPTY carrier set)', 'expect': 'HOLDS on the identity pair, FAILS on the wave-54 pair', 'record': 'K3'},
+    {'pair': 'wave54-final -> a synthetic two-section post run (one pixel nudged on a may-move, the ring-fenced and a complement android capture)', 'expect': 'exactly 1 LEAK (the complement); may-move and RING-FENCED printed, not leaks; without the complement nudge it HOLDS; a copy without the may-move class FAILS it', 'record': 'K4-K6'},
+  ],
+  'adjudicateCalibrations': [
+    {'input': 'the identity record relabelled wave55-open → wave55-final', 'expect': f'FAIL R4: the {N_GATING_FLIPS} gating flip rows missed (nothing landed)', 'record': f'{G55}/readers-calibration.txt J1'},
+    {'input': f'all-met synthetic (the {N_GATING_FLIPS} gating f→P rows at P 0.97)', 'expect': 'R1-R5 hold, exit 0', 'record': 'J2'},
+    {'input': 'all-met + one complement cell +0.003', 'expect': 'FAIL R5, labelled "complement"; a copy without the complement read does not see it (exit 0)', 'record': 'J3, J5'},
+    {'input': 'a record whose prev is not the base; a --movers 0.005 record relabelled', 'expect': 'exit 2 ORDER; exit 2 NOT A --movers 0 RECORD', 'record': 'J4, J4b'},
+  ],
+  'openingGate': {
+    'cmd': f'node tools/titan/score-gate.mjs wave54-final {BASE} --watch {P55}/watchlist.txt',
+    'expect': '0 gained / 0 lost / 0 movers / 0 newly measured / 0 unmeasured-now over 4096 cells; fixture net exit 0 on all 9 gate fixtures (all-then-color against its committed baselines since wave-54 U2-seed)',
+    'alsoRun': [f'RUN={BASE} WATCH={P55}/watchlist.txt node tools/titan/results/wave52-plan/watchlist-check.mjs  -> unmatched 0',
+                f'per-test IR wave54-final -> {BASE} byte-identical (the lanes\' verbatim pins come from wave54-final)',
+                f'node {G55}/control-check.mjs wave54-final {BASE}  -> 0 changed, 0 renumbered, 0 leaks (same host)'],
+    'onDivergence': 'the first divergence is wave 55\'s first item: PLAN §10 restates every affected prediction against wave55-open BEFORE any lane lands',
+    'recorded': (f'{G55}/_note.md and score-open.* / control-open.* (commit 640276a0): 0 gained / 0 lost / 0 movers at any Δ / 0 newly measured / '
+                 '0 unmeasured-now over 4096 cells; control identity 1435/1435 on web, iOS, Android and the wire; fixture net exit 0 ×9 — so every '
+                 '"from" this generator verified against wave54-final holds against wave55-open; no restatement is needed (§10 empty)'),
+  },
+  'stage1Probe': {'runId': 'wave55-pre', 'sections': STAGE1,
+                  'cmd': 'tools/titan/gate-driver.sh wave55-pre --sections ' + ','.join(STAGE1) + ' --skip-fixture-net',
+                  'hashRead': HASH_READ('wave55-pre', 'stage-1 probe'),
+                  'decides': sorted(f'{n} {u}' for n, l in lanes.items() for u in l['revertUnits'] if any(s for p in ('ios', 'android') for s in l['revertUnits'][u]['captures'][p])),
+                  'readWith': 'the UNION carrier set and the may-move / ring-fence classes (C1); one run for every lane\'s §8 device probe (the briefs named five run ids: wave55-cbb-probe, wave55-pre, wave55-l5-probe, wave55-l6-probe and two unnamed); each lane decides by its stage1Decision on the keys of these sections; a key or row of another section prints NOT PROBED / is skipped (C15)',
+                  'unitCoverage': stage1_cover,
+                  'readOut': PROBE_READOUT('wave55-pre', STAGE1, stage1=True),
+                  # D13 re-probes (an NB-ios-b swap, the L5 LRM re-cut, a re-probe after a rule-6 step): pre-registered ids,
+                  # each with its own hash read and its own record directory (round 1, M2 / S2)
+                  'reprobes': {rid: {'cmd': f'tools/titan/gate-driver.sh {rid} --sections <sections> --skip-fixture-net',
+                                     'sections': '<the sections of the units it re-decides (default: the stage-1 union)>',
+                                     'hashRead': HASH_READ(rid, 'stage-1 re-probe'),
+                                     'readOut': PROBE_READOUT(rid, '<sections>', stage1=True)}
+                               for rid in ('wave55-pre-r1', 'wave55-pre-r2')}},
+  'probeRun': {'runId': 'wave55-probe', 'sections': PROBE,
+               'cmd': 'tools/titan/gate-driver.sh wave55-probe --sections ' + ','.join(PROBE) + ' --skip-fixture-net',
+               'hashRead': HASH_READ('wave55-probe', 'stage-2 probe'),
+               'readOut': PROBE_READOUT('wave55-probe', PROBE),
+               'notProbed': {s: {'css-color': 'no carrier; two L6 may-move stems (|Δ| ≤ 0.002, R5 at the closing gate) and the L3 identity control `[C] composited-filters-under-opacity android` (a host-ACTIVE LTR parent: identity by construction under U1 and U2) — read at the closing gate (R4 / R7), as wave 54 read its unprobed sections',
+                                 'css-pseudo': 'no carrier, no key, no may-move stem; the closing gate R4 / R7',
+                                 'css-sizing': 'no carrier, no key, no may-move stem; the closing gate R4 / R7',
+                                 'css-ui': 'no carrier, no key, no may-move stem; L3\'s host-active box-sizing-001 / -003 / -005 are identity by construction (the closing gate R4 / R7)'}.get(s, 'UNEXPECTED: no reason recorded')
+                             for s in NOT_PROBED},
+               'keysFirstReadAtTheGate': [f'{s} {k}' for s, k in _unprobed_keys]},
+  'geometryGate': {'cmd': f'{PY} {P55}/geometry-gate.py <run> --base {BASE} [--sections a,b]',
+                   'closingCmd': (f'{PY} {P55}/geometry-gate.py wave55-final --base {BASE}'
+                                  f' --json {G55}/geometry-final.json > {G55}/geometry-final.out.txt'),
+                   'what': ('runs every lane\'s geometryProbes (one pinned interpreter: `interpreter`), prints one PASS/FAIL per expect key, names the unit each '
+                            'failing gating row reverts (rule 4), exits 1 on a gating FAIL or a probe self-check failure, 2 on a STALE json, 3 when no gating key '
+                            'FAILs but one is UNMEASURED; with --sections a key whose keyCells section is not listed prints NOT PROBED and gates nothing (C15). '
+                            'R6 = exit 0 with no --sections. A CONTROL FAIL never changes the exit; controls that sit on CARRIERS (L1\'s 3 hyphenate-character ios, '
+                            'L5\'s 2 rtl-marker-bake / lists-bakes natives, L4\'s ua-heading-face block-in-inline / web rows on non-carriers excepted) are read in the '
+                            'cell review and named in the PR. Round 6 (D40): every GATING and pictureCorrectTally key also carries the RESIDUAL read (residual-read.py, one '
+                            'declaration per key cell): outside the key\'s declared change zone the capture = the --base capture pixel for pixel, where the base\'s class ink '
+                            'left only background shows, and inside the zone every changed px is background, a declared ink class or its declared anti-aliasing — '
+                            'tolerance 0 (every fixed picture reads 0 / 0 / 0: fix-r6.zones.out.txt); it only turns a probe PASS into FAIL (`residual: …` on the row, '
+                            'UNMEASURED when the base capture is missing), and a gating / tally key with no declaration is a refusal (exit 2)')},
+  'revertRule': [
+    f'1 lost: a carrier cell (any lane, any tier, predicted or not) that is P on {BASE} and f on the probe reverts the commit that carries it',
+    ('2 moved down: Δ <= -0.002 (base → probe) on any prediction row whose direction is "up-or-stay" reverts the commit that carries it; a '
+     '"down-preregistered" row fires at Δ <= predictedDelta − 0.002 (D5); an "undirected" row is EXEMPT (looked at, named with its cause, never a '
+     'revert by itself). Rule 2 is read AT THE PROBES (probe-readout.mjs); at the closing gate adjudicate.mjs enforces the gating floors (R4) and '
+     'must-not-move (R5) only'),
+    ('3 floor: a gating prediction below its floor (0.95, every gating row) or not the predicted verdict reverts the commit that carries it; a row '
+     'demoted by a probe decision has no floor; an f→f row has floorNA (C11)'),
+    ('4 geometry: a geometryProbes gating key whose line does not end in its exact expect string (or lacks its contains string) reverts the unit '
+     'geometry-gate.py names; an UNMEASURED gating key of a probed section is not a pass (exit 3: re-run the section)'),
+    ('5 leak: a composed capture outside every carrier set, outside L6 mayMove and outside the ring-fence that differs in decoded pixels (R4), or a '
+     'per-test IR document that differs in bytes and is not "renumbered" (R4b: no wire carrier this wave), reverts the commit it is bisected to'),
+    ('6 unit: the commit (lanes.*.revertUnits); a cell carried by several commits of one lane reverts them in revertOrder (latest first), '
+     're-probing between steps. Dependencies: L1 NB-ios before the wave-54 U3b (never U3b alone); L2 U2 ↔ U1 a pair; L3 U2 before U1; L4 '
+     'U2-<p> before U1-<p>; L5 D before U2o (its SUFFIX NOTE is true only with U2o: round-1 S1), U2i before U2o; L6 U2 before U1. Every rule-6 '
+     'state is compiled and unit-tested by its lane before stage 1 (round-1 S12: revertStatesCompiled in the lane note)'),
+    ('6x shared stems (C2): carriers are disjoint by construction; L6\'s raw may-move set holds 12 stems that are L2 / L3 carriers '
+     '(lanes.L6-android-paint-order.sharedStems) — a move there is the carrier lane\'s, attributed by the drop-L6-U2 arm; never an L6 revert by '
+     'itself'),
+    '7 stage 1: every lane is decided at wave55-pre by its stage1Decision on the stage-1 sections; a unit reverted there is withdrawn (probeDecisions) before wave55-probe',
+    ('8 contingency: L1 NB-ios-b and L5 U1-ios-LRM land only on their triggers (lanes.*.contingencyUnits; an appended probe-decisions/contingency.json '
+     'row; land-units.sh --contingency <L>:<U>); L4 GO-SMALL (probe-decisions/holds.json goSmall.held) holds U2-android and is decided BEFORE the '
+     'landing only — after the landing the same outcome is a rule-4 revert row of U2-android, never holds.json (round 2, process-holes S7)'),
+    'tier: a MED or lower row without a gating key carries no floor; a shortfall against its magnitude is read and labelled. Rules 1 and 5 bind every row; rule 2 every up-or-stay / down-preregistered row',
+  ],
+  # Round 2 (process-holes S1 / S4 / S5): an EXECUTABLE string. (1) code differing from HEAD — tracked, staged OR UNTRACKED
+  # (most units CREATE files), root Package.swift included (the iOS harness builds it) — refuses; (2) under 20 GiB free refuses
+  # (section-runner's watchdog trips under 8 GB; every Swift-building worktree keeps its own DerivedData); (3) every lane tree's
+  # Gradle daemons stop: the TREES: lines AND every registered worktree named /wave55- (PLAN §0 D18 names them so), the shared
+  # tree as PROJECT_ROOT — kill_own_gradle_daemons spares a daemon that served ANY unlisted root, so one missing root keeps them
+  # all alive.
+  # Round 3 (verify M1): the round-2 string ended in a prose note — `bash -n` read a syntax error (`(` / an apostrophe), so run
+  # verbatim NOTHING ran and it exited 2 like a refusal. The prose is now its own field (beforeEveryDeviceRunNote); the string
+  # exports PROJECT_ROOT (the shared tree, a constant: the generator's own location would differ in a throwaway dry run) and
+  # every path in it is absolute, so it runs from any cwd; `bash -n` on it is asserted below (syntax only: -n never executes).
+  'beforeEveryDeviceRun': BEFORE_EVERY_DEVICE_RUN(),   # frozen lines 1554-1561: the engine renders it from --code-paths and plan.json sharedRoot / laneTreePrefix
+  'beforeEveryDeviceRunNote': ('Run the string verbatim with bash from any directory — e.g. bash -c "$(jq -r .beforeEveryDeviceRun '
+                               f'{SHARED_ROOT}/{P55}/expectations.json)" — exit 2 = refused (code differs from HEAD, or under 20 GiB free), '
+                               'exit 0 = both checks hold and the Gradle daemons of the shared tree, of every TREES: line and of every '
+                               'registered /wave55- worktree are stopped. Never ./gradlew --stop: the /wave55- filter keeps other '
+                               'sessions\' worktrees out, and kill_own_gradle_daemons leaves (and names on stderr) any daemon that also served '
+                               'an unlisted checkout, so no foreign process is stopped. Bash only (it uses [[ ]] and (( )); not sh).'),
+  'wireRenumbering': {
+    'rule': ('Unchanged from wave 53 (BACKLOG "Wave 53 lessons"): a per-test IR document byte-different ONLY because an earlier content-changed '
+             'document of the same section changed its component count — identical once the id counter is stripped from id / slot.parent, every id '
+             'shifted by the same amount, equal to the running component-count delta of the content-changed documents before it — is RENUMBERED, not a leak.'),
+    'expectedShadow': {},
+    'noShadowFrom': 'every wave-55 unit: L1-L6 change no converter / extractor byte; L7 U5 is predicted wire-identical and lands only behind [W-L7a] (content-changed 0, renumbered 0)',
+  },
+  'expected': {'lost': [], 'unmeasuredNow': [], 'newlyMeasured': [], 'missingSections': 0, 'columnShorts': 0,
+               'fixtureNet': 'exit 0 on all 9 gate fixtures against committed baselines; no ledger edit'},
+  'abArms': ARMS,
+  'abRead': {'runId': 'wave55-ab-<arm>', 'runner': (f'{G55}/ab-arms55.sh <arms-file> --run --against <arm.against> (L7 U3; records written only after a verified restore; '
+                                                    'refuses an --against run whose hash block names a tree that differs from HEAD in code — round 1, S5)'),
+             'armsFile': ('one line per arm, `<arm> <sections,> <platforms,> <sha…>`, the shas child first = the landed commits of the arm\'s `drops`, resolved '
+                          'by subject (`wave55 <L> <unit>: ` / `wave55 <L> <unit>-S1…`) from git log on the tree the arm runs; one arms file per `against`'),
+             'cmd': 'node tools/titan/results/wave52-gate/ab-diff.mjs wave55-ab-<arm> <arm.against> --threshold 0.002 --platforms <arm.platforms>',
+             'order': 'arm (exclude) first, <arm.against> (include) second: Δ = against − arm = what the dropped unit(s) do on device'},
+  'unionCaptureCarriers': union,
+  'unionWireCarriers': sorted(wire_owner),
+  'unionMayMoveCaptures': {p: (L6['mayMove'].get(p, []) if p == 'android' else []) for p in PLATS},
+  'mustNotMoveComplement': {'rule': ('C1: every scored cell of wave54-final outside the union capture carriers and the ring-fenced test, not already named '
+                                     'by a lane\'s mustNotMove; within 0.002, never lost / gained (adjudicate R5). L6 may-move cells are here or in a lane\'s '
+                                     'named list (round-2 generator-truth N1): their 0.002 band IS this rule'),
+                            'count': len(complement), 'cells': complement},
+  'degenerateByConstruction': [INS['005'], INS['006']],
+  'degenerateRetirement': ('a text-decoration-inset-005 / -006 gain on platform p is faithful only when U1-p and U2-p are on the closing tree AND '
+                           'ua-heading-margin.geometry.py prints "→ GEOMETRY OK" on its [F] row (iOS wraps at the containing block; Compose does not, so '
+                           'the android rows stay DEGENERATE this wave)'),
+  'degenerateRetirementCheck': {'lane': 'L4-ua-heading-margin', 'script': 'ua-heading-margin.geometry.py', 'lineEndsWith': '→ GEOMETRY OK',
+                                'units': {'web': [], 'ios': ['U1-ios', 'U2-ios'], 'android': ['U1-android', 'U2-android']},
+                                'stayDegenerateWins': ('round 2 (generator-truth S2): adjudicate.mjs R6 reads stayDegenerateEvenIfPass FIRST — a listed cell '
+                                                       '(inset-005 / -006 android this wave) is never retired, whatever its [F] row prints; `units.android` '
+                                                       'records which units the cell needs, not a retirement path'),
+                                'keys': {INS[n]: f'[F] text-decoration-inset-{n}' for n in ('005', '006')}},
+  'stayDegenerateEvenIfPass': [
+    f'{HC[2]} ios (TextKit emergency breaks tati/on, atio/n: not hyphenation positions)',
+    f'{DOF["rtl-002"]} android (the ref is post-script; the wire lacks the scripted inset)',
+    f'{DOF["vrl-rtl-002"]} android (the ref is post-script; the wire lacks the scripted inset)',
+    f'{MC4} android (its red stays visible)',
+    f'{INS["005"]} android (no wrap: Compose measures the abspos heading unbounded, "fox" clipped at x390)',
+    f'{INS["006"]} android (no wrap: as 005)',
+    f'{CS} ios (rows 3-6 and 9-12 until [H] [C] [T] [K] ios print OK: lanes.L5-counter-suffix-rows.degenerateRetirement)',
+    f'{CS} android (rows 5-6 until [C] [K] android print OK)',
+    # D3: the 10-px RTL static-position residue (both natives, cbb-android R6) keeps a red strip in U1's picture.
+    f'{APOS["htb-rtl"]} android (U1 paints the iOS line: green x16-105, red x106-115 — the RTL static-position residue, both natives)',
+    f'{APOS["vlr-rtl"]} android (as htb-rtl)',
+    f'{APOS["vrl-rtl"]} android (as htb-rtl)',
+  ],
+  'recordedWall': ['css-anchor-position/anchor-position-multicol-007.html android'],
+  'ringFenced': {'test': RING, 'cells': ring_cells, 'captures': {p: [stem(RING)] for p in PLATS},
+                 'rule': ('report only, never a target, never carved out by name in code; not a carrier, not in any must-not-move list. D2: L6 U2 '
+                          'moves its opacity-0.6 bordered box\'s band inside the opacity group (census (2b)) — a generic mechanism: an android move is '
+                          'reported plainly in the PR, never claimed, never reverted for')},
+  'lanes': lanes,
+}
+
+# ── the PLAN §1 tally "passing cells made picture-correct with no change of verdict", one entry per cell with the
+# geometry key(s) that alone may certify it at the closing gate (a native is picture-correct only from a device capture
+# plus the family's probe; a replay never earns it). Hand-listed from the briefs' P→P rows; asserted below.
+def tk(cell_, script, *keys): return {'cell': cell_, 'keys': [f'{script} {k}' for k in keys]}
+LBS, CBG, PPG, CSG, APG = 'hyphen-ios-linebox.geometry.py', 'compose-wpt-content-box-cb.geometry.py', 'positioned-parent-slot.geometry.py', 'counter-suffix-rows.geometry.py', 'android-paint-order.geometry.py'
+# Round 1 (instrument-teeth M8): an entry lists EVERY key that can tell its picture wrong — the L1 entries add the wave-54
+# hyphenate-character controls (they catch a missing hyphenate-character the LINEBOX key reads past); the four grid [X]
+# cells leave `full` for `paintOrderOnly` (their key reads paint order only, and the lane's own U2 replay leaves 22-26 abspos
+# children 3-22 px off the ref with the yellow containers in place: a static-position residue, xpos_kzone.out.txt).
+HCG = 'hyphenate-character.geometry.py'
+TALLY = {
+  'full': [{'cell': f'{HC[n]} ios', 'keys': [f'{LBS} hyphen-ios-linebox 00{n} ios', f'{HCG} hyphenate-character-00{n} ios']} for n in (1, 3)]
+          + [tk(f'{APOS[k]} android', CBG, AP_KEY(k, 'android')) for k in ('htb-ltr', 'vlr-ltr', 'vrl-ltr')]
+          + [tk(f'{NBR[k]} android', CBG, NB_KEY(k, 'android')) for k in ('', '-2', '-4')]
+          + [tk(f'{BTAB} android', PPG, '[S] bidi-tab-001 android rtl-rows'), tk(f'{DOF["rtl-001"]} android', PPG, '[S] dynamic-offset-rtl-001 android'),
+             tk(f'{DOF["vrl-rtl-001"]} android', PPG, '[S] dynamic-offset-vrl-rtl-001 android')]
+          + [tk(f'{CS} ios', CSG, '[H] counter-suffix ios', '[C] counter-suffix ios', '[T] counter-suffix ios', '[K] counter-suffix ios'),
+             tk(f'{CS} android', CSG, '[C] counter-suffix android', '[K] counter-suffix android'),
+             tk(f'{CJK[5]} ios', CSG, '[I] cjk-decimal/css3-counter-styles-005 ios'), tk(f'{CJK[5]} android', CSG, '[I] cjk-decimal/css3-counter-styles-005 android')]
+          + [tk(f'{CR} android', APG, '[PO] backdrop-filter-clip-rect android')]
+          + [tk(f'{XT[k]} android', APG, f'[X] {k} android') for k in XK[:2]],          # flex safe-001 / -002: positioned right (bbox Δ0)
+  'part': [],
+  'paintOrderOnly': [tk(f'{XT[k]} android', APG, f'[X] {k} android') for k in XK[2:]],
+}
+assert len(TALLY['full']) == 2 + 6 + 3 + 4 + 3 and len(TALLY['paintOrderOnly']) == 4, (len(TALLY['full']), len(TALLY['paintOrderOnly']))   # L1 2 · L2 6 · L3 2+1 · L5 4 · L6 3 (+ 4 paint order only)
+expectations['pictureCorrectTally'] = dict(TALLY, rule='a cell is counted picture-correct at the closing gate ONLY when EVERY one of its keys prints "→ GEOMETRY OK" / "→ LINEBOX OK" on the closing run (geometry-gate.py); a pass whose keys are not all OK stays DEGENERATE and is not counted'
+                                                ' — round 6 (D40): every key\'s geometry-gate.py row PASS, i.e. its probe line OK AND its residual read 0 / 0 / 0 (outside the cell\'s declared change zone the capture = wave55-open)',
+                                           paintOrderOnlyRule=('paint order corrected; static-position residue: these cells are NEVER counted picture-correct — their [X] key '
+                                                               'certifies only that the parent band paints behind the child (CSS 2.1 App. E); the abspos children sit 3-22 px '
+                                                               'off the ref in the lane\'s own U2 replay (grid static-position alignment, not this lane). With every key OK the '
+                                                               'PR may say "paint order corrected" for them, nothing more (round-1 M8, D23)'))
+
+# The machine form of degenerateRetirement names exactly the degenerate cells, known units of its lane, and a geometry
+# key of that lane's probe for every (cell, platform).
+_rc = expectations['degenerateRetirementCheck']
+assert set(_rc['keys']) == set(expectations['degenerateByConstruction']), 'degenerateRetirementCheck.keys != degenerateByConstruction'
+assert all(u in lanes[_rc['lane']]['revertUnits'] for us in _rc['units'].values() for u in us) or L4_GO_SMALL, 'degenerateRetirementCheck names an unknown unit'
+assert set(_rc['units']) == set(PLATS), 'degenerateRetirementCheck.units must name every platform'
+_rcp = [pr for pr in lanes[_rc['lane']]['geometryProbes'] if script_of(pr['cmd']) == _rc['script']]
+assert len(_rcp) == 1 and all(f'{k} {p}' in _rcp[0]['expect'] for k in _rc['keys'].values() for p in PLATS), 'degenerateRetirementCheck key missing from its probe'
+assert all(_rcp[0]['expect'][f'{k} {p}'] == _rc['lineEndsWith'].lstrip('→ ') for k in _rc['keys'].values() for p in PLATS), 'retirement verdict string differs'
+
+# ── watchlist.txt: the header, the ring-fence block title and the extra block (frozen lines 1832-1843, 1851-1857) ──
+WATCH_HEADER = [
+  '# tools/titan/results/wave55-plan/watchlist.txt — the wave-55 gate watchlist (every target, predicted mover and NAMED',
+  '# must-not-move cell of PLAN.md §2; generated by plan-build.py from the family censuses + the briefs\' named cells, every',
+  f'# line verified to be a scored cell of {RUN}). Consumed by:',
+  f'#   node tools/titan/score-gate.mjs {BASE} <run> --watch {P55}/watchlist.txt',
+  '# One watch per line: "<sec>/<path>.html <platform>". The ".html" suffix makes each line match exactly ONE test under',
+  '# score-gate.mjs watchCells\' substring rule (asserted by plan-build.py). A line already written under an earlier lane is',
+  f'# not repeated. The COMPLEMENT ({len(complement)} cells: every other non-carrier scored cell) is not watched line by line: it is',
+  '# expectations.json mustNotMoveComplement, read by adjudicate.mjs R5 over the --movers 0 record, and by control-check R4.',
+  f'# Precondition before any gate read-out: RUN={BASE} WATCH={P55}/watchlist.txt node tools/titan/results/wave52-plan/watchlist-check.mjs',
+  '# must print "unmatched 0".',
+]
+WATCH_RING_TITLE = 'RING-FENCED, report only (a generic mechanism may move it — L6 U2, D2; never a target, never carved out)'
+WATCH_EXTRA = [('Queued by the briefs, not staffed this wave — read at the gate so the queue is re-trued from measurements', [
+  f'{INS["009"]} android',                                     # the Compose relative-parent abspos shrink-to-fit (ua-heading-margin §4)
+  f'{S005} ios', f'{S005} android',                            # the non-heading out-of-flow UA margin (ua-heading-margin R9)
+  f'{DS2A} ios', f'{BTAB} ios', f'{DOF["rtl-001"]} ios',      # the SwiftUI out-of-flow RTL twin (positioned-parent-slot R7)
+] + [f'{APOS[k]} ios' for k in ('htb-rtl', 'vlr-rtl', 'vrl-rtl')]   # the RTL static-position residue, both natives (cbb-android R6)
+  + ['css-anchor-position/anchor-position-multicol-007.html android'])]

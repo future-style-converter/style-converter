@@ -1,0 +1,14 @@
+{
+ "runs": ["wave54-final"],
+ "commits": [],
+ "projection": {
+  "recordScript": "tools/titan/results/wave55-plan/plan-build.py",
+  "droppedInputs": [
+   "tools/titan/fixtures/plan/wave55.code-paths.txt",
+   "tools/titan/fixtures/plan/wave55/decisions.txt",
+   "tools/titan/fixtures/plan/wave55/expectations.txt",
+   "tools/titan/fixtures/plan/wave55/lanes.txt",
+   "tools/titan/fixtures/plan/wave55/plan.json"
+  ]
+ }
+}

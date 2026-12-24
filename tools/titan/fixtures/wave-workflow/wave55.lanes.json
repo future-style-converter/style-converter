@@ -1,0 +1,37 @@
+{
+  "wave": 55,
+  "profile": "own-worktree-v1",
+  "branch": "campaign/applier-campaign",
+  "devBase": "0d0d3a3d",
+  "evidenceRun": "wave54-final",
+  "baseRun": "wave54-open",
+  "openRun": "wave55-open",
+  "python": "/opt/homebrew/bin/python3.12",
+  "deliveryDecision": "D18",
+  "buildTagline": "each aimed at a picture that is wrong today (or an instrument that cannot fail), each with the mechanism traced in a brief and pre-registered in the plan",
+  "windows": ["stage 1 / stage 2 probes", "[W-L7a]", "the L4 probe-time arm", "the closing arms", "L6 [W1]"],
+  "seamFiles": [
+    "runtimes/compose/…/core/renderer/ComponentRenderer.kt",
+    "runtimes/swiftui/…/Renderer/ComponentRenderer.swift",
+    "apps/web-harness/src/sdui/ComponentRenderer.tsx",
+    "tools/titan/extract-fixture.mjs"
+  ],
+  "paths": {
+    "plan": "tools/titan/results/wave55-plan/PLAN.md",
+    "expectations": "tools/titan/results/wave55-plan/expectations.json",
+    "manifest": "tools/titan/results/wave55-plan/landing-manifest.json",
+    "briefDir": "tools/titan/results/wave55-plan",
+    "cellsTool": "tools/titan/results/wave52-gate/cells.mjs",
+    "refsDir": "tools/wpt/refs/9b5435e55e0b54a6cd09c1c563861eb3c999cef1/white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin",
+    "geometryGate": "tools/titan/results/wave55-plan/geometry-gate.py"
+  },
+  "lanes": [
+    { "id": "L1", "name": "hyphen-ios-linebox" },
+    { "id": "L2", "name": "cbb-android" },
+    { "id": "L3", "name": "positioned-parent-slot" },
+    { "id": "L4", "name": "ua-heading-margin" },
+    { "id": "L5", "name": "counter-suffix-rows" },
+    { "id": "L6", "name": "android-paint-order" },
+    { "id": "L7", "name": "instruments" }
+  ]
+}

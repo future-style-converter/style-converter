@@ -1,0 +1,48 @@
+{
+  "runs": ["wave55-open", "wave55-final", "wave54-final"],
+  "commits": [],
+  "finalUnion": {
+    "pre": "wave55-open",
+    "post": "wave55-final",
+    "wave": "55",
+    "txt": "tools/titan/results/wave55-gate/final/control-final-union.txt",
+    "json": "tools/titan/results/wave55-gate/final/control-final-union.json",
+    "exit": 0,
+    "proof": "IDENTICAL"
+  },
+  "controlOpen": {
+    "pre": "wave54-final",
+    "post": "wave55-open",
+    "wave": "54",
+    "txt": "tools/titan/results/wave55-gate/control-open.txt",
+    "json": "tools/titan/results/wave55-gate/control-open.json",
+    "exit": 0,
+    "proof": "PROJECTION(v1-keys)"
+  },
+  "calibration": {
+    "file": "tools/titan/fixtures/control-check/wave56/control-check.calibration.txt",
+    "proof": "PROJECTION(calibration-quoted-lines)",
+    "pairs": [
+      { "section": "1", "pre": "wave54-final", "post": "wave55-open" },
+      { "section": "2", "pre": "wave55-open", "post": "wave55-final" }
+    ]
+  },
+  "frozen": {
+    "wave55": { "path": "tools/titan/results/wave55-gate/control-check.mjs", "blob": "dc18c393e2c251b2b3011199c6ccd889004d9caa", "planDir": "wave55-plan" },
+    "wave56": { "path": "tools/titan/fixtures/control-check/wave56/control-check.mjs.txt", "blob": "e9b4512265486ff0e3f45e4e70ea8adcdc288dc8", "planDir": "wave56-plan" }
+  },
+  "vendored": {
+    "wave56/control-check.mjs.txt": {
+      "source": "tools/titan/results/wave56-gate/control-check.mjs (untracked in the campaign tree trusting-bohr-bd6fbf)",
+      "sha256": "bc2a9d7b5d7b3af4e92df0b78399bac245fbe1ddc530bfb63f570c417e9b2a8a",
+      "gitHashObject": "e9b4512265486ff0e3f45e4e70ea8adcdc288dc8",
+      "copied": "2026-12-18T12:38+01:00"
+    },
+    "wave56/control-check.calibration.txt": {
+      "source": "tools/titan/results/wave56-gate/control-check.calibration.txt (untracked in the campaign tree trusting-bohr-bd6fbf)",
+      "sha256": "ec61dfa3c4ab54117d522cfe12ba08fa4ed24f6d341d8c4d5eae20a9f75c2572",
+      "copied": "2026-12-18T12:38+01:00"
+    }
+  },
+  "forwardWave": "97"
+}

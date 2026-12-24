@@ -1,0 +1,54 @@
+#!/usr/bin/env node
+// tools/titan/results/wave56-plan/cells.mjs <run-id>
+//
+// The planning evidence table: every SCORED cell of one gate run, one line per
+// cell, read with the tracked scorer's own loader (tools/titan/score-gate.mjs
+// loadRun — the idiom `typeof x.ssim === "number" && !x.scoreExcluded`, pass =
+// `wptPass === true`), so no planning lane re-derives the idiom by hand.
+//
+// Writes, next to this script:
+//   cells.<run-id>.tsv      section \t test \t platform \t PASS|FAIL \t ssim
+//   cells.<run-id>.summary.txt   per-section and total passing / measured per platform,
+//                                then the failing cells grouped by section
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadRun, resolveRunDir } from '../../score-gate.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const runId = process.argv[2];
+if (!runId) { console.error('usage: cells.mjs <run-id>'); process.exit(2); }
+const runDir = resolveRunDir(runId);
+if (!runDir) { console.error(`no run dir with sections/ for ${runId}`); process.exit(2); }
+
+const run = loadRun(runDir);
+const rows = [];
+const tot = { web: [0, 0], ios: [0, 0], android: [0, 0] };
+const lines = [];
+for (const [sec, s] of Object.entries(run.sections)) {
+  const per = { web: [0, 0], ios: [0, 0], android: [0, 0] };
+  for (const [key, cell] of [...s.cells.entries()].sort()) {
+    const [test, platform] = key.split('|');
+    rows.push([sec, test, platform, cell.pass ? 'PASS' : 'FAIL', cell.ssim.toFixed(4)].join('\t'));
+    per[platform][1]++; tot[platform][1]++;
+    if (cell.pass) { per[platform][0]++; tot[platform][0]++; }
+  }
+  lines.push(`${sec.padEnd(24)} web ${per.web.join('/')}  ios ${per.ios.join('/')}  android ${per.android.join('/')}  (tests listed ${s.testsListed})`);
+}
+const total = `TOTAL                    web ${tot.web.join('/')}  ios ${tot.ios.join('/')}  android ${tot.android.join('/')}`;
+// Failing cells, grouped by section then test, platforms side by side.
+const failing = new Map();
+for (const r of rows) {
+  const [sec, test, platform, verdict, ssim] = r.split('\t');
+  if (verdict !== 'FAIL') continue;
+  const k = `${sec}\t${test}`;
+  if (!failing.has(k)) failing.set(k, []);
+  failing.get(k).push(`${platform} ${ssim}`);
+}
+const failLines = [...failing.entries()].map(([k, v]) => `${k.split('\t')[0].padEnd(24)} ${k.split('\t')[1].replace(/^css\//, '')}  [${v.join(', ')}]`);
+fs.writeFileSync(path.join(HERE, `cells.${runId}.tsv`), rows.join('\n') + '\n');
+fs.writeFileSync(path.join(HERE, `cells.${runId}.summary.txt`),
+  [`# ${runId} — passing / measured per platform (tools/titan/score-gate.mjs loadRun)`, ...lines, total, '',
+    `# failing cells: ${rows.filter((r) => r.includes('\tFAIL\t')).length} over ${failing.size} tests`, ...failLines].join('\n') + '\n');
+console.log(total);
+console.log(`cells ${rows.length}, failing ${rows.filter((r) => r.includes('\tFAIL\t')).length} over ${failing.size} tests`);

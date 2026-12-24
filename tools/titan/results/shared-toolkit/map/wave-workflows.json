@@ -1,0 +1,293 @@
+{
+ "key": "wave-workflows",
+ "family": "wave-workflows",
+ "purposePlain": "These are Workflow-tool scripts (meant for Claude Code's Workflow runner, not for node). The orchestrator uses them to fan a wave's work out to parallel Opus subagents. plan-workflow.js runs read-only \"miners\", one per backlog family, then a synthesizer that writes PLAN.md, then two plan skeptics. build-workflow*.js runs each builder lane through a chain: build, adversarial skeptic, fix, re-verify. Each lane writes a durable _note.md ending in a STATUS line, so a relaunch can resume it. s1-workflow.js runs the one \"combined-tree\" skeptic after landing (seam-hunk audit, sweep counts, git hygiene, pointer audit, census replay), plus a fix lane. None of them touches files directly. They only build prompt strings and route structured results, so everything they do is a pure function of their args and the per-wave literals hard-coded in them.",
+ "versions": [
+  {
+   "path": "tools/titan/results/wave52-plan/plan-workflow.js",
+   "lines": 61,
+   "tracked": true,
+   "changeFromPrevious": "Only planning workflow (no later copy; waves 53-55 planned some other way, e.g. wave55 plan-build.py/plan-prose.py, INFERRED). 14 miners in FAM[] (L31-46) with isolation:'worktree' (L48), synthesizer (L52), 2 plan-skeptic LENSES (L56-60). Hard-coded: wave51-fix run, 1435 IR docs, '/14', at most 12 lanes, the wave52-plan dir."
+  },
+  {
+   "path": "tools/titan/results/wave52-plan/build-workflow.js",
+   "lines": 103,
+   "tracked": true,
+   "changeFromPrevious": "First build fan-out. Phase barriers: Build A (10 lanes) -> Build B (L7, L10 with seam lists from Build A in memory, L67-71) -> Skeptics -> Fix -> Re-verify. Each stage reads the previous stage's in-memory JSON. Verified BUG (stub run): lane-id resolution uses b.lane.startsWith(k) (L80, L87), so 'L10'/'L11'/'L12' resolve to L1. Their skeptics get L1's plan section and results dir, and their must-fix defects route to L1's fixer. The stub labels show skeptic:L1 four times."
+  },
+  {
+   "path": "tools/titan/results/wave52-plan/build-workflow-v2.js",
+   "lines": 97,
+   "tracked": true,
+   "changeFromPrevious": "Rewrite after limit kills. Adds args.done/args.only/args.model (L12-14). RULES becomes a function of id, with (0) RESUME FIRST (L24) and (7) STATUS: COMPLETE|PARTIAL as the last note line (L31). EXTRA per-lane text for L7/L10/L12 (L58-62). The dependency graph is hard-coded as promises (L72-75: L7 waits L2+L3, L10 waits L2). Phase barriers are replaced by one per-lane promise chain build->skeptic->fix->reverify (L77-95). Skeptic reads the note, not the JSON. DONE skips only the BUILD; the skeptic still runs (L71). Fix triggers on any must-fix defect. Return value recorded in wave52-plan/build-v2-result.json."
+  },
+  {
+   "path": "tools/titan/results/wave53-plan/build-workflow.js",
+   "lines": 90,
+   "tracked": true,
+   "changeFromPrevious": "New skeleton that waves 54/55 copy. args.head is added (L12). SECTION map (L20). Prompts are split into buildPrompt/skepticPrompt/fixPrompt/reverifyPrompt (L60-74). Exact focused-test commands are inlined (L28). REFS path with a pinned WPT sha (L29). Window requests go into the note (L28). DONE now drops the lane entirely, skeptic included (L76). parallel() of per-lane async chains (L80-89). Fix triggers on sk.mustFixBeforeGate and passes every non-nit defect, should-fix included (L84-86). The dependency graph is dropped. Dead code: RULES(id).replace('You are builder lane',…) is a no-op (RULES starts 'HARD RULES'; verified 0 matches in rendered prompts)."
+  },
+  {
+   "path": "tools/titan/results/wave53-plan/s1-workflow.js",
+   "lines": 48,
+   "tracked": true,
+   "changeFromPrevious": "First S1 combined-tree script. args {tree, sweepLog, base} (L9). BASE default 'e330e255' (L15). RULES hard-codes '11 unit commits' (L16). The prompt hard-codes the 5 lane dir names and the seam patch filenames (L32-33), plus cells.mjs under wave52-gate and wave53-open (L36-37). Fix lane runs if mustFixBeforeGate (L42-47)."
+  },
+  {
+   "path": "tools/titan/results/wave54-plan/fix-r1/build-workflow.js.pre",
+   "lines": 100,
+   "tracked": true,
+   "changeFromPrevious": "Pre-fix snapshot kept by plan fix round 1 (a copy of wave54-plan/build-workflow.js before rule 4/5 edits). Differs only in rule (4) (no 'Executed N tests > 0' requirement) and rule (5) (geometry-gate without --self-test or REPORT keys)."
+  },
+  {
+   "path": "tools/titan/results/wave54-plan/build-workflow.js",
+   "lines": 100,
+   "tracked": true,
+   "changeFromPrevious": "Adds a lineage comment (L10-16) and derives SECTION from L (L28). REFS constant (L26). New rule (2b): the tree must compile without the seam patch (L35). Rule (3) names which lanes share modules (L36). Rule (4) adds the xcodebuild 'Executed N tests' N>0 check (L37). Rule (5) adds the geometry-gate.py --self-test of the wave-specific probe (L38). Rule (7) adds one section per revert unit (L40). The LANE schema gains revertUnits (L49). Skeptic adds checks (g) for revert-unit completeness and rule 2b (L76). Evidence run changes to wave53-final."
+  },
+  {
+   "path": "tools/titan/results/wave54-plan/s1-workflow.js",
+   "lines": 48,
+   "tracked": true,
+   "changeFromPrevious": "Same body with wave literals swapped: BASE '1cde1f48' (L15), '18 commits / 17 revert units' (L16), lane list and seam patch names for 7 lanes (L32-33). Appends a wl3-diff.out.txt check with literal counts 23/15 (L40). Verified STALE TEXT in the rendered prompt: it still says 'skeptic of wave 53' (L31) and 'the five lanes' (L16) for a 7-lane wave."
+  },
+  {
+   "path": "tools/titan/results/wave55-plan/build-workflow.js",
+   "lines": 103,
+   "tracked": true,
+   "changeFromPrevious": "New lane model (PLAN §0 D18): every role (build/skeptic/fix/reverify) works in its OWN throwaway worktree WT(role,id)=${sp}/wave55-<role>-<id> (L52), with args.sp added (L36). RULES(role,id) is rewritten (L64-73): provisioning (local.properties copy, node_modules symlink), TREES: as the first note line, MUTATING/RESTORED sha256 brackets, revertStatesCompiled, delivery of unit-<U>.patch + seam-<n>.patch + 'patch: <name> sha256' lines checked by land-units.sh --check. MANIFEST constant (L44). The LANE schema swaps filesChanged/seamPatches for worktree/patches/revertStatesCompiled/censusDelta (L83-94). The fix lane writes STATUS: PARTIAL first and COMPLETE last (L122). The return prefers fixed over built (L136). Verified internal contradiction: rule (1) says never checkout (L66), rule (5) says 'git -C <wt> checkout -- .' (L70). The lock-based seam verification of waves 52-54 is gone."
+  }
+ ],
+ "canonicalSource": "wave55-plan/build-workflow.js is the base for the orchestration and the schemas. It is the latest lane model (own worktree per role, patch delivery that land-units.sh checks), and its control flow is identical to waves 53/54 (L86-99 match those files byte for byte, apart from the return mapping). Take two things from wave52-plan/build-workflow-v2.js: the dependency-graph mechanism (L69-75: dependsOn as promises) and the 'DONE skips build but still audits' option, because waves 53-55 dropped both. Keep the wave53/54 shared-tree + mkdir-lock rules as a second 'shared-tree' rules profile, not as dead code. Fold plan-workflow.js and s1-workflow.js in as two more stages of the same tool. They share the args convention, the schema style and the 'durable file + STATUS line' contract, but their prompts are almost entirely wave data.",
+ "cli": "None of these has a shell CLI. They are invoked via the Claude Code Workflow tool: Workflow({scriptPath: '<tree>/tools/titan/results/waveNN-plan/build-workflow.js', args: {...}}). They are resumable with resumeFromRunId (SKILL.md L135, BACKLOG.md L4597).\nArgs by script (verified from source):\n- plan-workflow.js: {tree}.\n- wave52 build-workflow.js: {tree}.\n- wave52 build-workflow-v2.js: {tree, done?: string[], only?: string[], model?='opus'}.\n- wave53/54 build-workflow.js: {tree, head, done?, only?, model?='opus'} (comment L10/L17).\n- wave55 build-workflow.js: {tree, head, sp, done?, only?, model?} (L33).\n- wave53/54 s1-workflow.js: {tree, sweepLog, base?} (base defaults: e330e255 for w53, 1cde1f48 for w54).\nGlobals used: agent(prompt,{label,phase,schema,model,isolation}), parallel, phase, log, args. No fs or Node APIs are available inside the scripts, and they have no exit codes. The return value is a JSON summary per lane: v2 {id, stage: build-died|skeptic-died|clean|fix-died|reverify-died|must-fix-remains|fixed, …}; w53-55 {lanes:[{id,status,summary,…,skeptic,reverified,notVerified}]}. Side effects happen only through the subagents, which write tools/titan/results/waveNN-<lane>/{_note.md,skeptic.md,*.patch,census scripts}.",
+ "inputs": [
+  {
+   "what": "Workflow args (tree root, HEAD sha, scratchpad dir for worktrees, done/only lane ids, model, sweepLog, base)",
+   "pathPattern": "passed in the Workflow call; not a file",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "Lane plan read BY THE SUBAGENTS (not the script): PLAN.md §0-§10 with '### L<n> · <name>' sections, briefs",
+   "pathPattern": "tools/titan/results/wave<NN>-plan/PLAN.md, <brief>.md",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "Generated lane contract: expectations.json lanes['L<n>-<name>'] (ownership, carriers, revertUnits, geometryProbes); its lane keys equal the script's L map for waves 53/54/55 (verified)",
+   "pathPattern": "tools/titan/results/wave<NN>-plan/expectations.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "Landing manifest (wave55 only): expected patch names, deliveryContract",
+   "pathPattern": "tools/titan/results/wave55-plan/landing-manifest.json",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "Evidence run (per-test IR, captures, manifests) named in the prompts: wave51-fix (w52), wave52-ship/wave53-open (w53), wave53-final (w54), wave54-final (w55)",
+   "pathPattern": "tools/titan/runs/<run-id>/sections/*/{per-test-ir,screenshots,ios-screenshots,android-screenshots}/",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "Frozen WPT refs at a pinned sha",
+   "pathPattern": "tools/wpt/refs/9b5435e55e0b54a6cd09c1c563861eb3c999cef1/white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin/<section>/",
+   "tracked": false,
+   "waveSpecific": false
+  },
+  {
+   "what": "Helper tools the prompts tell subagents to run: cells.mjs (wave52-gate), geometry-gate.py (wave54-plan / wave55-plan), watchlist-check.mjs (wave52-plan), land-units.sh, control-check.mjs",
+   "pathPattern": "tools/titan/results/wave52-gate/cells.mjs, tools/titan/results/wave5{4,5}-plan/geometry-gate.py",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "Sweep log (S1 only)",
+   "pathPattern": "args.sweepLog (orchestrator-chosen path)",
+   "tracked": false,
+   "waveSpecific": true
+  }
+ ],
+ "outputs": [
+  "Workflow return value (JSON lane summary). Kept in the Workflow journal under the session dir, which is not in the repo (INFERRED). One copy was committed by hand: tools/titan/results/wave52-plan/build-v2-result.json (the v2 return shape)",
+  "Written by subagents, not by the script: tools/titan/results/wave<NN>-<lane>/_note.md (TREES: first, STATUS: last), skeptic.md, seam-<n>.patch, unit-<U>.patch (w55), hunk-for-*.patch (w52-54), census scripts and outputs, watchlist-additions.txt (w52)",
+  "plan-workflow: tools/titan/results/wave52-plan/<family>.md briefs (14), PLAN.md, watchlist.txt, plan-skeptic-{0,1}.md",
+  "s1-workflow: tools/titan/results/wave5{3,4}-S1/_note.md",
+  "Device-free locks: tools/titan/runs/wave5{2,3,4}-lock/<basename> mkdir mutex dirs (transient)"
+ ],
+ "hardcodedWaveSpecifics": [
+  {
+   "location": "all files: meta.name/description/phases (e.g. w55 L2-16)",
+   "what": "wave number, lane count and names in meta. meta must be a pure literal, so it cannot be computed",
+   "proposedParameter": "a generator writes the meta literal from lanes.json; or make it generic ('wave lanes build') and put the wave in the labels"
+  },
+  {
+   "location": "wave53 L19-20, wave54 L27-28, wave55 L48-49, v2 L17-20",
+   "what": "lane map L = {L1:'name',…} and SECTION header strings",
+   "proposedParameter": "lanes[] in lanes.json (id, name). Derivable from expectations.json lanes keys 'L<n>-<name>' for waves 53-55. SECTION = `### ${id} · ${name}`, a convention"
+  },
+  {
+   "location": "v2 L58-62, L72-75; w52 L66-71",
+   "what": "per-lane extra text and the dependency graph (L7 after L2+L3, L10 after L2), plus the L12-only re-freeze permission",
+   "proposedParameter": "lanes[].extra (string) and lanes[].dependsOn (ids)"
+  },
+  {
+   "location": "w53 L16-18/29, w54 L23-26/38, w55 L42-46/66/69",
+   "what": "PLAN/EXP/MANIFEST paths built from waveNN-plan, G52 cells.mjs path, REFS sha path, evidence run ids (wave52-ship, wave53-final, wave54-final, wave53-open, wave54-open), geometry-gate.py path, python interpreter '/opt/homebrew/bin/python3.12'",
+   "proposedParameter": "paths{plan, expectations, manifest, cellsTool, refsDir, geometryGate, python} plus evidenceRun / baseRun / openRun ids"
+  },
+  {
+   "location": "w53 L23, w54 L31, w55 L64",
+   "what": "HEAD description '(= dev cdb8a845 / 7cce3b22 / 0d0d3a3d + the committed plan)', branch name campaign/applier-campaign (w52: campaign/wave52 and HEAD 7d9c22a7 inlined, v2 L23)",
+   "proposedParameter": "branch, devBase, head (args)"
+  },
+  {
+   "location": "w52 L15, v2 L16, w53 L26, w54 L34/83",
+   "what": "lock dir tools/titan/runs/waveNN-lock",
+   "proposedParameter": "derived: runs/<wave>-lock"
+  },
+  {
+   "location": "w55 L52",
+   "what": "worktree naming `${sp}/wave55-${role}-${id}`",
+   "proposedParameter": "derived from wave + sp"
+  },
+  {
+   "location": "w54 L36",
+   "what": "which lanes share which module (Compose :runtime by L2/L3/L4/L5 …)",
+   "proposedParameter": "lanes[].modules, or free-text rulesExtra"
+  },
+  {
+   "location": "v2 L29, plan-workflow L11/13/52",
+   "what": "'1435 per-test IR docs', 'wave51-fix', 'fourteen families', 'at most 12 lanes', '/14'",
+   "proposedParameter": "corpusSize, evidenceRun, families[] (length derived), maxLanes"
+  },
+  {
+   "location": "w55 L72",
+   "what": "the wave's window list ('stage 1 / stage 2 probes, [W-L7a], the L4 probe-time arm, the closing arms, L6 [W1]')",
+   "proposedParameter": "windows[] in lanes.json"
+  },
+  {
+   "location": "s1 w53 L15-16/32-37, w54 L15-16/32-40",
+   "what": "BASE sha default, unit-commit counts, lane dir names, per-lane seam patch filenames, cells.mjs run id, wl3-diff check with literal counts 23/15",
+   "proposedParameter": "s1: base (required arg), lanes[] (dirs derived), seamPatches[] from landing-manifest/seam-registry, expectedCommits, extraChecks[]"
+  },
+  {
+   "location": "plan-workflow L31-46, L56-59",
+   "what": "the 14 family briefs and the 2 skeptic lenses (pure wave content)",
+   "proposedParameter": "families[] {key, brief} and lenses[] in a plan.json data file"
+  },
+  {
+   "location": "w53 L23-33, w54 L31-42, w55 L64-73 (whole RULES block)",
+   "what": "the rule text itself. It evolves every wave as lessons land (2b in w54, N>0 in w54, worktree model in w55), and it inlines exact focused-test commands",
+   "proposedParameter": "a versioned rules profile (shared-tree-v1 = w53/54, own-worktree-v1 = w55) kept as template strings in the shared tool, plus a per-wave rulesExtra[] appended"
+  }
+ ],
+ "genericCore": "Stable skeleton, the same from v2 through wave55 (verified by diff):\n(1) args contract {tree, head, sp?, done?, only?, model='opus'}.\n(2) A lane list L {id: name}, with ids filtered by done/only.\n(3) A common preamble RULES(role,id) with numbered rules: (0) RESUME FIRST (read _note.md, git status/diff on owned paths, restore unbracketed mutations, continue and do not restart); ownership and own: lists; seam files never edited (the same 4 paths every wave: Compose/SwiftUI/web-harness ComponentRenderer + tools/titan/extract-fixture.mjs) and delivered as seam-<n>.patch; no devices, focused suites only (the same command set); verification owed (verbatim per-test IR pins, executed mutation red->restore->green, own census cross-checked with expectations.json, LOOK at the PNGs); house rules; a durable _note.md whose LAST line is 'STATUS: COMPLETE' or 'STATUS: PARTIAL — …'; report DATA per schema.\n(4) Four role prompts: build (contract = PLAN '### id · name'), skeptic (executed repros (a)-(h), own census, cells.mjs check, writes skeptic.md), fix (non-nit defects, '## Fix pass', keep STATUS true), reverify ('## Re-verification').\n(5) LANE and SKEPTIC JSON schemas. SKEPTIC is stable since w53: verdict enum CLAIM-HOLDS|MIXED|DEFECT-CONFIRMED, defects {severity must-fix|should-fix|nit, file, what, evidence, fix}, mustFixBeforeGate. LANE grows per wave.\n(6) Per-lane chain: build -> skeptic -> (if mustFixBeforeGate) fix(non-nit) -> reverify. Optional dependsOn gating (v2). All agents model opus.\n(7) A return summary per lane.\nS1 core: one combined-tree agent with 7 numbered checks (seam-hunk audit, sweep, git hygiene, pointer audit, census replay, 2 mutations per lane, honesty), then a fix agent if mustFixBeforeGate.\nPlan core: parallel miners with a brief schema -> synthesizer -> N plan skeptics with a VERDICT schema.\nEverything else is per-wave data, and that includes the rule text, which changes every wave.",
+ "goldenRecords": [
+  {
+   "recordPath": "/private/tmp/claude-501/s/101664060237/scratchpad/map/wf/wave55-plan_build-workflow.json (candidate golden: every rendered prompt, label, phase, model and schema key set, 28 agent calls)",
+   "producedByCommand": "node /private/tmp/claude-501/s/101664060237/scratchpad/map/wf/stub.mjs <campaign>/tools/titan/results/wave55-plan/build-workflow.js '{\"tree\":\"/TREE\",\"head\":\"HEADSHA\",\"sp\":\"/SP\",\"sweepLog\":\"/SWEEP.log\"}' out.json (stub agent/parallel/phase/log; the stub forces every skeptic to return one must-fix so all four roles render)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes: rendered twice, sha1 4d1211a443b55848fab2b6adb0d491a21b47d322 both times. done/only filtering also rendered (done L1,L2 + only L1,L3 -> 4 calls, L3 only)"
+  },
+  {
+   "recordPath": "/private/tmp/claude-501/s/101664060237/scratchpad/map/wf/wave54-plan_build-workflow.json, wave53-plan_build-workflow.json",
+   "producedByCommand": "same stub, same args (28 and 20 agent calls)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes (rendered; determinism shown on w55, same code path)"
+  },
+  {
+   "recordPath": "/private/tmp/claude-501/s/101664060237/scratchpad/map/wf/wave53-plan_s1-workflow.json, wave54-plan_s1-workflow.json",
+   "producedByCommand": "same stub (2 agent calls each)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes (rendered)"
+  },
+  {
+   "recordPath": "/private/tmp/claude-501/s/101664060237/scratchpad/map/wf/wave52-plan_build-workflow-v2.json, wave52-plan_build-workflow.json, wave52-plan_plan-workflow.json",
+   "producedByCommand": "same stub (48 / 42 / 17 agent calls)",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "yes (rendered). v1's render reproduces its L1/L10 prefix bug, so it should not be a target for the promoted tool"
+  },
+  {
+   "recordPath": "tools/titan/results/wave52-plan/build-v2-result.json",
+   "producedByCommand": "return value of Workflow({scriptPath: wave52-plan/build-workflow-v2.js, args:{tree, done?, only?}}), copied in by the orchestrator (INFERRED)",
+   "inputsAvailableLocally": false,
+   "verifiedReproducible": "no: LLM output. Usable only as a fixture for the return-summary shape and aggregation code, by replaying agent results through a stub"
+  },
+  {
+   "recordPath": "tools/titan/results/wave5{2,3,4,5}-<lane>/_note.md, skeptic.md, wave5{3,4}-S1/_note.md, wave52-plan/<family>.md, PLAN.md",
+   "producedByCommand": "subagents spawned by these workflows",
+   "inputsAvailableLocally": true,
+   "verifiedReproducible": "no: non-deterministic agent output. Not goldens. They do show the STATUS/TREES/patch-line conventions a lanes.json contract must keep"
+  }
+ ],
+ "callersAndPointers": [
+  "tools/titan/extract-fixture-br-line-context.test.mjs:19 — a TRACKED source test comment cites 'build-workflow rule 2b' (by rule number, not by path; it breaks only if rule numbering changes)",
+  "tools/titan/results/wave54-plan/PLAN.md:32,41,149,156,750,1149,1507,1524,1531,1693,1695,1714,1750,1759 — cite build-workflow.js / s1-workflow.js and their rule numbers (also the copies in wave54-plan/fix-r2/PLAN.md.pre and fix-r3/PLAN.md.pre)",
+  "tools/titan/results/wave54-plan/geometry-gate.py:29 and fix-r2/geometry-gate.py.pre:26 — 'the lanes' build-workflow rule 5'",
+  "tools/titan/results/wave54-plan/plan-skeptic-round-1.md:239, round-2.md:166,270, round-3.md:64, round-3.verify.md:31,77",
+  "tools/titan/results/wave54-{table-body-cell,ua-heading-face,oof-layout,web-tail,hyphenate-character}/seam*-verify.{py,sh}, xc.sh, seam-*.patch headers — cite 'build-workflow rule 2/2b/3'",
+  "tools/titan/results/wave53-S1/_note.md:105; wave54-S1/_note.md:3,7,402 — cite s1-workflow.js",
+  "tools/titan/results/wave54-plan/build-workflow.js:10 and wave55-plan/build-workflow.js:10 — lineage comments naming the previous wave's copy",
+  "tools/titan/results/wave55-gate/wl7a/window-run.txt:8-10 — commit subject only (mentions plan-build.py, not the workflow)",
+  ".claude/skills/wave/SKILL.md:83-136 (Phase 2) and :140-161 (Phase 3/S1) — describe the pattern (file-driven, STATUS line, opus, resumeFromRunId) but do NOT name a path",
+  "docs/BACKLOG.md:4596-4603 — 'Limit-killed workflow lanes: resume with Workflow({scriptPath, resumeFromRunId})', with no path",
+  "user auto-memory lane-fanout-model-and-resume.md — 'Template: tools/titan/results/wave52-plan/build-workflow-v2.js' (outside the repo; should be repointed)",
+  "No hits in docs/STATUS.md, .github/, tools/titan/*.mjs|*.sh (besides the test comment above), or any test that loads these scripts (verified by grep)"
+ ],
+ "proposedSharedForm": {
+  "path": "tools/titan/wave-workflow/ — prompts.mjs (pure template functions per role and rules profile, node-importable), render.mjs (generator CLI), lanes.schema.json, wave-workflow.test.mjs, README.md. Generated per-wave output: tools/titan/results/<wave>-plan/build-workflow.gen.js (committed, a frozen record that resumeFromRunId can target)",
+  "cli": "node tools/titan/wave-workflow/render.mjs --stage build|s1|plan --lanes tools/titan/results/<wave>-plan/lanes.json [--out <wave>-plan/<stage>-workflow.gen.js] [--dry-run --args '<json>'  (stub agent(); prints every rendered prompt/label/model as JSON for golden diffs)] [--check (re-render and byte-compare with the committed .gen.js; exit 1 on drift)]. Then the orchestrator runs Workflow({scriptPath:'<wave>-plan/build-workflow.gen.js', args:{tree, head, sp, done?, only?, model?}}). The runtime args stay exactly what waves 53-55 take. Why a generator rather than one script fed the lanes at runtime: Workflow scripts have no filesystem access and meta must be a pure literal (workflow-authoring reference), so lanes.json cannot be read at runtime. The other option is a single static tools/titan/wave-workflow/lanes-workflow.js that takes the whole lanes object via args, which costs a huge args blob and a generic meta. The generator keeps prompts.mjs unit-testable under node --test.",
+  "librarySplit": "prompts.mjs: RULES profiles 'shared-tree-v1' (w53/54: mkdir lock, rule 2b) and 'own-worktree-v1' (w55: WT(role,id), MUTATING/RESTORED, unit/seam patches, patch: sha lines); buildPrompt/skepticPrompt/fixPrompt/reverifyPrompt; s1Prompt with checks 1-7 plus extraChecks; plan miner/synth/skeptic prompts; the LANE/SKEPTIC/REPORT/BRIEF/VERDICT schemas (LANE variants per profile). render.mjs: inlines prompts.mjs functions + lanes.json data into a self-contained script with an emitted meta literal and the orchestration core (filter by done/only by EXACT id; dependsOn promise gating from v2; chain build->skeptic->fix(non-nit, if mustFixBeforeGate)->reverify; option auditDone:true for v2's 'skip build, still audit' semantics; return summary).",
+  "perWaveDataFile": "tools/titan/results/<wave>-plan/lanes.json: {wave:55, profile:'own-worktree-v1', branch, devBase, evidenceRun:'wave54-final', baseRun:'wave54-open', paths:{plan, expectations, manifest, cellsTool, refsDir, geometryGate, python}, corpusSize, lanes:[{id:'L1', name:'hyphen-ios-linebox', dependsOn:[], extra:'', modules:[]}], windows:[…], rulesExtra:[…], s1:{base, expectedCommits, seamPatches:[…], extraChecks:[…]}, plan:{families:[{key,brief}], lenses:[…], maxLanes}}. lanes[] can be generated from expectations.json lanes keys ('L<n>-<name>', verified equal to the script maps for waves 53/54/55) by plan-build.py.",
+  "testsToWrite": [
+   "golden: render.mjs --dry-run on hand-written lanes.json for wave53/54/55 build and wave53/54 s1, with args {tree:'/TREE',head:'HEADSHA',sp:'/SP',sweepLog:'/SWEEP.log'}. The rendered prompts, labels, phases, models and schema keys must be byte-identical to the stub renders of the original scripts (scratchpad/map/wf/*.json). Keep the original scripts as fixtures and render them with the same stub inside the test (node --test, no network or agents)",
+   "golden: wave52 v2 render with profile 'shared-tree-v0' plus dependsOn L7:[L2,L3], L10:[L2] matches the v2 stub render (48 calls, same order modulo promise scheduling; compare as a multiset keyed by label)",
+   "id matching: lanes L1 and L10..L12 never cross-route (regression for the v1 startsWith bug at wave52 build-workflow.js:80/87)",
+   "done/only semantics: done drops the lane entirely (w53+) or, with auditDone, skips only the build (v2); only filters; unknown id in done/only -> render error",
+   "dependsOn: a lane does not start until its deps resolve; a dead dep (null) yields stage 'build-died' for the dependent lane (v2 L74-75)",
+   "fix trigger policy: no fix/reverify when mustFixBeforeGate=false; fix gets non-nit defects only",
+   "every rendered RULES has the RESUME rule first and the 'STATUS: COMPLETE' / 'STATUS: PARTIAL' last-line contract; the own-worktree profile requires TREES: first and patch: sha256 lines (keep in sync with land-units.sh --check, wave55-plan/land-units.sh:11-13)",
+   "no stale wave literal: the rendered text contains no 'wave <N>' / 'waveNN-' token other than lanes.json's wave and its declared evidence/base runs (catches the wave54 s1 'wave 53' / 'five lanes' drift)",
+   "meta: the emitted script parses, starts with a pure-literal export const meta, and its phase titles match the phase strings used",
+   "no Date.now/Math.random/new Date() in emitted scripts (resume determinism)",
+   "--check: detects a hand edit of a committed .gen.js"
+  ]
+ },
+ "risks": [
+  "The rule text IS the policy and it changes every wave (2b added in w54, N>0 in w54, the whole worktree model in w55). Parameterizing it can hide drift. Mitigation: named, versioned rules profiles plus per-wave rulesExtra, and committed .gen.js files so every wave's exact prompts stay auditable.",
+  "Workflow resume caches agent results by prompt prefix (workflow-authoring reference). Moving a wave mid-flight from a hand script to a generated one invalidates the cache, so promote only between waves. wave56 is in progress in the campaign tree (untracked wave56-plan/wave56-gate); no wave56 workflow script exists yet (verified ls).",
+  "Workflow scripts cannot read files or import modules (no fs/Node API per the workflow-authoring reference). A shared tool must therefore either generate a self-contained script or receive all lane data through args. Whether a Workflow script can import a sibling module at all is INFERRED to be impossible and not tested.",
+  "Byte-identical goldens are possible only for RENDERED PROMPTS (the scripts are deterministic under a stub; verified for w55 by a double render). Lane outputs (_note.md, skeptic.md, build-v2-result.json) are LLM output and cannot be reproduced.",
+  "Bugs that a faithful port would reproduce: the wave52 v1 L1/L10 prefix mis-routing (L80, L87); stale 'wave 53' and 'five lanes' in the wave54 S1 prompt (L31, L16); the dead .replace('You are builder lane',…) in w53-55; the w55 rule (1) 'never checkout' vs rule (5) 'git checkout -- .' contradiction (L66 vs L70). Golden tests should pin the old renders, then a deliberate follow-up commit should fix these with the golden diff reviewed.",
+  "Semantics changed silently between versions: v2 DONE still runs the skeptic, w53+ DONE drops the lane. v2 fixes on any must-fix, w53+ on mustFixBeforeGate and also passes should-fix. v2 has dependsOn, w53+ none. w55 always runs reverify even if the fix agent died (L96-97). The shared tool must expose these as explicit options.",
+  "Prompts depend on other per-wave tools that are themselves being promoted (wave52-gate/cells.mjs, waveNN-plan/geometry-gate.py, land-units.sh, control-check.mjs, landing-manifest.json). Those paths must come from lanes.json paths{}, or their moves break the prompts.",
+  "Rule-number citations (extract-fixture-br-line-context.test.mjs:19, wave54 lane scripts and PLAN) refer to rule numbers in a specific wave's script. Renumbering rules in a shared profile makes those historical citations ambiguous. Keep the numbering stable within each profile.",
+  "The original per-wave copies should stay in place (historical records cited by PLAN.md and S1 notes). Promotion adds a shared tool and does not move the files, so no shims are needed. The only live pointer to repoint is the user memory template line (build-workflow-v2.js)."
+ ],
+ "effort": "M: the orchestration core is only about 40 lines and the same in every copy. The work is splitting about 250 KB of rendered prompt text into versioned profiles plus lanes.json data, writing the generator and stub renderer (a stub already exists as a scratchpad proof), and pinning 5-7 golden renders with node --test.",
+ "dependencies": [
+  "Claude Code Workflow tool runtime (agent/parallel/phase/log/args globals; resumeFromRunId)",
+  "tools/titan/results/<wave>-plan/expectations.json lanes keys (lane ids/names), produced by plan-build.py (wave54/55)",
+  "tools/titan/results/wave55-plan/landing-manifest.json and land-units.sh --check (the own-worktree profile's delivery contract)",
+  "tools/titan/results/wave52-gate/cells.mjs and waveNN-plan/geometry-gate.py (named in prompts; other promotion families)",
+  "node (for the generator/tests); no device, gradle or xcodebuild needed"
+ ],
+ "existingProofsAndTests": [
+  "No self-tests exist for any workflow script (verified: no test file loads or names them).",
+  "wave54-plan/fix-r1/build-workflow.js.pre is a pre-edit snapshot kept by plan fix round 1 (byte-for-byte history of the rule 4/5 change, not a test).",
+  "wave54 plan skeptic rounds (plan-skeptic-round-1/2/3*.md) audited build-workflow.js text by reading it (e.g. R2-N5: the Gradle filter can match zero tests, not covered by rule 4).",
+  "wave52-plan/build-v2-result.json: one recorded return value of v2.",
+  "This mapping's stub harness /private/tmp/claude-501/s/101664060237/scratchpad/map/wf/stub.mjs runs all 8 scripts read-only and dumps their prompts (renders in the same dir). It showed determinism (same sha twice for w55), the v1 prefix bug, the dead .replace, and the w54 S1 stale text."
+ ],
+ "openQuestions": [
+  "Should the shared tool be a generator (emits a committed per-wave .gen.js; testable, auditable, resumable by scriptPath) or a single static workflow that takes the full lanes object through args? This analysis recommends the generator. Is that acceptable to the wave skill owner?",
+  "How did waves 53-55 plan? There is no plan-workflow.js after wave 52; wave55 uses plan-build.py / plan-prose.py. Should 'plan' be a stage of this tool at all, or left to the plan-build family?",
+  "Should the golden target reproduce the known defects (w54 S1 'wave 53', dead replace, w55 checkout contradiction) and then fix them in a reviewed follow-up, or fix them during promotion?",
+  "Which DONE semantics should be the default (w53+ drop the lane, or v2 still audit)? And should reverify still run when the fix agent died (w55 behaviour)?",
+  "Should lanes.json be generated by plan-build.py from expectations.json (one source of truth), or hand-written?",
+  "The wave56 plan in the campaign tree is untracked and has no workflow script. Will wave 56 use the shared tool, or a hand copy derived from wave55?"
+ ]
+}

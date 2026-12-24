@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Round-4 golden replay for the readout lane: each wave-55 read-out into a mirror cwd, cmp per record.
+set -u
+W=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit
+CAMP=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf
+export TITAN_RUNS_ROOT=$CAMP/tools/titan/runs TITAN_TREE_ROOT=$CAMP
+RO="node $W/tools/titan/readout.mjs"
+G=tools/titan/results/wave55-gate
+D=$W/tools/titan/fixtures/readout/wave55.readout.json
+cmpall() { for f in "$@"; do if cmp -s "$M/$f" "$W/$f"; then echo "IDENTICAL  $f"; else echo "DIFFERENT  $f"; fi; done; }
+echo "# readout lane — golden replays, $(date '+%Y-%m-%d %H:%M %z'), TITAN_RUNS_ROOT/TITAN_TREE_ROOT = the campaign tree (round 4)"
+echo "## G-final: readout final --wave 55 --score/--geo given (mirror cwd)"
+M=$(mktemp -d); for f in $G/score-final.json $G/geometry-final.json $G/score-final.movers0005.json; do mkdir -p "$M/$(dirname $f)"; cp "$W/$f" "$M/$f"; done
+(cd $M && $RO final --data $D --wave 55 --score $G/score-final.json --geo $G/geometry-final.json > $M/.stdout 2> $M/.stderr); echo "exit $?  stderr bytes $(wc -c < $M/.stderr | tr -d ' ')"
+cmpall $G/final/sections.status.txt $G/final/adjudicate-final.txt $G/final/probe-readout.txt $G/final/control-final-union.txt $G/final/control-final-union.json $G/final/sheets-gained/gained-index.txt $G/final/sheets-lost/lost-index.txt $G/final/sheets-movers/movers-index.txt $G/final/red-square-census.txt $G/final/prediction-cells.txt
+for f in $G/score-final.json $G/geometry-final.json $G/score-final.movers0005.json; do cmp -s $M/$f $W/$f && echo "input unchanged  $f" || echo "INPUT CHANGED  $f"; done
+echo "stdout vs $G/final/final55-analysis.out.txt (diff):"; diff $M/.stdout $W/$G/final/final55-analysis.out.txt
+rm -rf $M
+echo "## G-scoring: readout final --wave 55 --geo given, 746-line watchlist at the recorded path (mirror cwd)"
+M=$(mktemp -d); mkdir -p $M/$G $M/tools/titan/results/wave55-plan; cp $W/$G/geometry-final.json $M/$G/; cp $W/tools/titan/fixtures/watchlist-check/wave55.watchlist-746.txt $M/tools/titan/results/wave55-plan/watchlist.txt
+(cd $M && $RO final --data $D --wave 55 --geo $G/geometry-final.json > $M/.stdout 2> $M/.stderr); echo "exit $?  stderr bytes $(wc -c < $M/.stderr | tr -d ' ')"
+cmpall $G/score-final.json $G/score-final.movers0.txt $G/score-final.movers0005.json $G/score-final.txt
+rm -rf $M
+echo "## G-open: readout open --wave 54 (mirror cwd)"
+M=$(mktemp -d); mkdir -p $M/$G $M/tools/titan/results/wave54-plan; cp $W/tools/titan/results/wave54-plan/watchlist.txt $M/tools/titan/results/wave54-plan/
+(cd $M && $RO open --data $D --wave 54 > $M/.stdout 2> $M/.stderr); echo "exit $?  stderr bytes $(wc -c < $M/.stderr | tr -d ' ')"
+cmpall $G/sections-open.status.txt $G/score-open.txt $G/score-open.json $G/score-open.movers0.txt $G/score-open.movers0.json $G/watchlist-check.wave55-open.txt
+for f in $G/control-open.txt $G/control-open.json; do cmp -s $M/$f $W/$f && echo "IDENTICAL  $f" || echo "DIFFERENT  $f (expected for control-open.*: PROJECTION(v1-keys), checked in readout.test.mjs)"; done
+tail -1 $M/.stdout
+rm -rf $M

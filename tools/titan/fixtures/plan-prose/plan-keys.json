@@ -1,0 +1,1439 @@
+{
+ "about": "Every key plan/plan-prose.py reads, by input. required: missing or mistyped is refused once, every offender listed (exit 2). optional: absent or null renders as default. type: the JSON type (any = rendered as text). blocks: the gen blocks (L<n>-* per lane) and --check rules that read it. unless: a required key waived while that key is a non-empty string (a plan with no geometry key has no closing command). GENERATED from plan-prose.py PLAN_KEYS (a test pins the bytes); never hand-edited.",
+ "neutralString": "not recorded",
+ "plan": [
+  {
+   "key": "readAgainst",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "header"
+   ]
+  },
+  {
+   "key": "base",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "header"
+   ]
+  },
+  {
+   "key": "interpreter",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "header"
+   ]
+  },
+  {
+   "key": "openingGate",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "header",
+    "opening"
+   ]
+  },
+  {
+   "key": "openingGate.recorded",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "header"
+   ]
+  },
+  {
+   "key": "openingGate.cmd",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "opening"
+   ]
+  },
+  {
+   "key": "openingGate.expect",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "opening"
+   ]
+  },
+  {
+   "key": "openingGate.alsoRun",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "opening"
+   ]
+  },
+  {
+   "key": "openingGate.onDivergence",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "opening"
+   ]
+  },
+  {
+   "key": "lanes.*.predictions",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "movement",
+    "union",
+    "L<n>-predictions",
+    "tally-by-lane"
+   ]
+  },
+  {
+   "key": "lanes.*.predictions[].cell",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "movement",
+    "union",
+    "L<n>-predictions"
+   ]
+  },
+  {
+   "key": "lanes.*.predictions[].from",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "movement",
+    "union",
+    "L<n>-predictions"
+   ]
+  },
+  {
+   "key": "lanes.*.predictions[].to",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "movement",
+    "union",
+    "L<n>-predictions"
+   ]
+  },
+  {
+   "key": "lanes.*.predictions[].kind",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "movement",
+    "union",
+    "L<n>-predictions"
+   ]
+  },
+  {
+   "key": "lanes.*.predictions[].confidence",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "movement",
+    "union",
+    "L<n>-predictions"
+   ]
+  },
+  {
+   "key": "lanes.*.predictions[].gating",
+   "required": true,
+   "type": "bool",
+   "blocks": [
+    "union",
+    "L<n>-predictions"
+   ]
+  },
+  {
+   "key": "lanes.*.geometryProbes",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "tally",
+    "tally-by-lane",
+    "stage1-required",
+    "L<n>-geometry"
+   ]
+  },
+  {
+   "key": "lanes.*.geometryProbes[].cmd",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "tally-by-lane",
+    "L<n>-geometry"
+   ]
+  },
+  {
+   "key": "lanes.*.geometryProbes[].expect",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "tally-by-lane",
+    "L<n>-geometry"
+   ]
+  },
+  {
+   "key": "lanes.*.geometryProbes[].keyCells",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "stage1-required"
+   ]
+  },
+  {
+   "key": "lanes.*.captureCarriers",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "union",
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.captureCarriers.web",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "union",
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.captureCarriers.ios",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "union",
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.captureCarriers.android",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "union",
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.wireCarriers",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "union",
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.mustNotMove",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "union",
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.revertUnits",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "union",
+    "landing-order",
+    "L<n>-facts",
+    "--check:4,6"
+   ]
+  },
+  {
+   "key": "lanes.*.revertUnits.*.revertOrder",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "L<n>-facts",
+    "--check:4,6"
+   ]
+  },
+  {
+   "key": "lanes.*.revertUnits.*.commit",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.revertUnits.*.captures",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.revertUnits.*.captures.web",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.revertUnits.*.captures.ios",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.revertUnits.*.captures.android",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.stage1Sections",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "stage1-required",
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.probeSections",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.stage1Decision",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "stage1-required",
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.dir",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.briefs",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.ownership",
+   "required": false,
+   "type": "dict",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.ownership.owned",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.ownership.seams",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.ownership.readOnly",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.carrierRule",
+   "required": false,
+   "type": "str|dict",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.contingencyUnits",
+   "required": false,
+   "type": "dict",
+   "blocks": [
+    "union",
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.contingencyUnits.*.commit",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.contingencyUnits.*.trigger",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "lanes.*.contingencyUnits.*.onLand",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "L<n>-facts"
+   ]
+  },
+  {
+   "key": "stage1Probe",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "stage1-required",
+    "probes"
+   ]
+  },
+  {
+   "key": "stage1Probe.runId",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "stage1Probe.sections",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "stage1-required",
+    "probes"
+   ]
+  },
+  {
+   "key": "stage1Probe.unitCoverage",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "stage1Probe.unitCoverage.*.stage1",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "stage1Probe.unitCoverage.*.stage2Only",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "stage1Probe.readOut",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "stage1Probe.cmd",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "stage1Probe.readWith",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "stage1Probe.decides",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "probeRun",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "probeRun.runId",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "probeRun.sections",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "probeRun.readOut",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "probeRun.notProbed",
+   "required": true,
+   "type": "dict|list",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "probeRun.keysFirstReadAtTheGate",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "probeRun.cmd",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "beforeEveryDeviceRun",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "probes"
+   ]
+  },
+  {
+   "key": "stayDegenerateEvenIfPass",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "movement",
+    "degenerate"
+   ]
+  },
+  {
+   "key": "degenerateByConstruction",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "movement",
+    "degenerate"
+   ]
+  },
+  {
+   "key": "expected",
+   "required": false,
+   "type": "dict",
+   "blocks": [
+    "movement"
+   ]
+  },
+  {
+   "key": "expected.lost",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "movement"
+   ]
+  },
+  {
+   "key": "expected.unmeasuredNow",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "movement"
+   ]
+  },
+  {
+   "key": "expected.newlyMeasured",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "movement"
+   ]
+  },
+  {
+   "key": "expected.fixtureNet",
+   "required": false,
+   "type": "any",
+   "blocks": [
+    "movement"
+   ]
+  },
+  {
+   "key": "pictureCorrectTally",
+   "required": false,
+   "type": "dict",
+   "blocks": [
+    "tally",
+    "tally-by-lane"
+   ]
+  },
+  {
+   "key": "pictureCorrectTally.rule",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "tally"
+   ]
+  },
+  {
+   "key": "pictureCorrectTally.full",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "tally",
+    "tally-by-lane"
+   ]
+  },
+  {
+   "key": "pictureCorrectTally.part",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "tally"
+   ]
+  },
+  {
+   "key": "pictureCorrectTally.paintOrderOnly",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "tally",
+    "tally-by-lane"
+   ]
+  },
+  {
+   "key": "pictureCorrectTally.withdrawn",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "tally",
+    "tally-by-lane"
+   ]
+  },
+  {
+   "key": "pictureCorrectTally.paintOrderOnlyRule",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "tally"
+   ],
+   "default": ""
+  },
+  {
+   "key": "pictureCorrectTally.full[].cell",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "tally",
+    "tally-by-lane"
+   ]
+  },
+  {
+   "key": "pictureCorrectTally.full[].keys",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "tally",
+    "tally-by-lane"
+   ]
+  },
+  {
+   "key": "pictureCorrectTally.part[].cell",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "tally",
+    "tally-by-lane"
+   ]
+  },
+  {
+   "key": "pictureCorrectTally.part[].keys",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "tally",
+    "tally-by-lane"
+   ]
+  },
+  {
+   "key": "pictureCorrectTally.paintOrderOnly[].cell",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "tally",
+    "tally-by-lane"
+   ]
+  },
+  {
+   "key": "pictureCorrectTally.paintOrderOnly[].keys",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "tally",
+    "tally-by-lane"
+   ]
+  },
+  {
+   "key": "degenerateRetirement",
+   "required": false,
+   "type": "any",
+   "blocks": [
+    "degenerate"
+   ]
+  },
+  {
+   "key": "degenerateRetirementCheck",
+   "required": false,
+   "type": "dict",
+   "blocks": [
+    "degenerate"
+   ]
+  },
+  {
+   "key": "degenerateRetirementCheck.script",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "degenerate"
+   ]
+  },
+  {
+   "key": "degenerateRetirementCheck.lineEndsWith",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "degenerate"
+   ]
+  },
+  {
+   "key": "degenerateRetirementCheck.units",
+   "required": false,
+   "type": "dict",
+   "blocks": [
+    "degenerate"
+   ]
+  },
+  {
+   "key": "degenerateRetirementCheck.keys",
+   "required": false,
+   "type": "dict",
+   "blocks": [
+    "degenerate"
+   ]
+  },
+  {
+   "key": "ringFenced",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "degenerate"
+   ]
+  },
+  {
+   "key": "ringFenced.test",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "degenerate"
+   ]
+  },
+  {
+   "key": "ringFenced.rule",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "degenerate"
+   ]
+  },
+  {
+   "key": "recordedWall",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "degenerate"
+   ]
+  },
+  {
+   "key": "unionCaptureCarriers",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "unionMayMoveCaptures",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "unionCaptureCarriers.web",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "unionCaptureCarriers.ios",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "unionCaptureCarriers.android",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "unionMayMoveCaptures.web",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "unionMayMoveCaptures.ios",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "unionMayMoveCaptures.android",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "unionWireCarriers",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "mustNotMoveComplement",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "mustNotMoveComplement.count",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "mustNotMoveComplement.rule",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "wireRenumbering",
+   "required": false,
+   "type": "dict",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "wireRenumbering.rule",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "wireRenumbering.expectedShadow",
+   "required": false,
+   "type": "any",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "wireRenumbering.noShadowFrom",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "union"
+   ]
+  },
+  {
+   "key": "scoreOfRecord",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "geometryGate",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "geometryGate.closingCmd",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "record"
+   ],
+   "unless": "geometryGate.notApplicable"
+  },
+  {
+   "key": "geometryGate.notApplicable",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "record"
+   ],
+   "default": ""
+  },
+  {
+   "key": "geometryGate.what",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "adjudicate",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "scoreReadout",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "corpusSnapshotSource",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "closingGateFiles",
+   "required": false,
+   "type": "dict",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "readerChanges",
+   "required": false,
+   "type": "dict",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "controlCalibrations",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "adjudicateCalibrations",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "controlCalibrations[].pair",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "controlCalibrations[].expect",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "controlCalibrations[].record",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "adjudicateCalibrations[].input",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "adjudicateCalibrations[].expect",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "adjudicateCalibrations[].record",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "record"
+   ]
+  },
+  {
+   "key": "revertRule",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "revert-rule"
+   ]
+  },
+  {
+   "key": "abArms",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "ab-arms"
+   ]
+  },
+  {
+   "key": "abArms[].arm",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "ab-arms"
+   ]
+  },
+  {
+   "key": "abArms[].lane",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "ab-arms"
+   ]
+  },
+  {
+   "key": "abArms[].when",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "ab-arms"
+   ]
+  },
+  {
+   "key": "abArms[].platforms",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "ab-arms"
+   ]
+  },
+  {
+   "key": "abArms[].expect",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "ab-arms"
+   ]
+  },
+  {
+   "key": "abRead",
+   "required": false,
+   "type": "dict",
+   "blocks": [
+    "ab-arms"
+   ]
+  },
+  {
+   "key": "abRead.runId",
+   "required": false,
+   "type": "any",
+   "blocks": [
+    "ab-arms"
+   ]
+  },
+  {
+   "key": "abRead.runner",
+   "required": false,
+   "type": "any",
+   "blocks": [
+    "ab-arms"
+   ]
+  },
+  {
+   "key": "abRead.cmd",
+   "required": false,
+   "type": "any",
+   "blocks": [
+    "ab-arms"
+   ]
+  },
+  {
+   "key": "abRead.order",
+   "required": false,
+   "type": "any",
+   "blocks": [
+    "ab-arms"
+   ]
+  },
+  {
+   "key": "planDecisions",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "plan-decisions",
+    "--check:2"
+   ]
+  },
+  {
+   "key": "planDecisions[].id",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "plan-decisions",
+    "--check:2"
+   ]
+  },
+  {
+   "key": "planDecisions[].conflict",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "plan-decisions"
+   ]
+  },
+  {
+   "key": "planDecisions[].resolution",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "plan-decisions"
+   ]
+  }
+ ],
+ "landingManifest": [
+  {
+   "key": "units",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "landing-order",
+    "--check:6"
+   ]
+  },
+  {
+   "key": "units[].seq",
+   "required": true,
+   "type": "number",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "units[].lane",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "landing-order",
+    "--check:6"
+   ]
+  },
+  {
+   "key": "units[].unit",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "landing-order",
+    "--check:6"
+   ]
+  },
+  {
+   "key": "units[].kind",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "landing-order",
+    "--check:6"
+   ]
+  },
+  {
+   "key": "units[].revertOrder",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "--check:6"
+   ]
+  },
+  {
+   "key": "units[].seams",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "units[].seams[].patch",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "units[].seams[].seamFile",
+   "required": true,
+   "type": "str",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "about",
+   "required": false,
+   "type": "str",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "counts",
+   "required": false,
+   "type": "dict",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "counts.revertUnits",
+   "required": false,
+   "type": "any",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "counts.optional",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "counts.contingency",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "seamFiles",
+   "required": false,
+   "type": "dict",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "orderConstraints",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "orderConstraints[].before",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "orderConstraints[].after",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "orderConstraints[].why",
+   "required": true,
+   "type": "any",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "deliveryContract",
+   "required": false,
+   "type": "dict",
+   "blocks": [
+    "landing-order"
+   ]
+  },
+  {
+   "key": "sharedPaths",
+   "required": false,
+   "type": "list",
+   "blocks": [
+    "landing-order"
+   ]
+  }
+ ],
+ "cellsSnapshot": [
+  {
+   "key": "totals",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "header",
+    "movement"
+   ]
+  },
+  {
+   "key": "totals.web",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "header",
+    "movement"
+   ]
+  },
+  {
+   "key": "totals.ios",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "header",
+    "movement"
+   ]
+  },
+  {
+   "key": "totals.android",
+   "required": true,
+   "type": "list",
+   "blocks": [
+    "header",
+    "movement"
+   ]
+  },
+  {
+   "key": "cells",
+   "required": true,
+   "type": "dict",
+   "blocks": [
+    "header",
+    "--check:3"
+   ]
+  }
+ ]
+}

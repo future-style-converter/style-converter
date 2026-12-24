@@ -1,0 +1,28 @@
+# skeptic e2e harness (skeptic.md appendix e2e.sh, run as a copy from a scratch dir): frozen ab-arms55.sh + frozen wave52 ab-diff vs shared ab-arms.sh + shared ab-diff.mjs, real read-outs, byte-identical git-init repos — 2026-12-18T16:32:06Z (round 3 re-run)
+## normal, TITAN_RUNS_ROOT unset
+same HEAD: ab542b11f558b5cc0ff142d47500ca898d9efa79 ab542b11f558b5cc0ff142d47500ca898d9efa79
+frozen rc=0  shared rc=0
+  SAME tools/titan/results/wave55-gate/build-hashes.txt
+  SAME tools/titan/results/wave55-gate/final/ab-drop-U.txt
+  SAME tools/titan/results/wave55-gate/final/ab-drop-V.txt
+  SAME tools/titan/results/wave55-gate/final/ab-drop-U.driver.txt
+  SAME tools/titan/results/wave55-gate/final/ab-drop-V.driver.txt
+refs/status same: yes
+## noagainst, TITAN_RUNS_ROOT unset
+same HEAD: b223cdf6fd4a7efdfa4fb204cc0236208df1c06f b223cdf6fd4a7efdfa4fb204cc0236208df1c06f
+frozen rc=7  shared rc=7
+  SAME tools/titan/results/wave55-gate/build-hashes.txt
+  SAME tools/titan/results/wave55-gate/final/ab-drop-U.txt
+  SAME tools/titan/results/wave55-gate/final/ab-drop-V.txt
+  SAME tools/titan/results/wave55-gate/final/ab-drop-U.driver.txt
+  SAME tools/titan/results/wave55-gate/final/ab-drop-V.driver.txt
+refs/status same: yes
+## noagainst, TITAN_RUNS_ROOT=<scratch>/other (holds a wave55-final with ssim 0.1)
+same HEAD: b223cdf6fd4a7efdfa4fb204cc0236208df1c06f b223cdf6fd4a7efdfa4fb204cc0236208df1c06f
+frozen rc=7  shared rc=7
+  SAME tools/titan/results/wave55-gate/build-hashes.txt
+  SAME tools/titan/results/wave55-gate/final/ab-drop-U.txt
+  SAME tools/titan/results/wave55-gate/final/ab-drop-V.txt
+  SAME tools/titan/results/wave55-gate/final/ab-drop-U.driver.txt
+  SAME tools/titan/results/wave55-gate/final/ab-drop-V.driver.txt
+refs/status same: yes

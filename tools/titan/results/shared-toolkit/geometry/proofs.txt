@@ -1,0 +1,56 @@
+# geometry lane proofs — 2026-12-20T19:54Z
+# mirror = mktemp tree: git archive HEAD of wave53/54/55-plan; tools/titan/runs = copies of the 3 CAMP runs (no node_modules links); tools/wpt/refs = clone of CAMP refs
+# interpreter /opt/homebrew/bin/python3.12 (3.12.12 PIL 12.2.0 numpy 2.4.4)
+## selftest: frozen  geometry-gate.py wave54-final --base wave54-final --self-test   (exit 0)
+##     shared  gate.py wave54-final --base wave54-final --self-test --wave 55 --tree-root <mirror> --runs-root <mirror>/tools/titan/runs --residual-specs fixtures/geometry/wave55_residual_specs.py   (exit 0)
+   stdout byte-equal (59647 bytes, sha256 84f9484157c60477)
+   json   byte-equal (141998 bytes, sha256 c9ebde417c33b01d)
+   last line: self-test: HOLDS — 0 violation(s), 0 self-check failure(s)
+## final: frozen  geometry-gate.py wave55-final --base wave55-open   (exit 1)
+##     shared  gate.py wave55-final --base wave55-open --wave 55 --tree-root <mirror> --runs-root <mirror>/tools/titan/runs --residual-specs fixtures/geometry/wave55_residual_specs.py   (exit 1)
+   stdout byte-equal (53231 bytes, sha256 604c41813a61e4fe)
+   json   byte-equal (138487 bytes, sha256 7fe74b50e8c1c52c)
+   last line: revert rule 4 names: L3-positioned-parent-slot U2, L5-counter-suffix-rows U1-ios, L5-counter-suffix-rows U3-ios, L6-android-paint-order U2
+## final vs the committed record tools/titan/results/wave55-gate/geometry-final.{json,out.txt} (expected: differs only on the 5 wave55-pre rows + summary counts)
+/var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/tmp.Xrqf0mJYIc/final.shared.out.txt /Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit/tools/titan/results/wave55-gate/geometry-final.out.txt differ: char 15696, line 84
+/var/folders/34/h7173byn5kb_lddtbn4hqt9w0000gn/T/tmp.Xrqf0mJYIc/final.shared.json /Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit/tools/titan/results/wave55-gate/geometry-final.json differ: char 42194, line 1113
+   diff of stdout (< shared, > record):
+   84,85c84
+   < !! L3-positioned-parent-slot positioned-parent-slot.geometry.py         [S] bidi-tab-001 android rtl-rows                          FAIL       [GATING -> revert U2]
+   <      line: 9, 266) y226:(16, 39, 266) order [0.961, 0.966, 0.961, 0.961] boxes [(16, 66, 135, 149), (16, 166, 135, 249)] → GEOMETRY WRONG (ink: band y106 2 blue components vs wave55-open 3 (a stra
+   ---
+   >    L3-positioned-parent-slot positioned-parent-slot.geometry.py         [S] bidi-tab-001 android rtl-rows                          PASS       [GATING -> revert U2]
+   194,195c193
+   < !! L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [H] counter-suffix ios                                     FAIL       [GATING -> revert U1-ios]
+   <      line: [H] counter-suffix ios row3:x47-53,x57-57 row4:x46-53,x56-57 → GEOMETRY WRONG (row 3 letter profile 0.80 vs its own ref letter, 0.88 vs row 4's (the counter value of another row))
+   ---
+   >    L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [H] counter-suffix ios                                     PASS       [GATING -> revert U1-ios]
+   201,202c199
+   < !! L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [T] counter-suffix ios                                     FAIL       [GATING -> revert U3-ios]
+   <      line: ve55-open android → GEOMETRY WRONG (ink: row 9 digit window x136-150 + the five U3 run boxes differ from wave55-open android's tabular glyphs by 26 px at their best whole-px offsets (> 
+   ---
+   >    L5-counter-suffix-rows   counter-suffix-rows.geometry.py            [T] counter-suffix ios                                     PASS       [GATING -> revert U3-ios]
+   232,234c229
+   < !! L6-android-paint-order   android-paint-order.geometry.py            [X] flex-abspos-staticpos-align-self-safe-001 android      FAIL       [GATING -> revert U2]
+   <      line: [X] flex-abspos-staticpos-align-self-safe-001 android | crossings 0 | child fill 17764 (ref 17956) base 16560 | bbox (20, 39, 107, 335) | band 1308 (floor 1308) | lost 0 extra 0 → GEOME
+   <      residual: 0 px differ from wave55-open OUTSIDE the declared change zone, 0 vacated px not background, 32 non-class px inside it (each must be 0: paint the key's reads never see)
+   ---
+   >    L6-android-paint-order   android-paint-order.geometry.py            [X] flex-abspos-staticpos-align-self-safe-001 android      PASS       [GATING -> revert U2]
+   237,239c232
+   < !! L6-android-paint-order   android-paint-order.geometry.py            [X] flex-abspos-staticpos-align-self-safe-002 android      FAIL       [GATING -> revert U2]
+   <      line: [X] flex-abspos-staticpos-align-self-safe-002 android | crossings 0 | child fill 16898 (ref 17066) base 15852 | bbox (16, 44, 112, 340) | band 1372 (floor 1372) | lost 0 extra 0 → GEOME
+   <      residual: 0 px differ from wave55-open OUTSIDE the declared change zone, 0 vacated px not background, 30 non-class px inside it (each must be 0: paint the key's reads never see)
+   ---
+   >    L6-android-paint-order   android-paint-order.geometry.py            [X] flex-abspos-staticpos-align-self-safe-002 android      PASS       [GATING -> revert U2]
+   275,278c268,270
+   < geometry-gate wave55-final (base wave55-open): 230 keys — PASS 189 · FAIL 41 (gating 5) · UNMEASURED 0 (gating 0) · probe self-check failures 0
+   <   by class: gating 28 (PASS 23 FAIL 5) · control 160 (PASS 160 FAIL 0) · report 27 (PASS 6 FAIL 21) · withdrawn 15 (PASS 0 FAIL 15)
+   <   residual (round 6): 31 gating / tally key reads on 24 cells — OK 29 · FAIL 2 · MISSING 0
+   < revert rule 4 names: L3-positioned-parent-slot U2, L5-counter-suffix-rows U1-ios, L5-counter-suffix-rows U3-ios, L6-android-paint-order U2
+   ---
+   > geometry-gate wave55-final (base wave55-open): 230 keys — PASS 194 · FAIL 36 (gating 0) · UNMEASURED 0 (gating 0) · probe self-check failures 0
+   >   by class: gating 28 (PASS 28 FAIL 0) · control 160 (PASS 160 FAIL 0) · report 27 (PASS 6 FAIL 21) · withdrawn 15 (PASS 0 FAIL 15)
+   >   residual (round 6): 31 gating / tally key reads on 24 cells — OK 31 · FAIL 0 · MISSING 0
+## residual: residual-read.py / residual_cli.py wave55-final --base wave55-open   (frozen exit 1, shared exit 1)
+   stdout byte-equal (35 lines)
+# pycache in mirror: 0; in W tools/titan: 0

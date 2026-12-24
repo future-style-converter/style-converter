@@ -1,0 +1,37 @@
+#!/bin/bash
+# geometry lane proof transcript (bash: word splitting of the argument sets is intended)
+set -u
+W=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/shared-gate-toolkit; N=$W/tools/titan/results/shared-toolkit/geometry
+O=$(mktemp -d); trap 'rm -rf "$O"' EXIT; M=$O/mirror   # the scratch mirror is rebuilt from tracked inputs on every run (no scratchpad pointer)
+export PYTHONDONTWRITEBYTECODE=1 PYTHONIOENCODING=utf-8 TITAN_RUNS_ROOT=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/runs TITAN_TREE_ROOT=/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf
+PY=/opt/homebrew/bin/python3.12; SPECS=$W/tools/titan/fixtures/geometry/wave55_residual_specs.py; cd $O
+CAMP=$TITAN_TREE_ROOT; mkdir -p $M/tools/wpt
+(cd $W && GIT_OPTIONAL_LOCKS=0 git archive HEAD tools/titan/results/wave53-plan tools/titan/results/wave54-plan tools/titan/results/wave55-plan | tar -x -C $M)
+# COPIES, never links into CAMP (round 4): the three runs without their node_modules links (absolute links into CAMP), and
+# the refs as APFS clones (cp -c: free on this volume); the frozen probes and the shared gate both read $M/tools/titan/runs.
+mkdir -p $M/tools/titan/runs; for r in wave54-final wave55-final wave55-open; do rsync -a --exclude node_modules $TITAN_RUNS_ROOT/$r/ $M/tools/titan/runs/$r/; done
+cp -cR $CAMP/tools/wpt/refs $M/tools/wpt/refs
+echo "# geometry lane proofs — $(date -u +%Y-%m-%dT%H:%MZ)"
+echo "# mirror = mktemp tree: git archive HEAD of wave53/54/55-plan; tools/titan/runs = copies of the 3 CAMP runs (no node_modules links); tools/wpt/refs = clone of CAMP refs"
+echo "# interpreter $PY ($($PY -c 'import sys,PIL,numpy;print(sys.version.split()[0],"PIL",PIL.__version__,"numpy",numpy.__version__)'))"
+run() {   # run <key> <args...>
+  k=$1; shift
+  nice -n 19 $PY -B $M/tools/titan/results/wave55-plan/geometry-gate.py "$@" --json $O/$k.frozen.json > $O/$k.frozen.out.txt; fe=$?
+  nice -n 19 $PY -B $W/tools/titan/geometry/gate.py "$@" --wave 55 --tree-root $M --runs-root $M/tools/titan/runs --residual-specs $SPECS --json $O/$k.shared.json > $O/$k.shared.out.txt; se=$?
+  echo "## $k: frozen  geometry-gate.py $*   (exit $fe)"
+  echo "##     shared  gate.py $* --wave 55 --tree-root <mirror> --runs-root <mirror>/tools/titan/runs --residual-specs fixtures/geometry/wave55_residual_specs.py   (exit $se)"
+  cmp $O/$k.frozen.out.txt $O/$k.shared.out.txt && echo "   stdout byte-equal ($(wc -c < $O/$k.shared.out.txt | tr -d ' ') bytes, sha256 $(shasum -a 256 < $O/$k.shared.out.txt | cut -c1-16))"
+  cmp $O/$k.frozen.json $O/$k.shared.json && echo "   json   byte-equal ($(wc -c < $O/$k.shared.json | tr -d ' ') bytes, sha256 $(shasum -a 256 < $O/$k.shared.json | cut -c1-16))"
+  tail -1 $O/$k.shared.out.txt | sed 's/^/   last line: /'
+}
+run selftest wave54-final --base wave54-final --self-test
+run final wave55-final --base wave55-open
+echo "## final vs the committed record tools/titan/results/wave55-gate/geometry-final.{json,out.txt} (expected: differs only on the 5 wave55-pre rows + summary counts)"
+cmp $O/final.shared.out.txt $W/tools/titan/results/wave55-gate/geometry-final.out.txt; cmp $O/final.shared.json $W/tools/titan/results/wave55-gate/geometry-final.json
+echo "   diff of stdout (< shared, > record):"; diff $O/final.shared.out.txt $W/tools/titan/results/wave55-gate/geometry-final.out.txt | cut -c1-200 | sed 's/^/   /'
+nice -n 19 $PY -B $M/tools/titan/results/wave55-plan/residual-read.py wave55-final --base wave55-open > $O/res.frozen.txt; fe=$?
+nice -n 19 $PY -B $W/tools/titan/geometry/residual_cli.py wave55-final --base wave55-open --residual-specs $SPECS --runs-root $M/tools/titan/runs > $O/res.shared.txt; se=$?
+echo "## residual: residual-read.py / residual_cli.py wave55-final --base wave55-open   (frozen exit $fe, shared exit $se)"
+cmp $O/res.frozen.txt $O/res.shared.txt && echo "   stdout byte-equal ($(wc -l < $O/res.shared.txt | tr -d ' ') lines)"
+cp $O/final.shared.out.txt $N/geometry-final.shared.out.txt; cp $O/selftest.shared.out.txt $N/selftest-wave54-final.shared.out.txt; cp $O/res.shared.txt $N/residual-wave55-final.shared.out.txt
+echo "# pycache in mirror: $(find $M -name __pycache__ | wc -l | tr -d ' '); in W tools/titan: $(find $W/tools/titan -name __pycache__ | wc -l | tr -d ' ')"

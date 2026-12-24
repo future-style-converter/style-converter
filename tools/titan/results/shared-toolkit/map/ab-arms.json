@@ -1,0 +1,363 @@
+{
+ "key": "ab-arms",
+ "family": "ab-arms (device A/B arm runner + per-cell A/B read-out ab-diff.mjs)",
+ "purposePlain": "An A/B arm answers \"what did this one change do on a real device?\". The runner takes the integrated tree, removes ONE unit (wave 52: by applying or reverse-applying patches; waves 54-55: by `git revert`-ing its commits on a throwaway branch), rebuilds and reinstalls the apps, runs only the gate sections that hold that unit's cells under the run id `<wave>-ab-<arm>`, records a hash of the installed build, puts the tree back, and writes a read-out. The read-out, ab-diff.mjs, compares every scored cell of the arm run with the \"include\" run (normally `<wave>-final`). It lists flips and moves of at least 0.002 SSIM, flips first. The delta is include minus exclude, which is what the dropped unit did.",
+ "versions": [
+  {
+   "path": "tools/titan/results/wave52-gate/ab-diff.mjs",
+   "lines": 47,
+   "tracked": true,
+   "changeFromPrevious": "ORIGIN of the read-out. Has never been forked: every later runner and plan calls this exact file by path. Byte-identical in the campaign tree and the new worktree."
+  },
+  {
+   "path": "tools/titan/results/wave52-gate/device-ab.sh",
+   "lines": 66,
+   "tracked": true,
+   "changeFromPrevious": "ORIGIN of the runner, patch mode. Takes one arm name (t5|ma|f1). The case table (l.29-34) hard-codes the patch steps (R = reverse, F = forward) and the sections. It refuses on uncommitted code under runtimes/apps/converter (l.38). It runs `git apply --check` on every step first (l.40-43), then `git apply` IN the working tree (l.47-50). An EXIT trap restores each diffed file with `git show HEAD:$f > $f` (l.45). Polls driver.log for 'provision rc=' and then runs installed-build-hash.sh. Output goes to device-ab-<arm>.out beside the script. Never switches branches."
+  },
+  {
+   "path": "tools/titan/results/wave54-gate/ab-arms54.sh",
+   "lines": 39,
+   "tracked": true,
+   "changeFromPrevious": "A full rewrite: only 3 identical lines with device-ab.sh (diff -u: -63 +36). It switched from patch mode to commit-revert mode with several arms in one invocation. Hard-coded: ROOT absolute path (l.12), BRANCH=campaign/applier-campaign (l.14), and the ARMS array (l.16-21). Per arm: `git checkout -q -B $run $BASE && git revert --no-edit $shas` (l.27), `rm -f /tmp/titan-device-pool/provisioned-*` (l.29), driver log at /tmp/$run.driver.out, polls for 'attempt 1 starting', runs installed-build-hash.sh ON the arm branch (l.32), then `git checkout -q -f $BRANCH && git branch -q -D $run` (l.35), then ab-diff into final/ab-<arm>.txt (l.36). Known defect noted in its own header (l.1-4): the hash script's `tee -a` into the tracked build-hashes.txt was thrown away by checkout -f, so wave54-gate/build-hashes.txt:45 is marked RECONSTRUCTED. Lesson L18."
+  },
+  {
+   "path": "tools/titan/results/wave55-gate/ab-arms55.sh",
+   "lines": 319,
+   "tracked": true,
+   "changeFromPrevious": "A rewrite again: 3 identical lines (diff -u: -36 +302). The arms move to a data file (`<arm> <sections,> <platforms,> <sha…>`, child first). Dry run is the default and lists every refusal. New flag --against. AB_ROOT / TITAN_DEVICE_POOL_DIR / AB_POLL_SEC / AB_WAIT_MAX_SEC come from env. Each arm's records go to a mktemp stage dir outside the tree; ALL records are written only after the LAST verified restore (l.308-315). A restore is verified on HEAD, branch, tracked-clean, the build-hashes sha256 and the branch being deleted (l.264-278). The --against tree check reads the run's 'corpus launch' hash block (l.145-169). A cumulative revert check runs in a private mktemp copy (l.178-201). An INT/TERM trap restores (l.227-234). Exit codes 0/1/2/3/6/7/130. Current sha256 021c7845…, the same in both trees."
+  },
+  {
+   "path": "tools/titan/results/wave55-gate/ab-arms55.selftest.sh",
+   "lines": 248,
+   "tracked": true,
+   "changeFromPrevious": "New. Device-free self-test in fresh `git init` repos with stubs for gate-driver, own-processes, installed-build-hash and ab-diff. Covers T1-T7 plus mutants M-L18, M-per-arm, M-dry, M-onebyone and M-abdiff, which are built by exact-string python replacement of runner lines. Writes ab-arms55.selftest.out.txt beside itself."
+  },
+  {
+   "path": "tools/titan/results/wave55-gate/ab-arms55.against-proof.sh",
+   "lines": 55,
+   "tracked": true,
+   "changeFromPrevious": "New. Proves the --against check can fail: P1-P5 and AB2-AB4, run as dry runs inside a THROWAWAY `git worktree add --detach`. It edits that worktree's build-hashes.txt and restores it by show+write. Its record names runner sha 5cd6fccb, an older runner than today's 021c7845."
+  },
+  {
+   "path": "tools/titan/results/wave55-gate/ab-arms55.revert-check-proof.sh",
+   "lines": 119,
+   "tracked": true,
+   "changeFromPrevious": "New. Extracts revert_check() verbatim from the runner (awk, l.30 of the region) and feeds it from a stub `gitr` that serves hand-written diffs (R1-R6 plus the M-onebyone mutant). Uses no git state. Writes its .out.txt beside itself, with the scratch path redacted."
+  },
+  {
+   "path": "tools/titan/results/wave55-gate/arms-final.txt",
+   "lines": 4,
+   "tracked": true,
+   "changeFromPrevious": "Per-wave DATA: `drop-L6-U2 css-anchor-position,…,filter-effects android 103deb33` (against wave55-final)."
+  },
+  {
+   "path": "tools/titan/results/wave55-gate/arms-probe-L4.txt",
+   "lines": 4,
+   "tracked": true,
+   "changeFromPrevious": "Per-wave DATA: `drop-L4-U2 css-text-decor ios,android 1dc521c1 69f95267` (against wave55-pre)."
+  }
+ ],
+ "canonicalSource": "Two parts. (1) The runner should start from wave55-gate/ab-arms55.sh: it is the only version with a data-file input, a dry-run default, records written after a verified restore (the L18 fix), the --against check, the cumulative revert check, and a mutation-tested self-test. device-ab.sh and ab-arms54.sh are earlier, hard-coded, unsafe ancestors and are kept only as history. The patch mode of device-ab.sh (apply R/F patches with no commit) is the one capability ab-arms55 lacks; it could become an optional arm kind later. (2) The read-out should start from wave52-gate/ab-diff.mjs unchanged: it has one version and is used everywhere. It also needs no change for history: re-running it reproduced a committed record byte-for-byte.",
+ "cli": "Runner (wave55-gate/ab-arms55.sh):\n  ab-arms55.sh <arms-file> [--dry-run | --run] [--against <run>]   (-h/--help prints header lines 2-66)\n  arms-file: one arm per line `<arm> <sections,> <platforms,> <sha…>`; shas child first; `#` comments and blank lines are skipped; arm names unique, matching ^[A-Za-z0-9][A-Za-z0-9._-]*$.\n  --dry-run is the DEFAULT; --against defaults to wave55-final.\n  Env: AB_ROOT (default: the script dir/../../../..), TITAN_DEVICE_POOL_DIR (default /tmp/titan-device-pool), AB_POLL_SEC=15, AB_WAIT_MAX_SEC=1800, TMPDIR (stage and revert-check dirs; must be outside the tree).\n  Exit: 0 every arm OK · 1 an arm's driver rc≠0 or no hash read · 2 refused (nothing touched) · 3 a revert did not apply (tree restored) · 6 restore not verified (records left in the stage dir) · 7 records written but not verified (including ab-diff rc≠0) · 130 interrupted (tree restored).\n  Writes on --run: appends to tools/titan/results/wave55-gate/build-hashes.txt (tracked); final/ab-<arm>.driver.txt; final/ab-<arm>.txt; tools/titan/runs/wave55-ab-<arm>/ (through gate-driver); git branch wave55-ab-<arm> (created, then deleted); removes $POOL/provisioned-*.\nRead-out (wave52-gate/ab-diff.mjs):\n  node ab-diff.mjs <excludeRun> <includeRun> [--threshold 0.002] [--platforms web,ios,android]\n  Run ids are resolved by score-gate.mjs resolveRunDir: either a path with sections/ or tools/titan/runs/<id>. Exit 2 with 'no run dir for <id>' on stderr when the exclude run is missing (the exclude run loads first). Otherwise exit 0. Output to stdout only: per-section 'absent from' lines, then 'A/B  exclude=… include=… sections=… platforms=…', a 'compared N cells' line, then the rows. Flips come first, then movers by |Δ|; Δ = include − exclude.\nLegacy: device-ab.sh t5|ma|f1 (exit = gate-driver rc; 2 = refused or host not quiet). ab-arms54.sh takes no args (its arms are hard-coded).",
+ "inputs": [
+  {
+   "what": "arms data file",
+   "pathPattern": "tools/titan/results/wave<NN>-gate/arms-*.txt",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "git history: the shas to revert must be ancestors of HEAD on the current branch",
+   "pathPattern": "refs of the checkout (AB_ROOT)",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "installed-build hash record; also read for the --against 'corpus launch' block",
+   "pathPattern": "tools/titan/results/wave<NN>-gate/build-hashes.txt",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "per-wave installed-build hasher (tee -a into build-hashes.txt beside itself); a separate family",
+   "pathPattern": "tools/titan/results/wave<NN>-gate/installed-build-hash.sh",
+   "tracked": true,
+   "waveSpecific": true
+  },
+  {
+   "what": "gate driver (DEFAULT_SECTIONS is parsed from it; --plan is used in dry runs; the device run itself)",
+   "pathPattern": "tools/titan/gate-driver.sh",
+   "tracked": true,
+   "waveSpecific": false
+  },
+  {
+   "what": "own-processes.sh (kill_own_gradle_daemons)",
+   "pathPattern": "tools/titan/own-processes.sh",
+   "tracked": true,
+   "waveSpecific": false
+  },
+  {
+   "what": "run dirs read by ab-diff (manifest.json per section: wpt.results[*].browserRef.diffs)",
+   "pathPattern": "tools/titan/runs/<run-id>/sections/<sec>/manifest.json",
+   "tracked": false,
+   "waveSpecific": true
+  },
+  {
+   "what": "score-gate.mjs loader (loadRun, resolveRunDir), imported relatively as '../../score-gate.mjs'",
+   "pathPattern": "tools/titan/score-gate.mjs",
+   "tracked": true,
+   "waveSpecific": false
+  },
+  {
+   "what": "device pool markers (deleted to force a rebuild)",
+   "pathPattern": "/tmp/titan-device-pool/provisioned-*",
+   "tracked": false,
+   "waveSpecific": false
+  },
+  {
+   "what": "device-ab.sh only: the seam / exclude patches",
+   "pathPattern": "tools/titan/results/wave52-{counters-and-lists,vertical-wedges,inline-run-wall}/*.patch",
+   "tracked": true,
+   "waveSpecific": true
+  }
+ ],
+ "outputs": [
+  "tools/titan/results/wave<NN>-gate/final/ab-<arm>.txt — the ab-diff read-out (wave52: wave52-gate/ab-<arm>.txt)",
+  "tools/titan/results/wave<NN>-gate/final/ab-<arm>.driver.txt — a copy of the gate-driver stdout (wave52: device-ab-<arm>.out beside the script; wave54: /tmp/$run.driver.out, not kept)",
+  "An appended '== <wave>-ab-<arm> (A/B arm of …; arm tree …; read against …) — <ts> — HEAD <sha>' block in build-hashes.txt (a 'NOT READ' block when the driver never reached 'attempt 1 starting')",
+  "tools/titan/runs/<wave>-ab-<arm>/ — the arm's capture (gitignored, written by gate-driver)",
+  "Stage dir $TMPDIR/ab-arms55.XXXXXX holding <arm>.{driver,hash,hash.stderr,revert,gradle-daemons}.txt (kept and printed)",
+  "Side effects: the transient git branch <wave>-ab-<arm> plus a revert commit (deleted by `branch -D`, so the commit is left dangling), and the deleted pool markers",
+  "The self-test and proofs write ab-arms55.{selftest,against-proof,revert-check-proof}.out.txt beside themselves"
+ ],
+ "hardcodedWaveSpecifics": [
+  {
+   "location": "wave55-gate/ab-arms55.sh:69",
+   "what": "WAVE=wave55. It drives the run-id prefix wave55-ab-<arm>, the branch name, the records dir results/wave55-gate, and the default --against wave55-final (l.80)",
+   "proposedParameter": "--wave <id> (required), or derived from the arms-file dir; --run-prefix defaults to <wave>-ab-"
+  },
+  {
+   "location": "wave55-gate/ab-arms55.sh:74-76",
+   "what": "G_REL=tools/titan/results/$WAVE-gate; OUT=$G/final; HASHES=$G/build-hashes.txt; HASHER=$G/installed-build-hash.sh (a per-wave copy)",
+   "proposedParameter": "--records-dir (default results/<wave>-gate/final), --hashes (default results/<wave>-gate/build-hashes.txt), --hasher (default the shared tools/titan/installed-build-hash.sh once that family is promoted)"
+  },
+  {
+   "location": "wave55-gate/ab-arms55.sh:77",
+   "what": "ABDIFF_REL=tools/titan/results/wave52-gate/ab-diff.mjs",
+   "proposedParameter": "Point at the promoted tools/titan/ab-diff.mjs; --abdiff override only for the self-test stub"
+  },
+  {
+   "location": "wave55-gate/ab-arms55.sh:289 and :209",
+   "what": "--threshold 0.002 hard-coded in the read-out call",
+   "proposedParameter": "--threshold (default 0.002); also allow an optional per-arm column in the arms file"
+  },
+  {
+   "location": "wave55-gate/ab-arms55.sh:98",
+   "what": "CODE_PATHS=(runtimes apps converter tools/titan Package.swift ':(exclude)tools/titan/results' ':(exclude)*.md')",
+   "proposedParameter": "Keep as a repo-level constant in the shared file (not wave data); document it"
+  },
+  {
+   "location": "wave55-gate/ab-arms55.sh:148-150",
+   "what": "The '== <against> corpus launch' label convention and the ' — HEAD <sha>' parse. Both are coupled to the installed-build-hash family's label format",
+   "proposedParameter": "Shared constant plus a test fixture; coordinate with the installed-build-hash promotion"
+  },
+  {
+   "location": "wave55-gate/ab-arms55.sh:252-253",
+   "what": "Driver flags `--skip-fixture-net` and the 'attempt 1 starting' marker",
+   "proposedParameter": "Constant, with an optional --driver-args passthrough"
+  },
+  {
+   "location": "wave55-gate/ab-arms55.sh:86",
+   "what": "--help prints `sed -n '2,66p'`, a line range that already drifted once (round 3)",
+   "proposedParameter": "Print the header up to a sentinel line instead of a fixed range"
+  },
+  {
+   "location": "wave55-gate/arms-final.txt, arms-probe-L4.txt",
+   "what": "Arm names, sections, platforms and shas (103deb33; 1dc521c1 69f95267)",
+   "proposedParameter": "Stay as per-wave data files under results/<wave>-gate/"
+  },
+  {
+   "location": "wave54-gate/ab-arms54.sh:12,14,16-21",
+   "what": "Absolute ROOT path to the trusting-bohr worktree, BRANCH=campaign/applier-campaign, inline ARMS, wave54-final, /tmp/$run.driver.out",
+   "proposedParameter": "Superseded by the ab-arms55 parameters; freeze as history"
+  },
+  {
+   "location": "wave52-gate/device-ab.sh:29-35",
+   "what": "Arm case table (patch paths, sections), RUN_ID=wave52-ab-$ARM, include run wave52-ship (in comments), HERE/installed-build-hash.sh",
+   "proposedParameter": "Optional future arm kind `patch:R:<file> patch:F:<file>` in the arms file; otherwise freeze"
+  },
+  {
+   "location": "wave52-gate/ab-diff.mjs:13",
+   "what": "import from '../../score-gate.mjs' (relative path depth)",
+   "proposedParameter": "Becomes './score-gate.mjs' at tools/titan/ab-diff.mjs; the old path stays as a shim"
+  },
+  {
+   "location": "wave55-gate/ab-arms55.selftest.sh:44,63,69,78,25 and mutation anchors l.123-124,138-140,159-160,211-212,234",
+   "what": "The stubs hard-code wave55 paths and the run-id prefix. The mutants assert count==1 on EXACT runner source lines (for example `  restore_tree \"$i\"   …# STEP-RESTORE`)",
+   "proposedParameter": "Pass the wave as --wave test-wave in the stubs; keep the STEP-* sentinel comments in the shared runner so the mutants survive"
+  },
+  {
+   "location": "wave55-gate/ab-arms55.against-proof.sh:33-46",
+   "what": "Depends on the real wave55 build-hashes.txt content (the wave55-open corpus-launch block naming 0d0d3a3d), on wave54-pre existing, and on 7cce3b22",
+   "proposedParameter": "Rewrite as a synthetic fixture inside the git-init self-test (no real hashes file, no worktree add)"
+  }
+ ],
+ "genericCore": "The parts that are generic engine: (1) arms-file parsing and validation (names, sections against DEFAULT_SECTIONS, platforms, shas as ancestors in child-first order, no collision with an existing run dir, branch, read-out or hash label). (2) Clean-tree preconditions (tracked-dirty, plus untracked code under CODE_PATHS, plus detached HEAD). (3) The --against provenance check over the hash record (first corpus-launch block, a single tree, no '+ uncommitted', no MISMATCH/MISSING for the platforms read, no code diff to HEAD). (4) The cumulative revert check in a private copy. (5) The arm loop: checkout -B, revert, clear pool markers, driver in the background, poll for the marker, hash read into the stage dir, wait. (6) Verified restore. (7) Records written after the last restore, then verified. (8) The per-cell A/B diff (ab-diff.mjs: union of keys, flip versus mover at the threshold, a stable order of flips first then |Δ| descending). Wave-specific: the wave id and run-id prefix, records and hash paths, the default --against, and the arms files.",
+ "goldenRecords": [
+  {
+   "recordPath": "tools/titan/results/wave55-gate/final/ab-drop-L6-U2.refused.txt",
+   "producedByCommand": "node tools/titan/results/wave52-gate/ab-diff.mjs wave55-ab-drop-L6-U2 wave55-final --threshold 0.002 --platforms android   (from ab-arms55.sh write_records l.289, on the first, refused launch)",
+   "inputsAvailableLocally": true,
+   "inputsNeeded": "the ABSENCE of tools/titan/runs/wave55-ab-drop-L6-U2 (the exclude run loads first, so wave55-final is not even read)",
+   "verifiedReproducible": "yes: re-ran read-only from the campaign tree; rc 2, output cmp byte-identical"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/final/ab-drop-L6-U2.txt",
+   "producedByCommand": "node tools/titan/results/wave52-gate/ab-diff.mjs wave55-ab-drop-L6-U2 wave55-final --threshold 0.002 --platforms android",
+   "inputsAvailableLocally": false,
+   "inputsNeeded": "runs/wave55-ab-drop-L6-U2 (NOT local) + runs/wave55-final (local)",
+   "verifiedReproducible": "no: the arm run dir is not present locally"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/final/ab-drop-L4-U2.txt",
+   "producedByCommand": "node tools/titan/results/wave52-gate/ab-diff.mjs wave55-ab-drop-L4-U2 wave55-pre --threshold 0.002 --platforms ios,android",
+   "inputsAvailableLocally": false,
+   "inputsNeeded": "runs/wave55-ab-drop-L4-U2 + runs/wave55-pre (neither local)",
+   "verifiedReproducible": "no: inputs absent"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-gate/final/ab-drop-{W1,Mprime,U3b}.txt",
+   "producedByCommand": "node tools/titan/results/wave52-gate/ab-diff.mjs wave54-ab-<arm> wave54-final --threshold 0.002 --platforms <web | web,ios,android>   (ab-arms54.sh l.36)",
+   "inputsAvailableLocally": false,
+   "inputsNeeded": "runs/wave54-ab-drop-* (NOT local) + runs/wave54-final (local)",
+   "verifiedReproducible": "no: arm run dirs absent"
+  },
+  {
+   "recordPath": "tools/titan/results/wave52-gate/ab-{t5,ma,f1}.txt",
+   "producedByCommand": "node tools/titan/results/wave52-gate/ab-diff.mjs wave52-ab-<arm> wave52-ship --platforms ios,android   (default threshold 0.002; device-ab.sh header l.21)",
+   "inputsAvailableLocally": false,
+   "inputsNeeded": "runs/wave52-ab-{t5,ma,f1} + runs/wave52-ship",
+   "verifiedReproducible": "no: inputs absent"
+  },
+  {
+   "recordPath": "tools/titan/results/wave54-gate/stage1/ab-diff.txt, stage2/ab-diff.txt, final/probe-vs-final.txt; wave55-gate/stage1/wave55-pre/abdiff.txt, stage2/wave55-probe/abdiff.txt, final/probe-to-final.txt",
+   "producedByCommand": "node tools/titan/results/wave52-gate/ab-diff.mjs <open|probe> <pre|probe|final> --threshold 0.002   (wave54/55 plan-build.py 'abDiff' expectations; final55-analysis.sh:50)",
+   "inputsAvailableLocally": false,
+   "inputsNeeded": "wave54-open/pre/probe, wave55-pre/probe (not local)",
+   "verifiedReproducible": "no: inputs absent (same tool, so these are extra goldens if the runs are ever restored)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/ab-arms55.selftest.out.txt",
+   "producedByCommand": "bash tools/titan/results/wave55-gate/ab-arms55.selftest.sh [<scratch>]",
+   "inputsAvailableLocally": true,
+   "inputsNeeded": "the runner bytes only (all repos are fresh git-init stubs)",
+   "verifiedReproducible": "yes modulo environment: re-ran a scratch COPY (with the scratch dir outside the copy root); exit 0, every check 'as required', mutants RED. Remaining diffs: the header timestamp and path, the stage-dir prefix, a 7-char sha in one line, T7's pool listing (2 versus 8 lines), and 'not a git repository' noise because the copy root is not a repo. Not byte-reproducible by design."
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/ab-arms55.revert-check-proof.out.txt",
+   "producedByCommand": "bash tools/titan/results/wave55-gate/ab-arms55.revert-check-proof.sh [<scratch>]",
+   "inputsAvailableLocally": true,
+   "inputsNeeded": "runner bytes only",
+   "verifiedReproducible": "yes: the body (everything after line 1) is byte-identical on a scratch-copy re-run with today's runner (021c7845); only the header timestamp and runner sha differ (the record names 5cd6fccb)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-gate/ab-arms55.against-proof.out.txt",
+   "producedByCommand": "bash tools/titan/results/wave55-gate/ab-arms55.against-proof.sh <throwaway worktree from `git worktree add --detach`>",
+   "inputsAvailableLocally": false,
+   "inputsNeeded": "a throwaway worktree (git worktree add writes the shared .git: forbidden here); the real wave55 build-hashes.txt; P1 needs HEAD with no code diff to 0d0d3a3d, which is no longer true; P4 needs runs/wave54-pre",
+   "verifiedReproducible": "not tried (needs a write to the shared repo; P1 would now refuse because HEAD moved)"
+  },
+  {
+   "recordPath": "tools/titan/results/wave55-plan/plan-skeptic-round-{1,2}.instrument-teeth.d/ab-dry*.out.txt",
+   "producedByCommand": "ab-arms55.sh <arms> --dry-run (earlier runner bytes, during plan skeptic rounds)",
+   "inputsAvailableLocally": false,
+   "inputsNeeded": "the tree state at that time",
+   "verifiedReproducible": "not tried (tree-state dependent)"
+  },
+  {
+   "recordPath": "NEW candidate goldens (not committed): /private/tmp/claude-501/s/101664060237/scratchpad/map/ab-arms/char-open-final.txt and char-final-56open.txt",
+   "producedByCommand": "node tools/titan/results/wave52-gate/ab-diff.mjs wave55-open wave55-final --threshold 0.002 ; … wave55-final wave56-open --threshold 0.002 --platforms ios,android",
+   "inputsAvailableLocally": true,
+   "inputsNeeded": "local runs wave55-open, wave55-final, wave56-open",
+   "verifiedReproducible": "yes: produced now (rc 0; 4096 cells compared, 22 differ). Freeze them as characterization goldens before promoting, because the local run dirs are gitignored and can be pruned"
+  }
+ ],
+ "callersAndPointers": [
+  "tools/titan/results/wave55-gate/ab-arms55.sh:77 — ABDIFF_REL=tools/titan/results/wave52-gate/ab-diff.mjs (executable dependency)",
+  "tools/titan/results/wave54-gate/ab-arms54.sh:36 — node tools/titan/results/wave52-gate/ab-diff.mjs (history)",
+  "tools/titan/results/wave55-gate/final55-analysis.sh:50 and final55-analysis.gen.py:104 — node …/wave52-gate/ab-diff.mjs wave55-probe $CUR (executable)",
+  "tools/titan/results/wave55-plan/plan-build.py:1372,1582 — generates 'abDiff' / abArms 'cmd' strings naming wave52-gate/ab-diff.mjs; these are baked into wave55-plan/expectations.json",
+  "tools/titan/results/wave54-plan/plan-build.py:914,1053 (+ fix-r2/patch-plan-build.py:164, patch-plan-md.py:141, wave54-oof-layout/**/plan-build.*.py, **/expectations.json:86,127,246) — the same path strings",
+  "tools/titan/results/wave55-plan/land-units.sh:388 — BUSY guard `pgrep -f '…|ab-arms5[0-9]\\.sh'`. A renamed shared runner (for example ab-arms.sh) would NOT be seen as a running arm, and landing could rewrite the tree mid-arm. Must be updated or matched",
+  "tools/titan/results/wave55-plan/land-units.sh:25,108,144 — lists ab-arms55.sh / selftest / selftest.out.txt as unit L7:U3 files",
+  "tools/titan/results/wave55-gate/toolkit-proofs.sh:12,27,143-176 — runs ab-arms55.selftest.sh and reads $G/ab-arms55.selftest.out.txt; dry-runs $G/ab-arms55.sh (C2/C3a/C3b)",
+  "tools/titan/results/wave55-plan/instruments.census.mjs:53-54,88 and wave55-instruments/census.mjs:59 — grep for the 'ab-arms55' / 'ab-arms' names",
+  "tools/titan/results/wave54-plan/probe-readout.mjs:4-9 — prose on ab-diff argument order",
+  "docs/BACKLOG.md:478 — tools/titan/results/wave55-gate/ab-arms55.sh",
+  "docs/BACKLOG.md:2792 — tools/titan/results/wave52-gate/device-ab.sh",
+  "docs/BACKLOG.md:4429 — `ab-diff.mjs <pre-fix> <probe>`",
+  "docs/STATUS.md:2954 — tools/titan/results/wave55-gate/ab-arms55.sh",
+  ".claude/skills/wave/SKILL.md:347-354 — cites the records final/ab-drop-L6-U2.refused.driver.txt and .driver.txt (records, not the tool; these stay)",
+  "tools/titan/results/wave54-gate/_note.md:159,192-193 and wave55-gate/_note.md:97 — prose citing ab-arms54.sh / ab-arms55.sh / ab-diff.mjs",
+  "User memory (outside the repo): memory/closing-gate-toolkit.md:16,57,64 — ab-diff.mjs usage and the ab-arms54 HAZARD note",
+  "Not referenced by .github/ or any tests/ tree (git grep: no hits)",
+  "In total, 614 references in 130 files under tools/titan/results (mostly wave55-plan prose and records). Only the executable ones listed above break on a move"
+ ],
+ "proposedSharedForm": {
+  "path": "tools/titan/ab-diff.mjs (library + CLI) and tools/titan/ab-arms.sh (runner), with tests at tools/titan/test/ab-diff.test.mjs and tools/titan/test/ab-arms.selftest.sh. Leave shims: tools/titan/results/wave52-gate/ab-diff.mjs becomes a 3-line re-exec of tools/titan/ab-diff.mjs (it has executable callers and baked expectation strings). wave55-gate/ab-arms55.sh stays FROZEN as the historical record (its self-test anchors on its exact bytes).",
+  "cli": "node tools/titan/ab-diff.mjs <excludeRun> <includeRun> [--threshold 0.002] [--platforms web,ios,android]   (unchanged output format; same exit codes).\ntools/titan/ab-arms.sh --wave <waveNN> <arms-file> [--dry-run|--run] [--against <run>] [--threshold 0.002] [--records-dir <dir>] [--hashes <file>] [--hasher <script>]\n  defaults: --against <wave>-final; records results/<wave>-gate/final; hashes results/<wave>-gate/build-hashes.txt; hasher results/<wave>-gate/installed-build-hash.sh until that family is shared; run id <wave>-ab-<arm>. Env (AB_ROOT, TITAN_DEVICE_POOL_DIR, AB_POLL_SEC, AB_WAIT_MAX_SEC) and exit codes 0/1/2/3/6/7/130 as in ab-arms55.",
+  "librarySplit": "ab-diff.mjs exports abDiff(excludeRun, includeRun, {threshold, platforms}) → {rows, compared, identical, absentSections} plus formatAbDiff(result) → string. The CLI is a thin wrapper behind a main guard, like score-gate.mjs. It imports './score-gate.mjs'. The runner stays bash. Keep the STEP-ARM / STEP-RESTORE / STEP-RECORDS / STEP-VERIFY sentinel comments and the revert_check() function boundary so the mutation tests can patch them.",
+  "perWaveDataFile": "tools/titan/results/<wave>-gate/arms-<name>.txt: unchanged format `<arm> <sections,> <platforms,> <sha…>` (child first). Maybe add an optional `against=` header line so one file can carry its include run.",
+  "testsToWrite": [
+   "ab-diff golden: running the promoted CLI with `wave55-ab-drop-L6-U2 wave55-final --threshold 0.002 --platforms android` and no arm dir must be byte-identical to wave55-gate/final/ab-drop-L6-U2.refused.txt, rc 2",
+   "ab-diff characterization: freeze the current outputs for wave55-open→wave55-final (all platforms) and wave55-final→wave56-open (ios,android) NOW, while the local runs exist; the promoted copy must cmp byte-identical",
+   "ab-diff unit test on synthetic run dirs: a flip f→P, a flip P→f, a mover at exactly the threshold, a cell only in exclude or only in include, an absent section, a platform filter, and the sort order (flips first, then |Δ| descending, stable ties)",
+   "the shim test: old path tools/titan/results/wave52-gate/ab-diff.mjs produces the same bytes as the new one",
+   "port ab-arms55.selftest.sh T1-T7 to the parameterized runner (--wave test-wave in stubs), keeping mutants M-L18, M-per-arm, M-dry, M-onebyone and M-abdiff RED",
+   "port revert-check-proof R1-R6 (verified reproducible today) as a unit test of revert_check",
+   "rewrite against-proof P1-P5/AB2-AB4 as synthetic build-hashes fixtures inside the git-init self-test (no `git worktree add` on the real repo)",
+   "new: refusal when the arms' shas are not ancestors because the lane commits were squash-merged (the real case today: 103deb33 and 1dc521c1 are not ancestors of 919db670)",
+   "new: refusal when another worktree has the target branch checked out, or when HEAD moved during the arm (a commit landed on the arm branch by another session) — the current runner does not detect the latter",
+   "land-units busy-guard regression: the pgrep pattern must match the new runner's process name"
+  ]
+ },
+ "risks": [
+  "HAZARD, ab-arms55.sh (and ab-arms54.sh). It switches branches in the SHARED working tree. l.244: `git checkout -q -B <wave>-ab-<arm> <BASE>`. l.245-246: `git revert --no-edit <shas>`, then `git revert --abort` on failure. l.266: restore with `git checkout -q -f <BRANCH> && git branch -q -D <run>`. l.230-231: the same in the INT/TERM trap. ab-arms54.sh does the same at l.27 and l.35, and its failure path (l.27) also runs `git checkout -q -f`. Consequences: (a) any tracked edit made by ANY session in that worktree while an arm runs is silently discarded by `checkout -f`; this is exactly how the wave-54 hash blocks were lost (L18; wave54-gate/build-hashes.txt:45 RECONSTRUCTED). (b) A commit another session makes during the arm lands on the throwaway branch and is orphaned by `branch -D`. The restore check only compares HEAD to BASE after switching back, so it does NOT detect this (INFERRED from the code at l.264-277). (c) The tree (runtimes etc.) is a reverted tree for the 10-50 minutes of an arm, so any concurrent build or test in that worktree sees code without the unit. (d) The branch is created in the repo-wide refs namespace, shared by all worktrees. `checkout -B` fails if another worktree has that branch checked out (INFERRED). (e) There is no EXIT trap, only INT/TERM: kill -9, a host crash, or a bash error after l.244 leaves the tree on the arm branch with a revert commit (INFERRED). (f) `rm -f /tmp/titan-device-pool/provisioned-*` (l.251; ab-arms54 l.29) is host-global and forces a rebuild for any other session using the pool.",
+  "HAZARD, device-ab.sh. It never switches branches, but `git apply` (l.49) rewrites files under runtimes/apps/converter in place, and the EXIT trap (l.45) restores them with `git show HEAD:$f > $f`. A file CREATED by a forward patch is untracked, so it is not in `git diff --name-only` and is never removed. Concurrent edits to those files by others are overwritten (INFERRED from the code).",
+  "Squash-merge makes arms files unreplayable. Lane commits do not survive the squash into dev, so a dry run today refuses both recorded arms files: '103deb33 is not an ancestor of HEAD' and the same for 1dc521c1 / 69f95267. It also refuses the --against tree (HEAD 919db670 differs in code from 26cd6610 and 0fd26479). Re-running an arm is only possible on the campaign branch before ship; the shared tool cannot 'reproduce history' for the runner part, only for the read-out.",
+  "The runner's history cannot be proven byte-for-byte against device records. The driver outputs, hash blocks and arm captures need devices, and the arm run dirs (wave5x-ab-*) are not local. Only the ab-diff read-out (one golden verified, plus characterization goldens producible now) and the device-free self-tests can be proven.",
+  "The local run dirs are gitignored and pruned on a schedule (memory: branch-cleanup, scratchpad purge). Freeze the characterization goldens before wave55-open/final or wave56-open are pruned.",
+  "Moving ab-diff.mjs breaks its relative import '../../score-gate.mjs' (l.13) and 8+ executable or generator callers (see callersAndPointers), so the old path needs a shim. The new tree is byte-identical to the campaign tree for every file in this family, so there is no drift to reconcile.",
+  "The ab-arms55 self-test mutants patch exact source lines (python `assert s.count(a) == 1`). Any reformatting of the shared runner silently breaks them (they assert and fail) unless the sentinels are kept.",
+  "The busy guard in land-units.sh:388 matches `ab-arms5[0-9]\\.sh` by process name. If the shared runner is named differently, landing will not see a running arm and could rewrite the tree mid-arm.",
+  "The --against check depends on the label format written by the per-wave installed-build-hash.sh ('== <run> corpus launch … — HEAD <sha>', and 'MISMATCH' / '=MISSING' lines). That is a separate family; promoting one without the other risks format drift.",
+  "Not verified: ab-arms55.against-proof (needs `git worktree add` on the shared repo; P1 would now fail because HEAD moved). The plan-skeptic ab-dry outputs. Any --run path, which was deliberately not run. Whether wave56 has its own land-units.sh or another busy guard: wave56-gate/ and wave56-plan/ contain no ab-arms copy (checked), but other guards were not searched exhaustively."
+ ],
+ "effort": "M. ab-diff promotion is S (unchanged code plus a shim, a verified golden and characterization goldens). The runner needs real work: parameterizing wave, paths and hasher, keeping the self-test mutants' anchors, rewriting the against-proof as synthetic fixtures, adding the new orphaned-commit and other-worktree checks, and fixing the land-units busy-guard coupling.",
+ "dependencies": [
+  "tools/titan/score-gate.mjs (loadRun, resolveRunDir; tracked, the same in both trees)",
+  "tools/titan/gate-driver.sh (DEFAULT_SECTIONS parse, --plan, --sections, --skip-fixture-net, the 'attempt 1 starting' log marker; device-ab.sh also uses 'provision rc=')",
+  "tools/titan/own-processes.sh (kill_own_gradle_daemons)",
+  "results/<wave>-gate/installed-build-hash.sh (per-wave copies in wave52/54/55/56; tee -a into build-hashes.txt; the separate installed-build-hash family)",
+  "git >= 2.28 (init -b, used in the self-test), perl (truncate), shasum, python3 (self-test mutants), node",
+  "/tmp/titan-device-pool (provisioned-* markers)"
+ ],
+ "existingProofsAndTests": [
+  "wave55-gate/ab-arms55.selftest.sh → ab-arms55.selftest.out.txt (T1-T7; mutants M-L18, M-per-arm, M-dry, M-onebyone, M-abdiff RED). RE-RUN today on a scratch copy: exit 0, every check as required",
+  "wave55-gate/ab-arms55.revert-check-proof.sh → .out.txt (R1-R6 + M-onebyone). RE-RUN today on a scratch copy: body byte-identical",
+  "wave55-gate/ab-arms55.against-proof.sh → .out.txt (P1-P5, AB2-AB4; recorded against the older runner sha 5cd6fccb). Not re-run",
+  "wave55-gate/toolkit-proofs.sh §C (C1 runs the self-test; C2/C3a/C3b dry-run in a throwaway worktree / scratch clone / the shared tree)",
+  "wave55-plan/plan-skeptic-round-{1,2}.instrument-teeth.d/ab-dry*.out.txt and rec/arms-{ok,bad}.txt (skeptic dry-run evidence)",
+  "wave55-plan/fix-r3.abarms-confirm.out.txt, plan-skeptic-round-7.verify.d/arms7.py (+ .out.txt): further skeptic confirmations (not read in detail)",
+  "ab-diff.mjs has no test of its own. Its correctness rests on score-gate.mjs's loader and on the records",
+  "Dry run of today's runner on both recorded arms files (read-only, TMPDIR in scratch; git status unchanged): /private/tmp/claude-501/s/101664060237/scratchpad/map/ab-arms/dry-final.txt (5 refusals) and dry-L4.txt (6 refusals)"
+ ],
+ "openQuestions": [
+  "Should the shared runner keep device-ab.sh's patch mode (excluding an uncommitted or partial mechanism) as a second arm kind, or is commit-revert enough? BACKLOG.md:2792 still owes an F2 device A/B that has 'no drop patch'.",
+  "Should the runner move to its own `git worktree add` (a private checkout per arm) instead of switching branches in the shared tree? That removes the checkout -f hazard entirely, at the cost of a second build dir and Gradle/Xcode caches. It needs a decision because gate-driver resolves PROJECT_ROOT from its own path.",
+  "Arms are only replayable before the squash-merge. Should the arms file record the arm-tree sha too, so a later reader can at least name the tree?",
+  "Where should the per-wave hasher come from once installed-build-hash is promoted? This should be decided jointly with that family because of the label coupling.",
+  "Is land-units.sh itself being promoted (a separate family)? Its busy guard must learn the new runner name."
+ ]
+}
