@@ -1,0 +1,85 @@
+MADE-UP DATA: wave 97 and these runs do not exist. This shows only what the three tables look like. The closing run is called
+wave97-ship here, not wave97-final, because the name does not matter: the corpus snapshot says which run the wave shipped from.
+
+$ node tools/titan/target-picker.mjs forward class rank.json plan.json --json class.json
+FORWARD CHECK, step 1: the lanes of wave 97, classed from the ranking of run synth-open
+A wave is one round of fixes, a lane is one fix stream inside it, a cell is one test on one platform.
+This is a count after the fact, not a forecast. Lanes from the first 20 groups were aimed there on purpose, so "wins inside the first 20" alone proves nothing: only the per-lane comparison does.
+
+lane         target cells  in the first 20 groups  class
+L1-first                5                       4  picker
+L2-half                 2                       1  other
+L3-late                 3                       0  other
+L4-pictures             0                       0  none
+L5-odd-rows             1                       1  picker
+
+target cells = cells that fail in the ranking's run and that the plan predicts to pass.
+picker = more than half of them are in groups ranked 20 or less ("20=" counts as 20). other = half or fewer. none = no target cell.
+
+Left out:
+  lanes without a target cell: L4-pictures
+  rows that predict no pass: 1
+  rows for cells that pass already by the plan's own words, and do not fail in the ranking: 2
+  rows the plan marks as not about a scored cell: 1
+  rows said to fail now, but the test is in no group of the ranking (it passed, was not scored, or the name is wrong): 1
+    L5-odd-rows: css/sec-a/unknown.html web
+  rows said to fail now, but that cell does not fail in the ranking (another platform of the test does): 1
+    L5-odd-rows: css/sec-a/twenty-b.html web
+
+Written: class.json, sha256 dd6c486bfc9e11b2f30965f4482b97a84ec1c50e243508f950af6cd574da9916
+(exit 0)
+
+$ node tools/titan/target-picker.mjs forward close class.json wave97-ship --record corpus-snapshot.json --json won.json
+FORWARD CHECK, step 2: wave 97, closing run wave97-ship, against the ranking of run synth-open
+Closing run of record: wave97-ship (from corpus-snapshot.json)
+A wave is one round of fixes, a lane is one fix stream inside it, a cell is one test on one platform.
+This is a count after the fact, not a forecast. Lanes from the first 20 groups were aimed there on purpose, so "wins inside the first 20" alone proves nothing: only the per-lane comparison does.
+
+lane         class   target cells  won
+L1-first     picker             5    2
+L2-half      other              2    1
+L3-late      other              3    0
+L4-pictures  none               0    0
+L5-odd-rows  picker             1    0
+
+won = target cells, as written down at planning time, that pass in the closing run. A lane that was reverted wins what passes.
+picker lanes: 2, won 2 cells. other lanes: 2, won 1 cell. Lanes of class none are left out.
+Classes from class.json, sha256 dd6c486bfc9e11b2f30965f4482b97a84ec1c50e243508f950af6cd574da9916: compare it with the committed file.
+
+For information only; none of this enters the verdict:
+Target cells without a score in the closing run, so not won: none
+Cells that are a target of more than one lane, counted in each: none
+Cells that failed then and pass now, but were nobody's target: 1
+  css/sec-a/two-a.html android
+Cells that fail now and did not fail then: lost, or without a score then (the ranking does not say which): 1
+  css/sec-a/last.html ios
+
+Written: won.json, sha256 91ddadc3a432c346139ce2ddba7d233147f83669f6c691bc4e2923e91e5a5f92
+(exit 0)
+
+$ node tools/titan/target-picker.mjs forward verdict won.json
+FORWARD CHECK, step 3: the verdict over wave 97
+A wave is one round of fixes, a lane is one fix stream inside it, a cell is one test on one platform.
+This is a count after the fact, not a forecast. Lanes from the first 20 groups were aimed there on purpose, so "wins inside the first 20" alone proves nothing: only the per-lane comparison does.
+
+wave  lane         class   target cells  won
+97    L1-first     picker             5    2
+97    L2-half      other              2    1
+97    L3-late      other              3    0
+97    L5-odd-rows  picker             1    0
+
+What was compared; hold the class files against their commits from planning time:
+  wave 97: ranking of synth-open (2001-01-01), closing run wave97-ship (2001-06-01, from corpus-snapshot.json), target cells without a score 0, class.json sha256 dd6c486bfc9e11b2f30965f4482b97a84ec1c50e243508f950af6cd574da9916
+
+picker lanes: 2 (at least 6 are needed). won per lane: 2 cells / 2 lanes = 1.00
+other lanes: 2 (at least 3 are needed). won per lane: 1 cell / 2 lanes = 0.50
+lanes without a target cell, left out: 1
+
+To keep the order, picker lanes must win more than 3.5 cells each on average AND more per lane than the other lanes.
+3.5 is the past figure: 45 cells from 13 lanes that predicted a gain, waves 53 to 55. It counted every net gain of a wave; here only target cells count, which makes the bar harder to pass, not easier.
+Lanes are chosen by people: weak "other" lanes would flatter the picker, and so do large groups, which offer more cells to win. Two or three waves are a small sample.
+ONE WAVE ONLY: the check needs two waves. This is a count so far, not a result.
+
+Verdict: not tested.
+NOT TESTED — 1 wave (2 needed), 2 picker lanes (6 needed) and 2 other lanes (3 needed): too few to judge (exit 2)
+(exit 2; the last line is on stderr)

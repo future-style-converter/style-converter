@@ -1,0 +1,2706 @@
+{
+ "schemaNote": {
+  "cellKey": "css/<section>/<test>.html|<platform>",
+  "predictedGain": "number of cells the lane said, before the closing device check, would go from fail to pass, all confidence tiers included. Waves 53-55: rows of expectations.json from the commit before the first device run that carried the lanes (from = fail, kind = flip). Wave 52: transcribed by hand from the plan lane table and build-v2-result.json. planPredictedGain is present when the plan itself had a different number.",
+  "attribution": "Totals and the list of flipped cells are the wave's own committed score files. The cell-to-lane match is recorded in the wave's prose for the cells it names; wave 52 cells not named there are matched by us because the lane had predicted that exact cell. See attribution per wave.",
+  "wonWithWrongPicture": "cells that pass but that the wave's own picture review labelled DEGENERATE"
+ },
+ "waves": [
+  {
+   "wave": 52,
+   "baseRun": "wave51-fix",
+   "finalRun": "wave52-ship",
+   "totalGain": 75,
+   "totalGainWhy": "net passing cells: 102 gained - 8 lost - 19 passing cells that left the denominator. Of the 102, 89 are renderer gains and 13 come from corrected references.",
+   "howChosen": "14 read-only miner agents over the wave51-fix manifests and pictures, one per backlog queue family, three of them open-ended counts of failing cells (web tail, native near-misses at 0.93 or above, vertical text); a synthesizer kept at most 12 lanes ranked by expected cells per unit of effort; two plan skeptics.",
+   "sources": [
+    "tools/titan/results/wave52-plan/plan-workflow.js",
+    "tools/titan/results/wave52-gate/score-ship.json",
+    "tools/titan/results/wave52-gate/score-ship-vs-calib.json",
+    "tools/titan/results/wave52-plan/PLAN.md:41-54",
+    "tools/titan/results/wave52-plan/PLAN.md:722-724",
+    "docs/STATUS.md:2447-2600"
+   ],
+   "gained": 102,
+   "lost": 8,
+   "lanes": [
+    {
+     "name": "L1 web-tail-colour-vt",
+     "targetTests": [
+      "css/css-color/display-p3-linear-001.html",
+      "css/css-color/display-p3-linear-002.html",
+      "css/css-color/display-p3-linear-003.html",
+      "css/css-view-transitions/fractional-box-with-shadow-new.html",
+      "css/css-view-transitions/fractional-box-with-shadow-old.html",
+      "css/css-view-transitions/fractional-box-with-overflow-children-new.html",
+      "css/css-view-transitions/fractional-box-with-overflow-children-old.html"
+     ],
+     "targetCells": [
+      "css/css-color/display-p3-linear-001.html|web",
+      "css/css-color/display-p3-linear-001.html|ios",
+      "css/css-color/display-p3-linear-001.html|android",
+      "css/css-color/display-p3-linear-002.html|web",
+      "css/css-color/display-p3-linear-002.html|ios",
+      "css/css-color/display-p3-linear-002.html|android",
+      "css/css-color/display-p3-linear-003.html|web",
+      "css/css-color/display-p3-linear-003.html|ios",
+      "css/css-color/display-p3-linear-003.html|android",
+      "css/css-view-transitions/fractional-box-with-shadow-new.html|web",
+      "css/css-view-transitions/fractional-box-with-shadow-old.html|web",
+      "css/css-view-transitions/fractional-box-with-overflow-children-new.html|web",
+      "css/css-view-transitions/fractional-box-with-overflow-children-old.html|web",
+      "css/css-view-transitions/fractional-box-with-shadow-new.html|ios",
+      "css/css-view-transitions/fractional-box-with-shadow-new.html|android",
+      "css/css-view-transitions/fractional-box-with-shadow-old.html|ios",
+      "css/css-view-transitions/fractional-box-with-shadow-old.html|android",
+      "css/css-view-transitions/fractional-box-with-overflow-children-new.html|ios",
+      "css/css-view-transitions/fractional-box-with-overflow-children-new.html|android",
+      "css/css-view-transitions/fractional-box-with-overflow-children-old.html|ios",
+      "css/css-view-transitions/fractional-box-with-overflow-children-old.html|android"
+     ],
+     "predictedGain": 21,
+     "predictedGainByConfidence": {
+      "HIGH": 13,
+      "MED-HIGH": 8
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-color/display-p3-linear-001.html|web",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-color/display-p3-linear-001.html|ios",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-color/display-p3-linear-001.html|android",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-color/display-p3-linear-002.html|web",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-color/display-p3-linear-002.html|ios",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-color/display-p3-linear-002.html|android",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-color/display-p3-linear-003.html|web",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-color/display-p3-linear-003.html|ios",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-color/display-p3-linear-003.html|android",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-view-transitions/fractional-box-with-shadow-new.html|web",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-view-transitions/fractional-box-with-shadow-old.html|web",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-view-transitions/fractional-box-with-overflow-children-new.html|web",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-view-transitions/fractional-box-with-overflow-children-old.html|web",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-view-transitions/fractional-box-with-shadow-new.html|ios",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-view-transitions/fractional-box-with-shadow-new.html|android",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-view-transitions/fractional-box-with-shadow-old.html|ios",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-view-transitions/fractional-box-with-shadow-old.html|android",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-view-transitions/fractional-box-with-overflow-children-new.html|ios",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-view-transitions/fractional-box-with-overflow-children-new.html|android",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-view-transitions/fractional-box-with-overflow-children-old.html|ios",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-view-transitions/fractional-box-with-overflow-children-old.html|android",
+       "confidence": "MED-HIGH"
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/css-color/display-p3-linear-001.html|web",
+      "css/css-color/display-p3-linear-001.html|ios",
+      "css/css-color/display-p3-linear-001.html|android",
+      "css/css-color/display-p3-linear-002.html|web",
+      "css/css-color/display-p3-linear-002.html|ios",
+      "css/css-color/display-p3-linear-002.html|android",
+      "css/css-color/display-p3-linear-003.html|web",
+      "css/css-color/display-p3-linear-003.html|ios",
+      "css/css-color/display-p3-linear-003.html|android",
+      "css/css-view-transitions/fractional-box-with-shadow-new.html|web",
+      "css/css-view-transitions/fractional-box-with-shadow-new.html|ios",
+      "css/css-view-transitions/fractional-box-with-shadow-new.html|android",
+      "css/css-view-transitions/fractional-box-with-shadow-old.html|web",
+      "css/css-view-transitions/fractional-box-with-shadow-old.html|ios",
+      "css/css-view-transitions/fractional-box-with-shadow-old.html|android",
+      "css/css-view-transitions/fractional-box-with-overflow-children-new.html|web",
+      "css/css-view-transitions/fractional-box-with-overflow-children-new.html|ios",
+      "css/css-view-transitions/fractional-box-with-overflow-children-new.html|android",
+      "css/css-view-transitions/fractional-box-with-overflow-children-old.html|web",
+      "css/css-view-transitions/fractional-box-with-overflow-children-old.html|ios",
+      "css/css-view-transitions/fractional-box-with-overflow-children-old.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 21,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-color/display-p3-linear-001.html|web",
+      "css/css-color/display-p3-linear-001.html|ios",
+      "css/css-color/display-p3-linear-001.html|android",
+      "css/css-color/display-p3-linear-002.html|web",
+      "css/css-color/display-p3-linear-002.html|ios",
+      "css/css-color/display-p3-linear-002.html|android",
+      "css/css-color/display-p3-linear-003.html|web",
+      "css/css-color/display-p3-linear-003.html|ios",
+      "css/css-color/display-p3-linear-003.html|android",
+      "css/css-view-transitions/fractional-box-with-shadow-new.html|web",
+      "css/css-view-transitions/fractional-box-with-shadow-old.html|web",
+      "css/css-view-transitions/fractional-box-with-overflow-children-new.html|web",
+      "css/css-view-transitions/fractional-box-with-overflow-children-old.html|web",
+      "css/css-view-transitions/fractional-box-with-shadow-new.html|ios",
+      "css/css-view-transitions/fractional-box-with-shadow-new.html|android",
+      "css/css-view-transitions/fractional-box-with-shadow-old.html|ios",
+      "css/css-view-transitions/fractional-box-with-shadow-old.html|android",
+      "css/css-view-transitions/fractional-box-with-overflow-children-new.html|ios",
+      "css/css-view-transitions/fractional-box-with-overflow-children-new.html|android",
+      "css/css-view-transitions/fractional-box-with-overflow-children-old.html|ios",
+      "css/css-view-transitions/fractional-box-with-overflow-children-old.html|android"
+     ],
+     "sources": [
+      "tools/titan/results/wave52-plan/PLAN.md:43",
+      "tools/titan/results/wave52-plan/PLAN.md:64"
+     ]
+    },
+    {
+     "name": "L2 composed-canvas",
+     "targetTests": [
+      "css/css-masking/clip-path/clip-path-ellipse-006.html",
+      "css/css-masking/clip-path/clip-path-ellipse-007.html",
+      "css/css-masking/clip-path/clip-path-ellipse-008.html",
+      "css/css-text-decor/text-decoration-propagation-shadow.html",
+      "css/css-flexbox/align-items-007.html",
+      "css/css-gaps/flex/flex-gap-decorations-027.html",
+      "css/CSS2/css21-errata/s-11-1-1b-006.html",
+      "css/css-position/position-absolute-semi-replaced-stretch-input.html",
+      "css/css-gaps/flex/flex-gap-decorations-034.html",
+      "css/css-contain/contain-inline-size-bfc-floats-001.html",
+      "css/css-anchor-position/anchor-position-multicol-007.html"
+     ],
+     "targetCells": [
+      "css/css-masking/clip-path/clip-path-ellipse-006.html|ios",
+      "css/css-masking/clip-path/clip-path-ellipse-006.html|android",
+      "css/css-masking/clip-path/clip-path-ellipse-007.html|ios",
+      "css/css-masking/clip-path/clip-path-ellipse-007.html|android",
+      "css/css-masking/clip-path/clip-path-ellipse-008.html|ios",
+      "css/css-masking/clip-path/clip-path-ellipse-008.html|android",
+      "css/css-text-decor/text-decoration-propagation-shadow.html|ios",
+      "css/css-text-decor/text-decoration-propagation-shadow.html|android",
+      "css/css-flexbox/align-items-007.html|ios",
+      "css/css-flexbox/align-items-007.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-027.html|web",
+      "css/CSS2/css21-errata/s-11-1-1b-006.html|ios",
+      "css/CSS2/css21-errata/s-11-1-1b-006.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-input.html|web",
+      "css/css-gaps/flex/flex-gap-decorations-034.html|web",
+      "css/css-gaps/flex/flex-gap-decorations-034.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-034.html|android",
+      "css/css-contain/contain-inline-size-bfc-floats-001.html|ios",
+      "css/css-contain/contain-inline-size-bfc-floats-001.html|android",
+      "css/css-anchor-position/anchor-position-multicol-007.html|android"
+     ],
+     "predictedGain": 20,
+     "predictedGainByConfidence": {
+      "HIGH": 11,
+      "MED": 3,
+      "flip expected with a wrong picture": 6
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-masking/clip-path/clip-path-ellipse-006.html|ios",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-masking/clip-path/clip-path-ellipse-006.html|android",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-masking/clip-path/clip-path-ellipse-007.html|ios",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-masking/clip-path/clip-path-ellipse-007.html|android",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-masking/clip-path/clip-path-ellipse-008.html|ios",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-masking/clip-path/clip-path-ellipse-008.html|android",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-text-decor/text-decoration-propagation-shadow.html|ios",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-text-decor/text-decoration-propagation-shadow.html|android",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-flexbox/align-items-007.html|ios",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-flexbox/align-items-007.html|android",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-gaps/flex/flex-gap-decorations-027.html|web",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/CSS2/css21-errata/s-11-1-1b-006.html|ios",
+       "confidence": "MED"
+      },
+      {
+       "cell": "css/CSS2/css21-errata/s-11-1-1b-006.html|android",
+       "confidence": "MED"
+      },
+      {
+       "cell": "css/css-position/position-absolute-semi-replaced-stretch-input.html|web",
+       "confidence": "MED"
+      },
+      {
+       "cell": "css/css-gaps/flex/flex-gap-decorations-034.html|web",
+       "confidence": "flip expected with a wrong picture"
+      },
+      {
+       "cell": "css/css-gaps/flex/flex-gap-decorations-034.html|ios",
+       "confidence": "flip expected with a wrong picture"
+      },
+      {
+       "cell": "css/css-gaps/flex/flex-gap-decorations-034.html|android",
+       "confidence": "flip expected with a wrong picture"
+      },
+      {
+       "cell": "css/css-contain/contain-inline-size-bfc-floats-001.html|ios",
+       "confidence": "flip expected with a wrong picture"
+      },
+      {
+       "cell": "css/css-contain/contain-inline-size-bfc-floats-001.html|android",
+       "confidence": "flip expected with a wrong picture"
+      },
+      {
+       "cell": "css/css-anchor-position/anchor-position-multicol-007.html|android",
+       "confidence": "flip expected with a wrong picture"
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/css-masking/clip-path/clip-path-ellipse-006.html|ios",
+      "css/css-masking/clip-path/clip-path-ellipse-006.html|android",
+      "css/css-masking/clip-path/clip-path-ellipse-007.html|ios",
+      "css/css-masking/clip-path/clip-path-ellipse-007.html|android",
+      "css/css-masking/clip-path/clip-path-ellipse-008.html|ios",
+      "css/css-masking/clip-path/clip-path-ellipse-008.html|android",
+      "css/css-text-decor/text-decoration-propagation-shadow.html|ios",
+      "css/css-text-decor/text-decoration-propagation-shadow.html|android",
+      "css/css-flexbox/align-items-007.html|ios",
+      "css/css-flexbox/align-items-007.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-027.html|web",
+      "css/CSS2/css21-errata/s-11-1-1b-006.html|ios",
+      "css/CSS2/css21-errata/s-11-1-1b-006.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-input.html|web",
+      "css/css-contain/contain-inline-size-bfc-floats-001.html|ios",
+      "css/css-contain/contain-inline-size-bfc-floats-001.html|android",
+      "css/css-anchor-position/anchor-position-multicol-007.html|android",
+      "css/css-tables/collapsed-border-sideways-rl-rtl-overflow.html|web",
+      "css/css-tables/collapsed-border-vertical-lr-rtl-overflow.html|web",
+      "css/css-tables/collapsed-border-vertical-rtl-overflow.html|web",
+      "css/css-images/cross-fade-target-alpha.html|android",
+      "css/filter-effects/backdrop-filter-basic-blur.html|ios"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 17,
+     "predictedAndMissed": [
+      "css/css-gaps/flex/flex-gap-decorations-034.html|web",
+      "css/css-gaps/flex/flex-gap-decorations-034.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-034.html|android"
+     ],
+     "wonButNotPredicted": [
+      "css/css-tables/collapsed-border-sideways-rl-rtl-overflow.html|web",
+      "css/css-tables/collapsed-border-vertical-lr-rtl-overflow.html|web",
+      "css/css-tables/collapsed-border-vertical-rtl-overflow.html|web",
+      "css/css-images/cross-fade-target-alpha.html|android",
+      "css/filter-effects/backdrop-filter-basic-blur.html|ios"
+     ],
+     "wonWithWrongPicture": [
+      "css/CSS2/css21-errata/s-11-1-1b-006.html|ios",
+      "css/CSS2/css21-errata/s-11-1-1b-006.html|android",
+      "css/css-contain/contain-inline-size-bfc-floats-001.html|ios",
+      "css/css-contain/contain-inline-size-bfc-floats-001.html|android",
+      "css/css-anchor-position/anchor-position-multicol-007.html|android",
+      "css/filter-effects/backdrop-filter-basic-blur.html|ios"
+     ],
+     "targetCellsFailingAtBase": [
+      "css/css-masking/clip-path/clip-path-ellipse-006.html|ios",
+      "css/css-masking/clip-path/clip-path-ellipse-006.html|android",
+      "css/css-masking/clip-path/clip-path-ellipse-007.html|ios",
+      "css/css-masking/clip-path/clip-path-ellipse-007.html|android",
+      "css/css-masking/clip-path/clip-path-ellipse-008.html|ios",
+      "css/css-masking/clip-path/clip-path-ellipse-008.html|android",
+      "css/css-text-decor/text-decoration-propagation-shadow.html|ios",
+      "css/css-text-decor/text-decoration-propagation-shadow.html|android",
+      "css/css-flexbox/align-items-007.html|ios",
+      "css/css-flexbox/align-items-007.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-027.html|web",
+      "css/CSS2/css21-errata/s-11-1-1b-006.html|ios",
+      "css/CSS2/css21-errata/s-11-1-1b-006.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-input.html|web",
+      "css/css-gaps/flex/flex-gap-decorations-034.html|web",
+      "css/css-gaps/flex/flex-gap-decorations-034.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-034.html|android",
+      "css/css-contain/contain-inline-size-bfc-floats-001.html|ios",
+      "css/css-contain/contain-inline-size-bfc-floats-001.html|android",
+      "css/css-anchor-position/anchor-position-multicol-007.html|android"
+     ],
+     "note": "flex-gap-decorations-034 on all three platforms was predicted here but was gained by the reference correction (L12). Four unpredicted gains (collapsed-border x3 web, cross-fade android) and one ring-fenced one (basic-blur ios).",
+     "sources": [
+      "tools/titan/results/wave52-plan/PLAN.md:44",
+      "tools/titan/results/wave52-plan/PLAN.md:87",
+      "docs/STATUS.md:2586-2590",
+      "docs/STATUS.md:2560-2564",
+      "docs/STATUS.md:2582-2584"
+     ]
+    },
+    {
+     "name": "L3 failure-ink",
+     "targetTests": [
+      "css/css-display/display-contents-float-001.html",
+      "css/css-multicol/abspos-containing-block-outside-spanner.html",
+      "css/css-writing-modes/flexbox_align-items-stretch-writing-modes.html"
+     ],
+     "targetCells": [
+      "css/css-display/display-contents-float-001.html|ios",
+      "css/css-display/display-contents-float-001.html|android",
+      "css/css-multicol/abspos-containing-block-outside-spanner.html|ios",
+      "css/css-writing-modes/flexbox_align-items-stretch-writing-modes.html|ios"
+     ],
+     "predictedGain": 4,
+     "predictedGainByConfidence": {
+      "HIGH": 2,
+      "MED-HIGH": 1,
+      "MED": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-display/display-contents-float-001.html|ios",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-display/display-contents-float-001.html|android",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-multicol/abspos-containing-block-outside-spanner.html|ios",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-writing-modes/flexbox_align-items-stretch-writing-modes.html|ios",
+       "confidence": "MED"
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/css-display/display-contents-float-001.html|ios",
+      "css/css-display/display-contents-float-001.html|android",
+      "css/css-multicol/abspos-containing-block-outside-spanner.html|ios",
+      "css/css-writing-modes/flexbox_align-items-stretch-writing-modes.html|ios"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 4,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-display/display-contents-float-001.html|ios",
+      "css/css-display/display-contents-float-001.html|android",
+      "css/css-multicol/abspos-containing-block-outside-spanner.html|ios",
+      "css/css-writing-modes/flexbox_align-items-stretch-writing-modes.html|ios"
+     ],
+     "sources": [
+      "tools/titan/results/wave52-plan/PLAN.md:45",
+      "tools/titan/results/wave52-plan/PLAN.md:142"
+     ]
+    },
+    {
+     "name": "L4 small-fixes",
+     "targetTests": [
+      "css/css-transforms/composited-under-rotateY-180deg-preserve-3d.html",
+      "css/css-transforms/css-transform-inherit-scale.html",
+      "css/css-sizing/abspos-auto-sizing-fit-content-percentage-001.html",
+      "css/css-sizing/abspos-auto-sizing-fit-content-percentage-002.html",
+      "css/css-sizing/abspos-auto-sizing-fit-content-percentage-003.html",
+      "css/css-sizing/abspos-auto-sizing-fit-content-percentage-004.html"
+     ],
+     "targetCells": [
+      "css/css-transforms/composited-under-rotateY-180deg-preserve-3d.html|ios",
+      "css/css-transforms/composited-under-rotateY-180deg-preserve-3d.html|android",
+      "css/css-transforms/css-transform-inherit-scale.html|android",
+      "css/css-sizing/abspos-auto-sizing-fit-content-percentage-001.html|android",
+      "css/css-sizing/abspos-auto-sizing-fit-content-percentage-002.html|android",
+      "css/css-sizing/abspos-auto-sizing-fit-content-percentage-003.html|android",
+      "css/css-sizing/abspos-auto-sizing-fit-content-percentage-004.html|android"
+     ],
+     "predictedGain": 3,
+     "predictedGainByConfidence": {
+      "HIGH": 2,
+      "MED-HIGH": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-transforms/composited-under-rotateY-180deg-preserve-3d.html|ios",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-transforms/composited-under-rotateY-180deg-preserve-3d.html|android",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-transforms/css-transform-inherit-scale.html|android",
+       "confidence": "MED-HIGH"
+      }
+     ],
+     "outcome": "shipped (one planned hook withdrawn as not needed, PLAN.md:699-700)",
+     "realizedGained": [
+      "css/css-transforms/composited-under-rotateY-180deg-preserve-3d.html|ios",
+      "css/css-transforms/composited-under-rotateY-180deg-preserve-3d.html|android",
+      "css/css-transforms/css-transform-inherit-scale.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 3,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-transforms/composited-under-rotateY-180deg-preserve-3d.html|ios",
+      "css/css-transforms/composited-under-rotateY-180deg-preserve-3d.html|android",
+      "css/css-transforms/css-transform-inherit-scale.html|android"
+     ],
+     "sources": [
+      "tools/titan/results/wave52-plan/PLAN.md:46",
+      "tools/titan/results/wave52-plan/PLAN.md:179"
+     ]
+    },
+    {
+     "name": "L5 extractor-cascade",
+     "targetTests": [
+      "css/css-cascade/import-conditional-001.html",
+      "css/css-cascade/import-conditional-002.html",
+      "css/css-color/color-mix-percents-02.html",
+      "css/css-gaps/flex/flex-gap-decorations-024.html"
+     ],
+     "targetCells": [
+      "css/css-cascade/import-conditional-001.html|web",
+      "css/css-cascade/import-conditional-001.html|ios",
+      "css/css-cascade/import-conditional-001.html|android",
+      "css/css-cascade/import-conditional-002.html|web",
+      "css/css-cascade/import-conditional-002.html|ios",
+      "css/css-cascade/import-conditional-002.html|android",
+      "css/css-color/color-mix-percents-02.html|web",
+      "css/css-color/color-mix-percents-02.html|ios",
+      "css/css-color/color-mix-percents-02.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-024.html|web",
+      "css/css-gaps/flex/flex-gap-decorations-024.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-024.html|android"
+     ],
+     "predictedGain": 9,
+     "predictedGainByConfidence": {
+      "HIGH": 7,
+      "MED": 2
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-cascade/import-conditional-001.html|web",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-cascade/import-conditional-001.html|ios",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-cascade/import-conditional-001.html|android",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-cascade/import-conditional-002.html|web",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-cascade/import-conditional-002.html|ios",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-cascade/import-conditional-002.html|android",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-color/color-mix-percents-02.html|web",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-color/color-mix-percents-02.html|ios",
+       "confidence": "MED"
+      },
+      {
+       "cell": "css/css-color/color-mix-percents-02.html|android",
+       "confidence": "MED"
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/css-cascade/import-conditional-001.html|web",
+      "css/css-cascade/import-conditional-001.html|ios",
+      "css/css-cascade/import-conditional-001.html|android",
+      "css/css-cascade/import-conditional-002.html|web",
+      "css/css-cascade/import-conditional-002.html|ios",
+      "css/css-cascade/import-conditional-002.html|android",
+      "css/css-color/color-mix-percents-02.html|web",
+      "css/css-color/color-mix-percents-02.html|ios",
+      "css/css-color/color-mix-percents-02.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 9,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-cascade/import-conditional-001.html|web",
+      "css/css-cascade/import-conditional-001.html|ios",
+      "css/css-cascade/import-conditional-001.html|android",
+      "css/css-cascade/import-conditional-002.html|web",
+      "css/css-cascade/import-conditional-002.html|ios",
+      "css/css-cascade/import-conditional-002.html|android",
+      "css/css-color/color-mix-percents-02.html|web",
+      "css/css-color/color-mix-percents-02.html|ios",
+      "css/css-color/color-mix-percents-02.html|android"
+     ],
+     "sources": [
+      "tools/titan/results/wave52-plan/PLAN.md:47",
+      "tools/titan/results/wave52-plan/PLAN.md:219"
+     ]
+    },
+    {
+     "name": "L6 counters-and-lists",
+     "targetTests": [
+      "css/css-counter-styles/armenian/css3-counter-styles-008.html",
+      "css/css-counter-styles/cssom/cssom-pad-setter-invalid.html",
+      "css/css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid.html",
+      "css/css-counter-styles/cssom/cssom-negative-setter-invalid.html",
+      "css/css-counter-styles/counter-suffix.html",
+      "css/CSS2/floats-clear/floats-clear-multicol-003.html",
+      "css/CSS2/floats-clear/floats-clear-multicol-balancing-003.html"
+     ],
+     "targetCells": [
+      "css/css-counter-styles/armenian/css3-counter-styles-008.html|web",
+      "css/css-counter-styles/cssom/cssom-pad-setter-invalid.html|web",
+      "css/css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid.html|web",
+      "css/css-counter-styles/cssom/cssom-pad-setter-invalid.html|ios",
+      "css/css-counter-styles/cssom/cssom-pad-setter-invalid.html|android",
+      "css/css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid.html|ios",
+      "css/css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid.html|android",
+      "css/css-counter-styles/cssom/cssom-negative-setter-invalid.html|ios",
+      "css/css-counter-styles/cssom/cssom-negative-setter-invalid.html|android",
+      "css/css-counter-styles/counter-suffix.html|ios",
+      "css/CSS2/floats-clear/floats-clear-multicol-003.html|android",
+      "css/CSS2/floats-clear/floats-clear-multicol-balancing-003.html|android",
+      "css/css-counter-styles/counter-suffix.html|android",
+      "css/css-counter-styles/armenian/css3-counter-styles-008.html|ios",
+      "css/css-counter-styles/armenian/css3-counter-styles-008.html|android"
+     ],
+     "predictedGain": 10,
+     "predictedGainByConfidence": {
+      "HIGH": 1,
+      "MED-HIGH": 2,
+      "MED-LOW": 6,
+      "MED": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-counter-styles/armenian/css3-counter-styles-008.html|web",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-counter-styles/cssom/cssom-pad-setter-invalid.html|web",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid.html|web",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-counter-styles/cssom/cssom-pad-setter-invalid.html|ios",
+       "confidence": "MED-LOW"
+      },
+      {
+       "cell": "css/css-counter-styles/cssom/cssom-pad-setter-invalid.html|android",
+       "confidence": "MED-LOW"
+      },
+      {
+       "cell": "css/css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid.html|ios",
+       "confidence": "MED-LOW"
+      },
+      {
+       "cell": "css/css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid.html|android",
+       "confidence": "MED-LOW"
+      },
+      {
+       "cell": "css/css-counter-styles/cssom/cssom-negative-setter-invalid.html|ios",
+       "confidence": "MED-LOW"
+      },
+      {
+       "cell": "css/css-counter-styles/cssom/cssom-negative-setter-invalid.html|android",
+       "confidence": "MED-LOW"
+      },
+      {
+       "cell": "css/css-counter-styles/counter-suffix.html|ios",
+       "confidence": "MED"
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/css-counter-styles/armenian/css3-counter-styles-008.html|web",
+      "css/css-counter-styles/cssom/cssom-pad-setter-invalid.html|web",
+      "css/css-counter-styles/cssom/cssom-pad-setter-invalid.html|ios",
+      "css/css-counter-styles/cssom/cssom-pad-setter-invalid.html|android",
+      "css/css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid.html|web",
+      "css/css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid.html|ios",
+      "css/css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid.html|android",
+      "css/css-counter-styles/cssom/cssom-negative-setter-invalid.html|ios",
+      "css/css-counter-styles/cssom/cssom-negative-setter-invalid.html|android",
+      "css/css-counter-styles/counter-suffix.html|ios",
+      "css/css-counter-styles/counter-suffix.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 10,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [
+      "css/css-counter-styles/counter-suffix.html|android"
+     ],
+     "wonWithWrongPicture": [
+      "css/css-counter-styles/counter-suffix.html|ios",
+      "css/css-counter-styles/counter-suffix.html|android"
+     ],
+     "targetCellsFailingAtBase": [
+      "css/css-counter-styles/armenian/css3-counter-styles-008.html|web",
+      "css/css-counter-styles/cssom/cssom-pad-setter-invalid.html|web",
+      "css/css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid.html|web",
+      "css/css-counter-styles/cssom/cssom-pad-setter-invalid.html|ios",
+      "css/css-counter-styles/cssom/cssom-pad-setter-invalid.html|android",
+      "css/css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid.html|ios",
+      "css/css-counter-styles/cssom/cssom-prefix-suffix-setter-invalid.html|android",
+      "css/css-counter-styles/cssom/cssom-negative-setter-invalid.html|ios",
+      "css/css-counter-styles/cssom/cssom-negative-setter-invalid.html|android",
+      "css/css-counter-styles/counter-suffix.html|ios",
+      "css/css-counter-styles/counter-suffix.html|android",
+      "css/css-counter-styles/armenian/css3-counter-styles-008.html|ios",
+      "css/css-counter-styles/armenian/css3-counter-styles-008.html|android"
+     ],
+     "note": "The plan itself gave the native cssom cells MED; the pre-gate restatement lowered them to MED-LOW. All six landed. css3-counter-styles-008 ios/android (failing) left the denominator. counter-suffix android was an unpredicted gain.",
+     "sources": [
+      "tools/titan/results/wave52-plan/PLAN.md:48",
+      "tools/titan/results/wave52-plan/PLAN.md:251",
+      "tools/titan/results/wave52-gate/_note.md:138-144"
+     ]
+    },
+    {
+     "name": "L7 static-position",
+     "targetTests": [
+      "css/css-flexbox/abspos/position-absolute-containing-block-002.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-center.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-end.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-flex-end.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-self-end.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-center.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-end.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-flex-end.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-self-end.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-center-large-border-padding.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-end-large-border-padding.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-flex-end-large-border-padding.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-self-end-large-border-padding.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-center-large-border-padding.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-end-large-border-padding.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-flex-end-large-border-padding.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-self-end-large-border-padding.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-001.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-002.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-img-last-baseline-001.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-img-last-baseline-002.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-001.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-002.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-001.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-002.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-003.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-004.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-003.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-004.html",
+      "css/css-flexbox/abspos/position-absolute-containing-block-001.html",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-justify-self-001.html"
+     ],
+     "targetCells": [
+      "css/css-flexbox/abspos/position-absolute-containing-block-002.html|ios",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-center.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-end.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-flex-end.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-self-end.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-center.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-end.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-flex-end.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-self-end.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-center-large-border-padding.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-end-large-border-padding.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-flex-end-large-border-padding.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-items-self-end-large-border-padding.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-center-large-border-padding.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-end-large-border-padding.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-flex-end-large-border-padding.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-self-end-large-border-padding.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-001.html|web",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-002.html|web",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-img-last-baseline-001.html|web",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-img-last-baseline-002.html|web",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-001.html|web",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-002.html|web",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-001.html|web",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-002.html|web",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-003.html|web",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-004.html|web",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-003.html|web",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-004.html|web",
+      "css/css-flexbox/abspos/position-absolute-containing-block-001.html|ios",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-justify-self-001.html|ios"
+     ],
+     "predictedGain": 1,
+     "predictedGainByConfidence": {
+      "MED-HIGH": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-flexbox/abspos/position-absolute-containing-block-002.html|ios",
+       "confidence": "MED-HIGH"
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/css-flexbox/abspos/position-absolute-containing-block-002.html|ios"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 1,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-flexbox/abspos/position-absolute-containing-block-002.html|ios"
+     ],
+     "note": "The plan gives the 16 android and 12 web cells as name patterns; the individual names are our expansion against the scored corpus and the counts match (16 and 12). All 30 besides containing-block-002 were already passing.",
+     "sources": [
+      "tools/titan/results/wave52-plan/PLAN.md:49",
+      "tools/titan/results/wave52-plan/PLAN.md:297"
+     ]
+    },
+    {
+     "name": "L8 vertical-wedges",
+     "targetTests": [
+      "css/css-writing-modes/forms/input-range-zero-inline-size.html",
+      "css/css-writing-modes/ch-units-vrl-003.html",
+      "css/css-writing-modes/ch-units-vrl-004.html",
+      "css/css-writing-modes/ch-units-vrl-005.html",
+      "css/css-writing-modes/ch-units-vrl-006.html",
+      "css/css-writing-modes/ch-units-vrl-007.html",
+      "css/css-writing-modes/ch-units-vrl-008.html"
+     ],
+     "targetCells": [
+      "css/css-writing-modes/forms/input-range-zero-inline-size.html|ios",
+      "css/css-writing-modes/forms/input-range-zero-inline-size.html|android",
+      "css/css-writing-modes/ch-units-vrl-003.html|ios",
+      "css/css-writing-modes/ch-units-vrl-004.html|ios",
+      "css/css-writing-modes/ch-units-vrl-003.html|android",
+      "css/css-writing-modes/ch-units-vrl-004.html|android",
+      "css/css-writing-modes/ch-units-vrl-005.html|ios",
+      "css/css-writing-modes/ch-units-vrl-006.html|ios",
+      "css/css-writing-modes/ch-units-vrl-005.html|android",
+      "css/css-writing-modes/ch-units-vrl-006.html|android",
+      "css/css-writing-modes/ch-units-vrl-007.html|ios",
+      "css/css-writing-modes/ch-units-vrl-007.html|android",
+      "css/css-writing-modes/ch-units-vrl-008.html|ios",
+      "css/css-writing-modes/ch-units-vrl-008.html|android"
+     ],
+     "predictedGain": 10,
+     "predictedGainByConfidence": {
+      "HIGH": 1,
+      "MED-HIGH": 3,
+      "MED": 2,
+      "MED-LOW": 2,
+      "LOW": 2
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-writing-modes/forms/input-range-zero-inline-size.html|ios",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-writing-modes/forms/input-range-zero-inline-size.html|android",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-writing-modes/ch-units-vrl-003.html|ios",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-writing-modes/ch-units-vrl-004.html|ios",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-writing-modes/ch-units-vrl-003.html|android",
+       "confidence": "MED"
+      },
+      {
+       "cell": "css/css-writing-modes/ch-units-vrl-004.html|android",
+       "confidence": "MED"
+      },
+      {
+       "cell": "css/css-writing-modes/ch-units-vrl-005.html|ios",
+       "confidence": "MED-LOW"
+      },
+      {
+       "cell": "css/css-writing-modes/ch-units-vrl-006.html|ios",
+       "confidence": "MED-LOW"
+      },
+      {
+       "cell": "css/css-writing-modes/ch-units-vrl-005.html|android",
+       "confidence": "LOW"
+      },
+      {
+       "cell": "css/css-writing-modes/ch-units-vrl-006.html|android",
+       "confidence": "LOW"
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/css-writing-modes/forms/input-range-zero-inline-size.html|ios",
+      "css/css-writing-modes/forms/input-range-zero-inline-size.html|android",
+      "css/css-writing-modes/ch-units-vrl-003.html|ios",
+      "css/css-writing-modes/ch-units-vrl-003.html|android",
+      "css/css-writing-modes/ch-units-vrl-004.html|ios",
+      "css/css-writing-modes/ch-units-vrl-004.html|android",
+      "css/css-text/hyphens/hyphens-auto-last-word-001.html|ios",
+      "css/css-text/hyphens/hyphens-out-of-flow-001.html|android",
+      "css/css-text/hyphens/hyphens-out-of-flow-002.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 6,
+     "predictedAndMissed": [
+      "css/css-writing-modes/ch-units-vrl-005.html|ios",
+      "css/css-writing-modes/ch-units-vrl-006.html|ios",
+      "css/css-writing-modes/ch-units-vrl-005.html|android",
+      "css/css-writing-modes/ch-units-vrl-006.html|android"
+     ],
+     "wonButNotPredicted": [
+      "css/css-text/hyphens/hyphens-auto-last-word-001.html|ios",
+      "css/css-text/hyphens/hyphens-out-of-flow-001.html|android",
+      "css/css-text/hyphens/hyphens-out-of-flow-002.html|android"
+     ],
+     "wonWithWrongPicture": [
+      "css/css-text/hyphens/hyphens-out-of-flow-001.html|android",
+      "css/css-text/hyphens/hyphens-out-of-flow-002.html|android"
+     ],
+     "targetCellsFailingAtBase": [
+      "css/css-writing-modes/forms/input-range-zero-inline-size.html|ios",
+      "css/css-writing-modes/forms/input-range-zero-inline-size.html|android",
+      "css/css-writing-modes/ch-units-vrl-003.html|ios",
+      "css/css-writing-modes/ch-units-vrl-004.html|ios",
+      "css/css-writing-modes/ch-units-vrl-003.html|android",
+      "css/css-writing-modes/ch-units-vrl-004.html|android",
+      "css/css-writing-modes/ch-units-vrl-005.html|ios",
+      "css/css-writing-modes/ch-units-vrl-006.html|ios",
+      "css/css-writing-modes/ch-units-vrl-005.html|android",
+      "css/css-writing-modes/ch-units-vrl-006.html|android",
+      "css/css-writing-modes/ch-units-vrl-007.html|ios",
+      "css/css-writing-modes/ch-units-vrl-007.html|android",
+      "css/css-writing-modes/ch-units-vrl-008.html|ios",
+      "css/css-writing-modes/ch-units-vrl-008.html|android"
+     ],
+     "note": "The plan listed 14 predicted cells (005-008 at MED); the pre-gate restatement dropped 007/008 and lowered 005/006. 005/006 missed on both natives. The three hyphens gains were unpredicted; a remove-the-unit device run attributes them to this lane (the closing advance-width fix was present in both arms; the two android cells had already passed in the first closing attempt, before that fix).",
+     "sources": [
+      "tools/titan/results/wave52-plan/PLAN.md:50",
+      "tools/titan/results/wave52-plan/PLAN.md:340",
+      "tools/titan/results/wave52-gate/_note.md:145-151",
+      "docs/STATUS.md:2573-2574"
+     ]
+    },
+    {
+     "name": "L9 inline-run-wall",
+     "targetTests": [
+      "css/css-overflow/line-clamp/block-ellipsis-025.html",
+      "css/css-text/hyphens/hyphens-manual-inline-012.html",
+      "css/css-overflow/line-clamp/block-ellipsis-032.tentative.html",
+      "css/css-text/hanging-punctuation/hanging-punctuation-inline-001.html"
+     ],
+     "targetCells": [
+      "css/css-overflow/line-clamp/block-ellipsis-025.html|ios",
+      "css/css-text/hyphens/hyphens-manual-inline-012.html|android",
+      "css/css-overflow/line-clamp/block-ellipsis-032.tentative.html|android",
+      "css/css-text/hanging-punctuation/hanging-punctuation-inline-001.html|android"
+     ],
+     "predictedGain": 3,
+     "predictedGainByConfidence": {
+      "MED-HIGH": 1,
+      "MED": 1,
+      "MED-LOW": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-overflow/line-clamp/block-ellipsis-025.html|ios",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-text/hyphens/hyphens-manual-inline-012.html|android",
+       "confidence": "MED"
+      },
+      {
+       "cell": "css/css-overflow/line-clamp/block-ellipsis-032.tentative.html|android",
+       "confidence": "MED-LOW"
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/css-overflow/line-clamp/block-ellipsis-025.html|ios",
+      "css/css-text/hyphens/hyphens-manual-inline-012.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 2,
+     "predictedAndMissed": [
+      "css/css-overflow/line-clamp/block-ellipsis-032.tentative.html|android"
+     ],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-overflow/line-clamp/block-ellipsis-025.html|ios",
+      "css/css-text/hyphens/hyphens-manual-inline-012.html|android",
+      "css/css-overflow/line-clamp/block-ellipsis-032.tentative.html|android",
+      "css/css-text/hanging-punctuation/hanging-punctuation-inline-001.html|android"
+     ],
+     "planPredictedGain": 4,
+     "note": "The plan also gave hanging-punctuation-inline-001 android a flip (the lane row lists +1 MED-HIGH, +1 MED-LOW, +2 MED over four cells); the pre-gate restatement withdrew it and it fell 0.9495 -> 0.9452. block-ellipsis-032 rose to 0.9457 and stayed failing, a repeat of a wave-50 miss.",
+     "sources": [
+      "tools/titan/results/wave52-plan/PLAN.md:51",
+      "tools/titan/results/wave52-plan/PLAN.md:386",
+      "docs/STATUS.md:2571-2577"
+     ]
+    },
+    {
+     "name": "L10 flex-nowrap-gaps",
+     "targetTests": [
+      "css/css-backgrounds/background-clip-content-box-002.html",
+      "css/css-gaps/flex/flex-gap-decorations-027.html",
+      "css/css-gaps/flex/flex-gap-decorations-008.html",
+      "css/css-gaps/flex/flex-gap-decorations-045.html",
+      "css/css-gaps/flex/flex-gap-decorations-046.html"
+     ],
+     "targetCells": [
+      "css/css-backgrounds/background-clip-content-box-002.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-027.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-027.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-008.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-045.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-046.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-045.html|ios"
+     ],
+     "predictedGain": 3,
+     "predictedGainByConfidence": {
+      "HIGH": 1,
+      "MED-HIGH": 1,
+      "MED": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-backgrounds/background-clip-content-box-002.html|ios",
+       "confidence": "HIGH"
+      },
+      {
+       "cell": "css/css-gaps/flex/flex-gap-decorations-027.html|ios",
+       "confidence": "MED-HIGH"
+      },
+      {
+       "cell": "css/css-gaps/flex/flex-gap-decorations-027.html|android",
+       "confidence": "MED"
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/css-backgrounds/background-clip-content-box-002.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-027.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-027.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 3,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-backgrounds/background-clip-content-box-002.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-027.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-027.html|android"
+     ],
+     "note": "flex-gap-decorations-027 natives needed L2 as well; counted here, where the plan listed them.",
+     "sources": [
+      "tools/titan/results/wave52-plan/PLAN.md:52",
+      "tools/titan/results/wave52-plan/PLAN.md:420",
+      "docs/BACKLOG.md:3442-3447"
+     ]
+    },
+    {
+     "name": "L11 all-reset-postload-colour",
+     "targetTests": [
+      "css/selectors/has-visited.html",
+      "css/css-cascade/all-prop-initial-color.html",
+      "css/css-cascade/all-prop-inherit-color.html",
+      "css/css-cascade/all-prop-revert-color.html",
+      "css/css-cascade/all-prop-unset-color.html",
+      "css/selectors/invalidation/nth-child-of-class.html"
+     ],
+     "targetCells": [
+      "css/selectors/has-visited.html|ios",
+      "css/css-cascade/all-prop-initial-color.html|web",
+      "css/css-cascade/all-prop-initial-color.html|ios",
+      "css/css-cascade/all-prop-initial-color.html|android",
+      "css/css-cascade/all-prop-inherit-color.html|web",
+      "css/css-cascade/all-prop-inherit-color.html|ios",
+      "css/css-cascade/all-prop-inherit-color.html|android",
+      "css/css-cascade/all-prop-revert-color.html|web",
+      "css/css-cascade/all-prop-revert-color.html|ios",
+      "css/css-cascade/all-prop-revert-color.html|android",
+      "css/css-cascade/all-prop-unset-color.html|web",
+      "css/css-cascade/all-prop-unset-color.html|ios",
+      "css/css-cascade/all-prop-unset-color.html|android",
+      "css/selectors/invalidation/nth-child-of-class.html|web",
+      "css/selectors/invalidation/nth-child-of-class.html|ios",
+      "css/selectors/invalidation/nth-child-of-class.html|android"
+     ],
+     "predictedGain": 1,
+     "predictedGainByConfidence": {
+      "MED": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/selectors/has-visited.html|ios",
+       "confidence": "MED"
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/selectors/has-visited.html|ios"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 1,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/selectors/has-visited.html|ios"
+     ],
+     "planPredictedGain": 0,
+     "note": "The plan predicted 0 flips (correctness work); has-visited ios was added in the lane restatement before the gate.",
+     "sources": [
+      "tools/titan/results/wave52-plan/PLAN.md:53",
+      "tools/titan/results/wave52-plan/PLAN.md:450"
+     ]
+    },
+    {
+     "name": "L12 instrument-and-calibration",
+     "kind": "instrument/harness",
+     "targetTests": [
+      "css/css-cascade/initial-background-color.html",
+      "css/css-gaps/flex/flex-gap-decorations-033.html",
+      "css/css-masking/clip-path/clip-path-paddingBox-1d.html",
+      "css/css-masking/clip-path/clip-path-paddingBox-1e.html",
+      "css/css-masking/clip-path/clip-path-contentBox-1d.html",
+      "css/css-masking/clip-path/clip-path-contentBox-1e.html"
+     ],
+     "targetCells": [
+      "css/css-cascade/initial-background-color.html|web",
+      "css/css-cascade/initial-background-color.html|ios",
+      "css/css-cascade/initial-background-color.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-033.html|web",
+      "css/css-gaps/flex/flex-gap-decorations-033.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-033.html|android",
+      "css/css-masking/clip-path/clip-path-paddingBox-1d.html|web",
+      "css/css-masking/clip-path/clip-path-paddingBox-1d.html|ios",
+      "css/css-masking/clip-path/clip-path-paddingBox-1d.html|android",
+      "css/css-masking/clip-path/clip-path-paddingBox-1e.html|web",
+      "css/css-masking/clip-path/clip-path-paddingBox-1e.html|ios",
+      "css/css-masking/clip-path/clip-path-paddingBox-1e.html|android",
+      "css/css-masking/clip-path/clip-path-contentBox-1d.html|web",
+      "css/css-masking/clip-path/clip-path-contentBox-1d.html|ios",
+      "css/css-masking/clip-path/clip-path-contentBox-1d.html|android",
+      "css/css-masking/clip-path/clip-path-contentBox-1e.html|web",
+      "css/css-masking/clip-path/clip-path-contentBox-1e.html|ios",
+      "css/css-masking/clip-path/clip-path-contentBox-1e.html|android"
+     ],
+     "predictedGain": 4,
+     "predictedGainByConfidence": {
+      "MED": 4
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-cascade/initial-background-color.html|web",
+       "confidence": "MED"
+      },
+      {
+       "cell": "css/css-cascade/initial-background-color.html|ios",
+       "confidence": "MED"
+      },
+      {
+       "cell": "css/css-cascade/initial-background-color.html|android",
+       "confidence": "MED"
+      },
+      {
+       "cell": "css/css-gaps/flex/flex-gap-decorations-033.html|web",
+       "confidence": "MED"
+      }
+     ],
+     "outcome": "shipped (scorer and reference changes only)",
+     "realizedGained": [
+      "css/css-cascade/initial-background-color.html|android",
+      "css/css-cascade/initial-background-color.html|ios",
+      "css/css-cascade/initial-background-color.html|web",
+      "css/css-gaps/flex/flex-gap-decorations-033.html|web",
+      "css/css-gaps/flex/flex-gap-decorations-034.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-034.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-034.html|web",
+      "css/css-gaps/flex/flex-gap-decorations-035.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-035.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-035.html|web",
+      "css/filter-effects/backdrop-filter-root-element.html|android",
+      "css/filter-effects/backdrop-filter-root-element.html|ios",
+      "css/filter-effects/backdrop-filter-root-element.html|web"
+     ],
+     "realizedLost": [
+      "css/css-display/display-contents-root-background.html|android",
+      "css/css-display/display-contents-root-background.html|ios",
+      "css/css-display/display-contents-root-background.html|web",
+      "css/css-gaps/flex/flex-gap-decorations-033.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-033.html|ios",
+      "css/css-view-transitions/column-span-during-transition-doesnt-skip.html|android",
+      "css/css-view-transitions/column-span-during-transition-doesnt-skip.html|ios",
+      "css/css-view-transitions/column-span-during-transition-doesnt-skip.html|web"
+     ],
+     "predictedAndWon": 4,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [
+      "css/css-gaps/flex/flex-gap-decorations-034.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-034.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-034.html|web",
+      "css/css-gaps/flex/flex-gap-decorations-035.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-035.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-035.html|web",
+      "css/filter-effects/backdrop-filter-root-element.html|android",
+      "css/filter-effects/backdrop-filter-root-element.html|ios",
+      "css/filter-effects/backdrop-filter-root-element.html|web"
+     ],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-cascade/initial-background-color.html|web",
+      "css/css-cascade/initial-background-color.html|ios",
+      "css/css-cascade/initial-background-color.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-033.html|web"
+     ],
+     "note": "No renderer change: re-scoring byte-identical captures against corrected references gives these 13 gains and 8 losses. Two losses (033 natives) were pre-registered in the plan; the other six were declared before the closing gate, not at plan time. A further 19 passing cells left the denominator as absence-only (tests whose reference shows nothing).",
+     "sources": [
+      "tools/titan/results/wave52-plan/PLAN.md:54",
+      "tools/titan/results/wave52-plan/PLAN.md:483",
+      "tools/titan/results/wave52-plan/PLAN.md:708-715"
+     ]
+    },
+    {
+     "name": "(not a lane) closing-gate fix aaf676c5, Android character-advance width",
+     "kind": "not a lane",
+     "targetTests": [],
+     "targetCells": [],
+     "predictedGain": 0,
+     "predictedGainByConfidence": {},
+     "predictedFlips": [],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/css-text/hyphens/hyphens-auto-010.html|android",
+      "css/css-text/hyphens/hyphens-punctuation-001.html|android",
+      "css/css-text/hyphens/hyphens-span-001.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 0,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [
+      "css/css-text/hyphens/hyphens-auto-010.html|android",
+      "css/css-text/hyphens/hyphens-punctuation-001.html|android",
+      "css/css-text/hyphens/hyphens-span-001.html|android"
+     ],
+     "wonWithWrongPicture": [
+      "css/css-text/hyphens/hyphens-span-001.html|android"
+     ],
+     "targetCellsFailingAtBase": [],
+     "note": "Written to repair five cells lost at the first closing attempt; flipped these three as a side effect. hyphens-punctuation-001 and hyphens-span-001 android also need lane L8.",
+     "sources": [
+      "docs/BACKLOG.md:2266-2276",
+      "tools/titan/results/wave52-gate/_note.md:145-149"
+     ]
+    }
+   ],
+   "attribution": "mixed: recorded for L2 unpredicted gains, L6 counter-suffix, L8 hyphens, L10, L12 and the closing fix; own matching (exact predicted cell) for the rest"
+  },
+  {
+   "wave": 53,
+   "baseRun": "wave53-open",
+   "finalRun": "wave53-final",
+   "totalGain": 13,
+   "howChosen": "Seven family briefs drawn from the backlog: cells wave 52 had touched, passed with a wrong picture, or lost to the reference correction, plus named queue items and known-broken entries.",
+   "sources": [
+    "tools/titan/results/wave53-gate/final/score-final.json",
+    "tools/titan/results/wave53-plan/PLAN.md:3-9",
+    "tools/titan/results/wave53-plan/PLAN.md:126-137",
+    "docs/STATUS.md:2634-2688"
+   ],
+   "gained": 13,
+   "lost": 0,
+   "lanes": [
+    {
+     "name": "L1 lists-bakes",
+     "targetTests": [
+      "css/css-lists/counter-reset-reversed-nested.html",
+      "css/css-counter-styles/counter-suffix.html",
+      "css/css-text/bidi/bidi-lines-002.html",
+      "css/css-text/bidi/bidi-lines-001.html"
+     ],
+     "targetCells": [
+      "css/css-lists/counter-reset-reversed-nested.html|web",
+      "css/css-lists/counter-reset-reversed-nested.html|ios",
+      "css/css-lists/counter-reset-reversed-nested.html|android",
+      "css/css-counter-styles/counter-suffix.html|web",
+      "css/css-counter-styles/counter-suffix.html|ios",
+      "css/css-counter-styles/counter-suffix.html|android",
+      "css/css-text/bidi/bidi-lines-002.html|android",
+      "css/css-text/bidi/bidi-lines-001.html|android"
+     ],
+     "predictedGain": 1,
+     "predictedGainByConfidence": {
+      "MED-LOW": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-text/bidi/bidi-lines-001.html|android",
+       "confidence": "MED-LOW",
+       "from": 0.8934
+      }
+     ],
+     "outcome": "shipped in part: nested-list unit kept; right-to-left marker unit REVERTED at the probe run (markers drawn on the wrong rows although the score rose)",
+     "realizedGained": [],
+     "realizedLost": [],
+     "predictedAndWon": 0,
+     "predictedAndMissed": [
+      "css/css-text/bidi/bidi-lines-001.html|android"
+     ],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-text/bidi/bidi-lines-001.html|android"
+     ],
+     "sources": [
+      "tools/titan/results/wave53-plan/PLAN.md:128",
+      "tools/titan/results/wave53-plan/PLAN.md:154",
+      "docs/STATUS.md:2667-2673"
+     ]
+    },
+    {
+     "name": "L2 soft-hyphen",
+     "targetTests": [
+      "css/css-text/hyphens/hyphens-span-001.html",
+      "css/css-text/hyphens/hyphens-out-of-flow-001.html",
+      "css/css-text/hyphens/hyphens-out-of-flow-002.html",
+      "css/css-text/hyphens/hyphenate-character-001.html",
+      "css/css-text/hyphens/hyphenate-character-003.html",
+      "css/css-text/hyphens/hyphenate-character-004.html"
+     ],
+     "targetCells": [
+      "css/css-text/hyphens/hyphens-span-001.html|android",
+      "css/css-text/hyphens/hyphens-out-of-flow-001.html|android",
+      "css/css-text/hyphens/hyphens-out-of-flow-002.html|android",
+      "css/css-text/hyphens/hyphens-span-001.html|ios",
+      "css/css-text/hyphens/hyphens-out-of-flow-001.html|ios",
+      "css/css-text/hyphens/hyphenate-character-001.html|android",
+      "css/css-text/hyphens/hyphenate-character-003.html|android",
+      "css/css-text/hyphens/hyphenate-character-004.html|android",
+      "css/css-text/hyphens/hyphenate-character-001.html|ios",
+      "css/css-text/hyphens/hyphenate-character-003.html|ios",
+      "css/css-text/hyphens/hyphenate-character-004.html|ios"
+     ],
+     "predictedGain": 2,
+     "predictedGainByConfidence": {
+      "MED-HIGH": 1,
+      "MED": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-text/hyphens/hyphens-span-001.html|ios",
+       "confidence": "MED-HIGH",
+       "from": 0.8652
+      },
+      {
+       "cell": "css/css-text/hyphens/hyphens-out-of-flow-001.html|ios",
+       "confidence": "MED",
+       "from": 0.8935
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/css-text/hyphens/hyphens-span-001.html|ios",
+      "css/css-text/hyphens/hyphens-out-of-flow-001.html|ios"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 2,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-text/hyphens/hyphens-span-001.html|ios",
+      "css/css-text/hyphens/hyphens-out-of-flow-001.html|ios",
+      "css/css-text/hyphens/hyphenate-character-001.html|android",
+      "css/css-text/hyphens/hyphenate-character-003.html|android",
+      "css/css-text/hyphens/hyphenate-character-004.html|android",
+      "css/css-text/hyphens/hyphenate-character-001.html|ios",
+      "css/css-text/hyphens/hyphenate-character-003.html|ios",
+      "css/css-text/hyphens/hyphenate-character-004.html|ios"
+     ],
+     "sources": [
+      "tools/titan/results/wave53-plan/PLAN.md:129",
+      "tools/titan/results/wave53-plan/PLAN.md:364",
+      "docs/STATUS.md:2651-2655"
+     ]
+    },
+    {
+     "name": "L3 canvas-root",
+     "targetTests": [
+      "css/css-display/display-contents-root-background.html",
+      "css/css-backgrounds/background-attachment-margin-root-001.html",
+      "css/css-backgrounds/background-attachment-margin-root-002.html",
+      "css/CSS2/css21-errata/s-11-1-1b-006.html"
+     ],
+     "targetCells": [
+      "css/css-display/display-contents-root-background.html|web",
+      "css/css-display/display-contents-root-background.html|ios",
+      "css/css-display/display-contents-root-background.html|android",
+      "css/css-backgrounds/background-attachment-margin-root-001.html|web",
+      "css/css-backgrounds/background-attachment-margin-root-001.html|ios",
+      "css/css-backgrounds/background-attachment-margin-root-001.html|android",
+      "css/css-backgrounds/background-attachment-margin-root-002.html|web",
+      "css/css-backgrounds/background-attachment-margin-root-002.html|ios",
+      "css/css-backgrounds/background-attachment-margin-root-002.html|android",
+      "css/CSS2/css21-errata/s-11-1-1b-006.html|web",
+      "css/CSS2/css21-errata/s-11-1-1b-006.html|ios",
+      "css/CSS2/css21-errata/s-11-1-1b-006.html|android"
+     ],
+     "predictedGain": 9,
+     "predictedGainByConfidence": {
+      "HIGH": 3,
+      "MED": 4,
+      "MED-LOW": 2
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-display/display-contents-root-background.html|web",
+       "confidence": "HIGH",
+       "from": 0.534
+      },
+      {
+       "cell": "css/css-display/display-contents-root-background.html|ios",
+       "confidence": "HIGH",
+       "from": 0.5346
+      },
+      {
+       "cell": "css/css-display/display-contents-root-background.html|android",
+       "confidence": "HIGH",
+       "from": 0.5355
+      },
+      {
+       "cell": "css/css-backgrounds/background-attachment-margin-root-001.html|web",
+       "confidence": "MED",
+       "from": 0.4511
+      },
+      {
+       "cell": "css/css-backgrounds/background-attachment-margin-root-001.html|ios",
+       "confidence": "MED",
+       "from": 0.4509
+      },
+      {
+       "cell": "css/css-backgrounds/background-attachment-margin-root-001.html|android",
+       "confidence": "MED",
+       "from": 0.451
+      },
+      {
+       "cell": "css/css-backgrounds/background-attachment-margin-root-002.html|web",
+       "confidence": "MED",
+       "from": 0.339
+      },
+      {
+       "cell": "css/css-backgrounds/background-attachment-margin-root-002.html|ios",
+       "confidence": "MED-LOW",
+       "from": 0.3391
+      },
+      {
+       "cell": "css/css-backgrounds/background-attachment-margin-root-002.html|android",
+       "confidence": "MED-LOW",
+       "from": 0.3389
+      }
+     ],
+     "outcome": "shipped in part: canvas background unit kept; Android table-body unit REVERTED at the probe run (drew an extra empty cell)",
+     "realizedGained": [
+      "css/css-display/display-contents-root-background.html|web",
+      "css/css-display/display-contents-root-background.html|ios",
+      "css/css-display/display-contents-root-background.html|android",
+      "css/css-backgrounds/background-attachment-margin-root-001.html|web",
+      "css/css-backgrounds/background-attachment-margin-root-001.html|ios",
+      "css/css-backgrounds/background-attachment-margin-root-001.html|android",
+      "css/css-backgrounds/background-attachment-margin-root-002.html|web",
+      "css/css-backgrounds/background-attachment-margin-root-002.html|ios",
+      "css/css-backgrounds/background-attachment-margin-root-002.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 9,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-display/display-contents-root-background.html|web",
+      "css/css-display/display-contents-root-background.html|ios",
+      "css/css-display/display-contents-root-background.html|android",
+      "css/css-backgrounds/background-attachment-margin-root-001.html|web",
+      "css/css-backgrounds/background-attachment-margin-root-001.html|ios",
+      "css/css-backgrounds/background-attachment-margin-root-001.html|android",
+      "css/css-backgrounds/background-attachment-margin-root-002.html|web",
+      "css/css-backgrounds/background-attachment-margin-root-002.html|ios",
+      "css/css-backgrounds/background-attachment-margin-root-002.html|android"
+     ],
+     "sources": [
+      "tools/titan/results/wave53-plan/PLAN.md:130",
+      "tools/titan/results/wave53-plan/PLAN.md:502",
+      "docs/STATUS.md:2655-2669"
+     ]
+    },
+    {
+     "name": "L4 float-avoid",
+     "targetTests": [
+      "css/css-contain/contain-inline-size-bfc-floats-001.html",
+      "css/css-contain/contain-inline-size-bfc-floats-002.html",
+      "css/css-display/display-flow-root-002.html"
+     ],
+     "targetCells": [
+      "css/css-contain/contain-inline-size-bfc-floats-001.html|ios",
+      "css/css-contain/contain-inline-size-bfc-floats-001.html|android",
+      "css/css-contain/contain-inline-size-bfc-floats-002.html|ios",
+      "css/css-contain/contain-inline-size-bfc-floats-002.html|android",
+      "css/css-display/display-flow-root-002.html|ios",
+      "css/css-display/display-flow-root-002.html|android"
+     ],
+     "predictedGain": 2,
+     "predictedGainByConfidence": {
+      "HIGH": 2
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-contain/contain-inline-size-bfc-floats-002.html|ios",
+       "confidence": "HIGH",
+       "from": 0.9322
+      },
+      {
+       "cell": "css/css-contain/contain-inline-size-bfc-floats-002.html|android",
+       "confidence": "HIGH",
+       "from": 0.9311
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/css-contain/contain-inline-size-bfc-floats-002.html|ios",
+      "css/css-contain/contain-inline-size-bfc-floats-002.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 2,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-contain/contain-inline-size-bfc-floats-002.html|ios",
+      "css/css-contain/contain-inline-size-bfc-floats-002.html|android"
+     ],
+     "sources": [
+      "tools/titan/results/wave53-plan/PLAN.md:131",
+      "tools/titan/results/wave53-plan/PLAN.md:675",
+      "docs/STATUS.md:2661-2664"
+     ]
+    },
+    {
+     "name": "L5 harness-hygiene",
+     "kind": "instrument/harness",
+     "targetTests": [],
+     "targetCells": [],
+     "predictedGain": 0,
+     "predictedGainByConfidence": {},
+     "predictedFlips": [],
+     "outcome": "shipped (harness only, no cells targeted)",
+     "realizedGained": [],
+     "realizedLost": [],
+     "predictedAndWon": 0,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [],
+     "sources": [
+      "tools/titan/results/wave53-plan/PLAN.md:132",
+      "tools/titan/results/wave53-plan/PLAN.md:791"
+     ]
+    }
+   ],
+   "attribution": "recorded (docs/STATUS.md:2647-2664 names the lane for each gain)"
+  },
+  {
+   "wave": 54,
+   "baseRun": "wave54-open",
+   "finalRun": "wave54-final",
+   "totalGain": 30,
+   "howChosen": "Ten briefs: the units wave 53 reverted, the backlog obligations it left, and two scouts (layout; text and web) that ranked new failing families over the wave53-final run using simulations and replays on saved pictures.",
+   "sources": [
+    "tools/titan/results/wave54-gate/score-final.json",
+    "tools/titan/results/wave54-plan/queue-scout-layout.md",
+    "tools/titan/results/wave54-plan/PLAN.md:174-193",
+    "docs/STATUS.md:2691-2800"
+   ],
+   "gained": 30,
+   "lost": 0,
+   "lanes": [
+    {
+     "name": "L1 rtl-marker-bake",
+     "targetTests": [
+      "css/css-text/bidi/bidi-lines-001.html",
+      "css/css-text/bidi/bidi-lines-002.html",
+      "css/css-counter-styles/counter-suffix.html"
+     ],
+     "targetCells": [
+      "css/css-text/bidi/bidi-lines-001.html|android",
+      "css/css-text/bidi/bidi-lines-002.html|android",
+      "css/css-counter-styles/counter-suffix.html|android",
+      "css/css-counter-styles/counter-suffix.html|web",
+      "css/css-counter-styles/counter-suffix.html|ios"
+     ],
+     "predictedGain": 1,
+     "predictedGainByConfidence": {
+      "HIGH": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-text/bidi/bidi-lines-001.html|android",
+       "confidence": "HIGH",
+       "from": 0.8934
+      }
+     ],
+     "outcome": "shipped (redo of the unit reverted in wave 53)",
+     "realizedGained": [
+      "css/css-text/bidi/bidi-lines-001.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 1,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-text/bidi/bidi-lines-001.html|android"
+     ],
+     "sources": [
+      "tools/titan/results/wave54-plan/PLAN.md:187",
+      "tools/titan/results/wave54-plan/PLAN.md:228",
+      "docs/STATUS.md:2708-2715"
+     ]
+    },
+    {
+     "name": "L2 table-body-cell",
+     "targetTests": [
+      "css/CSS2/css21-errata/s-11-1-1b-006.html"
+     ],
+     "targetCells": [
+      "css/CSS2/css21-errata/s-11-1-1b-006.html|android"
+     ],
+     "predictedGain": 0,
+     "predictedGainByConfidence": {},
+     "predictedFlips": [],
+     "outcome": "shipped (redo of the unit reverted in wave 53; passing-but-wrong picture became right)",
+     "realizedGained": [],
+     "realizedLost": [],
+     "predictedAndWon": 0,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [],
+     "sources": [
+      "tools/titan/results/wave54-plan/PLAN.md:188",
+      "tools/titan/results/wave54-plan/PLAN.md:379",
+      "docs/STATUS.md:2715-2720"
+     ]
+    },
+    {
+     "name": "L3 hyphenate-character",
+     "targetTests": [
+      "css/css-text/hyphens/hyphenate-character-001.html",
+      "css/css-text/hyphens/hyphenate-character-003.html",
+      "css/css-text/hyphens/hyphenate-character-004.html",
+      "css/css-text/hyphens/hyphenate-character-002.html",
+      "css/css-text/hyphens/hyphenate-limit-chars-001.html",
+      "css/css-overflow/line-clamp/block-ellipsis-002.html",
+      "css/css-overflow/line-clamp/block-ellipsis-004.html",
+      "css/css-overflow/line-clamp/block-ellipsis-005.html",
+      "css/css-overflow/line-clamp/block-ellipsis-006.html",
+      "css/filter-effects/backdrop-filter-clip-rect.html",
+      "css/filter-effects/backdrop-filter-edge-clipping.html",
+      "css/filter-effects/backdrop-filter-paint-order.html",
+      "css/filter-effects/backdrop-filter-plus-filter.html",
+      "css/css-masking/clip-path/clip-path-filter-order.html",
+      "css/css-multicol/balance-grid-container.html",
+      "css/css-multicol/column-height-009.html"
+     ],
+     "targetCells": [
+      "css/css-text/hyphens/hyphenate-character-001.html|ios",
+      "css/css-text/hyphens/hyphenate-character-003.html|ios",
+      "css/css-text/hyphens/hyphenate-character-004.html|ios",
+      "css/css-text/hyphens/hyphenate-character-001.html|web",
+      "css/css-text/hyphens/hyphenate-character-003.html|web",
+      "css/css-text/hyphens/hyphenate-character-004.html|web",
+      "css/css-text/hyphens/hyphenate-character-001.html|android",
+      "css/css-text/hyphens/hyphenate-character-003.html|android",
+      "css/css-text/hyphens/hyphenate-character-004.html|android",
+      "css/css-text/hyphens/hyphenate-character-002.html|web",
+      "css/css-text/hyphens/hyphenate-character-002.html|ios",
+      "css/css-text/hyphens/hyphenate-character-002.html|android",
+      "css/css-text/hyphens/hyphenate-limit-chars-001.html|ios",
+      "css/css-overflow/line-clamp/block-ellipsis-002.html|web",
+      "css/css-overflow/line-clamp/block-ellipsis-002.html|ios",
+      "css/css-overflow/line-clamp/block-ellipsis-002.html|android",
+      "css/css-overflow/line-clamp/block-ellipsis-004.html|web",
+      "css/css-overflow/line-clamp/block-ellipsis-005.html|web",
+      "css/css-overflow/line-clamp/block-ellipsis-006.html|web",
+      "css/css-overflow/line-clamp/block-ellipsis-004.html|ios",
+      "css/css-overflow/line-clamp/block-ellipsis-004.html|android",
+      "css/css-overflow/line-clamp/block-ellipsis-005.html|ios",
+      "css/css-overflow/line-clamp/block-ellipsis-005.html|android",
+      "css/css-overflow/line-clamp/block-ellipsis-006.html|ios",
+      "css/css-overflow/line-clamp/block-ellipsis-006.html|android",
+      "css/filter-effects/backdrop-filter-clip-rect.html|web",
+      "css/filter-effects/backdrop-filter-clip-rect.html|ios",
+      "css/filter-effects/backdrop-filter-edge-clipping.html|web",
+      "css/filter-effects/backdrop-filter-edge-clipping.html|ios",
+      "css/filter-effects/backdrop-filter-paint-order.html|web",
+      "css/filter-effects/backdrop-filter-paint-order.html|ios",
+      "css/filter-effects/backdrop-filter-clip-rect.html|android",
+      "css/filter-effects/backdrop-filter-edge-clipping.html|android",
+      "css/filter-effects/backdrop-filter-paint-order.html|android",
+      "css/filter-effects/backdrop-filter-plus-filter.html|web",
+      "css/filter-effects/backdrop-filter-plus-filter.html|ios",
+      "css/filter-effects/backdrop-filter-plus-filter.html|android",
+      "css/css-masking/clip-path/clip-path-filter-order.html|web",
+      "css/css-masking/clip-path/clip-path-filter-order.html|ios",
+      "css/css-masking/clip-path/clip-path-filter-order.html|android",
+      "css/css-multicol/balance-grid-container.html|web",
+      "css/css-multicol/balance-grid-container.html|ios",
+      "css/css-multicol/balance-grid-container.html|android",
+      "css/css-multicol/column-height-009.html|web",
+      "css/css-multicol/column-height-009.html|ios",
+      "css/css-multicol/column-height-009.html|android"
+     ],
+     "predictedGain": 13,
+     "predictedGainByConfidence": {
+      "MED-HIGH": 2,
+      "MED": 4,
+      "MED-LOW": 2,
+      "LOW": 2,
+      "LOW-MED": 3
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-text/hyphens/hyphenate-character-001.html|ios",
+       "confidence": "MED-HIGH",
+       "from": 0.9287
+      },
+      {
+       "cell": "css/css-text/hyphens/hyphenate-character-003.html|ios",
+       "confidence": "MED-HIGH",
+       "from": 0.9337
+      },
+      {
+       "cell": "css/css-text/hyphens/hyphenate-character-004.html|ios",
+       "confidence": "MED",
+       "from": 0.9134
+      },
+      {
+       "cell": "css/css-text/hyphens/hyphenate-character-001.html|web",
+       "confidence": "MED-LOW",
+       "from": 0.935
+      },
+      {
+       "cell": "css/css-text/hyphens/hyphenate-character-003.html|web",
+       "confidence": "MED-LOW",
+       "from": 0.8812
+      },
+      {
+       "cell": "css/css-text/hyphens/hyphenate-character-004.html|web",
+       "confidence": "LOW",
+       "from": 0.9249
+      },
+      {
+       "cell": "css/css-text/hyphens/hyphenate-character-001.html|android",
+       "confidence": "LOW-MED",
+       "from": 0.9301
+      },
+      {
+       "cell": "css/css-text/hyphens/hyphenate-character-003.html|android",
+       "confidence": "LOW",
+       "from": 0.9292
+      },
+      {
+       "cell": "css/css-text/hyphens/hyphenate-character-002.html|web",
+       "confidence": "LOW-MED",
+       "from": 0.92
+      },
+      {
+       "cell": "css/css-masking/clip-path/clip-path-filter-order.html|web",
+       "confidence": "MED",
+       "from": 0.8586
+      },
+      {
+       "cell": "css/css-masking/clip-path/clip-path-filter-order.html|ios",
+       "confidence": "MED",
+       "from": 0.8578
+      },
+      {
+       "cell": "css/css-masking/clip-path/clip-path-filter-order.html|android",
+       "confidence": "LOW-MED",
+       "from": 0.8406
+      },
+      {
+       "cell": "css/css-multicol/balance-grid-container.html|web",
+       "confidence": "MED",
+       "from": 0.9207
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/css-text/hyphens/hyphenate-character-001.html|web",
+      "css/css-text/hyphens/hyphenate-character-001.html|ios",
+      "css/css-text/hyphens/hyphenate-character-001.html|android",
+      "css/css-text/hyphens/hyphenate-character-003.html|web",
+      "css/css-text/hyphens/hyphenate-character-003.html|ios",
+      "css/css-text/hyphens/hyphenate-character-003.html|android",
+      "css/css-text/hyphens/hyphenate-character-002.html|ios",
+      "css/css-text/hyphens/hyphenate-character-004.html|web",
+      "css/css-text/hyphens/hyphenate-character-004.html|android",
+      "css/css-masking/clip-path/clip-path-filter-order.html|web",
+      "css/css-masking/clip-path/clip-path-filter-order.html|ios",
+      "css/css-masking/clip-path/clip-path-filter-order.html|android",
+      "css/css-multicol/balance-grid-container.html|web",
+      "css/filter-effects/backdrop-filter-clip-rect.html|android",
+      "css/filter-effects/backdrop-filter-edge-clipping.html|android",
+      "css/filter-effects/backdrop-filter-paint-order.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 11,
+     "predictedAndMissed": [
+      "css/css-text/hyphens/hyphenate-character-004.html|ios",
+      "css/css-text/hyphens/hyphenate-character-002.html|web"
+     ],
+     "wonButNotPredicted": [
+      "css/css-text/hyphens/hyphenate-character-002.html|ios",
+      "css/css-text/hyphens/hyphenate-character-004.html|android",
+      "css/filter-effects/backdrop-filter-clip-rect.html|android",
+      "css/filter-effects/backdrop-filter-edge-clipping.html|android",
+      "css/filter-effects/backdrop-filter-paint-order.html|android"
+     ],
+     "wonWithWrongPicture": [
+      "css/css-text/hyphens/hyphenate-character-002.html|ios"
+     ],
+     "targetCellsFailingAtBase": [
+      "css/css-text/hyphens/hyphenate-character-001.html|ios",
+      "css/css-text/hyphens/hyphenate-character-003.html|ios",
+      "css/css-text/hyphens/hyphenate-character-004.html|ios",
+      "css/css-text/hyphens/hyphenate-character-001.html|web",
+      "css/css-text/hyphens/hyphenate-character-003.html|web",
+      "css/css-text/hyphens/hyphenate-character-004.html|web",
+      "css/css-text/hyphens/hyphenate-character-001.html|android",
+      "css/css-text/hyphens/hyphenate-character-003.html|android",
+      "css/css-text/hyphens/hyphenate-character-004.html|android",
+      "css/css-text/hyphens/hyphenate-character-002.html|web",
+      "css/css-text/hyphens/hyphenate-character-002.html|ios",
+      "css/css-text/hyphens/hyphenate-character-002.html|android",
+      "css/css-text/hyphens/hyphenate-limit-chars-001.html|ios",
+      "css/filter-effects/backdrop-filter-clip-rect.html|android",
+      "css/filter-effects/backdrop-filter-edge-clipping.html|android",
+      "css/filter-effects/backdrop-filter-paint-order.html|android",
+      "css/filter-effects/backdrop-filter-plus-filter.html|ios",
+      "css/css-masking/clip-path/clip-path-filter-order.html|web",
+      "css/css-masking/clip-path/clip-path-filter-order.html|ios",
+      "css/css-masking/clip-path/clip-path-filter-order.html|android",
+      "css/css-multicol/balance-grid-container.html|web",
+      "css/css-multicol/balance-grid-container.html|ios",
+      "css/css-multicol/balance-grid-container.html|android",
+      "css/css-multicol/column-height-009.html|web",
+      "css/css-multicol/column-height-009.html|ios",
+      "css/css-multicol/column-height-009.html|android"
+     ],
+     "planPredictedGain": 9,
+     "note": "Seven of the gains (clip-path-filter-order x3, balance-grid-container web, three backdrop-filter android) come from one unit, the zero-height line break (U3), which touches 18 documents and has nothing to do with the lane name. The plan as first written had 9 of the 13 predicted flips; replays during building raised clip-path-filter-order x3 and balance-grid-container web from \"may move\" to \"flip\" before any device run. The three backdrop-filter android cells were listed only as \"may move\". Miss: hyphenate-character-004 ios, lost to this lane's own unit U3b (0.9742 without it, 0.9477 with it).",
+     "sources": [
+      "tools/titan/results/wave54-plan/PLAN.md:189",
+      "tools/titan/results/wave54-plan/PLAN.md:486",
+      "docs/STATUS.md:2720-2737",
+      "tools/titan/results/wave54-gate/_note.md:201-208"
+     ]
+    },
+    {
+     "name": "L4 oof-layout",
+     "targetTests": [
+      "css/css-contain/contain-content-003.html",
+      "css/css-contain/contain-content-011.html",
+      "css/filter-effects/backdrop-filter-containing-block.html",
+      "css/css-position/position-relative-004.html",
+      "css/css-position/change-insets-inside-strict-containment-nested.html",
+      "css/CSS2/abspos/static-fixed-inside-abspos.html",
+      "css/css-position/position-relative-003.html",
+      "css/css-contain/contain-content-004.html",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip.html",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-2.html",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-4.html",
+      "css/css-flexbox/abspos/abspos-autopos-htb-ltr.html",
+      "css/css-flexbox/abspos/abspos-autopos-vlr-ltr.html",
+      "css/css-flexbox/abspos/abspos-autopos-vrl-ltr.html",
+      "css/css-flexbox/abspos/abspos-autopos-htb-rtl.html",
+      "css/css-flexbox/abspos/abspos-autopos-vlr-rtl.html",
+      "css/css-flexbox/abspos/abspos-autopos-vrl-rtl.html",
+      "css/css-gaps/flex/flex-gap-decorations-006.html",
+      "css/css-position/position-absolute-semi-replaced-stretch-button.html",
+      "css/css-position/position-absolute-semi-replaced-stretch-input.html",
+      "css/css-position/position-absolute-semi-replaced-stretch-other.html",
+      "css/css-gaps/flex/flex-gap-decorations-033.html"
+     ],
+     "targetCells": [
+      "css/css-contain/contain-content-003.html|android",
+      "css/css-contain/contain-content-011.html|android",
+      "css/filter-effects/backdrop-filter-containing-block.html|ios",
+      "css/filter-effects/backdrop-filter-containing-block.html|android",
+      "css/css-position/position-relative-004.html|ios",
+      "css/css-position/position-relative-004.html|android",
+      "css/css-position/change-insets-inside-strict-containment-nested.html|ios",
+      "css/css-position/change-insets-inside-strict-containment-nested.html|android",
+      "css/CSS2/abspos/static-fixed-inside-abspos.html|ios",
+      "css/CSS2/abspos/static-fixed-inside-abspos.html|android",
+      "css/css-position/position-relative-003.html|ios",
+      "css/css-position/position-relative-003.html|android",
+      "css/css-contain/contain-content-004.html|android",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html|android",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip.html|android",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-2.html|android",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-4.html|android",
+      "css/css-flexbox/abspos/abspos-autopos-htb-ltr.html|android",
+      "css/css-flexbox/abspos/abspos-autopos-vlr-ltr.html|android",
+      "css/css-flexbox/abspos/abspos-autopos-vrl-ltr.html|android",
+      "css/css-flexbox/abspos/abspos-autopos-htb-rtl.html|android",
+      "css/css-flexbox/abspos/abspos-autopos-vlr-rtl.html|android",
+      "css/css-flexbox/abspos/abspos-autopos-vrl-rtl.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-006.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-button.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-input.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-other.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-033.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-033.html|android"
+     ],
+     "predictedGain": 7,
+     "predictedGainByConfidence": {
+      "HIGH": 3,
+      "MED-HIGH": 2,
+      "MED": 2
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-contain/contain-content-003.html|android",
+       "confidence": "HIGH",
+       "from": 0.9405
+      },
+      {
+       "cell": "css/css-contain/contain-content-011.html|android",
+       "confidence": "MED-HIGH",
+       "from": 0.9284
+      },
+      {
+       "cell": "css/filter-effects/backdrop-filter-containing-block.html|ios",
+       "confidence": "MED",
+       "from": 0.7955
+      },
+      {
+       "cell": "css/filter-effects/backdrop-filter-containing-block.html|android",
+       "confidence": "MED",
+       "from": 0.7506
+      },
+      {
+       "cell": "css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html|android",
+       "confidence": "MED-HIGH",
+       "from": 0.9574
+      },
+      {
+       "cell": "css/css-gaps/flex/flex-gap-decorations-033.html|ios",
+       "confidence": "HIGH",
+       "from": 0.94
+      },
+      {
+       "cell": "css/css-gaps/flex/flex-gap-decorations-033.html|android",
+       "confidence": "HIGH",
+       "from": 0.94
+      }
+     ],
+     "outcome": "shipped in part: containing-block and zero-gap units kept; the Android content-band unit REVERTED at the probe run (cell passed with the wrong geometry)",
+     "realizedGained": [
+      "css/css-contain/contain-content-003.html|android",
+      "css/css-contain/contain-content-011.html|android",
+      "css/filter-effects/backdrop-filter-containing-block.html|ios",
+      "css/filter-effects/backdrop-filter-containing-block.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-033.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-033.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 6,
+     "predictedAndMissed": [
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html|android"
+     ],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [
+      "css/css-contain/contain-content-011.html|android"
+     ],
+     "targetCellsFailingAtBase": [
+      "css/css-contain/contain-content-003.html|android",
+      "css/css-contain/contain-content-011.html|android",
+      "css/filter-effects/backdrop-filter-containing-block.html|ios",
+      "css/filter-effects/backdrop-filter-containing-block.html|android",
+      "css/css-contain/contain-content-004.html|android",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-006.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-button.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-input.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-other.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-033.html|ios",
+      "css/css-gaps/flex/flex-gap-decorations-033.html|android"
+     ],
+     "sources": [
+      "tools/titan/results/wave54-plan/PLAN.md:190",
+      "tools/titan/results/wave54-plan/PLAN.md:667",
+      "docs/STATUS.md:2737-2751",
+      "tools/titan/results/wave54-plan/PLAN.md:1843-1851"
+     ]
+    },
+    {
+     "name": "L5 ua-heading-face",
+     "targetTests": [
+      "css/css-break/block-in-inline-015-print.html",
+      "css/css-text-decor/text-decoration-color.html",
+      "css/css-lists/counter-list-item.html",
+      "css/css-lists/counter-reset-increment-overflow-underflow.html",
+      "css/css-text-decor/text-decoration-subelements-003.html",
+      "css/filter-effects/backdrop-filter-border-radius-change.html",
+      "css/filter-effects/backdrop-filter-corner-shape-change.html"
+     ],
+     "targetCells": [
+      "css/css-break/block-in-inline-015-print.html|android",
+      "css/css-text-decor/text-decoration-color.html|android",
+      "css/css-lists/counter-list-item.html|android",
+      "css/css-lists/counter-reset-increment-overflow-underflow.html|android",
+      "css/css-text-decor/text-decoration-subelements-003.html|android",
+      "css/filter-effects/backdrop-filter-border-radius-change.html|android",
+      "css/filter-effects/backdrop-filter-corner-shape-change.html|android"
+     ],
+     "predictedGain": 1,
+     "predictedGainByConfidence": {
+      "HIGH": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-break/block-in-inline-015-print.html|android",
+       "confidence": "HIGH",
+       "from": 0.9489
+      }
+     ],
+     "outcome": "shipped in part: iOS unit HELD before landing, taking six predicted flips with it",
+     "realizedGained": [
+      "css/css-break/block-in-inline-015-print.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 1,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-break/block-in-inline-015-print.html|android",
+      "css/css-text-decor/text-decoration-color.html|android",
+      "css/css-lists/counter-list-item.html|android",
+      "css/css-lists/counter-reset-increment-overflow-underflow.html|android",
+      "css/css-text-decor/text-decoration-subelements-003.html|android",
+      "css/filter-effects/backdrop-filter-border-radius-change.html|android",
+      "css/filter-effects/backdrop-filter-corner-shape-change.html|android"
+     ],
+     "planPredictedGain": 7,
+     "droppedBeforeDevice": [
+      "css/css-text-decor/text-decoration-inset-005.html|android",
+      "css/css-text-decor/text-decoration-inset-006.html|android",
+      "css/css-text-decor/text-decoration-inset-005.html|ios",
+      "css/css-text-decor/text-decoration-inset-006.html|ios",
+      "css/css-text-decor/text-decoration-inset-014.html|ios",
+      "css/css-text-decor/text-decoration-inset-014.html|android"
+     ],
+     "sources": [
+      "tools/titan/results/wave54-plan/PLAN.md:191",
+      "tools/titan/results/wave54-plan/PLAN.md:832",
+      "tools/titan/results/wave54-plan/PLAN.md:1632-1636",
+      "docs/STATUS.md:2751-2755"
+     ]
+    },
+    {
+     "name": "L6 web-tail",
+     "targetTests": [
+      "css/css-ui/box-sizing-007.html",
+      "css/css-ui/box-sizing-008.html",
+      "css/css-ui/box-sizing-022.html",
+      "css/css-position/position-absolute-semi-replaced-stretch-other.html",
+      "css/css-ui/box-sizing-010.html",
+      "css/css-ui/box-sizing-011.html",
+      "css/css-ui/box-sizing-014.html",
+      "css/css-ui/box-sizing-015.html",
+      "css/css-ui/box-sizing-016.html",
+      "css/css-ui/box-sizing-017.html",
+      "css/css-ui/box-sizing-018.html",
+      "css/css-ui/box-sizing-019.html",
+      "css/css-ui/box-sizing-020.html",
+      "css/css-ui/box-sizing-021.html",
+      "css/css-ui/box-sizing-024.html",
+      "css/css-ui/box-sizing-025.html",
+      "css/css-ui/box-sizing-013.html",
+      "css/css-position/position-absolute-semi-replaced-stretch-input.html",
+      "css/css-cascade/scope-pseudo-element.html",
+      "css/css-display/display-flow-root-list-item-001.html",
+      "css/CSS2/abspos/static-inside-inline-block.html",
+      "css/css-break/block-in-inline-015-print.html",
+      "css/css-ui/appearance-auto-input-non-widget-001.html",
+      "css/css-values/attr-style-sharing-1.html",
+      "css/css-writing-modes/baseline-with-orthogonal-flow-001.html",
+      "css/css-ui/box-sizing-009.html",
+      "css/css-text/hyphens/hyphens-out-of-flow-002.html"
+     ],
+     "targetCells": [
+      "css/css-ui/box-sizing-007.html|web",
+      "css/css-ui/box-sizing-008.html|web",
+      "css/css-ui/box-sizing-022.html|web",
+      "css/css-position/position-absolute-semi-replaced-stretch-other.html|web",
+      "css/css-ui/box-sizing-010.html|web",
+      "css/css-ui/box-sizing-011.html|web",
+      "css/css-ui/box-sizing-014.html|web",
+      "css/css-ui/box-sizing-015.html|web",
+      "css/css-ui/box-sizing-016.html|web",
+      "css/css-ui/box-sizing-017.html|web",
+      "css/css-ui/box-sizing-018.html|web",
+      "css/css-ui/box-sizing-019.html|web",
+      "css/css-ui/box-sizing-020.html|web",
+      "css/css-ui/box-sizing-021.html|web",
+      "css/css-ui/box-sizing-024.html|web",
+      "css/css-ui/box-sizing-025.html|web",
+      "css/css-ui/box-sizing-013.html|web",
+      "css/css-position/position-absolute-semi-replaced-stretch-input.html|web",
+      "css/css-cascade/scope-pseudo-element.html|web",
+      "css/css-display/display-flow-root-list-item-001.html|web",
+      "css/CSS2/abspos/static-inside-inline-block.html|web",
+      "css/css-break/block-in-inline-015-print.html|web",
+      "css/css-ui/appearance-auto-input-non-widget-001.html|web",
+      "css/css-values/attr-style-sharing-1.html|web",
+      "css/css-writing-modes/baseline-with-orthogonal-flow-001.html|web",
+      "css/css-ui/box-sizing-009.html|web",
+      "css/css-text/hyphens/hyphens-out-of-flow-002.html|web"
+     ],
+     "predictedGain": 5,
+     "predictedGainByConfidence": {
+      "HIGH": 3,
+      "MED-HIGH": 1,
+      "MED": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-ui/box-sizing-007.html|web",
+       "confidence": "HIGH",
+       "from": 0.9036
+      },
+      {
+       "cell": "css/css-ui/box-sizing-008.html|web",
+       "confidence": "HIGH",
+       "from": 0.8943
+      },
+      {
+       "cell": "css/css-ui/box-sizing-022.html|web",
+       "confidence": "MED-HIGH",
+       "from": 0.9442
+      },
+      {
+       "cell": "css/css-position/position-absolute-semi-replaced-stretch-other.html|web",
+       "confidence": "MED",
+       "from": 0.941
+      },
+      {
+       "cell": "css/css-text/hyphens/hyphens-out-of-flow-002.html|web",
+       "confidence": "HIGH",
+       "from": 0.9411
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/css-ui/box-sizing-007.html|web",
+      "css/css-ui/box-sizing-008.html|web",
+      "css/css-ui/box-sizing-022.html|web",
+      "css/css-position/position-absolute-semi-replaced-stretch-other.html|web",
+      "css/css-text/hyphens/hyphens-out-of-flow-002.html|web",
+      "css/css-cascade/scope-pseudo-element.html|web"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 5,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [
+      "css/css-cascade/scope-pseudo-element.html|web"
+     ],
+     "wonWithWrongPicture": [
+      "css/css-position/position-absolute-semi-replaced-stretch-other.html|web",
+      "css/css-cascade/scope-pseudo-element.html|web"
+     ],
+     "targetCellsFailingAtBase": [
+      "css/css-ui/box-sizing-007.html|web",
+      "css/css-ui/box-sizing-008.html|web",
+      "css/css-ui/box-sizing-022.html|web",
+      "css/css-position/position-absolute-semi-replaced-stretch-other.html|web",
+      "css/css-cascade/scope-pseudo-element.html|web",
+      "css/css-display/display-flow-root-list-item-001.html|web",
+      "css/css-text/hyphens/hyphens-out-of-flow-002.html|web"
+     ],
+     "sources": [
+      "tools/titan/results/wave54-plan/PLAN.md:192",
+      "tools/titan/results/wave54-plan/PLAN.md:924",
+      "docs/STATUS.md:2755-2764",
+      "tools/titan/results/wave54-gate/_note.md:195-196",
+      "tools/titan/results/wave54-plan/PLAN.md:1870-1871"
+     ]
+    },
+    {
+     "name": "L7 label-chrome",
+     "kind": "instrument/harness",
+     "targetTests": [],
+     "targetCells": [],
+     "predictedGain": 0,
+     "predictedGainByConfidence": {},
+     "predictedFlips": [],
+     "outcome": "shipped (test tooling only, no cells targeted)",
+     "realizedGained": [],
+     "realizedLost": [],
+     "predictedAndWon": 0,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [],
+     "sources": [
+      "tools/titan/results/wave54-plan/PLAN.md:193",
+      "tools/titan/results/wave54-plan/PLAN.md:1049"
+     ]
+    }
+   ],
+   "attribution": "recorded (docs/STATUS.md:2705-2764 names the lane for each gain)"
+  },
+  {
+   "wave": 55,
+   "baseRun": "wave55-open",
+   "finalRun": "wave55-final",
+   "totalGain": 2,
+   "howChosen": "All lanes taken from the backlog obligations wave 54 left behind (defects named under shipped or reverted code). Failing families were not mined; the known family css-writing-modes/abs-pos-border-offset was left unstaffed.",
+   "sources": [
+    "tools/titan/results/wave55-gate/score-final.json",
+    "tools/titan/results/wave55-plan/PLAN.md:557-575",
+    "docs/STATUS.md:2873-2884",
+    "docs/BACKLOG.md:1677",
+    "tools/titan/results/wave55-plan/PLAN.md:2652"
+   ],
+   "gained": 2,
+   "lost": 0,
+   "lanes": [
+    {
+     "name": "L1 hyphen-ios-linebox",
+     "targetTests": [
+      "css/css-text/hyphens/hyphenate-character-001.html",
+      "css/css-text/hyphens/hyphenate-character-003.html",
+      "css/css-text/hyphens/hyphenate-character-004.html",
+      "css/css-text/hyphens/hyphenate-character-002.html",
+      "css/css-text/boundary-shaping/boundary-shaping-001.html",
+      "css/css-text/boundary-shaping/boundary-shaping-002.html",
+      "css/css-text/boundary-shaping/boundary-shaping-003.html",
+      "css/css-text/boundary-shaping/boundary-shaping-004.html",
+      "css/css-text/boundary-shaping/boundary-shaping-005.html",
+      "css/css-text/boundary-shaping/boundary-shaping-006.html",
+      "css/css-text/boundary-shaping/boundary-shaping-007.html",
+      "css/css-text/boundary-shaping/boundary-shaping-008.html",
+      "css/css-text-decor/text-decoration-dotted-001.html",
+      "css/css-text-decor/text-decoration-dotted-002.html"
+     ],
+     "targetCells": [
+      "css/css-text/hyphens/hyphenate-character-001.html|ios",
+      "css/css-text/hyphens/hyphenate-character-003.html|ios",
+      "css/css-text/hyphens/hyphenate-character-004.html|ios",
+      "css/css-text/hyphens/hyphenate-character-002.html|ios",
+      "css/css-text/boundary-shaping/boundary-shaping-001.html|ios",
+      "css/css-text/boundary-shaping/boundary-shaping-002.html|ios",
+      "css/css-text/boundary-shaping/boundary-shaping-003.html|ios",
+      "css/css-text/boundary-shaping/boundary-shaping-004.html|ios",
+      "css/css-text/boundary-shaping/boundary-shaping-005.html|ios",
+      "css/css-text/boundary-shaping/boundary-shaping-006.html|ios",
+      "css/css-text/boundary-shaping/boundary-shaping-007.html|ios",
+      "css/css-text/boundary-shaping/boundary-shaping-008.html|ios",
+      "css/css-text-decor/text-decoration-dotted-001.html|ios",
+      "css/css-text-decor/text-decoration-dotted-002.html|ios"
+     ],
+     "predictedGain": 1,
+     "predictedGainByConfidence": {
+      "MED": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-text/hyphens/hyphenate-character-004.html|ios",
+       "confidence": "MED",
+       "from": 0.9477
+      }
+     ],
+     "outcome": "REVERTED at the first probe run: hyphenate-character-002 ios fell from pass 0.9534 to fail 0.9165",
+     "realizedGained": [],
+     "realizedLost": [],
+     "predictedAndWon": 0,
+     "predictedAndMissed": [
+      "css/css-text/hyphens/hyphenate-character-004.html|ios"
+     ],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-text/hyphens/hyphenate-character-004.html|ios",
+      "css/css-text-decor/text-decoration-dotted-001.html|ios",
+      "css/css-text-decor/text-decoration-dotted-002.html|ios"
+     ],
+     "sources": [
+      "tools/titan/results/wave55-plan/PLAN.md:569",
+      "tools/titan/results/wave55-plan/PLAN.md:639",
+      "tools/titan/results/wave55-gate/_note.md:89-92"
+     ]
+    },
+    {
+     "name": "L2 cbb-android",
+     "targetTests": [
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip.html",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-2.html",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-4.html",
+      "css/css-flexbox/abspos/abspos-autopos-htb-ltr.html",
+      "css/css-flexbox/abspos/abspos-autopos-vlr-ltr.html",
+      "css/css-flexbox/abspos/abspos-autopos-vrl-ltr.html",
+      "css/css-flexbox/abspos/abspos-autopos-htb-rtl.html",
+      "css/css-flexbox/abspos/abspos-autopos-vlr-rtl.html",
+      "css/css-flexbox/abspos/abspos-autopos-vrl-rtl.html",
+      "css/css-position/position-absolute-semi-replaced-stretch-button.html",
+      "css/css-position/position-absolute-semi-replaced-stretch-input.html",
+      "css/css-position/position-absolute-semi-replaced-stretch-other.html",
+      "css/css-gaps/flex/flex-gap-decorations-006.html"
+     ],
+     "targetCells": [
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html|android",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip.html|android",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-2.html|android",
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-4.html|android",
+      "css/css-flexbox/abspos/abspos-autopos-htb-ltr.html|android",
+      "css/css-flexbox/abspos/abspos-autopos-vlr-ltr.html|android",
+      "css/css-flexbox/abspos/abspos-autopos-vrl-ltr.html|android",
+      "css/css-flexbox/abspos/abspos-autopos-htb-rtl.html|android",
+      "css/css-flexbox/abspos/abspos-autopos-vlr-rtl.html|android",
+      "css/css-flexbox/abspos/abspos-autopos-vrl-rtl.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-button.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-input.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-other.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-006.html|android"
+     ],
+     "predictedGain": 1,
+     "predictedGainByConfidence": {
+      "MED-HIGH": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html|android",
+       "confidence": "MED-HIGH",
+       "from": 0.9574
+      }
+     ],
+     "outcome": "shipped (redo of the unit reverted in wave 54)",
+     "realizedGained": [
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 1,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-button.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-input.html|android",
+      "css/css-position/position-absolute-semi-replaced-stretch-other.html|android",
+      "css/css-gaps/flex/flex-gap-decorations-006.html|android"
+     ],
+     "sources": [
+      "tools/titan/results/wave55-plan/PLAN.md:570",
+      "tools/titan/results/wave55-plan/PLAN.md:793",
+      "docs/STATUS.md:2903-2912",
+      "tools/titan/results/wave55-gate/_note.md:114"
+     ]
+    },
+    {
+     "name": "L3 positioned-parent-slot",
+     "targetTests": [
+      "css/selectors/dir-style-02a.html",
+      "css/css-text/bidi/bidi-tab-001.html",
+      "css/css-writing-modes/dynamic-offset-rtl-001.html",
+      "css/css-writing-modes/dynamic-offset-rtl-002.html",
+      "css/css-writing-modes/dynamic-offset-vrl-rtl-001.html",
+      "css/css-writing-modes/dynamic-offset-vrl-rtl-002.html",
+      "css/css-anchor-position/anchor-position-multicol-nested-001.html",
+      "css/css-anchor-position/anchor-position-multicol-004.html",
+      "css/css-text/hyphens/hyphenate-character-005.html"
+     ],
+     "targetCells": [
+      "css/selectors/dir-style-02a.html|android",
+      "css/css-text/bidi/bidi-tab-001.html|android",
+      "css/css-writing-modes/dynamic-offset-rtl-001.html|android",
+      "css/css-writing-modes/dynamic-offset-rtl-002.html|android",
+      "css/css-writing-modes/dynamic-offset-vrl-rtl-001.html|android",
+      "css/css-writing-modes/dynamic-offset-vrl-rtl-002.html|android",
+      "css/css-anchor-position/anchor-position-multicol-nested-001.html|android",
+      "css/css-anchor-position/anchor-position-multicol-004.html|android",
+      "css/css-text/hyphens/hyphenate-character-005.html|android"
+     ],
+     "predictedGain": 1,
+     "predictedGainByConfidence": {
+      "MED-HIGH": 1
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/selectors/dir-style-02a.html|android",
+       "confidence": "MED-HIGH",
+       "from": 0.9425
+      }
+     ],
+     "outcome": "shipped",
+     "realizedGained": [
+      "css/selectors/dir-style-02a.html|android"
+     ],
+     "realizedLost": [],
+     "predictedAndWon": 1,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/selectors/dir-style-02a.html|android",
+      "css/css-anchor-position/anchor-position-multicol-nested-001.html|android",
+      "css/css-text/hyphens/hyphenate-character-005.html|android"
+     ],
+     "sources": [
+      "tools/titan/results/wave55-plan/PLAN.md:571",
+      "tools/titan/results/wave55-plan/PLAN.md:950",
+      "docs/STATUS.md:2920-2926",
+      "tools/titan/results/wave55-gate/_note.md:100"
+     ]
+    },
+    {
+     "name": "L4 ua-heading-margin",
+     "targetTests": [
+      "css/css-text-decor/text-decoration-inset-005.html",
+      "css/css-text-decor/text-decoration-inset-006.html",
+      "css/css-text-decor/text-decoration-inset-014.html",
+      "css/css-text-decor/text-decoration-inset-011.html"
+     ],
+     "targetCells": [
+      "css/css-text-decor/text-decoration-inset-005.html|ios",
+      "css/css-text-decor/text-decoration-inset-006.html|ios",
+      "css/css-text-decor/text-decoration-inset-014.html|ios",
+      "css/css-text-decor/text-decoration-inset-014.html|android",
+      "css/css-text-decor/text-decoration-inset-005.html|android",
+      "css/css-text-decor/text-decoration-inset-006.html|android",
+      "css/css-text-decor/text-decoration-inset-011.html|ios",
+      "css/css-text-decor/text-decoration-inset-011.html|android"
+     ],
+     "predictedGain": 6,
+     "predictedGainByConfidence": {
+      "MED": 3,
+      "MED-LOW": 3
+     },
+     "predictedFlips": [
+      {
+       "cell": "css/css-text-decor/text-decoration-inset-005.html|ios",
+       "confidence": "MED",
+       "from": 0.8995
+      },
+      {
+       "cell": "css/css-text-decor/text-decoration-inset-006.html|ios",
+       "confidence": "MED",
+       "from": 0.8987
+      },
+      {
+       "cell": "css/css-text-decor/text-decoration-inset-014.html|ios",
+       "confidence": "MED-LOW",
+       "from": 0.9238
+      },
+      {
+       "cell": "css/css-text-decor/text-decoration-inset-014.html|android",
+       "confidence": "MED",
+       "from": 0.923
+      },
+      {
+       "cell": "css/css-text-decor/text-decoration-inset-005.html|android",
+       "confidence": "MED-LOW",
+       "from": 0.9
+      },
+      {
+       "cell": "css/css-text-decor/text-decoration-inset-006.html|android",
+       "confidence": "MED-LOW",
+       "from": 0.8993
+      }
+     ],
+     "outcome": "REVERTED at the first probe run: 005/006 stayed failing on both natives (heading 5 px high); 014 passed on both natives but with the wrong letter shapes, and was withdrawn",
+     "realizedGained": [],
+     "realizedLost": [],
+     "predictedAndWon": 0,
+     "predictedAndMissed": [
+      "css/css-text-decor/text-decoration-inset-005.html|ios",
+      "css/css-text-decor/text-decoration-inset-006.html|ios",
+      "css/css-text-decor/text-decoration-inset-014.html|ios",
+      "css/css-text-decor/text-decoration-inset-014.html|android",
+      "css/css-text-decor/text-decoration-inset-005.html|android",
+      "css/css-text-decor/text-decoration-inset-006.html|android"
+     ],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-text-decor/text-decoration-inset-005.html|ios",
+      "css/css-text-decor/text-decoration-inset-006.html|ios",
+      "css/css-text-decor/text-decoration-inset-014.html|ios",
+      "css/css-text-decor/text-decoration-inset-014.html|android",
+      "css/css-text-decor/text-decoration-inset-005.html|android",
+      "css/css-text-decor/text-decoration-inset-006.html|android",
+      "css/css-text-decor/text-decoration-inset-011.html|ios",
+      "css/css-text-decor/text-decoration-inset-011.html|android"
+     ],
+     "sources": [
+      "tools/titan/results/wave55-plan/PLAN.md:572",
+      "tools/titan/results/wave55-plan/PLAN.md:1082",
+      "tools/titan/results/wave55-gate/_note.md:93-99"
+     ]
+    },
+    {
+     "name": "L5 counter-suffix-rows",
+     "targetTests": [
+      "css/css-counter-styles/counter-suffix.html",
+      "css/css-counter-styles/cjk-decimal/css3-counter-styles-005.html",
+      "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html"
+     ],
+     "targetCells": [
+      "css/css-counter-styles/counter-suffix.html|ios",
+      "css/css-counter-styles/counter-suffix.html|android",
+      "css/css-counter-styles/cjk-decimal/css3-counter-styles-005.html|ios",
+      "css/css-counter-styles/cjk-decimal/css3-counter-styles-005.html|android",
+      "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html|ios"
+     ],
+     "predictedGain": 0,
+     "predictedGainByConfidence": {},
+     "predictedFlips": [],
+     "outcome": "shipped (picture corrections on passing cells)",
+     "realizedGained": [],
+     "realizedLost": [],
+     "predictedAndWon": 0,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html|ios"
+     ],
+     "sources": [
+      "tools/titan/results/wave55-plan/PLAN.md:573",
+      "tools/titan/results/wave55-plan/PLAN.md:1233",
+      "tools/titan/results/wave55-gate/_note.md:106-113"
+     ]
+    },
+    {
+     "name": "L6 android-paint-order",
+     "targetTests": [
+      "css/filter-effects/backdrop-filter-clip-rect.html",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-001.html",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-002.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-001.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-justify-self-001.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-001.html",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-fallback-justify-content-001.html",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-justify-self-001.html",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-margin-001.html",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-margin-002.html",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-margin-003.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-002.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-img-001.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-img-002.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-002.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-003.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-004.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-002.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-003.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-004.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-justify-self-002.html",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html",
+      "css/css-images/gradient/gradient-powerless-hue-hsl.html",
+      "css/css-images/gradient/gradient-powerless-hue-hwb.html",
+      "css/css-images/gradient/gradient-powerless-hue-lch.html"
+     ],
+     "targetCells": [
+      "css/filter-effects/backdrop-filter-clip-rect.html|android",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-001.html|android",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-002.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-001.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-justify-self-001.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-001.html|android",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-fallback-justify-content-001.html|android",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-justify-self-001.html|android",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-margin-001.html|android",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-margin-002.html|android",
+      "css/css-flexbox/abspos/flex-abspos-staticpos-margin-003.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-002.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-img-001.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-img-002.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-002.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-003.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-004.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-002.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-003.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-004.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-justify-self-002.html|android",
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html|android",
+      "css/css-images/gradient/gradient-powerless-hue-hsl.html|android",
+      "css/css-images/gradient/gradient-powerless-hue-hwb.html|android",
+      "css/css-images/gradient/gradient-powerless-hue-lch.html|android"
+     ],
+     "predictedGain": 0,
+     "predictedGainByConfidence": {},
+     "predictedFlips": [],
+     "outcome": "shipped (picture corrections on passing cells)",
+     "realizedGained": [],
+     "realizedLost": [],
+     "predictedAndWon": 0,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [
+      "css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html|android",
+      "css/css-images/gradient/gradient-powerless-hue-hsl.html|android",
+      "css/css-images/gradient/gradient-powerless-hue-hwb.html|android",
+      "css/css-images/gradient/gradient-powerless-hue-lch.html|android"
+     ],
+     "sources": [
+      "tools/titan/results/wave55-plan/PLAN.md:574",
+      "tools/titan/results/wave55-plan/PLAN.md:1396",
+      "tools/titan/results/wave55-gate/_note.md:116-118"
+     ]
+    },
+    {
+     "name": "L7 instruments",
+     "kind": "instrument/harness",
+     "targetTests": [],
+     "targetCells": [],
+     "predictedGain": 0,
+     "predictedGainByConfidence": {},
+     "predictedFlips": [],
+     "outcome": "shipped (test tooling only, no cells targeted)",
+     "realizedGained": [],
+     "realizedLost": [],
+     "predictedAndWon": 0,
+     "predictedAndMissed": [],
+     "wonButNotPredicted": [],
+     "wonWithWrongPicture": [],
+     "targetCellsFailingAtBase": [],
+     "sources": [
+      "tools/titan/results/wave55-plan/PLAN.md:575",
+      "tools/titan/results/wave55-plan/PLAN.md:1548",
+      "tools/titan/results/wave55-gate/_note.md:119"
+     ]
+    }
+   ],
+   "attribution": "recorded (docs/STATUS.md:2903-2926)"
+  },
+  {
+   "wave": 56,
+   "baseRun": "wave55-final",
+   "finalRun": null,
+   "totalGain": null,
+   "howChosen": "unknown: nine planning miners were stopped about six minutes in and wrote no brief; no lanes exist. The opening device run stopped after 1 of 30 sections and was never scored.",
+   "sources": [
+    "/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf/tools/titan/results/wave56-gate/_note.md:112-129"
+   ],
+   "lanes": [],
+   "attribution": "none"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+test	platform	date	kind	attempt	source	reason
+css/css-gaps/flex/flex-gap-decorations-034.html	web	2026-10-07	missed	wave 52 lane L2	tools/titan/results/target-picker/map/lane-history.md:64	not won by this lane; a corrected reference picture made it pass in the same wave
+css/css-gaps/flex/flex-gap-decorations-034.html	ios	2026-10-07	missed	wave 52 lane L2	tools/titan/results/target-picker/map/lane-history.md:64	not won by this lane; a corrected reference picture made it pass in the same wave
+css/css-gaps/flex/flex-gap-decorations-034.html	android	2026-10-07	missed	wave 52 lane L2	tools/titan/results/target-picker/map/lane-history.md:64	not won by this lane; a corrected reference picture made it pass in the same wave
+css/css-overflow/line-clamp/block-ellipsis-032.tentative.html	android	2026-10-07	missed	wave 52 lane L9	tools/titan/results/target-picker/map/lane-history.md:64	predicted to pass, rose to 0.9457 and still failed
+css/css-writing-modes/ch-units-vrl-005.html	ios	2026-10-07	missed	wave 52 lane L8	tools/titan/results/target-picker/map/lane-history.md:64	predicted to pass, still failed at the closing device run
+css/css-writing-modes/ch-units-vrl-005.html	android	2026-10-07	missed	wave 52 lane L8	tools/titan/results/target-picker/map/lane-history.md:64	predicted to pass, still failed at the closing device run
+css/css-writing-modes/ch-units-vrl-006.html	ios	2026-10-07	missed	wave 52 lane L8	tools/titan/results/target-picker/map/lane-history.md:64	predicted to pass, still failed at the closing device run
+css/css-writing-modes/ch-units-vrl-006.html	android	2026-10-07	missed	wave 52 lane L8	tools/titan/results/target-picker/map/lane-history.md:64	predicted to pass, still failed at the closing device run
+css/css-text/bidi/bidi-lines-001.html	android	2026-10-08	reverted	wave 53 lane L1	tools/titan/results/wave53-plan/expectations.json	right-to-left marker unit reverted: markers were drawn on the wrong rows
+css/css-gaps/flex/flex-gap-decorations-006.html	android	2026-10-10	reverted	wave 54 lane L4	tools/titan/results/wave54-plan/expectations.json	Android content-band unit reverted: a target passed with the wrong geometry
+css/css-position/position-absolute-semi-replaced-stretch-button.html	android	2026-10-10	reverted	wave 54 lane L4	tools/titan/results/wave54-plan/expectations.json	Android content-band unit reverted: a target passed with the wrong geometry
+css/css-position/position-absolute-semi-replaced-stretch-input.html	android	2026-10-10	reverted	wave 54 lane L4	tools/titan/results/wave54-plan/expectations.json	Android content-band unit reverted: a target passed with the wrong geometry
+css/css-position/position-absolute-semi-replaced-stretch-other.html	android	2026-10-10	reverted	wave 54 lane L4	tools/titan/results/wave54-plan/expectations.json	Android content-band unit reverted: a target passed with the wrong geometry
+css/css-text-decor/text-decoration-inset-005.html	ios	2026-10-10	held	wave 54 lane L5	tools/titan/results/wave54-plan/PLAN.md:1632	heading unit held back before the device run
+css/css-text-decor/text-decoration-inset-005.html	android	2026-10-10	held	wave 54 lane L5	tools/titan/results/wave54-plan/PLAN.md:1632	heading unit held back before the device run
+css/css-text-decor/text-decoration-inset-006.html	ios	2026-10-10	held	wave 54 lane L5	tools/titan/results/wave54-plan/PLAN.md:1632	heading unit held back before the device run
+css/css-text-decor/text-decoration-inset-006.html	android	2026-10-10	held	wave 54 lane L5	tools/titan/results/wave54-plan/PLAN.md:1632	heading unit held back before the device run
+css/css-text-decor/text-decoration-inset-014.html	ios	2026-10-10	held	wave 54 lane L5	tools/titan/results/wave54-plan/PLAN.md:1632	heading unit held back before the device run
+css/css-text-decor/text-decoration-inset-014.html	android	2026-10-10	held	wave 54 lane L5	tools/titan/results/wave54-plan/PLAN.md:1632	heading unit held back before the device run
+css/css-text/hyphens/hyphenate-character-002.html	web	2026-10-10	missed	wave 54 lane L3	tools/titan/results/target-picker/map/lane-history.md:99	predicted to pass, scored higher but still failed at the closing device run
+css/css-text/hyphens/hyphenate-character-004.html	ios	2026-10-10	missed	wave 54 lane L3	tools/titan/results/target-picker/map/lane-history.md:99	predicted to pass, scored higher but still failed at the closing device run
+css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html	android	2026-10-10	reverted	wave 54 lane L4	tools/titan/results/wave54-plan/expectations.json	Android content-band unit reverted: a target passed with the wrong geometry
+css/css-text-decor/text-decoration-dotted-001.html	ios	2026-10-21	reverted	wave 55 lane L1	tools/titan/results/wave55-plan/expectations.json	iOS line-box unit reverted: it made hyphenate-character-002 fail
+css/css-text-decor/text-decoration-dotted-002.html	ios	2026-10-21	reverted	wave 55 lane L1	tools/titan/results/wave55-plan/expectations.json	iOS line-box unit reverted: it made hyphenate-character-002 fail
+css/css-text-decor/text-decoration-inset-005.html	ios	2026-10-21	reverted	wave 55 lane L4	tools/titan/results/wave55-plan/expectations.json	heading units reverted: the heading was drawn 5 px too high
+css/css-text-decor/text-decoration-inset-005.html	android	2026-10-21	reverted	wave 55 lane L4	tools/titan/results/wave55-plan/expectations.json	heading units reverted: the heading was drawn 5 px too high
+css/css-text-decor/text-decoration-inset-006.html	ios	2026-10-21	reverted	wave 55 lane L4	tools/titan/results/wave55-plan/expectations.json	heading units reverted: the heading was drawn 5 px too high
+css/css-text-decor/text-decoration-inset-006.html	android	2026-10-21	reverted	wave 55 lane L4	tools/titan/results/wave55-plan/expectations.json	heading units reverted: the heading was drawn 5 px too high
+css/css-text-decor/text-decoration-inset-011.html	ios	2026-10-21	reverted	wave 55 lane L4	tools/titan/results/wave55-plan/expectations.json	heading units reverted: the heading was drawn 5 px too high
+css/css-text-decor/text-decoration-inset-011.html	android	2026-10-21	reverted	wave 55 lane L4	tools/titan/results/wave55-plan/expectations.json	heading units reverted: the heading was drawn 5 px too high
+css/css-text-decor/text-decoration-inset-014.html	ios	2026-10-21	reverted	wave 55 lane L4	tools/titan/results/wave55-plan/expectations.json	heading units reverted: the heading was drawn 5 px too high
+css/css-text-decor/text-decoration-inset-014.html	android	2026-10-21	reverted	wave 55 lane L4	tools/titan/results/wave55-plan/expectations.json	heading units reverted: the heading was drawn 5 px too high
+css/css-text/hyphens/hyphenate-character-004.html	ios	2026-10-21	reverted	wave 55 lane L1	tools/titan/results/wave55-plan/expectations.json	iOS line-box unit reverted: it made hyphenate-character-002 fail

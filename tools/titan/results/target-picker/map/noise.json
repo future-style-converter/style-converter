@@ -1,0 +1,339 @@
+{
+ "generated": "2026-12-22",
+ "scorer": "tools/titan/score-gate.mjs loadRun/diffRuns",
+ "pairs": [
+  {
+   "a": "wave54-final",
+   "b": "wave55-open",
+   "sameCode": true,
+   "evidence": "ran+read: trees ef20c977 vs 0d0d3a3d, git diff over runtimes/apps/converter/schema = one language-equivalent regex rewrite in runtimes/web/src/renderer/InertOutOfFlowWordJoin.ts; same Chrome 151.0.7922.47; iOS app digest 38ea8fdc identical; android apk sha1 differs (3e6173df vs 62384c7e) by an embedded fixture asset only (wave55-gate/_note.md). 4305/4305 captures byte-identical, all with later mtimes",
+   "flips": {
+    "web": {
+     "gained": 0,
+     "lost": 0
+    },
+    "ios": {
+     "gained": 0,
+     "lost": 0
+    },
+    "android": {
+     "gained": 0,
+     "lost": 0
+    }
+   },
+   "ssimDeltaQuantiles": {
+    "web": {
+     "n": 1372,
+     "nonzero": 0,
+     "p50": 0,
+     "p90": 0,
+     "p99": 0,
+     "max": 0
+    },
+    "ios": {
+     "n": 1362,
+     "nonzero": 0,
+     "p50": 0,
+     "p90": 0,
+     "p99": 0,
+     "max": 0
+    },
+    "android": {
+     "n": 1362,
+     "nonzero": 0,
+     "p50": 0,
+     "p90": 0,
+     "p99": 0,
+     "max": 0
+    }
+   },
+   "toolchainChanged": false,
+   "completeRuns": true
+  },
+  {
+   "a": "wave55-final",
+   "b": "wave56-open",
+   "sameCode": true,
+   "evidence": "ran+read: trees 26cd6610 vs 919db670, git diff touches build files/lockfiles only; Chrome 151->155, React, Compose BOM, Xcode bumped (wave56-gate/_note.md); android ecafaf0d vs c26f19fd, iOS ff158a4e vs d2a25201. CSS2 only: 144/144 captures byte-identical; the reference images were re-rendered with Chrome 155 (browser-ref.log), which is where the score change comes from",
+   "flips": {
+    "web": {
+     "gained": 0,
+     "lost": 0
+    },
+    "ios": {
+     "gained": 0,
+     "lost": 0
+    },
+    "android": {
+     "gained": 0,
+     "lost": 0
+    }
+   },
+   "ssimDeltaQuantiles": {
+    "web": {
+     "n": 47,
+     "nonzero": 0,
+     "p50": 0,
+     "p90": 0,
+     "p99": 0,
+     "max": 0
+    },
+    "ios": {
+     "n": 47,
+     "nonzero": 2,
+     "p50": 0,
+     "p90": 0,
+     "p99": 0.0001,
+     "max": 0.0001
+    },
+    "android": {
+     "n": 47,
+     "nonzero": 5,
+     "p50": 0,
+     "p90": 0.0001,
+     "p99": 0.0001,
+     "max": 0.0001
+    }
+   },
+   "toolchainChanged": true,
+   "completeRuns": false
+  },
+  {
+   "a": "wave55-open",
+   "b": "wave55-final",
+   "sameCode": false,
+   "evidence": "control pair, code changed: wave-55 fixes landed (android apk and iOS digests differ); web captures 1435/1435 byte-identical",
+   "flips": {
+    "web": {
+     "gained": 0,
+     "lost": 0
+    },
+    "ios": {
+     "gained": 0,
+     "lost": 0
+    },
+    "android": {
+     "gained": 2,
+     "lost": 0
+    }
+   },
+   "ssimDeltaQuantiles": {
+    "web": {
+     "n": 1372,
+     "nonzero": 0,
+     "p50": 0,
+     "p90": 0,
+     "p99": 0,
+     "max": 0
+    },
+    "ios": {
+     "n": 1362,
+     "nonzero": 2,
+     "p50": 0,
+     "p90": 0,
+     "p99": 0,
+     "max": 0.0047
+    },
+    "android": {
+     "n": 1362,
+     "nonzero": 51,
+     "p50": 0,
+     "p90": 0,
+     "p99": 0.0104,
+     "max": 0.0438
+    }
+   },
+   "toolchainChanged": false,
+   "completeRuns": true
+  },
+  {
+   "a": "wave35-webmap",
+   "b": "wave55-final",
+   "sameCode": false,
+   "evidence": "20 waves of code between them, web only; long-run context, not noise",
+   "flips": {
+    "web": {
+     "gained": 195,
+     "lost": 3
+    },
+    "ios": null,
+    "android": null
+   },
+   "ssimDeltaQuantiles": {
+    "web": {
+     "n": 1372,
+     "nonzero": 516,
+     "p50": 0,
+     "p90": 0.0441,
+     "p99": 0.3496,
+     "max": 0.9657
+    },
+    "ios": {
+     "n": 0,
+     "nonzero": 0,
+     "p50": null,
+     "p90": null,
+     "p99": null,
+     "max": null
+    },
+    "android": {
+     "n": 0,
+     "nonzero": 0,
+     "p50": null,
+     "p90": null,
+     "p99": null,
+     "max": null
+    }
+   },
+   "toolchainChanged": null,
+   "completeRuns": true
+  }
+ ],
+ "recordedPairs": [
+  {
+   "a": "wave51-fix",
+   "b": "wave52-open",
+   "cells": 4117,
+   "flips": 0,
+   "note": "movers threshold 0.01",
+   "source": "tools/titan/results/wave52-gate/score-open.txt",
+   "readOnly": true
+  },
+  {
+   "a": "wave52-ship",
+   "b": "wave53-open",
+   "cells": null,
+   "flips": 0,
+   "note": "29 of 30 sections; new macOS/Xcode; 22 web cells +-0.0001, none >= 0.001",
+   "source": "tools/titan/results/wave53-gate/_note.md",
+   "readOnly": true
+  },
+  {
+   "a": "wave53-final",
+   "b": "wave54-open",
+   "cells": 4096,
+   "flips": 0,
+   "note": "movers threshold 0.005",
+   "source": "tools/titan/results/wave54-gate/score-open.txt",
+   "readOnly": true
+  },
+  {
+   "a": "wave55-probe",
+   "b": "wave55-final",
+   "cells": 3538,
+   "flips": 0,
+   "note": "same apk and iOS digest; flip or >= 0.002",
+   "source": "tools/titan/results/wave55-gate/final/probe-to-final.txt",
+   "readOnly": true
+  }
+ ],
+ "stableFailing": {
+  "base": "wave55-final",
+  "runs": [
+   "wave54-final",
+   "wave55-open",
+   "wave55-final"
+  ],
+  "web": {
+   "failing": 129,
+   "failedInAllThree": 129
+  },
+  "ios": {
+   "failing": 231,
+   "failedInAllThree": 231
+  },
+  "android": {
+   "failing": 232,
+   "failedInAllThree": 232
+  },
+  "total": {
+   "failing": 592,
+   "failedInAllThree": 592
+  },
+  "wave56openCSS2": "15 of 15 cells failing in wave55-final CSS2 still fail",
+  "web35": {
+   "alsoFailedInWave35": 126,
+   "passedInWave35": 3
+  }
+ },
+ "flappers": [
+  {
+   "section": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html",
+   "platform": "android",
+   "history": [
+    {
+     "pass": false,
+     "ssim": 0.9574
+    },
+    {
+     "pass": false,
+     "ssim": 0.9574
+    },
+    {
+     "pass": true,
+     "ssim": 0.9999
+    }
+   ],
+   "cause": "code change (wave-55 fix), not noise: identical in the same-code pair"
+  },
+  {
+   "section": "selectors",
+   "test": "css/selectors/dir-style-02a.html",
+   "platform": "android",
+   "history": [
+    {
+     "pass": false,
+     "ssim": 0.9425
+    },
+    {
+     "pass": false,
+     "ssim": 0.9425
+    },
+    {
+     "pass": true,
+     "ssim": 0.9854
+    }
+   ],
+   "cause": "code change (wave-55 fix), not noise: identical in the same-code pair"
+  }
+ ],
+ "noiseFlappers": [],
+ "failingByMargin": {
+  "note": "wave55-final failing cells; margins apply only to cells below 0.95 without a veto",
+  "atOrAbove095ButVetoed": {
+   "web": 25,
+   "ios": 38,
+   "android": 45
+  },
+  "below095AndVetoed": {
+   "web": 31,
+   "ios": 69,
+   "android": 70
+  },
+  "below095NoVeto": {
+   "web": 73,
+   "ios": 124,
+   "android": 117
+  },
+  "below095Within0001": {
+   "web": 1,
+   "ios": 2,
+   "android": 0
+  }
+ },
+ "suggestedMargin": {
+  "sameToolchain": 0,
+  "toolchainChange": 0.001,
+  "unit": "ssim below 0.95",
+  "largestObserved": {
+   "sameToolchain": 0,
+   "toolchainChange": 0.0001
+  },
+  "basis": "0.001 is a judgement: ten times the largest change seen in 141 CSS2 cells across the Chrome 151->155 bump, and the bound recorded for the wave-53 host change; 29 sections are unmeasured on the new toolchain",
+  "estimateMargin": {
+   "value": 0.031,
+   "note": "different thing: docs/BACKLOG.md rule for predicting one native platform from the other; use for estimates, not run noise"
+  }
+ }
+}

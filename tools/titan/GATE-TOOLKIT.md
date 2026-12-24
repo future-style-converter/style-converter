@@ -49,6 +49,7 @@ as an id (looked up in `tools/titan/runs/`, then `--runs-root`, then `$TITAN_RUN
 | 13 | `PY tools/titan/plan/plan-build.py (--exp F \| --wave NN) --out <plan dir> [--code-paths F]` | Write the wave's `expectations.json` and `watchlist.txt` from its data files, refusing a plan that fails a check | `plan.json`, three data modules, the probe decisions, the cells snapshot, `code-paths.txt` | 0 written · 1 a plan check failed (nothing written) · 2 refused, nothing written |
 | 14 | `node tools/titan/lanekit.mjs docs\|cells <run> [--json F]` (plus the Python library `tools/titan/lanekit/`) | The readers a lane writes its own census or probe on: walk a run's per-test IR and its scored cells | a run | 0 printed · 2 refused |
 | 15 | `node tools/titan/cell-census.mjs red-square <run>` · `node tools/titan/cell-census.mjs frame-ink <run> --refs <rev dir>` · `node tools/titan/doc-audit.mjs cells --cells <brief-cells.json>` | cell-census: which scored cells are strict red where the reference has none; which captures put ink in the reference's 16 px frame? doc-audit: do the scores a lane brief quotes match the runs it names? | a run (and the refs) · a table of quoted scores | cell-census: 0 computed · 1 frame-ink found an overrun · 2 refused. doc-audit: 0 every row OK · 1 a row FAILed · 2 refused or a run absent |
+| 16 | `node tools/titan/target-picker.mjs rank <run> (--tried F \| --no-history) [--sections F] [--partial] [--top N] [--json F] [--html F]` · `node tools/titan/target-picker.mjs backtest <history.json> [--json F]` · `node tools/titan/target-picker.mjs forward class\|close\|verdict ...` | rank: which failing tests of a finished run look related, how many cells fail in each group, and what has been tried before? backtest: did that order rank usefully on past waves? forward: does it on waves planned after it? | one complete run, the list of tried cells · the reduced past-waves file · the committed ranking, the plan, the closing run and the corpus snapshot that names it | rank: 0 printed · 2 refused. backtest: 0 the three rules hold · 1 they do not · 2 refused. forward class, close: 0 written · 2 refused. forward verdict: 0 keep the order · 1 drop it · 2 not tested, or refused |
 
 `PY` stands for the plan's interpreter, `/opt/homebrew/bin/python3.12 -B` on the campaign machine (the geometry tools
 need PIL and numpy; `plan-build.py`, `plan-prose.py` and `json-intended-diff.py` need only the standard library and run
@@ -57,6 +58,65 @@ on python 3.9-3.12).
 Shared helpers used by every tool (not run by hand): `gate-common.mjs` (run and tree lookup, flag parsing, the exit-2
 wrapper), `gate-testkit.mjs` (tests only), `gate_common.py` (the Python twin) and `code-paths.txt` (the one list of
 "code a device run builds from", read by `build-hash.sh`, `ab-arms.sh` and the plan's pre-run check).
+
+### Choosing what to work on next: the target picker (tool 16)
+
+It is used before a wave is planned, so it is not one of the steps of section (c). It reads the last complete run, puts
+every failing test in exactly one group (same name family, or similar converted documents), and orders the groups. With
+each group it shows what earlier waves tried, which passing cells a fix might break, and, on the page, the pictures.
+
+```bash
+node tools/titan/target-picker.mjs rank <run> --tried tools/titan/target-picker-tried.tsv --json <out.json> --html <out.html>
+node tools/titan/target-picker.mjs backtest tools/titan/fixtures/target-picker/history.json
+```
+
+- **It may say**: "these failing tests look related, for this printed reason, and this many cells fail."
+- **It may not say** that a fix will land, that a group has one cause, or how many cells will be won. `counted` only sorts
+  the list; `failing` is the most a fix could win in a group. Open the pictures before giving a group to a lane.
+- **The tried list**, `tools/titan/target-picker-tried.tsv`, holds one row per cell and wave for cells that a wave aimed at
+  and missed, held back or reverted, or that are recorded as not winnable (`wall`). A cell listed there no longer pushes its group up. The person or session that closes
+  a wave must add that wave's rows; nothing does it automatically, and without them failed lanes return to the top.
+  `fixtures/target-picker/tried-v1.tsv` is a frozen copy for the tests: never edit it.
+- **Backtest, as measured on 2026-12-22** (first 150 failing cells of each wave; 10,000 random orders of the same groups).
+  All three rules hold, exit 0, which is a fit to known data and not proof. Before the rule was fixed, drafts of nearly the
+  same rule had been scored on these waves with the same 150-cell budget (49.5 wins, against 28.3 for the average random
+  order), so a pass was likely. Both the grouping and the order, including the same-score credit, were chosen from these
+  waves, and the documents were saved after their fixes. With test names only, without documents, rule 1 fails (37 against 43).
+
+  | rule | picker | had to be more than |
+  |---|---:|---:|
+  | 1. waves 52-54: beats chance (95th percentile of the random orders) | 50 won cells | 45 |
+  | 2. waves 53 and 54 alone: beats the random mean | 14 | 10.29 |
+  | 3. waves 52-54: beats ordering by failing cells only | 50 | 35.25 |
+
+  36 of the 50 come from wave 52. In wave 53 the picker found 0 of 13, below the random mean of 3.03. In wave 54 it found
+  14 of 30, the same as plain name families ordered by size. Waves 53 and 54 together beat the random mean, not the 95th
+  percentile (14 against 20). Wave 55, for information only: 0 of 2.
+- **Picture check, 2026-12-22**: 12 of the first 15 groups with two or more tests held (9 were needed). The readers were three
+  agents that had not built the tool, not a person. Not holding: `css-break/borders`, `css-sizing/aspect-ratio/abspos` and
+  `css-contain/contain-content`. One judgement call: `css-text-decor/text-decoration-inset` holds, but other faults in its
+  pictures are easier to see. Record: `tools/titan/results/target-picker/picture-check.json`.
+- **Known work can rank low**: two groups known since wave 52, the table fix-up and the LCH gradients, are split over small groups
+  outside the first 20. Search the JSON for tests you already know.
+- **The forward check** asks whether lanes aimed at the first 20 groups win more cells than other lanes, over the next two waves.
+  The rule was fixed before those waves. In order: `rank --json` before the lanes are chosen (commit it), `forward class` when the
+  plan is built (after step 2 of section (c), before any builder lane or probe run; commit it), `forward close` when the
+  wave's corpus snapshot is written (step 18 of section (c)), `forward verdict` after the second wave:
+
+  ```bash
+  node tools/titan/target-picker.mjs forward class <plan>/target-picker-rank.json <plan>/expectations.json --json <plan>/target-picker-class.json
+  node tools/titan/target-picker.mjs forward close <plan>/target-picker-class.json <closing run> --record tools/titan/results/corpus-v6-<n>.json --json <plan>/target-picker-won.json
+  node tools/titan/target-picker.mjs forward verdict <first plan>/target-picker-won.json <second plan>/target-picker-won.json
+  ```
+
+  Every prediction row of the plan must start its `from` and `to` with `P` or `f`; otherwise `forward class` refuses and names the
+  row. Correct it in the plan's data file (`lanes.txt`) and build the plan again; a change made in `expectations.json` is lost at the
+  next build. The three files stay together in the plan folder, unedited; `close` takes only the
+  run that the snapshot's `artifact` names (often `wave<N>-final`, but wave 52 shipped from `wave52-ship`), whole and newer than the
+  ranking's run; one wave alone is "not tested". A refusal prints the usage line, then a line `REFUSED — ...`. Only `verdict` refuses
+  waves up to 55. `class` with another `--json` name writes a second class file; only the commits show which came first. Step by step, with the limits: `tools/titan/results/target-picker/README.md`.
+- **Still open**: no wave has gone through the forward check yet, and the tool has not run on Linux
+  until the online checker runs. Design, limits and next steps: `tools/titan/results/target-picker/README.md`.
 
 ## (c) Running a wave with the shared tools
 

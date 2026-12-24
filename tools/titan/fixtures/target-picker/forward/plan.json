@@ -1,0 +1,127 @@
+{
+ "wave": 97,
+ "lanes": {
+  "L1-first": {
+   "predictions": [
+    {
+     "cell": "sec-a/one-a.html web",
+     "from": "f 0.9000",
+     "to": "P ≈0.970",
+     "kind": "flip"
+    },
+    {
+     "cell": "sec-a/one-a.html ios",
+     "from": "f 0.9000",
+     "to": "P ≈0.970",
+     "kind": "flip"
+    },
+    {
+     "cell": "sec-a/one-a.html android",
+     "from": "f 0.9000",
+     "to": "P ≈0.970",
+     "kind": "flip"
+    },
+    {
+     "cell": "sec-a/twenty-a.html web",
+     "from": "f 0.9000",
+     "to": "P ≈0.970",
+     "kind": "flip"
+    },
+    {
+     "cell": "sec-a/late-b.html ios",
+     "from": "f 0.9000",
+     "to": "P ≈0.970",
+     "kind": "flip"
+    }
+   ]
+  },
+  "L2-half": {
+   "predictions": [
+    {
+     "cell": "sec-a/two-a.html ios",
+     "from": "f 0.9000",
+     "to": "P ≈0.970",
+     "kind": "flip"
+    },
+    {
+     "cell": "sec-a/late-a.html web",
+     "from": "f 0.9000",
+     "to": "P ≈0.970",
+     "kind": "flip"
+    }
+   ]
+  },
+  "L3-late": {
+   "predictions": [
+    {
+     "cell": "sec-a/late-a.html ios",
+     "from": "f 0.9000",
+     "to": "P ≈0.970",
+     "kind": "flip"
+    },
+    {
+     "cell": "sec-a/late-a.html android",
+     "from": "f 0.9000",
+     "to": "P (replay 0.98)",
+     "kind": "flip"
+    },
+    {
+     "cell": "sec-a/last.html web",
+     "from": "f 0.9000",
+     "to": "P ≈0.970",
+     "kind": "flip"
+    },
+    {
+     "cell": "sec-a/last.html ios",
+     "from": "P 0.9900",
+     "to": "P, the same",
+     "kind": "flip"
+    }
+   ]
+  },
+  "L4-pictures": {
+   "predictions": [
+    {
+     "cell": "sec-a/nineteen.html ios",
+     "from": "P 0.9900",
+     "to": "P ≈0.995",
+     "kind": "flip"
+    },
+    {
+     "cell": "sec-a/nineteen.html web",
+     "from": "f 0.9000",
+     "to": "f ≈0.920, stays f",
+     "kind": "flip"
+    },
+    {
+     "cell": "U1: the instrument prints OK",
+     "from": "-",
+     "to": "-",
+     "kind": "non-corpus"
+    }
+   ]
+  },
+  "L5-odd-rows": {
+   "predictions": [
+    {
+     "cell": "sec-a/twenty-b.html android",
+     "from": "f 0.9000",
+     "to": "P ≈0.970",
+     "kind": "flip"
+    },
+    {
+     "cell": "sec-a/unknown.html web",
+     "from": "f 0.9000",
+     "to": "P ≈0.970",
+     "kind": "flip"
+    },
+    {
+     "cell": "sec-a/twenty-b.html web",
+     "from": "f 0.9000",
+     "to": "P ≈0.970",
+     "kind": "flip"
+    }
+   ]
+  }
+ }
+}

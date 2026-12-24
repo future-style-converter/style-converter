@@ -1,0 +1,223 @@
+{
+ "schema": "target-picker/1",
+ "run": "synth-open",
+ "partial": false,
+ "generatedAt": "2001-01-01T00:00:00.000Z",
+ "read": {
+  "failing": 15
+ },
+ "history": {
+  "rows": 0
+ },
+ "groups": [
+  {
+   "rank": 1,
+   "tied": false,
+   "name": "sec-a/one-a",
+   "tests": [
+    {
+     "test": "css/sec-a/one-a.html",
+     "cells": {
+      "web": {
+       "ssim": 0.9,
+       "pass": false
+      },
+      "ios": {
+       "ssim": 0.9,
+       "pass": false
+      },
+      "android": {
+       "ssim": 0.9,
+       "pass": false
+      }
+     }
+    },
+    {
+     "test": "css/sec-a/one-b.html",
+     "cells": {
+      "web": {
+       "ssim": 0.9,
+       "pass": false
+      },
+      "ios": {
+       "ssim": 0.99,
+       "pass": true
+      },
+      "android": {
+       "ssim": 0.99,
+       "pass": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "tied": false,
+   "name": "sec-a/two-a",
+   "tests": [
+    {
+     "test": "css/sec-a/two-a.html",
+     "cells": {
+      "web": {
+       "ssim": 0.99,
+       "pass": true
+      },
+      "ios": {
+       "ssim": 0.9,
+       "pass": false
+      },
+      "android": {
+       "ssim": 0.9,
+       "pass": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 19,
+   "tied": false,
+   "name": "sec-a/nineteen",
+   "tests": [
+    {
+     "test": "css/sec-a/nineteen.html",
+     "cells": {
+      "web": {
+       "ssim": 0.9,
+       "pass": false
+      },
+      "ios": {
+       "ssim": 0.99,
+       "pass": true
+      },
+      "android": {
+       "ssim": 0.99,
+       "pass": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "tied": true,
+   "name": "sec-a/twenty-a",
+   "tests": [
+    {
+     "test": "css/sec-a/twenty-a.html",
+     "cells": {
+      "web": {
+       "ssim": 0.9,
+       "pass": false
+      },
+      "ios": {
+       "ssim": 0.9,
+       "pass": false
+      },
+      "android": {
+       "ssim": 0.99,
+       "pass": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "tied": true,
+   "name": "sec-a/twenty-b",
+   "tests": [
+    {
+     "test": "css/sec-a/twenty-b.html",
+     "cells": {
+      "web": {
+       "ssim": 0.99,
+       "pass": true
+      },
+      "ios": {
+       "ssim": 0.99,
+       "pass": true
+      },
+      "android": {
+       "ssim": 0.9,
+       "pass": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 22,
+   "tied": true,
+   "name": "sec-a/late-a",
+   "tests": [
+    {
+     "test": "css/sec-a/late-a.html",
+     "cells": {
+      "web": {
+       "ssim": 0.9,
+       "pass": false
+      },
+      "ios": {
+       "ssim": 0.9,
+       "pass": false
+      },
+      "android": {
+       "ssim": 0.9,
+       "pass": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 22,
+   "tied": true,
+   "name": "sec-a/late-b",
+   "tests": [
+    {
+     "test": "css/sec-a/late-b.html",
+     "cells": {
+      "web": {
+       "ssim": 0.99,
+       "pass": true
+      },
+      "ios": {
+       "ssim": 0.9,
+       "pass": false
+      },
+      "android": {
+       "ssim": 0.99,
+       "pass": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 24,
+   "tied": false,
+   "name": "sec-a/last",
+   "tests": [
+    {
+     "test": "css/sec-a/last.html",
+     "cells": {
+      "web": {
+       "ssim": 0.9,
+       "pass": false
+      },
+      "ios": {
+       "ssim": 0.99,
+       "pass": true
+      },
+      "android": {
+       "ssim": 0.99,
+       "pass": true
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

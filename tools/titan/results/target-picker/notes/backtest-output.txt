@@ -1,0 +1,21 @@
+BACKTEST  tools/titan/fixtures/target-picker/history.json  waves 52, 53, 54 judged, first 150 failing cells of each wave, 10000 random orders, seed 1
+Cells won inside those first cells, by the order of the picker and by other orders of the same groups.
+The grouping and the order were chosen on these same waves: a pass means they fit the past, not that they are proven.
+
+ wave  failing  won  picker  random mean  random high  by size  first 20  by name  judged
+   52      733   89   36.00        18.24        32.00    23.25     42.00    16.00     yes
+   53      637   13    0.00         3.03         9.00     0.00      6.00     4.00     yes
+   54      624   30   14.00         7.26        16.00    12.00     14.00    14.00     yes
+   55      594    2    0.00         0.51         2.00     0.00      0.00     0.00      no
+
+failing = failing cells before the wave. won = those that the wave made pass. picker and the other orders = won cells
+among the first 150 failing cells of that order. A group, or groups of equal rank, cut at 150 count in part, hence the decimals.
+random high = 95 of 100 random orders win no more than this. by size = groups ordered by failing cells only.
+first 20 = won in the first 20 groups. by name = test name families ordered by failing cells. Both are information only.
+
+rule 1, beats chance: holds (picker 50.00, must be more than 45.00)
+rule 2, not one wave only: holds (picker 14.00, must be more than 10.29)
+rule 3, earns its extra rule: holds (picker 50.00, must be more than 35.25)
+For information, waves 53, 54 without the first: picker 14.00, random mean 10.29, random high 20.00.
+
+Verdict: the order ranks usefully on past data.
