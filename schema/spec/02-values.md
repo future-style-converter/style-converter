@@ -70,7 +70,9 @@ serializers in `ValueTypes.kt`):
 ## ShapeRadius — the asymmetric-by-design pattern
 
 `ClipPathSerializers.kt` / `ShapeRadiusSerializer`. CSS
-`<shape-radius>` is `<length-percentage> | closest-side | farthest-side`
+`<shape-radius>` is `<length-percentage> | closest-side | farthest-side |
+closest-corner | farthest-corner` (the corner pair is on the wire since wave
+56; it is the distance from the centre to that corner of the reference box)
 — two structurally distinct forms, dispatched on JSON node kind:
 
 - keyword → **raw string**: `circle(farthest-side)` →

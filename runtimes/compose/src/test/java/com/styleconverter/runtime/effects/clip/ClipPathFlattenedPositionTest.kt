@@ -46,6 +46,10 @@ package com.styleconverter.runtime.effects.clip
 // `closest-side` default — web included (web-ref 0.7278 / 0.6544 / 0.8453 in
 // the same manifest). That is a separate converter-side gap, deliberately not
 // touched here: this lane's job is the composition crash and the centre.
+// (Wave 56 closed that gap: css-shapes-1 now shares `<radial-extent>` with the
+// gradients, the converter keeps the keywords, and these three documents carry
+// a radius plus a wrapped `pos` — see ClipCornerRadiusTest. The flattened form
+// pinned here still reaches the runtime for `circle(at 200px 150px)`.)
 
 import androidx.compose.ui.unit.dp
 import kotlinx.serialization.json.Json

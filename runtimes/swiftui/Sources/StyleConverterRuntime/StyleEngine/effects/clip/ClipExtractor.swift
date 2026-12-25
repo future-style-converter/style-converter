@@ -146,19 +146,19 @@ enum ClipExtractor {
                 // Flattened-px form. Center defaults to (0.5, 0.5) since
                 // deepFlatten only fires when there's no `pos` sibling.
                 return .circle(radius: CGFloat(px), radiusKind: .length,
-                               cx: 0.5, cy: 0.5)
+                               cx: .center, cy: .center)
             }
             if let orig = o["original"]?.objectValue,
                let vv = orig["v"]?.doubleValue,
                orig["u"]?.stringValue == "PERCENT" {
                 // Flattened-percent form. Same default-center reasoning as above.
                 return .circle(radius: CGFloat(vv / 100.0), radiusKind: .percent,
-                               cx: 0.5, cy: 0.5)
+                               cx: .center, cy: .center)
             }
             // Wrapped form (multi-field, deepFlatten skipped). Could be
             // either a length object OR a keyword string primitive.
             let (r, kind) = extractShapeRadius(o["r"])
-            let (cx, cy) = extractPosition(o["pos"])
+            let (cx, cy) = extractPosition(o)
             return .circle(radius: CGFloat(r), radiusKind: kind,
                            cx: cx, cy: cy)
         case "ellipse":
@@ -166,7 +166,7 @@ enum ClipExtractor {
             // percent, or keyword.
             let (rx, rxKind) = extractShapeRadius(o["rx"])
             let (ry, ryKind) = extractShapeRadius(o["ry"])
-            let (cx, cy) = extractPosition(o["pos"])
+            let (cx, cy) = extractPosition(o)
             return .ellipse(rx: CGFloat(rx), ry: CGFloat(ry),
                             rxKind: rxKind, ryKind: ryKind,
                             cx: cx, cy: cy)
@@ -236,6 +236,8 @@ enum ClipExtractor {
             switch s.lowercased() {
             case "closest-side": return (0, .closestSide)
             case "farthest-side": return (0, .farthestSide)
+            case "closest-corner": return (0, .closestCorner)
+            case "farthest-corner": return (0, .farthestCorner)
             default:
                 // Unknown keyword — fall through to the spec default
                 // rather than silently rendering a 0-radius clip.
@@ -251,39 +253,35 @@ enum ClipExtractor {
         return (0, .closestSide)
     }
 
-    // Position extraction for circle/ellipse `at cx cy`. Returns unit-space.
-    private static func extractPosition(_ v: IRValue?) -> (CGFloat, CGFloat) {
-        guard let v = v, case .object(let o) = v else { return (0.5, 0.5) }
-        // Each axis: length → nil fallback to 0.5 (no view metrics here),
-        // or percent → fraction. We store length as a raw px-to-fraction
-        // ratio by assuming 100px≈100% which is wrong; documented TODO.
-        //
-        // WAVE 37 (lane W3). The converter now implements the full
-        // css-values-4 `<position>` grammar for basic shapes — before, it
-        // accepted only bare lengths plus a literal `center` and DROPPED
-        // every keyword `at` clause, so `circle(50% at left bottom)`
-        // silently recentred here. Keyword-only forms arrive normalised to
-        // percentages of the default (left / top) origin, which this
-        // reader already handles correctly and gets right for free.
-        // The one arm it does not handle is the far-edge offset — the IR
-        // marks it with `pos.xEdge == "right"` / `pos.yEdge == "bottom"`
-        // and the offset is a px length — but that value falls into the
-        // pre-existing px→0.5 TODO above either way, so no NEW class of
-        // wrongness is introduced. Reading the edges belongs with the px
-        // fix, which needs view metrics this extractor does not have.
-        // Android's ClipPathApplier.axisCenter is the reference for it.
-        let x = axisFraction(o["x"]) ?? 0.5
-        let y = axisFraction(o["y"]) ?? 0.5
-        return (CGFloat(x), CGFloat(y))
+    // The `at <position>` clause of a circle / ellipse. The bag is normally
+    // `pos`; when the shape declares no radius it is the shape's only object
+    // field and the converter's deepFlatten inlines its `x` / `y` next to
+    // `type` (`circle(at 20px 30px)`), so both spellings are read — the same
+    // rule as Android's positionObject. No clause: the 50% 50% default.
+    private static func extractPosition(_ shape: [String: IRValue]) -> (ClipAxisPosition, ClipAxisPosition) {
+        let pos: [String: IRValue]
+        if let wrapped = shape["pos"]?.objectValue {
+            pos = wrapped
+        } else if shape["x"]?.objectValue != nil, shape["y"]?.objectValue != nil {
+            pos = shape
+        } else {
+            return (.center, .center)
+        }
+        return (axisPosition(pos["x"], farEdge: pos["xEdge"]?.stringValue == "right"),
+                axisPosition(pos["y"], farEdge: pos["yEdge"]?.stringValue == "bottom"))
     }
 
-    private static func axisFraction(_ v: IRValue?) -> Double? {
-        guard let v = v, case .object(let o) = v else { return nil }
-        if let orig = o["original"]?.objectValue,
-           let vv = orig["v"]?.doubleValue,
-           orig["u"]?.stringValue == "PERCENT" { return vv / 100.0 }
-        // Best-effort: a plain px turns into nil here → caller uses 0.5.
-        return nil
+    // One axis: points, a percent of the extent, or — for a unit this
+    // extractor has no metrics to resolve (em, vw …) — the centre, as before.
+    private static func axisPosition(_ v: IRValue?, farEdge: Bool) -> ClipAxisPosition {
+        guard let o = v?.objectValue else { return .center }
+        if let px = o["px"]?.doubleValue {
+            return ClipAxisPosition(px: CGFloat(px), fromFarEdge: farEdge)
+        }
+        if let f = percentFraction(v) {
+            return ClipAxisPosition(fraction: f, fromFarEdge: farEdge)
+        }
+        return .center
     }
 
     /// Decode a single polygon axis into a [PolygonAxis] case. Mirrors the

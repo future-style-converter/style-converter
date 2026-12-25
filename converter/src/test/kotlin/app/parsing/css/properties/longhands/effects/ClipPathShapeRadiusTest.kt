@@ -73,6 +73,26 @@ class ClipPathShapeRadiusTest {
         assertEquals("farthest-side", radius.keyword)
     }
 
+    /**
+     * Wave 56: the three WPT values whose corner keywords used to be dropped
+     * (css-masking/clip-path/clip-path-{circle-closest-corner,
+     * circle-farthest-corner,ellipse-closest-farthest-corner}). With a radius
+     * beside it the centre stays wrapped in `pos` on the wire.
+     */
+    @Test
+    fun `corner keywords reach the wire next to their position`() {
+        fun wire(css: String) = json.encodeToJsonElement(
+            ClipPathShapeSerializer, circleOf(css) ?: ellipseOf(css)!!).toString()
+        assertEquals("""{"type":"circle","r":"closest-corner","pos":{"x":{"px":150.0},"y":{"px":200.0}}}""",
+            wire("circle(closest-corner at 150px 200px)"))
+        assertEquals("""{"type":"circle","r":"farthest-corner","pos":{"x":{"px":200.0},"y":{"px":150.0}}}""",
+            wire("circle(farthest-corner at 200px 150px)"))
+        assertEquals("""{"type":"ellipse","rx":"farthest-corner","ry":"closest-corner","pos":{"x":{"px":175.0},"y":{"px":100.0}}}""",
+            wire("ellipse(farthest-corner closest-corner at 175px 100px)"))
+        // A word that is no keyword is still refused, not carried as a radius.
+        assertEquals(null, circleOf("circle(nearest-corner at 1px 2px)")!!.radius)
+    }
+
     /** (3) Backward compat: percent radius still parses as Length. */
     @Test
     fun `circle 50 percent radius parses as Length percent`() {

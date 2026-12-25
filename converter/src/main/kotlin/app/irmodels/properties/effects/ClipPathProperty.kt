@@ -121,7 +121,10 @@ data class ClipPathProperty(
 
     /**
      * CSS Shapes 1 §3.1 `<shape-radius>` grammar:
-     *   `<length-percentage> | closest-side | farthest-side`
+     *   `<length-percentage> | closest-side | farthest-side |
+     *    closest-corner | farthest-corner`
+     * (the corner keywords come from `<radial-extent>`, which the current
+     * draft shares with radial-gradient(); carried since wave 56).
      *
      * Sealed union that lets `circle()` and `ellipse()` carry both the
      * absolute / percent length form AND the two keyword forms without
@@ -133,9 +136,9 @@ data class ClipPathProperty(
      *    percent). Matches the pre-fix wire form exactly, so any existing
      *    fixture with a `circle(50%)` or `circle(40px)` deserializes
      *    byte-identically.
-     *  - [Keyword] → a JSON string primitive (`"closest-side"` /
-     *    `"farthest-side"`). New variant — no prior fixture emitted this,
-     *    so there's no legacy shape to honour.
+     *  - [Keyword] → a JSON string primitive (one of [KEYWORDS]).
+     *    New variant — no prior fixture emitted this, so there's no legacy
+     *    shape to honour.
      */
     @Serializable(with = ShapeRadiusSerializer::class)
     sealed interface ShapeRadius {
@@ -146,6 +149,11 @@ data class ClipPathProperty(
             /** Canonical keyword values per CSS Shapes 1 §3.1. */
             const val CLOSEST_SIDE = "closest-side"
             const val FARTHEST_SIDE = "farthest-side"
+            // Distance from the centre to a corner of the reference box.
+            const val CLOSEST_CORNER = "closest-corner"
+            const val FARTHEST_CORNER = "farthest-corner"
+            /** Every keyword the grammar allows; anything else is not a radius. */
+            val KEYWORDS = setOf(CLOSEST_SIDE, FARTHEST_SIDE, CLOSEST_CORNER, FARTHEST_CORNER)
         }
     }
 }

@@ -125,7 +125,24 @@ internal object ClipRadialShapes {
                 maxOf(centerX, size.width - centerX),
                 maxOf(centerY, size.height - centerY)
             )
+            ClipRadius.ClosestCorner -> cornerDistance(size, centerX, centerY, farthest = false)
+            ClipRadius.FarthestCorner -> cornerDistance(size, centerX, centerY, farthest = true)
         }
+    }
+
+    /**
+     * css-shapes-1 §3.1 `closest-corner` / `farthest-corner`: the distance
+     * from the centre to that corner of the box. Each axis picks its nearer
+     * (farther) edge on its own, because the corners are every pairing of the
+     * two; `abs` keeps that true for a centre outside the box.
+     */
+    fun cornerDistance(size: Size, centerX: Float, centerY: Float, farthest: Boolean): Float {
+        fun axis(c: Float, extent: Float): Float {
+            val a = kotlin.math.abs(c)
+            val b = kotlin.math.abs(extent - c)
+            return if (farthest) maxOf(a, b) else min(a, b)
+        }
+        return kotlin.math.hypot(axis(centerX, size.width), axis(centerY, size.height))
     }
 
     /**
@@ -205,6 +222,9 @@ internal object ClipRadialShapes {
                 if (isHorizontal) maxOf(centerX, size.width - centerX)
                 else maxOf(centerY, size.height - centerY)
             }
+            // One distance for both axes — see ClipRadius.ClosestCorner.
+            ClipRadius.ClosestCorner -> cornerDistance(size, centerX, centerY, farthest = false)
+            ClipRadius.FarthestCorner -> cornerDistance(size, centerX, centerY, farthest = true)
         }
     }
 

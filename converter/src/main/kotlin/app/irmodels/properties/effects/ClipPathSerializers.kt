@@ -191,14 +191,13 @@ object ClipPathShapeSerializer : KSerializer<ClipPathProperty.Shape> {
 /**
  * Serializer for [ClipPathProperty.ShapeRadius]. CSS Shapes 1 §3.1
  * `<shape-radius>` grammar is `<length-percentage> | closest-side |
- * farthest-side` — two structurally distinct forms (a length object vs a
- * keyword string), so the wire format dispatches on JSON node kind on
- * deserialise:
+ * farthest-side | closest-corner | farthest-corner` —
+ * two structurally distinct forms (a length object vs a keyword string), so
+ * the wire format dispatches on JSON node kind on deserialise:
  *
  *  - JSON string primitive → [ClipPathProperty.ShapeRadius.Keyword]
- *    (the new variant; only "closest-side" / "farthest-side" are
- *    canonical, anything else is preserved verbatim and treated as a
- *    keyword by the extractors — they degrade gracefully)
+ *    (canonical values: ShapeRadius.KEYWORDS; anything else is preserved
+ *    verbatim and the extractors fall back to closest-side)
  *  - JSON object → [ClipPathProperty.ShapeRadius.Length] via
  *    [IRLengthSerializer] (the legacy form; matches the pre-keyword wire
  *    shape byte-for-byte so existing fixtures round-trip unchanged)

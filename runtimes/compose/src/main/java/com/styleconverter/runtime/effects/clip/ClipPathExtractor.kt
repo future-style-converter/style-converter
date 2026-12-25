@@ -359,12 +359,14 @@ object ClipPathExtractor {
     private fun readShapeRadiusAxis(node: JsonElement?): ClipRadius? {
         if (node == null) return null
         // Keyword branch — JSON string primitive. Case-insensitive match
-        // against the two canonical CSS Shapes 1 §3.1 keywords. Anything
+        // against the four CSS Shapes 1 §3.1 keywords. Anything
         // else falls through to null and the caller picks the default.
         if (node is JsonPrimitive && node.isString) {
             return when (node.content.lowercase()) {
                 "closest-side" -> ClipRadius.ClosestSide
                 "farthest-side" -> ClipRadius.FarthestSide
+                "closest-corner" -> ClipRadius.ClosestCorner
+                "farthest-corner" -> ClipRadius.FarthestCorner
                 else -> null
             }
         }

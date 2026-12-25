@@ -363,13 +363,14 @@ object ClipPathPropertyParser : PropertyParser {
      * Parse a single `<shape-radius>` token (CSS Shapes 1 §3.1).
      *
      * Grammar:
-     *   `<shape-radius>` = `<length-percentage> | closest-side | farthest-side`
+     *   `<shape-radius>` = `<length-percentage> | closest-side | farthest-side
+     *                       | closest-corner | farthest-corner`
      *
      * Resolution order:
      *  1. Keyword (case-insensitive) → [ClipPathProperty.ShapeRadius.Keyword].
-     *     Only `closest-side` and `farthest-side` are accepted — those are
-     *     the only two values the spec lists, and dropping anything else
-     *     into the keyword branch would let typos silently survive parse.
+     *     Only the four spec keywords are accepted (the corner pair since
+     *     wave 56: dropping it shipped a closest-side shape) — letting anything
+     *     else into the keyword branch would let typos survive parse.
      *  2. Length / percentage via [parseLengthOrPercentage] →
      *     [ClipPathProperty.ShapeRadius.Length]. Preserves the pre-fix
      *     accept-set exactly (px / em / rem / % / etc).
@@ -382,8 +383,7 @@ object ClipPathPropertyParser : PropertyParser {
         val lower = trimmed.lowercase()
         // (1) Keyword forms — exact spec match only. Lowercased on store
         // so any case-variant collapses to the canonical form.
-        if (lower == ClipPathProperty.ShapeRadius.CLOSEST_SIDE ||
-            lower == ClipPathProperty.ShapeRadius.FARTHEST_SIDE) {
+        if (lower in ClipPathProperty.ShapeRadius.KEYWORDS) {
             return ClipPathProperty.ShapeRadius.Keyword(lower)
         }
         // (2) Length / percentage form — delegate to the existing helper
