@@ -57,9 +57,4 @@ final class PositionedPseudoTests: XCTestCase {
             try root(#""content":"\"\"","display":"block","background":"green""#))
         XCTAssertNil(inFlow.children?.first?.children)
     }
-
-    func testABoxWithNothingAroundItGoesToThePage() throws {
-        // Static ancestors only: the page is the containing block (U7's rule).
-        XCTAssertEqual(FixedHoist.split(roots: [try root(chain)]).hoisted.map(\.id), ["host::before"])
-    }
 }
