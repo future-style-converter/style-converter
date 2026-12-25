@@ -3685,20 +3685,32 @@ object ComponentRenderer {
                     com.styleconverter.runtime.spacing.TextAmongBlocks.withoutBlockGaps(it, component)
                 }
             }
-            if (!parentText.isNullOrEmpty() && inlineRunPlan == null) {
-                PlaceholderContent(
-                    name = parentText,
-                    textColor = inheritedAwareTextColor,
-                    properties = component.properties,
-                    rawText = parentText,
-                    // Wave 22 (lane DECOR): this run renders the COMPONENT's
-                    // own text, so it owns the component's `meta.decorations`
-                    // list too — the mixed-content sibling of the leaf site
-                    // below. Null for every non-collapsed component.
-                    decorations = com.styleconverter.runtime.typography.DecorationWire
-                        .toDecorationLines(component.decorations)
-                )
+            // Wave 57: a lambda, because a positioned box emits it further down.
+            val leadingText: @Composable () -> Unit = {
+                if (!parentText.isNullOrEmpty() && inlineRunPlan == null) {
+                    PlaceholderContent(
+                        name = parentText,
+                        textColor = inheritedAwareTextColor,
+                        properties = component.properties,
+                        rawText = parentText,
+                        // Wave 22 (lane DECOR): this run renders the COMPONENT's
+                        // own text, so it owns the component's `meta.decorations`
+                        // list too — the mixed-content sibling of the leaf site
+                        // below. Null for every non-collapsed component.
+                        decorations = com.styleconverter.runtime.typography.DecorationWire
+                            .toDecorationLines(component.decorations)
+                    )
+                }
             }
+            // Wave 57: the text shares the origin of children that are all
+            // placed by their insets (PositionedBoxText). RELATIVE always takes
+            // the Box branch below, so the text is emitted exactly once. Block
+            // flow only (a table cell included): in a flex, grid or multicol box
+            // the text is an item of its own, which the outer layout places.
+            val textInPositionedBox = displayConfig?.type == DisplayType.BLOCK &&
+                extractPositionType(component.properties) == PositionType.RELATIVE &&
+                    com.styleconverter.runtime.layout.position.PositionedBoxText.sharesOrigin(component.children)
+            if (!textInPositionedBox) leadingText()
 
             // Bug 2 / wave-24 lane LF (B-RC3 parts 1+2): the marker family
             // is no longer derived from the parent's source tag ALONE. The
@@ -3865,6 +3877,8 @@ object ComponentRenderer {
                                 .background(negativeZBackdrop)
                         )
                     }
+                    // Wave 57: over the backdrop, under the children.
+                    if (textInPositionedBox) leadingText()
                     component.children.forEachIndexed { index, child ->
                         val childPosition = extractPositionType(child.properties)
                         if (childPosition == PositionType.ABSOLUTE || childPosition == PositionType.FIXED) {
