@@ -2503,7 +2503,9 @@ object ComponentRenderer {
                     val rowArrangement = axes.mainHorizontal
                     Row(
                         modifier = modifier,
-                        horizontalArrangement = rowArrangement,
+                        // Wave 57: out-of-flow children leave the line.
+                        horizontalArrangement = com.styleconverter.runtime.layout.flexbox.OutOfFlowInLine
+                            .horizontal(rowArrangement, linePlaces(component, rowAxis = true)),
                         verticalAlignment = flexDecision.verticalAlignment
                     ) {
                         RenderRowContent(
@@ -2523,7 +2525,9 @@ object ComponentRenderer {
                     val columnArrangement = axes.mainVertical
                     Column(
                         modifier = modifier,
-                        verticalArrangement = columnArrangement,
+                        // Wave 57: out-of-flow children leave the line.
+                        verticalArrangement = com.styleconverter.runtime.layout.flexbox.OutOfFlowInLine
+                            .vertical(columnArrangement, linePlaces(component, rowAxis = false)),
                         horizontalAlignment = flexDecision.horizontalAlignment
                     ) {
                         RenderColumnContent(
@@ -2801,7 +2805,8 @@ object ComponentRenderer {
                     val legacyRowAlignment = displayConfig.alignItems.toRowAlignment()
                     Row(
                         modifier = rowModifier,
-                        horizontalArrangement = legacyRowArrangement,
+                        horizontalArrangement = com.styleconverter.runtime.layout.flexbox.OutOfFlowInLine
+                            .horizontal(legacyRowArrangement, linePlaces(component, rowAxis = true)),
                         verticalAlignment = legacyRowAlignment
                     ) {
                         RenderRowContent(
@@ -2839,7 +2844,8 @@ object ComponentRenderer {
                     val legacyColumnAlignment = displayConfig.alignItems.toColumnAlignment()
                     Column(
                         modifier = columnModifier,
-                        verticalArrangement = legacyColumnArrangement,
+                        verticalArrangement = com.styleconverter.runtime.layout.flexbox.OutOfFlowInLine
+                            .vertical(legacyColumnArrangement, linePlaces(component, rowAxis = false)),
                         horizontalAlignment = legacyColumnAlignment
                     ) {
                         RenderColumnContent(
@@ -5426,13 +5432,16 @@ object ComponentRenderer {
         // content start) for a child anchored by `right` alone; null keeps
         // the start anchor. See FlexRowEndInset.
         endEdgeXDp: Float? = null,
+        // Wave 57 (L15 U1): the box shares a flex line with ordinary items, so
+        // it reports nothing on that line's axis (true = x, false = y).
+        outOfLineX: Boolean? = null,
     ): Modifier = Modifier.layout { measurable, constraints ->
         // Unbounded measure: the child's own size chain decides (wave 8).
         val placeable = measurable.measure(androidx.compose.ui.unit.Constraints())
         // Constraint-fitting report — flow geometry stays byte-identical
         // to the wave-8 modifier; only placement below differs.
-        val reportedW = absposReportedAxis(placeable.width, constraints.minWidth, constraints.maxWidth)
-        val reportedH = absposReportedAxis(placeable.height, constraints.minHeight, constraints.maxHeight)
+        val reportedW = absposReportedAxis(if (outOfLineX == true) 0 else placeable.width, constraints.minWidth, constraints.maxWidth)
+        val reportedH = absposReportedAxis(if (outOfLineX == false) 0 else placeable.height, constraints.minHeight, constraints.maxHeight)
         layout(reportedW, reportedH) {
             // Per-axis physical offset: IR extent when definite, else the
             // reported box (overflow-only correction — see the doc).
@@ -5761,6 +5770,15 @@ object ComponentRenderer {
         return true
     }
 
+    /** Which children of this flex box are items of its line, and where the
+     *  others stand; null = all items (OutOfFlowInLine). WPT capture only, like
+     *  the static-position resolver it relies on. */
+    @Composable
+    private fun linePlaces(component: IRComponent, rowAxis: Boolean) =
+        if (!LocalWptCaptureMode.current) null
+        else com.styleconverter.runtime.layout.flexbox.OutOfFlowInLine
+            .places(component.properties, sortByOrder(component.children.orEmpty()), rowAxis)
+
     /**
      * Render content in Row scope with AlignSelf, FlexGrow, and Order support.
      *
@@ -5849,6 +5867,7 @@ object ComponentRenderer {
                 }
                 return@CompositionLocalProvider
             }
+            val places = linePlaces(component, rowAxis = true)
             sortedChildren.forEachIndexed { index, child ->
                 // v2 placement contract: one union read per arriving child;
                 // this flex container consumes ONLY the flex block + the
@@ -5915,7 +5934,11 @@ object ComponentRenderer {
                 // reported box on X for TYPED keywords — internal x must
                 // stand down then or the offset double-counts (Generic-only
                 // justify never reaches the arrangement, so it stays).
-                val absposX = absposStatic?.x?.takeUnless { absposStatic.justifyTyped }
+                // Wave 57: beside ordinary items the arrangement places a
+                // zero-wide box, and the box's own width is still to shift.
+                val solePlace = places?.get(index) ==
+                    com.styleconverter.runtime.layout.flexbox.OutOfFlowInLine.Place.SOLE_ITEM
+                val absposX = absposStatic?.x?.takeUnless { absposStatic.justifyTyped && !solePlace }
                 val absposY = absposStatic?.y
                 // Internal ownership per axis: claim + definite extent.
                 val internalY = absposY != null && absposCbH != null
@@ -6034,13 +6057,15 @@ object ComponentRenderer {
                     // cross-only modifier byte-identically.
                     itemModifier = if (absposStatic != null)
                         absposStaticMeasure(
-                            absposX, absposY, absposCbW, absposCbH,
+                            absposX, absposY, absposCbW.takeUnless { solePlace }, absposCbH,
                             endEdgeXDp = com.styleconverter.runtime.layout.position.FlexRowEndInset.endEdgePx(
                                 component.properties, child.properties, absposCbW,
-                                onlyChild = sortedChildren.size == 1,
+                                // Off the line it starts at the content start too.
+                                onlyChild = sortedChildren.size == 1 || places != null,
                                 ltr = LocalLayoutDirection.current == LayoutDirection.Ltr,
-                                justifyPlaces = absposStatic.justifyTyped,
+                                justifyPlaces = absposStatic.justifyTyped && places == null,
                             ),
+                            outOfLineX = true.takeIf { places != null },
                         )
                     else
                         absposOverflowMeasure(absposCross, crossIsVertical = true)
@@ -6178,6 +6203,7 @@ object ComponentRenderer {
                 }
                 return@CompositionLocalProvider
             }
+            val places = linePlaces(component, rowAxis = false)
             sortedChildren.forEachIndexed { index, child ->
                 // Same v2 single-union read as RenderRowContent — column
                 // flex consumes only its own claim kinds.
@@ -6227,7 +6253,10 @@ object ComponentRenderer {
                 // The Column arrangement (justify-content) places the
                 // reported box on Y for TYPED keywords — internal y stands
                 // down then (arrangement double-count gate, row-loop twin).
-                val absposY = absposStatic?.y?.takeUnless { absposStatic.justifyTyped }
+                // Wave 57: see the Row twin.
+                val solePlace = places?.get(index) ==
+                    com.styleconverter.runtime.layout.flexbox.OutOfFlowInLine.Place.SOLE_ITEM
+                val absposY = absposStatic?.y?.takeUnless { absposStatic.justifyTyped && !solePlace }
                 val absposX = absposStatic?.x
                 // Internal ownership of the loop's alignable axis (x).
                 val internalX = absposX != null && absposCbW != null
@@ -6338,7 +6367,8 @@ object ComponentRenderer {
                     // the full physical resolver; dark-stage keeps the
                     // wave-18 cross-only modifier byte-identically.
                     itemModifier = if (absposStatic != null)
-                        absposStaticMeasure(absposX, absposY, absposCbW, absposCbH)
+                        absposStaticMeasure(absposX, absposY, absposCbW, absposCbH.takeUnless { solePlace },
+                            outOfLineX = false.takeIf { places != null })
                     else
                         absposOverflowMeasure(absposCross, crossIsVertical = false)
                 } else {
