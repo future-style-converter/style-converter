@@ -79,6 +79,15 @@ internal object ClipRectShapes {
         }
     }
 
+    /** `rect()`: an `auto` side needs the box, so it becomes an `xywh()` once the box is known. */
+    fun createRectShape(rect: ClipShape.Rect, ref: ClipPathApplier.ClipRefBox): Shape = object : Shape {
+        override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+            val box = ref.frame(size, density, layoutDirection).rect
+            val xywh = with(density) { rect.toXywh(box.width.toDp(), box.height.toDp()) }
+            return createXywhShape(xywh, ref).createOutline(size, layoutDirection, density)
+        }
+    }
+
     /** The rounded rect `inset()` keeps of the reference box [box] — pure arithmetic, so JVM tests can read it. */
     fun insetRoundRect(inset: ClipShape.Inset, box: Rect, density: Density): RoundRect {
         // Insets measure from the REFERENCE BOX's edges; a percent

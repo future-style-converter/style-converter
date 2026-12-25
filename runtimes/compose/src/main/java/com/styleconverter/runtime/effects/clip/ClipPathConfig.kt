@@ -201,6 +201,31 @@ sealed interface ClipShape {
     ) : ClipShape
 
     /**
+     * css-shapes-1 §3.1 `rect(top right bottom left [round r])`: every side is an offset from
+     * the reference box's top (or left) edge; `null` is CSS `auto`, that side of the box itself.
+     * Without this variant the element was drawn unclipped (wave 57).
+     */
+    data class Rect(
+        val top: Dp? = null,
+        val right: Dp? = null,
+        val bottom: Dp? = null,
+        val left: Dp? = null,
+        val round: Dp = 0.dp,
+        // As [Inset.corners]; replaces `round` when present.
+        val corners: ClipCornerRadii? = null,
+    ) : ClipShape {
+        /** The same rectangle as the `xywh()` it equals on a [width] x [height] reference box. */
+        fun toXywh(width: Dp, height: Dp): Xywh {
+            val x = left ?: 0.dp // auto: the box's own left edge
+            val y = top ?: 0.dp
+            // §3.1: a right (bottom) edge before the left (top) one is moved up to it: empty, not inverted.
+            val w = ((right ?: width) - x).coerceAtLeast(0.dp)
+            val h = ((bottom ?: height) - y).coerceAtLeast(0.dp)
+            return Xywh(x, y, w, h, round, corners)
+        }
+    }
+
+    /**
      * Legacy CSS 2.1 `clip: rect(t, r, b, l)` — values are absolute
      * coordinates from the box's top-left, NOT inset distances. `null`
      * on any axis means CSS `auto` and resolves at draw time to 0
