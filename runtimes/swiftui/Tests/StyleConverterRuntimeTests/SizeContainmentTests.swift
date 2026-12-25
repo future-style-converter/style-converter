@@ -26,9 +26,15 @@ final class SizeContainmentTests: XCTestCase {
         XCTAssertEqual(SizeContainment.axes(of: inFlow), .init(width: false, height: true))
     }
 
+    /// Wave 57 (L10 U3): this row was pinned as "not handled" until then.
+    func testInlineSizeContainsTheWidthOfTheSameBoxAndLeavesItsHeight() throws {
+        let box = try div { $0.replacingOccurrences(of: #"["STRICT"]"#, with: #"["INLINE_SIZE"]"#) }
+        XCTAssertEqual(SizeContainment.axes(of: box), .init(width: true, height: false))
+    }
+
     func testEverythingOutsideTheRuleKeepsItsChain() throws {
-        // Layout/paint containment and inline-size do not touch the block size.
-        for other in ["CONTENT", "LAYOUT", "PAINT", "INLINE_SIZE", "NONE"] {
+        // Layout and paint containment do not size the box.
+        for other in ["CONTENT", "LAYOUT", "PAINT", "NONE"] {
             XCTAssertNil(SizeContainment.axes(of: try div {
                 $0.replacingOccurrences(of: #"["STRICT"]"#, with: "[\"\(other)\"]") }), other)
         }
