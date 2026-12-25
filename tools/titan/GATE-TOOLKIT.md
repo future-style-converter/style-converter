@@ -392,3 +392,24 @@ interpreter has PIL and numpy, so only environment 2b shows what CI will run.
   geometry probes onto the shared pixel library.
 - **The per-wave folders are history.** No file under `tools/titan/results/wave5*-*/` was edited or replaced, and the
   frozen per-wave copies must not be run from where they are (many write beside themselves or run git on their repo).
+
+## (h) Lane trees, web probes and the build queue
+
+Three scripts for the build phase of a wave, when several lanes work side by side on one host.
+
+```bash
+export TITAN_LANE_DIR=<folder outside the repository> TITAN_LANE_PREFIX=<branch prefix>
+W=$(bash tools/titan/lane-tree.sh L1 <base-commit>)       # or --dir D --prefix P
+bash tools/titan/web-probe.sh "$W" <run-id> <tests-file>  # one "css/<section>/...html" per line
+bash tools/titan/build-queue.sh gradle bash -c 'cd <tree> && ./gradlew ...'
+```
+
+- **`lane-tree.sh <lane> <base>`** makes `<dir>/<lane>` on branch `<prefix>/<lane>` and prints its path (an existing one is
+  only printed). It COPIES what git does not track (`node_modules`, `tools/wpt`, the warm Gradle outputs,
+  `local.properties`, `wpt-buckets.json`) from the tree it sits in, never links it. 0 printed, 2 usage.
+- **`web-probe.sh <tree> <run-id> <tests>`** runs `section-runner.sh --web-only` on the listed tests only and prints one
+  `test comparison PASS|FAIL ssim` line each. It narrows the tree's `wpt-buckets.json` while it runs, so it refuses any
+  tree `lane-tree.sh` did not make. It queues as kind `web`. 0 ran, 1 a section failed, 2 usage or an unknown test.
+- **`build-queue.sh <kind> <command…>`** runs one job per kind at a time across every tree of this user, waits while
+  `gate-driver.sh` runs, and refuses to start with less than 24 GB free. Exit is the command's, 2 usage, 3 disk.
+  `TITAN_QUEUE_DIR`, `TITAN_GATE_PATTERN`, `TITAN_MIN_FREE_GB`, `TITAN_QUEUE_POLL` change those defaults.
