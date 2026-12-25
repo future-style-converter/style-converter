@@ -149,6 +149,27 @@ class DecorationRangesTest {
     }
 
     @Test
+    fun `inset-orthogonal-block-001 the line starts at the word, not in the indent`() {
+        // The converter's document. `horizontal` inherits the 40 px indent; on
+        // the device Compose answers getLineLeft = 0 and a first caret at 40.
+        val outer = SlotComposer.compose(IRDocumentDecoder.decode(ORTHOGONAL)).single()
+        val indent = TextStyleApplier.extractTextStyle(outer.properties).textIndent!!.firstLine.value
+        assertEquals(40f, indent, 0f)
+        assertEquals(40f, DecorationRangePaint.indentedLeft(indent, rtl = false, lineLeft = 0f) { 40f }, 0f)
+        // Right-to-left text has its indent at the other edge.
+        assertEquals(12f, DecorationRangePaint.indentedLeft(indent, rtl = true, lineLeft = 12f) { 300f }, 0f)
+        // No indent: the layout's own edge, whatever the caret says.
+        assertEquals(16f, DecorationRangePaint.indentedLeft(0f, rtl = false, lineLeft = 16f) { 17f }, 0f)
+        // Both painters need a laid-out paragraph: pinned on their sources.
+        val main = "runtimes/compose/src/main/java/com/styleconverter/runtime/"
+        val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, main).exists() }
+        assertTrue(File(root, main + "typography/DecorationRangePaint.kt").readText()
+            .contains("if (wholeLine) return inkLeft(layout, line) to"))
+        assertTrue(File(root, main + "core/renderer/ComponentRenderer.kt").readText()
+            .contains("left = com.styleconverter.runtime.typography.DecorationRangePaint.inkLeft(layout, i)"))
+    }
+
+    @Test
     fun `a box whose letters changed underlines the whole text`() {
         // inset-009's two boxes over a text of another length: from one end of
         // the text to the other, each still with its own inset.
@@ -159,5 +180,10 @@ class DecorationRangesTest {
         val root = generateSequence(java.io.File("").absoluteFile) { it.parentFile }.first { java.io.File(it, anchor).exists() }
         assertTrue(java.io.File(root, anchor).readText()
             .contains("if (mapOffset != null) requests else DecorationRanges.wholeText(requests)"))
+    }
+
+    private companion object {
+        /** The converter's output for the test (its body root left out). */
+        const val ORTHOGONAL = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-text-decor__text-decoration-inset-orthogonal-block-001__1-166","name":"wpt__css-text-decor__text-decoration-inset-orthogonal-block-001__1","properties":[{"type":"WritingMode","data":"SIDEWAYS_LR"},{"type":"TextIndent","data":{"type":"length","px":40}},{"type":"FontSize","data":{"px":64,"original":{"type":"length","px":64}}}],"text":"verticaltext","meta":{"sourceTag":"u","decorations":[{"line":"underline","inset":"10px"}],"runs":[{"text":"vertical"},{"child":"text-decoration-inset-orthogonal-block-001__0__0"},{"text":"text"}]}},{"id":"text-decoration-inset-orthogonal-block-001__0__0-167","name":"text-decoration-inset-orthogonal-block-001__0__0","properties":[{"type":"WritingMode","data":"HORIZONTAL_TB"}],"slot":{"parent":"wpt__css-text-decor__text-decoration-inset-orthogonal-block-001__1-166"},"text":"horizontal"}]}"""
     }
 }

@@ -8082,7 +8082,8 @@ object ComponentRenderer {
                     com.styleconverter.runtime.typography.DecorationSkipSpaces.trimmedExtent(
                         lineText = laidOutText.substring(s, e).trimEnd('\n'),
                         lineStart = s,
-                        left = layout.getLineLeft(i),
+                        // Wave 57: the first glyph, not the start of the indent.
+                        left = com.styleconverter.runtime.typography.DecorationRangePaint.inkLeft(layout, i),
                         right = layout.getLineRight(i),
                         // Caret x at a whole-string offset (LTR primary
                         // direction; the trimmer falls back to the raw

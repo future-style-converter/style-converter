@@ -96,6 +96,26 @@ object DecorationRangePaint {
         return DecorationRanges.VisualLine(from, to, layout.getLineBaseline(line))
     }
 
+    /**
+     * Where the text of [line] starts. `getLineLeft` answers 0 for a
+     * left-aligned line even when `text-indent` moved its first glyph
+     * (android.text.Layout looks at the alignment only; its getLineRight does
+     * count the indent), so the line ran through the indent (wave 57 probe,
+     * css-text-decor/text-decoration-inset-orthogonal-block-001).
+     */
+    fun inkLeft(layout: TextLayoutResult, line: Int): Float = indentedLeft(
+        indent = layout.layoutInput.style.textIndent?.firstLine?.value ?: 0f,
+        rtl = layout.getParagraphDirection(layout.getLineStart(line)) == ResolvedTextDirection.Rtl,
+        lineLeft = layout.getLineLeft(line),
+        caret = { layout.getHorizontalPosition(layout.getLineStart(line), usePrimaryDirection = true) },
+    )
+
+    /** The rule of [inkLeft]: with an indent, the caret before the line's first
+     *  glyph. Right-to-left text starts at the other edge, so its left edge
+     *  has no indent; without an indent the layout's own answer stays. */
+    fun indentedLeft(indent: Float, rtl: Boolean, lineLeft: Float, caret: () -> Float): Float =
+        if (indent == 0f || indent.isNaN() || rtl) lineLeft else caret()
+
     /** Left and right edge of from..to on [line]. */
     private fun spanX(
         layout: TextLayoutResult,
@@ -108,7 +128,7 @@ object DecorationRangePaint {
         // edges, as the whole-paragraph painter uses them.
         val wholeLine = from == visual.from && to == visual.to &&
             from == layout.getLineStart(line) && to == layout.getLineEnd(line, visibleEnd = false)
-        if (wholeLine) return layout.getLineLeft(line) to layout.getLineRight(line)
+        if (wholeLine) return inkLeft(layout, line) to layout.getLineRight(line)
         // Glyph boxes rather than carets: the caret after a line's last glyph
         // is reported on the NEXT line, and in mixed-direction text the first
         // character need not be the leftmost one.
