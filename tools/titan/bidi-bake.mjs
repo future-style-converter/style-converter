@@ -70,9 +70,10 @@
 //     bidi-lines-002 is a BROWSER divergence from the reference and is
 //     reported as such. Baking a wrong-but-real browser layout is honest;
 //     hand-authoring the spec-correct one would not be.
-//   - NO FRAGMENTED BOXES. A kept element with more than one client rect
-//     (an inline split across line boxes / columns) has no single box to
-//     bake, so the whole test bails to the static path.
+//   - NO FRAGMENTED BOXES. A kept element split across line boxes / columns
+//     has no single box to bake, so the whole test bails to the static path.
+//     (Several client rects tiling one line are NOT a split: bidi-one-line-
+//     inline.mjs.)
 //   - NO PSEUDO GEOMETRY, NO PROPAGATED DECORATIONS. `_pseudo` content and
 //     `text-decoration-line` propagate from boxes we are about to dissolve;
 //     both bail rather than silently drop.
@@ -144,6 +145,8 @@ import { collectMarkerFacts, planMarker, MARKER_STAMPS } from './bidi-marker-bak
 // Wave-54 S1 S6: the paint-effect decline of that marker bake (its banner: a
 // root-owned run escapes the item's opacity / transform / clip / visibility…).
 import { markerPaintLoss } from './bidi-marker-paint.mjs';
+// Wave-56 L5 U4: several client rects on ONE line are one box, not a split.
+import { isOneLineInline } from './bidi-one-line-inline.mjs';
 // Wave-56 L5 U3: a nested box's margin is already inside its baked `left`/`top`.
 import { spentMarginProperties, dropMarginSides } from './bidi-spent-margin.mjs';
 // The browser-ref rendering contract: same launch flags, same 358-wide
@@ -818,6 +821,10 @@ function inPageBidiWalker(params) {
                 width: +r.width.toFixed(2), height: +r.height.toFixed(2) },
         // Fragmentation probe: an inline split across line boxes reports >1.
         rectCount: el.getClientRects().length,
+        // Wave-56 L5 U4: WHERE those rects are, only when there are several —
+        // isOneLineInline tells a box-less inline on one line from a split.
+        ...(el.getClientRects().length > 1 ? { lineRects: [...el.getClientRects()].map((q) => ({
+          x: +q.left.toFixed(2), y: +q.top.toFixed(2), w: +q.width.toFixed(2), h: +q.height.toFixed(2) })) } : {}),
         borderLeft: parseFloat(cs.borderLeftWidth) || 0,
         borderTop:  parseFloat(cs.borderTopWidth)  || 0,
         display: cs.display,
@@ -937,7 +944,9 @@ export function planBidiBake(walk) {
     if (isRootPath(e.path) && e.rectCount !== 1) {
       return { bail: `bake root <${e.tag}> at ${e.path.join('.')} has ${e.rectCount} client rects` };
     }
-    if (!isRootPath(e.path) && e.rectCount > 1) {
+    // Wave-56 L5 U4: pieces that tile one line are one box — `e.rect` is their
+    // union, so the box below needs nothing else.
+    if (!isRootPath(e.path) && e.rectCount > 1 && !isOneLineInline(e.lineRects, RUN_ADJACENCY_EPS)) {
       return { bail: `fragmented inline <${e.tag}> at ${e.path.join('.')} (${e.rectCount} client rects)` };
     }
   }
