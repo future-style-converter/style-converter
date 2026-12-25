@@ -12,3 +12,10 @@ ios      udid=0BB986A6-1EAD-4916-9276-079235324DA1  built .app digest=d2a252015c
 ios      MATCH
 asset    sha1 ios=05118ad1084ef6166ddd9c47a705219e0b4e717e android=05118ad1084ef6166ddd9c47a705219e0b4e717e  (the last test-all IR both bundles embed: compare digests only with the same asset line)
 
+== wave56-probe corpus launch (stage-2 probe, launch 1) — 2026-12-25T06:24:51Z — HEAD d7954901
+android  serial=emulator-5554  built app-debug.apk sha1=a31faa703486c9440763bef4d1fd28073889ab7f  installed base.apk sha1=a31faa703486c9440763bef4d1fd28073889ab7f
+android  MATCH
+ios      udid=0BB986A6-1EAD-4916-9276-079235324DA1  built .app digest=c8fde94659c3728a39e1e426efb5ff45f8373137  installed .app digest=c8fde94659c3728a39e1e426efb5ff45f8373137
+ios      MATCH
+asset    sha1 ios=05118ad1084ef6166ddd9c47a705219e0b4e717e android=05118ad1084ef6166ddd9c47a705219e0b4e717e  (the last test-all IR both bundles embed: compare digests only with the same asset line)
+
