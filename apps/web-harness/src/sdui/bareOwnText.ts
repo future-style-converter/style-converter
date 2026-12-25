@@ -15,9 +15,12 @@ interface OwnTextHost {
   pseudos?: { before?: unknown; after?: unknown } | null;
 }
 
-/** Displays whose box is not a block of its own: the text belongs to the surrounding line
- *  (`inline`), or to the parent's (`contents` — css-display-3 §2.5: the element makes no box). */
-const TEXT_SHARES_OUTER_LINE: ReadonlySet<string> = new Set(['inline', 'contents']);
+/** Displays whose text shares a line with something outside the text itself: the surrounding line
+ *  (`inline`), the parent's (`contents` — css-display-3 §2.5: the element makes no box), or the
+ *  item's own marker (`list-item` — css-lists-3 §3.5: an inside marker is the first inline box of
+ *  the item, so a block after it leaves the marker alone on a line; the renderer's `li` rule is the
+ *  same thing by tag, and any element can be a list item: css-lists/change-list-style-position-002). */
+const TEXT_SHARES_A_LINE: ReadonlySet<string> = new Set(['inline', 'contents', 'list-item']);
 
 /**
  * True when the text must stay a bare text node, exactly as the source markup has it.
@@ -29,7 +32,7 @@ export function ownTextStaysBare(component: OwnTextHost, display: unknown): bool
   // ::before / ::after are inline boxes beside the text unless they say otherwise (css-pseudo-4 §4.1),
   // and when they do say otherwise (block, float, absolute) a bare text node is laid out right too.
   if (component.pseudos?.before || component.pseudos?.after) return true;
-  return typeof display === 'string' && TEXT_SHARES_OUTER_LINE.has(display);
+  return typeof display === 'string' && TEXT_SHARES_A_LINE.has(display);
 }
 
 /**

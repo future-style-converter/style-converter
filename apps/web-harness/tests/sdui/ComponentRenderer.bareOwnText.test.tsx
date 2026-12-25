@@ -67,6 +67,15 @@ describe('composed WPT capture', () => {
     expect(page(br([]))).not.toMatch(/<br/);
   });
 
+  it('keeps the marker and the text of a display:list-item div in one line (U5)', () => {
+    // css-lists/change-list-style-position-002, the innermost div: `inside` marker, then "text".
+    const item = comp({
+      properties: [{ type: 'Display', data: 'LIST_ITEM' }, { type: 'ListStylePosition', data: 'INSIDE' }] as IRComponent['properties'],
+      text: 'text',
+    });
+    expect(html(item)).toMatch(/display:list-item[^>]*>text<\/div>$/);
+  });
+
   it('still wraps the text of a plain block that holds nothing else', () => {
     // The common case is untouched, so every other capture keeps its markup.
     expect(html(comp({ text: 'plain' }))).toMatch(/<span style="display:block[^"]*">plain<\/span><\/div>$/);
