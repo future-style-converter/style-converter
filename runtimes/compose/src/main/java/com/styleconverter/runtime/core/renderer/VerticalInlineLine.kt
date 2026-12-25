@@ -39,10 +39,15 @@ internal object VerticalInlineLine {
 
     /**
      * How far a sideways line box reaches to the left of its alphabetic
-     * baseline, as a share of its thickness: descent plus half the leading,
-     * 4 of the 20 px that a 16 px line measures in the reference pictures.
+     * baseline, as a share of its thickness: descent plus half the leading.
+     * Taken from the strut the inline rows use (4 of 20 px).
+     *
+     * LIMIT: that strut is the reference page's default face at 16 px with
+     * `line-height: normal`. Any other face, or a declared line-height, puts its
+     * baseline elsewhere in the line; the size alone scales with the thickness.
      */
-    private const val UNDER_SHARE = 0.2
+    private const val UNDER_SHARE = UAWidgetIntrinsics.STRUT_DESCENT_PX /
+        (UAWidgetIntrinsics.STRUT_ASCENT_PX + UAWidgetIntrinsics.STRUT_DESCENT_PX)
 
     /** One child: a control with its UA margins, or a label (all zero). */
     data class Item(
