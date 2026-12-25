@@ -1,0 +1,549 @@
+{
+ "batch": 2,
+ "cells": [
+  {
+   "sec": "css-color",
+   "test": "css/css-color/currentcolor-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The third line now shows its separate box, shadow and blurred text instead of solid red, but everything is still red or black where the reference is green."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-animation-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A filled 100px green square and no red, as in the reference."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-animation-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A filled 100px green square and no red, as in the reference."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-content-002.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Five equal stripes in the right order; the green stripe is no longer twice as tall."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-content-002.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Five equal stripes in the right order; the green stripe is no longer twice as tall."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-content-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red strip next to PASS is gone; the table is still wrong (big blue block, PASS outside the table)."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The markers A. B. C. now show as in the reference (before was blank), but the list sits about 16px too high: its top margin is missing."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The markers A. B. C. now show as in the reference (before was blank), but the list sits about 16px too high: its top margin is missing."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The markers A. B. C. now show exactly as in the reference; before was blank."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first box now has the right margins and nearly the right height; bullets still stand in for the triangles and the vertical boxes still lack the open items."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "Text in the two lower boxes is now vertical, but open items print over closed items so they cannot be read, the rtl items are upside down and the bullets are far from their text."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All three boxes now have the reference size and text layout; the markers are still 1. and 2. instead of triangles, and the ::before triangles are missing."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both sentences and the markers A. B. C. and X. Y. Z. show as in the reference; before was blank."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both sentences and the markers A. B. C. and X. Y. Z. show as in the reference; before was blank."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both sentences and the markers A. B. C. and X. Y. Z. show as in the reference; before was blank."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The third list (G. H. I.) touches the second: the 16px gap between them is missing; all nine markers A. to I. are right."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The third list (G. H. I.) touches the second: the 16px gap between them is missing; all nine markers A. to I. are right."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All three lists show with A. to I. and the right gaps."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The markers A. B. C. now show as in the reference (before was blank), but the list sits about 16px too high: its top margin is missing."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The markers A. B. C. now show as in the reference (before was blank), but the list sits about 16px too high: its top margin is missing."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The markers A. B. C. now show exactly as in the reference; before was blank."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-additive-symbols-setter.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The markers are now A. B. C. as in the reference, instead of 0. 1. 2."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-additive-symbols-setter.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The markers are now A. B. C. as in the reference, instead of 0. 1. 2."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-additive-symbols-setter.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The markers are now A. B. C. as in the reference, instead of 0. 1. 2."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-fallback-setter.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The markers are now A. B. iii. as in the reference, instead of 1. 2. 3."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-fallback-setter.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The markers are now A. B. iii. as in the reference, instead of 1. 2. 3."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-fallback-setter.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The markers are now A. B. iii. as in the reference, instead of 1. 2. 3."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-name-setter.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The markers are now A. B. C. and X. Y. Z. as in the reference, instead of 1. 2. 3. twice."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-name-setter.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The markers are now A. B. C. and X. Y. Z. as in the reference, instead of 1. 2. 3. twice."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-name-setter.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The markers are now A. B. C. and X. Y. Z. as in the reference, instead of 1. 2. 3. twice."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-negative-setter.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The markers are (3). (2). (1). as in the reference."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-negative-setter.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The markers are (3). (2). (1). as in the reference."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-negative-setter.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The markers are now (3). (2). (1). as in the reference, instead of -3. -2. -1."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-pad-setter.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The markers are 001. 002. 003. as in the reference."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-pad-setter.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The markers are 001. 002. 003. as in the reference."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-pad-setter.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The markers are 001. 002. 003. as in the reference."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The markers are (A) (B) (C) as in the reference."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The markers are (A) (B) (C) as in the reference."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The markers are (A) (B) (C) as in the reference."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-range-setter.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The markers are now A. B. 3. as in the reference, instead of 1. 2. 3."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-range-setter.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The markers are now A. B. 3. as in the reference, instead of 1. 2. 3."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/cssom/cssom-range-setter.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The markers are now A. B. 3. as in the reference, instead of 1. 2. 3."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-shadow-host-whitespace.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The line now reads \"two words\" with the space; before, \"two\" was missing."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-shadow-host-whitespace.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The line now reads \"two words\" with the space; before, \"two\" was missing."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-shadow-host-whitespace.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The line now reads \"two words\" with the space; before, \"two\" was missing."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-td-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "PASS is still stacked one letter per line instead of on one line; it only moved about 2px."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-tr-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS now has the reference position and letter spacing; before it was about 2px off with uneven gaps."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-flow-root-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The grey flow-root box starts at the left edge under the float instead of 20px to the right beside it, so the box is too wide and its x is 20px too far left."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-flow-root-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The grey flow-root box starts at the left edge under the float instead of 20px to the right beside it, so the box is too wide and its x is 20px too far left. The outer border line is also drawn across the pink float."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-flow-root-list-item-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "All five list bullets are missing, and the grey box starts 20px too far left."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-flow-root-list-item-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "All five list bullets are missing, and the grey box starts 20px too far left."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-flow-root-list-item-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All five boxes and all five bullets match the reference."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-inline-dynamic-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is now on one line instead of broken over three; it is still black in the body font instead of green monospace."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/abspos/flexbox-abspos-child-002.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All twelve small squares match the reference; the last four are no longer stretched into bars."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/align-content-wrap-004.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A filled 100px green square, as in the reference."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/alignment/flex-align-baseline-column-rtl-direction.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green square is now complete; before only a half-width bar showed, out of place."
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-006.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The words are now vertical as in the reference, but the grid and its red and blue rules are still turned the wrong way (rows instead of columns)."
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-031.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "The rules were and are right; the words moved up to the item's top edge as in the reference but still sit at the left of each item instead of the right."
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-032.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "The rules were and are right; the words moved up to the item's top edge as in the reference but still sit at the left of each item instead of the right."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The boxes now sit in a row, but the teal squares are misplaced: in box 1 it is 7px too far left, and in box 3 it overflows to the right instead of the left."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The boxes now sit in a row, but the teal squares are misplaced: in box 1 it is 7px too far left, and in box 3 it overflows to the right instead of the left."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/cross-fade-cross-origin-orientation.sub.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "The four-colour image is still missing; only the line break in the instruction sentence now matches."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient-content-box.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The gradient now repeats from the content box, with the same seams as the reference."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient-content-box.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The gradient now repeats from the content box, with the same seams as the reference."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-analogous-missing-components-004.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "Boxes 3 and 4 still have the dark, muddy sRGB gradient in the middle instead of the bright oklab one; the text says all boxes must use oklab."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-analogous-missing-components-004.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "Boxes 3 and 4 still have the dark, muddy sRGB gradient in the middle instead of the bright oklab one; the text says all boxes must use oklab."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-decreasing-hue-lch.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four gradient bars show the same colours in the same places as the reference."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-decreasing-hue-lch.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four gradient bars show the same colours in the same places as the reference."
+  }
+ ]
+}
