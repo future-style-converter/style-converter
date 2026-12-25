@@ -750,6 +750,12 @@ const TAG_ALLOWLIST = new Set([
   'p',
   'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
   'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th',
+  // wave-57 L11-U2: as a <div>, a caption was wrapped in an anonymous CELL of
+  // the grid (CSS 2.1 §17.2.1), so the table's border spacing covered it: the
+  // red frame of css-tables/caption-relative-positioning. A real <caption>
+  // sits outside the grid box (§17.4). (Chrome's own overflow clip still takes
+  // it in, so CSS2/css21-errata/s-11-1-1b-001 keeps the red it has in Chrome.)
+  'caption',
   'details', 'summary',
   // wave-35 lane B9 — the FIELDSET/LEGEND pair. These are form-ASSOCIATED
   // but not form CONTROLS: neither takes input, neither acquires a focus
