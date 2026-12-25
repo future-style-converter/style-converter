@@ -176,8 +176,8 @@ class ContentBoxRelativeInflationTest {
     @Test fun `percent stays fractional - documented pass-through`() {
         // % routes to fillMaxWidth/Height as a FRACTION of the parent; a
         // px band cannot be folded into a fraction statically, so the
-        // shape passes through (the honest divergence stated in
-        // inflateForContentBox's doc — a layout-time add is future work).
+        // shape passes through here. Since wave 55 the in-flow WPT case
+        // gets its band at layout time instead (PercentContentBoxBand).
         val v = LengthValue.Relative(50.0, LengthUnit.PERCENT, null)
         assertSame(v, SizingApplier.inflateForContentBox(
             v, BoxSizingKeyword.CONTENT_BOX, 2f, ctx001))

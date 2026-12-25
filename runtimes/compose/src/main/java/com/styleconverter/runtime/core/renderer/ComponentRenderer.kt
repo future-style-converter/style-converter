@@ -2106,7 +2106,7 @@ object ComponentRenderer {
         val childContainingBlock = androidx.compose.runtime.remember(
             effectiveProperties, containingBlock, component.children, wptCaptureModeForStretch,
         ) {
-            // Wave 54 (lane L4, CBB-android): under the composed WPT capture an
+            // Wave 54 (L4 CBB-android, re-landed in wave 55): under the WPT capture an
             // unset box-sizing is drawn content-box, so the block published
             // for the children is the declared size, bands outside
             // (ContainingBlockBands); the dark stage keeps the subtraction.

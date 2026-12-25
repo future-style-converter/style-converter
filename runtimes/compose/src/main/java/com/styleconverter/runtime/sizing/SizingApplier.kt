@@ -255,7 +255,8 @@ object SizingApplier {
      *   fixed" is the claim, NOT "every affected cell improves".
      * Still passing through, each an honest documented divergence:
      *   * PERCENT — routes to fillMaxWidth/Height (fractional; a px band
-     *     cannot be added to a fraction — needs a layout-time add);
+     *     cannot be added to a fraction here; since wave 55 the in-flow
+     *     WPT case gets it at layout time, see PercentContentBoxBand);
      *   * Calc — the apply branches skip unresolved Calc entirely, and
      *     resolving it here would CREATE a size modifier where none
      *     existed (out of this lane's scope);

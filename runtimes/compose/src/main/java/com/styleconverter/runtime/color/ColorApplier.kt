@@ -101,14 +101,12 @@ object ColorApplier {
      * 2. Background images (gradients) - drawn first (bottom layer)
      * 3. Solid background color - drawn on top of gradients
      *
-     * Note: `StyleApplier.applyConfig` calls this AFTER borders, so border
-     * draws sit OUTSIDE the alpha layer and stay opaque. That's a known
-     * compromise — CSS `opacity: 0` should hide borders too. Moving the
-     * alpha layer to the outermost position would require restructuring
-     * the StyleApplier chain (border draw is between width and bg) and
-     * is left as future work; the common case (`opacity: 0`) currently
-     * matters more than border-fade correctness because outline / border
-     * tests use intermediate opacities, not `0`.
+     * Note: `StyleApplier.applyConfig` calls this AFTER `BordersFacade.apply`,
+     * so whatever that call draws sits OUTSIDE the alpha group. Since wave 55
+     * a box that does not clip chains its side bands AFTER this call
+     * (`applySidesBehindContent`), so they fade with it. Still opaque at
+     * `opacity` < 1, a known gap against css-color-4 §3.3: the outline, and
+     * the side bands of a clipping box.
      *
      * @param modifier The base modifier to extend
      * @param config ColorConfig containing all color properties

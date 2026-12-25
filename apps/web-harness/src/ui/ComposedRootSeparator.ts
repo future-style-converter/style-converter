@@ -58,7 +58,7 @@ export type RootSeparatorPredicate = (
  * not carry (census: 0 table-body documents with an inline-level ws-after
  * root pair) — chosen because the table-body canvas is a one-document plan
  * whose fixup has never been measured with an interleaved text node, and
- * PLAN §2 L6 pre-registers it. TODO(wave-55+): measure, then drop.
+ * PLAN §2 L6 pre-registers it. TODO: measure that fixup, then drop the decline.
  */
 const TABLE_BOX_DISPLAYS: ReadonlySet<string> = new Set(['table', 'inline-table']);
 
