@@ -256,68 +256,46 @@ final class BackdropTwoPassRasterTests: XCTestCase {
                              (try rgb(plain, 28, 30)).1 + 10)
     }
 
-    // MARK: - 4b. the element's own `filter` must not reach the backplate
+    // MARK: - 4b. the element's own `filter` covers the backplate
 
-    /// EXECUTED PROOF for wave-26 skeptic fix #3. A translucent box declares
-    /// BOTH `backdrop-filter: invert(100%)` and `filter: invert(100%)`.
+    /// WPT filter-effects/backdrop-filter-plus-filter, the overlapping box
+    /// (`#00ff0055` background, `backdrop-filter: blur(10px)`,
+    /// `filter: invert(100%)`), verbatim properties, over a WHITE canvas.
     ///
-    /// filter-effects-2 §2: the filtered backdrop is painted UNDER the
-    /// element's own paint and OUTSIDE the element's own `filter`. So the
-    /// green stage under the box must come out INVERTED (magenta-ish, high R /
-    /// low G) — inverted once by the backdrop chain, and not a second time.
-    ///
-    /// Before the fix, BackdropApplier was attached BEFORE the foreground
-    /// loop, so `.colorInvert()` wrapped the backplate: invert∘invert is the
-    /// identity, and the backdrop came back out plain green — a rendering that
-    /// looks exactly like the lane never ran.
+    /// Chromium paints (85, 0, 85): invert(white backdrop + 1/3 green), the
+    /// dark purple of the reference. Until wave 56 this runtime attached the
+    /// backplate outside the filter chain (a wave-26 decision this very test
+    /// used to pin the other way round) and painted light pink — the
+    /// element's own inverted paint over an un-inverted white backdrop.
     @MainActor
-    func testOwnFilterDoesNotReInvertTheBackplate() throws {
-        // Same stage as `stage(backdrop:)`, plus `filter: invert(100%)` on the
-        // glass box. `.colorInvert()` is SwiftUI's only invert, so the CSS
-        // amount is 100% to keep the foreground mapping exact.
-        let both = try JSONDecoder().decode(IRComponent.self, from: Data("""
-        {"id":"stage","name":"Stage","properties":[
-          {"type":"Width","data":{"type":"length","px":120}},
-          {"type":"Height","data":{"type":"length","px":60}},
-          {"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.8,"b":0.2},
-                                            "original":"green"}}],
-         "children":[
-          {"id":"glass","name":"Glass","properties":[
-            {"type":"Width","data":{"type":"length","px":60}},
-            {"type":"Height","data":{"type":"length","px":60}},
-            {"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":1,"a":0.25},
-                                              "original":"rgba(255,255,255,.25)"}},
-            {"type":"Filter","data":[{"fn":"invert","v":100}]},
-            \(invertProp)]}]}
+    func testOwnFilterIsAppliedOverTheBackplate() throws {
+        let box = try JSONDecoder().decode(IRComponent.self, from: Data("""
+        {"id":"glass","name":"Glass","properties":[
+          {"type":"Width","data":{"type":"length","px":100}},
+          {"type":"Height","data":{"type":"length","px":100}},
+          {"type":"Filter","data":[{"fn":"invert","v":100}]},
+          {"type":"BackdropFilter","data":[{"fn":"blur","r":{"px":10}}]},
+          {"type":"BackgroundColor","data":{"srgb":{"r":0,"g":1,"b":0,"a":0.3333333333333333},
+                                            "original":"#00ff0055"}}]}
         """.utf8))
-        // Reference: the SAME tree without `backdrop-filter`, rendered with
-        // the lane disabled. Its pixel under the box is the element's own
-        // filter applied to the UNfiltered backdrop.
-        let ownFilterOnly = try JSONDecoder().decode(IRComponent.self, from: Data("""
-        {"id":"stage","name":"Stage","properties":[
-          {"type":"Width","data":{"type":"length","px":120}},
-          {"type":"Height","data":{"type":"length","px":60}},
-          {"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.8,"b":0.2},
-                                            "original":"green"}}],
-         "children":[
-          {"id":"glass","name":"Glass","properties":[
-            {"type":"Width","data":{"type":"length","px":60}},
-            {"type":"Height","data":{"type":"length","px":60}},
-            {"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":1,"a":0.25},
-                                              "original":"rgba(255,255,255,.25)"}},
-            {"type":"Filter","data":[{"fn":"invert","v":100}]}]}]}
-        """.utf8))
-        let reference = try render(ownFilterOnly, pass: .disabled)
-        let composited = try renderTwoPass(both).b
-        let before = try rgb(reference, 20, 20)
-        let after = try rgb(composited, 20, 20)
-        // The backdrop chain must still visibly change the pixel. A
-        // double-apply would land back on `before` (invert∘invert == id), so
-        // this is the assertion the pre-fix build failed.
-        XCTAssertGreaterThan(abs(after.0 - before.0) + abs(after.1 - before.1), 60,
-                             "own filter cancelled the backdrop invert "
-                             + "(\(before) → \(after)) — the backplate is inside "
-                             + "the foreground chain again")
+        // The harness canvas for this document: plain white.
+        @MainActor func shot(_ pass: BackdropPass) throws -> CGImage {
+            let renderer = ImageRenderer(content: ComponentRenderer(component: box)
+                .frame(width: 200, height: 200, alignment: .topLeading)
+                .background(Color.white)
+                .backdropCanvasRoot()
+                .environment(\.backdropPass, pass))
+            renderer.scale = 1
+            return try XCTUnwrap(renderer.cgImage)
+        }
+        let a = try shot(.sampling)
+        // Pass A: the inverted EMPTY element must stay empty, or the plate
+        // would contain the element's own (black) silhouette.
+        XCTAssertEqual(try rgb(a, 50, 50).1, 255, accuracy: 2, "pass A not empty")
+        let after = try rgb(try shot(.compositing(BackdropPlate(image: a, scale: 1))), 50, 50)
+        XCTAssertEqual(after.0, 85, accuracy: 12)
+        XCTAssertEqual(after.1, 0, accuracy: 12)
+        XCTAssertEqual(after.2, 85, accuracy: 12)
     }
 
     // MARK: - 5. the identity guarantee (327-pair protection)

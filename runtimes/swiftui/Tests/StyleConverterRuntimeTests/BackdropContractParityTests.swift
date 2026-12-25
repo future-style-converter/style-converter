@@ -228,11 +228,13 @@ final class BackdropContractParityTests: XCTestCase {
                       + "frame would be the margin box instead of the border box")
     }
 
-    /// The backdrop modifier is attached AFTER the foreground filter loop, so
-    /// the element's own `filter` chain cannot reach the backplate (clause 3).
-    /// The rendered consequence is pinned in BackdropTwoPassRasterTests'
-    /// double-apply test; this is the structural guard next to it.
-    func testFilterApplierAttachesTheBackdropOutsideTheForegroundChain() throws {
+    /// The backdrop modifier is attached BEFORE the foreground filter loop,
+    /// so the element's own `filter` wraps the backplate (clause 3, corrected
+    /// in wave 56 like Compose in wave 41 — filter-effects-2 §2 puts the
+    /// filtered backdrop INSIDE the element's group). The rendered
+    /// consequence is pinned in BackdropTwoPassRasterTests; this is the
+    /// structural guard next to it.
+    func testFilterApplierAttachesTheBackdropInsideTheForegroundChain() throws {
         let src = try String(contentsOfFile: Self.repoPath(
             "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/effects/filter/FilterApplier.swift"),
             encoding: .utf8)
@@ -240,9 +242,9 @@ final class BackdropContractParityTests: XCTestCase {
         let tail = String(src[body.upperBound...])
         let loop = try XCTUnwrap(tail.range(of: "for fn in cfg.filter"))
         let attach = try XCTUnwrap(tail.range(of: "BackdropApplier(plan: plan"))
-        XCTAssertTrue(loop.lowerBound < attach.lowerBound,
-                      "the foreground chain must be folded BEFORE the backdrop "
-                      + "modifier is attached, or it wraps the backplate")
+        XCTAssertTrue(attach.lowerBound < loop.lowerBound,
+                      "the backdrop modifier must be attached BEFORE the "
+                      + "foreground chain is folded, or `filter` misses it")
     }
 
     /// Walk up from this source file until the relative path resolves — the

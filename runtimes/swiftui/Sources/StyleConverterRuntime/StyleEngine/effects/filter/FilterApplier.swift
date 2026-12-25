@@ -29,7 +29,7 @@
 //  rendered by the TWO-PASS capture in StyleEngine/effects/backdrop (see
 //  BackdropPass.swift for the passes and the backdrop-root boundary);
 //  `cfg.backdrop` — untouched here since Phase 8 — is that lane's
-//  registration point, in step 2 of body() below. It is attached OUTSIDE
+//  registration point, in step 1 of body() below. It is attached INSIDE
 //  the foreground chain on purpose; see the comment there.
 //
 
@@ -70,41 +70,30 @@ struct FilterApplier: ViewModifier {
         // Short-circuit — nil / untouched means identity.
         guard let cfg = config, cfg.touched else { return AnyView(content) }
 
-        // Step 1: foreground filter chain — the element's OWN pixels.
-        // Iterate in declared order so the visual effect of
-        // `blur(4) brightness(120)` differs from `brightness(120) blur(4)` —
-        // SwiftUI modifier order matches CSS function order here (outermost
-        // applied last).
         var v: AnyView = AnyView(content)
-        for fn in cfg.filter {
-            v = AnyView(applyOne(fn, to: v))
-        }
 
-        // Step 2: backdrop filter, attached AFTER (hence OUTSIDE) the
-        // foreground chain. SwiftUI has no first-class backdrop API (web
-        // emits real CSS `backdrop-filter`; Android has RenderEffect on API
-        // 31+). Phase 8 shipped `.thinMaterial` here, which painted a grey
-        // rectangle even with nothing behind the element, and that was then
-        // removed — leaving iOS a documented no-op.
+        // Step 1: backdrop filter, attached BEFORE (hence INSIDE) the
+        // element's own filter chain. SwiftUI has no first-class backdrop
+        // API; the two-pass capture (effects/backdrop) renders the canvas
+        // without this element in pass A, then crops, filters and draws that
+        // raster under the element in pass B. The modifier is IDENTITY unless
+        // a capture path publishes `backdropPass` (default `.disabled`), so
+        // every committed baseline and every SDUI app render is unchanged.
         //
-        // Lane BF-I replaces the no-op with the two-pass capture: pass A
-        // renders the canvas with this element's paint suppressed, pass B
-        // crops that raster to this element's border box, filters it, and
-        // draws it underneath. The modifier is IDENTITY unless a capture
-        // path publishes `backdropPass` (default `.disabled`), so every
-        // committed baseline and every SDUI app render is unchanged.
+        // ORDER IS LOAD-BEARING. filter-effects-2 §2 makes the filtered
+        // backdrop the bottom-most content of the element's own group, and
+        // the group is then rendered with the element's `filter` — so
+        // `filter` MUST see the backplate. Wave 26 read the resulting double
+        // invert (`backdrop-filter: invert(1)` with `filter: invert(1)` lands
+        // back on the unfiltered colour) as a bug and attached this outside
+        // the loop. Chrome's picture of WPT backdrop-filter-plus-filter
+        // refutes that: the box is dark purple = invert(blurred white
+        // backdrop + translucent green), where that order painted pink. The
+        // Compose twin was corrected in wave 41 (EffectsFacade.kt); this is
+        // the same correction (wave 56, lane L10).
         //
-        // ORDER IS LOAD-BEARING (wave-26 skeptic fix #3). This modifier was
-        // attached BEFORE the loop above, so the foreground chain wrapped the
-        // backplate: `backdrop-filter: invert(1)` plus `filter: invert(1)`
-        // inverted the sampled backdrop a SECOND time and landed back on the
-        // unfiltered colour — an executed double-apply, not a theoretical
-        // one. filter-effects-2 §2 draws the filtered backdrop under the
-        // element's paint and outside the element's own `filter`, which is
-        // what attaching it out here gives (`.background` paints beneath the
-        // already-filtered content, and no foreground modifier is outer of
-        // it). Pass A is unaffected: `.opacity(0)` out here still suppresses
-        // the whole filtered subtree.
+        // Pass A stays sound: `.opacity(0)` empties the element here, and
+        // every foreground filter maps an empty layer to an empty layer.
         if !cfg.backdrop.isEmpty {
             // Plan first (pure): the invert/blur subset this lane executes —
             // ALL-OR-NOTHING, so a chain carrying anything else plans to
@@ -115,6 +104,15 @@ struct FilterApplier: ViewModifier {
             if elementOpacity > 0 {
                 v = AnyView(v.modifier(BackdropApplier(plan: plan, radius: radius, elementOpacity: elementOpacity)))
             }
+        }
+
+        // Step 2: foreground filter chain — the element's group, backplate
+        // included. Iterate in declared order so the visual effect of
+        // `blur(4) brightness(120)` differs from `brightness(120) blur(4)` —
+        // SwiftUI modifier order matches CSS function order here (outermost
+        // applied last).
+        for fn in cfg.filter {
+            v = AnyView(applyOne(fn, to: v))
         }
         return v
     }
