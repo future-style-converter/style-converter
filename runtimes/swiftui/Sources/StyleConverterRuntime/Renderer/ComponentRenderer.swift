@@ -1615,9 +1615,16 @@ public struct ComponentRenderer: View {
                 // grid: the placeholder hugs top-leading and the outer
                 // style chain still paints the declared box (height /
                 // padding / background), matching web's display→block.
+                // Wave 56 (L15 U5) — a flex row's OWN text is an anonymous flex
+                // item (css-flexbox-1 §4), so align-items places it; WPT only.
+                let place = wptCaptureMode
+                    ? ChildlessFlexText.crossPlace(component, effective: resolvedProperties) : nil
                 VStack(alignment: .leading, spacing: gap.row) {
                     contentOrPlaceholder(style: style)
                 }
+                // Fill the definite height only when there is a place to give;
+                // a nil maximum keeps the hugging frame of every other box.
+                .frame(maxHeight: place == nil ? nil : .infinity, alignment: place ?? .topLeading)
             }
         case .flexColumn:
             // Column axis: main = vertical. Same engine as .flexRow —

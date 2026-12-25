@@ -2305,7 +2305,16 @@ object ComponentRenderer {
             (component.children.isNullOrEmpty() && flexDecision != null &&
                 engineDecision.kind == com.styleconverter.runtime.layout.ContainerKind.Flex)
         ) {
-            Box(modifier = modifier) {
+            // Wave 56 (L15 U5) — a flex row's OWN text is an anonymous flex item
+            // (css-flexbox-1 §4), so align-items places it; WPT capture only.
+            val textPlace = if (LocalWptCaptureMode.current)
+                com.styleconverter.runtime.layout.flexbox.ChildlessFlexText
+                    .crossPlace(component, component.properties) else null
+            Box(modifier = modifier, contentAlignment = when (textPlace) {
+                com.styleconverter.runtime.layout.flexbox.ChildlessFlexText.CrossPlace.CENTER -> Alignment.CenterStart
+                com.styleconverter.runtime.layout.flexbox.ChildlessFlexText.CrossPlace.END -> Alignment.BottomStart
+                null -> Alignment.TopStart
+            }) {
                 RenderContent(component, textColor, displayConfig)
             }
             return
