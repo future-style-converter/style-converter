@@ -1984,7 +1984,7 @@ public struct ComponentRenderer: View {
                 // verticalBlockFlowZ2, which also logs the one modeled
                 // gap (horizontal-axis §8.3.1 collapse) once. The Compose
                 // twin is ComponentRenderer.kt's Z2 seam.
-                VerticalBlockFlowLayout(blockRtl: verticalBlockRtl) {
+                VerticalBlockFlow(blockRtl: verticalBlockRtl) {
                     // Same content pass as every container — the sorted
                     // in-flow children become the layout's subviews in
                     // order (abspos children ride the overlay, not this).
@@ -4749,11 +4749,8 @@ public struct ComponentRenderer: View {
         // modes is the vertical axis the frozen VStack already models; the
         // seam would re-stack them horizontally and break the 4 passing
         // select-appearance-none-vertical cells.
-        let allTextOnlyLeaves = inFlowChildren.allSatisfy { child in
-            (child.children?.isEmpty ?? true)
-                && !(child.text ?? "").isEmpty
-                && !child.properties.contains(where: { $0.type == "Display" })
-        }
+        // Wave 56: list items are block-level, so they are not in it.
+        let allTextOnlyLeaves = inFlowChildren.allSatisfy(VerticalInlineLeaf.isInline)
         if allTextOnlyLeaves { return nil }
         // Inline-LEVEL children flow along the INLINE axis — vertical,
         // i.e. exactly the VStack this seam would replace (the

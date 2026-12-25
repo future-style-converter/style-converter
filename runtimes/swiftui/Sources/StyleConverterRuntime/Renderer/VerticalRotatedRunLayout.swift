@@ -76,12 +76,22 @@ struct VerticalRotatedRunLayout: Layout {
 struct VerticalRotatedRunModifier: ViewModifier {
     /// nil keeps the label exactly as it was.
     let run: VerticalRotatedRun?
+    /// The ambient direction, handed back to the label.
+    @Environment(\.layoutDirection) private var direction
 
     func body(content: Content) -> some View {
         if let run {
             VerticalRotatedRunLayout(budgetPx: run.budgetPx) {
-                content.rotationEffect(.degrees(run.degrees))
+                content
+                    // The label keeps its own direction, so an rtl line still
+                    // starts at its right end …
+                    .environment(\.layoutDirection, direction)
+                    .rotationEffect(.degrees(run.degrees))
             }
+            // … but the turn is physical: `direction` does not change which
+            // way sideways glyphs face (css-writing-modes-4 §5.1), and SwiftUI
+            // mirrors a rotation under rtl, which stood the line on its head.
+            .environment(\.layoutDirection, .leftToRight)
         } else {
             content
         }

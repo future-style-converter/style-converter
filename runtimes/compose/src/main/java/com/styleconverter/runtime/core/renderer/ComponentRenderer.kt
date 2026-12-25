@@ -3013,12 +3013,9 @@ object ComponentRenderer {
                     // vertical axis the frozen Column already models; the
                     // seam would re-stack them horizontally and break the
                     // 4 passing select-appearance-none-vertical cells.
+                    // Wave 56: list items are block-level, so they are not in it.
                     val allTextOnlyLeaves = seamInFlowChildren.isNotEmpty() &&
-                        seamInFlowChildren.all { child ->
-                            child.children.isNullOrEmpty() &&
-                                !child._text.isNullOrEmpty() &&
-                                child.properties.none { it.type == "Display" }
-                        }
+                        seamInFlowChildren.all(VerticalInlineLeaf::isInline)
                     if (LocalWptCaptureMode.current &&
                         verticalBlockWm?.isVertical == true &&
                         seamInFlowChildren.isNotEmpty() &&
