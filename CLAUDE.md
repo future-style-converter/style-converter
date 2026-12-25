@@ -351,7 +351,7 @@ Three different numbers, all true — do not conflate them:
   grouped appliers — files like Compose `LayoutApplier.kt`, iOS
   `FlexboxApplier.swift`, or web `PaddingApplier.ts` render many
   properties from one file whose basename matches at most one IR name, so
-  the raw dedicated-applier file counts (Android 45 · iOS 94 · Web 520)
+  the raw dedicated-applier file counts (Android 45 · iOS 94 · Web 522)
   sit above this per-property floor.
 - **Verified rendering coverage: 91/550 (~17%)**. Only 91 properties pass
   the strict bar — SSIM ≥ 0.95 on every value variant on every platform
