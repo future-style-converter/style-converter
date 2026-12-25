@@ -1941,7 +1941,10 @@ public struct ComponentRenderer: View {
                     // branch) — the layout stacks it first.
                     leadingCount: (component.text?.isEmpty == false) ? 1 : 0,
                     // The VStack's spacing twin for the stacked items.
-                    spacing: gap.row
+                    spacing: gap.row,
+                    // Wave 56 (L13 U2) — the body's own float row wraps at
+                    // the body width (§9.5.1 rule 7).
+                    wrapAtContainer: RootFloatForest.isFloatRow(component)
                 ) {
                     // Same content pass as every container — the sorted
                     // in-flow children become the layout's subviews in
@@ -4124,7 +4127,10 @@ public struct ComponentRenderer: View {
                              Self.wptChildFillWidth(
                                 parentDisplay: style.layout.display,
                                 wptCaptureMode: wptCaptureMode,
-                                isMarkerRow: isMarkerRow,
+                                // Wave 56 (L13 U2) — a member of the body's
+                                // float row is shrink-to-fit (CSS 2.1
+                                // §10.3.5), never the §10.3.3 fill.
+                                isMarkerRow: isMarkerRow || RootFloatForest.isFloatRow(component),
                                 parentContentWidth: childCB,
                                 // Wave-9 regression fix: multicol parents
                                 // publish the §3 USED column width as the

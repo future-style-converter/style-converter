@@ -1565,7 +1565,10 @@ internal fun composedCanvasRoots(
     // Item A: the body-root minus the image layers the canvas owns.
     val owned = RootBackgroundPropagation.withCanvasOwnedRootBackground(roots, rootImagePlan)
     // Item B: a table body's in-flow run as one synthetic table (identity otherwise).
-    return com.styleconverter.runtime.table.TableBodyForest.rewrite(owned)
+    val tabled = com.styleconverter.runtime.table.TableBodyForest.rewrite(owned)
+    // wave-56 L13 (U2/U3): floated body children get a block parent, so the
+    // runtime's float rules (CSS 2.1 §9.5) reach them (identity otherwise).
+    return com.styleconverter.runtime.layout.RootFloatForest.rewrite(tabled)
 }
 
 /**

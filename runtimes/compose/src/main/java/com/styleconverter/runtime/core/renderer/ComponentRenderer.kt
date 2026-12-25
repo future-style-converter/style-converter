@@ -3837,7 +3837,11 @@ object ComponentRenderer {
                                 strutted = seg.strutted,
                                 // P12/P13 — right runs take the mirrored
                                 // packing + right-edge anchoring.
-                                rightPacked = seg.rightRun
+                                rightPacked = seg.rightRun,
+                                // Wave 56 (L13 U2) — the body's own float row
+                                // wraps at the body width (§9.5.1 rule 7).
+                                wrapAtContainer = com.styleconverter.runtime.layout
+                                    .RootFloatForest.isFloatRow(component)
                             ) {
                                 // Run members render their full style
                                 // chains; the adapter owns geometry.

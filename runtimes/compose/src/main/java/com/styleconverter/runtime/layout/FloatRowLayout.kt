@@ -40,11 +40,18 @@ import kotlin.math.roundToInt
  * it; unbounded (the abspos shrink-to-fit measure) reports the bare run
  * extent, whose right edge then coincides with the containing block's
  * (descendant-static-position-002/004: grey|green side by side).
+ *
+ * [wrapAtContainer] (wave-56 L13 U2) packs at the incoming max width instead of
+ * P4's infinity. P4 exists because a run inside a captured frame may sit in a
+ * synthetic width; RootFloatForest's row is the BODY's own row, its width is
+ * the real containing block, so CSS 2.1 §9.5.1 rule 7 applies (css-writing-
+ * modes/abs-pos-border-offset-002: ten 51-px floats wrap 7 + 3).
  */
 @Composable
 internal fun FloatRowLayout(
     strutted: Boolean,
     rightPacked: Boolean = false,
+    wrapAtContainer: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     Layout(content = content, modifier = Modifier) { measurables, constraints ->
@@ -62,9 +69,13 @@ internal fun FloatRowLayout(
         // take the mirrored plan (P12) — shared rows, reflected x.
         val widths = placeables.map { it.width.toDouble() }
         val heights = placeables.map { it.height.toDouble() }
+        // Rule 7's wrap width: finite only for the body's own row (see kdoc).
+        val available =
+            if (wrapAtContainer && constraints.hasBoundedWidth) constraints.maxWidth.toDouble()
+            else Double.POSITIVE_INFINITY
         val plan =
-            if (rightPacked) FloatRowPacking.layoutEnd(widths, heights, Double.POSITIVE_INFINITY, strutPx)
-            else FloatRowPacking.layout(widths, heights, Double.POSITIVE_INFINITY, strutPx)
+            if (rightPacked) FloatRowPacking.layoutEnd(widths, heights, available, strutPx)
+            else FloatRowPacking.layout(widths, heights, available, strutPx)
         // Report a size the parent block flow can live with (the exact
         // absposReportedAxis coercion): the flow geometry of following
         // siblings stays inside the incoming envelope while the drawn

@@ -384,9 +384,11 @@ struct ComposedCaptureCanvas: View {
         // §17.2.1 rule 2 + §8.3) — the same array for every other body. It
         // commutes with the margin strip and the T6 map (those rewrite only
         // the body-root and hoisted roots, which it leaves untouched).
+        // wave-56 L13 (U2/U3): floated body children get a block parent, so the
+        // runtime's float rules (CSS 2.1 §9.5) reach them (RootFloatForest).
         FixedHoist.split(roots: UABlockMargin.withCanvasOwnedBodyMargin(
-            TableBodyForest.rewrite(
-                RootBackgroundPropagation.withCanvasOwnedRootBackground(document.components, rootImagePlan)),
+            RootFloatForest.rewrite(TableBodyForest.rewrite(
+                RootBackgroundPropagation.withCanvasOwnedRootBackground(document.components, rootImagePlan))),
             UABlockMargin.canvasBodyMargin(document.components))
             .map(UABlockMargin.withUaBlockMarginOnHoistedRoot))
     }
