@@ -21,15 +21,36 @@ final class ZoomedBoxTests: XCTestCase {
 
     @MainActor
     func testTheDashesOfAZoomedBorderFollowItsUsedWidth() throws {
-        // Along the straight part of the top edge (from the second dash).
+        // Along the straight part of the top edge (from x = 100).
         let top = try VerticalDocRaster.runs(Self.first, y: 5, VerticalDocRaster.isGreen)
-            .filter { $0.lowerBound >= 121 && $0.upperBound < 340 }
-        let chrome = [130, 161, 191, 221, 251, 282, 312]
+            .filter { $0.lowerBound >= 98 && $0.upperBound < 340 }
+        let chrome = [100, 130, 161, 191, 221, 251, 282, 312]
         XCTAssertEqual(top.count, chrome.count)
         for (run, x) in zip(top, chrome) {
-            XCTAssertEqual(Double(run.lowerBound), Double(x), accuracy: 3)
+            XCTAssertEqual(Double(run.lowerBound), Double(x), accuracy: 1)
             XCTAssertEqual(Double(run.count), 20, accuracy: 1)
         }
+    }
+
+    @MainActor
+    func testTheClosedLineMeetsItsStartWithWholePeriods() throws {
+        // The left edge is the last stretch of the line, where a rhythm that
+        // does not fit is furthest off (10 px here without the fit).
+        let left = try VerticalDocRaster.runs(Self.first, x: 5, VerticalDocRaster.isGreen)
+        let chrome = [26, 57, 87]
+        XCTAssertEqual(left.count, chrome.count)
+        for (run, y) in zip(left, chrome) { XCTAssertEqual(Double(run.lowerBound), Double(y), accuracy: 1.5) }
+    }
+
+    func testDashFit() {
+        // 1180.8 px at 20 + 10: 39 periods, so the gap is 10.28.
+        let fit = ClosedDashFit.intervals(nominal: [20, 10], length: 1180.8)
+        XCTAssertEqual(fit[0], 20)
+        XCTAssertEqual(fit[1], 10.277, accuracy: 0.001)
+        // The nearer count wins: 29.7 periods become 30 with a smaller gap.
+        XCTAssertEqual(ClosedDashFit.intervals(nominal: [20, 10], length: 891)[1], 9.7, accuracy: 0.001)
+        // Shorter than one period: nothing to fit.
+        XCTAssertEqual(ClosedDashFit.intervals(nominal: [20, 10], length: 12), [20, 10])
     }
 
     func testDashRhythmThreshold() {

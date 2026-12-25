@@ -123,14 +123,20 @@ struct BorderSideApplier: ViewModifier {
         if Self.usesRoundedDashPerimeter(cfg: cfg, radius: radius),
            let w = cfg.top.effectiveWidth, let s = cfg.top.style {
             let colour = cfg.top.color ?? inheritedColor
+            let shape = BorderRadiusShape(radius: radius ?? BorderRadiusConfig())
+            let zoom = usedZoom
             return AnyView(
-                content.overlay(
-                    BorderRadiusShape(radius: radius ?? BorderRadiusConfig())
-                        // strokeBorder insets by half the width so the
-                        // pattern band sits inside the border box, same
-                        // as the solid fast path above.
-                        .strokeBorder(colour, style: Self.roundedDashStrokeStyle(s, width: w, zoom: usedZoom))
-                )
+                // Wave 57: the reader gives the box size, which the closed
+                // line's length (and so its dash fit) depends on.
+                content.overlay(GeometryReader { geo in
+                    // strokeBorder insets by half the width so the
+                    // pattern band sits inside the border box, same
+                    // as the solid fast path above.
+                    let line = shape.inset(by: w / 2).path(in: CGRect(origin: .zero, size: geo.size))
+                    let style = Self.roundedDashStrokeStyle(s, width: w, zoom: zoom,
+                                                            lineLength: ClosedDashFit.length(of: line))
+                    shape.strokeBorder(colour, style: style)
+                })
             )
         }
 
@@ -200,19 +206,23 @@ struct BorderSideApplier: ViewModifier {
 
     // StrokeStyle for the continuous rounded perimeter (fast path C).
     // Dashed reuses the shared width-conditional nominal rhythm
-    // (dashedIntervals) — the per-EDGE fit is meaningless on one
-    // continuous closed path, so the nominal on:off ratio is the best
-    // available match to Chromium's rhythm. Dotted approximates circles
+    // (dashedIntervals), fitted to the closed line's `lineLength` when the
+    // caller knows it (ClosedDashFit); the per-EDGE fit does not apply to
+    // one continuous path. Dotted approximates circles
     // with a near-zero dash + round cap at a 2w pitch — the pre-wave-2
     // perimeter recipe: the cap swells each 0.01pt dash into a ~w-long
     // rounded dot that follows the curve, which beats square dots
     // painted off the rounded edge. Internal static so XCTest pins both
     // recipes alongside the routing.
     static func roundedDashStrokeStyle(_ style: BorderStyleValue,
-                                       width w: CGFloat, zoom: CGFloat = 1) -> StrokeStyle {
-        style == .dotted
-            ? StrokeStyle(lineWidth: w, lineCap: .round, dash: [0.01, w * 2])
-            : StrokeStyle(lineWidth: w, dash: dashedIntervals(width: w, zoom: zoom))
+                                       width w: CGFloat, zoom: CGFloat = 1,
+                                       lineLength: CGFloat? = nil) -> StrokeStyle {
+        if style == .dotted {
+            return StrokeStyle(lineWidth: w, lineCap: .round, dash: [0.01, w * 2])
+        }
+        let nominal = dashedIntervals(width: w, zoom: zoom)
+        let dash = lineLength.map { ClosedDashFit.intervals(nominal: nominal, length: $0) } ?? nominal
+        return StrokeStyle(lineWidth: w, dash: dash)
     }
 
     // Dash intervals [on, off] in points for CSS `border-style: dashed`.
