@@ -145,6 +145,10 @@ import { collectMarkerFacts, planMarker, MARKER_STAMPS } from './bidi-marker-bak
 // Wave-54 S1 S6: the paint-effect decline of that marker bake (its banner: a
 // root-owned run escapes the item's opacity / transform / clip / visibility…).
 import { markerPaintLoss } from './bidi-marker-paint.mjs';
+// Wave-56 L5 U2: an isolated inline right under <body> can host its own bake.
+import { isInlineBakeRoot, inlineRootProperties } from './bidi-inline-root.mjs';
+// Wave-56 L5 U2: an RTL run without any letter leaves glyph by glyph.
+import { splitWeakRtlRun } from './bidi-weak-rtl-run.mjs';
 // Wave-56 L5 U4: several client rects on ONE line are one box, not a split.
 import { isOneLineInline } from './bidi-one-line-inline.mjs';
 // Wave-56 L5 U3: a nested box's margin is already inside its baked `left`/`top`.
@@ -336,8 +340,14 @@ export function groupCharRuns(chars) {
     const y  = Math.min(...boxed.map((k) => k.r.y));
     const x2 = Math.max(...boxed.map((k) => k.r.x + k.r.w));
     const y2 = Math.max(...boxed.map((k) => k.r.y + k.r.h));
+    const text = kept.map((k) => k.c).join('');
+    // Wave-56 L5 U2: `1;` painted `;1` — no letter to order it by, and a text
+    // stack that ignores the stated direction flips it. One run per glyph.
+    // A left-to-right letter keeps the run whole: `abc` painted `cba` is an
+    // override, and runDirectionConflict must still see it and decline.
+    if (dir === 'rtl' && !hasStrongRtlLetter(text) && !hasStrongLtrCodepoint(text)) { runs.push(...splitWeakRtlRun(kept)); return; }
     runs.push({
-      text: kept.map((k) => k.c).join(''),
+      text,
       // Informational: which way Chromium advanced through this level.
       // Nothing in the emitted wire depends on it (a single-level string is
       // ordered by its own strong characters) — the unit pins assert it.
@@ -446,6 +456,10 @@ export function selectBakeRoots(elements) {
       // css-text/bidi/empty-span-001's top-level `<span>`); an anchorless
       // affected element with no text of its own is simply passed over.
       if (!el.texts?.length) continue;
+      // Wave-56 L5 U2: unless the top-level inline is an isolate, which is
+      // laid out alone by definition and can stand as an atom.
+      const top = byKey.get(String(el.path[0]));
+      if (isInlineBakeRoot(top, RUN_ADJACENCY_EPS)) { chosen.set(top.path.join('.'), top); continue; }
       return { roots: [], reason: `no block-level bake root for <${el.tag}> at ${el.path.join('.')}` };
     }
     chosen.set(cand.path.join('.'), cand);
@@ -829,6 +843,13 @@ function inPageBidiWalker(params) {
         borderTop:  parseFloat(cs.borderTopWidth)  || 0,
         display: cs.display,
         position: cs.position,
+        // Wave-56 L5 U2: what isInlineBakeRoot reads — only for an inline
+        // directly under <body>, the one place with no block to climb to.
+        ...(depth === 0 && cs.display === 'inline' ? { inlineRoot: {
+          unicodeBidi: cs.unicodeBidi,
+          edges: ['margin', 'padding', 'border'].flatMap((p) => ['Top', 'Right', 'Bottom', 'Left']
+            .map((s) => parseFloat(cs[p + s + (p === 'border' ? 'Width' : '')]) || 0)),
+        } } : {}),
         // Wave-54 lane L1 unit P: the resolved padding (top/right/bottom/left
         // px) and the two guards paddingIsSpent reads before zeroing it.
         padding: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map((v) => parseFloat(v) || 0),
@@ -941,7 +962,9 @@ export function planBidiBake(walk) {
       return { bail: `text-decoration-line: ${e.decoration} on <${e.tag}> at ${e.path.join('.')}` };
     }
     // Roots must be a single unfragmented box — they carry the used size.
-    if (isRootPath(e.path) && e.rectCount !== 1) {
+    // (Wave-56 L5 U2: an inline root may show several rects, already checked
+    // to tile one line when it was chosen.)
+    if (isRootPath(e.path) && e.rectCount !== 1 && !isInlineBakeRoot(e, RUN_ADJACENCY_EPS)) {
       return { bail: `bake root <${e.tag}> at ${e.path.join('.')} has ${e.rectCount} client rects` };
     }
     // Wave-56 L5 U4: pieces that tile one line are one box — `e.rect` is their
@@ -977,7 +1000,8 @@ export function planBidiBake(walk) {
   for (const e of inScope) {
     if (isRootPath(e.path)) {
       // Unit P: the walk record carries the resolved padding paddingIsSpent reads.
-      plan.roots.push({ path: e.path, props: rootProperties(e.rect, e.position, e) });
+      // Wave-56 L5 U2: an inline root also takes the display its size needs.
+      plan.roots.push({ path: e.path, props: { ...rootProperties(e.rect, e.position, e), ...inlineRootProperties(e, RUN_ADJACENCY_EPS) } });
     } else if (e.rectCount === 0 || e.tag === 'br') {
       // Nothing to bake:
       //   - rectCount 0 — the browser painted no box at all (display:none);
