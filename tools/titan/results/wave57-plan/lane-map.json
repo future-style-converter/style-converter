@@ -1,0 +1,341 @@
+{
+ "_": "Wave 57: which mined items each lane builds. One revert unit (= one commit) per entry. Chosen AFTER target-picker-rank.json was committed (2648ac4f). Item ids: a letter for the mining report (I inline-pseudo, T text-lines, V vertical, C columns-break, M lists-margins-floats, B tables-fieldset-grid, K colour-images-transitions, X position-flex-forms) plus the queue number.",
+ "L1-first-fragments": {
+  "from": "picker ranks 4, 6 (and 22)",
+  "units": {
+   "U1-em-body-margin": [
+    "I57.5a"
+   ],
+   "U2-first-letter": [
+    "I57.17a"
+   ],
+   "U3-first-line": [
+    "I57.17b"
+   ],
+   "U4-web-own-text": [
+    "I57.25"
+   ],
+   "U5-web-list-item-text": [
+    "M57.7b"
+   ],
+   "U6-inline-list-item": [
+    "I57.5b"
+   ]
+  }
+ },
+ "L2-inline-joins": {
+  "from": "backlog 57.12, 57.20, 57.21, 57.46, 57.11",
+  "units": {
+   "U1-empty-members": [
+    "I57.12"
+   ],
+   "U2-baked-hyphen": [
+    "I57.11"
+   ],
+   "U3-body-runs": [
+    "I57.20"
+   ],
+   "U4-contents-texts": [
+    "I57.21"
+   ],
+   "U5-placeholder": [
+    "I57.46"
+   ]
+  }
+ },
+ "L3-underlines": {
+  "from": "picker rank 8 (new idea: a range per line on the wire)",
+  "units": {
+   "U1-relative-em": [
+    "T57.27a"
+   ],
+   "U2-abspos-wrap": [
+    "T57.39"
+   ],
+   "U3-decoration-ranges": [
+    "T57.19"
+   ],
+   "U4-line-propagation": [
+    "T57.27b"
+   ]
+  }
+ },
+ "L4-text-breaks": {
+  "from": "backlog 57.48, 57.50, 57.51",
+  "units": {
+   "U1-min-content": [
+    "T57.50b"
+   ],
+   "U2-valign-top-spans": [
+    "T57.50a"
+   ],
+   "U3-unbreakable-inline": [
+    "K57.51c"
+   ],
+   "U4-link-backgrounds": [
+    "T57.48d"
+   ],
+   "U5-ruby": [
+    "T57.48b"
+   ],
+   "U6-hyphenate-limits": [
+    "T57.48a"
+   ]
+  }
+ },
+ "L5-vertical-boxes": {
+  "from": "picker rank 7, backlog 57.22",
+  "units": {
+   "U1-html-writing-mode": [
+    "V57.38"
+   ],
+   "U2-physical-borders": [
+    "V57.24b"
+   ],
+   "U3-short-words": [
+    "V57.10"
+   ],
+   "U4-inherited-colour": [
+    "V57.22b"
+   ],
+   "U5-start-corner": [
+    "V57.24a"
+   ],
+   "U6-wrap-limit": [
+    "V57.22a"
+   ]
+  }
+ },
+ "L6-vertical-lines": {
+  "from": "picker ranks 5, 9, 19",
+  "units": {
+   "U1-inline-border": [
+    "V57.26a"
+   ],
+   "U2-control-and-label": [
+    "V57.31"
+   ],
+   "U3-vertical-flex": [
+    "V57.48-flex"
+   ],
+   "U4-vertical-tables": [
+    "V57.30a"
+   ],
+   "U5-only-breaks": [
+    "V57.26c"
+   ],
+   "U6-soft-hyphens": [
+    "V57.26b"
+   ]
+  }
+ },
+ "L7-column-strip": {
+  "from": "picker rank 1",
+  "units": {
+   "U1-body-width": [
+    "C57.23a"
+   ],
+   "U2-strip-per-column": [
+    "C57.23b"
+   ],
+   "U3-painted-extent": [
+    "C57.37a"
+   ]
+  }
+ },
+ "L8-column-height": {
+  "from": "picker ranks 10, 12",
+  "units": {
+   "U1-extract-depth": [
+    "C57.4"
+   ],
+   "U2-column-height-web": [
+    "C57.32a"
+   ],
+   "U3-column-height-natives": [
+    "C57.32b"
+   ]
+  }
+ },
+ "L9-lists-margins": {
+  "from": "backlog 57.1, 57.2, 57.7, 57.40, 57.42",
+  "units": {
+   "U1-inside-gap": [
+    "M57.1"
+   ],
+   "U2-own-font-margins": [
+    "M57.2"
+   ],
+   "U3-heading-margins": [
+    "M57.40c"
+   ],
+   "U4-heading-before-text": [
+    "T57.48c"
+   ],
+   "U5-nested-list-margins": [
+    "M57.40a"
+   ],
+   "U6-author-counters": [
+    "M57.42a"
+   ],
+   "U7-text-and-lists": [
+    "M57.40b"
+   ],
+   "U8-display-markers": [
+    "M57.7a"
+   ],
+   "U9-disclosure-web": [
+    "M57.42b"
+   ]
+  }
+ },
+ "L10-contain-tables": {
+  "from": "picker rank 11, backlog 57.34",
+  "units": {
+   "U1-fixed-table-height": [
+    "B57.48a"
+   ],
+   "U2-float-beside-context": [
+    "M57.29a"
+   ],
+   "U3-contain-inline-size": [
+    "B57.34a"
+   ],
+   "U4-auto-fit": [
+    "B57.34b"
+   ],
+   "U5-percent-scroller": [
+    "B57.51"
+   ],
+   "U6-calc-table": [
+    "B57.48b"
+   ]
+  }
+ },
+ "L11-grid-tables": {
+  "from": "backlog 57.18, 57.35, false passes",
+  "units": {
+   "U1-demo-grid-lines": [
+    "B57.53a"
+   ],
+   "U2-caption-web": [
+    "M57.51c-web"
+   ],
+   "U3-caption-natives": [
+    "M57.51c-native"
+   ],
+   "U4-own-margins-width": [
+    "M57.51a"
+   ],
+   "U5-grid-area": [
+    "B57.18"
+   ],
+   "U6-cell-spans": [
+    "B57.35a"
+   ]
+  }
+ },
+ "L12-fieldsets-forms": {
+  "from": "backlog 57.36, 57.3",
+  "units": {
+   "U1-fieldset-web-colour": [
+    "B57.36w"
+   ],
+   "U2-legend-frame": [
+    "B57.36"
+   ],
+   "U3-stretched-controls": [
+    "X57.3"
+   ]
+  }
+ },
+ "L13-transitions-scripts": {
+  "from": "picker rank 2, backlog 57.6, 57.45",
+  "units": {
+   "U1-script-gradients": [
+    "K57.45"
+   ],
+   "U2-hidden-snapshots": [
+    "K57.6"
+   ],
+   "U3-closed-shadow": [
+    "K57.51a"
+   ],
+   "U4-auto-names": [
+    "K57.28"
+   ]
+  }
+ },
+ "L14-colours": {
+  "from": "picker ranks 12, backlog 57.8, 57.15",
+  "units": {
+   "U1-oklab-default": [
+    "K57.8"
+   ],
+   "U2-none-component": [
+    "K57.43"
+   ],
+   "U3-body-zoom": [
+    "K57.49a"
+   ],
+   "U4-circle-percent": [
+    "K57.15"
+   ],
+   "U5-gradient-origin": [
+    "K57.53a"
+   ],
+   "U6-local-attachment": [
+    "K57.48"
+   ],
+   "U7-converter-leftovers": [
+    "K57.53b"
+   ],
+   "U8-clip-leftovers": [
+    "K57.53c"
+   ]
+  }
+ },
+ "L15-positions": {
+  "from": "backlog 57.9, 57.13, 57.14, 57.48, 57.50",
+  "units": {
+   "U1-abspos-in-flex-line": [
+    "X57.9a"
+   ],
+   "U2-ch-height": [
+    "X57.14"
+   ],
+   "U3-transferred-max": [
+    "X57.13"
+   ],
+   "U4-packer-space": [
+    "X57.50b"
+   ],
+   "U5-rule-longhands": [
+    "X57.55b"
+   ],
+   "U6-web-safe-align": [
+    "X57.55c"
+   ],
+   "U7-abspos-to-page": [
+    "X57.50a"
+   ],
+   "U8-positioned-generated": [
+    "X57.48a"
+   ],
+   "U9-vertical-rtl-column": [
+    "X57.9b"
+   ]
+  }
+ },
+ "L16-instruments": {
+  "from": "backlog 57.55, 57.16",
+  "units": {
+   "U1-dropped-properties": [
+    "X57.55a"
+   ],
+   "U2-tidy-ups": [
+    "X57.16"
+   ]
+  }
+ }
+}

@@ -1,0 +1,963 @@
+{
+ "schema": "target-picker-forward-class/1",
+ "wave": 57,
+ "ranking": {
+  "file": "target-picker-rank.json",
+  "run": "wave57-open",
+  "generatedAt": "2026-12-25T16:28:51.353Z",
+  "history": true,
+  "sha256": "8e899239186133b072c8f8f6749032d6472b91f0f0c36fd87c969d57f19bbe05"
+ },
+ "plan": {
+  "sha256": "ed4410a9a2ee680291e2bdeddb25319843f053b4df2fa233ada3e1192ccd5cc6",
+  "probed": false
+ },
+ "rule": {
+  "firstGroups": 20,
+  "moreThan": "half"
+ },
+ "lanes": [
+  {
+   "lane": "L1-first-fragments",
+   "class": "picker",
+   "inFirstGroups": 12,
+   "targets": [
+    {
+     "cell": "css/css-color/currentcolor-003.html web",
+     "rank": 43
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-exclude-block-child-marker.html android",
+     "rank": 4
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-exclude-block-child-marker.html ios",
+     "rank": 4
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-exclude-block-child-marker.html web",
+     "rank": 4
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-exclude-inline-child-marker.html android",
+     "rank": 6
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-exclude-inline-child-marker.html ios",
+     "rank": 6
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-exclude-inline-child-marker.html web",
+     "rank": 6
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-exclude-inline-marker.html android",
+     "rank": 6
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-exclude-inline-marker.html ios",
+     "rank": 6
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-exclude-inline-marker.html web",
+     "rank": 6
+    },
+    {
+     "cell": "css/css-pseudo/first-line-and-marker.html android",
+     "rank": 4
+    },
+    {
+     "cell": "css/css-pseudo/first-line-and-marker.html ios",
+     "rank": 4
+    },
+    {
+     "cell": "css/css-pseudo/first-line-and-marker.html web",
+     "rank": 4
+    },
+    {
+     "cell": "css/css-pseudo/first-line-line-height-001.html web",
+     "rank": 22
+    }
+   ],
+   "left": {
+    "staysFailing": 1,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L2-inline-joins",
+   "class": "other",
+   "inFirstGroups": 0,
+   "targets": [
+    {
+     "cell": "css/css-cascade/revert-layer-015.html android",
+     "rank": 22
+    },
+    {
+     "cell": "css/css-cascade/revert-layer-015.html ios",
+     "rank": 22
+    },
+    {
+     "cell": "css/css-cascade/revert-layer-015.html web",
+     "rank": 22
+    }
+   ],
+   "left": {
+    "staysFailing": 0,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L3-underlines",
+   "class": "other",
+   "inFirstGroups": 4,
+   "targets": [
+    {
+     "cell": "css/css-text-decor/text-decoration-color.html android",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-inset-005.html android",
+     "rank": 8
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-inset-005.html ios",
+     "rank": 8
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-inset-006.html android",
+     "rank": 8
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-inset-006.html ios",
+     "rank": 8
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-subelements-002.html ios",
+     "rank": 22
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-subelements-003.html android",
+     "rank": 22
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-subelements-003.html ios",
+     "rank": 22
+    }
+   ],
+   "left": {
+    "staysFailing": 2,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L4-text-breaks",
+   "class": "other",
+   "inFirstGroups": 0,
+   "targets": [
+    {
+     "cell": "css/css-cascade/scope-visited.html android",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-cascade/scope-visited.html ios",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-text-decor/ruby-text-decoration-01.html android",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-text-decor/ruby-text-decoration-01.html ios",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-text/bidi/empty-span-001.html ios",
+     "rank": 43
+    },
+    {
+     "cell": "css/css-text/hyphens/hyphenate-limit-chars-001.html android",
+     "rank": 43
+    },
+    {
+     "cell": "css/css-text/hyphens/hyphenate-limit-chars-001.html ios",
+     "rank": 43
+    },
+    {
+     "cell": "css/css-text/hyphens/hyphens-auto-min-content.html ios",
+     "rank": 64
+    }
+   ],
+   "left": {
+    "staysFailing": 0,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L5-vertical-boxes",
+   "class": "picker",
+   "inFirstGroups": 4,
+   "targets": [
+    {
+     "cell": "css/css-writing-modes/abs-pos-border-offset-001.html android",
+     "rank": 7
+    },
+    {
+     "cell": "css/css-writing-modes/abs-pos-border-offset-001.html ios",
+     "rank": 7
+    },
+    {
+     "cell": "css/css-writing-modes/abs-pos-border-offset-002.html android",
+     "rank": 7
+    },
+    {
+     "cell": "css/css-writing-modes/abs-pos-border-offset-002.html ios",
+     "rank": 7
+    }
+   ],
+   "left": {
+    "staysFailing": 0,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L6-vertical-lines",
+   "class": "picker",
+   "inFirstGroups": 8,
+   "targets": [
+    {
+     "cell": "css/css-gaps/flex/flex-gap-decorations-006.html android",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-gaps/flex/flex-gap-decorations-006.html ios",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-tables/baseline-vertical.html android",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-tables/baseline-vertical.html ios",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html android",
+     "rank": 5
+    },
+    {
+     "cell": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html ios",
+     "rank": 5
+    },
+    {
+     "cell": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html android",
+     "rank": 5
+    },
+    {
+     "cell": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html ios",
+     "rank": 5
+    },
+    {
+     "cell": "css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html android",
+     "rank": 5
+    },
+    {
+     "cell": "css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html ios",
+     "rank": 5
+    },
+    {
+     "cell": "css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html android",
+     "rank": 5
+    },
+    {
+     "cell": "css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html ios",
+     "rank": 5
+    },
+    {
+     "cell": "css/css-writing-modes/inline-box-border-vlr-001.html android",
+     "rank": 64
+    }
+   ],
+   "left": {
+    "staysFailing": 0,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L7-column-strip",
+   "class": "picker",
+   "inFirstGroups": 16,
+   "targets": [
+    {
+     "cell": "css/css-break/block-max-height-001.html android",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-max-height-001.html ios",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-max-height-001b.html android",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-max-height-001b.html ios",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-max-height-002.html android",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-max-height-002.html ios",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-max-height-002b.html android",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-max-height-002b.html ios",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-max-height-003.html android",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-max-height-003.html ios",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-max-height-003b.html android",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-max-height-003b.html ios",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-min-height-001.html android",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-min-height-001.html ios",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-min-height-001b.html android",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-break/block-min-height-001b.html ios",
+     "rank": 1
+    },
+    {
+     "cell": "css/css-multicol/column-balancing-with-span-and-oof-001.html android",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-multicol/column-balancing-with-span-and-oof-001.html ios",
+     "rank": 29
+    }
+   ],
+   "left": {
+    "staysFailing": 0,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L8-column-height",
+   "class": "picker",
+   "inFirstGroups": 4,
+   "targets": [
+    {
+     "cell": "css/css-break/block-end-aligned-abspos-with-overflow.html android",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-break/block-end-aligned-abspos-with-overflow.html ios",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-color/clip-opacity-out-of-flow.html web",
+     "rank": 12
+    },
+    {
+     "cell": "css/css-multicol/column-height-005.html ios",
+     "rank": 10
+    },
+    {
+     "cell": "css/css-multicol/column-height-005.html web",
+     "rank": 10
+    },
+    {
+     "cell": "css/css-multicol/column-height-009.html web",
+     "rank": 10
+    }
+   ],
+   "left": {
+    "staysFailing": 4,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L9-lists-margins",
+   "class": "other",
+   "inFirstGroups": 0,
+   "targets": [
+    {
+     "cell": "css/CSS2/cascade/inherit-computed-002.html android",
+     "rank": 29
+    },
+    {
+     "cell": "css/CSS2/cascade/inherit-computed-002.html ios",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html web",
+     "rank": 43
+    },
+    {
+     "cell": "css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html web",
+     "rank": 22
+    },
+    {
+     "cell": "css/css-lists/change-list-style-type-001.html android",
+     "rank": 85
+    },
+    {
+     "cell": "css/css-lists/counter-list-item.html ios",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-lists/counter-reset-increment-overflow-underflow.html android",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-lists/counter-reset-increment-overflow-underflow.html ios",
+     "rank": 48
+    }
+   ],
+   "left": {
+    "staysFailing": 1,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L10-contain-tables",
+   "class": "other",
+   "inFirstGroups": 4,
+   "targets": [
+    {
+     "cell": "css/css-contain/contain-content-001.html android",
+     "rank": 11
+    },
+    {
+     "cell": "css/css-contain/contain-content-001.html ios",
+     "rank": 11
+    },
+    {
+     "cell": "css/css-contain/contain-content-004.html android",
+     "rank": 11
+    },
+    {
+     "cell": "css/css-contain/contain-content-004.html ios",
+     "rank": 11
+    },
+    {
+     "cell": "css/css-contain/contain-inline-size-grid-auto-fit.html android",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-contain/contain-inline-size-grid-auto-fit.html ios",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-values/calc-height-table-1.html android",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-values/calc-height-table-1.html ios",
+     "rank": 48
+    }
+   ],
+   "left": {
+    "staysFailing": 0,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L11-grid-tables",
+   "class": "other",
+   "inFirstGroups": 0,
+   "targets": [
+    {
+     "cell": "css/css-tables/border-conflict-resolution.html android",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-tables/border-conflict-resolution.html ios",
+     "rank": 48
+    }
+   ],
+   "left": {
+    "staysFailing": 1,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L12-fieldsets-forms",
+   "class": "other",
+   "inFirstGroups": 0,
+   "targets": [
+    {
+     "cell": "css/css-contain/contain-inline-size-fieldset.html android",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-contain/contain-inline-size-fieldset.html ios",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-contain/contain-inline-size-legend.html android",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-contain/contain-inline-size-legend.html ios",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-display/display-contents-dynamic-fieldset-legend-001.html android",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-display/display-contents-dynamic-fieldset-legend-001.html ios",
+     "rank": 48
+    },
+    {
+     "cell": "css/css-display/display-contents-fieldset-nested-legend.html android",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-display/display-contents-fieldset-nested-legend.html ios",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-position/position-absolute-semi-replaced-stretch-input.html android",
+     "rank": 21
+    },
+    {
+     "cell": "css/css-position/position-absolute-semi-replaced-stretch-input.html ios",
+     "rank": 21
+    },
+    {
+     "cell": "css/css-position/position-absolute-semi-replaced-stretch-other.html android",
+     "rank": 21
+    },
+    {
+     "cell": "css/css-position/position-absolute-semi-replaced-stretch-other.html ios",
+     "rank": 21
+    }
+   ],
+   "left": {
+    "staysFailing": 0,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L13-transitions-scripts",
+   "class": "other",
+   "inFirstGroups": 0,
+   "targets": [
+    {
+     "cell": "css/css-images/gradient/gradient-eval-predefined-color-spaces.html android",
+     "rank": 43
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-eval-predefined-color-spaces.html ios",
+     "rank": 43
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-eval-predefined-color-spaces.html web",
+     "rank": 43
+    }
+   ],
+   "left": {
+    "staysFailing": 9,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L14-colours",
+   "class": "picker",
+   "inFirstGroups": 6,
+   "targets": [
+    {
+     "cell": "css/css-backgrounds/background-attachment-350.html android",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-backgrounds/background-attachment-350.html ios",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-none-interpolation.html android",
+     "rank": 12
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-none-interpolation.html ios",
+     "rank": 12
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-none-interpolation.html web",
+     "rank": 12
+    },
+    {
+     "cell": "css/filter-effects/backdrop-filter-clip-radius-zoom.html android",
+     "rank": 12
+    },
+    {
+     "cell": "css/filter-effects/backdrop-filter-clip-radius-zoom.html ios",
+     "rank": 12
+    },
+    {
+     "cell": "css/filter-effects/backdrop-filter-clip-radius-zoom.html web",
+     "rank": 12
+    }
+   ],
+   "left": {
+    "staysFailing": 0,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L15-positions",
+   "class": "other",
+   "inFirstGroups": 0,
+   "targets": [
+    {
+     "cell": "css/css-anchor-position/anchor-function-chain-pseudo-elements.html android",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-anchor-position/anchor-function-chain-pseudo-elements.html ios",
+     "rank": 29
+    },
+    {
+     "cell": "css/css-anchor-position/anchor-position-005.html ios",
+     "rank": 64
+    }
+   ],
+   "left": {
+    "staysFailing": 0,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  },
+  {
+   "lane": "L16-instruments",
+   "class": "none",
+   "inFirstGroups": 0,
+   "targets": [],
+   "left": {
+    "staysFailing": 0,
+    "alreadyPassing": 0,
+    "notCells": 0
+   }
+  }
+ ],
+ "leftOut": {
+  "noGroup": [],
+  "notFailing": []
+ },
+ "planSaysPass": [],
+ "failingThen": [
+  "css/CSS2/abspos/between-float-and-text.html android",
+  "css/CSS2/abspos/between-float-and-text.html ios",
+  "css/CSS2/borders/border-conflict-style-107.html android",
+  "css/CSS2/borders/border-conflict-style-107.html ios",
+  "css/CSS2/cascade/inherit-computed-002.html android",
+  "css/CSS2/cascade/inherit-computed-002.html ios",
+  "css/CSS2/css21-errata/s-11-1-1b-005.html android",
+  "css/CSS2/css21-errata/s-11-1-1b-005.html ios",
+  "css/css-anchor-position/anchor-function-chain-pseudo-elements.html android",
+  "css/css-anchor-position/anchor-function-chain-pseudo-elements.html ios",
+  "css/css-anchor-position/anchor-position-005-print.html android",
+  "css/css-anchor-position/anchor-position-005-print.html ios",
+  "css/css-anchor-position/anchor-position-005-print.html web",
+  "css/css-anchor-position/anchor-position-005.html ios",
+  "css/css-anchor-position/anchor-position-grid-001.html ios",
+  "css/css-anchor-position/anchor-position-multicol-002.html android",
+  "css/css-anchor-position/anchor-position-multicol-002.html ios",
+  "css/css-anchor-position/anchor-position-multicol-007.html ios",
+  "css/css-anchor-position/anchor-position-multicol-nested-001.html android",
+  "css/css-anchor-position/anchor-position-multicol-nested-001.html ios",
+  "css/css-backgrounds/background-attachment-350.html android",
+  "css/css-backgrounds/background-attachment-350.html ios",
+  "css/css-break/block-end-aligned-abspos-with-overflow.html android",
+  "css/css-break/block-end-aligned-abspos-with-overflow.html ios",
+  "css/css-break/block-in-inline-011.html ios",
+  "css/css-break/block-max-height-001.html android",
+  "css/css-break/block-max-height-001.html ios",
+  "css/css-break/block-max-height-001b.html android",
+  "css/css-break/block-max-height-001b.html ios",
+  "css/css-break/block-max-height-002.html android",
+  "css/css-break/block-max-height-002.html ios",
+  "css/css-break/block-max-height-002b.html android",
+  "css/css-break/block-max-height-002b.html ios",
+  "css/css-break/block-max-height-003.html android",
+  "css/css-break/block-max-height-003.html ios",
+  "css/css-break/block-max-height-003b.html android",
+  "css/css-break/block-max-height-003b.html ios",
+  "css/css-break/block-max-height-004.html android",
+  "css/css-break/block-min-height-001.html android",
+  "css/css-break/block-min-height-001.html ios",
+  "css/css-break/block-min-height-001b.html android",
+  "css/css-break/block-min-height-001b.html ios",
+  "css/css-break/borders-003.html android",
+  "css/css-break/borders-003.html ios",
+  "css/css-break/borders-003.html web",
+  "css/css-break/borders-004.html android",
+  "css/css-break/borders-004.html ios",
+  "css/css-break/borders-004.html web",
+  "css/css-break/borders-005.html android",
+  "css/css-break/borders-005.html ios",
+  "css/css-break/borders-005.html web",
+  "css/css-cascade/revert-layer-015.html android",
+  "css/css-cascade/revert-layer-015.html ios",
+  "css/css-cascade/revert-layer-015.html web",
+  "css/css-cascade/scope-visited.html android",
+  "css/css-cascade/scope-visited.html ios",
+  "css/css-color/at-color-profile-001.html android",
+  "css/css-color/at-color-profile-001.html ios",
+  "css/css-color/at-color-profile-001.html web",
+  "css/css-color/clip-opacity-out-of-flow.html android",
+  "css/css-color/clip-opacity-out-of-flow.html ios",
+  "css/css-color/clip-opacity-out-of-flow.html web",
+  "css/css-color/color-layers-no-blend-mode.html android",
+  "css/css-color/color-layers-no-blend-mode.html ios",
+  "css/css-color/color-layers-no-blend-mode.html web",
+  "css/css-color/currentcolor-003.html android",
+  "css/css-color/currentcolor-003.html ios",
+  "css/css-color/currentcolor-003.html web",
+  "css/css-contain/contain-content-001.html android",
+  "css/css-contain/contain-content-001.html ios",
+  "css/css-contain/contain-content-004.html android",
+  "css/css-contain/contain-content-004.html ios",
+  "css/css-contain/contain-inline-size-fieldset.html android",
+  "css/css-contain/contain-inline-size-fieldset.html ios",
+  "css/css-contain/contain-inline-size-grid-auto-fit.html android",
+  "css/css-contain/contain-inline-size-grid-auto-fit.html ios",
+  "css/css-contain/contain-inline-size-legend.html android",
+  "css/css-contain/contain-inline-size-legend.html ios",
+  "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html android",
+  "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html ios",
+  "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html web",
+  "css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html android",
+  "css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html ios",
+  "css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html web",
+  "css/css-display/display-contents-dynamic-fieldset-legend-001.html android",
+  "css/css-display/display-contents-dynamic-fieldset-legend-001.html ios",
+  "css/css-display/display-contents-fieldset-002.html android",
+  "css/css-display/display-contents-fieldset-002.html ios",
+  "css/css-display/display-contents-fieldset-nested-legend.html android",
+  "css/css-display/display-contents-fieldset-nested-legend.html ios",
+  "css/css-display/display-contents-sharing-001.html android",
+  "css/css-display/display-contents-sharing-001.html ios",
+  "css/css-display/display-contents-sharing-001.html web",
+  "css/css-flexbox/align-self-016.html android",
+  "css/css-flexbox/align-self-016.html ios",
+  "css/css-flexbox/align-self-016.html web",
+  "css/css-gaps/flex/flex-gap-decorations-006.html android",
+  "css/css-gaps/flex/flex-gap-decorations-006.html ios",
+  "css/css-images/cross-fade-cross-origin-orientation.sub.html android",
+  "css/css-images/cross-fade-cross-origin-orientation.sub.html ios",
+  "css/css-images/cross-fade-cross-origin-orientation.sub.html web",
+  "css/css-images/css-image-fallbacks-and-annotations005.html android",
+  "css/css-images/css-image-fallbacks-and-annotations005.html ios",
+  "css/css-images/css-image-fallbacks-and-annotations005.html web",
+  "css/css-images/gradient/gradient-eval-predefined-color-spaces.html android",
+  "css/css-images/gradient/gradient-eval-predefined-color-spaces.html ios",
+  "css/css-images/gradient/gradient-eval-predefined-color-spaces.html web",
+  "css/css-images/gradient/gradient-none-interpolation.html android",
+  "css/css-images/gradient/gradient-none-interpolation.html ios",
+  "css/css-images/gradient/gradient-none-interpolation.html web",
+  "css/css-lists/change-list-style-type-001.html android",
+  "css/css-lists/counter-004.html android",
+  "css/css-lists/counter-list-item.html android",
+  "css/css-lists/counter-list-item.html ios",
+  "css/css-lists/counter-reset-increment-overflow-underflow.html android",
+  "css/css-lists/counter-reset-increment-overflow-underflow.html ios",
+  "css/css-multicol/balance-grid-container.html android",
+  "css/css-multicol/balance-grid-container.html ios",
+  "css/css-multicol/column-balancing-with-span-and-oof-001.html android",
+  "css/css-multicol/column-balancing-with-span-and-oof-001.html ios",
+  "css/css-multicol/column-height-005.html ios",
+  "css/css-multicol/column-height-005.html web",
+  "css/css-multicol/column-height-009.html android",
+  "css/css-multicol/column-height-009.html ios",
+  "css/css-multicol/column-height-009.html web",
+  "css/css-overflow/line-clamp/block-ellipsis-032.tentative.html android",
+  "css/css-position/position-absolute-root-element-flex.html android",
+  "css/css-position/position-absolute-root-element-flex.html ios",
+  "css/css-position/position-absolute-root-element-flex.html web",
+  "css/css-position/position-absolute-root-element-grid.html android",
+  "css/css-position/position-absolute-root-element-grid.html ios",
+  "css/css-position/position-absolute-root-element-grid.html web",
+  "css/css-position/position-absolute-semi-replaced-stretch-input.html android",
+  "css/css-position/position-absolute-semi-replaced-stretch-input.html ios",
+  "css/css-position/position-absolute-semi-replaced-stretch-other.html android",
+  "css/css-position/position-absolute-semi-replaced-stretch-other.html ios",
+  "css/css-pseudo/first-letter-digraph.html ios",
+  "css/css-pseudo/first-letter-exclude-block-child-marker.html android",
+  "css/css-pseudo/first-letter-exclude-block-child-marker.html ios",
+  "css/css-pseudo/first-letter-exclude-block-child-marker.html web",
+  "css/css-pseudo/first-letter-exclude-inline-child-marker.html android",
+  "css/css-pseudo/first-letter-exclude-inline-child-marker.html ios",
+  "css/css-pseudo/first-letter-exclude-inline-child-marker.html web",
+  "css/css-pseudo/first-letter-exclude-inline-marker.html android",
+  "css/css-pseudo/first-letter-exclude-inline-marker.html ios",
+  "css/css-pseudo/first-letter-exclude-inline-marker.html web",
+  "css/css-pseudo/first-line-and-marker.html android",
+  "css/css-pseudo/first-line-and-marker.html ios",
+  "css/css-pseudo/first-line-and-marker.html web",
+  "css/css-pseudo/first-line-line-height-001.html android",
+  "css/css-pseudo/first-line-line-height-001.html ios",
+  "css/css-pseudo/first-line-line-height-001.html web",
+  "css/css-tables/baseline-vertical.html android",
+  "css/css-tables/baseline-vertical.html ios",
+  "css/css-tables/border-conflict-resolution.html android",
+  "css/css-tables/border-conflict-resolution.html ios",
+  "css/css-tables/collapsed-border-sideways-rl-rtl-overflow.html android",
+  "css/css-tables/collapsed-border-sideways-rl-rtl-overflow.html ios",
+  "css/css-tables/collapsed-border-vertical-lr-rtl-overflow.html android",
+  "css/css-tables/collapsed-border-vertical-lr-rtl-overflow.html ios",
+  "css/css-tables/collapsed-border-vertical-rtl-overflow.html android",
+  "css/css-tables/collapsed-border-vertical-rtl-overflow.html ios",
+  "css/css-text-decor/ruby-text-decoration-01.html android",
+  "css/css-text-decor/ruby-text-decoration-01.html ios",
+  "css/css-text-decor/text-decoration-color.html android",
+  "css/css-text-decor/text-decoration-color.html ios",
+  "css/css-text-decor/text-decoration-dotted-001.html android",
+  "css/css-text-decor/text-decoration-dotted-001.html web",
+  "css/css-text-decor/text-decoration-dotted-002.html android",
+  "css/css-text-decor/text-decoration-inset-005.html android",
+  "css/css-text-decor/text-decoration-inset-005.html ios",
+  "css/css-text-decor/text-decoration-inset-006.html android",
+  "css/css-text-decor/text-decoration-inset-006.html ios",
+  "css/css-text-decor/text-decoration-inset-007.html android",
+  "css/css-text-decor/text-decoration-inset-008.html android",
+  "css/css-text-decor/text-decoration-inset-011.html android",
+  "css/css-text-decor/text-decoration-inset-011.html ios",
+  "css/css-text-decor/text-decoration-inset-025.html android",
+  "css/css-text-decor/text-decoration-inset-025.html ios",
+  "css/css-text-decor/text-decoration-inset-025.html web",
+  "css/css-text-decor/text-decoration-inset-orthogonal-block-001.html android",
+  "css/css-text-decor/text-decoration-inset-orthogonal-block-001.html ios",
+  "css/css-text-decor/text-decoration-subelements-002.html ios",
+  "css/css-text-decor/text-decoration-subelements-003.html android",
+  "css/css-text-decor/text-decoration-subelements-003.html ios",
+  "css/css-text/bidi/empty-span-001.html ios",
+  "css/css-text/boundary-shaping/boundary-shaping-009.html android",
+  "css/css-text/boundary-shaping/boundary-shaping-009.html ios",
+  "css/css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html android",
+  "css/css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html ios",
+  "css/css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html web",
+  "css/css-text/hanging-punctuation/hanging-punctuation-inline-001.html android",
+  "css/css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html android",
+  "css/css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html ios",
+  "css/css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html web",
+  "css/css-text/hyphens/hyphenate-character-002.html web",
+  "css/css-text/hyphens/hyphenate-limit-chars-001.html android",
+  "css/css-text/hyphens/hyphenate-limit-chars-001.html ios",
+  "css/css-text/hyphens/hyphens-auto-last-word-001.html android",
+  "css/css-text/hyphens/hyphens-auto-last-word-001.html web",
+  "css/css-text/hyphens/hyphens-auto-min-content.html ios",
+  "css/css-transforms/backface-visibility-hidden-003.html web",
+  "css/css-transforms/css-transform-scale-001-manual.html android",
+  "css/css-transforms/css-transform-scale-001-manual.html ios",
+  "css/css-transforms/css-transform-scale-001-manual.html web",
+  "css/css-values/calc-height-table-1.html android",
+  "css/css-values/calc-height-table-1.html ios",
+  "css/css-view-transitions/auto-name-from-id-shadow.html android",
+  "css/css-view-transitions/auto-name-from-id-shadow.html ios",
+  "css/css-view-transitions/auto-name-from-id-shadow.html web",
+  "css/css-view-transitions/auto-name-from-id.html android",
+  "css/css-view-transitions/auto-name-from-id.html ios",
+  "css/css-view-transitions/auto-name-from-id.html web",
+  "css/css-view-transitions/auto-name.html android",
+  "css/css-view-transitions/auto-name.html ios",
+  "css/css-view-transitions/auto-name.html web",
+  "css/css-view-transitions/element-with-overflow.html android",
+  "css/css-view-transitions/element-with-overflow.html ios",
+  "css/css-view-transitions/element-with-overflow.html web",
+  "css/css-view-transitions/far-away-capture.html android",
+  "css/css-view-transitions/far-away-capture.html ios",
+  "css/css-view-transitions/far-away-capture.html web",
+  "css/css-writing-modes/abs-pos-border-offset-001.html android",
+  "css/css-writing-modes/abs-pos-border-offset-001.html ios",
+  "css/css-writing-modes/abs-pos-border-offset-002.html android",
+  "css/css-writing-modes/abs-pos-border-offset-002.html ios",
+  "css/css-writing-modes/available-size-011.html android",
+  "css/css-writing-modes/available-size-011.html ios",
+  "css/css-writing-modes/bidi-plaintext-br-001.html android",
+  "css/css-writing-modes/ch-units-vrl-007.html android",
+  "css/css-writing-modes/ch-units-vrl-007.html ios",
+  "css/css-writing-modes/ch-units-vrl-007.html web",
+  "css/css-writing-modes/ch-units-vrl-008.html android",
+  "css/css-writing-modes/ch-units-vrl-008.html ios",
+  "css/css-writing-modes/ch-units-vrl-008.html web",
+  "css/css-writing-modes/direction-upright-001.html android",
+  "css/css-writing-modes/direction-upright-001.html ios",
+  "css/css-writing-modes/direction-upright-002.html android",
+  "css/css-writing-modes/direction-upright-002.html ios",
+  "css/css-writing-modes/direction-upright-002.html web",
+  "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html android",
+  "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html ios",
+  "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html android",
+  "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html ios",
+  "css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html android",
+  "css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html ios",
+  "css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html android",
+  "css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html ios",
+  "css/css-writing-modes/inline-box-border-vlr-001.html android",
+  "css/filter-effects/backdrop-filter-backdrop-root-clip-path-2.html android",
+  "css/filter-effects/backdrop-filter-backdrop-root-clip-path-2.html ios",
+  "css/filter-effects/backdrop-filter-basic-blur.html android",
+  "css/filter-effects/backdrop-filter-border-radius-change.html android",
+  "css/filter-effects/backdrop-filter-border-radius-change.html ios",
+  "css/filter-effects/backdrop-filter-boundary.html android",
+  "css/filter-effects/backdrop-filter-boundary.html ios",
+  "css/filter-effects/backdrop-filter-boundary.html web",
+  "css/filter-effects/backdrop-filter-clip-radius-zoom.html android",
+  "css/filter-effects/backdrop-filter-clip-radius-zoom.html ios",
+  "css/filter-effects/backdrop-filter-clip-radius-zoom.html web",
+  "css/filter-effects/backdrop-filter-corner-shape-change.html android",
+  "css/filter-effects/backdrop-filter-corner-shape-change.html ios",
+  "css/filter-effects/backdrop-filter-corner-shape-change.html web",
+  "css/filter-effects/backdrop-filter-fixed-clip.html android",
+  "css/filter-effects/backdrop-filter-fixed-clip.html ios",
+  "css/filter-effects/backdrop-filter-inline-positioning.html android",
+  "css/filter-effects/backdrop-filter-inline-positioning.html ios",
+  "css/filter-effects/backdrop-filter-inline-positioning.html web",
+  "css/filter-effects/backdrop-filter-plus-mask-large.html android",
+  "css/filter-effects/backdrop-filter-plus-mask-large.html ios",
+  "css/filter-effects/backdrop-filter-plus-mask-large.html web"
+ ],
+ "seal": "df7fa7593220435e13fd870a61a09bcd029f3071d61cfaf5ea847f04de393585"
+}

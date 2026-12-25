@@ -1,0 +1,33 @@
+generatedWith: argv [] · 14 input files (sha256 each in expectations.json generatedWith.inputs); decisions: reverted 0 · restate 0 · contingency 0
+watchlist.txt: 461 watch lines
+expectations.json: union capture carriers {'web': 18, 'ios': 62, 'android': 56} · wire carriers 0
+scored cells 4097 = carrier cells 136 + named must-not-move 322 + complement 3636 + ring-fenced 3
+stage-1 probe (22): CSS2,css-anchor-position,css-backgrounds,css-break,css-cascade,css-color,css-contain,css-counter-styles,css-display,css-gaps,css-images,css-lists,css-multicol,css-position,css-pseudo,css-tables,css-text,css-text-decor,css-values,css-view-transitions,css-writing-modes,filter-effects
+probe sections (22): CSS2,css-anchor-position,css-backgrounds,css-break,css-cascade,css-color,css-contain,css-counter-styles,css-display,css-gaps,css-images,css-lists,css-multicol,css-position,css-pseudo,css-tables,css-text,css-text-decor,css-values,css-view-transitions,css-writing-modes,filter-effects · not probed: css-flexbox,css-grid,css-masking,css-overflow,css-sizing,css-transforms,css-ui,selectors
+geometry keys first read at the closing gate (section not probed): 0 []
+gating predictions (floor 0.95): 46
+revert units (commits): 86 (+ contingency 0)
+predicted f->P flips by tier (DEGENERATE ones included — the scorer counts them): {"web": {"HIGH/MED-HIGH": 11, "MED/MED-LOW": 4, "LOW": 0}, "ios": {"HIGH/MED-HIGH": 18, "MED/MED-LOW": 32, "LOW": 3}, "android": {"HIGH/MED-HIGH": 17, "MED/MED-LOW": 30, "LOW": 3}}
+  L1-first-fragments: carriers [6, 5, 4] wire 0 predictions 15 mustNotMove 15 units ['U1-em-body-margin', 'U2-first-letter', 'U3-first-line', 'U4-web-own-text', 'U5-web-list-item-text', 'U6-inline-list-item'] probeSections 2
+  L2-inline-joins: carriers [1, 1, 1] wire 0 predictions 3 mustNotMove 21 units ['U1-empty-members', 'U2-baked-hyphen', 'U3-body-runs', 'U4-contents-texts', 'U5-placeholder'] probeSections 1
+  L3-underlines: carriers [0, 6, 4] wire 0 predictions 10 mustNotMove 18 units ['U1-relative-em', 'U2-abspos-wrap', 'U3-decoration-ranges', 'U4-line-propagation'] probeSections 1
+  L4-text-breaks: carriers [0, 5, 3] wire 0 predictions 8 mustNotMove 24 units ['U1-min-content', 'U2-valign-top-spans', 'U3-unbreakable-inline', 'U4-link-backgrounds', 'U5-ruby', 'U6-hyphenate-limits'] probeSections 3
+  L5-vertical-boxes: carriers [0, 2, 2] wire 0 predictions 4 mustNotMove 28 units ['U1-html-writing-mode', 'U2-physical-borders', 'U3-short-words', 'U4-inherited-colour', 'U5-start-corner', 'U6-wrap-limit'] probeSections 1
+  L6-vertical-lines: carriers [0, 6, 7] wire 0 predictions 13 mustNotMove 10 units ['U1-inline-border', 'U2-control-and-label', 'U3-vertical-flex', 'U4-vertical-tables', 'U5-only-breaks', 'U6-soft-hyphens'] probeSections 3
+  L7-column-strip: carriers [0, 9, 9] wire 0 predictions 18 mustNotMove 22 units ['U1-body-width', 'U2-strip-per-column', 'U3-painted-extent'] probeSections 2
+  L8-column-height: carriers [3, 4, 3] wire 0 predictions 10 mustNotMove 9 units ['U1-extract-depth', 'U2-column-height-web', 'U3-column-height-natives'] probeSections 4
+  L9-lists-margins: carriers [2, 3, 4] wire 0 predictions 9 mustNotMove 46 units ['U1-inside-gap', 'U2-own-font-margins', 'U3-heading-margins', 'U4-heading-before-text', 'U5-nested-list-margins', 'U6-author-counters', 'U7-text-and-lists', 'U8-display-markers', 'U9-disclosure-web'] probeSections 3
+  L10-contain-tables: carriers [0, 4, 4] wire 0 predictions 8 mustNotMove 31 units ['U1-fixed-table-height', 'U2-float-beside-context', 'U3-contain-inline-size', 'U4-auto-fit', 'U5-percent-scroller', 'U6-calc-table'] probeSections 2
+  L11-grid-tables: carriers [0, 2, 1] wire 0 predictions 3 mustNotMove 40 units ['U1-demo-grid-lines', 'U2-caption-web', 'U3-caption-natives', 'U4-own-margins-width', 'U5-grid-area', 'U6-cell-spans'] probeSections 2
+  L12-fieldsets-forms: carriers [0, 6, 6] wire 0 predictions 12 mustNotMove 16 units ['U1-fieldset-web-colour', 'U2-legend-frame', 'U3-stretched-controls'] probeSections 3
+  L13-transitions-scripts: carriers [4, 4, 4] wire 0 predictions 12 mustNotMove 12 units ['U1-script-gradients', 'U2-hidden-snapshots', 'U3-closed-shadow', 'U4-auto-names'] probeSections 2
+  L14-colours: carriers [2, 3, 3] wire 0 predictions 8 mustNotMove 21 units ['U1-oklab-default', 'U2-none-component', 'U3-body-zoom', 'U4-circle-percent', 'U5-gradient-origin', 'U6-local-attachment', 'U7-converter-leftovers', 'U8-clip-leftovers'] probeSections 3
+  L15-positions: carriers [0, 2, 1] wire 0 predictions 3 mustNotMove 50 units ['U1-abspos-in-flex-line', 'U2-ch-height', 'U3-transferred-max', 'U4-packer-space', 'U5-rule-longhands', 'U6-web-safe-align', 'U7-abspos-to-page', 'U8-positioned-generated', 'U9-vertical-rtl-column'] probeSections 1
+  L16-instruments: carriers [0, 0, 0] wire 0 predictions 0 mustNotMove 0 units ['U1-dropped-properties', 'U2-tidy-ups'] probeSections 0
+undirected prediction rows (exempt from revert rule 2): 0: 
+down-preregistered rows: []
+f→f rows with floorNA: 18
+geometry keys: 0 = gating 0 + report 0 + control 0 + withdrawn 0; dropped (C4 / C6) 0; probes 0
+geometry gate: NOT APPLICABLE — 0 geometry keys in this plan (the read-outs record this and do not judge R6)
+A/B arms: 
+must-not-move exclusions (another lane's carrier on that platform, or the ring-fence): 0
