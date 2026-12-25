@@ -43,7 +43,8 @@ class DictionaryCutsTest {
     fun `a box a syllable fits in stays Minikin's`() {
         // hyphens-punctuation-001: `exam-` fits its 5ch box, no limit is declared.
         assertNull(DictionaryCuts.lines("00000 example 00000", 50f, "-", null, dictionary, tenEach))
-        // hyphens-auto-001: `ini-` fills its 4ch box, which arrives cut to whole pixels.
+        // The 1px safety margin: `ini-` fills a 4ch box that arrives cut to whole
+        // pixels. No corpus document does (hyphens-auto-001 has the box, but no language).
         assertNull(DictionaryCuts.lines("initialization", 39.4f, "-", null, { listOf(3) }, tenEach))
         // The first composition does not know the width yet.
         assertNull(DictionaryCuts.lines("example", -1f, "-", null, dictionary, tenEach))

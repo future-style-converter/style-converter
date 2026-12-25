@@ -49,8 +49,9 @@ object DictionaryCuts {
             // Minikin would break where the author forbade it…
             if (allowed != all) minikinIsWrong = true
             // …or between letters, because not even the first head fits. The box
-            // arrives in whole pixels: a head that fills it exactly (`ini-` in the
-            // 4ch box of hyphens-auto-001) reads up to one pixel too wide.
+            // arrives in whole pixels, so a head that fills it exactly would read up
+            // to one pixel too wide. A safety margin: no corpus document has such a
+            // box (hyphenate-character-002's 4.5ch leaves every head room to spare).
             val first = allowed.firstOrNull()
             if (first != null && measure(word.take(first) + hyphenChar) > width + 1f && measure(word) > width)
                 minikinIsWrong = true
