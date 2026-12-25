@@ -3573,11 +3573,9 @@ public struct ComponentRenderer: View {
     /// and the run would not match the glyphs around it. Every argument here
     /// is the leading-text call's argument — this is the SAME run, moved.
     ///
-    /// `startsBox` / `endsBox` say whether the run is the first / last piece of
-    /// this box; the element's own lines need it (RunDecorations.swift).
+    /// The element's own lines come with it (RunDecorations.swift).
     @ViewBuilder
-    private func inlineRunLabel(_ text: String, style: ComponentStyle,
-                                startsBox: Bool, endsBox: Bool) -> some View {
+    private func inlineRunLabel(_ text: String, style: ComponentStyle) -> some View {
         PlaceholderLabel(
             name: text,
             // Same currentColor bottom-out as the leading-text label: spec
@@ -3599,7 +3597,7 @@ public struct ComponentRenderer: View {
             // dictionary gate needs. nil for every CSS-envelope fixture.
             lang: component.meta?.lang,
             // Wave 57 — the element's own lines (`<u>` around a block child).
-            decorations: DecorationWire.runLines(component, startsBox: startsBox, endsBox: endsBox),
+            decorations: DecorationWire.runLines(component),
             // Wave 57 (lane L3) — the lines of the boxes around this one.
             receivedDecorations: receivedDecorations + DecorationPropagation.uaLine(component),
             // Wave 52 (lane L9, F4) — the drawn-marker clamp the pre-break
@@ -4233,11 +4231,8 @@ public struct ComponentRenderer: View {
                 // leading-text site above, so a run picks up the parent's
                 // TextConfig (font, colour, line-height) rather than SwiftUI's
                 // inherited-nothing default.
-                ForEach(Array((runPlan?.before[index] ?? []).enumerated()), id: \.offset) { position, runText in
-                    // A child follows, so this run never ends the box.
-                    inlineRunLabel(runText, style: style,
-                                   startsBox: runPlan?.isFirst(before: index, position) == true,
-                                   endsBox: false)
+                ForEach(Array((runPlan?.before[index] ?? []).enumerated()), id: \.offset) { _, runText in
+                    inlineRunLabel(runText, style: style)
                 }
                 // Build the child's aggregate once so FlexChildModifier
                 // (legacy wrap path) and the stretch env computation can
@@ -4680,10 +4675,8 @@ public struct ComponentRenderer: View {
             // every plan that ends on a child (and for every container that
             // did not interleave), so this adds no subview outside the
             // `_runs` population.
-            ForEach(Array((runPlan?.trailing ?? []).enumerated()), id: \.offset) { position, runText in
-                // A child came before, so this run never starts the box.
-                inlineRunLabel(runText, style: style, startsBox: false,
-                               endsBox: runPlan?.isLast(trailing: position) == true)
+            ForEach(Array((runPlan?.trailing ?? []).enumerated()), id: \.offset) { _, runText in
+                inlineRunLabel(runText, style: style)
             }
         } else if Self.suppressesNamePlaceholder(component,
                                                  wptCaptureMode: wptCaptureMode) {

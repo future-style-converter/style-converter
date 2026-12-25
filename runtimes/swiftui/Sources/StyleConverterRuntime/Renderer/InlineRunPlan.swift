@@ -35,18 +35,6 @@ enum InlineRunPlan {
         let before: [Int: [String]]
         /// Text runs after the last referenced child.
         let trailing: [String]
-        /// Wave 57: the child the content's FIRST entry, a text run, precedes;
-        /// nil when the content opens with a child. No default on purpose: a
-        /// plan rebuilt from another one has to hand it on.
-        let firstRunChild: Int?
-
-        /// Is run `position` in front of child `child` the box's first piece?
-        func isFirst(before child: Int, _ position: Int) -> Bool {
-            position == 0 && child == firstRunChild
-        }
-
-        /// Is run `position` after the last child the box's last piece?
-        func isLast(trailing position: Int) -> Bool { position == trailing.count - 1 }
     }
 
     /// Resolve `runs` against the rendered `children` (already `order`-sorted,
@@ -80,7 +68,6 @@ enum InlineRunPlan {
         var pending: [String] = []
         var claimedOrder: [Int] = []
         var sawChild = false
-        var firstRunChild: Int?
 
         for run in runs {
             if let text = run.text {
@@ -100,7 +87,6 @@ enum InlineRunPlan {
             // A child named twice would render twice; honour the FIRST.
             if claimedOrder.contains(index) { continue }
             claimedOrder.append(index)
-            if !sawChild, !pending.isEmpty { firstRunChild = index }
             sawChild = true
             if !pending.isEmpty { before[index] = pending; pending = [] }
         }
@@ -121,7 +107,7 @@ enum InlineRunPlan {
         // committed corpus; the guard is here because `FlexboxApplier.sorted`
         // may permute children by CSS `order`.)
         guard strictlyIncreasing(claimedOrder) else { return nil }
-        return Plan(before: before, trailing: trailing, firstRunChild: firstRunChild)
+        return Plan(before: before, trailing: trailing)
     }
 
     /// Is every element greater than the one before it?

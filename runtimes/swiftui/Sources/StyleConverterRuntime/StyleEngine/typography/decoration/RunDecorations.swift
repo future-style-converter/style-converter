@@ -8,6 +8,14 @@
 //  inline fold does not take it over, and its own runs were painted without
 //  the element's line. The Compose runtime passes the list at the same place.
 //
+//  EVERY run is inset at both of its ends. The rule "only the outer two ends"
+//  (`box-decoration-break: slice`) is about ONE inline box cut into fragments.
+//  This `<u>` is not one: its own writing mode makes it an inline-block, so
+//  "vertical" and "text" are two blocks inside it. The test's own reference page
+//  draws the pieces as separate `<u>` elements, each with its inset, and the
+//  Compose runtime does the same. A plain inline that a block child cuts in two
+//  would need the slice rule; no recorded document has one with an inset.
+//
 
 import Foundation
 
@@ -15,9 +23,7 @@ extension DecorationWire {
 
     /// The element's own lines for ONE of its runs, or nil when the wire lists
     /// none (the label then draws the component's own flags, as before).
-    /// `startsBox` / `endsBox`: this run holds the first / last piece of the box.
-    static func runLines(_ component: IRComponent, startsBox: Bool,
-                         endsBox: Bool) -> [DecorationColorOps.DecorationLine]? {
+    static func runLines(_ component: IRComponent) -> [DecorationColorOps.DecorationLine]? {
         guard let wire = component.meta?.decorations else { return nil }
         // A range counts in the whole text and a run does not know its place in
         // it. No recorded document needs it: those texts are folded instead.
@@ -27,13 +33,6 @@ extension DecorationWire {
                 message: "meta.decorations: partial line on a text painted in runs — not drawn")
             return nil
         }
-        return decorationLines(from: wire)?.map { line in
-            // css-text-decor-4 §2.6: a box broken into pieces is inset at its
-            // own two ends only (`box-decoration-break: slice`).
-            var extent = line.extent
-            if !startsBox { extent?.insetStart = .zero }
-            if !endsBox { extent?.insetEnd = .zero }
-            return .init(kind: line.kind, color: line.color, extent: extent)
-        }
+        return decorationLines(from: wire)
     }
 }

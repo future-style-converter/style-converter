@@ -18,35 +18,42 @@ final class RunDecorationsTests: XCTestCase {
         // Three stacked lines of 80 px or so: the first run's line in the first
         // of them, the last run's in the third.
         XCTAssertGreaterThan(green.width, 150)
-        // The box starts 10 px in: the letters start at 40, the line at 50.
-        XCTAssertEqual(green.minX, 40, accuracy: 1)                            // the last run has no start inset
-        let first = try VerticalDocRaster.runs(wire, side: 400, y: Int(green.minY) + 2, VerticalDocRaster.isGreen)
-        XCTAssertEqual(Double(first.first?.lowerBound ?? 0), 50, accuracy: 1)
         XCTAssertGreaterThan(green.height, 150)
         XCTAssertLessThan(green.minY, 90)
     }
 
-    func testTheInsetTouchesTheTwoEndsOfTheBoxOnly() throws {
-        let u = try root(Self.wire)
-        let first = try XCTUnwrap(DecorationWire.runLines(u, startsBox: true, endsBox: false)?.first?.extent)
-        let last = try XCTUnwrap(DecorationWire.runLines(u, startsBox: false, endsBox: true)?.first?.extent)
-        let ten = try XCTUnwrap(DecorationLength.parse("10px"))
-        XCTAssertEqual([first.insetStart, first.insetEnd], [ten, .zero])
-        XCTAssertEqual([last.insetStart, last.insetEnd], [.zero, ten])
-        // Which run holds which end comes from the run plan.
-        let plan = try XCTUnwrap(InlineRunPlan.resolve(u.meta?.runs, children: u.children ?? []))
-        XCTAssertTrue(plan.isFirst(before: 0, 0))
-        XCTAssertTrue(plan.isLast(trailing: 0))
-        // A box that opens with its child gives no run the start.
-        let opensWithChild = Array((u.meta?.runs ?? []).dropFirst())
-        XCTAssertNil(try XCTUnwrap(InlineRunPlan.resolve(opensWithChild, children: u.children ?? [])).firstRunChild)
+    /// The reference page draws the pieces as separate `<u>` elements: each line
+    /// is 10 px short at both of its ends.
+    @MainActor
+    func testEveryRunIsInsetAtBothEnds() throws {
+        let inset = try outerLines(Self.wire)
+        let full = try outerLines(Self.wire.replacingOccurrences(of: #","inset":"10px""#, with: ""))
+        XCTAssertEqual([inset.count, full.count], [2, 2])
+        for (short, long) in zip(inset, full) {
+            XCTAssertEqual(Double(short.lowerBound), Double(long.lowerBound + 10), accuracy: 1)
+            XCTAssertEqual(Double(short.upperBound), Double(long.upperBound - 10), accuracy: 1)
+        }
+    }
+
+    /// Where the first and the last run's line start and end, across the page.
+    @MainActor
+    private func outerLines(_ wire: String) throws -> [Range<Int>] {
+        let green = wire.replacingOccurrences(of: #""line":"underline""#, with: #""line":"underline","color":"green""#)
+        let box = try VerticalDocRaster.box(green, side: 400, VerticalDocRaster.isGreen)
+        // No line at all: let the count fail rather than read outside the picture.
+        guard box.height > 6 else { return [] }
+        return try [Int(box.minY) + 2, Int(box.maxY) - 3].compactMap { y in
+            let ink = try VerticalDocRaster.runs(green, side: 400, y: y, VerticalDocRaster.isGreen)
+            guard let first = ink.first, let last = ink.last else { return nil }
+            return first.lowerBound..<last.upperBound
+        }
     }
 
     func testAPartialLineAndNoWireKeepTheLabelsOwnFlags() throws {
         let ranged = Self.wire.replacingOccurrences(of: #""line":"underline""#, with: #""line":"underline","start":0,"end":4"#)
-        XCTAssertNil(DecorationWire.runLines(try root(ranged), startsBox: true, endsBox: true))
+        XCTAssertNil(DecorationWire.runLines(try root(ranged)))
         let plain = Self.wire.replacingOccurrences(of: #""decorations":[{"line":"underline","inset":"10px"}],"#, with: "")
-        XCTAssertNil(DecorationWire.runLines(try root(plain), startsBox: true, endsBox: true))
+        XCTAssertNil(DecorationWire.runLines(try root(plain)))
     }
 
     private func root(_ components: String) throws -> IRComponent {
