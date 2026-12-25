@@ -1347,6 +1347,12 @@ public struct ComponentRenderer: View {
                             fontSizePx: style.text.fontSize ?? 16,
                             declaredLineHeightPx: style.text.lineHeight,
                             declaredNormal: style.text.lineHeightIsNormal)))
+                    // Wave-56 L19 U3 — `contain: size | strict`
+                    // (css-contain-2 §3.1): the content stops sizing the box.
+                    // Inside applyBoxDecoration, so padding, border and
+                    // declared sizes around it still count. Identity for every
+                    // component without size containment.
+                    .engineSizeContainment(SizeContainment.axes(of: component))
                     .applyBoxDecoration(style))
             // Stage 2: non-negative-z positioned children attach via
             // `.overlay` ON the painted box — SwiftUI overlays paint

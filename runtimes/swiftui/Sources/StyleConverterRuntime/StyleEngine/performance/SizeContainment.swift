@@ -1,0 +1,124 @@
+//
+//  SizeContainment.swift
+//  StyleEngine/performance — wave-56 lane L19, unit U3.
+//
+//  css-contain-2 §3.1 "Size Containment" for `contain: size` and
+//  `contain: strict`. A size-contained box is sized "as if it had no
+//  contents". The contents are still laid out and still painted (they may
+//  overflow); they just stop counting towards the box's automatic size. So a
+//  box with `position: absolute; contain: strict; border: 50px solid` and any
+//  text in it is a 100×100 square, whatever the text measures
+//  (css-contain/contain-animation-001).
+//
+//  How: one Layout at the INNERMOST end of the box's chain (inside padding and
+//  borders). It measures the content normally and reports 0 on the contained
+//  axes; the frames outside it still stretch or fix an axis as declared.
+//
+//  Byte-parallel twin of Kotlin performance/SizeContainment.kt.
+//
+//  Deliberately NOT handled here, so those boxes keep their old behaviour:
+//   - `contain: inline-size` — two passing css-contain tests show a wrong
+//     picture that this would change; it needs its own measurement;
+//   - `contain-intrinsic-*` and `aspect-ratio` — both give a contained box a
+//     size other than 0 (css-sizing-4 §5.1, §4), which this file does not know;
+//   - the width of a box that is not shrink-to-fit (see `shrinksToFit`).
+//
+
+import SwiftUI
+
+enum SizeContainment {
+
+    /// Which axes ignore the content. Never both false: `axes` answers nil.
+    struct Axes: Equatable {
+        let width: Bool
+        let height: Bool
+    }
+
+    /// Properties that give a contained box a non-zero automatic size.
+    private static let sizeGivingTypes: Set<String> = [
+        "ContainIntrinsicSize", "ContainIntrinsicWidth", "ContainIntrinsicHeight",
+        "ContainIntrinsicInlineSize", "ContainIntrinsicBlockSize", "AspectRatio",
+    ]
+
+    /// The atomic inline-level displays, which CSS 2.1 §10.3.9 shrinks to fit.
+    private static let atomicInline: Set<String> = ["INLINE_BLOCK", "INLINE_FLEX", "INLINE_GRID"]
+
+    /// Sizing keywords that ask for the content's own width.
+    private static let contentWidths: Set<String> = ["FIT_CONTENT", "MIN_CONTENT", "MAX_CONTENT"]
+
+    /// The contained axes of `component`, or nil when nothing changes. PURE,
+    /// so XCTest pins it against real converted documents.
+    ///
+    /// nil for a box with no content: its content size is 0 already, and
+    /// leaving its chain alone keeps every such capture byte-identical.
+    static func axes(of component: IRComponent) -> Axes? {
+        // Cheap exit first: almost no component declares `contain`. One owner
+        // for reading the wire shape of the keyword list.
+        guard let keywords = RootPseudo.containKeywords(of: component)?.map({ $0.uppercased() }),
+              // `strict` is size + layout + paint + style (§2).
+              keywords.contains("SIZE") || keywords.contains("STRICT") else { return nil }
+        let hasContent = !(component.text ?? "").isEmpty || !(component.children ?? []).isEmpty
+        let props = component.properties
+        guard hasContent, !props.contains(where: { sizeGivingTypes.contains($0.type) }) else { return nil }
+        // A definite axis is sized by its declaration, not by its content.
+        let height = !isDefinite(props, ["Height", "BlockSize"])
+        let width = !isDefinite(props, ["Width", "InlineSize"]) && shrinksToFit(props)
+        return width || height ? Axes(width: width, height: height) : nil
+    }
+
+    /// Any declaration of this axis a definite one? "Any" rather than "last"
+    /// to match the Kotlin twin's `hasDefiniteSize`.
+    private static func isDefinite(_ props: [IRProperty], _ types: Set<String>) -> Bool {
+        props.contains { types.contains($0.type)
+            && ReplacedBoxSizing.isDefinite(extractLength($0.data)) }
+    }
+
+    /// Is the automatic width of this box taken from its content? A block-level
+    /// box in normal flow fills its container instead (CSS 2.1 §10.3.3), so its
+    /// width must not be contained. Covers out-of-flow boxes (§10.3.7), floats
+    /// (§10.3.5), atomic inlines (§10.3.9) and the content-sizing keywords; a
+    /// flex or grid ITEM is not recognised and keeps its content width.
+    private static func shrinksToFit(_ props: [IRProperty]) -> Bool {
+        // The LAST declaration wins, as in the rest of the runtime.
+        func kw(_ types: Set<String>) -> String {
+            guard let p = props.last(where: { types.contains($0.type) }),
+                  let k = ValueExtractors.extractKeyword(p.data) else { return "" }
+            return k.uppercased().replacingOccurrences(of: "-", with: "_")
+        }
+        return ["ABSOLUTE", "FIXED"].contains(kw(["Position"]))
+            || !["", "NONE"].contains(kw(["Float"]))
+            || atomicInline.contains(kw(["Display"]))
+            || contentWidths.contains(kw(["Width", "InlineSize"]))
+    }
+}
+
+/// Lays its one child out normally and reports 0 on the contained axes.
+private struct SizeContainmentLayout: Layout {
+    let axes: SizeContainment.Axes
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        // An uncontained axis still needs the content's own measurement.
+        let content = subviews.first?.sizeThatFits(proposal) ?? .zero
+        return CGSize(width: axes.width ? 0 : content.width,
+                      height: axes.height ? 0 : content.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize,
+                       subviews: Subviews, cache: inout ()) {
+        // Same proposal as the measurement, so the content keeps its layout;
+        // it starts at the box's top-left corner and may overflow.
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: proposal)
+    }
+}
+
+extension View {
+    /// Identity (no Layout node) when no axis is contained.
+    @ViewBuilder
+    func engineSizeContainment(_ axes: SizeContainment.Axes?) -> some View {
+        if let axes {
+            SizeContainmentLayout(axes: axes) { self }
+        } else {
+            self
+        }
+    }
+}

@@ -1700,6 +1700,12 @@ object ComponentRenderer {
             // content box, 097_Glass_Effect 140x70→140x72). See
             // StyleApplier.borderContentInset for the per-side math.
             StyleApplier.borderContentInset(effectiveProperties)
+        ).then(
+            // Wave-56 L19 U3 — `contain: size | strict` (css-contain-2 §3.1):
+            // the content stops sizing the box. Innermost, so padding, border
+            // and declared sizes around it still count. The empty Modifier for
+            // every component without size containment.
+            com.styleconverter.runtime.performance.SizeContainment.contentModifier(component)
         )
 
         // (Retro sweep P2a, finding A6#6) The LEGACY modifier-space
