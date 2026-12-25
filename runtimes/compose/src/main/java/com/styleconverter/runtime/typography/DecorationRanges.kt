@@ -79,10 +79,11 @@ object DecorationRanges {
         val thickness = declared ?: paragraph.autoThickness(size)
         val offset = if (x.underlineOffset == null) paragraph.underlineOffsetPx
             else x.underlineOffset.takeUnless { it.isAuto }?.resolve(size, paragraph.chPx)
-        // Positive raises (InlineSpanRing.shiftPx), and y grows downwards.
+        // Positive raises, and y grows downwards. The rows the word itself is
+        // painted on, so that line and letters round the same way.
         val rise = x.shift?.let {
-            com.styleconverter.runtime.typography.inline.InlineSpanRing.shiftPx(it, paragraph.fontSizePx)
-        } ?: 0f
+            com.styleconverter.runtime.typography.inline.InlineSpanRing.paintedShiftPx(it, paragraph.fontSizePx)
+        } ?: 0
         val startPx = x.insetStart.resolve(size, paragraph.chPx)
         val endPx = x.insetEnd.resolve(size, paragraph.chPx)
         val from = x.start?.let(mapOffset) ?: 0

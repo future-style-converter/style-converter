@@ -128,6 +128,21 @@ class DecorationRangesTest {
         assertTrue(DecorationInkSkip.crossed(words, 5f, 2f).isEmpty())
     }
 
+    @Test
+    fun `subelements-003 a raised word's own line moves by the word's rows`() {
+        // The converter's document: <p>All this text should be <sup>underlined</sup>.</p>
+        val host = SlotComposer.compose(IRDocumentDecoder.decode(DecorationPropagationTest.SUBELEMENTS_003))
+            .single().children!!.single()
+        val plan = InlineRunPlan.resolve(host.runs, host.children.orEmpty())!!
+        val run = InlineRunFold.fold(plan.entries, host.children.orEmpty(), host.properties, null)
+            as InlineRunFold.Outcome.Folded
+        // The word's own line sits 2 rows under its baseline (thickness 2 at
+        // these sizes). 32 px: 32/3 + 1 = 11.67, painted 12 rows up; 22.5 px:
+        // 8.5, painted 9 rows up. Baseline 15.
+        val tops = listOf(32f, 22.5f).map { px -> place(run.lines, run.text, fontPx = px).single().band }
+        assertEquals(listOf(15f - 12, 15f - 9), tops.map { it.top - it.thickness })
+    }
+
     private fun line(start: Int, end: Int, inset: Float = 0f, clone: Boolean = false) =
         DecorationColorOps.DecorationLine(LineKind.UNDERLINE, null,
             DecorationExtent(start, end, DecorationLength(px = inset), DecorationLength(px = inset), clone = clone))
