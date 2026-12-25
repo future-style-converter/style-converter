@@ -252,6 +252,10 @@ public struct IRAttrs: Equatable {
     public let placeholder: String?
     public let placeholderColor: String?
     public let placeholderBackground: String?
+    /// Wave-57 lane L11: the td/th spans (HTML §4.9.11), verbatim strings; read
+    /// by StyleEngine/table/TableSpanGrid.swift. Twins of Kotlin IRAttrs.
+    public let colspan: String?
+    public let rowspan: String?
 
     // internal: constructed by the decode paths and by tests. Defaults
     // keep pre-attrs construction sites and tests terse.
@@ -260,7 +264,8 @@ public struct IRAttrs: Equatable {
          disabled: Bool? = nil, size: String? = nil, alt: String? = nil,
          min: Double? = nil, max: Double? = nil, start: String? = nil,
          src: String? = nil, reversed: Bool? = nil, placeholder: String? = nil,
-         placeholderColor: String? = nil, placeholderBackground: String? = nil) {
+         placeholderColor: String? = nil, placeholderBackground: String? = nil,
+         colspan: String? = nil, rowspan: String? = nil) {
         self.type = type
         self.value = value
         self.valueNumber = valueNumber
@@ -278,6 +283,8 @@ public struct IRAttrs: Equatable {
         self.placeholder = placeholder
         self.placeholderColor = placeholderColor
         self.placeholderBackground = placeholderBackground
+        self.colspan = colspan
+        self.rowspan = rowspan
     }
 
     /// Build from the wire's raw IRValue object — shared by the strict v2
@@ -319,7 +326,10 @@ public struct IRAttrs: Equatable {
             // wave-57 lane L2 (U5): verbatim strings; colours stay CSS tokens.
             placeholder: o["placeholder"]?.stringValue,
             placeholderColor: o["placeholderColor"]?.stringValue,
-            placeholderBackground: o["placeholderBackground"]?.stringValue
+            placeholderBackground: o["placeholderBackground"]?.stringValue,
+            // wave-57 lane L11: the cell spans, verbatim (TableSpanGrid parses them).
+            colspan: o["colspan"]?.stringValue,
+            rowspan: o["rowspan"]?.stringValue
         )
     }
 }

@@ -168,7 +168,11 @@ data class IRAttrs(
     // Appended LAST like the rest. Twins of the Swift fields.
     val placeholder: String? = null,
     val placeholderColor: String? = null,
-    val placeholderBackground: String? = null
+    val placeholderBackground: String? = null,
+    // wave-57 lane L11: the td/th spans (HTML §4.9.11), verbatim strings; read
+    // by table/TableSpanGrid.kt. Twin of Swift IRAttrs.colspan / .rowspan.
+    val colspan: String? = null,
+    val rowspan: String? = null,
 )
 
 /**

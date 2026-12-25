@@ -317,9 +317,8 @@ enum IRWireV2Reader {
                     // attribute (presence-`true` on the wire), the reversed
                     // input of the wave-43 ListOrdinal countdown.
                     // Wave-56 (lane L14) added `colspan` / `rowspan` — the
-                    // td/th span lane (HTML §4.9.11), legal so this reader
-                    // does not reject a table the web runtime can place, and
-                    // not consumed here: the table tracks do not span yet.
+                    // td/th span lane (HTML §4.9.11), read by TableSpanGrid
+                    // since wave 57.
                     // Wave-57 (lane L2 U5) added `placeholder` and its two
                     // colours, read by UAPlaceholder. Eighteen legal
                     // attributes now.

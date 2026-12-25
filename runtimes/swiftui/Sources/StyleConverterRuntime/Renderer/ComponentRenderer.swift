@@ -925,8 +925,11 @@ public struct ComponentRenderer: View {
         // Wave 57 (L11 U3) — a table with a caption is a wrapper block around
         // the caption and the grid (CSS 2.1 §17.4); the inner grid has no
         // caption, so this does not recurse twice.
-        if wptCaptureMode, let wrapper = TableCaptionWrapper.wrap(component) {
-            ComponentRenderer(component: wrapper)
+        // (L11 U6) — a collapsing table with spans gets its winning borders
+        // (§17.6.2.1); the result is a separated table, so this stops there too.
+        if wptCaptureMode, let table = TableCaptionWrapper.wrap(component)
+            ?? CollapsedBorderConflict.resolve(component) {
+            ComponentRenderer(component: table)
         } else if hasMotion {
             TimelineView(.animation(minimumInterval: nil,
                                     paused: animationCaptureTime != nil)) { timeline in
@@ -1801,7 +1804,11 @@ public struct ComponentRenderer: View {
             // single-child family keeps the vertical stack below, where
             // the wave-9 column fill basis and the wave-10 fragmentation
             // pass already own its parity (byte-identical under the gate).
-            if let track = tableTrackPlan() {
+            if wptCaptureMode, let grid = TableSpanGrid.of(component) {
+                // Wave 57 (L11 U6) — HTML §4.9.11: a table with spans goes on
+                // real tracks; the row boxes have no paint of their own.
+                spannedTable(grid)
+            } else if let track = tableTrackPlan() {
                 // Wave-34 lane T (T1) — CSS 2.1 §17.6.1 separated-borders
                 // TRACK placement, composed-WPT capture ONLY (the gate
                 // lives in tableTrackPlan): a declared `table` /
@@ -3229,6 +3236,30 @@ public struct ComponentRenderer: View {
         var fromRight: Bool = false
         /// … and cells at the bottom (VerticalTableFlow).
         var fromBottom: Bool = false
+    }
+
+    /// Wave 57 (L11 U6): this table's cells on spanning tracks — every cell box
+    /// first, then every content above it. The cells skip the child loop, so they
+    /// get here what the row would have passed on.
+    private func spannedTable(_ grid: TableSpanGrid.Grid) -> some View {
+        let spacing = TableSeparatedTracks.usedSpacing(
+            properties: resolvedProperties, sourceTag: component.meta?.sourceTag) ?? .zero
+        return TableSpanLayout(grid: grid, spacing: spacing) {
+            ForEach(grid.cells.indices, id: \.self) { TableCellBox(cell: grid.cells[$0].component) }
+            ForEach(grid.cells.indices, id: \.self) {
+                ComponentHost(component: TableSpanGrid.contentLayer(grid.cells[$0].component))
+            }
+        }
+        // A cell's containing block is the cell area, not this table's: no
+        // stretch, fill or margin plan of an outer container may reach it.
+        .environment(\.gridStretchHeight, nil)
+        .environment(\.flexStretchWidth, nil)
+        .environment(\.wptBlockFlowFillWidth, nil)
+        .environment(\.containingBlockWidth, nil)
+        .environment(\.containingBlockHeight, nil)
+        .environment(\.marginCollapseOverride, nil)
+        .environment(\.inheritedTextProperties, InheritedText.inheritable(from: resolvedProperties))
+        .environment(\.cssVariables, mergedVariables)
     }
 
     /// The §17.6.1 track plan for THIS box, or nil when it keeps the plain

@@ -150,8 +150,7 @@ object IRDocumentDecoder {
     // of the wave-43 ListOrdinal countdown.
     // Wave-56 (lane L14) added `colspan` / `rowspan` — the td/th span lane
     // (HTML §4.9.11), admitted so the strict reader does not REJECT a table
-    // the web runtime can place. Legal but not yet consumed here: Compose's
-    // table path has no spanning tracks, so IRAttrs gains no field for them.
+    // the web runtime can place. Read here since wave 57 (TableSpanGrid).
     private val ATTR_KEYS = setOf(
         "type", "value", "checked", "multiple", "size",
         "alt", "min", "max", "selected", "disabled", "start", "src", "reversed",
@@ -467,7 +466,10 @@ object IRDocumentDecoder {
             // wave-57 lane L2 (U5): verbatim strings; colours stay CSS tokens.
             placeholder = p("placeholder")?.contentOrNull,
             placeholderColor = p("placeholderColor")?.contentOrNull,
-            placeholderBackground = p("placeholderBackground")?.contentOrNull
+            placeholderBackground = p("placeholderBackground")?.contentOrNull,
+            // wave-57 lane L11: the cell spans, verbatim (TableSpanGrid parses them).
+            colspan = p("colspan")?.contentOrNull,
+            rowspan = p("rowspan")?.contentOrNull,
         )
     }
 

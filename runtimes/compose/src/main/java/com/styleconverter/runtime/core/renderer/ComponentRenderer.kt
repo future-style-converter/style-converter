@@ -1065,8 +1065,10 @@ object ComponentRenderer {
                 if (!tableRulesActive) folded
                 // Wave 57 (L11 U3) — §17.4: a caption stands outside the grid box.
                 else com.styleconverter.runtime.table.AnonymousTableFixup.resolve(
-                    com.styleconverter.runtime.table.CollapsedTableGeometry.withHalvedOwnBorder(
-                        com.styleconverter.runtime.table.TableCaptionWrapper.resolve(folded)))
+                    // (L11 U6) — §17.6.2.1: the winning borders of a table with spans.
+                    com.styleconverter.runtime.table.CollapsedBorderConflict.resolve(
+                        com.styleconverter.runtime.table.CollapsedTableGeometry.withHalvedOwnBorder(
+                            com.styleconverter.runtime.table.TableCaptionWrapper.resolve(folded))))
                     // Wave 57 (L10 U1) — a fixed table hands its definite box to its cells.
                     .let(com.styleconverter.runtime.table.FixedTableTracks::resolve)
                     // (L10 U5) — a scroller in an auto-height cell is as high as its min-height.
@@ -2844,6 +2846,27 @@ object ComponentRenderer {
                     // which is the pre-wave-34 result byte-for-byte.
                     sourceTag = if (LocalWptCaptureMode.current) component._tag else null
                 )
+                // Wave 57 (L11 U6) — HTML §4.9.11: a table with spans goes on real
+                // tracks; the rows below place each cell after the last one.
+                val spans = if (LocalWptCaptureMode.current)
+                    com.styleconverter.runtime.table.TableSpanGrid.of(component) else null
+                if (spans != null) {
+                    // The skipped table level owes its cells this flag (see RenderTableContent).
+                    val hoist = com.styleconverter.runtime.layout.position.CanvasRootHoist
+                    val positioned = hoist.LocalHasPositionedAncestor.current ||
+                        com.styleconverter.runtime.table.TableBoxTree.establishesContainingBlock(component)
+                    com.styleconverter.runtime.table.TableSpanLayout.Content(
+                        spans,
+                        tableConfig.usedSpacing
+                            ?: com.styleconverter.runtime.table.TableSeparatedTracks.Spacing.ZERO,
+                        modifier,
+                    ) { cell ->
+                        CompositionLocalProvider(hoist.LocalHasPositionedAncestor provides positioned) {
+                            RenderComponent(cell)
+                        }
+                    }
+                    return
+                }
                 // Wave 54 (lane L2, TB-android) — the chrome of the table box
                 // (table/TableCellHug.kt): TableBodyForest's synthetic
                 // ANONYMOUS table paints no demo cell stroke (CSS 2.1

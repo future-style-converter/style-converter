@@ -1,0 +1,226 @@
+//
+//  TableSpanGrid.swift
+//  Wave 57 (lane L11, U6) — which grid slots a table's cells cover, and how wide
+//  and high the tracks are, when a cell spans (`colspan` / `rowspan`, HTML
+//  §4.9.11). The nested row layout has no tracks: "hello" in
+//  css-tables/border-conflict-resolution was one text wide instead of four
+//  columns, and the green cell of css-tables/colspan-004 was 10 px too wide.
+//
+//  Pure: numbers in, numbers out. TableSpanLayout measures and places.
+//  Only a table with a real span gets a plan; every other table keeps its path.
+//  Twin of the Compose TableSpanGrid.kt.
+//
+
+import Foundation
+
+enum TableSpanGrid {
+
+    /// One cell and the slots it covers.
+    struct Cell {
+        let component: IRComponent
+        let row: Int, col: Int              // its first slot
+        let rowSpan: Int, colSpan: Int      // clamped to the table
+        let fixedWidth: Bool                // declares a px width: its column does not take spare room
+    }
+
+    /// The slot table of HTML §4.9.12. `tableWidth` is the declared px width, if any.
+    struct Grid {
+        let cells: [Cell]
+        let rows: Int, cols: Int
+        let tableWidth: Double?
+    }
+
+    /// One slot of the grid.
+    struct Slot: Hashable { let row: Int, col: Int }
+
+    /// HTML §4.9.11: a colspan above 1000 counts as 1000.
+    private static let maxSpan = 1000
+
+    /// The box's css-tables-3 §2.1 role, the HTML tag included.
+    private static func role(_ c: IRComponent) -> TableBoxTree.Role {
+        TableBoxTree.roleOf(c.properties, sourceTag: c.meta?.sourceTag)
+    }
+
+    /// The last `type` declaration as an upper-case keyword ("" = absent).
+    private static func keyword(_ c: IRComponent, _ type: String) -> String {
+        ValueExtractors.normalize(ValueExtractors.extractKeyword(c.properties.last(where: { $0.type == type })?.data))
+    }
+
+    /// The declared px width, or nil (absent, %, auto).
+    private static func widthPx(_ c: IRComponent) -> Double? {
+        ValueExtractors.extractPx(c.properties.last(where: { $0.type == "Width" })?.data).map(Double.init)
+    }
+
+    /// A span attribute by HTML's rules: anything unreadable is 1.
+    private static func span(_ text: String?, zero: Int) -> Int {
+        guard let text, let n = Int(text.trimmingCharacters(in: .whitespaces)) else { return 1 }
+        if n == 0 { return zero }           // rowspan="0": to the end of the group; colspan="0": 1
+        return n < 0 ? 1 : min(n, maxSpan)
+    }
+
+    /// A box the slot table can take as it stands: no paint or size of its own.
+    private static func isPlainTrack(_ c: IRComponent) -> Bool {
+        c.properties.isEmpty && (c.selectors ?? []).isEmpty && (c.media ?? []).isEmpty
+    }
+
+    /// An out-of-flow or floated "cell" is no cell (CSS 2.1 §9.7); an image is
+    /// no plain colour (contentLayer).
+    private static func isPlainCell(_ c: IRComponent) -> Bool {
+        role(c) == .cell && !ComponentRenderer.isOutOfFlow(c)
+            && !c.properties.contains(where: { $0.type == "BackgroundImage" })
+            && ["", "NONE"].contains(keyword(c, "Float"))
+    }
+
+    /// The slot table of `table`, or nil: no span, or a shape this path does not model.
+    static func of(_ table: IRComponent) -> Grid? {
+        // The cheap test first: nearly every box asked has no span below it.
+        guard let children = table.children, spansBelow(children), role(table) == .table else { return nil }
+        // Mirrored or sideways tracks are not modelled here.
+        guard keyword(table, "Direction") != "RTL",
+              ["", "HORIZONTAL_TB"].contains(keyword(table, "WritingMode")) else { return nil }
+        var rows: [IRComponent] = []
+        var groupEnd: [Int] = []            // per row: one past its group's last row
+        func close() { while groupEnd.count < rows.count { groupEnd.append(rows.count) } }
+        for child in children {
+            switch role(child) {
+            case .row:
+                rows.append(child)          // neighbouring bare rows: one group
+            case .rowGroup:
+                guard isPlainTrack(child) else { return nil }                    // its paint would be lost
+                close()
+                rows.append(contentsOf: child.children ?? [])
+                close()                     // a rowspan stops here
+            default:
+                return nil                  // caption, column, stray box
+            }
+        }
+        close()
+        guard rows.allSatisfy({ role($0) == .row && isPlainTrack($0) }) else { return nil }
+        return place(rows, groupEnd, widthPx(table))
+    }
+
+    /// Does any cell below declare a span? Groups are one level deeper.
+    private static func spansBelow(_ boxes: [IRComponent]) -> Bool {
+        boxes.contains { box in
+            (box.children ?? []).contains { c in
+                if c.meta?.attrs?.colspan != nil || c.meta?.attrs?.rowspan != nil { return true }
+                return role(box) == .rowGroup && spansBelow([c])
+            }
+        }
+    }
+
+    /// HTML §4.9.12: each cell takes the first free slot of its row.
+    private static func place(_ rows: [IRComponent], _ groupEnd: [Int], _ tableWidth: Double?) -> Grid? {
+        var taken = Set<Slot>()
+        var cells: [Cell] = []
+        for (r, row) in rows.enumerated() {
+            var c = 0
+            for cell in row.children ?? [] {
+                guard isPlainCell(cell) else { return nil }
+                while taken.contains(Slot(row: r, col: c)) { c += 1 }            // a rowspan from above holds it
+                let cs = span(cell.meta?.attrs?.colspan, zero: 1)
+                let rs = min(span(cell.meta?.attrs?.rowspan, zero: maxSpan), groupEnd[r] - r)
+                for y in r..<(r + rs) { for x in c..<(c + cs) { taken.insert(Slot(row: y, col: x)) } }
+                cells.append(Cell(component: cell, row: r, col: c, rowSpan: rs, colSpan: cs,
+                                  fixedWidth: widthPx(cell) != nil))
+                c += cs
+            }
+        }
+        // `colspan="1"` everywhere is an ordinary table: leave it to its path.
+        guard cells.contains(where: { $0.rowSpan > 1 || $0.colSpan > 1 }) else { return nil }
+        let cols = cells.map { $0.col + $0.colSpan }.max() ?? 0
+        return Grid(cells: cells, rows: rows.count, cols: cols, tableWidth: tableWidth)
+    }
+
+    /// CSS 2.1 §17.5.2.2 with room to spare: each column takes the max-content
+    /// width of its one-column cells (`natural`, per cell), a spanning cell
+    /// widens the columns it covers, and what a declared table width leaves over
+    /// goes to the columns without a width. Shares are equal; browsers weigh them
+    /// by content, which no test of this corpus shows.
+    static func columnWidths(_ grid: Grid, natural: [Double], spacing: Double) -> [Double] {
+        var w = [Double](repeating: 0, count: grid.cols)
+        var fixed = [Bool](repeating: false, count: grid.cols)
+        // Share `lack` between the columns of `cols` that have no width, else all.
+        func widen(_ cols: Range<Int>, _ lack: Double) {
+            guard lack > 0 else { return }
+            let free = cols.filter { !fixed[$0] }
+            let open = free.isEmpty ? Array(cols) : free
+            for c in open { w[c] += lack / Double(open.count) }
+        }
+        let order = grid.cells.indices.sorted {                                  // §17.5.2.2: narrow spans first
+            (grid.cells[$0].colSpan, $0) < (grid.cells[$1].colSpan, $1)
+        }
+        for i in order {
+            let cell = grid.cells[i]
+            if cell.colSpan == 1 {
+                w[cell.col] = max(w[cell.col], natural[i])
+                fixed[cell.col] = fixed[cell.col] || cell.fixedWidth
+            } else {
+                let cols = cell.col..<(cell.col + cell.colSpan)
+                let have = w[cols].reduce(0, +)
+                widen(cols, natural[i] - have - spacing * Double(cell.colSpan - 1))
+            }
+        }
+        if let table = grid.tableWidth {
+            let have = w.reduce(0, +)
+            widen(0..<grid.cols, table - have - spacing * Double(grid.cols + 1))
+        }
+        return w
+    }
+
+    /// §17.5.3: the highest one-row cell; a row span's excess goes to its last row.
+    static func rowHeights(_ grid: Grid, natural: [Double], spacing: Double) -> [Double] {
+        var h = [Double](repeating: 0, count: grid.rows)
+        let order = grid.cells.indices.sorted {
+            (grid.cells[$0].rowSpan, $0) < (grid.cells[$1].rowSpan, $1)
+        }
+        for i in order {
+            let cell = grid.cells[i]
+            let last = cell.row + cell.rowSpan - 1
+            let above = h[cell.row..<last].reduce(0, +) + spacing * Double(cell.rowSpan - 1)
+            h[last] = max(h[last], natural[i] - above)
+        }
+        return h
+    }
+
+    /// The start of every track, one border spacing before the first (§17.6.1),
+    /// and the total extent.
+    static func starts(_ tracks: [Double], spacing: Double) -> (starts: [Double], extent: Double) {
+        var at = spacing
+        var out: [Double] = []
+        for t in tracks {
+            out.append(at)
+            at += t + spacing
+        }
+        return (out, at)
+    }
+
+    /// `transparent`, in the converter's own shape.
+    private static let transparent: IRValue = .object([
+        "srgb": .object(["r": .double(0), "g": .double(0), "b": .double(0), "a": .double(0)]),
+        "original": .string("transparent"),
+    ])
+
+    /// The cell as its content layer: a cell is as high as its row (§17.5.3), but
+    /// its content is measured before the row height is known. So the background
+    /// and the borders are painted by a box behind it that gets the final size,
+    /// and the content keeps only their room.
+    static func contentLayer(_ cell: IRComponent) -> IRComponent {
+        let sides = ["Top", "Right", "Bottom", "Left"]
+        let colours = Set(sides.map { "Border\($0)Color" })
+        let kept = cell.properties.filter { $0.type != "BackgroundColor" && !colours.contains($0.type) }
+        let clear = sides
+            .filter { side in cell.properties.contains(where: { $0.type == "Border\(side)Style" }) }
+            .map { IRProperty(type: "Border\($0)Color", data: transparent) }
+        return cell.with(properties: kept + clear, children: cell.children)
+    }
+}
+
+extension IRComponent {
+    /// This component with other declarations and children; all else as it was.
+    func with(properties: [IRProperty], children: [IRComponent]?) -> IRComponent {
+        IRComponent(id: id, name: name, properties: properties, selectors: selectors, media: media,
+                    children: children, slot: slot, text: text, pseudos: pseudos, meta: meta,
+                    variables: variables)
+    }
+}
