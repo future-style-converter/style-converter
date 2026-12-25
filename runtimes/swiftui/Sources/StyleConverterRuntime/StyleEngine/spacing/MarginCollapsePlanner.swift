@@ -42,9 +42,20 @@ extension MarginCollapse {
     ///   `wptCaptureMode`; the default FALSE is the dark-stage identity
     ///   branch that keeps the 327 committed baselines (and every
     ///   pre-wave-25 pin) byte-identical.
+    /// - Parameter verticalFlow: wave 56 (lane L12, U3): the renderer lays
+    ///   this container's children out in its VERTICAL block-flow branch
+    ///   (vertical-rl / -lr). Their block margins are then left and right
+    ///   ones, already applied by each child, while this plan can only write
+    ///   top and bottom: it read `margin-block-end: 20px` as a bottom margin
+    ///   and pushed every later sibling 20px down (css-break/
+    ///   background-image-001 and -002). So no plan, exactly like the Compose
+    ///   twin, whose vertical branch returns before it asks for one.
     static func containerPlan(component: IRComponent,
                               style: ComponentStyle,
-                              uaBlockMargins: Bool = false) -> Plan? {
+                              uaBlockMargins: Bool = false,
+                              verticalFlow: Bool = false) -> Plan? {
+        // Vertical block flow: §8.3.1 along the horizontal axis is not modeled.
+        if verticalFlow { return nil }
         // GATE 1 — block containers only. §8.3.1 collapsing exists in
         // block formatting contexts; flex/grid item margins NEVER
         // collapse (css-flexbox-1 §4 / css-grid-1 §6). `.block` is the

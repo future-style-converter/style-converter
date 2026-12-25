@@ -1373,7 +1373,8 @@ public struct ComponentRenderer: View {
             let hoistPlan = clearanceSuppressed
                 ? nil
                 : MarginCollapse.containerPlan(component: component, style: style,
-                                               uaBlockMargins: wptCaptureMode)
+                                               uaBlockMargins: wptCaptureMode,
+                                               verticalFlow: verticalBlockFlowZ2() != nil)
             // Wave 26 (lane RES residual 3a): a composed ROOT's band is owned
             // by the harness's root-stack fold, which folds this exact number
             // into the same §8.3.1 max() as the root's own margin. Emitting it
@@ -3717,7 +3718,10 @@ public struct ComponentRenderer: View {
                 ? nil
                 : MarginCollapse.containerPlan(component: component,
                                                style: style,
-                                               uaBlockMargins: wptCaptureMode)
+                                               uaBlockMargins: wptCaptureMode,
+                                               // Same answer as the hoist-band
+                                               // call in styledContent.
+                                               verticalFlow: verticalBlockFlowZ2() != nil)
             // Wave-9 regression fix — the USED column-gap feeding the
             // multicol fill basis (css-multicol-1 §3 via MulticolMath in
             // wptChildFillWidth). Factored into multicolUsedGapPx (lane
