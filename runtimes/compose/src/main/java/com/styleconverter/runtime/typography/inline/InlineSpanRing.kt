@@ -507,6 +507,11 @@ object InlineSpanRing {
         return if (shift.up) parentPx / 3f + 1f else -(parentPx / 5f + 1f)
     }
 
+    /** [shiftPx] on the pixel row it is painted on: Chromium snaps a raised or
+     *  lowered word to whole rows (wave 57), and so does BaselineShift. */
+    fun paintedShiftPx(shift: VerticalShift, paragraphFontSizePx: Float): Int =
+        Math.round(shiftPx(shift, paragraphFontSizePx))
+
     /** FontSize wire → absolute px or a paragraph-relative factor. */
     private sealed interface FontSizeValue {
         data class Px(val px: Float) : FontSizeValue
