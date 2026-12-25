@@ -1245,6 +1245,16 @@ public struct ComponentRenderer: View {
             // — every override-free render is byte-unchanged.
             s.spacing.margin = MarginCollapse.applying(marginCollapseOverride,
                                                        to: s.spacing.margin)
+            // Wave 56 (lane L12, U4) — CSS 2.1 §10.6.3: in block flow an
+            // `auto` top or bottom margin is 0. MarginApplier draws it as
+            // vertical centring, which is flex / grid behaviour
+            // (css-flexbox-1 §8.1). The fill channel is non-nil exactly for
+            // the children of a block container in WPT capture; under a
+            // vertical writing mode top/bottom are inline-axis margins, where
+            // `auto` does centre, so those keep the old path.
+            if wptBlockFlowFillWidth != nil, !verticalWmZ2, !Self.isOutOfFlow(component) {
+                s.spacing.margin = s.spacing.margin?.zeroingAutoTopAndBottom()
+            }
             return s
         }()
 
