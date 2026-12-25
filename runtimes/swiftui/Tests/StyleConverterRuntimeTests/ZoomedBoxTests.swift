@@ -19,6 +19,28 @@ final class ZoomedBoxTests: XCTestCase {
         XCTAssertEqual(try VerticalDocRaster.box(plain, VerticalDocRaster.isGreen).minY, 5, accuracy: 1)
     }
 
+    @MainActor
+    func testTheDashesOfAZoomedBorderFollowItsUsedWidth() throws {
+        // Along the straight part of the top edge (from the second dash).
+        let top = try VerticalDocRaster.runs(Self.first, y: 5, VerticalDocRaster.isGreen)
+            .filter { $0.lowerBound >= 121 && $0.upperBound < 340 }
+        let chrome = [130, 161, 191, 221, 251, 282, 312]
+        XCTAssertEqual(top.count, chrome.count)
+        for (run, x) in zip(top, chrome) {
+            XCTAssertEqual(Double(run.lowerBound), Double(x), accuracy: 3)
+            XCTAssertEqual(Double(run.count), 20, accuracy: 1)
+        }
+    }
+
+    func testDashRhythmThreshold() {
+        XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 2, zoom: 5), [4, 2])
+        XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 2, zoom: 1.2), [12, 8])       // 2.4 px: still thin
+        XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 3, zoom: 0.5), [6, 3])        // never moved to thin
+    }
+
+    private static let first = #"""
+        {"id":"a","name":"a","properties":[{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":20}},{"type":"BackdropFilter","data":[{"fn":"invert","v":100}]},{"type":"BorderTopWidth","data":{"px":2}},{"type":"BorderRightWidth","data":{"px":2}},{"type":"BorderBottomWidth","data":{"px":2}},{"type":"BorderLeftWidth","data":{"px":2}},{"type":"BorderTopStyle","data":"DASHED"},{"type":"BorderRightStyle","data":"DASHED"},{"type":"BorderBottomStyle","data":"DASHED"},{"type":"BorderLeftStyle","data":"DASHED"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderTopLeftRadius","data":{"horizontal":{"px":20},"vertical":{"px":5}}},{"type":"BorderTopRightRadius","data":{"horizontal":{"px":20},"vertical":{"px":5}}},{"type":"BorderBottomRightRadius","data":{"horizontal":{"px":20},"vertical":{"px":5}}},{"type":"BorderBottomLeftRadius","data":{"horizontal":{"px":20},"vertical":{"px":5}}},{"type":"Zoom","data":{"type":"number","value":5}}],"meta":{"role":"ws-after"}}
+        """#
     private static let second = #"""
         {"id":"b","name":"b","properties":[{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":20}},{"type":"BackdropFilter","data":[{"fn":"invert","v":100}]},{"type":"BorderTopWidth","data":{"px":2}},{"type":"BorderRightWidth","data":{"px":2}},{"type":"BorderBottomWidth","data":{"px":2}},{"type":"BorderLeftWidth","data":{"px":2}},{"type":"BorderTopStyle","data":"DASHED"},{"type":"BorderRightStyle","data":"DASHED"},{"type":"BorderBottomStyle","data":"DASHED"},{"type":"BorderLeftStyle","data":"DASHED"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"Position","data":"RELATIVE"},{"type":"Top","data":{"px":5}},{"type":"BorderTopLeftRadius","data":{"px":4}},{"type":"BorderTopRightRadius","data":{"px":4}},{"type":"BorderBottomRightRadius","data":{"px":4}},{"type":"BorderBottomLeftRadius","data":{"px":4}},{"type":"Zoom","data":{"type":"number","value":5}}]}
         """#

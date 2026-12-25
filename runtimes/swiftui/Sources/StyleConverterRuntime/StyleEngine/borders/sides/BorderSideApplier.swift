@@ -63,6 +63,10 @@ struct BorderSideApplier: ViewModifier {
     // dark-stage/327-pair side on #eee byte-identically.
     @Environment(\.wptCaptureMode) private var wptCaptureMode: Bool
 
+    // Wave 57 — the CSS `zoom` this border is magnified by; the dash rhythm
+    // goes by the width on the page (dashedIntervals).
+    @Environment(\.usedZoom) private var usedZoom: CGFloat
+
     // The resolved fallback for colourless sides — pure static (XCTest
     // pins the split in WPTCaptureModeTests) shared with OutlineApplier
     // so border and outline ink can never diverge. Chain: element
@@ -125,7 +129,7 @@ struct BorderSideApplier: ViewModifier {
                         // strokeBorder insets by half the width so the
                         // pattern band sits inside the border box, same
                         // as the solid fast path above.
-                        .strokeBorder(colour, style: Self.roundedDashStrokeStyle(s, width: w))
+                        .strokeBorder(colour, style: Self.roundedDashStrokeStyle(s, width: w, zoom: usedZoom))
                 )
             )
         }
@@ -205,10 +209,10 @@ struct BorderSideApplier: ViewModifier {
     // painted off the rounded edge. Internal static so XCTest pins both
     // recipes alongside the routing.
     static func roundedDashStrokeStyle(_ style: BorderStyleValue,
-                                       width w: CGFloat) -> StrokeStyle {
+                                       width w: CGFloat, zoom: CGFloat = 1) -> StrokeStyle {
         style == .dotted
             ? StrokeStyle(lineWidth: w, lineCap: .round, dash: [0.01, w * 2])
-            : StrokeStyle(lineWidth: w, dash: dashedIntervals(width: w))
+            : StrokeStyle(lineWidth: w, dash: dashedIntervals(width: w, zoom: zoom))
     }
 
     // Dash intervals [on, off] in points for CSS `border-style: dashed`.
@@ -224,8 +228,13 @@ struct BorderSideApplier: ViewModifier {
     // fit below preserves this on:off ratio. `static` internal so
     // XCTest (@testable) can pin the interval choice; the Android
     // applier mirrors this rule (BorderSideApplier.kt).
-    static func dashedIntervals(width w: CGFloat) -> [CGFloat] {
-        w >= 3 ? [w * 2, w] : [w * 6, w * 4]
+    // `zoom` (wave 57) is the CSS zoom the drawing is magnified by: the
+    // threshold is one of the USED width, so a 2px border under zoom 5 is a
+    // thick one (filter-effects/backdrop-filter-clip-radius-zoom). A zoom
+    // below 1 keeps the plain reading: the thin rhythm is itself too long
+    // (Chrome 155 paints 6px on / 4px off at w=2), so no box is moved onto it.
+    static func dashedIntervals(width w: CGFloat, zoom: CGFloat = 1) -> [CGFloat] {
+        w * max(1, zoom) >= 3 ? [w * 2, w] : [w * 6, w * 4]
     }
 
     // Fit the nominal dashed rhythm to one edge of length `len` so the
@@ -239,9 +248,10 @@ struct BorderSideApplier: ViewModifier {
     // single factor len / (n·dash + (n-1)·gap) so n dashes + (n-1) gaps
     // == len exactly. floor(x+0.5) rounding matches the Android helper
     // (kotlin.math.round is ties-to-even and disagreed on exact halves).
-    static func fittedDashIntervals(length len: CGFloat, width w: CGFloat) -> [CGFloat] {
+    static func fittedDashIntervals(length len: CGFloat, width w: CGFloat,
+                                    zoom: CGFloat = 1) -> [CGFloat] {
         // Nominal rhythm for this width — the ratio the fit preserves.
-        let nominal = dashedIntervals(width: w)
+        let nominal = dashedIntervals(width: w, zoom: zoom)
         let dash = nominal[0]
         let gap = nominal[1]
         // Degenerate edge — nothing to fit against; keep the nominal.
@@ -418,7 +428,7 @@ struct BorderSideApplier: ViewModifier {
                        style: StrokeStyle(lineWidth: w,
                                           dash: Self.fittedDashIntervals(
                                               length: edgeLength(side: side, size: size),
-                                              width: w)))
+                                              width: w, zoom: usedZoom)))
         case .dotted:
             // True spaced circles fitted per edge — the old near-zero
             // dash + round cap painted 2w-long oblongs whose phase never
