@@ -62,6 +62,21 @@ test('a failing section is exit 1; a test outside bucket A is exit 2; the list i
   assert.deepEqual(buckets(), BUCKETS);
 });
 
+test('a list an earlier, killed probe left narrowed is restored first', (t) => {
+  const { titan, list, run, buckets } = fixture(t);
+  const file = path.join(titan, 'wpt-buckets.json');
+  // What SIGKILL leaves behind: the narrowed list in place, the full one beside it.
+  fs.renameSync(file, `${file}.full`);
+  fs.writeFileSync(file, JSON.stringify({ buckets: { A: ['css/sec-a/two.html'] } }));
+  fs.writeFileSync(list, 'css/sec-b/three.html\n');       // not on the narrowed list
+  const r = run();
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /restoring the full list/);
+  assert.deepEqual(buckets(), BUCKETS);
+  // Nothing is left that the next probe would take for a leftover.
+  assert.deepEqual(fs.readdirSync(titan).filter((f) => f.startsWith('wpt-buckets')), ['wpt-buckets.json']);
+});
+
 test('refuses a tree lane-tree did not make', (t) => {
   const { titan, run } = fixture(t, { marker: false });
   const r = run();

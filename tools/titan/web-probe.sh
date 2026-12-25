@@ -24,7 +24,15 @@ if [ "${TITAN_PROBE_QUEUED:-}" != 1 ]; then exec env TITAN_PROBE_QUEUED=1 bash "
 
 B="$W/tools/titan/wpt-buckets.json"
 [ -f "$B" ] || { echo "web-probe.sh: no $B (tools/titan/bucket-wpt.mjs writes it)" >&2; exit 2; }
-cp "$B" "$B.full" || exit 2
+# A probe killed hard (SIGKILL) ran no trap: the list is still narrowed and the
+# full one lies beside it. Put it back first, or the copy below would replace
+# the only full list with the narrowed one.
+if [ -f "$B.full" ]; then
+  echo "web-probe.sh: an earlier probe was killed; restoring the full list from $B.full" >&2
+  mv -f "$B.full" "$B" || exit 2
+fi
+# Copied under another name first, so that a .full is always a whole list.
+cp "$B" "$B.full.tmp" && mv -f "$B.full.tmp" "$B.full" || exit 2
 trap 'mv -f "$B.full" "$B"' EXIT; trap 'exit 130' INT TERM HUP
 # Narrow bucket A to the listed tests; a test that is not there is refused.
 node -e '
