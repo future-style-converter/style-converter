@@ -400,8 +400,15 @@ public extension UABlockMargin {
     /// wave-52 lane L2 — one composed FLOW root's stack plan, the pure body of
     /// what `rootPlans(for:)` in CaptureCanvas.swift used to inline (waves
     /// 17 → 46 in its history). Hoisted roots never reach this list
-    /// (FixedHoist.split removes them), so two shapes remain:
+    /// (FixedHoist.split removes them), so three shapes remain:
     ///
+    ///  0. `display: none` root (wave-56 L13 U1): (0, 0), transparent,
+    ///     stripped. css-display-3 §2.5: the element generates NO box, so it
+    ///     has no margins and is absent from the flow. The view-transition bake
+    ///     retires the live boxes this way and leaves their `margin: 15px` on
+    ///     the wire; the fold still handed the last one's 15 to the next root,
+    ///     so css-view-transitions/fractional-box-new's page sat 15 px low
+    ///     (wave56-open ios f 0.9206).
     ///  1. RC1 STATIC-POSITION root (absolute, NO inset — the only
     ///     out-of-flow root `split` leaves in the flow) — wave-52 L2 T1:
     ///     (0, 0), transparent, and NOT stripped. Through wave 51 its own
@@ -426,6 +433,11 @@ public extension UABlockMargin {
     ///     (§8.3.1 collapse-through). A root that must render its own
     ///     margins (R4/R5 bail) stays opaque.
     static func composedRootStackPlan(_ root: IRComponent) -> RootStackMargin {
+        // Shape 0 — no box at all: no margins, and the set stays open across it.
+        // The LAST `Display` wins the cascade (the converter's bare enum string).
+        if root.properties.last(where: { $0.type == "Display" })?.data.stringValue?.uppercased() == "NONE" {
+            return RootStackMargin(top: 0, bottom: 0, stripDeclared: true, marginTransparent: true)
+        }
         // Shape 1 — the RC1 static-position slot (wave-52 L2 T1).
         if FixedHoist.rendersInFlowAsStaticPosition(root) {
             return RootStackMargin(top: 0, bottom: 0, stripDeclared: false, marginTransparent: true)

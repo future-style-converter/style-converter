@@ -495,6 +495,12 @@ private fun zeroOrAbsent(root: IRComponent, type: String): Boolean {
     return ValueExtractors.extractDp(prop.data)?.value == 0f
 }
 
+/** `display: none` on a root (css-display-3 §2.5): the LAST `Display` wins the
+ *  cascade, read as the bare enum string the converter emits. */
+private fun generatesNoBox(root: IRComponent): Boolean =
+    (root.properties.lastOrNull { it.type == "Display" }?.data as? JsonPrimitive)
+        ?.contentOrNull?.uppercase() == "NONE"
+
 /** The block-axis edges that must be zero for a box to self-collapse
  *  (CSS 2.1 §8.3.1: "no top or bottom border, no top or bottom padding");
  *  physical AND the horizontal-tb logical spellings the wire may carry. */
@@ -559,8 +565,14 @@ fun isSelfCollapsingRoot(root: IRComponent): Boolean {
 /**
  * wave-52 lane L2 — one composed root's stack plan, the pure body of what the
  * `rootPlans` lambda in ScreenshotCaptureScreen used to inline (wave 17 → 46
- * history in its kdoc there). Three shapes:
+ * history in its kdoc there). Four shapes:
  *
+ *  0. `display: none` root (wave-56 L13 U1): (0, 0), transparent, stripped.
+ *     css-display-3 §2.5: the element generates NO box, so it has no margins
+ *     and is absent from the flow. The view-transition bake retires the live
+ *     boxes this way and leaves their `margin: 15px` on the wire; the fold
+ *     still emitted three 15-px gaps, so css-view-transitions/fractional-box-
+ *     new's page sat 45 px low (wave56-open android f 0.8658).
  *  1. CANVAS-HOISTED root (fixed / inset absolute — the overlay): (0, 0),
  *     transparent, nothing stripped. §8.3.1 "margins of absolutely positioned
  *     boxes do not collapse"; §9.3.1 the box is absent from the flow. Unchanged.
@@ -592,6 +604,11 @@ fun isSelfCollapsingRoot(root: IRComponent): Boolean {
  *   host-gated in the renderer, so shape 2 exists only under an active host.
  */
 fun composedRootStackPlan(root: IRComponent, hostActive: Boolean): RootStackMargin {
+    // Shape 0 — no box at all: no margins, and the set stays open across it.
+    // First, because a hoisted/abspos root with `display: none` has no box either.
+    if (generatesNoBox(root)) {
+        return RootStackMargin(0f, 0f, stripDeclared = true, marginTransparent = true)
+    }
     // Shape 1 — hoisted to the overlay: absent from the flow, own margins
     // render in the overlay and never push flow content.
     if (CanvasRootHoist.shouldHoistToCanvasRoot(root.properties, hasPositionedAncestor = false)) {
