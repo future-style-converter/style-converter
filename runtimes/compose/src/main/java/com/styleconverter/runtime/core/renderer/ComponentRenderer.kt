@@ -575,8 +575,10 @@ object ComponentRenderer {
         // (§8.3.1 adjoining chains are transitive); the single-level
         // emulation composes nested max()s instead of one n-ary max, so
         // bail — pinned conservative on BOTH natives.
-        if (isNestedHoistChainChild(children.first(), edgeIsTop = true) ||
-            isNestedHoistChainChild(children.last(), edgeIsTop = false)
+        // Wave 56 (lane L12): both bails now ask [chainNeedsBail], which in WPT
+        // capture lets a chain through when it provably carries no margin.
+        if (chainNeedsBail(children.first(), edgeIsTop = true, uaBlockMargins) ||
+            chainNeedsBail(children.last(), edgeIsTop = false, uaBlockMargins)
         ) {
             return CollapsePlanResult(null, "nested-hoist chain")
         }
@@ -587,8 +589,8 @@ object ComponentRenderer {
         // max(). Skipped entirely when UA injection is off, so no
         // pre-wave-25 plan changes shape.
         if (uaBlockMargins && children.any {
-                isNestedHoistChainChild(it, edgeIsTop = true) ||
-                    isNestedHoistChainChild(it, edgeIsTop = false)
+                chainNeedsBail(it, edgeIsTop = true, uaBlockMargins) ||
+                    chainNeedsBail(it, edgeIsTop = false, uaBlockMargins)
             }
         ) {
             return CollapsePlanResult(null, "nested-hoist chain (ua)")
@@ -740,6 +742,17 @@ object ComponentRenderer {
             .hoistGates(child.properties.map { it.type to it.data })
         return if (edgeIsTop) gates.top else gates.bottom
     }
+
+    /**
+     * Bails B10 / B11: is [child] an open-edged nested container whose edge
+     * may let a margin out? Outside WPT capture the mere shape bails, exactly
+     * as before wave 56, so no committed baseline can move; in WPT capture
+     * NestedHoistChain walks the edge and clears provably margin-free chains.
+     */
+    private fun chainNeedsBail(child: IRComponent, edgeIsTop: Boolean, wpt: Boolean): Boolean =
+        isNestedHoistChainChild(child, edgeIsTop) &&
+            (!wpt || com.styleconverter.runtime.spacing.NestedHoistChain
+                .edgeCarriesMargin(child, edgeIsTop, ::isNestedHoistChainChild))
 
     // One log line per distinct fallback reason for the whole process —
     // keeps the no-silent-fallthrough contract without flooding logcat on

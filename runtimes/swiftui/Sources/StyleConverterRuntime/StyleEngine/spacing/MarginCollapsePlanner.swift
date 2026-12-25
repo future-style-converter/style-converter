@@ -160,11 +160,15 @@ extension MarginCollapse {
         // Pinned conservative on BOTH natives (§8.3.1 adjoining chains
         // are transitive). Uses the sorted first/last — the children that
         // actually touch the parent's edges in render order.
-        if let first = children.first, isNestedHoistChainChild(first, edgeIsTop: true) {
+        // Wave 56 (lane L12): both bails now ask NestedHoistChain, which in
+        // WPT capture lets a provably margin-free chain through.
+        if let first = children.first,
+           NestedHoistChain.needsBail(first, edgeIsTop: true, wpt: uaBlockMargins) {
             logFallback(component, reason: "nested-hoist chain")
             return nil
         }
-        if let last = children.last, isNestedHoistChainChild(last, edgeIsTop: false) {
+        if let last = children.last,
+           NestedHoistChain.needsBail(last, edgeIsTop: false, wpt: uaBlockMargins) {
             logFallback(component, reason: "nested-hoist chain")
             return nil
         }
@@ -176,8 +180,8 @@ extension MarginCollapse {
         // conservatism B10 applies at the edges. Skipped entirely when UA
         // injection is off, so no pre-wave-25 plan changes shape.
         if uaBlockMargins, children.contains(where: {
-            isNestedHoistChainChild($0, edgeIsTop: true)
-                || isNestedHoistChainChild($0, edgeIsTop: false)
+            NestedHoistChain.needsBail($0, edgeIsTop: true, wpt: uaBlockMargins)
+                || NestedHoistChain.needsBail($0, edgeIsTop: false, wpt: uaBlockMargins)
         }) {
             logFallback(component, reason: "nested-hoist chain (ua)")
             return nil
