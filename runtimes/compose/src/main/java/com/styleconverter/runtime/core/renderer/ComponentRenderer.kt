@@ -1293,7 +1293,12 @@ object ComponentRenderer {
                     if (containingBlock.heightPx == null && containingBlock.absHeightPx != null) {
                         containingBlock.copy(heightPx = containingBlock.absHeightPx)
                     } else containingBlock
-                val pctResolved = resolveOutOfFlowPercentSizes(animatedProperties, absposCb)
+                // Wave 56 (U1): a box sized by its aspect-ratio alone gets its
+                // shrink-to-fit size here, before the stretch is considered.
+                val pctResolved = resolveOutOfFlowPercentSizes(animatedProperties, absposCb).let {
+                    if (wptCaptureModeForStretch) com.styleconverter.runtime.layout.position
+                        .AbsposRatioShrinkToFit.inject(it, absposCb, component) else it
+                }
                 if (wptCaptureModeForStretch) {
                     val stretched = com.styleconverter.runtime.layout.position.AbsposInsetStretch
                         // `_tag` (meta.sourceTag) supplies the UA display

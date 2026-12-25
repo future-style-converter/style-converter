@@ -953,6 +953,16 @@ public struct ComponentRenderer: View {
             // content box instead of losing the bands twice.
             s.size.boxSizing = SizeApplierMath.effectiveBoxSizing(
                 declared: s.size.boxSizing, wptCaptureMode: wptCaptureMode)
+            // Wave 56 (U1) — an out-of-flow box with an aspect-ratio: resolve
+            // its percentage height, or give it its shrink-to-fit size when
+            // both axes are auto, before the stretch below is considered.
+            if wptCaptureMode, Self.isOutOfFlow(component) {
+                let cbW = containingBlockWidth.map(Double.init)
+                let cbH = containingBlockHeight.map(Double.init)
+                s.size = AbsposRatioShrinkToFit.filling(
+                    AbsposRatioShrinkToFit.resolvingPercentHeight(s.size, cbH: cbH),
+                    component: component, cbW: cbW, cbH: cbH)
+            }
             // Wave 18 (RC2) — abspos INSET-STRETCH sizing (css-position-3
             // §3.5): an out-of-flow axis with both opposing insets and no
             // author size sizes to cb − insets, then aspect-ratio resolves
