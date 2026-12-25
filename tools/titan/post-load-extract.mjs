@@ -122,6 +122,8 @@ import { fixtureStem } from './safe-name.mjs';
 import { readSource } from './read-source.mjs';
 // wave 56: a script that changes only TEXT is found by comparing the two documents' text lists.
 import { documentTexts, textMismatch } from './post-load-own-text.mjs';
+// wave 56: text a script put under <html>, beside the body.
+import { HTML_TEXT_PROPERTIES, inPageHtmlText, insertHtmlText } from './post-load-html-text.mjs';
 // The browser-ref capture's rendering contract: same launch flags, same
 // 358-wide unpadded white canvas, same Inter face embed + line-height pin —
 // computed geometry must be measured under the environment the ref PNGs
@@ -1017,6 +1019,8 @@ async function structureExtractFromLivePage(page, fixture, testRel, testAbs, ste
   adoptReExtractedFixture(fixture, reResult.fixture);
   const overlaid = mergePostLoadIntoFixture(fixture, stem, snap3.records,
     { bodyStyles: snap3.bodyStyles });
+  // Text beside the body has no element record, so it joins last, on the tree that is now final.
+  insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
   return { status: 'extracted', structure: true, overlaid,
            elements: newPaths.length, records: snap3.records };
 }
@@ -1816,6 +1820,8 @@ async function postLoadAugmentOnce(fixture, testRel) {
     const stem = fixtureStem(testRel);
     const overlaid = mergePostLoadIntoFixture(fixture, stem, snap2.records,
       { bodyStyles: snap2.bodyStyles });
+    // Same as the structure path: text beside the body joins the finished tree.
+    insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
     return { status: 'extracted', overlaid, records: snap2.records,
              // Surfaced in the CLI/extract-fixture log line so a bag repair
              // is visible in a batch run rather than silent.
