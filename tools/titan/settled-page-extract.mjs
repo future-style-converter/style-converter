@@ -34,17 +34,24 @@ export function sameComponents(a, b) {
     && JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 }
 
+/** Extract the settled `page` aside and judge whether it may replace `fixture`, without touching it. Returns
+ *  `{ fresh }` or `{ refusal }`. */
+export async function readSettledPage(page, fixture, testRel, testAbs) {
+  // Same rule as the post-load pass: the fixture format has no scroll position, so a scrolled page is not deliverable.
+  const scrolled = await page.evaluate(() => [...document.querySelectorAll('*')].some((e) => e.scrollTop || e.scrollLeft));
+  if (scrolled) return { refusal: 'scrolled' };
+  const fresh = { _wpt: {}, components: {} };                 // extracted aside, so every check below runs before a change
+  const outcome = await structureExtractFromLivePage(page, fresh, testRel, testAbs, fixtureStem(testRel));
+  if (outcome.status !== 'extracted') return { refusal: outcome.reason };
+  bakeMarkerStrings(fresh);                                   // ran on the old tree before this bake, and leaves no lossy reason to notice it by
+  const refusal = settledRefusal(fixture, fresh);
+  return refusal ? { refusal } : { fresh };
+}
+
 /** Extract the settled `page` and, when it differs from what `fixture` holds, adopt it. Returns a short note for the log
  *  line in every case, so no outcome is silent. A refusal or bail leaves the fixture untouched. */
 export async function deliverSettledPage(page, fixture, testRel, testAbs) {
-  // Same rule as the post-load pass: the fixture format has no scroll position, so a scrolled page is not deliverable.
-  const scrolled = await page.evaluate(() => [...document.querySelectorAll('*')].some((e) => e.scrollTop || e.scrollLeft));
-  if (scrolled) return 'settled page not taken: scrolled';
-  const fresh = { _wpt: {}, components: {} };                 // extracted aside, so every check below runs before a change
-  const outcome = await structureExtractFromLivePage(page, fresh, testRel, testAbs, fixtureStem(testRel));
-  if (outcome.status !== 'extracted') return `settled page not taken: ${outcome.reason}`;
-  bakeMarkerStrings(fresh);                                   // ran on the old tree before this bake, and leaves no lossy reason to notice it by
-  const refusal = settledRefusal(fixture, fresh);
+  const { fresh, refusal } = await readSettledPage(page, fixture, testRel, testAbs);
   if (refusal) return `settled page not taken: ${refusal}`;
   if (sameComponents(fixture.components, fresh.components)) return 'settled page unchanged';
   fixture._wpt = fresh._wpt;                                  // provenance of the tree that ships, both stamps included

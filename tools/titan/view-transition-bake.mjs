@@ -293,6 +293,8 @@ import {
 // The bails that leave a settled page painting in place (wave 56 L3 U1): their
 // measured border colour is owed to the canvas exactly like a solve bail's.
 import { isInPlaceBail } from './vt-in-place-ring.mjs';
+// wave 57: a page that ships after a give-up must not paint the captures whose snapshots are all hidden.
+import { deliverWithoutHiddenCaptures } from './vt-hidden-captures.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -2167,7 +2169,9 @@ async function waitForReftestSettle(page, timeoutMs) {
  *                  then ends `(frame-ring rgb(…) stamped)`, and a sampled ring
  *                  that wrote nothing ends `(frame-ring null not stamped)`),
  *                  and that `no-active-transition` may deliver the settled page
- *                  (settled-page-extract.mjs; the reason says which);
+ *                  (settled-page-extract.mjs), and a solve-class bail the live
+ *                  page without its hidden captures (vt-hidden-captures.mjs);
+ *                  the reason says which;
  *   - 'baked'    — the settled pseudo tree was delivered, fixture stamped.
  *
  * THE BOUNDED RE-DRIVE (wave-45 lane X5). Two gates in a row lost exactly one
@@ -2259,7 +2263,8 @@ export async function viewTransitionBakeFixture(fixture, testRel) {
  * the final synchronous step), on the wave-52 L1 solve-class bail stamp,
  * which is gated on an EMPTY dirty-probe list, and by the wave-56 settled-page
  * delivery at `no-active-transition`, which returns before any solve and so
- * can set no dirty probe — so a re-drive (which only a dirty probe or a thrown
+ * can set no dirty probe, and by the wave-57 delivery without the hidden
+ * captures, which is refused on a dirty ink pass — so a re-drive (which only a dirty probe or a thrown
  * drive triggers) always starts from an unmutated fixture.
  */
 async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
@@ -2484,6 +2489,12 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
         // The plan's own refusals (blend, stacking, budget) all apply again.
         if (ink.solved) ink = { ...ink, ...planViewTransitionBake(walk, ink.solved, crossFade) };
       }
+      // Both passes gave up, so the ordinary page ships: take the invisible captures out of it. Not when the ink pass read
+      // dirty: the outer loop may drive again, and a new drive must start from an unchanged fixture.
+      const hiddenNote = ink && !ink.plan && !ink.dirty
+        ? await deliverWithoutHiddenCaptures({
+          page, walk, solved, fixture, testRel, testAbs, rules: { groupExists: groupPseudoExists, leafPainted },
+        }) : null;
       if (ink?.plan) {
         plan = ink.plan;                    // fall through to the baked path below
         inkLeaves = Object.values(ink.solved).filter((s) => s.flat).length;
@@ -2497,7 +2508,7 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
         return {
           status: 'bailed',
           reason: `${bail}${settledNote} (frame-ring ${ringOnBail ?? 'null'} not stamped)`
-            + (ink ? ` (ink pass: ${ink.bail})` : ''),
+            + (ink ? ` (ink pass: ${ink.bail})` : '') + (hiddenNote ? ` (${hiddenNote})` : ''),
           // `frameRing` names the DELIVERED ring on every return (baked and
           // stamped alike); nothing was delivered here, the reason says why.
           frameRing: null,
