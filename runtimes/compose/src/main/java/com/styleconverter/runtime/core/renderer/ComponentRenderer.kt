@@ -3854,6 +3854,9 @@ object ComponentRenderer {
                 val inlineSegments =
                     if (LocalWptCaptureMode.current && floatSegments == null)
                         blockInlineAtomSegments(component.children, component.properties)
+                            // Wave 56 (L15 U4) — a lone empty inline-block
+                            // still stands on a §10.8.1 line box.
+                            ?: com.styleconverter.runtime.layout.SoleInlineBlockStrut.segments(component)
                     else null
                 if (floatSegments != null) {
                     // Segment walk, sibling order preserved: runs render
@@ -3924,6 +3927,7 @@ object ComponentRenderer {
                                 // admitted it to the run; everything else
                                 // resolves through the UA table as before.
                                 inlineBlockAtomSpec(component.children[i], component.properties)
+                                    ?: com.styleconverter.runtime.layout.SoleInlineBlockStrut.spec(component)
                                     ?: com.styleconverter.runtime.layout.UAWidgetIntrinsics
                                         .spec(atomKindOf(component.children[i]))
                             }

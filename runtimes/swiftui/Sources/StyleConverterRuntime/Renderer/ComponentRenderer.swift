@@ -1973,7 +1973,11 @@ public struct ComponentRenderer: View {
                     // order (abspos children ride the overlay, not this).
                     contentOrPlaceholder(style: style)
                 }
-            } else if let inlineSegments = blockInlineAtomSegments() {
+            } else if let inlineSegments = blockInlineAtomSegments()
+                        // Wave 56 (L15 U4) — a lone empty inline-block still
+                        // stands on a §10.8.1 line box; WPT capture only.
+                        ?? (wptCaptureMode ? SoleInlineBlockStrut.segments(
+                                component, effective: resolvedProperties) : nil) {
                 // Wave-20 lane W3 — CSS 2.1 §9.4.2 inline atom flow,
                 // composed-WPT capture ONLY (pin P19; the gate lives in
                 // blockInlineAtomSegments): consecutive inline-level UA
@@ -1997,6 +2001,7 @@ public struct ComponentRenderer: View {
                     // else resolves through the UA table as before.
                     specs: FlexboxApplier.sorted(inFlowChildren).map {
                         Self.inlineBlockAtomSpec($0, container: component.properties)
+                            ?? SoleInlineBlockStrut.spec(component, effective: resolvedProperties)
                             ?? UAWidgetIntrinsics.spec(Self.atomKindOf($0))
                     },
                     // Mixed-content text renders as a leading subview
