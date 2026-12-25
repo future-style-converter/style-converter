@@ -2210,6 +2210,15 @@ public struct ComponentRenderer: View {
             // parent-data attached; inert here — the overlay ZStack
             // reads no layout values).
             ComponentHost(component: child)
+                // Wave 56 (lane L10, U2) — center/end static alignment of an
+                // AUTO-height child, which staticShift cannot size ahead of
+                // layout. Identity (nil claim) for every other child.
+                .modifier(AbsposMeasuredAlign(plan: !wptCaptureMode || parentFlexDirection == nil
+                    ? nil
+                    : AbsposStaticPosition.measuredVerticalPlan(
+                        containerProperties: resolvedProperties,
+                        childProperties: child.properties,
+                        containerH: flexContentSize(style: style, vertical: true))))
                 // The static-position offset — applied on the HOST so
                 // the child's own PositionApplier (which only runs for
                 // explicit insets, gated off above) never composes
