@@ -13,7 +13,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
 import { flattenLivePage } from './shadow-flatten.mjs';
-import { closePostLoadBrowser } from './post-load-extract.mjs';
+import { hasUnreadableRoot } from './shadow-flatten-live.mjs';
+import { closePostLoadBrowser, getBrowser } from './post-load-extract.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const TMP = mkdtempSync(join(tmpdir(), 'shadow-flatten-'));
@@ -96,6 +97,22 @@ test('a closed root a script attached is read, nested ones too, and stays closed
     root.firstChild.attachShadow({ mode: m }).innerHTML = '<b>' + h.shadowRoot + '</b>';</script>`);
   assert.match(body, /<p id="in"[^>]*><b>null<\/b><\/p>/, 'the page script itself reads null');
   assert.doesNotMatch(body, /light text/);
+});
+
+test('a page opened without the document-start hook reads as before it: open roots yes, closed roots refused', live, async () => {
+  const tab = await (await getBrowser()).newPage();   // no rememberClosedRoots on this one
+  try {
+    const attach = (mode) => tab.setContent(`<!DOCTYPE html><div id="h">light</div><p>no root</p><script>
+      h.attachShadow({ mode: '${mode}' }).innerHTML = '<b>drawn</b>';</script>`);
+    await attach('open');
+    assert.equal(await hasUnreadableRoot(tab), false);
+    // An element without a root answers null; it threw here when the list was read unguarded.
+    assert.deepEqual(await tab.evaluate(() => [h.shadowRoot.textContent, document.querySelector('p').shadowRoot]), ['drawn', null]);
+    await attach('closed');
+    assert.equal(await hasUnreadableRoot(tab), true);
+  } finally {
+    await tab.close();
+  }
 });
 
 test('a declarative closed root is refused, also when a script wrote it', live, async () => {

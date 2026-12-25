@@ -74,7 +74,9 @@ export function revealClosedRoots() {
   const own = Object.getOwnPropertyDescriptor(Element.prototype, 'shadowRoot').get;
   Object.defineProperty(Element.prototype, 'shadowRoot', {
     configurable: true,
-    get() { return own.call(this) ?? window.__closedRoots.get(this) ?? null; },
+    // A page that opened without rememberClosedRoots has no such list. It then
+    // reads as it always did, and its closed roots are refused by the count.
+    get() { return own.call(this) ?? window.__closedRoots?.get(this) ?? null; },
   });
   // Tree by tree, because a closed root may hold the host of another one.
   const count = (tree) => [...tree.querySelectorAll('*')].reduce(
