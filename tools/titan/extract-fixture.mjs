@@ -168,6 +168,8 @@ import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
 import {
   countElements, decorationModifiers, elementRanges, ownInsetEntries, wireEntries,
 } from './decoration-ranges.mjs';
+// Wave 57 (lane L5, U1): the style attribute of <html> and <body>.
+import { withRootInlineStyles } from './root-inline-style.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -4784,11 +4786,17 @@ export { DOCUMENT_SENTINEL_ANCESTORS };
  * other omit-when-empty channel does. Exported for unit pins.
  */
 export function documentBodyAttrs(html) {
+  return documentTagAttrs(html, 'body');
+}
+
+/** The same harvest for either root tag; `<html>` is read for its `style`
+ *  (wave 57, root-inline-style.mjs). */
+export function documentTagAttrs(html, tag) {
   // Non-string input (defensive: unit tests feed edge shapes) → nothing.
   if (typeof html !== 'string') return null;
-  // Locate the one real <body …> start tag on the masked copy (see above).
+  // Locate the one real start tag on the masked copy (see above).
   const masked = maskNonMarkupForBodyScan(html);
-  const m = /<body\b[^>]*>/i.exec(masked);
+  const m = new RegExp(`<${tag}\\b[^>]*>`, 'i').exec(masked);
   if (!m) return null;
   // Same span, original bytes — the mask is length-preserving by contract.
   const tagOpen = html.slice(m.index, m.index + m[0].length);
@@ -9885,6 +9893,13 @@ const ROOT_INHERITED_TRIGGER_PROPS = [
   // declaration can decide it other than by naming it, which the generic
   // `childProps[prop] !== undefined` guard already honours.
   'quotes',          // css-content-3 §2.2
+  // Wave 57 (lane L5, U1): `writing-mode` (css-writing-modes-4 §3.2 —
+  // inherited, initial `horizontal-tb`). It decides which axis a child's auto
+  // size fills, so a root value that stays on the root bag lays the page out
+  // sideways: img-intrinsic-size-contribution-001 declares it on <html>, and
+  // its grid stretched to 358 px instead of hugging the image at 204.
+  // No shorthand sets it, so it needs no INHERITED_COVERING_SHORTHANDS entry.
+  'writing-mode',    // css-writing-modes-4 §3.2
 ];
 
 /**
@@ -11096,7 +11111,11 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   //    block.
   // The root bag itself is never rewritten by either path — the composed
   // canvases read background/padding straight off it.
-  const root = propsForBodyRoot(rules);
+  // Wave 57 (lane L5, U1): a style attribute on <html> or <body> joins them.
+  const root = propsForBodyRoot(withRootInlineStyles(rules, [
+    ['html', documentTagAttrs(cleaned, 'html')],
+    ['body', effectiveCtx.bodyAttrs],
+  ], parseCss));
 
   // wave-39 lane A5 — THE dir-ATTRIBUTE BODY ROOT. `<body dir=rtl>` /
   // `<html dir=rtl>` is HTML §15.3.4's presentational hint for `direction`,

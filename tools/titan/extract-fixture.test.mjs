@@ -4603,7 +4603,10 @@ test('wave30 A4: the trigger set is the pinned closed list', () => {
     // css-content quotes-031 (`body { quotes: "‹" "›" }`, 0.8701) and
     // quotes-032 (`body { quotes: none }`, 0.8822), both painting the
     // initial `auto` marks because the root declaration reached nothing.
-    'quotes']) {
+    'quotes',
+    // Wave 57 lane L5 (U1): `writing-mode` (css-writing-modes-4 §3.2), for
+    // css-writing-modes/img-intrinsic-size-contribution-001 and -002.
+    'writing-mode']) {
     assert.equal(bodyDeclaresInheritedProperty({ [p]: 'x' }), true, p);
   }
   // Inherited but deliberately OUTSIDE the list (the documented gap) — and
