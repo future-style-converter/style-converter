@@ -287,6 +287,9 @@ import {
   BROWSER_LAUNCH_ARGS, canvasFrameCss, CANVAS_BG,
   REF_RENDER_WIDTH, REF_RENDER_MIN_HEIGHT, padColorFor, parseHexRgb,
 } from './capture-browser-ref.mjs';
+// The bails that leave a settled page painting in place (wave 56 L3 U1): their
+// measured border colour is owed to the canvas exactly like a solve bail's.
+import { isInPlaceBail } from './vt-in-place-ring.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -1822,11 +1825,12 @@ export function applyFrameRingStamp(fixture, stem, frameRing) {
 //
 // WHAT IT DOES NOT DO. Never step 1 (`display: none` on the live boxes) and
 // never the pseudo tree — the page keeps painting in place exactly as every
-// bail did before; only the canvas colour is added. Not for non-solve bails
-// (`no-active-transition`, `transition-not-frozen`, `root-not-captured`,
-// `generated-names`, …): those say the page is NOT in a frozen active state,
-// so the backdrop is not on screen. Not on a dirty-probe drive: the outer
-// re-drive loop must always restart from an unmutated fixture.
+// bail did before; only the canvas colour is added. Not for the other bails
+// (`transition-not-frozen`, `generated-names`, …): those pages have no settled
+// picture to measure. Wave 56 added the two IN-PLACE classes that do have one,
+// `root-not-captured` and `no-active-transition` (vt-in-place-ring.mjs says
+// why). Not on a dirty-probe drive: the outer re-drive loop must always
+// restart from an unmutated fixture.
 //
 // The full fix — a shadow-aware overflow window (css-backgrounds-3 §7.1:
 // extent = |offset| + blur + spread) so these groups BAKE instead of bailing
@@ -1846,15 +1850,17 @@ export function isSolveClassBail(reason) {
 /**
  * Deliver ONLY the frame-ring stamp for a bailed drive. Pure over plain data
  * so the decision surface is unit-testable without a browser:
- *   - `walk.active !== true` → 0 (no frozen active state → no backdrop);
- *   - a non-solve-class bail → 0 (the page is not in the state the ring
- *     would describe);
+ *   - a solve-class bail without an active transition → 0 (no backdrop);
+ *   - a bail that is neither solve-class nor in-place → 0 (the page is not
+ *     in a state the ring would describe);
  *   - a null ring (white / non-uniform) → 0 (the default already matches).
  * Otherwise exactly applyFrameRingStamp: 1 written, no `display` touched.
  */
 export function applyBailFrameRingStamp(fixture, stem, walk, bail, frameRing) {
-  if (walk?.active !== true) return 0;
-  if (!isSolveClassBail(bail)) return 0;
+  // Solve-class: the snapshots failed but the ACTIVE backdrop is on screen.
+  // In-place: the settled page itself is the picture (it checks the walk too).
+  const owed = (walk?.active === true && isSolveClassBail(bail)) || isInPlaceBail(walk, bail);
+  if (!owed) return 0;
   return applyFrameRingStamp(fixture, stem, frameRing);
 }
 
@@ -2131,8 +2137,8 @@ async function waitForReftestSettle(page, timeoutMs) {
  *   - 'declined' — the shared top-layer pre-check says the rendered state is
  *                  unrepresentable; no browser was launched;
  *   - 'bailed'   — a scope boundary fired (see the module banner); the fixture
- *                  is left byte-identical, EXCEPT that a solve-class bail on a
- *                  clean drive with a uniform non-white settled ring gains the
+ *                  is left byte-identical, EXCEPT that a solve-class or in-place
+ *                  bail on a clean drive with a uniform non-white settled ring gains the
  *                  body-root frame-ring stamp alone (wave-52 L1; the reason
  *                  then ends `(frame-ring rgb(…) stamped)`, and a sampled ring
  *                  that wrote nothing ends `(frame-ring null not stamped)`),
@@ -2273,21 +2279,17 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
         reason: `transition-not-frozen (${drift.path}: ${JSON.stringify(drift.a)} → ${JSON.stringify(drift.b)})`,
       };
     }
-    if (!walk.active) {
-      // Still a bail of the BAKE (there is no pseudo tree), but this drive ran the test's script to its end, which the
-      // post-load pass could not: hand the settled page over. The note says whether the fixture changed.
-      return {
-        status: 'bailed',
-        reason: `no-active-transition (${await deliverSettledPage(page, fixture, testRel, testAbs)})`,
-      };
-    }
+    // No early return for an INACTIVE walk (wave 56 L3 U1): it measures no leaf
+    // below, planViewTransitionBake bails it `no-active-transition`, and the
+    // one bail path then samples the settled page's border colour and hands the
+    // settled page over (wave 56 L1 U8).
     const crossFadeSet = new Set(crossFade);
 
     // Which leaves need a snapshot solve? Only the painted ones — an isolation
     // pair costs two screenshots, and a hidden decoy group (this section's
     // commonest idiom) must not pay for them.
     const wanted = [];
-    for (const g of walk.groups) {
+    for (const g of walk.active ? walk.groups : []) {
       if (!groupPseudoExists(g)) continue;
       const w = Number.parseFloat(g.width), h = Number.parseFloat(g.height);
       if (!(w > 0 && h > 0) || w > VT_MAX_SNAPSHOT_PX || h > VT_MAX_SNAPSHOT_PX) continue;
@@ -2406,13 +2408,15 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
     if (bail) {
       // wave-52 L1 F-B (see the bail-path banner above applyBailFrameRingStamp):
       // a SOLVE-class bail on a frozen, active transition still owes the
-      // `::view-transition` backdrop its one delivery channel. The ring is
-      // sampled only for that class (a non-solve bail never pays the
-      // screenshot, as before) and only on a CLEAN drive — a dirty probe
+      // `::view-transition` backdrop its one delivery channel, and an IN-PLACE
+      // bail (wave 56) owes the settled page's own colour. The ring is sampled
+      // only for those classes (any other bail never pays the screenshot, as
+      // before) and only on a CLEAN drive — a dirty probe
       // means the outer loop may re-drive, and a re-drive must start from an
       // unmutated fixture, so the honest bail rides through untouched.
       // Named once so both returns below can say whether the ring was read.
-      const ringSampled = isSolveClassBail(bail) && dirtyProbes.length === 0;
+      const ringSampled = (isSolveClassBail(bail) || isInPlaceBail(walk, bail))
+        && dirtyProbes.length === 0;
       const ringOnBail = ringSampled
         ? frameRingColor(await page.screenshot({
             type: 'png',
@@ -2421,6 +2425,11 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
             clip: { x: 0, y: 0, width: viewport.width, height: viewport.height },
           }))
         : null;
+      // Still a bail of the BAKE (there is no pseudo tree), but this drive ran the test's script to its end, which the
+      // post-load pass could not: hand the settled page over (wave 56 L1 U8). After the ring screenshot, so extraction
+      // cannot disturb it; before the stamp, because a delivery replaces the tree the stamp writes into. The note is in
+      // the reason either way, so extract.log says whether the fixture changed.
+      const settledNote = walk.active ? '' : ` (${await deliverSettledPage(page, fixture, testRel, testAbs)})`;
       const stampedOnBail = applyBailFrameRingStamp(fixture, fixtureStem(testRel), walk, bail, ringOnBail);
       if (stampedOnBail) {
         // The reason keeps its leading token (the CLI taxonomy key) and
@@ -2428,7 +2437,7 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
         // `[vt-bake: bailed — …]` line names the stamp it delivered.
         return {
           status: 'bailed',
-          reason: `${bail} (frame-ring ${ringOnBail} stamped)`,
+          reason: `${bail}${settledNote} (frame-ring ${ringOnBail} stamped)`,
           frameRing: ringOnBail, written: stampedOnBail,
           // Gated on an empty dirtyProbes above, so no re-drive can follow
           // this (mutated) return — stated, not implied.
@@ -2444,7 +2453,7 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
         // The leading token is unchanged, so the CLI taxonomy key is too.
         return {
           status: 'bailed',
-          reason: `${bail} (frame-ring ${ringOnBail ?? 'null'} not stamped)`,
+          reason: `${bail}${settledNote} (frame-ring ${ringOnBail ?? 'null'} not stamped)`,
           // `frameRing` names the DELIVERED ring on every return (baked and
           // stamped alike); nothing was delivered here, the reason says why.
           frameRing: null,
@@ -2453,7 +2462,7 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
           dirtyProbe: null,
         };
       }
-      return { status: 'bailed', reason: bail, dirtyProbe: dirtyProbes[0] ?? null };
+      return { status: 'bailed', reason: `${bail}${settledNote}`, dirtyProbe: dirtyProbes[0] ?? null };
     }
     // The frame-ring sample (wave-41; see frameRingColor). Taken AFTER the
     // plan is accepted so bailed tests never pay the screenshot (except the

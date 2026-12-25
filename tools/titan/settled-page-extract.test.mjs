@@ -40,7 +40,7 @@ test(`browser: ${REL} ships the two-column container`, { skip: !(ready && proces
     const container = () => fixture.components['fragmented-during-transition-skips__0'].properties;
     assert.equal(container().columns, undefined);
     const outcome = await viewTransitionBakeFixture(fixture, REL);
-    assert.equal(outcome.reason, 'no-active-transition (settled page delivered)');
+    assert.equal(outcome.reason, 'no-active-transition (settled page delivered) (frame-ring null not stamped)');
     assert.equal(container().columns, '2');
     assert.equal(fixture._wpt.structureExtracted, true);
   } finally { await closePostLoadBrowser(); await closeViewTransitionBakeBrowser(); }
