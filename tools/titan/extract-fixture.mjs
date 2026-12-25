@@ -139,7 +139,10 @@ import { foldCounterSpans } from './counter-span-fold.mjs';
 // wave-57 L2 U4: texts of `display: contents` elements join the line around them.
 import { joinContentsTexts } from './contents-texts.mjs';
 // wave-57 L2 U3: neighbouring loose texts and inline elements of the body are one line.
-import { noteTextEdges, passTextEdges, wrapBodyRuns } from './body-runs.mjs';
+import { wrapBodyRuns } from './body-runs.mjs';
+import { noteTextEdges, passTextEdges } from './text-edges.mjs';
+// wave-57 probe repair: the word space between ::before / ::after text and the element's own text.
+import { keepGeneratedSpaces } from './generated-space.mjs';
 // wave-56 lane L4: a `::marker` content string, written as the item's list-style-type.
 import { bakeMarkerStrings } from './marker-string-bake.mjs';
 // wave-36 THE WIDGET-APPEARANCE BAKE (the sixth bake): the css-ui
@@ -4519,6 +4522,9 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
         children,
         pos,
       };
+      // wave-57 probe repair: what the trim above took off the ends, for the
+      // passes that put something else on the same line (text-edges.mjs).
+      if (!preserve && k.innerHtml) noteTextEdges(node, k.innerHtml);
       // wave-26 lane WWS: carry the walker's inter-sibling whitespace fact
       // onto the tree node so buildNode can stamp the `ws-after` marker
       // (see the WS_AFTER_ROLE banner). Set only when true, so every node
@@ -11345,7 +11351,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
       // emits NO empty `children` key — the omit-when-empty rule EXTFIX-A
       // pins for minimal fixture diffs.
       bodyCmp.children ??= {};
-      bodyCmp.children[id] = { id, ...cmp }; // child shape: id + component
+      bodyCmp.children[id] = passTextEdges(cmp, { id, ...cmp }); // child shape: id + component
     } else {
       // wave-30 A4 bake-down: THIS is the missing hop. A top-level body child
       // is the one level CSS inheritance cannot reach on the sibling wire, so
@@ -11837,6 +11843,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // §17.2.1 turns each repeat into a phantom anonymous cell.
     const tableDupText = isDuplicatedTableText(node);
     if (node.ownText && !tableDupText) cmp._text = node.ownText;
+    passTextEdges(node, cmp);
     // wave-22 EX2 B-RC4a: the merged decoration list for a collapsed
     // inline chain — `_decorations` on the fixture wire, forwarded by the
     // converter as IR v2 `meta.decorations` (the additive omit-when-absent
@@ -11977,7 +11984,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
         }
         const childCmp = buildNode(child, childId, childLineCtx);
         stampWsAfter(childCmp, child, i < lastChildIdx);
-        childMap[childId] = { id: childId, ...childCmp };
+        childMap[childId] = passTextEdges(childCmp, { id: childId, ...childCmp });
       });
       cmp.children = childMap;
     }
@@ -12406,8 +12413,10 @@ async function main() {
         // pass that finds a component by its path in the page.
         const bodyWrapped = wrapBodyRuns(result.fixture);
         const contentsJoined = joinContentsTexts(result.fixture);
+        const spacesKept = keepGeneratedSpaces(result.fixture.components);
         const joinNote = (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
-          + (contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '');
+          + (contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '')
+          + (spacesKept ? ` [spaces beside generated text kept: ${spacesKept}]` : '');
         // wave-38 VIEW-TRANSITION BAKE, after every other pass. It is the one
         // bake that RETIRES the tree the others built (a captured document is
         // painted into the root snapshot, not in place — see that module's

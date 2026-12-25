@@ -7,7 +7,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractFixture } from './extract-fixture.mjs';
-import { noteTextEdges, wrapBodyRuns } from './body-runs.mjs';
+import { wrapBodyRuns } from './body-runs.mjs';
+import { noteTextEdges } from './text-edges.mjs';
 
 const CSS = join(fileURLToPath(new URL('.', import.meta.url)), '../wpt/css');
 

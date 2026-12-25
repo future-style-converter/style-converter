@@ -8,6 +8,8 @@
 // writes the pieces into one component. A member it does not fully understand
 // is refused (null), never approximated.
 
+import { textEdges } from './text-edges.mjs';
+
 /** Text properties a piece may carry from the element it came from. */
 export const INHERITED = new Set([
   'color', 'font-family', 'font-size', 'font-weight', 'font-style', 'font-stretch',
@@ -31,6 +33,9 @@ const PLAIN_KEYS = new Set(['id', 'properties', '_text', '_runs', 'children', '_
 export const displayOf = (c) => c.properties?.display;
 export const isContents = (c) => displayOf(c) === 'contents' && c._role !== 'body-root' && c._role !== 'line-break';
 const SPACE = { text: ' ', bag: {} };
+/** A box-less element whose whole content is white space: that space stands on
+ *  the line around it (css-display-3 §2.8), though the component is empty. */
+export const isOnlySpace = (c) => isContents(c) && !c._text && !c.children && !!textEdges(c)?.before && !!textEdges(c).after;
 
 /** The inherited part of `properties`, or null when something in it is
  *  neither inherited text state nor a property of the missing box. */
@@ -128,6 +133,7 @@ export function piecesOf(id, c, bag = {}, allowReset = false) {
   if (!used || !entries) return null;
   const parts = [
     pseudoPieces(c._pseudo?.before, used, allowReset),
+    ...(isOnlySpace(c) ? [[SPACE]] : []),
     ...entries.map((e) => (typeof e === 'string' ? [{ text: e, bag: used }] : piecesOf(e[0], e[1], used, allowReset))),
     pseudoPieces(c._pseudo?.after, used, allowReset),
     space,

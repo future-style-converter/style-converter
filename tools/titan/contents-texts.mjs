@@ -15,7 +15,7 @@
 //
 // It runs after the live-page passes, which find components by their path.
 
-import { INLINE_TAGS, NO_LINE_TAGS, displayOf, entriesOf, fillHost, isContents, piecesOf, tidy } from './inline-pieces.mjs';
+import { INLINE_TAGS, NO_LINE_TAGS, displayOf, entriesOf, fillHost, isContents, isOnlySpace, piecesOf, tidy } from './inline-pieces.mjs';
 
 /** Does this component lay its children out as lines? */
 function isLineBox(c) {
@@ -37,7 +37,11 @@ export function joinContentsTexts(fixture) {
     if (parts.includes(null)) return;                             // not one line of text
     // Only for a text that has no box of its own: an empty wrapper, or one
     // around ordinary elements, is drawn right already.
-    if (!parts.some((ps, n) => isContents(entries[n][1] ?? {}) && ps.some((p) => p.text?.trim()))) return;
+    // One that holds only white space matters between two neighbours: it is
+    // their word space, and the empty component does not draw it.
+    const between = (n) => n > 0 && n < parts.length - 1;
+    if (!parts.some((ps, n) => isContents(entries[n][1] ?? {})
+      && (ps.some((p) => p.text?.trim()) || (between(n) && isOnlySpace(entries[n][1]))))) return;
     const pieces = tidy(parts.flat());
     // A lone text in a block already stands on its own line; in an inline
     // element it still has to join the line outside.

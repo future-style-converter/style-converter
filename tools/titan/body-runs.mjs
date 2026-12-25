@@ -19,21 +19,7 @@
 // new block would end the line the neighbour still stands on.
 
 import { INHERITED, INLINE_TAGS, displayOf, fillHost, piecesOf, tidy } from './inline-pieces.mjs';
-
-/** Component → the white space its text lost at the ends. A side channel, not
- *  a wire key: it is needed only until the run is built. */
-const EDGES = new WeakMap();
-
-/** Remember whether the RAW text began and ended with white space. */
-export function noteTextEdges(target, raw) {
-  EDGES.set(target, { before: /^[ \t\n\r\f]/.test(raw), after: /[ \t\n\r\f]$/.test(raw) });
-  return target;
-}
-/** The same note on the component made from that text. */
-export function passTextEdges(from, cmp) {
-  if (EDGES.has(from)) EDGES.set(cmp, EDGES.get(from));
-  return cmp;
-}
+import { textEdges } from './text-edges.mjs';
 
 /** Keys of the extractor's loose body texts (`__text`, `__text1`, …). */
 const TEXT_KEY = /__text\d*$/;
@@ -44,7 +30,7 @@ const KERNING = new Set(['font-kerning', 'font-feature-settings']);
 /** The pieces of one body child, or null when it is not part of a line. */
 function memberPieces(id, c, allowReset) {
   if (!TEXT_KEY.test(id)) return piecesOf(id, c, {}, allowReset);
-  const edges = EDGES.get(c);
+  const edges = textEdges(c);
   if (!edges || !c._text?.trim() || Object.keys(c).some((k) => !TEXT_ONLY.has(k))) return null;
   if (Object.keys(c.properties).some((k) => !INHERITED.has(k))) return null;
   const space = (on) => (on ? [{ text: ' ', bag: {} }] : []);

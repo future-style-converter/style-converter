@@ -79,7 +79,8 @@ test('U4: what is not one line of text stays as it was', () => {
   untouched({ properties: {}, children: { k: contents({ _text: 'A' }, { 'counter-increment': 'c' }), l: kid } });
   untouched({ properties: {}, children: { l: kid, k: contents({ _text: 'A',
     _pseudo: { before: { properties: { content: '"x"', padding: '1px' }, _text: 'x' } } }) } });
-  // whitespace-inside-inline: the wrapper lost its only space, so nothing may be glued over it.
+  // An empty wrapper between two texts: nobody noted a white space in it (generated-space.test.mjs has the
+  // one that held a space), so nothing may be glued over it.
   untouched({ properties: {}, _text: 'Foobar', _tag: 'span', _runs: [{ text: 'Foo' }, { child: 'k' }, { text: 'bar' }],
     children: { k: contents() } });
   // `all: initial` resets text state nobody here can see.
