@@ -40,7 +40,15 @@ enum InertInitialValue {
         // css-backgrounds-3 §3.2: a `none` side paints nothing.
         "BorderTopStyle": "NONE", "BorderRightStyle": "NONE",
         "BorderBottomStyle": "NONE", "BorderLeftStyle": "NONE",
+        // css-text-3 §2.1: `none` leaves every character as it is.
+        "TextTransform": "NONE",
     ]
+
+    /// Wave 57 (L1): these paint a list item's marker and nothing else
+    /// (css-lists-3 §3), whatever their value. A page rule on the item, or
+    /// inheritance, puts them on every inline element inside it; a member
+    /// that IS a list item is refused by its `Display`.
+    private static let listItemOnly: Set<String> = ["ListStyleType", "ListStylePosition", "ListStyleImage"]
 
     /// Length properties whose zero adds no space around an inline box
     /// (CSS 2.1 §8.3 margins, §8.4 padding, §8.5.1 border widths).
@@ -54,6 +62,8 @@ enum InertInitialValue {
     /// change what the member paints or where. Anything unreadable answers
     /// false — the fold then refuses with the property named.
     static func holds(_ prop: IRProperty) -> Bool {
+        // List-item family — inert by type, see the set's note.
+        if listItemOnly.contains(prop.type) { return true }
         // Keyword family — compare the normalised keyword exactly.
         if let initial = initialKeywords[prop.type] {
             return ValueExtractors.normalize(ValueExtractors.extractKeyword(prop.data)) == initial

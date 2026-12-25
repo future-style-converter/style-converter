@@ -237,6 +237,8 @@ object InlineSpanRing {
         // Wave 52 (lane L9) — the member's `hanging-punctuation` keywords,
         // kept only to NAME the stated loss below (null = not declared).
         var hangingKeywords: String? = null
+        // Wave 57 (L1) — the member paints an image behind its glyphs.
+        var imageBehind = false
         // Wave 56 (L15 U2): a declaration that only restates the initial value
         // (static, 0px, `none`, transparent — the post-load extractor pins
         // them on every element) paints and moves nothing: InertInitialValue.
@@ -256,7 +258,10 @@ object InlineSpanRing {
             }
             // css-fonts-4 §2.2 — the wire is pre-normalized 100..900.
             "FontWeight" -> {
-                weight = (prop.data as? JsonObject)?.get("weight")?.jsonPrimitive?.intOrNull
+                // Two wire shapes: `bold` is `{"weight":700,…}`, a number in the
+                // source (`700`, and every computed style) is the bare number.
+                weight = ((prop.data as? JsonObject)?.get("weight") ?: prop.data as? JsonPrimitive)
+                    ?.jsonPrimitive?.intOrNull
                     ?: return Admission.Refused("member-prop:FontWeight-unresolved")
             }
             // css-fonts-4 §2.2 font-style — italic/oblique slant; a
@@ -374,6 +379,11 @@ object InlineSpanRing {
             }
             // Paint-inert alone; folded into the border loss when styled.
             in BORDER_COLOR_TYPES -> {}
+            // Wave 57 (L1): an image behind a few characters is no span
+            // attribute. The line keeps its glyphs and ink and the image is a
+            // STATED loss, like the border: the refusal broke the line in two
+            // (css-pseudo/first-letter-background-image).
+            "BackgroundImage" -> imageBehind = true
             // Everything else is outside the ring — the fold bails with
             // the property named, the wave-44 contract.
             else -> return Admission.Refused("member-prop:${prop.type}")
@@ -390,6 +400,7 @@ object InlineSpanRing {
             // Wave 52 (lane L9): the un-hung punctuation, named per keyword
             // so logcat can tell `first` from `last` (css-text-3 §8.3).
             hangingKeywords?.let { add("hanging-punctuation($it)") }
+            if (imageBehind) add("background-image")
         }
         return Admission.Admitted(
             Style(ink, sizePx, sizeEm, weight, italic, underline, lineThrough, shift, background),

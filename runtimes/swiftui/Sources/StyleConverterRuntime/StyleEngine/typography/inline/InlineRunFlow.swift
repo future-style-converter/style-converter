@@ -306,7 +306,8 @@ enum InlineRunFlow {
         // a string rewrite the label applies to the WHOLE merged text; a
         // length-changing transform would move member boundaries, and no
         // corpus runs host carries one, so the fold declines to model it.
-        if containerProperties.contains(where: { $0.type == "TextTransform" }) {
+        // Wave 57 (L1): `text-transform: none` rewrites nothing.
+        if containerProperties.contains(where: { $0.type == "TextTransform" && !InertInitialValue.holds($0) }) {
             return bail("host-text-transform", "text-transform host — merged rewrite unmodelled")
         }
         // The host's DECLARED hyphens keyword (nil = undeclared, which is

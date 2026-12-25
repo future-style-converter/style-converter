@@ -200,6 +200,8 @@ enum InlineSpanRing {
         // Wave 52 (lane L9) — the member's `hanging-punctuation` keywords,
         // kept only to NAME the stated loss below (nil = not declared).
         var hangingKeywords: String? = nil
+        // Wave 57 (L1) — the member paints an image behind its glyphs.
+        var imageBehind = false
         // Wave 56 (L15 U2): a declaration that only restates the initial value
         // (static, 0px, `none`, transparent — the post-load extractor pins
         // them on every element) paints and moves nothing: InertInitialValue.
@@ -223,8 +225,11 @@ enum InlineSpanRing {
                 }
             // css-fonts-4 §2.2 — the wire is pre-normalized 100..900.
             case "FontWeight":
-                guard case .object(let o) = prop.data,
-                      let w = o["weight"]?.intValue else {
+                // Two wire shapes: `bold` is `{"weight":700,…}`, a number in the
+                // source (`700`, and every computed style) is the bare number.
+                var number: IRValue? = prop.data
+                if case .object(let o) = prop.data { number = o["weight"] }
+                guard let w = number?.intValue else {
                     return .refused("member-prop:FontWeight-unresolved")
                 }
                 style.fontWeight = w
@@ -342,6 +347,12 @@ enum InlineSpanRing {
             // paint; inert alongside the border stated-loss below.
             case "BoxDecorationBreak":
                 continue
+            // Wave 57 (L1): an image behind a few characters is no span
+            // attribute. The line keeps its glyphs and ink and the image is a
+            // STATED loss, like the border: the refusal broke the line in two
+            // (css-pseudo/first-letter-background-image).
+            case "BackgroundImage":
+                imageBehind = true
             default:
                 // The border box — a stated loss, not a refusal (banner).
                 if borderLossTypes.contains(prop.type) {
@@ -365,6 +376,7 @@ enum InlineSpanRing {
         // Wave 52 (lane L9): the un-hung punctuation, named per keyword so
         // the breadcrumb can tell `first` from `last` (css-text-3 §8.3).
         if let hangingKeywords { stated.append("hanging-punctuation(\(hangingKeywords))") }
+        if imageBehind { stated.append("background-image") }
         return .admitted(style, statedLossTypes: stated)
     }
 

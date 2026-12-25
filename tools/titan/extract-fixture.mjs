@@ -11724,6 +11724,8 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
       for (const peName of Object.keys(pseudo)) {
         const peProps = pseudo[peName];
         if (!peProps || Object.keys(peProps).length === 0) continue;
+        // wave-57 L1: this generated box is a real element of the page by now (first-fragment-page.mjs marks its host).
+        if (`data-first-fragment-${peName}` in (node.attrs ?? {})) continue;
         // wave-21 A-RC6: pseudo bags bake with the HOST's sibling index —
         // per css-values-5 §10 tree-counting resolves against the
         // originating element for pseudo-elements.
@@ -12231,6 +12233,8 @@ async function main() {
   // wave-56 L2: shadow trees are flattened from the same live browser, so the
   // pass shares post-load's switch, its lazy import and its close().
   const shadow = postLoadEnabled ? await import('./shadow-flatten.mjs') : null;
+  // wave-57 L1: `::first-letter` / `::first-line` written as spans, from the same browser and behind the same switch.
+  const firstFragment = postLoadEnabled ? await import('./first-fragment-bake.mjs') : null;
   // Same lazy-import discipline for the bidi bake: it pulls puppeteer, and
   // the default static path must never pay that cost.
   const bidiBake = bidiBakeEnabled ? await import('./bidi-bake.mjs') : null;
@@ -12257,9 +12261,13 @@ async function main() {
         // succeeds, structure and computed state are both delivered, so the
         // passes that re-open the AUTHORED page (post-load overlay, bidi bake)
         // have nothing to add and could only map the two trees wrongly.
-        const flat = shadow ? await shadow.shadowFlattenFixture(result.fixture, rel) : null;
-        const flattened = flat?.status === 'flattened';
-        if (flat) postLoadNote = ` [shadow: ${flat.status}${flat.reason ? ` — ${flat.reason}` : ''}]`;
+        const tree = shadow ? await shadow.shadowFlattenFixture(result.fixture, rel) : null;
+        // wave-57 L1: a page whose first letters or lines are written as elements is delivered whole, like a flat tree.
+        const piece = firstFragment && !tree ? await firstFragment.firstFragmentFixture(result.fixture, rel) : null;
+        const flat = tree ?? piece;
+        const flattened = flat?.status === 'flattened' || flat?.status === 'baked';
+        if (tree) postLoadNote = ` [shadow: ${tree.status}${tree.reason ? ` — ${tree.reason}` : ''}]`;
+        if (piece) postLoadNote = ` [first-fragment: ${piece.status}${piece.reason ? ` — ${piece.reason}` : ''}]`;
         // wave-30 A3: activation now has TWO routes — the bucketer's
         // extraction-wall tags (wave-16) OR a static rule pass that dropped
         // ≥1 rule as unsupported (countUnsupportedRules above, surfaced on

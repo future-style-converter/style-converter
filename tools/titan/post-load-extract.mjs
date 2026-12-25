@@ -1027,7 +1027,8 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
     { bodyStyles: snap3.bodyStyles });
   // Text beside the body has no element record, so it joins last, on the tree that is now final.
   insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
-  return { status: 'extracted', structure: true, overlaid,
+  // `html`: the source later passes must read when the caller rewrote the page (first-fragment-bake.mjs).
+  return { status: 'extracted', structure: true, overlaid, html: syntheticHtml,
            elements: newPaths.length, records: snap3.records };
 }
 

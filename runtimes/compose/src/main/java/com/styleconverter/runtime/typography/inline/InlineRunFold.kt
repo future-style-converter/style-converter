@@ -315,7 +315,10 @@ object InlineRunFold {
         // (PlaceholderContent applies it to the WHOLE merged text); a
         // length-changing transform would move member boundaries, and no
         // victim carries one, so the fold declines rather than models it.
-        if (hostProperties.any { it.type == "TextTransform" }) return Outcome.Bailed("host-text-transform")
+        // Wave 57 (L1): `text-transform: none` rewrites nothing.
+        if (hostProperties.any { it.type == "TextTransform" && !InertInitialValue.holds(it) }) {
+            return Outcome.Bailed("host-text-transform")
+        }
         // Host gate 2 — vertical writing modes render through the rotated
         // branch whose swapped-constraint measurement this fold has never
         // been calibrated against (direction-upright-001/002 keep their
