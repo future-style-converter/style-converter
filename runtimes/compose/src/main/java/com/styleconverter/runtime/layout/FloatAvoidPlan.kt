@@ -31,6 +31,7 @@ data class FloatAvoidShape(
     val bfcInlineSizePx: Double,          // G7 used inline size, CSS px
     val containerWidthPx: Double?,        // P7: the container's own px Width (null = auto)
     val containerIsBfc: Boolean,          // §10.6.7: a BFC root's auto height encloses floats
+    val bfcFillsGap: Boolean = false,     // wave 56: an auto-width flow-root takes the width the float leaves
 )
 
 /** Solved geometry, index-aligned with the children (floats, then the BFC). */
@@ -60,6 +61,9 @@ object FloatAvoidPlan {
         if (floats.any { keyword(pairs(it), "Position") !in FLOAT_POSITIONS }) return null
         val widths = floats.map { lengthPx(it, "Width") ?: return null }
         val heights = floats.map { lengthPx(it, "Height") ?: return null }
+        // Wave 56 (L13 U4) — one float, then an auto-width flow-root: its width IS the gap (FloatAvoidAutoBfc).
+        if (floats.size == 1 && FloatAvoidAutoBfc.fillsGap(bfc)) return FloatAvoidShape(
+            sides, widths, heights, FloatAvoidAutoBfc.MIN_GAP_PX, lengthPx(container, "Width"), containerBfc, true)
         val bp = pairs(bfc)                                          // G4 — the in-flow BFC root itself
         if (sideOf(bfc) != null || !plainBox(bfc) || boxBails(bfc) || !establishesBfc(bp)) return null
         if (keyword(bp, "Display") !in BLOCK_DISPLAYS || keyword(bp, "Position") !in STATIC) return null

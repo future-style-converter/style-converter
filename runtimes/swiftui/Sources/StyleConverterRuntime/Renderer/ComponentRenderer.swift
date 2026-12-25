@@ -1902,9 +1902,7 @@ public struct ComponentRenderer: View {
                     contentOrPlaceholder(style: style)
                         .environment(\.verticalFlowScopeZ2, true)
                 }
-            } else if wptCaptureMode,
-                      clearanceScopePlan?.scopeIds.contains(component.id) != true,
-                      let floatAvoid = FloatAvoidPlan.shape(component, containerProperties: resolvedProperties) {
+            } else if let floatAvoid = floatAvoidShape {
                 // Wave 53 (lane L4) — CSS 2.1 §9.5 float AVOIDANCE, tried
                 // before the float runs: k px floats then ONE in-flow BFC root
                 // (FloatAvoidPlan's gate G2–G8; G1 = wptCaptureMode). The
@@ -3084,6 +3082,15 @@ public struct ComponentRenderer: View {
         }
     }
 
+    /// The §9.5 float-avoidance shape this container lays out with, or nil. ONE
+    /// read for the branch choice and for the fill width its children receive
+    /// (wave 56, L13 U4), so the two can never disagree. G1 (capture only) and
+    /// the §9.5.2-scope exclusion live here.
+    private var floatAvoidShape: FloatAvoidPlan.Shape? {
+        guard wptCaptureMode, clearanceScopePlan?.scopeIds.contains(component.id) != true else { return nil }
+        return FloatAvoidPlan.shape(component, containerProperties: resolvedProperties)
+    }
+
     private func blockFloatSegments() -> [FloatRowPacking.Segment]? {
         // P8 — composed-WPT capture only (the environment flag the
         // capture screen sets; property fixtures / dark stage never do).
@@ -4131,7 +4138,10 @@ public struct ComponentRenderer: View {
                                 // float row is shrink-to-fit (CSS 2.1
                                 // §10.3.5), never the §10.3.3 fill.
                                 isMarkerRow: isMarkerRow || RootFloatForest.isFloatRow(component),
-                                parentContentWidth: childCB,
+                                // Wave 56 (L13 U4) — the gap, not the container,
+                                // for an auto-width flow-root beside a float.
+                                parentContentWidth: FloatAvoidAutoBfc.fillWidth(
+                                    floatAvoidShape, container: component, child: child, base: childCB),
                                 // Wave-9 regression fix: multicol parents
                                 // publish the §3 USED column width as the
                                 // fill basis (css-multicol-1 §2 — the

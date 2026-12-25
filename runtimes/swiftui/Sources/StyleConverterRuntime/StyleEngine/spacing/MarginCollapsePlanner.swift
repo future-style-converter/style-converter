@@ -221,9 +221,14 @@ extension MarginCollapse {
         // Fold with the parent-edge hoist gates (§8.3.1 adjoining
         // conditions — padding/border/BFC/definite-height, gates G1-G5)
         // and the declared parent-own margins for the hoist composition.
+        // Wave 56 (L13 U4) — gate G3 for `display: flow-root` (and `flow-root
+        // list-item`): a BFC root's margins never collapse with its children's
+        // (css-display-3 §2.5). Read off the wire here because the extracted
+        // style folds the keyword into `.block`; Compose reads it in hoistGates.
+        let flowRoot = FlowRoot.isDeclared(component.properties)
         return fold(edges: edges,
                     parentOwn: parentOwn,
-                    hoistTopAllowed: hoistAllowed(style: style, topEdge: true),
-                    hoistBottomAllowed: hoistAllowed(style: style, topEdge: false))
+                    hoistTopAllowed: !flowRoot && hoistAllowed(style: style, topEdge: true),
+                    hoistBottomAllowed: !flowRoot && hoistAllowed(style: style, topEdge: false))
     }
 }

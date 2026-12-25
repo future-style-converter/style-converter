@@ -37,6 +37,11 @@ object DisplayPropertyParser : PropertyParser {
             // Two-value syntax: map to inner display type
             "block flex" -> DisplayProperty.DisplayValue.FLEX
             "block grid" -> DisplayProperty.DisplayValue.GRID
+            // css-display-3 §2.4 `flow-root list-item` (the keywords may come in either
+            // order; `block` is the default outer type). The `inline …` forms are inline-level
+            // boxes no runtime models, so they stay unmapped (Generic) on purpose.
+            "flow-root list-item", "list-item flow-root",
+            "block flow-root list-item" -> DisplayProperty.DisplayValue.FLOW_ROOT_LIST_ITEM
             // Vendor prefixes
             "-webkit-box", "-webkit-flex" -> DisplayProperty.DisplayValue.FLEX
             "-ms-flexbox" -> DisplayProperty.DisplayValue.FLEX

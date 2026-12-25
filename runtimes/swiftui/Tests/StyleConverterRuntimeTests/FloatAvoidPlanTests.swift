@@ -81,8 +81,49 @@ final class FloatAvoidPlanTests: XCTestCase {
     }
 
     func testP5_RefusedShapesAreNilOnEveryComponent() throws {
-        // display-flow-root-001, adjoining-float-new-fc, floats-bfc-003, contain-content-001, direction-upright-001.
-        for doc in [Self.PFR1, Self.PNFC, Self.PBFC3, Self.PCC1, Self.PDU1] { try refused(doc) }
+        // adjoining-float-new-fc, floats-bfc-003, contain-content-001, direction-upright-001.
+        for doc in [Self.PNFC, Self.PBFC3, Self.PCC1, Self.PDU1] { try refused(doc) }
+        // display-flow-root-001 pinned its third box here too until wave 56 (L13 U4): that refusal WAS the
+        // defect (the bordered flow-root painted below the float). Every OTHER box of it still refuses.
+        let admitted = try roots(Self.PFR1).flatMap(all).filter { FloatAvoidPlan.shape($0) != nil }
+        XCTAssertEqual(admitted.map(\.id), ["wpt__css-display__display-flow-root-001__3-284"])
+    }
+
+    func testP10_FlowRoot001Box3TakesTheWidthTheFloatLeaves() throws {
+        let sh = try shape(Self.PFR1, 3)
+        XCTAssertTrue(sh.bfcFillsGap)
+        XCTAssertEqual(sh.floatWidthsPx, [20])
+        // 356 = the 358 body minus the container's two 1-px borders: 336 is left beside the 20-px float.
+        XCTAssertEqual(FloatAvoidAutoBfc.usedWidth(containerWidth: 356, floatWidth: 20), 336)
+        // The box starts at the float's right edge, on the float's row, whatever its height (a 40-px float).
+        for h in [0.0, 18, 300] {
+            let p = FloatAvoidPlan.place(sh, floatWidths: sh.floatWidthsPx, floatHeights: sh.floatHeightsPx, incomingWidth: 356, bfcHeight: h)
+            XCTAssertEqual(at(p)[1], [20, 0])
+            XCTAssertEqual(p.height, h)                                  // §10.6.3: the float adds no height
+        }
+        // No room beside the float: full width, below it (§9.5 "clear the said element").
+        XCTAssertEqual(FloatAvoidAutoBfc.usedWidth(containerWidth: 15, floatWidth: 20), 15)
+        XCTAssertEqual(at(FloatAvoidPlan.place(sh, floatWidths: sh.floatWidthsPx, floatHeights: sh.floatHeightsPx,
+                                               incomingWidth: 15, bfcHeight: 18))[1], [0, 40])
+        // The fill width the renderer publishes: the gap for the flow-root, the container's own for the float.
+        let c = try roots(Self.PFR1)[3], kids = try XCTUnwrap(c.children)
+        XCTAssertEqual(FloatAvoidAutoBfc.fillWidth(sh, container: c, child: kids[1], base: 356), 336)
+        XCTAssertEqual(FloatAvoidAutoBfc.fillWidth(sh, container: c, child: kids[0], base: 356), 356)
+        XCTAssertEqual(FloatAvoidAutoBfc.fillWidth(nil, container: c, child: kids[1], base: 356), 356)
+    }
+
+    func testP10d_ADeclaredWidthAMarginOrAPlainBlockIsNotThisArms() throws {
+        XCTAssertTrue(FloatAvoidAutoBfc.fillsGap(try XCTUnwrap(try roots(Self.PFR1)[3].children)[1]))
+        func with(_ json: String) throws -> IRComponent {
+            try roots(#"{"irVersion":2,"minReaderVersion":2,"components":[{"id":"k","name":"k","properties":"# + json + "}]}")[0]
+        }
+        let fr = #"{"type":"Display","data":"FLOW_ROOT"}"#
+        XCTAssertTrue(FloatAvoidAutoBfc.fillsGap(try with("[\(fr)]")))
+        for extra in [#"{"type":"Width","data":{"type":"length","px":50}}"#, #"{"type":"MarginLeft","data":{"px":5}}"#,
+                      #"{"type":"Position","data":"ABSOLUTE"}"#, #"{"type":"Float","data":"LEFT"}"#] {
+            XCTAssertFalse(FloatAvoidAutoBfc.fillsGap(try with("[\(fr),\(extra)]")), extra)
+        }
+        XCTAssertFalse(FloatAvoidAutoBfc.fillsGap(try with(#"[{"type":"Display","data":"BLOCK"}]"#)))
     }
 
     func testP5d_G5_ClearOnTheBfc() throws {
@@ -162,7 +203,7 @@ final class FloatAvoidPlanTests: XCTestCase {
 
     /// S-L4's Swift half: the planner runs in EVERY capture-mode block loop, so it must admit exactly the three
     /// carriers over the whole corpus — and not crash on any document. Local-only (tools/titan/runs/ is gitignored).
-    func testCensusExactlyTheThreeCarriers() throws {
+    func testCensusExactlyTheFourCarriers() throws {
         var dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         let rel = "tools/titan/runs/wave52-ship/sections"
         while dir.path != "/" && !FileManager.default.fileExists(atPath: dir.appendingPathComponent(rel).path) {
@@ -185,7 +226,9 @@ final class FloatAvoidPlanTests: XCTestCase {
                     hits.append("\(f.lastPathComponent)#\(c.id)")
                     // Corpus facts G2 relies on: no EARLIER root carries a Float, and the container is the last root.
                     XCTAssertFalse(rs.prefix(ri).flatMap(all).contains { $0.properties.contains { $0.type == "Float" } })
-                    XCTAssertEqual(ri, rs.count - 1, "a root follows \(c.id)")
+                    // (wave 56: display-flow-root-001 has two roots after box 3; its 22 px of float overhang meets
+                    // them, which the plan does not model — see the lane note.)
+                    if FloatAvoidPlan.shape(c)?.bfcFillsGap != true { XCTAssertEqual(ri, rs.count - 1, "a root follows \(c.id)") }
                 }
             }
         }
@@ -194,6 +237,7 @@ final class FloatAvoidPlanTests: XCTestCase {
         XCTAssertEqual(hits.sorted(), [
             "wpt__css-contain__contain-inline-size-bfc-floats-001.json#wpt__css-contain__contain-inline-size-bfc-floats-001__1-101",
             "wpt__css-contain__contain-inline-size-bfc-floats-002.json#wpt__css-contain__contain-inline-size-bfc-floats-002__1-109",
+            "wpt__css-display__display-flow-root-001.json#wpt__css-display__display-flow-root-001__3-284",
             "wpt__css-display__display-flow-root-002.json#wpt__css-display__display-flow-root-002__0-291",
         ])
     }

@@ -25,6 +25,19 @@ struct FloatAvoidLayout: Layout {
     /// The container id, for the one node-count breadcrumb below.
     let componentId: String
 
+    /// What the BFC is proposed: the container's width like a VStack child, or —
+    /// wave 56 (L13 U4) — the gap the float leaves for an auto-width flow-root.
+    /// Its own frame already IS that gap (FloatAvoidAutoBfc.fillWidth); proposing
+    /// it too keeps the text wrap and the frame from disagreeing.
+    private func bfcProposal(_ proposal: ProposedViewSize, floatWidth: CGFloat?) -> ProposedViewSize {
+        guard shape.bfcFillsGap, let w = proposal.width, let fw = floatWidth else {
+            return ProposedViewSize(width: proposal.width, height: nil)
+        }
+        let container = shape.containerWidthPx ?? Double(w)
+        return ProposedViewSize(width: CGFloat(FloatAvoidAutoBfc.usedWidth(containerWidth: container, floatWidth: Double(fw))),
+                                height: nil)
+    }
+
     /// One solve from one proposal: the size and place passes derive the
     /// identical plan (the FloatBlockLayout shared-plan pattern). Nil when the
     /// subview count drifted from the shape — a renderer bug, logged once.
@@ -44,10 +57,12 @@ struct FloatAvoidLayout: Layout {
         let floats = (0..<k).map { subviews[$0].sizeThatFits(.unspecified) }
         // The BFC measures like a VStack child (width-bounded, height-free), so
         // its own content and height are what the frozen path drew.
-        let bfc = subviews[k].sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        let bfc = subviews[k].sizeThatFits(bfcProposal(proposal, floatWidth: floats.first?.width))
         // Incoming width: the proposal (the container's content width); with
         // none, the widest child — a shrink-to-fit reading.
-        let incoming = Double(proposal.width ?? (floats + [bfc]).map(\.width).max() ?? 0)
+        // (an auto-width flow-root stands BESIDE its float: their sum).
+        let widest = shape.bfcFillsGap ? floats.map(\.width).reduce(bfc.width, +) : (floats + [bfc]).map(\.width).max()
+        let incoming = Double(proposal.width ?? widest ?? 0)
         // Points == CSS px at the capture scale, so the plan's px apply as-is.
         return FloatAvoidPlan.place(shape,
                                     floatWidths: floats.map { Double($0.width) },
@@ -89,10 +104,12 @@ struct FloatAvoidLayout: Layout {
         // FloatBlockLayout's involution (G3 refuses an RTL container, so this
         // is belt-and-braces for an RTL ancestor outside the wire).
         let rtl = subviews.layoutDirection == .rightToLeft
+        // The BFC keeps the proposal it was measured with.
+        let bfcSize = bfcProposal(proposal, floatWidth: k > 0 ? subviews[0].sizeThatFits(.unspecified).width : nil)
         for i in 0..<subviews.count {
             // Floats keep the unspecified proposal they were measured with
             // (their specified geometry, unclipped); the BFC its VStack one.
-            let p: ProposedViewSize = i < k ? .unspecified : ProposedViewSize(width: proposal.width, height: nil)
+            let p: ProposedViewSize = i < k ? .unspecified : bfcSize
             let w = subviews[i].sizeThatFits(p).width
             // Wire order: floats, then the BFC, so its inline content paints
             // over the floats (CSS 2.1 Appendix E step 7 above step 5).

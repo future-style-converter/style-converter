@@ -50,6 +50,12 @@ import Foundation
 
 enum ListItemMarkerGate {
 
+    // TODO: FLOW_ROOT_LIST_ITEM (`flow-root list-item`) is a list item too
+    // (css-display-3 §2), but both predicates below compare with LIST_ITEM
+    // only. So such a box paints no marker of its own, and an `<li>` declaring
+    // it LOSES its marker (`displayTakesMarkerAway` returns true). Accept both
+    // keywords here and in the Kotlin twin, with device proof of the marker.
+
     /// The wire keyword `display: list-item` computes to (schema 02-values).
     private static let listItemKeyword = "LIST_ITEM"
 

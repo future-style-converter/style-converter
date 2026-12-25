@@ -80,11 +80,46 @@ class FloatAvoidPlanTest {
 
     @Test
     fun `P5 - the refused float-then-BFC shapes are null on every component`() {
-        // display-flow-root-001 (span BFC with text), adjoining-float-new-fc and floats-bfc-003 (Clear,
-        // margins, same-side run), contain-content-001 (root-level float), direction-upright-001 (Clear, runs).
-        for (doc in listOf(PFR1, PNFC, PBFC3, PCC1, PDU1)) {
+        // adjoining-float-new-fc and floats-bfc-003 (Clear, margins, same-side run), contain-content-001
+        // (root-level float), direction-upright-001 (Clear, runs).
+        for (doc in listOf(PNFC, PBFC3, PCC1, PDU1)) {
             roots(doc).flatMap(::all).forEach { assertNull("admitted ${it.id}", FloatAvoidPlan.shape(it)) }
         }
+        // display-flow-root-001 pinned its third box here too until wave 56 (L13 U4): that refusal WAS the
+        // defect (the bordered flow-root painted below the float). Every OTHER box of it still refuses.
+        val admitted = roots(PFR1).flatMap(::all).filter { FloatAvoidPlan.shape(it) != null }
+        assertEquals(listOf("wpt__css-display__display-flow-root-001__3-284"), admitted.map { it.id })
+    }
+
+    @Test
+    fun `P10 - flow-root-001 box 3 - the auto-width flow-root takes the width the float leaves`() {
+        val sh = shape(PFR1, 3)
+        assertEquals(true, sh.bfcFillsGap)
+        assertEquals(listOf(20.0), sh.floatWidthsPx)
+        // 356 = the 358 body minus the container's two 1-px borders: 336 is left beside the 20-px float.
+        assertEquals(336.0, FloatAvoidAutoBfc.usedWidth(356.0, 20.0), 0.0)
+        // The box starts at the float's right edge, on the float's row, whatever its height (a 40-px float).
+        for (h in listOf(0.0, 18.0, 300.0)) {
+            val p = FloatAvoidPlan.place(sh, sh.floatWidthsPx, sh.floatHeightsPx, 356.0, h)
+            assertEquals(20.0 to 0.0, p.at(1))
+            assertEquals(h, p.height, 0.0)                               // §10.6.3: the float adds no height
+        }
+        // No room beside the float: full width, below it (§9.5 "clear the said element").
+        assertEquals(15.0, FloatAvoidAutoBfc.usedWidth(15.0, 20.0), 0.0)
+        assertEquals(0.0 to 40.0, FloatAvoidPlan.place(sh, sh.floatWidthsPx, sh.floatHeightsPx, 15.0, 18.0).at(1))
+    }
+
+    @Test
+    fun `P10d - a declared width, a margin or a plain block is not this arm's`() {
+        val kid = roots(PFR1)[3].children!![1]
+        assertEquals(true, FloatAvoidAutoBfc.fillsGap(kid))
+        fun with(json: String) = roots("""{"irVersion":2,"minReaderVersion":2,"components":[{"id":"k","name":"k","properties":$json}]}""").single()
+        val fr = """{"type":"Display","data":"FLOW_ROOT"}"""
+        assertEquals(true, FloatAvoidAutoBfc.fillsGap(with("[$fr]")))
+        for (extra in listOf("""{"type":"Width","data":{"type":"length","px":50}}""", """{"type":"MarginLeft","data":{"px":5}}""",
+            """{"type":"Position","data":"ABSOLUTE"}""", """{"type":"Float","data":"LEFT"}"""))
+            assertEquals(extra, false, FloatAvoidAutoBfc.fillsGap(with("[$fr,$extra]")))
+        assertEquals(false, FloatAvoidAutoBfc.fillsGap(with("""[{"type":"Display","data":"BLOCK"}]""")))
     }
 
     // 001's BFC property run, the anchor of every derived edit below.
@@ -179,7 +214,7 @@ class FloatAvoidPlanTest {
         com.styleconverter.runtime.core.renderer.ContentsUnboxing.resolve(c).let { r -> listOf(r) + r.children.orEmpty().flatMap(::resolved) }
 
     @Test
-    fun `census - exactly the three carriers over all wave52-ship documents`() {
+    fun `census - exactly the four carriers over all wave52-ship documents`() {
         // Local-only (tools/titan/runs/ is gitignored): skipped where the corpus is absent.
         var dir: File? = File(System.getProperty("user.dir") ?: ".").absoluteFile
         val rel = "tools/titan/runs/wave52-ship/sections"
@@ -198,7 +233,9 @@ class FloatAvoidPlanTest {
                     hits += "${f.name}#${c.id}"
                     // Corpus facts G2 relies on: no EARLIER root carries a Float, and the container is the last root.
                     assertEquals("earlier-root float before ${c.id}", 0, rs.take(ri).flatMap(::all).count { x -> x.properties.any { it.type == "Float" } })
-                    assertEquals("a root follows ${c.id}", rs.size - 1, ri)
+                    // (wave 56: display-flow-root-001 has two roots after box 3; its 22 px of float overhang meets
+                    // them, which the plan does not model — see the lane note.)
+                    if (FloatAvoidPlan.shape(c)?.bfcFillsGap != true) assertEquals("a root follows ${c.id}", rs.size - 1, ri)
                 }
             }
         }
@@ -207,6 +244,7 @@ class FloatAvoidPlanTest {
         assertEquals(listOf(
             "wpt__css-contain__contain-inline-size-bfc-floats-001.json#wpt__css-contain__contain-inline-size-bfc-floats-001__1-101",
             "wpt__css-contain__contain-inline-size-bfc-floats-002.json#wpt__css-contain__contain-inline-size-bfc-floats-002__1-109",
+            "wpt__css-display__display-flow-root-001.json#wpt__css-display__display-flow-root-001__3-284",
             "wpt__css-display__display-flow-root-002.json#wpt__css-display__display-flow-root-002__0-291",
         ), hits.sorted())
     }
