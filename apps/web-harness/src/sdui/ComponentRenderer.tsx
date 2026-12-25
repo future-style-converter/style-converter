@@ -50,6 +50,7 @@ import type { RenderContext, RendererOptions } from '@style-converter/web/render
 // below must stay byte-parallel with the extractor's WIDGET_ATTR_TAGS
 // and the core's attrs-application policy (WidgetAttrs.ts).
 import { WIDGET_TAGS } from '@style-converter/web/renderer/WidgetAttrs';
+import { isLineBreak, ownTextStaysBare } from './bareOwnText';
 // Wave-19 lane FLOAT — the float-run segmentation twin (pins P1/P2/P6)
 // behind the planChildRuns hook below (WPT capture only).
 import {
@@ -928,7 +929,8 @@ const HARNESS_OPTIONS: RendererOptions = {
       ? 'img'
       : (WPT_MODE && tag && REPLACED_IMG_SOURCE_TAGS.has(tag) && wptImageSrc(ctx.component) !== undefined)
         ? 'img'
-        : (WPT_MODE && tag && WIDGET_TAGS.has(tag))
+        // Wave 57 lane L1 U4: `br` with the browser's own display is a real <br> (bareOwnText.ts, isLineBreak).
+        : (WPT_MODE && tag && (WIDGET_TAGS.has(tag) || isLineBreak(tag, declaredDisplayKeyword(ctx.component.properties))))
           ? tag
           : (tag && TAG_ALLOWLIST.has(tag) ? tag : 'div'),
   // wave-20 W1: the last word on element props — WPT-mode widgets get
@@ -1043,6 +1045,9 @@ const HARNESS_OPTIONS: RendererOptions = {
     if (WPT_MODE && wTag && (WIDGET_TAGS.has(wTag) || wTag === 'li' || INLINE_ALLOWLISTED_TAGS.has(wTag))) {
       return hasText ? text : null;
     }
+    // Wave 57 lane L1 U4: the same bare node when the component's own styles or generated
+    // text put the text on a line with something else (bareOwnText.ts has the cases).
+    if (WPT_MODE && ownTextStaysBare(component, styles.display)) return hasText ? text : null;
     // Forward the component's IR-resolved line-height (if any) so the
     // composed-mode line-height pin can DEFER to it — a test that declares
     // its own line-height keeps it; only bare text (no declaration) gets the
