@@ -76,6 +76,51 @@ class ShiftedSpanLineGrowthTest {
         }
     }
 
+    /** Rows [inkTop]..[inkBottom] belong to [line]'s band, and to no other. */
+    private fun assertWhole(l: ShiftedSpanLineGrowth.Layout, line: Int, inkTop: Float, inkBottom: Float) {
+        l.plan.bands.forEachIndexed { i, b ->
+            if (i == line) {
+                assertTrue("line $i cuts the word: $b", b.clipTopPx <= inkTop && b.clipBottomPx >= inkBottom)
+            } else {
+                assertTrue("line $i draws a piece of the word: $b", b.clipBottomPx <= inkTop || b.clipTopPx >= inkBottom)
+            }
+        }
+    }
+
+    @Test
+    fun `inset-005 - the lowered word is drawn by its own line only`() {
+        // Compose puts line 0's baseline on row 32 (the shifted words enlarge
+        // the first line's metrics); "row" hangs 7 rows lower, 14.7 px high.
+        val l = layout("the ultra-quick brown\nfox", 32f)!!
+        assertWhole(l, 0, 32 + 7 - 0.5527f * 26.67f, 32 + 7 + 0.0117f * 26.67f)
+        // "fox" of the next line: ink from "f" (0.7617 em) to its baseline.
+        assertWhole(l, 1, 72 - 0.7617f * 32, 72.4f)
+        // The bands meet: no row is lost and none is drawn twice.
+        assertEquals(l.plan.bands[0].clipBottomPx, l.plan.bands[1].clipTopPx, 0f)
+    }
+
+    @Test
+    fun `subelements-003 - the raised word is drawn by its own line only`() {
+        // The converter's document: a <p> at 32 px with <sup>underlined</sup>.
+        val host = com.styleconverter.runtime.core.renderer.SlotComposer.compose(
+            com.styleconverter.runtime.core.ir.IRDocumentDecoder.decode(
+                com.styleconverter.runtime.typography.DecorationPropagationTest.SUBELEMENTS_003))
+            .single().children!!.single()
+        val plan = InlineRunPlan.resolve(host.runs, host.children.orEmpty())!!
+        val run = InlineRunFold.fold(plan.entries, host.children.orEmpty(), host.properties, null)
+            as InlineRunFold.Outcome.Folded
+        val final = "All this text should\nbe underlined."
+        val l = ShiftedSpanLineGrowth.layout(
+            ShiftedSpanLineGrowth.ranges(run.text, final, run.spans), 32f, 40f, true,
+            intArrayOf(0, 21), intArrayOf(20, final.length), floatArrayOf(0f, 40f), floatArrayOf(40f, 80f),
+            floatArrayOf(31f, 71f), 80)!!
+        // "underlined" stands 12 rows up; "d" and "l" are 0.7275 em high.
+        assertWhole(l, 1, 71 - 12 - 0.7275f * 26.67f, 59.4f)
+        // The first line keeps its letters and its line, two rows below them.
+        assertWhole(l, 0, 31 - 0.7275f * 32, 31 + 2 + 3f)
+        assertEquals(l.plan.bands[0].clipBottomPx, l.plan.bands[1].clipTopPx, 0f)
+    }
+
     @Test
     fun `a length line-height is inherited as is`() {
         // The sup keeps L = 40: floor(26 + 4) = 30, raised 11.67, over 31.
