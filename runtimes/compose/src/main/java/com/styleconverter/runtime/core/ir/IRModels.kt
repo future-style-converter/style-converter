@@ -161,7 +161,14 @@ data class IRAttrs(
     // the wave-43 css-lists-3 §4.4.2 countdown whose wiring this closes.
     // Appended LAST for the same positional-construction reason as `start`
     // and `src`. Twin of Swift IRAttrs.reversed.
-    val reversed: Boolean? = null
+    val reversed: Boolean? = null,
+    // wave-57 lane L2 (U5): the hint an empty text field shows (HTML
+    // §4.10.5.3.10) and its `::placeholder` colours, CSS colour tokens that
+    // are present only when the page changed them. Read by UAPlaceholder.
+    // Appended LAST like the rest. Twins of the Swift fields.
+    val placeholder: String? = null,
+    val placeholderColor: String? = null,
+    val placeholderBackground: String? = null
 )
 
 /**

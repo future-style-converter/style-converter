@@ -147,6 +147,8 @@ import { EXTRACTION_WALL_TAGS } from './inject-wpt-block.mjs';
 // steady block caret's bake.
 import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
 import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
+// wave-57 L2 U5: an unstyled text input keeps its native look and its placeholder.
+import { applyPlaceholderInk, bareFieldSuppression, readBareField } from './text-field-bake.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -675,6 +677,11 @@ function inPageWalker(params) {
         // null on every non-anchor-aligned element (the whole pre-wave-29
         // corpus), so the settle-stability JSON comparison is unaffected.
         anchorInsetDelta,
+        // wave-57 L2 U5: a text input also reports its ::placeholder colours.
+        ...(tag === 'input' && el.type === 'text' ? { field: {
+          color: getComputedStyle(el, '::placeholder').color,
+          background: getComputedStyle(el, '::placeholder').backgroundColor,
+        } } : {}),
       });
       // Filter 3: bounded recursion, same cap as the static walk.
       if (depth + 1 < maxDepth) walk(el, path, depth + 1);
@@ -1024,7 +1031,7 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
   //    both structure AND state are now from the same settled live page.
   adoptReExtractedFixture(fixture, reResult.fixture);
   const overlaid = mergePostLoadIntoFixture(fixture, stem, snap3.records,
-    { bodyStyles: snap3.bodyStyles });
+    { bodyStyles: snap3.bodyStyles, bareField: await readBareField(page, snap3.records) });
   // Text beside the body has no element record, so it joins last, on the tree that is now final.
   insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
   // `html`: the source later passes must read when the caller rewrote the page (first-fragment-bake.mjs).
@@ -1415,6 +1422,9 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
   // BEFORE the shorthand strip below, because it has to read the STATIC
   // author bag while it is still intact.
   const barSuppress = barControlAuthorBoxSuppression(cmp, styles, props);
+  // wave-57 L2 U5 — the same rule for a text input, whose defaults are read
+  // from a pristine input in the page (also before the strip).
+  const fieldSuppress = bareFieldSuppression(opts.field, styles, props, opts.bareField);
   // Wave 22 — `onlyMissing` is the collapsed-wrapper fold mode (see
   // mergePostLoadIntoFixture): an absorbed element's record must never
   // overwrite state the absorbing component already carries, and it must
@@ -1432,7 +1442,7 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
     // wave-35 lane B9 — skip the manufactured author box (see
     // barControlAuthorBoxSuppression). Nothing to delete: the suppression
     // only fires when the static bag carries no key in these families.
-    if (barSuppress.has(name)) continue;
+    if (barSuppress.has(name) || fieldSuppress.has(name)) continue;
     const v = styles[name];
     const rule = WRITE_RULES[name];
     // Missing value (defensive — walker always supplies all names): skip.
@@ -1462,8 +1472,9 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
   // leading inset + the concrete size, drop the redundant trailing inset.
   // When the leading inset was NOT written (auto → deleted above), the
   // trailing one is the real anchor and stays.
-  if (props.left !== undefined && props.width !== undefined) delete props.right;
-  if (props.top !== undefined && props.height !== undefined) delete props.bottom;
+  // (wave-57 L2 U5: a bare text field's size is concrete too, only not written.)
+  if (props.left !== undefined && (props.width !== undefined || fieldSuppress.has('width'))) delete props.right;
+  if (props.top !== undefined && (props.height !== undefined || fieldSuppress.has('height'))) delete props.bottom;
 }
 
 /**
@@ -1516,7 +1527,8 @@ export function mergePostLoadIntoFixture(fixture, stem, records, opts = {}) {
     // wave-52 lane L11: the parent snapshot + DOM tag feed the colour
     // introduce route (introducesOverParent); nothing else reads them.
     overlayComputedOnComponent(cmp, rec.styles,
-      { parentStyles: parentStylesOf(rec), tag: rec.tag });
+      { parentStyles: parentStylesOf(rec), tag: rec.tag, field: rec.field, bareField: opts.bareField });
+    applyPlaceholderInk(cmp, rec.field, opts.bareField);
     overlaid++;
   }
   // The delivery stamp (gate contract; see inject-wpt-block.applyNaScoreGate).
@@ -1828,7 +1840,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
     // subdir-encoded fixtureStem() the fixture's ids were built from.
     const stem = fixtureStem(testRel);
     const overlaid = mergePostLoadIntoFixture(fixture, stem, snap2.records,
-      { bodyStyles: snap2.bodyStyles });
+      { bodyStyles: snap2.bodyStyles, bareField: await readBareField(page, snap2.records) });
     // Same as the structure path: text beside the body joins the finished tree.
     insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
     // wave-56: a steady block caret is painted by no runtime — bake it as the

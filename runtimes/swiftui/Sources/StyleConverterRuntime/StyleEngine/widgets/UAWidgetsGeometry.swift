@@ -71,6 +71,8 @@ enum UAWidgetsGeometry {
     static let RADIUS: CGFloat = 2       // button/checkbox corner radius
     static let FIELD_W: CGFloat = 153    // text/search field width (x87..239)
     static let FIELD_PAD_X: CGFloat = 4  // field text inset (glyphs from x91)
+    static let FIELD_LINE_Y: CGFloat = 3   // top of the field's text line (border 2 + padding 1)
+    static let FIELD_LINE_H: CGFloat = 15  // its height: Chromium's 13.33px control line
     // A-RC4: textarea border box, ref-probed borders at cols x16/x198
     // and rows y38/y73 → 183 × 36 (wave 20 read 184 off the inclusive
     // column count). Mirrors UAWidgetIntrinsics.textarea — same box.
@@ -167,6 +169,10 @@ enum UAWidgetsGeometry {
         var label: String = ""
         var options: [String] = []
         var accent: UInt32 = UAWidgetsGeometry.ACCENT
+        /// Wave 57 (L2 U5): a text field's ink and the fill behind its text
+        /// line (UAPlaceholder decides both).
+        var labelInk: UInt32 = UAWidgetsGeometry.BLACK
+        var labelBand: UInt32? = nil
     }
 
     /// Intrinsic border-box size — the component box the mount hook
@@ -242,12 +248,19 @@ enum UAWidgetsGeometry {
             ]
         case .textfield:
             // White field + border + left-aligned value text.
-            return [
-                .fillRect(x: 0, y: 0, w: FIELD_W, h: CONTROL_H, color: WHITE),
-                .strokeRect(x: 0.5, y: 0.5, w: FIELD_W - 1, h: CONTROL_H - 1, color: BORDER),
-                .label(text: spec.label, x: FIELD_PAD_X, baseline: LABEL_BASELINE_Y,
-                       size: FONT, mono: false, color: BLACK),
-            ]
+            var ops: [UAWidgetOp] = []
+            ops.append(.fillRect(x: 0, y: 0, w: FIELD_W, h: CONTROL_H, color: WHITE))
+            ops.append(.strokeRect(x: 0.5, y: 0.5, w: FIELD_W - 1, h: CONTROL_H - 1, color: BORDER))
+            // Wave 57 (L2 U5): a `::placeholder` background fills the field's
+            // content box — ref revert-layer-015: x 20..165, y 20..35 in a
+            // field at (16, 17).
+            if let band = spec.labelBand {
+                let lineW: CGFloat = FIELD_W - 2 * FIELD_PAD_X
+                ops.append(.fillRect(x: FIELD_PAD_X, y: FIELD_LINE_Y, w: lineW, h: FIELD_LINE_H, color: band))
+            }
+            ops.append(.label(text: spec.label, x: FIELD_PAD_X, baseline: LABEL_BASELINE_Y,
+                              size: FONT, mono: false, color: spec.labelInk))
+            return ops
         case .textarea:
             // White area + border + content text + the two grip
             // diagonals hugging the bottom-right corner.

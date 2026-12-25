@@ -320,11 +320,14 @@ enum IRWireV2Reader {
                     // td/th span lane (HTML §4.9.11), legal so this reader
                     // does not reject a table the web runtime can place, and
                     // not consumed here: the table tracks do not span yet.
-                    // Fifteen legal attributes now.
+                    // Wave-57 (lane L2 U5) added `placeholder` and its two
+                    // colours, read by UAPlaceholder. Eighteen legal
+                    // attributes now.
                     let attrKeys: Set<String> = ["type", "value", "checked", "multiple",
                                                  "size", "alt", "min", "max", "selected",
                                                  "disabled", "start", "src", "reversed",
-                                                 "colspan", "rowspan"]
+                                                 "colspan", "rowspan", "placeholder",
+                                                 "placeholderColor", "placeholderBackground"]
                     for k in o.keys where !attrKeys.contains(k) {
                         throw violation("unknown meta.attrs key '\(k)' (wave-20 wire contract)", path: decoder.codingPath)
                     }

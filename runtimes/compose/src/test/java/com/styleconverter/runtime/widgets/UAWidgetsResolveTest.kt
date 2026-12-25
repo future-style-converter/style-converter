@@ -280,11 +280,12 @@ class UAWidgetsResolveTest {
     @Test
     fun metaAttrs_unknownKeyIsLoud() {
         // Strict envelope posture (spec 05 rule 2): a key outside the
-        // pinned ten is a writer bug and must error, not silently drop.
+        // pinned set is a writer bug and must error, not silently drop.
+        // (Wave 57: the example was `placeholder`, which is legal now.)
         try {
             IRDocumentDecoder.decode("""{"irVersion":2,"minReaderVersion":2,"components":[
                 {"id":"a","name":"a","properties":[],
-                 "meta":{"sourceTag":"input","attrs":{"placeholder":"x"}}}]}""")
+                 "meta":{"sourceTag":"input","attrs":{"pattern":"x"}}}]}""")
             throw AssertionError("unknown attrs key must throw")
         } catch (e: IllegalArgumentException) {
             assertTrue(e.message!!.contains("meta.attrs"))

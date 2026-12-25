@@ -245,6 +245,13 @@ public struct IRAttrs: Equatable {
     /// the wave-43 css-lists-3 §4.4.2 countdown whose wiring this closes.
     /// Twin of Kotlin IRAttrs.reversed.
     public let reversed: Bool?
+    /// Wave-57 lane L2 (U5): the hint an empty text field shows (HTML
+    /// §4.10.5.3.10) and its `::placeholder` colours, CSS colour tokens that
+    /// are present only when the page changed them. Read by UAPlaceholder.
+    /// Twins of the Kotlin fields.
+    public let placeholder: String?
+    public let placeholderColor: String?
+    public let placeholderBackground: String?
 
     // internal: constructed by the decode paths and by tests. Defaults
     // keep pre-attrs construction sites and tests terse.
@@ -252,7 +259,8 @@ public struct IRAttrs: Equatable {
          checked: Bool? = nil, multiple: Bool? = nil, selected: Bool? = nil,
          disabled: Bool? = nil, size: String? = nil, alt: String? = nil,
          min: Double? = nil, max: Double? = nil, start: String? = nil,
-         src: String? = nil, reversed: Bool? = nil) {
+         src: String? = nil, reversed: Bool? = nil, placeholder: String? = nil,
+         placeholderColor: String? = nil, placeholderBackground: String? = nil) {
         self.type = type
         self.value = value
         self.valueNumber = valueNumber
@@ -267,6 +275,9 @@ public struct IRAttrs: Equatable {
         self.start = start
         self.src = src
         self.reversed = reversed
+        self.placeholder = placeholder
+        self.placeholderColor = placeholderColor
+        self.placeholderBackground = placeholderBackground
     }
 
     /// Build from the wire's raw IRValue object — shared by the strict v2
@@ -304,7 +315,11 @@ public struct IRAttrs: Equatable {
             // coerces strings, matching the Kotlin decoder's non-string
             // gate, so an off-contract stringly writer fills neither
             // platform's boolean channel.
-            reversed: o["reversed"]?.boolValue
+            reversed: o["reversed"]?.boolValue,
+            // wave-57 lane L2 (U5): verbatim strings; colours stay CSS tokens.
+            placeholder: o["placeholder"]?.stringValue,
+            placeholderColor: o["placeholderColor"]?.stringValue,
+            placeholderBackground: o["placeholderBackground"]?.stringValue
         )
     }
 }

@@ -181,13 +181,15 @@ object UAWidgetsResolve {
         val options = component.children.orEmpty()
             .filter { it._tag?.lowercase() == "option" }
             .map { it._text.orEmpty() }
+        // Wave 57 (L2 U5): what a text field shows — value or placeholder.
+        val field = UAPlaceholder.shown(a.takeIf { kind == UAWidgetsGeometry.Kind.TEXTFIELD })
         // Visible label per widget family (doc on Spec.label).
         val label = when (kind) {
             // <button> label is its element text; input buttons use the
             // value attr (Chromium defaults "Submit"/"Reset" only matter
             // off-corpus — the tests always set value).
             UAWidgetsGeometry.Kind.BUTTON -> component._text ?: a?.value.orEmpty()
-            UAWidgetsGeometry.Kind.TEXTFIELD -> a?.value.orEmpty()
+            UAWidgetsGeometry.Kind.TEXTFIELD -> field.text
             UAWidgetsGeometry.Kind.TEXTAREA -> component._text.orEmpty()
             // Menulist shows the SELECTED option (first as UA default).
             UAWidgetsGeometry.Kind.MENULIST -> {
@@ -205,7 +207,9 @@ object UAWidgetsResolve {
             fraction = fraction,
             label = label,
             options = options,
-            accent = accentFor(component.properties)
+            accent = accentFor(component.properties),
+            labelInk = field.ink,
+            labelBand = field.band,
         )
     }
 

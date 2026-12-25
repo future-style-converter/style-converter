@@ -1,0 +1,31 @@
+{
+    "irVersion": 2,
+    "minReaderVersion": 2,
+    "components": [
+        {
+            "id": "hintfield-001",
+            "name": "HintField",
+            "properties": [],
+            "meta": {
+                "sourceTag": "input",
+                "attrs": {
+                    "placeholder": "this text should be red",
+                    "placeholderColor": "rgb(255, 0, 0)"
+                }
+            }
+        },
+        {
+            "id": "bandfield-002",
+            "name": "BandField",
+            "properties": [],
+            "meta": {
+                "sourceTag": "input",
+                "attrs": {
+                    "type": "text",
+                    "placeholder": "placeholder",
+                    "placeholderBackground": "rgb(0, 128, 0)"
+                }
+            }
+        }
+    ]
+}

@@ -182,12 +182,14 @@ enum UAWidgetsResolve {
         let optionKids = (component.children ?? [])
             .filter { $0.meta?.sourceTag?.lowercased() == "option" }
         let options = optionKids.map { $0.text ?? "" }
+        // Wave 57 (L2 U5): what a text field shows — value or placeholder.
+        let field = UAPlaceholder.shown(kind == .textfield ? attrs : nil)
         // Visible label per widget family (twin table — see Kotlin doc).
         let label: String
         switch kind {
         // <button> label is its element text; input buttons the value attr.
         case .button: label = component.text ?? attrs?.value ?? ""
-        case .textfield: label = attrs?.value ?? ""
+        case .textfield: label = field.text
         case .textarea: label = component.text ?? ""
         // Menulist shows the SELECTED option (first as UA default).
         case .menulist:
@@ -203,7 +205,9 @@ enum UAWidgetsResolve {
             fraction: fraction,
             label: label,
             options: options,
-            accent: accentFor(properties)
+            accent: accentFor(properties),
+            labelInk: field.ink,
+            labelBand: field.band
         )
     }
 

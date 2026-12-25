@@ -67,6 +67,8 @@ object UAWidgetsGeometry {
     const val RADIUS = 2f       // button/checkbox corner radius (subtle in ref)
     const val FIELD_W = 153f    // text/search field width (ref x87..239)
     const val FIELD_PAD_X = 4f  // field text inset (ref glyphs from x91)
+    const val FIELD_LINE_Y = 3f     // top of the field's text line (border 2 + padding 1)
+    const val FIELD_LINE_H = 15f    // its height: Chromium's 13.33px control line
     // A-RC4: textarea border box, ref-probed borders at cols x16/x198
     // and rows y38/y73 → 183 × 36 (wave 20 read 184 off the inclusive
     // column count). Mirrors UAWidgetIntrinsics.TEXTAREA — same box.
@@ -157,7 +159,9 @@ object UAWidgetsGeometry {
      *  progress → track only); [label] is the visible string (button
      *  label / field value / textarea text / menulist selection / image
      *  alt); [options] are the listbox rows; [accent] the used
-     *  accent-color (css-ui-4 §7.1 widget-accent). */
+     *  accent-color (css-ui-4 §7.1 widget-accent). Wave 57 (L2 U5):
+     *  [labelInk] and [labelBand] are the text field's ink and the fill
+     *  behind its text line (UAPlaceholder decides both). */
     data class Spec(
         val kind: Kind,
         val checked: Boolean = false,
@@ -165,6 +169,8 @@ object UAWidgetsGeometry {
         val label: String = "",
         val options: List<String> = emptyList(),
         val accent: Long = ACCENT,
+        val labelInk: Long = BLACK,
+        val labelBand: Long? = null,
     )
 
     /** Intrinsic border-box size — the component box the mount hook sizes
@@ -235,11 +241,17 @@ object UAWidgetsGeometry {
                 UAWidgetOp.StrokeRRect(0.5f, 0.5f, w - 1, CONTROL_H - 1, RADIUS, BORDER),
                 UAWidgetOp.Label(spec.label, BUTTON_PAD_X, LABEL_BASELINE_Y, FONT, false, BLACK),
             )
-            Kind.TEXTFIELD -> listOf(
+            Kind.TEXTFIELD -> listOfNotNull(
                 // White field + border + left-aligned value text.
                 UAWidgetOp.FillRect(0f, 0f, FIELD_W, CONTROL_H, WHITE),
                 UAWidgetOp.StrokeRect(0.5f, 0.5f, FIELD_W - 1, CONTROL_H - 1, BORDER),
-                UAWidgetOp.Label(spec.label, FIELD_PAD_X, LABEL_BASELINE_Y, FONT, false, BLACK),
+                // Wave 57 (L2 U5): a `::placeholder` background fills the
+                // field's content box — ref revert-layer-015: x 20..165,
+                // y 20..35 in a field at (16, 17).
+                spec.labelBand?.let {
+                    UAWidgetOp.FillRect(FIELD_PAD_X, FIELD_LINE_Y, FIELD_W - 2 * FIELD_PAD_X, FIELD_LINE_H, it)
+                },
+                UAWidgetOp.Label(spec.label, FIELD_PAD_X, LABEL_BASELINE_Y, FONT, false, spec.labelInk),
             )
             Kind.TEXTAREA -> listOf(
                 // White area + border + top-left text + resize grip (two

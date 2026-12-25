@@ -161,6 +161,18 @@ one droppable string instead of three new channels.
   which draws a real cell — lets the browser lay the span out. The native
   runtimes do not implement spans and ignore the keys.
 
+- **`meta.attrs` gained `placeholder`, `placeholderColor` and
+  `placeholderBackground` in wave 57.** `placeholder` joins the widget lane
+  as a verbatim string: the hint a text field shows while its `value` is
+  empty (HTML §4.10.5.3.10). The two colours are the computed `color` and
+  `background-color` of the field's `::placeholder` pseudo-element
+  (css-pseudo-4 §4.2). They live here because the pseudo-element is inside
+  the browser's own control, so no component on the wire stands for it. They
+  are CSS colour tokens, like `decorations[].color`, and are present only
+  beside `placeholder` and only when the page changed them; absent means the
+  reader's own placeholder colour (Chromium: `#757575`, no background). A
+  reader that shows a non-empty `value` ignores all three.
+
 ## `meta.attrs.src` — the replaced-element source (wave-36)
 
 A third *disjoint* attr lane: `img`, `embed`, `object`, `video`. These

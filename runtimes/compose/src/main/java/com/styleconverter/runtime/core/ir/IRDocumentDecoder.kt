@@ -151,7 +151,9 @@ object IRDocumentDecoder {
     private val ATTR_KEYS = setOf(
         "type", "value", "checked", "multiple", "size",
         "alt", "min", "max", "selected", "disabled", "start", "src", "reversed",
-        "colspan", "rowspan"
+        "colspan", "rowspan",
+        // Wave-57 (lane L2 U5): the text field's hint and its two colours.
+        "placeholder", "placeholderColor", "placeholderBackground"
     )
     private val PROPERTY_KEYS = setOf("type", "data")
     private val SELECTOR_KEYS = setOf("condition", "properties")
@@ -457,7 +459,11 @@ object IRDocumentDecoder {
             // checked/multiple — the non-string gate keeps a stringly
             // off-contract writer on the (ignored) string side, matching
             // the iOS reader's boolValue coercion exactly.
-            reversed = bool("reversed")
+            reversed = bool("reversed"),
+            // wave-57 lane L2 (U5): verbatim strings; colours stay CSS tokens.
+            placeholder = p("placeholder")?.contentOrNull,
+            placeholderColor = p("placeholderColor")?.contentOrNull,
+            placeholderBackground = p("placeholderBackground")?.contentOrNull
         )
     }
 

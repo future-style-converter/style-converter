@@ -5014,12 +5014,14 @@ export const WIDGET_ATTR_TAGS = new Set([
 
 // The attribute allow-list: the identity-bearing attributes that change
 // WHICH chrome the browser paints (input `type`), its state (`checked`,
-// `selected`, `disabled`), its content (`value`, `alt`), or its geometry
+// `selected`, `disabled`), its content (`value`, `alt`, `placeholder`), or its geometry
 // (`size`, `multiple`, `min`/`max`). Everything else (id/class/style) is
 // selector fuel already consumed by propsForElement — never forwarded.
 export const WIDGET_ATTR_KEYS = [
   'type', 'value', 'checked', 'multiple', 'size', 'alt',
   'min', 'max', 'selected', 'disabled',
+  // wave-57 L2 U5: the hint an empty text field shows (HTML §4.10.5.3.10).
+  'placeholder',
 ];
 
 // HTML boolean attributes (HTML §2.3.2): PRESENCE means true — '', the
