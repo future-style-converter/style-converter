@@ -1412,9 +1412,16 @@ object ComponentRenderer {
         // per process), lazy (the font loads on the first face-less ch).
         com.styleconverter.runtime.spacing.ChUnitMetrics.bindInterFace(
             androidx.compose.ui.platform.LocalContext.current)
+        // Wave 56 (L10 U4) — the 3D rendering context above, read only by
+        // elements that take part in one (see BackfaceAncestry.concerns).
+        val backfaceAncestry =
+            if (com.styleconverter.runtime.transforms.BackfaceAncestry.concerns(effectiveProperties))
+                com.styleconverter.runtime.transforms.BackfaceAncestry.Local.current
+            else com.styleconverter.runtime.transforms.BackfaceAncestry.NONE
         val baseModifier = try {
             StyleApplier.applyProperties(
                 effectiveProperties, collapsedMargin, wptCaptureModeForSizing, lineClampCapPx,
+                backfaceAncestry,
             )
         } catch (e: Exception) {
             android.util.Log.w("StyleApplier", "applyProperties threw for ${component.id}: ${e.message}", e)
@@ -2097,6 +2104,11 @@ object ComponentRenderer {
                 com.styleconverter.runtime.transforms.TransformInheritance
                     .LocalInheritedTransform provides
                     com.styleconverter.runtime.transforms.TransformInheritance.published(effectiveProperties),
+                // Wave 56 (L10 U4) — what this element's children's
+                // back faces are judged against; NONE below a flat element.
+                com.styleconverter.runtime.transforms.BackfaceAncestry.Local provides
+                    com.styleconverter.runtime.transforms.BackfaceAncestry
+                        .published(effectiveProperties, backfaceAncestry),
                 // §8.3.1 collapse channels are strictly one-level: THIS
                 // component consumed its own override above, and any plan it
                 // publishes for its children is provided deeper (inside its
