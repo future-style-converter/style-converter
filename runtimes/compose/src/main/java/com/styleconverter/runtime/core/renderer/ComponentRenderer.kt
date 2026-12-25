@@ -1180,20 +1180,39 @@ object ComponentRenderer {
         // bold }` and `sub, sup { font-size: smaller }` (HTML §15.3) beat the
         // inherited body face and lose to the author's own. It runs BEFORE
         // DynamicValueResolver (below) so `em` / `ch` on the heading resolve
-        // against the UA face. The heading half stands down for an element
-        // that hosts child boxes (headingStandsDown - iOS's wave-40 gate,
-        // verbatim). Same list instance for every untagged component (the
-        // 327-pair corpus carries no `_tag`), so no committed capture moves.
+        // against the UA face. Wave 55 (lane L4, U2-android): the heading
+        // half stands down only for a host whose runs do not FOLD (it would
+        // still paint stacked) - UAHeadingFoldGate on this PRE-UA list; a
+        // folded host takes the face like a leaf. Same list instance for every
+        // untagged component (the 327-pair corpus carries no `_tag`), so no
+        // committed capture moves.
         // UAElementFontRuleSeamWiringTest pins this call's exact arguments.
         val rawProperties = com.styleconverter.runtime.typography.UAElementFontRule.apply(
             component._tag,
             allReset.own,
             listUaProperties,
-            standsDown = com.styleconverter.runtime.typography.UAElementFontRule.headingStandsDown(component),
+            standsDown = com.styleconverter.runtime.typography.UAHeadingFoldGate
+                .standsDown(component, listUaProperties),
+        )
+        // Wave 55 (lane L4, U1-android) - the THIRD tag-keyed UA step: an
+        // OUT-OF-FLOW h1…h6 takes its UA `margin-block` (HTML §15.3, .67em
+        // for h1) over its UA-cascade face (the PRE-font-step list's em
+        // base, so the face gate cannot move it). Neither the §8.3.1 child
+        // plan (it bails on an out-of-flow child) nor the harness root stack
+        // reaches a NESTED abspos box, and CSS 2.1 §10.6.4 puts its static
+        // position at the margin edge - so the two longhands it appends paint
+        // like any declared margin. Author edges win (css-cascade-4 §6.1);
+        // identity outside WPT capture, so no committed capture moves.
+        val uaMarginProperties = com.styleconverter.runtime.spacing.UaPositionedHeadingMargin.apply(
+            component._tag,
+            allReset.own,
+            listUaProperties,
+            rawProperties,
+            enabled = LocalWptCaptureMode.current,
         )
         // The `all` reset already ran above (AllReset, before the merge); the
         // post-merge drop-everything it replaced is gone.
-        val unresolvedProperties = rawProperties
+        val unresolvedProperties = uaMarginProperties
 
         // ── Wave-6 dynamic-value resolution ────────────────────────────
         // Merge this component's custom-property definitions (the decoded
@@ -7474,6 +7493,10 @@ object ComponentRenderer {
                 }
             }
         } else atomAnnotatedText
+        // Wave 56 (lane L18): the fold's raised / lowered members make their
+        // line box taller (CSS 2.1 §10.8.1; see ShiftedSpanLabel).
+        val shiftedSpans = com.styleconverter.runtime.typography.inline.ShiftedSpanLabel
+            .members(textStyle, rawText, spanOverlaidText.text, inlineSpans)
 
         // CSS overflow is VISIBLE by default: text that exceeds its box
         // paints past the border box (CSS 2.1 §11.1.1 — overflow applies to
@@ -7860,7 +7883,17 @@ object ComponentRenderer {
                         if (linePitchPlan.value != null) linePitchPlan.value = null
                         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
                     } else {
-                        val target = Math.round(lines * refLineBoxPx).coerceAtLeast(0)
+                        // Wave 56 (lane L18): a run with a raised / lowered member
+                        // stacks GROWN line boxes; null = nothing grows, and the
+                        // uniform N × L snap below stays exactly as it was.
+                        val label = com.styleconverter.runtime.typography.inline.ShiftedSpanLabel
+                        val grown = label.grow(
+                            shiftedSpans, settled,
+                            if (effectiveFontSize.isSp) effectiveFontSize.toPx() else 0f,
+                            refLineBoxPx, label.lineHeightScales(textStyle, properties),
+                            naturalHeightPx = placeable.height)
+                        val target = grown?.heightPx
+                            ?: Math.round(lines * refLineBoxPx).coerceAtLeast(0)
                         // Center the (slightly taller) glyph box in the
                         // tightened CSS line box — symmetric ½px trim.
                         val placementY = (target - placeable.height) / 2
@@ -7874,7 +7907,7 @@ object ComponentRenderer {
                         // reports, so the two can never disagree about where
                         // the box top is. Written only on change so a settled
                         // frame does not invalidate the draw again.
-                        val plan = com.styleconverter.runtime.typography.ComposedLinePitch.plan(
+                        val plan = grown?.plan ?: com.styleconverter.runtime.typography.ComposedLinePitch.plan(
                             lineBoxPx = refLineBoxPx,
                             lineTopsPx = FloatArray(lines) { settled.getLineTop(it) },
                             lineBottomsPx = FloatArray(lines) { settled.getLineBottom(it) },
@@ -8059,7 +8092,9 @@ object ComponentRenderer {
                 // composedLineBoxSnap uses — declared `normal` resolves to
                 // TextUnit.Unspecified upstream, has no leading to split, and
                 // must keep the face's own metrics.
-                if (wptComposedActive && refLineBoxPx > 0f && layout.lineCount > 0) {
+                // (wave 56: a grown-line plan already places every baseline.)
+                if (wptComposedActive && refLineBoxPx > 0f && layout.lineCount > 0 &&
+                    linePitchPlan.value?.ownsBaseline != true) {
                     // MEASURED platform side (not modelled): where Compose
                     // actually put the first line's alphabetic baseline
                     // relative to that line's box top. Both accessors are

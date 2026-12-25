@@ -157,6 +157,15 @@ class SeamReachabilityTest {
             // A2 — the generated-BOX path (fold + its pure claim half).
             "content/PseudoBoxFold.kt",
             "content/PseudoGeneratedBox.kt",
+            // Wave 55 (lane L4, U1-android) — the out-of-flow heading's UA
+            // margin; its ONLY caller is seam-1, which carries this line.
+            "spacing/UaPositionedHeadingMargin.kt",
+            // Wave 55 (lane L4, U2-android) — the fold-aware heading face
+            // gate; its ONLY caller is seam-3, which carries this line.
+            "typography/UAHeadingFoldGate.kt",
+            // Wave 56 (lane L18, U1) — sup / sub line growth, called by the label.
+            "typography/inline/ShiftedSpanLabel.kt",
+            "typography/inline/ShiftedSpanLineGrowth.kt",
             // A5 — currentcolor / background-color inheritance / color-mix.
             "color/CurrentColorBackground.kt",
             "color/BackgroundColorInheritance.kt",

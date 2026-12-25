@@ -42,6 +42,8 @@ enum LineHeightExtractor {
             // ComponentRenderer.effectiveLineHeight, which prefers the flag over
             // the number only under WPT capture.
             cfg.isNormalKeyword = LineHeightNormal.isDeclaredNormal(prop.data)
+            // Last-write-wins too: a later length clears an earlier number.
+            cfg.isNumber = LineHeightNormal.isDeclaredNumber(prop.data)
             cfg.px = ValueExtractors.extractPx(prop.data)
             if cfg.px == nil, case .object(let o) = prop.data,
                let mult = o["multiplier"]?.doubleValue {

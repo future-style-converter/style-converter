@@ -343,20 +343,44 @@ public struct ComponentRenderer: View {
         // The UA tag rules and the merge below all read the POST-reset own
         // list (identical to the old list for every All-free element).
         let ownProperties = reset.own
-        return UAElementFontRule.apply(
+        // Hoisted (the wave-54 held seam-2's hoist, verbatim): the UA
+        // margin step below reads the same PRE-UA merged list the font
+        // rule corrects — its em base is the UA-cascade face.
+        let mergedPreUA = ListStyleUaRule.apply(
             sourceTag: component.meta?.sourceTag,
             own: ownProperties,
-            merged: ListStyleUaRule.apply(
-                sourceTag: component.meta?.sourceTag,
-                own: ownProperties,
-                merged: InheritedText.merge(
-                    own: InheritedText.resolvingCurrentColorOnColor(ownProperties),
-                    inherited: reset.inherited)),
-            // The heading half stands down for a heading that hosts child
-            // boxes — this container stacks them, and a 2em face only
-            // magnifies that (UAElementFontRule.headingAppliesTo carries the
-            // measured cells). sup/sub are unaffected by the flag.
-            hasElementChildren: component.children?.isEmpty == false)
+            merged: InheritedText.merge(
+                own: InheritedText.resolvingCurrentColorOnColor(ownProperties),
+                inherited: reset.inherited))
+        let fontProperties = UAElementFontRule.apply(
+            sourceTag: component.meta?.sourceTag,
+            own: ownProperties,
+            merged: mergedPreUA,
+            // Wave 55 (lane L4, U2-ios; the wave-54 held seam): the heading
+            // half stands down only for a heading whose children would still
+            // paint STACKED — a host whose `meta.runs` FOLD into one paragraph
+            // (the wave-44/45 inline flow) takes the 2em face like a leaf
+            // does. The wave-40 all-children stand-down was measured on the
+            // pre-fold stacked render (UAElementFontRule.headingAppliesTo);
+            // UAHeadingFoldGate carries the re-measured cells. sup/sub are
+            // unaffected.
+            hasElementChildren: UAHeadingFoldGate.standsDown(
+                component: component,
+                inFlowChildren: inFlowChildren,
+                mergedPreUA: mergedPreUA))
+        // Wave 55 (lane L4, U1-ios) — the THIRD tag-keyed UA step: an
+        // OUT-OF-FLOW h1…h6 takes its UA `margin-block` (HTML §15.3, .67em
+        // for h1) over its UA-cascade face. MarginCollapsePlanner bails on
+        // an out-of-flow child and ComposedRootStack serves roots only, so a
+        // NESTED abspos heading had none; CSS 2.1 §10.6.4 puts its static
+        // position at the margin edge, so the two longhands it appends paint
+        // like any declared margin on the overlay child. Author edges win
+        // (css-cascade-4 §6.1); identity outside WPT capture.
+        return UAPositionedHeadingMargin.apply(sourceTag: component.meta?.sourceTag,
+                                               own: ownProperties,
+                                               preUA: mergedPreUA,
+                                               merged: fontProperties,
+                                               enabled: wptCaptureMode)
     }
 
     /// Wave 9 (#37) — true when the merged list's `Color` arrived ONLY
@@ -5405,15 +5429,30 @@ private struct PlaceholderLabel: View {
         let uprightPlans = verticalUprightStack != nil && verticalUprightBudgetPx != nil
         let lineCountIsExact = (singleLineText || textConfig.noWrap
             || wptUnbreakableRun || broken.preBroken) && !uprightPlans
+        let renderedLines = LineBoxMetrics.renderedLineCount(
+            displayText, clampLimit: textConfig.lineClampLimit)
+        // Wave 56 (lane L18) — raised / lowered members make their own line
+        // box taller (ShiftedSpanLineGrowth; CSS 2.1 §10.8.1). [] for every
+        // run without a sup / sub member, i.e. the pin below is unchanged.
+        // Bundled Inter only: its metrics are the ones that module knows.
+        let lineGrowth = textConfig.fontFaceName == nil && textConfig.fontDesign == .default
+            ? ShiftedSpanLineGrowth.perLine(
+                displayText: displayText, original: rawText, spans: inlineSpans,
+                fontSizePx: textConfig.fontSize ?? 16,
+                lineHeightPx: effectiveLineHeight,
+                // A number is inherited as a factor; undeclared is the
+                // reference's unitless 1.25, a length is inherited as is.
+                lineHeightScales: textConfig.lineHeight == nil || textConfig.lineHeightIsNumber)
+            : []
         let pinnedBoxHeight = LineBoxMetrics.pinnedBoxHeight(
             lineHeightPx: effectiveLineHeight,
             // `line-clamp` truncates the block to N line boxes (css-overflow-4
             // §5) — the `.lineLimit` below is what TextKit obeys, so the pin
             // must count the same lines it renders, not the pre-broken string.
-            lineCount: LineBoxMetrics.renderedLineCount(
-                displayText, clampLimit: textConfig.lineClampLimit),
+            lineCount: renderedLines,
             lineCountIsExact: lineCountIsExact,
             wptCapture: wptCaptureMode)
+            .map { $0 + ShiftedSpanLineGrowth.total(lineGrowth, lineCount: renderedLines) }
         // Applier campaign (sub-natural line-height placement) — the
         // signed-half-leading compensation for L < natural content
         // height (LineBoxMetrics.subNaturalOffset header for the full
@@ -5548,7 +5587,8 @@ private struct PlaceholderLabel: View {
             // order (over-position lines paint over ink).
             .overlay(alignment: .topLeading) {
                 decorationOverlay(displayText: displayText,
-                                  lineSpacing: leading.spacing)
+                                  lineSpacing: leading.spacing,
+                                  lineGrowth: lineGrowth)
             }
             .multilineTextAlignment(textConfig.textAlign)
             // No hard line cap — let the text wrap to fit the available
@@ -6231,7 +6271,8 @@ private struct PlaceholderLabel: View {
     /// color (css-text-decor-3 §2.2 initial `currentColor`).
     @ViewBuilder
     private func decorationOverlay(displayText: String,
-                                   lineSpacing: CGFloat) -> some View {
+                                   lineSpacing: CGFloat,
+                                   lineGrowth: [ShiftedSpanLineGrowth.Edge]) -> some View {
         // Wave 22 (B-RC4b): the gate is now the RESOLVED request list —
         // identical to the old `overline || ownsUnderline ||
         // ownsStrikethrough` disjunction whenever no merged wire arrived
@@ -6330,7 +6371,10 @@ private struct PlaceholderLabel: View {
             ZStack(alignment: .topLeading) {
                 ForEach(segs, id: \.index) { seg in
                     // This line box's top edge in the text's own space.
+                    // Wave 56 (L18): a sup / sub member pushes its line's
+                    // baseline (and every later line) down with the glyphs.
                     let lineTop = CGFloat(seg.index) * advance
+                        + ShiftedSpanLineGrowth.baselineDrop(lineGrowth, line: seg.index)
                     // css-text-decor-3 §2.1 — each requested line paints
                     // independently at its own offset, and §2.2 — in its
                     // OWN colour (nil → the currentColor substitute

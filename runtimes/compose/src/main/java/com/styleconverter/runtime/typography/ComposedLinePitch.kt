@@ -59,8 +59,11 @@ object ComposedLinePitch {
      *  so marks above the first line / below the last are never lost. */
     data class Band(val clipTopPx: Float, val clipBottomPx: Float, val deltaYPx: Float)
 
-    /** The per-line plan for one run; `bands.size == lineCount`. */
-    data class Plan(val bands: List<Band>)
+    /** The per-line plan for one run; `bands.size == lineCount`.
+     *  [ownsBaseline] (wave 56, ShiftedSpanLineGrowth): the deltas already put
+     *  every baseline where Chromium has it, so the whole-run half-leading
+     *  correction (HalfLeadingBaseline) must stay out of the way. */
+    data class Plan(val bands: List<Band>, val ownsBaseline: Boolean = false)
 
     /**
      * How far beyond the run the first/last band's clip reaches, in px. A

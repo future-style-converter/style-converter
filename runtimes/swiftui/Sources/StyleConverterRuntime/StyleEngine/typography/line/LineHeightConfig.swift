@@ -27,4 +27,7 @@ struct LineHeightConfig: Equatable {
     /// so the committed dark-stage baselines stay byte-identical.
     /// See LineHeightNormal.lineBoxSource for the full table + stated risk.
     var isNormalKeyword: Bool = false
+    /// Wave 56 (lane L18) — the author declared a unitless NUMBER, which an
+    /// inline member inherits as a factor (LineHeightNormal.isDeclaredNumber).
+    var isNumber: Bool = false
 }

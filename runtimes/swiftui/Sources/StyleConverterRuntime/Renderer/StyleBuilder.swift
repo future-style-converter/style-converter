@@ -68,6 +68,9 @@ struct TextConfig {
     // capture, so `normal` falls through to the face's natural metrics there
     // while the committed dark-stage baselines keep the numeric box.
     var lineHeightIsNormal: Bool = false
+    // Wave 56 (lane L18) — the declared line-height is a unitless number: a
+    // sup / sub member scales it by its own size (ShiftedSpanLineGrowth).
+    var lineHeightIsNumber: Bool = false
     var textAlign: TextAlignment = .leading
     var underline: Bool          = false
     var strikethrough: Bool      = false
@@ -463,6 +466,8 @@ enum StyleBuilder {
             // false) must be able to clear a stale true, exactly like the
             // px/multiplier fields above are last-write-wins.
             s.text.lineHeightIsNormal = agg.lineHeightIsNormal
+            // Same assignment rule: a length must clear an earlier number.
+            s.text.lineHeightIsNumber = agg.lineHeightIsNumber
             if let ti = agg.textIndentPx   { s.text.textIndentPx = ti }
             if let a = agg.textAlign       { s.text.textAlign = a }
             s.text.underline = s.text.underline || agg.underline
