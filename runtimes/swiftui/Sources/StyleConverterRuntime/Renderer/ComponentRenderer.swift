@@ -57,6 +57,9 @@ public struct ComponentRenderer: View {
     // horizontal-tb path keeps its pre-Z2 fills (the key's doc in
     // VerticalBlockFlowLayout.swift).
     @Environment(\.verticalFlowScopeZ2) private var verticalFlowScopeZ2
+    // Wave 56 (L16 U3) — set to this component's id when its parent placed it
+    // at a vertical container's block start (VerticalBlockStartChild).
+    @Environment(\.verticalBlockStartOwner) private var verticalBlockStartOwner
 
     // Lane IOS-COLLAPSE — the CSS 2.1 §8.3.1 margin-collapse channel:
     // a BLOCK parent statically folds its children's vertical margins
@@ -1217,7 +1220,9 @@ public struct ComponentRenderer: View {
                s.size.height == nil, !Self.isOutOfFlow(component),
                s.layout.display != .inline,
                !Self.isInlineAtom(component),
-               !ownDeclaresWmZ2,
+               // Wave 56 (L16 U3): the one orthogonal child whose container
+               // this runtime does model fills it like any other.
+               !ownDeclaresWmZ2 || verticalBlockStartOwner == component.id,
                let cbh = containingBlockHeight {
                 s.size.height = .exact(px: SizeApplierMath.declaredFromFrame(
                     cbh, inflate: StyleBuilder.contentBoxInflation(s).v))
@@ -1898,6 +1903,17 @@ public struct ComponentRenderer: View {
                     // re-publish is the identity for the frozen corpus.
                     .environment(\.floatClearancePlan, clearanceScopePlan)
                 }
+            } else if let corner = verticalBlockStartCorner,
+                      let childId = inFlowChildren.first?.id {
+                // Wave 56 (L16 U3): one in-flow child with its own writing
+                // mode stands at the block start, as wide as its content.
+                contentOrPlaceholder(style: style)
+                    .environment(\.verticalFlowScopeZ2, true)
+                    .environment(\.verticalBlockStartOwner, childId)
+                    .modifier(VerticalStaticModifier(origin: { box, size in
+                        CGPoint(x: VerticalFlowStart.origin(box.width, size.width, atEnd: corner.right),
+                                y: VerticalFlowStart.origin(box.height, size.height, atEnd: corner.bottom))
+                    }))
             } else if let verticalBlockRtl = verticalBlockFlowZ2() {
                 // ── Wave 47 (lane Z2): the VERTICAL block-flow seam ─────
                 // css-writing-modes-4 §6: under vertical-rl/-lr the
@@ -2086,11 +2102,22 @@ public struct ComponentRenderer: View {
                                       bottom: CGFloat(adj.appliedBottomPx ?? 0))
     }
 
-    /// Wave 56 (L16 U5a) — where an inset-free absolute child goes when
+    /// Wave 56 (L16 U3) — the corner this vertical container places its one
+    /// orthogonal child from, or nil. Capture-gated like the Z2 seam.
+    private var verticalBlockStartCorner: VerticalFlowStart.Corner? {
+        guard wptCaptureMode else { return nil }
+        return VerticalBlockStartChild.corner(resolvedProperties, inFlow: inFlowChildren,
+                                              hasText: component.text?.isEmpty == false)
+    }
+
+    /// Wave 56 (L16 U3 + U5a) — where an inset-free absolute child goes when
     /// this box's flow is not the plain top-left one; nil keeps the overlay's
-    /// corner.
+    /// corner. The slot beside in-flow content wins over the empty container's
+    /// start corner; the two shapes exclude each other.
     private func verticalStaticOrigin(_ child: IRComponent) -> ((CGSize, CGSize) -> CGPoint)? {
         guard wptCaptureMode else { return nil }
+        if let slot = VerticalBlockStartChild.slot(owner: verticalBlockStartOwner, component: component,
+                                                   merged: resolvedProperties, child: child) { return slot }
         guard VerticalFlowStart.isStatic(child.properties),
               let corner = VerticalFlowStart.containerCorner(
                 resolvedProperties, inFlowChildren: inFlowChildren.count,
@@ -4198,7 +4225,8 @@ public struct ComponentRenderer: View {
                 // still publish nil (see wptChildFillWidth's guards),
                 // and the flag-off product path is nil by construction.
                 .environment(\.wptBlockFlowFillWidth,
-                             Self.wptChildFillWidth(
+                             // Wave 56 (L16 U3): that child hugs its content.
+                             verticalBlockStartCorner != nil ? nil : Self.wptChildFillWidth(
                                 parentDisplay: style.layout.display,
                                 wptCaptureMode: wptCaptureMode,
                                 // Wave 56 (L13 U2) — a member of the body's

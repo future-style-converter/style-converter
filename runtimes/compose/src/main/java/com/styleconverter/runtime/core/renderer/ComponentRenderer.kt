@@ -3636,6 +3636,15 @@ object ComponentRenderer {
                         inFlowChildren = component.children.count { !isOutOfFlowChild(it.properties) },
                         hasText = !component._text.isNullOrEmpty())
                 else null
+                // Wave 56 (L16 U3): one in-flow child with its own writing
+                // mode stands at the container's block start, at the width of
+                // its content.
+                val blockStartCorner = if (LocalWptCaptureMode.current)
+                    com.styleconverter.runtime.layout.position.VerticalBlockStartChild.corner(
+                        component.properties,
+                        inFlow = component.children.filterNot { isOutOfFlowChild(it.properties) },
+                        hasText = !component._text.isNullOrEmpty())
+                else null
                 // Render with Box to support absolute positioning.
                 // Wave 56 (L10 U6): out-of-flow children give a TRANSFORMED
                 // auto-height box no height, so its origin is the top edge.
@@ -3672,6 +3681,18 @@ object ComponentRenderer {
                                     .markerIndex(listOrdinals, index),
                                 parentTag, parentListPairs,
                                 inheritedAwareTextColor, inheritedMarkerTextStyle)
+                        } else if (blockStartCorner != null) {
+                            // U3: this rule's own mount; LocalOwner lets the
+                            // child's absolute boxes leave its flow.
+                            CompositionLocalProvider(
+                                com.styleconverter.runtime.layout.position.VerticalBlockStartChild
+                                    .LocalOwner provides child.id
+                            ) {
+                                RenderComponent(child, com.styleconverter.runtime.layout.position
+                                    .VerticalBlockStartChild.mount(blockStartCorner,
+                                        com.styleconverter.runtime.layout.position.VerticalBlockStartChild
+                                            .fillsHeight(child.properties)))
+                            }
                         } else {
                             RenderComponent(child)
                         }
@@ -3769,8 +3790,13 @@ object ComponentRenderer {
                         // loop (its children take the Box branch above).
                         // `parentRtl` is read HERE, in the parent's content
                         // scope, never in the child's measure scope.
+                        // Wave 56 (L16 U3): VerticalBlockStartChild's own slot
+                        // wins inside the box that rule placed.
                         val outOfFlowSlotMount: Modifier =
-                            com.styleconverter.runtime.layout.position.PositionedParentSlotGate
+                            com.styleconverter.runtime.layout.position.VerticalBlockStartChild.slotFor(
+                                com.styleconverter.runtime.layout.position.VerticalBlockStartChild
+                                    .LocalOwner.current, component, child)
+                            ?: com.styleconverter.runtime.layout.position.PositionedParentSlotGate
                                 .slotModifier(
                                     child.properties,
                                     component.properties,
