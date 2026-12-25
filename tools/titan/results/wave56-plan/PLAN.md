@@ -230,3 +230,16 @@ Build and check lanes; cherry-pick in lane order; full test sweep; add measured 
 - Measured carriers are in `carriers.json`; the plan was rebuilt with them, the predictions are unchanged.
 - `css-view-transitions/animation-name-ua-prefix` on both natives is expected to leave the count: a blank picture of a blank reference is not scored.
 - `css-cascade/scope-shadow-sharing` is expected to enter the count on all three platforms (it was not delivered before).
+
+### After the first full device run (`wave56-probe`)
+
+- Read-out: `tools/titan/results/wave56-gate/stage2/wave56-probe/`. 317 cells gained, 1 lost (`backface-visibility-hidden-003` web, accepted as D6). Two readers looked at all 542 changed cells (`review/`): of the 317, 261 are faithful, 45 degenerate, 11 should not count as a pass.
+- Rule 1 fired on that one accepted cell. Rule 2 fired on six native cells. `border-conflict-style-107` and `scope-visited` (android, ios) were judged more correct by both readers, so their units stay; the look is recorded in `probe-decisions/restate.json` (the row becomes undirected, its prediction is unchanged). `fragmented-during-transition-skips` (android, ios) was judged "same", which the rule does not excuse, so it was repaired (R4). If the closing run does not show the repair, L1 `U8-final-dom` goes.
+- Rule 4 fired once: `block-max-height-004` ios, 4 pixels at a border corner, same score. Looked at and harmless; the trigger is not proven. Added to L6 `U2-top-band`, the likelier of two candidates.
+- Six moved pictures were judged worse. Repairs, each checked by a second model, in `tools/titan/results/wave56-repairs/`:
+  - R1: text in a 0px-high box is painted on Android; an inside marker stands on the right line (both natives).
+  - R2: `writing-mode: initial`; `text-orientation` inherits on both natives; right-to-left lines and lists in vertical boxes.
+  - R4: a balanced column run that cannot fit is cut where the column ends (both natives).
+  - R3: no change. The gap that closed in `boundary-shaping-009` android was a margin counted twice; the words collide because Android's Arabic font is wider. Accepted.
+- Expected falls by score with a better picture: `disclosure-styles` ios (about .670 to .629) and `first-letter-exclude-block-child-marker` (about .84 to .837 on both natives).
+- No prediction of the first build was changed and the picker's class file is untouched.

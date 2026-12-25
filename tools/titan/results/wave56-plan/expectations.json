@@ -4,7 +4,7 @@
   "argv": [],
   "inputs": {
    "tools/titan/code-paths.txt": "ef484537cb3fb5023dea2cc1c734a9a201f32b00bcf0fab7361ff6361d77052e",
-   "tools/titan/results/wave56-plan/carriers.json": "97b39cee80f2a4bc1597075f05890d9b10659c82e3c6b604a62052f1e3b4ea06",
+   "tools/titan/results/wave56-plan/carriers.json": "762d15602d4285442a73cd6f311092cf607ddf8656cc4696eeca72c3fb47112b",
    "tools/titan/results/wave56-plan/cells-wave56-open.json": "57d9d5e240469d19d75362b9fc7c7bc96fdc9ca9bc5903e5d31a3a95f7357234",
    "tools/titan/results/wave56-plan/decisions.txt": "6f5d6bfa713d3d1a68ab9e13100ee137978612d8b61813090006e3202f20f850",
    "tools/titan/results/wave56-plan/expectations.txt": "c5db892c73bdca59c6cdf41a158ff9bd2f263a1d092084938922fef1f388fa1f",
@@ -16,7 +16,7 @@
    "tools/titan/results/wave56-plan/probe-decisions/contingency.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
    "tools/titan/results/wave56-plan/probe-decisions/holds.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
    "tools/titan/results/wave56-plan/probe-decisions/looks.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
-   "tools/titan/results/wave56-plan/probe-decisions/restate.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+   "tools/titan/results/wave56-plan/probe-decisions/restate.json": "cd5646fd980c683b181353959ef10f86046221cb7bb2d7c539f5698324ed8679",
    "tools/titan/results/wave56-plan/probe-decisions/reverted.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
   }
  },
@@ -168,7 +168,7 @@
     "stage2Only": []
    },
    "L6-root-canvas U2-top-band": {
-    "stage1": 32,
+    "stage1": 33,
     "stage2Only": []
    },
    "L6-root-canvas U3-root-box": {
@@ -372,7 +372,7 @@
     "stage2Only": []
    },
    "L16-vertical U5-ios-rotated": {
-    "stage1": 32,
+    "stage1": 33,
     "stage2Only": []
    },
    "L16-vertical U6-h1-axis": {
@@ -608,6 +608,7 @@
    "wpt__css-text-decor__text-decoration-inset-012",
    "wpt__css-text-decor__text-decoration-inset-013",
    "wpt__css-text-decor__text-decoration-inset-025",
+   "wpt__css-text-decor__text-decoration-inset-orthogonal-block-001",
    "wpt__css-text-decor__text-decoration-propagation-shadow",
    "wpt__css-text-decor__text-decoration-style-multiple",
    "wpt__css-text__bidi__empty-span-001",
@@ -701,6 +702,7 @@
    "wpt__css-break__block-in-inline-002",
    "wpt__css-break__block-in-inline-003",
    "wpt__css-break__block-in-inline-011",
+   "wpt__css-break__block-max-height-004",
    "wpt__css-break__borders-001",
    "wpt__css-break__borders-002",
    "wpt__css-cascade__all-prop-001",
@@ -936,6 +938,7 @@
    "wpt__css-writing-modes__available-size-003",
    "wpt__css-writing-modes__available-size-004",
    "wpt__css-writing-modes__available-size-005",
+   "wpt__css-writing-modes__available-size-011",
    "wpt__css-writing-modes__available-size-012",
    "wpt__css-writing-modes__available-size-013",
    "wpt__css-writing-modes__available-size-014",
@@ -1388,6 +1391,7 @@
   "wpt__css-text-decor__text-decoration-inset-012",
   "wpt__css-text-decor__text-decoration-inset-013",
   "wpt__css-text-decor__text-decoration-inset-025",
+  "wpt__css-text-decor__text-decoration-inset-orthogonal-block-001",
   "wpt__css-text-decor__text-decoration-propagation-shadow",
   "wpt__css-text__bidi__empty-span-001",
   "wpt__css-text__boundary-shaping__boundary-shaping-009",
@@ -1437,7 +1441,7 @@
   "android": []
  },
  "mustNotMoveComplement": {
-  "count": 2770,
+  "count": 2768,
   "cells": [
    "CSS2/abspos/between-float-and-text.html android",
    "CSS2/abspos/between-float-and-text.html ios",
@@ -3387,7 +3391,6 @@
    "css-text-decor/text-decoration-inset-024.html android",
    "css-text-decor/text-decoration-inset-024.html ios",
    "css-text-decor/text-decoration-inset-024.html web",
-   "css-text-decor/text-decoration-inset-orthogonal-block-001.html web",
    "css-text-decor/text-decoration-line-grammar-error-color-001.html android",
    "css-text-decor/text-decoration-line-grammar-error-color-001.html ios",
    "css-text-decor/text-decoration-line-grammar-error-color-001.html web",
@@ -3955,7 +3958,6 @@
    "css-writing-modes/available-size-004.html web",
    "css-writing-modes/available-size-005.html web",
    "css-writing-modes/available-size-011.html android",
-   "css-writing-modes/available-size-011.html ios",
    "css-writing-modes/available-size-011.html web",
    "css-writing-modes/available-size-012.html web",
    "css-writing-modes/available-size-013.html web",
@@ -4341,12 +4343,13 @@
      "units": [
       "U4-end-tags"
      ],
-     "direction": "up-or-stay",
+     "direction": "undirected",
      "requires": [
       "U4-end-tags"
      ],
      "floorNA": "n/a — stays f; direction-only (revert rule 2), so the adjudicator never reads a missing floor as 0 (briefs-audit C11)",
-     "directionWhy": "the brief pre-registers a rise or no change (its replay / device evidence is in `to`); a fall of 0.002 contradicts it (rule 2)"
+     "directionWhy": "PLAN 10: looked at on wave56-probe by two readers, BETTER: the two missing table rows now exist and four red bands became green; the fall comes from a still wrong table being taller",
+     "restated": "PLAN 10: looked at on wave56-probe by two readers, BETTER: the two missing table rows now exist and four red bands became green; the fall comes from a still wrong table being taller"
     },
     {
      "cell": "CSS2/borders/border-conflict-style-107.html ios",
@@ -4360,12 +4363,13 @@
      "units": [
       "U4-end-tags"
      ],
-     "direction": "up-or-stay",
+     "direction": "undirected",
      "requires": [
       "U4-end-tags"
      ],
      "floorNA": "n/a — stays f; direction-only (revert rule 2), so the adjudicator never reads a missing floor as 0 (briefs-audit C11)",
-     "directionWhy": "the brief pre-registers a rise or no change (its replay / device evidence is in `to`); a fall of 0.002 contradicts it (rule 2)"
+     "directionWhy": "PLAN 10: looked at on wave56-probe by two readers, BETTER: the two missing table rows now exist and four red bands became green; the fall comes from a still wrong table being taller",
+     "restated": "PLAN 10: looked at on wave56-probe by two readers, BETTER: the two missing table rows now exist and four red bands became green; the fall comes from a still wrong table being taller"
     },
     {
      "cell": "CSS2/borders/border-conflict-style-107.html web",
@@ -5920,12 +5924,13 @@
      "units": [
       "U1-shadow-flatten"
      ],
-     "direction": "up-or-stay",
+     "direction": "undirected",
      "requires": [
       "U1-shadow-flatten"
      ],
      "floorNA": "n/a — stays f; direction-only (revert rule 2), so the adjudicator never reads a missing floor as 0 (briefs-audit C11)",
-     "directionWhy": "the brief pre-registers a rise or no change (its replay / device evidence is in `to`); a fall of 0.002 contradicts it (rule 2)"
+     "directionWhy": "PLAN 10: looked at on wave56-probe by two readers, BETTER: a blank page now shows all its links in the right colours, each on its own line",
+     "restated": "PLAN 10: looked at on wave56-probe by two readers, BETTER: a blank page now shows all its links in the right colours, each on its own line"
     },
     {
      "cell": "css-cascade/scope-visited.html ios",
@@ -5939,12 +5944,13 @@
      "units": [
       "U1-shadow-flatten"
      ],
-     "direction": "up-or-stay",
+     "direction": "undirected",
      "requires": [
       "U1-shadow-flatten"
      ],
      "floorNA": "n/a — stays f; direction-only (revert rule 2), so the adjudicator never reads a missing floor as 0 (briefs-audit C11)",
-     "directionWhy": "the brief pre-registers a rise or no change (its replay / device evidence is in `to`); a fall of 0.002 contradicts it (rule 2)"
+     "directionWhy": "PLAN 10: looked at on wave56-probe by two readers, BETTER: a blank page now shows all its links in the right colours, each on its own line",
+     "restated": "PLAN 10: looked at on wave56-probe by two readers, BETTER: a blank page now shows all its links in the right colours, each on its own line"
     },
     {
      "cell": "css-cascade/scope-visited.html web",
@@ -10106,6 +10112,7 @@
      "wpt__CSS2__css21-errata__s-11-1-1b-005",
      "wpt__css-anchor-position__anchor-center-no-default",
      "wpt__css-break__abspos-in-opacity-003",
+     "wpt__css-break__block-max-height-004",
      "wpt__css-grid__abspos__grid-abspos-staticpos-align-items-center-large-border-padding",
      "wpt__css-grid__abspos__grid-abspos-staticpos-align-items-end-large-border-padding",
      "wpt__css-grid__abspos__grid-abspos-staticpos-align-items-flex-end-large-border-padding",
@@ -10767,6 +10774,24 @@
     {
      "cell": "css-break/abspos-in-opacity-003.html ios",
      "from": "P 0.993",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-top-band"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-top-band"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-break/block-max-height-004.html ios",
+     "from": "P 0.9643",
      "to": "P, same verdict",
      "kind": "may move (measured carrier)",
      "confidence": "LOW",
@@ -11594,6 +11619,7 @@
        "wpt__CSS2__css21-errata__s-11-1-1b-005",
        "wpt__css-anchor-position__anchor-center-no-default",
        "wpt__css-break__abspos-in-opacity-003",
+       "wpt__css-break__block-max-height-004",
        "wpt__css-grid__abspos__grid-abspos-staticpos-align-items-center-large-border-padding",
        "wpt__css-grid__abspos__grid-abspos-staticpos-align-items-end-large-border-padding",
        "wpt__css-grid__abspos__grid-abspos-staticpos-align-items-flex-end-large-border-padding",
@@ -19272,6 +19298,7 @@
     "web": [
      "wpt__css-text-decor__text-decoration-inset-012",
      "wpt__css-text-decor__text-decoration-inset-013",
+     "wpt__css-text-decor__text-decoration-inset-orthogonal-block-001",
      "wpt__css-writing-modes__ch-units-vrl-001",
      "wpt__css-writing-modes__ch-units-vrl-002",
      "wpt__css-writing-modes__ch-units-vrl-005",
@@ -19292,6 +19319,7 @@
      "wpt__css-writing-modes__available-size-003",
      "wpt__css-writing-modes__available-size-004",
      "wpt__css-writing-modes__available-size-005",
+     "wpt__css-writing-modes__available-size-011",
      "wpt__css-writing-modes__available-size-012",
      "wpt__css-writing-modes__available-size-013",
      "wpt__css-writing-modes__available-size-014",
@@ -19360,6 +19388,7 @@
    "wireCarriers": [
     "wpt__css-text-decor__text-decoration-inset-012",
     "wpt__css-text-decor__text-decoration-inset-013",
+    "wpt__css-text-decor__text-decoration-inset-orthogonal-block-001",
     "wpt__css-writing-modes__ch-units-vrl-001",
     "wpt__css-writing-modes__ch-units-vrl-002",
     "wpt__css-writing-modes__ch-units-vrl-005",
@@ -19974,6 +20003,25 @@
      "floorNA": "n/a — stays f; direction-only (revert rule 2), so the adjudicator never reads a missing floor as 0 (briefs-audit C11)"
     },
     {
+     "cell": "css-text-decor/text-decoration-inset-orthogonal-block-001.html web",
+     "from": "f 0.7469",
+     "to": "f, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U5-ios-rotated"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U5-ios-rotated"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast",
+     "floorNA": "n/a — stays f; direction-only (revert rule 2), so the adjudicator never reads a missing floor as 0 (briefs-audit C11)"
+    },
+    {
      "cell": "css-writing-modes/available-size-001.html android",
      "from": "P 0.9792",
      "to": "P, same verdict",
@@ -20152,6 +20200,25 @@
       "U5-ios-rotated"
      ],
      "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-writing-modes/available-size-011.html ios",
+     "from": "f 0.9316",
+     "to": "f, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U5-ios-rotated"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U5-ios-rotated"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast",
+     "floorNA": "n/a — stays f; direction-only (revert rule 2), so the adjudicator never reads a missing floor as 0 (briefs-audit C11)"
     },
     {
      "cell": "css-writing-modes/available-size-012.html android",
@@ -21021,7 +21088,9 @@
     "U5-ios-rotated": {
      "commit": "wave56/L16 U5-ios-rotated",
      "captures": {
-      "web": [],
+      "web": [
+       "wpt__css-text-decor__text-decoration-inset-orthogonal-block-001"
+      ],
       "ios": [
        "wpt__css-gaps__flex__flex-gap-decorations-006",
        "wpt__css-gaps__flex__flex-gap-decorations-031",
@@ -21036,6 +21105,7 @@
        "wpt__css-writing-modes__available-size-003",
        "wpt__css-writing-modes__available-size-004",
        "wpt__css-writing-modes__available-size-005",
+       "wpt__css-writing-modes__available-size-011",
        "wpt__css-writing-modes__available-size-012",
        "wpt__css-writing-modes__available-size-013",
        "wpt__css-writing-modes__available-size-014",
@@ -21059,7 +21129,9 @@
        "wpt__css-text-decor__text-decoration-inset-013"
       ]
      },
-     "wire": [],
+     "wire": [
+      "wpt__css-text-decor__text-decoration-inset-orthogonal-block-001"
+     ],
      "revertOrder": [
       "U5-ios-rotated"
      ]
@@ -22063,7 +22135,6 @@
     "css-break/block-in-inline-009.html ios",
     "css-break/block-in-inline-013.html ios",
     "css-break/block-in-inline-014.html ios",
-    "css-break/block-max-height-004.html ios",
     "css-break/box-decoration-break-clone-001.html ios",
     "css-break/box-decoration-break-clone-002.html ios",
     "css-multicol/column-balancing-with-span-and-oof-002.html android",

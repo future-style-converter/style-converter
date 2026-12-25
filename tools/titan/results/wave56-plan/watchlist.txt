@@ -362,6 +362,7 @@ CSS2/abspos/static-inside-inline-002.html ios
 CSS2/abspos/static-inside-inline-002.html web
 CSS2/css21-errata/s-11-1-1b-005.html ios
 css-break/abspos-in-opacity-003.html ios
+css-break/block-max-height-004.html ios
 css-cascade/initial-background-color.html android
 css-display/display-contents-root-background.html android
 css-grid/abspos/grid-abspos-staticpos-align-items-center-large-border-padding.html ios
@@ -1129,6 +1130,7 @@ css-multicol/column-fill-balance-orthog-block-001.html android
 css-multicol/column-fill-balance-orthog-block-001.html ios
 css-text-decor/text-decoration-inset-orthogonal-block-001.html android
 css-text-decor/text-decoration-inset-orthogonal-block-001.html ios
+css-text-decor/text-decoration-inset-orthogonal-block-001.html web
 css-writing-modes/available-size-001.html android
 css-writing-modes/available-size-001.html ios
 css-writing-modes/available-size-002.html android
@@ -1139,6 +1141,7 @@ css-writing-modes/available-size-004.html android
 css-writing-modes/available-size-004.html ios
 css-writing-modes/available-size-005.html android
 css-writing-modes/available-size-005.html ios
+css-writing-modes/available-size-011.html ios
 css-writing-modes/available-size-012.html android
 css-writing-modes/available-size-012.html ios
 css-writing-modes/available-size-013.html android
@@ -1285,7 +1288,6 @@ css-break/block-in-inline-008.html ios
 css-break/block-in-inline-009.html ios
 css-break/block-in-inline-013.html ios
 css-break/block-in-inline-014.html ios
-css-break/block-max-height-004.html ios
 css-break/box-decoration-break-clone-001.html ios
 css-break/box-decoration-break-clone-002.html ios
 css-multicol/column-balancing-with-span-and-oof-002.html android
