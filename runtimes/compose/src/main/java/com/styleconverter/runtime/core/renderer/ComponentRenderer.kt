@@ -7726,7 +7726,14 @@ object ComponentRenderer {
         // Rule B fired ⇒ the hard newlines are OUR line breaks and Minikin
         // must not add any (softWrap off is the only switch that stops the
         // emergency break); otherwise this is `effectiveSoftWrap` verbatim.
-        val ruleBSoftWrap = effectiveSoftWrap && !preBroken.fired
+        // Wave 57: nor may a line wrap that only the box's whole-pixel width made
+        // too long (RoundedWidthLine). Atoms measure as a bare marker, so not those.
+        val lostToRounding = wptComposedWrap && effectiveSoftWrap && !preBroken.fired &&
+            inlineAtoms.isNullOrEmpty() &&
+            com.styleconverter.runtime.typography.wrapping.RoundedWidthLine.fits(
+                properties, preBroken.text, wrapWidthPx,
+                androidx.compose.ui.platform.LocalDensity.current.density, lineAdvance)
+        val ruleBSoftWrap = effectiveSoftWrap && !preBroken.fired && !lostToRounding
         // Rewriting the run's string is exactly the kind of thing that must
         // never happen silently (repo rule): one breadcrumb per distinct
         // rewrite, carrying the width it was decided against so a capture
