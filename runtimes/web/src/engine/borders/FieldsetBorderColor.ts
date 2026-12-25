@@ -23,6 +23,15 @@ const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
  * out expands to. A lone `border-style: solid` longhand resets nothing — there
  * the browser really does keep the UA colour — so it is left alone.
  *
+ * KNOWN LIMIT: the two longhands `border-width: 2px; border-style: solid`,
+ * without a shorthand, reset no colour either, and the browser keeps its grey
+ * there. The converter writes the same width and style for them as for
+ * `border: 2px solid`, so the wire cannot tell the two apart, and this
+ * function paints the text colour for both. The shorthand is the case the
+ * corpus has (contain-inline-size-fieldset); no scored test has the pair of
+ * longhands. Telling them apart needs the converter to write `currentcolor`
+ * for the colour a shorthand leaves out.
+ *
  * @param sourceTag the element the component came from (`meta.sourceTag`).
  * @param styles    the style object the engine built from the wire.
  */
