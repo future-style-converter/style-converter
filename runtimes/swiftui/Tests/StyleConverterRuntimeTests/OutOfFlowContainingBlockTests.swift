@@ -174,7 +174,20 @@ final class OutOfFlowContainingBlockTests: XCTestCase {
             "wpt__css-writing-modes__inline-box-border-vlr-001.json",
         ]
         XCTAssertEqual(reExtracted.subtracting(moved.map(String.init)), [], "every re-extracted document still differs from the base")
-        XCTAssertEqual(moved.map(String.init).filter { !reExtracted.contains($0) }, [
+        // Wave 57 (lane L15, U7): a nested absolute box with no containing block around it goes to the page
+        // (AbsposPageHoist), as Compose already did. These documents hold one.
+        let toThePage: Set<String> = [
+            "wpt__CSS2__abspos__remove-block-between-inline-and-abspos.json",
+            "wpt__CSS2__css21-errata__s-11-1-1b-005.json",
+            "wpt__css-anchor-position__anchor-name-005.json",
+            "wpt__css-anchor-position__anchor-position-005.json",
+            "wpt__css-anchor-position__anchor-position-multicol-008.json",
+            "wpt__css-display__display-contents-state-change-001.json",
+            "wpt__css-flexbox__abspos__flexbox_absolute-atomic.json",
+        ]
+        XCTAssertEqual(toThePage.subtracting(moved.map(String.init)), [], "every one of them still moves")
+        let known = reExtracted.union(toThePage)
+        XCTAssertEqual(moved.map(String.init).filter { !known.contains($0) }, [
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__change-insets-inside-strict-containment-nested.json",
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",

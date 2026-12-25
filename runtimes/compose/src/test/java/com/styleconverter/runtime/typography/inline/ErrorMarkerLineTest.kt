@@ -38,14 +38,17 @@ class ErrorMarkerLineTest {
     }
 
     @Test
-    fun `other untyped values and a lone decoration colour keep their refusal`() {
+    fun `other untyped values keep their refusal and a lone decoration colour is no marker`() {
         // Not a marker: any other Generic still refuses by name.
         val other = listOf(prop("Generic", """{"propertyName":"display","rawValue":"inline list-item"}"""))
         assertNull(ErrorMarkerLine.of(other))
         assertEquals(InlineSpanRing.Admission.Refused("member-prop:Generic"), InlineSpanRing.admit("span", other, emptyList()))
-        // A real, diverging decoration colour without a marker is still refused.
+        // A decoration colour without a marker is a plain member: the paragraph draws a member's
+        // line in its own colour (wave 57, lane L3), and here there is no line to draw.
         val colour = listOf(prop("TextDecorationColor", """{"srgb":{"r":1,"g":0,"b":0}}"""))
-        assertTrue(InlineSpanRing.admit("span", colour, emptyList()) is InlineSpanRing.Admission.Refused)
+        assertNull(ErrorMarkerLine.of(colour))
+        val admitted = InlineSpanRing.admit("span", colour, emptyList()) as InlineSpanRing.Admission.Admitted
+        assertTrue(admitted.style.isPlain)
     }
 
     private companion object {

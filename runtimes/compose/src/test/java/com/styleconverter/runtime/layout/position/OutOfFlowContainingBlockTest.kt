@@ -178,6 +178,9 @@ class OutOfFlowContainingBlockTest {
             "wpt__css-view-transitions__content-with-child-with-transparent-background.json",
             "wpt__selectors__dir-style-01a.json",
         )
+        // Wave 57 (lane L15, U8): an absolute ::after is a child of its host now, so it has a line of its own.
+        val positionedPseudos = setOf("wpt__css-anchor-position__anchor-position-multicol-002.json")
+        assertEquals("the ::after still counts", emptySet<String>(), positionedPseudos - moved.toSet())
         assertEquals(listOf(
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-contain__contain-content-003.json", "wpt__css-contain__contain-content-004.json",
@@ -186,9 +189,9 @@ class OutOfFlowContainingBlockTest {
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
             "wpt__css-position__position-relative-003.json", "wpt__css-position__position-relative-004.json",
             "wpt__filter-effects__backdrop-filter-containing-block.json",
-        ), moved - reExtracted)
+        ), moved - reExtracted - positionedPseudos)
         assertEquals("every re-extracted document still differs from the base", emptySet<String>(), reExtracted - moved.toSet())
-        assertEquals(moved - reExtracted - setOf(
+        assertEquals(moved - reExtracted - positionedPseudos - setOf(
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
         ), hostOff)

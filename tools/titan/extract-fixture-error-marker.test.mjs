@@ -32,8 +32,9 @@ for (const line of ['grammar-error', 'spelling-error']) {
   });
 }
 
+// start / end: the part of the text the word's own box covers (wave 57, lane L3).
 test('an ordinary underline still folds into the line, with its _decorations entry', () => {
   const host = build('underline')['em__0'];
   assert.equal(host._text, 'The quikc brown fox.');
-  assert.deepEqual(host._decorations, [{ line: 'underline', color: 'rgba(200, 225, 50, 0.75)' }]);
+  assert.deepEqual(host._decorations, [{ line: 'underline', color: 'rgba(200, 225, 50, 0.75)', start: 4, end: 9 }]);
 });

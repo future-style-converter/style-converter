@@ -271,7 +271,8 @@ class AbsposGridAreaTest {
         assertTrue(overlay.contains("hostRtl = LocalLayoutDirection.current == LayoutDirection.Rtl"))
         // The list it plans from is the merged one: inherited declarations are in it.
         val renderer = File(dir, path.replace("layout/grid/GridRenderer", "core/renderer/ComponentRenderer")).readText()
-        assertTrue(renderer.contains("val mergedComponent = component.copy(properties = effectiveProperties)"))
+        // (A vertical flex container swaps its axes on the way, VerticalFlexAxes; a grid is untouched by that.)
+        assertTrue(renderer.contains("val mergedComponent = component.copy(properties = flowProperties)"))
         assertTrue(renderer.contains("RenderComponentContent(mergedComponent, modifier,"))
     }
 }

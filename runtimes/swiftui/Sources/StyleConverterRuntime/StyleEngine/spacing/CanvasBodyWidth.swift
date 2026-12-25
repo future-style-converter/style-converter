@@ -38,7 +38,7 @@ public extension UABlockMargin {
         // `:where(body) { box-sizing: border-box }` and keeps the full value.
         if lastKeyword(body, "BoxSizing").contains("CONTENT") { return width }
         // Otherwise the padding, which the canvas spends outside this width,
-        // comes out of it (css-sizing-3 §3; §8.4: padding is never negative).
+        // comes out of it (css-sizing-3 §3); CSS2 §8.4: padding is never negative.
         let left = max(0, lastPx(body, "PaddingLeft") ?? 0)
         let right = max(0, lastPx(body, "PaddingRight") ?? 0)
         return max(0, width - left - right)

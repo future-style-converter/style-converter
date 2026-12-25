@@ -3,7 +3,7 @@ package com.styleconverter.runtime.layout.grid
 // Wave 57 (lane L11, U5) — where an absolutely positioned child of a grid
 // container stands: its GRID AREA and its alignment inside it.
 //
-// css-grid-2 §9.1: when the grid container is the child's containing block,
+// css-grid-1 §9.1: when the grid container is the child's containing block,
 // the child's grid lines pick the containing block's edges; an `auto` line is
 // the padding edge. Insets and the static position both work from that area.
 // §9.2: otherwise the static position uses the container's content box, and
