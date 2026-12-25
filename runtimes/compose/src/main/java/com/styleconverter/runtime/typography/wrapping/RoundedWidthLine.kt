@@ -14,7 +14,10 @@ package com.styleconverter.runtime.typography.wrapping
 // the glyphs reach over its edge by less than one pixel, as they do in Chrome's
 // own device-pixel snapping. LIMITS, on purpose: the run reads its OWN declared
 // px width, so text in an auto-width box inside a rounded one still wraps, and a
-// paragraph of several lines is not re-broken.
+// paragraph of several lines is not re-broken. Nor is the rule exact: this
+// shaper's advances differ a little from the browser's, so SHAPING_SLACK_PX is
+// allowed on top, and a text really wider than its declared width by less than
+// that stays on one line where a browser breaks it.
 //
 // No SwiftUI twin: SwiftUI lays out in fractions of a point.
 
@@ -24,7 +27,8 @@ import kotlin.math.roundToInt
 
 internal object RoundedWidthLine {
 
-    /** How far a second text shaper's sum of advances may differ from the browser's, in px. */
+    /** How far a second text shaper's sum of advances may differ from the browser's,
+     *  in device px. A tolerance, not part of CSS (see LIMITS above). */
     private const val SHAPING_SLACK_PX = 0.5f
 
     /**
