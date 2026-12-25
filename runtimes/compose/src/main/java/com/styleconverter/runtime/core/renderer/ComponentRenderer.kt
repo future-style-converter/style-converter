@@ -4374,7 +4374,10 @@ object ComponentRenderer {
             // the ambient content colour).
             color = markerStyle.color.takeOrElse {
                 androidx.compose.material3.LocalContentColor.current
-            }
+            },
+            // Wave 56 (L4 U5): the symbol box's width — a 17px hang or a 22px
+            // inside advance at 16px (ListMarkerSymbolMetrics).
+            hangsOutside = ListMarkerRow.hangsOutside(listConfig?.listStylePosition)
         )
         // Does the item's principal box carry a first text baseline at
         // all? Drives BOTH wave-28 decisions (which placement, and — in

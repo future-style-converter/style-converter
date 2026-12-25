@@ -85,38 +85,16 @@ class ListMarkerSymbolTest {
 
     // ── the geometry ────────────────────────────────────────────────────
 
-    @Test
-    fun `the shape is 0_35em of the resolved font size`() {
-        // 5.6px at the ref's 16px root, against Chromium's
-        // `(ascent * 2 / 3 + 1) / 2` = 5.5 at ascent 15 — and against the
-        // 5px of solid ink the reference actually rasterized.
-        assertEquals(5.6f, ListMarkerSymbol.sizePx(16f), 0.001f)
-        // Scales with the item, exactly as the glyph it replaces did: the
-        // counter-styles corpus inherits `font-size: 25px`.
-        assertEquals(8.75f, ListMarkerSymbol.sizePx(25f), 0.001f)
-    }
+    // Size, position and advance are pinned in ListMarkerSymbolMetricsTest.
 
     @Test
-    fun `an unresolved font size paints nothing rather than an inverted rect`() {
-        assertEquals(0f, ListMarkerSymbol.sizePx(0f), 0f)
-        assertEquals(0f, ListMarkerSymbol.sizePx(-4f), 0f)
+    fun `an unresolved font size has no stroke`() {
         assertEquals(0f, ListMarkerSymbol.strokePx(0f), 0f)
     }
 
     @Test
     fun `the hollow circle strokes at one device pixel of the ref root`() {
         assertEquals(1f, ListMarkerSymbol.strokePx(16f), 0.001f)
-    }
-
-    @Test
-    fun `the shape is vertically centred in the marker box`() {
-        // The reference `square` occupies rows 41–45 of a line box
-        // spanning 33–53: centre 43, shape centre 43. At a 20px box and a
-        // 5.6px shape that is a 7.2px top inset.
-        assertEquals(7.2f, ListMarkerSymbol.topPx(20f, 16f), 0.001f)
-        // A box SHORTER than the shape clamps at the top instead of
-        // painting above its own origin.
-        assertEquals(0f, ListMarkerSymbol.topPx(4f, 16f), 0f)
     }
 
     // ── paint(): when the ink is replaced at all ────────────────────────

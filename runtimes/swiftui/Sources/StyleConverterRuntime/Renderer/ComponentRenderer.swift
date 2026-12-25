@@ -4649,7 +4649,9 @@ public struct ComponentRenderer: View {
                     .fixedSize(horizontal: true, vertical: true)
                     .listMarkerSymbol(type: markerType,
                                       markerText: markerText,
-                                      fontSizePx: markerFontSizePx)
+                                      fontSizePx: markerFontSizePx,
+                                      // Symbol box width: 17px hang at 16px.
+                                      hangsOutside: true)
                 // Subview 1 — the item, exactly as the HStack hosts it.
                 markerItemView(child: child, isCSSFlex: isCSSFlex,
                                childAgg: childAgg, parentAgg: parentAgg)
@@ -4676,7 +4678,9 @@ public struct ComponentRenderer: View {
                     .fixedSize(horizontal: true, vertical: true)
                     .listMarkerSymbol(type: markerType,
                                       markerText: markerText,
-                                      fontSizePx: markerFontSizePx)
+                                      fontSizePx: markerFontSizePx,
+                                      // Symbol box width: 22px advance at 16px.
+                                      hangsOutside: false)
                 markerItemView(child: child, isCSSFlex: isCSSFlex,
                                childAgg: childAgg, parentAgg: parentAgg)
             }

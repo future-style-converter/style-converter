@@ -29,27 +29,14 @@
 //  shape is font-independent, so this closes the native-parity gap in the
 //  same edit as the web gap.
 //
-//  ## Why 0.35em
-//  Chromium's `(ascent * 2 / 3 + 1) / 2` is 5.5px at the ref's
-//  16px/ascent-15 root = 0.34375em; the runtimes have no ascent at this
-//  call site, so the em-relative approximation `sizeEm` reproduces it to
-//  within 0.1px there and scales the way the glyph it replaces did. It is
-//  deliberately a ratio, not the absolute 5.5px: the ref's line box is a
-//  unitless 1.25 that recomputes per element (see
-//  `ComponentRenderer.wptRefLineHeightRatio` for the twin argument), and a
-//  marker on a 25px item must scale with it.
-//
-//  ## What this does NOT change (deferred, measured)
-//  The marker box's ADVANCE — marker origin to the item's first glyph — is
-//  untouched: the shape is painted INSIDE the box the marker `Text`
-//  already measures (`.hidden()` keeps layout, `.overlay` never
-//  participates in sizing), so no item moves. That advance is still wrong
-//  (web puts the first glyph of the `inside` square row at x 79, i.e. 23px
-//  after the marker origin; the natives put it at 17px) and is the UA's
-//  per-counter-style marker padding (css-lists-3 §3.2), the still-deferred
-//  B-RC3 part 3 called out at both renderers' marker branches. Shrinking
-//  the advance ALONG WITH the shape would have moved every symbol row a
-//  further ~5px away from web, so it is explicitly not done here.
+//  ## Size, height and advance (wave 56, lane L4 U5)
+//  All three come from the FONT ASCENT, as Chromium computes them — see
+//  ListMarkerSymbolMetrics. Until wave 56 the side was 0.35em, the shape was
+//  centred in the line box, and the marker box kept the glyph's own advance: the
+//  square sat 1–2px high and the text after an `inside` symbol 3px (square) to
+//  10px (disc) too far left. The modifier now pins the box width, so the text moves,
+//  and measures the hidden glyph in the item's face, so an `inside` square no longer
+//  makes its row 21pt tall (a fallback face's line) where the item's is 20.
 //
 
 import SwiftUI
@@ -66,9 +53,6 @@ enum ListMarkerSymbol {
         /// `square` — filled square.
         case filledSquare
     }
-
-    /// See "Why 0.35em" in the file header.
-    static let sizeEm: CGFloat = 0.35
 
     /// Stroke width of the hollow `circle`, as a fraction of the font
     /// size. Chromium strokes it at 1 device pixel at the 16px root; 1/16
@@ -115,14 +99,6 @@ enum ListMarkerSymbol {
         return markerText == ownGlyph ? s : nil
     }
 
-    /// The painted shape's side length in points for a run at
-    /// `fontSizePx`. Floored at zero so an unresolved font size paints
-    /// nothing rather than an inverted rect — the marker `Text` box is
-    /// still measured either way, so an item never moves because of it.
-    static func sizePt(fontSizePx: CGFloat) -> CGFloat {
-        fontSizePx <= 0 ? 0 : fontSizePx * sizeEm
-    }
-
     /// Stroke width in points for `.hollowCircle` at `fontSizePx`.
     static func strokePt(fontSizePx: CGFloat) -> CGFloat {
         fontSizePx <= 0 ? 0 : fontSizePx * strokeEm
@@ -135,40 +111,43 @@ enum ListMarkerSymbol {
 /// `drawContent()`).
 ///
 /// `.hidden()` keeps the view in the layout and removes only its pixels;
-/// `.overlay` never participates in its host's sizing. Together they leave
-/// the glyph's advance, line box and first baseline driving the row while
-/// changing what is drawn — which is the whole point (see "What this does
-/// NOT change" in the file header).
-///
-/// `alignment: .leading` = horizontally at the marker box's start edge,
-/// vertically CENTRED. Chromium aligns the symbol against the font's
-/// ascent rather than the line-box centre, but the two coincide within a
-/// pixel on the corpus: the reference `square` occupies rows 41–45 of a
-/// line box spanning 33–53 (centre 43, shape centre 43). Centring is
-/// chosen over an ascent-relative offset because this call site has the
-/// box but no font metrics — the same decision Compose's
-/// `ListMarkerSymbol.topPx` documents.
+/// `.overlay` never participates in its host's sizing. The glyph's line box and
+/// first baseline keep driving the row; the box WIDTH is the symbol's own
+/// (ListMarkerSymbolMetrics) when the marker sits beside text, because the glyph's
+/// advance is a font's, not CSS's. The shape hangs from the glyph's BASELINE, which
+/// is where Chromium measures it from.
 struct ListMarkerSymbolPaint: ViewModifier {
     let shape: ListMarkerSymbol.Shape?
-    let sizePt: CGFloat
     let strokePt: CGFloat
     /// Wave 41 (lane T4) — the resolved font size the TEXT branch paints
-    /// its glyphs at (the container's `style.text.fontSize ?? 16`, the
-    /// same value `sizePt` was derived from). ≤ 0 disables the branch's
-    /// font entirely (defensive twin of the `sizePt > 0` guard above).
+    /// its glyphs at (the container's `style.text.fontSize ?? 16`); the
+    /// shape's geometry comes from it too. ≤ 0 disables both branches'
+    /// treatment (an unresolved size paints the plain glyph).
     let markerFontPt: CGFloat
+    /// Where the marker sits beside the item's text: true = hanging before it,
+    /// false = leading the line; nil = alone on its line (nothing follows it, so
+    /// the box keeps its width). Wave 56 (L4 U5).
+    var hangsOutside: Bool? = nil
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if let shape, sizePt > 0 {
-            // SYMBOL branch — untouched by wave 41: the glyph is `.hidden()`
-            // and only its BOX drives layout, so re-facing it would have
-            // pure layout consequences (every currently-calibrated bullet
-            // row's pitch) with zero ink benefit. Its box stays measured
-            // against the ambient environment font, exactly as before.
+        if let shape, markerFontPt > 0 {
+            // SYMBOL branch. The glyph is `.hidden()` and only its BOX drives
+            // layout; since wave 56 that box is measured in the item's face, as
+            // the text branch below is. Under the environment's body default a
+            // `■` resolved through a taller fallback line and each `inside`
+            // square row came out 21pt high, pushing the rest of the page down.
+            let metrics = ListMarkerSymbolMetrics(fontSize: markerFontPt)
             content
+                .font(.custom("Inter", size: markerFontPt))
                 .hidden()
-                .overlay(alignment: .leading) { symbol(shape) }
+                .frame(width: hangsOutside.map(metrics.boxWidth(hangsOutside:)),
+                       alignment: .leading)
+                .overlay(alignment: Alignment(horizontal: .leading, vertical: .firstTextBaseline)) {
+                    symbol(shape, side: CGFloat(metrics.side))
+                        // The shape's own "baseline" is that far below its top edge.
+                        .alignmentGuide(.firstTextBaseline) { _ in metrics.topAboveBaseline }
+                }
         } else if markerFontPt > 0 {
             // TEXT branch, wave 41 (lane T4) — the marker's typography.
             // css-lists-3 §3.1.1: the ::marker box inherits from its
@@ -205,7 +184,7 @@ struct ListMarkerSymbolPaint: ViewModifier {
     }
 
     @ViewBuilder
-    private func symbol(_ shape: ListMarkerSymbol.Shape) -> some View {
+    private func symbol(_ shape: ListMarkerSymbol.Shape, side: CGFloat) -> some View {
         switch shape {
         // A bare `Circle()` / `Rectangle()` fills with the current
         // foreground style, i.e. exactly the ink the glyph it replaces
@@ -213,15 +192,15 @@ struct ListMarkerSymbolPaint: ViewModifier {
         // Compose twin must resolve one explicitly because its draw scope
         // cannot read a CompositionLocal).
         case .filledCircle:
-            Circle().frame(width: sizePt, height: sizePt)
+            Circle().frame(width: side, height: side)
         // `strokeBorder` insets the stroke so the drawn extent still spans
-        // `sizePt`, matching the filled disc's footprint — which is what a
+        // `side`, matching the filled disc's footprint — which is what a
         // browser does with the two styles.
         case .hollowCircle:
             Circle().strokeBorder(lineWidth: strokePt)
-                .frame(width: sizePt, height: sizePt)
+                .frame(width: side, height: side)
         case .filledSquare:
-            Rectangle().frame(width: sizePt, height: sizePt)
+            Rectangle().frame(width: side, height: side)
         }
     }
 }
@@ -237,13 +216,14 @@ extension View {
     /// §3.2's "inherits from the originating element" resolves to here.
     func listMarkerSymbol(type: ListMarkerType,
                           markerText: String,
-                          fontSizePx: CGFloat) -> some View {
+                          fontSizePx: CGFloat,
+                          hangsOutside: Bool? = nil) -> some View {
         modifier(ListMarkerSymbolPaint(
             shape: ListMarkerSymbol.shape(for: type, markerText: markerText),
-            sizePt: ListMarkerSymbol.sizePt(fontSizePx: fontSizePx),
             strokePt: ListMarkerSymbol.strokePt(fontSizePx: fontSizePx),
             // The text branch paints at the SAME resolved size the shape
-            // was derived from — one input, two consumers, no drift.
-            markerFontPt: fontSizePx))
+            // is derived from — one input, two consumers, no drift.
+            markerFontPt: fontSizePx,
+            hangsOutside: hangsOutside))
     }
 }

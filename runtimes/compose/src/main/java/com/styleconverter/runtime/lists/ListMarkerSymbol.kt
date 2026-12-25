@@ -6,6 +6,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.LayoutDirection
+import kotlin.math.roundToInt
 
 /**
  * The GEOMETRY of a `disc` / `circle` / `square` marker — wave 30, lane 3
@@ -34,26 +37,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
  * shape is font-independent, so this closes the native-parity gap in the
  * same edit as the web gap.
  *
- * ## Why 0.35em
- * Chromium's `(ascent * 2 / 3 + 1) / 2` is 5.5px at the ref's 16px/ascent-15
- * root = 0.34375em; the runtimes have no ascent at this call site, so the
- * em-relative approximation [SIZE_EM] reproduces it to within 0.1px there
- * and scales the same way the glyph it replaces did. It is deliberately a
- * ratio, not the absolute 5.5px: the ref's line box is a unitless 1.25
- * that recomputes per element (see `ComponentRenderer.wptRefLineHeightRatio`
- * for the twin argument), and a marker on a 25px item must scale with it.
- *
- * ## What this does NOT change (deferred, measured)
- * The marker box's ADVANCE — the distance from the marker's origin to the
- * item's first glyph — is untouched: the shape is painted INSIDE the box
- * the marker `Text` already measures, so no item moves. That advance is
- * still wrong (web puts the first glyph of the `inside` square row at
- * x 79, i.e. 23px after the marker origin; Android puts it at 17px) and
- * is the UA's per-counter-style marker padding (css-lists-3 §3.2), the
- * still-deferred B-RC3 part 3 called out at both renderers' marker
- * branches. Shrinking the advance ALONG WITH the shape would have moved
- * every symbol row a further ~5px away from web, so it is explicitly not
- * done here.
+ * ## Size, height and advance (wave 56, lane L4 U5)
+ * All three come from the FONT ASCENT, as Chromium computes them — see
+ * [ListMarkerSymbolMetrics]. Until wave 56 the side was 0.35em, the shape was
+ * centred in the line box, and the marker box kept the glyph's own advance: the
+ * square sat 2px high and the text after an `inside` symbol 3px (square) to 9px
+ * (disc) too far left. [paint] now pins the box width too, so the text moves.
  *
  * Pure and JVM-pinned (ListMarkerSymbolTest); the painting itself is the
  * `Modifier.drawWithContent` at the renderer's two marker call sites.
@@ -72,9 +61,6 @@ object ListMarkerSymbol {
         /** `square` — filled square. */
         FILLED_SQUARE
     }
-
-    /** See "Why 0.35em" in the file header. */
-    const val SIZE_EM: Float = 0.35f
 
     /**
      * Stroke width of the hollow `circle`, as a fraction of the font
@@ -124,43 +110,18 @@ object ListMarkerSymbol {
         return if (markerText == ownGlyph) shape else null
     }
 
-    /**
-     * The painted shape's side length in px for a run at [fontSizePx].
-     *
-     * Floored at zero so an unresolved (0 or negative) font size paints
-     * nothing rather than an inverted rect — the marker `Text` box is
-     * still measured either way, so an item never moves because of it.
-     */
-    fun sizePx(fontSizePx: Float): Float =
-        if (fontSizePx <= 0f) 0f else fontSizePx * SIZE_EM
-
     /** Stroke width in px for [Shape.HOLLOW_CIRCLE] at [fontSizePx]. */
     fun strokePx(fontSizePx: Float): Float =
         if (fontSizePx <= 0f) 0f else fontSizePx * STROKE_EM
 
     /**
-     * Where the shape's top edge sits inside a marker box of
-     * [boxHeightPx]: vertically CENTRED.
-     *
-     * Chromium aligns the symbol against the font's ascent, not the line
-     * box centre, but the two coincide within a pixel on the corpus: the
-     * ref's `square` occupies rows 41–45 of a line box spanning 33–53
-     * (centre 43, shape centre 43). Centring is chosen over an
-     * ascent-relative offset because this call site has the box height
-     * but no font metrics.
-     */
-    fun topPx(boxHeightPx: Float, fontSizePx: Float): Float =
-        ((boxHeightPx - sizePx(fontSizePx)) / 2f).coerceAtLeast(0f)
-
-    /**
      * Replace a marker `Text`'s INK with the painted shape, keeping the
      * box it measured.
      *
-     * `drawWithContent` without calling `drawContent()` is the whole
-     * trick: layout has already run, so the glyph's advance, line box and
-     * first baseline all still drive the row — only the pixels change.
-     * That is deliberate, not incidental; see "What this does NOT change"
-     * in the file header for the measurement behind it.
+     * `drawWithContent` without calling `drawContent()` removes the glyph's
+     * pixels while its line box and first baseline still drive the row. The
+     * box WIDTH is the symbol's own ([ListMarkerSymbolMetrics]) when the
+     * marker sits beside text: the glyph's advance is a font's, not CSS's.
      *
      * @param type the item's RESOLVED counter style. A non-symbol style
      *   (or an unresolved custom `@counter-style` name, which resolves to
@@ -168,30 +129,40 @@ object ListMarkerSymbol {
      *   the glyph exactly as before.
      * @param markerText the string the box would otherwise paint — see
      *   the baked-marker guard on [shapeFor].
-     * @param fontSizePx the marker run's resolved font size; the shape is
-     *   [SIZE_EM] of it.
+     * @param fontSizePx the marker run's resolved font size in DEVICE px.
      * @param color the ink the glyph would have used, resolved by the
      *   caller — a draw scope cannot read `LocalContentColor`.
+     * @param hangsOutside where the marker sits beside the item's text: true =
+     *   hanging before it, false = leading the line; null = alone on its line
+     *   (nothing follows it, so the box keeps its width).
      */
     fun paint(
         type: ListStyleType,
         markerText: String,
         fontSizePx: Float,
-        color: Color
+        color: Color,
+        hangsOutside: Boolean? = null
     ): Modifier {
         val shape = shapeFor(type, markerText) ?: return Modifier
-        val side = sizePx(fontSizePx)
-        if (side <= 0f) return Modifier
-        return Modifier.drawWithContent {
+        // An unresolved font size paints nothing rather than an inverted rect.
+        if (fontSizePx <= 0f) return Modifier
+        val ink = Modifier.drawWithContent {
+            // Chromium rounds in CSS px, so the font size leaves device px first.
+            val m = ListMarkerSymbolMetrics.of(fontSizePx / density)
             // NO drawContent() — the glyph is deliberately not painted.
-            val top = topPx(size.height, fontSizePx)
+            val side = m.side * density
+            val top = m.topIn(size.height / density) * density
+            // The ink sits at the box's START edge (css-lists-3 §3.5), the physical
+            // right in an rtl list. Draw coordinates are never mirrored by Compose,
+            // so the flip is spelled here; SwiftUI's `.leading` does it by itself.
+            val left = if (layoutDirection == LayoutDirection.Rtl) size.width - side else 0f
             when (shape) {
                 // css-counter-styles-3 §6.3 `disc`: a filled circle
                 // inscribed in the side×side box.
                 Shape.FILLED_CIRCLE -> drawCircle(
                     color = color,
                     radius = side / 2f,
-                    center = Offset(side / 2f, top + side / 2f)
+                    center = Offset(left + side / 2f, top + side / 2f)
                 )
                 // `circle`: the same circle, stroked. The stroke is
                 // centred on the path, so the drawn extent still spans
@@ -200,16 +171,24 @@ object ListMarkerSymbol {
                 Shape.HOLLOW_CIRCLE -> drawCircle(
                     color = color,
                     radius = (side - strokePx(fontSizePx)) / 2f,
-                    center = Offset(side / 2f, top + side / 2f),
+                    center = Offset(left + side / 2f, top + side / 2f),
                     style = Stroke(width = strokePx(fontSizePx))
                 )
                 // `square`: the box itself, filled.
                 Shape.FILLED_SQUARE -> drawRect(
                     color = color,
-                    topLeft = Offset(0f, top),
+                    topLeft = Offset(left, top),
                     size = Size(side, side)
                 )
             }
+        }
+        // Alone on its line: nothing follows the marker, so its width is moot.
+        if (hangsOutside == null) return ink
+        // Height, baselines and placement stay the glyph's; only the width is ours.
+        return ink.layout { measurable, constraints ->
+            val glyph = measurable.measure(constraints)
+            val width = ListMarkerSymbolMetrics.of(fontSizePx / density).boxWidth(hangsOutside)
+            layout((width * density).roundToInt(), glyph.height) { glyph.place(0, 0) }
         }
     }
 }
