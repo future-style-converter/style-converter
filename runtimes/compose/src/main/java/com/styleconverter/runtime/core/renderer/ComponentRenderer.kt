@@ -3557,8 +3557,18 @@ object ComponentRenderer {
                         // losslessly (a translucent layer would double-blend).
                         ?.takeIf { it.alpha == 1f }
                 }
-                // Render with Box to support absolute positioning
-                Box(modifier = Modifier.fillMaxSize()) {
+                // Render with Box to support absolute positioning.
+                // Wave 56 (L10 U6): out-of-flow children give a TRANSFORMED
+                // auto-height box no height, so its origin is the top edge.
+                val heightModifier: Modifier =
+                    if (com.styleconverter.runtime.layout.position.OutOfFlowOnlyBox.collapses(
+                            component.properties,
+                            hasText = !parentText.isNullOrEmpty(),
+                            childrenOutOfFlow = component.children.map { isOutOfFlowChild(it.properties) },
+                        )
+                    ) com.styleconverter.runtime.layout.position.OutOfFlowOnlyBox.zeroHeight()
+                    else Modifier
+                Box(modifier = heightModifier.fillMaxSize()) {
                     if (negativeZBackdrop != null) {
                         // The backdrop layer: same paint as the parent bg,
                         // placed FIRST so every z>=0 sibling still wins ties.
