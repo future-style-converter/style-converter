@@ -120,6 +120,8 @@ import {
 import { fixtureStem } from './safe-name.mjs';
 // Source reads without the byte order mark — the SAME reader the static pass uses, or the two walks would differ by one text run.
 import { readSource } from './read-source.mjs';
+// wave 56: a script that changes only TEXT is found by comparing the two documents' text lists.
+import { documentTexts, textMismatch } from './post-load-own-text.mjs';
 // The browser-ref capture's rendering contract: same launch flags, same
 // 358-wide unpadded white canvas, same Inter face embed + line-height pin —
 // computed geometry must be measured under the environment the ref PNGs
@@ -927,6 +929,25 @@ function inPageSerializer(params) {
   return { headInner: head.innerHTML, bodyOuter: body.outerHTML };
 }
 
+/** The settled page as the static pipeline would read it: serialized without the canvas frame and scripts, closers of
+ *  foreign void elements normalized. One place, so every consumer means the same "post-script document". */
+async function serializeLivePage(page) {
+  const { headInner, bodyOuter } = await page.evaluate(inPageSerializer, {
+    canvasStyleId: CANVAS_FRAME_STYLE_ID,
+    // fix 5: the marker the serializer stamps on non-XHTML elements so widget identity never survives the
+    // namespace-losing re-parse.
+    foreignNsMarker: FOREIGN_NS_MARKER_ATTR,
+  });
+  return buildSyntheticHtml(headInner, stripForeignVoidClosers(bodyOuter));
+}
+
+/** The text list of the settled page (see post-load-own-text.mjs), read with the page's OWN post-script rules. */
+async function liveDocumentTexts(page, testAbs) {
+  const liveHtml = await serializeLivePage(page);
+  const { rules } = await staticPathsForHtml(liveHtml, testAbs);
+  return documentTexts(liveHtml, rules);
+}
+
 /** Adopt a re-extracted fixture's content into the ORIGINAL fixture object
  *  in place (callers hold the reference: extract-fixture's CLI writes the
  *  object it passed in). The re-extracted `_wpt` block is authoritative —
@@ -956,14 +977,7 @@ async function structureExtractFromLivePage(page, fixture, testRel, testAbs, ste
   // 1. Serialize the settled post-script DOM (canvas frame + scripts out),
   //    then normalize foreign void closers for the regex parser (see
   //    stripForeignVoidClosers — the createElementNS family's round-trip).
-  const { headInner, bodyOuter } =
-    await page.evaluate(inPageSerializer, {
-      canvasStyleId: CANVAS_FRAME_STYLE_ID,
-      // fix 5: the marker the serializer stamps on non-XHTML elements so
-      // widget identity never survives the namespace-losing re-parse.
-      foreignNsMarker: FOREIGN_NS_MARKER_ATTR,
-    });
-  const syntheticHtml = buildSyntheticHtml(headInner, stripForeignVoidClosers(bodyOuter));
+  const syntheticHtml = await serializeLivePage(page);
   // 2. Re-run the FULL static extraction on the serialized document —
   //    extractFixture's htmlOverride swaps only the input source; stylesheet
   //    resolution / ref lookup / asset inlining all run against testAbs's
@@ -1201,11 +1215,7 @@ async function rePseudoFromLivePage(page, fixture, testRel, html, testAbs) {
   // Serialize the settled DOM with the SAME serializer the structure path
   // uses (canvas frame + scripts stripped, foreign namespaces marked), then
   // the same void-closer normalization for the regex-based static parser.
-  const { headInner, bodyOuter } = await page.evaluate(inPageSerializer, {
-    canvasStyleId: CANVAS_FRAME_STYLE_ID,
-    foreignNsMarker: FOREIGN_NS_MARKER_ATTR,
-  });
-  const syntheticHtml = buildSyntheticHtml(headInner, stripForeignVoidClosers(bodyOuter));
+  const syntheticHtml = await serializeLivePage(page);
   // Re-run the FULL static extraction on the post-load document. Only its
   // `_pseudo` bags are consumed — `properties` are about to be overwritten by
   // the computed overlay, which is strictly better state than any re-parse.
@@ -1662,7 +1672,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
   const decline = postLoadDecline(html);
   if (decline) return { status: 'declined', reason: decline };
   // Static traversal identity (paths + tags) for the mapping cross-check.
-  const { paths: staticPaths } = await staticPathsForHtml(html, testAbs);
+  const { paths: staticPaths, rules: staticRules } = await staticPathsForHtml(html, testAbs);
   // Live page under the browser-ref rendering contract.
   const browser = await getBrowser();
   const page = await browser.newPage();
@@ -1775,6 +1785,17 @@ async function postLoadAugmentOnce(fixture, testRel) {
         return await structureExtractFromLivePage(page, fixture, testRel, testAbs, stem);
       }
       return { status: 'bailed', reason: `element-mapping-mismatch (${mismatch})` };
+    }
+    // wave 56: same elements, but did the script change their text? The same tag gate as above keeps this to the tests
+    // that are known to mutate the page. A bail of the re-extraction left the fixture untouched, so unlike the element
+    // case the overlay below can still deliver the computed styles, which is what these tests got before.
+    const mutates = (await notApplicableIndex())[testRel]?.includes(STRUCTURE_TRIGGER_TAG);
+    const textDrift = mutates
+      ? textMismatch(documentTexts(html, staticRules), await liveDocumentTexts(page, testAbs)) : null;
+    if (textDrift) {
+      const outcome = await structureExtractFromLivePage(page, fixture, testRel, testAbs, fixtureStem(testRel));
+      if (outcome.status === 'extracted') return outcome;
+      console.warn(`post-load: ${testRel} changed its text (${textDrift}) but ${outcome.reason}; static text kept`);
     }
     // wave-29 S-RC5: re-derive the `_pseudo` bags from the settled DOM
     // BEFORE the overlay + stamp. Order matters twice over: (a) its bail
