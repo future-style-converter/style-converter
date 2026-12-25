@@ -15,8 +15,13 @@
 //  The used track sizes are written onto the cells as ordinary border-box
 //  sizes, so the table tracks draw them without a second size channel. Equal
 //  row heights are only right for rows of equal content, so everything but a
-//  cell of one line (text, or text-level tags) keeps the frozen layout.
-//  Capture-gated by the caller. Twin of the Compose FixedTableTracks.kt.
+//  cell of one line (one word, own or in a text-level tag) keeps the frozen
+//  layout: two words could wrap in a narrow column, and nothing here measures
+//  text. So does a table too low for a line in every row, which grows in the
+//  browser.
+//
+//  LIMIT: the line is the reference page's 20 px; a larger font is not looked
+//  at. Capture-gated by the caller. Twin of the Compose FixedTableTracks.kt.
 //
 
 import Foundation
@@ -68,14 +73,25 @@ enum FixedTableTracks {
         c.properties.contains { sizes.contains($0.type) }
     }
 
+    /// Is the text of `c` one word or none, so without a break point: ASCII
+    /// letters and digits, or white space alone? Runs mix text and boxes: not
+    /// looked into.
+    private static func isOneWord(_ c: IRComponent) -> Bool {
+        guard c.meta?.runs == nil else { return false }
+        let word = (c.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return word.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
+    }
+
     /// One line of text: the cell's own, or one text-level child.
     private static func isOneLine(_ cell: IRComponent) -> Bool {
+        guard isOneWord(cell) else { return false }
         // Out-of-flow boxes (§9.3) add nothing to the cell's height.
         let kids = (cell.children ?? []).filter { !ComponentRenderer.isOutOfFlow($0) }
-        guard let kid = kids.first else { return true }                          // own text or nothing
+        guard let kid = kids.first else { return true }                          // own word or nothing
         return kids.count == 1
             && (cell.text ?? "").allSatisfy(\.isWhitespace)
             && textTags.contains(kid.meta?.sourceTag ?? "")
+            && isOneWord(kid)
             && (kid.children ?? []).isEmpty
             && ["", "INLINE"].contains(keyword(kid, "Display"))
     }
@@ -112,7 +128,8 @@ enum FixedTableTracks {
         let gapsY: Double = spacing.verticalPx * Double(rows.count + 1)
         let share = Cell(widthPx: (width - gapsX) / Double(columns),
                          heightPx: (height - gapsY) / Double(rows.count))
-        return share.widthPx > 0 && share.heightPx > 0 ? share : nil
+        // A row is never lower than its line (§17.5.3).
+        return share.widthPx > 0 && share.heightPx >= UAWidgetIntrinsics.textLineBoxPx ? share : nil
     }
 
     /// The in-flow children `parent` really lays out: a modelled fixed table's

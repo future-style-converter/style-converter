@@ -14,12 +14,18 @@ package com.styleconverter.runtime.table
 // The used track sizes are written onto the cells as ordinary border-box sizes,
 // so both table paths draw them without a second size channel. Equal row heights
 // are only right for rows of equal content, so everything but a cell of one line
-// (text, or text-level tags) keeps the frozen layout. Capture-gated by the caller.
+// (one word, own or in a text-level tag) keeps the frozen layout: two words could
+// wrap in a narrow column, and nothing here measures text. So does a table too low
+// for a line in every row, which grows in the browser.
+//
+// LIMIT: the line is the reference page's 20 px; a larger font is not looked at.
+// Capture-gated by the caller.
 // Twin of the iOS FixedTableTracks.swift.
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.layout.UAWidgetIntrinsics
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -59,11 +65,18 @@ object FixedTableTracks {
     /** Out of flow (§9.3): such a box adds nothing to its cell's height. */
     private fun isOutOfFlow(c: IRComponent): Boolean = keyword(c, "Position") in setOf("ABSOLUTE", "FIXED")
 
+    /** At most one word, so no break point: ASCII letters and digits, or white space alone. */
+    private val ONE_WORD = Regex("""[\s\u00a0]*[A-Za-z0-9]*[\s\u00a0]*""")
+
+    /** Is the text of [c] one word or none? Runs mix text and boxes: not looked into. */
+    private fun isOneWord(c: IRComponent): Boolean = c.runs == null && ONE_WORD.matches(c._text.orEmpty())
+
     /** One line of text: the cell's own, or one text-level child. */
     private fun isOneLine(cell: IRComponent): Boolean {
         val kids = cell.children.orEmpty().filterNot(::isOutOfFlow)
-        if (kids.isEmpty()) return true                                 // own text or nothing
-        return kids.size == 1 && cell._text.isNullOrBlank() && kids[0]._tag in TEXT_TAGS &&
+        if (!isOneWord(cell)) return false
+        if (kids.isEmpty()) return true                                 // own word or nothing
+        return kids.size == 1 && cell._text.isNullOrBlank() && kids[0]._tag in TEXT_TAGS && isOneWord(kids[0]) &&
             kids[0].children.isNullOrEmpty() && keyword(kids[0], "Display") in setOf(null, "INLINE")
     }
 
@@ -89,7 +102,8 @@ object FixedTableTracks {
         val cell = Cell(
             (width - spacing.horizontalPx * (columns + 1)) / columns,
             (height - spacing.verticalPx * (rows.size + 1)) / rows.size)
-        return cell.takeIf { it.widthPx > 0.0 && it.heightPx > 0.0 }
+        // A row is never lower than its line (§17.5.3).
+        return cell.takeIf { it.widthPx > 0.0 && it.heightPx >= UAWidgetIntrinsics.TEXT_LINE_BOX_PX }
     }
 
     /** The table's rows through its row groups, or null when something else is in there. */

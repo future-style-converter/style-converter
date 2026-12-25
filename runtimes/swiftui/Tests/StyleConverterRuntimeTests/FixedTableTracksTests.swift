@@ -33,6 +33,35 @@ final class FixedTableTracksTests: XCTestCase {
         XCTAssertFalse((104..<204).contains { img.rgb($0, 110) == ComposedRaster.red })
     }
 
+    /// Two words could wrap in their column; one cannot, nor can the page's own spaces.
+    func testTwoWordsKeepTheFrozenLayout() throws {
+        let table = try ComposedRaster.roots(Self.CONTENT_004)[1]
+        /// The table with `text` in its first cell.
+        func share(_ text: String) throws -> FixedTableTracks.Cell? {
+            let row = try XCTUnwrap(table.children?.first)
+            let c = try XCTUnwrap(row.children?.first)
+            let cell = IRComponent(id: c.id, name: c.name, properties: c.properties, selectors: nil, media: nil,
+                                   children: nil, slot: nil, text: text, pseudos: nil, meta: c.meta)
+            let first = row.withChildren([cell] + (row.children ?? []).dropFirst())
+            return FixedTableTracks.cell(of: table.withChildren([first] + (table.children ?? []).dropFirst()))
+        }
+        XCTAssertNil(try share("two words"))
+        XCTAssertEqual(try share("word"), .init(widthPx: 100, heightPx: 100))
+    }
+
+    /// Two rows and three 2 px lines: 46 px leave 20 each, 45 leave less than a line.
+    func testATableLowerThanItsLinesKeepsTheFrozenLayout() throws {
+        let table = try ComposedRaster.roots(Self.CONTENT_004)[1]
+        func share(_ px: Double) -> FixedTableTracks.Cell? {
+            FixedTableTracks.cell(of: table.withProperties(table.properties.map {
+                $0.type != "Height" ? $0
+                    : IRProperty(type: "Height", data: .object(["type": .string("length"), "px": .double(px)]))
+            }))
+        }
+        XCTAssertEqual(share(46)?.heightPx, 20)
+        XCTAssertNil(share(45))
+    }
+
     func testAPercentageWidthKeepsTheFrozenLayout() throws {
         func walk(_ c: IRComponent) -> [IRComponent] { [c] + (c.children ?? []).flatMap(walk) }
         let boxes = try ComposedRaster.roots(Self.ABSOLUTE_012).flatMap(walk)

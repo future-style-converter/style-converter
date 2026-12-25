@@ -51,6 +51,20 @@ class FixedTableTracksTest {
         assertNull(FixedTableTracks.cellOf(block))
         val uneven = table.copy(children = listOf(table.children!![0].let { it.copy(children = it.children!!.take(1)) }) + table.children!!.drop(1))
         assertNull(FixedTableTracks.cellOf(uneven))
+        // Two words could wrap in their column; one cannot, nor can the page's own spaces.
+        assertNull(FixedTableTracks.cellOf(edited { it.copy(_text = "two words") }))
+        assertEquals(FixedTableTracks.Cell(100.0, 100.0), FixedTableTracks.cellOf(edited { it.copy(_text = "word") }))
+    }
+
+    @Test
+    fun `a table lower than its lines keeps the frozen layout`() {
+        // Two rows and three 2 px lines: 46 px leave 20 each, 45 leave less than a line.
+        val table = roots(CONTENT_004)[1]
+        fun high(px: Int) = table.copy(properties = table.properties.map {
+            if (it.type != "Height") it
+            else it.copy(data = kotlinx.serialization.json.Json.parseToJsonElement("""{"type":"length","px":$px}""")) })
+        assertEquals(20.0, FixedTableTracks.cellOf(high(46))!!.heightPx, 0.0)
+        assertNull(FixedTableTracks.cellOf(high(45)))
     }
 
     private fun walk(c: IRComponent): List<IRComponent> = listOf(c) + c.children.orEmpty().flatMap(::walk)
