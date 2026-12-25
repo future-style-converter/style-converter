@@ -41,7 +41,22 @@ final class AbsposGridStaticPositionTests: XCTestCase {
     /// (the renderer's wave-11 fold) so declared 100×500 IS the content
     /// box. `extra` appends the per-test alignment declaration.
     private func largeBorderPaddingGrid(extra: [IRProperty] = []) -> ComponentStyle {
-        var s = StyleBuilder.build(from: [
+        var s = StyleBuilder.build(from: gridProperties(extra))
+        // The renderer's WPT fold (pinned in WPTCaptureModeTests).
+        s.size.boxSizing = SizeApplierMath.effectiveBoxSizing(
+            declared: s.size.boxSizing, wptCaptureMode: true)
+        return s
+    }
+
+    /// The shift of one child of that container.
+    private func offset(_ extra: [IRProperty] = [], child: [IRProperty]) -> CGSize {
+        AbsposGridStaticPosition.staticOffset(parentStyle: largeBorderPaddingGrid(extra: extra),
+                                              containerProperties: gridProperties(extra),
+                                              childProperties: child)
+    }
+
+    private func gridProperties(_ extra: [IRProperty]) -> [IRProperty] {
+        [
             kw("Display", "GRID"),
             px("Width", 100), px("Height", 500),
             px("PaddingTop", 74), px("PaddingRight", 13),
@@ -50,11 +65,7 @@ final class AbsposGridStaticPositionTests: XCTestCase {
             px("BorderBottomWidth", 45), px("BorderLeftWidth", 23),
             kw("BorderTopStyle", "SOLID"), kw("BorderRightStyle", "SOLID"),
             kw("BorderBottomStyle", "SOLID"), kw("BorderLeftStyle", "SOLID"),
-        ] + extra)
-        // The renderer's WPT fold (pinned in WPTCaptureModeTests).
-        s.size.boxSizing = SizeApplierMath.effectiveBoxSizing(
-            declared: s.size.boxSizing, wptCaptureMode: true)
-        return s
+        ] + extra
     }
 
     /// The abspos child of the same tests: 50×100, no insets.
@@ -103,22 +114,7 @@ final class AbsposGridStaticPositionTests: XCTestCase {
         XCTAssertFalse(ComponentRenderer.isOutOfFlow(child))
     }
 
-    // MARK: - 2. effective spec (self beats items, css-align-3 §6.1)
-
-    func testChildSelfClaimBeatsParentItems() {
-        // Child align-self:center vs parent align-items:end → center.
-        let spec = AbsposGridStaticPosition.effectiveSpec(
-            childSelf: .init(base: .center, safe: false),
-            parentItems: .end)
-        XCTAssertEqual(spec, .init(base: .center, safe: false))
-    }
-
-    func testParentItemsFillTheAutoSlot() {
-        // No self claim → the container's *-items default applies.
-        let spec = AbsposGridStaticPosition.effectiveSpec(childSelf: nil,
-                                                          parentItems: .center)
-        XCTAssertEqual(spec, .init(base: .center, safe: false))
-    }
+    // MARK: - 2. the items keyword fold (the flex lane reads it)
 
     func testItemsKeywordFolds() {
         // The typed items-channel folds: self-end → end, self-start →
@@ -135,50 +131,13 @@ final class AbsposGridStaticPositionTests: XCTestCase {
         XCTAssertNil(AbsposGridStaticPosition.base(ofItems: nil))
     }
 
-    // MARK: - 3. the shared offset table (Compose-pinned identically)
+    // MARK: - 3. indefinite extents (the offset table is AbsposGridAreaTests')
 
-    func testAxisOffsetLargeBorderPaddingTable() {
-        // The *-large-border-padding scenarios: content 500, child 100,
-        // paddingTop 74. center → 74 + (500−100)/2 = 274.
-        XCTAssertEqual(AbsposGridStaticPosition.axisOffset(
-            childPx: 100, contentPx: 500, paddingStart: 74,
-            spec: .init(base: .center, safe: false)), 274)
-        // end (and the flex-end/self-end folds) → 74 + 400 = 474.
-        XCTAssertEqual(AbsposGridStaticPosition.axisOffset(
-            childPx: 100, contentPx: 500, paddingStart: 74,
-            spec: .init(base: .end, safe: false)), 474)
-        // start / no claim → the content-box origin (paddingTop).
-        XCTAssertEqual(AbsposGridStaticPosition.axisOffset(
-            childPx: 100, contentPx: 500, paddingStart: 74,
-            spec: .init(base: .start, safe: false)), 74)
-        XCTAssertEqual(AbsposGridStaticPosition.axisOffset(
-            childPx: 100, contentPx: 500, paddingStart: 74, spec: nil), 74)
-    }
-
-    func testAxisOffsetPlainVariantTable() {
-        // The plain grid-abspos-staticpos-* scenarios: content 100,
-        // child 50, no padding. center → 25 · end → 50 · start → 0.
-        XCTAssertEqual(AbsposGridStaticPosition.axisOffset(
-            childPx: 50, contentPx: 100, paddingStart: 0,
-            spec: .init(base: .center, safe: false)), 25)
-        XCTAssertEqual(AbsposGridStaticPosition.axisOffset(
-            childPx: 50, contentPx: 100, paddingStart: 0,
-            spec: .init(base: .end, safe: false)), 50)
-        XCTAssertEqual(AbsposGridStaticPosition.axisOffset(
-            childPx: 50, contentPx: 100, paddingStart: 0,
-            spec: .init(base: .start, safe: false)), 0)
-    }
-
-    func testAxisOffsetDegradesHonestlyOnIndefiniteExtents() {
-        // Auto-sized child / indefinite container → alignment cannot be
-        // computed ahead of measurement; the content-box-origin shift
-        // still applies (the §9.2 static rect starts at content edges).
-        XCTAssertEqual(AbsposGridStaticPosition.axisOffset(
-            childPx: nil, contentPx: 500, paddingStart: 74,
-            spec: .init(base: .center, safe: false)), 74)
-        XCTAssertEqual(AbsposGridStaticPosition.axisOffset(
-            childPx: 100, contentPx: nil, paddingStart: 74,
-            spec: .init(base: .end, safe: false)), 74)
+    func testStaticOffsetDegradesHonestlyOnIndefiniteExtents() {
+        // A child without a height (an image) cannot be centred ahead of
+        // measurement: the content-box origin, padding-top 74.
+        let bare = [kw("Position", "ABSOLUTE"), px("Width", 50), kw("AlignSelf", "CENTER")]
+        XCTAssertEqual(offset(child: bare), CGSize(width: 13, height: 74))
     }
 
     // MARK: - 4. content extents (box-sizing aware)
@@ -208,9 +167,7 @@ final class AbsposGridStaticPositionTests: XCTestCase {
         // parent align-items:center, child 50×100 with no insets →
         // shift (13, 274) from the padding-box overlay anchor (x is the
         // start outcome: justify unset → content-box origin).
-        let s = largeBorderPaddingGrid(extra: [kw("AlignItems", "CENTER")])
-        let off = AbsposGridStaticPosition.staticOffset(parentStyle: s,
-                                                        childProperties: abspos5010)
+        let off = offset([kw("AlignItems", "CENTER")], child: abspos5010)
         XCTAssertEqual(off, CGSize(width: 13, height: 274))
     }
 
@@ -219,9 +176,7 @@ final class AbsposGridStaticPositionTests: XCTestCase {
         // §9.2 outcome: y = 74 + 400 = 474 (converter wires: end→END,
         // flex-end→FLEX_END, self-end→SELF_END — all fold to .end).
         for wire in ["END", "FLEX_END", "SELF_END"] {
-            let s = largeBorderPaddingGrid(extra: [kw("AlignItems", wire)])
-            let off = AbsposGridStaticPosition.staticOffset(parentStyle: s,
-                                                            childProperties: abspos5010)
+            let off = offset([kw("AlignItems", wire)], child: abspos5010)
             XCTAssertEqual(off, CGSize(width: 13, height: 474),
                            "align-items wire \(wire)")
         }
@@ -231,10 +186,8 @@ final class AbsposGridStaticPositionTests: XCTestCase {
         // The align-self-* variants declare the claim on the CHILD; a
         // conflicting parent default must lose (css-align-3 §6.1). The
         // converter folds align-self flex-end/self-end to "END" already.
-        let s = largeBorderPaddingGrid(extra: [kw("AlignItems", "CENTER")])
         let child = abspos5010 + [kw("AlignSelf", "END")]
-        let off = AbsposGridStaticPosition.staticOffset(parentStyle: s,
-                                                        childProperties: child)
+        let off = offset([kw("AlignItems", "CENTER")], child: child)
         XCTAssertEqual(off, CGSize(width: 13, height: 474))
     }
 
@@ -242,10 +195,8 @@ final class AbsposGridStaticPositionTests: XCTestCase {
         // css-position-3 §3.5: an explicit inset REPLACES the static
         // position on its axis — PositionApplier owns it (anchored at
         // the PADDING box, §3.1) — while the other axis keeps §9.2.
-        let s = largeBorderPaddingGrid(extra: [kw("AlignItems", "CENTER")])
         let child = abspos5010 + [px("Top", 10)]
-        let off = AbsposGridStaticPosition.staticOffset(parentStyle: s,
-                                                        childProperties: child)
+        let off = offset([kw("AlignItems", "CENTER")], child: child)
         // Vertical gated (0); horizontal keeps the content-box origin.
         XCTAssertEqual(off, CGSize(width: 13, height: 0))
     }
@@ -256,16 +207,14 @@ final class AbsposGridStaticPositionTests: XCTestCase {
         var s = largeBorderPaddingGrid(extra: [kw("AlignItems", "CENTER")])
         s.layout7?.display = .block
         XCTAssertEqual(AbsposGridStaticPosition.staticOffset(
-            parentStyle: s, childProperties: abspos5010), .zero)
+            parentStyle: s, containerProperties: gridProperties([]), childProperties: abspos5010), .zero)
     }
 
     func testStaticOffsetJustifyAxis() {
         // The inline twin: justify-items:center centers the 50px child
         // in the 100px content width → x = 13 + 25 = 38; the block axis
         // keeps the content-box origin (74).
-        let s = largeBorderPaddingGrid(extra: [kw("JustifyItems", "CENTER")])
-        let off = AbsposGridStaticPosition.staticOffset(parentStyle: s,
-                                                        childProperties: abspos5010)
+        let off = offset([kw("JustifyItems", "CENTER")], child: abspos5010)
         XCTAssertEqual(off, CGSize(width: 38, height: 74))
     }
 
@@ -275,15 +224,14 @@ final class AbsposGridStaticPositionTests: XCTestCase {
         // css-align-3 §4.2: `last baseline` → its fallback `safe self-end`,
         // on the post-T3 typed wire (converter pin P3f) — y = 74 + 400.
         // Twin of the Compose GridAbsposPartitionTest K3a row.
-        let s = largeBorderPaddingGrid(extra: [kw("AlignItems", "CENTER")])
-        let last = AbsposGridStaticPosition.staticOffset(
-            parentStyle: s, childProperties: abspos5010 + [kw("AlignSelf", "LAST_BASELINE")])
+        let last = offset(
+            [kw("AlignItems", "CENTER")], child: abspos5010 + [kw("AlignSelf", "LAST_BASELINE")])
         XCTAssertEqual(last, CGSize(width: 13, height: 474))
         // `baseline` → `safe self-start`: the child's OWN claim, so the
         // container's center must not leak in (grid-abspos-staticpos-
         // align-self-001's shape) — y = the content-box origin 74.
-        let first = AbsposGridStaticPosition.staticOffset(
-            parentStyle: s, childProperties: abspos5010 + [kw("AlignSelf", "BASELINE")])
+        let first = offset(
+            [kw("AlignItems", "CENTER")], child: abspos5010 + [kw("AlignSelf", "BASELINE")])
         XCTAssertEqual(first, CGSize(width: 13, height: 74))
     }
 }

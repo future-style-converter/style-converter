@@ -2417,6 +2417,8 @@ public struct ComponentRenderer: View {
             // never flex AND grid), so the sum below never composes.
             let gridShift = AbsposGridStaticPosition.staticOffset(
                 parentStyle: style,
+                // Wave 57 (L11 U5): the child's grid lines pick its area.
+                containerProperties: resolvedProperties,
                 childProperties: child.properties)
             // Wave-21 wiring hook (lane MULTICOL, B-RC4b) — when THIS
             // ancestor is a MULTICOL container, an inset-less abspos

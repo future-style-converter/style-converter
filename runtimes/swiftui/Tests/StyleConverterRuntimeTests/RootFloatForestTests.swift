@@ -69,7 +69,10 @@ final class RootFloatForestTests: XCTestCase {
     func testSafe001PaintsTheGridsInOneRow() throws {
         let img = try render(RootFloatForest.rewrite(try roots(Self.SAFE_001))[0])
         // Each grid's black 1-px left border: pitch 39 = 34 + 5 (Chrome 16 / 55 / 94 / 133 on the framed page).
-        for x in [0, 39, 78, 117] { XCTAssertEqual(rgb(img, x, 30), [0, 0, 0], "no border at x \(x)") }
+        // Read near the top: lower down the third grid's 33 px child covers its left
+        // border, as in Chrome's picture (wave 57, L11 U5: it starts at the right).
+        for x in [0, 39, 78, 117] { XCTAssertEqual(rgb(img, x, 3), [0, 0, 0], "no border at x \(x)") }
+        XCTAssertEqual(rgb(img, 78, 30), [0, 128, 128])
         // The 5-px margin between two grids stays white, and nothing is stacked below the row.
         XCTAssertEqual(rgb(img, 36, 30), [255, 255, 255])
         XCTAssertEqual(rgb(img, 10, 100), [255, 255, 255])

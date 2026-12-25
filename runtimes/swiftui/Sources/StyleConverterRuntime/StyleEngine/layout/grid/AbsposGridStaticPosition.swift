@@ -25,7 +25,8 @@
 //  on that axis (PositionApplier owns it then).
 //
 //  Shared-semantics contract: the Compose runtime carries the twin grid
-//  static-position math; both platforms pin IDENTICAL (childPx,
+//  static-position math (wave 57: AbsposGridArea on both, which also
+//  knows the child's grid lines); both platforms pin IDENTICAL (childPx,
 //  contentPx, alignment) → offset tables where the scenarios overlap
 //  (the css-grid abspos/grid-abspos-staticpos-* WPT family), the same
 //  discipline as the wave-10 flex AbsposStaticAlignment tables.
@@ -66,53 +67,7 @@ enum AbsposGridStaticPosition {
         }
     }
 
-    /// The EFFECTIVE per-axis alignment spec for the sole-item
-    /// hypothetical: the child's own self claim (align-self /
-    /// justify-self, read through both wire channels incl. the
-    /// safe/unsafe overflow keywords) wins; otherwise the container's
-    /// *-items default applies (css-align-3 §6.1: `auto` self-alignment
-    /// computes to the parent's items value). Items keywords arrive
-    /// typed-only, so they never carry an overflow modifier → safe false.
-    static func effectiveSpec(childSelf: AbsposStaticAlignment.Spec?,
-                              parentItems: AlignmentKeyword?) -> AbsposStaticAlignment.Spec? {
-        // Child self claim wins outright (css-align-3 §6.1 precedence).
-        if let own = childSelf { return own }
-        // Fall back to the container default; nil when unmappable.
-        return base(ofItems: parentItems).map {
-            AbsposStaticAlignment.Spec(base: $0, safe: false)
-        }
-    }
-
     // MARK: - geometry
-
-    /// One-axis static-position offset measured from the overlay's
-    /// PADDING-box anchor:
-    ///
-    ///   offset = paddingStart + crossOffset(child, content, spec)
-    ///
-    /// where crossOffset is the shared wave-10 factor math (start 0 ·
-    /// center free/2 · end free, `safe` falls back to 0 on overflow —
-    /// css-align-3 §4.4). Degraded-but-honest fallbacks:
-    ///   • spec nil (no alignment claim on either channel) → the §9.2
-    ///     start outcome: the content-box origin, i.e. paddingStart;
-    ///   • content extent or child extent unknown (indefinite container
-    ///     / auto-sized child) → alignment cannot be computed ahead of
-    ///     measurement (same TODO as the flex lane's GeometryReader
-    ///     note), so only the content-box-origin shift applies.
-    static func axisOffset(childPx: Double?,
-                           contentPx: Double?,
-                           paddingStart: Double,
-                           spec: AbsposStaticAlignment.Spec?) -> Double {
-        // No claim → start alignment → the content-box origin exactly.
-        guard let spec = spec else { return paddingStart }
-        // Indefinite extents → honest degrade to the start outcome.
-        guard let child = childPx, let content = contentPx else { return paddingStart }
-        // Shared factor math — byte-identical to the flex lane (and to
-        // the Compose twin's pinned table).
-        return paddingStart + AbsposStaticAlignment.crossOffset(childPx: child,
-                                                                containerPx: content,
-                                                                spec: spec)
-    }
 
     /// The grid container's CONTENT extent on one axis — the §9.2
     /// alignment container. Box-sizing aware (wave 11): under an
@@ -153,14 +108,17 @@ enum AbsposGridStaticPosition {
     /// PaddingApplier fallback basis) so the shift always agrees with
     /// the painted inset.
     static func paddingStartEdge(_ style: ComponentStyle, top: Bool) -> CGFloat {
+        // Block axis reads the top edge, inline axis the left edge.
+        paddingEdge(style, top ? \.top : \.left)
+    }
+
+    /// One padding edge, resolved the way PaddingApplier paints it.
+    static func paddingEdge(_ style: ComponentStyle, _ side: KeyPath<PaddingConfig, LengthValue>) -> CGFloat {
         // No padding config → the padding box IS the content box.
         guard let p = style.spacing.padding else { return 0 }
-        // Block axis reads the top edge, inline axis the left edge
-        // (LTR horizontal-tb — the runtime's only writing mode today).
-        let lv = top ? p.top : p.left
         // Shared resolution — mirrors ContainingBlockBasis.paddingBand
         // per edge, byte-for-byte.
-        switch SpacingResolver.resolve(lv, ctx: style.spacing.context, isPadding: true) {
+        switch SpacingResolver.resolve(p[keyPath: side], ctx: style.spacing.context, isPadding: true) {
         case .px(let n):      return n
         case .percent(let f): return f * CGFloat(style.spacing.context.viewportWidth)
         case .auto, .skip:    return 0
@@ -169,72 +127,54 @@ enum AbsposGridStaticPosition {
 
     // MARK: - view-level convenience
 
-    /// The FULL §9.2 static-position shift (from the overlay's
-    /// padding-box top-leading anchor) for one abspos child of a grid
-    /// container. Zero when:
-    ///   • the parent is not a grid container (`display: grid` on the
-    ///     Phase-7 aggregate) — block/flex ancestors keep their own
-    ///     anchors (the flex lane computes its shift separately, and
-    ///     display cannot be flex AND grid, so the two never compose);
-    ///   • per axis, the child declares an explicit inset there —
-    ///     css-position-3 §3.5, PositionApplier owns that axis (and the
-    ///     inset containing block stays the PADDING box, §3.1, which is
-    ///     exactly the untouched overlay anchor).
-    /// The declared child px is read as the FRAME extent (border-box
-    /// status quo — same documented under-count TODO for content-box
-    /// children as the flex lane).
+    /// The shift (from the overlay's padding-box top-leading anchor) of one
+    /// abspos child of a grid container: `AbsposGridArea.plan` says where the
+    /// child stands in the content box, this adds the padding band. Zero when
+    /// the parent is no grid container (the flex lane computes its own shift),
+    /// and on an axis whose inset is not measured from a grid area: there
+    /// PositionApplier offsets from the padding box, the untouched anchor.
+    ///
+    /// The declared child px is read as the FRAME extent (border-box status
+    /// quo). A child or container without a definite extent cannot be aligned
+    /// ahead of measurement (an image has no declared size): it stands at the
+    /// start edge of its area.
     static func staticOffset(parentStyle: ComponentStyle,
+                             containerProperties: [IRProperty],
                              childProperties: [IRProperty]) -> CGSize {
-        // Only grid containers get §9.2 treatment; everything else is
-        // byte-identical to the pre-wave-11 render.
         guard parentStyle.layout7?.display == .grid else { return .zero }
-        // The child's declared sizing bag — extents for the alignment
-        // free-space math (only definite px participate).
+        let gap = GapApplier.resolve(parentStyle.spacing.gap, context: parentStyle.spacing.context)
+        let plan = AbsposGridArea.plan(container: containerProperties, child: childProperties,
+                                       columnGap: Double(gap.column), rowGap: Double(gap.row))
         let size = SizeExtractor.extract(from: childProperties)
-        // Block (vertical) axis — align-self ← align-items.
-        var dy: CGFloat = 0
-        if !AbsposStaticAlignment.hasCrossInset(childProperties, vertical: true) {
-            // Effective block-axis spec: child align-self beats the
-            // container's align-items default (css-align-3 §6.1).
-            let spec = effectiveSpec(
-                childSelf: AbsposStaticAlignment.resolveSelf(from: childProperties,
-                                                             typedType: "AlignSelf",
-                                                             cssName: "align-self"),
-                parentItems: parentStyle.layout7?.alignItems)
-            // Definite child height (frame extent) or nil.
-            let childH: Double? = {
-                if case .exact(let px)? = size.height { return px }
-                return nil
-            }()
-            // paddingTop + alignment offset within the content height.
-            dy = CGFloat(axisOffset(
-                childPx: childH,
-                contentPx: contentExtent(parentStyle, vertical: true).map(Double.init),
-                paddingStart: Double(paddingStartEdge(parentStyle, top: true)),
-                spec: spec))
-        }
-        // Inline (horizontal) axis — justify-self ← justify-items.
-        var dx: CGFloat = 0
-        if !AbsposStaticAlignment.hasCrossInset(childProperties, vertical: false) {
-            // Effective inline-axis spec (same precedence, justify pair).
-            let spec = effectiveSpec(
-                childSelf: AbsposStaticAlignment.resolveSelf(from: childProperties,
-                                                             typedType: "JustifySelf",
-                                                             cssName: "justify-self"),
-                parentItems: parentStyle.layout7?.justifyItems)
-            // Definite child width (frame extent) or nil.
-            let childW: Double? = {
-                if case .exact(let px)? = size.width { return px }
-                return nil
-            }()
-            // paddingLeft + alignment offset within the content width.
-            dx = CGFloat(axisOffset(
-                childPx: childW,
-                contentPx: contentExtent(parentStyle, vertical: false).map(Double.init),
-                paddingStart: Double(paddingStartEdge(parentStyle, top: false)),
-                spec: spec))
-        }
-        // The composed shift from the padding-box anchor.
+        // SwiftUI mirrors the overlay under `direction: rtl`: its leading edge
+        // is the right one, and an x offset runs to the left.
+        let mirrored = containerProperties.last(where: { $0.type == "Direction" })?
+            .data.stringValue?.uppercased() == "RTL"
+        let dx = shift(plan.x, child: exactPx(size.width), mirrored: mirrored,
+                       content: contentExtent(parentStyle, vertical: false).map(Double.init),
+                       padding: Double(paddingEdge(parentStyle, mirrored ? \.right : \.left)))
+        let dy = shift(plan.y, child: exactPx(size.height), mirrored: false,
+                       content: contentExtent(parentStyle, vertical: true).map(Double.init),
+                       padding: Double(paddingStartEdge(parentStyle, top: true)))
         return CGSize(width: dx, height: dy)
+    }
+
+    /// One axis of the shift, from the anchor edge of the padding box.
+    private static func shift(_ axis: AbsposGridArea.Axis, child: Double?, mirrored: Bool,
+                              content: Double?, padding: Double) -> Double {
+        if axis.insetOwned { return axis.insetAnchor.map { padding + $0 } ?? 0 }
+        guard let child, let content else {
+            // Start of the area, when that edge is the anchor's; else the padding edge.
+            return padding + (axis.reversed == mirrored ? axis.span.from : 0)
+        }
+        // From the anchor edge: the start distance when the axis runs that way.
+        if axis.reversed == mirrored { return padding + axis.fromStart(child: child, content: content) }
+        return padding + content - child - axis.fromStart(child: child, content: content)
+    }
+
+    /// A definite px size, nil for every other kind.
+    private static func exactPx(_ value: LengthValue?) -> Double? {
+        if case .exact(let px)? = value { return px }
+        return nil
     }
 }
