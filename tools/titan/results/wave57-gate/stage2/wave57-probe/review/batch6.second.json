@@ -1,0 +1,679 @@
+{
+ "batch": 6,
+ "reader": "second",
+ "cells": [
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-008.tentative.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The X letters that should be invisible are gone, but the green box is still about 136px wide instead of a 100px square."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-008.tentative.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The X letters that should be invisible are gone, but the green box is still about 136px wide instead of a 100px square."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-008.tentative.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The X letters that should be invisible are gone, leaving a clean 100px green square like the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-009.tentative.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The X letters that should be invisible are gone, leaving a clean 100px green square like the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-009.tentative.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The X letters that should be invisible are gone, leaving a clean 100px green square like the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-009.tentative.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The X letters that should be invisible are gone, leaving a clean 100px green square like the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-010.tentative.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The X letters that should be invisible are gone, leaving a clean 100px green square like the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-010.tentative.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The X letters that should be invisible are gone, but the green box is still about 136px wide instead of a 100px square."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-010.tentative.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The X letters that should be invisible are gone, leaving a clean 100px green square like the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-011.tentative.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The X letters that should be invisible are gone, leaving a clean 100px green square like the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-011.tentative.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The X letters that should be invisible are gone, but the green box is still about 136px wide instead of a 100px square."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-011.tentative.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The X letters that should be invisible are gone, leaving a clean 100px green square like the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/abspos-container-change-dynamic-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The false black frames around A and B are gone, but the lime square still sits one line too low and leaves B uncovered."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/anonymous-table-cell-margin-collapsing.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The thin black outline around the green square is gone; the square is now plain green like the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/background-clip-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The thin grey line on the right and bottom edges of the green square is gone."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/baseline-vertical.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both vertical tables now stack their two green cells with nested borders exactly as in the reference, with no red."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/baseline-vertical.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both vertical tables now stack their two green cells with nested borders exactly as in the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-collapse-rowspan-cell.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The empty second cell is now a narrow red box to the right of the text, as in the reference, instead of a strip below it."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-collapse-rowspan-cell.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The empty second cell is now a narrow red box to the right of the text, as in the reference, instead of a tiny square below it."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-conflict-resolution.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Purple top cell, blue separators, green outer edge and all four words match; only the 5px crossings at the bottom of two separators are green instead of blue."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-conflict-resolution.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Purple top cell, blue separators, green outer edge and all four words match, no red or dashes; only the 5px crossings at the bottom of two separators are green instead of blue."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/box-shadow-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "The red bar inside the green square, which the test forbids, is unchanged; only a one-pixel grey hairline on the right and bottom edges went away."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/caption-relative-positioning.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red lines around and between the two green halves are gone; a clean green square remains."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/caption-relative-positioning.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red lines around and between the two green halves are gone; a clean green square remains."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-color-change-with-compositing.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The thin grey line on the right and bottom outer edges is gone; the inner black borders are still double thickness."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-remove-row-group.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The false grey vertical line on the right and the grey line under the black bars are gone; it now looks like the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-sideways-rl-rtl-overflow.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The table is now vertical with the blue cells on the right of the orange ones, as in the reference; the blue cells are too small and the orange column too tall."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-sideways-rl-rtl-overflow.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The table is now vertical instead of horizontal, but the blue cells are on the left of the orange column where the reference has them on the right."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-vertical-lr-rtl-overflow.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The table is now vertical with the blue cells on the left of the orange ones, as in the reference; the blue cells are too small and the orange column too tall."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-vertical-lr-rtl-overflow.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The table is now vertical instead of horizontal, but the blue cells are on the right of the orange column where the reference has them on the left."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-vertical-rtl-overflow.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The table is now vertical with the blue cells on the right of the orange ones, as in the reference; the blue cells are too small and the orange column too tall."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-vertical-rtl-overflow.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The table is now vertical instead of horizontal, but the blue cells are on the left of the orange column where the reference has them on the right."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/colspan-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green box was about 5px too wide and is now the exact 100px square."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/colspan-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green box was about 10px too wide and is now the exact 100px square."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/extra-height-given-to-all-row-groups-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The dark line on the top edge of the green square is gone."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/extra-height-given-to-all-row-groups-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The dark line on the top edge of the green square is gone."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/extra-height-given-to-all-row-groups-005.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The dark line on the top edge of the green square is gone."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/percentage-sizing-of-table-cell-007.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green box was twice too tall and is now the same square as the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/percentage-sizing-of-table-cell-007.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green box was twice too tall and is now the same square as the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/percentage-sizing-of-table-cell-children-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The thin black outline around the green square is gone; the square is now plain green like the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/percentage-sizing-of-table-cell-children-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The thin black outline around the green square is gone; the square is now plain green like the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/percentage-sizing-of-table-cell-children-005.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The thin black outline around the green square is gone; the square is now plain green like the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/percentage-sizing-of-table-cell-children-006.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The thin black outline around the green square is gone; the square is now plain green like the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The border is now one tall unbroken rectangle as in the reference, instead of a horizontal one cut by grey lines."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The unbroken rectangle is now tall as in the reference instead of lying on its side."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/bidi/empty-span-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All twelve lines read the same, in the same order as the reference, and now sit at the same height."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"of\", \"f\" and \"ice\" no longer stack on three lines; \"office\" is one word with the joined letters of the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"of\", \"f\" and \"ice\" no longer stack on three lines; \"office\" is one word with the joined letters of the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"of\", \"f\" and \"ice\" no longer stack on three lines; \"office\" is one joined word like the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-002.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"of\", \"f\" and \"ice\" no longer stack on three lines; the raised \"f\" sits above \"of ice\" exactly as in the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-003.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"of\", \"f\" and \"ice\" no longer stack on three lines; \"of fice\" is on one line with the gap of the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-004.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"of\", \"f\" and \"ice\" no longer stack on three lines; \"off ice\" is on one line with the gap of the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-005.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"of\", \"f\" and \"ice\" no longer stack on three lines; the word is on one line, but the gap before \"ice\" is missing and the f and i are joined across it."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-005.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"of\", \"f\" and \"ice\" no longer stack on three lines; the word is on one line, but the gap before \"ice\" is missing and the f and i are joined across it."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-005.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"of\", \"f\" and \"ice\" no longer stack on three lines; \"off ice\" is on one line with the gap of the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-006.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"of\", \"f\" and \"ice\" no longer stack on three lines; the middle \"f\" is slightly raised inside the word exactly as in the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-007.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"of\", \"f\" and \"ice\" no longer stack on three lines; \"of f ice\" is on one line with both gaps of the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-008.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"of\", \"f\" and \"ice\" no longer stack on three lines; the word is on one line with unjoined letters as in the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-010.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The Arabic word is now one joined word on one line instead of three pieces, but it stands at the left edge instead of the centre."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-010.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The Arabic word is now one joined word on one line instead of three pieces, but it stands at the left edge instead of the centre."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-010.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The Arabic word is now one joined word on one line instead of three pieces, but it stands at the left edge instead of the centre."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hanging-punctuation/hanging-scrollable-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The false black frame is gone, but the big red X, which must not be visible, is still there."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-character-005.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "The kashida dash now appears after the first part, but the last letter of the second line is torn off onto a new third line that the reference does not have."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-character-005.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The kashida dash now appears after the first part with the joined letter form, as in the reference; the text is still about 23px too far right."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-character-005.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The kashida dash now appears after the first part with the joined letter form, as in the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-limit-chars-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All nine boxes break the word at the same places with a hyphen as in the reference; the hyphen stroke is only drawn shorter."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-limit-chars-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All nine boxes break the word at the same places with a hyphen as in the reference; the hyphen stroke is only drawn shorter."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphens-auto-min-content.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The date is now \"2020-\" and \"12-12\" in a two-line green box as in the reference, instead of one or two characters per line."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphens-auto-min-content.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green box now holds \"2020-\" and \"12-12\" on two lines exactly as in the reference; before there was no text."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphens-vertical-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The text columns now start at the right side of the boxes as in the reference, but the words are still not broken as \"hyphen-/ation\" and the second still runs out of its box."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphens-vertical-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The columns of the first box now start at the right side as in the reference; its break is still \"hyphena-/tion\" and the second box is still horizontal."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/ruby-text-decoration-01.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The characters are on one line with the small kana above and one continuous underline below, as in the reference."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/ruby-text-decoration-01.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The characters are on one line with the small kana above and one continuous underline below, as in the reference."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-color-selection-pseudo-01.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The missing underline now appears; text and line are still black instead of green."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-color-selection-pseudo-01.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The missing underline now appears; text and line are still black instead of green."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-color-selection-pseudo-01.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The missing underline now appears; text and line are still black instead of green."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-color.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The overline of the green text is now black, and the subscript and superscript lines have their gray, green and blue lines; both still stand on separate lines."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-color.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "The same lines and colours as before; only the vertical spacing moved, closer to the reference at the top and further away at the bottom."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-decorating-box-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"def\" now has its underline, but it still stands on its own line below \"abc\" and the underlined blank before it is missing."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-decorating-box-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"def\" now has its underline, but it still stands on its own line below \"abc\" and the underlined blank before it is missing."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Only \"brown\" is underlined now, with the line shifted 10px to the right as in the reference, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Only \"brown\" is underlined now, with the line shifted 10px to the right as in the reference, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Only \"brown\" is underlined now instead of the whole sentence, but the line is directly under the word, not shifted 10px to the right as the test asks."
+  }
+ ],
+ "changed": [
+  {
+   "test": "css/css-tables/box-shadow-001.html",
+   "platform": "android",
+   "from": "BETTER",
+   "to": "SAME",
+   "why": "The only change is a one-pixel grey hairline leaving the right and bottom edges, visible only when enlarged; the red bar inside the green square, which the test forbids, is unchanged."
+  }
+ ]
+}

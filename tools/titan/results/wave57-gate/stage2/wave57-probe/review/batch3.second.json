@@ -1,0 +1,715 @@
+{
+ "batch": 3,
+ "cells": [
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-td-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS now reads as one word on one line; before the four letters were stacked vertically."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-whitespace-inside-inline.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "Now reads \"Foobar\" as one word: the space the test asks for is missing; before \"Foo\" and \"bar\" were on two lines (also wrong, but separated)."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-first-line-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The blue word now reads PASS; before it read SPAS (last letter first)."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-first-line-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The blue word now reads PASS; before it read SPAS (last letter first)."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-first-line-002.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The blue word now reads PASS; before it read SPAS (last letter first)."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-inline-dynamic-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is now small, green and monospaced as in the reference; before it was black body text."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-inline-dynamic-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is now small, green and monospaced as in the reference; before it was black body text."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-inline-dynamic-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is now small, green and monospaced as in the reference; before it was black body text."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/abspos/abspos-autopos-htb-rtl.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; the red strip on its right side is gone."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/abspos/abspos-autopos-htb-rtl.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; the red strip on its right side is gone."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/abspos/abspos-autopos-vlr-rtl.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; the red strip on its right side is gone."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/abspos/abspos-autopos-vlr-rtl.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; the red strip on its right side is gone."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/abspos/abspos-autopos-vrl-rtl.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; the red strip on its right side is gone."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/abspos/abspos-autopos-vrl-rtl.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; the red strip on its right side is gone."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-003.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All four yellow boxes sit in the right corner of their frame; before all were at the top and rows 2 and 3 were on the wrong side."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/abspos/flexbox_absolute-atomic.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The two \"filler\" boxes are now at the reference positions; before they were spread too far apart."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/alignment/flex-align-baseline-column-rtl-direction.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; before only the left half was painted."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/alignment/flex-align-baseline-column-vert-lr-rtl-wrap-reverse.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; before only the top half was painted."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/alignment/flex-align-baseline-column-vert-lr-rtl-wrap-reverse.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; before only the top half was painted."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/alignment/flex-align-baseline-column-vert-rl-rtl-wrap-reverse.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; before only the top half was painted."
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/alignment/flex-align-baseline-column-vert-rl-rtl-wrap-reverse.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; before only the top half was painted."
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-006.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Items now flow down in two columns with the vertical blue bar and two horizontal red bars at the reference places; before the whole figure was turned by 90 degrees."
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-006.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Items now flow down in two columns with the vertical blue bar and two horizontal red bars at the reference places; before the whole figure was turned by 90 degrees."
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-019.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; the red cross over it is gone."
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-019.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; the red cross over it is gone."
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-019.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; the red cross over it is gone."
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-031.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The vertical words now sit at the right edge of each item as in the reference; before at the left edge; the bars were and stay right."
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-031.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The vertical words now sit at the right edge of each item as in the reference; before at the left edge; the bars were and stay right."
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-032.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The vertical words now sit at the right edge of each item as in the reference; before at the left edge; the bars were and stay right."
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-032.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The vertical words now sit at the right edge of each item as in the reference; before at the left edge; the bars were and stay right."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/descendant-static-position-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All six rows match, including the thin black line in row 3; the red strips are gone."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/descendant-static-position-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The grey and green blocks moved 2 to 4px onto the reference positions; the thin black line in row 3 is still missing, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/descendant-static-position-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Red strips gone and the black line in row 3 drawn; rows 5 and 6 are 1px to the left of the reference."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/descendant-static-position-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The blocks are at the reference positions; the thin black line in row 3 is still missing."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Every teal mark now sits at the right place in its box (inset and vertical alignment); the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Every teal mark now sits at the right place in its box (inset and vertical alignment); the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The marks in boxes 2 and 3 are now at the top instead of the middle, all marks match; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The marks in boxes 2 and 3 are now at the top instead of the middle, all marks match; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-img-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All image marks are at the reference positions, also in the small boxes; before the padding inset was missing."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-img-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The image marks now have the right inset (6px instead of 3px), but center and end alignment is still ignored: all marks sit at the top, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-img-last-baseline-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The mark in the big box is now at the right place; the small box is still below instead of beside, and its mark overflows down instead of up."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-img-last-baseline-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The mark moved to the right horizontal place, but it is still at the top of the big box (reference: 14px lower); the small box is still below instead of beside."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The mark in the big box is now exact; the small box is still below instead of beside, its mark has the right horizontal place now but still hangs down instead of up."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The mark in the big box is now exact; the small box is still below instead of beside, its mark has the right horizontal place now but still hangs down instead of up."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All marks sit at the right place in the big and small boxes; the small-box marks now overflow to the left as they should; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All marks sit at the right place in the big and small boxes; the small-box marks now overflow to the left as they should; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All marks sit at the right place in the big and small boxes; the small-box marks now overflow to the left as they should; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All marks sit at the right place in the big and small boxes; the small-box marks now overflow to the left as they should; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The small-box marks now overflow to the left as in the reference; the big boxes were already right; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The small-box marks now overflow to the left as in the reference; the big boxes were already right; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The mark in the big box is exact now and the small mark has the right horizontal place; the small mark still overflows down instead of up."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The mark in the big box is exact now and the small mark has the right horizontal place; the small mark still overflows down instead of up."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The mark in the big box is exact now and the small mark has the right horizontal place; the small mark still overflows down instead of up."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The mark in the big box is exact now and the small mark has the right horizontal place; the small mark still overflows down instead of up."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The small mark now overflows to the left as in the reference; it still overflows down instead of up; the big box was already right."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The small mark now overflows to the left as in the reference; it still overflows down instead of up; the big box was already right."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All four teal squares are at the reference positions; before they were at the top left of their area."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All four teal squares are at the reference positions; before they were at the top left of their area."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The marks are aligned along the horizontal axis as vertical writing needs, all match inside their boxes; before they moved vertically at the left edge; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The marks are aligned along the horizontal axis as vertical writing needs, all match inside their boxes; before they moved vertically at the left edge; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The marks are aligned along the horizontal axis as vertical writing needs, all match inside their boxes; before they moved vertically at the left edge; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The marks are aligned along the horizontal axis as vertical writing needs, all match inside their boxes; before they moved vertically at the left edge; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The marks are aligned along the horizontal axis as vertical writing needs, all match inside their boxes; before they moved vertically at the left edge; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-003.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The marks are aligned along the horizontal axis as vertical writing needs, all match inside their boxes; before they moved vertically at the left edge; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The marks are aligned along the horizontal axis as vertical writing needs, all match inside their boxes; before they moved vertically at the left edge; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The marks are aligned along the horizontal axis as vertical writing needs, all match inside their boxes; before they moved vertically at the left edge; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The mark in the big box is exact now and the small mark has the right height now; but the small mark, horizontally right before, now sits at the left edge cut to 4px wide while the reference overflows right."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The mark in the big box is exact now and the small mark has the right height now; but the small mark, horizontally right before, now sits at the left edge cut to 4px wide while the reference overflows right."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The mark in the big box is exact now and the small mark has the right height now; but the small mark, horizontally right before, now sits at the left edge cut to 4px wide while the reference overflows right."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The mark in the big box is exact now and the small mark has the right height now; but the small mark, horizontally right before, now sits at the left edge cut to 4px wide while the reference overflows right."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "One part fixed, one part broken: the mark in the big box moved from 14px too low to the exact reference place, but the mark of the small box, exact before, now sits 4px too far left and is cut to 4px wide (reference: it overflows to the right)."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-003.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "One part fixed, one part broken: the mark in the big box moved from 14px too low to the exact reference place, but the mark of the small box, exact before, now sits 4px too far left and is cut to 4px wide (reference: it overflows to the right)."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "One part fixed, one part broken: the mark in the big box moved from 14px too low to the exact reference place, but the mark of the small box, exact before, now sits 4px too far left and is cut to 4px wide (reference: it overflows to the right)."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "One part fixed, one part broken: the mark in the big box moved from 14px too low to the exact reference place, but the mark of the small box, exact before, now sits 4px too far left and is cut to 4px wide (reference: it overflows to the right)."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-justify-self-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All marks are at the right horizontal place and inset, also in the small boxes; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-justify-self-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All marks are at the right horizontal place and inset, also in the small boxes; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-justify-self-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The three \"normal\"-type boxes now have the mark at the start instead of the center, and the small-box marks match; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-justify-self-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The three \"normal\"-type boxes now have the mark at the start instead of the center, and the small-box marks match; the last two rows of small boxes stay 9px too high, as before."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-justify-self-img-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All image marks match the reference, also the overlapping small ones."
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-justify-self-img-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The image marks have the right inset now, but center and end alignment is still ignored: all marks sit at the left."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient-button.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Same blue to green box with red border to the eye; measured, the gradient now starts and ends at the padding edge as in the reference (before up to 9 colour levels off), not visible."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient-button.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Same blue to green box with red border to the eye; measured, the gradient now starts and ends at the padding edge as in the reference (before up to 9 colour levels off), not visible."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The gradient now runs red, orange, yellow-green as in the reference; before it went through dark brown to green."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The gradient now runs red, orange, yellow-green as in the reference; before it went through dark brown to green."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The gradient now runs red, orange, yellow-green as in the reference; before it went through dark brown to green."
+  }
+ ],
+ "changed": [
+  {
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-003.html",
+   "platform": "android",
+   "from": "BETTER",
+   "to": "SAME",
+   "why": "Measured in the full-size pictures: big mark (18,33)->(18,19) = reference; small mark was at +2,+3 from its box as in the reference and is now at the box's left edge, 4px wide instead of 6. A mark that was right is now wrong, so this is not a clean improvement."
+  },
+  {
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-003.html",
+   "platform": "ios",
+   "from": "BETTER",
+   "to": "SAME",
+   "why": "Measured in the full-size pictures: big mark (18,33)->(18,19) = reference; small mark was at +2,+3 from its box as in the reference and is now at the box's left edge, 4px wide instead of 6. A mark that was right is now wrong, so this is not a clean improvement."
+  },
+  {
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-004.html",
+   "platform": "android",
+   "from": "BETTER",
+   "to": "SAME",
+   "why": "Measured in the full-size pictures: big mark (18,33)->(18,19) = reference; small mark was at +2,+3 from its box as in the reference and is now at the box's left edge, 4px wide instead of 6. A mark that was right is now wrong, so this is not a clean improvement."
+  },
+  {
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-004.html",
+   "platform": "ios",
+   "from": "BETTER",
+   "to": "SAME",
+   "why": "Measured in the full-size pictures: big mark (18,33)->(18,19) = reference; small mark was at +2,+3 from its box as in the reference and is now at the box's left edge, 4px wide instead of 6. A mark that was right is now wrong, so this is not a clean improvement."
+  }
+ ]
+}

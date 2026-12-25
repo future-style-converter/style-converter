@@ -1,0 +1,671 @@
+{
+ "batch": 4,
+ "reader": "second",
+ "cells": [
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/display-p3-linear-gradient.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The gradient now runs red-orange-olive-yellow-green like the reference; before it went through dark brown to a too dark green."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/display-p3-linear-gradient.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The gradient now runs red-orange-olive-yellow-green like the reference; before it went through dark brown to a too dark green."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-analogous-missing-components-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "No visible change: all five gray-to-yellow bars match the reference, only one to six colour levels moved."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-analogous-missing-components-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "No visible change: all five gray-to-yellow bars match the reference, only one to six colour levels moved."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-analogous-missing-components-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Boxes three and four now use the bright oklab gradient like the others; before they were the dark srgb one."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-analogous-missing-components-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Boxes three and four now use the bright oklab gradient like the others; before they were the dark srgb one."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-analogous-missing-components-004.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Boxes three and four now use the bright oklab gradient like the others; before they were the dark srgb one."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-eval-predefined-color-spaces.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All six solid colour bands are there in the right order and colours; before the page was blank."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-eval-predefined-color-spaces.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All six solid colour bands are there in the right order and colours; before the page was blank."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-eval-predefined-color-spaces.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All six solid colour bands are there in the right order and colours; before the page was blank."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-infinity-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "No visible change: five green boxes with thin borders, as in the reference."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-infinity-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "No visible change: five green boxes with thin borders, as in the reference."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-none-interpolation.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "In the fifth bar (longer hue with none) the left half runs through the hues backwards: green-blue-purple-red instead of the dark red-purple-blue-green of the reference; the other bars are right."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-none-interpolation.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "In the fifth bar (longer hue with none) the left half runs through the hues backwards: green-blue-purple-red instead of the dark red-purple-blue-green of the reference; the other bars are right."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-none-interpolation.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All seven bars match, including the split at the middle stop and the direction of the longer-hue bar."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-hsl.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "No visible change: the four red-yellow-white bars look alike and match the reference."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-hsl.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "No visible change: the four red-yellow-white bars look alike and match the reference."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-hwb.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "No visible change: the four red-yellow-white bars look alike and match the reference."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-hwb.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "No visible change: the four red-yellow-white bars look alike and match the reference."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-lch.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "No visible change: the five red-to-white bars look alike and match the reference."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-lch.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "No visible change: the five red-to-white bars look alike and match the reference."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-oklch.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "No visible change: the five red-to-white bars look alike and match the reference."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-oklch.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "No visible change: the five red-to-white bars look alike and match the reference."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/change-list-style-position-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "The gap between bullet and \"inline\" now matches the reference, but \"axxx\" still sits indented under \"inline\" instead of under the bullet, and is 4px further right than before."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/change-list-style-position-002.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"i. text\" is now on one line inside its box; before \"text\" dropped to a cut-off second line."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/change-list-style-position-003.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"1. text\" is now on one line inside its box; before \"text\" dropped under the border."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/change-list-style-type-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All ten rows show the right marker (square, none, roman, decimal), and the gap after the inside squares now matches."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-list-item-slot-order.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The list now has its top margin and sits at the reference height; the numbers are right."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-list-item-slot-order.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The list now starts at the reference height and the false blank line before the nested item is gone."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-list-item.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Headings and lists now have the right space between them and all numbers line up with the reference down to the end of the page."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-list-item.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All list numbers, generated counters, bullets and spaces match the reference down to the end of the page."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-order-display-contents.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Each item is now on one line, but the counter still reads C=1 three times instead of 1, 2, 3."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-reset-increment-overflow-underflow.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Six bold numbers with the right values and spacing: the overflowing steps stay at 2100000000 and -2100000000."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-reset-increment-overflow-underflow.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Six bold numbers with the right values and line positions; the overflowing steps stay at 2100000000 and -2100000000."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-reset-increment-overflow-underflow.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Third and sixth number now stay at 2100000000 and -2100000000; before they read 2150000000 and -2150000000."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-reset-reversed-pseudo-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "B7A5 and B4A2 are now on two lines as in the reference; before each part had its own line."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-reset-reversed-pseudo-003.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "B6A3 is now on one line as in the reference; before it was split over two."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/baseline-008.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "One full green square; before a white gap cut it into two bars."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/baseline-008.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "One full green square; before a white gap cut it into two bars."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-balancing-with-span-and-oof-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One full 100px green square; before a half-wide bar of double height."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-balancing-with-span-and-oof-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "One full green square; before only its left half."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-balancing-with-span-and-oof-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "One full green square; before only its left half."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square and no red; before a tall shape, half green and half red."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-002.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square and no red; before a tall shape with large red parts."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-003.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square and no red; before green stuck out to the right and red showed below."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-004.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square and no red; before green stuck out to the right and red showed below."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-005.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; before its right half was red."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-005.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Full green square and no red; before a long green strip beside a red area."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-005.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Full green square and no red; before a long green strip beside a red area."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-006.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; the red stripes in the lower half are gone."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-007.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; the two red patches and the green tail below are gone."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-008.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; the red strip at the bottom is gone."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-009.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Letters a to p flow in three rows of columns as in the reference; the rules stand centred in the gaps of rows two and three, where the reference has them 8px right and low only because its page hard-codes positions for an 8px body margin."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-010.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square and no red; before a tall shape, half green and half red."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-012.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; the red strip at the bottom is gone."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-013.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green square; the two red stripes at the bottom are gone."
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-007.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Now a large purple bold italic \"Line 1\" with a small teal ellipsis and no second line, as in the reference but about 4px too high; before two plain teal lines."
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-007.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Now a large purple bold italic \"Line 1\" with a small teal ellipsis and no second line, as in the reference but about 4px too high; before two plain teal lines."
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-007.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"Line 1\" now has the purple first-line style at the right place, but \"Line 2\" is still shown and the ellipsis is missing."
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-008.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Now a large purple bold italic \"Line 1\" with a small teal ellipsis and no second line, as in the reference but about 4px too high; before two plain teal lines."
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-008.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Now a large purple bold italic \"Line 1\" with a small teal ellipsis and no second line, as in the reference but about 4px too high; before two plain teal lines."
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-008.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"Line 1\" now has the purple first-line style at the right place, but \"Line 2\" is still shown and the ellipsis is missing."
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-009.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"Line 3\" now has the purple first-line style, but it sits about 4px too high and touches \"Line 2\", \"Line 4\" is still shown and the ellipsis is missing."
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-009.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"Line 3\" now has the purple first-line style, but it sits about 4px too high and touches \"Line 2\", \"Line 4\" is still shown and the ellipsis is missing."
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-009.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"Line 3\" now has the purple first-line style at the right place, but \"Line 4\" is still shown and the ellipsis is missing."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-semi-replaced-stretch-input.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All nine inputs are there in the right layout, stretched where they should be, with labels, password dots, date field, file button and slider."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-semi-replaced-stretch-input.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All nine inputs are there in the right layout, stretched where they should be, with labels, password dots, date field, file button and slider."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-semi-replaced-stretch-other.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Select, output, label, fieldset, textarea, progress and meter all fill or sit in their boxes as in the reference."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-semi-replaced-stretch-other.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All seven controls have the right place and size; only the thin gray outline of the progress bar has a 1px step near its right end."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-semi-replaced-stretch-other.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The word \"label\" is whole and at the right height; before its first letter was covered by the border."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/before-preceding-whitespace-dynamic.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "Now reads \"twowords\" on one line with no space, the exact fault the test checks; before the two words were wrongly on two lines but still apart."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The letter box is now the green rectangle, before it was red with a black \"a\"; but a new solid red bar (14px wide, full height) stands right of it."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The letter box is now the green rectangle, before it was red with a black \"a\"; but a new solid red bar (14px wide, full height) stands right of it."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green rectangle is now there, before it was red with a black \"a\"; thin red lines still show at top and bottom right of it."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "A clean green rectangle and no red, as in the reference; before a red box with a black \"a\"."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "A clean green rectangle and no red, as in the reference; before a red box with a black \"a\"."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-002.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "A clean green rectangle and no red, as in the reference; before a red box with a black \"a\"."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"T\", its accents and the punctuation are now green; the punctuation mark is drawn as a real glyph where the reference has a missing-glyph box."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"T\" and the punctuation are now green; the accents still sit on the punctuation instead of on the \"e\", as before."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-004.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"T\", its accents and both punctuation marks are now green, exactly as in the reference."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-005.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The symbols $, (£), the rupee sign and © are now green as in the reference; before all were black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-005.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The symbols $, (£), the rupee sign and © are now green as in the reference; before all were black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-005.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The symbols $, (£), the rupee sign and © are now green as in the reference; before all were black."
+  }
+ ],
+ "changed": []
+}

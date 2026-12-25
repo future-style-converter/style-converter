@@ -1,0 +1,671 @@
+{
+ "batch": 5,
+ "reader": "second",
+ "cells": [
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-and-whitespace.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The wrong gap in the second row (\"A A\") is gone; it now reads \"AA\" as in the reference."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-and-whitespace.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The wrong gap in the second row (\"A A\") is gone; it now reads \"AA\" as in the reference."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-and-whitespace.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The wrong gap in the second row (\"A A\") is gone; it now reads \"AA\" as in the reference."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-background-image-dynamic.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"A\" is now lime instead of black, but the lime background box, the thing the test checks, is still missing."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-background-image-dynamic.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"A\" is now lime instead of black, but the lime background box, the thing the test checks, is still missing."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-background-image-dynamic.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first letter is now a solid lime box as in the reference; before it was a plain black \"A\"."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-background-image.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"A\" is now lime instead of black, but the lime background box, the thing the test checks, is still missing."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-background-image.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"A\" is now lime instead of black, but the lime background box, the thing the test checks, is still missing."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-background-image.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first letter is now a solid lime box as in the reference; before it was a plain black \"A\"."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-capitalize-supplementary-char.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first letter is now a green capital \"A\" and the \"b\" is no longer wrongly drawn as \"B\"."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-capitalize-supplementary-char.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The capital mathematical \"A\" is now green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-capitalize-supplementary-char.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The capital mathematical \"A\" is now green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-digraph.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All first letters are green as in the reference: \"IJ\"/\"ij\" together in the upper group, only \"I\"/\"i\" in the lower group, opening quotes included; before everything was grey."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-digraph.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All first letters are green as in the reference: \"IJ\"/\"ij\" together in the upper group, only \"I\"/\"i\" in the lower group, opening quotes included; before everything was grey."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-digraph.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All first letters are green as in the reference: \"IJ\"/\"ij\" together in the upper group, only \"I\"/\"i\" in the lower group, opening quotes included; before everything was grey."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-block-child-marker.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All eight items show number or bullet (1., 3.), \"marker\", a green \"i\" and \"after\" on its own line, at the right place."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-block-child-marker.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All eight items show number or bullet (1., 3.), \"marker\", a green \"i\" and \"after\" on its own line, at the right place."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-block-child-marker.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All eight items show number or bullet (1., 3.), \"marker\", a green \"i\" and \"after\" on its own line, at the right place."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-inline-child-marker.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All 12 rows show number or bullet, \"marker\" and \"itemafter\" on one line, with the \"i\" green only in the first four and the outside markers overlapping the numbers as in the reference. Text of the \"1.\" rows sits about 3px left of the \"3.\" rows, where the reference lines them up."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-inline-child-marker.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All 12 rows show number or bullet, \"marker\" and \"itemafter\" on one line, with the \"i\" green only in the first four and the outside markers overlapping the numbers as in the reference. Text of the \"1.\" rows sits about 3px left of the \"3.\" rows, where the reference lines them up."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-inline-child-marker.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All 12 rows show number or bullet, \"marker\" and \"itemafter\" on one line, with the \"i\" green only in the first four and the outside markers overlapping the numbers as in the reference."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-inline-marker.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All eight rows show number or bullet, \"marker\" and \"itemafter\" on one line with a green \"i\", the outside markers overlapping the numbers as in the reference."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-inline-marker.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All eight rows show number or bullet, \"marker\" and \"itemafter\" on one line with a green \"i\", the outside markers overlapping the numbers as in the reference."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-inline-marker.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All eight rows show number or bullet, \"marker\" and \"itemafter\" on one line with a green \"i\", the outside markers overlapping the numbers as in the reference."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-insert-text-node-dynamic.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first \"I\" is now red and underlined as in the reference; before it was plain black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-insert-text-node-dynamic.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first \"I\" is now red and underlined as in the reference; before it was plain black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-insert-text-node-dynamic.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first \"I\" is now red and underlined as in the reference; before it was plain black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-list-item-dynamic-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"X\" is now green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-list-item-dynamic-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"X\" is now green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-list-item-dynamic-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"X\" is now green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-opacity-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"F\" is now invisible and its space is kept (\"irst\"), as in the reference; before it was drawn."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-opacity-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"F\" is now invisible and its space is kept (\"irst\"), as in the reference; before it was drawn."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-opacity-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"F\" is now invisible and its space is kept (\"irst\"), as in the reference; before it was drawn."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-opacity-float-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"P\" is now half transparent (grey) as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-opacity-float-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"P\" is now half transparent (grey) as in the reference; \"ASS\" still sits about 1px too far left."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-opacity-float-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"P\" is now half transparent (grey) as in the reference; \"ASS\" still sits about 1px too far left."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-punctuation-and-space.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The dash or quote mark and the \"T\" are now green in all three rows as in the reference; before they were black. The three rows are drawn in a slightly lighter weight than before, same places."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-punctuation-and-space.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The dash or quote mark and the \"T\" are now green in all three rows as in the reference; before they were black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-punctuation-and-space.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The dash or quote mark and the \"T\" are now green in all three rows as in the reference; before they were black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-punctuation-dynamic.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Only the \"A\" is now green, \".B\" stays black, as in the reference; before the \"A\" was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-punctuation-dynamic.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Only the \"A\" is now green, \".B\" stays black, as in the reference; before the \"A\" was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-punctuation-dynamic.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Only the \"A\" is now green, \".B\" stays black, as in the reference; before the \"A\" was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-skip-empty-span-nested.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"F\" is now green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-skip-empty-span-nested.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"F\" is now green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-skip-empty-span-nested.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"F\" is now green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-skip-empty-span.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"F\" is now green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-skip-empty-span.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"F\" is now green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-skip-empty-span.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"F\" is now green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-skip-marker.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"i\" of \"item\" is now green in all four rows and \"::marker\" stays black, as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-skip-marker.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"i\" of \"item\" is now green in all four rows and \"::marker\" stays black, as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-skip-marker.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The \"i\" of \"item\" is now green in all four rows and \"::marker\" stays black, as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-text-and-display-change.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "The \"F\" is now a capital, but \"Filler\" and \"Text\" newly break onto two lines and sit about 10px higher than the single line of the reference; before the only fault was the small \"f\"."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-text-and-display-change.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"Filler Text\" now starts with a capital \"F\" as in the reference; before it was \"filler Text\"."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-text-and-display-change.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"Filler Text\" now starts with a capital \"F\" as in the reference; before it was \"filler Text\"."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-with-before-after.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Both \"F\"s are now green and the second row has the same letter spacing as the first, as in the reference; before they were black and the second row was narrower."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-with-before-after.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Both \"F\"s are now green as in the reference; before they were black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-with-before-after.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Both rows now read \"First-letter\" with a green \"F\"; before the two rows were printed over each other."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-with-quote.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The quote marks are now drawn and the opening one is red, as in the reference; before there were no quote marks."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-with-quote.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The quote marks are now drawn and the opening one is red, as in the reference; before there were no quote marks."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-with-quote.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The opening quote mark is now red as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-with-span.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The opening quote mark is now red as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-with-span.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The opening quote mark is now red as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-with-span.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The opening quote mark is now red as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-and-marker.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All six rows have the cyan band just behind the text, covering the inside numbers and leaving out the outside ones, as in the reference."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-and-marker.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All six rows have the cyan band just behind the text, covering the inside numbers and leaving out the outside ones, as in the reference."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-and-marker.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All six rows have the cyan band just behind the text, covering the inside numbers and leaving out the outside ones, as in the reference."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-and-placeholder.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The field now shows its red text \"this text should be red\" with a thin border; before it was empty with a thick inset border."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-and-placeholder.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The field now shows its red text \"this text should be red\" with a thin border; before it was empty with a thick inset border."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-and-placeholder.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The field now shows its red text \"this text should be red\" with a thin border; before it was empty with a thick inset border."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-no-transition.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first line is now bold and the second is not, as in the reference; before neither was bold."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-no-transition.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first line is now bold and the second is not, as in the reference; before neither was bold."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-no-transition.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first line is now bold and the second is not, as in the reference; before neither was bold."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-with-transition.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first line is now orange and the green ends with each line, as in the reference; before the text was black on one green rectangle."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-with-transition.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first line is now orange and the green ends with each line, as in the reference; before the text was black on one green rectangle."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-with-transition.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first line is now orange on green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-insert-text-node-dynamic.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first line \"I am adding\" is now red and underlined as in the reference; before it was plain black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-insert-text-node-dynamic.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first line \"I am adding\" is now red and underlined as in the reference; before it was plain black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-insert-text-node-dynamic.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first line \"I am adding\" is now red and underlined as in the reference; before it was plain black."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-line-height-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first line is now large on yellow, but the yellow is too tall and reaches behind the second line, which sits about 10px too high, and an extra last line \"consequat.\" hangs out of the grey box."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-line-height-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first line is now large on yellow, but the yellow fills the whole 80px line instead of only the text height, and an extra last line \"consequat.\" hangs below the grey box."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-line-height-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The first line is large on a yellow band of the right height, with the grey gaps above and below and the same line breaks as the reference."
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/abspos-021.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The box is now a 100 by 100 green square as in the reference; before it was a 200 by 100 rectangle."
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/abspos-021.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The box is now a 100 by 100 green square as in the reference; before it was a 200 by 100 rectangle."
+  }
+ ],
+ "changed": []
+}
