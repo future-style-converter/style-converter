@@ -46,6 +46,12 @@ re-vendoring here:
 | `per-test-ir/wave49-final/css-multicol/*.json` (9 files: the 7 spanner+abspos tests the wave49-final section flags, plus 2 non-prone controls) | `tools/visual/capture-divergence.test.mjs` |
 | `combined-ir/css-text.wave49-final.12-doc-subset.json` | `tools/titan/split-combined-ir.test.mjs` (face scoping) |
 
+`bidi-walks/*.walk.json` are not IR: each is the record the bidi bake's
+in-page walker (`tools/titan/bidi-bake.mjs`, `inPageBidiWalker`) returned from
+Chromium for one WPT file, saved whole in wave 56 so the pure planner can be
+tested on real geometry without a browser. Consumers:
+`tools/titan/bidi-{bake-newline,spent-margin,one-line-inline,inline-root}.test.mjs`.
+
 The composition-test convert used by `tools/visual/expected-captures.test.mjs`
 lives beside that test's other inputs at
 `tools/visual/fixtures/composition-test.ir.json` (a fresh

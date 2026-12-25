@@ -144,6 +144,8 @@ import { collectMarkerFacts, planMarker, MARKER_STAMPS } from './bidi-marker-bak
 // Wave-54 S1 S6: the paint-effect decline of that marker bake (its banner: a
 // root-owned run escapes the item's opacity / transform / clip / visibility…).
 import { markerPaintLoss } from './bidi-marker-paint.mjs';
+// Wave-56 L5 U3: a nested box's margin is already inside its baked `left`/`top`.
+import { spentMarginProperties, dropMarginSides } from './bidi-spent-margin.mjs';
 // The browser-ref rendering contract: same launch flags, same 358-wide
 // UNPADDED white canvas, same embedded Inter faces + line-height pin.
 // Geometry must be measured under the environment the ref PNGs and the
@@ -826,6 +828,9 @@ function inPageBidiWalker(params) {
         backgroundClip: cs.backgroundClip,
         backgroundOrigin: cs.backgroundOrigin,
         overflow: [cs.overflowX, cs.overflowY],
+        // Wave-56 L5 U3: the used margins (px) marginIsSpent reads — a box
+        // positioned at its border-box edge must not be pushed by them again.
+        margin: [cs.marginTop, cs.marginRight, cs.marginBottom, cs.marginLeft].map((v) => parseFloat(v) || 0),
         // Decorations propagate from a box to its inline descendants; an
         // absolutely positioned run would NOT receive them, so their presence
         // bails rather than silently dropping an underline.
@@ -981,7 +986,9 @@ export function planBidiBake(walk) {
       if (!parent) return { bail: `missing containing block for <${e.tag}> at ${e.path.join('.')}` };
       // Unit M′: a baked marker adds `list-style-type: none` and its stamps.
       const m = markers.get(e.path.join('.'));
-      plan.boxes.push({ path: e.path, props: { ...boxProperties(e.rect, parent), ...(m?.boxProps ?? {}) },
+      // Wave-56 L5 U3: a spent margin leaves with `margin: 0`; zero-margin
+      // boxes (all but two tests' in the corpus) get no key.
+      plan.boxes.push({ path: e.path, props: { ...boxProperties(e.rect, parent), ...spentMarginProperties(e), ...(m?.boxProps ?? {}) },
         ...(m?.lossy?.length ? { lossy: m.lossy } : {}) });
     }
   }
@@ -1076,6 +1083,8 @@ export function applyBidiBakePlan(fixture, stem, plan) {
   for (const { path, props, lossy } of plan.boxes) {
     const cmp = componentAtPath(fixture, stem, path);
     if (!cmp) throw new Error(`bidi-bake: no component at ${path.join('.')}`);
+    // Wave-56 L5 U3: the margin longhands go before `margin: 0` arrives.
+    dropMarginSides(cmp.properties, props);
     Object.assign(cmp.properties ??= {}, props);
     delete cmp._text;
     // Unit M′: a modelled / mismatched / declined marker is stamped LOUDLY.
