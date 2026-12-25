@@ -56,7 +56,8 @@ struct MulticolSlicePlan: Equatable {
                     in container: Container) -> MulticolSlicePlan? {
         // Without a definite height there is no column edge to cut at, and
         // under balance the whole-child spread is the closer model
-        // (MulticolRunFragment's banner). One column overflows, never clips.
+        // (MulticolRunFragment's banner; `overfull` has the one exception).
+        // One column overflows, never clips.
         guard container.fillAuto, let h = container.heightPx, h > 0,
               container.used.count > 1, children.count == specs.count else { return nil }
         // Spanners, abspos anchors, forced breaks and floats have their own
@@ -76,6 +77,30 @@ struct MulticolSlicePlan: Equatable {
         guard zip(plan.yOffsetsPx, heights).contains(where: { y, height in
             height > 0 && (y / h).rounded(.down) != ((y + height - 1) / h).rounded(.down)
         }) else { return nil }
+        return MulticolSlicePlan(offsetsPx: plan.yOffsetsPx, windows: plan.fragments,
+                                 blockSizePx: h, columnWidthPx: container.used.widthPx)
+    }
+
+    /// The definite-height `column-fill: balance` run that cannot fit in its
+    /// columns, or nil when it does not apply (MulticolOverfullColumns has
+    /// the rule; the gates are the Compose twin's).
+    static func overfull(children: [IRComponent],
+                         specs: [MulticolSpannerFlow.ChildSpec],
+                         in container: Container) -> MulticolSlicePlan? {
+        // Spanners and forced breaks have their own models, like in `run`.
+        guard !container.fillAuto, let h = container.heightPx, children.count == specs.count,
+              specs.allSatisfy({ $0.role == .flow }) else { return nil }
+        // Every child must be a plain block, or the total is not known.
+        let heights = children.compactMap(MulticolOverfullColumns.plainBlockHeightPx)
+        guard heights.count == children.count,
+              let count = MulticolOverfullColumns.columnCount(
+                heightsPx: heights, columnBlockSizePx: h, usedCount: container.used.count)
+        else { return nil }
+        // No monolithic flags: a plain block is cut where the column ends.
+        // The count includes the overflow columns (css-multicol-1 §8.2).
+        let plan = MulticolRunFragment.runPlan(
+            childHeightsPx: heights, columnBlockSize: h,
+            columnWidth: container.used.widthPx, gapPx: container.gapPx, columnCount: count)
         return MulticolSlicePlan(offsetsPx: plan.yOffsetsPx, windows: plan.fragments,
                                  blockSizePx: h, columnWidthPx: container.used.widthPx)
     }

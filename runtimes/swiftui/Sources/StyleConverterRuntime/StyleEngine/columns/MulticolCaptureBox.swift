@@ -58,12 +58,14 @@ struct MulticolCaptureBox {
         let specs = MulticolSpannerFlow.specsFor(children: children)
         let box = MulticolSlicePlan.Container(used: used, gapPx: gapPx, widthPx: widthPx, heightPx: heightPx,
                                               fillAuto: columns.fillAuto, fontSizePx: fontSizePx)
-        // A run in a definite height, else the segments around a spanner.
+        // A run in a definite height, else a balanced run too tall for its
+        // columns, else the segments around a spanner.
         // `continue: discard` drops content by column, and an abspos child
         // needs its static place: neither is a slice.
         let plan = MulticolSlicePlan.run(children: children, specs: specs, in: box)
             ?? (columns.continueDiscard || hasAbsposChildren
-                ? nil : MulticolSlicePlan.segments(children: children, specs: specs, in: box))
+                ? nil : MulticolSlicePlan.overfull(children: children, specs: specs, in: box)
+                    ?? MulticolSlicePlan.segments(children: children, specs: specs, in: box))
         return plan.map { ($0, widthPx) }
     }
 

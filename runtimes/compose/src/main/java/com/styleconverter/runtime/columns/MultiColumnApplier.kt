@@ -838,6 +838,8 @@ object MultiColumnApplier {
                             usedCount = used.count,
                             columnWidthPx = columnWidth,
                             gapPx = gapPx,
+                            // Wave 56 (R4): discard makes no overflow columns.
+                            overflowColumnsShown = !discardOverflow,
                             columnBlockSizePx = columnBlockSize,
                             fragmentsBridge = fragmentsState,
                             logFallback = ::logFragmentationFallbackOnce

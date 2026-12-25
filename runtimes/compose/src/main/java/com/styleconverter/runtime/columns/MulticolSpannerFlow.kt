@@ -178,7 +178,13 @@ object MulticolSpannerFlow {
          * mode): exactly one, anchor-position-multicol-017's baked child,
          * which stays guarded — zero corpus movement here.
          */
-        val bakedPhysicalSize: Boolean = false
+        val bakedPhysicalSize: Boolean = false,
+        /**
+         * Wave 56 (R4) — true iff the child is a plain empty block that a
+         * column edge may cut anywhere ([MulticolOverfullColumns.isPlainBlock]).
+         * Read only for balanced containers whose content cannot fit.
+         */
+        val plainBlock: Boolean = false
     )
 
     /**
@@ -336,7 +342,9 @@ object MulticolSpannerFlow {
                 // two-property heuristic, which also matched authored
                 // `width`+`height` rules.
                 com.styleconverter.runtime.core.renderer.BakedLayoutSignature
-                    .bakedPhysicalBox(child.properties)
+                    .bakedPhysicalBox(child.properties),
+                // Wave 56 (R4): see ChildSpec.plainBlock.
+                MulticolOverfullColumns.isPlainBlock(child)
             )
         }
     }
