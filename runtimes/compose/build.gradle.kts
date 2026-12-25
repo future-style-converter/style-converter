@@ -57,6 +57,11 @@ kotlin {
 tasks.withType<Test>().configureEach {
     inputs.dir(projectDir.resolve("../../schema").normalize())
     inputs.dir(projectDir.resolve("../../fixtures").normalize())
+    // The corpus tests read the gate run this pointer names (CorpusRun.kt).
+    // Without it a moved pointer left the suite up to date, so the census
+    // kept reporting the old run's green. runs/ itself stays undeclared
+    // (large, local, rewritten by every gate).
+    inputs.file(projectDir.resolve("../../tools/titan/corpus-run-of-record.txt").normalize())
 }
 
 dependencies {
