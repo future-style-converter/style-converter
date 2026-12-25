@@ -149,3 +149,25 @@ test('smoke.sh: the Tier-5/11 fixture JSONs are built (smoke-fixtures.sh, source
   // Both scripts parse (bash -n: no execution).
   for (const f of ['smoke.sh', 'smoke-fixtures.sh']) assert.equal(spawnSync('bash', ['-n', join(REPO, 'tools', 'visual', f)]).status, 0, f);
 });
+
+// Wave 56: nothing the pipeline starts may put a window on the user's screen. vite.config.ts carried
+// `server.open: true`, and every pipeline start is a bare `npx vite`, so each of the gate's 30 sections opened the
+// gallery in the user's own browser. NEGATIVE CONTROLS, EXECUTED: `open: true` restored turns the first pin red;
+// `--open` on section-runner.sh's launch and `headless: false` on capture-screenshots.mjs each turn the second red.
+test('the web harness server never opens a browser tab', async () => {
+  const { resolveConfig } = await import('vite');
+  const cfg = await resolveConfig({ root: join(REPO, 'apps', 'web-harness'), logLevel: 'silent' }, 'serve');
+  assert.equal(Boolean(cfg.server.open), false, 'vite.config.ts server.open must stay off (opt in with `npx vite --open`)');
+});
+test('no pipeline script opens a tab or a headed browser', () => {
+  // The scripts that start vite, then every tracked script that launches Chromium.
+  for (const f of ['test-all.sh', 'tools/visual/smoke.sh', 'tools/titan/section-runner.sh']) {
+    const starts = readFileSync(join(REPO, f), 'utf8').split('\n').filter((l) => /exec npx vite/.test(l));
+    assert.ok(starts.length > 0, `${f}: no vite launch found — this pin has lost its subject`);
+    for (const l of starts) assert.doesNotMatch(l, /--open/, f);
+  }
+  const ls = spawnSync('git', ['-C', REPO, 'grep', '-l', '-E', '\\.launch\\(', '--', 'apps/web-harness/*.mjs', 'tools/titan/*.mjs', 'tools/visual/*.mjs'], { encoding: 'utf8' });
+  const files = ls.stdout.trim().split('\n').filter((f) => f && !f.includes('/results/') && !f.endsWith('.test.mjs'));
+  assert.ok(files.length >= 6, `expected the capture and bake scripts, found: ${files.join(', ')}`);
+  for (const f of files) assert.doesNotMatch(readFileSync(join(REPO, f), 'utf8'), /headless:\s*false/, f);
+});
