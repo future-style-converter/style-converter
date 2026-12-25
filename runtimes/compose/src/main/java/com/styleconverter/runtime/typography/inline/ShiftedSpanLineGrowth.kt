@@ -112,8 +112,11 @@ object ShiftedSpanLineGrowth {
      * inset-005, -006 and -subelements-003). The edge therefore moves just far
      * enough to leave the shifted word's ink on its own line.
      *
-     * Limit: where a lowered word stands over a raised one the two inks can
-     * share rows; the cut then goes through their middle.
+     * Limit: the inks of two lines can share rows, and the cut then goes
+     * through the middle of what they share. That happens where a lowered word
+     * stands over a raised one, and also in tight text, where a raised word
+     * reaches the descenders of the line above (32 px letters on a 32 px
+     * line-height share 8 rows; on 40 px the raised word just fits).
      */
     private fun cut(
         edgePx: Float, above: List<InlineSpanRing.Style>, below: List<InlineSpanRing.Style>,
