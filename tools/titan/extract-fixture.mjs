@@ -2328,8 +2328,14 @@ export function locateBodyContent(html) {
     // <script>/<style> still cannot manufacture a phantom component.
     return { inner: html.slice(openBody.index + openBody[0].length), fallback: true };
   }
+  // Step 1.6 (wave 56) — head tags BEFORE `<html …>` (`<meta name=timeout><html class=reftest-wait>`). The parser opened the
+  // html element at the first of them, so the later start tag is not an element: it only merges its attributes into the open
+  // one (HTML §13.2.6.4.7, "html"). Cut it out here: step 2 peels only a FIRST tag, and the walk made a 100x100 box of it.
+  const openHtml = /<html\b[^>]*>/i.exec(masked);
+  const beforeHtml = openHtml ? masked.slice(0, openHtml.index) : '';
+  const lateHtml = /<[a-z]/i.test(beforeHtml) && isBeforeBodyPrefix(beforeHtml);  // a real tag first, and only head tags
   // Step 2 — no <body> pair: peel document-shell wrappers front-to-back.
-  let inner = html;
+  let inner = lateHtml ? html.slice(0, openHtml.index) + html.slice(openHtml.index + openHtml[0].length) : html;
   for (let unwrap = 0; unwrap < 3; unwrap++) {
     // Skip an optional <!doctype …> + leading whitespace before the wrapper.
     const skipped = inner.replace(/^\s*<!doctype\b[^>]*>\s*/i, '').replace(/^\s+/, '');
