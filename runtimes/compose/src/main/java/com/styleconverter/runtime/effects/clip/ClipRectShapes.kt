@@ -32,7 +32,7 @@ internal object ClipRectShapes {
      */
     fun createReferenceBoxShape(ref: ClipPathApplier.ClipRefBox): Shape = object : Shape {
         override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-            val f = ref.frame(size, density)
+            val f = ref.frame(size, density, layoutDirection)
             val path = Path().apply {
                 addRoundRect(RoundRect(f.rect, f.topLeft, f.topRight, f.bottomRight, f.bottomLeft))
             }
@@ -56,7 +56,7 @@ internal object ClipRectShapes {
                 density: Density
             ): Outline {
                 // Anchored at the reference box's top-left (css-shapes-1 §3.1).
-                val box = ref.frame(size, density).rect
+                val box = ref.frame(size, density, layoutDirection).rect
                 val x = box.left + with(density) { xywh.x.toPx() }
                 val y = box.top + with(density) { xywh.y.toPx() }
                 val w = with(density) { xywh.w.toPx() }.coerceAtLeast(0f)
@@ -89,7 +89,7 @@ internal object ClipRectShapes {
                 // side is that fraction of its height (top/bottom) or width
                 // (left/right) — css-shapes-1 §3.1, pinned by WPT
                 // clip-path-inset-round-percent (`inset(80% 0 0 round 8%)`).
-                val box = ref.frame(size, density).rect
+                val box = ref.frame(size, density, layoutDirection).rect
                 val top = with(density) { inset.top.toPx() } + (inset.topFraction?.let { box.height * it } ?: 0f)
                 val right = with(density) { inset.right.toPx() } + (inset.rightFraction?.let { box.width * it } ?: 0f)
                 val bottom = with(density) { inset.bottom.toPx() } + (inset.bottomFraction?.let { box.height * it } ?: 0f)
@@ -139,7 +139,7 @@ internal object ClipRectShapes {
                 // CSS 2.1 §11.1.2: offsets from the BORDER box's top-left —
                 // which, for the absolutely positioned box `clip` applies
                 // to, sits at the position offset inside this node.
-                val box = ref.frame(size, density).rect
+                val box = ref.frame(size, density, layoutDirection).rect
                 val t = rect.top?.let { with(density) { it.toPx() } } ?: 0f
                 val l = rect.left?.let { with(density) { it.toPx() } } ?: 0f
                 val r = rect.right?.let { with(density) { it.toPx() } } ?: box.width
@@ -170,7 +170,7 @@ internal object ClipRectShapes {
                 // Vertices are offsets from the reference box's top-left;
                 // percents scale by its extents (css-shapes-1 §3.1 — WPT
                 // clip-path-geometryBox-2: `polygon(…) margin-box`).
-                val box = ref.frame(size, density).rect
+                val box = ref.frame(size, density, layoutDirection).rect
                 // Resolve a PolygonAxis to a concrete pixel coordinate
                 // within the reference box. `extent` is the relevant
                 // dimension (width for x, height for y).
@@ -223,7 +223,7 @@ internal object ClipRectShapes {
                     // the reference box's top-left. Translate only when the
                     // box is displaced so the frozen no-margin renders keep
                     // the untouched Path object.
-                    val box = ref.frame(size, density).rect
+                    val box = ref.frame(size, density, layoutDirection).rect
                     if (box.left != 0f || box.top != 0f) {
                         parsedPath.translate(androidx.compose.ui.geometry.Offset(box.left, box.top))
                     }

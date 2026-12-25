@@ -615,8 +615,13 @@ object StyleApplier {
         // this read keeps the DEFAULT context — the divergence MarginApplier
         // documents; only pre-pass-kept units (ch/ex/lh/ic/cap) can differ,
         // and no corpus backdrop carries one (skeptic S5's enumeration).
+        // wave 56 L9: a clipped box wider than its parent reports the parent's
+        // width; ClipDeclaredWidth hands the clip the width step 4 will paint.
+        val effects = com.styleconverter.runtime.effects.clip.ClipDeclaredWidth.attach(
+            config.effects, config.layout.sizing,
+        ) { buildSpacingContext(config, wptCaptureMode, lineHeightDeclaredNormal) }
         result = EffectsFacade.apply(
-            result, config.effects, config.borders.radius,
+            result, effects, config.borders.radius,
             elementAlpha = config.colors.opacity ?: 1f,
             // Gated on a consumer actually being declared: the resolve is
             // cheap but not free, and every element in the corpus would pay

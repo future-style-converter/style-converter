@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
 import com.styleconverter.runtime.spacing.CollapsedMargin
@@ -71,6 +72,12 @@ data class ClipBoxGeometry(
     val paddings: ClipBands = ClipBands.ZERO,
     val radius: BorderRadiusConfig = BorderRadiusConfig(),
     val positionOffset: DpOffset = DpOffset.Zero,
+    /**
+     * The definite border-box width the sizing step PAINTS, or null. It only
+     * matters when it exceeds the measured node: an overflowing width is
+     * reported to the parent as the parent's max (see ClipDeclaredWidth).
+     */
+    val declaredWidth: Dp? = null,
 ) {
     /** True when the border box can differ from the node rect at all. */
     val displacesNode: Boolean
@@ -146,14 +153,15 @@ object ClipReferenceBox {
      */
     fun resolve(
         geometry: ClipBoxGeometry, box: ClipGeometryBox, insets: ClipNodeInsets,
-        size: Size, density: Density,
+        size: Size, density: Density, direction: LayoutDirection = LayoutDirection.Ltr,
     ): ClipReferenceFrame = with(density) {
         val sx = insets.shiftX.toPx(); val sy = insets.shiftY.toPx()
-        val border = Rect(
+        val node = Rect(
             left = insets.bands.left.toPx() + sx, top = insets.bands.top.toPx() + sy,
             right = size.width - insets.bands.right.toPx() + sx,
             bottom = size.height - insets.bands.bottom.toPx() + sy,
         )
+        val border = widenToDeclared(node, geometry.declaredWidth?.roundToPx(), direction)
         // Corner curves of the border box: css-backgrounds-3 §4.1 percent
         // axes against the border box, then the §5.1 overlap scaling.
         val radii = borderRadii(geometry.radius, border, density)
@@ -182,6 +190,20 @@ object ClipReferenceBox {
                 )
             }
         }
+    }
+
+    /**
+     * The border box of an element painted wider than its node (wave 56, L9
+     * U3). [declaredPx] is rounded like exactWidth rounds it. A gap of one
+     * pixel or less is only fractional margins rounding, so the node's own rect
+     * stands and every fitting box keeps its exact floats. The extra width
+     * spills past the inline END, where exactWidth's placeRelative puts it:
+     * right in LTR, left in RTL.
+     */
+    private fun widenToDeclared(node: Rect, declaredPx: Int?, direction: LayoutDirection): Rect = when {
+        declaredPx == null || declaredPx - node.width <= 1f -> node
+        direction == LayoutDirection.Rtl -> node.copy(left = node.right - declaredPx)
+        else -> node.copy(right = node.left + declaredPx)
     }
 
     /**
