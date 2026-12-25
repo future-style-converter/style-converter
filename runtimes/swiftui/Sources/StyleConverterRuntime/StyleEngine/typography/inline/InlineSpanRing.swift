@@ -106,8 +106,8 @@ enum InlineSpanRing {
         var shift: VerticalShift? = nil
         /// Wave 52 (lane L9, the HANGING-WHITESPACE ring ported from
         /// Compose wave 50 / lane B9): the member's own `background-color`,
-        /// admitted for a GLYPH-LESS member and, since wave 56 (lane L19),
-        /// for a FLAT one (see `admit`) — a solid
+        /// first admitted for a GLYPH-LESS member, since waves 56 / 57 for
+        /// every member (see `admit`) — a solid
         /// band behind its advance width (css-backgrounds-3 §2.1), which
         /// AttributedString.backgroundColor expresses per-range. nil for
         /// every pre-wave-52 shape, so `isPlain` is untouched by
@@ -142,8 +142,11 @@ enum InlineSpanRing {
     /// The glyph-member tags this ring styles: the wave-44 no-UA-ink
     /// trio, `u` (wave 47 — UA underline), and the wave-48 UA-italic +
     /// UA-shifted families whose UA rules the ring now models per-range.
+    /// Wave 57 (L4 U4): `a` — nothing to seed, because a link's UA colour
+    /// and underline depend on `href` and `:visited`, which only the
+    /// producer sees; it writes them on the wire as ordinary declarations.
     static let styledMemberTags: Set<String> =
-        Set(["span", "time", "data", "u"]).union(uaItalicTags).union(uaShiftTags)
+        Set(["span", "time", "data", "u", "a"]).union(uaItalicTags).union(uaShiftTags)
 
     /// The border-box longhands a styled member may carry as a STATED
     /// loss (banner). Colors are paint-inert without a style
@@ -165,17 +168,12 @@ enum InlineSpanRing {
     /// - Parameter glyphless: wave 52 (lane L9) — true when the member's
     ///   text is white space and nothing else (the fold computes it, twin
     ///   of InlineRunFold.kt's predicate). Only then may `white-space`
-    ///   (preserving keywords) and `background-color` ride — see the two
-    ///   arms below. Defaults false so every pre-wave-52 caller and pin
+    ///   (preserving keywords) ride — see its arm below. Defaults false so every pre-wave-52 caller and pin
     ///   answers byte-identically.
-    /// - Parameter flat: wave 56 (lane L19): true when the member has no
-    ///   nested members — the shape whose own background band may ride
-    ///   behind glyphs. Defaults false: a caller that does not know refuses.
     static func admit(tag: String,
                       properties: [IRProperty],
                       hostProperties: [IRProperty],
-                      glyphless: Bool = false,
-                      flat: Bool = false) -> Admission {
+                      glyphless: Bool = false) -> Admission {
         // The UA <u> underline (HTML rendering §15.3.3) seeds the style;
         // wave 48 (lane W4) seeds the UA-italic slant and the sup/sub
         // shift the same way (§15.3.4 — a DIRECT member's shift parent is
@@ -297,14 +295,14 @@ enum InlineSpanRing {
             // which is why it rides here while the ATOM ring still refuses
             // it (an atom has zero advance, so its band would paint
             // nothing).
-            // Wave 56 (lane L19) — a FLAT glyph-bearing member rides the same
+            // Wave 56 (lane L19) — a glyph-bearing member rides the same
             // way: `<span style="background: black">a</span>bc` is one line
             // with a box behind the "a" (the block-caret tests of css-ui),
             // and refusing it stacked "a" and "bc" as two full-width blocks.
-            // A member with nested members, or a nested one, still refuses:
-            // composeNested would drop the outer box behind inner glyphs.
+            // Wave 57 (L4 U4) — also with nested members, or as one:
+            // `composeNested` keeps the outer band behind the inner glyphs
+            // (css-cascade/scope-visited, a painted link around a span).
             case "BackgroundColor":
-                guard glyphless || flat else { return .refused("member-prop:BackgroundColor") }
                 guard let band = extractInk(prop.data) else {
                     return .refused("member-prop:BackgroundColor-unresolved")
                 }
@@ -425,7 +423,28 @@ enum InlineSpanRing {
         // nested descendants, and a nested one adds to it.
         composed.underline = outer.underline || nested.underline
         composed.lineThrough = outer.lineThrough || nested.lineThrough
+        // `background-color` does not inherit (css-backgrounds-3 §2.1), but
+        // the OUTER inline box spans its nested members, so its band is
+        // painted behind theirs (CSS 2.1 Appendix E, step 7.2.1).
+        composed.background = bandOver(nested.background, outer.background)
         return composed
+    }
+
+    /// Wave 57 (L4 U4): the band one range shows where a nested box lies on
+    /// its outer box — a flat span has one background, so a translucent nested
+    /// colour is composited over the outer one (css-color-4 §11, source-over).
+    private static func bandOver(_ top: Ink?, _ below: Ink?) -> Ink? {
+        // One of the two alone, or a nested band that hides the outer one.
+        guard let top else { return below }
+        guard let below, top.a < 1 else { return top }
+        // Source-over on un-premultiplied sRGB channels.
+        let rest = below.a * (1 - top.a)
+        let alpha = top.a + rest
+        guard alpha > 0 else { return nil }
+        let r = (top.r * top.a + below.r * rest) / alpha
+        let g = (top.g * top.a + below.g * rest) / alpha
+        let b = (top.b * top.a + below.b * rest) / alpha
+        return Ink(r: r, g: g, b: b, a: alpha)
     }
 
     /// Wave 48 (fix lane F5) — resolve a `VerticalShift` to Blink's PIXEL

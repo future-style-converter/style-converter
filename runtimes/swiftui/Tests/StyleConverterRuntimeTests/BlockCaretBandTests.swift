@@ -56,17 +56,11 @@ final class BlockCaretBandTests: XCTestCase {
         XCTAssertEqual(folded.spans[0].style.background, InlineSpanRing.Ink(r: 0, g: 1, b: 0, a: 1))
     }
 
-    func testAMemberThatIsNotFlatStillRefusesItsBackground() {
-        // The caller does not vouch for the shape: a nested member, or one
-        // with nested members, whose box the composed styles would lose.
-        let red: IRValue = .object(["srgb": .object(["r": .int(1), "g": .int(0), "b": .int(0)])])
-        XCTAssertEqual(refusal(InlineSpanRing.admit(
-            tag: "span", properties: [IRProperty(type: "BackgroundColor", data: red)], hostProperties: [])),
-            "member-prop:BackgroundColor")
-        // `white-space` stays a paragraph policy, flat or not.
+    func testWhiteSpaceStaysAParagraphPolicy() {
+        // A visible member may not change how the paragraph's spaces collapse.
         XCTAssertEqual(refusal(InlineSpanRing.admit(
             tag: "span", properties: [IRProperty(type: "WhiteSpace", data: .string("PRE_WRAP"))],
-            hostProperties: [], flat: true)),
+            hostProperties: [])),
             "member-prop:WhiteSpace")
     }
 

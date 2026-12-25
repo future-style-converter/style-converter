@@ -40,19 +40,12 @@ class BlockCaretBandTest {
     }
 
     @Test
-    fun `a member that is not flat still refuses its background`() {
-        // The caller does not vouch for the shape: a nested member, or one
-        // with nested members, whose box the composed styles would lose.
-        val bg = listOf(IRProperty("BackgroundColor", Json.parseToJsonElement("""{"srgb":{"r":1,"g":0,"b":0}}""")))
-        assertEquals(
-            InlineSpanRing.Admission.Refused("member-prop:BackgroundColor"),
-            InlineSpanRing.admit("span", bg, emptyList()),
-        )
-        // `white-space` stays a paragraph policy, flat or not.
+    fun `white-space stays a paragraph policy`() {
+        // A visible member may not change how the paragraph's spaces collapse.
         val ws = listOf(IRProperty("WhiteSpace", Json.parseToJsonElement(""""PRE_WRAP"""")))
         assertEquals(
             InlineSpanRing.Admission.Refused("member-prop:WhiteSpace"),
-            InlineSpanRing.admit("span", ws, emptyList(), flat = true),
+            InlineSpanRing.admit("span", ws, emptyList()),
         )
     }
 

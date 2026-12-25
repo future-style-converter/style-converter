@@ -27,6 +27,10 @@ import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 // Shared keyword reader — both live wire shapes (bare string / {keyword}).
 import com.styleconverter.runtime.core.types.ValueExtractors
+// The fold that merges a box's inline members into one paragraph.
+import com.styleconverter.runtime.typography.inline.InlineRunFold
+// The runs list it reads.
+import com.styleconverter.runtime.core.renderer.InlineRunPlan
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -67,10 +71,26 @@ object InlineTagShrinkToFit {
         // ASCII spaces count as empty (css-text-3 §4.1.1): a no-break space
         // is a glyph with an advance and paints its background.
         if (component._text.orEmpty().all { it in " \t\n\r" }) return false
-        // A forced break only splits lines; any other child is a box whose
-        // own width was resolved against this one (banner).
-        if (component.children.orEmpty().any { it._tag != "br" }) return false
-        return hasVisibleInk(component.properties) && startsAtLineStart(effective)
+        return hasVisibleInk(component.properties) && startsAtLineStart(effective) &&
+            flowsAsText(component)
+    }
+
+    /**
+     * Is the box's whole content one run of text? A forced break only splits
+     * lines. Wave 57 (L4 U4): inline members the fold merges into the paragraph
+     * are text too (css-cascade/scope-visited: a painted link around a span
+     * filled the page). Any other child is a box whose own width was resolved
+     * against this one (banner).
+     */
+    private fun flowsAsText(component: IRComponent): Boolean {
+        val kids = component.children.orEmpty()
+        if (kids.all { it._tag == "br" }) return true
+        val plan = InlineRunPlan.resolve(component.runs, kids) ?: return false
+        // A child the runs do not name is drawn as a box of its own.
+        return plan.unreferenced.isEmpty() && InlineRunFold.fold(
+            entries = plan.entries, children = kids,
+            hostProperties = component.properties, hostEffectiveLang = component.lang,
+        ) is InlineRunFold.Outcome.Folded
     }
 
     /** Inline by declaration (`display: inline`), or by tag when the wire

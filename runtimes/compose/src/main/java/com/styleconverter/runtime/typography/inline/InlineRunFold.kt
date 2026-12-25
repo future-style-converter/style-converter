@@ -504,9 +504,7 @@ object InlineRunFold {
                     // glyphs live in nodes this test cannot see.
                     val glyphless = !hasNested && text != null && text.isNotEmpty() && text.isBlank()
                     val admission =
-                        // Wave 56 (lane L19): `flat` lets a member without
-                        // nested members keep its own background band.
-                        InlineSpanRing.admit(tag, child.properties, hostProperties, glyphless, flat = !hasNested)
+                        InlineSpanRing.admit(tag, child.properties, hostProperties, glyphless)
                     if (admission is InlineSpanRing.Admission.Refused) {
                         return Outcome.Bailed(admission.reason)
                     }

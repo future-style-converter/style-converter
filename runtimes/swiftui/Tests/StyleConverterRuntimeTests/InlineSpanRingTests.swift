@@ -227,21 +227,15 @@ final class InlineSpanRingTests: XCTestCase {
         }
     }
 
-    func testGlyphBearingMemberStillRefusesWhiteSpaceAndBackground() {
-        // `white-space` rides only on a glyph-less member (a paragraph lays
-        // out under ONE white-space mode), and a band behind real glyphs only
-        // when the caller vouches that the member is flat (wave 56 —
-        // BlockCaretBandTests). These calls do neither, so both props refuse.
+    func testGlyphBearingMemberStillRefusesWhiteSpace() {
+        // `white-space` rides only on a glyph-less member: a paragraph lays
+        // out under ONE white-space mode. Its background rides since waves
+        // 56 / 57 (BlockCaretBandTests, LinkBackgroundTests).
         let ws = InlineSpanRing.admit(
             tag: "span",
             properties: [IRProperty(type: "WhiteSpace", data: .string("PRE_WRAP"))],
             hostProperties: [], glyphless: false)
         XCTAssertEqual(refusal(ws), "member-prop:WhiteSpace")
-        let bg = InlineSpanRing.admit(
-            tag: "span",
-            properties: [IRProperty(type: "BackgroundColor", data: srgb(1, 0, 0))],
-            hostProperties: [], glyphless: false)
-        XCTAssertEqual(refusal(bg), "member-prop:BackgroundColor")
     }
 
     func testCollapsingWhiteSpaceKeywordRefusesEvenWhenGlyphless() {

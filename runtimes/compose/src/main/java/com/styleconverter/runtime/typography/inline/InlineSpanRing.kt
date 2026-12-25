@@ -125,8 +125,8 @@ object InlineSpanRing {
          *  null, so [PLAIN] comparisons are untouched by construction. */
         val shift: VerticalShift? = null,
         /** Wave 50 (lane B9, the HANGING-WHITESPACE ring): the member's own
-         *  `background-color`, admitted for a GLYPH-LESS member and, since
-         *  wave 56 (lane L19), for a FLAT one (see [admit]) — a solid band
+         *  `background-color`, first admitted for a GLYPH-LESS member, since
+         *  waves 56 / 57 for every member (see [admit]) — a solid band
          *  behind its advance width, which
          *  SpanStyle.background and AttributedString.backgroundColor both
          *  express per-range. Null for every pre-wave-50 shape, so [PLAIN]
@@ -175,8 +175,11 @@ object InlineSpanRing {
 
     /** The glyph-member tags this ring styles: the wave-44 no-UA-ink trio,
      *  `u` (wave 47 — UA underline), and the wave-48 UA-italic +
-     *  UA-shifted families whose UA rules the ring now models per-range. */
-    val STYLED_MEMBER_TAGS = setOf("span", "time", "data", "u") + UA_ITALIC_TAGS + UA_SHIFT_TAGS
+     *  UA-shifted families whose UA rules the ring now models per-range.
+     *  Wave 57 (L4 U4): `a` — nothing to seed, because a link's UA colour and
+     *  underline depend on `href` and `:visited`, which only the producer
+     *  sees; it writes them on the wire as ordinary declarations. */
+    val STYLED_MEMBER_TAGS = setOf("span", "time", "data", "u", "a") + UA_ITALIC_TAGS + UA_SHIFT_TAGS
 
     /**
      * Admit one glyph-bearing member's property bag, or refuse with the
@@ -189,16 +192,12 @@ object InlineSpanRing {
      * @param hostProperties the host's inheritance-merged list — the
      *   effective-ink base for the TextDecorationColor equality gate.
      * @param glyphless true when the member's text is white space only.
-     * @param flat wave 56 (lane L19): true when the member has no nested
-     *   members — the shape whose own background band may ride behind
-     *   glyphs. Defaults false: a caller that does not know refuses.
      */
     fun admit(
         tag: String,
         properties: List<IRProperty>,
         hostProperties: List<IRProperty>,
         glyphless: Boolean = false,
-        flat: Boolean = false,
     ): Admission {
         // The UA <u> underline (HTML rendering §15.3.3) seeds the style.
         var ink: Ink? = null
@@ -319,14 +318,14 @@ object InlineSpanRing {
             // layout bounds, which follow the LINE height rather than the
             // font's content area, so a band on a line taller than its own
             // font is up to the leading taller than CSS's.
-            // Wave 56 (lane L19) — a FLAT glyph-bearing member rides the same
+            // Wave 56 (lane L19) — a glyph-bearing member rides the same
             // way: `<span style="background: black">a</span>bc` is one line
             // with a box behind the "a" (the block-caret tests of css-ui),
             // and refusing it stacked "a" and "bc" as two full-width blocks.
-            // A member with nested members, or a nested one, still refuses:
-            // composeNested would drop the outer box behind inner glyphs.
+            // Wave 57 (L4 U4) — also with nested members, or as one:
+            // [composeNested] keeps the outer band behind the inner glyphs
+            // (css-cascade/scope-visited, a painted link around a span).
             "BackgroundColor" -> {
-                if (!glyphless && !flat) return Admission.Refused("member-prop:BackgroundColor")
                 background = extractInk(prop.data)
                     ?: return Admission.Refused("member-prop:BackgroundColor-unresolved")
             }
@@ -452,10 +451,26 @@ object InlineSpanRing {
             underline = outer.underline || nested.underline,
             lineThrough = outer.lineThrough || nested.lineThrough,
             shift = shift,
-            // `background-color` does NOT inherit (css-backgrounds-3 §2.1):
-            // only the nested box's own band paints over its own range.
-            background = nested.background,
+            // `background-color` does not inherit (css-backgrounds-3 §2.1), but
+            // the OUTER inline box spans its nested members, so its band is
+            // painted behind theirs (CSS 2.1 Appendix E, step 7.2.1).
+            background = bandOver(nested.background, outer.background),
         )
+    }
+
+    /** Wave 57 (L4 U4): the band one range shows where a nested box lies on its
+     *  outer box — a flat span has one background, so a translucent nested
+     *  colour is composited over the outer one (css-color-4 §11, source-over). */
+    private fun bandOver(top: Ink?, below: Ink?): Ink? {
+        // One of the two alone, or a nested band that hides the outer one.
+        if (top == null) return below
+        if (below == null || top.a >= 1f) return top
+        // Source-over on un-premultiplied sRGB channels.
+        val rest = below.a * (1f - top.a)
+        val alpha = top.a + rest
+        if (alpha <= 0f) return null
+        fun mix(t: Float, b: Float) = (t * top.a + b * rest) / alpha
+        return Ink(mix(top.r, below.r), mix(top.g, below.g), mix(top.b, below.b), alpha)
     }
 
     /**

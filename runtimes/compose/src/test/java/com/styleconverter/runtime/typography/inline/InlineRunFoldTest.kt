@@ -940,20 +940,14 @@ class InlineRunFoldTest {
     }
 
     @Test
-    fun `a glyph-bearing member still refuses white-space and background`() {
-        // `white-space` rides only on a glyph-less member (a paragraph lays
-        // out under ONE white-space mode), and a band behind real glyphs only
-        // when the caller vouches that the member is flat (wave 56 —
-        // BlockCaretBandTest). These calls do neither, so both props refuse.
+    fun `a glyph-bearing member still refuses white-space`() {
+        // `white-space` rides only on a glyph-less member: a paragraph lays
+        // out under ONE white-space mode. Its background rides since waves
+        // 56 / 57 (BlockCaretBandTest, LinkBackgroundTest).
         val ws = listOf(IRProperty("WhiteSpace", JsonPrimitive("PRE_WRAP")))
         assertEquals(
             InlineSpanRing.Admission.Refused("member-prop:WhiteSpace"),
             InlineSpanRing.admit("span", ws, emptyList(), glyphless = false),
-        )
-        val bg = listOf(IRProperty("BackgroundColor", Json.parseToJsonElement("""{"srgb":{"r":1,"g":0,"b":0}}""")))
-        assertEquals(
-            InlineSpanRing.Admission.Refused("member-prop:BackgroundColor"),
-            InlineSpanRing.admit("span", bg, emptyList(), glyphless = false),
         )
     }
 
