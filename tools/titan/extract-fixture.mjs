@@ -136,6 +136,8 @@ import * as counterTreeBake from './counter-bake.mjs';
 import { foldCounterSpans } from './counter-span-fold.mjs';
 // wave-57 L2 U4: texts of `display: contents` elements join the line around them.
 import { joinContentsTexts } from './contents-texts.mjs';
+// wave-57 L2 U3: neighbouring loose texts and inline elements of the body are one line.
+import { noteTextEdges, passTextEdges, wrapBodyRuns } from './body-runs.mjs';
 // wave-56 lane L4: a `::marker` content string, written as the item's list-style-type.
 import { bakeMarkerStrings } from './marker-string-bake.mjs';
 // wave-36 THE WIDGET-APPEARANCE BAKE (the sixth bake): the css-ui
@@ -4149,12 +4151,12 @@ export function extractLeadingBodyTextInfo(html, mergeCtx = null, preserveWhites
   // Collapse ASCII whitespace only — same CSS Text §4.1 rule (and the same
   // U+3000-preserving rationale) as extractOwnText above. The merge count
   // rides alongside so buildComponents can lossy-mark the __text component.
-  return {
+  return noteTextEdges({
     text: decodedLeading
       .replace(/[ \t\n\r\f]+/g, ' ')
       .replace(/^[ \t\n\r\f]+|[ \t\n\r\f]+$/g, ''),
     merged,
-  };
+  }, decodedLeading); // wave-57 L2 U3: ends of the untrimmed text, side note only
 }
 
 /**
@@ -4215,7 +4217,8 @@ export function extractBodyTextRuns(html, mergeCtx = null, preserveWhitespace = 
     const text = preserveWhitespace
       ? (/[^ \t\n\r\f]/.test(decoded) ? decoded : '')
       : decoded.replace(/[ \t\n\r\f]+/g, ' ').replace(/^[ \t\n\r\f]+|[ \t\n\r\f]+$/g, '');
-    if (text) runs.push({ afterElemIndex: keptCount, text });
+    // wave-57 L2 U3: the white space the trim removed is kept as a side note.
+    if (text) runs.push(noteTextEdges({ afterElemIndex: keptCount, text }, decoded));
   };
   for (const it of items) {
     // Text item — accumulate; the run may continue across head-only
@@ -11345,7 +11348,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   const leadingPreserve = WHITESPACE_PRESERVING.has(root.props['white-space']);
   const leading = extractLeadingBodyTextInfo(cleaned, mergeCtx, leadingPreserve);
   if (leading.text) {
-    const cmp = { properties: {}, _text: leading.text };
+    const cmp = passTextEdges(leading, { properties: {}, _text: leading.text });
     if (leading.merged > 0) {
       // Honest lossy marker — the absorbed runs' default styling (bold
       // for <strong>, italic for <em>, …) is dropped by the merge.
@@ -11948,7 +11951,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     for (const run of bodyRuns) {
       if (run.afterElemIndex !== idx + 1) continue;
       emitTopLevel(`${idPrefix}__text${run.afterElemIndex}`,
-        { properties: {}, _text: run.text });
+        passTextEdges(run, { properties: {}, _text: run.text }));
     }
   });
 
@@ -12335,8 +12338,10 @@ async function main() {
             `${counterOutcome.reason ? ` (${counterOutcome.reason})` : ''}]`;
         // wave-57 L2: line joins. They move components, so they run after every
         // pass that finds a component by its path in the page.
+        const bodyWrapped = wrapBodyRuns(result.fixture);
         const contentsJoined = joinContentsTexts(result.fixture);
-        const joinNote = contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '';
+        const joinNote = (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
+          + (contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '');
         // wave-38 VIEW-TRANSITION BAKE, after every other pass. It is the one
         // bake that RETIRES the tree the others built (a captured document is
         // painted into the root snapshot, not in place — see that module's
