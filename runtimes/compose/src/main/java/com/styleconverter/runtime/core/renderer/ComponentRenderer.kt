@@ -306,6 +306,7 @@ object ComponentRenderer {
      * reference render. Leading `_text` siblings and list markers DO show
      * the inherited color (web renders those through a plain inheriting
      * <span>) — their call sites re-extract from the merged list.
+     * In WPT capture it is false except for UA-coloured tags ([InheritedInk]).
      */
     internal val LocalColorIsInheritedOnly =
         androidx.compose.runtime.compositionLocalOf { false }
@@ -1827,8 +1828,12 @@ object ComponentRenderer {
         // (border / outline / text-emphasis extractors) keep reading the
         // MERGED list and therefore resolve against the inherited color —
         // the exact split the browser implements.
-        val colorIsInheritedOnly = inheritedProperties.any { it.type == "Color" } &&
-            schemeResolvedProperties.none { it.type == "Color" }
+        // Wave 57 (L5 U4): WPT capture DOES paint it — see InheritedInk.
+        val colorIsInheritedOnly = InheritedInk.withheld(
+            inheritedOnly = inheritedProperties.any { it.type == "Color" } &&
+                schemeResolvedProperties.none { it.type == "Color" },
+            wptCapture = LocalWptCaptureMode.current,
+            sourceTag = component._tag)
         // css-color-4 §6.4: `color: currentColor` on the COLOR property
         // itself is treated as `color: inherit` — it resolves to the
         // INHERITED color, never circularly to the element's own value.

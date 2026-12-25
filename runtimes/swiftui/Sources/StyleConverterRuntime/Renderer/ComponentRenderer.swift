@@ -395,9 +395,12 @@ public struct ComponentRenderer: View {
     /// always pins its own color, so DOM inheritance never reaches leaf
     /// placeholder glyphs on web. Mirrors Android's colorIsInheritedOnly
     /// + LocalColorIsInheritedOnly pair.
+    /// Wave 57 (L5 U4): WPT capture DOES paint it — see InheritedInk.
     private var colorIsInheritedOnly: Bool {
-        inheritedTextProperties.contains { $0.type == "Color" } &&
-            !effectiveProperties.contains { $0.type == "Color" }
+        let inheritedOnly = inheritedTextProperties.contains { $0.type == "Color" }
+            && !effectiveProperties.contains { $0.type == "Color" }
+        return InheritedInk.withheld(inheritedOnly: inheritedOnly, wptCapture: wptCaptureMode,
+                                     sourceTag: component.meta?.sourceTag)
     }
 
     /// Wave-5 gate follow-up — `color: currentColor` declared with NO

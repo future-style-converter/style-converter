@@ -1343,13 +1343,18 @@ function PlaceholderContent({ text, backgroundColor, explicitColor, irLineHeight
   // luminance contrast pick below is the 327-pair stage contract (mirrors
   // iOS PlaceholderLabel.resolvedColor) and stays byte-identical — WPT_MODE
   // is only ever true under `?wpt=1`, which no baseline capture sets.
-  const color = explicitColor
+  //
+  // Wave 57 (lane L5, U4) — in WPT mode the span INHERITS instead of pinning
+  // that black. `color` is inherited (css-color-4 §3.1): text inside an
+  // element with `color: transparent` has to vanish (css-tables/
+  // absolute-tables-008), and the chain still ends in black, because the WPT
+  // stage and the composed canvas declare it (index.html `body.wpt-mode`,
+  // ComposedCaptureGallery). Native twins: InheritedInk.
+  const color = explicitColor || WPT_MODE
     ? 'inherit'
-    : WPT_MODE
-      ? '#000000'                  // WPT default ink — spec CanvasText black
-      : (luminance > 0.6
-        ? 'rgba(51, 51, 51, 0.7)'    // dark on light
-        : 'rgba(237, 237, 237, 0.7)'); // light on dark (and the no-bg fallback)
+    : (luminance > 0.6
+      ? 'rgba(51, 51, 51, 0.7)'    // dark on light
+      : 'rgba(237, 237, 237, 0.7)'); // light on dark (and the no-bg fallback)
   // Visible-text resolution priority — see
   // tools/titan/investigations/swarm-001/css-color__color-001.json
   //
