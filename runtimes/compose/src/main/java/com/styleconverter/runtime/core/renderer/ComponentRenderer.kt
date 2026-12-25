@@ -4373,9 +4373,11 @@ object ComponentRenderer {
                                 // A run belongs to the COMPONENT's own text, so
                                 // it carries the component's decoration list —
                                 // exactly like the leading-text site above.
-                                // (The extractor never co-emits the two: the
-                                // wave-22 collapse drops `_runs` with the
-                                // children it flattens, so this is null here.)
+                                // (Wave 57: the wire may carry both, as for
+                                // `<u>vertical<div>horizontal</div>text</u>` of
+                                // text-decoration-inset-orthogonal-block-001.
+                                // Each run is a block of its own there, so each
+                                // one's line is inset at both ends.)
                                 decorations = com.styleconverter.runtime.typography.DecorationWire
                                     .toDecorationLines(component.decorations)
                             )
