@@ -43,14 +43,18 @@ object NestedHoistChain {
      * @param container a child already classified as an open-edged block
      *   container (ComponentRenderer.isNestedHoistChainChild).
      * @param edgeIsTop which edge touches the outer container.
+     * @param within the context [container] sits in, for its UA margins' em.
      * @param isOpenContainer the renderer's own classifier, passed in so the
      *   two can never disagree about what "open-edged container" means.
      */
     fun edgeCarriesMargin(
         container: IRComponent,
         edgeIsTop: Boolean,
+        within: UaBlockEdgeContext,
         isOpenContainer: (IRComponent, Boolean) -> Boolean,
     ): Boolean {
+        // The children inherit from the container, not from what is above it.
+        val inner = within.inside(container)
         // Walk inwards from the edge: only boxes with nothing solid between
         // them and the edge have margins adjoining it.
         val ordered = container.children.orEmpty().let { if (edgeIsTop) it else it.reversed() }
@@ -60,11 +64,13 @@ object NestedHoistChain {
             if (hasNoFlowBox(child)) continue
             // The child's own two margins, UA defaults included. A value the
             // static fold cannot read (auto / negative / %) is unprovable.
-            val own = edges(child) ?: return true
+            // enabled = true: this is only asked in WPT capture, where the plan
+            // folds the same UA defaults.
+            val own = inner.edges(child, enabled = true) ?: return true
             if ((if (edgeIsTop) own.topPx else own.bottomPx) > 0f) return true
             // Follow the chain down through a further open-edged container.
             if (isOpenContainer(child, edgeIsTop) &&
-                edgeCarriesMargin(child, edgeIsTop, isOpenContainer)
+                edgeCarriesMargin(child, edgeIsTop, inner, isOpenContainer)
             ) return true
             // A solid child ends the walk: nothing beyond it touches the edge.
             if (separatesEdges(child)) return false
@@ -83,16 +89,6 @@ object NestedHoistChain {
         return keyword(c, "Display") == "NONE" ||
             (float != null && float != "NONE") ||
             keyword(c, "Position") in setOf("ABSOLUTE", "FIXED")
-    }
-
-    /** The child's block margins merged with its UA defaults, or null. */
-    private fun edges(c: IRComponent): CollapsedMargin? {
-        val declared = BlockMarginCollapse.blockMarginsOrNull(
-            MarginExtractor.extract(c.properties.map { it.type to it.data })
-        ) ?: return null
-        // enabled = true: the caller only asks this in WPT capture, where the
-        // plan folds the same UA defaults.
-        return uaChildBlockEdges(c._tag, c.properties.map { it.type }, declared, enabled = true)
     }
 
     /** True when [c] provably has something between its top and bottom edge. */

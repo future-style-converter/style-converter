@@ -446,6 +446,21 @@ public struct ComponentRenderer: View {
         resolvedProperties(now: nil)
     }
 
+    /// The PARENT's computed font size, read from the inheritance channel
+    /// (the parent publishes resolved pixels); 16 at the root.
+    private var inheritedFontSizePx: CGFloat {
+        inheritedTextProperties
+            .last(where: { $0.type == "FontSize" })
+            .flatMap { ValueExtractors.extractPx($0.data) }
+            .map { CGFloat($0) } ?? 16
+    }
+
+    /// Wave 57 (L9 U2) — what the ancestors contribute to this element's own
+    /// UA block margins; both collapse-plan calls pass it.
+    private var blockEdgesAbove: UABlockEdgeContext {
+        UABlockEdgeContext(fontSizePx: inheritedFontSizePx)
+    }
+
     /// Wave 8 — clock-parameterized variant of the wave-6 resolution
     /// chain (transition blend rides underneath via mergedProperties).
     /// Inheritance PUBLICATION to children intentionally keeps reading
@@ -453,12 +468,8 @@ public struct ComponentRenderer: View {
     /// inheritance channel at motion runtime v1 (documented limitation —
     /// the motion fixtures animate leaf boxes only).
     private func resolvedProperties(now: Date?) -> [IRProperty] {
-        // em/rem base: the PARENT's computed font size, read from the
-        // inheritance channel (the parent publishes resolved pixels).
-        let inheritedFs = inheritedTextProperties
-            .last(where: { $0.type == "FontSize" })
-            .flatMap { ValueExtractors.extractPx($0.data) }
-            .map(Double.init) ?? 16.0
+        // em/rem base: the PARENT's computed font size.
+        let inheritedFs = Double(inheritedFontSizePx)
         // calc() bases — same geometry the style chain itself uses:
         // host viewport (#39, legacy 390×844 when unpublished) and the
         // wave-3 containing block (root fallback mirrors
@@ -1452,7 +1463,8 @@ public struct ComponentRenderer: View {
                 ? nil
                 : MarginCollapse.containerPlan(component: component, style: style,
                                                uaBlockMargins: wptCaptureMode,
-                                               verticalFlow: verticalBlockFlowZ2() != nil)
+                                               verticalFlow: verticalBlockFlowZ2() != nil,
+                                               above: blockEdgesAbove)
             // Wave 26 (lane RES residual 3a): a composed ROOT's band is owned
             // by the harness's root-stack fold, which folds this exact number
             // into the same §8.3.1 max() as the root's own margin. Emitting it
@@ -4056,7 +4068,8 @@ public struct ComponentRenderer: View {
                                                uaBlockMargins: wptCaptureMode,
                                                // Same answer as the hoist-band
                                                // call in styledContent.
-                                               verticalFlow: verticalBlockFlowZ2() != nil)
+                                               verticalFlow: verticalBlockFlowZ2() != nil,
+                                               above: blockEdgesAbove)
             // Wave-9 regression fix — the USED column-gap feeding the
             // multicol fill basis (css-multicol-1 §3 via MulticolMath in
             // wptChildFillWidth). Factored into multicolUsedGapPx (lane

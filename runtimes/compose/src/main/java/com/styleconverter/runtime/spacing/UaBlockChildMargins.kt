@@ -141,9 +141,8 @@ fun declaresUaChildBottom(propertyTypes: Collection<String>): Boolean =
  *   identity branch; see the file header).
  * @param ownFontSizePx wave-46 lane Y8: the child's own computed font-size
  *   for the em basis of its UA margin (see the two-arg
- *   [uaVerticalBlockMargins]); null (every caller today — the renderer's
- *   plan builder has no inheritance channel into this fold yet) keeps the
- *   16px-root table, so no existing plan value moves.
+ *   [uaVerticalBlockMargins]); null keeps the 16px-root table. The collapse
+ *   plan passes it since wave 57 (UaBlockEdgeContext).
  */
 fun uaChildBlockEdges(
     sourceTag: String?,

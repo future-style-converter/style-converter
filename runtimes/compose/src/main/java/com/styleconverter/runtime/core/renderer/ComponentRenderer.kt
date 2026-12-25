@@ -476,10 +476,14 @@ object ComponentRenderer {
      *   renderer passes its ambient `LocalWptCaptureMode`; the default
      *   FALSE is the dark-stage identity branch that keeps the 327
      *   committed baselines (and every pre-wave-25 pin) byte-identical.
+     * @param above wave 57 (L9 U2): what [component]'s ancestors contribute to
+     *   its UA margins; the default is a page root.
      */
     internal fun blockCollapsePlanFor(
         component: IRComponent,
         uaBlockMargins: Boolean = false,
+        above: com.styleconverter.runtime.spacing.UaBlockEdgeContext =
+            com.styleconverter.runtime.spacing.UaBlockEdgeContext(),
     ): CollapsePlanResult {
         // Structural silence cases first (correct to skip, nothing to log).
         val children = component.children
@@ -575,6 +579,8 @@ object ComponentRenderer {
                 return CollapsePlanResult(null, "self-collapsing child")
             }
         }
+        // Wave 57 (L9 U2): the same for the children, one level further in.
+        val within = above.inside(component)
         // B10: nested-hoist chain — a FIRST/LAST child that is itself an
         // eligible (unpadded/unbordered, block-flow) container with children
         // would let a grandchild edge margin collapse THROUGH two levels
@@ -583,8 +589,8 @@ object ComponentRenderer {
         // bail — pinned conservative on BOTH natives.
         // Wave 56 (lane L12): both bails now ask [chainNeedsBail], which in WPT
         // capture lets a chain through when it provably carries no margin.
-        if (chainNeedsBail(children.first(), edgeIsTop = true, uaBlockMargins) ||
-            chainNeedsBail(children.last(), edgeIsTop = false, uaBlockMargins)
+        if (chainNeedsBail(children.first(), edgeIsTop = true, uaBlockMargins, within) ||
+            chainNeedsBail(children.last(), edgeIsTop = false, uaBlockMargins, within)
         ) {
             return CollapsePlanResult(null, "nested-hoist chain")
         }
@@ -595,8 +601,8 @@ object ComponentRenderer {
         // max(). Skipped entirely when UA injection is off, so no
         // pre-wave-25 plan changes shape.
         if (uaBlockMargins && children.any {
-                chainNeedsBail(it, edgeIsTop = true, uaBlockMargins) ||
-                    chainNeedsBail(it, edgeIsTop = false, uaBlockMargins)
+                chainNeedsBail(it, edgeIsTop = true, uaBlockMargins, within) ||
+                    chainNeedsBail(it, edgeIsTop = false, uaBlockMargins, within)
             }
         ) {
             return CollapsePlanResult(null, "nested-hoist chain (ua)")
@@ -606,17 +612,8 @@ object ComponentRenderer {
         // declarations win per edge, undeclared edges take the UA value.
         // With [uaBlockMargins] false the merge is the identity.
         val childMargins = children.map { child ->
-            val declared = com.styleconverter.runtime.spacing.BlockMarginCollapse
-                .blockMarginsOrNull(
-                    com.styleconverter.runtime.spacing.SpacingExtractor
-                        .extractMarginConfig(child.properties.map { it.type to it.data })
-                ) ?: return CollapsePlanResult(null, "auto/negative/relative child margin")
-            com.styleconverter.runtime.spacing.uaChildBlockEdges(
-                sourceTag = child._tag,
-                propertyTypes = child.properties.map { it.type },
-                declared = declared,
-                enabled = uaBlockMargins,
-            )
+            within.edges(child, enabled = uaBlockMargins)
+                ?: return CollapsePlanResult(null, "auto/negative/relative child margin")
         }
         // No collapsible margin anywhere → no plan (baseline-identity path).
         if (childMargins.all { it.topPx == 0f && it.bottomPx == 0f }) {
@@ -625,22 +622,13 @@ object ComponentRenderer {
         // Parent's own block-axis margins feed the hoist max() composition;
         // out-of-scope parent flavors bail (the hoist math would be wrong).
         val parentPairs = component.properties.map { it.type to it.data }
-        val parentDeclared = com.styleconverter.runtime.spacing.BlockMarginCollapse
-            .blockMarginsOrNull(
-                com.styleconverter.runtime.spacing.SpacingExtractor
-                    .extractMarginConfig(parentPairs)
-            ) ?: return CollapsePlanResult(null, "auto/negative/relative parent margin")
         // Lane UAM: the parent's OWN margin must carry its UA default too,
         // or the hoist band double-counts. A `<blockquote>` parent's 16px
         // top is painted one level up (its own parent's plan, or the
         // composed root stack), so the band it adds for a `<p>` first
         // child must be max(16, 16) − 16 = 0, not the full 16.
-        val parentOwn = com.styleconverter.runtime.spacing.uaChildBlockEdges(
-            sourceTag = component._tag,
-            propertyTypes = component.properties.map { it.type },
-            declared = parentDeclared,
-            enabled = uaBlockMargins,
-        )
+        val parentOwn = above.edges(component, enabled = uaBlockMargins)
+            ?: return CollapsePlanResult(null, "auto/negative/relative parent margin")
         // Edge gates (§8.3.1 adjoining conditions: padding/border/BFC/height).
         val gates = com.styleconverter.runtime.spacing.BlockMarginCollapse
             .hoistGates(parentPairs)
@@ -755,10 +743,16 @@ object ComponentRenderer {
      * as before wave 56, so no committed baseline can move; in WPT capture
      * NestedHoistChain walks the edge and clears provably margin-free chains.
      */
-    private fun chainNeedsBail(child: IRComponent, edgeIsTop: Boolean, wpt: Boolean): Boolean =
+    private fun chainNeedsBail(
+        child: IRComponent,
+        edgeIsTop: Boolean,
+        wpt: Boolean,
+        // The context [child] itself sits in (wave 57, L9 U2).
+        within: com.styleconverter.runtime.spacing.UaBlockEdgeContext,
+    ): Boolean =
         isNestedHoistChainChild(child, edgeIsTop) &&
             (!wpt || com.styleconverter.runtime.spacing.NestedHoistChain
-                .edgeCarriesMargin(child, edgeIsTop, ::isNestedHoistChainChild))
+                .edgeCarriesMargin(child, edgeIsTop, within, ::isNestedHoistChainChild))
 
     // One log line per distinct fallback reason for the whole process —
     // keeps the no-silent-fallthrough contract without flooding logcat on
