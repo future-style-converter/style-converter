@@ -1,0 +1,5 @@
+[gate-driver 15:15:44] run-id=wave57-open sections=30 max-tests=48 android=1 ios=1 timeout=50min resume=0
+[gate-driver 15:15:44] [own-processes] gradle daemon pid 48926 (9.6.1) served [no log at /Users/dranak/.gradle/daemon/9.6.1/daemon-48926.out.log] — not only this checkout's, not touching it
+[gate-driver 15:15:44] [own-processes] kill_own_gradle_daemons roots=[/Users/dranak/Documents/Projects/Style-Converter/.claude/worktrees/trusting-bohr-bd6fbf]: stopped [] left [48926]
+[gate-driver 15:15:49] host after stopping our processes: load1=6.21 free+inactive=4342MB (ceiling load 6, floor 2048MB)
+[gate-driver 15:15:49] REFUSED: 1-min load 6.21 >= 6 — not a quiet host (close browsers / other sessions' emulators; --force to override)
