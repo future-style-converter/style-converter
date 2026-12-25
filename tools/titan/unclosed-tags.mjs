@@ -1,0 +1,38 @@
+// tools/titan/unclosed-tags.mjs — two HTML error-recovery rules the string-based walker needs (HTML §13.2.6.4.7).
+//
+// WHY. css-values/attr-style-sharing-2 writes `<div><span data-foo="green">green</div></div><div><span>not green</div></div>`.
+// The walker stopped at the first end tag it could not pair, so the second line was dropped, and it gave the unclosed span
+// an EMPTY body, so the coloured element lost its text. CSS2/borders/border-conflict-style-107 writes `<col></col>`: `col`
+// has no content, its end tag is stray, and every table cell after it was dropped.
+
+/** Phrase elements whose missing end tag is implied by the end of their parent. The same six names as the extractor's
+ *  INLINE_MERGE_TAGS (listed here to keep this module free of a circular import; the test pins that they agree). */
+export const UNCLOSED_TEXT_TAGS = new Set(['strong', 'em', 'b', 'i', 'span', 'code']);
+
+/**
+ * `at` points at the `</` of an end tag that closes nothing at this level. Returns the index just past it, or -1 when
+ * the walk must end there.
+ *
+ * "Any other end tag" with no matching open element is a parse error the parser IGNORES. Two names are different, because
+ * the parser creates an element for them: `</p>` makes an empty paragraph and `</br>` a line break. We model neither, so
+ * they keep the old behaviour (end of the fragment). Skipping `</p>` would also un-drop the siblings after it in
+ * css-overflow/line-clamp/discard/discard-multicol-003, a page we do not render correctly either way.
+ */
+export function skipStrayEndTag(html, at) {
+  const name = /^<\/([a-z][^\s/>]*)/i.exec(html.slice(at, at + 40))?.[1]?.toLowerCase();
+  if (name === 'p' || name === 'br') return -1;
+  const close = html.indexOf('>', at);
+  return close < 0 ? -1 : close + 1;   // unterminated tail: nothing left to read
+}
+
+/**
+ * Does an unclosed `tagName` whose body would start at `from` own the rest of the fragment? Yes when it is a phrase
+ * element and only non-blank TEXT follows (stray end tags aside: they close nothing, see above, and the parent's own end
+ * tag is already cut off). With an element inside, the older adoptsUnclosedBody gate decides: adopting elements costs
+ * nesting depth there, text costs none.
+ */
+export function adoptsUnclosedText(tagName, html, from) {
+  if (!UNCLOSED_TEXT_TAGS.has(tagName)) return false;
+  const rest = html.slice(from).replace(/<\/[a-z][^>]*>/gi, '');
+  return !rest.includes('<') && /[^ \t\n\r\f]/.test(rest);
+}

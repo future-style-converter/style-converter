@@ -89,6 +89,8 @@ import { readSource } from './read-source.mjs';
 import { LATIN1_CHARACTER_REFS } from './html-latin1-entities.mjs';
 // calc() inside a media feature's length.
 import { calcLengthPx } from './mq-calc.mjs';
+// Stray end tags and unclosed text-only phrase elements, shared by the walker and the text scanners.
+import { adoptsUnclosedText, skipStrayEndTag } from './unclosed-tags.mjs';
 // wave-25 THE ATTR BAKE (the fourth bake): css-values-5 §7 attr() reads the
 // element's OWN attributes, which this extractor already parses — so the
 // substitution is statically resolvable HERE and nowhere downstream. Static
@@ -1802,9 +1804,16 @@ function walkChildren(html, opts = {}) {
       i = close < 0 ? n : close + 1;
       continue;
     }
-    // Closing tag at this level — the parent's recursion already paired it.
-    // Treat as end of fragment.
-    if (html.startsWith('</', i)) break;
+    // Closing tag at this level — the parent's recursion already paired ours, so
+    // this one closes nothing that is open here. HTML ignores such a tag and
+    // reads on (wave 56, see skipStrayEndTag); the two it does not ignore still
+    // end the fragment, as every stray end tag did before.
+    if (html.startsWith('</', i)) {
+      const past = skipStrayEndTag(html, i);
+      if (past < 0) break;
+      i = past;
+      continue;
+    }
     // Self-closing or void element handling: collect tag name + attrs.
     const tagOpenEnd = html.indexOf('>', i);
     if (tagOpenEnd < 0) break;
@@ -1894,6 +1903,12 @@ function walkChildren(html, opts = {}) {
         // auto-closing branch above grants, but for a tag whose end tag is
         // NOT spec-omittable; see adoptsUnclosedBody for the gate and for
         // why it is deliberately narrower than the raw HTML5 rule.
+        elementEnd = n;
+        innerStart = tagOpenEnd + 1;
+        innerEnd = n;
+      } else if (lastCloseStart < 0 && adoptsUnclosedText(tagName, html, tagOpenEnd + 1)) {
+        // wave 56 — an unclosed phrase element followed only by text owns that
+        // text: `<span data-foo="green">green` up to its parent's end tag.
         elementEnd = n;
         innerStart = tagOpenEnd + 1;
         innerEnd = n;
@@ -3665,6 +3680,12 @@ function scanOwnText(innerHtml, mergeCtx, preserveWhitespace = false) {
       // `</span>` to an outer div's close-pairing: the `&nbsp;` was emitted on
       // both the span and its parent. Same gate, same fragment, one answer.
       cursor = n;
+    } else if (lastCloseStart < 0 && adoptsUnclosedText(tagName, innerHtml, tagOpenEnd + 1)) {
+      // wave 56 — the same agreement for walkChildren's text-only adoption. The
+      // end of the fragment is also where the element closes, so the merge
+      // branch below may absorb a plain `<b>text` exactly like `<b>text</b>`.
+      cursor = n;
+      lastCloseStart = n;
     }
     // wave-12 EXTRACTOR-INLINE: pure-inline run merging. When merging is
     // on and this child is a text-only phrase element with no attributes
@@ -4032,7 +4053,11 @@ export function extractLeadingBodyTextInfo(html, mergeCtx = null, preserveWhites
         if (!selfClose) {
           const closeRe = new RegExp(`</${tagName}\\s*>`, 'gi');
           closeRe.lastIndex = tagOpenEnd + 1;
-          const c = closeRe.exec(inner);
+          // wave 56: an unclosed phrase element holding only text ends with the
+          // body; a zero-length match there lets the merge below absorb it, the
+          // way the depth-0 tree filter (which skips it) expects.
+          const c = closeRe.exec(inner) ?? (adoptsUnclosedText(tagName, inner, tagOpenEnd + 1)
+            ? Object.assign([''], { index: n }) : null);
           if (c) {
             // Candidate inner content + attrs, then the shared predicate —
             // EXACTLY the one the depth-0 tree filter uses, so an element
