@@ -48,6 +48,17 @@ final class RowHostBreaksTests: XCTestCase {
                                         containerProperties: span.properties, containerLang: nil))
     }
 
+    func testTheHeadingFaceGateAsksTheRenderersQuestion() throws {
+        // The same host as an <h1>: it is drawn as one folded paragraph, so the 2em bold face must not stand down.
+        let h1 = try XCTUnwrap(try root(doc.replacingOccurrences(of: #""sourceTag":"span""#, with: #""sourceTag":"h1""#)).children?.first)
+        XCTAssertEqual(h1.meta?.sourceTag, "h1")
+        let kids = h1.children ?? []
+        XCTAssertFalse(UAHeadingFoldGate.standsDown(component: h1, inFlowChildren: kids, mergedPreUA: h1.properties))
+        // A block heading with the same runs paints a stack of lines and keeps the old answer.
+        XCTAssertTrue(UAHeadingFoldGate.standsDown(component: h1, inFlowChildren: kids,
+                                                   mergedPreUA: h1.properties.filter { $0.type != "Display" }))
+    }
+
     func testHostWithAGlyphMemberKeepsTheHStack() throws {
         // Not a break-only host: a child that is no `<br>` leaves the row alone.
         let p = try root(doc)

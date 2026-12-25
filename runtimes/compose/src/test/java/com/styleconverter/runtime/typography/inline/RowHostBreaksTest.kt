@@ -13,6 +13,7 @@ import kotlinx.serialization.json.Json
 import com.styleconverter.runtime.core.renderer.InlineRunPlan
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -47,6 +48,16 @@ class RowHostBreaksTest {
     fun `a stacked host keeps the measured refusal`() {
         // The Column fallback already shows the two lines (InlineRunFold's banner).
         assertEquals("br-stacked-equivalent", (fold(hostIsRow = false) as InlineRunFold.Outcome.Bailed).reason)
+    }
+
+    @Test
+    fun `the heading face gate asks the same question as the renderer`() {
+        // The same host as an <h1>: it is drawn as one folded paragraph, so the 2em bold face must not stand down.
+        val h1 = span.copy(_tag = "h1")
+        assertFalse(com.styleconverter.runtime.typography.UAHeadingFoldGate.standsDown(h1, h1.properties))
+        // A block heading with the same runs paints a stack of lines and keeps the old answer.
+        val block = h1.properties.filterNot { it.type == "Display" }
+        assertTrue(com.styleconverter.runtime.typography.UAHeadingFoldGate.standsDown(h1, block))
     }
 
     @Test

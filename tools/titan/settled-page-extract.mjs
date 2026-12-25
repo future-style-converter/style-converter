@@ -7,6 +7,7 @@
 // that page away. The page is an ordinary document there, so it goes through the ordinary structure extraction.
 import { structureExtractFromLivePage } from './post-load-extract.mjs';
 import { fixtureStem } from './safe-name.mjs';
+import { bakeMarkerStrings } from './marker-string-bake.mjs';
 
 /** May the settled page replace this fixture? Returns null for yes, else the reason. Two facts decide it:
  *  1. the post-load pass delivered the fixture already. Only its STATE is corrected here; a test that was excluded from
@@ -42,6 +43,7 @@ export async function deliverSettledPage(page, fixture, testRel, testAbs) {
   const fresh = { _wpt: {}, components: {} };                 // extracted aside, so every check below runs before a change
   const outcome = await structureExtractFromLivePage(page, fresh, testRel, testAbs, fixtureStem(testRel));
   if (outcome.status !== 'extracted') return `settled page not taken: ${outcome.reason}`;
+  bakeMarkerStrings(fresh);                                   // ran on the old tree before this bake, and leaves no lossy reason to notice it by
   const refusal = settledRefusal(fixture, fresh);
   if (refusal) return `settled page not taken: ${refusal}`;
   if (sameComponents(fixture.components, fresh.components)) return 'settled page unchanged';

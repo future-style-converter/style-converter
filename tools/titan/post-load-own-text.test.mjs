@@ -23,6 +23,11 @@ test('equal text gives null, however the two documents are written', () => {
   assert.equal(textMismatch(texts(source), texts(live)), null);
 });
 
+test('a quoted > in a <meta> value does not end the tag, as in extractFixture', () => {
+  // Read naively, the tag ends at `<b>` and the rest of the sentence becomes page text the finished page does not have.
+  assert.deepEqual(texts('<meta name="assert" content="a <b>bold</b> word"><body><p>one</p></body>'), [['0', 'one']]);
+});
+
 test('changed, added, removed and moved text are all differences', () => {
   const page = (inner) => texts(`<body>${inner}</body>`);
   const base = page('<p>one</p><p>two</p>');

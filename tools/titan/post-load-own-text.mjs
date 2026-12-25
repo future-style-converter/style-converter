@@ -15,11 +15,12 @@
 // "P" before a display:contents box) then draws its one word as three stacked lines. The post-load pass refuses that test
 // (pseudo-remap-mismatch) and it stays out of the score; delivering it here would score a wrong picture.
 import { collectStyledTags, extractBodyTreeNested, stripComments } from './extract-fixture.mjs';
+import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
 
 /** The own text of every element a document would ship, as `[element path, text]` in document order. `rules` is the
  *  document's own parsed sheet: it decides which plain inline elements merge into their parent, so it must match. */
 export function documentTexts(html, rules) {
-  const cleaned = stripComments(html);                                   // the same first step extractFixture takes
+  const cleaned = escapeQuotedGtInMeta(stripComments(html));             // the same first steps extractFixture takes
   const ctx = { styledTags: collectStyledTags(rules) };                  // the same merge guard buildComponents uses
   const out = [];
   const visit = (nodes, prefix) => nodes.forEach((node, i) => {          // pre-order, like the component ids

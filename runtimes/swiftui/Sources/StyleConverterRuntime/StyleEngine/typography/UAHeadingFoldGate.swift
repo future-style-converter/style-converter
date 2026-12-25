@@ -71,6 +71,11 @@ enum UAHeadingFoldGate {
         // Not a heading: no heading half to gate — the old answer, and no
         // fold is run for any non-heading container.
         guard UAElementFontRule.isBold(forTag: component.meta?.sourceTag) else { return true }
+        // An inline heading is drawn as a row, where a run of text and `<br>`
+        // folds too (wave 56, L15 U3): ask the renderer's own question first.
+        if let display = mergedPreUA.last(where: { $0.type == "Display" }),
+           ValueExtractors.extractKeyword(display.data)?.uppercased() == "INLINE",
+           RowHostBreaks.folds(component, effective: mergedPreUA) { return false }
         // The fold with the call site's inputs (ComponentRenderer's
         // `InlineRunFlow.fold(runs:children:totalChildCount:…)`): nil — no
         // runs, or any refusal — means the children paint stacked.

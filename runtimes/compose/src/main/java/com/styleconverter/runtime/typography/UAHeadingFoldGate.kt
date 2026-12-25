@@ -98,6 +98,10 @@ object UAHeadingFoldGate {
             children = children,
             hostProperties = mergedPreUa,
             hostEffectiveLang = component.lang,
+            // An inline heading is drawn as a row, where a run of text and
+            // `<br>` folds too (wave 56, L15 U3): the renderer's own argument.
+            hostIsRow = ValueExtractors.extractKeyword(mergedPreUa.lastOrNull { it.type == "Display" }?.data)
+                ?.uppercase() == "INLINE",
         )
         // Folded → one paragraph → the face applies; any bail → stacked.
         return outcome !is InlineRunFold.Outcome.Folded
