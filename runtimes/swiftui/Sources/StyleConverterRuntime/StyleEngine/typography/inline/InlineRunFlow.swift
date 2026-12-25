@@ -766,7 +766,10 @@ enum InlineRunFlow {
                 && (text ?? "").allSatisfy { $0.isWhitespace }
             switch InlineSpanRing.admit(tag: tag, properties: member.properties,
                                         hostProperties: containerProperties,
-                                        glyphless: glyphless) {
+                                        glyphless: glyphless,
+                                        // Wave 56 (lane L19): a member without
+                                        // nested members keeps its own band.
+                                        flat: !hasNested) {
             case .refused(let reason):
                 _ = bail("member-prop", reason)
                 return .refused

@@ -158,6 +158,8 @@ import { uaHeadingPropsForMode, usedWritingMode } from './ua-heading-axis.mjs';
 // Wave 56 (lane L16, U2) — a cell's writing mode, text orientation and line
 // height, inherited from the table row or row group that declares them.
 import { rowInheritedProps, ROW_LINE_HEIGHT_DROPPED_REASON } from './table-row-inherit-bake.mjs';
+// wave-56: a quoted `>` in a <meta> value must not end the tag for the scans.
+import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -9052,7 +9054,9 @@ export async function extractFixture(testRel, opts = {}) {
   // runs unchanged: the override is a different document, not a fork of the
   // extraction logic.
   const html = opts.htmlOverride ?? await readSource(testAbs);
-  const cleaned = stripComments(html);
+  // wave-56: a `>` inside a quoted <meta> value must not end the tag — see
+  // meta-quoted-gt.mjs (the leaked sentence of caret-color-block-shape-*-001).
+  const cleaned = escapeQuotedGtInMeta(stripComments(html));
 
   const inlineCss = extractInlineStyle(cleaned);
   const linkedHrefs = extractLinkedStylesheets(cleaned);
@@ -9194,7 +9198,7 @@ export async function extractFixture(testRel, opts = {}) {
   let refFixture = null;
   try {
     const refHtml = await readSource(refAbs);
-    const refCleaned = stripComments(refHtml);
+    const refCleaned = escapeQuotedGtInMeta(stripComments(refHtml)); // wave-56: as the test half
     const refInline = extractInlineStyle(refCleaned);
     const refLinks  = extractLinkedStylesheets(refCleaned);
     // wave-38 lane N4: the ref half of the @import resolution, resolved
@@ -12271,6 +12275,8 @@ async function main() {
           // value inside a fixture stamped "delivered".
           postLoadNote += ` [post-load: ${outcome.status}${outcome.structure ? '+structure' : ''}` +
             `${outcome.pseudoRederived ? `+pseudo(${outcome.pseudoRederived})` : ''}` +
+            // wave-56: a baked (or declined) block caret is named, never silent.
+            `${outcome.caret?.note ? `+${outcome.caret.note}` : ''}` +
             `${outcome.reason ? ` — ${outcome.reason}` : ''}]`;
         }
         // wave-56 lane L4: `::marker { content: "x" }` becomes the item's own

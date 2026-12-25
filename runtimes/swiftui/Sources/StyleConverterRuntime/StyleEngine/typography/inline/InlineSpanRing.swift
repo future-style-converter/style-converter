@@ -109,7 +109,8 @@ enum InlineSpanRing {
         var shift: VerticalShift? = nil
         /// Wave 52 (lane L9, the HANGING-WHITESPACE ring ported from
         /// Compose wave 50 / lane B9): the member's own `background-color`,
-        /// admitted ONLY for a GLYPH-LESS member (see `admit`) — a solid
+        /// admitted for a GLYPH-LESS member and, since wave 56 (lane L19),
+        /// for a FLAT one (see `admit`) — a solid
         /// band behind its advance width (css-backgrounds-3 §2.1), which
         /// AttributedString.backgroundColor expresses per-range. nil for
         /// every pre-wave-52 shape, so `isPlain` is untouched by
@@ -170,10 +171,14 @@ enum InlineSpanRing {
     ///   (preserving keywords) and `background-color` ride — see the two
     ///   arms below. Defaults false so every pre-wave-52 caller and pin
     ///   answers byte-identically.
+    /// - Parameter flat: wave 56 (lane L19): true when the member has no
+    ///   nested members — the shape whose own background band may ride
+    ///   behind glyphs. Defaults false: a caller that does not know refuses.
     static func admit(tag: String,
                       properties: [IRProperty],
                       hostProperties: [IRProperty],
-                      glyphless: Bool = false) -> Admission {
+                      glyphless: Bool = false,
+                      flat: Bool = false) -> Admission {
         // The UA <u> underline (HTML rendering §15.3.3) seeds the style;
         // wave 48 (lane W4) seeds the UA-italic slant and the sup/sub
         // shift the same way (§15.3.4 — a DIRECT member's shift parent is
@@ -297,12 +302,15 @@ enum InlineSpanRing {
             // expressible per-range as AttributedString.backgroundColor,
             // which is why it rides here while the ATOM ring still refuses
             // it (an atom has zero advance, so its band would paint
-            // nothing). Glyph-BEARING members keep refusing: there the band
-            // would ride behind real text, and no corpus member exercises
-            // it (the wave-50 census, re-derived for wave 52: 3 glyphless
-            // carriers, all in -032).
+            // nothing).
+            // Wave 56 (lane L19) — a FLAT glyph-bearing member rides the same
+            // way: `<span style="background: black">a</span>bc` is one line
+            // with a box behind the "a" (the block-caret tests of css-ui),
+            // and refusing it stacked "a" and "bc" as two full-width blocks.
+            // A member with nested members, or a nested one, still refuses:
+            // composeNested would drop the outer box behind inner glyphs.
             case "BackgroundColor":
-                guard glyphless else { return .refused("member-prop:BackgroundColor") }
+                guard glyphless || flat else { return .refused("member-prop:BackgroundColor") }
                 guard let band = extractInk(prop.data) else {
                     return .refused("member-prop:BackgroundColor-unresolved")
                 }

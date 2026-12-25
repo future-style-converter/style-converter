@@ -945,9 +945,10 @@ class InlineRunFoldTest {
 
     @Test
     fun `a glyph-bearing member still refuses white-space and background`() {
-        // The ring is admitted ONLY for a glyph-less member: a paragraph
-        // lays out under ONE white-space mode, and a band behind real
-        // glyphs is uncalibrated (InlineSpanRing.admit's banner).
+        // `white-space` rides only on a glyph-less member (a paragraph lays
+        // out under ONE white-space mode), and a band behind real glyphs only
+        // when the caller vouches that the member is flat (wave 56 —
+        // BlockCaretBandTest). These calls do neither, so both props refuse.
         val ws = listOf(IRProperty("WhiteSpace", JsonPrimitive("PRE_WRAP")))
         assertEquals(
             InlineSpanRing.Admission.Refused("member-prop:WhiteSpace"),

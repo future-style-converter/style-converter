@@ -6102,11 +6102,11 @@ private struct PlaceholderLabel: View {
                 // Wave 52 (lane L9, F2) — a GLYPH-LESS member's own band
                 // (css-backgrounds-3 §2.1: the inline box's background over
                 // its content area — for preserved spaces, their advance).
-                // Only the hanging-whitespace ring admits one, so the
-                // piece is white space: rebuilt through the SAME kern
-                // builder wordSpacedText used (script faces are moot for
-                // spaces) with the band as a per-range attribute, which
-                // keeps the `Text + Text` concatenation one paragraph. On
+                // Rebuilt through the SAME kern and script-face builders
+                // wordSpacedText used (wave 56, lane L19: a flat member's
+                // piece can hold glyphs) with the band as a per-range
+                // attribute, which keeps the `Text + Text` concatenation
+                // one paragraph. On
                 // block-ellipsis-032 the range collapses into the
                 // pre-break's line break and the clamp's hidden tail, so
                 // nothing paints there (no red, as the ref).
@@ -6115,7 +6115,12 @@ private struct PlaceholderLabel: View {
                         text: piece,
                         letterSpacingPx: textConfig.letterSpacing,
                         wordSpacingPx: textConfig.wordSpacingPx) ?? AttributedString(piece)
-                    t = Text(TypographyApplier.bandedRun(run, band: style.background))
+                    // Same gate as wordSpacedText; identity for white space.
+                    let faced = ScriptFallbackFonts.apply(
+                        to: run,
+                        enabled: wptCaptureMode && ScriptRunSegmenter.needsFallback(piece),
+                        size: textConfig.fontSize ?? 16)
+                    t = Text(TypographyApplier.bandedRun(faced, band: style.background))
                 }
                 // The member's own ink (css-color-4 §3.2) — inner
                 // foregroundColor wins over the label's outer one.

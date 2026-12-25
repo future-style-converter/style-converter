@@ -225,10 +225,10 @@ final class InlineSpanRingTests: XCTestCase {
     }
 
     func testGlyphBearingMemberStillRefusesWhiteSpaceAndBackground() {
-        // The ring is admitted ONLY for a glyph-less member: a paragraph
-        // lays out under ONE white-space mode, and a band behind real
-        // glyphs is uncalibrated (the admit banner). Same props, glyphs
-        // present → the wave-44 refusals, type named.
+        // `white-space` rides only on a glyph-less member (a paragraph lays
+        // out under ONE white-space mode), and a band behind real glyphs only
+        // when the caller vouches that the member is flat (wave 56 —
+        // BlockCaretBandTests). These calls do neither, so both props refuse.
         let ws = InlineSpanRing.admit(
             tag: "span",
             properties: [IRProperty(type: "WhiteSpace", data: .string("PRE_WRAP"))],

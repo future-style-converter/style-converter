@@ -142,6 +142,11 @@ import {
 // the gate excludes on, or the two would disagree about which tests need
 // post-load delivery.
 import { EXTRACTION_WALL_TAGS } from './inject-wpt-block.mjs';
+// wave-56: the two halves of the caret family — the quoted-`>` escape (the
+// static walk below must read the same document extractFixture did) and the
+// steady block caret's bake.
+import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
+import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -549,7 +554,7 @@ export function flattenStaticPaths(tree) {
  * filter — must see the SAME rule set the fixture was built from.
  */
 export async function staticPathsForHtml(html, testAbs) {
-  const cleaned = stripComments(html);              // same pre-pass as extractFixture
+  const cleaned = escapeQuotedGtInMeta(stripComments(html)); // same pre-pass as extractFixture
   let allCss = extractInlineStyle(cleaned);         // inline <style> blocks
   for (const href of extractLinkedStylesheets(cleaned)) {
     if (/^https?:\/\//i.test(href)) continue;       // remote — bucketer filtered
@@ -1825,7 +1830,11 @@ async function postLoadAugmentOnce(fixture, testRel) {
       { bodyStyles: snap2.bodyStyles });
     // Same as the structure path: text beside the body joins the finished tree.
     insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
-    return { status: 'extracted', overlaid, records: snap2.records,
+    // wave-56: a steady block caret is painted by no runtime — bake it as the
+    // inline box the WPT refs use (block-caret-bake.mjs). After the merge, so
+    // the element's own component already carries its computed state.
+    const caret = bakeBlockCaret(fixture, await page.evaluate(inPageBlockCaret));
+    return { status: 'extracted', overlaid, caret, records: snap2.records,
              // Surfaced in the CLI/extract-fixture log line so a bag repair
              // is visible in a batch run rather than silent.
              pseudoRederived: pseudo.changed };
@@ -1905,7 +1914,9 @@ async function main() {
               // fixture was about to be stamped delivered with pre-mutation
               // generated content) — never let it land silently.
               : ` (${outcome.overlaid} components overlaid` +
-                `${outcome.pseudoRederived ? `, ${outcome.pseudoRederived} pseudo bags re-derived` : ''})`));
+                `${outcome.pseudoRederived ? `, ${outcome.pseudoRederived} pseudo bags re-derived` : ''}` +
+                // wave-56: a baked (or declined) block caret is named too.
+                `${outcome.caret?.note ? `, ${outcome.caret.note}` : ''})`));
       } catch (err) {
         hardFail++;
         console.error(`ERROR     ${rel}: ${err.message ?? err}`);
