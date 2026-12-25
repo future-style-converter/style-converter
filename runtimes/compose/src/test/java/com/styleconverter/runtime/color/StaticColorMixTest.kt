@@ -184,6 +184,21 @@ class StaticColorMixTest {
             null))
     }
 
+    @Test fun `the five wide RGB spaces mix as Chrome does`() {
+        // Wave 57 (L13 U1) gave the gradient bars these spaces, and a mix reads the
+        // same table. Chrome 155's pixels of color-mix(in <space>, purple, plum);
+        // in srgb it would be (175, 80, 175).
+        val chrome = mapOf(
+            "display-p3" to Triple(176, 87, 175),
+            "display-p3-linear" to Triple(182, 116, 182),
+            "a98-rgb" to Triple(179, 77, 175),
+            "prophoto-rgb" to Triple(178, 99, 177),
+            "rec2020" to Triple(177, 92, 175),
+        )
+        for ((space, rgb) in chrome) assertBytes(rgb, StaticColorMix.resolve(
+            mix("""{"type":"color-mix","colorSpace":"$space","color1":"purple","color2":"plum"}"""), null))
+    }
+
     @Test fun `an unsupported interpolation space is refused`() {
         // A space outside GradientColorMath's table (display-p3 joined it in
         // wave 57): mixing in sRGB instead would paint a plausible wrong colour.
