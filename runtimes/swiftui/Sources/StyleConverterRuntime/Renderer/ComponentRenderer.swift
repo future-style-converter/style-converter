@@ -1977,6 +1977,15 @@ public struct ComponentRenderer: View {
                         CGPoint(x: VerticalFlowStart.origin(box.width, size.width, atEnd: corner.right),
                                 y: VerticalFlowStart.origin(box.height, size.height, atEnd: corner.bottom))
                     }))
+            } else if let line = wptCaptureMode
+                        ? VerticalInlineLine.of(component, effective: resolvedProperties) : nil {
+                // Wave 57 (L6 U2) — a check box / radio and its label on one
+                // vertical line (VerticalInlineLine owns the shape).
+                VerticalInlineLineLayout(line: line) {
+                    contentOrPlaceholder(style: style)
+                        // On this line the control brings no line box of its own.
+                        .environment(\.inlineAtomRunMember, true)
+                }
             } else if let verticalBlockRtl = verticalBlockFlowZ2() {
                 // ── Wave 47 (lane Z2): the VERTICAL block-flow seam ─────
                 // css-writing-modes-4 §6: under vertical-rl/-lr the
@@ -4667,7 +4676,7 @@ public struct ComponentRenderer: View {
                     viewport: styleViewport, wptCaptureMode: wptCaptureMode),
                 // Wave 56 (L16 U2): an explicit upright line's own metrics.
                 verticalUprightMetrics: VerticalUprightGate.metrics(
-                    properties: resolvedProperties, style: style,
+                    properties: resolvedProperties, style: style, text: component.text,
                     wptCaptureMode: wptCaptureMode),
                 // Wave 53 (lane L2, D3) — horizontal-only soft-hyphen clause:
                 // hyphens-vertical-001's own VERTICAL_RL leaf is the case.

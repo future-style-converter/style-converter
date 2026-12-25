@@ -2963,6 +2963,16 @@ object ComponentRenderer {
                 // keep the Box for leaf/placeholder rendering where
                 // contentAlignment still matters.
                 if (!component.children.isNullOrEmpty()) {
+                    // Wave 57 (L6 U2) — a check box / radio and its label on
+                    // one vertical line (VerticalInlineLine owns the shape).
+                    val controlLine =
+                        if (LocalWptCaptureMode.current) VerticalInlineLine.of(component) else null
+                    if (controlLine != null) {
+                        VerticalInlineLineLayout(controlLine, modifier) {
+                            RenderContent(component, textColor, displayConfig)
+                        }
+                        return
+                    }
                     // ── Wave-47 lane Z2: the VERTICAL block-flow seam ───
                     // css-writing-modes-4 §6: under vertical-rl/-lr the
                     // block-flow direction is HORIZONTAL, so this
@@ -8395,7 +8405,11 @@ object ComponentRenderer {
                 // Wave 56 (L16 U2): an author-upright line is `line-height`
                 // wide and advances by the font's em box, both unknown to a
                 // horizontally laid-out glyph — see UprightLineMetrics.
-                val uprightMetrics = com.styleconverter.runtime.typography.text.UprightLineMetrics.of(
+                val uprightMetrics = com.styleconverter.runtime.typography.text.UprightLineMetrics.ofMixed(
+                    // Wave 57 (L6 U2): glyphs upright by nature advance by 1em.
+                    writingModeConfig, displayText,
+                    emPx = effectiveFontSize.value, lineHeightPx = refLineBoxPx,
+                ) ?: com.styleconverter.runtime.typography.text.UprightLineMetrics.of(
                     writingModeConfig,
                     emBoxPx = com.styleconverter.runtime.spacing.ChUnitMetrics.measure(
                         textStyle.fontFamily, effectiveFontSize.value, inlineAxisUpright = true),

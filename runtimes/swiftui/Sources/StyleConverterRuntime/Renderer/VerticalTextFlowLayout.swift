@@ -82,10 +82,21 @@ enum VerticalUprightGate {
     /// `text-orientation: upright`; `.none` for every other run. The advance is
     /// the same `ch` basis the box's own lengths resolve against, the column
     /// the line height the label would use.
-    static func metrics(properties: [IRProperty], style: ComponentStyle,
+    static func metrics(properties: [IRProperty], style: ComponentStyle, text: String?,
                         wptCaptureMode: Bool) -> UprightLineMetrics {
         let mode = WritingModeExtractor.extract(from: properties)?.mode ?? .horizontalTb
         let orientation = TextOrientationExtractor.extract(from: properties)?.value ?? .mixed
+        // Wave 57 (L6 U2): glyphs upright by nature advance by 1em. WPT capture
+        // only, like the line height below, which is the reference grid's.
+        if wptCaptureMode, let text, !text.isEmpty, mode != .horizontalTb,
+           let mixed = UprightLineMetrics.ofMixed(
+            writingMode: mode, textOrientation: orientation, text: text,
+            emPx: style.text.fontSize ?? 16,
+            lineHeightPx: ComponentRenderer.effectiveLineHeight(
+                declared: style.text.lineHeight,
+                declaredNormal: style.text.lineHeightIsNormal,
+                fontSizePx: style.text.fontSize ?? 16,
+                wptCaptureMode: true)) { return mixed }
         // Checked here too, so a horizontal label never measures a font.
         guard VerticalInlineAxis.chAdvanceIsVertical(writingMode: mode, textOrientation: orientation)
         else { return .none }
