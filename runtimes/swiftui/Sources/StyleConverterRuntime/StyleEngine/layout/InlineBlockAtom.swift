@@ -455,11 +455,14 @@ public enum InlineBlockAtom {
         // Wave 57 (U3) — `vertical-align: top`: the row aligns this box by its
         // top margin edge. Only margined inline-blocks set it; see `rootBox`.
         public let alignTop: Bool
+        // Does source whitespace follow the box (InlineAtomSpacing)? Set by
+        // the harness, which knows the box's siblings.
+        public var spaceAfter: Bool
         // public: the harness constructs these in its own unit pins.
         public init(widthPx: Double, heightPx: Double,
                     marginTopPx: Double = 0, marginRightPx: Double = 0,
                     marginBottomPx: Double = 0, marginLeftPx: Double = 0,
-                    alignTop: Bool = false) {
+                    alignTop: Bool = false, spaceAfter: Bool = true) {
             self.widthPx = widthPx
             self.heightPx = heightPx
             self.marginTopPx = marginTopPx
@@ -467,6 +470,7 @@ public enum InlineBlockAtom {
             self.marginBottomPx = marginBottomPx
             self.marginLeftPx = marginLeftPx
             self.alignTop = alignTop
+            self.spaceAfter = spaceAfter
         }
     }
 
@@ -977,7 +981,8 @@ public enum InlineBlockAtom {
         marginRightsPx: [Double] = [],
         marginBottomsPx: [Double] = [],
         marginLeftsPx: [Double] = [],
-        alignTop: Bool = false
+        alignTop: Bool = false,
+        spaceAfter: [Bool] = []
     ) -> RootRowPlan {
         // Index-tolerant margin reads: a short (or empty, the default)
         // array means zero — the margin-free wave-34 shape.
@@ -1013,7 +1018,9 @@ public enum InlineBlockAtom {
             // P17b — the §10.8.1 line-box strut of the composed canvas's
             // 20px line box (the ref's injected `line-height`).
             strutAscentPx: alignTop ? 0 : ascentPx,
-            strutDescentPx: alignTop ? ascentPx + descentPx : descentPx
+            strutDescentPx: alignTop ? ascentPx + descentPx : descentPx,
+            // Two boxes with no whitespace between them touch.
+            spaceAfter: spaceAfter
         )
         return RootRowPlan(
             // Margin-box origins → BORDER-box origins: +mL/+mT per member.

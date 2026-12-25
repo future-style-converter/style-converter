@@ -58,6 +58,8 @@ internal val LocalInlineAtomRunMember = compositionLocalOf { false }
 @Composable
 internal fun InlineFlowLayout(
     atoms: List<UAWidgetIntrinsics.AtomSpec>,
+    // Per member: does source whitespace follow it (InlineAtomSpacing)?
+    spaceAfter: List<Boolean> = emptyList(),
     content: @Composable () -> Unit,
 ) {
     Layout(
@@ -113,6 +115,7 @@ internal fun InlineFlowLayout(
             // ref's row pitches.
             strutAscentPx = UAWidgetIntrinsics.STRUT_ASCENT_PX,
             strutDescentPx = UAWidgetIntrinsics.STRUT_DESCENT_PX,
+            spaceAfter = spaceAfter,
         )
         // Report the flow's own extent, coerced into the envelope (the
         // absposReportedAxis discipline): following block siblings stack
@@ -123,7 +126,9 @@ internal fun InlineFlowLayout(
             // Whole-px placement (roundToInt, ties half-up — the shared
             // rounding pin across the wave-19/20 layout adapters).
             placeables.forEachIndexed { i, p ->
-                p.place(plan.x[i].roundToInt(), plan.y[i].roundToInt())
+                // Relative: under `direction: rtl` the first atom of a row
+                // stands at the right (CSS Writing Modes 4 §2.1).
+                p.placeRelative(plan.x[i].roundToInt(), plan.y[i].roundToInt())
             }
         }
     }

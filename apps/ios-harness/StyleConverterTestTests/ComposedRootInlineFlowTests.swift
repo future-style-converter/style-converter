@@ -86,7 +86,9 @@ final class ComposedRootInlineFlowTests: XCTestCase {
         // declared content box exactly (the `box-sizing: content-box`
         // default, the rule InlineBlockAtom's H2 header cites).
         for i in 1...3 {
-            XCTAssertEqual(InlineBlockAtom.RootBox(widthPx: 100, heightPx: 100), boxes[i], "root \(i)")
+            // The wire has a space after all but the last (wave 57 U4).
+            XCTAssertEqual(InlineBlockAtom.RootBox(widthPx: 100, heightPx: 100, spaceAfter: i < 3),
+                           boxes[i], "root \(i)")
         }
         // The §9.4.2 packing the wave-34 lane exists to produce: ONE run
         // over the three atoms (indices 1…3), the prose root left alone.
@@ -124,7 +126,9 @@ final class ComposedRootInlineFlowTests: XCTestCase {
         // 100px content + 1px border per side, margin-free: the exact
         // pre-wave-44 box, so the committed capture cannot move.
         for (i, box) in boxes.enumerated() {
-            XCTAssertEqual(InlineBlockAtom.RootBox(widthPx: 102, heightPx: 102), box, "root \(i)")
+            // The wire has a space after all but the last (wave 57 U4).
+            XCTAssertEqual(InlineBlockAtom.RootBox(widthPx: 102, heightPx: 102, spaceAfter: i < 2),
+                           box, "root \(i)")
         }
         let segs = try XCTUnwrap(InlineBlockAtom.rootSegments(
             boxes: boxes, blockGapsAbovePx: [0, 0, 0]))
@@ -147,8 +151,9 @@ final class ComposedRootInlineFlowTests: XCTestCase {
         // declaration — proving the gate is the line-height, not the extra
         // leading root.
         let control = composedRootInlineBoxes(try Self.document(bodyLineHeight: false))
-        XCTAssertEqual(InlineBlockAtom.RootBox(widthPx: 100, heightPx: 100), control[1])
-        XCTAssertEqual(InlineBlockAtom.RootBox(widthPx: 100, heightPx: 100), control[2])
+        // No whitespace role in this document: the boxes touch (wave 57 U4).
+        XCTAssertEqual(InlineBlockAtom.RootBox(widthPx: 100, heightPx: 100, spaceAfter: false), control[1])
+        XCTAssertEqual(InlineBlockAtom.RootBox(widthPx: 100, heightPx: 100, spaceAfter: false), control[2])
     }
 
     /// A body-root plus two 100×100 declared inline-blocks; the body

@@ -1730,12 +1730,20 @@ object ComponentRenderer {
                 applyWidthFloor = !hasExplicitWidth,
                 applyHeightFloor = !hasExplicitHeight
             )
+        // Wave 57 (L15 U4): an RTL box wider than its LTR container keeps
+        // its left edge. Nested boxes in WPT capture only.
+        val rtlOverflowStart = com.styleconverter.runtime.layout.position.RtlOverflowStart
+        val overflowStart = rtlOverflowStart.modifier(
+            if (LocalWptCaptureMode.current && component.slot != null)
+                rtlOverflowStart.widthPx(effectiveProperties,
+                    containerRtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
+            else null)
         val sizedModifier = itemModifier
             // Wave 57 (L6 U1) — an inline box's side borders stay outside its
             // vertical line (CSS 2.1 §10.8.1); composed WPT capture only.
             .verticalInlineOverhang(
                 if (composedWpt) VerticalInlineBox.overhang(component, verticalWm) else null)
-            .then(interactionModifier).then(animatedSizeFloor)
+            .then(overflowStart).then(interactionModifier).then(animatedSizeFloor)
             // blockFlowWidth sits just OUTSIDE baseModifier so the component's
             // BackgroundColor (applied inside baseModifier) paints across the
             // full stretched width; a no-op (Modifier) on every non-composed
@@ -4147,6 +4155,9 @@ object ComponentRenderer {
                     // horizontally with width-exhaustion wrapping and
                     // baseline-ish alignment (pins P15-P18); singles keep
                     // the exact per-child path above, original indices.
+                    // Two boxes with no whitespace between them touch.
+                    val inlineSpaces = com.styleconverter.runtime.layout.InlineAtomSpacing
+                        .after(component.children)
                     inlineSegments.forEach { seg ->
                         if (seg.isRun) {
                             // Resolve each member's atom spec ONCE from the
@@ -4165,7 +4176,8 @@ object ComponentRenderer {
                                         .spec(atomKindOf(component.children[i]))
                             }
                             com.styleconverter.runtime.layout.InlineFlowLayout(
-                                atoms = specs
+                                atoms = specs,
+                                spaceAfter = seg.indices.map(inlineSpaces::get),
                             ) {
                                 // Atoms are OPAQUE: their content renders
                                 // through the normal chain (W2's widget

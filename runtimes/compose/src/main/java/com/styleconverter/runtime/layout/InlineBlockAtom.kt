@@ -500,6 +500,8 @@ object InlineBlockAtom {
         // Wave 57 (U3) — `vertical-align: top`: the row aligns this box by its
         // top margin edge. Only margined inline-blocks set it; see [rootBox].
         val alignTop: Boolean = false,
+        // Does source whitespace follow the box (InlineAtomSpacing)?
+        val spaceAfter: Boolean = true,
     )
 
     /**
@@ -1011,6 +1013,7 @@ object InlineBlockAtom {
         marginBottomsPx: List<Double> = emptyList(),
         marginLeftsPx: List<Double> = emptyList(),
         alignTop: Boolean = false,
+        spaceAfter: List<Boolean> = emptyList(),
     ): RootRowPlan {
         // Index-tolerant margin reads: a short (or empty, the default)
         // list means zero — the margin-free wave-34 shape.
@@ -1046,6 +1049,8 @@ object InlineBlockAtom {
             // 20px line box (the ref's injected `line-height`).
             strutAscentPx = if (alignTop) 0.0 else UAWidgetIntrinsics.STRUT_ASCENT_PX,
             strutDescentPx = if (alignTop) strut else UAWidgetIntrinsics.STRUT_DESCENT_PX,
+            // Two boxes with no whitespace between them touch.
+            spaceAfter = spaceAfter,
         )
         return RootRowPlan(
             // Margin-box origins → BORDER-box origins: +mL/+mT per member.

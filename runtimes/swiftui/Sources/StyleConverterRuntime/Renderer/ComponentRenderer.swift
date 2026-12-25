@@ -2171,6 +2171,11 @@ public struct ComponentRenderer: View {
                             ?? SoleInlineBlockStrut.spec(component, effective: resolvedProperties)
                             ?? UAWidgetIntrinsics.spec(Self.atomKindOf($0))
                     },
+                    // Two boxes with no whitespace between them touch.
+                    spaceAfter: InlineAtomSpacing.after(
+                        rendered: FlexboxApplier.sorted(inFlowChildren),
+                        siblings: component.children ?? [],
+                        outOfFlow: Self.isOutOfFlow),
                     // Mixed-content text renders as a leading subview
                     // BEFORE the children — the layout stacks it first.
                     leadingCount: (component.text?.isEmpty == false) ? 1 : 0,

@@ -96,8 +96,10 @@ func composedRootInlineBoxes(_ roots: [IRComponent]) -> [InlineBlockAtom.RootBox
     let bodyDeclaresLineHeight = roots
         .first(where: { $0.meta?.role == "body-root" })?
         .properties.contains(where: { $0.type == "LineHeight" }) ?? false
-    return roots.map { root in
-        InlineBlockAtom.rootBox(
+    // Two boxes with no whitespace between them in the source touch.
+    let spaces = InlineAtomSpacing.after(roots, outOfFlow: ComponentRenderer.isOutOfFlow)
+    return roots.enumerated().map { i, root in
+        var box = InlineBlockAtom.rootBox(
             properties: root.properties,
             // B6 — the component's own text is a statically visible line box.
             hasOwnText: root.text?.isEmpty == false,
@@ -111,6 +113,8 @@ func composedRootInlineBoxes(_ roots: [IRComponent]) -> [InlineBlockAtom.RootBox
             // root) keeps the wave-34 behavior byte-for-byte.
             replaced: InlineBlockAtom.replacedRootFacts(of: root)
         )
+        box?.spaceAfter = spaces[i]
+        return box
     }
 }
 
@@ -244,7 +248,8 @@ struct ComposedRootInlineRow: Layout {
             marginLeftsPx: boxes.map(\.marginLeftPx),
             // Wave 57 (U3) — `vertical-align: top` rows; rootSegments never
             // mixes the two alignments in one run.
-            alignTop: boxes.allSatisfy(\.alignTop)
+            alignTop: boxes.allSatisfy(\.alignTop),
+            spaceAfter: boxes.map(\.spaceAfter)
         )
     }
 

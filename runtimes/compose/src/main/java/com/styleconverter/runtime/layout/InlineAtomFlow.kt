@@ -202,6 +202,8 @@ object InlineAtomFlow {
         gapPx: Double,
         strutAscentPx: Double = 0.0,
         strutDescentPx: Double = 0.0,
+        // Does source whitespace follow atom i? Empty = after every atom.
+        spaceAfter: List<Boolean> = emptyList(),
     ): FlowLayout {
         // Row assignment + border-box x from the greedy cursor.
         val rowOf = IntArray(widths.size)
@@ -213,14 +215,15 @@ object InlineAtomFlow {
             // Margin-box advance for this atom (P16).
             val outer = marginStarts[i] + w + marginEnds[i]
             // A non-first atom needs the inter-atom gap before it.
-            val lead = if (x > 0.0) gapPx else 0.0
+            val gap = if (spaceAfter.getOrElse(i - 1) { true }) gapPx else 0.0
+            val lead = if (x > 0.0) gap else 0.0
             // Wrap when the atom would overrun — never for a row-first.
             if (x > 0.0 && x + lead + outer > availableWidth) { row += 1; x = 0.0 }
             // Border-box origin = cursor + (gap when mid-row) + margin.
-            xs[i] = x + (if (x > 0.0) gapPx else 0.0) + marginStarts[i]
+            xs[i] = x + (if (x > 0.0) gap else 0.0) + marginStarts[i]
             rowOf[i] = row
             // Advance past the margin box (+ the gap actually consumed).
-            x += (if (x > 0.0) gapPx else 0.0) + outer
+            x += (if (x > 0.0) gap else 0.0) + outer
         }
         // P17 — per-row ascent/descent maxima over the members.
         val rowAscent = DoubleArray(row + 1)

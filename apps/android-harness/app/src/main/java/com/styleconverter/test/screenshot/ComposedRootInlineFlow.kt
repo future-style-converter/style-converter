@@ -60,6 +60,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.core.ir.IRComponent
+import com.styleconverter.runtime.layout.InlineAtomSpacing
 import com.styleconverter.runtime.layout.InlineBlockAtom
 import kotlin.math.roundToInt
 
@@ -89,7 +90,9 @@ internal fun composedRootInlineBoxes(roots: List<IRComponent>): List<InlineBlock
     val bodyDeclaresLineHeight = roots
         .firstOrNull { it.role == "body-root" }
         ?.properties?.any { it.type == "LineHeight" } == true
-    return roots.map { root ->
+    // Two boxes with no whitespace between them in the source touch.
+    val spaces = InlineAtomSpacing.after(roots)
+    return roots.mapIndexed { i, root ->
         InlineBlockAtom.rootBox(
             properties = root.properties,
             // B6 — the component's own text is a statically visible line box.
@@ -103,7 +106,7 @@ internal fun composedRootInlineBoxes(roots: List<IRComponent>): List<InlineBlock
             // "delivered" means. Null (an undelivered/non-replaced root)
             // keeps the wave-34 behavior byte-for-byte.
             replaced = InlineBlockAtom.replacedRootFactsOf(root),
-        )
+        )?.copy(spaceAfter = spaces[i])
     }
 }
 
@@ -234,6 +237,7 @@ internal fun ComposedRootInlineRow(
             // Wave 57 (U3) — `vertical-align: top` rows; rootSegments never
             // mixes the two alignments in one run.
             alignTop = boxes.all { it.alignTop },
+            spaceAfter = boxes.map { it.spaceAfter },
         )
         // Report the flow's own extent inside the incoming envelope.
         val reportedW = plan.widthPx.roundToInt().coerceIn(constraints.minWidth, constraints.maxWidth)
