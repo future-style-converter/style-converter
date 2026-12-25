@@ -1483,26 +1483,19 @@ object ComponentRenderer {
         // OUTSIDE the style chain reproduces the clamp: Modifier.width
         // coerces into incoming min constraints (unlike requiredWidth), so
         // max(animated, floor) falls out of constraint propagation.
+        // Wave 56 (U2): the axes come from the animation step's OWN output.
+        // The final list also carries the stretched size of an out-of-flow
+        // box, which is not an animated size and must not be floored.
+        val animatedAxes = com.styleconverter.runtime.animations.AnimatedSizeFloor
+            .axes(transitionedProperties, animatedProperties, verticalWm)
         val animatedSizeFloor: Modifier =
-            if (effectiveProperties !== transitionedProperties) {
-                val baseHadWidth = transitionedProperties.any {
-                    it.type in listOf("Width", "MinWidth", "InlineSize", "MinInlineSize")
-                }
-                val baseHadHeight = transitionedProperties.any {
-                    it.type in listOf("Height", "MinHeight", "BlockSize", "MinBlockSize")
-                }
-                // Only the axes the ANIMATION introduced need the clamp —
-                // base-declared axes already skipped web's floor entirely.
-                val animSuppliedWidth = hasExplicitWidth && !baseHadWidth
-                val animSuppliedHeight = hasExplicitHeight && !baseHadHeight
-                if (animSuppliedWidth || animSuppliedHeight) {
-                    StyleApplier.placeholderFloorMinSize(
-                        effectiveProperties,
-                        applyWidthFloor = animSuppliedWidth,
-                        applyHeightFloor = animSuppliedHeight
-                    )
-                } else Modifier
-            } else Modifier // identity fast path: no animation overlay ran
+            if (animatedAxes.any) {
+                StyleApplier.placeholderFloorMinSize(
+                    effectiveProperties,
+                    applyWidthFloor = animatedAxes.width,
+                    applyHeightFloor = animatedAxes.height
+                )
+            } else Modifier // the common path: no animation supplied a size
         // itemModifier (parent-injected stretch) goes OUTERMOST so the grid
         // cell's fillMaxHeight established the constraint the style chain
         // then works within. The interaction feeders (press/hover/focus →
