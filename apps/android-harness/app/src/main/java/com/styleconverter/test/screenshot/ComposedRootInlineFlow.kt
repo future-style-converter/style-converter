@@ -231,6 +231,9 @@ internal fun ComposedRootInlineRow(
             marginRightsPx = boxes.map { it.marginRightPx.dp.toPx().toDouble() },
             marginBottomsPx = boxes.map { it.marginBottomPx.dp.toPx().toDouble() },
             marginLeftsPx = boxes.map { it.marginLeftPx.dp.toPx().toDouble() },
+            // Wave 57 (U3) — `vertical-align: top` rows; rootSegments never
+            // mixes the two alignments in one run.
+            alignTop = boxes.all { it.alignTop },
         )
         // Report the flow's own extent inside the incoming envelope.
         val reportedW = plan.widthPx.roundToInt().coerceIn(constraints.minWidth, constraints.maxWidth)

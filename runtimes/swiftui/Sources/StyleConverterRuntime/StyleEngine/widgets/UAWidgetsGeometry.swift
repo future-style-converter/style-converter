@@ -160,6 +160,10 @@ enum UAWidgetsGeometry {
     enum Kind { case checkbox, radio, button, textfield, textarea, range,
                 progress, meter, color, menulist, listbox, file, image, hidden }
 
+    /// What a text field holds: plain text, one dot per character, or a date
+    /// (wave 57; only UAControlStretch draws the date parts).
+    enum Field { case text, password, date }
+
     /// Resolved paint inputs for one widget instance (twin of the Kotlin
     /// Spec — see that doc for field semantics).
     struct Spec {
@@ -173,6 +177,7 @@ enum UAWidgetsGeometry {
         /// line (UAPlaceholder decides both).
         var labelInk: UInt32 = UAWidgetsGeometry.BLACK
         var labelBand: UInt32? = nil
+        var field: Field = .text
     }
 
     /// Intrinsic border-box size — the component box the mount hook
@@ -247,20 +252,13 @@ enum UAWidgetsGeometry {
                        size: FONT, mono: false, color: BLACK),
             ]
         case .textfield:
-            // White field + border + left-aligned value text.
-            var ops: [UAWidgetOp] = []
-            ops.append(.fillRect(x: 0, y: 0, w: FIELD_W, h: CONTROL_H, color: WHITE))
-            ops.append(.strokeRect(x: 0.5, y: 0.5, w: FIELD_W - 1, h: CONTROL_H - 1, color: BORDER))
-            // Wave 57 (L2 U5): a `::placeholder` background fills the field's
-            // content box — ref revert-layer-015: x 20..165, y 20..35 in a
-            // field at (16, 17).
-            if let band = spec.labelBand {
-                let lineW: CGFloat = FIELD_W - 2 * FIELD_PAD_X
-                ops.append(.fillRect(x: FIELD_PAD_X, y: FIELD_LINE_Y, w: lineW, h: FIELD_LINE_H, color: band))
-            }
-            ops.append(.label(text: spec.label, x: FIELD_PAD_X, baseline: LABEL_BASELINE_Y,
-                              size: FONT, mono: false, color: spec.labelInk))
-            return ops
+            // White field + border; the left-aligned value text follows
+            // (wave 57: a password never shows its characters, and a
+            // `::placeholder` may have its own ink and background).
+            return [
+                .fillRect(x: 0, y: 0, w: FIELD_W, h: CONTROL_H, color: WHITE),
+                .strokeRect(x: 0.5, y: 0.5, w: FIELD_W - 1, h: CONTROL_H - 1, color: BORDER),
+            ] + UAControlStretch.fieldText(spec, width: FIELD_W, baseline: LABEL_BASELINE_Y)
         case .textarea:
             // White area + border + content text + the two grip
             // diagonals hugging the bottom-right corner.

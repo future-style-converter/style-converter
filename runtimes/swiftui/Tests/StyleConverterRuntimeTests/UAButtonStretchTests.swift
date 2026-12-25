@@ -79,7 +79,8 @@ final class UAButtonStretchTests: XCTestCase {
         XCTAssertEqual(UAButtonStretch.labelBaseline(boxH: 21), UAWidgetsGeometry.LABEL_BASELINE_Y)
         XCTAssertNil(UAButtonStretch.usedBox(spec, p.filter { $0.type != "Bottom" }, size: size))
         XCTAssertNil(UAButtonStretch.usedBox(spec, p.filter { $0.type != "Position" }, size: size))
-        XCTAssertNil(UAButtonStretch.usedBox(.init(kind: .textfield, label: "x"), p, size: size))
+        // Wave 57: a text field stretches now (UAControlStretchTests); a checkbox does not.
+        XCTAssertNil(UAButtonStretch.usedBox(.init(kind: .checkbox), p, size: size))
     }
 
     /// wave56-open per-test IR, verbatim.

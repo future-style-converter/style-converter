@@ -187,8 +187,9 @@ enum UAWidgetsResolve {
         // Visible label per widget family (twin table — see Kotlin doc).
         let label: String
         switch kind {
-        // <button> label is its element text; input buttons the value attr.
-        case .button: label = component.text ?? attrs?.value ?? ""
+        // <button> label is its element text; input buttons the value attr,
+        // or the default label of their type.
+        case .button: label = component.text ?? attrs?.value ?? defaultLabel(attrs?.type)
         case .textfield: label = field.text
         case .textarea: label = component.text ?? ""
         // Menulist shows the SELECTED option (first as UA default).
@@ -207,8 +208,29 @@ enum UAWidgetsResolve {
             options: options,
             accent: accentFor(properties),
             labelInk: field.ink,
-            labelBand: field.band
+            labelBand: field.band,
+            field: kind == .textfield ? fieldFor(attrs) : .text
         )
+    }
+
+    /// Wave 57: the two text-like types whose content is not the plain text.
+    private static func fieldFor(_ attrs: IRAttrs?) -> UAWidgetsGeometry.Field {
+        switch attrs?.type {
+        // A password's placeholder is readable text, only its value is dots.
+        case "password": return (attrs?.value ?? "").isEmpty ? .text : .password
+        case "date": return .date
+        default: return .text
+        }
+    }
+
+    /// HTML §4.10.5.1.18/.20: a submit or reset button WITHOUT a value
+    /// attribute shows a default label (an empty value stays empty).
+    private static func defaultLabel(_ type: String?) -> String {
+        switch type {
+        case "submit": return "Submit"
+        case "reset": return "Reset"
+        default: return ""                                       // type=button has no default
+        }
     }
 
     /// Wave 52 lane L8 (M-G) — does the MERGED list give this box a used

@@ -67,14 +67,15 @@ class UAButtonStretchTest {
     }
 
     @Test
-    fun `every other button keeps its natural size`() {
+    fun `every other control keeps its natural size`() {
         fun none(p: List<IRProperty>, s: UAWidgetsGeometry.Spec = spec) =
             assertNull(UAButtonStretch.usedBox(s, p))
         none(button.properties)                                  // auto: nothing stretched it
         none(stretched.filter { it.type != "Bottom" })           // one inset missing
         none(stretched.filter { it.type != "Position" })         // in flow
         none(stretched + IRProperty("PaddingLeft", stretched.first { it.type == "Left" }.data))
-        none(stretched, spec.copy(kind = UAWidgetsGeometry.Kind.TEXTFIELD))
+        // Wave 57: a text field stretches now (UAControlStretchTest); a checkbox does not.
+        none(stretched, spec.copy(kind = UAWidgetsGeometry.Kind.CHECKBOX))
     }
 
     @Test

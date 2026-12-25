@@ -9,6 +9,11 @@
  *  INLINE_MERGE_TAGS (listed here to keep this module free of a circular import; the test pins that they agree). */
 export const UNCLOSED_TEXT_TAGS = new Set(['strong', 'em', 'b', 'i', 'span', 'code']);
 
+/** Every tag that owns its text when its end tag is missing: the phrase elements above, and `label`, which always stays a
+ *  box of its own (it is never merged into its parent, hence the separate list). css-position/position-absolute-semi-
+ *  replaced-stretch-other writes `<label class="abs">label</output></div>`; the word went to the containing block. */
+const UNCLOSED_OWNER_TAGS = new Set([...UNCLOSED_TEXT_TAGS, 'label']);
+
 /**
  * `at` points at the `</` of an end tag that closes nothing at this level. Returns the index just past it, or -1 when
  * the walk must end there.
@@ -27,12 +32,12 @@ export function skipStrayEndTag(html, at) {
 
 /**
  * Does an unclosed `tagName` whose body would start at `from` own the rest of the fragment? Yes when it is a phrase
- * element and only non-blank TEXT follows (stray end tags aside: they close nothing, see above, and the parent's own end
- * tag is already cut off). With an element inside, the older adoptsUnclosedBody gate decides: adopting elements costs
+ * element or a `label` and only non-blank TEXT follows (stray end tags aside: they close nothing, see above, and the
+ * parent's own end tag is already cut off). With an element inside, the older adoptsUnclosedBody gate decides: adopting elements costs
  * nesting depth there, text costs none.
  */
 export function adoptsUnclosedText(tagName, html, from) {
-  if (!UNCLOSED_TEXT_TAGS.has(tagName)) return false;
+  if (!UNCLOSED_OWNER_TAGS.has(tagName)) return false;
   const rest = html.slice(from).replace(/<\/[a-z][^>]*>/gi, '');
   return !rest.includes('<') && /[^ \t\n\r\f]/.test(rest);
 }

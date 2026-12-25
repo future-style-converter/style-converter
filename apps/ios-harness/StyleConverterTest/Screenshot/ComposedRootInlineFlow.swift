@@ -241,7 +241,10 @@ struct ComposedRootInlineRow: Layout {
             marginTopsPx: boxes.map(\.marginTopPx),
             marginRightsPx: boxes.map(\.marginRightPx),
             marginBottomsPx: boxes.map(\.marginBottomPx),
-            marginLeftsPx: boxes.map(\.marginLeftPx)
+            marginLeftsPx: boxes.map(\.marginLeftPx),
+            // Wave 57 (U3) — `vertical-align: top` rows; rootSegments never
+            // mixes the two alignments in one run.
+            alignTop: boxes.allSatisfy(\.alignTop)
         )
     }
 

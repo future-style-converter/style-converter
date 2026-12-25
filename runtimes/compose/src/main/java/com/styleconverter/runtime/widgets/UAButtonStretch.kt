@@ -10,9 +10,10 @@ package com.styleconverter.runtime.widgets
 // property list. css-position/position-absolute-semi-replaced-stretch-button
 // painted a 53×21 button in the corner of its 144×94 box.
 //
-// Only buttons, and only this out-of-flow shape: every other control with a
-// declared size keeps its replica, whose geometry is pinned per control. Twin:
-// UAButtonStretch.swift.
+// Only this out-of-flow shape: a control with a declared size in flow keeps its
+// natural replica, whose geometry is pinned per control. Since wave 57 the box
+// is found for every kind UAControlStretch has a plan for; this file keeps the
+// button's own plan. Twin: UAButtonStretch.swift.
 
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.LengthValue
@@ -46,10 +47,10 @@ object UAButtonStretch {
     /**
      * The used border box in px, read from the sizes AbsposInsetStretch
      * appended (last declaration wins over the wire's `auto`), or null when
-     * the button keeps its natural size.
+     * the control keeps its natural size.
      */
     fun usedBox(spec: UAWidgetsGeometry.Spec, properties: List<IRProperty>): Pair<Float, Float>? {
-        if (spec.kind != UAWidgetsGeometry.Kind.BUTTON || !isStretched(properties)) return null
+        if (!UAControlStretch.handles(spec.kind) || !isStretched(properties)) return null
         fun px(type: String) = (properties.lastOrNull { it.type == type }
             ?.let { extractLength(it.data) } as? LengthValue.Exact)?.px?.toFloat()
         val w = px("Width") ?: return null

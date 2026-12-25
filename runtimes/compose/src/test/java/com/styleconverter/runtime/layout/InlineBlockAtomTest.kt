@@ -531,21 +531,23 @@ class InlineBlockAtomTest {
     @Test fun `B8 - vertical-align gates the margin channel but not the frozen family`() {
         val va = prop("VerticalAlign", """{"type":"keyword","value":"TOP"}""")
         // css-position/position-absolute-semi-replaced-stretch-input's
-        // shape: a MARGINED inline-block declaring `vertical-align: top`
-        // refuses — the packer models §10.8.1 baseline rows only, and
-        // without this gate those two tests were the only OFF-arm change.
-        assertNull(
-            InlineBlockAtom.rootBox(
-                box("INLINE_BLOCK", 150.0, 100.0) + len("MarginTop", 5.0) + va,
-                false, false, false,
-            )
-        )
+        // shape: a MARGINED inline-block declaring `vertical-align: top`.
+        // Wave 57 (U3): the packer aligns tops now, so it is admitted and
+        // says so; this pin used to require the refusal.
+        assertEquals(true, InlineBlockAtom.rootBox(
+            box("INLINE_BLOCK", 150.0, 100.0) + len("MarginTop", 5.0) + va, false, false, false,
+        )?.alignTop)
+        // Every other alignment still refuses.
+        assertNull(InlineBlockAtom.rootBox(
+            box("INLINE_BLOCK", 150.0, 100.0) + len("MarginTop", 5.0) +
+                prop("VerticalAlign", """{"type":"keyword","value":"MIDDLE"}"""),
+            false, false, false,
+        ))
         // css-cascade/scope-pseudo-element's shape: the same declaration
         // on a margin-FREE inline-block keeps its frozen wave-34
-        // admission (admitted today, Android 0.9742 PASS).
-        assertNotNull(
-            InlineBlockAtom.rootBox(box("INLINE_BLOCK", 100.0, 100.0) + va, false, false, false)
-        )
+        // admission and its baseline row (admitted today, Android 0.9742 PASS).
+        assertEquals(false, InlineBlockAtom.rootBox(
+            box("INLINE_BLOCK", 100.0, 100.0) + va, false, false, false)?.alignTop)
         // An explicit `baseline` is the modelled value — admitted.
         assertNotNull(
             InlineBlockAtom.rootBox(

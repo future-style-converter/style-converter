@@ -154,6 +154,10 @@ object UAWidgetsGeometry {
     enum class Kind { CHECKBOX, RADIO, BUTTON, TEXTFIELD, TEXTAREA, RANGE,
                       PROGRESS, METER, COLOR, MENULIST, LISTBOX, FILE, IMAGE, HIDDEN }
 
+    /** What a TEXTFIELD holds: plain text, one dot per character, or a date
+     *  (wave 57; only UAControlStretch draws the date parts). */
+    enum class Field { TEXT, PASSWORD, DATE }
+
     /** Resolved paint inputs for one widget instance. [fraction] is the
      *  value position for range/progress/meter (null = indeterminate
      *  progress → track only); [label] is the visible string (button
@@ -171,6 +175,7 @@ object UAWidgetsGeometry {
         val accent: Long = ACCENT,
         val labelInk: Long = BLACK,
         val labelBand: Long? = null,
+        val field: Field = Field.TEXT,
     )
 
     /** Intrinsic border-box size — the component box the mount hook sizes
@@ -241,18 +246,13 @@ object UAWidgetsGeometry {
                 UAWidgetOp.StrokeRRect(0.5f, 0.5f, w - 1, CONTROL_H - 1, RADIUS, BORDER),
                 UAWidgetOp.Label(spec.label, BUTTON_PAD_X, LABEL_BASELINE_Y, FONT, false, BLACK),
             )
-            Kind.TEXTFIELD -> listOfNotNull(
-                // White field + border + left-aligned value text.
+            Kind.TEXTFIELD -> listOf(
+                // White field + border; the left-aligned value text follows.
                 UAWidgetOp.FillRect(0f, 0f, FIELD_W, CONTROL_H, WHITE),
                 UAWidgetOp.StrokeRect(0.5f, 0.5f, FIELD_W - 1, CONTROL_H - 1, BORDER),
-                // Wave 57 (L2 U5): a `::placeholder` background fills the
-                // field's content box — ref revert-layer-015: x 20..165,
-                // y 20..35 in a field at (16, 17).
-                spec.labelBand?.let {
-                    UAWidgetOp.FillRect(FIELD_PAD_X, FIELD_LINE_Y, FIELD_W - 2 * FIELD_PAD_X, FIELD_LINE_H, it)
-                },
-                UAWidgetOp.Label(spec.label, FIELD_PAD_X, LABEL_BASELINE_Y, FONT, false, spec.labelInk),
-            )
+                // Wave 57: a password never shows its characters, and a
+                // `::placeholder` may have its own ink and background.
+            ) + UAControlStretch.fieldText(spec, FIELD_W, LABEL_BASELINE_Y)
             Kind.TEXTAREA -> listOf(
                 // White area + border + top-left text + resize grip (two
                 // #767676 diagonals hugging the bottom-right corner).
