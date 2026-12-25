@@ -157,6 +157,10 @@ class GradientMissingComponentsTest {
         // Borrowed, or 0 by the rule itself: nothing to report.
         assertEquals(emptyList(), log("linear-gradient(in srgb, rgb(none 0 0), red)"))
         assertEquals(emptyList(), log("linear-gradient(in srgb, hsl(60deg none 50%), yellow)"))
+        // 0 by the rule itself, so the hint beside it costs nothing either...
+        assertEquals(emptyList(), log("linear-gradient(in srgb, hsl(60deg none 50%), 30%, yellow)"))
+        // ...and the stop that does lose something is the one that is named.
+        assertTrue("stop 'rgb(none 0 0)'" in log("linear-gradient(in srgb, hsl(60deg none 50%), 30%, rgb(none 0 0))").single())
     }
 
     @Test

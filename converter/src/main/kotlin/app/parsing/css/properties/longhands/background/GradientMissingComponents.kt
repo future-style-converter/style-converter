@@ -42,14 +42,17 @@ internal object GradientMissingComponents {
         // Nearly every gradient ends here, with the author's text untouched.
         if (segments.none { "none" in it }) return segments
         val space = canonical(interp?.split(' ')?.getOrNull(1) ?: "srgb")
-        val stops = segments.flatMap { segment ->
-            val tokens = TokenizationUtils.tokenizeByWhitespace(segment)
-            // A lone position is a blend hint, and a fourth token is not a stop. Neither is
-            // modelled by parseColorStops, so leave such a gradient as it was.
-            if (tokens.size !in 1..3 || ColorParser.parse(tokens[0]) == null) {
-                readAsZero(segments.first { "none" in it }, "'$segment' in the same gradient is not a colour stop")
-                return segments
-            }
+        val tokenized = segments.map { TokenizationUtils.tokenizeByWhitespace(it) }
+        // A lone position is a blend hint, and a fourth token is not a stop. Neither is
+        // modelled by parseColorStops, so leave such a gradient as it was.
+        val odd = tokenized.indexOfFirst { it.size !in 1..3 || ColorParser.parse(it[0]) == null }
+        if (odd >= 0) {
+            // A loss only where a `none` would have borrowed; one that is 0 by the rule says nothing.
+            segments.indices.firstOrNull { i -> tokenized[i].firstOrNull()?.let { stop(it, null, space).borrows } == true }
+                ?.let { readAsZero(segments[it], "'${segments[odd]}' in the same gradient is not a colour stop") }
+            return segments
+        }
+        val stops = tokenized.flatMap { tokens ->
             // `<colour> <p1> <p2>` is two stops of one colour (css-images-4 §3.5.3).
             val positions = if (tokens.size == 1) listOf(null) else tokens.drop(1)
             positions.map { stop(tokens[0], it, space) }
