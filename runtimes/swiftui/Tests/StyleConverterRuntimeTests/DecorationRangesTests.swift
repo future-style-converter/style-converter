@@ -55,12 +55,13 @@ final class DecorationRangesTests: XCTestCase {
     // MARK: - Arithmetic
 
     /// Bands over `drawn`, 22 px font with its baseline at 15.
-    private func place(_ lines: [Line], _ drawn: String, rtl: Bool = false) -> [DecorationRanges.Band] {
+    private func place(_ lines: [Line], _ drawn: String, rtl: Bool = false,
+                       lowered: [DecorationInkSkip.Word] = []) -> [DecorationRanges.Band] {
         let visual = DecorationRanges.visualLines(drawn)
         let paragraph = DecorationRanges.Paragraph(fontSizePx: 22, ascentPx: 15, chPx: 10, style: .solid,
                                                    thicknessPx: nil, underlineOffsetPx: nil)
         return lines.flatMap { line in
-            DecorationRanges.bands(request: line, lines: visual, paragraph: paragraph, rtl: rtl,
+            DecorationRanges.bands(request: line, lines: visual, paragraph: paragraph, rtl: rtl, lowered: lowered,
                                    mapOffset: { $0 }, spanX: { i, from, to in
                 (CGFloat(from - visual[i].start) * 10, CGFloat(to - visual[i].start) * 10)
             })
@@ -90,16 +91,42 @@ final class DecorationRangesTests: XCTestCase {
         XCTAssertEqual(place(lines, "AAAA").map(\.style), [.solid, .dashed, .wavy])
     }
 
-    func testInset005OneLineRunsUnderTheRaisedAndTheLoweredWord() throws {
+    /// inset-005's heading as the renderer folds it.
+    private func inset005() throws -> InlineRunFlow.Folded {
         let host = try find("text-decoration-inset-005__1__0")
         // The renderer passes the inherited list; `color: black` comes from
         // the test's <div>, the host's parent.
         let div = try find("wpt__css-text-decor__text-decoration-inset-005__2")
         let kids = host.children ?? []
-        let folded = try XCTUnwrap(InlineRunFlow.fold(
+        return try XCTUnwrap(InlineRunFlow.fold(
             runs: host.meta?.runs, children: kids, totalChildCount: kids.count,
             containerProperties: host.properties + div.properties.filter { $0.type == "Color" },
             containerLang: nil))
+    }
+
+    func testInset005TheLineLeavesTheLoweredWordFreeNotTheRaisedOne() throws {
+        let folded = try inset005()
+        let words = DecorationInkSkip.words(spans: folded.spans, fontSizePx: 22, mapOffset: { $0 })
+        // `row` = 17..20, 22/5 + 1 px under the baseline.
+        XCTAssertEqual(words.map(\.range), [17..<20])
+        XCTAssertEqual(words[0].inkBottomPx, 5.4, accuracy: 0.01)
+        // The line of the next test, 34.5..215.5, without `row` (170..200).
+        let bands = place(folded.lines, folded.text, lowered: words)
+        XCTAssertEqual(bands.map(\.left), [34.5, 200])
+        XCTAssertEqual(bands.map(\.width), [135.5, 15.5])
+        // The author can ask for the whole line (the wire of inset-007).
+        let none = try JSONDecoder().decode(IRProperty.self, from: Data(
+            #"{"type":"TextDecorationSkipInk","data":"NONE"}"#.utf8))
+        XCTAssertFalse(DecorationInkSkip.isOn([none]))
+        XCTAssertTrue(DecorationInkSkip.isOn([]))
+        // A line drawn through the letters, or under the whole word, has no gap.
+        let through = folded.lines.map { Line(kind: .lineThrough, color: nil, extent: $0.extent) }
+        XCTAssertEqual(place(through, folded.text, lowered: words).count, 1)
+        XCTAssertEqual(DecorationInkSkip.crossed(words, topPx: 5.4, thickness: 2), [])
+    }
+
+    func testInset005OneLineRunsUnderTheRaisedAndTheLoweredWord() throws {
+        let folded = try inset005()
         XCTAssertEqual(folded.text, "the ultra-quick brown fox")
         XCTAssertEqual(folded.lines.map(\.kind), [.underline])
         let bands = place(folded.lines, folded.text)

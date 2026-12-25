@@ -40,6 +40,7 @@ object DecorationRangePaint {
         requests: List<DecorationColorOps.DecorationLine>,
         paragraph: DecorationRanges.Paragraph,
         mapOffset: ((Int) -> Int)?,
+        lowered: List<DecorationInkSkip.Word>,
     ): List<DecorationRanges.StyledBand> {
         val text = layout.layoutInput.text.text
         val lines = (0 until layout.lineCount).map { visualLine(layout, text, it) }
@@ -52,6 +53,7 @@ object DecorationRangePaint {
             mapOffset = mapOffset ?: { it },
             spanX = { line, from, to -> spanX(layout, lines[line], line, from, to) },
             isRtl = { layout.getParagraphDirection(layout.getLineStart(it)) == ResolvedTextDirection.Rtl },
+            lowered = lowered,
         )
     }
 
@@ -67,13 +69,14 @@ object DecorationRangePaint {
         mapOffset: ((Int) -> Int)?,
         textColor: Color,
         paragraphColor: Color,
+        lowered: List<DecorationInkSkip.Word>,
     ) {
         if (mapOffset == null) PropertyTracker.markUnhandled("meta.decorations range (text rewritten)")
         // One request at a time: the band does not know which box it is from.
         for (request in requests) {
             val color = request.color?.let { Color(it.r, it.g, it.b, it.a) }
                 ?: if (request.extent == null) paragraphColor else textColor
-            for ((band, style) in bands(layout, listOf(request), paragraph, mapOffset)) {
+            for ((band, style) in bands(layout, listOf(request), paragraph, mapOffset, lowered)) {
                 // DOUBLE and WAVY have no emitter yet and draw solid.
                 if (DecorationOps.isLossyFallback(style)) PropertyTracker.markUnhandled("TextDecorationStyle($style)")
                 DecorationOps.styleOps(band.left, band.top, band.width, band.thickness, style).forEach { op ->

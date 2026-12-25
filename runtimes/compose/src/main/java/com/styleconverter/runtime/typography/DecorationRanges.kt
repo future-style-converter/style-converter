@@ -57,6 +57,7 @@ object DecorationRanges {
      * [spanX] gives the left and right edge of `from..to` on a line, and
      * [isRtl] says whether that line's text starts at the right, which is
      * where the inset of the START then applies (§2.6 is flow-relative).
+     * [lowered] are the words an underline leaves free ([DecorationInkSkip]).
      */
     fun bands(
         requests: List<DecorationColorOps.DecorationLine>,
@@ -66,6 +67,7 @@ object DecorationRanges {
         mapOffset: (Int) -> Int,
         spanX: (line: Int, from: Int, to: Int) -> Pair<Float, Float>,
         isRtl: (line: Int) -> Boolean,
+        lowered: List<DecorationInkSkip.Word> = emptyList(),
     ): List<StyledBand> = requests.flatMap { req ->
         // A paragraph's own line has no extent: it covers everything.
         val x = req.extent ?: DecorationExtent()
@@ -85,7 +87,7 @@ object DecorationRanges {
         val endPx = x.insetEnd.resolve(size, paragraph.chPx)
         val from = x.start?.let(mapOffset) ?: 0
         val to = x.end?.let(mapOffset) ?: textLength
-        fragments(from, to, lines).mapNotNull { f ->
+        fragments(from, to, lines).flatMap { f ->
             val (left, right) = spanX(f.line, f.from, f.to)
             // §2.6: `slice` insets the box's two ends only; `clone` every part.
             val atStart = if (f.isFirst || x.clone) startPx else 0f
@@ -93,14 +95,23 @@ object DecorationRanges {
             val l = left + if (isRtl(f.line)) atEnd else atStart
             val r = right - if (isRtl(f.line)) atStart else atEnd
             // An inset larger than the text leaves no line (inset-015).
-            if (r <= l) return@mapNotNull null
+            if (r <= l) return@flatMap emptyList()
             // Whole rows, as Chrome snaps them.
             val baseline = Math.round(lines[f.line].baseline - rise).toFloat()
             val top = DecorationColorOps.bandTop(req.kind, baseline, size, thickness, declared != null, offset)
-            StyledBand(
-                DecorationColorOps.ColoredBand(l, top, r - l, thickness, req.color),
-                x.style ?: paragraph.style,
-            )
+            // A line-through is drawn over the letters, never around them.
+            val free = if (req.kind != DecorationColorOps.LineKind.UNDERLINE) emptyList()
+                else DecorationInkSkip.crossed(lowered, top - lines[f.line].baseline, thickness)
+                    .map { maxOf(it.from, f.from) to minOf(it.to, f.to) }
+                    // Another line's word, or one outside this box.
+                    .filter { it.first < it.second }
+                    .map { spanX(f.line, it.first, it.second) }
+            DecorationInkSkip.parts(l, r, free).map { (partLeft, partRight) ->
+                StyledBand(
+                    DecorationColorOps.ColoredBand(partLeft, top, partRight - partLeft, thickness, req.color),
+                    x.style ?: paragraph.style,
+                )
+            }
         }
     }
 }

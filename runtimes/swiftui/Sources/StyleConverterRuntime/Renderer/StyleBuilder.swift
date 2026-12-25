@@ -197,6 +197,8 @@ struct TextConfig {
     var decorationThicknessPx: CGFloat? = nil
     // `text-underline-offset` as a length (wave 56, lane L18); nil = auto.
     var underlineOffsetPx: CGFloat? = nil
+    // `text-decoration-skip-ink` (wave 57); false = declared `none`.
+    var decorationSkipsInk: Bool = true
 }
 
 struct EffectConfig {
@@ -534,6 +536,8 @@ enum StyleBuilder {
             s.text.decorationThicknessPx = agg.decorationThicknessPx
             // Wave 56 (lane L18): css-text-decor-4 §2.5, read by the same overlay.
             s.text.underlineOffsetPx = agg.underlineOffsetPx
+            // Wave 57: css-text-decor-4 §2.8, read by the same overlay.
+            s.text.decorationSkipsInk = DecorationInkSkip.isOn(properties)
             // Generic-family bridge. Ordering mirrors FontMod.design(for:):
             // rounded > monospaced > serif > default. PlaceholderLabel uses
             // this to call `.system(size:design:)` so the design survives

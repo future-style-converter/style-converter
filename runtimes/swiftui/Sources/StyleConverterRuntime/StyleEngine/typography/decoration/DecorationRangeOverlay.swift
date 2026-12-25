@@ -49,6 +49,8 @@ struct DecorationRangeOverlay: View {
     let lines: [DecorationRanges.VisualLine]
     let paragraph: DecorationRanges.Paragraph
     let measurer: DecorationRunMeasurer
+    /// The words an underline leaves free.
+    let lowered: [DecorationInkSkip.Word]
     /// Offsets of the run's text → offsets of the drawn string.
     let mapOffset: (Int) -> Int
     /// Top of each line box in the text's own space.
@@ -87,7 +89,7 @@ struct DecorationRangeOverlay: View {
         ZStack(alignment: .topLeading) {
             ForEach(Array(requests.enumerated()), id: \.offset) { _, request in
                 let bands = DecorationRanges.bands(request: request, lines: lines, paragraph: paragraph,
-                                                   rtl: direction == .rightToLeft,
+                                                   rtl: direction == .rightToLeft, lowered: lowered,
                                                    mapOffset: mapOffset, spanX: spanX)
                 ForEach(Array(bands.enumerated()), id: \.offset) { _, band in
                     row(band, color: color(request))

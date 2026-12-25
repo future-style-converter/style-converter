@@ -8040,7 +8040,10 @@ object ComponentRenderer {
             // Wave 57 (lane L3) — boxes that cover part of the text, or bring
             // their own inset, offset, thickness or style. Null (no such box)
             // keeps the whole-paragraph pass below as it was.
-            val rangedParagraph = if (decorationRequests.none { it.extent != null }) null else
+            // The words an underline leaves free need that pass too.
+            val loweredWords = com.styleconverter.runtime.typography.DecorationInkSkip
+                .words(properties, shiftedSpans, effectiveFontSize.value)
+            val rangedParagraph = if (loweredWords.isEmpty() && decorationRequests.none { it.extent != null }) null else
                 com.styleconverter.runtime.typography.DecorationRanges.Paragraph(
                     fontSizePx = effectiveFontSize.value,
                     // 0.5em is css-values-4 §6.1.1's fallback for `ch`.
@@ -8058,7 +8061,7 @@ object ComponentRenderer {
                     with(com.styleconverter.runtime.typography.DecorationRangePaint) {
                         drawRanges(layout, decorationRequests, rangedParagraph,
                             offsetMap(rawText.orEmpty(), layout.layoutInput.text.text, leadingMarker), effectiveColor,
-                            ownedDecorationColor)
+                            ownedDecorationColor, loweredWords)
                     }
                     return@drawWithContent
                 }

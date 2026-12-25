@@ -116,11 +116,13 @@ enum DecorationRanges {
     /// `mapOffset` takes an offset of the run's text to the drawn string;
     /// `spanX` gives the left and right edge of from..<to on a line. `rtl`
     /// says that the text starts at the right, which is where the inset of the
-    /// START then applies (§2.6 is flow-relative).
+    /// START then applies (§2.6 is flow-relative). `lowered` are the words an
+    /// underline leaves free (DecorationInkSkip).
     static func bands(request: DecorationColorOps.DecorationLine,
                       lines: [VisualLine],
                       paragraph: Paragraph,
                       rtl: Bool,
+                      lowered: [DecorationInkSkip.Word] = [],
                       mapOffset: (Int) -> Int,
                       spanX: (_ line: Int, _ from: Int, _ to: Int) -> (left: CGFloat, right: CGFloat)) -> [Band] {
         // A paragraph's own line has no extent: it covers everything.
@@ -145,7 +147,10 @@ enum DecorationRanges {
         let endPx = px(x.insetEnd)
         let from = x.start.map(mapOffset) ?? 0
         let to = x.end.map(mapOffset) ?? (lines.last?.to ?? 0)
-        return fragments(start: from, end: to, lines: lines).compactMap { f in
+        // A line-through is drawn over the letters, never around them.
+        let free = request.kind != .underline ? [] : DecorationInkSkip.crossed(
+            lowered, topPx: top - paragraph.ascentPx, thickness: thickness)
+        return fragments(start: from, end: to, lines: lines).flatMap { f -> [Band] in
             let edge = spanX(f.line, f.from, f.to)
             // §2.6: `slice` insets the box's two ends only; `clone` every part.
             let atStart = f.isFirst || x.clone ? startPx : 0
@@ -153,9 +158,14 @@ enum DecorationRanges {
             let left = edge.left + (rtl ? atEnd : atStart)
             let right = edge.right - (rtl ? atStart : atEnd)
             // An inset larger than the text leaves no line (inset-015).
-            guard right > left else { return nil }
-            return Band(line: f.line, left: left, top: top, width: right - left,
-                        thickness: thickness, style: x.style ?? paragraph.style)
+            guard right > left else { return [] }
+            // Without another line's word, or one outside this box.
+            let gaps = free.map { $0.range.clamped(to: f.from..<f.to) }.filter { !$0.isEmpty }
+                .map { spanX(f.line, $0.lowerBound, $0.upperBound) }
+            return DecorationInkSkip.parts(left: left, right: right, gaps: gaps).map { part in
+                Band(line: f.line, left: part.left, top: top, width: part.right - part.left,
+                     thickness: thickness, style: x.style ?? paragraph.style)
+            }
         }
     }
 }

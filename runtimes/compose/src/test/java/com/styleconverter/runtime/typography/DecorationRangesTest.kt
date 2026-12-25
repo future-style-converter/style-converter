@@ -7,11 +7,14 @@ package com.styleconverter.runtime.typography
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
+import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.InlineRunPlan
 import com.styleconverter.runtime.core.renderer.SlotComposer
 import com.styleconverter.runtime.typography.DecorationColorOps.LineKind
 import com.styleconverter.runtime.typography.inline.InlineRunFold
+import com.styleconverter.runtime.typography.inline.ShiftedSpanLineGrowth
 import java.io.File
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -33,7 +36,7 @@ class DecorationRangesTest {
      *  baseline at 15, 22 px font (automatic thickness 2). */
     private fun place(
         lines: List<DecorationColorOps.DecorationLine>, text: String, breaks: List<Int> = emptyList(),
-        fontPx: Float = 22f, rtl: Boolean = false,
+        fontPx: Float = 22f, rtl: Boolean = false, lowered: List<DecorationInkSkip.Word> = emptyList(),
     ): List<DecorationRanges.StyledBand> {
         val edges = listOf(0) + breaks + text.length
         val visual = edges.zipWithNext().mapIndexed { i, (a, b) ->
@@ -47,6 +50,7 @@ class DecorationRangesTest {
             text.length, { it },
             { i, from, to -> (from - edges[i]) * 10f to (to - edges[i]) * 10f },
             { rtl },
+            lowered,
         )
     }
 
@@ -97,6 +101,24 @@ class DecorationRangesTest {
         assertEquals(34.5f, band.left, 0.01f)
         assertEquals(181f, band.width, 0.01f)
         assertEquals(17f, band.top, 0f)
+    }
+
+    @Test
+    fun `inset-005 the line leaves the lowered word free, not the raised one`() {
+        val folded = fold("text-decoration-inset-005__1__0")
+        val members = ShiftedSpanLineGrowth.ranges(folded.text, folded.text, folded.spans)
+        val words = DecorationInkSkip.words(emptyList(), members, 22f)
+        // `row` = 17..20, 22/5 + 1 = 5 rows under the baseline.
+        assertEquals(listOf(Triple(17, 20, 5f)), words.map { Triple(it.from, it.to, it.inkBottomPx) })
+        // The line of the test above, 34.5..215.5, without `row` (170..200).
+        val bands = place(folded.lines, folded.text, lowered = words).map { it.band }
+        assertEquals(listOf(34.5f to 135.5f, 200f to 15.5f), bands.map { it.left to it.width })
+        // The author can ask for the whole line (the wire of inset-007).
+        val none = listOf(IRProperty("TextDecorationSkipInk", JsonPrimitive("NONE")))
+        assertTrue(DecorationInkSkip.words(none, members, 22f).isEmpty())
+        // A line drawn through the letters, or under the whole word, has no gap.
+        assertEquals(1, place(folded.lines.map { it.copy(kind = LineKind.LINE_THROUGH) }, folded.text, lowered = words).size)
+        assertTrue(DecorationInkSkip.crossed(words, 5f, 2f).isEmpty())
     }
 
     private fun line(start: Int, end: Int, inset: Float = 0f, clone: Boolean = false) =
