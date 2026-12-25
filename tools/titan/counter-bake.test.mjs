@@ -401,18 +401,47 @@ test('the lossy stamp rides the fixture record only when something resolved', ()
   assert.ok(fixture._wpt.lossyReasons.includes(COUNTER_BAKED_REASON));
 });
 
-test('a counter STYLE name is case-sensitive: `Decimal` is not `decimal`', () => {
-  // counter-style-at-rule/name-case-sensitivity.html asserts exactly this.
-  const mk = (style) => ({
-    a: cmp({ 'counter-reset': 'c', 'counter-increment': 'c' },
-      { _pseudo: before(`counter(c, ${style})`) }),
-  });
-  const lower = mk('decimal');
-  assert.equal(bakeCounters({ components: lower }).status, 'baked');
-  assert.deepEqual(contents(lower), ['"1"']);
-  const upper = mk('Decimal');
-  assert.equal(bakeCounters({ components: upper }).status, 'refused');
-  assert.deepEqual(contents(upper), ['counter(c, Decimal)']);
+test('U6: `Decimal` is `decimal`, `Custom-Style` is not `custom-style`', () => {
+  // counter-style-at-rule/name-case-sensitivity's reference replaces `Hiragana`
+  // by `hiragana` and `Custom-Style` by `decimal` (css-counter-styles-3 §3).
+  const css = "<style>@counter-style custom-style { system: cyclic; symbols: \\2023; }\n"
+    + "@counter-style decimal-leading-zero { system: extends decimal; pad: 3 '0'; }</style>";
+  const bake = (style, html) => {
+    const components = {
+      a: cmp({ 'counter-reset': 'c', 'counter-increment': 'c' }, { _pseudo: before(`counter(c, ${style})`) }),
+    };
+    bakeCounters({ components }, html);
+    return contents(components)[0];
+  };
+  assert.equal(bake('Decimal', ''), '"1"');
+  assert.equal(bake('Hiragana', css), '"\u3042"');
+  assert.equal(bake('Decimal-leading-Zero', css), '"001"');
+  assert.equal(bake('custom-style', css), '"\u2023"');
+  assert.equal(bake('Custom-Style', css), '"1"');
+  // A predefined style without an algorithm here stays refused, and so does an
+  // unknown name when a rule for it may stand in a sheet we do not see.
+  assert.equal(bake('ethiopic-numeric', css), 'counter(c, ethiopic-numeric)');
+  assert.equal(bake('Custom-Style', `<link rel="stylesheet" href="x.css">${css}`), 'counter(c, Custom-Style)');
+});
+
+test('U6: a reset on the next sibling replaces the counter, a nested one adds a level', () => {
+  // name-case-sensitivity: `#counter` then `#counters`, both `counter-reset: a 1`.
+  const box = (kids) => cmp({ 'counter-reset': 'a 1' }, kids);
+  const use = () => cmp({}, { _pseudo: before("counters(a, '.')") });
+  const components = {
+    first: box({ children: { u: use() } }),
+    second: box({ children: { u: use(), inner: box({ children: { u: use() } }), v: use() } }),
+  };
+  bakeCounters({ components });
+  assert.deepEqual(contents(components), ['"1"', '"1"', '"1.1"', '"1"']);
+});
+
+test('U6: descriptor-suffix: an author style counts through zero', () => {
+  // `section { counter-reset: p -3 } p::before { content: counter(p, a) }`.
+  const p = () => cmp({ 'counter-increment': 'p' }, { _pseudo: before('counter(p, a)') });
+  const components = { s: cmp({ 'counter-reset': 'p -3' }, { children: { a: p(), b: p(), c: p(), d: p(), e: p() } }) };
+  bakeCounters({ components }, '<style>@counter-style a { system: extends decimal; suffix: ","; }</style>');
+  assert.deepEqual(contents(components), ['"-2"', '"-1"', '"0"', '"1"', '"2"']);
 });
 
 // Wave 53 fix pass (S1 S2 = L1 skeptic D4): the step-4 attribution key of a

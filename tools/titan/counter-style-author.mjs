@@ -17,6 +17,7 @@
 // shadow tree is a scope this extractor never walks.
 
 import { PREDEFINED, BULLET_STYLES } from './counter-style-table.mjs';
+import { canonicalStyleName } from './counter-style-names.mjs';
 import {
   DESCRIPTOR_PARSERS, IMAGE_SYMBOL, parseName, setterTakesEffect,
 } from './counter-style-descriptors.mjs';
@@ -74,7 +75,9 @@ export function extractCounterStyleRules(html) {
 /** §4 `range: auto` per system. */
 const AUTO_RANGE = { cyclic: null, numeric: null, fixed: null, alphabetic: [[1, Infinity]], symbolic: [[1, Infinity]], additive: [[0, Infinity]] };
 /** A PREDEFINED entry in the author table's shape (ranges as a list). */
-const fromPredefined = (p) => ({ ...p, ranges: p.range ? [p.range] : null, prefix: '', negative: { prefix: '-', suffix: '' } });
+// `tight`: the suffix has no space after it. The §6 table trims the space of
+// every suffix, and only the ideographic comma never had one.
+const fromPredefined = (p) => ({ ...p, ranges: p.range ? [p.range] : null, prefix: '', tight: p.suffix === '\u3001', negative: { prefix: '-', suffix: '' } });
 
 /**
  * Resolve the extracted rules into `{ name → entry }`. An entry is
@@ -90,9 +93,12 @@ const fromPredefined = (p) => ({ ...p, ranges: p.range ? [p.range] : null, prefi
  */
 export function buildAuthorTable(rules) {
   const byName = new Map();
-  for (const r of rules) if (!r.invalidName) byName.set(r.name, r);
+  // Keyed the way names are compared: `Decimal-Leading-Zero` redefines the
+  // predefined style, `Custom-Style` is not `custom-style` (wave 57, L9 U6).
+  for (const r of rules) if (!r.invalidName) byName.set(canonicalStyleName(r.name), r);
   const table = {};
-  const resolve = (name, chain) => {
+  const resolve = (spelled, chain) => {
+    const name = canonicalStyleName(spelled);
     if (name in table) return table[name];
     const rule = byName.get(name);
     if (!rule) {                                                   // not an author rule → predefined / bullet / undefined
@@ -122,10 +128,14 @@ export function buildAuthorTable(rules) {
     if (d.prefix !== undefined) entry.prefix = d.prefix;
     // SUFFIX NOTE (counter-style-table.mjs): the natives supply the gap after
     // the marker, so a trailing U+0020 is trimmed here as it is for §6.
-    if (d.suffix !== undefined) entry.suffix = String(d.suffix).replace(/ +$/, '');
+    // `tight` remembers a suffix that had none, or `","` would gain a gap.
+    if (d.suffix !== undefined) {
+      entry.suffix = String(d.suffix).replace(/ +$/, '');
+      entry.tight = !/ $/.test(d.suffix);
+    }
     if (d.range !== undefined) entry.ranges = d.range === 'auto' ? (entry.system === 'fixed' ? entry.ranges : AUTO_RANGE[entry.system]) : d.range;
     if (d.pad) entry.pad = d.pad;
-    if (d.fallback) entry.fallback = d.fallback;
+    if (d.fallback) entry.fallback = canonicalStyleName(d.fallback);
     table[name] = entry;
     return entry;
   };
