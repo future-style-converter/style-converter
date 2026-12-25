@@ -64,6 +64,8 @@ internal object MulticolSegmentSlices {
             if (child.role == MulticolSpannerFlow.Role.SPANNER) {
                 // §6.1: full container width, at the current flow bottom.
                 val h = maxOf(0, child.heightPx)
+                // Overflow of a spanner paints over the columns below it.
+                if (child.reachPx > h) return null
                 offsets += strip
                 if (h > 0) fragments += FragmentGeometry.Fragment(
                     columnIndex = 0, clipLeft = 0, clipTop = top,
@@ -78,19 +80,32 @@ internal object MulticolSegmentSlices {
             // The segment [i, j): the children up to the next spanner.
             var j = i
             while (j < children.size && children[j].role == MulticolSpannerFlow.Role.FLOW) j++
-            val heights = children.subList(i, j).map { maxOf(0, it.heightPx) }
-            val total = heights.sum()
+            val segment = children.subList(i, j)
+            // Where each child starts, from the top of the segment.
+            val starts = segment.runningFold(0) { y, c -> y + maxOf(0, c.heightPx) }
+            // The segment ends with its paint (css-break-3 §4: overflow and
+            // absolute boxes are cut like the box around them).
+            val total = segment.indices.maxOf { starts[it] + segment[it].reachPx }
             // §7.1 balance: ceil(T / N), exactly the spanner plan's H.
             val columnHeight = (total + columnCount - 1) / columnCount
-            if (crosses(heights, columnHeight)) {
+            if (segment.indices.any { crosses(starts[it], segment[it].reachPx, columnHeight) }) {
                 // Several children balance at their edges and line boxes, not
-                // at T / N; only one declared-height box is an exact slice.
-                if (j - i > 1 || !child.explicitBlockSize) return null
+                // at T / N; only one box of known content is an exact slice:
+                // its height is declared, or its overflow is proven.
+                if (j - i > 1 || (!child.explicitBlockSize && child.reachPx <= child.heightPx)) return null
                 cut = true
             }
-            // Stack the segment in the strip …
+            // A moved box can paint where no band of the strip shows it.
+            if (columnHeight > 0 && segment.indices.any { k ->
+                    segment[k].paint?.let {
+                        !MulticolPositioned.stripShows(it, starts[k].toDouble(), columnHeight.toDouble())
+                    } ?: false
+                }) return null
+            // Stack the segment in the strip, its paint included, so that the
+            // bands of the next one show nothing of it …
             val stripTop = strip
-            heights.forEach { offsets += strip; strip += it }
+            segment.indices.forEach { offsets += stripTop + starts[it] }
+            strip += total
             // … and show it as one band per column, below the last spanner.
             if (total > 0) FragmentGeometry.fragmentGeometry(
                 childBlockSizePx = total, columnBlockSizePx = columnHeight,
@@ -110,14 +125,8 @@ internal object MulticolSegmentSlices {
         return if (cut) Plan(offsets, fragments, top) else null
     }
 
-    /** True when a stacked child spans a multiple of [columnHeight]. */
-    private fun crosses(heights: List<Int>, columnHeight: Int): Boolean {
-        var y = 0
-        return heights.any { h ->
-            // Column of the first pixel against column of the last one.
-            val cut = h > 0 && y / columnHeight != (y + h - 1) / columnHeight
-            y += h
-            cut
-        }
-    }
+    /** True when a child of height [h] at [y] spans a multiple of [columnHeight]. */
+    private fun crosses(y: Int, h: Int, columnHeight: Int): Boolean =
+        // Column of the first pixel against column of the last one.
+        h > 0 && y / columnHeight != (y + h - 1) / columnHeight
 }

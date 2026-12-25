@@ -13,6 +13,7 @@ import com.styleconverter.runtime.core.ir.IRComponent
 // ColumnSpan read rides, so role classification can never drift from the
 // container's config extraction.
 import com.styleconverter.runtime.core.types.ValueExtractors
+import kotlin.math.roundToInt
 
 /**
  * The spanner-aware column flow: css-multicol-1 §6.1. A
@@ -79,8 +80,16 @@ object MulticolSpannerFlow {
          * wrapper (e.g. one hiding a nested spanner) keeps the legacy
          * render — mirrors the iOS fragment plan's explicit-C resolution.
          */
-        val explicitBlockSize: Boolean = true
-    )
+        val explicitBlockSize: Boolean = true,
+        /**
+         * Wave 57 (L7 U3) — its proven paint in device px, or null when it
+         * paints its box only. Read by [MulticolSegmentSlices].
+         */
+        val paint: MulticolInkExtent.Extent? = null
+    ) {
+        /** How far down it reaches: flow or paint, whichever ends later. */
+        val reachPx: Int get() = maxOf(0, heightPx, paint?.inkPx?.roundToInt() ?: 0)
+    }
 
     /**
      * [Role] plus the declared-block-size flag — what the Compose measure
@@ -189,7 +198,12 @@ object MulticolSpannerFlow {
          * Wave 57 (L7 U2) — this item of a text-and-blocks strip, on every
          * spec of such a container and on no other ([MulticolRunStrip]).
          */
-        val stripItem: MulticolStripBalance.Item? = null
+        val stripItem: MulticolStripBalance.Item? = null,
+        /**
+         * Wave 57 (L7 U3) — the child's proven extents when it paints past its
+         * own box (overflow, or absolute boxes inside it), else null.
+         */
+        val paint: MulticolInkExtent.Extent? = null
     )
 
     /**
@@ -349,7 +363,10 @@ object MulticolSpannerFlow {
                 com.styleconverter.runtime.core.renderer.BakedLayoutSignature
                     .bakedPhysicalBox(child.properties),
                 // Wave 56 (R4): see ChildSpec.plainBlock.
-                MulticolOverfullColumns.isPlainBlock(child)
+                MulticolOverfullColumns.isPlainBlock(child),
+                // Wave 57 (L7 U3): the measured height does not show overflow.
+                paint = MulticolInkExtent.extentOf(child, positioned = true)
+                    ?.takeIf { it.inkPx > it.flowPx }
             )
         }
     }

@@ -21,15 +21,28 @@ import kotlinx.serialization.json.doubleOrNull
  * Twin of the SwiftUI MulticolInkExtent.swift, which also admits one short
  * line of text; no caller here needs text, so text is refused.
  */
-internal object MulticolInkExtent {
+object MulticolInkExtent {
 
     /** The block-axis extents of one box in CSS px, from its border-box top. */
     data class Extent(
         /** The space the box takes in its parent's flow (its border box). */
         val flowPx: Double,
         /** How far down it paints: [flowPx], or more when a child overflows. */
-        val inkPx: Double
-    )
+        val inkPx: Double,
+        /**
+         * Where its paint starts: below 0 for a child placed above the box top,
+         * above 0 for a box moved down by `top`.
+         */
+        val topPx: Double = 0.0,
+        /**
+         * A `position: relative` box in it is moved: it breaks at its flow
+         * place and paints at another, which one strip cannot show.
+         */
+        val shifted: Boolean = false
+    ) {
+        /** In device px, for a layout that is not at 1px per dp. */
+        fun scaledBy(density: Float) = copy(flowPx * density, inkPx * density, topPx * density)
+    }
 
     /** Properties that cannot change a box's block-axis geometry. */
     private val INERT = setOf(
@@ -48,11 +61,22 @@ internal object MulticolInkExtent {
     /** The units whose px value needs no font and no layout (css-values-4 §6.2). */
     private val ABSOLUTE_UNITS = setOf("PX", "PT", "CM", "MM", "IN", "PC", "Q")
 
-    /** The provable extent of [box], or null when any part is not provable. */
-    fun extentOf(box: IRComponent): Extent? {
+    /**
+     * The provable extent of [box], or null when any part is not provable.
+     *
+     * @param positioned also admit relative boxes and the absolute boxes inside
+     *   them ([MulticolPositioned] has the rules).
+     * @param outOfFlow [box] is such an absolute box, placed by its parent.
+     */
+    fun extentOf(box: IRComponent, positioned: Boolean = false, outOfFlow: Boolean = false): Extent? {
         // Any other property (position, float, transform, margin, overflow,
         // min/max sizes, contain, breaks …) ends the proof.
-        if (box.properties.any { it.type !in INERT && it.type !in MEASURED }) return null
+        if (box.properties.any {
+                it.type !in INERT && it.type !in MEASURED &&
+                    !(positioned && it.type in MulticolPositioned.PROPERTIES)
+            }) return null
+        // How far a relative box paints from its flow place.
+        val shift = MulticolPositioned.shiftPx(box, outOfFlow) ?: return null
         // Text needs a text layout; generated content and `<br>` add boxes
         // the property list does not show.
         if (!box._text.isNullOrEmpty() || box.pseudos != null || box.role == "line-break") return null
@@ -71,15 +95,22 @@ internal object MulticolInkExtent {
         // CSS 2.1 §9.4.1: children stack flush (margins were refused above).
         var stack = 0.0
         var childInk = 0.0
+        var childTop = 0.0
+        var shifted = shift != 0.0
         for (child in box.children.orEmpty()) {
-            val c = extentOf(child) ?: return null
+            val absolute = positioned && MulticolPositioned.isAbsolute(child)
+            val c = extentOf(child, positioned, outOfFlow = absolute) ?: return null
+            // An absolute box has its own place, and no room in the flow.
+            val start = if (absolute) MulticolPositioned.startPx(child, box) ?: return null else stack
             // Paint reach first: it starts where this child starts.
-            childInk = maxOf(childInk, stack + c.inkPx)
-            stack += c.flowPx
+            childInk = maxOf(childInk, start + c.inkPx)
+            childTop = minOf(childTop, bands.first + start + c.topPx)
+            shifted = shifted || c.shifted
+            if (!absolute) stack += c.flowPx
         }
         // The border box: declared content height, else the children's sum.
         val flow = bands.first + (declared ?: stack) + bands.second
-        return Extent(flow, maxOf(flow, bands.first + childInk))
+        return Extent(flow, shift + maxOf(flow, bands.first + childInk), shift + childTop, shifted)
     }
 
     /**

@@ -46,6 +46,8 @@ enum MulticolSegmentSlices {
             if child.role == .spanner {
                 // §6.1: full container width, at the current flow bottom.
                 let h = max(0, child.heightPx)
+                // Overflow of a spanner paints over the columns below it.
+                guard child.reachPx <= h else { return nil }
                 offsets.append(strip)
                 if h > 0 {
                     windows.append(.init(
@@ -61,19 +63,31 @@ enum MulticolSegmentSlices {
             // The segment [i, j): the children up to the next spanner.
             var j = i
             while j < children.count, children[j].role == .flow { j += 1 }
-            let heights = children[i..<j].map { max(0, $0.heightPx) }
-            let total = heights.reduce(0, +)
+            // Where each child starts, from the top of the segment.
+            var starts: [Double] = [], flowEnd = 0.0
+            for c in children[i..<j] { starts.append(flowEnd); flowEnd += max(0, c.heightPx) }
+            // The segment ends with its paint (css-break-3 §4: overflow and
+            // absolute boxes are cut like the box around them).
+            let total = zip(starts, children[i..<j]).map { $0 + $1.reachPx }.reduce(flowEnd, max)
             // §7.1 balance: ceil(T / N), exactly the spanner plan's H.
             let columnHeight = (total / Double(columnCount)).rounded(.up)
-            if crosses(heights, columnHeight) {
+            if crosses(starts, children[i..<j].map(\.reachPx), columnHeight) {
                 // Several children balance at their edges and line boxes, not
-                // at T / N; only one declared-height box is an exact slice.
-                guard j - i == 1, child.explicitBlockSize else { return nil }
+                // at T / N; only one box of known content is an exact slice:
+                // its height is declared, or its overflow is proven.
+                guard j - i == 1, child.explicitBlockSize || child.reachPx > child.heightPx else { return nil }
                 cut = true
             }
-            // Stack the segment in the strip …
+            // A moved box can paint where no band of the strip shows it.
+            for (y, c) in zip(starts, children[i..<j]) {
+                if let paint = c.paint, columnHeight > 0,
+                   !MulticolPositioned.stripShows(paint, at: y, columnHeightPx: columnHeight) { return nil }
+            }
+            // Stack the segment in the strip, its paint included, so that the
+            // bands of the next one show nothing of it …
             let stripTop = strip
-            for h in heights { offsets.append(strip); strip += h }
+            offsets += starts.map { stripTop + $0 }
+            strip += total
             // … and show it as one band per column, below the last spanner.
             windows += bands(total: total, columnHeight: columnHeight, columnWidthPx: columnWidthPx,
                              gapPx: columnGapPx, columnCount: columnCount).map {
@@ -113,14 +127,11 @@ enum MulticolSegmentSlices {
         }
     }
 
-    /// True when a stacked child spans a multiple of `columnHeight`.
-    private static func crosses(_ heights: [Double], _ columnHeight: Double) -> Bool {
-        var y = 0.0
-        for h in heights where h > 0 {
+    /// True when a child spans a multiple of `columnHeight`.
+    private static func crosses(_ starts: [Double], _ reaches: [Double], _ columnHeight: Double) -> Bool {
+        zip(starts, reaches).contains { y, h in
             // Column of the first pixel against column of the last one.
-            if (y / columnHeight).rounded(.down) != ((y + h - 1) / columnHeight).rounded(.down) { return true }
-            y += h
+            h > 0 && (y / columnHeight).rounded(.down) != ((y + h - 1) / columnHeight).rounded(.down)
         }
-        return false
     }
 }

@@ -76,7 +76,7 @@ class MulticolRunStripTest {
             .first { File(it, main).exists() }
         val renderer = File(root, main + "core/renderer/ComponentRenderer.kt").readText()
         assertTrue(renderer.contains("if (multicolCapture) com.styleconverter.runtime.columns.MulticolRunStrip.resolve(component)"))
-        assertTrue(renderer.contains("childSpecs = runStrip?.specs ?:"))
+        assertTrue(renderer.contains("val childSpecs = runStrip?.specs ?:"))
         assertTrue("the overflow must reach the slices", renderer.contains("Modifier.openHeightOverflow() else Modifier"))
         // Before the pass that would take an auto-height container.
         val applier = File(root, main + "columns/MultiColumnApplier.kt").readText()

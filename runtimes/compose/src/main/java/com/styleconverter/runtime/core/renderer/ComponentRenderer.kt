@@ -2941,9 +2941,20 @@ object ComponentRenderer {
                 val multicolComponent = androidx.compose.runtime.remember(component, multicolCapture) {
                     if (runStrip != null) component.copy(children = runStrip.children)
                     else if (multicolCapture)
-                        com.styleconverter.runtime.columns.MulticolDescendantSpanner.resolve(component)
+                        // Wave 57 (L7 U3): absolute boxes of a column at their static place.
+                        com.styleconverter.runtime.columns.MulticolPositioned.placingStatics(
+                            com.styleconverter.runtime.columns.MulticolDescendantSpanner.resolve(component))
                     else component
                 }
+                val childSpecs = runStrip?.specs ?: multicolComponent.children?.let {
+                    com.styleconverter.runtime.columns.MulticolSpannerFlow
+                        .specsFor(it, !multicolComponent._text.isNullOrEmpty())
+                }
+                // Wave 57 (L7): boxes whose overflow the column slices need whole.
+                val overflowing = if (runStrip != null) runStrip.children.map { it.id }.toSet()
+                    else if (multicolCapture) com.styleconverter.runtime.columns.MulticolPositioned
+                        .overflowingBoxes(multicolComponent, childSpecs)
+                    else emptySet()
                 MultiColumnApplier.MultiColumnLayout(
                     // css-align-3 §8: a `normal` gap is 1em in a multicol container.
                     config = if (!multicolCapture || columnConfig.columnGap != null) columnConfig
@@ -2956,10 +2967,7 @@ object ComponentRenderer {
                     // order (leading _text first). Null for child-less
                     // containers; the applier gates the plan behind
                     // LocalWptCaptureMode itself.
-                    childSpecs = runStrip?.specs ?: multicolComponent.children?.let {
-                        com.styleconverter.runtime.columns.MulticolSpannerFlow
-                            .specsFor(it, !multicolComponent._text.isNullOrEmpty())
-                    }
+                    childSpecs = childSpecs
                 ) {
                     // Wave-47 lane Z2: a VERTICAL multicol container's
                     // content flows into VERTICALLY-stacked column boxes
@@ -2972,11 +2980,9 @@ object ComponentRenderer {
                         CompositionLocalProvider(LocalVerticalFlowScope provides true) {
                             RenderContent(multicolComponent, textColor, displayConfig)
                         }
-                    } else if (runStrip != null) {
-                        // Wave 57 (L7 U2): the slices need the full overflow.
+                    } else if (overflowing.isNotEmpty()) {
                         CompositionLocalProvider(
-                            com.styleconverter.runtime.columns.LocalMulticolOverflowingBoxes provides
-                                runStrip.children.map { it.id }.toSet()
+                            com.styleconverter.runtime.columns.LocalMulticolOverflowingBoxes provides overflowing
                         ) { RenderContent(multicolComponent, textColor, displayConfig) }
                     } else {
                         RenderContent(multicolComponent, textColor, displayConfig)

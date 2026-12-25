@@ -69,19 +69,23 @@ struct MulticolSlicePlan: Equatable {
         // models; a run would draw each of them wrongly.
         guard specs.allSatisfy({ $0.role == .flow && !$0.floatedContent && !$0.forcedBreakContent })
         else { return nil }
-        // Every height must be proven, and nothing may paint past its box:
-        // the run stacks boxes, so overflow would land under a sibling.
-        guard let heights = provenHeights(children, in: container) else { return nil }
+        // Every height and every paint reach must be proven: the paint decides
+        // how many columns there are (css-break-3 §4).
+        guard let extents = provenExtents(children, in: container) else { return nil }
+        let heights = extents.map(\.flowPx)
         // The R-table plan shared with Compose (monolithic pushes included).
         let plan = MulticolRunFragment.runPlan(
             childHeightsPx: heights, columnBlockSize: h,
             columnWidth: container.used.widthPx, gapPx: container.gapPx,
             columnCount: container.used.count,
-            monolithic: specs.map(\.monolithicContent))
+            monolithic: specs.map(\.monolithicContent), inkPx: extents.map(\.inkPx))
+        let placed = zip(plan.yOffsetsPx, extents)
         // Only a child that spans a column edge needs slicing.
-        guard zip(plan.yOffsetsPx, heights).contains(where: { y, height in
-            height > 0 && (y / h).rounded(.down) != ((y + height - 1) / h).rounded(.down)
-        }) else { return nil }
+        guard placed.contains(where: { y, e in
+            let reach = max(e.flowPx, e.inkPx)
+            return reach > 0 && (y / h).rounded(.down) != ((y + reach - 1) / h).rounded(.down)
+        }), placed.allSatisfy({ MulticolPositioned.stripShows($1, at: $0, columnHeightPx: h) })
+        else { return nil }
         return MulticolSlicePlan(offsetsPx: plan.yOffsetsPx, windows: plan.fragments,
                                  blockSizePx: h, columnWidthPx: container.used.widthPx)
     }
@@ -120,26 +124,22 @@ struct MulticolSlicePlan: Equatable {
         // which this balance does not model (same gate as Compose).
         guard container.heightPx == nil, children.count == specs.count,
               specs.contains(where: { $0.role == .spanner }),
-              let heights = provenHeights(children, in: container) else { return nil }
+              let extents = provenExtents(children, in: container) else { return nil }
         return MulticolSegmentSlices.plan(
-            children: zip(heights, specs).map {
-                .init(heightPx: $0, role: $1.role, explicitBlockSize: $1.explicitBlockSize)
+            children: zip(extents, specs).map {
+                .init(heightPx: $0.flowPx, role: $1.role, explicitBlockSize: $1.explicitBlockSize, paint: $0)
             },
             columnCount: container.used.count, columnWidthPx: container.used.widthPx,
             columnGapPx: container.gapPx, containerWidthPx: container.widthPx)
     }
 
-    /// The proven border-box heights, or nil when a child has none or
-    /// paints below its own box.
-    static func provenHeights(_ children: [IRComponent], in container: Container) -> [Double]? {
-        var heights: [Double] = []
-        for child in children {
-            guard let e = MulticolInkExtent.extent(of: child,
-                                                   lineWidthPx: container.used.widthPx,
-                                                   fontSizePx: container.fontSizePx),
-                  e.inkPx == e.flowPx else { return nil }
-            heights.append(e.flowPx)
+    /// The proven extents, positioned boxes included, or nil when a child has
+    /// none.
+    static func provenExtents(_ children: [IRComponent], in container: Container) -> [MulticolInkExtent.Extent]? {
+        let extents = children.compactMap {
+            MulticolInkExtent.extent(of: $0, lineWidthPx: container.used.widthPx,
+                                     fontSizePx: container.fontSizePx, positioned: true)
         }
-        return heights
+        return extents.count == children.count ? extents : nil
     }
 }
