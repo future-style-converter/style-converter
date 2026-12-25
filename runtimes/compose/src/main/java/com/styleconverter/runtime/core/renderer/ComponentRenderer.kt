@@ -3279,6 +3279,13 @@ object ComponentRenderer {
         // LocalWptCaptureMode is false on every 327-pair path → no-op.
         if (LocalWptCaptureMode.current) {
             com.styleconverter.runtime.widgets.UAWidgetsResolve.resolve(component)?.let { spec ->
+                // Wave 56 (U4) — a button stretched between its insets fills
+                // the used box. It is out of flow, so no line box adds a lead.
+                com.styleconverter.runtime.widgets.UAButtonStretch
+                    .usedBox(spec, component.properties)?.let { box ->
+                        com.styleconverter.runtime.widgets.UAWidgets.Render(spec, box)
+                        return
+                    }
                 // Wave-38 lane N1 — the BLOCK-context line box. A widget
                 // packed into an inline atom RUN is already placed against
                 // its row baseline by InlineFlowLayout, so it paints flush;

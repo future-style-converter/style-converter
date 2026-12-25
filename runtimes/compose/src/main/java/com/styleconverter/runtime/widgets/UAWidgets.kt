@@ -60,9 +60,10 @@ object UAWidgets {
     private val CONTROL_FAMILY = FontFamily.SansSerif
     private val MONO_FAMILY = FontFamily.Monospace
 
-    /** Paint one resolved widget replica at its intrinsic size. */
+    /** Paint one resolved widget replica at its intrinsic size, or — a button
+     *  stretched between its insets — at the used [box] (UAButtonStretch). */
     @Composable
-    fun Render(spec: UAWidgetsGeometry.Spec) {
+    fun Render(spec: UAWidgetsGeometry.Spec, box: Pair<Float, Float>? = null) {
         // Text measurer for glyph rasterisation + the face ascent probe.
         val measurer = rememberTextMeasurer()
         // A-RC2: the plan's width probe is the PURE Arial-metric table —
@@ -71,8 +72,9 @@ object UAWidgets {
             UAControlFontMetrics.advance(s, UAWidgetsGeometry.FONT)
         }
         // Pure geometry: intrinsic border-box + the ordered op list.
-        val (w, h) = UAWidgetsGeometry.intrinsicSize(spec, measure)
-        val ops = UAWidgetsGeometry.plan(spec, measure)
+        val (w, h) = box ?: UAWidgetsGeometry.intrinsicSize(spec, measure)
+        val ops = if (box != null) UAButtonStretch.plan(spec, w, h, measure)
+            else UAWidgetsGeometry.plan(spec, measure)
         // Nothing to paint (input type=hidden) → no box at all.
         if (w <= 0f || h <= 0f) return
         Canvas(Modifier.size(w.dp, h.dp)) {

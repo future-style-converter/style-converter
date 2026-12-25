@@ -1004,10 +1004,13 @@ public struct ComponentRenderer: View {
                 // Fill ONLY the still-auto axes — resolve() never returns
                 // a value for an author-sized axis, but the nil-guard here
                 // keeps the invariant local and obvious.
-                if let w = stretch.widthPx, s.size.width == nil {
+                // Wave 56 (U4): auto means absent OR the declared keyword —
+                // the wire says `Width: "auto"` for `width: auto`, and the
+                // nil test alone dropped the stretch of those boxes.
+                if let w = stretch.widthPx, s.size.width == nil || s.size.width == .auto {
                     s.size.width = .exact(px: w)
                 }
-                if let h = stretch.heightPx, s.size.height == nil {
+                if let h = stretch.heightPx, s.size.height == nil || s.size.height == .auto {
                     s.size.height = .exact(px: h)
                 }
                 // Wave 31 (lane T) — CSS 2.1 §10.3.7 / §10.6.4 AUTO-MARGIN
@@ -3315,7 +3318,11 @@ public struct ComponentRenderer: View {
             // capture scale. Nil lead keeps the frozen, UNMODIFIED view —
             // an explicit branch rather than a zero padding, so every
             // pre-wave-38 widget composition is byte-identical.
-            if let lead = blockLead {
+            // Wave 56 (U4) — a button stretched between its insets fills the
+            // used box. It is out of flow, so no line box adds a lead.
+            if let box = UAButtonStretch.usedBox(spec, component.properties, size: style.size) {
+                UAWidgetView(spec: spec, box: box)
+            } else if let lead = blockLead {
                 UAWidgetView(spec: spec)
                     .padding(.top, CGFloat(lead.topPx))
                     .padding(.bottom, CGFloat(lead.bottomPx))
