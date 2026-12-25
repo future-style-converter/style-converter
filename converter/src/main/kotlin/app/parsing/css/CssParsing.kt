@@ -10,6 +10,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
+import app.parsing.css.properties.BorderWidthContext
 import app.parsing.css.properties.PropertiesParser
 import app.parsing.css.properties.WritingContext
 import app.parsing.css.selectors.parseSelectors
@@ -372,7 +373,7 @@ fun cssParsing(doc: JsonObject): IRDocument {
     // `parentContext` is the ancestor chain's computed writing-mode/direction
     // (css-writing-modes-4 §3.2 / §2.1 — both inherited), so a child with no
     // own declaration resolves logical aliases under its ancestor's mode.
-    fun convertToIR(name: String, component: CssComponent, parentContext: WritingContext): IRComponent {
+    fun convertToIR(name: String, component: CssComponent, parentContext: WritingContext, parentBorders: BorderWidthContext): IRComponent {
         componentCounter++
         val id = "${name.lowercase().replace(" ", "-")}-${componentCounter.toString().padStart(3, '0')}"
 
@@ -398,9 +399,12 @@ fun cssParsing(doc: JsonObject): IRDocument {
         // logical/physical alias pairs collapse by cascade order here, where
         // the pair is one declaration block (css-logical-1 §4) — see
         // LogicalAliasResolution; selector/media buckets keep both.
-        val properties = component.properties
+        val parsed = component.properties
             ?.let { PropertiesParser.parse(it, resolveInheritedDefaults = true, sourceTag = component.tag, writingContext = writingContext) }
             ?: mutableListOf()
+        // `em` and `inherit` border widths need the font size and the parent that a single
+        // declaration does not have; the context is passed down beside the writing context.
+        val (properties, borders) = parentBorders.resolve(parsed, component.tag)
 
         // Extract custom-property declarations (--name: value) from the SAME
         // base properties map into the component-level `variables` map.
@@ -425,7 +429,7 @@ fun cssParsing(doc: JsonObject): IRDocument {
         // child's map key becomes its `name`, so the original ID survives
         // verbatim in the output.
         val children = component.children?.map { (childName, childComponent) ->
-            convertToIR(childName, childComponent, writingContext) // children inherit this component's writing context
+            convertToIR(childName, childComponent, writingContext, borders) // children inherit this component's writing context
         }
 
         return IRComponent(
@@ -491,7 +495,7 @@ fun cssParsing(doc: JsonObject): IRDocument {
         // Top-level components hang off the document root, whose writing
         // context is the initial horizontal-tb / ltr (css-writing-modes-4
         // §3.2 / §2.1 initial values — the harness never restyles <html>).
-        convertToIR(name, component, WritingContext.ROOT)
+        convertToIR(name, component, WritingContext.ROOT, BorderWidthContext.ROOT)
     }
     // Document-level keyframes (wave 8): typed + offset-sorted at this
     // boundary so every downstream consumer (wire codec, runtimes) sees
