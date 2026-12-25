@@ -111,6 +111,8 @@ import { framesFor, settledAnimationBake } from './settled-animation.mjs';
 // unlike the post-load/bidi bakes — it needs no browser and stays a plain
 // top-level import. It short-circuits on fixtures with no list at all.
 import * as counterBake from './counter-style-bake.mjs';
+// wave-56 L6 (U3): a root or body with a visible border holds the content.
+import { bodyDeclaresVisibleBorder, borderedBodyBox } from './body-border-slot.mjs';
 // wave-36 lane M3 THE GENERATED-CONTENT TEXT BAKE: a pseudo bag's `content`
 // declaration reaches the web renderer as an INLINE STYLE on a real <span>,
 // and Blink paints nothing for a <string> there (css-content-3 §2.1 element
@@ -7202,7 +7204,9 @@ export function propsForBodyRoot(rules) {
   // reaches every list item through propsForElement — this scope is the
   // only place it does not apply.
   if (pseudo.marker && !isListItemDisplay(props.display)) delete pseudo.marker;
-  return { props, matchedRules, pseudo };
+  // wave-56 L6 (U3): `bodyDisplay` is the display <body> ITSELF declares — the
+  // merged bag cannot say which of the two elements a `display` came from.
+  return { props, matchedRules, pseudo, bodyDisplay: scoped.body.display };
 }
 
 /**
@@ -11200,7 +11204,16 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // to slot into) and the SIZED-body geometry trigger pinned in
   // shouldSlotBodyChildren.
   const bodyCmp = components[`${idPrefix}__body`];
-  const slotIntoBody = bodyCmp !== undefined && shouldSlotBodyChildren(root.props);
+  // wave-56 L6 (U3): the second arm, a visible root-scope BORDER — a painted box
+  // the content must sit inside (body-border-slot.mjs has the six carriers and
+  // why the trigger is no wider). Only that arm rewrites the box's own bag.
+  const borderSlot = bodyCmp !== undefined && !shouldSlotBodyChildren(root.props)
+    && bodyDeclaresVisibleBorder(root.props);
+  if (borderSlot) {
+    bodyCmp.properties = borderedBodyBox(root.props, root.bodyDisplay, MQ_VIEWPORT_HEIGHT_PX);
+  }
+  const slotIntoBody = bodyCmp !== undefined
+    && (borderSlot || shouldSlotBodyChildren(root.props));
 
   // wave-30 A4 (reworked): the ROOT-INHERITANCE bake-down. Same decision
   // point, same once-per-document evaluation, but it delivers VALUES instead
