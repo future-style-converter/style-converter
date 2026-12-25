@@ -10,6 +10,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
+import app.parsing.css.properties.BodyMarginEm
 import app.parsing.css.properties.BorderWidthContext
 import app.parsing.css.properties.PropertiesParser
 import app.parsing.css.properties.WritingContext
@@ -404,7 +405,9 @@ fun cssParsing(doc: JsonObject): IRDocument {
             ?: mutableListOf()
         // `em` and `inherit` border widths need the font size and the parent that a single
         // declaration does not have; the context is passed down beside the writing context.
-        val (properties, borders) = parentBorders.resolve(parsed, component.tag)
+        val (resolved, borders) = parentBorders.resolve(parsed, component.tag)
+        // The body's `em` margins need the same font size: the canvas readers take px only (BodyMarginEm).
+        val properties = BodyMarginEm.resolve(resolved, component.role, borders.fontSizePx)
 
         // Extract custom-property declarations (--name: value) from the SAME
         // base properties map into the component-level `variables` map.

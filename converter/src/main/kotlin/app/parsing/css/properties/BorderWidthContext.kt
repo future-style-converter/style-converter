@@ -26,7 +26,7 @@ import app.irmodels.properties.typography.FontSizeProperty
  *   really drawn are listed (see [computedWidths])
  */
 class BorderWidthContext private constructor(
-    private val fontSizePx: Double?,
+    val fontSizePx: Double?,
     private val widths: Map<Side, BorderWidthValue>
 ) {
     /** The four physical sides. Logical sides need a writing mode and are not inherited here. */
