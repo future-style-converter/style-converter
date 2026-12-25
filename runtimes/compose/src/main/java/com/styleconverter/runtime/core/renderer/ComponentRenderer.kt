@@ -7350,6 +7350,12 @@ object ComponentRenderer {
             hyphenChar = com.styleconverter.runtime.typography.wrapping.HyphenateCharacterApplier.preBreakString(
                 com.styleconverter.runtime.typography.wrapping.HyphenateCharacterExtractor.extract(properties),
                 dictionaryHyphenation),
+            // Wave 56 (lane L17, U2) — css-text-3 §5.1: a line may break after a
+            // literal hyphen, which Minikin never does. Only for runs the fold
+            // measures exactly (HardHyphenCuts.eligible names the exclusions).
+            hardHyphenBreaks = com.styleconverter.runtime.typography.wrapping.HardHyphenCuts.eligible(
+                hasAtoms = !inlineAtoms.isNullOrEmpty(), spans = inlineSpans,
+                justified = effectiveTextAlign == TextAlign.Justify),
             // Single-line advance through the EXACT render style and the
             // EXACT run transform (runAnnotated), so measure and paint can
             // never disagree. getLineWidth(0) is the raw float advance —
@@ -7379,7 +7385,7 @@ object ComponentRenderer {
             if (ruleBLogKey != null) {
                 android.util.Log.i(
                     "ComponentRenderer",
-                    "css-text-3 §5.5 rule B: pre-broke an unbreakable overflowing " +
+                    "css-text-3 §5 pre-break: rewrote a " +
                         "run at ${wrapWidthPx}px into " +
                         "${preBroken.text.split("\n").size} line(s) " +
                         "(softWrap off) — ${preBroken.text.replace("\n", "\\n")}"

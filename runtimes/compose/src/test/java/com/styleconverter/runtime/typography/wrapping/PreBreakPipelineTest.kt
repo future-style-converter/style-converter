@@ -138,7 +138,8 @@ class PreBreakPipelineTest {
     /** hyphens-none-012: the overlong "word" carries a hyphen-minus, so it
      *  is breakable after all and the reference DOES wrap it. Rule B must
      *  not fire — see GreedyLineBreakerTest for the measured regression
-     *  the per-line veto prevents. */
+     *  the per-line veto prevents. (Wave 56: the hard-hyphen trigger does
+     *  claim this run when its caller allows it — HardHyphenCutsTest.) */
     @Test
     fun declinesWhenTheOverlongWordIsHyphenated() {
         val text = "regu-lation imple-menta-tion now"
