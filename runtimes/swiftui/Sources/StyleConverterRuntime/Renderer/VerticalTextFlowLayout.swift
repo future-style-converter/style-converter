@@ -140,6 +140,8 @@ enum VerticalUprightGate {
     ///     declared border box minus padding and painted borders) is the
     ///     own extent; `spacing.context.containingBlockHeightPx` the
     ///     ancestor's.
+    ///   - parentLimitPx: `\.verticalWrapLimit`, the parent's own height or
+    ///     `max-height` (wave 57, L5 U6); it is the nearer of the two.
     ///   - viewport: the host's `\.styleViewport` (the composed capture
     ///     publishes the ICB height there), or nil.
     ///   - wptCaptureMode: the `\.wptCaptureMode` flag. FALSE ⇒ nil, so
@@ -147,6 +149,7 @@ enum VerticalUprightGate {
     ///     historical decline byte for byte — the app's 844 pt viewport is
     ///     not the ref's ICB and must not become a wrap budget.
     static func budgetPx(style: ComponentStyle,
+                         parentLimitPx: CGFloat?,
                          viewport: StyleViewport?,
                          wptCaptureMode: Bool) -> CGFloat? {
         // Outside a WPT capture there is no ref ICB to stand in for.
@@ -155,7 +158,8 @@ enum VerticalUprightGate {
             // Own definite content height, when the element declares one.
             ownBlockExtentPx: ContainingBlockBasis.contentBox(style: style, vertical: true).map(Double.init),
             // The ancestor-published definite block size, when there is one.
-            containingBlockHeightPx: style.spacing.context.containingBlockHeightPx,
+            containingBlockHeightPx: parentLimitPx.map(Double.init)
+                ?? style.spacing.context.containingBlockHeightPx,
             // The composed capture's ICB height (568 at the defaults).
             icbBlockExtentPx: viewport?.height)
     }

@@ -51,6 +51,8 @@ public struct ComponentRenderer: View {
     // percent heights keep degrading to auto (the ScrollView rationale
     // documented in SizeApplier). See ContainingBlock.swift.
     @Environment(\.containingBlockHeight) private var containingBlockHeight
+    // Wave 57 (L5 U6): where the parent makes a vertical line wrap.
+    @Environment(\.verticalWrapLimit) private var verticalWrapLimit
     // Wave 47 (lane Z2) — true only inside a MODELED vertical flow (the
     // block-flow seam's content / a vertical multicol fragment column);
     // gates the vertical fill folds in the style closure so every frozen
@@ -2410,6 +2412,8 @@ public struct ComponentRenderer: View {
                 // discipline as the width channel (nil for indefinite
                 // ancestors, so a grandparent's basis never leaks).
                 .environment(\.containingBlockHeight, childCBH)
+                // Wave 57 (L5 U6): the in-flow parent's limit, not this box's.
+                .environment(\.verticalWrapLimit, nil)
                 .environment(\.inheritedTextProperties, childInherited)
                 // Wave 57 (lane L3) — css-text-decor-3 §2.1.
                 .modifier(HandDownDecorations(lines: childDecorations, hadLines: !propagatedDecorations.isEmpty))
@@ -4416,6 +4420,8 @@ public struct ComponentRenderer: View {
                 // Wave 9 — the height basis: always written (definite
                 // content height or nil), same reset discipline.
                 .environment(\.containingBlockHeight, childCBH)
+                // Wave 57 (L5 U6): the same for a parent with a `max-height`.
+                .environment(\.verticalWrapLimit, VerticalWrapLimit.of(style))
                 // Margin collapse (lane IOS-COLLAPSE, §8.3.1): the used
                 // vertical margins for THIS child, or nil when no plan
                 // applies. ALWAYS written so a grandparent's override
@@ -4573,7 +4579,8 @@ public struct ComponentRenderer: View {
             let rotatedRun = VerticalRotatedRun.of(
                 properties: resolvedProperties, text: component.text,
                 budgetPx: VerticalUprightGate.budgetPx(
-                    style: style, viewport: styleViewport, wptCaptureMode: wptCaptureMode))
+                    style: style, parentLimitPx: verticalWrapLimit,
+                    viewport: styleViewport, wptCaptureMode: wptCaptureMode))
             PlaceholderLabel(
                 name: component.name,
                 rawText: component.text,
@@ -4652,8 +4659,8 @@ public struct ComponentRenderer: View {
                 // own definite height → ancestor's → the capture's ICB.
                 // nil outside WPT capture (byte-identical decline there).
                 verticalUprightBudgetPx: VerticalUprightGate.budgetPx(
-                    style: style, viewport: styleViewport,
-                    wptCaptureMode: wptCaptureMode),
+                    style: style, parentLimitPx: verticalWrapLimit,
+                    viewport: styleViewport, wptCaptureMode: wptCaptureMode),
                 // Wave 56 (L16 U2): an explicit upright line's own metrics.
                 verticalUprightMetrics: VerticalUprightGate.metrics(
                     properties: resolvedProperties, style: style,
