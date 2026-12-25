@@ -23,6 +23,9 @@ object MultiColumnExtractor {
         var span = ColumnSpan.NONE
         var fill = ColumnFill.BALANCE
         var continueDiscard = false
+        // css-multicol-2: read by MulticolColumnHeight only.
+        var columnHeight: androidx.compose.ui.unit.Dp? = null
+        var columnNowrap = false
 
         for ((type, data) in properties) {
             when (type) {
@@ -34,6 +37,11 @@ object MultiColumnExtractor {
                 "ColumnRuleColor" -> ruleColor = ValueExtractors.extractColor(data)
                 "ColumnSpan" -> span = extractColumnSpan(data)
                 "ColumnFill" -> fill = extractColumnFill(data)
+                // Same wire shape as column-width: "auto" or a length object.
+                "ColumnHeight" -> columnHeight = extractColumnWidth(data)
+                // `auto` and `wrap` both make rows once there is a column height.
+                "ColumnWrap" -> columnNowrap =
+                    ValueExtractors.extractKeyword(data)?.uppercase() == "NOWRAP"
                 // css-overflow-4 §5.3 `continue: discard` (wave-42 lane W4) —
                 // only the DISCARD keyword flips the flag; `auto` (and any
                 // future keyword) keeps the normal overflow rendering.
@@ -60,6 +68,8 @@ object MultiColumnExtractor {
             // Wave-42: `continue: discard` rides the config into the
             // spanner-flow plan (see MultiColumnConfig.continueDiscard).
             continueDiscard = continueDiscard,
+            columnHeight = columnHeight,
+            columnNowrap = columnNowrap,
             // Wave-47 lane Z2: vertical writing modes now have their OWN
             // sole-child fragmentation pass (VerticalMulticolMeasure); this
             // flag routes into it, and every shape that pass declines still

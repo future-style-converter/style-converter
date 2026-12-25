@@ -189,6 +189,16 @@ enum ColumnsApplier {
         // the flex main plan uses); auto/content-sized children bail to
         // identity (their laid-out size is not statically knowable).
         let childSize = SizeExtractor.extract(from: childProperties)
+        // Wave 57: one row of columns of a declared height (css-multicol-2).
+        // First, because everything below takes H from the container.
+        if wptCaptureMode, let row = MulticolColumnHeight.plan(
+            columns: columns, used: used, siblingCount: siblingCount,
+            childHeightPx: SizeApplierResolve.exact(childSize.height, ctx: ctx, parent: 0, allowPercent: false),
+            childIsLeaf: childIsLeaf,
+            childDeclaresClone: MulticolCloneDecoration.declaresClone(childProperties),
+            gapPx: gapPx) {
+            return row
+        }
         let h: CGFloat
         let c: CGFloat
         if let hh = contentHeightPx, hh > 0 {
