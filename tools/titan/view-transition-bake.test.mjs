@@ -1449,7 +1449,7 @@ test('VT bail-stamp wiring: the drive samples the ring only for a solve-class or
   // The gate: an owing class AND no dirty probe — a re-drive must start unmutated.
   assert.match(src, /const ringSampled = \(isSolveClassBail\(bail\) \|\| isInPlaceBail\(walk, bail\)\)\s*\n\s*&& dirtyProbes\.length === 0;/);
   // The screenshot is paid only under that gate.
-  assert.match(src, /const ringOnBail = ringSampled\s*\n\s*\? frameRingColor\(await page\.screenshot\(/);
+  assert.match(src, /const ringOnBail = ringSampled\s*\n(\s*\/\/[^\n]*\n)*\s*\? frameRingColor\(await shootViewport\(page\)\)/);
   // The stamp goes through the PURE function the pins above exercise.
   assert.match(src, /applyBailFrameRingStamp\(fixture, fixtureStem\(testRel\), walk, bail, ringOnBail\)/);
   // The reason keeps its leading token (CLI taxonomy) and names the stamp.

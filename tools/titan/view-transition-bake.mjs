@@ -277,6 +277,9 @@ import { deliverSettledPage } from './settled-page-extract.mjs';
 import { fixtureStem } from './safe-name.mjs';
 // Source reads without the byte order mark, like the static pass.
 import { readSource } from './read-source.mjs';
+// The second measuring pass for snapshots whose ink leaves their box (wave 56
+// L3 U2): whole viewport, group left in place, exact flat rectangles.
+import { solveInk } from './vt-ink-snapshots.mjs';
 // The browser-ref rendering contract: same launch flags, same 358×568 UNPADDED
 // white canvas, same embedded Inter faces + line-height pin. Geometry read
 // under any other environment would carry a systematic offset.
@@ -1027,9 +1030,10 @@ export function rectComplement(outer, inner) {
  * The BOXES one solved snapshot ships, as `{ rect, rgba }` in the leaf's own
  * coordinates — the single place that knows how a solve becomes geometry.
  *
- * Three cases, one function so the plan and the cross-fade invariance check
+ * Four cases, one function so the plan and the cross-fade invariance check
  * can never disagree about what a solve means:
  *   - nothing painted → no boxes;
+ *   - an ink-pass solve (`flat`, wave 56) → exactly its measured rectangles;
  *   - uniform → one box, exactly the wave-38 shape;
  *   - two-colour → the dominant's complement pieces first, then the sub-rect
  *     (omitted when it is a transparent hole).
@@ -1038,6 +1042,8 @@ export function rectComplement(outer, inner) {
  */
 export function snapshotBoxes(s) {
   if (!s || !s.rect) return [];
+  // The ink pass already measured the exact rectangles (vt-ink-snapshots.mjs).
+  if (s.flat) return s.flat;
   if (!s.two) return [{ rect: s.rect, rgba: s.rgba }];
   // `two.base` is present only for the FRAME orientation, where the background
   // is the minority colour rather than the dominant one; everywhere else the
@@ -2024,7 +2030,9 @@ export function inPageVtWalker(params) {
  *  without it, to the same 358×568 opaque white the frozen `root/old` leaf
  *  already solved to. A leaf that solves to nothing emits no box (see
  *  planViewTransitionBake), so the rule was DELETING the new-content half of
- *  the pseudo tree from every baked fixture that had one. */
+ *  the pseudo tree from every baked fixture that had one.
+ *
+ *  A null `offset` leaves the group where the page puts it (the ink pass). */
 export function isolationCss(name, leaf, backdrop, offset = { x: 0, y: 0 }) {
   return `
     /* The opaque backdrop the alpha solve reads against. The PAGE's own
@@ -2033,8 +2041,8 @@ export function isolationCss(name, leaf, backdrop, offset = { x: 0, y: 0 }) {
     ::view-transition-group(*) { opacity: 0 !important; }
     ::view-transition-group(${name}) {
       opacity: 1 !important; visibility: visible !important;
-      transform: translate(${r2(offset.x)}px, ${r2(offset.y)}px) !important;
-      left: 0 !important; top: 0 !important;
+      ${offset ? `transform: translate(${r2(offset.x)}px, ${r2(offset.y)}px) !important;
+      left: 0 !important; top: 0 !important;` : '/* left in place */'}
     }
     ::view-transition-image-pair(${name}) {
       visibility: visible !important; opacity: 1 !important;
@@ -2113,6 +2121,22 @@ async function openFrozenPage(browser, testAbs) {
     await page.close().catch(() => {});
     throw err;
   }
+}
+
+/**
+ * One picture of the page's viewport. EVERY picture of a drive goes through here.
+ *
+ * `captureBeyondViewport: false` is load-bearing (wave 56 L3 U2). With puppeteer's
+ * default (true) Chromium resizes the page for each clipped picture, and on a busy
+ * machine the page sees a real `resize` to 1x1. A resize SKIPS a running view
+ * transition (css-view-transitions-1), so every later picture showed the live page
+ * instead of the pseudo tree: with 16 copies of the bake at once, up to 11 of 47
+ * tests changed their document from copy to copy. Without the resize none did.
+ */
+export function shootViewport(page) {
+  const { width, height } = page.viewport();
+  // The 358×568 ref-contract viewport, exactly what the ref render pads.
+  return page.screenshot({ type: 'png', captureBeyondViewport: false, clip: { x: 0, y: 0, width, height } });
 }
 
 /** Wait for the page's own `takeScreenshot()` to clear `reftest-wait`. A page
@@ -2314,6 +2338,35 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
     // restyle — but the push is per-leaf so the log names the leaf that read
     // dirty, not just the test.
     const dirtyProbes = [];
+    // One leaf alone over each backdrop, full viewport. `offset` null keeps the
+    // group in place (the ink pass, wave 56); otherwise it is the window shift.
+    const shootIsolated = async (name, which, offset) => {
+      const shots = [];
+      for (const backdrop of VT_ISOLATION_BACKDROPS) {
+        await page.evaluate(({ id, css }) => {
+          let s = document.getElementById(id);
+          if (!s) { s = document.createElement('style'); s.id = id; document.head.appendChild(s); }
+          s.textContent = css;
+        }, {
+          id: VT_ISOLATION_STYLE_ID,
+          css: isolationCss(name, which, backdrop, offset),
+        });
+        // One frame for the restyle to paint before the clip screenshot.
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(
+          () => requestAnimationFrame(r))));
+        // The FULL viewport, not the window. The isolation pins the group at
+        // `left/top: 0` and translates it by `win.offset`, so the window is
+        // the top-left `win.width`x`win.height` of this image — and the REST
+        // of the image is what probeSnapshotOverflow needs to see. Same
+        // render either way, so the window's pixels are byte-identical to
+        // the wave-38 `clip`.
+        shots.push(await shootViewport(page));
+      }
+      return shots;
+    };
+    // Remove the instrument before anything else reads the page.
+    const clearIsolation = () => page.evaluate(
+      (id) => { const s = document.getElementById(id); if (s) s.remove(); }, VT_ISOLATION_STYLE_ID);
     for (const item of wanted) {
       const win = item.window;
       const key = `${item.name}|${item.which}`;
@@ -2329,30 +2382,7 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
         solved[key] = { error: `isolation window ${win.width}x${win.height} exceeds the ${viewport.width}x${viewport.height} viewport` };
         continue;
       }
-      const shots = [];
-      for (const backdrop of VT_ISOLATION_BACKDROPS) {
-        await page.evaluate(({ id, css }) => {
-          let s = document.getElementById(id);
-          if (!s) { s = document.createElement('style'); s.id = id; document.head.appendChild(s); }
-          s.textContent = css;
-        }, {
-          id: VT_ISOLATION_STYLE_ID,
-          css: isolationCss(item.name, item.which, backdrop, win.offset),
-        });
-        // One frame for the restyle to paint before the clip screenshot.
-        await page.evaluate(() => new Promise((r) => requestAnimationFrame(
-          () => requestAnimationFrame(r))));
-        shots.push(await page.screenshot({
-          type: 'png',
-          // The FULL viewport, not the window. The isolation pins the group at
-          // `left/top: 0` and translates it by `win.offset`, so the window is
-          // the top-left `win.width`x`win.height` of this image — and the REST
-          // of the image is what probeSnapshotOverflow needs to see. Same
-          // render either way, so the window's pixels are byte-identical to
-          // the wave-38 `clip`.
-          clip: { x: 0, y: 0, width: viewport.width, height: viewport.height },
-        }));
-      }
+      const shots = await shootIsolated(item.name, item.which, win.offset);
       // CROP DETECTION before the solve: a snapshot that paints past the union
       // of its group and leaf boxes (a captured element with ink overflow)
       // would otherwise be measured as a smaller, "uniform" box and ship with
@@ -2394,11 +2424,10 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
       }
       solved[key] = s;
     }
-    // Remove the instrument before anything else reads the page.
-    await page.evaluate((id) => { const s = document.getElementById(id); if (s) s.remove(); },
-      VT_ISOLATION_STYLE_ID);
+    await clearIsolation();
 
-    const { bail, plan } = planViewTransitionBake(walk, solved, crossFade);
+    let inkLeaves = 0;                      // leaves the ink pass delivered (log only)
+    let { bail, plan } = planViewTransitionBake(walk, solved, crossFade);
     // The dirty-probe channel rides the BAIL return only. It cannot ride the
     // baked one: a dirty leaf's solve is an error, `wanted` and the plan
     // consult the same painted/cross-fade predicates over the same walk, so
@@ -2418,12 +2447,9 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
       const ringSampled = (isSolveClassBail(bail) || isInPlaceBail(walk, bail))
         && dirtyProbes.length === 0;
       const ringOnBail = ringSampled
-        ? frameRingColor(await page.screenshot({
-            type: 'png',
-            // Same settled-page sample as the baked path below: the isolation
-            // sheet is already removed, the clip is the ref-contract viewport.
-            clip: { x: 0, y: 0, width: viewport.width, height: viewport.height },
-          }))
+        // Same settled-page sample as the baked path below: the isolation
+        // sheet is already removed, the clip is the ref-contract viewport.
+        ? frameRingColor(await shootViewport(page))
         : null;
       // Still a bail of the BAKE (there is no pseudo tree), but this drive ran the test's script to its end, which the
       // post-load pass could not: hand the settled page over (wave 56 L1 U8). After the ring screenshot, so extraction
@@ -2444,7 +2470,24 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
           dirtyProbe: null,
         };
       }
-      if (ringSampled) {
+      // No single border colour to stamp: measure the snapshots again without a
+      // window (vt-ink-snapshots.mjs). Only here, so a test the stamp already
+      // serves keeps its document byte-for-byte, and never on a dirty drive.
+      let ink = null;
+      if (ringSampled && isSolveClassBail(bail)) {
+        ink = await solveInk({
+          walk, wanted, solved, crossFade, viewport, parseUsedMatrix,
+          shoot: (name, which) => shootIsolated(name, which, null),
+          tolerances: { paintEpsilon: VT_PAINT_EPSILON, colourTolerance: VT_COLOR_TOLERANCE },
+        });
+        await clearIsolation();
+        // The plan's own refusals (blend, stacking, budget) all apply again.
+        if (ink.solved) ink = { ...ink, ...planViewTransitionBake(walk, ink.solved, crossFade) };
+      }
+      if (ink?.plan) {
+        plan = ink.plan;                    // fall through to the baked path below
+        inkLeaves = Object.values(ink.solved).filter((s) => s.flat).length;
+      } else if (ringSampled) {
         // Sampled, nothing delivered: the settled ring read white or
         // non-uniform (frameRingColor → null), or the walk was not active.
         // Said in the reason so extract.log tells "sampled, nothing owed"
@@ -2453,28 +2496,24 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
         // The leading token is unchanged, so the CLI taxonomy key is too.
         return {
           status: 'bailed',
-          reason: `${bail}${settledNote} (frame-ring ${ringOnBail ?? 'null'} not stamped)`,
+          reason: `${bail}${settledNote} (frame-ring ${ringOnBail ?? 'null'} not stamped)`
+            + (ink ? ` (ink pass: ${ink.bail})` : ''),
           // `frameRing` names the DELIVERED ring on every return (baked and
           // stamped alike); nothing was delivered here, the reason says why.
           frameRing: null,
-          // ringSampled implies an empty dirtyProbes, so there is no probe to
-          // hand the re-drive loop — the same null the line below would give.
-          dirtyProbe: null,
+          // The first pass was clean (ringSampled), but the ink pass can meet an
+          // un-isolated picture too. Nothing is written yet, so drive again.
+          dirtyProbe: ink?.dirty ? ink.bail : null,
         };
       }
-      return { status: 'bailed', reason: `${bail}${settledNote}`, dirtyProbe: dirtyProbes[0] ?? null };
+      if (!ink?.plan) return { status: 'bailed', reason: `${bail}${settledNote}`, dirtyProbe: dirtyProbes[0] ?? null };
     }
     // The frame-ring sample (wave-41; see frameRingColor). Taken AFTER the
     // plan is accepted so bailed tests never pay the screenshot (except the
     // solve-class stamp above), and AFTER the isolation sheet was removed
     // above so this is the SETTLED page — the same pixels the ref pipeline's
     // padColorFor frames the ref against.
-    const ringShot = await page.screenshot({
-      type: 'png',
-      // The 358×568 ref-contract viewport, exactly what the ref render pads.
-      clip: { x: 0, y: 0, width: viewport.width, height: viewport.height },
-    });
-    const frameRing = frameRingColor(ringShot);
+    const frameRing = frameRingColor(await shootViewport(page));
     const stem = fixtureStem(testRel);
     const written = applyViewTransitionBakePlan(fixture, stem, plan, frameRing);
     return {
@@ -2484,6 +2523,8 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
       // Provenance for the batch log: which groups shipped as a proved
       // time-invariant cross-fade rather than as a single frozen leaf.
       crossFade: crossFade.length,
+      // …how many leaves came from the ink pass (wave 56); absent when none did.
+      ...(inkLeaves ? { inkLeaves } : {}),
       // …and which leaves needed the TWO-COLOUR fit, by shape, so a batch log
       // says WHICH geometries the corpus actually contains rather than only
       // how many bails it avoided.
@@ -2543,6 +2584,7 @@ async function main() {
           (outcome.status === 'baked'
             ? ` (${outcome.groups} groups, ${outcome.leaves} leaves` +
               `${outcome.crossFade ? `, ${outcome.crossFade} invariant cross-fade` : ''}` +
+              `${outcome.inkLeaves ? `, ${outcome.inkLeaves} by ink pass` : ''}` +
               `${outcome.shapes?.length ? `, two-colour ${[...new Set(outcome.shapes)].sort().join('/')}` : ''}` +
               `${outcome.frameRing ? `, frame-ring ${outcome.frameRing}` : ''}` +
               ` — ${outcome.trigger})`

@@ -12275,6 +12275,9 @@ async function main() {
                     // a frozen single leaf. Silent when zero, so the wave-38
                     // log shape is unchanged for every test that had none.
                     (outcome.crossFade ? `, ${outcome.crossFade} invariant cross-fade` : '') +
+                    // wave-56 L3 U2: leaves whose ink left their box and were
+                    // measured in place instead. Silent when none.
+                    (outcome.inkLeaves ? `, ${outcome.inkLeaves} by ink pass` : '') +
                     // wave-40 T4 provenance: which leaves needed the
                     // TWO-COLOUR fit, by measured shape (band-h / band-v /
                     // nested / corner). Silent when none, so a batch log only
