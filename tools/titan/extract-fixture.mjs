@@ -134,6 +134,8 @@ import * as generatedContentBake from './generated-content-bake.mjs';
 import * as counterTreeBake from './counter-bake.mjs';
 // wave-56 lane L4 (U2): a row of style-less counter spans becomes one text.
 import { foldCounterSpans } from './counter-span-fold.mjs';
+// wave-57 L2 U4: texts of `display: contents` elements join the line around them.
+import { joinContentsTexts } from './contents-texts.mjs';
 // wave-56 lane L4: a `::marker` content string, written as the item's list-style-type.
 import { bakeMarkerStrings } from './marker-string-bake.mjs';
 // wave-36 THE WIDGET-APPEARANCE BAKE (the sixth bake): the css-ui
@@ -12331,6 +12333,10 @@ async function main() {
           : ` [counter-bake: ${counterOutcome.status} — ${counterOutcome.stamped} markers` +
             `${counterOutcome.declined ? `, ${counterOutcome.declined} declined` : ''}` +
             `${counterOutcome.reason ? ` (${counterOutcome.reason})` : ''}]`;
+        // wave-57 L2: line joins. They move components, so they run after every
+        // pass that finds a component by its path in the page.
+        const contentsJoined = joinContentsTexts(result.fixture);
+        const joinNote = contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '';
         // wave-38 VIEW-TRANSITION BAKE, after every other pass. It is the one
         // bake that RETIRES the tree the others built (a captured document is
         // painted into the root snapshot, not in place — see that module's
@@ -12400,7 +12406,7 @@ async function main() {
           : '';
         console.log(`extracted ${rel} → ${relative(REPO_ROOT, written.testPath)}` +
                     (written.refPath ? ` (+ ref)` : ' (ref skipped)')
-                    + postLoadNote + bidiNote + counterNote + vtNote + validityNote);
+                    + postLoadNote + bidiNote + counterNote + joinNote + vtNote + validityNote);
         ok++;
       } catch (err) {
         console.error(`FAIL ${rel}: ${err.message ?? err}`);
