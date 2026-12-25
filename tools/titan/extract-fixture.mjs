@@ -85,6 +85,8 @@ import { fileURLToPath } from 'node:url';
 import { fixtureStem } from './safe-name.mjs';
 // Every HTML/CSS read below goes through this: it drops the byte order mark a browser never shows as text.
 import { readSource } from './read-source.mjs';
+// The named character references of U+00A0 to U+00FF (&pound; and friends).
+import { LATIN1_CHARACTER_REFS } from './html-latin1-entities.mjs';
 // wave-25 THE ATTR BAKE (the fourth bake): css-values-5 §7 attr() reads the
 // element's OWN attributes, which this extractor already parses — so the
 // substitution is statically resolvable HERE and nowhere downstream. Static
@@ -3268,6 +3270,8 @@ export function extractOwnTextMerged(innerHtml, mergeCtx = null, preserveWhitesp
 // NOT in this map are left verbatim (conservative: an unknown `&foo;` stays
 // visible in the capture instead of silently vanishing).
 const NAMED_CHARACTER_REFS = {
+  // The whole Latin-1 block (wave 56); the few of its names repeated below map to the same characters.
+  ...LATIN1_CHARACTER_REFS,
   // XML core five — the escaping set every HTML author uses.
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'",
   // Non-ASCII spaces — preserved verbatim by the §4.1 ASCII-only collapse,
