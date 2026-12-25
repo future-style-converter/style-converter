@@ -186,7 +186,7 @@ class TableUaDisplayTest {
     }
 
     @Test
-    fun `a UA-only column box is dropped, a declared one is not`() {
+    fun `a column box is dropped, tagged or declared`() {
         // css-tables-3 §2.1: a column / column-group box does not render.
         // Once a bare `<table>` becomes a real table box, its `<colgroup>`
         // would otherwise be swept into the ROW list and painted as a row
@@ -195,13 +195,19 @@ class TableUaDisplayTest {
         val row = box("tr", tag = "tr")
         assertEquals(listOf(row), TableBoxTree.rowsOf(listOf(col, row), useUaTagDefaults = true))
 
-        // A DECLARED `display: table-column` keeps its exact pre-wave-38
-        // passthrough — the shape css-tables/border-collapse-dynamic-col-001
-        // carries, whose frozen Android capture must not move.
+        // Wave 56 (L14 U2): a DECLARED `display: table-column-group` is dropped
+        // too. This line used to pin the passthrough of the shape
+        // css-tables/border-collapse-dynamic-col-001 carries — that WAS the
+        // defect: the 84x63 column group took the place of the first row and
+        // pushed the real grid out of the table.
         val declaredCol = box("col", tag = "colgroup", display = "TABLE_COLUMN_GROUP")
         assertEquals(
-            listOf(declaredCol, row),
+            listOf(row),
             TableBoxTree.rowsOf(listOf(declaredCol, row), useUaTagDefaults = true))
+        // Outside capture mode nothing is dropped, as before.
+        assertEquals(
+            listOf(declaredCol, row),
+            TableBoxTree.rowsOf(listOf(declaredCol, row), useUaTagDefaults = false))
     }
 
     @Test

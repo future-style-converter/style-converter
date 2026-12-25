@@ -1017,8 +1017,11 @@ object ComponentRenderer {
                 ContentsUnboxing.resolve(component)
             )
         }
+        // Wave 56 (L14) — read outside the remember below: a CompositionLocal
+        // read is a composable call and its lambda is not.
+        val tableRulesActive = LocalWptCaptureMode.current
         @Suppress("NAME_SHADOWING")
-        val component = androidx.compose.runtime.remember(pseudoTextFold) {
+        val component = androidx.compose.runtime.remember(pseudoTextFold, tableRulesActive) {
             // ── Wave-49 lane A2: the ordinary-element generated-BOX seam ──
             // CSS 2.1 §12.1 / css-pseudo-4 §4.1 ("Generated Content
             // Pseudo-elements: ::before and ::after", a TREE-ABIDING
@@ -1044,7 +1047,12 @@ object ComponentRenderer {
             // child list.
             com.styleconverter.runtime.content.PseudoBoxFold.resolve(
                 pseudoTextFold.component
-            )
+            ).let { folded ->
+                // Wave 56 (L14 U2) — §17.6.2: half of a collapsing table's own
+                // border lies inside its width. Same instance for all others.
+                if (!tableRulesActive) folded
+                else com.styleconverter.runtime.table.CollapsedTableGeometry.withHalvedOwnBorder(folded)
+            }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)
         // Fold ACTIVE media buckets (§4) then ACTIVE selector buckets (§2)
@@ -2772,6 +2780,11 @@ object ComponentRenderer {
                     // Wave 54 (lane L2) — §17.5.2.2: the anonymous table's
                     // columns take their max-content widths (TableCellHug).
                     cellsHugContent = chrome.hug,
+                    // Wave 56 (L14 U2) — §17.6.2: cells that all have the same
+                    // border share it. Capture-gated like every table rule here.
+                    collapsedOverlap = if (LocalWptCaptureMode.current)
+                        com.styleconverter.runtime.table.CollapsedTableGeometry.overlapPx(component).dp
+                    else 0.dp,
                     modifier = modifier
                 ) {
                     RenderTableContent(component, textColor)

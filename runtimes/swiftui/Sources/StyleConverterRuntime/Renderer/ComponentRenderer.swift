@@ -779,7 +779,11 @@ public struct ComponentRenderer: View {
     /// Children that participate in the parent's normal flow (block /
     /// flex / grid layout). Everything the flow container renders.
     private var inFlowChildren: [IRComponent] {
-        (component.children ?? []).filter { !Self.isOutOfFlow($0) }
+        let flow = (component.children ?? []).filter { !Self.isOutOfFlow($0) }
+        // Wave 56 (L14) — the table rules every consumer of this list must see
+        // the same way; capture-gated like every table rule in this file.
+        guard wptCaptureMode else { return flow }
+        return CollapsedTableGeometry.childBoxes(of: component, flow)
     }
 
     /// Absolutely-positioned children. Rendered as a ZStack overlay on
@@ -3039,7 +3043,13 @@ public struct ComponentRenderer: View {
             // border-spacing ("the border-spacing property is ignored"),
             // but its rows still stack and its cells still run inline, so
             // the tracks stay and only their spacing goes to zero.
-            let used = TableSeparatedTracks.usedSpacing(
+            //
+            // Wave 56 (L14 U2): cells that all have the same border share it
+            // (§17.6.2), so the tracks then move BACK by one border width.
+            let used = CollapsedTableGeometry.overlap(
+                properties: resolvedProperties,
+                sourceTag: component.meta?.sourceTag,
+                children: component.children) ?? TableSeparatedTracks.usedSpacing(
                 properties: resolvedProperties,
                 // The HTML UA sheet's 2px is keyed on the `<table>`
                 // ELEMENT, and meta.sourceTag is its only sighting — the
@@ -3052,10 +3062,11 @@ public struct ComponentRenderer: View {
                 spacing: CGFloat(used.verticalPx),
                 // …and the table box carries the outer band on all four
                 // sides, which is what puts its first cell at +2,+2.
+                // (A shared border is no band: the overlap is negative.)
                 bandWidth: TableSeparatedTracks.outerBandApplies(role)
-                    ? CGFloat(used.horizontalPx) : 0,
+                    ? CGFloat(max(0, used.horizontalPx)) : 0,
                 bandHeight: TableSeparatedTracks.outerBandApplies(role)
-                    ? CGFloat(used.verticalPx) : 0,
+                    ? CGFloat(max(0, used.verticalPx)) : 0,
                 publish: used)
         }
         // Row group / row: the value was published by the enclosing table.

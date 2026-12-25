@@ -144,6 +144,13 @@ object TableApplier {
      */
     val LocalTableFabricatedCellBorder = compositionLocalOf { true }
 
+    /**
+     * Wave 56 (lane L14, U2) — how far every following row and cell moves back
+     * onto its neighbour's border in the collapsing model
+     * (CollapsedTableGeometry.overlapPx). 0 = the frozen side-by-side layout.
+     */
+    val LocalTableCollapsedOverlap = compositionLocalOf { 0.dp }
+
     // ── Guarded-intrinsic refusal wording (see IntrinsicChannel) ────────────
     //
     // Logged ONCE per (tag, platform message) when a table subtree refuses
@@ -188,6 +195,9 @@ object TableApplier {
      *   (wave 54, TableCellHug: only the anonymous table of
      *   TableBodyForest asks for it). `false` (the default) is the frozen
      *   behaviour for every existing call site.
+     * @param collapsedOverlap CSS 2.1 §17.6.2 — the border width neighbouring
+     *   cells share (see [LocalTableCollapsedOverlap]). `0.dp` (the default)
+     *   is the frozen behaviour.
      * @param modifier Modifier for the table
      * @param content Table rows
      */
@@ -200,6 +210,7 @@ object TableApplier {
         fabricatedCellBorder: Boolean = true,
         shrinkToFit: Boolean = false,
         cellsHugContent: Boolean = false,
+        collapsedOverlap: Dp = 0.dp,
         modifier: Modifier = Modifier,
         content: @Composable () -> Unit
     ) {
@@ -209,7 +220,9 @@ object TableApplier {
             LocalTableBorderWidth provides borderWidth,
             LocalTableFabricatedCellBorder provides fabricatedCellBorder,
             // Per table, so a nested table never inherits its host's hug.
-            TableCellHug.LocalTableCellsHugContent provides cellsHugContent
+            TableCellHug.LocalTableCellsHugContent provides cellsHugContent,
+            // Per table for the same reason: a nested table shares no border with its host.
+            LocalTableCollapsedOverlap provides collapsedOverlap
         ) {
             // Wave 39 (lane A6) — CSS 2.1 §17.5.2 auto table width, ENFORCED.
             //
@@ -305,6 +318,9 @@ object TableApplier {
                     modifier = bodyModifier,
                     verticalArrangement = if (config.borderCollapse == BorderCollapse.SEPARATE) {
                         Arrangement.spacedBy(config.effectiveSpacingVertical)
+                    } else if (collapsedOverlap > 0.dp) {
+                        // §17.6.2: rows share one grid line, so each starts on the last one's border.
+                        Arrangement.spacedBy(-collapsedOverlap)
                     } else {
                         Arrangement.Top
                     }
@@ -399,6 +415,9 @@ object TableApplier {
                 .then(rowHeight),
             horizontalArrangement = if (config.borderCollapse == BorderCollapse.SEPARATE) {
                 Arrangement.spacedBy(config.effectiveSpacingHorizontal)
+            } else if (LocalTableCollapsedOverlap.current > 0.dp) {
+                // The same shared grid line, between the columns.
+                Arrangement.spacedBy(-LocalTableCollapsedOverlap.current)
             } else {
                 Arrangement.Start
             }
@@ -475,7 +494,11 @@ object TableApplier {
                     Modifier
                 }
             }
-            BorderCollapse.COLLAPSE -> {
+            BorderCollapse.COLLAPSE -> if (LocalTableCollapsedOverlap.current > 0.dp) {
+                // The cells carry the real shared border: the demo grid lines
+                // below would be drawn half a pixel beside it.
+                Modifier
+            } else {
                 // Draw only right and bottom borders to avoid double borders
                 Modifier.drawBehind {
                     val strokeWidth = borderWidth.toPx()
