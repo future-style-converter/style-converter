@@ -200,6 +200,8 @@ object CssPropertyValidator {
         // PropertyParserRegistry must appear here or the declaration is
         // silently dropped (pinned by ValidatorRegistryParityTest).
         "row-rule", "row-rule-width", "row-rule-style", "row-rule-color",
+        // the two-axis shorthands (BothAxesRuleExpander.kt)
+        "rule", "rule-width", "rule-style", "rule-color",
         "column-rule-break", "row-rule-break",
         "column-rule-inset", "row-rule-inset", "rule-overlap",
 

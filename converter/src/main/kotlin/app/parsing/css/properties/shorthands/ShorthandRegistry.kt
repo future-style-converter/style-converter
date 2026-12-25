@@ -113,6 +113,11 @@ object ShorthandRegistry {
         // shorthand; expands to row-rule-width/style/color exactly as
         // column-rule expands to its three column-axis longhands.
         "row-rule" to RowRuleExpander,
+        // …and the two-axis forms: each sets the column AND the row longhands.
+        "rule" to BothAxesRuleExpander,
+        "rule-width" to RuleComponentExpander.of("width"),
+        "rule-style" to RuleComponentExpander.of("style"),
+        "rule-color" to RuleComponentExpander.of("color"),
 
         // Font
         "font" to FontExpander,

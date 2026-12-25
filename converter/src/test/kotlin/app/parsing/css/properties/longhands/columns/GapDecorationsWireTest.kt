@@ -164,4 +164,40 @@ class GapDecorationsWireTest {
         assertNull(d["RowRuleInset"], "overlap-join must not be coerced to a length")
         assertTrue(d.containsKey("Generic"), "unmapped value must surface as GenericProperty")
     }
+
+    // ---- wave 57 L15 U5: the two-axis shorthands ----
+
+    @Test
+    fun `rule-color, rule-width and rule-style set the column and the row longhands`() {
+        // The exact three declarations of wpt css-gaps/flex/flex-gap-decorations-019.
+        // Without the expanders all three were removed as unknown names.
+        val both = emit(""""rule-color":"green","rule-width":"10px","rule-style":"solid"""")
+        // Compared with the longhands written out by hand, through the same pipeline.
+        val longhands = emit(
+            """"column-rule-color":"green","row-rule-color":"green","column-rule-width":"10px",""" +
+                """"row-rule-width":"10px","column-rule-style":"solid","row-rule-style":"solid""""
+        )
+        assertEquals(6, both.size, "two longhands per declaration: ${both.keys}")
+        assertEquals(longhands, both)
+    }
+
+    @Test
+    fun `a later longhand wins over rule-color on its own axis only`() {
+        // Ordinary cascade order (CSS 2.1 §6.4.1): the last declaration of a
+        // longhand wins, whichever shorthand the earlier one came from.
+        val out = emit(""""rule-color":"green","row-rule-color":"red"""")
+        assertEquals(emit(""""row-rule-color":"red"""")["RowRuleColor"], out["RowRuleColor"])
+        assertEquals(emit(""""column-rule-color":"green"""")["ColumnRuleColor"], out["ColumnRuleColor"])
+    }
+
+    @Test
+    fun `the rule shorthand fills both axes and keeps a list honest`() {
+        // `rule` is `column-rule` + `row-rule` with one value …
+        assertEquals(
+            emit(""""column-rule":"2px solid blue","row-rule":"2px solid blue""""),
+            emit(""""rule":"2px solid blue"""")
+        )
+        // … and a `<gap-rule-list>` stays one unmapped entry, never the last rule.
+        assertEquals(setOf("Generic"), emit(""""rule":"2px solid hotpink, 1px dashed grey"""").keys)
+    }
 }

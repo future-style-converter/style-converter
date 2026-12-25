@@ -99,7 +99,9 @@ each platform `PropertyRegistry` so routing is machine-checkable by
   `masonry-auto-flow`, `column-*` (multicol), and the CSS Gap
   Decorations L1 family — `row-rule`/`row-rule-width|style|color`,
   `column-rule-break`/`row-rule-break`,
-  `column-rule-inset`/`row-rule-inset`, `rule-overlap` (declared on the
+  `column-rule-inset`/`row-rule-inset`, `rule-overlap`, and the two-axis
+  shorthands `rule`/`rule-width|style|color`, which expand into the
+  `column-rule-*` and `row-rule-*` longhands (declared on the
   container, painted in the container's own gutters).
 - **ITEM-scoped** (declared on the child; packaged as parent-data by the
   runtimes; activates only when it lands in a matching container):
