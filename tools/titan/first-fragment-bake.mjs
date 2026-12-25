@@ -1,8 +1,8 @@
-// tools/titan/first-fragment-bake.mjs — wave-57 lane L1: `::first-letter`.
+// tools/titan/first-fragment-bake.mjs — wave-57 lane L1: `::first-letter` and `::first-line`.
 //
-// THE HOLE. The pseudo-element styles a PIECE of a text that has no element of its own, and the wire has a slot only for
+// THE HOLE. Both pseudo-elements style a PIECE of a text that has no element of its own, and the wire has a slot only for
 // ::before, ::after and ::marker. The extractor dropped such a rule, so every green first letter was black on all three
-// runtimes.
+// runtimes, and a cyan first line was not there at all.
 //
 // THE FIX. The wire can already say "this run of text has its own style": a `<span>`. So the page is opened in the browser,
 // the piece is written as a span with the declared style, and the unchanged extraction reads the page as it stands then.
@@ -22,6 +22,7 @@ import { REF_RENDER_WIDTH, REF_RENDER_MIN_HEIGHT } from './capture-browser-ref.m
 import { shadowFlattenTrigger } from './shadow-flatten.mjs';
 import { frameAndSettle } from './shadow-flatten-live.mjs';
 import { fixtureStem } from './safe-name.mjs';
+import { measureFirstLines, holdTransitions, writeFirstLines } from './first-fragment-line.mjs';
 import { writeCapitals, writeFirstLetters, completeFirstLetters } from './first-fragment-letter.mjs';
 import { installFirstFragment, materialisePseudos } from './first-fragment-page.mjs';
 
@@ -35,11 +36,11 @@ const WPT_DIR = process.env.WPT_DIR ?? join(fileURLToPath(new URL('.', import.me
 export const CHANNEL_TOLERANCE = 48;
 export const PIXEL_TOLERANCE = 6;
 
-/** Does this source (page plus linked sheets) style a first letter, and may it be baked?
+/** Does this source (page plus linked sheets) style a first letter or line, and may it be baked?
  *  null — no such rule; else `{ decline }` with a reason or null. Exported for the pins. */
 export function firstFragmentTrigger(html, linkedCss = '') {
   const src = stripComments(String(html ?? ''));
-  if (!/::?first-letter\b/.test(src + linkedCss)) return null;
+  if (!/::?first-(letter|line)\b/.test(src + linkedCss)) return null;
   // Each of these is delivered by a pass of its own that opens the authored page again.
   if (shadowFlattenTrigger(src)) return { decline: 'shadow-tree' };
   if (viewTransitionBakeTrigger(src)) return { decline: 'view-transition' };
@@ -110,8 +111,12 @@ export async function rewrite(page, testAbs, options) {
   await session.detach();
   await page.evaluate(() => window.__ff.unmark());
   const letters = boxes.filter((b) => b.kind === 'first-letter').map(({ host, text }) => ({ host, text: text.trim() }));
-  const pseudos = {};
+  const pseudos = {}, markers = {};
+  for (const b of boxes) if (b.kind === 'marker') markers[b.host] = b.text;
   for (const b of boxes) if (/^(before|after)$/.test(b.kind)) (pseudos[b.host] ??= {})[b.kind] = b.text;
+  // Line ends and values are read while the rules still apply, then the rules go.
+  const unmeasured = await page.evaluate(measureFirstLines, { markers });
+  if (unmeasured) return { reason: unmeasured };
   const original = await picture(page);
   await new Promise((r) => setTimeout(r, 100));
   if (differingPixels(original, await picture(page), true)) return { reason: 'not-time-stable' };
@@ -122,16 +127,24 @@ export async function rewrite(page, testAbs, options) {
   if (broken) return { reason: broken };
   const wrote = await page.evaluate(writeFirstLetters, { letters, realFloat: options.realFloat });
   if (wrote.reason) return { reason: wrote.reason };
-  const used = { realFloat: wrote.floats > 0 };
+  await page.evaluate(holdTransitions);
+  const lines = await page.evaluate(writeFirstLines, { place: options.place });
+  const used = { realFloat: wrote.floats > 0, place: lines > 0 };
   const off = differingPixels(original, await picture(page));
   if (off > PIXEL_TOLERANCE) return { reason: `picture-differs (${off} px)`, used };
+  // All three were there for the check only (measureFirstLines, holdTransitions, writeFirstLines).
+  await page.evaluate(() => {
+    window.__ff.mask?.remove();
+    window.__ff.still.remove();
+    for (const m of window.__ff.markers ?? []) { const line = m.parentElement; m.replaceWith(...m.childNodes); line.normalize(); }
+  });
   const grown = await page.evaluate(completeFirstLetters);
   const count = (n, what) => (n ? [`${n} ${what}`] : []);
-  return { page, note: [...count(letters.length, 'letters'), ...count(grown, 'completed')].join(', ') };
+  return { page, note: [...count(letters.length, 'letters'), ...count(grown, 'completed'), ...count(lines, 'lines')].join(', ') };
 }
 
 /** The ways a page may be written, the one the native runtimes read best first. */
-export const WAYS = [false, true].map((realFloat) => ({ realFloat }));
+export const WAYS = [false, true].flatMap((realFloat) => ['host', 'flat', 'wrap'].map((place) => ({ realFloat, place })));
 
 /** The single pass. Wrapped by firstFragmentFixture. */
 async function bakeOnce(fixture, testRel, testAbs) {
@@ -148,7 +161,7 @@ async function bakeOnce(fixture, testRel, testAbs) {
       if (result.skipped) return { status: 'skipped', reason: result.skipped };
       if (result.reason) {
         reasons.push(result.reason);
-        used = result.used ?? { realFloat: false }; // refused before anything was written: no other way helps
+        used = result.used ?? { realFloat: false, place: false }; // refused before anything was written: no other way helps
         seen.add(key(way));
         continue;
       }
