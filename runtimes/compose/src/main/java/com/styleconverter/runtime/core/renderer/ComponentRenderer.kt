@@ -3190,14 +3190,19 @@ object ComponentRenderer {
                 component.children, LocalInheritedProperties.current)
         else emptyList()
         if (rows.isNotEmpty()) {
-            rows.forEach { rowComponent ->
+            // Wave 56 (L14 U4) — a `display: none` row has no box; the test above
+            // stays on ALL rows, so a fully hidden table draws no placeholder.
+            com.styleconverter.runtime.table.TableRowBoxes.boxed(rows).forEach { rowComponent ->
                 // Each child is a table row. A row group that was spliced
                 // away cannot itself be positioned in this corpus, but the
                 // ROW can be — thread it the same way.
                 val rowEstablishes = tableEstablishes ||
                     com.styleconverter.runtime.table.TableBoxTree
                         .establishesContainingBlock(rowComponent)
-                TableApplier.TableRow {
+                // Wave 56 (L14 U4) — the row's own background, under its cells.
+                TableApplier.TableRow(
+                    modifier = com.styleconverter.runtime.table.TableRowBoxes.paint(rowComponent)
+                ) {
                     if (!rowComponent.children.isNullOrEmpty()) {
                         rowComponent.children.forEachIndexed { cellIndex, cellComponent ->
                             // Each grandchild is a table cell. The cell's
