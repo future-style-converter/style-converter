@@ -2110,6 +2110,11 @@ object ComponentRenderer {
                     if (!wptCaptureModeForStretch) block else com.styleconverter.runtime.columns
                         .MulticolAbsposWidth.publish(block, effectiveProperties, containingBlock)
                 }
+                // Wave 57 (L15 U2): a `ch` size, for the abspos children only.
+                .let { block ->
+                    if (!wptCaptureModeForStretch) block else com.styleconverter.runtime.layout.position
+                        .AbsposChContainingBlock.filling(block, effectiveProperties)
+                }
             // Wave-33 lane C — the auto-height ABSPOS fallback. When the
             // declared channel above found no block size (this box's height
             // is `auto`), evaluate CSS 2.2 §10.6.3 statically over the
@@ -2122,7 +2127,7 @@ object ComponentRenderer {
             // AbsposInsetStretch / AbsposAutoMargin precedent.
             if (!wptCaptureModeForStretch || declared.heightPx != null) declared
             else declared.copy(
-                absHeightPx = com.styleconverter.runtime.layout.position.AbsposCbUsedHeight
+                absHeightPx = declared.absHeightPx ?: com.styleconverter.runtime.layout.position.AbsposCbUsedHeight
                     .contentHeightPx(
                         ancestor = effectiveProperties,
                         // `_tag` (meta.sourceTag) is the only sighting of a
