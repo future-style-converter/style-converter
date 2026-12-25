@@ -1286,7 +1286,12 @@ extension View {
                            radius: style.borderRadius,
                            currentColor: style.text.color)
             .engineBorderMisc(style.borderMisc)
-            .engineBoxShadow(style.boxShadow, radius: style.borderRadius)
+            // A box that is not opaque needs the drawn silhouette: SwiftUI's
+            // `.shadow` only sees opaque pixels (wave 56, L10 U8).
+            .engineBoxShadow(style.boxShadow, radius: style.borderRadius,
+                             opaqueFill: BoxShadowConfig.hasOpaqueFill(
+                                background: style.color?.background,
+                                hasImage: style.backgroundImage?.hasAny == true))
     }
 
     /// SECOND half of the style chain — GROUP effects that wrap the
