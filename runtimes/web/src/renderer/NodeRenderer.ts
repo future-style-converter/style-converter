@@ -51,6 +51,8 @@ import { discardOverflowRef, needsOverflowDiscard } from '../engine/regions/Cont
 import { bakedMarkerPlan } from '../engine/lists/ListStyleTypeApplier';
 // wave-56 lane L4 (U3): `::marker { content: none }` removes the marker.
 import { markerSuppression } from './MarkerPseudo';
+// wave-57 L12-U1: border colour a shorthand resets on a <fieldset>.
+import { fieldsetBorderColor } from '../engine/borders/FieldsetBorderColor';
 
 /** Props for one composed node render. */
 export interface NodeRendererProps {
@@ -145,6 +147,8 @@ export function NodeRenderer(
   // job is to replace the emitted keyword on the two shapes it names.
   const styleProp = {
     ...decorated, ...variableStyles, ...hostDecoration, ...(rootWmOverride ?? {}),
+    // wave-57 L12-U1: a colourless border shorthand on a <fieldset> resets the UA grey.
+    ...(fieldsetBorderColor(component.meta?.sourceTag, styles) ?? {}),
     ...(bakedMarkerOverride ?? {}),
     // Last of all: a removed marker beats whatever type the item resolves to.
     ...(markerSuppression(component.pseudos?.marker, styles.display, component.meta?.sourceTag) ?? {}),
