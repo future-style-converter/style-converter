@@ -39,6 +39,9 @@ enum TransformFn: Equatable {
     // Affine 2D matrix: a b c d e f → [a c e; b d f; 0 0 1]. CSS order.
     case matrix(a: CGFloat, b: CGFloat, c: CGFloat, d: CGFloat,
                 e: CGFloat, f: CGFloat)
+    // `matrix3d()` with a non-trivial w row (d1, d2 or d4): the six affine
+    // entries cannot carry it. An affine matrix3d() stays `.matrix`.
+    case projective(ProjectiveMatrix)
     // Perspective function inside transform — distinct from the
     // `perspective` longhand which applies to children. Value is the
     // viewing distance in points.

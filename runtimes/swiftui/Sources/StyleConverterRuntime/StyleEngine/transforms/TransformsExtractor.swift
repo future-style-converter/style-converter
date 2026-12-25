@@ -166,15 +166,22 @@ enum TransformsExtractor {
             return .matrix(a: scalar("a"), b: scalar("b"), c: scalar("c"),
                            d: scalar("d"), e: scalar("e"), f: scalar("f"))
         case "matrix3d":
-            // 3D matrix → collapse to 2D affine for SwiftUI: pull the 4
-            // meaningful entries from the 4×4 column-major IR. That drops
-            // the perspective column — documented limitation. 3D preview
-            // requires CoreAnimation `CATransform3D` which isn't exposed
-            // in SwiftUI modifier space.
-            let a = scalar("a1"), b = scalar("b1")
-            let c = scalar("a2"), d = scalar("b2")
-            let e = scalar("a4"), f = scalar("b4")
-            return .matrix(a: a, b: b, c: c, d: d, e: e, f: f)
+            // Column-major 4×4 (css-transforms-2 §12.2). For flat content
+            // only columns 1, 2, 4 and rows x, y, w can show — see
+            // ProjectiveMatrix. The z row and column are dropped because
+            // they are invisible here, not because they are unsupported.
+            let a = scalar("a1"), b = scalar("b1", default: 0)
+            let c = scalar("a2", default: 0), d = scalar("b2")
+            let e = scalar("a4", default: 0), f = scalar("b4", default: 0)
+            // The w row; the identity values make the matrix affine.
+            let g = scalar("d1", default: 0), h = scalar("d2", default: 0)
+            let w = scalar("d4", default: 1)
+            if g == 0, h == 0, w == 1 {
+                return .matrix(a: a, b: b, c: c, d: d, e: e, f: f)
+            }
+            return .projective(ProjectiveMatrix(a: a, c: c, e: e,
+                                                b: b, d: d, f: f,
+                                                g: g, h: h, w: w))
         // ── perspective function (inline, not the longhand) ───────────
         case "perspective":
             // Wave 5: the parser emits the distance under "l" (see the
