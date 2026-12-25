@@ -4368,6 +4368,12 @@ public struct ComponentRenderer: View {
             // the exact split the browser implements. The leading-text
             // label above keeps style.text.color un-gated: web renders
             // leading `_text` through a plain inheriting <span>.
+            // Wave 56 (L16 U5b): the quarter turn of a sideways vertical run;
+            // nil for horizontal and upright runs and outside WPT capture.
+            let rotatedRun = VerticalRotatedRun.of(
+                properties: resolvedProperties, text: component.text,
+                budgetPx: VerticalUprightGate.budgetPx(
+                    style: style, viewport: styleViewport, wptCaptureMode: wptCaptureMode))
             PlaceholderLabel(
                 name: component.name,
                 rawText: component.text,
@@ -4403,7 +4409,8 @@ public struct ComponentRenderer: View {
                 // borders/015_TextBlock). Fill the proposed width only
                 // when the IR declared a width — otherwise the box hugs
                 // (fit-content) and alignment is a no-op anyway.
-                fillWidth: style.size.width != nil,
+                // (Wave 56, L16 U5b: a turned line runs along the HEIGHT.)
+                fillWidth: rotatedRun == nil ? style.size.width != nil : style.size.height != nil,
                 // Thread the parent renderer's resolved WPT flag so the
                 // composed-mode line-box pin + padding-0 fire (Round 4).
                 wptCaptureMode: wptCaptureMode,
@@ -4411,7 +4418,7 @@ public struct ComponentRenderer: View {
                 // greedy pre-break: multi-line real text must break where
                 // Chromium/Compose break (greedy), not where TextKit's
                 // push-out moves the soft break (see GreedyLineBreaker).
-                wrapWidth: textWrapWidth(style: style),
+                wrapWidth: rotatedRun == nil ? textWrapWidth(style: style) : rotatedRun?.budgetPx,
                 // Wave 40 (lane T2) — the component's COMPUTED content
                 // language (`meta.lang`), already resolved by the producer
                 // through HTML §3.2.6.2's ladder. The ONLY consumer is the
@@ -4451,6 +4458,8 @@ public struct ComponentRenderer: View {
                 // hyphens-vertical-001's own VERTICAL_RL leaf is the case.
                 horizontalWritingMode: WritingModeExtractor.extract(from: resolvedProperties)?.isVertical != true
             )
+            // Wave 56 (L16 U5b): sideways glyphs — turn the finished label.
+            .modifier(VerticalRotatedRunModifier(run: rotatedRun))
         }
     }
 

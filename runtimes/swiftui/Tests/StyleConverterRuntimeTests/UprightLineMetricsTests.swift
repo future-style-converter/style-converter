@@ -36,6 +36,15 @@ final class UprightLineMetricsTests: XCTestCase {
         XCTAssertEqual(box.height, 120, accuracy: 1)
     }
 
+    @MainActor
+    func testSidewaysCellIsTheReferencesSquare() throws {
+        // Chrome: 63 × 63 (5 × the 12.6-px advance of '0'); the line height
+        // is the cell's WIDTH only because the run is turned (U5b).
+        let box = try VerticalDocRaster.box(table("SIDEWAYS"), VerticalDocRaster.isGreen)
+        XCTAssertEqual(box.width, 63, accuracy: 1)
+        XCTAssertEqual(box.height, 63, accuracy: 1)
+    }
+
     func testTheWireAndTheMetrics() throws {
         let props = try verticalWire(lineHeight5ch)
         XCTAssertEqual(UprightLineMetrics.chLineHeight(props[0].data), 5)
