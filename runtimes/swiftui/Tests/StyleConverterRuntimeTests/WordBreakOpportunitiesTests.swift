@@ -151,16 +151,17 @@ final class WordBreakOpportunitiesTests: XCTestCase {
             ["fragilisticex-", "piali"])
     }
 
-    /// The wave-40 dictionary contract survives verbatim: no fitting
-    /// dictionary point ⇒ the whole word overflows (no fallback for
-    /// dictionary points — only EXPLICIT marks minimize overflow).
-    func testDictionaryPointsNeverUseTheOverflowFallback() {
-        let dictionary: (String) -> [Int] = { _ in [8] }
+    /// Dictionary points minimize overflow like explicit marks do. Until wave
+    /// 57 this test pinned the opposite (the whole word overflows), without a
+    /// reference; box 1 of hyphenate-limit-chars-001 shows Chromium breaking
+    /// `ex-am-ple` in a 1ch box that holds none of the three.
+    func testDictionaryPointsUseTheOverflowFallback() {
+        let dictionary: (String) -> [Int] = { word in word == "regulation" ? [8] : [] }
         let lines = GreedyLineBreaker.lines(
             text: "regulation", maxWidth: 4,
             measure: charWidth, hyphenate: dictionary, hyphenChar: "-")
-        // "regulat-" (9) does not fit 4; the word stays whole.
-        XCTAssertEqual(lines, ["regulation"])
+        // "regulati-" (9) does not fit 4, yet it sticks out less than the word.
+        XCTAssertEqual(lines, ["regulati-", "on"])
     }
 
     /// A multi-shy word narrower than every head still walks the ops in

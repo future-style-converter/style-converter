@@ -141,9 +141,8 @@ enum WordBreakOpportunities {
     /// (`prefix` empty), take the FIRST op anyway: CSS still breaks at the
     /// earliest opportunity to MINIMIZE the overflow (the Chromium ref for
     /// hyphens-none-012 wraps `imple-menta-tion` as `imple-`/`menta-`/
-    /// `tion` even where `imple-` alone overflows the 6ch box). Callers
-    /// pass true only for EXPLICIT ops — the wave-40 dictionary contract
-    /// (no point fits ⇒ the whole word overflows) is preserved.
+    /// `tion` even where `imple-` alone overflows the 6ch box, and the one
+    /// for hyphenate-limit-chars-001 breaks `ex-` in a 1ch box).
     static func split(_ word: Word,
                       ops: [Op],
                       after prefix: String,

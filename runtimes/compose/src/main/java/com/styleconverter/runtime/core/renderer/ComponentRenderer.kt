@@ -7477,8 +7477,26 @@ object ComponentRenderer {
                 com.styleconverter.runtime.typography.wrapping.HyphenateCharacterExtractor.extract(properties), false),
             lineAdvance
         ) else null
-        val preBroken = if (minContentLines != null) {
-            com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.Result(minContentLines.joinToString("\n"), true)
+        // Wave 57 (L4 U6): dictionary breaks Minikin would get wrong — the author's
+        // `hyphenate-limit-chars`, or a first syllable wider than the box
+        // (DictionaryCuts). Null leaves the run to Minikin.
+        val dictionaryLines = if (wptComposedWrap && dictionaryHyphenation && wrapConfig.softWrap &&
+            !wrapConfig.allowMidWordBreak && inlineAtoms.isNullOrEmpty() &&
+            com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.cap(properties) == null &&
+            TextStyleApplier.extractWhiteSpace(properties).let {
+                it != TextStyleApplier.WhiteSpaceMode.PRE_WRAP && it != TextStyleApplier.WhiteSpaceMode.BREAK_SPACES
+            }
+        ) com.styleconverter.runtime.typography.wrapping.DictionaryCuts.lines(
+            displayText, wrapWidthPx.toFloat(),
+            com.styleconverter.runtime.typography.wrapping.HyphenateCharacterApplier.preBreakString(
+                com.styleconverter.runtime.typography.wrapping.HyphenateCharacterExtractor.extract(properties), false),
+            com.styleconverter.runtime.typography.wrapping.HyphenationLimits.extract(properties),
+            { word -> com.styleconverter.runtime.typography.wrapping.MinikinDictionary.points(word, autoHyphenLang!!.trim()) },
+            lineAdvance
+        ) else null
+        val ownLines = minContentLines ?: dictionaryLines
+        val preBroken = if (ownLines != null) {
+            com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.Result(ownLines.joinToString("\n"), true)
         } else com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.preBreak(
             text = displayText,
             wrapWidthPx = wrapWidthPx.toFloat(),

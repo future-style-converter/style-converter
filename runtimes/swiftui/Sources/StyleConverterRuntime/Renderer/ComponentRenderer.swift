@@ -5415,15 +5415,22 @@ private struct PlaceholderLabel: View {
                 // pre-break would fit non-Latin text against CoreText's
                 // cascade advances and break where neither surface wraps.
                 scriptFallback: wptCaptureMode)
+            // Wave 57 (L4 U6) — under `hyphenate-limit-chars` the dictionary's
+            // allowed points become soft hyphens; nothing else may break.
+            let limited = hyphenLocale.flatMap { loc in
+                textConfig.hyphenationLimits?.marked(transformedText) {
+                    AutoHyphenation.breakOffsets(in: $0, locale: loc)
+                }
+            }
             let lines = GreedyLineBreaker.lines(
-                text: transformedText,
+                text: limited ?? transformedText,
                 maxWidth: avail,
                 measure: measure,
                 // Wave 40 — the dictionary, or nil. CFStringGetHyphenation…
                 // is a pure string query (no view, no layout manager), so
                 // it is reachable from the ImageRenderer-safe path the
                 // TextKit hyphenator is not — see AutoHyphenation's banner.
-                hyphenate: hyphenLocale.map { loc in
+                hyphenate: limited != nil ? nil : hyphenLocale.map { loc in
                     { word in AutoHyphenation.breakOffsets(in: word, locale: loc) }
                 },
                 // The UA hyphen §5.3 leaves undefined: U+2010, which is what
@@ -5450,7 +5457,9 @@ private struct PlaceholderLabel: View {
             // the box). Probe for it with the same measurer.
             let overlong = GreedyLineBreaker.hasUnbreakableOverflowingLine(
                 lines, maxWidth: avail,
-                dictionaryHyphenation: hyphenLocale != nil,
+                // Wave 57 (L4 U6): the limits left no point unspent, so TextKit may
+                // not cut what still overflows (css-text-3 §5.5).
+                dictionaryHyphenation: hyphenLocale != nil && limited == nil,
                 // Wave 54 (lane L3, U2-ios): a line overflowing only by the hyphen
                 // string its own break painted has no opportunity left (css-text-3
                 // §5.5, SpentHyphen) — so TextKit must not re-wrap `tial/-/`.
@@ -5671,6 +5680,17 @@ private struct PlaceholderLabel: View {
         // `.font(...)` wins for its range (nearest-modifier rule).
         let textView = styledSpanText(displayText)
             .font(font)
+        // Wave 57 (L4 U6) — known lines closer together than the face is tall.
+        // Spans, decorations and clamps address the run as one text: they stay.
+        let tightLines = pinnedBoxHeight == nil || inlineSpans != nil || clipTextGradient != nil
+            || !decorationRequests.isEmpty || textConfig.lineClampLimit != nil
+            ? nil
+            : TightLineStack.lines(
+                of: displayText, exactLines: broken.preBroken && !broken.reWraps,
+                lineHeight: usedLineHeight,
+                naturalHeight: LineBoxMetrics.contentHeight(
+                    fontSizePx: textConfig.fontSize ?? 16, design: textConfig.fontDesign,
+                    faceName: textConfig.fontFaceName))
         // SwiftUI's `.foregroundStyle` accepts ANY ShapeStyle including
         // LinearGradient, so when bg-clip:text is on we replace the
         // foreground colour with the gradient.
@@ -5706,6 +5726,10 @@ private struct PlaceholderLabel: View {
                 }
             } else if let g = clipTextGradient {
                 textView.foregroundStyle(g)
+            } else if let tightLines, let height = usedLineHeight {
+                TightLineStack(lines: tightLines, lineHeight: height, align: textConfig.textAlign) {
+                    wordSpacedText($0).font(font).foregroundColor(resolvedColor)
+                }
             } else {
                 textView.foregroundColor(resolvedColor)
             }
