@@ -362,11 +362,20 @@ export function groupCharRuns(chars) {
       cur.items.push({ c: ch.c, r: null });
       continue;
     }
-    if (!cur) { open(ch.c, b); continue; }
+    // A source newline that OWNS a positive-width box is a COLLAPSED one:
+    // Chromium turned it into an inter-word space (css-text-3 §4.1.1 segment
+    // break transformation), and the box is that space. It rides on as the
+    // space it was painted as — the run is re-emitted under `white-space:
+    // pre` (runProperties), where the raw `\n` would FORCE a line break
+    // (measured: hyphenate-character-005's `",⏎and shaping is` broke in two
+    // on every runtime). A PRESERVED newline has no positive-width box and
+    // ended the run just above, so pre-formatted text never gets here.
+    const c = /[\n\r\f]/.test(ch.c) ? ' ' : ch.c;
+    if (!cur) { open(c, b); continue; }
     // Same line? Line identity is the box's top edge and height — a bidi
     // level change never changes either, a line break always does.
     if (Math.abs(b.y - cur.y) > RUN_ADJACENCY_EPS || Math.abs(b.h - cur.h) > RUN_ADJACENCY_EPS) {
-      flush(); open(ch.c, b); continue;
+      flush(); open(c, b); continue;
     }
     // Adjacency decides the direction: attaching on the right continues an
     // LTR level, attaching on the left continues an RTL one.
@@ -375,10 +384,10 @@ export function groupCharRuns(chars) {
     const ok = cur.dir === 'ltr' ? attachRight
              : cur.dir === 'rtl' ? attachLeft
              : (attachRight || attachLeft);
-    if (!ok) { flush(); open(ch.c, b); continue; }
+    if (!ok) { flush(); open(c, b); continue; }
     // First continuation fixes the run's direction for the rest of its life.
     if (cur.dir === null) cur.dir = attachRight ? 'ltr' : 'rtl';
-    cur.items.push({ c: ch.c, r: b });
+    cur.items.push({ c, r: b });
     // Grow the union box (x may move LEFT on an RTL run).
     const right = Math.max(cur.x + cur.w, b.x + b.w);
     cur.x = Math.min(cur.x, b.x);
