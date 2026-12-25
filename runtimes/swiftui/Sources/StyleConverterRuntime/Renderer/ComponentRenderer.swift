@@ -1288,6 +1288,9 @@ public struct ComponentRenderer: View {
             // overlapping abspos child.
             let decoratedBox = AnyView(
                 flowContainer(style: style)
+                    // Wave 56 (L17): column rules, behind the content.
+                    .modifier(MulticolRuleLayer(rules: multicolBox(style: style)?.rules(gapDecorationsConfig?.column),
+                                                inheritedColor: style.text.color ?? .primary))
                     // Wave 46 (lane Y1) — the BLOCK-LEVEL line-clamp cap
                     // (css-overflow-4 §5: `line-clamp: <n>` keeps the
                     // first N LINE BOXES and `continue: discard` makes the
@@ -1752,7 +1755,8 @@ public struct ComponentRenderer: View {
                       // Text of the container itself would be one more strip item.
                       component.text?.isEmpty != false,
                       let slices = multicolBox(style: style)?.slicePlan(
-                        children: FlexboxApplier.sorted(inFlowChildren)) {
+                        children: FlexboxApplier.sorted(inFlowChildren),
+                        hasAbsposChildren: !outOfFlowChildren.isEmpty) {
                 // Wave 56 (L17): a child cut by a column edge shows as one
                 // window per column band (css-break-3 §4) instead of whole;
                 // MulticolSlicePlan owns every gate.
@@ -4040,6 +4044,9 @@ public struct ComponentRenderer: View {
                         config: cfg)
                 }()
                 let isMarkerRow = !markerText.isEmpty
+                // Wave 56 (L17): a column spanner is as wide as the container.
+                let spansColumns = wptCaptureMode && MulticolCaptureBox.spansColumns(
+                    child, columns: style.columns, properties: resolvedProperties)
                 // Wave 28 (lane MC): which of the two placements this
                 // marker takes. See ListMarkerRow.rendersInsideOverlay for
                 // the measured column table and why both gates matter.
@@ -4248,6 +4255,8 @@ public struct ComponentRenderer: View {
                 // blocks). Flex/grid/inline parents and marker rows
                 // still publish nil (see wptChildFillWidth's guards),
                 // and the flag-off product path is nil by construction.
+                // Wave 56 (L17): except a spanner's, which is the whole
+                // container (css-multicol-1 §6.1) — `spansColumns`.
                 .environment(\.wptBlockFlowFillWidth,
                              // Wave 56 (L16 U3): that child hugs its content.
                              verticalBlockStartCorner != nil ? nil : Self.wptChildFillWidth(
@@ -4266,7 +4275,7 @@ public struct ComponentRenderer: View {
                                 // fill basis (css-multicol-1 §2 — the
                                 // children's containing block is the
                                 // column box), never the container width.
-                                parentColumns: style.columns,
+                                parentColumns: spansColumns ? nil : style.columns,
                                 columnGapPx: multicolFillGap)
                              // Wave 56: a sized inline-block's only child.
                              ?? InlineBlockFill.width(
@@ -4284,7 +4293,8 @@ public struct ComponentRenderer: View {
                 // box (css-multicol-1 §2), so the used column width wins
                 // when the distribution branch is active (nil otherwise —
                 // every non-distributing container keeps childCB).
-                .environment(\.containingBlockWidth, multicolColumnCB ?? childCB)
+                .environment(\.containingBlockWidth,
+                             spansColumns ? childCB : multicolColumnCB ?? childCB)
                 // Wave 9 — the height basis: always written (definite
                 // content height or nil), same reset discipline.
                 .environment(\.containingBlockHeight, childCBH)

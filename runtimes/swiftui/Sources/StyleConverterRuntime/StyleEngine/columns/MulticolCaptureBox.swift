@@ -53,11 +53,35 @@ struct MulticolCaptureBox {
     ///
     /// - Parameters:
     ///   - children: the in-flow children, in the order they are composed.
-    func slicePlan(children: [IRComponent]) -> (plan: MulticolSlicePlan, widthPx: Double)? {
+    ///   - hasAbsposChildren: the container also holds out-of-flow children.
+    func slicePlan(children: [IRComponent], hasAbsposChildren: Bool) -> (plan: MulticolSlicePlan, widthPx: Double)? {
         let specs = MulticolSpannerFlow.specsFor(children: children)
         let box = MulticolSlicePlan.Container(used: used, gapPx: gapPx, widthPx: widthPx, heightPx: heightPx,
                                               fillAuto: columns.fillAuto, fontSizePx: fontSizePx)
-        return MulticolSlicePlan.run(children: children, specs: specs, in: box)
-            .map { ($0, widthPx) }
+        // A run in a definite height, else the segments around a spanner.
+        // `continue: discard` drops content by column, and an abspos child
+        // needs its static place: neither is a slice.
+        let plan = MulticolSlicePlan.run(children: children, specs: specs, in: box)
+            ?? (columns.continueDiscard || hasAbsposChildren
+                ? nil : MulticolSlicePlan.segments(children: children, specs: specs, in: box))
+        return plan.map { ($0, widthPx) }
+    }
+
+    /// The column rules, or nil when the container paints none
+    /// (MulticolRuleLayer has the geometry).
+    func rules(_ spec: GapRuleSpec?) -> MulticolRuleLayer.Rules? {
+        guard let spec, spec.paints else { return nil }
+        return .init(spec: spec, used: used, gapPx: gapPx, heightPx: heightPx)
+    }
+
+    /// True for a `column-span: all` child: its containing block is the
+    /// container, not a column (css-multicol-1 §6.1). Static, because it
+    /// holds for a container without a definite width too.
+    static func spansColumns(_ child: IRComponent, columns: ColumnsConfig?,
+                             properties: [IRProperty]) -> Bool {
+        columns?.isMulticolContainer == true
+            && MulticolSpannerFlow.rolesFor(children: [child]).first == .spanner
+            // Under vertical writing "all columns" is a height, not a width.
+            && WritingModeExtractor.extract(from: properties)?.isVertical != true
     }
 }

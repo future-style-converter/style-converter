@@ -80,6 +80,25 @@ struct MulticolSlicePlan: Equatable {
                                  blockSizePx: h, columnWidthPx: container.used.widthPx)
     }
 
+    /// The auto-height shape with a painted spanner (css-multicol-1 §6.2):
+    /// each side balances on its own and may need slicing. The Compose
+    /// twin measures; here every height must be proven.
+    static func segments(children: [IRComponent],
+                         specs: [MulticolSpannerFlow.ChildSpec],
+                         in container: Container) -> MulticolSlicePlan? {
+        // In a definite height a segment ends at the container's edge,
+        // which this balance does not model (same gate as Compose).
+        guard container.heightPx == nil, children.count == specs.count,
+              specs.contains(where: { $0.role == .spanner }),
+              let heights = provenHeights(children, in: container) else { return nil }
+        return MulticolSegmentSlices.plan(
+            children: zip(heights, specs).map {
+                .init(heightPx: $0, role: $1.role, explicitBlockSize: $1.explicitBlockSize)
+            },
+            columnCount: container.used.count, columnWidthPx: container.used.widthPx,
+            columnGapPx: container.gapPx, containerWidthPx: container.widthPx)
+    }
+
     /// The proven border-box heights, or nil when a child has none or
     /// paints below its own box.
     static func provenHeights(_ children: [IRComponent], in container: Container) -> [Double]? {
