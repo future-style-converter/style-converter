@@ -967,6 +967,9 @@ public struct ComponentRenderer: View {
             // and resolveFor is additionally the identity whenever nothing
             // stretches (the S4 guard) — explicit-size boxes never move.
             if wptCaptureMode, Self.isOutOfFlow(component) {
+                // Wave 56 (U3): a table with auto margins gets its content
+                // size written first, so it is centred, not stretched.
+                s.size = AbsposTableFitContent.filling(s.size, component: component)
                 // Insets via the strict {"px":N}-only reader (skeptic
                 // fix): the live converter emits percent insets as BARE
                 // numbers, which the permissive layout7 lane reads as px

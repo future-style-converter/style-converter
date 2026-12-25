@@ -1301,7 +1301,13 @@ object ComponentRenderer {
                         // absolute-tables-008…011 IRs carry `<table>` with
                         // NO Display property, so the declared-keyword
                         // channel alone never sees them.
-                        .inject(pctResolved, absposCb, component._tag)
+                        // Wave 56 (U3): a table with auto margins gets its
+                        // content size written first, so it is centred, not
+                        // stretched.
+                        .inject(
+                            com.styleconverter.runtime.layout.position.AbsposTableFitContent
+                                .inject(pctResolved, component),
+                            absposCb, component._tag)
                     // Wave-31 lane T rides the same out-of-flow branch, one
                     // step LATER: with the used size now known, resolve any
                     // `auto` margins per CSS 2.1 §10.3.7 (inline) / §10.6.4
