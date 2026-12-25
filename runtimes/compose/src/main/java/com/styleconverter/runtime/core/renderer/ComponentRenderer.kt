@@ -36,6 +36,7 @@ import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.scrolling.LineClampCap
 import com.styleconverter.runtime.typography.inline.resolveCapPx
 import com.styleconverter.runtime.StyleApplier
+import com.styleconverter.runtime.sizing.zeroHeightOverflow
 import com.styleconverter.runtime.scrolling.OverflowExtractor
 // Wave 25 CAL-RC4 — the unclamped §9.7 main-size pins. Imported (not
 // fully-qualified like the rest of the flexbox package) because Kotlin has
@@ -1683,7 +1684,14 @@ object ComponentRenderer {
         // as static styles — including the CAPTURE_ANIMATION_TIME seize
         // (spec 07 §5) whose "no live clock" invariant the deleted branch's
         // second guard existed to protect.
-        val modifier = sizedModifier
+        // Wave 56 (U5): a 0px-high block does not clamp its sized children to
+        // 0; they overflow. Innermost, so the box itself still reports 0.
+        val zeroHeightOverflow = LocalWptCaptureMode.current &&
+            com.styleconverter.runtime.sizing.ZeroHeightOverflow.applies(
+                effectiveProperties, component,
+                insideMulticol = com.styleconverter.runtime.layout.position.CanvasRootHoist
+                    .LocalPositionedAncestorAtMulticol.current != null)
+        val modifier = sizedModifier.then(if (zeroHeightOverflow) Modifier.zeroHeightOverflow() else Modifier)
 
         val displayConfig = try {
             extractDisplayConfig(effectiveProperties)
