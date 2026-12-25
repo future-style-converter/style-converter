@@ -8,7 +8,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 /**
- * `background-color: inherit` (css-cascade-5 §7.3.2) — wave-49 lane A5.
+ * `background-color: inherit` (css-cascade-5 §7.3.2) — wave-49 lane A5 — and, by the same
+ * rule, `background-clip: inherit` (wave 56, WPT css-backgrounds/background-clip-006).
  *
  * ## Why a TREE pass and not an extractor
  *
@@ -46,8 +47,13 @@ import kotlinx.serialization.json.contentOrNull
  */
 object BackgroundColorInheritance {
 
-    /** The IR type this pass rewrites. */
-    private const val TYPE = "BackgroundColor"
+    /**
+     * The IR types this pass rewrites. All are non-inherited, and for all of them "no
+     * declaration" already renders as the initial value (`transparent`, `border-box`), which is
+     * what the root case below relies on. A box keyword computes to itself, so handing down the
+     * parent's wire value is exact for BackgroundClip too.
+     */
+    private val TYPES = listOf("BackgroundColor", "BackgroundClip")
 
     /**
      * Resolve `inherit` through a whole composed tree.
@@ -57,21 +63,24 @@ object BackgroundColorInheritance {
      * the declaration, which is exactly what "no BackgroundColor property"
      * already means to every applier.
      */
-    fun resolve(root: IRComponent): IRComponent = resolve(root, inherited = null)
+    fun resolve(root: IRComponent): IRComponent =
+        // One walk per type: each keeps its own parent value and its own identity short-circuit.
+        TYPES.fold(root) { tree, type -> resolve(tree, type, inherited = null) }
 
     /** Convenience for a forest (the harness renders roots one at a time). */
     fun resolveAll(roots: List<IRComponent>): List<IRComponent> = roots.map { resolve(it) }
 
     /**
-     * @param inherited the parent's COMPUTED `background-color` wire value —
-     *   null when the parent declared none (its computed value is then the
-     *   initial `transparent`, which needs no declaration).
+     * @param type the one IR type this walk resolves.
+     * @param inherited the parent's COMPUTED wire value for [type] — null when the
+     *   parent declared none (its computed value is then the initial one, which
+     *   needs no declaration).
      */
-    private fun resolve(component: IRComponent, inherited: JsonElement?): IRComponent {
+    private fun resolve(component: IRComponent, type: String, inherited: JsonElement?): IRComponent {
         // The cascade already ran in the converter, so the LAST declaration
         // of the type is the specified one (the same last-wins rule every
         // extractor in this runtime applies to its own property list).
-        val declared = component.properties.lastOrNull { it.type == TYPE }
+        val declared = component.properties.lastOrNull { it.type == type }
         val declaredIsInherit = declared != null && isInheritKeyword(declared.data)
 
         // This element's computed value: the parent's when `inherit`, its own
@@ -86,14 +95,14 @@ object BackgroundColorInheritance {
         // component is returned by identity, so this pass cannot perturb a
         // document that does not use `inherit`.
         val self = if (!declaredIsInherit) component else {
-            // Drop EVERY BackgroundColor entry and re-add the resolved one at
+            // Drop EVERY entry of the type and re-add the resolved one at
             // the end. Dropping all of them keeps last-wins correct: an
             // earlier real colour must not resurface when the winning
             // `inherit` resolves to "nothing" (the root case).
-            val kept = component.properties.filterNot { it.type == TYPE }
+            val kept = component.properties.filterNot { it.type == type }
             component.copy(
                 properties = if (computed == null) kept
-                else kept + IRProperty(TYPE, computed),
+                else kept + IRProperty(type, computed),
             )
         }
 
@@ -112,7 +121,7 @@ object BackgroundColorInheritance {
         var changed = false
         val mapped = ArrayList<IRComponent>(kids.size)
         for (k in kids) {
-            val r = resolve(k, computed)
+            val r = resolve(k, type, computed)
             if (r !== k) changed = true
             mapped.add(r)
         }
@@ -127,7 +136,7 @@ object BackgroundColorInheritance {
      * (verbatim in `tools/titan/runs/wave48-final/sections/css-color/
      * per-test-ir/wpt__css-color__currentcolor-002.json` and both
      * `color-mix-currentcolor-00{1,2}.json`); a bare `"inherit"` string is
-     * accepted for symmetry with the other keyword readers. Deliberately
+     * how BackgroundClip ships it (background-clip-006). Deliberately
      * narrow: `initial` / `unset` / `revert` all compute to the initial value
      * on a non-inherited property, which is already what no declaration
      * produces, so claiming them here would widen the surface for no effect.
