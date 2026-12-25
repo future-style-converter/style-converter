@@ -1,0 +1,7 @@
+# wave 56, phase 3: decisions taken while planning.
+expectations['planDecisions'] = [
+  {'id': 'D1', 'conflict': 'lanes share large files (extract-fixture.mjs, both ComponentRenderers)', 'resolution': 'each lane works on its own branch wave56/<lane> with one commit per revert unit; the orchestrator cherry-picks the commits in lane order, so git merges separate hunks and a unit can still be reverted alone. land-units.sh (patches against one base) is not used this wave.'},
+  {'id': 'D2', 'conflict': 'the capture carriers of 80+ units cannot all be known before the code exists', 'resolution': 'the plan pre-registers the predicted cells; after the builders finish, carriers.json adds the measured carriers as non-gating may-move rows and the plan is rebuilt before any probe. Predictions of this first build are never edited.'},
+  {'id': 'D3', 'conflict': 'no geometry probes', 'resolution': 'every gained, lost and moved cell gets a picture review by a second reader; a pass with a wrong picture is recorded as such.'},
+  {'id': 'D4', 'conflict': 'two findings change the scoring instrument (text-css2#11 second reference, filter-mask-color-transform#11 frame colour)', 'resolution': 'left out: this wave changes no scoring rule.'},
+]

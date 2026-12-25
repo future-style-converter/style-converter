@@ -1,0 +1,18 @@
+# wave 56, phase 2: the closing commands and the rules' inputs. No lane has a geometry probe this wave (pictures are
+# judged by the cell review of every gained, lost and moved cell), so the geometry gate does not apply.
+CLOSE = 'wave56-final'
+expectations = {
+  'wave': 56, 'readAgainst': RUN, 'base': BASE, 'interpreter': PY,
+  'adjudicate': TOOL('adjudicate'),
+  'scoreOfRecord': TOOL('scoreOfRecord', run=CLOSE), 'scoreReadout': TOOL('scoreReadout', run=CLOSE),
+  'expected': {'lost': [], 'unmeasuredNow': [], 'newlyMeasured': []},
+  'openingGate': {'alsoRun': [TOOL('watchlistCheck', run=BASE)]},
+  'snapshot': TOOL('cellsDump', run=RUN),
+  'stage1Probe': {'runId': 'wave56-pre', 'sections': STAGE1, 'hashRead': HASH_READ('wave56-pre', 'stage-1 probe'), 'unitCoverage': stage1_cover, 'readOut': PROBE_READOUT('wave56-pre', STAGE1, stage1=True)},
+  'probeRun': {'runId': 'wave56-probe', 'sections': PROBE, 'hashRead': HASH_READ('wave56-probe', 'stage-2 probe'), 'readOut': PROBE_READOUT('wave56-probe', PROBE), 'notProbed': NOT_PROBED, 'keysFirstReadAtTheGate': []},
+  'geometryGate': {'closingCmd': TOOL('geometryClosing', run=CLOSE)},
+  'beforeEveryDeviceRun': BEFORE_EVERY_DEVICE_RUN(),
+  'abArms': [], 'unionCaptureCarriers': union, 'unionWireCarriers': sorted(wire_owner), 'unionMayMoveCaptures': caps(),
+  'mustNotMoveComplement': {'count': len(complement), 'cells': complement}, 'stayDegenerateEvenIfPass': [], 'ringFenced': {'test': RING, 'cells': ring_cells, 'captures': {p: [stem(RING)] for p in PLATS}},
+  'lanes': lanes,
+}

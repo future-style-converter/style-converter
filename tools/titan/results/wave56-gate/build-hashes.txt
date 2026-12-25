@@ -1,0 +1,14 @@
+== wave56-open corpus launch (opening gate; tree dev 919db670, code paths clean; read right after 'attempt 1 starting') — 2026-12-12T13:57:16Z — HEAD 919db670
+android  serial=emulator-5554  built app-debug.apk sha1=c26f19fd61f28388ccdb212104c9212cec13cb72  installed base.apk sha1=c26f19fd61f28388ccdb212104c9212cec13cb72
+android  MATCH
+ios      udid=0BB986A6-1EAD-4916-9276-079235324DA1  built .app digest=d2a252015c1fd9e7da1792b18052eaa9d54a8926  installed .app digest=d2a252015c1fd9e7da1792b18052eaa9d54a8926
+ios      MATCH
+asset    sha1 ios=05118ad1084ef6166ddd9c47a705219e0b4e717e android=05118ad1084ef6166ddd9c47a705219e0b4e717e  (the last test-all IR both bundles embed: compare digests only with the same asset line)
+
+== wave56-open corpus launch (opening gate, launch 1, 2026-12-25) — 2026-12-25T01:26:39Z — HEAD 0f3147d4
+android  serial=emulator-5554  built app-debug.apk sha1=962a3698f29dfccba66154dc581048d25d51120f  installed base.apk sha1=962a3698f29dfccba66154dc581048d25d51120f
+android  MATCH
+ios      udid=0BB986A6-1EAD-4916-9276-079235324DA1  built .app digest=d2a252015c1fd9e7da1792b18052eaa9d54a8926  installed .app digest=d2a252015c1fd9e7da1792b18052eaa9d54a8926
+ios      MATCH
+asset    sha1 ios=05118ad1084ef6166ddd9c47a705219e0b4e717e android=05118ad1084ef6166ddd9c47a705219e0b4e717e  (the last test-all IR both bundles embed: compare digests only with the same asset line)
+

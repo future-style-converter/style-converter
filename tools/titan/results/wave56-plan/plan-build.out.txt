@@ -1,0 +1,36 @@
+generatedWith: argv [] · 14 input files (sha256 each in expectations.json generatedWith.inputs); decisions: reverted 0 · restate 0 · contingency 0
+watchlist.txt: 1121 watch lines
+expectations.json: union capture carriers {'web': 84, 'ios': 134, 'android': 131} · wire carriers 0
+scored cells 4096 = carrier cells 349 + named must-not-move 769 + complement 2975 + ring-fenced 3
+stage-1 probe (29): CSS2,css-anchor-position,css-backgrounds,css-break,css-cascade,css-color,css-contain,css-counter-styles,css-display,css-flexbox,css-grid,css-images,css-lists,css-masking,css-multicol,css-overflow,css-position,css-pseudo,css-sizing,css-tables,css-text,css-text-decor,css-transforms,css-ui,css-values,css-view-transitions,css-writing-modes,filter-effects,selectors
+probe sections (29): CSS2,css-anchor-position,css-backgrounds,css-break,css-cascade,css-color,css-contain,css-counter-styles,css-display,css-flexbox,css-grid,css-images,css-lists,css-masking,css-multicol,css-overflow,css-position,css-pseudo,css-sizing,css-tables,css-text,css-text-decor,css-transforms,css-ui,css-values,css-view-transitions,css-writing-modes,filter-effects,selectors · not probed: css-gaps
+geometry keys first read at the closing gate (section not probed): 0 []
+gating predictions (floor 0.95): 129
+revert units (commits): 91 (+ contingency 0)
+predicted f->P flips by tier (DEGENERATE ones included — the scorer counts them): {"web": {"HIGH/MED-HIGH": 47, "MED/MED-LOW": 29, "LOW": 1}, "ios": {"HIGH/MED-HIGH": 42, "MED/MED-LOW": 60, "LOW": 2}, "android": {"HIGH/MED-HIGH": 40, "MED/MED-LOW": 59, "LOW": 3}}
+  L1-extract-reads: carriers [15, 11, 11] wire 0 predictions 37 mustNotMove 49 units ['U1-bom', 'U2-inserted-text', 'U3-html-text', 'U4-end-tags', 'U5-meta-head', 'U6-entities', 'U7-media', 'U8-final-dom'] probeSections 7
+  L2-shadow-trees: carriers [9, 9, 12] wire 0 predictions 30 mustNotMove 70 units ['U1-shadow-flatten'] probeSections 3
+  L3-transition-bake: carriers [6, 7, 7] wire 0 predictions 20 mustNotMove 29 units ['U1-ring-stamp', 'U2-ink-overflow', 'U3-ua-keyframes'] probeSections 1
+  L4-list-markers: carriers [5, 9, 9] wire 0 predictions 23 mustNotMove 19 units ['U1-cssom-setters', 'U2-counter-spans', 'U3-marker-none', 'U4-string-markers', 'U5-marker-geometry'] probeSections 3
+  L5-bidi-text: carriers [2, 5, 4] wire 0 predictions 11 mustNotMove 9 units ['U1-pre-newline', 'U2-rtl-root', 'U3-inline-margin', 'U4-nested-span', 'U5-ios-rtl-overlay'] probeSections 2
+  L6-root-canvas: carriers [15, 7, 7] wire 0 predictions 29 mustNotMove 56 units ['U1-body-width', 'U2-top-band', 'U3-root-box'] probeSections 5
+  L7-web-small: carriers [10, 0, 0] wire 0 predictions 10 mustNotMove 9 units ['U1-label', 'U2-bdo', 'U3-lang', 'U4-ratio-auto', 'U5-currentcolor', 'U6-discard', 'U8-ruby'] probeSections 6
+  L8-converter-values: carriers [6, 9, 9] wire 0 predictions 24 mustNotMove 33 units ['U1-e-notation', 'U2-limit-chars', 'U3-border-width', 'U4-clip-inherit', 'U5-background-hex', 'U6-lch-stops', 'U7-origin'] probeSections 4
+  L9-clip-path: carriers [5, 5, 6] wire 0 predictions 16 mustNotMove 66 units ['U1-path-keyframes', 'U2-corner-radii', 'U3-reference-box', 'U4-inset-round'] probeSections 1
+  L10-transforms: carriers [0, 9, 7] wire 0 predictions 16 mustNotMove 112 units ['U1-ios-matrix', 'U2-ios-labels', 'U3-android-labels', 'U4-backface-parent', 'U5-backface-block', 'U6-scale-height', 'U7-ios-filter-order', 'U8-ios-shadow'] probeSections 5
+  L11-abspos-size: carriers [0, 7, 9] wire 0 predictions 16 mustNotMove 54 units ['U1-ratio', 'U2-android-floor', 'U3-table-insets', 'U4-button-fill', 'U5-definite-height'] probeSections 4
+  L12-margin-collapse: carriers [0, 5, 4] wire 0 predictions 9 mustNotMove 26 units ['U1-contain-margins', 'U2-sibling-p', 'U3-ios-vertical', 'U4-ios-auto', 'U5-android-empty'] probeSections 5
+  L13-roots-floats: carriers [1, 7, 7] wire 0 predictions 15 mustNotMove 11 units ['U1-none-roots', 'U2-float-row', 'U3-float-clear', 'U4-flow-root'] probeSections 5
+  L14-tables: carriers [3, 6, 5] wire 0 predictions 14 mustNotMove 76 units ['U1-web-tables', 'U2-collapsed', 'U3-anonymous', 'U4-hidden-rows'] probeSections 2
+  L15-inline-runs: carriers [0, 7, 7] wire 0 predictions 14 mustNotMove 67 units ['U1-coloured-span', 'U2-inert-defaults', 'U3-row-br', 'U4-strut', 'U5-flex-text', 'U6-column-wrap'] probeSections 5
+  L16-vertical: carriers [4, 8, 10] wire 0 predictions 22 mustNotMove 56 units ['U1-grid-start', 'U2-row-mode', 'U3-static-side', 'U4-android-pad', 'U5-ios-rotated', 'U6-h1-axis'] probeSections 2
+  L17-multicol: carriers [0, 8, 6] wire 0 predictions 14 mustNotMove 67 units ['U1-ios-slices', 'U2-hyphen-break', 'U3-spanner-slices', 'U4-android-abspos'] probeSections 2
+  L18-headings-fonts: carriers [0, 8, 3] wire 0 predictions 11 mustNotMove 6 units ['U1-heading-margin', 'U2-ios-fonts', 'U3-ios-linebox'] probeSections 2
+  L19-replaced-caret: carriers [3, 7, 8] wire 0 predictions 18 mustNotMove 18 units ['U1-svg-ratio', 'U2-caret', 'U3-size-contain'] probeSections 2
+undirected prediction rows (exempt from revert rule 2): 0: 
+down-preregistered rows: []
+f→f rows with floorNA: 66
+geometry keys: 0 = gating 0 + report 0 + control 0 + withdrawn 0; dropped (C4 / C6) 0; probes 0
+geometry gate: NOT APPLICABLE — 0 geometry keys in this plan (the read-outs record this and do not judge R6)
+A/B arms: 
+must-not-move exclusions (another lane's carrier on that platform, or the ring-fence): 0

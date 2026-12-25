@@ -1,0 +1,1101 @@
+{
+ "pre": "wave55-final",
+ "post": "wave56-open",
+ "lane": "union",
+ "sections": {
+  "CSS2": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-anchor-position": {
+   "web": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-anchor-position__anchor-fixed-pos-descendant",
+      "px": 20,
+      "maxDelta": 153
+     }
+    ],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-backgrounds": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-break": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-cascade": {
+   "web": {
+    "compared": 43,
+    "identical": 43,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 43,
+    "identical": 43,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 43,
+    "identical": 42,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-cascade__important-prop",
+      "px": 179,
+      "maxDelta": 122
+     }
+    ],
+    "carriers": []
+   }
+  },
+  "css-color": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-contain": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-counter-styles": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-display": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 46,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-display__display-flow-root-001",
+      "px": 195,
+      "maxDelta": 214
+     },
+     {
+      "stem": "wpt__css-display__display-flow-root-list-item-001",
+      "px": 195,
+      "maxDelta": 214
+     }
+    ],
+    "carriers": []
+   }
+  },
+  "css-flexbox": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-gaps": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-grid": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-images": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-lists": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-masking": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-multicol": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-overflow": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-position": {
+   "web": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-position__position-absolute-semi-replaced-stretch-other",
+      "px": 79,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-pseudo": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-sizing": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-tables": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-text": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-text__hanging-punctuation__hanging-punctuation-first-002",
+      "px": 158,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": []
+   }
+  },
+  "css-text-decor": {
+   "web": {
+    "compared": 48,
+    "identical": 43,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-text-decor__ruby-text-decoration-01",
+      "px": 4162,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-skip-spaces-001",
+      "px": 1377,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-skip-spaces-002",
+      "px": 435,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-skip-spaces-003",
+      "px": 435,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-skip-spaces-004",
+      "px": 435,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 45,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-text-decor__text-decoration-propagation-04",
+      "px": 1,
+      "maxDelta": 96
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-style-multiple",
+      "px": 9,
+      "maxDelta": 207
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-subelements-003",
+      "px": 2,
+      "maxDelta": 175
+     }
+    ],
+    "carriers": []
+   }
+  },
+  "css-transforms": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-ui": {
+   "web": {
+    "compared": 48,
+    "identical": 35,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-ui__appearance-auto-001",
+      "px": 695,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__appearance-button-001",
+      "px": 695,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__appearance-checkbox-001",
+      "px": 695,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__appearance-listbox-001",
+      "px": 695,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__appearance-menulist-001",
+      "px": 695,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__appearance-menulist-button-001",
+      "px": 695,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__appearance-meter-001",
+      "px": 695,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__appearance-progress-bar-001",
+      "px": 695,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__appearance-radio-001",
+      "px": 695,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__appearance-revert-001.tentative",
+      "px": 119,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__appearance-searchfield-001",
+      "px": 695,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__appearance-textarea-001",
+      "px": 695,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__appearance-textfield-001",
+      "px": 695,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-values": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-view-transitions": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-writing-modes": {
+   "web": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-writing-modes__direction-upright-002",
+      "px": 9476,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "filter-effects": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "selectors": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__selectors__caret-color-visited-inheritance",
+      "px": 3,
+      "maxDelta": 207
+     }
+    ],
+    "carriers": []
+   }
+  }
+ },
+ "totals": {
+  "web": {
+   "compared": 1435,
+   "identical": 1414,
+   "reencoded": 0,
+   "changed": 21,
+   "carriers": 0,
+   "mayMove": 0,
+   "ringFenced": 0
+  },
+  "ios": {
+   "compared": 1435,
+   "identical": 1435,
+   "reencoded": 0,
+   "changed": 0,
+   "carriers": 0,
+   "mayMove": 0,
+   "ringFenced": 0
+  },
+  "android": {
+   "compared": 1435,
+   "identical": 1427,
+   "reencoded": 0,
+   "changed": 8,
+   "carriers": 0,
+   "mayMove": 0,
+   "ringFenced": 0
+  }
+ },
+ "leaks": [
+  {
+   "sec": "css-anchor-position",
+   "platform": "web",
+   "stem": "wpt__css-anchor-position__anchor-fixed-pos-descendant",
+   "px": 20,
+   "maxDelta": 153
+  },
+  {
+   "sec": "css-cascade",
+   "platform": "android",
+   "stem": "wpt__css-cascade__important-prop",
+   "px": 179,
+   "maxDelta": 122
+  },
+  {
+   "sec": "css-display",
+   "platform": "android",
+   "stem": "wpt__css-display__display-flow-root-001",
+   "px": 195,
+   "maxDelta": 214
+  },
+  {
+   "sec": "css-display",
+   "platform": "android",
+   "stem": "wpt__css-display__display-flow-root-list-item-001",
+   "px": 195,
+   "maxDelta": 214
+  },
+  {
+   "sec": "css-position",
+   "platform": "web",
+   "stem": "wpt__css-position__position-absolute-semi-replaced-stretch-other",
+   "px": 79,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-text",
+   "platform": "android",
+   "stem": "wpt__css-text__hanging-punctuation__hanging-punctuation-first-002",
+   "px": 158,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-text-decor",
+   "platform": "web",
+   "stem": "wpt__css-text-decor__ruby-text-decoration-01",
+   "px": 4162,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-text-decor",
+   "platform": "web",
+   "stem": "wpt__css-text-decor__text-decoration-skip-spaces-001",
+   "px": 1377,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-text-decor",
+   "platform": "web",
+   "stem": "wpt__css-text-decor__text-decoration-skip-spaces-002",
+   "px": 435,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-text-decor",
+   "platform": "web",
+   "stem": "wpt__css-text-decor__text-decoration-skip-spaces-003",
+   "px": 435,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-text-decor",
+   "platform": "web",
+   "stem": "wpt__css-text-decor__text-decoration-skip-spaces-004",
+   "px": 435,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-text-decor",
+   "platform": "android",
+   "stem": "wpt__css-text-decor__text-decoration-propagation-04",
+   "px": 1,
+   "maxDelta": 96
+  },
+  {
+   "sec": "css-text-decor",
+   "platform": "android",
+   "stem": "wpt__css-text-decor__text-decoration-style-multiple",
+   "px": 9,
+   "maxDelta": 207
+  },
+  {
+   "sec": "css-text-decor",
+   "platform": "android",
+   "stem": "wpt__css-text-decor__text-decoration-subelements-003",
+   "px": 2,
+   "maxDelta": 175
+  },
+  {
+   "sec": "css-ui",
+   "platform": "web",
+   "stem": "wpt__css-ui__appearance-auto-001",
+   "px": 695,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-ui",
+   "platform": "web",
+   "stem": "wpt__css-ui__appearance-button-001",
+   "px": 695,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-ui",
+   "platform": "web",
+   "stem": "wpt__css-ui__appearance-checkbox-001",
+   "px": 695,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-ui",
+   "platform": "web",
+   "stem": "wpt__css-ui__appearance-listbox-001",
+   "px": 695,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-ui",
+   "platform": "web",
+   "stem": "wpt__css-ui__appearance-menulist-001",
+   "px": 695,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-ui",
+   "platform": "web",
+   "stem": "wpt__css-ui__appearance-menulist-button-001",
+   "px": 695,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-ui",
+   "platform": "web",
+   "stem": "wpt__css-ui__appearance-meter-001",
+   "px": 695,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-ui",
+   "platform": "web",
+   "stem": "wpt__css-ui__appearance-progress-bar-001",
+   "px": 695,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-ui",
+   "platform": "web",
+   "stem": "wpt__css-ui__appearance-radio-001",
+   "px": 695,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-ui",
+   "platform": "web",
+   "stem": "wpt__css-ui__appearance-revert-001.tentative",
+   "px": 119,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-ui",
+   "platform": "web",
+   "stem": "wpt__css-ui__appearance-searchfield-001",
+   "px": 695,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-ui",
+   "platform": "web",
+   "stem": "wpt__css-ui__appearance-textarea-001",
+   "px": 695,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-ui",
+   "platform": "web",
+   "stem": "wpt__css-ui__appearance-textfield-001",
+   "px": 695,
+   "maxDelta": 255
+  },
+  {
+   "sec": "css-writing-modes",
+   "platform": "web",
+   "stem": "wpt__css-writing-modes__direction-upright-002",
+   "px": 9476,
+   "maxDelta": 255
+  },
+  {
+   "sec": "selectors",
+   "platform": "android",
+   "stem": "wpt__selectors__caret-color-visited-inheritance",
+   "px": 3,
+   "maxDelta": 207
+  }
+ ],
+ "wireLeaks": [
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-inline-dynamic-001"
+  }
+ ],
+ "wireRenumbered": [],
+ "missingCarriers": [],
+ "mayMove": [],
+ "ringFenced": [],
+ "wire": {
+  "compared": 1435,
+  "changed": 1,
+  "renumbered": 0
+ }
+}

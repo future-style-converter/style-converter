@@ -1,0 +1,4920 @@
+[
+ {
+  "id": "writing-modes#1",
+  "cells": [
+   {
+    "cell": "css-writing-modes/direction-propagation-body-contain-root.html android",
+    "to": "P 0.95",
+    "why": "Emit the dropped <html> text node; no sim estimate"
+   },
+   {
+    "cell": "css-writing-modes/direction-propagation-body-contain-root.html ios",
+    "to": "P 0.95",
+    "why": "Emit the dropped <html> text node; no sim estimate"
+   },
+   {
+    "cell": "css-writing-modes/direction-propagation-body-contain-root.html web",
+    "to": "P 0.95",
+    "why": "Emit the dropped <html> text node; no sim estimate"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "writing-modes#2",
+  "cells": [
+   {
+    "cell": "css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html web",
+    "to": "P 0.95",
+    "why": "label mapped to a real inline tag; no sim estimate"
+   },
+   {
+    "cell": "css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html web",
+    "to": "P 0.95",
+    "why": "label mapped to a real inline tag; no sim estimate"
+   },
+   {
+    "cell": "css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html web",
+    "to": "P 0.95",
+    "why": "label mapped to a real inline tag; no sim estimate"
+   },
+   {
+    "cell": "css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html web",
+    "to": "P 0.95",
+    "why": "label mapped to a real inline tag; no sim estimate"
+   }
+  ],
+  "mustWatch": [
+   "css-position/position-absolute-semi-replaced-stretch-other.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "writing-modes#3",
+  "cells": [
+   {
+    "cell": "css-writing-modes/img-intrinsic-size-contribution-001.html android",
+    "to": "P 0.96",
+    "why": "Sim with item at left scores 0.9613"
+   },
+   {
+    "cell": "css-writing-modes/img-intrinsic-size-contribution-002.html android",
+    "to": "P 0.96",
+    "why": "Sim with item at left scores 0.9613"
+   }
+  ],
+  "mustWatch": [
+   "css-contain/contain-inline-size-grid-stretches-auto-rows.html android",
+   "css-contain/contain-inline-size-grid-indefinite-height-min-height-flex-row.html android",
+   "css-display/display-contents-alignment-002.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "writing-modes#4",
+  "cells": [
+   {
+    "cell": "css-writing-modes/inline-box-border-vlr-001.html web",
+    "to": "P 0.99",
+    "why": "Sim with full-height frame scores 0.9963"
+   },
+   {
+    "cell": "css-writing-modes/inline-box-border-vlr-001.html ios",
+    "to": "P 0.98",
+    "why": "Sim with full-height frame scores 0.9889"
+   },
+   {
+    "cell": "css-writing-modes/inline-box-border-vlr-001.html android",
+    "to": "f 0.90",
+    "why": "Sim 0.9557 not counted by brief; cause 8 padding interferes"
+   },
+   {
+    "cell": "css-values/calc-size/calc-size-no-body-height-quirk-001.html web",
+    "to": "f 0.90",
+    "why": "Outside share; sim 0.954 thin, not counted"
+   },
+   {
+    "cell": "css-values/calc-size/calc-size-no-body-height-quirk-001.html ios",
+    "to": "f 0.90",
+    "why": "Outside share; sim 0.954 thin, not counted"
+   },
+   {
+    "cell": "css-values/calc-size/calc-size-no-body-height-quirk-001.html android",
+    "to": "f 0.90",
+    "why": "Outside share; sim 0.954 thin, not counted"
+   },
+   {
+    "cell": "css-position/position-absolute-root-element-flex.html web",
+    "to": "f 0.90",
+    "why": "Outside share; not counted"
+   },
+   {
+    "cell": "css-position/position-absolute-root-element-flex.html ios",
+    "to": "f 0.90",
+    "why": "Outside share; not counted"
+   },
+   {
+    "cell": "css-position/position-absolute-root-element-flex.html android",
+    "to": "f 0.90",
+    "why": "Outside share; not counted"
+   },
+   {
+    "cell": "css-position/position-absolute-root-element-grid.html web",
+    "to": "f 0.90",
+    "why": "Outside share; not counted"
+   },
+   {
+    "cell": "css-position/position-absolute-root-element-grid.html ios",
+    "to": "f 0.90",
+    "why": "Outside share; not counted"
+   },
+   {
+    "cell": "css-position/position-absolute-root-element-grid.html android",
+    "to": "f 0.90",
+    "why": "Outside share; not counted"
+   },
+   {
+    "cell": "css-position/position-fixed-root-element-flex.html web",
+    "to": "f 0.90",
+    "why": "Outside share; not counted"
+   },
+   {
+    "cell": "css-position/position-fixed-root-element-flex.html ios",
+    "to": "f 0.90",
+    "why": "Outside share; not counted"
+   },
+   {
+    "cell": "css-position/position-fixed-root-element-flex.html android",
+    "to": "f 0.90",
+    "why": "Outside share; not counted"
+   },
+   {
+    "cell": "css-position/position-fixed-root-element-grid.html web",
+    "to": "f 0.90",
+    "why": "Outside share; not counted"
+   },
+   {
+    "cell": "css-position/position-fixed-root-element-grid.html ios",
+    "to": "f 0.90",
+    "why": "Outside share; not counted"
+   },
+   {
+    "cell": "css-position/position-fixed-root-element-grid.html android",
+    "to": "f 0.90",
+    "why": "Outside share; not counted"
+   }
+  ],
+  "mustWatch": [
+   "css-ui/box-sizing-007.html web",
+   "css-ui/box-sizing-007.html ios",
+   "css-ui/box-sizing-007.html android",
+   "css-ui/box-sizing-008.html web",
+   "css-ui/box-sizing-008.html ios",
+   "css-ui/box-sizing-008.html android",
+   "css-ui/box-sizing-009.html web",
+   "css-ui/box-sizing-009.html ios",
+   "css-ui/box-sizing-009.html android"
+  ],
+  "dependsOn": [
+   "break-multicol#1"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "writing-modes#5",
+  "cells": [
+   {
+    "cell": "css-writing-modes/ch-units-vrl-001.html web",
+    "to": "P 0.98",
+    "why": "Sim with correct cell 0.9761"
+   },
+   {
+    "cell": "css-writing-modes/ch-units-vrl-002.html web",
+    "to": "P 0.98",
+    "why": "Sim with correct cell 0.9761"
+   },
+   {
+    "cell": "css-writing-modes/ch-units-vrl-001.html android",
+    "to": "P 0.95",
+    "why": "Sim 0.9518, thin margin"
+   },
+   {
+    "cell": "css-writing-modes/ch-units-vrl-002.html android",
+    "to": "P 0.95",
+    "why": "Sim 0.9518, thin margin"
+   },
+   {
+    "cell": "css-writing-modes/ch-units-vrl-001.html ios",
+    "to": "P 0.95",
+    "why": "Sim 0.9535, thin margin"
+   },
+   {
+    "cell": "css-writing-modes/ch-units-vrl-002.html ios",
+    "to": "P 0.95",
+    "why": "Sim 0.9535, thin margin"
+   },
+   {
+    "cell": "css-writing-modes/ch-units-vrl-005.html android",
+    "to": "f 0.90",
+    "why": "Needs exact width; cause 8 padding gives 0.9454"
+   },
+   {
+    "cell": "css-writing-modes/ch-units-vrl-006.html android",
+    "to": "f 0.90",
+    "why": "Needs exact width; cause 8 padding gives 0.9454"
+   },
+   {
+    "cell": "css-writing-modes/ch-units-vrl-005.html ios",
+    "to": "f 0.90",
+    "why": "Also needs iOS sideways text (cause 9)"
+   },
+   {
+    "cell": "css-writing-modes/ch-units-vrl-006.html ios",
+    "to": "f 0.90",
+    "why": "Also needs iOS sideways text (cause 9)"
+   }
+  ],
+  "mustWatch": [
+   "css-writing-modes/ch-units-vrl-003.html android",
+   "css-writing-modes/ch-units-vrl-003.html ios",
+   "css-writing-modes/ch-units-vrl-004.html android",
+   "css-writing-modes/ch-units-vrl-004.html ios",
+   "css-writing-modes/available-size-001.html android",
+   "css-writing-modes/available-size-001.html ios",
+   "css-writing-modes/available-size-002.html android",
+   "css-writing-modes/available-size-002.html ios",
+   "css-writing-modes/available-size-003.html android",
+   "css-writing-modes/available-size-003.html ios",
+   "css-writing-modes/available-size-004.html android",
+   "css-writing-modes/available-size-004.html ios",
+   "css-writing-modes/available-size-005.html android",
+   "css-writing-modes/available-size-005.html ios",
+   "css-writing-modes/available-size-012.html android",
+   "css-writing-modes/available-size-012.html ios",
+   "css-writing-modes/available-size-013.html android",
+   "css-writing-modes/available-size-013.html ios",
+   "css-writing-modes/available-size-014.html android",
+   "css-writing-modes/available-size-014.html ios",
+   "css-writing-modes/available-size-017.html android",
+   "css-writing-modes/available-size-017.html ios",
+   "css-writing-modes/available-size-018.html android",
+   "css-writing-modes/available-size-018.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "writing-modes#6",
+  "cells": [
+   {
+    "cell": "css-writing-modes/abs-pos-border-offset-003.html android",
+    "to": "P 0.98",
+    "why": "Sim right-align only 0.9797"
+   },
+   {
+    "cell": "css-writing-modes/abs-pos-border-offset-003.html ios",
+    "to": "P 0.97",
+    "why": "Sim 0.9727 with right-align plus after-sibling offset"
+   }
+  ],
+  "mustWatch": [
+   "css-writing-modes/flexbox_align-items-stretch-writing-modes.html android",
+   "css-writing-modes/flexbox_align-items-stretch-writing-modes.html ios",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html android",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html ios",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-002.html android",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-002.html ios",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-003.html android",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-003.html ios",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-004.html android",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-004.html ios",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-001.html android",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-001.html ios",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-002.html android",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-002.html ios",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-003.html android",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-003.html ios",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-004.html android",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-004.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "writing-modes#8",
+  "cells": [
+   {
+    "cell": "css-writing-modes/direction-upright-001.html web",
+    "to": "P 0.98",
+    "why": "Sim with row 2 fixed scores 0.9824"
+   }
+  ],
+  "mustWatch": [
+   "css-cascade/all-prop-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "requeued#1",
+  "cells": [
+   {
+    "cell": "css-pseudo/first-letter-005.html web",
+    "to": "P 0.95",
+    "why": "Decode pound and emit coloured first-letter run; closest to threshold."
+   },
+   {
+    "cell": "css-pseudo/first-letter-005.html android",
+    "to": "P 0.95",
+    "why": "Same extractor fix; second closest. Brief does not rank platforms."
+   },
+   {
+    "cell": "css-pseudo/first-letter-005.html ios",
+    "to": "f 0.90",
+    "why": "Same fix applies, but lowest score; outside likely count of two."
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "requeued#2",
+  "cells": [
+   {
+    "cell": "css-view-transitions/column-span-during-transition-doesnt-skip.html web",
+    "to": "P 0.95",
+    "why": "Clipped window restores the pink backdrop; platform pick is arbitrary."
+   },
+   {
+    "cell": "css-view-transitions/column-span-during-transition-doesnt-skip.html ios",
+    "to": "P 0.95",
+    "why": "Same bake fix; all three score alike, pick is arbitrary."
+   },
+   {
+    "cell": "css-view-transitions/column-span-during-transition-doesnt-skip.html android",
+    "to": "f 0.90",
+    "why": "Outside likely count of two; brief does not differentiate platforms."
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "requeued#3",
+  "cells": [
+   {
+    "cell": "css-text-decor/text-decoration-inset-014.html ios",
+    "to": "P 0.9936",
+    "why": "Flipped at wave55-pre; re-pin face reads before claiming."
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-014.html android",
+    "to": "P 0.9867",
+    "why": "Flipped at wave55-pre; U2-android and seams need re-cut."
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-005.html ios",
+    "to": "f 0.90",
+    "why": "Heading sat 5px high; needs a device probe."
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-006.html ios",
+    "to": "f 0.90",
+    "why": "Heading sat 5px high; needs a device probe."
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-005.html android",
+    "to": "f 0.90",
+    "why": "5px offset, and also needs Compose abspos shrink-to-fit."
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-006.html android",
+    "to": "f 0.90",
+    "why": "5px offset, and also needs Compose abspos shrink-to-fit."
+   }
+  ],
+  "mustWatch": [
+   "css-text-decor/text-decoration-inset-009.html ios",
+   "css-text-decor/text-decoration-inset-009.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "requeued#4",
+  "cells": [
+   {
+    "cell": "selectors/dir-style-02a.html ios",
+    "to": "P 0.95",
+    "why": "Physical left under RTL fixes right-aligned rows 6 and 9."
+   }
+  ],
+  "mustWatch": [
+   "css-text/bidi/bidi-tab-001.html ios",
+   "css-writing-modes/dynamic-offset-rtl-001.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "requeued#5",
+  "cells": [
+   {
+    "cell": "css-text/hyphens/hyphenate-character-004.html ios",
+    "to": "P 0.95",
+    "why": "Rounded line box with hyphen-less guard; device probe required."
+   }
+  ],
+  "mustWatch": [
+   "css-text/hyphens/hyphenate-character-001.html ios",
+   "css-text/hyphens/hyphenate-character-002.html ios",
+   "css-text/hyphens/hyphenate-character-003.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "requeued#6",
+  "cells": [
+   {
+    "cell": "css-position/position-absolute-semi-replaced-stretch-button.html ios",
+    "to": "P 0.95",
+    "why": "Button fills stretched box with centred label, matching ref."
+   },
+   {
+    "cell": "css-position/position-absolute-semi-replaced-stretch-button.html android",
+    "to": "P 0.95",
+    "why": "Button fills stretched box; outline already stretches."
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "requeued#7",
+  "cells": [
+   {
+    "cell": "css-writing-modes/abs-pos-border-offset-003.html ios",
+    "to": "P 0.95",
+    "why": "Vertical-rl static position; iOS is closer to threshold."
+   },
+   {
+    "cell": "css-writing-modes/abs-pos-border-offset-003.html android",
+    "to": "f 0.90",
+    "why": "Lower score, Android nearly centres all boxes."
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "view-transitions#1",
+  "cells": [
+   {
+    "cell": "css-view-transitions/inline-child-with-overflow-shadow.html web",
+    "to": "P 1.0",
+    "why": "Recoloured real capture scored 1.0000"
+   },
+   {
+    "cell": "css-view-transitions/inline-child-with-overflow-shadow.html ios",
+    "to": "P 0.9901",
+    "why": "Recoloured real capture scored 0.9901"
+   },
+   {
+    "cell": "css-view-transitions/inline-child-with-overflow-shadow.html android",
+    "to": "P 0.9849",
+    "why": "Scored 0.9849; narrower span still passes"
+   },
+   {
+    "cell": "css-view-transitions/html-becomes-fixed.html web",
+    "to": "P 1.0",
+    "why": "Recoloured capture 1.0000, no veto"
+   },
+   {
+    "cell": "css-view-transitions/html-becomes-fixed.html ios",
+    "to": "P 1.0",
+    "why": "Recoloured capture 1.0000, no veto"
+   },
+   {
+    "cell": "css-view-transitions/html-becomes-fixed.html android",
+    "to": "P 0.9999",
+    "why": "Recoloured capture 0.9999, no veto"
+   }
+  ],
+  "mustWatch": [
+   "css-view-transitions/empty-render-target-capture.html web",
+   "css-view-transitions/empty-render-target-capture.html ios",
+   "css-view-transitions/escaped-name.html web",
+   "css-view-transitions/escaped-name.html ios",
+   "css-view-transitions/escaped-name.html android",
+   "css-view-transitions/element-stops-grouping-after-animation.html web",
+   "css-view-transitions/element-stops-grouping-after-animation.html ios",
+   "css-view-transitions/element-stops-grouping-after-animation.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "view-transitions#2",
+  "cells": [
+   {
+    "cell": "css-view-transitions/fractional-box-new.html ios",
+    "to": "P 1.0",
+    "why": "Capture shifted up 15 px scores 1.0000"
+   },
+   {
+    "cell": "css-view-transitions/fractional-box-new.html android",
+    "to": "P 1.0",
+    "why": "Capture shifted up 45 px scores 1.0000"
+   },
+   {
+    "cell": "css-view-transitions/fractional-box-old.html ios",
+    "to": "P 1.0",
+    "why": "Capture shifted up 15 px scores 1.0000"
+   },
+   {
+    "cell": "css-view-transitions/fractional-box-old.html android",
+    "to": "P 1.0",
+    "why": "Capture shifted up 45 px scores 1.0000"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "view-transitions#3",
+  "cells": [
+   {
+    "cell": "css-view-transitions/3d-transform-incoming.html ios",
+    "to": "P 1.0",
+    "why": "Brief expects about 1.000 with anchored projective matrix"
+   },
+   {
+    "cell": "css-view-transitions/3d-transform-outgoing.html ios",
+    "to": "P 1.0",
+    "why": "Offsets match no-origin formula; expects about 1.000"
+   },
+   {
+    "cell": "css-view-transitions/content-with-transform-new-image.html ios",
+    "to": "P 0.988",
+    "why": "Expected to match web and Android captures, about 0.988"
+   }
+  ],
+  "mustWatch": [
+   "css-transforms/backface-visibility-hidden-animated-001.html ios",
+   "css-transforms/backface-visibility-hidden-animated-002.html ios",
+   "css-view-transitions/element-is-grouping-during-animation.html ios",
+   "css-view-transitions/element-stops-grouping-after-animation.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "view-transitions#4",
+  "cells": [
+   {
+    "cell": "css-view-transitions/content-with-transform-old-image.html web",
+    "to": "P 0.9885",
+    "why": "Sibling captures without phantom box score 0.9885"
+   },
+   {
+    "cell": "css-view-transitions/content-with-transform-old-image.html ios",
+    "to": "P 0.95",
+    "why": "Also needs iOS matrix fix; post-load ships matrix"
+   },
+   {
+    "cell": "css-view-transitions/content-with-transform-old-image.html android",
+    "to": "P 0.9882",
+    "why": "Sibling captures without phantom box score 0.9882"
+   }
+  ],
+  "mustWatch": [
+   "css-pseudo/first-letter-width.html web",
+   "css-pseudo/first-letter-width.html ios",
+   "css-pseudo/first-letter-width.html android",
+   "css-pseudo/first-letter-width-2.html web",
+   "css-pseudo/first-letter-width-2.html ios",
+   "css-pseudo/first-letter-width-2.html android"
+  ],
+  "dependsOn": [
+   "view-transitions#3"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "view-transitions#5",
+  "cells": [
+   {
+    "cell": "css-view-transitions/class-specificity.html web",
+    "to": "P 1.0",
+    "why": "Simulated from boxes 1.0000"
+   },
+   {
+    "cell": "css-view-transitions/class-specificity.html ios",
+    "to": "P 1.0",
+    "why": "Simulated from boxes 1.0000"
+   },
+   {
+    "cell": "css-view-transitions/class-specificity.html android",
+    "to": "P 1.0",
+    "why": "Simulated from boxes 1.0000"
+   },
+   {
+    "cell": "css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html web",
+    "to": "P 1.0",
+    "why": "Simulated from boxes 1.0000"
+   },
+   {
+    "cell": "css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html ios",
+    "to": "P 1.0",
+    "why": "Simulated from boxes 1.0000"
+   },
+   {
+    "cell": "css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html android",
+    "to": "P 1.0",
+    "why": "Simulated from boxes 1.0000"
+   },
+   {
+    "cell": "css-view-transitions/column-span-during-transition-doesnt-skip.html web",
+    "to": "P 1.0",
+    "why": "Simulated from boxes 1.0000"
+   },
+   {
+    "cell": "css-view-transitions/column-span-during-transition-doesnt-skip.html ios",
+    "to": "P 1.0",
+    "why": "Simulated from boxes 1.0000"
+   },
+   {
+    "cell": "css-view-transitions/column-span-during-transition-doesnt-skip.html android",
+    "to": "P 1.0",
+    "why": "Simulated from boxes 1.0000"
+   },
+   {
+    "cell": "css-view-transitions/capture-with-visibility-mixed-descendants.html web",
+    "to": "P 0.9647",
+    "why": "0.9647 at canvas 600; 1.0000 if document height"
+   },
+   {
+    "cell": "css-view-transitions/capture-with-visibility-mixed-descendants.html ios",
+    "to": "f 0.90",
+    "why": "Outside the candidate's likely count of 10"
+   },
+   {
+    "cell": "css-view-transitions/capture-with-visibility-mixed-descendants.html android",
+    "to": "f 0.90",
+    "why": "Outside the candidate's likely count of 10"
+   }
+  ],
+  "mustWatch": [
+   "css-view-transitions/fractional-box-with-overflow-children-new.html web",
+   "css-view-transitions/fractional-box-with-overflow-children-new.html ios",
+   "css-view-transitions/fractional-box-with-overflow-children-new.html android",
+   "css-view-transitions/fractional-box-with-overflow-children-old.html web",
+   "css-view-transitions/fractional-box-with-overflow-children-old.html ios",
+   "css-view-transitions/fractional-box-with-overflow-children-old.html android",
+   "css-view-transitions/fractional-box-with-shadow-new.html web",
+   "css-view-transitions/fractional-box-with-shadow-new.html ios",
+   "css-view-transitions/fractional-box-with-shadow-new.html android",
+   "css-view-transitions/fractional-box-with-shadow-old.html web",
+   "css-view-transitions/fractional-box-with-shadow-old.html ios",
+   "css-view-transitions/fractional-box-with-shadow-old.html android",
+   "css-view-transitions/content-with-child-with-transparent-background.html web",
+   "css-view-transitions/content-with-child-with-transparent-background.html ios",
+   "css-view-transitions/content-with-child-with-transparent-background.html android",
+   "css-view-transitions/inline-child-with-filter.html web",
+   "css-view-transitions/inline-child-with-filter.html ios",
+   "css-view-transitions/inline-child-with-filter.html android",
+   "css-view-transitions/inline-child-with-composited-filter.html web",
+   "css-view-transitions/inline-child-with-composited-filter.html ios",
+   "css-view-transitions/inline-child-with-composited-filter.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "view-transitions#6",
+  "cells": [
+   {
+    "cell": "css-view-transitions/animation-name-ua-prefix.html ios",
+    "to": "P 0.95",
+    "why": "UA fade sampling should blank the red square"
+   },
+   {
+    "cell": "css-view-transitions/animation-name-ua-prefix.html android",
+    "to": "P 0.95",
+    "why": "UA fade sampling should blank the red square"
+   }
+  ],
+  "mustWatch": [
+   "css-view-transitions/animation-name-ua-prefix.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": [
+   "css-view-transitions/animation-name-ua-prefix.html web"
+  ]
+ },
+ {
+  "id": "view-transitions#7",
+  "cells": [
+   {
+    "cell": "css-view-transitions/fragmented-during-transition-skips.html web",
+    "to": "P 0.95",
+    "why": "Plain CSS columns; web should pass"
+   },
+   {
+    "cell": "css-view-transitions/fragmented-during-transition-skips.html android",
+    "to": "P 0.95",
+    "why": "One native expected; Android picked for higher current score"
+   },
+   {
+    "cell": "css-view-transitions/fragmented-during-transition-skips.html ios",
+    "to": "f 0.90",
+    "why": "Only one of two natives expected to split correctly"
+   }
+  ],
+  "mustWatch": [
+   "css-view-transitions/element-stops-grouping-after-animation.html web",
+   "css-view-transitions/element-stops-grouping-after-animation.html ios",
+   "css-view-transitions/element-stops-grouping-after-animation.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "view-transitions#8",
+  "cells": [
+   {
+    "cell": "css-view-transitions/auto-name.html web",
+    "to": "P 1.0",
+    "why": "Simulated boxes 1.0000, if flag probe succeeds"
+   },
+   {
+    "cell": "css-view-transitions/auto-name.html ios",
+    "to": "P 1.0",
+    "why": "Platforms move together, if flag probe succeeds"
+   },
+   {
+    "cell": "css-view-transitions/auto-name.html android",
+    "to": "P 1.0",
+    "why": "Platforms move together, if flag probe succeeds"
+   },
+   {
+    "cell": "css-view-transitions/auto-name-from-id.html web",
+    "to": "f 0.90",
+    "why": "Outside likely count of 3; unproven browser flag"
+   },
+   {
+    "cell": "css-view-transitions/auto-name-from-id.html ios",
+    "to": "f 0.90",
+    "why": "Outside likely count of 3; unproven browser flag"
+   },
+   {
+    "cell": "css-view-transitions/auto-name-from-id.html android",
+    "to": "f 0.90",
+    "why": "Outside likely count of 3; unproven browser flag"
+   },
+   {
+    "cell": "css-view-transitions/auto-name-from-id-shadow.html web",
+    "to": "f 0.90",
+    "why": "Outside likely count of 3; unproven browser flag"
+   },
+   {
+    "cell": "css-view-transitions/auto-name-from-id-shadow.html ios",
+    "to": "f 0.90",
+    "why": "Outside likely count of 3; unproven browser flag"
+   },
+   {
+    "cell": "css-view-transitions/auto-name-from-id-shadow.html android",
+    "to": "f 0.90",
+    "why": "Outside likely count of 3; unproven browser flag"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "view-transitions#9",
+  "cells": [
+   {
+    "cell": "css-view-transitions/empty-render-target-capture.html android",
+    "to": "P 0.95",
+    "why": "exactHeight restores missing green square under 0x0 parent"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "break-multicol#1",
+  "dependsOn": [],
+  "cells": [
+   {
+    "cell": "css-break/block-max-height-001.html web",
+    "to": "P 0.95",
+    "why": "Body-root 300px width honoured; only difference from the reference"
+   },
+   {
+    "cell": "css-break/block-max-height-002.html web",
+    "to": "P 0.95",
+    "why": "Same missing body width"
+   },
+   {
+    "cell": "css-break/block-max-height-003.html web",
+    "to": "P 0.95",
+    "why": "Same missing body width"
+   },
+   {
+    "cell": "css-break/block-max-height-001b.html web",
+    "to": "P 0.95",
+    "why": "Same missing body width"
+   },
+   {
+    "cell": "css-break/block-max-height-002b.html web",
+    "to": "P 0.95",
+    "why": "Same missing body width"
+   },
+   {
+    "cell": "css-break/block-max-height-003b.html web",
+    "to": "P 0.95",
+    "why": "Same missing body width"
+   },
+   {
+    "cell": "css-break/block-min-height-001.html web",
+    "to": "P 0.95",
+    "why": "Same missing body width"
+   },
+   {
+    "cell": "css-break/block-min-height-001b.html web",
+    "to": "P 0.95",
+    "why": "Same missing body width"
+   }
+  ],
+  "mustWatch": [
+   "CSS2/css21-errata/s-11-1-1b-005.html web",
+   "css-contain/contain-body-bg-001.html web",
+   "css-contain/contain-body-bg-002.html web",
+   "css-contain/contain-body-bg-003.html web",
+   "css-contain/contain-body-bg-004.html web",
+   "css-contain/contain-body-dir-001.html web",
+   "css-contain/contain-body-dir-002.html web",
+   "css-contain/contain-body-dir-003.html web",
+   "css-contain/contain-body-dir-004.html web",
+   "css-contain/contain-body-overflow-001.html web",
+   "css-contain/contain-body-overflow-003.html web",
+   "css-contain/contain-body-overflow-004.html web",
+   "css-contain/contain-body-w-m-001.html web",
+   "css-contain/contain-body-w-m-002.html web",
+   "css-contain/contain-body-w-m-003.html web",
+   "css-contain/contain-body-w-m-004.html web",
+   "css-contain/contain-html-bg-001.html web",
+   "css-contain/contain-html-bg-002.html web",
+   "css-contain/contain-html-bg-003.html web",
+   "css-contain/contain-html-bg-004.html web",
+   "css-contain/contain-html-dir-001.html web",
+   "css-contain/contain-html-dir-002.html web",
+   "css-contain/contain-html-dir-003.html web",
+   "css-contain/contain-html-dir-004.html web",
+   "css-contain/contain-html-overflow-001.html web",
+   "css-contain/contain-html-overflow-002.html web",
+   "css-contain/contain-html-overflow-003.html web",
+   "css-contain/contain-html-overflow-004.html web",
+   "css-contain/contain-html-w-m-001.html web",
+   "css-contain/contain-html-w-m-002.html web",
+   "css-contain/contain-html-w-m-003.html web",
+   "css-contain/contain-html-w-m-004.html web",
+   "css-flexbox/abspos/position-absolute-005.html web",
+   "css-ui/box-sizing-007.html web",
+   "css-ui/box-sizing-008.html web",
+   "css-ui/box-sizing-009.html web"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "break-multicol#2",
+  "dependsOn": [],
+  "cells": [
+   {
+    "cell": "css-break/background-image-001.html ios",
+    "to": "P 0.95",
+    "why": "Android vertical block flow passes 1.0000 with same slices"
+   },
+   {
+    "cell": "css-break/background-image-002.html ios",
+    "to": "P 0.95",
+    "why": "Removing wrong 20px top override; Android passes 1.0000"
+   }
+  ],
+  "mustWatch": [
+   "css-anchor-position/anchor-position-multicol-008.html ios",
+   "css-anchor-position/anchor-position-multicol-013.html ios",
+   "css-anchor-position/anchor-position-multicol-014.html ios",
+   "css-anchor-position/anchor-position-multicol-015.html ios",
+   "css-anchor-position/anchor-position-multicol-016.html ios",
+   "css-anchor-position/anchor-position-multicol-017.html ios",
+   "css-anchor-position/anchor-position-multicol-colspan-003.html ios"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "break-multicol#3",
+  "dependsOn": [],
+  "cells": [
+   {
+    "cell": "css-break/block-in-inline-001.html ios",
+    "to": "P 0.95",
+    "why": "After slicing the sole span child, picture matches reference"
+   },
+   {
+    "cell": "css-break/block-in-inline-002.html ios",
+    "to": "P 0.95",
+    "why": "Same sole span child without height"
+   },
+   {
+    "cell": "css-break/block-in-inline-003.html ios",
+    "to": "P 0.95",
+    "why": "Same sole span child without height"
+   },
+   {
+    "cell": "css-break/borders-002.html ios",
+    "to": "P 0.95",
+    "why": "Android scores 0.9581 with same plan; thin"
+   },
+   {
+    "cell": "css-multicol/broken-column-rule-1.html ios",
+    "to": "f 0.9752",
+    "why": "Not counted; missing nested rule cause untraced"
+   },
+   {
+    "cell": "css-break/block-in-inline-011.html ios",
+    "to": "f 0.9339",
+    "why": "Not counted; floated contain:size boxes side by side"
+   }
+  ],
+  "mustWatch": [
+   "CSS2/floats-clear/floats-clear-multicol-000.html ios",
+   "CSS2/floats-clear/floats-clear-multicol-001.html ios",
+   "CSS2/floats-clear/floats-clear-multicol-002.html ios",
+   "CSS2/floats-clear/floats-clear-multicol-003.html ios",
+   "CSS2/floats-clear/floats-clear-multicol-balancing-000.html ios",
+   "CSS2/floats-clear/floats-clear-multicol-balancing-001.html ios",
+   "CSS2/floats-clear/floats-clear-multicol-balancing-002.html ios",
+   "CSS2/floats-clear/floats-clear-multicol-balancing-003.html ios",
+   "css-anchor-position/anchor-name-multicol-003.html ios",
+   "css-anchor-position/anchor-name-multicol-004.html ios",
+   "css-anchor-position/anchor-position-multicol-004.html ios",
+   "css-anchor-position/anchor-position-multicol-008.html ios",
+   "css-anchor-position/anchor-position-multicol-011.html ios",
+   "css-anchor-position/anchor-position-multicol-012.html ios",
+   "css-anchor-position/anchor-position-multicol-013.html ios",
+   "css-anchor-position/anchor-position-multicol-014.html ios",
+   "css-anchor-position/anchor-position-multicol-015.html ios",
+   "css-anchor-position/anchor-position-multicol-016.html ios",
+   "css-anchor-position/anchor-position-multicol-017.html ios",
+   "css-anchor-position/anchor-position-multicol-colspan-003.html ios",
+   "css-break/abspos-in-offset-relpos.html ios",
+   "css-break/abspos-in-opacity-001.html ios",
+   "css-break/abspos-in-opacity-002.html ios",
+   "css-break/abspos-in-opacity-003.html ios",
+   "css-break/background-image-005.html ios",
+   "css-break/background-image-006.html ios",
+   "css-break/block-in-inline-000.html ios",
+   "css-break/block-in-inline-004.html ios",
+   "css-break/block-in-inline-008.html ios",
+   "css-break/block-in-inline-009.html ios",
+   "css-break/block-in-inline-013.html ios",
+   "css-break/block-in-inline-014.html ios",
+   "css-break/block-max-height-004.html ios",
+   "css-break/borders-001.html ios",
+   "css-break/box-decoration-break-clone-001.html ios",
+   "css-break/box-decoration-break-clone-002.html ios"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "break-multicol#4",
+  "dependsOn": [],
+  "cells": [
+   {
+    "cell": "css-break/borders-006.html android",
+    "to": "P 0.95",
+    "why": "Hyphen break restores four lines; boxes already right"
+   },
+   {
+    "cell": "css-break/borders-007.html android",
+    "to": "P 0.95",
+    "why": "Same missing break after hyphen"
+   }
+  ],
+  "mustWatch": [
+   "css-contain/contain-body-dir-001.html android",
+   "css-contain/contain-body-dir-002.html android",
+   "css-contain/contain-body-dir-003.html android",
+   "css-contain/contain-body-dir-004.html android",
+   "css-contain/contain-html-dir-001.html android",
+   "css-contain/contain-html-dir-002.html android",
+   "css-contain/contain-html-dir-003.html android",
+   "css-contain/contain-html-dir-004.html android",
+   "css-text-decor/text-decoration-inset-009.html android",
+   "css-text-decor/text-decoration-line.html android",
+   "css-text/hyphens/hyphens-manual-010.html android",
+   "css-text/hyphens/hyphens-none-011.html android"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "break-multicol#5",
+  "dependsOn": [],
+  "cells": [
+   {
+    "cell": "css-break/abspos-in-offset-relpos.html android",
+    "to": "P 0.95",
+    "why": "Colour veto only; brief says probe this first test"
+   },
+   {
+    "cell": "css-multicol/abspos-multicol-in-second-outer-clipped.html android",
+    "to": "f 0.9966",
+    "why": "Only one counted; cause is a hypothesis"
+   }
+  ],
+  "mustWatch": [
+   "css-anchor-position/anchor-name-multicol-003.html android",
+   "css-anchor-position/anchor-name-multicol-004.html android",
+   "css-anchor-position/anchor-position-multicol-004.html android",
+   "css-anchor-position/anchor-position-multicol-007.html android",
+   "css-anchor-position/anchor-position-multicol-008.html android",
+   "css-anchor-position/anchor-position-multicol-011.html android",
+   "css-anchor-position/anchor-position-multicol-012.html android",
+   "css-anchor-position/anchor-position-multicol-013.html android",
+   "css-anchor-position/anchor-position-multicol-014.html android",
+   "css-anchor-position/anchor-position-multicol-015.html android",
+   "css-anchor-position/anchor-position-multicol-016.html android",
+   "css-anchor-position/anchor-position-multicol-017.html android",
+   "css-anchor-position/anchor-position-multicol-colspan-003.html android",
+   "css-break/abspos-in-opacity-000.html android",
+   "css-break/abspos-in-opacity-001.html android",
+   "css-break/abspos-in-opacity-002.html android",
+   "css-break/abspos-in-opacity-003.html android"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "break-multicol#6",
+  "dependsOn": [
+   "break-multicol#1"
+  ],
+  "cells": [
+   {
+    "cell": "css-break/block-max-height-001.html android",
+    "to": "f 0.41",
+    "why": "Outside the 8 of 16; platform choice is a tie-break"
+   },
+   {
+    "cell": "css-break/block-max-height-002.html android",
+    "to": "f 0.41",
+    "why": "Outside the 8 of 16 counted"
+   },
+   {
+    "cell": "css-break/block-max-height-003.html android",
+    "to": "f 0.41",
+    "why": "Outside the 8 of 16 counted"
+   },
+   {
+    "cell": "css-break/block-max-height-001b.html android",
+    "to": "f 0.4108",
+    "why": "Outside the 8 of 16 counted"
+   },
+   {
+    "cell": "css-break/block-max-height-002b.html android",
+    "to": "f 0.4108",
+    "why": "Outside the 8 of 16 counted"
+   },
+   {
+    "cell": "css-break/block-max-height-003b.html android",
+    "to": "f 0.4108",
+    "why": "Outside the 8 of 16 counted"
+   },
+   {
+    "cell": "css-break/block-min-height-001.html android",
+    "to": "f 0.3877",
+    "why": "Outside the 8 of 16 counted"
+   },
+   {
+    "cell": "css-break/block-min-height-001b.html android",
+    "to": "f 0.3584",
+    "why": "Outside the 8 of 16 counted"
+   },
+   {
+    "cell": "css-break/block-max-height-001.html ios",
+    "to": "P 0.95",
+    "why": "Body width plus strip slicing; iOS picked for higher start"
+   },
+   {
+    "cell": "css-break/block-max-height-002.html ios",
+    "to": "P 0.95",
+    "why": "Same shape; low confidence, needs probe"
+   },
+   {
+    "cell": "css-break/block-max-height-003.html ios",
+    "to": "P 0.95",
+    "why": "Same shape; low confidence, needs probe"
+   },
+   {
+    "cell": "css-break/block-max-height-001b.html ios",
+    "to": "P 0.95",
+    "why": "Same shape; low confidence, needs probe"
+   },
+   {
+    "cell": "css-break/block-max-height-002b.html ios",
+    "to": "P 0.95",
+    "why": "Same shape; low confidence, needs probe"
+   },
+   {
+    "cell": "css-break/block-max-height-003b.html ios",
+    "to": "P 0.95",
+    "why": "Same shape; low confidence, needs probe"
+   },
+   {
+    "cell": "css-break/block-min-height-001.html ios",
+    "to": "P 0.95",
+    "why": "Same shape; low confidence, needs probe"
+   },
+   {
+    "cell": "css-break/block-min-height-001b.html ios",
+    "to": "P 0.95",
+    "why": "Same shape; low confidence, needs probe"
+   }
+  ],
+  "mustWatch": [
+   "css-contain/contain-body-bg-001.html android",
+   "css-contain/contain-body-bg-001.html ios",
+   "css-contain/contain-body-bg-002.html android",
+   "css-contain/contain-body-bg-002.html ios",
+   "css-contain/contain-body-bg-003.html android",
+   "css-contain/contain-body-bg-003.html ios",
+   "css-contain/contain-body-bg-004.html android",
+   "css-contain/contain-body-bg-004.html ios",
+   "css-contain/contain-body-dir-001.html android",
+   "css-contain/contain-body-dir-001.html ios",
+   "css-contain/contain-body-dir-002.html android",
+   "css-contain/contain-body-dir-002.html ios",
+   "css-contain/contain-body-dir-003.html android",
+   "css-contain/contain-body-dir-003.html ios",
+   "css-contain/contain-body-dir-004.html android",
+   "css-contain/contain-body-dir-004.html ios",
+   "css-contain/contain-body-overflow-001.html android",
+   "css-contain/contain-body-overflow-001.html ios",
+   "css-contain/contain-body-overflow-003.html android",
+   "css-contain/contain-body-overflow-003.html ios",
+   "css-contain/contain-body-overflow-004.html android",
+   "css-contain/contain-body-overflow-004.html ios",
+   "css-contain/contain-body-w-m-001.html android",
+   "css-contain/contain-body-w-m-001.html ios",
+   "css-contain/contain-body-w-m-002.html android",
+   "css-contain/contain-body-w-m-002.html ios",
+   "css-contain/contain-body-w-m-003.html android",
+   "css-contain/contain-body-w-m-003.html ios",
+   "css-contain/contain-body-w-m-004.html android",
+   "css-contain/contain-body-w-m-004.html ios",
+   "css-contain/contain-html-bg-001.html android",
+   "css-contain/contain-html-bg-001.html ios",
+   "css-contain/contain-html-bg-002.html android",
+   "css-contain/contain-html-bg-002.html ios",
+   "css-contain/contain-html-bg-003.html android",
+   "css-contain/contain-html-bg-003.html ios",
+   "css-contain/contain-html-bg-004.html android",
+   "css-contain/contain-html-bg-004.html ios",
+   "css-contain/contain-html-dir-001.html android",
+   "css-contain/contain-html-dir-001.html ios",
+   "css-contain/contain-html-dir-002.html android",
+   "css-contain/contain-html-dir-002.html ios",
+   "css-contain/contain-html-dir-003.html android",
+   "css-contain/contain-html-dir-003.html ios",
+   "css-contain/contain-html-dir-004.html android",
+   "css-contain/contain-html-dir-004.html ios",
+   "css-contain/contain-html-overflow-001.html android",
+   "css-contain/contain-html-overflow-001.html ios",
+   "css-contain/contain-html-overflow-002.html android",
+   "css-contain/contain-html-overflow-002.html ios",
+   "css-contain/contain-html-overflow-003.html android",
+   "css-contain/contain-html-overflow-003.html ios",
+   "css-contain/contain-html-overflow-004.html android",
+   "css-contain/contain-html-overflow-004.html ios",
+   "css-contain/contain-html-w-m-001.html android",
+   "css-contain/contain-html-w-m-001.html ios",
+   "css-contain/contain-html-w-m-002.html android",
+   "css-contain/contain-html-w-m-002.html ios",
+   "css-contain/contain-html-w-m-003.html android",
+   "css-contain/contain-html-w-m-003.html ios",
+   "css-contain/contain-html-w-m-004.html android",
+   "css-contain/contain-html-w-m-004.html ios",
+   "css-flexbox/abspos/position-absolute-005.html android",
+   "css-flexbox/abspos/position-absolute-005.html ios",
+   "css-ui/box-sizing-007.html android",
+   "css-ui/box-sizing-007.html ios",
+   "css-ui/box-sizing-008.html android",
+   "css-ui/box-sizing-008.html ios",
+   "css-ui/box-sizing-009.html android",
+   "css-ui/box-sizing-009.html ios"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "break-multicol#7",
+  "dependsOn": [],
+  "cells": [
+   {
+    "cell": "css-multicol/column-balancing-paged-001-print.html android",
+    "to": "P 0.95",
+    "why": "Per-segment slicing splits 288px block 144/144"
+   },
+   {
+    "cell": "css-multicol/column-balancing-paged-001-print.html ios",
+    "to": "P 0.95",
+    "why": "Brief counts both paged cells likely"
+   },
+   {
+    "cell": "css-multicol/column-balancing-with-span-and-oof-001.html android",
+    "to": "f 0.9443",
+    "why": "Also needs abspos overflow added to total"
+   },
+   {
+    "cell": "css-multicol/column-balancing-with-span-and-oof-001.html ios",
+    "to": "f 0.9451",
+    "why": "Also needs abspos overflow added to total"
+   }
+  ],
+  "mustWatch": [
+   "css-multicol/column-balancing-with-span-and-oof-002.html android",
+   "css-multicol/column-balancing-with-span-and-oof-002.html ios"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "break-multicol#9",
+  "dependsOn": [
+   "break-multicol#3"
+  ],
+  "cells": [
+   {
+    "cell": "css-multicol/column-height-005.html web",
+    "to": "P 0.95",
+    "why": "Passes if capture Chromium supports column-height; check first"
+   },
+   {
+    "cell": "css-multicol/column-height-005.html ios",
+    "to": "f 0.9459",
+    "why": "Also needs cause 3 strip slice"
+   },
+   {
+    "cell": "css-multicol/column-height-009.html web",
+    "to": "f 0.9092",
+    "why": "Chromium support unknown; only one counted"
+   },
+   {
+    "cell": "css-multicol/column-height-009.html ios",
+    "to": "f 0.8804",
+    "why": "Not counted"
+   },
+   {
+    "cell": "css-multicol/column-height-009.html android",
+    "to": "f 0.848",
+    "why": "Not counted"
+   }
+  ],
+  "mustWatch": [
+   "css-multicol/column-height-001.html android",
+   "css-multicol/column-height-001.html ios",
+   "css-multicol/column-height-001.html web",
+   "css-multicol/column-height-002.html android",
+   "css-multicol/column-height-002.html ios",
+   "css-multicol/column-height-002.html web",
+   "css-multicol/column-height-003.html android",
+   "css-multicol/column-height-003.html ios",
+   "css-multicol/column-height-003.html web",
+   "css-multicol/column-height-004.html android",
+   "css-multicol/column-height-004.html ios",
+   "css-multicol/column-height-004.html web",
+   "css-multicol/column-height-006.html android",
+   "css-multicol/column-height-006.html ios",
+   "css-multicol/column-height-006.html web",
+   "css-multicol/column-height-007.html android",
+   "css-multicol/column-height-007.html ios",
+   "css-multicol/column-height-007.html web",
+   "css-multicol/column-height-008.html android",
+   "css-multicol/column-height-008.html ios",
+   "css-multicol/column-height-008.html web",
+   "css-multicol/column-height-010.html android",
+   "css-multicol/column-height-010.html ios",
+   "css-multicol/column-height-010.html web",
+   "css-multicol/column-height-011.html android",
+   "css-multicol/column-height-011.html ios",
+   "css-multicol/column-height-011.html web",
+   "css-multicol/column-height-013.html android",
+   "css-multicol/column-height-013.html ios",
+   "css-multicol/column-height-013.html web"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "break-multicol#10",
+  "dependsOn": [],
+  "cells": [
+   {
+    "cell": "css-multicol/column-fill-balance-orthog-block-001.html ios",
+    "to": "P 0.95",
+    "why": "Rotating TEXT; sole blocker is a hypothesis"
+   }
+  ],
+  "mustWatch": [],
+  "badWatch": []
+ },
+ {
+  "id": "break-multicol#15",
+  "dependsOn": [],
+  "cells": [
+   {
+    "cell": "CSS2/css-e-notation-test-2.html web",
+    "to": "P 0.95",
+    "why": "Length regex accepts exponent, 3e2px no longer dropped"
+   },
+   {
+    "cell": "CSS2/css-e-notation-test-2.html ios",
+    "to": "P 0.95",
+    "why": "Same parser fix"
+   },
+   {
+    "cell": "CSS2/css-e-notation-test-2.html android",
+    "to": "P 0.95",
+    "why": "Same parser fix"
+   }
+  ],
+  "mustWatch": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-decor#1",
+  "cells": [
+   {
+    "cell": "css-text-decor/text-decoration-inset-012.html web",
+    "to": "P 0.985",
+    "why": "Block-axis margin restores one column; residue like passing inset-001..004"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-013.html web",
+    "to": "P 0.985",
+    "why": "Same margin-axis fix; brief estimates .985-.99 residue"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-012.html android",
+    "to": "f 0.90",
+    "why": "Also needs candidates 3 and 7"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-012.html ios",
+    "to": "f 0.90",
+    "why": "Also needs candidates 3 and 7"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-013.html android",
+    "to": "f 0.90",
+    "why": "Also needs candidates 3 and 7"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-013.html ios",
+    "to": "f 0.90",
+    "why": "Also needs candidates 3 and 7"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-decor#2",
+  "cells": [
+   {
+    "cell": "css-text-decor/text-decoration-inset-014.html ios",
+    "to": "P 0.9936",
+    "why": "Device-proven in wave 55 probe, no sup/sub"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-014.html android",
+    "to": "P 0.9867",
+    "why": "Device-proven in wave 55 probe, no sup/sub"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-005.html ios",
+    "to": "P 0.9976",
+    "why": "Wave 55 replay ceiling once sup/sub line growth added"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-006.html ios",
+    "to": "P 0.9977",
+    "why": "Wave 55 replay ceiling once sup/sub line growth added"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-005.html android",
+    "to": "f 0.90",
+    "why": "Abspos child not shrunk to fit; pass would be degenerate"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-006.html android",
+    "to": "f 0.90",
+    "why": "Abspos child not shrunk to fit; pass would be degenerate"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-decor#3",
+  "cells": [
+   {
+    "cell": "css-text-decor/line-through-vertical.html android",
+    "to": "P 0.9571",
+    "why": "Sim with both axes corrected; thin margin"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-012.html android",
+    "to": "f 0.90",
+    "why": "Precondition only; needs candidates 1 and 7"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-013.html android",
+    "to": "f 0.90",
+    "why": "Precondition only; needs candidates 1 and 7"
+   }
+  ],
+  "mustWatch": [
+   "css-writing-modes/available-size-001.html android",
+   "css-writing-modes/available-size-002.html android",
+   "css-writing-modes/available-size-003.html android",
+   "css-writing-modes/available-size-004.html android",
+   "css-writing-modes/available-size-005.html android",
+   "css-writing-modes/available-size-012.html android",
+   "css-writing-modes/available-size-013.html android",
+   "css-writing-modes/available-size-014.html android",
+   "css-writing-modes/available-size-017.html android",
+   "css-writing-modes/available-size-018.html android",
+   "css-writing-modes/ch-units-vrl-003.html android",
+   "css-writing-modes/ch-units-vrl-004.html android",
+   "css-writing-modes/baseline-with-orthogonal-flow-001.html android",
+   "css-writing-modes/forms/select-appearance-none-vertical-lr.optional.html android",
+   "css-writing-modes/forms/select-appearance-none-vertical-rl.optional.html android",
+   "css-writing-modes/float-vlr-014.html android",
+   "css-gaps/flex/flex-gap-decorations-031.html android",
+   "css-gaps/flex/flex-gap-decorations-032.html android",
+   "css-multicol/column-fill-balance-orthog-block-001.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-decor#4",
+  "cells": [
+   {
+    "cell": "css-text-decor/text-decoration-skip-spaces-001.html android",
+    "to": "P 0.9613",
+    "why": "Sim with leading-space trim alone"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-propagation-04.html android",
+    "to": "P 0.9849",
+    "why": "Sim with trim plus empty-block margin collapse"
+   }
+  ],
+  "mustWatch": [
+   "css-text-decor/text-decoration-propagation-04.html ios",
+   "css-cascade/revert-val-001.html android",
+   "css-cascade/revert-val-002.html android",
+   "css-cascade/revert-layer-006.html android",
+   "css-overflow/line-clamp/block-ellipsis-002.html android",
+   "css-overflow/line-clamp/block-ellipsis-003.html android",
+   "filter-effects/backdrop-filter-edge-clipping.html android",
+   "filter-effects/backdrop-filter-paint-order.html android",
+   "filter-effects/backdrop-filter-clip-rect.html android",
+   "css-masking/clip-path/clip-path-filter-order.html android",
+   "css-display/display-contents-details-001.html android",
+   "css-ui/appearance-auto-details-list-item.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-decor#5",
+  "cells": [
+   {
+    "cell": "css-text-decor/text-decoration-inset-008.html ios",
+    "to": "P 0.9852",
+    "why": "Sim at 1px drift; .9717 at 2px"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-007.html ios",
+    "to": "P 0.9757",
+    "why": "Sim passes even with underline offset unfixed"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-dotted-001.html ios",
+    "to": "f 0.90",
+    "why": "Also needs Chrome rounded line height; coin flip"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-dotted-002.html ios",
+    "to": "f 0.90",
+    "why": "Also needs Chrome rounded line height; coin flip"
+   }
+  ],
+  "mustWatch": [
+   "css-writing-modes/bidi-plaintext-br-001.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-decor#6",
+  "cells": [
+   {
+    "cell": "css-text-decor/ruby-text-decoration-01.html web",
+    "to": "P 0.95",
+    "why": "Only .0009 short; annotation size is largest difference; not simulated"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-decor#7",
+  "cells": [
+   {
+    "cell": "css-text-decor/text-decoration-inset-012.html android",
+    "to": "P 0.9706",
+    "why": "Sim with anchor plus candidates 1 and 3"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-013.html android",
+    "to": "P 0.9719",
+    "why": "Sim .9719-.9848 with anchor plus candidates 1 and 3"
+   },
+   {
+    "cell": "css-text-decor/line-through-vertical.html ios",
+    "to": "P 0.9571",
+    "why": "Rotation, by analogy with Android sim"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-012.html ios",
+    "to": "f 0.90",
+    "why": "Needs every piece; not counted"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-013.html ios",
+    "to": "f 0.90",
+    "why": "Needs every piece; not counted"
+   }
+  ],
+  "mustWatch": [
+   "css-writing-modes/available-size-001.html ios",
+   "css-writing-modes/available-size-002.html ios",
+   "css-writing-modes/available-size-003.html ios",
+   "css-writing-modes/available-size-004.html ios",
+   "css-writing-modes/available-size-005.html ios",
+   "css-writing-modes/available-size-012.html ios",
+   "css-writing-modes/available-size-013.html ios",
+   "css-writing-modes/available-size-014.html ios",
+   "css-writing-modes/available-size-017.html ios",
+   "css-writing-modes/available-size-018.html ios",
+   "css-writing-modes/ch-units-vrl-003.html ios",
+   "css-writing-modes/ch-units-vrl-004.html ios",
+   "css-gaps/flex/flex-gap-decorations-031.html ios",
+   "css-gaps/flex/flex-gap-decorations-032.html ios",
+   "css-writing-modes/forms/select-appearance-none-vertical-lr.optional.html ios",
+   "css-writing-modes/forms/select-appearance-none-vertical-rl.optional.html ios"
+  ],
+  "dependsOn": [
+   "text-decor#1",
+   "text-decor#3"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "pseudo-lists-counters#1",
+  "cells": [
+   {
+    "cell": "css-counter-styles/cssom/cssom-pad-setter.html android",
+    "to": "P 0.95",
+    "why": "Veto-only failure; -invalid twin draws same markers and passes"
+   },
+   {
+    "cell": "css-counter-styles/cssom/cssom-pad-setter.html ios",
+    "to": "P 0.95",
+    "why": "Veto-only failure; applying parsed setter gives the reference markers"
+   },
+   {
+    "cell": "css-counter-styles/cssom/cssom-pad-setter.html web",
+    "to": "P 0.95",
+    "why": "Veto-only failure; applying parsed setter gives the reference markers"
+   },
+   {
+    "cell": "css-counter-styles/cssom/cssom-prefix-suffix-setter.html android",
+    "to": "P 0.95",
+    "why": "Veto-only failure; twin passes"
+   },
+   {
+    "cell": "css-counter-styles/cssom/cssom-prefix-suffix-setter.html ios",
+    "to": "P 0.95",
+    "why": "Veto-only failure; twin passes"
+   },
+   {
+    "cell": "css-counter-styles/cssom/cssom-prefix-suffix-setter.html web",
+    "to": "P 0.95",
+    "why": "Veto-only failure; twin passes"
+   },
+   {
+    "cell": "css-counter-styles/cssom/cssom-negative-setter.html android",
+    "to": "P 0.95",
+    "why": "Veto-only failure; twin passes"
+   },
+   {
+    "cell": "css-counter-styles/cssom/cssom-negative-setter.html ios",
+    "to": "P 0.95",
+    "why": "Veto-only failure; twin passes"
+   }
+  ],
+  "mustWatch": [
+   "css-counter-styles/cssom/cssom-additive-symbols-setter.html web",
+   "css-counter-styles/cssom/cssom-additive-symbols-setter.html ios",
+   "css-counter-styles/cssom/cssom-additive-symbols-setter.html android",
+   "css-counter-styles/cssom/cssom-fallback-setter.html web",
+   "css-counter-styles/cssom/cssom-fallback-setter.html ios",
+   "css-counter-styles/cssom/cssom-fallback-setter.html android",
+   "css-counter-styles/cssom/cssom-name-setter.html web",
+   "css-counter-styles/cssom/cssom-name-setter.html ios",
+   "css-counter-styles/cssom/cssom-name-setter.html android",
+   "css-counter-styles/cssom/cssom-range-setter.html web",
+   "css-counter-styles/cssom/cssom-range-setter.html ios",
+   "css-counter-styles/cssom/cssom-range-setter.html android",
+   "css-counter-styles/cssom/cssom-negative-setter.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "pseudo-lists-counters#2",
+  "cells": [
+   {
+    "cell": "css-lists/counter-001.html web",
+    "to": "P 0.9999",
+    "why": "Simulated BOM strip"
+   },
+   {
+    "cell": "css-lists/counter-002.html web",
+    "to": "P 0.9999",
+    "why": "Simulated BOM strip"
+   },
+   {
+    "cell": "css-lists/counter-003.html web",
+    "to": "P 0.99",
+    "why": "Simulated 1.0 with BOM strip"
+   },
+   {
+    "cell": "css-lists/counter-004.html web",
+    "to": "P 0.99",
+    "why": "Simulated 1.0 with BOM strip"
+   },
+   {
+    "cell": "css-text/hyphens/hyphens-vertical-001.html web",
+    "to": "f 0.90",
+    "why": "Brief says should pass as +1, outside likely count of 4"
+   }
+  ],
+  "mustWatch": [
+   "css-text/hanging-punctuation/hanging-punctuation-inline-001.html web",
+   "css-text/hanging-punctuation/hanging-punctuation-inline-001.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "pseudo-lists-counters#3",
+  "cells": [
+   {
+    "cell": "css-lists/counter-001.html android",
+    "to": "P 0.995",
+    "why": "Simulated with BOM fix"
+   },
+   {
+    "cell": "css-lists/counter-001.html ios",
+    "to": "P 0.9973",
+    "why": "Simulated with BOM fix"
+   },
+   {
+    "cell": "css-lists/counter-002.html android",
+    "to": "P 0.9934",
+    "why": "Simulated with BOM fix"
+   },
+   {
+    "cell": "css-lists/counter-002.html ios",
+    "to": "P 0.9962",
+    "why": "Simulated with BOM fix"
+   },
+   {
+    "cell": "css-lists/counter-003.html android",
+    "to": "P 0.95",
+    "why": "Brief says same shape as 001/002"
+   },
+   {
+    "cell": "css-lists/counter-003.html ios",
+    "to": "P 0.95",
+    "why": "Brief says same shape as 001/002"
+   },
+   {
+    "cell": "css-lists/counter-004.html android",
+    "to": "f 0.90",
+    "why": "Georgian; native glyph fallback may differ, not counted"
+   },
+   {
+    "cell": "css-lists/counter-004.html ios",
+    "to": "f 0.90",
+    "why": "Georgian; native glyph fallback may differ, not counted"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [
+   "pseudo-lists-counters#2"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "pseudo-lists-counters#4",
+  "cells": [
+   {
+    "cell": "css-pseudo/first-letter-insert-text-node-dynamic.html android",
+    "to": "P 0.9999",
+    "why": "Reference without red scores 0.9999; colour veto not computed"
+   },
+   {
+    "cell": "css-pseudo/first-letter-insert-text-node-dynamic.html ios",
+    "to": "P 0.9999",
+    "why": "Same simulation"
+   },
+   {
+    "cell": "css-pseudo/first-letter-insert-text-node-dynamic.html web",
+    "to": "P 0.9999",
+    "why": "Same simulation"
+   },
+   {
+    "cell": "css-pseudo/first-line-insert-text-node-dynamic.html android",
+    "to": "P 0.9995",
+    "why": "Reference without red scores 0.9995; colour veto not computed"
+   },
+   {
+    "cell": "css-pseudo/first-line-insert-text-node-dynamic.html ios",
+    "to": "P 0.9995",
+    "why": "Same simulation"
+   },
+   {
+    "cell": "css-pseudo/first-line-insert-text-node-dynamic.html web",
+    "to": "P 0.9995",
+    "why": "Same simulation"
+   }
+  ],
+  "mustWatch": [
+   "css-pseudo/first-letter-punctuation-dynamic.html web",
+   "css-pseudo/first-letter-punctuation-dynamic.html ios",
+   "css-pseudo/first-letter-punctuation-dynamic.html android",
+   "css-pseudo/first-letter-text-and-display-change.html web",
+   "css-pseudo/first-letter-text-and-display-change.html ios",
+   "css-pseudo/first-letter-text-and-display-change.html android",
+   "css-lists/add-inline-child-after-marker-001.html web",
+   "css-lists/add-inline-child-after-marker-001.html ios",
+   "css-lists/add-inline-child-after-marker-001.html android",
+   "css-lists/add-inline-child-after-marker-002.html web",
+   "css-lists/add-inline-child-after-marker-002.html ios",
+   "css-lists/add-inline-child-after-marker-002.html android",
+   "css-display/display-contents-suppression-dynamic-001.html web",
+   "css-display/display-contents-suppression-dynamic-001.html ios",
+   "css-display/display-contents-suppression-dynamic-001.html android",
+   "selectors/dir-selector-auto-direction-change-001.html web",
+   "selectors/dir-selector-auto-direction-change-001.html ios",
+   "selectors/dir-selector-auto-direction-change-001.html android",
+   "selectors/dir-selector-change-004.html web",
+   "selectors/dir-selector-change-004.html ios",
+   "selectors/dir-selector-change-004.html android",
+   "css-cascade/revert-layer-004.html web",
+   "css-cascade/revert-layer-004.html ios",
+   "css-cascade/revert-layer-004.html android",
+   "css-cascade/revert-layer-013.html web",
+   "css-cascade/revert-layer-013.html ios",
+   "css-cascade/revert-layer-013.html android",
+   "css-cascade/revert-layer-014.html web",
+   "css-cascade/revert-layer-014.html ios",
+   "css-cascade/revert-layer-014.html android",
+   "css-cascade/layer-slotted-rule.html web",
+   "css-cascade/layer-slotted-rule.html ios",
+   "css-cascade/layer-slotted-rule.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "pseudo-lists-counters#5",
+  "cells": [
+   {
+    "cell": "css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html android",
+    "to": "P 0.95",
+    "why": "Flatten shadow roots; counted in 9"
+   },
+   {
+    "cell": "css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html ios",
+    "to": "P 0.95",
+    "why": "Flatten shadow roots; counted in 9"
+   },
+   {
+    "cell": "css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html web",
+    "to": "P 0.95",
+    "why": "Flatten shadow roots; counted in 9"
+   },
+   {
+    "cell": "css-counter-styles/counter-style-at-rule/shadow-dom-part.html android",
+    "to": "P 0.95",
+    "why": "Flatten shadow roots; counted in 9"
+   },
+   {
+    "cell": "css-counter-styles/counter-style-at-rule/shadow-dom-part.html ios",
+    "to": "P 0.95",
+    "why": "Flatten shadow roots; counted in 9"
+   },
+   {
+    "cell": "css-counter-styles/counter-style-at-rule/shadow-dom-part.html web",
+    "to": "P 0.95",
+    "why": "Flatten shadow roots; counted in 9"
+   },
+   {
+    "cell": "css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html android",
+    "to": "P 0.95",
+    "why": "Scoped counter-style hoisting; counted in 9"
+   },
+   {
+    "cell": "css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html ios",
+    "to": "P 0.95",
+    "why": "Scoped counter-style hoisting; counted in 9"
+   },
+   {
+    "cell": "css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html web",
+    "to": "P 0.95",
+    "why": "Scoped counter-style hoisting; counted in 9"
+   },
+   {
+    "cell": "css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html android",
+    "to": "f 0.90",
+    "why": "Not counted; wrapping text, div inside ol"
+   },
+   {
+    "cell": "css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html ios",
+    "to": "f 0.90",
+    "why": "Not counted; wrapping text, div inside ol"
+   },
+   {
+    "cell": "css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html web",
+    "to": "f 0.90",
+    "why": "Not counted; wrapping text, div inside ol"
+   },
+   {
+    "cell": "selectors/invalidation/nth-child-in-shadow-root.html android",
+    "to": "f 0.90",
+    "why": "Good bet but in the +6 outside likely 9"
+   },
+   {
+    "cell": "selectors/invalidation/nth-child-in-shadow-root.html ios",
+    "to": "f 0.90",
+    "why": "Good bet but in the +6 outside likely 9"
+   },
+   {
+    "cell": "selectors/invalidation/nth-child-in-shadow-root.html web",
+    "to": "f 0.90",
+    "why": "Good bet but in the +6 outside likely 9"
+   },
+   {
+    "cell": "selectors/invalidation/nth-child-of-in-shadow-root.html android",
+    "to": "f 0.90",
+    "why": "Good bet but in the +6 outside likely 9"
+   },
+   {
+    "cell": "selectors/invalidation/nth-child-of-in-shadow-root.html ios",
+    "to": "f 0.90",
+    "why": "Good bet but in the +6 outside likely 9"
+   },
+   {
+    "cell": "selectors/invalidation/nth-child-of-in-shadow-root.html web",
+    "to": "f 0.90",
+    "why": "Good bet but in the +6 outside likely 9"
+   },
+   {
+    "cell": "css-cascade/scope-part.html android",
+    "to": "f 0.90",
+    "why": "Only possible: ::part plus nested hosts"
+   },
+   {
+    "cell": "css-cascade/scope-part.html ios",
+    "to": "f 0.90",
+    "why": "Only possible: ::part plus nested hosts"
+   },
+   {
+    "cell": "css-cascade/scope-part.html web",
+    "to": "f 0.90",
+    "why": "Only possible: ::part plus nested hosts"
+   },
+   {
+    "cell": "css-cascade/scope-visited.html android",
+    "to": "f 0.90",
+    "why": "Expect 0; :visited colours hidden"
+   },
+   {
+    "cell": "css-cascade/scope-visited.html ios",
+    "to": "f 0.90",
+    "why": "Expect 0; :visited colours hidden"
+   },
+   {
+    "cell": "css-cascade/scope-visited.html web",
+    "to": "f 0.90",
+    "why": "Expect 0; :visited colours hidden"
+   }
+  ],
+  "mustWatch": [
+   "css-lists/counter-list-item-slot-order.html web",
+   "css-lists/counter-list-item-slot-order.html ios",
+   "css-lists/counter-list-item-slot-order.html android",
+   "css-display/display-contents-shadow-host-whitespace.html web",
+   "css-display/display-contents-shadow-host-whitespace.html ios",
+   "css-display/display-contents-shadow-host-whitespace.html android",
+   "css-display/display-contents-slot-attach-whitespace.html web",
+   "css-display/display-contents-slot-attach-whitespace.html ios",
+   "css-display/display-contents-slot-attach-whitespace.html android",
+   "css-cascade/revert-layer-001.html web",
+   "css-cascade/revert-layer-001.html ios",
+   "css-cascade/revert-layer-001.html android",
+   "css-cascade/revert-layer-002.html web",
+   "css-cascade/revert-layer-002.html ios",
+   "css-cascade/revert-layer-002.html android",
+   "css-cascade/revert-layer-003.html web",
+   "css-cascade/revert-layer-003.html ios",
+   "css-cascade/revert-layer-003.html android",
+   "css-cascade/revert-layer-004.html web",
+   "css-cascade/revert-layer-004.html ios",
+   "css-cascade/revert-layer-004.html android",
+   "css-cascade/revert-layer-005.html web",
+   "css-cascade/revert-layer-005.html ios",
+   "css-cascade/revert-layer-005.html android",
+   "css-cascade/revert-layer-006.html web",
+   "css-cascade/revert-layer-006.html ios",
+   "css-cascade/revert-layer-006.html android",
+   "css-cascade/revert-layer-007.html web",
+   "css-cascade/revert-layer-007.html ios",
+   "css-cascade/revert-layer-007.html android",
+   "css-cascade/revert-layer-009.html web",
+   "css-cascade/revert-layer-009.html ios",
+   "css-cascade/revert-layer-009.html android",
+   "css-cascade/revert-layer-010.html web",
+   "css-cascade/revert-layer-010.html ios",
+   "css-cascade/revert-layer-010.html android",
+   "css-cascade/revert-layer-012.html web",
+   "css-cascade/revert-layer-012.html ios",
+   "css-cascade/revert-layer-012.html android",
+   "css-cascade/revert-layer-013.html web",
+   "css-cascade/revert-layer-013.html ios",
+   "css-cascade/revert-layer-013.html android",
+   "css-cascade/revert-layer-014.html web",
+   "css-cascade/revert-layer-014.html ios",
+   "css-cascade/revert-layer-014.html android",
+   "css-cascade/layer-slotted-rule.html web",
+   "css-cascade/layer-slotted-rule.html ios",
+   "css-cascade/layer-slotted-rule.html android",
+   "css-text-decor/text-decoration-propagation-shadow.html web",
+   "css-text-decor/text-decoration-propagation-shadow.html ios",
+   "css-text-decor/text-decoration-propagation-shadow.html android",
+   "selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html web",
+   "selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html ios",
+   "selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html android",
+   "selectors/featureless-001.html web",
+   "selectors/featureless-001.html ios",
+   "selectors/featureless-001.html android",
+   "selectors/featureless-002.html web",
+   "selectors/featureless-002.html ios",
+   "selectors/featureless-003.html web",
+   "selectors/featureless-003.html ios",
+   "selectors/featureless-004.html web",
+   "selectors/featureless-004.html ios",
+   "selectors/featureless-005.html web",
+   "selectors/featureless-005.html ios",
+   "selectors/featureless-005.html android",
+   "css-values/attr-in-slotted.html web",
+   "css-values/attr-in-slotted.html ios",
+   "css-values/attr-in-slotted.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "pseudo-lists-counters#6",
+  "cells": [
+   {
+    "cell": "css-pseudo/first-letter-005.html android",
+    "to": "P 0.996",
+    "why": "Simulated without green letters; colour veto not computed"
+   },
+   {
+    "cell": "css-pseudo/first-letter-005.html ios",
+    "to": "P 0.9771",
+    "why": "Simulated without green letters; colour veto not computed"
+   },
+   {
+    "cell": "css-pseudo/first-letter-005.html web",
+    "to": "P 0.998",
+    "why": "Simulated without green letters; colour veto not computed"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "pseudo-lists-counters#7",
+  "cells": [
+   {
+    "cell": "css-lists/counter-reset-reversed-list-item.html web",
+    "to": "P 0.95",
+    "why": "Explains extra lines; natives pass at 0.998+"
+   },
+   {
+    "cell": "css-lists/counter-reset-reversed-list-item-start.html web",
+    "to": "P 0.95",
+    "why": "Explains extra lines; natives pass at 0.998+"
+   }
+  ],
+  "mustWatch": [
+   "css-anchor-position/anchor-position-multicol-011.html web",
+   "css-cascade/scope-pseudo-element.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "pseudo-lists-counters#8",
+  "cells": [
+   {
+    "cell": "css-pseudo/first-letter-skip-marker.html android",
+    "to": "P 0.9998",
+    "why": "Coverage veto; simulated reference without green 0.9998"
+   },
+   {
+    "cell": "css-pseudo/first-letter-skip-marker.html ios",
+    "to": "P 0.9998",
+    "why": "Coverage veto; simulated reference without green 0.9998"
+   },
+   {
+    "cell": "css-pseudo/first-letter-skip-marker.html web",
+    "to": "P 0.9998",
+    "why": "Coverage veto; simulated reference without green 0.9998"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [
+   "pseudo-lists-counters#7"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "pseudo-lists-counters#9",
+  "cells": [
+   {
+    "cell": "css-lists/change-list-style-type-001.html android",
+    "to": "P 0.985",
+    "why": "Simulated marker geometry fix"
+   },
+   {
+    "cell": "css-lists/change-list-style-type-001.html ios",
+    "to": "P 0.9909",
+    "why": "Simulated; needs both x and y halves"
+   }
+  ],
+  "mustWatch": [
+   "css-counter-styles/counter-style-at-rule/descriptor-suffix.html android",
+   "css-counter-styles/counter-style-at-rule/descriptor-suffix.html ios",
+   "css-counter-styles/cambodian/css3-counter-styles-158.html android",
+   "css-counter-styles/bengali/css3-counter-styles-116.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "pseudo-lists-counters#10",
+  "cells": [
+   {
+    "cell": "css-pseudo/first-line-inherited-no-transition.html android",
+    "to": "P 0.95",
+    "why": "Text after br restored; web passes without bold at 0.9927"
+   },
+   {
+    "cell": "css-pseudo/first-line-inherited-with-transition.html android",
+    "to": "P 0.95",
+    "why": "Text after br restored; web passes without bold at 0.9853"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "pseudo-lists-counters#11",
+  "cells": [
+   {
+    "cell": "css-lists/counter-reset-increment-overflow-underflow.html android",
+    "to": "P 0.95",
+    "why": "Android cause traced; wrong clamped number still passes on web"
+   },
+   {
+    "cell": "css-lists/counter-reset-increment-overflow-underflow.html ios",
+    "to": "f 0.90",
+    "why": "iOS row pitch cause not traced"
+   }
+  ],
+  "mustWatch": [
+   "css-lists/counter-reset-increment-overflow-underflow.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "images-backgrounds#1",
+  "cells": [
+   {
+    "cell": "css-images/gradient/gradient-decreasing-hue-lch.html android",
+    "to": "P 0.95",
+    "why": "Unclipped-ramp simulation matched reference; colour veto clears"
+   },
+   {
+    "cell": "css-images/gradient/gradient-decreasing-hue-lch.html ios",
+    "to": "P 0.95",
+    "why": "Unclipped-ramp simulation matched reference; colour veto clears"
+   },
+   {
+    "cell": "css-images/gradient/gradient-increasing-hue-lch.html android",
+    "to": "P 0.95",
+    "why": "Unclipped-ramp simulation matched reference; colour veto clears"
+   },
+   {
+    "cell": "css-images/gradient/gradient-increasing-hue-lch.html ios",
+    "to": "P 0.95",
+    "why": "Unclipped-ramp simulation matched reference; colour veto clears"
+   }
+  ],
+  "mustWatch": [
+   "css-images/cross-fade-premultiplied-alpha.html ios",
+   "css-images/cross-fade-premultiplied-alpha.html android",
+   "css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html ios",
+   "css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "images-backgrounds#2",
+  "cells": [
+   {
+    "cell": "css-backgrounds/background-clip-006.html web",
+    "to": "P 0.999",
+    "why": "Replay without red ring"
+   },
+   {
+    "cell": "css-backgrounds/background-clip-006.html ios",
+    "to": "P 0.9974",
+    "why": "Replay without red ring"
+   },
+   {
+    "cell": "css-backgrounds/background-clip-006.html android",
+    "to": "P 0.9967",
+    "why": "Replay without red ring"
+   }
+  ],
+  "mustWatch": [
+   "CSS2/cascade/inherit-computed-001.html web",
+   "CSS2/cascade/inherit-computed-001.html ios",
+   "CSS2/cascade/inherit-computed-001.html android",
+   "css-color/color-mix-currentcolor-001.html web",
+   "css-color/color-mix-currentcolor-001.html ios",
+   "css-color/color-mix-currentcolor-001.html android",
+   "css-color/color-mix-currentcolor-002.html web",
+   "css-color/color-mix-currentcolor-002.html ios",
+   "css-color/color-mix-currentcolor-002.html android",
+   "css-color/currentcolor-002.html web",
+   "css-color/currentcolor-002.html ios",
+   "css-color/currentcolor-002.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "images-backgrounds#3",
+  "cells": [
+   {
+    "cell": "css-backgrounds/background-334.html web",
+    "to": "P 0.9986",
+    "why": "Replay with green square and grey ring"
+   },
+   {
+    "cell": "css-backgrounds/background-334.html ios",
+    "to": "P 0.9777",
+    "why": "Replay green, ring missing until background-origin; veto clears"
+   },
+   {
+    "cell": "css-backgrounds/background-334.html android",
+    "to": "P 0.9759",
+    "why": "Replay green, ring missing until background-origin; veto clears"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [
+   "images-backgrounds#8"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "images-backgrounds#4",
+  "cells": [
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-hsl.html ios",
+    "to": "P 0.999",
+    "why": "Replay with translate and centring fixes together"
+   },
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-hwb.html ios",
+    "to": "P 0.999",
+    "why": "Replay with translate and centring fixes together"
+   },
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-lch.html ios",
+    "to": "P 0.999",
+    "why": "Replay with translate and centring fixes together"
+   },
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-oklch.html ios",
+    "to": "P 0.999",
+    "why": "Replay with translate and centring fixes together"
+   }
+  ],
+  "mustWatch": [
+   "filter-effects/backdrop-filter-image-size-filter-size-mismatch.html ios",
+   "css-flexbox/abspos/abspos-autopos-htb-ltr.html ios",
+   "css-flexbox/abspos/abspos-autopos-htb-rtl.html ios",
+   "css-flexbox/abspos/abspos-autopos-vlr-ltr.html ios",
+   "css-flexbox/abspos/abspos-autopos-vlr-rtl.html ios",
+   "css-flexbox/abspos/abspos-autopos-vrl-ltr.html ios",
+   "css-flexbox/abspos/abspos-autopos-vrl-rtl.html ios",
+   "css-flexbox/abspos/dynamic-align-self-001.html ios",
+   "css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-001.html ios",
+   "css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-002.html ios",
+   "css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-003.html ios",
+   "css-flexbox/abspos/flex-abspos-staticpos-fallback-justify-content-001.html ios",
+   "css-flexbox/abspos/flex-abspos-staticpos-justify-self-001.html ios",
+   "css-flexbox/abspos/flex-abspos-staticpos-margin-001.html ios",
+   "css-flexbox/abspos/flex-abspos-staticpos-margin-002.html ios",
+   "css-flexbox/abspos/flex-abspos-staticpos-margin-003.html ios",
+   "css-flexbox/abspos/flexbox-abspos-child-001a.html ios",
+   "css-flexbox/abspos/flexbox-abspos-child-001b.html ios",
+   "css-flexbox/abspos/flexbox-abspos-child-002.html ios",
+   "css-flexbox/abspos/flexbox_absolute-atomic.html ios",
+   "css-flexbox/abspos/position-absolute-005.html ios",
+   "css-flexbox/abspos/position-absolute-006.html ios",
+   "css-flexbox/abspos/position-absolute-007.html ios",
+   "css-flexbox/abspos/position-absolute-008.html ios",
+   "css-flexbox/abspos/position-absolute-009.html ios",
+   "css-flexbox/abspos/position-absolute-010.html ios",
+   "css-flexbox/abspos/position-absolute-011.html ios",
+   "css-flexbox/abspos/position-absolute-containing-block-001.html ios",
+   "css-flexbox/abspos/position-absolute-containing-block-002.html ios",
+   "css-position/position-absolute-center-001.html ios",
+   "css-position/position-absolute-center-002.html ios",
+   "css-position/position-absolute-center-003.html ios",
+   "css-position/position-absolute-center-004.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "images-backgrounds#5",
+  "cells": [
+   {
+    "cell": "css-images/gradient/gradient-analogous-missing-components-004.html android",
+    "to": "P 0.9753",
+    "why": "Replay with text centred, wrong ramps left in"
+   },
+   {
+    "cell": "css-images/gradient/gradient-analogous-missing-components-004.html ios",
+    "to": "P 0.9766",
+    "why": "Replay with text centred, wrong ramps left in"
+   }
+  ],
+  "mustWatch": [
+   "css-display/display-contents-dynamic-flex-001-inline.html ios",
+   "css-display/display-contents-dynamic-flex-001-inline.html android",
+   "css-display/display-contents-dynamic-flex-001-none.html ios",
+   "css-display/display-contents-dynamic-flex-001-none.html android",
+   "css-display/display-contents-flex-001.html ios",
+   "css-display/display-contents-flex-001.html android",
+   "css-flexbox/anonymous-flex-item-001.html ios",
+   "css-flexbox/anonymous-flex-item-001.html android",
+   "css-multicol/baseline-000.html ios",
+   "css-multicol/baseline-000.html android",
+   "css-multicol/baseline-003.html ios",
+   "css-multicol/baseline-003.html android",
+   "css-multicol/baseline-004.html ios",
+   "css-multicol/baseline-004.html android",
+   "css-multicol/baseline-005.html ios",
+   "css-multicol/baseline-005.html android",
+   "css-multicol/baseline-006.html ios",
+   "css-multicol/baseline-006.html android",
+   "css-text-decor/text-decoration-propagation-02.html ios",
+   "css-text-decor/text-decoration-propagation-02.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "images-backgrounds#6",
+  "cells": [
+   {
+    "cell": "css-images/gradient-content-box.html android",
+    "to": "P 0.95",
+    "why": "Only origin differs and web is 1.0; not replayed"
+   },
+   {
+    "cell": "css-images/gradient-content-box.html ios",
+    "to": "P 0.95",
+    "why": "Only origin differs and web is 1.0; not replayed"
+   }
+  ],
+  "mustWatch": [
+   "css-break/background-image-004.html ios",
+   "css-break/background-image-004.html android",
+   "css-break/background-image-005.html ios",
+   "css-break/background-image-005.html android",
+   "css-break/background-image-006.html ios",
+   "css-break/background-image-006.html android",
+   "css-images/gradient-border-box.html ios",
+   "css-images/gradient-border-box.html android",
+   "css-images/gradient-button.html ios",
+   "css-images/gradient-button.html android",
+   "css-images/gradient/gradient-analogous-missing-components-001.html ios",
+   "css-images/gradient/gradient-analogous-missing-components-001.html android",
+   "css-images/gradient/gradient-infinity-001.html ios",
+   "css-images/gradient/gradient-infinity-001.html android",
+   "css-images/gradient/gradient-infinity-002.html ios",
+   "css-images/gradient/gradient-infinity-002.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "images-backgrounds#7",
+  "cells": [
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-lch.html android",
+    "to": "P 0.9849",
+    "why": "Replay with all three faults fixed"
+   },
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-hwb.html android",
+    "to": "P 0.9817",
+    "why": "Replay with all three faults fixed"
+   },
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-hsl.html android",
+    "to": "P 0.9814",
+    "why": "Replay with all three faults fixed"
+   },
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-oklch.html android",
+    "to": "f 0.6991",
+    "why": "Replay 0.9809, discounted: brief counts 3; fault 2 unconfirmed"
+   }
+  ],
+  "mustWatch": [
+   "filter-effects/backdrop-filter-image-size-filter-size-mismatch.html android",
+   "css-flexbox/alignment/flex-align-baseline-column-rtl-direction.html android",
+   "css-flexbox/alignment/flex-align-baseline-column-vert-lr-rtl-wrap-reverse.html android",
+   "css-flexbox/alignment/flex-align-baseline-column-vert-rl-rtl-wrap-reverse.html android",
+   "css-flexbox/abspos/abspos-autopos-htb-ltr.html android",
+   "css-flexbox/abspos/abspos-autopos-htb-rtl.html android",
+   "css-flexbox/abspos/abspos-autopos-vlr-ltr.html android",
+   "css-flexbox/abspos/abspos-autopos-vlr-rtl.html android",
+   "css-flexbox/abspos/abspos-autopos-vrl-ltr.html android",
+   "css-flexbox/abspos/abspos-autopos-vrl-rtl.html android",
+   "css-flexbox/abspos/dynamic-align-self-001.html android",
+   "css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-001.html android",
+   "css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-002.html android",
+   "css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-003.html android",
+   "css-flexbox/abspos/flex-abspos-staticpos-fallback-justify-content-001.html android",
+   "css-flexbox/abspos/flex-abspos-staticpos-justify-self-001.html android",
+   "css-flexbox/abspos/flex-abspos-staticpos-margin-001.html android",
+   "css-flexbox/abspos/flex-abspos-staticpos-margin-002.html android",
+   "css-flexbox/abspos/flex-abspos-staticpos-margin-003.html android",
+   "css-flexbox/abspos/flexbox-abspos-child-001a.html android",
+   "css-flexbox/abspos/flexbox-abspos-child-001b.html android",
+   "css-flexbox/abspos/flexbox_absolute-atomic.html android",
+   "css-flexbox/abspos/position-absolute-005.html android",
+   "css-flexbox/abspos/position-absolute-006.html android",
+   "css-flexbox/abspos/position-absolute-007.html android",
+   "css-flexbox/abspos/position-absolute-008.html android",
+   "css-flexbox/abspos/position-absolute-009.html android",
+   "css-flexbox/abspos/position-absolute-010.html android",
+   "css-flexbox/abspos/position-absolute-011.html android",
+   "css-flexbox/abspos/position-absolute-containing-block-001.html android",
+   "css-flexbox/abspos/position-absolute-containing-block-002.html android",
+   "css-lists/add-inline-child-after-marker-001.html android",
+   "css-lists/add-inline-child-after-marker-002.html android",
+   "css-lists/change-list-style-position-001.html android",
+   "css-lists/change-list-style-position-002.html android",
+   "css-lists/change-list-style-position-003.html android",
+   "css-lists/change-list-style-type-002.html android",
+   "css-lists/content-property/marker-text-matches-armenian.html android",
+   "css-lists/content-property/marker-text-matches-circle.html android",
+   "css-lists/content-property/marker-text-matches-decimal-leading-zero.html android",
+   "css-lists/content-property/marker-text-matches-decimal.html android",
+   "css-lists/content-property/marker-text-matches-disc.html android",
+   "css-lists/content-property/marker-text-matches-georgian.html android",
+   "css-lists/content-property/marker-text-matches-lower-greek.html android",
+   "css-lists/content-property/marker-text-matches-lower-latin.html android",
+   "css-lists/content-property/marker-text-matches-lower-roman.html android",
+   "css-lists/content-property/marker-text-matches-square.html android",
+   "css-lists/content-property/marker-text-matches-upper-latin.html android",
+   "css-lists/content-property/marker-text-matches-upper-roman.html android",
+   "css-lists/counter-increment-inside-display-contents.html android",
+   "css-lists/counter-list-item-2.html android",
+   "css-lists/counter-list-item-3.html android",
+   "css-lists/counter-list-item-slot-order.html android",
+   "css-lists/counter-order-display-contents.html android",
+   "css-lists/counter-reset-increment-set-display-contents.html android",
+   "css-lists/counter-reset-increment-set-display-none.html android",
+   "css-lists/counter-reset-inside-display-contents.html android",
+   "css-lists/counter-reset-reversed-display-none.html android",
+   "css-lists/counter-reset-reversed-list-item-start.html android",
+   "css-lists/counter-reset-reversed-list-item.html android",
+   "css-lists/counter-reset-reversed-multiple.html android",
+   "css-lists/counter-reset-reversed-nested.html android",
+   "css-lists/counter-reset-reversed-not-list-item-start.html android",
+   "css-lists/counter-reset-reversed-not-list-item.html android",
+   "css-lists/counter-reset-reversed-pseudo-001.html android",
+   "css-lists/counter-reset-reversed-pseudo-002.html android",
+   "css-lists/counter-reset-reversed-pseudo-003.html android",
+   "css-lists/counter-reset-reversed-siblings-001a.html android",
+   "css-lists/counter-reset-reversed-siblings-001b.html android",
+   "css-lists/counter-reset-reversed-siblings-002.html android",
+   "css-lists/counter-reset-reversed-siblings-003.html android",
+   "css-lists/counter-reset-reversed-with-regular.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "images-backgrounds#8",
+  "cells": [
+   {
+    "cell": "css-backgrounds/background-attachment-350.html web",
+    "to": "P 0.9987",
+    "why": "Position swap; replay with red gone"
+   },
+   {
+    "cell": "css-backgrounds/background-attachment-350.html ios",
+    "to": "f 0.9543",
+    "why": "Natives ignore background-attachment local; not counted"
+   },
+   {
+    "cell": "css-backgrounds/background-attachment-350.html android",
+    "to": "f 0.9535",
+    "why": "Natives ignore background-attachment local; not counted"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "images-backgrounds#9",
+  "cells": [
+   {
+    "cell": "css-images/gradient/gradient-eval-predefined-color-spaces.html web",
+    "to": "P 0.95",
+    "why": "Baked gradient re-emitted natively; medium confidence, not replayed"
+   },
+   {
+    "cell": "css-images/gradient/gradient-eval-predefined-color-spaces.html ios",
+    "to": "f 0.9247",
+    "why": "Natives lack the predefined colour-space matrices"
+   },
+   {
+    "cell": "css-images/gradient/gradient-eval-predefined-color-spaces.html android",
+    "to": "f 0.9247",
+    "why": "Natives lack the predefined colour-space matrices"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "queue-a#1",
+  "cells": [
+   {
+    "cell": "css-lists/counter-reset-reversed-list-item.html web",
+    "to": "P 0.95",
+    "why": "No marker node for content:none removes two extra lines and indent"
+   },
+   {
+    "cell": "css-lists/counter-reset-reversed-list-item-start.html web",
+    "to": "P 0.95",
+    "why": "Same content:none marker fix"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "queue-a#2",
+  "cells": [
+   {
+    "cell": "css-pseudo/first-letter-skip-marker.html web",
+    "to": "P 0.95",
+    "why": "Quote list-style-type string and stamp marker text; coverage veto clears"
+   },
+   {
+    "cell": "css-pseudo/first-letter-skip-marker.html ios",
+    "to": "P 0.95",
+    "why": "Bake stamps string markers, restoring missing ink"
+   },
+   {
+    "cell": "css-pseudo/first-letter-skip-marker.html android",
+    "to": "P 0.95",
+    "why": "Bake stamps string markers, restoring missing ink"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "queue-a#3",
+  "cells": [
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-007.html ios",
+    "to": "P 0.95",
+    "why": "Content-width fallback for abspos ratio box fixes blank render"
+   },
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-007.html android",
+    "to": "P 0.95",
+    "why": "Content-width fallback for abspos ratio box fixes blank render"
+   },
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-009.html ios",
+    "to": "P 0.95",
+    "why": "Identified cause: RatioInlineSize excludes percent heights"
+   },
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-014.html ios",
+    "to": "P 0.95",
+    "why": "Height-times-ratio rule replaces blank render"
+   },
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-008.html android",
+    "to": "f 0.90",
+    "why": "max-height:100% resolution not traced"
+   },
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-014.html android",
+    "to": "f 0.90",
+    "why": "max-height:100% resolution not traced"
+   }
+  ],
+  "mustWatch": [
+   "css-sizing/aspect-ratio/abspos-001.html ios",
+   "css-sizing/aspect-ratio/abspos-001.html android",
+   "css-sizing/aspect-ratio/abspos-002.html ios",
+   "css-sizing/aspect-ratio/abspos-002.html android",
+   "css-sizing/aspect-ratio/abspos-003.html ios",
+   "css-sizing/aspect-ratio/abspos-003.html android",
+   "css-sizing/aspect-ratio/abspos-004.html ios",
+   "css-sizing/aspect-ratio/abspos-004.html android",
+   "css-sizing/aspect-ratio/abspos-005.html ios",
+   "css-sizing/aspect-ratio/abspos-005.html android",
+   "css-sizing/aspect-ratio/abspos-006.html ios",
+   "css-sizing/aspect-ratio/abspos-006.html android",
+   "css-sizing/aspect-ratio/abspos-008.html ios",
+   "css-sizing/aspect-ratio/abspos-009.html android",
+   "css-sizing/aspect-ratio/abspos-010.html ios",
+   "css-sizing/aspect-ratio/abspos-010.html android",
+   "css-sizing/aspect-ratio/abspos-011.html ios",
+   "css-sizing/aspect-ratio/abspos-011.html android",
+   "css-sizing/aspect-ratio/abspos-012.html ios",
+   "css-sizing/aspect-ratio/abspos-012.html android",
+   "css-sizing/aspect-ratio/abspos-013.html ios",
+   "css-sizing/aspect-ratio/abspos-013.html android",
+   "css-sizing/aspect-ratio/abspos-015.html ios",
+   "css-sizing/aspect-ratio/abspos-015.html android",
+   "css-sizing/aspect-ratio/abspos-016.html ios",
+   "css-sizing/aspect-ratio/abspos-016.html android",
+   "css-sizing/aspect-ratio/abspos-017.html ios",
+   "css-sizing/aspect-ratio/abspos-017.html android",
+   "css-sizing/aspect-ratio/abspos-018.html ios",
+   "css-sizing/aspect-ratio/abspos-018.html android",
+   "css-sizing/aspect-ratio/abspos-019.html ios",
+   "css-sizing/aspect-ratio/abspos-019.html android",
+   "css-sizing/aspect-ratio/abspos-020.html ios",
+   "css-sizing/aspect-ratio/abspos-020.html android",
+   "css-sizing/aspect-ratio/abspos-021.html ios",
+   "css-sizing/aspect-ratio/abspos-021.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "queue-a#4",
+  "cells": [
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-016.html web",
+    "to": "P 0.95",
+    "why": "Emitting auto 10 / 1 keeps image natural 1:1 ratio"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "queue-a#5",
+  "cells": [
+   {
+    "cell": "css-lists/change-list-style-type-001.html android",
+    "to": "P 0.95",
+    "why": "Closer to threshold; symbol-box geometry fixes marker offset"
+   },
+   {
+    "cell": "css-lists/change-list-style-type-001.html ios",
+    "to": "f 0.90",
+    "why": "Far below; extra 1px drift per outside bulleted row"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#1",
+  "cells": [
+   {
+    "cell": "CSS2/css-e-notation-test-2.html web",
+    "to": "P 1.00",
+    "why": "Sim 1.0000 with exponent parsed."
+   },
+   {
+    "cell": "CSS2/css-e-notation-test-2.html ios",
+    "to": "P 0.9961",
+    "why": "Sim .9961."
+   },
+   {
+    "cell": "CSS2/css-e-notation-test-2.html android",
+    "to": "P 0.9967",
+    "why": "Sim .9967."
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#2",
+  "cells": [
+   {
+    "cell": "css-text/hyphens/hyphenate-character-005.html ios",
+    "to": "P 0.9672",
+    "why": "Sim with only the introduction corrected."
+   },
+   {
+    "cell": "css-text/hyphens/hyphenate-character-005.html android",
+    "to": "P 0.9682",
+    "why": "Sim with only the introduction corrected."
+   }
+  ],
+  "mustWatch": [
+   "css-text/hyphens/hyphenate-character-005.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#3",
+  "cells": [
+   {
+    "cell": "css-text/bidi/empty-span-001.html web",
+    "to": "P 0.95",
+    "why": "Not simulated; Chromium gets the author's own CSS."
+   },
+   {
+    "cell": "css-text/bidi/empty-span-001.html ios",
+    "to": "P 0.9842",
+    "why": "Sim of the shift."
+   },
+   {
+    "cell": "css-text/bidi/empty-span-001.html android",
+    "to": "P 0.993",
+    "why": "Sim of the shift."
+   }
+  ],
+  "mustWatch": [
+   "css-cascade/all-prop-001.html web",
+   "css-cascade/all-prop-001.html ios",
+   "css-cascade/all-prop-001.html android",
+   "css-text/bidi/bidi-tab-001.html web",
+   "css-text/bidi/bidi-tab-001.html ios",
+   "css-text/bidi/bidi-tab-001.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#4",
+  "cells": [
+   {
+    "cell": "css-text/hyphens/hyphens-vertical-001.html web",
+    "to": "P 1.00",
+    "why": "Sim 1.0000 with BOM stripped."
+   },
+   {
+    "cell": "css-text/hyphens/hyphens-vertical-001.html ios",
+    "to": "P 0.9702",
+    "why": "Sim passes; picture stays wrong (text horizontal)."
+   },
+   {
+    "cell": "css-text/hyphens/hyphens-vertical-001.html android",
+    "to": "P 0.9616",
+    "why": "Sim passes; picture stays wrong (bad break, overflow)."
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#5",
+  "cells": [
+   {
+    "cell": "CSS2/borders/border-conflict-style-107.html web",
+    "to": "P 0.999",
+    "why": "Sim .9990 once dropped cells are restored."
+   },
+   {
+    "cell": "CSS2/borders/border-conflict-style-107.html ios",
+    "to": "f 0.90",
+    "why": "Needs collapsed-border conflict resolution; expect 0."
+   },
+   {
+    "cell": "CSS2/borders/border-conflict-style-107.html android",
+    "to": "f 0.90",
+    "why": "Needs collapsed-border conflict resolution; expect 0."
+   }
+  ],
+  "mustWatch": [
+   "css-overflow/line-clamp/discard/discard-multicol-003.html ios",
+   "css-overflow/line-clamp/discard/discard-multicol-003.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#6",
+  "cells": [
+   {
+    "cell": "css-text/hyphens/hyphens-auto-001.html web",
+    "to": "P 0.95",
+    "why": "Not simulated; unhyphenated natives score .9950/.9910."
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#7",
+  "cells": [
+   {
+    "cell": "css-text/hyphens/hyphenate-limit-chars-001.html web",
+    "to": "P 0.95",
+    "why": "Not simulated; plain-number box shows Chromium does the rest."
+   },
+   {
+    "cell": "css-text/hyphens/hyphenate-limit-chars-001.html ios",
+    "to": "f 0.90",
+    "why": "Needs a separate native unit; not counted."
+   },
+   {
+    "cell": "css-text/hyphens/hyphenate-limit-chars-001.html android",
+    "to": "f 0.90",
+    "why": "Needs a separate native unit; not counted."
+   }
+  ],
+  "mustWatch": [
+   "css-text/hyphens/hyphenate-character-002.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#8",
+  "cells": [
+   {
+    "cell": "css-text/boundary-shaping/boundary-shaping-009.html web",
+    "to": "P 0.9726",
+    "why": "Sim passes with zero nested margins."
+   },
+   {
+    "cell": "css-text/boundary-shaping/boundary-shaping-009.html ios",
+    "to": "f 0.90",
+    "why": "Sim .9087; Arabic glyph widths and joins."
+   },
+   {
+    "cell": "css-text/boundary-shaping/boundary-shaping-009.html android",
+    "to": "f 0.90",
+    "why": "Sim .7648; Arabic glyph widths and joins."
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#9",
+  "cells": [
+   {
+    "cell": "CSS2/cascade/inherit-computed-002.html web",
+    "to": "P 0.95",
+    "why": "Not simulated; border half needs no runtime change."
+   },
+   {
+    "cell": "CSS2/cascade/inherit-computed-002.html ios",
+    "to": "f 0.90",
+    "why": "Also needs the separate nested UA-margin unit."
+   },
+   {
+    "cell": "CSS2/cascade/inherit-computed-002.html android",
+    "to": "f 0.90",
+    "why": "Also needs the separate nested UA-margin unit."
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#10",
+  "cells": [
+   {
+    "cell": "CSS2/floats-clear/clear-after-top-margin.html ios",
+    "to": "P 0.9992",
+    "why": "Sim .9992."
+   },
+   {
+    "cell": "CSS2/floats-clear/clear-after-top-margin.html android",
+    "to": "P 0.9984",
+    "why": "Sim .9984."
+   }
+  ],
+  "mustWatch": [
+   "CSS2/floats-clear/clear-on-child-with-margins.html ios",
+   "CSS2/floats-clear/adjoining-float-nested-forced-clearance-003.html ios",
+   "CSS2/floats-clear/adjoining-float-nested-forced-clearance-002.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#11",
+  "cells": [
+   {
+    "cell": "css-text/hyphens/hyphens-auto-last-word-001.html web",
+    "to": "P 0.95",
+    "why": "Paints the second accepted layout exactly; scoring-rule change."
+   },
+   {
+    "cell": "css-text/hyphens/hyphens-auto-last-word-001.html android",
+    "to": "P 0.9979",
+    "why": "Sim against second reference; scoring-rule change."
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#12",
+  "cells": [
+   {
+    "cell": "css-text/hyphens/hyphenate-character-004.html ios",
+    "to": "P 0.975",
+    "why": "Device measured about .975 in wave55-pre."
+   }
+  ],
+  "mustWatch": [
+   "css-text/hyphens/hyphenate-character-002.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#13",
+  "cells": [
+   {
+    "cell": "css-text/hyphens/hyphens-auto-min-content.html ios",
+    "to": "P 0.95",
+    "why": "Not simulated; fix minimum width at break opportunities; low confidence."
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#14",
+  "cells": [
+   {
+    "cell": "css-overflow/line-clamp/discard/discard-multicol-003.html web",
+    "to": "P 0.95",
+    "why": "Not simulated; rest of picture matches."
+   }
+  ],
+  "mustWatch": [
+   "css-overflow/line-clamp/discard/discard-multicol-001.html web",
+   "css-overflow/line-clamp/discard/discard-multicol-002.html web",
+   "css-overflow/line-clamp/discard/discard-multicol-004.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#15",
+  "cells": [
+   {
+    "cell": "CSS2/css21-errata/s-11-1-1b-005.html android",
+    "to": "P 0.9929",
+    "why": "Sim with text moved, no square; wrong picture."
+   },
+   {
+    "cell": "CSS2/css21-errata/s-11-1-1b-005.html ios",
+    "to": "f 0.90",
+    "why": "Also clips from body overflow; brief expects android only."
+   }
+  ],
+  "mustWatch": [
+   "CSS2/css21-errata/s-11-1-1b-005.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "text-css2#17",
+  "cells": [
+   {
+    "cell": "css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html web",
+    "to": "P 0.973",
+    "why": "Sim with right line breaks."
+   },
+   {
+    "cell": "css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html ios",
+    "to": "f 0.90",
+    "why": "Own CJK overflow bug; fix reaches about .84."
+   },
+   {
+    "cell": "css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html android",
+    "to": "f 0.90",
+    "why": "Sim .8394, still fails."
+   },
+   {
+    "cell": "css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html web",
+    "to": "f 0.90",
+    "why": "Also needs background not covering hung glyph; no sim."
+   },
+   {
+    "cell": "css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html ios",
+    "to": "f 0.90",
+    "why": "No sim; hanging not implemented."
+   },
+   {
+    "cell": "css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html android",
+    "to": "f 0.90",
+    "why": "No sim; hanging not implemented."
+   },
+   {
+    "cell": "css-text/hanging-punctuation/hanging-punctuation-inline-001.html android",
+    "to": "f 0.90",
+    "why": "Sim .9532 too thin to count."
+   }
+  ],
+  "mustWatch": [
+   "css-text/hanging-punctuation/hanging-punctuation-inline-001.html ios",
+   "css-text/hanging-punctuation/hanging-punctuation-inline-001.html web",
+   "css-text/hanging-punctuation/hanging-punctuation-first-002.html web",
+   "css-text/hanging-punctuation/hanging-punctuation-first-002.html ios",
+   "css-text/hanging-punctuation/hanging-punctuation-first-002.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "tables-display-flex-grid#1",
+  "cells": [
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-007.html android",
+    "to": "P 0.996",
+    "why": "New shrink-to-fit rule; square should match passing siblings"
+   },
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-007.html ios",
+    "to": "P 0.996",
+    "why": "New shrink-to-fit rule; square should match passing siblings"
+   },
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-008.html android",
+    "to": "f 0.6409",
+    "why": "Picked as weakest of six: needs inline-block content width"
+   },
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-009.html ios",
+    "to": "P 0.996",
+    "why": "Percent resolution alone gives it"
+   },
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-014.html android",
+    "to": "P 0.996",
+    "why": "Contain-intrinsic-size width 500, clamped through ratio"
+   },
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-014.html ios",
+    "to": "P 0.996",
+    "why": "Contain-intrinsic-size width 500, clamped through ratio"
+   }
+  ],
+  "mustWatch": [
+   "css-sizing/aspect-ratio/abspos-003.html ios",
+   "css-sizing/aspect-ratio/abspos-003.html android",
+   "css-sizing/aspect-ratio/abspos-004.html ios",
+   "css-sizing/aspect-ratio/abspos-004.html android",
+   "css-sizing/aspect-ratio/abspos-015.html ios",
+   "css-sizing/aspect-ratio/abspos-015.html android",
+   "css-sizing/aspect-ratio/abspos-021.html ios",
+   "css-sizing/aspect-ratio/abspos-021.html android",
+   "css-sizing/aspect-ratio/abspos-008.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "tables-display-flex-grid#2",
+  "cells": [
+   {
+    "cell": "css-tables/colspan-004.html web",
+    "to": "P 0.95",
+    "why": "Needs border-spacing and colspan together"
+   },
+   {
+    "cell": "css-tables/border-conflict-resolution.html web",
+    "to": "P 0.95",
+    "why": "Real colspan lets browser lay out original table"
+   },
+   {
+    "cell": "css-tables/baseline-vertical.html web",
+    "to": "P 0.95",
+    "why": "Needs spacing and unclosed-table adoption together"
+   }
+  ],
+  "mustWatch": [
+   "CSS2/css21-errata/s-11-1-1b-001.html web",
+   "CSS2/css21-errata/s-11-1-1b-002.html web",
+   "CSS2/css21-errata/s-11-1-1b-003.html web",
+   "CSS2/css21-errata/s-11-1-1b-004.html web",
+   "CSS2/css21-errata/s-11-1-1b-005.html web",
+   "CSS2/css21-errata/s-11-1-1b-006.html web",
+   "CSS2/css21-errata/s-11-1-1b-007.html web",
+   "CSS2/css21-errata/s-11-1-1b-008.html web",
+   "CSS2/css21-errata/s-11-1-1b-009.html web",
+   "css-contain/contain-content-004.html web",
+   "css-display/display-contents-td-001.html web",
+   "css-display/display-contents-tr-001.html web",
+   "css-position/position-relative-008.html web",
+   "css-tables/absolute-tables-007.html web",
+   "css-tables/absolute-tables-008.tentative.html web",
+   "css-tables/absolute-tables-009.tentative.html web",
+   "css-tables/absolute-tables-010.tentative.html web",
+   "css-tables/absolute-tables-011.tentative.html web",
+   "css-tables/absolute-tables-012.html web",
+   "css-tables/absolute-tables-013.html web",
+   "css-tables/absolute-tables-014.html web",
+   "css-tables/absolute-tables-015.html web",
+   "css-tables/absolute-tables-016.html web",
+   "css-tables/border-collapse-rowspan-cell.html web",
+   "css-tables/colspan-004.html ios",
+   "css-tables/colspan-004.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "tables-display-flex-grid#3",
+  "cells": [
+   {
+    "cell": "css-flexbox/abspos/flexbox-abspos-child-002.html android",
+    "to": "P 0.95",
+    "why": "Removing the floor gives 10x10 like iOS and web"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "tables-display-flex-grid#4",
+  "cells": [
+   {
+    "cell": "css-sizing/aspect-ratio/auto-margins-001.html ios",
+    "to": "P 0.997",
+    "why": "Same square and text as passing siblings"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "tables-display-flex-grid#5",
+  "cells": [
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-016.html web",
+    "to": "P 0.95",
+    "why": "Emitting auto 10 / 1 lets natural ratio apply"
+   }
+  ],
+  "mustWatch": [
+   "css-sizing/aspect-ratio/block-aspect-ratio-004.html web",
+   "css-sizing/aspect-ratio/block-aspect-ratio-005.html web",
+   "css-sizing/aspect-ratio/block-aspect-ratio-006.html web",
+   "css-sizing/aspect-ratio/block-aspect-ratio-007.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "tables-display-flex-grid#6",
+  "cells": [
+   {
+    "cell": "css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html android",
+    "to": "P 0.98",
+    "why": "Row-packing sim scores 0.9844"
+   },
+   {
+    "cell": "css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html ios",
+    "to": "P 0.98",
+    "why": "Row-packing sim scores 0.9844"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "tables-display-flex-grid#7",
+  "cells": [
+   {
+    "cell": "css-flexbox/align-content-wrap-004.html ios",
+    "to": "P 0.95",
+    "why": "Re-measure item at 100px container width; code-read only"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "tables-display-flex-grid#8",
+  "cells": [
+   {
+    "cell": "css-tables/border-collapse-empty-cell.html android",
+    "to": "P 0.95",
+    "why": "Negative spacing gives exactly 134px; not simulated"
+   },
+   {
+    "cell": "css-tables/border-collapse-empty-cell.html ios",
+    "to": "P 0.95",
+    "why": "Negative spacing gives exactly 134px; not simulated"
+   },
+   {
+    "cell": "css-tables/border-collapse-dynamic-col-001.html ios",
+    "to": "P 0.98",
+    "why": "Sim removing column shift scores 0.9843"
+   },
+   {
+    "cell": "css-tables/border-collapse-dynamic-oof.html ios",
+    "to": "f 0.9367",
+    "why": "Half-border fix is the least sure"
+   }
+  ],
+  "mustWatch": [
+   "css-tables/background-clip-001.html ios",
+   "css-tables/background-clip-001.html android",
+   "css-tables/border-collapse-dynamic-section.html ios",
+   "css-tables/border-collapse-dynamic-section.html android",
+   "css-tables/border-collapse-rowspan-cell.html ios",
+   "css-tables/border-collapse-rowspan-cell.html android",
+   "css-tables/box-shadow-001.html ios",
+   "css-tables/box-shadow-001.html android",
+   "css-tables/collapsed-border-color-change-with-compositing.html ios",
+   "css-tables/collapsed-border-color-change-with-compositing.html android",
+   "css-tables/collapsed-border-paint-phase-001.html ios",
+   "css-tables/collapsed-border-paint-phase-001.html android",
+   "css-tables/collapsed-border-paint-phase-002.html ios",
+   "css-tables/collapsed-border-paint-phase-002.html android",
+   "css-tables/collapsed-border-positioned-tr-td.html ios",
+   "css-tables/collapsed-border-positioned-tr-td.html android",
+   "css-tables/collapsed-border-remove-row-group.html ios",
+   "css-tables/collapsed-border-remove-row-group.html android",
+   "css-tables/height-distribution/extra-height-given-to-all-row-groups-001.html ios",
+   "css-tables/height-distribution/extra-height-given-to-all-row-groups-001.html android",
+   "css-tables/height-distribution/extra-height-given-to-all-row-groups-002.html ios",
+   "css-tables/height-distribution/extra-height-given-to-all-row-groups-002.html android",
+   "css-tables/height-distribution/extra-height-given-to-all-row-groups-005.html ios",
+   "css-tables/height-distribution/extra-height-given-to-all-row-groups-005.html android",
+   "css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html ios",
+   "css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html android",
+   "css-writing-modes/ch-units-vrl-003.html ios",
+   "css-writing-modes/ch-units-vrl-003.html android",
+   "css-writing-modes/ch-units-vrl-004.html ios",
+   "css-writing-modes/ch-units-vrl-004.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "tables-display-flex-grid#9",
+  "cells": [
+   {
+    "cell": "css-tables/fixup-dynamic-anonymous-inline-table-001.html android",
+    "to": "P 0.99",
+    "why": "Fixed picture is the plain square web scores 1.0"
+   },
+   {
+    "cell": "css-tables/fixup-dynamic-anonymous-inline-table-001.html ios",
+    "to": "P 0.99",
+    "why": "Fixed picture is the plain square web scores 1.0"
+   },
+   {
+    "cell": "css-tables/fixup-dynamic-anonymous-inline-table-002.html android",
+    "to": "P 0.99",
+    "why": "Fixed picture is the plain square web scores 1.0"
+   },
+   {
+    "cell": "css-tables/fixup-dynamic-anonymous-inline-table-002.html ios",
+    "to": "P 0.99",
+    "why": "Fixed picture is the plain square web scores 1.0"
+   },
+   {
+    "cell": "css-tables/fixup-dynamic-anonymous-table-001.html ios",
+    "to": "P 0.99",
+    "why": "Fixed picture is the plain square web scores 1.0"
+   },
+   {
+    "cell": "css-tables/height-distribution/percentage-sizing-of-table-cell-007.html android",
+    "to": "f 0.9412",
+    "why": "Cause unproven; unclipped scroll box is separate"
+   }
+  ],
+  "mustWatch": [
+   "CSS2/abspos/static-inside-table-cell.html ios",
+   "CSS2/abspos/static-inside-table-cell.html android",
+   "CSS2/css21-errata/s-11-1-1b-006.html ios",
+   "CSS2/css21-errata/s-11-1-1b-006.html android",
+   "css-display/display-contents-tr-001.html ios",
+   "css-display/display-contents-tr-001.html android",
+   "css-position/position-absolute-dynamic-static-position-table-cell.html ios",
+   "css-position/position-absolute-dynamic-static-position-table-cell.html android",
+   "css-tables/fixup-dynamic-anonymous-inline-table-003.html ios",
+   "css-tables/fixup-dynamic-anonymous-inline-table-003.html android",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-003.html ios",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-003.html android",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-004.html ios",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-004.html android",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-005.html ios",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-005.html android",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-006.html ios",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-006.html android",
+   "css-tables/fixup-dynamic-anonymous-table-001.html android",
+   "selectors/invalidation/nth-child-of-attr-largedom.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "tables-display-flex-grid#10",
+  "cells": [
+   {
+    "cell": "css-display/display-flow-root-001.html android",
+    "to": "P 0.99",
+    "why": "Sim with margins and float avoidance scores 0.9899"
+   },
+   {
+    "cell": "css-display/display-flow-root-001.html ios",
+    "to": "P 0.99",
+    "why": "Sim with margins and float avoidance scores 0.9899"
+   },
+   {
+    "cell": "css-display/display-flow-root-list-item-001.html android",
+    "to": "f 0.8615",
+    "why": "Natives likely 2 of 4; needs all three fixes"
+   },
+   {
+    "cell": "css-display/display-flow-root-list-item-001.html ios",
+    "to": "f 0.8615",
+    "why": "Natives likely 2 of 4; needs all three fixes"
+   },
+   {
+    "cell": "css-display/display-flow-root-list-item-001.html web",
+    "to": "P 0.95",
+    "why": "Needs only parser and emit change; ships alone"
+   }
+  ],
+  "mustWatch": [
+   "css-contain/contain-inline-size-bfc-floats-001.html ios",
+   "css-contain/contain-inline-size-bfc-floats-001.html android",
+   "css-contain/contain-inline-size-bfc-floats-002.html ios",
+   "css-contain/contain-inline-size-bfc-floats-002.html android",
+   "css-display/display-flow-root-002.html ios",
+   "css-display/display-flow-root-002.html android",
+   "css-position/position-absolute-in-inline-margin-top.html ios",
+   "css-position/position-absolute-in-inline-margin-top.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "tables-display-flex-grid#11",
+  "cells": [
+   {
+    "cell": "css-tables/collapsed-border-vertical-rtl-overflow.html android",
+    "to": "f 0.8549",
+    "why": "Large vertical-axis work; brief expects one at most"
+   },
+   {
+    "cell": "css-tables/collapsed-border-vertical-rtl-overflow.html ios",
+    "to": "P 0.95",
+    "why": "Brief counts one, names none; highest-scoring overflow cell picked"
+   },
+   {
+    "cell": "css-tables/collapsed-border-sideways-rl-rtl-overflow.html android",
+    "to": "f 0.8549",
+    "why": "Large vertical-axis work; brief expects one at most"
+   },
+   {
+    "cell": "css-tables/collapsed-border-sideways-rl-rtl-overflow.html ios",
+    "to": "f 0.8732",
+    "why": "Large vertical-axis work; brief expects one at most"
+   },
+   {
+    "cell": "css-tables/collapsed-border-vertical-lr-rtl-overflow.html android",
+    "to": "f 0.8578",
+    "why": "Large vertical-axis work; brief expects one at most"
+   },
+   {
+    "cell": "css-tables/collapsed-border-vertical-lr-rtl-overflow.html ios",
+    "to": "f 0.8675",
+    "why": "Large vertical-axis work; brief expects one at most"
+   },
+   {
+    "cell": "css-tables/baseline-vertical.html android",
+    "to": "f 0.5727",
+    "why": "Large vertical-axis work; brief expects one at most"
+   },
+   {
+    "cell": "css-tables/baseline-vertical.html ios",
+    "to": "f 0.6209",
+    "why": "Large vertical-axis work; brief expects one at most"
+   }
+  ],
+  "mustWatch": [
+   "css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html ios",
+   "css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html android",
+   "css-writing-modes/ch-units-vrl-003.html ios",
+   "css-writing-modes/ch-units-vrl-003.html android",
+   "css-writing-modes/ch-units-vrl-004.html ios",
+   "css-writing-modes/ch-units-vrl-004.html android"
+  ],
+  "dependsOn": [
+   "tables-display-flex-grid#8",
+   "writing-modes#5"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "tables-display-flex-grid#12",
+  "cells": [
+   {
+    "cell": "css-display/display-contents-dynamic-fieldset-legend-001.html android",
+    "to": "f 0.5239",
+    "why": "Picture has several more defects"
+   },
+   {
+    "cell": "css-display/display-contents-dynamic-fieldset-legend-001.html ios",
+    "to": "f 0.7224",
+    "why": "Picture has several more defects"
+   },
+   {
+    "cell": "css-display/display-contents-fieldset-002.html android",
+    "to": "f 0.4785",
+    "why": "Picture has several more defects"
+   },
+   {
+    "cell": "css-display/display-contents-fieldset-002.html ios",
+    "to": "f 0.6092",
+    "why": "Picture has several more defects"
+   },
+   {
+    "cell": "css-display/display-contents-fieldset-nested-legend.html android",
+    "to": "P 0.95",
+    "why": "Brief counts one nested-legend cell; Android picked"
+   },
+   {
+    "cell": "css-display/display-contents-fieldset-nested-legend.html ios",
+    "to": "f 0.9451",
+    "why": "Only one nested-legend cell counted"
+   }
+  ],
+  "mustWatch": [
+   "css-anchor-position/anchor-fieldset-001.html ios",
+   "css-anchor-position/anchor-fieldset-001.html android",
+   "css-display/display-contents-dynamic-generated-content-fieldset-001.html ios",
+   "css-display/display-contents-dynamic-generated-content-fieldset-001.html android",
+   "css-display/display-contents-fieldset.html ios",
+   "css-display/display-contents-fieldset.html android",
+   "css-position/position-absolute-fieldset.html ios",
+   "css-position/position-absolute-fieldset.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "filter-mask-color-transform#1",
+  "cells": [
+   {
+    "cell": "css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html android",
+    "to": "P 0.95",
+    "why": "Lerped path times zoom 3 gives ref coordinates"
+   },
+   {
+    "cell": "css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html ios",
+    "to": "P 0.95",
+    "why": "Lerped path times zoom 3 gives ref coordinates"
+   },
+   {
+    "cell": "css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html web",
+    "to": "P 0.95",
+    "why": "Lerped path times zoom 3 gives ref coordinates"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "filter-mask-color-transform#2",
+  "cells": [
+   {
+    "cell": "css-masking/clip-path/clip-path-circle-closest-corner.html android",
+    "to": "P 0.95",
+    "why": "Corner distance checked against ref"
+   },
+   {
+    "cell": "css-masking/clip-path/clip-path-circle-closest-corner.html ios",
+    "to": "P 0.95",
+    "why": "Corner keywords plus px at-position fix"
+   },
+   {
+    "cell": "css-masking/clip-path/clip-path-circle-closest-corner.html web",
+    "to": "P 0.95",
+    "why": "One web cell of likely 7; brief names none; Chrome support unverified"
+   },
+   {
+    "cell": "css-masking/clip-path/clip-path-circle-farthest-corner.html android",
+    "to": "P 0.95",
+    "why": "Corner distance checked against ref"
+   },
+   {
+    "cell": "css-masking/clip-path/clip-path-circle-farthest-corner.html ios",
+    "to": "P 0.95",
+    "why": "Corner keywords plus px at-position fix"
+   },
+   {
+    "cell": "css-masking/clip-path/clip-path-circle-farthest-corner.html web",
+    "to": "f 0.90",
+    "why": "Web depends on unverified Chrome keyword support"
+   },
+   {
+    "cell": "css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html android",
+    "to": "P 0.95",
+    "why": "Ellipse radii checked against ref"
+   },
+   {
+    "cell": "css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html ios",
+    "to": "P 0.95",
+    "why": "Corner keywords plus px at-position fix"
+   },
+   {
+    "cell": "css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html web",
+    "to": "f 0.90",
+    "why": "Web depends on unverified Chrome keyword support"
+   }
+  ],
+  "mustWatch": [
+   "css-masking/clip-path/clip-path-circle-001.html web",
+   "css-masking/clip-path/clip-path-circle-001.html ios",
+   "css-masking/clip-path/clip-path-circle-001.html android",
+   "css-masking/clip-path/clip-path-circle-002.html web",
+   "css-masking/clip-path/clip-path-circle-002.html ios",
+   "css-masking/clip-path/clip-path-circle-002.html android",
+   "css-masking/clip-path/clip-path-circle-003.html web",
+   "css-masking/clip-path/clip-path-circle-003.html ios",
+   "css-masking/clip-path/clip-path-circle-003.html android",
+   "css-masking/clip-path/clip-path-circle-004.html web",
+   "css-masking/clip-path/clip-path-circle-004.html ios",
+   "css-masking/clip-path/clip-path-circle-004.html android",
+   "css-masking/clip-path/clip-path-circle-005.html web",
+   "css-masking/clip-path/clip-path-circle-005.html ios",
+   "css-masking/clip-path/clip-path-circle-005.html android",
+   "css-masking/clip-path/clip-path-circle-006.html web",
+   "css-masking/clip-path/clip-path-circle-006.html ios",
+   "css-masking/clip-path/clip-path-circle-006.html android",
+   "css-masking/clip-path/clip-path-circle-008.html web",
+   "css-masking/clip-path/clip-path-circle-008.html ios",
+   "css-masking/clip-path/clip-path-circle-008.html android",
+   "css-masking/clip-path/clip-path-ellipse-001.html web",
+   "css-masking/clip-path/clip-path-ellipse-001.html ios",
+   "css-masking/clip-path/clip-path-ellipse-001.html android",
+   "css-masking/clip-path/clip-path-ellipse-002.html web",
+   "css-masking/clip-path/clip-path-ellipse-002.html ios",
+   "css-masking/clip-path/clip-path-ellipse-002.html android",
+   "css-masking/clip-path/clip-path-ellipse-003.html web",
+   "css-masking/clip-path/clip-path-ellipse-003.html ios",
+   "css-masking/clip-path/clip-path-ellipse-003.html android",
+   "css-masking/clip-path/clip-path-ellipse-004.html web",
+   "css-masking/clip-path/clip-path-ellipse-004.html ios",
+   "css-masking/clip-path/clip-path-ellipse-004.html android",
+   "css-masking/clip-path/clip-path-ellipse-005.html web",
+   "css-masking/clip-path/clip-path-ellipse-005.html ios",
+   "css-masking/clip-path/clip-path-ellipse-005.html android",
+   "css-masking/clip-path/clip-path-ellipse-006.html web",
+   "css-masking/clip-path/clip-path-ellipse-006.html ios",
+   "css-masking/clip-path/clip-path-ellipse-006.html android",
+   "css-masking/clip-path/clip-path-ellipse-007.html web",
+   "css-masking/clip-path/clip-path-ellipse-007.html ios",
+   "css-masking/clip-path/clip-path-ellipse-007.html android",
+   "css-masking/clip-path/clip-path-ellipse-008.html web",
+   "css-masking/clip-path/clip-path-ellipse-008.html ios",
+   "css-masking/clip-path/clip-path-ellipse-008.html android",
+   "css-masking/clip-path/clip-path-filter-radius-clips.html web",
+   "css-masking/clip-path/clip-path-filter-radius-clips.html ios",
+   "css-masking/clip-path/clip-path-filter-radius-clips.html android",
+   "css-transforms/css-scale-of-clip-path.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "filter-mask-color-transform#3",
+  "cells": [
+   {
+    "cell": "filter-effects/backdrop-filter-plus-filter.html ios",
+    "to": "P 0.95",
+    "why": "Android passes with this order; only font noise remains"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "filter-mask-color-transform#4",
+  "cells": [
+   {
+    "cell": "css-transforms/backface-visibility-hidden-004.html android",
+    "to": "P 0.95",
+    "why": "Accumulated parent rotation fixes cull decision and colour veto"
+   }
+  ],
+  "mustWatch": [
+   "css-transforms/backface-visibility-hidden-animated-001.html android",
+   "css-transforms/backface-visibility-hidden-animated-002.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "filter-mask-color-transform#5",
+  "cells": [
+   {
+    "cell": "css-transforms/backface-visibility-hidden-003.html android",
+    "to": "P 0.95",
+    "why": "Containing block anchors green box; only colour veto fails"
+   }
+  ],
+  "mustWatch": [
+   "css-transforms/backface-visibility-hidden-animated-001.html android",
+   "css-transforms/backface-visibility-hidden-animated-002.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "filter-mask-color-transform#6",
+  "cells": [
+   {
+    "cell": "css-masking/clip-path/clip-path-circle-007.html android",
+    "to": "P 0.95",
+    "why": "Declared width restores the clip reference box"
+   }
+  ],
+  "mustWatch": [
+   "css-masking/clip-path/clip-path-borderBox-1a.html android",
+   "css-masking/clip-path/clip-path-borderBox-1d.html android",
+   "css-masking/clip-path/clip-path-borderBox-1e.html android",
+   "css-masking/clip-path/clip-path-circle-001.html android",
+   "css-masking/clip-path/clip-path-circle-002.html android",
+   "css-masking/clip-path/clip-path-circle-003.html android",
+   "css-masking/clip-path/clip-path-circle-004.html android",
+   "css-masking/clip-path/clip-path-circle-005.html android",
+   "css-masking/clip-path/clip-path-circle-006.html android",
+   "css-masking/clip-path/clip-path-circle-008.html android",
+   "css-masking/clip-path/clip-path-contentBox-1a.html android",
+   "css-masking/clip-path/clip-path-contentBox-1d.html android",
+   "css-masking/clip-path/clip-path-contentBox-1e.html android",
+   "css-masking/clip-path/clip-path-ellipse-001.html android",
+   "css-masking/clip-path/clip-path-ellipse-002.html android",
+   "css-masking/clip-path/clip-path-ellipse-003.html android",
+   "css-masking/clip-path/clip-path-ellipse-004.html android",
+   "css-masking/clip-path/clip-path-ellipse-005.html android",
+   "css-masking/clip-path/clip-path-ellipse-006.html android",
+   "css-masking/clip-path/clip-path-ellipse-007.html android",
+   "css-masking/clip-path/clip-path-ellipse-008.html android",
+   "css-masking/clip-path/clip-path-geometryBox-2.html android",
+   "css-masking/clip-path/clip-path-marginBox-1b.html android",
+   "css-masking/clip-path/clip-path-marginBox-1c.html android",
+   "css-masking/clip-path/clip-path-marginBox-1d.html android",
+   "css-masking/clip-path/clip-path-paddingBox-1a.html android",
+   "css-masking/clip-path/clip-path-paddingBox-1d.html android",
+   "css-masking/clip-path/clip-path-paddingBox-1e.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "filter-mask-color-transform#7",
+  "cells": [
+   {
+    "cell": "css-color/animation/contrast-color-interpolation.html ios",
+    "to": "P 0.95",
+    "why": "Silhouette branch draws spread-0 shadow on transparent box"
+   }
+  ],
+  "mustWatch": [
+   "filter-effects/backdrop-filter-box-shadow.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "filter-mask-color-transform#8",
+  "cells": [
+   {
+    "cell": "css-masking/clip-path/clip-path-inset-round-rendering.html android",
+    "to": "P 0.95",
+    "why": "Per-corner radii plus clamped-width fix"
+   },
+   {
+    "cell": "css-masking/clip-path/clip-path-inset-round-rendering.html ios",
+    "to": "f 0.90",
+    "why": "Blank capture has separate untraced fault"
+   },
+   {
+    "cell": "css-masking/clip-path/clip-path-inset-round-rendering.html web",
+    "to": "P 0.95",
+    "why": "Per-corner radii restore rounded top corners"
+   }
+  ],
+  "mustWatch": [
+   "css-masking/clip-path/clip-path-inset-round-percent.html web",
+   "css-masking/clip-path/clip-path-inset-round-percent.html ios",
+   "css-masking/clip-path/clip-path-inset-round-percent.html android",
+   "filter-effects/backdrop-filter-backdrop-root-clip-path-2.html web"
+  ],
+  "dependsOn": [
+   "filter-mask-color-transform#6"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "filter-mask-color-transform#9",
+  "cells": [
+   {
+    "cell": "css-color/border-color-currentcolor.html web",
+    "to": "P 0.95",
+    "why": "Concrete color replaces literal currentcolor; belief unverified"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "filter-mask-color-transform#10",
+  "cells": [
+   {
+    "cell": "css-transforms/css-scale-of-clip-path.html android",
+    "to": "P 0.95",
+    "why": "Zero parent height restores scale origin"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "filter-mask-color-transform#11",
+  "cells": [
+   {
+    "cell": "filter-effects/backdrop-filter-boundary.html android",
+    "to": "P 0.95",
+    "why": "Instrument change: reference pad from body background"
+   },
+   {
+    "cell": "filter-effects/backdrop-filter-boundary.html ios",
+    "to": "P 0.95",
+    "why": "Instrument change: reference pad from body background"
+   },
+   {
+    "cell": "filter-effects/backdrop-filter-boundary.html web",
+    "to": "P 0.95",
+    "why": "Instrument change: reference pad from body background"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "queue-b#1",
+  "cells": [
+   {
+    "cell": "css-cascade/scope-implicit-005-print.html ios",
+    "to": "P 0.95",
+    "why": "Nested p regains its UA margin once the collapse plan stops bailing"
+   },
+   {
+    "cell": "css-cascade/scope-implicit-005-print.html android",
+    "to": "P 0.95",
+    "why": "Same collapse plan fix on the Compose side"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "queue-b#2",
+  "cells": [
+   {
+    "cell": "css-cascade/scope-implicit-006-print.html web",
+    "to": "P 0.95",
+    "why": "Scoping the shadow sheet removes the red that vetoes 1.0000"
+   },
+   {
+    "cell": "css-cascade/scope-implicit-006-print.html ios",
+    "to": "P 0.95",
+    "why": "Needs scoped shadow sheet plus the collapse plan fix"
+   },
+   {
+    "cell": "css-cascade/scope-implicit-006-print.html android",
+    "to": "P 0.95",
+    "why": "Needs scoped shadow sheet plus the collapse plan fix"
+   }
+  ],
+  "mustWatch": [
+   "css-cascade/scope-implicit-005-print.html web"
+  ],
+  "dependsOn": [
+   "queue-b#1"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "queue-b#3",
+  "cells": [
+   {
+    "cell": "css-values/attr-style-sharing-3.html ios",
+    "to": "P 0.95",
+    "why": "Shrink-to-fit inline span background hugs the word"
+   },
+   {
+    "cell": "css-values/attr-style-sharing-3.html android",
+    "to": "P 0.95",
+    "why": "Shrink-to-fit inline span background hugs the word"
+   },
+   {
+    "cell": "css-values/attr-style-sharing-1.html android",
+    "to": "P 0.95",
+    "why": "Shrink-to-fit; also wants both spans on one line"
+   },
+   {
+    "cell": "css-values/attr-style-sharing-2.html web",
+    "to": "P 0.95",
+    "why": "Skipping the stray end tag restores the second line"
+   },
+   {
+    "cell": "css-values/attr-style-sharing-1.html ios",
+    "to": "f 0.90",
+    "why": "Also needs both spans on one line; fourth of brief's three"
+   },
+   {
+    "cell": "css-values/attr-style-sharing-2.html ios",
+    "to": "f 0.90",
+    "why": "Needs both stray-tag and shrink-to-fit fixes; not counted likely"
+   },
+   {
+    "cell": "css-values/attr-style-sharing-2.html android",
+    "to": "f 0.90",
+    "why": "Needs both stray-tag and shrink-to-fit fixes; not counted likely"
+   }
+  ],
+  "mustWatch": [
+   "css-overflow/line-clamp/discard/discard-multicol-003.html ios",
+   "css-overflow/line-clamp/discard/discard-multicol-003.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "queue-b#4",
+  "cells": [
+   {
+    "cell": "css-position/position-absolute-center-007.html ios",
+    "to": "P 0.95",
+    "why": "No block-axis table stretch gives the reference 100x100"
+   },
+   {
+    "cell": "css-position/position-absolute-center-007.html android",
+    "to": "P 0.95",
+    "why": "No block-axis table stretch gives the reference 100x100"
+   }
+  ],
+  "mustWatch": [
+   "css-tables/absolute-tables-008.tentative.html ios",
+   "css-tables/absolute-tables-008.tentative.html android",
+   "css-tables/absolute-tables-009.tentative.html ios",
+   "css-tables/absolute-tables-009.tentative.html android",
+   "css-tables/absolute-tables-010.tentative.html ios",
+   "css-tables/absolute-tables-010.tentative.html android",
+   "css-tables/absolute-tables-011.tentative.html ios",
+   "css-tables/absolute-tables-011.tentative.html android",
+   "css-tables/absolute-tables-012.html ios",
+   "css-tables/absolute-tables-012.html android",
+   "css-tables/absolute-tables-013.html ios",
+   "css-tables/absolute-tables-013.html android",
+   "css-tables/absolute-tables-014.html ios",
+   "css-tables/absolute-tables-014.html android",
+   "css-tables/absolute-tables-015.html ios",
+   "css-tables/absolute-tables-015.html android",
+   "css-tables/absolute-tables-016.html ios",
+   "css-tables/absolute-tables-016.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "queue-b#5",
+  "cells": [
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-hsl.html ios",
+    "to": "P 0.95",
+    "why": "Percent translate and abspos centring fix label placement"
+   },
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-hwb.html ios",
+    "to": "P 0.95",
+    "why": "Percent translate and abspos centring fix label placement"
+   },
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-lch.html ios",
+    "to": "P 0.95",
+    "why": "Percent translate and abspos centring fix label placement"
+   },
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-oklch.html ios",
+    "to": "P 0.95",
+    "why": "Percent translate and abspos centring fix label placement"
+   },
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-hsl.html android",
+    "to": "f 0.90",
+    "why": "Three faults needed; outside this candidate's likely four"
+   },
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-hwb.html android",
+    "to": "f 0.90",
+    "why": "Three faults needed; outside this candidate's likely four"
+   },
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-lch.html android",
+    "to": "f 0.90",
+    "why": "Three faults needed; outside this candidate's likely four"
+   },
+   {
+    "cell": "css-images/gradient/gradient-powerless-hue-oklch.html android",
+    "to": "f 0.90",
+    "why": "Three faults needed; outside this candidate's likely four"
+   }
+  ],
+  "mustWatch": [
+   "filter-effects/backdrop-filter-image-size-filter-size-mismatch.html ios",
+   "filter-effects/backdrop-filter-image-size-filter-size-mismatch.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "queue-b#6",
+  "cells": [
+   {
+    "cell": "css-tables/fixup-dynamic-anonymous-inline-table-001.html ios",
+    "to": "P 0.95",
+    "why": "Anonymous table wrapper stacks the rows into a square"
+   },
+   {
+    "cell": "css-tables/fixup-dynamic-anonymous-inline-table-002.html ios",
+    "to": "P 0.95",
+    "why": "Anonymous table wrapper stacks the rows into a square"
+   },
+   {
+    "cell": "css-tables/fixup-dynamic-anonymous-table-001.html ios",
+    "to": "P 0.95",
+    "why": "Anonymous wrapper puts the cells side by side"
+   },
+   {
+    "cell": "css-tables/fixup-dynamic-anonymous-inline-table-001.html android",
+    "to": "P 0.95",
+    "why": "Anonymous table wrapper stacks the rows into a square"
+   },
+   {
+    "cell": "css-tables/fixup-dynamic-anonymous-inline-table-002.html android",
+    "to": "f 0.90",
+    "why": "Lowest scorer; candidate counts only four of five"
+   }
+  ],
+  "mustWatch": [
+   "css-tables/fixup-dynamic-anonymous-inline-table-003.html ios",
+   "css-tables/fixup-dynamic-anonymous-inline-table-003.html android",
+   "css-tables/fixup-dynamic-anonymous-table-001.html android",
+   "css-display/display-contents-tr-001.html ios",
+   "css-display/display-contents-tr-001.html android",
+   "css-position/position-absolute-dynamic-static-position-table-cell.html ios",
+   "css-position/position-absolute-dynamic-static-position-table-cell.html android",
+   "CSS2/abspos/static-inside-table-cell.html ios",
+   "CSS2/abspos/static-inside-table-cell.html android",
+   "CSS2/css21-errata/s-11-1-1b-006.html ios",
+   "CSS2/css21-errata/s-11-1-1b-006.html android",
+   "selectors/invalidation/nth-child-of-attr-largedom.html ios",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-003.html ios",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-003.html android",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-004.html ios",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-004.html android",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-005.html ios",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-005.html android",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-006.html ios",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-006.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "queue-b#7",
+  "cells": [
+   {
+    "cell": "css-lists/counter-reset-reversed-list-item.html web",
+    "to": "P 0.95",
+    "why": "No marker node removes the extra lines and shift"
+   },
+   {
+    "cell": "css-lists/counter-reset-reversed-list-item-start.html web",
+    "to": "P 0.95",
+    "why": "No marker node removes the extra lines and shift"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "queue-b#8",
+  "cells": [
+   {
+    "cell": "css-sizing/aspect-ratio/abspos-016.html web",
+    "to": "P 0.95",
+    "why": "Emitting auto 10/1 restores the 100x100 natural ratio"
+   }
+  ],
+  "mustWatch": [
+   "css-sizing/aspect-ratio/block-aspect-ratio-004.html web",
+   "css-sizing/aspect-ratio/block-aspect-ratio-005.html web",
+   "css-sizing/aspect-ratio/block-aspect-ratio-006.html web",
+   "css-sizing/aspect-ratio/block-aspect-ratio-007.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "queue-b#9",
+  "cells": [
+   {
+    "cell": "css-color/border-color-currentcolor.html web",
+    "to": "P 0.95",
+    "why": "Non-keyword colour avoids Chromium's grey 3D borders; unverified"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "queue-b#10",
+  "cells": [
+   {
+    "cell": "css-tables/colspan-004.html web",
+    "to": "P 0.95",
+    "why": "Colspan on the wire; also needs the border-spacing fix"
+   }
+  ],
+  "mustWatch": [
+   "css-tables/colspan-004.html ios",
+   "css-tables/colspan-004.html android",
+   "css-tables/border-collapse-rowspan-cell.html web"
+  ],
+  "dependsOn": [
+   "tables-display-flex-grid#2"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "queue-b#11",
+  "cells": [
+   {
+    "cell": "css-overflow/line-clamp/discard/discard-multicol-003.html web",
+    "to": "P 0.95",
+    "why": "Removing discarded overflow leaves the rest of picture matching"
+   }
+  ],
+  "mustWatch": [
+   "css-overflow/line-clamp/discard/discard-multicol-001.html web",
+   "css-overflow/line-clamp/discard/discard-multicol-002.html web",
+   "css-overflow/line-clamp/discard/discard-multicol-004.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "position-anchor-values#1",
+  "cells": [
+   {
+    "cell": "css-values/calc-in-media-queries-001.html android",
+    "to": "P 0.9997",
+    "why": "Only colour veto fails; matching @media inlined turns green"
+   },
+   {
+    "cell": "css-values/calc-in-media-queries-001.html ios",
+    "to": "P 0.9997",
+    "why": "Only colour veto fails; matching @media inlined turns green"
+   },
+   {
+    "cell": "css-values/calc-in-media-queries-001.html web",
+    "to": "P 0.9997",
+    "why": "Only colour veto fails; matching @media inlined turns green"
+   },
+   {
+    "cell": "css-values/calc-in-media-queries-002.html android",
+    "to": "P 0.9997",
+    "why": "Only colour veto fails; matching @media inlined turns green"
+   },
+   {
+    "cell": "css-values/calc-in-media-queries-002.html ios",
+    "to": "P 0.9997",
+    "why": "Only colour veto fails; matching @media inlined turns green"
+   },
+   {
+    "cell": "css-values/calc-in-media-queries-002.html web",
+    "to": "P 0.9997",
+    "why": "Only colour veto fails; matching @media inlined turns green"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "position-anchor-values#2",
+  "cells": [
+   {
+    "cell": "css-values/attr-style-sharing-2.html web",
+    "to": "P 1",
+    "why": "IR matches attr-style-sharing-3, whose web cell is 1.0"
+   },
+   {
+    "cell": "css-values/attr-style-sharing-2.html ios",
+    "to": "P 0.9999",
+    "why": "Sim; also needs candidate #3 inline-span width fix"
+   },
+   {
+    "cell": "css-values/attr-style-sharing-2.html android",
+    "to": "P 0.9996",
+    "why": "Sim; also needs candidate #3 inline-span width fix"
+   }
+  ],
+  "mustWatch": [
+   "css-backgrounds/background-clip-color.html web",
+   "css-backgrounds/background-clip-color.html ios",
+   "css-backgrounds/background-clip-color.html android"
+  ],
+  "dependsOn": [
+   "position-anchor-values#3",
+   "text-css2#5"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "position-anchor-values#3",
+  "cells": [
+   {
+    "cell": "css-values/attr-style-sharing-1.html android",
+    "to": "P 0.9835",
+    "why": "Sim with hug only; 0.999 if row fixed too"
+   },
+   {
+    "cell": "css-values/attr-style-sharing-1.html ios",
+    "to": "P 0.9837",
+    "why": "Sim with hug only; 0.999 if row fixed too"
+   },
+   {
+    "cell": "css-values/attr-style-sharing-3.html android",
+    "to": "P 0.9996",
+    "why": "Sim of word-wide green bar"
+   },
+   {
+    "cell": "css-values/attr-style-sharing-3.html ios",
+    "to": "P 0.9999",
+    "why": "Sim of word-wide green bar"
+   }
+  ],
+  "mustWatch": [
+   "CSS2/abspos/static-inside-inline-002.html android",
+   "CSS2/abspos/static-inside-inline-002.html ios",
+   "CSS2/abspos/static-inside-inline-003.html android",
+   "CSS2/abspos/static-inside-inline-003.html ios",
+   "css-text/boundary-shaping/boundary-shaping-005.html android",
+   "css-text/boundary-shaping/boundary-shaping-005.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "position-anchor-values#4",
+  "cells": [
+   {
+    "cell": "css-anchor-position/anchor-center-no-default.html web",
+    "to": "P 1",
+    "why": "Sim with top band clipped at y=16"
+   },
+   {
+    "cell": "css-anchor-position/anchor-center-no-default.html ios",
+    "to": "P 0.9996",
+    "why": "Sim with top band clipped at y=16"
+   },
+   {
+    "cell": "css-anchor-position/anchor-center-no-default.html android",
+    "to": "P 0.9996",
+    "why": "Sim with top band clipped at y=16"
+   }
+  ],
+  "mustWatch": [
+   "CSS2/abspos/static-inside-inline-002.html web",
+   "CSS2/abspos/static-inside-inline-002.html ios",
+   "CSS2/abspos/static-inside-inline-002.html android",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-img-last-baseline-001.html web",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-img-last-baseline-002.html web",
+   "css-text-decor/text-decoration-style-multiple.html web",
+   "css-text-decor/text-decoration-style-multiple.html ios",
+   "css-text-decor/text-decoration-style-multiple.html android",
+   "css-transforms/backface-visibility-hidden-003.html web",
+   "css-view-transitions/content-with-transform-new-image.html web",
+   "css-view-transitions/content-with-transform-new-image.html android",
+   "filter-effects/backdrop-filter-scale-transform.html web",
+   "filter-effects/backdrop-filter-scale-transform.html ios",
+   "filter-effects/backdrop-filter-scale-transform.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "position-anchor-values#5",
+  "cells": [
+   {
+    "cell": "css-values/calc-size/calc-size-no-body-height-quirk-001.html android",
+    "to": "P 0.9984",
+    "why": "Sim after slotting content into bordered body"
+   },
+   {
+    "cell": "css-values/calc-size/calc-size-no-body-height-quirk-001.html ios",
+    "to": "P 0.999",
+    "why": "Sim after slotting content into bordered body"
+   },
+   {
+    "cell": "css-values/calc-size/calc-size-no-body-height-quirk-001.html web",
+    "to": "P 1",
+    "why": "Sim after slotting content into bordered body"
+   },
+   {
+    "cell": "css-position/position-fixed-root-element-flex.html web",
+    "to": "P 0.9955",
+    "why": "Upper-bound sim; borrows reference glyphs"
+   },
+   {
+    "cell": "css-position/position-fixed-root-element-flex.html ios",
+    "to": "P 0.994",
+    "why": "Upper-bound sim; borrows reference glyphs"
+   },
+   {
+    "cell": "css-position/position-fixed-root-element-grid.html web",
+    "to": "P 0.9955",
+    "why": "Upper-bound sim; borrows reference glyphs"
+   },
+   {
+    "cell": "css-position/position-fixed-root-element-grid.html ios",
+    "to": "P 0.994",
+    "why": "Upper-bound sim; borrows reference glyphs"
+   },
+   {
+    "cell": "css-position/position-fixed-root-element-flex.html android",
+    "to": "f 0.712",
+    "why": "Outside the 7; needs Android ICB-height step (sim 0.9954)"
+   },
+   {
+    "cell": "css-position/position-fixed-root-element-grid.html android",
+    "to": "f 0.712",
+    "why": "Outside the 7; needs Android ICB-height step (sim 0.9954)"
+   },
+   {
+    "cell": "css-position/position-absolute-root-element-flex.html android",
+    "to": "f 0.90",
+    "why": "Reference viewport feedback; best sim 0.903"
+   },
+   {
+    "cell": "css-position/position-absolute-root-element-flex.html ios",
+    "to": "f 0.90",
+    "why": "Reference viewport feedback; best sim 0.903"
+   },
+   {
+    "cell": "css-position/position-absolute-root-element-flex.html web",
+    "to": "f 0.90",
+    "why": "Reference viewport feedback; best sim 0.903"
+   },
+   {
+    "cell": "css-position/position-absolute-root-element-grid.html android",
+    "to": "f 0.90",
+    "why": "Reference viewport feedback; best sim 0.903"
+   },
+   {
+    "cell": "css-position/position-absolute-root-element-grid.html ios",
+    "to": "f 0.90",
+    "why": "Reference viewport feedback; best sim 0.903"
+   },
+   {
+    "cell": "css-position/position-absolute-root-element-grid.html web",
+    "to": "f 0.90",
+    "why": "Reference viewport feedback; best sim 0.903"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [
+   "writing-modes#4"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "position-anchor-values#6",
+  "cells": [
+   {
+    "cell": "css-position/position-absolute-center-007.html android",
+    "to": "P 0.9974",
+    "why": "Sim: table not stretched, centred"
+   },
+   {
+    "cell": "css-position/position-absolute-center-007.html ios",
+    "to": "P 0.9967",
+    "why": "Sim: table not stretched, centred"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "position-anchor-values#7",
+  "cells": [
+   {
+    "cell": "css-position/position-absolute-semi-replaced-stretch-button.html android",
+    "to": "P 0.95",
+    "why": "Chrome at used box; only ink-ratio veto fails"
+   },
+   {
+    "cell": "css-position/position-absolute-semi-replaced-stretch-button.html ios",
+    "to": "P 0.95",
+    "why": "Chrome at used box; only ink-ratio veto fails"
+   },
+   {
+    "cell": "css-position/position-absolute-semi-replaced-stretch-input.html android",
+    "to": "f 0.4555",
+    "why": "Needs many other missing features; 0 expected"
+   },
+   {
+    "cell": "css-position/position-absolute-semi-replaced-stretch-input.html ios",
+    "to": "f 0.4425",
+    "why": "Needs many other missing features; 0 expected"
+   },
+   {
+    "cell": "css-position/position-absolute-semi-replaced-stretch-other.html android",
+    "to": "f 0.4685",
+    "why": "Needs many other missing features; 0 expected"
+   },
+   {
+    "cell": "css-position/position-absolute-semi-replaced-stretch-other.html ios",
+    "to": "f 0.4623",
+    "why": "Needs many other missing features; 0 expected"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [
+   "requeued#6"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "position-anchor-values#8",
+  "cells": [
+   {
+    "cell": "css-anchor-position/anchor-function-chain-pseudo-elements.html ios",
+    "to": "P 0.95",
+    "why": "Should pass if all boxes land; not simulated"
+   },
+   {
+    "cell": "css-anchor-position/anchor-function-chain-pseudo-elements.html android",
+    "to": "f 0.9481",
+    "why": "Brief expects only one win; not simulated"
+   }
+  ],
+  "mustWatch": [
+   "css-anchor-position/anchor-fieldset-001.html android",
+   "css-anchor-position/anchor-fieldset-001.html ios",
+   "css-anchor-position/anchor-name-multicol-003.html android",
+   "css-anchor-position/anchor-name-multicol-003.html ios",
+   "css-pseudo/before-dynamic-display-none.html android",
+   "css-pseudo/before-dynamic-display-none.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "position-anchor-values#9",
+  "cells": [
+   {
+    "cell": "css-values/ch-unit-001.html ios",
+    "to": "P 0.95",
+    "why": "Brief: iOS more likely; thin margin"
+   },
+   {
+    "cell": "css-values/ch-unit-001.html android",
+    "to": "f 0.8229",
+    "why": "Also loses stretched span; less likely"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [
+   "tables-display-flex-grid#6"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "selectors-ui-cascade-contain#1",
+  "cells": [
+   {
+    "cell": "css-ui/box-sizing-012.html android",
+    "to": "P 0.981",
+    "why": "No-ratio branch; same-layout siblings pass at .981 on natives"
+   },
+   {
+    "cell": "css-ui/box-sizing-013.html android",
+    "to": "P 0.981",
+    "why": "Green box height fixed; siblings pass .981"
+   },
+   {
+    "cell": "css-ui/box-sizing-013.html ios",
+    "to": "P 0.981",
+    "why": "Green box height fixed; siblings pass .981"
+   },
+   {
+    "cell": "css-ui/box-sizing-022.html android",
+    "to": "P 0.981",
+    "why": "False ratio removed; siblings pass .981"
+   },
+   {
+    "cell": "css-ui/box-sizing-022.html ios",
+    "to": "P 0.981",
+    "why": "False ratio removed; siblings pass .981"
+   },
+   {
+    "cell": "css-ui/box-sizing-023.html android",
+    "to": "P 0.981",
+    "why": "False ratio removed; siblings pass .981"
+   },
+   {
+    "cell": "css-ui/box-sizing-023.html ios",
+    "to": "P 0.981",
+    "why": "False ratio removed; siblings pass .981"
+   }
+  ],
+  "mustWatch": [
+   "css-ui/box-sizing-008.html android",
+   "css-ui/box-sizing-008.html ios",
+   "css-ui/box-sizing-009.html android",
+   "css-ui/box-sizing-009.html ios",
+   "css-ui/box-sizing-012.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "selectors-ui-cascade-contain#2",
+  "cells": [
+   {
+    "cell": "selectors/invalidation/nth-child-of-in-ancestor.html android",
+    "to": "P 0.96",
+    "why": "Inert defaults admitted; 'ignored' text returns"
+   },
+   {
+    "cell": "selectors/invalidation/nth-child-of-in-ancestor.html ios",
+    "to": "P 0.95",
+    "why": "Split line rejoins"
+   },
+   {
+    "cell": "selectors/invalidation/nth-child-of-has.html ios",
+    "to": "P 0.96",
+    "why": "Full split fixed; Android passes at .9598 with that"
+   }
+  ],
+  "mustWatch": [
+   "css-display/display-contents-first-letter-001.html android",
+   "css-display/display-contents-first-letter-001.html ios",
+   "css-display/display-inline-dynamic-001.html android",
+   "css-display/display-inline-dynamic-001.html ios",
+   "selectors/invalidation/nth-child-of-has.html android"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "selectors-ui-cascade-contain#3",
+  "cells": [
+   {
+    "cell": "selectors/dir-style-01a.html android",
+    "to": "P 0.98",
+    "why": "Same page baked (02a) scores .9854 android"
+   },
+   {
+    "cell": "selectors/dir-style-01a.html ios",
+    "to": "f 0.90",
+    "why": "Also needs requeued#4 RTL overlay fix; not counted"
+   }
+  ],
+  "mustWatch": [
+   "selectors/dir-style-01a.html web"
+  ],
+  "dependsOn": [
+   "requeued#4"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "selectors-ui-cascade-contain#4",
+  "cells": [
+   {
+    "cell": "css-contain/contain-content-002.html android",
+    "to": "P 0.95",
+    "why": "Stripe 60 to 30px; nothing else wrong"
+   },
+   {
+    "cell": "css-contain/contain-content-002.html ios",
+    "to": "P 0.95",
+    "why": "Stripe 60 to 30px; nothing else wrong"
+   }
+  ],
+  "mustWatch": [
+   "css-tables/anonymous-table-cell-margin-collapsing.html ios"
+  ],
+  "dependsOn": [
+   "selectors-ui-cascade-contain#5"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "selectors-ui-cascade-contain#5",
+  "cells": [
+   {
+    "cell": "css-cascade/scope-implicit-005-print.html android",
+    "to": "P 0.997",
+    "why": "Result is p over green square, passing .997-.999"
+   },
+   {
+    "cell": "css-cascade/scope-implicit-005-print.html ios",
+    "to": "P 0.997",
+    "why": "Result is p over green square, passing .997-.999"
+   }
+  ],
+  "mustWatch": [
+   "CSS2/floats-clear/adjoining-float-before-clearance.html android",
+   "CSS2/floats-clear/adjoining-float-before-clearance.html ios",
+   "css-position/position-absolute-in-inline-margin-top.html android",
+   "css-position/position-absolute-in-inline-margin-top.html ios",
+   "css-lists/counter-list-item-3.html android",
+   "css-lists/counter-list-item-3.html ios"
+  ],
+  "dependsOn": [
+   "selectors-ui-cascade-contain#4"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "selectors-ui-cascade-contain#6",
+  "cells": [
+   {
+    "cell": "css-ui/caret-color-block-shape-text-color-001.html web",
+    "to": "P 0.95",
+    "why": "Quote fix plus baked caret span; web paints it"
+   },
+   {
+    "cell": "css-ui/caret-color-block-shape-text-color-002.html web",
+    "to": "P 0.95",
+    "why": "Baked caret span; web paints it"
+   },
+   {
+    "cell": "css-ui/caret-shape-block-color-001.html web",
+    "to": "P 0.95",
+    "why": "Baked caret span clears coverage veto"
+   },
+   {
+    "cell": "css-ui/caret-shape-block-color-001.html android",
+    "to": "P 0.95",
+    "why": "Already .9822; only coverage veto"
+   },
+   {
+    "cell": "css-ui/caret-shape-block-color-001.html ios",
+    "to": "P 0.95",
+    "why": "Already .9758; only coverage veto"
+   },
+   {
+    "cell": "css-ui/caret-color-block-shape-text-color-002.html android",
+    "to": "P 0.95",
+    "why": "Already .9666; needs caret span painted"
+   },
+   {
+    "cell": "css-ui/caret-color-block-shape-text-color-002.html ios",
+    "to": "f 0.90",
+    "why": "Native span-background height unproven"
+   },
+   {
+    "cell": "css-ui/caret-color-block-shape-text-color-001.html android",
+    "to": "f 0.90",
+    "why": "Native span-background height unproven"
+   },
+   {
+    "cell": "css-ui/caret-color-block-shape-text-color-001.html ios",
+    "to": "f 0.90",
+    "why": "Native span-background height unproven"
+   }
+  ],
+  "mustWatch": [
+   "css-ui/caret-color-block-shape-text-color-004.html android",
+   "css-ui/caret-color-block-shape-text-color-004.html ios",
+   "css-ui/caret-color-block-shape-text-color-004.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "selectors-ui-cascade-contain#7",
+  "cells": [
+   {
+    "cell": "css-contain/contain-animation-001.html android",
+    "to": "P 0.95",
+    "why": "Size containment gives 100x100 green square"
+   },
+   {
+    "cell": "css-contain/contain-animation-001.html ios",
+    "to": "P 0.95",
+    "why": "Size containment gives 100x100 green square"
+   }
+  ],
+  "mustWatch": [
+   "css-break/block-in-inline-008.html android",
+   "css-break/block-in-inline-008.html ios",
+   "css-break/block-in-inline-009.html android",
+   "css-break/block-in-inline-009.html ios",
+   "css-contain/contain-inline-size-grid.html android",
+   "css-contain/contain-inline-size-grid.html ios",
+   "css-contain/contain-inline-size-flex.html android",
+   "css-contain/contain-inline-size-flex.html ios",
+   "css-contain/contain-inline-size-intrinsic.html android",
+   "css-contain/contain-inline-size-intrinsic.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "selectors-ui-cascade-contain#8",
+  "cells": [
+   {
+    "cell": "selectors/invalidation/nth-child-of-attr-largedom.html android",
+    "to": "P 0.98",
+    "why": "iOS passes at .9863 with the same leftover"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [
+   "tables-display-flex-grid#13"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "selectors-ui-cascade-contain#9",
+  "cells": [
+   {
+    "cell": "selectors/invalidation/nth-child-in-shadow-root.html android",
+    "to": "P 0.95",
+    "why": "Flattened shadow tree fills blank capture"
+   },
+   {
+    "cell": "selectors/invalidation/nth-child-in-shadow-root.html ios",
+    "to": "P 0.95",
+    "why": "Flattened shadow tree fills blank capture"
+   },
+   {
+    "cell": "selectors/invalidation/nth-child-in-shadow-root.html web",
+    "to": "P 0.95",
+    "why": "Flattened shadow tree fills blank capture"
+   },
+   {
+    "cell": "selectors/invalidation/nth-child-of-in-shadow-root.html android",
+    "to": "P 0.95",
+    "why": "Flattened shadow tree fills blank capture"
+   },
+   {
+    "cell": "selectors/invalidation/nth-child-of-in-shadow-root.html ios",
+    "to": "P 0.95",
+    "why": "Flattened shadow tree fills blank capture"
+   },
+   {
+    "cell": "selectors/invalidation/nth-child-of-in-shadow-root.html web",
+    "to": "P 0.95",
+    "why": "Flattened shadow tree fills blank capture"
+   },
+   {
+    "cell": "selectors/featureless-002.html android",
+    "to": "P 0.95",
+    "why": "Host size and child heights corrected by flat tree"
+   },
+   {
+    "cell": "selectors/featureless-003.html android",
+    "to": "P 0.95",
+    "why": "Host size and child heights corrected by flat tree"
+   },
+   {
+    "cell": "selectors/featureless-004.html android",
+    "to": "P 0.95",
+    "why": "Host size and child heights corrected by flat tree"
+   },
+   {
+    "cell": "css-cascade/scope-implicit-006-print.html web",
+    "to": "P 0.95",
+    "why": "Shadow sheet dropped; red square colour veto clears"
+   },
+   {
+    "cell": "css-cascade/scope-implicit-006-print.html android",
+    "to": "P 0.95",
+    "why": "Needs shadow flattening plus p-margin fix #5"
+   },
+   {
+    "cell": "css-cascade/scope-implicit-006-print.html ios",
+    "to": "P 0.95",
+    "why": "Needs shadow flattening plus p-margin fix #5"
+   },
+   {
+    "cell": "css-cascade/scope-part.html android",
+    "to": "f 0.90",
+    "why": "::part possible with computed styles; not counted"
+   },
+   {
+    "cell": "css-cascade/scope-part.html ios",
+    "to": "f 0.90",
+    "why": "::part possible with computed styles; not counted"
+   },
+   {
+    "cell": "css-cascade/scope-part.html web",
+    "to": "f 0.90",
+    "why": "::part possible with computed styles; not counted"
+   }
+  ],
+  "mustWatch": [
+   "css-cascade/layer-slotted-rule.html web",
+   "css-cascade/layer-slotted-rule.html ios",
+   "css-cascade/layer-slotted-rule.html android",
+   "css-cascade/revert-layer-004.html web",
+   "css-cascade/revert-layer-004.html ios",
+   "css-cascade/revert-layer-004.html android",
+   "css-cascade/revert-layer-013.html web",
+   "css-cascade/revert-layer-013.html ios",
+   "css-cascade/revert-layer-013.html android",
+   "css-cascade/revert-layer-014.html web",
+   "css-cascade/revert-layer-014.html ios",
+   "css-cascade/revert-layer-014.html android",
+   "css-display/display-contents-shadow-host-whitespace.html web",
+   "css-display/display-contents-shadow-host-whitespace.html ios",
+   "css-display/display-contents-shadow-host-whitespace.html android",
+   "css-display/display-contents-slot-attach-whitespace.html web",
+   "css-display/display-contents-slot-attach-whitespace.html ios",
+   "css-display/display-contents-slot-attach-whitespace.html android",
+   "css-lists/counter-list-item-slot-order.html web",
+   "css-lists/counter-list-item-slot-order.html ios",
+   "css-lists/counter-list-item-slot-order.html android",
+   "css-text-decor/text-decoration-propagation-shadow.html web",
+   "css-text-decor/text-decoration-propagation-shadow.html ios",
+   "css-text-decor/text-decoration-propagation-shadow.html android",
+   "css-values/attr-in-slotted.html web",
+   "css-values/attr-in-slotted.html ios",
+   "css-values/attr-in-slotted.html android",
+   "selectors/featureless-001.html web",
+   "selectors/featureless-001.html ios",
+   "selectors/featureless-001.html android",
+   "selectors/featureless-005.html web",
+   "selectors/featureless-005.html ios",
+   "selectors/featureless-005.html android",
+   "selectors/featureless-002.html web",
+   "selectors/featureless-002.html ios",
+   "selectors/featureless-003.html web",
+   "selectors/featureless-003.html ios",
+   "selectors/featureless-004.html web",
+   "selectors/featureless-004.html ios",
+   "selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html web",
+   "selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html ios",
+   "selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html android"
+  ],
+  "dependsOn": [
+   "pseudo-lists-counters#5",
+   "selectors-ui-cascade-contain#5"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "selectors-ui-cascade-contain#10",
+  "cells": [
+   {
+    "cell": "selectors/has-style-sharing-001.html android",
+    "to": "P 0.95",
+    "why": "Line strut restores 52px; 002 passes with similar defects"
+   },
+   {
+    "cell": "selectors/has-style-sharing-001.html ios",
+    "to": "P 0.95",
+    "why": "Line strut restores 52px; 002 passes with similar defects"
+   }
+  ],
+  "mustWatch": [
+   "selectors/has-style-sharing-002.html android",
+   "selectors/has-style-sharing-002.html ios",
+   "css-values/calc-size/calc-size-min-max-sizes-001.html android",
+   "css-values/calc-size/calc-size-min-max-sizes-001.html ios",
+   "css-values/calc-size/calc-size-min-max-sizes-002.html android",
+   "css-values/calc-size/calc-size-min-max-sizes-002.html ios",
+   "css-values/calc-size/calc-size-min-max-sizes-003.html android",
+   "css-values/calc-size/calc-size-min-max-sizes-003.html ios",
+   "css-values/calc-size/calc-size-min-max-sizes-004.html android",
+   "css-values/calc-size/calc-size-min-max-sizes-004.html ios",
+   "css-values/calc-size/calc-size-min-max-sizes-005.html android",
+   "css-values/calc-size/calc-size-min-max-sizes-005.html ios",
+   "css-values/calc-size/calc-size-min-max-sizes-006.html android",
+   "css-values/calc-size/calc-size-min-max-sizes-006.html ios",
+   "css-tables/absolute-tables-013.html android",
+   "css-tables/absolute-tables-013.html ios",
+   "css-tables/absolute-tables-014.html android",
+   "css-tables/absolute-tables-014.html ios",
+   "css-tables/absolute-tables-015.html android",
+   "css-tables/absolute-tables-015.html ios",
+   "css-position/position-absolute-center-001.html android",
+   "css-position/position-absolute-center-001.html ios",
+   "css-position/position-absolute-center-002.html android",
+   "css-position/position-absolute-center-002.html ios",
+   "css-tables/height-distribution/extra-height-given-to-all-row-groups-001.html android",
+   "css-tables/height-distribution/extra-height-given-to-all-row-groups-001.html ios",
+   "css-tables/height-distribution/extra-height-given-to-all-row-groups-002.html android",
+   "css-tables/height-distribution/extra-height-given-to-all-row-groups-002.html ios",
+   "css-tables/height-distribution/extra-height-given-to-all-row-groups-005.html android",
+   "css-tables/height-distribution/extra-height-given-to-all-row-groups-005.html ios",
+   "css-sizing/aspect-ratio/block-aspect-ratio-018.html android",
+   "css-sizing/aspect-ratio/block-aspect-ratio-018.html ios",
+   "css-cascade/all-prop-002.html android",
+   "css-cascade/all-prop-002.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "selectors-ui-cascade-contain#11",
+  "cells": [
+   {
+    "cell": "css-contain/contain-inline-size-grid-auto-fit.html ios",
+    "to": "P 0.95",
+    "why": "Green square returns; iOS track only lacks minimum"
+   },
+   {
+    "cell": "css-contain/contain-inline-size-grid-auto-fit.html android",
+    "to": "f 0.90",
+    "why": "Low confidence; Android half overlaps writing-modes#3"
+   }
+  ],
+  "mustWatch": [
+   "css-contain/contain-inline-size-grid-stretches-auto-rows.html android",
+   "css-contain/contain-inline-size-grid-stretches-auto-rows.html ios",
+   "css-contain/contain-inline-size-grid-indefinite-height-min-height-flex-row.html android",
+   "css-contain/contain-inline-size-grid-indefinite-height-min-height-flex-row.html ios"
+  ],
+  "dependsOn": [
+   "writing-modes#3"
+  ],
+  "badWatch": []
+ },
+ {
+  "id": "selectors-ui-cascade-contain#12",
+  "cells": [
+   {
+    "cell": "css-contain/contain-content-001.html ios",
+    "to": "P 0.95",
+    "why": "Brief says 0-1 per platform; higher-scoring cell chosen"
+   },
+   {
+    "cell": "css-contain/contain-content-001.html android",
+    "to": "f 0.90",
+    "why": "Low confidence, large; only one counted"
+   }
+  ],
+  "mustWatch": [
+   "css-contain/contain-inline-size-bfc-floats-001.html android",
+   "css-contain/contain-inline-size-bfc-floats-001.html ios",
+   "css-contain/contain-inline-size-bfc-floats-002.html android",
+   "css-contain/contain-inline-size-bfc-floats-002.html ios",
+   "css-display/display-flow-root-002.html android",
+   "css-display/display-flow-root-002.html ios"
+  ],
+  "dependsOn": [
+   "tables-display-flex-grid#6",
+   "tables-display-flex-grid#10"
+  ],
+  "badWatch": []
+ }
+]
