@@ -2846,17 +2846,12 @@ object ComponentRenderer {
                 // (table/TableCellHug.kt): TableBodyForest's synthetic
                 // ANONYMOUS table paints no demo cell stroke (CSS 2.1
                 // §17.2.1, §17.6.1) and sizes its cells at max-content
-                // (§17.5.2.2). Every other table gets `fabricatedDefault`
-                // back as its stroke — the wave-38 expression below, moved
-                // here verbatim — and hug = false, so it is byte-identical.
+                // (§17.5.2.2).
+                // Wave 57 (lane L11, U1) — no table in WPT capture paints it:
+                // no CSS rule asks for the stroke, whichever way the box
+                // became a table. Outside capture the demo default stays.
                 val chrome = com.styleconverter.runtime.table.TableCellHug.chrome(
-                    component,
-                    fabricatedDefault = !(LocalWptCaptureMode.current &&
-                        component.properties.none { it.type == "Display" } &&
-                        com.styleconverter.runtime.table.TableBoxTree
-                            .uaRoleOf(component._tag) ==
-                            com.styleconverter.runtime.table.TableBoxTree.Role.TABLE)
-                )
+                    component, fabricatedDefault = !LocalWptCaptureMode.current)
                 // Wave 57 (L6 U4) — a vertical table: rows side by side, cells
                 // down (table/VerticalTableFlow.kt). Capture-gated.
                 val verticalSides = if (LocalWptCaptureMode.current)
@@ -2874,23 +2869,11 @@ object ComponentRenderer {
                 }
                 TableApplier.Table(
                     config = tableConfig,
-                    // Wave-38 finish pass — a table this runtime reached
-                    // through the HTML UA tag channel (a bare `<table>` with
-                    // no declared `display`) carries REAL cell styling on the
-                    // wire, so the applier's demo default cell border would
-                    // be pure fabricated ink over it. A DECLARED
-                    // `display: table` keeps the fabrication, because that is
-                    // what every frozen capture of those boxes was measured
-                    // with. See TableApplier.LocalTableFabricatedCellBorder
-                    // for the five Android captures this recovers.
-                    //
-                    // The predicate is the SAME read the `sourceTag` argument
-                    // above makes — role from the tag, no declared `Display`,
-                    // capture-gated — so the border decision and the spacing
-                    // decision can never disagree about where this table box
-                    // came from. (Wave 54: that predicate is `chrome`'s
-                    // fabricatedDefault above; only an anonymous table
-                    // turns it off.)
+                    // Wave-38 finish pass — a captured table carries REAL cell
+                    // styling on the wire, so the applier's demo default cell
+                    // border would be pure fabricated ink over it. See
+                    // TableApplier.LocalTableFabricatedCellBorder for the five
+                    // Android captures this first recovered.
                     fabricatedCellBorder = chrome.stroke,
                     // Wave 39 (lane A6) — CSS 2.1 §17.5.2 auto table width.
                     // RenderComponent's `isShrinkToFitTable` already keeps

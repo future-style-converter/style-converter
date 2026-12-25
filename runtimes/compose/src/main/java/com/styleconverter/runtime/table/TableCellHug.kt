@@ -24,13 +24,10 @@ package com.styleconverter.runtime.table
 //       layout, room available): each column gets its MAX-CONTENT width —
 //       0 for the empty anonymous cell, 20 for the td.
 //
-// SCOPE — keyed on ONE marker only the forest creates
-// (TableBodyForest.ANONYMOUS_ROLE): 1 of the 1435 corpus documents
-// (s-11-1-1b-006). Every other table gets `Chrome(stroke = today's
-// expression, hug = false)` and TableApplier's frozen defaults, so its
-// layout is byte-identical by construction. The general versions (every
-// declared table loses the stroke / every cell hugs) move 12 D1 + 8 D2
-// documents and are queued, not done here (PLAN.md §2 L2, brief §5).
+// SCOPE — D2 is keyed on ONE marker only the forest creates
+// (TableBodyForest.ANONYMOUS_ROLE). D1 was too, until wave 57 (lane L11, U1)
+// took the stroke from EVERY table in WPT capture, in both border models: the
+// renderer now passes `fabricatedDefault = !capture`.
 //
 // iOS needs none of this (TableSeparatedLayout sizes each cell at its ideal
 // size and paints no demo stroke); web lets Chrome run §17.2.1 itself.
@@ -66,9 +63,8 @@ object TableCellHug {
      * (TableCellHugTest) — the TableBoxTree "extract the decision" idiom.
      *
      * @param component the box the renderer routed to `DisplayType.TABLE`.
-     * @param fabricatedDefault the renderer's frozen `fabricatedCellBorder`
-     *   expression, passed VERBATIM by the call site so its every existing
-     *   value survives for every non-anonymous table.
+     * @param fabricatedDefault may this host's tables show the demo stroke at
+     *   all: `false` in WPT capture, `true` everywhere else.
      */
     fun chrome(component: IRComponent, fabricatedDefault: Boolean): Chrome {
         // The only box this runtime fabricates as a table (TableBodyForest).
@@ -80,6 +76,24 @@ object TableCellHug {
             // Wave 57 (L10 U6): so do those of a table CalcHeightCells rewrote.
             hug = anonymous || CalcHeightCells.isRewritten(component),
         )
+    }
+
+    /** What TableApplier.TableCell adds of its own around a cell. */
+    enum class DemoStroke { NONE, BOX, RIGHT_AND_BOTTOM }
+
+    /**
+     * Which demo stroke one cell gets (wave 57, lane L11 U1).
+     *
+     * @param fabricated the table's `fabricatedCellBorder`.
+     * @param collapse is the table in the collapsing border model (§17.6.2)?
+     * @param bordersShared do its cells already overlap on one shared border?
+     */
+    fun demoStroke(fabricated: Boolean, collapse: Boolean, bordersShared: Boolean): DemoStroke = when {
+        !fabricated -> DemoStroke.NONE                  // real cell styling: nothing is added
+        !collapse -> DemoStroke.BOX                     // separated demo cells: a full outline each
+        // The cells carry the real shared border: a demo line would stand half a pixel beside it.
+        bordersShared -> DemoStroke.NONE
+        else -> DemoStroke.RIGHT_AND_BOTTOM             // two sides, so neighbours do not draw a line twice
     }
 
     /** Logged ONCE by IntrinsicChannel.probe when a cell subtree refuses the intrinsic read. */
