@@ -17,6 +17,8 @@ import SwiftUI
 // to turn an IRComponent into a SwiftUI view.
 public struct ComponentRenderer: View {
     let component: IRComponent
+    /// False for a `display: contents` element (see FieldsetBox).
+    private let hasOwnBox: Bool
 
     // Fidelity wave 1 — grid stretch injection. css-align-3 §9: a grid
     // item whose block size is `auto` and whose align-self resolves to
@@ -911,10 +913,27 @@ public struct ComponentRenderer: View {
     // first just lets the fold see the final composed shape.
     public init(component: IRComponent) {
         self.component = PseudoTextFold.resolve(ContentsUnboxing.resolve(component))
+        // Wave 57 (L12 U2) — read before unboxing strips the declaration.
+        self.hasOwnBox = !ContentsUnboxing.isDisplayContents(component.properties)
     }
 
     // public: View protocol witness on a public type must be public.
     public var body: some View {
+        // Wave 57 (L12 U2) — HTML §15.3.13: a fieldset is a frame with its
+        // legend cut into the top border. FieldsetBox rewrites the element,
+        // FieldsetFrame draws the part it generates; all others pass through.
+        if wptCaptureMode, component.meta?.role == FieldsetBox.frameRole {
+            FieldsetFrame(component: component)
+        } else if wptCaptureMode, let boxed = FieldsetBox.resolve(component, hasBox: hasOwnBox) {
+            ComponentRenderer(component: boxed)
+        } else {
+            motionBody
+        }
+    }
+
+    /// The renderer proper (the whole body before wave 57).
+    @ViewBuilder
+    private var motionBody: some View {
         // Wave 8 — the motion branch is gated on hasMotion, which is
         // CONSTANT per component + document: the static corpus renders
         // through the identical pre-wave-8 tree (right branch), while

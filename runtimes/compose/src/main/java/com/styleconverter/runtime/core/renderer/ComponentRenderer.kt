@@ -887,6 +887,26 @@ object ComponentRenderer {
     @OptIn(ExperimentalLayoutApi::class)
     @Composable
     fun RenderComponent(component: IRComponent, itemModifier: Modifier = Modifier) {
+        // Wave 57 (L12 U2) — HTML §15.3.13: a fieldset is a frame with its
+        // legend cut into the top border. FieldsetBox rewrites the element,
+        // FieldsetFrame draws the part it generates; all others pass through.
+        // First of all, so that the seams below see the rewritten box once.
+        if (LocalWptCaptureMode.current) {
+            if (component.role == com.styleconverter.runtime.borders.FieldsetBox.FRAME_ROLE) {
+                com.styleconverter.runtime.borders.FieldsetFrame.Render(component, itemModifier)
+                return
+            }
+            val fieldset = androidx.compose.runtime.remember(component) {
+                com.styleconverter.runtime.borders.FieldsetBox.resolve(
+                    ContentsUnboxing.resolve(component),
+                    hasBox = !ContentsUnboxing.isDisplayContents(component.properties),
+                )
+            }
+            if (fieldset != null) {
+                RenderComponent(fieldset, itemModifier)
+                return
+            }
+        }
         // ── Wave-17 out-of-flow interception (css-position-3 §2.1) ──────
         // Under a CanvasRootHoist.Host (composed WPT capture only), a box
         // the shared hoist decision marks out-of-flow — FIXED always,
