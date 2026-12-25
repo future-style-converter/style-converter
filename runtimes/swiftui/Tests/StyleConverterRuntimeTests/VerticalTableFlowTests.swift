@@ -41,6 +41,53 @@ final class VerticalTableFlowTests: XCTestCase {
         XCTAssertEqual(frame.height, 124, accuracy: 1)
     }
 
+    /// `text-orientation: upright` makes the used direction ltr in a vertical-*
+    /// mode only (css-writing-modes-4 §5.1): direction-upright-002's row reads
+    /// A B C from the top although the page says rtl.
+    @MainActor
+    func testUprightRowReadsFromTheTop() throws {
+        // White B and C leave the A as the only black ink; cells are 24 px apart.
+        let white = #""properties":[{"type":"Color","data":{"srgb":{"r":1,"g":1,"b":1},"original":"white"}},"#
+        let onlyA = Self.upright.components(separatedBy: "\n").map { line in
+            line.contains(#""text":"B""#) || line.contains(#""text":"C""#)
+                ? line.replacingOccurrences(of: #""properties":["#, with: white) : line
+        }.joined(separator: "\n")
+        for mode in ["VERTICAL_RL", "VERTICAL_LR"] {
+            let wire = onlyA.replacingOccurrences(of: "VERTICAL_RL", with: mode)
+            let upright = try VerticalDocRaster.box(wire, VerticalDocRaster.isBlack)
+            let mixed = try VerticalDocRaster.box(wire.replacingOccurrences(of: "UPRIGHT", with: "MIXED"),
+                                                  VerticalDocRaster.isBlack)
+            XCTAssertGreaterThan(upright.height, 5, mode)
+            XCTAssertLessThan(upright.maxY, mixed.minY - 15, mode)             // rtl still starts at the bottom
+        }
+    }
+
+    func testUprightDoesNotReachTheSidewaysModes() throws {
+        func sides(_ mode: String, _ orientation: String) throws -> VerticalFlowSides? {
+            VerticalFlowSides.of(try verticalWire(
+                #"{"type":"WritingMode","data":"\#(mode)"},{"type":"TextOrientation","data":"\#(orientation)"},{"type":"Direction","data":"RTL"}"#))
+        }
+        XCTAssertEqual(try sides("VERTICAL_RL", "UPRIGHT")?.inlineStartBottom, false)
+        XCTAssertEqual(try sides("VERTICAL_LR", "UPRIGHT")?.inlineStartBottom, false)
+        XCTAssertEqual(try sides("VERTICAL_RL", "SIDEWAYS")?.inlineStartBottom, true)
+        XCTAssertEqual(try sides("SIDEWAYS_RL", "UPRIGHT")?.inlineStartBottom, true)
+        XCTAssertEqual(try sides("SIDEWAYS_LR", "UPRIGHT")?.inlineStartBottom, false)
+        // SwiftUI's own mirror follows the computed direction.
+        XCTAssertEqual(try sides("VERTICAL_RL", "UPRIGHT")?.rtl, true)
+    }
+
+    private static let upright = #"""
+        {"id":"page","name":"page","properties":[{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0.7529411764705882,"g":0.7529411764705882,"b":0.7529411764705882},"original":"silver"}},{"type":"BorderRightColor","data":{"srgb":{"r":0.7529411764705882,"g":0.7529411764705882,"b":0.7529411764705882},"original":"silver"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0.7529411764705882,"g":0.7529411764705882,"b":0.7529411764705882},"original":"silver"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0.7529411764705882,"g":0.7529411764705882,"b":0.7529411764705882},"original":"silver"}},{"type":"Float","data":"LEFT"},{"type":"MarginTop","data":{"original":{"v":1,"u":"EM"}}},{"type":"MarginRight","data":{"original":{"v":1,"u":"EM"}}},{"type":"MarginBottom","data":{"original":{"v":1,"u":"EM"}}},{"type":"MarginLeft","data":{"original":{"v":1,"u":"EM"}}},{"type":"BorderInlineStartColor","data":{"srgb":{"r":1,"g":0.6470588235294118,"b":0},"original":"orange"}},{"type":"BorderBlockStartColor","data":{"srgb":{"r":0,"g":1,"b":1},"original":"aqua"}},{"type":"BorderInlineEndColor","data":{"srgb":{"r":0,"g":1,"b":0},"original":"lime"}},{"type":"BorderBlockEndColor","data":{"srgb":{"r":1,"g":1,"b":0},"original":"yellow"}},{"type":"WritingMode","data":"VERTICAL_RL"},{"type":"TextOrientation","data":"UPRIGHT"},{"type":"Direction","data":"RTL"}],"meta":{"role":"ws-after"}},
+        {"id":"table","name":"table","properties":[],"slot":{"parent":"page"},"meta":{"sourceTag":"table","role":"ws-after"}},
+        {"id":"cg1","name":"cg1","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":1},"original":"fuchsia"}}],"slot":{"parent":"table"},"meta":{"sourceTag":"colgroup","role":"ws-after"}},
+        {"id":"cg2","name":"cg2","properties":[],"slot":{"parent":"table"},"meta":{"sourceTag":"colgroup","role":"ws-after"}},
+        {"id":"col1","name":"col1","properties":[],"slot":{"parent":"cg2"},"meta":{"sourceTag":"col"}},
+        {"id":"col2","name":"col2","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":0.5019607843137255,"g":0,"b":0.5019607843137255},"original":"purple"}}],"slot":{"parent":"cg2"},"meta":{"sourceTag":"col"}},
+        {"id":"tr","name":"tr","properties":[],"slot":{"parent":"table"},"meta":{"sourceTag":"tr"}},
+        {"id":"tdA","name":"tdA","properties":[{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":1}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":1}}],"slot":{"parent":"tr"},"text":"A","meta":{"sourceTag":"td"}},
+        {"id":"tdB","name":"tdB","properties":[{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":1}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":1}}],"slot":{"parent":"tr"},"text":"B","meta":{"sourceTag":"td"}},
+        {"id":"tdC","name":"tdC","properties":[{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":1}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":1}}],"slot":{"parent":"tr"},"text":"C","meta":{"sourceTag":"td"}}
+        """#
     private static let table = #"""
         {"id":"a","name":"a","properties":[{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":2}},{"type":"BorderBottomWidth","data":{"px":3}},{"type":"BorderLeftWidth","data":{"px":4}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"PaddingTop","data":{"px":5}},{"type":"PaddingRight","data":{"px":6}},{"type":"PaddingBottom","data":{"px":7}},{"type":"PaddingLeft","data":{"px":8}},{"type":"BorderSpacing","data":{"type":"single","px":0}},{"type":"WritingMode","data":"VERTICAL_LR"}],"meta":{"sourceTag":"table","role":"ws-after"}},
         {"id":"b","name":"b","properties":[{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":2}},{"type":"BorderBottomWidth","data":{"px":3}},{"type":"BorderLeftWidth","data":{"px":4}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"PaddingTop","data":{"px":5}},{"type":"PaddingRight","data":{"px":6}},{"type":"PaddingBottom","data":{"px":7}},{"type":"PaddingLeft","data":{"px":8}},{"type":"BorderSpacing","data":{"type":"single","px":0}}],"slot":{"parent":"a"},"meta":{"sourceTag":"tr"}},

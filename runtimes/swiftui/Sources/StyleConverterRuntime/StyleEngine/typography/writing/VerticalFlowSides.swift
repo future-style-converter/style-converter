@@ -13,9 +13,11 @@ import Foundation
 struct VerticalFlowSides: Equatable {
     /// Blocks (rows, flex lines) run from the right: `-rl` modes.
     let blockStartRight: Bool
-    /// Text runs from the bottom: rtl, or ltr in `sideways-lr`.
+    /// Text runs from the bottom: rtl, or ltr in `sideways-lr`. Goes by the
+    /// USED direction, which `text-orientation: upright` sets to ltr.
     let inlineStartBottom: Bool
-    /// The used `direction`, which mirrors a horizontal layout's row.
+    /// The COMPUTED `direction`: SwiftUI mirrors a horizontal layout's row by
+    /// it, whatever the text orientation.
     let rtl: Bool
 
     /// The sides for the used `properties`, or nil in a horizontal mode.
@@ -27,6 +29,13 @@ struct VerticalFlowSides: Equatable {
         // `sideways-lr` turns its lines counter-clockwise: ltr runs upwards.
         let upwards = config.mode == .sidewaysLr
         let fromRight = config.mode == .verticalRl || config.mode == .sidewaysRl
-        return VerticalFlowSides(blockStartRight: fromRight, inlineStartBottom: rtl != upwards, rtl: rtl)
+        // css-writing-modes-4 §5.1: `upright` "causes the used value of
+        // direction to be ltr" in the vertical-* modes; sideways-* ignore it.
+        let orientation = TextOrientationExtractor.extract(from: properties)?.value ?? .mixed
+        // The `ch` rule asks the same question: do the letters stand upright?
+        let forcedLtr = VerticalInlineAxis.chAdvanceIsVertical(writingMode: config.mode,
+                                                               textOrientation: orientation)
+        let usedRtl = rtl && !forcedLtr
+        return VerticalFlowSides(blockStartRight: fromRight, inlineStartBottom: usedRtl != upwards, rtl: rtl)
     }
 }
