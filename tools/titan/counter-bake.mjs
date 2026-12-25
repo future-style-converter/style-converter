@@ -130,6 +130,7 @@
 import { counterRepresentation } from './counter-style-bake.mjs';
 import { canonicalStyleName, isPredefinedStyleName } from './counter-style-names.mjs';
 import { documentAuthorTable } from './counter-style-scope.mjs';
+import { disclosureSymbol, flowsOf, isDisclosure } from './disclosure-symbols.mjs';
 import {
   parseCounterReset, parseCounterPairs, findCounterCalls, asCssString,
 } from './counter-functions.mjs';
@@ -148,7 +149,7 @@ export const COUNTER_BAKED_REASON = 'counter-tree-baked';
 // passing cell (28→41 became 28→40); refusing it restores the cell and is
 // the honest answer — the numbering is not computable from this input.
 //
-// Same shape as counter-style-bake.mjs's touchesListItemCounter / MARKER_OVERRIDE_RX
+// Same shape as counter-style-bake.mjs's touchesListItemCounter / REVERSED_LIST_RX
 // bails: recognise the idiom in the AUTHORED source, refuse the whole
 // document, leave every declaration byte-identical.
 // `slot=` (the ASSIGNMENT side) is in the alternation as well as `<slot>` and
@@ -479,9 +480,11 @@ function walk(components, implied, onUse) {
  * `author` is the document's `@counter-style` table, null when the source does
  * not show it whole (counter-style-scope.mjs documentAuthorTable).
  *
+ * `flow` is the element's writing mode and direction (disclosure-symbols.mjs).
+ *
  * @returns false on a refusal.
  */
-function resolveBag(bag, set, queue, author = null) {
+function resolveBag(bag, set, queue, author = null, flow = undefined) {
   if (!bag || typeof bag !== 'object') return true;
   const content = bag.properties?.content;
   if (typeof content !== 'string' || !/counters?\s*\(/i.test(content)) return true;
@@ -505,7 +508,10 @@ function resolveBag(bag, set, queue, author = null) {
     const named = canonicalStyleName(call.style);
     const style = author && !author[named] && !isPredefinedStyleName(named) ? 'decimal' : named;
     for (const v of parts) {
-      const rep = counterRepresentation(style, v, 0, author ?? {});
+      // The two disclosure styles show a triangle whatever the number is.
+      const disclosure = [author?.[style]?.bullet, style].find(isDisclosure);
+      const rep = disclosure ? disclosureSymbol(disclosure, flow)
+        : counterRepresentation(style, v, 0, author ?? {});
       if (rep === null) return false;          // a style we cannot compute
       texts.push(rep);
     }
@@ -555,9 +561,10 @@ export function bakeCounters(fixture, html = '') {
   // ── PASS 2 — resolve with the implied values in hand ─────────────────
   const queue = [];
   const author = documentAuthorTable(html);
+  const flows = flowsOf(components);
   let refused = false;
   const pass2 = walk(components, implied, (bag, set) => {
-    if (resolveBag(bag, set, queue, author) === false) refused = true;
+    if (resolveBag(bag, set, queue, author, flows.get(bag)) === false) refused = true;
   });
   if (!pass2.ok || refused) return refuse(fixture);
   // All-or-nothing: only now does anything get written.

@@ -65,6 +65,7 @@ import type { ComposedNode } from './Composer';
 // module banner for the measured 002-fallbacks case).
 import { routeCorpusAssetStyles } from './CorpusAssetRoute';
 import { uaBoxlessDisplay } from './UaBoxlessDisplay';
+import { textBesideGenerated } from './TextBesideGenerated';
 
 /**
  * WPT-mode detector — reads the `?wpt=1` query parameter once per module load.
@@ -1051,6 +1052,9 @@ const HARNESS_OPTIONS: RendererOptions = {
     // Wave 57 lane L1 U4: the same bare node when the component's own styles or generated
     // text put the text on a line with something else (bareOwnText.ts has the cases).
     if (WPT_MODE && ownTextStaysBare(component, styles.display)) return hasText ? text : null;
+    // Wave 57 (L9 U9): text that shares its line with a ::before or ::after.
+    // WPT capture only, like the rule above.
+    if (WPT_MODE && hasText && textBesideGenerated(component)) return text;
     // Forward the component's IR-resolved line-height (if any) so the
     // composed-mode line-height pin can DEFER to it — a test that declares
     // its own line-height keeps it; only bare text (no declaration) gets the

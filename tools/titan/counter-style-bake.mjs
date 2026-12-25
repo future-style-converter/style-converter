@@ -64,8 +64,9 @@ import {
 } from './counter-style-author.mjs';
 import { applyCssomSetters } from './counter-style-setters.mjs';
 import { canonicalStyleName, isPredefinedStyleName } from './counter-style-names.mjs';
-import { touchesListItemCounter } from './counter-style-scope.mjs';
+import { touchesListItemCounter, markerContentReplaced } from './counter-style-scope.mjs';
 import { asCssString } from './counter-functions.mjs';
+import { disclosureSymbol, flowsOf, isDisclosure } from './disclosure-symbols.mjs';
 
 /** The single lossy reason this bake ever pushes. One string, so the
  *  aggregate roll-up can count declines without parsing prose. */
@@ -91,7 +92,7 @@ const SIGNED_SYSTEMS = new Set(['numeric', 'alphabetic', 'symbolic', 'additive']
  *  theoretical one, and each one used to be stamped SILENTLY with a wrong
  *  string that both natives then preferred over their own table:
  *
- *   • `::marker` — css-pseudo-4 §4.2: a `content` declaration on the marker
+ *   • `::marker` with `content` (counter-style-scope.mjs) — css-pseudo-4 §4.2: a `content` declaration on the marker
  *     pseudo REPLACES the counter text outright. Measured: css-pseudo/
  *     marker-content-003 paints "X X X" (bake stamped "1. 2. 3."), -006
  *     paints "ab ab ab", and -019 (`::marker { content: none }`) paints NO
@@ -107,7 +108,7 @@ const SIGNED_SYSTEMS = new Set(['numeric', 'alphabetic', 'symbolic', 'additive']
  *  Both are BAILS, not per-item declines: a `::marker` rule is document-wide
  *  and a reversed list re-anchors its whole run, so no subset of the fixture
  *  is safe to stamp. Modelling either properly is a separate lane. */
-const MARKER_OVERRIDE_RX = /::marker|<ol\b[^>]*\breversed\b/i;
+const REVERSED_LIST_RX = /<ol\b[^>]*\breversed\b/i;
 
 /** A `display: … list-item` declaration means SOME box other than the plain
  *  `<li>` elements this pass walks may be a list item — and every list item
@@ -345,7 +346,7 @@ function isEmptyItem(item) {
  *  under a list container. `inherited` is the list-style-type in force from
  *  ancestors (list-style-* are Inherited: yes, css-lists-3 §3.1).
  *  Mutates in place; returns `{ stamped, declined }` counts. */
-export function bakeNode(node, inherited, tally = { stamped: 0, declined: 0 }, author = {}) {
+export function bakeNode(node, inherited, tally = { stamped: 0, declined: 0 }, author = {}, flows = new Map()) {
   const tag = typeof node?._tag === 'string' ? node._tag.toLowerCase() : null;
   // The container's own declaration (or the UA default for a list tag)
   // becomes the value its children inherit.
@@ -374,13 +375,18 @@ export function bakeNode(node, inherited, tally = { stamped: 0, declined: 0 }, a
       // A quoted type is a `<string>` marker (css-lists-3 §3.3): it carries its own
       // text, so there is no counter to resolve and nothing was declined.
       const isString = typeof type === 'string' && /^["']/.test(type);
-      if (!BULLET_STYLES.has(type) && !author[type]?.bullet && !hasImage && !isString) {
+      // One bullet needs help: a style that `extends` a disclosure triangle. No
+      // runtime knows the author's name, and the web one painted "1." for it.
+      if (isDisclosure(author[type]?.bullet) && !hasImage) {
+        asString = asCssString(`${disclosureSymbol(author[type].bullet, flows.get(child))} `);
+        tally.stamped++;
+      } else if (!BULLET_STYLES.has(type) && !author[type]?.bullet && !hasImage && !isString) {
         const marker = markerStringFor(type, ordinal, author);
         asString = marker && markerAsString(type, marker, author, child);
         if (marker) { if (!asString) child._markerText = marker; tally.stamped++; } else { tally.declined++; }
       }
     }
-    bakeNode(child, here, tally, author);
+    bakeNode(child, here, tally, author, flows);
     // After the walk, so nothing inside the item inherits its marker's text; and
     // re-inserted last, so it also wins over a `list-style` shorthand.
     if (asString) {
@@ -439,9 +445,9 @@ export function bakeCounterStyles(fixture, html = '') {
   const author = buildAuthorTable(settled);
   // Same discipline for the two MEASURED marker-override signals: a
   // `::marker { content }` rule replaces the counter text and `<ol reversed>`
-  // re-anchors the whole run downward. See MARKER_OVERRIDE_RX for the tests
+  // re-anchors the whole run downward. See REVERSED_LIST_RX for the tests
   // each one was silently mis-stamping.
-  if (MARKER_OVERRIDE_RX.test(html)) {
+  if (markerContentReplaced(html) || REVERSED_LIST_RX.test(html)) {
     markLossy(fixture);
     return { status: 'bailed', stamped: 0, declined: 0, reason: 'marker override (::marker / reversed)' };
   }
@@ -452,7 +458,7 @@ export function bakeCounterStyles(fixture, html = '') {
     return { status: 'bailed', stamped: 0, declined: 0, reason: 'non-<li> list items' };
   }
   const tally = { stamped: 0, declined: 0 };
-  for (const root of Object.values(fixture.components ?? {})) bakeNode(root, null, tally, author);
+  for (const root of Object.values(fixture.components ?? {})) bakeNode(root, null, tally, author, flowsOf(fixture.components));
   // Declines are the honest record that some item kept a marker we could
   // not resolve; stamps alone never make a fixture lossy (the string is
   // the spec's own answer, computed, not approximated).

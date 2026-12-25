@@ -46,3 +46,19 @@ export function documentAuthorTable(html) {
   if (script.kind === 'foreign' || script.mutates) return null;
   return buildAuthorTable(rules);
 }
+
+/**
+ * Does a `::marker` rule replace the marker's text? Only `content` does that
+ * (css-pseudo-4 §4.2); a rule that sets a font or a color leaves the counter
+ * text alone (counter-style-at-rule/disclosure-styles sets `font-family`).
+ * Only `<style>` text counts: a `<title>` may talk about ::marker as well.
+ */
+export function markerContentReplaced(html) {
+  const css = [...String(html).matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  return css.split(/::marker/i).slice(1).some((after) => {
+    const block = /^[^{}]*\{([^{}]*)\}/.exec(after);
+    // A shape we cannot read counts as replaced: then nothing is stamped.
+    return block === null || /(?:^|[;\s])content\s*:/i.test(block[1]);
+  });
+}

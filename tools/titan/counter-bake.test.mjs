@@ -448,6 +448,14 @@ test('U6b: a step out of the 32-bit range is not taken', () => {
   assert.deepEqual(run(-2000000000, -50000000), ['"-2050000000"', '"-2100000000"', '"-2100000000"']);
 });
 
+test('U9: counter(a, disclosure-closed) is the triangle of the element direction', () => {
+  // disclosure-styles: `p::before { content: counter(a, disclosure-closed) " " }`.
+  const p = (direction) => cmp({ direction }, { _tag: 'p', _pseudo: before('counter(a, disclosure-closed) " "') });
+  const components = { d: cmp({ 'writing-mode': 'vertical-rl' }, { children: { x: p('ltr'), y: p('rtl') } }), z: p('rtl') };
+  bakeCounters({ components });
+  assert.deepEqual(contents(components), ['"\u25be" " "', '"\u25b4" " "', '"\u25c2" " "']);
+});
+
 test('U6: descriptor-suffix: an author style counts through zero', () => {
   // `section { counter-reset: p -3 } p::before { content: counter(p, a) }`.
   const p = () => cmp({ 'counter-increment': 'p' }, { _pseudo: before('counter(p, a)') });

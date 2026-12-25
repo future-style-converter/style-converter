@@ -206,6 +206,32 @@ test('U6: a counter that is not `list-item` leaves the markers alone', () => {
   }
 });
 
+test('U9: a ::marker rule stops the bake only when it sets `content`', () => {
+  const run = (html) => bakeCounterStyles(listFixture(1, 'decimal', 2), html).status;
+  assert.equal(run('<title>the ::marker box</title><style>::marker { font-family: inherit; }</style>'), 'baked');
+  assert.equal(run('<style>li::marker { color: red; content: "x" }</style>'), 'bailed');
+  assert.equal(run('<style>a::marker, li::marker {content:none}</style>'), 'bailed');
+});
+
+test('U9: a style that extends a disclosure triangle points with the text', () => {
+  // counter-style-at-rule/disclosure-styles: its reference names each triangle.
+  const css = `<style>@counter-style shut { system: extends disclosure-closed; }
+    @counter-style wide { system: extends disclosure-open; } ::marker { font-family: inherit; }</style>`;
+  const bake = (mode, direction) => {
+    const li = (type) => ({ _tag: 'li', properties: { 'list-style-type': type } });
+    const ul = { _tag: 'ul', properties: { direction }, children: { a: li('shut'), b: li('wide') } };
+    const fx = { _wpt: { lossy: false, lossyReasons: [] }, components: { d: { properties: { 'writing-mode': mode }, children: { ul } } } };
+    bakeCounterStyles(fx, css);
+    return Object.values(ul.children).map((c) => c.properties['list-style-type']).join('');
+  };
+  assert.equal(bake('horizontal-tb', 'ltr'), '"\u25b8 ""\u25be "');
+  assert.equal(bake('horizontal-tb', 'rtl'), '"\u25c2 ""\u25be "');
+  assert.equal(bake('vertical-lr', 'ltr'), '"\u25be ""\u25b8 "');
+  assert.equal(bake('vertical-lr', 'rtl'), '"\u25b4 ""\u25b8 "');
+  assert.equal(bake('vertical-rl', 'ltr'), '"\u25be ""\u25c2 "');
+  assert.equal(bake('vertical-rl', 'rtl'), '"\u25b4 ""\u25c2 "');
+});
+
 test('list-style-type inherited from the container reaches the items', () => {
   const fx = {
     _wpt: { lossy: false, lossyReasons: [] },
