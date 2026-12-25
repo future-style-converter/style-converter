@@ -37,10 +37,10 @@ package com.styleconverter.runtime.content
 // the extractor payload verbatim) and the runtime has no CSS parser, so
 // only the declaration set below converts; ANY other declaration refuses
 // the whole claim and is named (repo rule: no silent fallthroughs, never a
-// half-rendered box). `position` is deliberately outside the set: an
-// out-of-flow / anchored generated box needs containing-block resolution
-// this bridge does not model, so the four css-anchor-position buckets keep
-// their current render exactly. Twinned 1:1 by SwiftUI's PseudoBoxBridge.swift.
+// half-rendered box). A positioned box (wave 57) is claimed when its insets
+// are px: the anchor functions of css-anchor-position arrive already resolved
+// by the extractor, `position-area` does not and still refuses.
+// Twinned 1:1 by SwiftUI's PseudoBoxBridge.swift.
 
 import com.styleconverter.runtime.PropertyTracker
 import com.styleconverter.runtime.core.ir.IRLog
@@ -117,11 +117,16 @@ object PseudoGeneratedBox {
         val decls = bucket?.get("properties") as? JsonObject ?: return null
         // GATE 1 — a box path needs a BLOCK-LEVEL `display`. Read before
         // the walk so an inline/undeclared bucket costs no log line at all.
-        val displayKeyword = blockLevelDisplayKeyword(decls) ?: return null
+        // CSS 2.1 §9.7: an absolute or fixed box is block-level whatever it says.
+        val position = PositionedPseudo.keyword(decls)
+        if (position != null && !PositionedPseudo.generates(decls)) return null
+        val displayKeyword = PositionedPseudo.display(decls, position)
+            ?: blockLevelDisplayKeyword(decls) ?: return null
         // Typed accumulator, seeded with the display the gate resolved.
         val properties = mutableListOf(
             IRProperty(type = "Display", data = JsonPrimitive(displayKeyword))
         )
+        position?.let { properties += IRProperty(type = "Position", data = JsonPrimitive(it)) }
         // Does the box have a background layer? Recorded because a box with
         // neither background nor glyphs paints nothing at all (see GATE 3).
         var paintsBackground = false
@@ -151,6 +156,16 @@ object PseudoGeneratedBox {
                         ?: return refuse(role, prop, "not a parseable colour literal")
                     paintsBackground = true
                 }
+                // css-position-3 §3.1, only on a box that is out of flow.
+                "position" -> if (position == null) return refuse(role, prop, "is not absolute or fixed")
+                "top", "right", "bottom", "left" -> {
+                    if (position == null) return refuse(role, prop, "on a box in flow")
+                    properties += PositionedPseudo.inset(prop, value)
+                        ?: return refuse(role, prop, "not an absolute px length")
+                }
+                // The names an anchor layout reads; its result is the insets.
+                "anchor-name", "position-anchor" ->
+                    if (position == null) return refuse(role, prop, "beyond the generated-box bridge")
                 // css-align-3 §5.1 — the box's own content distribution.
                 "justify-content" -> properties += keywordProperty("JustifyContent", value)
                     ?: return refuse(role, prop, "not a single justify-content keyword")

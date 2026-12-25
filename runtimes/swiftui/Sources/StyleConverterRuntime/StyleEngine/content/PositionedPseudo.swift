@@ -1,0 +1,94 @@
+//
+//  PositionedPseudo.swift
+//  StyleEngine/content — the positioned half of the generated-box bridge
+//  (PseudoBoxBridge.claim): a `::before` / `::after` with
+//  `position: absolute | fixed`.
+//
+//  Twin: runtimes/compose/.../content/PositionedPseudo.kt.
+//
+
+import Foundation
+
+/// Raw declarations of an out-of-flow generated box, typed for the wire.
+enum PositionedPseudo {
+
+    /// A raw declaration, trimmed and lower-cased.
+    private static func raw(_ decls: [String: IRValue], _ name: String) -> String? {
+        decls[name]?.stringValue?.trimmingCharacters(in: .whitespaces).lowercased()
+    }
+
+    /// "ABSOLUTE" / "FIXED" for a box out of flow, nil for any other position.
+    static func keyword(_ decls: [String: IRValue]) -> String? {
+        guard let p = raw(decls, "position"), p == "absolute" || p == "fixed" else { return nil }
+        return p.uppercased()
+    }
+
+    /// The display of an out-of-flow box that does not declare a block-level
+    /// one: CSS 2.1 §9.7 makes it `block`. nil leaves the ordinary rule in
+    /// charge: no position, a block-level value of its own, or `none` /
+    /// `contents` (no box at all, before-dynamic-display-none).
+    static func display(_ decls: [String: IRValue], position: String?) -> String? {
+        guard position != nil else { return nil }
+        switch raw(decls, "display") {
+        // Undeclared, or inline-level: blockified.
+        case nil, "inline", "inline-block", "block": return "BLOCK"
+        default: return nil
+        }
+    }
+
+    /// Is there a box at all? `content: normal | none` (or none declared)
+    /// generates nothing (css-content-3 §2).
+    static func generates(_ decls: [String: IRValue]) -> Bool {
+        guard let content = raw(decls, "content") else { return false }
+        return content != "none" && content != "normal"
+    }
+
+    /// `root` with every positioned generated box as a real child, in CSS 2.1
+    /// §12.1 order. Done on the whole tree, before the renderer, because a box
+    /// whose containing block is the page is lifted by a walk over the tree
+    /// (FixedHoist.split) that a box made during rendering would miss.
+    static func mounted(_ root: IRComponent) -> IRComponent {
+        // Most trees carry no bucket: hand the same value back.
+        guard carriesPseudos(root) else { return root }
+        let host = copy(root, children: root.children.map { $0.map(mounted) }, pseudos: root.pseudos)
+        guard let pseudos = host.pseudos?.objectValue else { return host }
+        let roles = ["before", "after"].filter { role in
+            let claim = PseudoBoxBridge.claim(bucket: pseudos[role], role: role, hostRole: host.meta?.role)
+            return claim?.properties.contains { $0.type == "Position" } ?? false
+        }
+        guard !roles.isEmpty else { return host }
+        let only = pseudos.filter { roles.contains($0.key) }
+        let folded = PseudoTextFold.resolve(copy(host, children: host.children, pseudos: .object(only)))
+        // The fold refuses a host with meta.runs (and says so): leave it whole.
+        guard folded.children?.count != host.children?.count else { return host }
+        // The bucket is used up, or the renderer's own fold would draw it again.
+        let rest = pseudos.filter { !roles.contains($0.key) }
+        return copy(folded, children: folded.children, pseudos: rest.isEmpty ? nil : .object(rest))
+    }
+
+    /// Does this box or anything below it carry a pseudo bucket?
+    private static func carriesPseudos(_ c: IRComponent) -> Bool {
+        c.pseudos != nil || (c.children ?? []).contains(where: carriesPseudos)
+    }
+
+    /// `c` with other children and buckets, every other field verbatim.
+    private static func copy(_ c: IRComponent, children: [IRComponent]?, pseudos: IRValue?) -> IRComponent {
+        IRComponent(id: c.id, name: c.name, properties: c.properties,
+                    selectors: c.selectors, media: c.media,
+                    children: children, slot: c.slot,
+                    text: c.text, pseudos: pseudos, meta: c.meta,
+                    variables: c.variables)
+    }
+
+    /// `top: 10px` as the wire's `{"px": 10}`; nil for any other unit.
+    static func inset(_ name: String, _ value: String) -> IRProperty? {
+        let text = value.trimmingCharacters(in: .whitespaces).lowercased()
+        let px: Double
+        // A bare 0 is a legal length (css-values-4 §6).
+        if text == "0" { px = 0 }
+        else if text.hasSuffix("px"), let v = Double(text.dropLast(2)) { px = v }
+        else { return nil }
+        let type = name.trimmingCharacters(in: .whitespaces).lowercased().capitalized
+        return IRProperty(type: type, data: .object(["px": .double(px)]))
+    }
+}

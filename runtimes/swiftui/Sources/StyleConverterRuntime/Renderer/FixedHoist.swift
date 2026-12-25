@@ -152,7 +152,9 @@ public enum FixedHoist {
         // Accumulators preserve document order across both halves.
         var flow: [IRComponent] = []
         var hoisted: [IRComponent] = []
-        for root in roots {
+        // A positioned generated box is an ordinary child from here on, so the
+        // walk can send it to the page like any other (PositionedPseudo).
+        for root in roots.map(PositionedPseudo.mounted) {
             // Fixed descendants strip out of EVERY root (in-flow or not):
             // a fixed box inside a hoisted absolute root still anchors at
             // the viewport, not at that root's padding box — UNLESS a

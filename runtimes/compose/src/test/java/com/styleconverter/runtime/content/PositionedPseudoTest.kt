@@ -1,0 +1,67 @@
+package com.styleconverter.runtime.content
+
+// Wave 57 L15 U8 — a `::before` / `::after` with a position is drawn as a real
+// box (CSS 2.1 §12.1, §9.7). Twin: PositionedPseudoTests.swift, same rows.
+
+import com.styleconverter.runtime.core.ir.IRDocumentDecoder
+import com.styleconverter.runtime.core.renderer.SlotComposer
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Test
+
+class PositionedPseudoTest {
+
+    /** The second box of anchor-function-chain-pseudo-elements as the extractor writes it now. */
+    private val chain = """"position":"absolute","left":"60px","top":"0px","anchor-name":"--box",
+        "width":"50px","height":"50px","content":"\"\"","background-color":"#99cf99""""
+
+    private fun claim(decls: String) = PseudoGeneratedBox.claim(
+        Json.parseToJsonElement("""{"properties":{$decls}}""").jsonObject, "before", null)
+
+    /** A root of the given position holding one host with the bucket. */
+    private fun compose(decls: String, extra: String = "") = SlotComposer.compose(IRDocumentDecoder.decode(
+        """{"irVersion":2,"minReaderVersion":2,"components":[
+            {"id":"root","name":"root","properties":[]},
+            {"id":"host","name":"host","properties":[],"slot":{"parent":"root"},
+             "pseudos":{"before":{"properties":{$decls}}$extra}}]}"""))[0].children!![0]
+
+    @Test
+    fun `the chain box is typed, blockified and placed`() {
+        val p = claim(chain)!!.properties.associate { it.type to it.data.toString() }
+        assertEquals("\"BLOCK\"", p["Display"])
+        assertEquals("\"ABSOLUTE\"", p["Position"])
+        assertEquals("""{"px":60.0}""", p["Left"])
+        assertEquals("""{"px":0.0}""", p["Top"])
+        assertEquals("""{"type":"length","px":50.0}""", p["Width"])
+    }
+
+    @Test
+    fun `no box without content, under display none, or with a place we cannot read`() {
+        assertNotNull(claim(chain))
+        // before-dynamic-display-none: the word FAIL must not appear.
+        assertNull(claim("$chain,\"display\":\"none\""))
+        assertNull(claim(chain.replace("\"content\":\"\\\"\\\"\",", "")))
+        assertNull(claim(chain.replace("\"\\\"\\\"\"", "\"none\"")))
+        // An unresolved anchor, a percentage, a position-area.
+        assertNull(claim(chain.replace("60px", "calc(anchor(--box right) + 10px)")))
+        assertNull(claim(chain.replace("\"left\":\"60px\"", "\"left\":\"50%\"")))
+        assertNull(claim("$chain,\"position-area\":\"bottom right\""))
+        // The same insets on a box in flow stay refused.
+        assertNull(claim(chain.replace("absolute", "relative") + ",\"display\":\"block\""))
+    }
+
+    @Test
+    fun `the box is a child of its host before anything is rendered`() {
+        val host = compose(chain, ""","after":{"properties":{"background-color":"#99cf99"}}""")
+        assertEquals(listOf("host::before"), host.children!!.map { it.id })
+        // Used up, so the renderer's fold cannot draw it twice; the other stays.
+        assertEquals(setOf("after"), host.pseudos!!.keys)
+        assertSame(host, PositionedPseudo.mounted(host))
+        // A box in flow is still the renderer's own business.
+        assertNull(compose("""%s""".format(""""content":"\"\"","display":"block","background":"green"""")).children)
+    }
+}

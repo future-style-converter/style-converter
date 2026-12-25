@@ -148,6 +148,8 @@ import { EXTRACTION_WALL_TAGS } from './inject-wpt-block.mjs';
 import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
 // The one depth limit the static walk and both in-page walks must agree on.
 import { BODY_WALK_MAX_DEPTH } from './walk-depth.mjs';
+// wave-57: the used place of a generated box that hangs on an anchor.
+import { bakePseudoPlaces } from './post-load-pseudo-insets.mjs';
 import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
 // wave-57 L2 U5: an unstyled text input keeps its native look and its placeholder.
 import { applyPlaceholderInk, bareFieldSuppression, readBareField } from './text-field-bake.mjs';
@@ -677,8 +679,19 @@ function inPageWalker(params) {
           +(parseFloat(cs.left) - paintedLeft).toFixed(2),
         ];
       }
+      // wave-57: where a positioned ::before / ::after ended up. null for an
+      // element without one, so the settle comparison is unaffected.
+      let pseudoPlaces = null;
+      for (const role of ['before', 'after']) {
+        const ps = getComputedStyle(el, `::${role}`);
+        // `content: none|normal` and `display: none` generate no box.
+        if (ps.content === 'none' || ps.content === 'normal' || ps.display === 'none') continue;
+        if (ps.position !== 'absolute' && ps.position !== 'fixed') continue;
+        pseudoPlaces = pseudoPlaces ?? {};
+        pseudoPlaces[role] = { top: ps.top, left: ps.left, width: ps.width, height: ps.height };
+      }
       records.push({
-        path, tag, styles,
+        path, tag, styles, pseudoPlaces,
         rect: { x: +r.x.toFixed(2), y: +r.y.toFixed(2),
                 width: +r.width.toFixed(2), height: +r.height.toFixed(2) },
         // Scroll guard inputs — the IR has no scroll-offset model.
@@ -1541,6 +1554,8 @@ export function mergePostLoadIntoFixture(fixture, stem, records, opts = {}) {
     overlayComputedOnComponent(cmp, rec.styles,
       { parentStyles: parentStylesOf(rec), tag: rec.tag, field: rec.field, bareField: opts.bareField });
     applyPlaceholderInk(cmp, rec.field, opts.bareField);
+    // wave-57: insets of a generated box that only an anchor layout resolves.
+    bakePseudoPlaces(cmp, rec.pseudoPlaces);
     overlaid++;
   }
   // The delivery stamp (gate contract; see inject-wpt-block.applyNaScoreGate).

@@ -31,9 +31,10 @@
 //  parser, so only the declaration set below converts; ANY other
 //  declaration refuses the whole claim and is named (repo rule: no silent
 //  fallthroughs — a half-typed box would paint a green rectangle where the
-//  author asked for a positioned or bordered one). `position` is
-//  deliberately outside the set, which is what keeps the four
-//  css-anchor-position buckets on their current render.
+//  author asked for a bordered one). A positioned box (wave 57) is claimed
+//  when its insets are px: the anchor functions of css-anchor-position
+//  arrive already resolved by the extractor, `position-area` does not and
+//  still refuses.
 //
 
 import Foundation
@@ -88,9 +89,16 @@ enum PseudoBoxBridge {
         guard let b = bucket, let decls = b["properties"]?.objectValue else { return nil }
         // GATE 1 — a box path needs a BLOCK-LEVEL `display`. Read before the
         // walk so an inline/undeclared bucket costs no log line at all.
-        guard let displayKeyword = blockLevelDisplayKeyword(decls) else { return nil }
+        // CSS 2.1 §9.7: an absolute or fixed box is block-level whatever it says.
+        let position = PositionedPseudo.keyword(decls)
+        if position != nil && !PositionedPseudo.generates(decls) { return nil }
+        guard let displayKeyword = PositionedPseudo.display(decls, position: position)
+                ?? blockLevelDisplayKeyword(decls) else { return nil }
         // Typed accumulator, seeded with the display the gate resolved.
         var properties: [IRProperty] = [IRProperty(type: "Display", data: .string(displayKeyword))]
+        if let position {
+            properties.append(IRProperty(type: "Position", data: .string(position)))
+        }
         // A box with neither background nor glyphs paints nothing (GATE 3).
         var paintsBackground = false
         // GATE 2 — walk EVERY declaration, key order sorted so a multi-key
@@ -123,6 +131,20 @@ enum PseudoBoxBridge {
                 }
                 properties.append(p)
                 paintsBackground = true
+            // css-position-3 §3.1, only on a box that is out of flow.
+            case "position":
+                guard position != nil else { return refuse(role, prop, "is not absolute or fixed") }
+            case "top", "right", "bottom", "left":
+                guard position != nil else { return refuse(role, prop, "is on a box in flow") }
+                guard let p = PositionedPseudo.inset(prop, value) else {
+                    return refuse(role, prop, "is not an absolute px length")
+                }
+                properties.append(p)
+            // The names an anchor layout reads; its result is the insets.
+            case "anchor-name", "position-anchor":
+                guard position != nil else {
+                    return refuse(role, prop, "is beyond the generated-box bridge")
+                }
             // css-align-3 §5.1 — the box's own content distribution.
             case "justify-content":
                 guard let p = keywordProperty("JustifyContent", value) else {
