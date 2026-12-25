@@ -2,8 +2,13 @@ package com.styleconverter.runtime.layout.position
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
+import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.renderer.ComponentRenderer
+import com.styleconverter.runtime.core.renderer.ComponentRenderer.DisplayType
 import com.styleconverter.runtime.core.renderer.SlotComposer
+import com.styleconverter.runtime.table.TableBoxTree
 import java.io.File
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -29,7 +34,30 @@ class PositionedBoxTextTest {
             val box = root(wire)
             assertFalse(box._text.isNullOrEmpty())
             assertTrue(PositionedBoxText.sharesOrigin(box.children))
+            // Neither box declares `display: block`: ch-unit-001's declares none
+            // and the td says TABLE_CELL. Both have to resolve to block flow,
+            // or the renderer never asks the rule above.
+            assertEquals(DisplayType.BLOCK, displayOf(box))
+            assertTrue(ComponentRenderer.textStandsInPositionedBox(displayOf(box), box))
         }
+    }
+
+    @Test
+    fun `another display or position keeps the text above the Box`() {
+        val box = root(CH_UNIT)
+        // The text of a flex box is an item of its own.
+        val flex = box.copy(properties = box.properties + IRProperty("Display", JsonPrimitive("FLEX")))
+        assertFalse(ComponentRenderer.textStandsInPositionedBox(displayOf(flex), flex))
+        // Without `position: relative` there is no Box for the text to go to.
+        val static = box.copy(properties = box.properties.filter { it.type != "Position" })
+        assertFalse(ComponentRenderer.textStandsInPositionedBox(displayOf(static), static))
+    }
+
+    /** What the renderer resolves [c]'s display to. It turns a BLOCK into a TABLE
+     *  afterwards for one role only, so that role is ruled out here. */
+    private fun displayOf(c: IRComponent): DisplayType {
+        assertFalse(TableBoxTree.roleOf(c, useUaTagDefaults = true) == TableBoxTree.Role.TABLE)
+        return ComponentRenderer.extractDisplayConfig(c.properties).type
     }
 
     @Test
@@ -55,8 +83,8 @@ class PositionedBoxTextTest {
         // Two call sites, one per branch of the same flag.
         assertEquals(1, Regex("""if \(!textInPositionedBox\) leadingText\(\)""").findAll(renderer).count())
         assertEquals(1, Regex("""if \(textInPositionedBox\) leadingText\(\)""").findAll(renderer).count())
-        // A flex box centres its text as an item; only block flow shares the origin.
-        assertTrue(renderer.contains("val textInPositionedBox = displayConfig?.type == DisplayType.BLOCK &&"))
+        assertTrue(renderer.contains(
+            "val textInPositionedBox = textStandsInPositionedBox(displayConfig?.type, component)"))
         val box = renderer.indexOf("Box(modifier = heightModifier.fillMaxSize())")
         val backdrop = renderer.indexOf(".background(negativeZBackdrop)")
         val text = renderer.indexOf("if (textInPositionedBox) leadingText()")

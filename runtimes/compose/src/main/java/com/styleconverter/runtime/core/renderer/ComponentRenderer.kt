@@ -3703,13 +3703,8 @@ object ComponentRenderer {
                 }
             }
             // Wave 57: the text shares the origin of children that are all
-            // placed by their insets (PositionedBoxText). RELATIVE always takes
-            // the Box branch below, so the text is emitted exactly once. Block
-            // flow only (a table cell included): in a flex, grid or multicol box
-            // the text is an item of its own, which the outer layout places.
-            val textInPositionedBox = displayConfig?.type == DisplayType.BLOCK &&
-                extractPositionType(component.properties) == PositionType.RELATIVE &&
-                    com.styleconverter.runtime.layout.position.PositionedBoxText.sharesOrigin(component.children)
+            // placed by their insets; exactly one of the two sites emits it.
+            val textInPositionedBox = textStandsInPositionedBox(displayConfig?.type, component)
             if (!textInPositionedBox) leadingText()
 
             // Bug 2 / wave-24 lane LF (B-RC3 parts 1+2): the marker family
@@ -8834,9 +8829,24 @@ object ComponentRenderer {
     }
 
     /**
-     * Extract display configuration from properties.
+     * Wave 57 — does [box] emit its own text inside the Box of its positioned
+     * children (PositionedBoxText)? The whole gate, so that a test can ask it.
+     *
+     * RELATIVE always takes that Box branch, so the text is never lost. Block
+     * flow only (a table cell included): in a flex, grid or multicol box the
+     * text is an item of its own, which the outer layout places.
      */
-    private fun extractDisplayConfig(properties: List<IRProperty>): DisplayConfig {
+    internal fun textStandsInPositionedBox(display: DisplayType?, box: IRComponent): Boolean =
+        display == DisplayType.BLOCK &&
+            // The Box branch's own reader, so the two cannot disagree.
+            extractPositionType(box.properties) == PositionType.RELATIVE &&
+            com.styleconverter.runtime.layout.position.PositionedBoxText.sharesOrigin(box.children)
+
+    /**
+     * Extract display configuration from properties. Internal, not private: a
+     * test reads what a corpus box resolves to.
+     */
+    internal fun extractDisplayConfig(properties: List<IRProperty>): DisplayConfig {
         var displayType = DisplayType.BLOCK
         var flexDirection = FlexDirection.ROW
         var justifyContent = JustifyContent.FLEX_START
