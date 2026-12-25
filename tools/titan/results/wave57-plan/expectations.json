@@ -4,7 +4,7 @@
   "argv": [],
   "inputs": {
    "tools/titan/code-paths.txt": "ef484537cb3fb5023dea2cc1c734a9a201f32b00bcf0fab7361ff6361d77052e",
-   "tools/titan/results/wave57-plan/carriers.json": "da7404239074e2a1762a2b6102bf36de8f834fced863db59f610d49a53e0248e",
+   "tools/titan/results/wave57-plan/carriers.json": "e7a45e337bb27e3ea5b9685ec730b91ac4c19f9a7133e9e1eeb7d7773980367b",
    "tools/titan/results/wave57-plan/cells-wave57-open.json": "5e2da1867856b5e88215cc6b2b7b91df54e428e9fd67957188b6f14ceed50825",
    "tools/titan/results/wave57-plan/decisions.txt": "0b298bd4caadd18bce6ef528058da51b465054681dbe6a7379f4be9519547380",
    "tools/titan/results/wave57-plan/expectations.txt": "3ba2aea7c9f9667a4516cb190edbabcfd94251e7205e3b3f222a7fc3701db93b",
@@ -16,7 +16,7 @@
    "tools/titan/results/wave57-plan/probe-decisions/contingency.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
    "tools/titan/results/wave57-plan/probe-decisions/holds.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
    "tools/titan/results/wave57-plan/probe-decisions/looks.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
-   "tools/titan/results/wave57-plan/probe-decisions/restate.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+   "tools/titan/results/wave57-plan/probe-decisions/restate.json": "e330d64c909d329f61b0c86b2cc3e47fc33f2a351637eec2ce0058bf4ce7beab",
    "tools/titan/results/wave57-plan/probe-decisions/reverted.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
   }
  },
@@ -79,11 +79,15 @@
     "stage2Only": []
    },
    "L1-first-fragments U2-first-letter": {
-    "stage1": 54,
+    "stage1": 55,
     "stage2Only": []
    },
    "L1-first-fragments U3-first-line": {
     "stage1": 26,
+    "stage2Only": []
+   },
+   "L1-first-fragments U4-web-own-text": {
+    "stage1": 4,
     "stage2Only": []
    },
    "L1-first-fragments U6-inline-list-item": {
@@ -163,7 +167,7 @@
     "stage2Only": []
    },
    "L5-vertical-boxes U4-inherited-colour": {
-    "stage1": 33,
+    "stage1": 32,
     "stage2Only": []
    },
    "L5-vertical-boxes U5-start-corner": {
@@ -275,7 +279,7 @@
     "stage2Only": []
    },
    "L11-grid-tables U3-caption-natives": {
-    "stage1": 14,
+    "stage1": 20,
     "stage2Only": []
    },
    "L11-grid-tables U4-own-margins-width": {
@@ -457,6 +461,7 @@
    "wpt__css-cascade__revert-layer-015",
    "wpt__css-cascade__scope-pseudo-element",
    "wpt__css-cascade__scope-visited",
+   "wpt__css-cascade__unset-val-001",
    "wpt__css-color__clip-opacity-out-of-flow",
    "wpt__css-color__color-mix-currentcolor-003",
    "wpt__css-color__color-mix-currentcolor-nested-for-color-property",
@@ -664,8 +669,11 @@
    "wpt__CSS2__cascade__inherit-computed-002",
    "wpt__CSS2__css21-errata__s-11-1-1b-001",
    "wpt__CSS2__css21-errata__s-11-1-1b-002",
+   "wpt__CSS2__css21-errata__s-11-1-1b-003",
+   "wpt__CSS2__css21-errata__s-11-1-1b-004",
    "wpt__CSS2__css21-errata__s-11-1-1b-005",
    "wpt__CSS2__css21-errata__s-11-1-1b-006",
+   "wpt__CSS2__css21-errata__s-11-1-1b-007",
    "wpt__CSS2__css21-errata__s-11-1-1b-008",
    "wpt__CSS2__css21-errata__s-11-1-1b-009",
    "wpt__css-anchor-position__anchor-center-overflow-005",
@@ -750,6 +758,7 @@
    "wpt__css-display__display-contents-inline-001",
    "wpt__css-display__display-contents-inline-002",
    "wpt__css-display__display-contents-state-change-001",
+   "wpt__css-display__display-contents-whitespace-inside-inline",
    "wpt__css-display__display-first-line-002",
    "wpt__css-display__display-flow-root-001",
    "wpt__css-display__display-flow-root-list-item-001",
@@ -845,6 +854,7 @@
    "wpt__css-position__position-absolute-semi-replaced-stretch-input",
    "wpt__css-position__position-absolute-semi-replaced-stretch-other",
    "wpt__css-pseudo__before-dynamic-display-none",
+   "wpt__css-pseudo__before-preceding-whitespace-dynamic",
    "wpt__css-pseudo__first-letter-001",
    "wpt__css-pseudo__first-letter-002",
    "wpt__css-pseudo__first-letter-004",
@@ -1109,6 +1119,7 @@
    "wpt__css-display__display-contents-inline-002",
    "wpt__css-display__display-contents-state-change-001",
    "wpt__css-display__display-contents-td-001",
+   "wpt__css-display__display-contents-whitespace-inside-inline",
    "wpt__css-display__display-first-line-002",
    "wpt__css-display__display-inline-dynamic-001",
    "wpt__css-flexbox__abspos__abspos-autopos-htb-rtl",
@@ -1203,6 +1214,7 @@
    "wpt__css-position__position-absolute-semi-replaced-stretch-other",
    "wpt__css-position__position-relative-008",
    "wpt__css-pseudo__before-dynamic-display-none",
+   "wpt__css-pseudo__before-preceding-whitespace-dynamic",
    "wpt__css-pseudo__first-letter-001",
    "wpt__css-pseudo__first-letter-002",
    "wpt__css-pseudo__first-letter-004",
@@ -1424,6 +1436,7 @@
   "wpt__css-display__display-contents-inline-001",
   "wpt__css-display__display-contents-inline-002",
   "wpt__css-display__display-contents-state-change-001",
+  "wpt__css-display__display-contents-whitespace-inside-inline",
   "wpt__css-display__display-first-line-002",
   "wpt__css-display__display-inline-dynamic-001",
   "wpt__css-flexbox__abspos__position-absolute-005",
@@ -1453,6 +1466,7 @@
   "wpt__css-overflow__line-clamp__block-ellipsis-008",
   "wpt__css-overflow__line-clamp__block-ellipsis-009",
   "wpt__css-position__position-absolute-semi-replaced-stretch-other",
+  "wpt__css-pseudo__before-preceding-whitespace-dynamic",
   "wpt__css-pseudo__first-letter-001",
   "wpt__css-pseudo__first-letter-002",
   "wpt__css-pseudo__first-letter-004",
@@ -1542,7 +1556,7 @@
   "android": []
  },
  "mustNotMoveComplement": {
-  "count": 3013,
+  "count": 3005,
   "cells": [
    "CSS2/abspos/between-float-and-text.html android",
    "CSS2/abspos/between-float-and-text.html ios",
@@ -1576,15 +1590,12 @@
    "CSS2/css-e-notation-test-2.html android",
    "CSS2/css-e-notation-test-2.html ios",
    "CSS2/css-e-notation-test-2.html web",
-   "CSS2/css21-errata/s-11-1-1b-003.html ios",
    "CSS2/css21-errata/s-11-1-1b-003.html web",
-   "CSS2/css21-errata/s-11-1-1b-004.html ios",
    "CSS2/css21-errata/s-11-1-1b-004.html web",
    "CSS2/css21-errata/s-11-1-1b-005.html android",
    "CSS2/css21-errata/s-11-1-1b-005.html web",
    "CSS2/css21-errata/s-11-1-1b-006.html android",
    "CSS2/css21-errata/s-11-1-1b-006.html web",
-   "CSS2/css21-errata/s-11-1-1b-007.html ios",
    "CSS2/css21-errata/s-11-1-1b-007.html web",
    "CSS2/floats-clear/adjoining-float-before-clearance.html android",
    "CSS2/floats-clear/adjoining-float-before-clearance.html ios",
@@ -1996,7 +2007,6 @@
    "css-cascade/scope-ua-shadow-host.html web",
    "css-cascade/unset-val-001.html android",
    "css-cascade/unset-val-001.html ios",
-   "css-cascade/unset-val-001.html web",
    "css-cascade/unset-val-002.html android",
    "css-cascade/unset-val-002.html ios",
    "css-cascade/unset-val-002.html web",
@@ -2406,8 +2416,6 @@
    "css-display/display-contents-tr-001.html android",
    "css-display/display-contents-tr-001.html ios",
    "css-display/display-contents-tr-001.html web",
-   "css-display/display-contents-whitespace-inside-inline.html android",
-   "css-display/display-contents-whitespace-inside-inline.html ios",
    "css-display/display-flow-root-001.html android",
    "css-display/display-flow-root-001.html web",
    "css-display/display-flow-root-002.html android",
@@ -3411,8 +3419,6 @@
    "css-pseudo/active-selection-057.html web",
    "css-pseudo/before-as-flex-container.html android",
    "css-pseudo/before-as-flex-container.html ios",
-   "css-pseudo/before-preceding-whitespace-dynamic.html android",
-   "css-pseudo/before-preceding-whitespace-dynamic.html ios",
    "css-pseudo/first-letter-003.html android",
    "css-pseudo/first-letter-003.html ios",
    "css-pseudo/first-letter-003.html web",
@@ -4687,11 +4693,13 @@
      "wpt__css-color__currentcolor-003",
      "wpt__css-display__display-contents-first-letter-001",
      "wpt__css-display__display-contents-first-line-001",
+     "wpt__css-display__display-contents-whitespace-inside-inline",
      "wpt__css-display__display-first-line-002",
      "wpt__css-display__display-inline-dynamic-001",
      "wpt__css-overflow__line-clamp__block-ellipsis-007",
      "wpt__css-overflow__line-clamp__block-ellipsis-008",
      "wpt__css-overflow__line-clamp__block-ellipsis-009",
+     "wpt__css-pseudo__before-preceding-whitespace-dynamic",
      "wpt__css-pseudo__first-letter-001",
      "wpt__css-pseudo__first-letter-002",
      "wpt__css-pseudo__first-letter-004",
@@ -4725,14 +4733,17 @@
      "wpt__css-text-decor__text-decoration-color-selection-pseudo-01"
     ],
     "android": [
+     "wpt__css-anchor-position__anchor-center-safe",
      "wpt__css-color__currentcolor-003",
      "wpt__css-display__display-contents-first-letter-001",
      "wpt__css-display__display-contents-first-line-001",
+     "wpt__css-display__display-contents-whitespace-inside-inline",
      "wpt__css-display__display-first-line-002",
      "wpt__css-display__display-inline-dynamic-001",
      "wpt__css-overflow__line-clamp__block-ellipsis-007",
      "wpt__css-overflow__line-clamp__block-ellipsis-008",
      "wpt__css-overflow__line-clamp__block-ellipsis-009",
+     "wpt__css-pseudo__before-preceding-whitespace-dynamic",
      "wpt__css-pseudo__first-letter-001",
      "wpt__css-pseudo__first-letter-002",
      "wpt__css-pseudo__first-letter-004",
@@ -4770,11 +4781,13 @@
     "wpt__css-color__currentcolor-003",
     "wpt__css-display__display-contents-first-letter-001",
     "wpt__css-display__display-contents-first-line-001",
+    "wpt__css-display__display-contents-whitespace-inside-inline",
     "wpt__css-display__display-first-line-002",
     "wpt__css-display__display-inline-dynamic-001",
     "wpt__css-overflow__line-clamp__block-ellipsis-007",
     "wpt__css-overflow__line-clamp__block-ellipsis-008",
     "wpt__css-overflow__line-clamp__block-ellipsis-009",
+    "wpt__css-pseudo__before-preceding-whitespace-dynamic",
     "wpt__css-pseudo__first-letter-001",
     "wpt__css-pseudo__first-letter-002",
     "wpt__css-pseudo__first-letter-004",
@@ -5118,6 +5131,24 @@
       "U3-first-line"
      ],
      "directionWhy": "the brief pre-registers a rise or no change (its replay / device evidence is in `to`); a fall of 0.002 contradicts it (rule 2)"
+    },
+    {
+     "cell": "css-anchor-position/anchor-center-safe.html android",
+     "from": "P 0.9534",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-first-letter"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-first-letter"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
     },
     {
      "cell": "css-anchor-position/anchor-function-chain-pseudo-elements.html web",
@@ -5863,6 +5894,42 @@
      "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
     },
     {
+     "cell": "css-display/display-contents-whitespace-inside-inline.html android",
+     "from": "P 0.9947",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U4-web-own-text"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U4-web-own-text"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-display/display-contents-whitespace-inside-inline.html ios",
+     "from": "P 0.9959",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U4-web-own-text"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U4-web-own-text"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
      "cell": "css-display/display-contents-whitespace-inside-inline.html web",
      "from": "P 0.9926",
      "to": "P, same verdict",
@@ -6453,6 +6520,42 @@
     {
      "cell": "css-pseudo/before-dynamic-display-none.html web",
      "from": "P 1",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U4-web-own-text"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U4-web-own-text"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-pseudo/before-preceding-whitespace-dynamic.html android",
+     "from": "P 0.9931",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U4-web-own-text"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U4-web-own-text"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-pseudo/before-preceding-whitespace-dynamic.html ios",
+     "from": "P 0.9949",
      "to": "P, same verdict",
      "kind": "may move (measured carrier)",
      "confidence": "LOW",
@@ -8107,6 +8210,7 @@
        "wpt__css-pseudo__first-letter-with-span"
       ],
       "android": [
+       "wpt__css-anchor-position__anchor-center-safe",
        "wpt__css-display__display-contents-first-letter-001",
        "wpt__css-display__display-first-line-002",
        "wpt__css-pseudo__first-letter-001",
@@ -8307,10 +8411,19 @@
        "wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2",
        "wpt__filter-effects__backdrop-filter-inline-positioning"
       ],
-      "ios": [],
-      "android": []
+      "ios": [
+       "wpt__css-display__display-contents-whitespace-inside-inline",
+       "wpt__css-pseudo__before-preceding-whitespace-dynamic"
+      ],
+      "android": [
+       "wpt__css-display__display-contents-whitespace-inside-inline",
+       "wpt__css-pseudo__before-preceding-whitespace-dynamic"
+      ]
      },
-     "wire": [],
+     "wire": [
+      "wpt__css-display__display-contents-whitespace-inside-inline",
+      "wpt__css-pseudo__before-preceding-whitespace-dynamic"
+     ],
      "revertOrder": [
       "U4-web-own-text"
      ]
@@ -12435,6 +12548,7 @@
      "wpt__css-anchor-position__anchor-position-multicol-011",
      "wpt__css-cascade__initial-color-background-001",
      "wpt__css-cascade__scope-visited",
+     "wpt__css-cascade__unset-val-001",
      "wpt__css-color__color-mix-currentcolor-003",
      "wpt__css-color__color-mix-currentcolor-nested-for-color-property",
      "wpt__css-display__display-contents-fieldset-nested-legend",
@@ -12507,7 +12621,6 @@
      "wpt__css-writing-modes__img-intrinsic-size-contribution-002"
     ],
     "android": [
-     "wpt__css-anchor-position__anchor-center-safe",
      "wpt__css-anchor-position__anchor-position-multicol-011",
      "wpt__css-color__color-mix-currentcolor-003",
      "wpt__css-color__color-mix-currentcolor-nested-for-color-property",
@@ -12629,24 +12742,6 @@
      "directionWhy": "the brief pre-registers a rise or no change (its replay / device evidence is in `to`); a fall of 0.002 contradicts it (rule 2)"
     },
     {
-     "cell": "css-anchor-position/anchor-center-safe.html android",
-     "from": "P 0.9534",
-     "to": "P, same verdict",
-     "kind": "may move (measured carrier)",
-     "confidence": "LOW",
-     "floor": null,
-     "gating": false,
-     "geometry": null,
-     "units": [
-      "U4-inherited-colour"
-     ],
-     "direction": "undirected",
-     "requires": [
-      "U4-inherited-colour"
-     ],
-     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
-    },
-    {
      "cell": "css-anchor-position/anchor-center-safe.html ios",
      "from": "P 0.9991",
      "to": "P, same verdict",
@@ -12757,6 +12852,24 @@
     {
      "cell": "css-cascade/scope-visited.html web",
      "from": "P 1",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U4-inherited-colour"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U4-inherited-colour"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-cascade/unset-val-001.html web",
+     "from": "P 0.99",
      "to": "P, same verdict",
      "kind": "may move (measured carrier)",
      "confidence": "LOW",
@@ -14521,6 +14634,7 @@
        "wpt__css-anchor-position__anchor-position-multicol-011",
        "wpt__css-cascade__initial-color-background-001",
        "wpt__css-cascade__scope-visited",
+       "wpt__css-cascade__unset-val-001",
        "wpt__css-color__color-mix-currentcolor-003",
        "wpt__css-color__color-mix-currentcolor-nested-for-color-property",
        "wpt__css-display__display-contents-fieldset-nested-legend",
@@ -14568,7 +14682,6 @@
        "wpt__css-writing-modes__available-size-018"
       ],
       "android": [
-       "wpt__css-anchor-position__anchor-center-safe",
        "wpt__css-anchor-position__anchor-position-multicol-011",
        "wpt__css-color__color-mix-currentcolor-003",
        "wpt__css-color__color-mix-currentcolor-nested-for-color-property",
@@ -16131,12 +16244,13 @@
      "units": [
       "U1-extract-depth"
      ],
-     "direction": "up-or-stay",
+     "direction": "undirected",
      "requires": [
       "U1-extract-depth"
      ],
      "floorNA": "n/a — stays f; direction-only (revert rule 2), so the adjudicator never reads a missing floor as 0 (briefs-audit C11)",
-     "directionWhy": "the brief pre-registers a rise or no change (its replay / device evidence is in `to`); a fall of 0.002 contradicts it (rule 2)"
+     "directionWhy": "PLAN 10 item 2: looked at on wave57-probe by two readers and traced. WORSE: 12 more boxes now reach the app and it cannot split them across nested columns, so a red bar shows. Failing before and after; web became exact by the same change. The up-or-stay forecast was wrong.",
+     "restated": "PLAN 10 item 2: looked at on wave57-probe by two readers and traced. forecast wrong, kept: right document on a still-wrong picture"
     },
     {
      "cell": "css-anchor-position/anchor-position-multicol-nested-001.html ios",
@@ -16160,20 +16274,22 @@
     {
      "cell": "css-break/block-end-aligned-abspos-with-overflow.html android",
      "from": "f 0.9761",
-     "to": "P 0.95",
-     "kind": "flip: mined probability 0.4",
-     "confidence": "HIGH",
-     "floor": 0.95,
-     "gating": true,
+     "to": "f, no pass forecast",
+     "kind": "missed forecast",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
      "geometry": null,
      "units": [
       "U1-extract-depth"
      ],
-     "direction": "up-or-stay",
+     "direction": "undirected",
      "requires": [
       "U1-extract-depth"
      ],
-     "directionWhy": "the brief pre-registers a rise or no change (its replay / device evidence is in `to`); a fall of 0.002 contradicts it (rule 2)"
+     "directionWhy": "PLAN 10 item 2: looked at on wave57-probe by two readers and traced. SAME: the picture did not change, the 10px parent leaves the green box no height.",
+     "floorNA": "n/a - stays f",
+     "restated": "PLAN 10 item 2: looked at on wave57-probe by two readers and traced. counted as a MISS of the plan; the lane note itself had called it about even"
     },
     {
      "cell": "css-break/block-end-aligned-abspos-with-overflow.html ios",
@@ -16187,11 +16303,12 @@
      "units": [
       "U1-extract-depth"
      ],
-     "direction": "up-or-stay",
+     "direction": "undirected",
      "requires": [
       "U1-extract-depth"
      ],
-     "directionWhy": "the brief pre-registers a rise or no change (its replay / device evidence is in `to`); a fall of 0.002 contradicts it (rule 2)"
+     "directionWhy": "PLAN 10 item 2: looked at on wave57-probe by two readers and traced. the green box now shows but in the wrong column and the pink one is missing; it passes by score only (HONEST_FAIL).",
+     "restated": "PLAN 10 item 2: looked at on wave57-probe by two readers and traced. false pass, not a corrected picture"
     },
     {
      "cell": "css-color/clip-opacity-out-of-flow.html android",
@@ -18422,7 +18539,10 @@
      "wpt__CSS2__abspos__table-caption-passes-abspos-up-001",
      "wpt__CSS2__css21-errata__s-11-1-1b-001",
      "wpt__CSS2__css21-errata__s-11-1-1b-002",
+     "wpt__CSS2__css21-errata__s-11-1-1b-003",
+     "wpt__CSS2__css21-errata__s-11-1-1b-004",
      "wpt__CSS2__css21-errata__s-11-1-1b-006",
+     "wpt__CSS2__css21-errata__s-11-1-1b-007",
      "wpt__CSS2__css21-errata__s-11-1-1b-008",
      "wpt__CSS2__css21-errata__s-11-1-1b-009",
      "wpt__css-anchor-position__anchor-position-grid-001",
@@ -18921,11 +19041,31 @@
      "gating": false,
      "geometry": null,
      "units": [
-      "U1-demo-grid-lines"
+      "U1-demo-grid-lines",
+      "U3-caption-natives"
      ],
      "direction": "undirected",
      "requires": [
-      "U1-demo-grid-lines"
+      "U1-demo-grid-lines",
+      "U3-caption-natives"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "CSS2/css21-errata/s-11-1-1b-003.html ios",
+     "from": "P 0.9917",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U3-caption-natives"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U3-caption-natives"
      ],
      "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
     },
@@ -18939,11 +19079,31 @@
      "gating": false,
      "geometry": null,
      "units": [
-      "U1-demo-grid-lines"
+      "U1-demo-grid-lines",
+      "U3-caption-natives"
      ],
      "direction": "undirected",
      "requires": [
-      "U1-demo-grid-lines"
+      "U1-demo-grid-lines",
+      "U3-caption-natives"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "CSS2/css21-errata/s-11-1-1b-004.html ios",
+     "from": "P 0.9917",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U3-caption-natives"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U3-caption-natives"
      ],
      "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
     },
@@ -18975,11 +19135,31 @@
      "gating": false,
      "geometry": null,
      "units": [
-      "U1-demo-grid-lines"
+      "U1-demo-grid-lines",
+      "U3-caption-natives"
      ],
      "direction": "undirected",
      "requires": [
-      "U1-demo-grid-lines"
+      "U1-demo-grid-lines",
+      "U3-caption-natives"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "CSS2/css21-errata/s-11-1-1b-007.html ios",
+     "from": "P 0.9992",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U3-caption-natives"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U3-caption-natives"
      ],
      "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
     },
@@ -21969,6 +22149,9 @@
        "wpt__CSS2__abspos__table-caption-passes-abspos-up-001",
        "wpt__CSS2__css21-errata__s-11-1-1b-001",
        "wpt__CSS2__css21-errata__s-11-1-1b-002",
+       "wpt__CSS2__css21-errata__s-11-1-1b-003",
+       "wpt__CSS2__css21-errata__s-11-1-1b-004",
+       "wpt__CSS2__css21-errata__s-11-1-1b-007",
        "wpt__CSS2__css21-errata__s-11-1-1b-008",
        "wpt__CSS2__css21-errata__s-11-1-1b-009",
        "wpt__css-tables__caption-relative-positioning"
@@ -21978,6 +22161,9 @@
        "wpt__CSS2__abspos__table-caption-passes-abspos-up-001",
        "wpt__CSS2__css21-errata__s-11-1-1b-001",
        "wpt__CSS2__css21-errata__s-11-1-1b-002",
+       "wpt__CSS2__css21-errata__s-11-1-1b-003",
+       "wpt__CSS2__css21-errata__s-11-1-1b-004",
+       "wpt__CSS2__css21-errata__s-11-1-1b-007",
        "wpt__CSS2__css21-errata__s-11-1-1b-008",
        "wpt__CSS2__css21-errata__s-11-1-1b-009",
        "wpt__css-tables__caption-relative-positioning"

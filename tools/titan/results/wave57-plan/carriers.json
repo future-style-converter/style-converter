@@ -82,6 +82,7 @@
     "wpt__css-pseudo__first-letter-with-span"
    ],
    "android": [
+    "wpt__css-anchor-position__anchor-center-safe",
     "wpt__css-display__display-contents-first-letter-001",
     "wpt__css-display__display-first-line-002",
     "wpt__css-pseudo__first-letter-001",
@@ -272,9 +273,18 @@
     "wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2",
     "wpt__filter-effects__backdrop-filter-inline-positioning"
    ],
-   "ios": [],
-   "android": [],
-   "wire": []
+   "ios": [
+    "wpt__css-display__display-contents-whitespace-inside-inline",
+    "wpt__css-pseudo__before-preceding-whitespace-dynamic"
+   ],
+   "android": [
+    "wpt__css-display__display-contents-whitespace-inside-inline",
+    "wpt__css-pseudo__before-preceding-whitespace-dynamic"
+   ],
+   "wire": [
+    "wpt__css-display__display-contents-whitespace-inside-inline",
+    "wpt__css-pseudo__before-preceding-whitespace-dynamic"
+   ]
   },
   "U5-web-list-item-text": {
    "web": [
@@ -799,6 +809,7 @@
     "wpt__css-anchor-position__anchor-position-multicol-011",
     "wpt__css-cascade__initial-color-background-001",
     "wpt__css-cascade__scope-visited",
+    "wpt__css-cascade__unset-val-001",
     "wpt__css-color__color-mix-currentcolor-003",
     "wpt__css-color__color-mix-currentcolor-nested-for-color-property",
     "wpt__css-color__currentcolor-003",
@@ -1475,6 +1486,9 @@
     "wpt__CSS2__abspos__table-caption-passes-abspos-up-001",
     "wpt__CSS2__css21-errata__s-11-1-1b-001",
     "wpt__CSS2__css21-errata__s-11-1-1b-002",
+    "wpt__CSS2__css21-errata__s-11-1-1b-003",
+    "wpt__CSS2__css21-errata__s-11-1-1b-004",
+    "wpt__CSS2__css21-errata__s-11-1-1b-007",
     "wpt__CSS2__css21-errata__s-11-1-1b-008",
     "wpt__CSS2__css21-errata__s-11-1-1b-009",
     "wpt__css-tables__caption-relative-positioning"
@@ -1484,6 +1498,9 @@
     "wpt__CSS2__abspos__table-caption-passes-abspos-up-001",
     "wpt__CSS2__css21-errata__s-11-1-1b-001",
     "wpt__CSS2__css21-errata__s-11-1-1b-002",
+    "wpt__CSS2__css21-errata__s-11-1-1b-003",
+    "wpt__CSS2__css21-errata__s-11-1-1b-004",
+    "wpt__CSS2__css21-errata__s-11-1-1b-007",
     "wpt__CSS2__css21-errata__s-11-1-1b-008",
     "wpt__CSS2__css21-errata__s-11-1-1b-009",
     "wpt__css-tables__caption-relative-positioning"
@@ -1912,6 +1929,7 @@
    "web": [],
    "ios": [],
    "android": [
+    "wpt__css-tables__abspos-container-change-dynamic-001",
     "wpt__css-text__hyphens__hyphens-out-of-flow-001",
     "wpt__css-text__hyphens__hyphens-out-of-flow-002",
     "wpt__css-values__ch-unit-001",

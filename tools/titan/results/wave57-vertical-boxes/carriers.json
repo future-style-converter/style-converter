@@ -79,6 +79,7 @@
    "wpt__css-anchor-position__anchor-position-multicol-011",
    "wpt__css-cascade__initial-color-background-001",
    "wpt__css-cascade__scope-visited",
+   "wpt__css-cascade__unset-val-001",
    "wpt__css-color__color-mix-currentcolor-003",
    "wpt__css-color__color-mix-currentcolor-nested-for-color-property",
    "wpt__css-color__currentcolor-003",

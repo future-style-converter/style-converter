@@ -16,6 +16,7 @@
   "web": [],
   "ios": [],
   "android": [
+   "wpt__css-tables__abspos-container-change-dynamic-001",
    "wpt__css-text__hyphens__hyphens-out-of-flow-001",
    "wpt__css-text__hyphens__hyphens-out-of-flow-002",
    "wpt__css-values__ch-unit-001",

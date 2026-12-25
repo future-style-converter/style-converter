@@ -93,6 +93,9 @@
    "wpt__CSS2__abspos__table-caption-passes-abspos-up-001",
    "wpt__CSS2__css21-errata__s-11-1-1b-001",
    "wpt__CSS2__css21-errata__s-11-1-1b-002",
+   "wpt__CSS2__css21-errata__s-11-1-1b-003",
+   "wpt__CSS2__css21-errata__s-11-1-1b-004",
+   "wpt__CSS2__css21-errata__s-11-1-1b-007",
    "wpt__CSS2__css21-errata__s-11-1-1b-008",
    "wpt__CSS2__css21-errata__s-11-1-1b-009",
    "wpt__css-tables__caption-relative-positioning"
@@ -102,6 +105,9 @@
    "wpt__CSS2__abspos__table-caption-passes-abspos-up-001",
    "wpt__CSS2__css21-errata__s-11-1-1b-001",
    "wpt__CSS2__css21-errata__s-11-1-1b-002",
+   "wpt__CSS2__css21-errata__s-11-1-1b-003",
+   "wpt__CSS2__css21-errata__s-11-1-1b-004",
+   "wpt__CSS2__css21-errata__s-11-1-1b-007",
    "wpt__CSS2__css21-errata__s-11-1-1b-008",
    "wpt__CSS2__css21-errata__s-11-1-1b-009",
    "wpt__css-tables__caption-relative-positioning"

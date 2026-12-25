@@ -15,6 +15,7 @@ css-pseudo/first-line-and-marker.html android
 css-pseudo/first-line-and-marker.html ios
 css-pseudo/first-line-and-marker.html web
 css-pseudo/first-line-line-height-001.html web
+css-anchor-position/anchor-center-safe.html android
 css-anchor-position/anchor-function-chain-pseudo-elements.html web
 css-anchor-position/anchor-name-multicol-003.html web
 css-anchor-position/anchor-position-grid-001.html web
@@ -56,6 +57,8 @@ css-display/display-contents-state-change-001.html web
 css-display/display-contents-td-001.html web
 css-display/display-contents-text-inherit.html web
 css-display/display-contents-text-only-001.html web
+css-display/display-contents-whitespace-inside-inline.html android
+css-display/display-contents-whitespace-inside-inline.html ios
 css-display/display-contents-whitespace-inside-inline.html web
 css-display/display-first-line-002.html android
 css-display/display-first-line-002.html ios
@@ -89,6 +92,8 @@ css-overflow/line-clamp/block-ellipsis-009.html web
 css-pseudo/active-selection-056.html web
 css-pseudo/before-as-flex-container.html web
 css-pseudo/before-dynamic-display-none.html web
+css-pseudo/before-preceding-whitespace-dynamic.html android
+css-pseudo/before-preceding-whitespace-dynamic.html ios
 css-pseudo/before-preceding-whitespace-dynamic.html web
 css-pseudo/first-letter-001.html android
 css-pseudo/first-letter-001.html ios
@@ -387,7 +392,6 @@ css-writing-modes/abs-pos-border-offset-001.html android
 css-writing-modes/abs-pos-border-offset-001.html ios
 css-writing-modes/abs-pos-border-offset-002.html android
 css-writing-modes/abs-pos-border-offset-002.html ios
-css-anchor-position/anchor-center-safe.html android
 css-anchor-position/anchor-center-safe.html ios
 css-anchor-position/anchor-center-safe.html web
 css-anchor-position/anchor-position-multicol-011.html android
@@ -395,6 +399,7 @@ css-anchor-position/anchor-position-multicol-011.html ios
 css-anchor-position/anchor-position-multicol-011.html web
 css-cascade/initial-color-background-001.html web
 css-cascade/scope-visited.html web
+css-cascade/unset-val-001.html web
 css-color/color-mix-currentcolor-003.html android
 css-color/color-mix-currentcolor-003.html ios
 css-color/color-mix-currentcolor-003.html web
@@ -716,9 +721,12 @@ CSS2/css21-errata/s-11-1-1b-002.html android
 CSS2/css21-errata/s-11-1-1b-002.html ios
 CSS2/css21-errata/s-11-1-1b-002.html web
 CSS2/css21-errata/s-11-1-1b-003.html android
+CSS2/css21-errata/s-11-1-1b-003.html ios
 CSS2/css21-errata/s-11-1-1b-004.html android
+CSS2/css21-errata/s-11-1-1b-004.html ios
 CSS2/css21-errata/s-11-1-1b-006.html ios
 CSS2/css21-errata/s-11-1-1b-007.html android
+CSS2/css21-errata/s-11-1-1b-007.html ios
 CSS2/css21-errata/s-11-1-1b-008.html android
 CSS2/css21-errata/s-11-1-1b-008.html ios
 CSS2/css21-errata/s-11-1-1b-008.html web
