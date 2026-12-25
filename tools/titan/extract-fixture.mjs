@@ -2873,6 +2873,13 @@ const UA_DECORATION_LINE = {
 // explicit "this element contributes no line" answer, not as a keyword.
 const DECORATION_LINE_KEYWORDS = new Set(['underline', 'overline', 'line-through']);
 
+// css-text-decor-4 §2.1: the user agent's own spelling / grammar markers.
+// They have no `_decorations` entry, so a link that declares one must keep
+// its own box: folded into the flat bag, the marker of ONE misspelt word was
+// declared on the whole line (css-text-decor/text-decoration-line-grammar-
+// error-color-001 and its spelling twin).
+const ERROR_DECORATION_LINE = /\b(spelling|grammar)-error\b/i;
+
 // css-text-decor-3 §2.3 `text-decoration-style` keywords — recognised only
 // so the shorthand tokeniser can tell a style token from a COLOUR token.
 const DECORATION_STYLE_KEYWORDS = new Set(['solid', 'double', 'dotted', 'dashed', 'wavy']);
@@ -3116,6 +3123,8 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
     const p = resolved.props ?? {};
     for (const key of Object.keys(p)) {
       if (!DECORATION_FAMILY_PROPS.has(key)) { ok = false; return; }
+      // An error marker belongs to exactly its own text (ERROR_DECORATION_LINE).
+      if (ERROR_DECORATION_LINE.test(String(p[key]))) { ok = false; return; }
     }
     // 5. A wrapper carrying ::before/::after/::marker generated content is
     //    NOT a bare inline run — flattening would drop the content the
