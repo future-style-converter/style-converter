@@ -3,7 +3,7 @@
 // suite runs without the WPT checkout.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rootZoomFor, zoomFactor, ROOT_ZOOM_REASON } from './root-zoom-bake.mjs';
+import { rootZoomFor, scrollsThePage, zoomFactor, ROOT_ZOOM_REASON } from './root-zoom-bake.mjs';
 import { buildComponents, parseCss } from './extract-fixture.mjs';
 
 // filter-effects/backdrop-filter-clip-radius-zoom.html
@@ -61,4 +61,26 @@ test('zoom values: numbers, percentages, the words for 1, and refusals', () => {
   assert.equal(rootZoomFor({ zoom: 'var(--z)' }, {}), null);
   assert.equal(rootZoomFor({ zoom: '2' }, { zoom: 'inherit' }), null);
   assert.equal(rootZoomFor({ zoom: '1.2' }, { zoom: '1.5' }), '1.8');
+});
+
+// filter-effects/backdrop-filter-clip-rect-zoom.html, whose reference is the page scrolled by 700.
+test('probe repair: a zoomed page that scrolls itself keeps its unzoomed boxes', () => {
+  const css = 'html { zoom:5; } body { overflow: hidden; } div { position: absolute; }'
+    + ' .box { width: 200px; height: 200px; top: 100px; left: 100px; background: green; }';
+  const html = '<body><div class="box"></div>';
+  const still = build({ css, html });
+  assert.equal(still.t__0.properties.zoom, '5');
+  const scrolled = build({ css, html: `${html}<script>\n  window.scrollTo(0,700);\n</script>` });
+  // Zoomed, the box would start at 500 px, and nothing on the wire scrolls it back.
+  assert.equal(scrolled.t__0.properties.zoom, undefined);
+  assert.equal(scrolled.t__0._lossyReasons, undefined);
+});
+
+test('probe repair: what counts as scrolling the page', () => {
+  const script = (code) => scrollsThePage(`<p>scrollTo(1)</p><script>${code}</script>`);
+  for (const yes of ['window.scrollTo(0,700)', 'scrollBy(0, 5)', 'window.scroll({top: 1})',
+    'document.scrollingElement.scrollTop = 9', 'document.documentElement.scrollTo(0, 1)']) assert.ok(script(yes), yes);
+  // An element's own scroller, a read, a comparison, an event name.
+  for (const no of ['target.scrollTo(0, 5)', 'el.scrollTop = 4', 'let y = document.body.scrollTop',
+    'if (document.body.scrollTop == 3) x()', "addEventListener('scroll', f)"]) assert.ok(!script(no), no);
 });

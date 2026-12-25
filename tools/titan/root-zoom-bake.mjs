@@ -12,6 +12,12 @@
 // the child's own value here, not a copy that an own value would block. Every
 // runtime already zooms an element's whole subtree, so the top level is enough.
 //
+// Not used on a page that scrolls itself (scrollsThePage): the wire has no
+// scroll position, so only half of what the test does would arrive. Seen in
+// filter-effects/backdrop-filter-clip-rect-zoom (`html { zoom: 5 }`, then
+// `scrollTo(0,700)`): zoomed but not scrolled, its boxes start at 500 px and
+// 750 px, and web and Android drew an empty page (wave57-probe).
+//
 // Not used when the children are nested inside the body-root component: there
 // the runtimes multiply by themselves.
 
@@ -52,4 +58,15 @@ export function rootZoomFor(rootProps, childProps) {
   if (own === null) return null;
   // Rounded so 1.2 x 1.5 prints 1.8, not 1.7999999999999998.
   return String(Number((root * own).toFixed(6)));
+}
+
+/** The page itself scrolled by script: `scrollTo(…)` and its siblings on the
+ *  window (named or implied), or the offset of the page's own scroller set. An
+ *  element's `el.scrollTo(…)` moves that element's content only. */
+const PAGE_SCROLL = /(?:\bwindow\s*\.\s*|(?<![.\w$]\s*))scroll(?:To|By)?\s*\(|\bdocument\s*\.\s*(?:documentElement|scrollingElement|body)\s*\.\s*scroll(?:(?:Top|Left)\s*[-+]?=(?!=)|(?:To|By)?\s*\()/;
+
+/** Does a script of this document scroll the page? Reads the inline scripts
+ *  only, so a word in the text or a style never counts. */
+export function scrollsThePage(html) {
+  return [...String(html).matchAll(/<script\b[^>]*>([\s\S]*?)<\/script/gi)].some(([, code]) => PAGE_SCROLL.test(code));
 }

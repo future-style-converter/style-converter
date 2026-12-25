@@ -114,7 +114,7 @@ import * as counterBake from './counter-style-bake.mjs';
 // wave-56 L6 (U3): a root or body with a visible border holds the content.
 import { bodyDeclaresVisibleBorder, borderedBodyBox } from './body-border-slot.mjs';
 // wave-57 L14: a root `zoom` multiplies into the body's children, which the wire makes its siblings.
-import { ROOT_ZOOM_REASON, rootZoomFor } from './root-zoom-bake.mjs';
+import { ROOT_ZOOM_REASON, rootZoomFor, scrollsThePage } from './root-zoom-bake.mjs';
 // wave-36 lane M3 THE GENERATED-CONTENT TEXT BAKE: a pseudo bag's `content`
 // declaration reaches the web renderer as an INLINE STYLE on a real <span>,
 // and Blink paints nothing for a <string> there (css-content-3 §2.1 element
@@ -11376,7 +11376,9 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
       }
       // wave-57 L14: the same missing hop for `zoom`, which multiplies instead of
       // inheriting. Null on every page without a root zoom; marked like the copy above.
-      const zoom = bodyCmp === undefined ? null : rootZoomFor(root.props, cmp.properties);
+      // Asked in this order so that a page without a root zoom is never searched for scripts.
+      const factor = bodyCmp === undefined ? null : rootZoomFor(root.props, cmp.properties);
+      const zoom = factor !== null && scrollsThePage(cleaned) ? null : factor;
       if (zoom !== null) {
         cmp.properties.zoom = zoom;
         cmp._lossy = true;
