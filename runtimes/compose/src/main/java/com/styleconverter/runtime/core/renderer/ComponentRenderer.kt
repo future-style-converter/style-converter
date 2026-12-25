@@ -1313,10 +1313,15 @@ object ComponentRenderer {
                 // the rule refused (AbsposCbUsedHeight H1–H7), which is
                 // every component in the corpus except
                 // absolute-tables-007's green table.
-                val absposCb =
+                val absposCb = run {
                     if (containingBlock.heightPx == null && containingBlock.absHeightPx != null) {
                         containingBlock.copy(heightPx = containingBlock.absHeightPx)
                     } else containingBlock
+                }.let { cb ->
+                    // Wave 56 (L17): the same fallback for the width — the used
+                    // width of an auto-width multicol child (MulticolAbsposWidth).
+                    if (cb.widthPx == null && cb.absWidthPx != null) cb.copy(widthPx = cb.absWidthPx) else cb
+                }
                 // Wave 56 (U1): a box sized by its aspect-ratio alone gets its
                 // shrink-to-fit size here, before the stretch is considered.
                 val pctResolved = resolveOutOfFlowPercentSizes(animatedProperties, absposCb).let {
@@ -2005,6 +2010,12 @@ object ComponentRenderer {
             // (ContainingBlockBands); the dark stage keeps the subtraction.
             val declared = com.styleconverter.runtime.core.variables.DynamicValueResolver
                 .childContainingBlock(effectiveProperties, containingBlock, wptCaptureMode = wptCaptureModeForStretch)
+                .let { block ->
+                    // Wave 56 (L17): a multicol's column width, for the abspos
+                    // boxes of its auto-width children (MulticolAbsposWidth).
+                    if (!wptCaptureModeForStretch) block else com.styleconverter.runtime.columns
+                        .MulticolAbsposWidth.publish(block, effectiveProperties, containingBlock)
+                }
             // Wave-33 lane C — the auto-height ABSPOS fallback. When the
             // declared channel above found no block size (this box's height
             // is `auto`), evaluate CSS 2.2 §10.6.3 statically over the
