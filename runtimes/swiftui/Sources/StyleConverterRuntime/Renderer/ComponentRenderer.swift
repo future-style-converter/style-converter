@@ -4089,7 +4089,15 @@ public struct ComponentRenderer: View {
                                 // children's containing block is the
                                 // column box), never the container width.
                                 parentColumns: style.columns,
-                                columnGapPx: multicolFillGap))
+                                columnGapPx: multicolFillGap)
+                             // Wave 56: a sized inline-block's only child.
+                             ?? InlineBlockFill.width(
+                                properties: component.properties,
+                                hasOwnText: component.text?.isEmpty == false
+                                    || component.meta?.runs?.isEmpty == false,
+                                inFlowCount: inFlowChildren.count,
+                                isMulticol: style.columns?.count != nil || style.columns?.widthPx != nil,
+                                contentWidth: childCB, wptCaptureMode: wptCaptureMode))
                 // Containing block (wave 3): always written — definite
                 // content width or nil — so the channel resets at every
                 // tree level (no grandparent leak). Lane
