@@ -558,6 +558,16 @@ public struct IRComponent: Decodable {
                     variables: variables)
     }
 
+    /// Copy with a different declaration list, everything else verbatim (the
+    /// table rewrites put a used size on a cell this way).
+    func withProperties(_ props: [IRProperty]) -> IRComponent {
+        IRComponent(id: id, name: name, properties: props,
+                    selectors: selectors, media: media,
+                    children: children, slot: slot,
+                    text: text, pseudos: pseudos, meta: meta,
+                    variables: variables)
+    }
+
     // public: hand-written Decodable witness on a public type must be
     // public (Swift access-control rule for protocol witnesses).
     //

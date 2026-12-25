@@ -842,8 +842,10 @@ public struct ComponentRenderer: View {
         // Wave 56 (L14) — the table rules every consumer of this list must see
         // the same way; capture-gated like every table rule in this file.
         guard wptCaptureMode else { return flow }
-        return CollapsedTableGeometry.childBoxes(
+        let boxes = CollapsedTableGeometry.childBoxes(
             of: component, AnonymousTableFixup.childBoxes(of: component, flow))   // §17.2.1: parts without a table
+        // Wave 57 (L10 U1): a fixed table hands its definite box out to its cells.
+        return FixedTableTracks.childBoxes(of: component, boxes)
     }
 
     /// Absolutely-positioned children. Rendered as a ZStack overlay on
