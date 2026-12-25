@@ -818,6 +818,8 @@ public struct ComponentRenderer: View {
     /// Children that participate in the parent's normal flow (block /
     /// flex / grid layout). Everything the flow container renders.
     private var inFlowChildren: [IRComponent] {
+        // Wave 57 (L7 U2): a column strip composes children with their used heights.
+        if let strip = multicolRunStrip { return strip.children }
         let flow = (component.children ?? []).filter { !Self.isOutOfFlow($0) }
         // Wave 56 (L14) — the table rules every consumer of this list must see
         // the same way; capture-gated like every table rule in this file.
@@ -1810,6 +1812,13 @@ public struct ComponentRenderer: View {
                         table: component,
                         inherited: InheritedText.inheritable(from: resolvedProperties))
                     : (track.publish != nil ? [:] : tableCellColumnWidths))
+            } else if let box = multicolRunStrip.flatMap({ _ in multicolBox(style: style) }),
+                      let plan = multicolRunStrip?.plan(in: box) {
+                // Wave 57 (L7 U2): text and blocks as one strip, cut per column
+                // (MulticolRunStrip owns every gate); one subview per run.
+                MulticolSliceWindows(plan: plan, containerWidthPx: box.widthPx) {
+                    contentOrPlaceholder(style: style, interleaveRuns: true)
+                }
             } else if multicolDistributes(style: style),
                       // Text of the container itself would be one more strip item.
                       component.text?.isEmpty != false,
@@ -3101,6 +3110,15 @@ public struct ComponentRenderer: View {
         return CGFloat(style.spacing.context.fontSizePx)
     }
 
+    /// Wave 57 (L7 U2) — this container's text and blocks as one column strip,
+    /// or nil for every other shape; WPT capture only.
+    private var multicolRunStrip: MulticolRunStrip? {
+        guard wptCaptureMode, component.meta?.runs != nil else { return nil }
+        // Not `resolvedProperties`: that list reads `inFlowChildren`, which reads
+        // this. Own declarations last, so they win over the inherited ones.
+        return MulticolRunStrip.resolve(component, properties: inheritedTextProperties + component.properties)
+    }
+
     /// Wave 56 (L17) — this multicol container's used box, WPT capture only.
     private func multicolBox(style: ComponentStyle) -> MulticolCaptureBox? {
         guard wptCaptureMode else { return nil }
@@ -4054,7 +4072,8 @@ public struct ComponentRenderer: View {
             // or its own width is indefinite (no invented geometry).
             let multicolColumnCB: CGFloat? = {
                 // Only the distribution branch re-parents to column boxes.
-                guard multicolDistributes(style: style), let cb = childCB,
+                // Wave 57 (L7 U2): or a strip, whose blocks sit in columns too.
+                guard multicolDistributes(style: style) || multicolRunStrip != nil, let cb = childCB,
                       // The same §3 fit the layout itself computes — same
                       // inputs (content width, config, used gap), so the
                       // published basis matches the laid-out column width.
@@ -4275,10 +4294,11 @@ public struct ComponentRenderer: View {
                     // a 0-height spanner sibling must not veto the
                     // balanced fragment row (always-balancing-before-
                     // column-span). Dark stage keeps the raw count.
-                    siblingCount: wptCaptureMode
+                    // Wave 57 (L7 U2): the lines of a strip are siblings too.
+                    siblingCount: multicolRunStrip?.items.count ?? (wptCaptureMode
                         ? MulticolSpannerFlow.flowCount(
                             MulticolSpannerFlow.rolesFor(children: children))
-                        : children.count,
+                        : children.count),
                     contentWidthPx: childCB,
                     contentHeightPx: childCBH,
                     gapPx: multicolFillGap,

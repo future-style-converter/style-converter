@@ -755,6 +755,14 @@ object MultiColumnApplier {
             // sole-flow-child balance (§7.1). Everything else returns null
             // here and falls through to the frozen paths byte-identically
             // (incl. the wave-10 definite-height branch right below).
+            // Wave 57 (L7 U2): text and blocks as one strip cut per column
+            // (MulticolRunStrip admitted it; null for every other container).
+            with(MulticolRunStripMeasure) {
+                measureRunStrip(
+                    measurables, constraints, childSpecs, used.count, columnWidth, gapPx,
+                    definiteBlockSize, fragmentsState, ::logFragmentationFallbackOnce
+                )?.let { return@Layout it }
+            }
             with(MulticolSpannerFlowMeasure) {
                 measureSpannerFlow(
                     measurables = measurables,

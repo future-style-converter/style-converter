@@ -184,7 +184,12 @@ object MulticolSpannerFlow {
          * column edge may cut anywhere ([MulticolOverfullColumns.isPlainBlock]).
          * Read only for balanced containers whose content cannot fit.
          */
-        val plainBlock: Boolean = false
+        val plainBlock: Boolean = false,
+        /**
+         * Wave 57 (L7 U2) — this item of a text-and-blocks strip, on every
+         * spec of such a container and on no other ([MulticolRunStrip]).
+         */
+        val stripItem: MulticolStripBalance.Item? = null
     )
 
     /**

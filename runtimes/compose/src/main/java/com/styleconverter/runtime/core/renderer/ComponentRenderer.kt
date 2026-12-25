@@ -36,6 +36,7 @@ import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.scrolling.LineClampCap
 import com.styleconverter.runtime.typography.inline.resolveCapPx
 import com.styleconverter.runtime.StyleApplier
+import com.styleconverter.runtime.sizing.openHeightOverflow
 import com.styleconverter.runtime.sizing.zeroHeightOverflow
 import com.styleconverter.runtime.scrolling.OverflowExtractor
 // Wave 25 CAL-RC4 — the unclamped §9.7 main-size pins. Imported (not
@@ -1774,6 +1775,9 @@ object ComponentRenderer {
                 insideMulticol = com.styleconverter.runtime.layout.position.CanvasRootHoist
                     .LocalPositionedAncestorAtMulticol.current != null)
         val modifier = sizedModifier.then(if (zeroHeightOverflow) Modifier.zeroHeightOverflow() else Modifier)
+            // Wave 57 (L7): the same for a box whose overflow is sliced into columns.
+            .then(if (component.id in com.styleconverter.runtime.columns.LocalMulticolOverflowingBoxes.current)
+                Modifier.openHeightOverflow() else Modifier)
 
         val displayConfig = try {
             extractDisplayConfig(flowProperties)
@@ -2929,13 +2933,22 @@ object ComponentRenderer {
                 // 327-pair corpus never sets LocalWptCaptureMode, so its
                 // multicol containers take the identity branch provably.
                 val multicolCapture = LocalWptCaptureMode.current
+                // Wave 57 (L7 U2): text and blocks as one column strip, or null.
+                val runStrip = androidx.compose.runtime.remember(component, multicolCapture) {
+                    if (multicolCapture) com.styleconverter.runtime.columns.MulticolRunStrip.resolve(component)
+                    else null
+                }
                 val multicolComponent = androidx.compose.runtime.remember(component, multicolCapture) {
-                    if (multicolCapture)
+                    if (runStrip != null) component.copy(children = runStrip.children)
+                    else if (multicolCapture)
                         com.styleconverter.runtime.columns.MulticolDescendantSpanner.resolve(component)
                     else component
                 }
                 MultiColumnApplier.MultiColumnLayout(
-                    config = columnConfig,
+                    // css-align-3 §8: a `normal` gap is 1em in a multicol container.
+                    config = if (!multicolCapture || columnConfig.columnGap != null) columnConfig
+                        else columnConfig.copy(columnGap = com.styleconverter.runtime.core.variables
+                            .DynamicValueResolver.fontSizePxOf(component.properties)?.dp),
                     modifier = modifier,
                     // Wave-21 lane MULTICOL wiring hook (the only renderer
                     // change): per-child spanner/abspos/flow roles plus the
@@ -2943,7 +2956,7 @@ object ComponentRenderer {
                     // order (leading _text first). Null for child-less
                     // containers; the applier gates the plan behind
                     // LocalWptCaptureMode itself.
-                    childSpecs = multicolComponent.children?.let {
+                    childSpecs = runStrip?.specs ?: multicolComponent.children?.let {
                         com.styleconverter.runtime.columns.MulticolSpannerFlow
                             .specsFor(it, !multicolComponent._text.isNullOrEmpty())
                     }
@@ -2959,6 +2972,12 @@ object ComponentRenderer {
                         CompositionLocalProvider(LocalVerticalFlowScope provides true) {
                             RenderContent(multicolComponent, textColor, displayConfig)
                         }
+                    } else if (runStrip != null) {
+                        // Wave 57 (L7 U2): the slices need the full overflow.
+                        CompositionLocalProvider(
+                            com.styleconverter.runtime.columns.LocalMulticolOverflowingBoxes provides
+                                runStrip.children.map { it.id }.toSet()
+                        ) { RenderContent(multicolComponent, textColor, displayConfig) }
                     } else {
                         RenderContent(multicolComponent, textColor, displayConfig)
                     }

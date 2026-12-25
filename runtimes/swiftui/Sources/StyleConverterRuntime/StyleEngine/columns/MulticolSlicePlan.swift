@@ -27,6 +27,11 @@ struct MulticolSlicePlan: Equatable {
     let blockSizePx: Double
     /// The used column width: what a child in a column is offered.
     let columnWidthPx: Double
+    /// The width each child is offered, when it is not the column width for
+    /// all of them (MulticolRunStrip: a line of text may overflow its column).
+    var itemWidthsPx: [Double]? = nil
+    /// How far past its inline end a column still paints (0: cut at the edge).
+    var inlineOverhangPx: Double = 0
 
     /// The container-side facts every builder needs.
     struct Container {

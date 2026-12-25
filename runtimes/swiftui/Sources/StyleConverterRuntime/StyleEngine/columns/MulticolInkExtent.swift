@@ -109,6 +109,14 @@ enum MulticolInkExtent {
         return Extent(flowPx: flowPx, inkPx: max(flowPx, bandsPx.top + childInkPx))
     }
 
+    /// The CONTENT height of `box`: its extent without its own border and
+    /// padding. MulticolRunStrip clamps it by `min-height` / `max-height`.
+    static func contentHeightPx(of box: IRComponent, lineWidthPx: Double, fontSizePx: Double) -> Double? {
+        guard let e = extent(of: box, lineWidthPx: lineWidthPx, fontSizePx: fontSizePx),
+              let bandsPx = bands(box.properties) else { return nil }
+        return e.flowPx - bandsPx.top - bandsPx.bottom
+    }
+
     /// The paint reach of a child that declares NO height — the input the
     /// sole-child fragment plan lacked. Nil for a child that declares one
     /// (the plan reads that itself) or that cannot be proven.
