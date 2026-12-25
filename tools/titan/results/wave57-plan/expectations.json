@@ -4,7 +4,7 @@
   "argv": [],
   "inputs": {
    "tools/titan/code-paths.txt": "ef484537cb3fb5023dea2cc1c734a9a201f32b00bcf0fab7361ff6361d77052e",
-   "tools/titan/results/wave57-plan/carriers.json": "8dfe44680eb4573f81b38b8e86895820c7331fed2277226760a6f9d8503fbf5c",
+   "tools/titan/results/wave57-plan/carriers.json": "da7404239074e2a1762a2b6102bf36de8f834fced863db59f610d49a53e0248e",
    "tools/titan/results/wave57-plan/cells-wave57-open.json": "5e2da1867856b5e88215cc6b2b7b91df54e428e9fd67957188b6f14ceed50825",
    "tools/titan/results/wave57-plan/decisions.txt": "0b298bd4caadd18bce6ef528058da51b465054681dbe6a7379f4be9519547380",
    "tools/titan/results/wave57-plan/expectations.txt": "3ba2aea7c9f9667a4516cb190edbabcfd94251e7205e3b3f222a7fc3701db93b",
@@ -115,7 +115,7 @@
     "stage2Only": []
    },
    "L3-underlines U2-abspos-wrap": {
-    "stage1": 15,
+    "stage1": 28,
     "stage2Only": []
    },
    "L3-underlines U3-decoration-ranges": {
@@ -163,7 +163,7 @@
     "stage2Only": []
    },
    "L5-vertical-boxes U4-inherited-colour": {
-    "stage1": 42,
+    "stage1": 33,
     "stage2Only": []
    },
    "L5-vertical-boxes U5-start-corner": {
@@ -331,7 +331,7 @@
     "stage2Only": []
    },
    "L14-colours U5-gradient-origin": {
-    "stage1": 22,
+    "stage1": 18,
     "stage2Only": []
    },
    "L14-colours U6-local-attachment": {
@@ -453,6 +453,7 @@
    "wpt__css-anchor-position__anchor-position-multicol-011",
    "wpt__css-anchor-position__anchor-position-multicol-nested-001",
    "wpt__css-break__block-end-aligned-abspos-with-overflow",
+   "wpt__css-cascade__initial-color-background-001",
    "wpt__css-cascade__revert-layer-015",
    "wpt__css-cascade__scope-pseudo-element",
    "wpt__css-cascade__scope-visited",
@@ -1541,7 +1542,7 @@
   "android": []
  },
  "mustNotMoveComplement": {
-  "count": 3014,
+  "count": 3013,
   "cells": [
    "CSS2/abspos/between-float-and-text.html android",
    "CSS2/abspos/between-float-and-text.html ios",
@@ -1930,7 +1931,6 @@
    "css-cascade/initial-background-color.html web",
    "css-cascade/initial-color-background-001.html android",
    "css-cascade/initial-color-background-001.html ios",
-   "css-cascade/initial-color-background-001.html web",
    "css-cascade/layer-media-toggle.html android",
    "css-cascade/layer-media-toggle.html ios",
    "css-cascade/layer-media-toggle.html web",
@@ -9784,6 +9784,10 @@
      "wpt__css-cascade__all-prop-001",
      "wpt__css-color__color-mix-currentcolor-visited",
      "wpt__css-color__currentcolor-004",
+     "wpt__css-images__gradient__gradient-powerless-hue-hsl",
+     "wpt__css-images__gradient__gradient-powerless-hue-hwb",
+     "wpt__css-images__gradient__gradient-powerless-hue-lch",
+     "wpt__css-images__gradient__gradient-powerless-hue-oklch",
      "wpt__css-text-decor__decorating-box__text-decoration-decorating-box-thickness-001",
      "wpt__css-text-decor__line-through-vertical",
      "wpt__css-text-decor__text-decoration-color",
@@ -9817,6 +9821,15 @@
      "wpt__css-text-decor__text-decoration-subelements-003",
      "wpt__css-ui__accent-color-visited",
      "wpt__css-values__ch-unit-001",
+     "wpt__css-writing-modes__available-size-001",
+     "wpt__css-writing-modes__available-size-003",
+     "wpt__css-writing-modes__available-size-004",
+     "wpt__css-writing-modes__available-size-005",
+     "wpt__css-writing-modes__available-size-012",
+     "wpt__css-writing-modes__available-size-013",
+     "wpt__css-writing-modes__available-size-014",
+     "wpt__css-writing-modes__available-size-017",
+     "wpt__css-writing-modes__available-size-018",
      "wpt__selectors__has-visited"
     ]
    },
@@ -10157,6 +10170,78 @@
      "direction": "undirected",
      "requires": [
       "U4-line-propagation"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-images/gradient/gradient-powerless-hue-hsl.html android",
+     "from": "P 0.997",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-abspos-wrap"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-abspos-wrap"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-images/gradient/gradient-powerless-hue-hwb.html android",
+     "from": "P 0.997",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-abspos-wrap"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-abspos-wrap"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-images/gradient/gradient-powerless-hue-lch.html android",
+     "from": "P 0.9966",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-abspos-wrap"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-abspos-wrap"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-images/gradient/gradient-powerless-hue-oklch.html android",
+     "from": "P 0.9968",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-abspos-wrap"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-abspos-wrap"
      ],
      "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
     },
@@ -11547,6 +11632,168 @@
      "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
     },
     {
+     "cell": "css-writing-modes/available-size-001.html android",
+     "from": "P 0.9818",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-abspos-wrap"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-abspos-wrap"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-writing-modes/available-size-003.html android",
+     "from": "P 0.9818",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-abspos-wrap"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-abspos-wrap"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-writing-modes/available-size-004.html android",
+     "from": "P 0.9849",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-abspos-wrap"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-abspos-wrap"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-writing-modes/available-size-005.html android",
+     "from": "P 0.9777",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-abspos-wrap"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-abspos-wrap"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-writing-modes/available-size-012.html android",
+     "from": "P 0.9818",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-abspos-wrap"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-abspos-wrap"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-writing-modes/available-size-013.html android",
+     "from": "P 0.9818",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-abspos-wrap"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-abspos-wrap"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-writing-modes/available-size-014.html android",
+     "from": "P 0.9777",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-abspos-wrap"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-abspos-wrap"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-writing-modes/available-size-017.html android",
+     "from": "P 0.9849",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-abspos-wrap"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-abspos-wrap"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-writing-modes/available-size-018.html android",
+     "from": "P 0.9849",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U2-abspos-wrap"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U2-abspos-wrap"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
      "cell": "selectors/has-visited.html android",
      "from": "P 0.9579",
      "to": "P, same verdict",
@@ -11613,6 +11860,10 @@
       "web": [],
       "ios": [],
       "android": [
+       "wpt__css-images__gradient__gradient-powerless-hue-hsl",
+       "wpt__css-images__gradient__gradient-powerless-hue-hwb",
+       "wpt__css-images__gradient__gradient-powerless-hue-lch",
+       "wpt__css-images__gradient__gradient-powerless-hue-oklch",
        "wpt__css-text-decor__text-decoration-inset-001",
        "wpt__css-text-decor__text-decoration-inset-002",
        "wpt__css-text-decor__text-decoration-inset-003",
@@ -11627,7 +11878,16 @@
        "wpt__css-text-decor__text-decoration-inset-016",
        "wpt__css-text-decor__text-decoration-inset-024",
        "wpt__css-text-decor__text-decoration-style-multiple",
-       "wpt__css-values__ch-unit-001"
+       "wpt__css-values__ch-unit-001",
+       "wpt__css-writing-modes__available-size-001",
+       "wpt__css-writing-modes__available-size-003",
+       "wpt__css-writing-modes__available-size-004",
+       "wpt__css-writing-modes__available-size-005",
+       "wpt__css-writing-modes__available-size-012",
+       "wpt__css-writing-modes__available-size-013",
+       "wpt__css-writing-modes__available-size-014",
+       "wpt__css-writing-modes__available-size-017",
+       "wpt__css-writing-modes__available-size-018"
       ]
      },
      "wire": [],
@@ -11801,17 +12061,21 @@
    "probeSections": [
     "css-cascade",
     "css-color",
+    "css-images",
     "css-text-decor",
     "css-ui",
     "css-values",
+    "css-writing-modes",
     "selectors"
    ],
    "stage1Sections": [
     "css-cascade",
     "css-color",
+    "css-images",
     "css-text-decor",
     "css-ui",
     "css-values",
+    "css-writing-modes",
     "selectors"
    ],
    "from": "picker rank 8 (new idea: a range per line on the wire)"
@@ -12169,6 +12433,7 @@
     "web": [
      "wpt__css-anchor-position__anchor-center-safe",
      "wpt__css-anchor-position__anchor-position-multicol-011",
+     "wpt__css-cascade__initial-color-background-001",
      "wpt__css-cascade__scope-visited",
      "wpt__css-color__color-mix-currentcolor-003",
      "wpt__css-color__color-mix-currentcolor-nested-for-color-property",
@@ -12264,16 +12529,7 @@
      "wpt__css-writing-modes__abs-pos-border-offset-001",
      "wpt__css-writing-modes__abs-pos-border-offset-002",
      "wpt__css-writing-modes__abs-pos-border-offset-003",
-     "wpt__css-writing-modes__available-size-001",
      "wpt__css-writing-modes__available-size-002",
-     "wpt__css-writing-modes__available-size-003",
-     "wpt__css-writing-modes__available-size-004",
-     "wpt__css-writing-modes__available-size-005",
-     "wpt__css-writing-modes__available-size-012",
-     "wpt__css-writing-modes__available-size-013",
-     "wpt__css-writing-modes__available-size-014",
-     "wpt__css-writing-modes__available-size-017",
-     "wpt__css-writing-modes__available-size-018",
      "wpt__css-writing-modes__direction-upright-002",
      "wpt__css-writing-modes__dynamic-offset-vrl-001",
      "wpt__css-writing-modes__dynamic-offset-vrl-002",
@@ -12465,6 +12721,24 @@
     {
      "cell": "css-anchor-position/anchor-position-multicol-011.html web",
      "from": "P 0.999",
+     "to": "P, same verdict",
+     "kind": "may move (measured carrier)",
+     "confidence": "LOW",
+     "floor": null,
+     "gating": false,
+     "geometry": null,
+     "units": [
+      "U4-inherited-colour"
+     ],
+     "direction": "undirected",
+     "requires": [
+      "U4-inherited-colour"
+     ],
+     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
+    },
+    {
+     "cell": "css-cascade/initial-color-background-001.html web",
+     "from": "P 0.9991",
      "to": "P, same verdict",
      "kind": "may move (measured carrier)",
      "confidence": "LOW",
@@ -13332,24 +13606,6 @@
      "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
     },
     {
-     "cell": "css-writing-modes/available-size-001.html android",
-     "from": "P 0.9818",
-     "to": "P, same verdict",
-     "kind": "may move (measured carrier)",
-     "confidence": "LOW",
-     "floor": null,
-     "gating": false,
-     "geometry": null,
-     "units": [
-      "U4-inherited-colour"
-     ],
-     "direction": "undirected",
-     "requires": [
-      "U4-inherited-colour"
-     ],
-     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
-    },
-    {
      "cell": "css-writing-modes/available-size-001.html ios",
      "from": "P 0.9742",
      "to": "P, same verdict",
@@ -13442,24 +13698,6 @@
      "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
     },
     {
-     "cell": "css-writing-modes/available-size-003.html android",
-     "from": "P 0.9818",
-     "to": "P, same verdict",
-     "kind": "may move (measured carrier)",
-     "confidence": "LOW",
-     "floor": null,
-     "gating": false,
-     "geometry": null,
-     "units": [
-      "U4-inherited-colour"
-     ],
-     "direction": "undirected",
-     "requires": [
-      "U4-inherited-colour"
-     ],
-     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
-    },
-    {
      "cell": "css-writing-modes/available-size-003.html ios",
      "from": "P 0.9742",
      "to": "P, same verdict",
@@ -13496,24 +13734,6 @@
      "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
     },
     {
-     "cell": "css-writing-modes/available-size-004.html android",
-     "from": "P 0.9849",
-     "to": "P, same verdict",
-     "kind": "may move (measured carrier)",
-     "confidence": "LOW",
-     "floor": null,
-     "gating": false,
-     "geometry": null,
-     "units": [
-      "U4-inherited-colour"
-     ],
-     "direction": "undirected",
-     "requires": [
-      "U4-inherited-colour"
-     ],
-     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
-    },
-    {
      "cell": "css-writing-modes/available-size-004.html ios",
      "from": "P 0.9834",
      "to": "P, same verdict",
@@ -13534,24 +13754,6 @@
     {
      "cell": "css-writing-modes/available-size-004.html web",
      "from": "P 0.9879",
-     "to": "P, same verdict",
-     "kind": "may move (measured carrier)",
-     "confidence": "LOW",
-     "floor": null,
-     "gating": false,
-     "geometry": null,
-     "units": [
-      "U4-inherited-colour"
-     ],
-     "direction": "undirected",
-     "requires": [
-      "U4-inherited-colour"
-     ],
-     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
-    },
-    {
-     "cell": "css-writing-modes/available-size-005.html android",
-     "from": "P 0.9777",
      "to": "P, same verdict",
      "kind": "may move (measured carrier)",
      "confidence": "LOW",
@@ -13623,24 +13825,6 @@
      "floorNA": "n/a — stays f; direction-only (revert rule 2), so the adjudicator never reads a missing floor as 0 (briefs-audit C11)"
     },
     {
-     "cell": "css-writing-modes/available-size-012.html android",
-     "from": "P 0.9818",
-     "to": "P, same verdict",
-     "kind": "may move (measured carrier)",
-     "confidence": "LOW",
-     "floor": null,
-     "gating": false,
-     "geometry": null,
-     "units": [
-      "U4-inherited-colour"
-     ],
-     "direction": "undirected",
-     "requires": [
-      "U4-inherited-colour"
-     ],
-     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
-    },
-    {
      "cell": "css-writing-modes/available-size-012.html ios",
      "from": "P 0.9742",
      "to": "P, same verdict",
@@ -13663,24 +13847,6 @@
     {
      "cell": "css-writing-modes/available-size-012.html web",
      "from": "P 0.9881",
-     "to": "P, same verdict",
-     "kind": "may move (measured carrier)",
-     "confidence": "LOW",
-     "floor": null,
-     "gating": false,
-     "geometry": null,
-     "units": [
-      "U4-inherited-colour"
-     ],
-     "direction": "undirected",
-     "requires": [
-      "U4-inherited-colour"
-     ],
-     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
-    },
-    {
-     "cell": "css-writing-modes/available-size-013.html android",
-     "from": "P 0.9818",
      "to": "P, same verdict",
      "kind": "may move (measured carrier)",
      "confidence": "LOW",
@@ -13735,24 +13901,6 @@
      "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
     },
     {
-     "cell": "css-writing-modes/available-size-014.html android",
-     "from": "P 0.9777",
-     "to": "P, same verdict",
-     "kind": "may move (measured carrier)",
-     "confidence": "LOW",
-     "floor": null,
-     "gating": false,
-     "geometry": null,
-     "units": [
-      "U4-inherited-colour"
-     ],
-     "direction": "undirected",
-     "requires": [
-      "U4-inherited-colour"
-     ],
-     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
-    },
-    {
      "cell": "css-writing-modes/available-size-014.html ios",
      "from": "P 0.9742",
      "to": "P, same verdict",
@@ -13791,24 +13939,6 @@
      "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
     },
     {
-     "cell": "css-writing-modes/available-size-017.html android",
-     "from": "P 0.9849",
-     "to": "P, same verdict",
-     "kind": "may move (measured carrier)",
-     "confidence": "LOW",
-     "floor": null,
-     "gating": false,
-     "geometry": null,
-     "units": [
-      "U4-inherited-colour"
-     ],
-     "direction": "undirected",
-     "requires": [
-      "U4-inherited-colour"
-     ],
-     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
-    },
-    {
      "cell": "css-writing-modes/available-size-017.html ios",
      "from": "P 0.9814",
      "to": "P, same verdict",
@@ -13831,24 +13961,6 @@
     {
      "cell": "css-writing-modes/available-size-017.html web",
      "from": "P 0.9881",
-     "to": "P, same verdict",
-     "kind": "may move (measured carrier)",
-     "confidence": "LOW",
-     "floor": null,
-     "gating": false,
-     "geometry": null,
-     "units": [
-      "U4-inherited-colour"
-     ],
-     "direction": "undirected",
-     "requires": [
-      "U4-inherited-colour"
-     ],
-     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
-    },
-    {
-     "cell": "css-writing-modes/available-size-018.html android",
-     "from": "P 0.9849",
      "to": "P, same verdict",
      "kind": "may move (measured carrier)",
      "confidence": "LOW",
@@ -14407,6 +14519,7 @@
       "web": [
        "wpt__css-anchor-position__anchor-center-safe",
        "wpt__css-anchor-position__anchor-position-multicol-011",
+       "wpt__css-cascade__initial-color-background-001",
        "wpt__css-cascade__scope-visited",
        "wpt__css-color__color-mix-currentcolor-003",
        "wpt__css-color__color-mix-currentcolor-nested-for-color-property",
@@ -14466,16 +14579,7 @@
        "wpt__css-tables__absolute-tables-011.tentative",
        "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-001",
        "wpt__css-ui__caret-color-block-shape-text-color-002",
-       "wpt__css-writing-modes__available-size-001",
-       "wpt__css-writing-modes__available-size-002",
-       "wpt__css-writing-modes__available-size-003",
-       "wpt__css-writing-modes__available-size-004",
-       "wpt__css-writing-modes__available-size-005",
-       "wpt__css-writing-modes__available-size-012",
-       "wpt__css-writing-modes__available-size-013",
-       "wpt__css-writing-modes__available-size-014",
-       "wpt__css-writing-modes__available-size-017",
-       "wpt__css-writing-modes__available-size-018"
+       "wpt__css-writing-modes__available-size-002"
       ]
      },
      "wire": [],
@@ -23399,10 +23503,6 @@
      "wpt__css-images__gradient__gradient-infinity-001",
      "wpt__css-images__gradient__gradient-infinity-002",
      "wpt__css-images__gradient__gradient-none-interpolation",
-     "wpt__css-images__gradient__gradient-powerless-hue-hsl",
-     "wpt__css-images__gradient__gradient-powerless-hue-hwb",
-     "wpt__css-images__gradient__gradient-powerless-hue-lch",
-     "wpt__css-images__gradient__gradient-powerless-hue-oklch",
      "wpt__filter-effects__backdrop-filter-clip-radius-zoom",
      "wpt__filter-effects__backdrop-filter-clip-rect-zoom"
     ]
@@ -23920,44 +24020,8 @@
      "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
     },
     {
-     "cell": "css-images/gradient/gradient-powerless-hue-hsl.html android",
-     "from": "P 0.997",
-     "to": "P, same verdict",
-     "kind": "may move (measured carrier)",
-     "confidence": "LOW",
-     "floor": null,
-     "gating": false,
-     "geometry": null,
-     "units": [
-      "U5-gradient-origin"
-     ],
-     "direction": "undirected",
-     "requires": [
-      "U5-gradient-origin"
-     ],
-     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
-    },
-    {
      "cell": "css-images/gradient/gradient-powerless-hue-hsl.html ios",
      "from": "P 0.9984",
-     "to": "P, same verdict",
-     "kind": "may move (measured carrier)",
-     "confidence": "LOW",
-     "floor": null,
-     "gating": false,
-     "geometry": null,
-     "units": [
-      "U5-gradient-origin"
-     ],
-     "direction": "undirected",
-     "requires": [
-      "U5-gradient-origin"
-     ],
-     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
-    },
-    {
-     "cell": "css-images/gradient/gradient-powerless-hue-hwb.html android",
-     "from": "P 0.997",
      "to": "P, same verdict",
      "kind": "may move (measured carrier)",
      "confidence": "LOW",
@@ -23992,44 +24056,8 @@
      "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
     },
     {
-     "cell": "css-images/gradient/gradient-powerless-hue-lch.html android",
-     "from": "P 0.9966",
-     "to": "P, same verdict",
-     "kind": "may move (measured carrier)",
-     "confidence": "LOW",
-     "floor": null,
-     "gating": false,
-     "geometry": null,
-     "units": [
-      "U5-gradient-origin"
-     ],
-     "direction": "undirected",
-     "requires": [
-      "U5-gradient-origin"
-     ],
-     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
-    },
-    {
      "cell": "css-images/gradient/gradient-powerless-hue-lch.html ios",
      "from": "P 0.9984",
-     "to": "P, same verdict",
-     "kind": "may move (measured carrier)",
-     "confidence": "LOW",
-     "floor": null,
-     "gating": false,
-     "geometry": null,
-     "units": [
-      "U5-gradient-origin"
-     ],
-     "direction": "undirected",
-     "requires": [
-      "U5-gradient-origin"
-     ],
-     "directionWhy": "found by the lane's own census after the build; its sign was not forecast"
-    },
-    {
-     "cell": "css-images/gradient/gradient-powerless-hue-oklch.html android",
-     "from": "P 0.9968",
      "to": "P, same verdict",
      "kind": "may move (measured carrier)",
      "confidence": "LOW",
@@ -24224,11 +24252,7 @@
        "wpt__css-images__gradient-button",
        "wpt__css-images__gradient__gradient-analogous-missing-components-001",
        "wpt__css-images__gradient__gradient-infinity-001",
-       "wpt__css-images__gradient__gradient-infinity-002",
-       "wpt__css-images__gradient__gradient-powerless-hue-hsl",
-       "wpt__css-images__gradient__gradient-powerless-hue-hwb",
-       "wpt__css-images__gradient__gradient-powerless-hue-lch",
-       "wpt__css-images__gradient__gradient-powerless-hue-oklch"
+       "wpt__css-images__gradient__gradient-infinity-002"
       ]
      },
      "wire": [],

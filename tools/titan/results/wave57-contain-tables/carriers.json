@@ -1,0 +1,80 @@
+{
+ "U1-fixed-table-height": {
+  "web": [],
+  "ios": [
+   "wpt__css-contain__contain-content-004"
+  ],
+  "android": [
+   "wpt__css-contain__contain-content-004"
+  ],
+  "wire": []
+ },
+ "U2-float-beside-context": {
+  "web": [],
+  "ios": [
+   "wpt__css-contain__contain-content-001"
+  ],
+  "android": [
+   "wpt__css-contain__contain-content-001"
+  ],
+  "wire": []
+ },
+ "U3-contain-inline-size": {
+  "web": [],
+  "ios": [
+   "wpt__css-contain__contain-inline-size-flex",
+   "wpt__css-contain__contain-inline-size-grid",
+   "wpt__css-contain__contain-inline-size-intrinsic",
+   "wpt__css-contain__contain-inline-size-bfc-floats-001",
+   "wpt__css-contain__contain-inline-size-bfc-floats-002",
+   "wpt__css-contain__contain-inline-size-fieldset"
+  ],
+  "android": [
+   "wpt__css-contain__contain-inline-size-flex",
+   "wpt__css-contain__contain-inline-size-grid",
+   "wpt__css-contain__contain-inline-size-intrinsic",
+   "wpt__css-contain__contain-inline-size-bfc-floats-001",
+   "wpt__css-contain__contain-inline-size-bfc-floats-002",
+   "wpt__css-contain__contain-inline-size-fieldset"
+  ],
+  "wire": []
+ },
+ "U4-auto-fit": {
+  "web": [],
+  "ios": [
+   "wpt__css-contain__contain-inline-size-grid-auto-fit",
+   "wpt__css-contain__contain-inline-size-grid-stretches-auto-rows",
+   "wpt__css-contain__contain-inline-size-grid-indefinite-height-min-height-flex-row",
+   "wpt__css-anchor-position__anchor-center-scroll-002",
+   "wpt__css-anchor-position__anchor-center-scroll-003"
+  ],
+  "android": [
+   "wpt__css-contain__contain-inline-size-grid-auto-fit",
+   "wpt__css-contain__contain-inline-size-grid-stretches-auto-rows",
+   "wpt__css-contain__contain-inline-size-grid-indefinite-height-min-height-flex-row",
+   "wpt__css-anchor-position__anchor-center-scroll-002",
+   "wpt__css-anchor-position__anchor-center-scroll-003"
+  ],
+  "wire": []
+ },
+ "U5-percent-scroller": {
+  "web": [],
+  "ios": [
+   "wpt__css-tables__height-distribution__percentage-sizing-of-table-cell-007"
+  ],
+  "android": [
+   "wpt__css-tables__height-distribution__percentage-sizing-of-table-cell-007"
+  ],
+  "wire": []
+ },
+ "U6-calc-table": {
+  "web": [],
+  "ios": [
+   "wpt__css-values__calc-height-table-1"
+  ],
+  "android": [
+   "wpt__css-values__calc-height-table-1"
+  ],
+  "wire": []
+ }
+}

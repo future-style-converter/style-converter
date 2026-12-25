@@ -1,0 +1,138 @@
+{
+ "U1-inside-gap": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-lists__change-list-style-type-001",
+   "wpt__css-lists__change-list-style-position-001",
+   "wpt__css-pseudo__first-letter-exclude-inline-child-marker",
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles"
+  ],
+  "wire": []
+ },
+ "U2-own-font-margins": {
+  "web": [],
+  "ios": [
+   "wpt__CSS2__cascade__inherit-computed-002"
+  ],
+  "android": [
+   "wpt__CSS2__cascade__inherit-computed-002"
+  ],
+  "wire": []
+ },
+ "U3-heading-margins": {
+  "web": [],
+  "ios": [
+   "wpt__css-lists__counter-reset-increment-overflow-underflow",
+   "wpt__css-text-decor__text-decoration-color",
+   "wpt__css-lists__counter-list-item"
+  ],
+  "android": [
+   "wpt__css-lists__counter-reset-increment-overflow-underflow",
+   "wpt__css-text-decor__text-decoration-color",
+   "wpt__css-lists__counter-list-item"
+  ],
+  "wire": []
+ },
+ "U4-heading-before-text": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-lists__counter-reset-increment-overflow-underflow",
+   "wpt__css-counter-styles__counter-style-at-rule__descriptor-suffix",
+   "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity"
+  ],
+  "wire": []
+ },
+ "U5-nested-list-margins": {
+  "web": [],
+  "ios": [
+   "wpt__css-counter-styles__counter-style-at-rule__access-from-shadow-dom",
+   "wpt__css-counter-styles__counter-style-at-rule__override-in-shadow-dom",
+   "wpt__css-counter-styles__counter-style-at-rule__shadow-dom-part",
+   "wpt__css-lists__counter-list-item-slot-order",
+   "wpt__css-lists__counter-list-item"
+  ],
+  "android": [
+   "wpt__css-counter-styles__counter-style-at-rule__access-from-shadow-dom",
+   "wpt__css-counter-styles__counter-style-at-rule__override-in-shadow-dom",
+   "wpt__css-counter-styles__counter-style-at-rule__shadow-dom-part",
+   "wpt__css-lists__counter-list-item-slot-order",
+   "wpt__css-lists__counter-list-item"
+  ],
+  "wire": []
+ },
+ "U7-text-and-lists": {
+  "web": [],
+  "ios": [
+   "wpt__css-lists__counter-list-item"
+  ],
+  "android": [
+   "wpt__css-lists__counter-list-item"
+  ],
+  "wire": []
+ },
+ "U6-author-counters": {
+  "web": [
+   "wpt__css-counter-styles__counter-style-at-rule__descriptor-suffix",
+   "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity",
+   "wpt__css-lists__counter-list-item-2",
+   "wpt__css-lists__counter-list-item-3",
+   "wpt__css-lists__counter-list-item-slot-order"
+  ],
+  "ios": [
+   "wpt__css-counter-styles__counter-style-at-rule__descriptor-suffix",
+   "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity",
+   "wpt__css-lists__counter-list-item-2",
+   "wpt__css-lists__counter-list-item-3",
+   "wpt__css-lists__counter-list-item-slot-order"
+  ],
+  "android": [
+   "wpt__css-counter-styles__counter-style-at-rule__descriptor-suffix",
+   "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity",
+   "wpt__css-lists__counter-list-item-2",
+   "wpt__css-lists__counter-list-item-3",
+   "wpt__css-lists__counter-list-item-slot-order"
+  ],
+  "wire": [
+   "wpt__css-counter-styles__counter-style-at-rule__descriptor-suffix",
+   "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity",
+   "wpt__css-lists__counter-list-item-2",
+   "wpt__css-lists__counter-list-item-3",
+   "wpt__css-lists__counter-list-item-slot-order"
+  ]
+ },
+ "U6b-counter-range": {
+  "web": [
+   "wpt__css-lists__counter-reset-increment-overflow-underflow"
+  ],
+  "ios": [
+   "wpt__css-lists__counter-reset-increment-overflow-underflow"
+  ],
+  "android": [
+   "wpt__css-lists__counter-reset-increment-overflow-underflow"
+  ],
+  "wire": [
+   "wpt__css-lists__counter-reset-increment-overflow-underflow"
+  ]
+ },
+ "U9-disclosure-web": {
+  "web": [
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+   "wpt__css-cascade__scope-pseudo-element",
+   "wpt__css-lists__counter-order-display-contents",
+   "wpt__css-pseudo__before-preceding-whitespace-dynamic",
+   "wpt__css-display__display-contents-before-after-002",
+   "wpt__css-pseudo__first-letter-with-before-after"
+  ],
+  "ios": [
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles"
+  ],
+  "android": [
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles"
+  ],
+  "wire": [
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles"
+  ]
+ }
+}

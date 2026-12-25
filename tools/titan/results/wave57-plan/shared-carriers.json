@@ -127,6 +127,9 @@
   ]
  },
  "wpt__css-contain__contain-content-004 android": {
+  "L3-underlines": [
+   "U2-abspos-wrap"
+  ],
   "L10-contain-tables": [
    "U1-fixed-table-height"
   ],
@@ -400,6 +403,38 @@
   ],
   "L15-positions": [
    "U9-vertical-rtl-column"
+  ]
+ },
+ "wpt__css-images__gradient__gradient-powerless-hue-hsl android": {
+  "L3-underlines": [
+   "U2-abspos-wrap"
+  ],
+  "L14-colours": [
+   "U5-gradient-origin"
+  ]
+ },
+ "wpt__css-images__gradient__gradient-powerless-hue-hwb android": {
+  "L3-underlines": [
+   "U2-abspos-wrap"
+  ],
+  "L14-colours": [
+   "U5-gradient-origin"
+  ]
+ },
+ "wpt__css-images__gradient__gradient-powerless-hue-lch android": {
+  "L3-underlines": [
+   "U2-abspos-wrap"
+  ],
+  "L14-colours": [
+   "U5-gradient-origin"
+  ]
+ },
+ "wpt__css-images__gradient__gradient-powerless-hue-oklch android": {
+  "L3-underlines": [
+   "U2-abspos-wrap"
+  ],
+  "L14-colours": [
+   "U5-gradient-origin"
   ]
  },
  "wpt__css-lists__counter-order-display-contents web": {
@@ -850,7 +885,18 @@
    "U4-own-margins-width"
   ]
  },
+ "wpt__css-writing-modes__available-size-001 android": {
+  "L3-underlines": [
+   "U2-abspos-wrap"
+  ],
+  "L5-vertical-boxes": [
+   "U4-inherited-colour"
+  ]
+ },
  "wpt__css-writing-modes__available-size-003 android": {
+  "L3-underlines": [
+   "U2-abspos-wrap"
+  ],
   "L5-vertical-boxes": [
    "U4-inherited-colour"
   ],
@@ -859,6 +905,9 @@
   ]
  },
  "wpt__css-writing-modes__available-size-004 android": {
+  "L3-underlines": [
+   "U2-abspos-wrap"
+  ],
   "L5-vertical-boxes": [
    "U4-inherited-colour"
   ],
@@ -867,6 +916,9 @@
   ]
  },
  "wpt__css-writing-modes__available-size-005 android": {
+  "L3-underlines": [
+   "U2-abspos-wrap"
+  ],
   "L5-vertical-boxes": [
    "U4-inherited-colour"
   ],
@@ -874,7 +926,18 @@
    "U2-ch-height"
   ]
  },
+ "wpt__css-writing-modes__available-size-012 android": {
+  "L3-underlines": [
+   "U2-abspos-wrap"
+  ],
+  "L5-vertical-boxes": [
+   "U4-inherited-colour"
+  ]
+ },
  "wpt__css-writing-modes__available-size-013 android": {
+  "L3-underlines": [
+   "U2-abspos-wrap"
+  ],
   "L5-vertical-boxes": [
    "U4-inherited-colour"
   ],
@@ -883,6 +946,9 @@
   ]
  },
  "wpt__css-writing-modes__available-size-014 android": {
+  "L3-underlines": [
+   "U2-abspos-wrap"
+  ],
   "L5-vertical-boxes": [
    "U4-inherited-colour"
   ],
@@ -891,11 +957,22 @@
   ]
  },
  "wpt__css-writing-modes__available-size-017 android": {
+  "L3-underlines": [
+   "U2-abspos-wrap"
+  ],
   "L5-vertical-boxes": [
    "U4-inherited-colour"
   ],
   "L15-positions": [
    "U2-ch-height"
+  ]
+ },
+ "wpt__css-writing-modes__available-size-018 android": {
+  "L3-underlines": [
+   "U2-abspos-wrap"
+  ],
+  "L5-vertical-boxes": [
+   "U4-inherited-colour"
   ]
  },
  "wpt__css-writing-modes__direction-upright-002 android": {

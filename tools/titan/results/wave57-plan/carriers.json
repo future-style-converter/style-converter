@@ -466,6 +466,11 @@
    "web": [],
    "ios": [],
    "android": [
+    "wpt__css-contain__contain-content-004",
+    "wpt__css-images__gradient__gradient-powerless-hue-hsl",
+    "wpt__css-images__gradient__gradient-powerless-hue-hwb",
+    "wpt__css-images__gradient__gradient-powerless-hue-lch",
+    "wpt__css-images__gradient__gradient-powerless-hue-oklch",
     "wpt__css-text-decor__text-decoration-inset-001",
     "wpt__css-text-decor__text-decoration-inset-002",
     "wpt__css-text-decor__text-decoration-inset-003",
@@ -480,7 +485,16 @@
     "wpt__css-text-decor__text-decoration-inset-016",
     "wpt__css-text-decor__text-decoration-inset-024",
     "wpt__css-text-decor__text-decoration-style-multiple",
-    "wpt__css-values__ch-unit-001"
+    "wpt__css-values__ch-unit-001",
+    "wpt__css-writing-modes__available-size-001",
+    "wpt__css-writing-modes__available-size-003",
+    "wpt__css-writing-modes__available-size-004",
+    "wpt__css-writing-modes__available-size-005",
+    "wpt__css-writing-modes__available-size-012",
+    "wpt__css-writing-modes__available-size-013",
+    "wpt__css-writing-modes__available-size-014",
+    "wpt__css-writing-modes__available-size-017",
+    "wpt__css-writing-modes__available-size-018"
    ],
    "wire": []
   },
@@ -783,6 +797,7 @@
    "web": [
     "wpt__css-anchor-position__anchor-center-safe",
     "wpt__css-anchor-position__anchor-position-multicol-011",
+    "wpt__css-cascade__initial-color-background-001",
     "wpt__css-cascade__scope-visited",
     "wpt__css-color__color-mix-currentcolor-003",
     "wpt__css-color__color-mix-currentcolor-nested-for-color-property",
