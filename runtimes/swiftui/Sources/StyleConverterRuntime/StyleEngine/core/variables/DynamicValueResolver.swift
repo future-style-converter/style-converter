@@ -13,6 +13,7 @@
 //    { "original": "var(--tile-a)" }             → { "srgb": {…}, … }
 //    FontSize { "original": { expr } }           → { "px": N }
 //    LineHeight { "original": {type:length,…} }  → { "px": N }
+//    Top/…/InsetInlineEnd { "original": {v,u:EM} } → { "px": N }
 //    Generic border-*-radius rawValue var(…)     → typed radius { "px": N }
 //
 //  Declarations whose reference is guaranteed-invalid (undefined name,
@@ -144,6 +145,15 @@ enum DynamicValueResolver {
                let px = resolveLineHeightWire(prop.data,
                                               ownFontSizePx: elementFontSizePx) {
                 // Emit the universal `{px:N}` every extractor reads.
+                out.append(IRProperty(type: prop.type,
+                                      data: .object(["px": .double(px)])))
+                continue
+            }
+
+            // Wave 57 (L3 U1) — em/rem insets carry no pixels, and pass 0
+            // just computed the font size they refer to.
+            if let px = RelativeInsetWire.px(type: prop.type, data: prop.data,
+                                             ownFontSizePx: elementFontSizePx) {
                 out.append(IRProperty(type: prop.type,
                                       data: .object(["px": .double(px)])))
                 continue
