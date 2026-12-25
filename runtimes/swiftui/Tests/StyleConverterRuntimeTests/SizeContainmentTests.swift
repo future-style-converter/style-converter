@@ -75,8 +75,15 @@ final class SizeContainmentTests: XCTestCase {
         ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
         // Count by colour; ±24 absorbs colour-space rounding.
         func count(_ r: Int, _ g: Int, _ b: Int) -> Int {
-            stride(from: 0, to: px.count, by: 4).filter {
-                abs(Int(px[$0]) - r) <= 24 && abs(Int(px[$0 + 1]) - g) <= 24 && abs(Int(px[$0 + 2]) - b) <= 24 }.count
+            // One typed statement per channel: as a single expression, CI's compiler ran out of type-checking time.
+            var hits = 0
+            for i in stride(from: 0, to: px.count, by: 4) {
+                let dr: Int = abs(Int(px[i]) - r)
+                let dg: Int = abs(Int(px[i + 1]) - g)
+                let db: Int = abs(Int(px[i + 2]) - b)
+                if dr <= 24, dg <= 24, db <= 24 { hits += 1 }
+            }
+            return hits
         }
         XCTAssertEqual(count(255, 0, 0), 0, "red shows: the text still sizes the box")
         XCTAssertEqual(count(0, 128, 0), 100 * 100, "the green area is not the reference's 100×100")

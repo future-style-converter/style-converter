@@ -22,12 +22,15 @@
 
 /** The root element's start tag, or null when the text holds no `<svg>`.
  *  Comments, the XML prolog and a DOCTYPE may all precede it, and a comment
- *  may even contain the characters "<svg", so comments are removed first. */
+ *  may even contain the characters "<svg", so the scan steps over each comment
+ *  whole. Nothing is stripped: the text is only read, never written back. */
 function rootStartTag(text) {
-  const bare = text.replace(/<!--[\s\S]*?-->/g, '');
-  // Quoted values are consumed whole, so a `>` inside one cannot end the tag.
-  const m = bare.match(/<svg\b(?:[^>"']|"[^"]*"|'[^']*')*>/i);
-  return m ? m[0] : null;
+  // Left to right, a comment or a start tag, whichever comes first; group 1 is
+  // the tag. Quoted values are consumed whole, so a `>` inside one cannot end it.
+  for (const m of text.matchAll(/<!--[\s\S]*?-->|(<svg\b(?:[^>"']|"[^"]*"|'[^']*')*>)/gi)) {
+    if (m[1]) return m[1];
+  }
+  return null;
 }
 
 /** One attribute's value out of a start tag, or null. The leading whitespace

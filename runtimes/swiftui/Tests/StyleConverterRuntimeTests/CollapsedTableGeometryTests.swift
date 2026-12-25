@@ -125,7 +125,9 @@ final class CollapsedTableGeometryTests: XCTestCase {
     @MainActor
     func testRasterEmptyCellGrid() throws {
         let b = try box(try root(emptyCell)) { r, _, _ in r < 200 }
-        XCTAssertEqual(b, [16, 16, 149, 149, 134 * 134 - 4 * 52 * 52])
+        // Typed on its own line: inside the assertion this sum took 2 s to type-check.
+        let lines: Int = 134 * 134 - 4 * 52 * 52
+        XCTAssertEqual(b, [16, 16, 149, 149, lines])
     }
 
     /// RASTER: the reference grid covers x 16-100, y 16-79 with 1 px lines.
@@ -134,7 +136,8 @@ final class CollapsedTableGeometryTests: XCTestCase {
         let b = try box(try root(dynamicCol)) { r, _, _ in r < 128 }
         XCTAssertEqual(Array(b.prefix(4)), [16, 16, 100, 79])
         // 5 vertical and 4 horizontal lines, crossings counted once.
-        XCTAssertEqual(b.last, 5 * 64 + 4 * 85 - 5 * 4)
+        let lines: Int = 5 * 64 + 4 * 85 - 5 * 4
+        XCTAssertEqual(b.last, lines)
     }
 
     /// RASTER: the reference is a filled 100x100 green square and no red.
