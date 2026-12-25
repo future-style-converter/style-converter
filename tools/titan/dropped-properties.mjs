@@ -35,10 +35,39 @@ export const TABLES = { A: 'removed by name', B: 'dropped declaration', C: 'valu
 // "Parsed N" line that closes the same declaration block.
 const PARSED = /^\[CSS Parser\] Parsed (\d+) properties \((\d+) generic\)$/;
 const REMOVED = /^\[CSS Parser\] Removed invalid properties: (.+)$/;
-const DROPPED = /^\[CSS Parser\] Dropped invalid declaration '(.*)' (?:\(css-syntax|— )/;
-const COMPUTED = /^\[CSS Parser\] '(.*)' is invalid at computed-value time/;
-const PARTIAL = /^\[CSS Parser\] (\S+) shorthand: unrecognised component '(.*)' in '(.*)' — ignored$/;
-const EMPTIED = /^\[CSS Parser\] Expanded '(.*)' → *$/;
+// The value is printed as the author wrote it, line breaks included, so these
+// four match across lines (the `s` flag) on an entry logEntries put together.
+const DROPPED = /^\[CSS Parser\] Dropped invalid declaration '(.*)' (?:\(css-syntax|— )/s;
+const COMPUTED = /^\[CSS Parser\] '(.*)' is invalid at computed-value time/s;
+const PARTIAL = /^\[CSS Parser\] (\S+) shorthand: unrecognised component '(.*)' in '(.*)' — ignored$/s;
+const EMPTIED = /^\[CSS Parser\] Expanded '(.*)' → *$/s;
+// Each entry that holds a value: how it starts, and what it holds once whole.
+const VALUED = [
+  [/^\[CSS Parser\] Dropped invalid declaration '/, DROPPED],
+  [/^\[CSS Parser\] '/, COMPUTED],
+  [/^\[CSS Parser\] \S+ shorthand: unrecognised component '/, PARTIAL],
+  [/^\[CSS Parser\] Expanded '/, /' → /],              // whole with or without longhands behind the arrow
+];
+
+/**
+ * The log as entries. An entry whose value has line breaks is put back
+ * together; one that never becomes whole is refused, because it may be a drop.
+ */
+function logEntries(text) {
+  const entries = [];
+  let whole = null;                                    // what the open entry still waits for
+  for (const line of String(text).split('\n')) {
+    if (whole && !line.startsWith('[CSS Parser]')) entries[entries.length - 1] += `\n${line}`;
+    else if (whole) break;                             // the next entry began: refused below
+    else { entries.push(line); whole = VALUED.find(([start]) => start.test(line))?.[1] ?? null; }
+    if (whole?.test(entries.at(-1))) whole = null;
+  }
+  if (whole) throw new UsageError(`a convert log entry has no end: ${JSON.stringify(entries.at(-1).slice(0, 120))}`);
+  return entries;
+}
+
+/** A row key on one line: the rows are printed one per line and split at a tab. */
+const oneLine = (key) => key.replace(/\s+/g, ' ').trim();
 
 /**
  * Cut a convert log into one block per "Parsed N" line: the drops seen since
@@ -47,7 +76,7 @@ const EMPTIED = /^\[CSS Parser\] Expanded '(.*)' → *$/;
 export function parseConvertLog(text) {
   const blocks = [];
   let drops = [];                                      // drops of the block being read
-  for (const line of String(text).split('\n')) {
+  for (const line of logEntries(text)) {
     let m;
     if ((m = PARSED.exec(line))) {                     // closes the block
       blocks.push({ count: Number(m[1]), generic: Number(m[2]), drops });
@@ -55,11 +84,11 @@ export function parseConvertLog(text) {
     } else if ((m = REMOVED.exec(line))) {             // names only: the values are not logged
       for (const name of m[1].split(', ')) drops.push(['A', name]);
     } else if ((m = DROPPED.exec(line)) || (m = COMPUTED.exec(line))) {
-      drops.push(['B', m[1]]);
+      drops.push(['B', oneLine(m[1])]);
     } else if ((m = PARTIAL.exec(line))) {             // the rest of the shorthand survived
-      drops.push(['B', `${m[1]}: ${m[3]} (part ignored: ${m[2]})`]);
+      drops.push(['B', oneLine(`${m[1]}: ${m[3]} (part ignored: ${m[2]})`)]);
     } else if ((m = EMPTIED.exec(line))) {             // a shorthand that produced nothing
-      drops.push(['B', m[1]]);
+      drops.push(['B', oneLine(m[1])]);
     }
   }
   // Drops after the last "Parsed" line belong to no component: never silent.
@@ -91,7 +120,7 @@ export function attributeSection(section, logText, doc) {
     const test = testKeyOf(c, byId);                   // wpt__<section>__<stem>
     for (const [table, key] of b.drops) out.push([table, key, test]);
     // Table C comes from the document itself: it carries the value, the log does not.
-    for (const p of generic) out.push(['C', `${p.data?.propertyName}: ${p.data?.rawValue}`, test]);
+    for (const p of generic) out.push(['C', oneLine(`${p.data?.propertyName}: ${p.data?.rawValue}`), test]);
   });
   return out;
 }

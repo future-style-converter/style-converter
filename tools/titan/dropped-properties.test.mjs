@@ -89,6 +89,29 @@ test('shorthand parts and computed-value drops are table B', () => {
   assert.deepEqual(blocks[0].drops, [['B', 'border: 1px wat (part ignored: wat)'], ['B', 'color: attr(x)'], ['B', 'background: attr(*|x)']]);
 });
 
+test('a value with line breaks is one entry and one row', () => {
+  // Shaped like the one value the real log prints over several lines, the
+  // background of css-images/cross-fade-target-alpha (read in full there, a drop here).
+  const value = 'background: cross-fade(\n          10% linear-gradient(#e66465, #9198e5),\n\t10% red\n        )';
+  const key = 'background: cross-fade( 10% linear-gradient(#e66465, #9198e5), 10% red )';
+  const { blocks } = parseConvertLog([
+    `[CSS Parser] Expanded '${value}' → background-image`,   // no drop
+    `[CSS Parser] Dropped invalid declaration '${value}' (css-syntax-3 §2.2)`,
+    `[CSS Parser] '${value}' is invalid at computed-value time — computes to \`unset\` — why`,
+    `[CSS Parser] Expanded '${value}' → `,
+    '[CSS Parser] Parsed 0 properties (0 generic)',
+  ].join('\n'));
+  assert.deepEqual(blocks, [{ count: 0, generic: 0, drops: [['B', key], ['B', key], ['B', key]] }]);
+  // An entry that never ends may hide a drop, so it is refused.
+  for (const next of ['[CSS Parser] Parsed 0 properties (0 generic)', '']) {
+    assert.throws(() => parseConvertLog(`[CSS Parser] Dropped invalid declaration 'a: b(\n${next}`), /has no end/);
+  }
+  // Table C reads its value from the document; a line break or tab there must not split the row.
+  const generic = { type: 'Generic', data: { propertyName: 'x', rawValue: 'a(\n\tb)' } };
+  assert.deepEqual(attributeSection('s', '[CSS Parser] Parsed 1 properties (1 generic)',
+    { components: [{ id: 'wpt__s__t__0', name: 'wpt__s__t__0', properties: [generic] }] }).map(([t, k]) => [t, k]), [['C', 'x: a( b)']]);
+});
+
 test('a run with no convert log is refused, not reported as clean', (t) => {
   const dir = makeRun(t, () => ({}));
   fs.mkdirSync(path.join(dir, 'sections'), { recursive: true });
