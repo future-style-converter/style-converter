@@ -78,6 +78,10 @@ enum AbsposInsetStretch {
     ///    insets, `height: 100px; aspect-ratio: 1/1` → 100×100, not
     ///    500×100). Ordered FIRST inside S3 because the case fell through
     ///    every other branch; nothing S3 already handled changes.
+    ///  - S7 (wave 57, css-sizing-4 §4.4): the box's own px min/max sizes
+    ///    (`limits`) act on a STRETCHED axis, on both axes through the
+    ///    ratio, before the other axis is derived from it (abspos-021).
+    ///    Without a ratio nothing changes: the sizing step cuts each axis.
     ///
     /// All parameters are px; `ratio` is CSS width/height (> 0), nil when
     /// absent or auto-only. `isTable` is the css-display-3 table-ish
@@ -89,7 +93,8 @@ enum AbsposInsetStretch {
         explicitW: Double?, explicitH: Double?,
         hasExplicitW: Bool, hasExplicitH: Bool,
         ratio: Double?,
-        isTable: Bool = false
+        isTable: Bool = false,
+        limits: AbsposRatioLimits = .none
     ) -> Resolved {
         // S1 — per-axis stretch candidates. max(0, …): a box whose insets
         // exceed the containing block clamps to zero, never negative
@@ -137,12 +142,20 @@ enum AbsposInsetStretch {
                 outW = explicitH * ratio
             } else if let wKnown, !hasExplicitH {
                 // Inline determined → block derives from the ratio, even
-                // over a block stretch (the abspos-003 100×100 pin).
-                outH = wKnown / ratio
+                // over a block stretch (the abspos-003 100×100 pin). S7: a
+                // STRETCHED width is limited first; an author width is not
+                // automatic, so no limit is carried over to it.
+                let limited = explicitW == nil && stretchW != nil
+                let w = limited ? limits.limitWidth(wKnown, ratio: ratio) : wKnown
+                if stretchW != nil { outW = w }
+                outH = w / ratio
             } else if let hKnown, !hasExplicitW, wKnown == nil {
                 // Block determined, inline fully auto → inline derives
-                // (the abspos-004 50×2 → 100 pin).
-                outW = hKnown * ratio
+                // (the abspos-004 50×2 → 100 pin), S7 limits first.
+                let limited = explicitH == nil && stretchH != nil
+                let h = limited ? limits.limitHeight(hKnown, ratio: ratio) : hKnown
+                if stretchH != nil { outH = h }
+                outW = h * ratio
             }
         }
         return Resolved(widthPx: outW, heightPx: outH)
@@ -279,6 +292,8 @@ enum AbsposInsetStretch {
             ratio: ratio,
             // S5 — the css-tables-3 available-space ceiling applies to
             // table boxes only; every other box keeps S1 verbatim.
-            isTable: isTable)
+            isTable: isTable,
+            // S7 — px min/max sizes, carried through the ratio.
+            limits: AbsposRatioLimits.read(size))
     }
 }
