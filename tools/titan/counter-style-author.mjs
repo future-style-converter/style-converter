@@ -44,6 +44,10 @@ export function extractCounterStyleRules(html) {
     const styleId = (sm[1].match(/\bid\s*=\s*["']?([^"'\s>]+)/i) || [])[1] ?? null;
     const css = sm[2].replace(/\/\*[\s\S]*?\*\//g, '');            // CSS comments are not declarations
     const ruleRx = /@counter-style\s+([^\s{]+)\s*\{([^}]*)\}/g;
+    // Anything left once the @counter-style rules are gone is another rule,
+    // which shifts `sheet.rules[N]` against our own index (read by
+    // counter-style-setters.mjs, which then refuses to edit the sheet).
+    const mixedSheet = css.replace(ruleRx, '').trim() !== '';
     let rm, index = 0;
     while ((rm = ruleRx.exec(css)) !== null) {
       const name = parseName(rm[1]);
@@ -60,7 +64,7 @@ export function extractCounterStyleRules(html) {
       // `@counter-style decimal` / `disc` / `none` cannot be defined (§3):
       // the rule is invalid and contributes nothing — recorded with
       // `invalidName` so the CSSOM index bookkeeping stays aligned.
-      out.push({ name, styleId, index: index++, decls, invalidName: name === null
+      out.push({ name, styleId, index: index++, decls, mixedSheet, invalidName: name === null
         || ['decimal', 'disc'].includes(name.toLowerCase()) });
     }
   }
@@ -182,7 +186,9 @@ export function cssomScriptVerdict(html, rules) {
         const target = ref && rules.find((r) => r.styleId === ref.styleId && r.index === ref.index);
         if (!target) return { kind: 'foreign' };                  // a setter on a rule we cannot see
         const sys = target.decls.system ?? { system: 'symbolic' };
-        assignments.push({ setter: m[2], value: m[4], takesEffect: setterTakesEffect(m[2], m[4], sys) });
+        // `styleId` + `index` name the target for counter-style-setters.mjs.
+        assignments.push({ setter: m[2], value: m[4], styleId: ref.styleId, index: ref.index,
+          takesEffect: setterTakesEffect(m[2], m[4], sys) });
         continue;
       }
       return { kind: 'foreign' };                                  // anything else is a real script
