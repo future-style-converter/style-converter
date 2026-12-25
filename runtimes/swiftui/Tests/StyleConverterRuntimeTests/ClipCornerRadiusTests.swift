@@ -50,6 +50,18 @@ final class ClipCornerRadiusTests: XCTestCase {
                    CGRect(x: -50, y: -100, width: 500, height: 500))
     }
 
+    func testAPercentRadiusMeasuresAgainstTheDiagonal() throws {
+        // css-shapes-1 §3.1: √(w² + h²) / √2, not the shorter side. The wire of
+        // css-transforms/css-scale-of-clip-path, `circle(50%)` on 620x671: the
+        // reference draws radius 323 (the shorter side gave 310).
+        let tile = try bounds(#"{"type":"circle","original":{"v":50,"u":"PERCENT"}}"#, 620, 671)
+        XCTAssertEqual(tile.width / 2, 323.004, accuracy: 0.01)
+        XCTAssertEqual(tile.midY, 335.5, accuracy: 0.01)
+        // clip-path-basic-shapes ClipPath_Circle_AtCenter: 40% on 160x120.
+        let small = try bounds(#"{"type":"circle","r":{"original":{"v":40,"u":"PERCENT"}},"pos":{"x":{"original":{"v":50,"u":"PERCENT"}},"y":{"original":{"v":50,"u":"PERCENT"}}}}"#, 160, 120)
+        XCTAssertEqual(small.width / 2, 56.569, accuracy: 0.01)
+    }
+
     func testEllipseUsesTheSameDistanceOnEitherAxis() throws {
         assertRect(try bounds(#"{"type":"ellipse","rx":"farthest-corner","ry":"closest-corner","pos":{"x":{"px":175},"y":{"px":100}}}"#, 250, 275),
                    CGRect(x: 175 - 247.487, y: -25, width: 494.975, height: 250))

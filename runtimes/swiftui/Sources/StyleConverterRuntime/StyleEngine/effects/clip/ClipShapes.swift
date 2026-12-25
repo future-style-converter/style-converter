@@ -117,7 +117,7 @@ func cornerDistance(_ c: CGPoint, _ box: CGRect, farthest: Bool) -> CGFloat {
 
 // Circle clip — radius resolution dispatched by ShapeRadiusKind:
 //   .length        → use `radius` verbatim (already in points)
-//   .percent       → `radius` is a 0…1 fraction of min(width, height)
+//   .percent       → `radius` is a 0…1 fraction of the box diagonal / √2
 //   .closestSide   → distance from centre to nearest box edge
 //   .farthestSide  → distance from centre to furthest box edge
 //   .closestCorner / .farthestCorner → distance to that box corner
@@ -137,7 +137,9 @@ struct CircleClip: Shape {
         let effR: CGFloat = {
             switch kind {
             case .length:  return radius
-            case .percent: return min(rect.width, rect.height) * radius
+            // css-shapes-1 §3.1: √(width² + height²) / √2, equal to the side on a
+            // square only. The Compose twin is ClipRadialShapes.resolveCircleRadius.
+            case .percent: return hypot(rect.width, rect.height) / CGFloat(2).squareRoot() * radius
             case .closestSide:
                 // CSS Shapes 1: distance from centre to nearest side.
                 return min(min(centre.x - rect.minX, rect.maxX - centre.x),
