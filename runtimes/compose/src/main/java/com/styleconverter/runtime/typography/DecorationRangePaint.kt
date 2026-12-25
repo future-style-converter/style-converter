@@ -33,8 +33,8 @@ object DecorationRangePaint {
     }
 
     /** All bands of [requests] over [layout]. [mapOffset] null = the ranges
-     *  cannot be placed, and every box covers the whole text (reported by the
-     *  caller): a line too long is closer to the page than no line. */
+     *  cannot be placed, see [DecorationRanges.wholeText] (reported by the
+     *  caller). */
     fun bands(
         layout: TextLayoutResult,
         requests: List<DecorationColorOps.DecorationLine>,
@@ -43,9 +43,7 @@ object DecorationRangePaint {
     ): List<DecorationRanges.StyledBand> {
         val text = layout.layoutInput.text.text
         val lines = (0 until layout.lineCount).map { visualLine(layout, text, it) }
-        val placed = if (mapOffset != null) requests else requests.map {
-            it.copy(extent = it.extent?.copy(start = null, end = null))
-        }
+        val placed = if (mapOffset != null) requests else DecorationRanges.wholeText(requests)
         return DecorationRanges.bands(
             requests = placed,
             lines = lines,

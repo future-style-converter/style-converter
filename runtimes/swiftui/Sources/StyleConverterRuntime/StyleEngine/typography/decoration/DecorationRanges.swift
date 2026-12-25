@@ -69,6 +69,32 @@ enum DecorationRanges {
         return out
     }
 
+    /// Offsets of the run's own text → offsets of the drawn string. When the
+    /// two cannot be matched (a text-transform changed the letters) equal
+    /// lengths still mean equal positions; otherwise nil. Same rule as the
+    /// Compose `DecorationRangePaint.offsetMap`.
+    static func offsetMap(original: String, drawn: String) -> ((Int) -> Int)? {
+        if let map = InlineSpanRing.alignment(original: original, transformed: drawn) {
+            return { map[min(max($0, 0), map.count - 1)] }
+        }
+        let length = drawn.count
+        guard original.count == length else { return nil }
+        return { min(max($0, 0), length) }
+    }
+
+    /// `requests` for a drawn text whose letters cannot be matched to the
+    /// run's: every box covers the whole text, because a line too long is
+    /// closer to the page than no line or one under other letters.
+    static func wholeText(_ requests: [DecorationColorOps.DecorationLine]) -> [DecorationColorOps.DecorationLine] {
+        requests.map { request in
+            // Nil stays nil: the paragraph's own line covers everything anyway.
+            var extent = request.extent
+            extent?.start = nil
+            extent?.end = nil
+            return .init(kind: request.kind, color: request.color, extent: extent)
+        }
+    }
+
     /// Cut start..<end into the parts that lie on each visual line.
     static func fragments(start: Int, end: Int, lines: [VisualLine]) -> [Fragment] {
         var parts: [Fragment] = []

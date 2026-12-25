@@ -33,6 +33,12 @@ object DecorationRanges {
     /** A band together with the style it is drawn in. */
     data class StyledBand(val band: DecorationColorOps.ColoredBand, val style: DecorationOps.LineStyle)
 
+    /** [requests] for a drawn text whose letters cannot be matched to the run's:
+     *  every box covers the whole text, because a line too long is closer to the
+     *  page than no line or one under other letters. */
+    fun wholeText(requests: List<DecorationColorOps.DecorationLine>): List<DecorationColorOps.DecorationLine> =
+        requests.map { it.copy(extent = it.extent?.copy(start = null, end = null)) }
+
     /** Cut [start, end) into the parts that lie on each visual line. */
     fun fragments(start: Int, end: Int, lines: List<VisualLine>): List<Fragment> {
         val parts = lines.mapIndexedNotNull { i, l ->

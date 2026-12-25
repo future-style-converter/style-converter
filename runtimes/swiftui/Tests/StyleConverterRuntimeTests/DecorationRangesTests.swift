@@ -154,6 +154,31 @@ final class DecorationRangesTests: XCTestCase {
         XCTAssertEqual(DecorationWire.characterOffset(99, in: "ab"), 2)
     }
 
+    func testOffsetsFollowTheTextThroughAddedBreaksAndTransforms() throws {
+        // The breaker put a line end where a space was.
+        let map = try XCTUnwrap(DecorationRanges.offsetMap(original: "aa bb", drawn: "aa\nbb"))
+        XCTAssertEqual([0, 3, 5].map(map), [0, 3, 5])
+        // A transform that changes letters keeps positions only at equal length.
+        XCTAssertEqual(DecorationRanges.offsetMap(original: "aa bb", drawn: "AA BB")?(3), 3)
+        XCTAssertNil(DecorationRanges.offsetMap(original: "aß", drawn: "ASS"))
+    }
+
+    func testABoxWhoseLettersChangedUnderlinesTheWholeText() throws {
+        // inset-009's two boxes over a text of another length: from one end of
+        // the text to the other, each still with its own inset.
+        let host = try find("text-decoration-inset-009__1__0")
+        let lines = try XCTUnwrap(DecorationWire.decorationLines(from: host.meta?.decorations, text: host.text ?? ""))
+        let bands = place(DecorationRanges.wholeText(lines), "ASS b")
+        XCTAssertEqual(bands.map(\.left), [5.5, -11])
+        XCTAssertEqual(bands.map(\.width), [39, 72])
+        // The overlay needs a laid-out paragraph, so that it asks is pinned on its source.
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<3 { root.deleteLastPathComponent() }
+        let file = "Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+        let source = try String(contentsOf: root.appendingPathComponent(file), encoding: .utf8)
+        XCTAssertTrue(source.contains("map == nil ? DecorationRanges.wholeText(decorationRequests)"))
+    }
+
     // MARK: - Rendered
 
     /// inset-009's `<div>`, drawn with the harness's Inter: the green line lies

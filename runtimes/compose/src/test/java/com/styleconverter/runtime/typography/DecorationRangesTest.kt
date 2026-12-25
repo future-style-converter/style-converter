@@ -147,4 +147,17 @@ class DecorationRangesTest {
         assertEquals(3, DecorationRangePaint.offsetMap("aa bb", "AA BB", "")!!(3))
         assertNull(DecorationRangePaint.offsetMap("aß", "ASS", ""))
     }
+
+    @Test
+    fun `a box whose letters changed underlines the whole text`() {
+        // inset-009's two boxes over a text of another length: from one end of
+        // the text to the other, each still with its own inset.
+        val bands = place(DecorationRanges.wholeText(wire("text-decoration-inset-009__1__0")), "ASS b").map { it.band }
+        assertEquals(listOf(5.5f to 39f, -11f to 72f), bands.map { it.left to it.width })
+        // The painter needs a laid-out paragraph, so that it asks is pinned on its source.
+        val anchor = "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/DecorationRangePaint.kt"
+        val root = generateSequence(java.io.File("").absoluteFile) { it.parentFile }.first { java.io.File(it, anchor).exists() }
+        assertTrue(java.io.File(root, anchor).readText()
+            .contains("if (mapOffset != null) requests else DecorationRanges.wholeText(requests)"))
+    }
 }

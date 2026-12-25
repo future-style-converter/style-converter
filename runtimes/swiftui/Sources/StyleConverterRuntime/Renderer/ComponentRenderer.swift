@@ -6846,17 +6846,14 @@ private struct PlaceholderLabel: View {
         let base = measurementUIFont
         let size = textConfig.fontSize ?? 16
         let original = rawText ?? displayText
-        // Nil = a text-transform rewrote the letters; equal lengths then still
-        // mean equal positions. A longer or shorter text cannot be matched:
-        // the offsets are used as they are and cut at the text's end.
-        let map = InlineSpanRing.alignment(original: original, transformed: displayText)
-        let _ = map == nil && original.count != displayText.count && PropertyTracker.logOnce(
+        // Nil = a text-transform added or removed letters: no range can be
+        // placed, and every line covers the whole text (as on Compose).
+        let map = DecorationRanges.offsetMap(original: original, drawn: displayText)
+        let _ = map == nil && PropertyTracker.logOnce(
             key: "decoration-range:align-failed",
-            message: "text-decoration: text rewritten — a partial line can be off by some letters")
-        let mapOffset: (Int) -> Int = { offset in
-            guard let map else { return min(offset, displayText.count) }
-            return map[min(max(offset, 0), map.count - 1)]
-        }
+            message: "text-decoration: text rewritten — a partial line covers the whole text")
+        // The faces below still need some offset; cut at the text's end.
+        let mapOffset = map ?? { min($0, displayText.count) }
         let measure = { (font: UIFont) in
             GreedyLineBreaker.measurer(font: font, letterSpacingPx: textConfig.letterSpacing,
                                        wordSpacingPx: textConfig.wordSpacingPx,
@@ -6872,7 +6869,7 @@ private struct PlaceholderLabel: View {
         // The same row pitch as the pass above: content height + leading.
         let advance = base.lineHeight + lineSpacing
         return DecorationRangeOverlay(
-            requests: decorationRequests,
+            requests: map == nil ? DecorationRanges.wholeText(decorationRequests) : decorationRequests,
             lines: DecorationRanges.visualLines(displayText),
             paragraph: DecorationRanges.Paragraph(
                 fontSizePx: size, ascentPx: base.ascender, chPx: baseMeasure("0"),
