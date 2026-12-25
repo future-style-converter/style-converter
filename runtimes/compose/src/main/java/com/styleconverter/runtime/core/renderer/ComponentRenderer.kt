@@ -1067,6 +1067,8 @@ object ComponentRenderer {
                     com.styleconverter.runtime.table.CollapsedTableGeometry.withHalvedOwnBorder(folded))
                     // Wave 57 (L10 U1) — a fixed table hands its definite box to its cells.
                     .let(com.styleconverter.runtime.table.FixedTableTracks::resolve)
+                    // (L10 U5) — a scroller in an auto-height cell is as high as its min-height.
+                    .let(com.styleconverter.runtime.table.CellScrollerHeight::resolve)
             }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)
