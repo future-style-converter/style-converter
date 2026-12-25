@@ -145,6 +145,9 @@ import { bakeMarkerStrings } from './marker-string-bake.mjs';
 // counter-style bakes, and it short-circuits to a no-op ([] rules) on every
 // document without the idiom. See widget-appearance-bake.mjs.
 import * as widgetAppearanceBake from './widget-appearance-bake.mjs';
+// wave-56 L9: the path() family of the static animation sampler (lerpCssValue
+// below). Pure and stdlib-only, so a plain top-level import like the bakes.
+import { lerpPathFunction } from './css-path-lerp.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -7921,6 +7924,11 @@ export function lerpCssValue(aRaw, bRaw, t) {
   //     interpolation needs per-item padding rules we do not model. The
   //     recursion below only ever sees whitespace components because a comma
   //     survives inside a component and then fails its own pair check.
+  // wave-56 L9 — path() family: one paren-wrapped token whose numbers sit
+  // inside a quoted string, so neither the scalar nor the composite branch can
+  // see them. Null (not a matching path() pair) falls through to the refusal.
+  const path = lerpPathFunction(av, bv, t);
+  if (path !== null) return path;
   const p1 = splitTopLevel(av, null);              // depth-0 whitespace components
   const p2 = splitTopLevel(bv, null);
   if (p1.length >= 2 && p1.length === p2.length) {

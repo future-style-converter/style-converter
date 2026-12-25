@@ -2122,8 +2122,12 @@ test('wave35 B7: composite values interpolate component-wise', () => {
   // refuse the WHOLE value — no half-interpolated composites.
   assert.equal(lerpCssValue('red 1px', 'blue 1px 2px', 0.5), null);
   assert.equal(lerpCssValue('red solid', 'blue dashed', 0.5), null);
-  // A single paren-wrapped token is not a composite (path() stays out).
-  assert.equal(lerpCssValue("path(nonzero, 'M0,0h1z')", "path(nonzero, 'M2,2h3z')", 0.5), null);
+  // A single paren-wrapped token is not a composite. path() has its own family
+  // since wave 56 (css-path-lerp.mjs); this pin used to expect null here.
+  assert.equal(lerpCssValue("path(nonzero, 'M0,0h1z')", "path(nonzero, 'M2,2h3z')", 0.5),
+               "path(nonzero, 'M1 1 h2 z')");
+  // Other functions still refuse.
+  assert.equal(lerpCssValue('circle(10px)', 'circle(20px)', 0.5), null);
 });
 
 test('wave35 B7: iterationProgressAt implements the Web-Animations phases', () => {
