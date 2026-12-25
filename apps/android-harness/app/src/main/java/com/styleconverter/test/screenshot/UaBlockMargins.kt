@@ -64,10 +64,10 @@ fun uaBlockMargins(sourceTag: String?, ownFontSizePx: Float? = null): UaMargins 
     // The runtime owns the ONE Kotlin copy of the table (spacing/
     // UaBlockChildMargins.uaVerticalBlockMargins) because the block-CHILD
     // fold in ComponentRenderer needs it too — a root and a descendant
-    // must never disagree about what a `<p>` margin is worth. Values are
-    // unchanged (p 16 · h1 21 · h2 19 · h3 16 · h4 21 · h5 27 · h6 37 ·
-    // ul/ol/blockquote/pre/figure 16 · everything else 0), so every
-    // Round-4 / RC-A4 pin in UaBlockMarginsTest keeps its number.
+    // must never disagree about what a `<p>` margin is worth. Wave 57 (L9
+    // U3): the runtime computes the heading values from the sheet's em
+    // factors, so after the rounding below a root heading gets h1 21 · h2 20
+    // · h3 19 · h4 21 · h5 22 · h6 25 (Round 4 had h3 16, h5 27, h6 37).
     // wave-46 lane Y8: [ownFontSizePx] (null = no own font signal → the
     // table verbatim) is the em basis of css-values-4 §6.1.1 — a root
     // `<p>` with `font-size: larger` gets 1em × 19.2 = 19.2 → 19px, the

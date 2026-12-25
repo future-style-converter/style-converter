@@ -335,11 +335,11 @@ final class ComposedRootStackTests: XCTestCase {
     }
 
     func testB2BandBiggerChildMarginEscapesAsTheExcessOnly() throws {
-        // <h5> child (UA 27) under a blockquote root (UA 16): band 11.
+        // <h5> child (UA 22.18) under a blockquote root (UA 16): band 6.18.
         let b = UABlockMargin.composedRootHoistBand(
             try root("r2", "blockquote", childTag: "h5"), uaBlockMargins: true)
-        XCTAssertEqual(b.top, 11)
-        XCTAssertEqual(b.bottom, 11)
+        XCTAssertEqual(b.top, 6.1776, accuracy: 1e-3)
+        XCTAssertEqual(b.bottom, 6.1776, accuracy: 1e-3)
     }
 
     func testB4BandDarkStageBranchSeesNoUaMarginsAtAll() throws {
@@ -399,12 +399,12 @@ final class ComposedRootStackTests: XCTestCase {
         // `ComponentRenderer.init` runs ContentsUnboxing.resolve before
         // anything reads the child list, so the renderer plans against the
         // GRANDCHILD. Planning against the raw tree saw the wrapper `<div>`
-        // (UA 0) and reported a 0 band while the renderer planned 27 (the
+        // (UA 0) and reported a 0 band while the renderer planned 22 (the
         // `<h5>`'s UA margin) — and the unconditional suppression then
-        // deleted those 27px outright.
+        // deleted those 22px outright.
         let b = UABlockMargin.composedRootHoistBand(try contentsRoot(),
                                                     uaBlockMargins: true)
-        XCTAssertEqual(b.top, 27)
+        XCTAssertEqual(b.top, 22.1776, accuracy: 1e-3)
         XCTAssertEqual(b.bottom, 16)
     }
 

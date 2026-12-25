@@ -44,43 +44,25 @@ public enum UABlockMargin {
     /// UA default VERTICAL (block) margins for a block-level tag, in px,
     /// resolved at a 16px root font — the exact values the browser-ref's
     /// Chromium UA sheet lays out (each `<hN>`'s em resolves against its
-    /// OWN font-size, e.g. h1's 0.67em over its 2em/32px face → ~21px).
+    /// OWN font-size, e.g. h1's 0.67em over its 2em/32px face → 21.44px).
     /// Horizontal UA margins (blockquote/figure 40px left+right) are
     /// omitted: they don't affect the composed VERTICAL stack's geometry.
     /// Unknown / flow-container tags (div, section, article, header,
     /// footer, main, nav, aside, …) get 0 — the UA sheet gives them none.
     public static func vertical(forTag tag: String?) -> (top: CGFloat, bottom: CGFloat) {
-        switch (tag ?? "").lowercased() {
-        // p: margin: 1em 0 → 16px @16px.
-        case "p":                     return (16, 16)
-        // h1: margin: 0.67em 0 over a 2em (32px) face → 0.67×32 ≈ 21px.
-        case "h1":                    return (21, 21)
-        // h2: margin: 0.83em 0 over a 1.5em (24px) face → 0.83×24 ≈ 19px.
-        case "h2":                    return (19, 19)
-        // h3: margin: 1.0em 0 over a 1.17em (~18.7px) face → ~16px (the
-        // task-pinned value the browser-ref shows at this root size).
-        case "h3":                    return (16, 16)
-        // h4: margin: 1.33em 0 over a 1em (16px) face → 1.33×16 ≈ 21px.
-        case "h4":                    return (21, 21)
-        // h5: margin: 1.67em 0 over a 0.83em (~13.3px) face → ~27px
-        // (task-pinned; matches the ref's rendered h5 gap).
-        case "h5":                    return (27, 27)
-        // h6: margin: 2.33em 0 over a 0.67em (~10.7px) face → ~37px
-        // (task-pinned; matches the ref's rendered h6 gap).
-        case "h6":                    return (37, 37)
-        // ul / ol: margin-block 1em → 16px @16px (list left padding is
-        // horizontal, so it's irrelevant to the vertical stack).
-        case "ul", "ol":              return (16, 16)
-        // blockquote: margin: 1em 40px → 16px vertical (40px l/r dropped).
-        case "blockquote":            return (16, 16)
-        // pre: margin: 1em 0 → 16px @16px.
-        case "pre":                   return (16, 16)
-        // figure: margin: 1em 40px → 16px vertical (40px l/r dropped).
-        case "figure":                return (16, 16)
-        // div, section, article, header, footer, main, nav, aside, and any
-        // unrecognised tag: the UA sheet declares no block margin.
-        default:                      return (0, 0)
-        }
+        // The sheet's `margin-block` factor; nil = the sheet gives this tag
+        // none (every flow container and unrecognised tag).
+        guard let em = UABlockMarginFontBasis.uaBlockMarginEm(forTag: tag) else { return (0, 0) }
+        // The em is the element's OWN size: the UA heading ladder (h2 1.5em,
+        // h3 1.17em, ...) over the 16px root, and plain 16px for other tags.
+        // Wave 57 (L9 U3): computed, not tabled. The Round-4 table rounded the
+        // products and had three of them wrong (h3 16 for 18.72, h5 27 for
+        // 22.18, h6 37 for 24.98), so css-lists/counter-reset-increment-
+        // overflow-underflow stacked its h3 rows 39px apart where Chrome has
+        // 42. Fractions are kept and rounded once, by whoever places the box.
+        let face = CGFloat(UAElementFontRule.sizeMultiplier(forTag: tag) ?? 1)
+        let px = em * face * UABlockMarginFontBasis.uaDefaultFontSizePx
+        return (px, px)
     }
 
     /// Canonical block-margin-TOP longhands (physical + LTR-TB logical).
@@ -110,8 +92,8 @@ public enum UABlockMargin {
     /// snaps the box edge, and inherit-computed-001's 1em × 19.2 = 19.2
     /// lands on row 35 (16 pad + 19) exactly as the frozen ref does — the
     /// canvas's gap pads are placed at integer px anyway. Nil basis = the
-    /// one-arg table verbatim (its values are already whole, so the
-    /// rounding is the identity there — every Round 4 / R1-R7 pin holds).
+    /// one-arg table, rounded too (whole for every 1em tag; the headings'
+    /// fractions, h2 19.92, h3 18.72, …, round here like Kotlin's do).
     public static func rootVertical(forTag tag: String?,
                                     ownFontSizePx: CGFloat?) -> (top: CGFloat, bottom: CGFloat) {
         // The unrounded basis-aware table (shared with the child fold).

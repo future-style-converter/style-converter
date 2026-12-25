@@ -91,15 +91,15 @@ class RootHoistBandTest {
 
     @Test
     fun b2_biggerChildMarginEscapesAsTheExcessOnly() {
-        // Same `<blockquote>` root, but an `<h5>` child (UA 27): the band is
-        // the EXCESS over the root's own 16, i.e. 11. Root stack 16 + band 11
-        // = 27 = max(16, 27) — the collapsed-through edge.
+        // Same `<blockquote>` root, but an `<h5>` child (UA 22.18): the band is
+        // the EXCESS over the root's own 16, i.e. 6.18. Root stack 16 + band 6.18
+        // = 22.18 = max(16, 22.18) — the collapsed-through edge.
         val band = ComponentRenderer.composedRootHoistBand(
             root("r2", "blockquote", listOf(bar("r2__0", "h5"))),
             uaBlockMargins = true,
         )
-        assertEquals(11f, band.topPx, 0f)
-        assertEquals(11f, band.bottomPx, 0f)
+        assertEquals(6.1776f, band.topPx, 1e-3f)
+        assertEquals(6.1776f, band.bottomPx, 1e-3f)
     }
 
     @Test
@@ -226,9 +226,9 @@ class RootHoistBandTest {
         // RenderComponent resolves `display: contents` BEFORE anything reads
         // the child list, so the renderer plans against the GRANDCHILD.
         // Planning against the raw tree saw the wrapper `<div>` (UA 0) and
-        // reported a 0 band while the renderer painted 27 (the `<h5>`'s UA
+        // reported a 0 band while the renderer painted 22 (the `<h5>`'s UA
         // margin) — and the harness's unconditional suppression then deleted
-        // those 27px outright.
+        // those 22px outright.
         val wrapper = IRComponent(
             id = "r8__0", name = "w",
             properties = listOf(prop("Display", """{"keyword":"contents"}""")),
@@ -237,7 +237,7 @@ class RootHoistBandTest {
         )
         val r = root("r8", "div", listOf(wrapper, bar("r8__1", "p")))
         val band = ComponentRenderer.composedRootHoistBand(r, uaBlockMargins = true)
-        assertEquals(27f, band.topPx, 0f)
+        assertEquals(22.1776f, band.topPx, 1e-3f)
         assertEquals(16f, band.bottomPx, 0f)
     }
 }

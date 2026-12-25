@@ -41,6 +41,9 @@ package com.styleconverter.runtime.spacing
 // byte-identical. The fidelity fixtures declare their own margins, which
 // the merge below hands back unchanged on the declared edge anyway.
 
+// The UA heading font ladder: the em base of a heading's own margin.
+import com.styleconverter.runtime.typography.UAElementFontRule
+
 /**
  * The UA stylesheet's default VERTICAL (block-axis) margins for a source
  * tag, in px at a 16px root font — the exact numbers the browser-ref's
@@ -60,35 +63,21 @@ package com.styleconverter.runtime.spacing
  *
  * @return `(top, bottom)` in px.
  */
-fun uaVerticalBlockMargins(sourceTag: String?): Pair<Float, Float> =
-    when (sourceTag?.lowercase()) {
-        // <p>: `margin: 1em 0` → 16px at the 16px root face.
-        "p" -> 16f to 16f
-        // <h1>: `margin: .67em 0` over a 2em (32px) face → ≈21px.
-        "h1" -> 21f to 21f
-        // <h2>: `margin: .83em 0` over a 1.5em (24px) face → ≈19px.
-        "h2" -> 19f to 19f
-        // <h3>: `margin: 1em 0` over a 1.17em (~18.7px) face → ≈16px
-        // (the Round-4 ref-calibrated value, kept verbatim).
-        "h3" -> 16f to 16f
-        // <h4>: `margin: 1.33em 0` over a 1em (16px) face → ≈21px.
-        "h4" -> 21f to 21f
-        // <h5>: `margin: 1.67em 0` over a .83em (~13.3px) face → ≈27px.
-        "h5" -> 27f to 27f
-        // <h6>: `margin: 2.33em 0` over a .67em (~10.7px) face → ≈37px.
-        "h6" -> 37f to 37f
-        // <ul>/<ol>: `margin-block: 1em` → 16px (the left padding is the
-        // marker inset — an inline-axis value the block fold ignores).
-        "ul", "ol" -> 16f to 16f
-        // <blockquote>: `margin: 1em 40px` → 16px block (40px inline).
-        "blockquote" -> 16f to 16f
-        // <pre>: `margin: 1em 0` → 16px.
-        "pre" -> 16f to 16f
-        // <figure>: `margin: 1em 40px` → 16px block (40px inline).
-        "figure" -> 16f to 16f
-        // Every flow container and unrecognised tag: no UA block margin.
-        else -> 0f to 0f
-    }
+fun uaVerticalBlockMargins(sourceTag: String?): Pair<Float, Float> {
+    // The sheet's `margin-block` factor; null = the sheet gives this tag none
+    // (every flow container and unrecognised tag).
+    val em = UaBlockMarginFontBasis.uaBlockMarginEm(sourceTag) ?: return 0f to 0f
+    // The em is the element's OWN size: the UA heading ladder (h2 1.5em,
+    // h3 1.17em, …) over the 16px root, and plain 16px for every other tag.
+    // Wave 57 (L9 U3): computed, not tabled. The Round-4 table rounded the
+    // products and had three of them wrong (h3 16 for 18.72, h5 27 for 22.18,
+    // h6 37 for 24.98), so css-lists/counter-reset-increment-overflow-underflow
+    // stacked its h3 rows 39px apart where Chrome has 42. Fractions are kept
+    // and rounded once, by whoever places the box.
+    val face = UAElementFontRule.sizeMultiplier(sourceTag)?.toFloat() ?: 1f
+    val px = em * face * UaBlockMarginFontBasis.UA_DEFAULT_FONT_SIZE_PX
+    return px to px
+}
 
 /**
  * wave-46 lane Y8 — the same UA margins resolved against the element's
