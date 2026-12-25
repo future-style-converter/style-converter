@@ -751,8 +751,11 @@ struct ComposedCaptureCanvas: View {
         let marginOffset = Self.marginOffset(margin)
         // The body's content-box width: 358 minus its own horizontal margin
         // (027: 158) — what its children block-fill to and resolve % against.
-        let flowWidth = Self.width - pad.leading - pad.trailing
-            - marginInset.leading - marginInset.trailing
+        // Wave 57 (L7 U1): a px `width` on the body is that width itself. The
+        // clip band below stays at the page, so overflow still paints.
+        let flowWidth = UABlockMargin.canvasBodyWidth(document.components)
+            ?? (Self.width - pad.leading - pad.trailing
+                - marginInset.leading - marginInset.trailing)
         // Wave-19 follow-up: the transparency-aware fold — a margin-
         // transparent (zero-flow) root keeps the §8.3.1 adjoining set open,
         // so {prev bottom, transparent margins, next top} emit ONE max() gap
