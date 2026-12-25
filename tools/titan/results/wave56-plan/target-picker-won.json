@@ -1,0 +1,1631 @@
+{
+ "schema": "target-picker-forward-won/1",
+ "wave": 56,
+ "classFile": {
+  "file": "target-picker-class.json",
+  "sha256": "cd026cff584d8f0707836f05f2cb91da74dee78931ec3f9030696dd383251f9d"
+ },
+ "ranking": {
+  "file": "target-picker-rank.json",
+  "run": "wave56-open",
+  "generatedAt": "2026-12-25T02:45:10.043Z",
+  "history": true,
+  "sha256": "d7e9481d0f54abe63d36e5ca4f17ee003b56826256148457b013088552cbfff5"
+ },
+ "plan": {
+  "sha256": "c39dec0f26472d7a691ec26f4035339cdcbc91a89c77413be2dec3c93df4255a",
+  "probed": false
+ },
+ "closing": {
+  "run": "wave56-final",
+  "name": "wave56-final",
+  "generatedAt": "2026-12-25T10:19:22.119Z",
+  "record": {
+   "file": "tools/titan/results/corpus-v6-22.json",
+   "sha256": "c41d0a1788e8acbcc7955383e7eeeb14b2fa26cf993b8d32748099cc7ca1203f",
+   "artifact": "tools/titan/runs/wave56-final (gitignored)"
+  }
+ },
+ "lanes": [
+  {
+   "lane": "L1-extract-reads",
+   "class": "other",
+   "won": 34,
+   "targets": [
+    {
+     "cell": "css/CSS2/borders/border-conflict-style-107.html web",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-lists/counter-001.html web",
+     "rank": 6,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-lists/counter-002.html web",
+     "rank": 6,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-lists/counter-003.html web",
+     "rank": 6,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-lists/counter-004.html web",
+     "rank": 6,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-005.html android",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-005.html ios",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-005.html web",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-insert-text-node-dynamic.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-insert-text-node-dynamic.html ios",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-insert-text-node-dynamic.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-pseudo/first-line-insert-text-node-dynamic.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-pseudo/first-line-insert-text-node-dynamic.html ios",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-pseudo/first-line-insert-text-node-dynamic.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text/hyphens/hyphens-vertical-001.html android",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text/hyphens/hyphens-vertical-001.html ios",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text/hyphens/hyphens-vertical-001.html web",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/attr-style-sharing-2.html android",
+     "rank": 8,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/attr-style-sharing-2.html ios",
+     "rank": 8,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/attr-style-sharing-2.html web",
+     "rank": 8,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/calc-in-media-queries-001.html android",
+     "rank": 54,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/calc-in-media-queries-001.html ios",
+     "rank": 54,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/calc-in-media-queries-001.html web",
+     "rank": 54,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/calc-in-media-queries-002.html android",
+     "rank": 54,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/calc-in-media-queries-002.html ios",
+     "rank": 54,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/calc-in-media-queries-002.html web",
+     "rank": 54,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/content-with-transform-old-image.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/content-with-transform-old-image.html ios",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/content-with-transform-old-image.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/fragmented-during-transition-skips.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/fragmented-during-transition-skips.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/direction-propagation-body-contain-root.html android",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/direction-propagation-body-contain-root.html ios",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/direction-propagation-body-contain-root.html web",
+     "rank": 109,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L2-shadow-trees",
+   "class": "other",
+   "won": 21,
+   "targets": [
+    {
+     "cell": "css/css-cascade/scope-implicit-006-print.html android",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-cascade/scope-implicit-006-print.html ios",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-cascade/scope-implicit-006-print.html web",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html android",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html ios",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html web",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html ios",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html android",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html ios",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html web",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/featureless-002.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/featureless-003.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/featureless-004.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/invalidation/nth-child-in-shadow-root.html android",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/invalidation/nth-child-in-shadow-root.html ios",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/invalidation/nth-child-in-shadow-root.html web",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/invalidation/nth-child-of-in-shadow-root.html android",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/invalidation/nth-child-of-in-shadow-root.html ios",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/invalidation/nth-child-of-in-shadow-root.html web",
+     "rank": 109,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L3-transition-bake",
+   "class": "other",
+   "won": 16,
+   "targets": [
+    {
+     "cell": "css/css-view-transitions/animation-name-ua-prefix.html android",
+     "rank": 17,
+     "now": "not scored"
+    },
+    {
+     "cell": "css/css-view-transitions/animation-name-ua-prefix.html ios",
+     "rank": 17,
+     "now": "not scored"
+    },
+    {
+     "cell": "css/css-view-transitions/capture-with-visibility-mixed-descendants.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/class-specificity.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/class-specificity.html ios",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/class-specificity.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html android",
+     "rank": 11,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html ios",
+     "rank": 11,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html web",
+     "rank": 11,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/column-span-during-transition-doesnt-skip.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/column-span-during-transition-doesnt-skip.html ios",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/column-span-during-transition-doesnt-skip.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/html-becomes-fixed.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/html-becomes-fixed.html ios",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/html-becomes-fixed.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/inline-child-with-overflow-shadow.html android",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/inline-child-with-overflow-shadow.html ios",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/inline-child-with-overflow-shadow.html web",
+     "rank": 62,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L4-list-markers",
+   "class": "picker",
+   "won": 20,
+   "targets": [
+    {
+     "cell": "css/css-counter-styles/cssom/cssom-negative-setter.html android",
+     "rank": 5,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/cssom/cssom-negative-setter.html ios",
+     "rank": 5,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/cssom/cssom-pad-setter.html android",
+     "rank": 5,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/cssom/cssom-pad-setter.html ios",
+     "rank": 5,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/cssom/cssom-pad-setter.html web",
+     "rank": 5,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html android",
+     "rank": 5,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html ios",
+     "rank": 5,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html web",
+     "rank": 5,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-lists/change-list-style-type-001.html android",
+     "rank": 128,
+     "now": "fail"
+    },
+    {
+     "cell": "css/css-lists/change-list-style-type-001.html ios",
+     "rank": 128,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-lists/counter-001.html android",
+     "rank": 6,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-lists/counter-001.html ios",
+     "rank": 6,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-lists/counter-002.html android",
+     "rank": 6,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-lists/counter-002.html ios",
+     "rank": 6,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-lists/counter-003.html android",
+     "rank": 6,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-lists/counter-003.html ios",
+     "rank": 6,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-lists/counter-reset-reversed-list-item-start.html web",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-lists/counter-reset-reversed-list-item.html web",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-skip-marker.html android",
+     "rank": 7,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-skip-marker.html ios",
+     "rank": 7,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-pseudo/first-letter-skip-marker.html web",
+     "rank": 7,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L5-bidi-text",
+   "class": "other",
+   "won": 7,
+   "targets": [
+    {
+     "cell": "css/css-text/bidi/empty-span-001.html android",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text/bidi/empty-span-001.html ios",
+     "rank": 62,
+     "now": "fail"
+    },
+    {
+     "cell": "css/css-text/bidi/empty-span-001.html web",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text/boundary-shaping/boundary-shaping-009.html web",
+     "rank": 59,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text/hyphens/hyphenate-character-005.html android",
+     "rank": 26,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text/hyphens/hyphenate-character-005.html ios",
+     "rank": 26,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/dir-style-01a.html android",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/dir-style-02a.html ios",
+     "rank": 62,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L6-root-canvas",
+   "class": "picker",
+   "won": 20,
+   "targets": [
+    {
+     "cell": "css/css-anchor-position/anchor-center-no-default.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-anchor-position/anchor-center-no-default.html ios",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-anchor-position/anchor-center-no-default.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/block-max-height-001.html web",
+     "rank": 2,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/block-max-height-001b.html web",
+     "rank": 2,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/block-max-height-002.html web",
+     "rank": 2,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/block-max-height-002b.html web",
+     "rank": 2,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/block-max-height-003.html web",
+     "rank": 2,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/block-max-height-003b.html web",
+     "rank": 2,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/block-min-height-001.html web",
+     "rank": 2,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/block-min-height-001b.html web",
+     "rank": 2,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-position/position-fixed-root-element-flex.html ios",
+     "rank": 4,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-position/position-fixed-root-element-flex.html web",
+     "rank": 4,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-position/position-fixed-root-element-grid.html ios",
+     "rank": 4,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-position/position-fixed-root-element-grid.html web",
+     "rank": 4,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/calc-size/calc-size-no-body-height-quirk-001.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/calc-size/calc-size-no-body-height-quirk-001.html ios",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/calc-size/calc-size-no-body-height-quirk-001.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/inline-box-border-vlr-001.html ios",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/inline-box-border-vlr-001.html web",
+     "rank": 62,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L7-web-small",
+   "class": "other",
+   "won": 10,
+   "targets": [
+    {
+     "cell": "css/css-color/border-color-currentcolor.html web",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-overflow/line-clamp/discard/discard-multicol-003.html web",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-sizing/aspect-ratio/abspos-016.html web",
+     "rank": 10,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text-decor/ruby-text-decoration-01.html web",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text/hyphens/hyphens-auto-001.html web",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/direction-upright-001.html web",
+     "rank": 54,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html web",
+     "rank": 13,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html web",
+     "rank": 13,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html web",
+     "rank": 13,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html web",
+     "rank": 13,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L8-converter-values",
+   "class": "other",
+   "won": 18,
+   "targets": [
+    {
+     "cell": "css/CSS2/cascade/inherit-computed-002.html web",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/CSS2/css-e-notation-test-2.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/CSS2/css-e-notation-test-2.html ios",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/CSS2/css-e-notation-test-2.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-backgrounds/background-334.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-backgrounds/background-334.html ios",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-backgrounds/background-334.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-backgrounds/background-attachment-350.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-backgrounds/background-clip-006.html android",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-backgrounds/background-clip-006.html ios",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-backgrounds/background-clip-006.html web",
+     "rank": 28,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient-content-box.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient-content-box.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-decreasing-hue-lch.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-decreasing-hue-lch.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-increasing-hue-lch.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-increasing-hue-lch.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text/hyphens/hyphenate-limit-chars-001.html web",
+     "rank": 109,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L9-clip-path",
+   "class": "other",
+   "won": 13,
+   "targets": [
+    {
+     "cell": "css/css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html android",
+     "rank": 17,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html ios",
+     "rank": 17,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html web",
+     "rank": 17,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-masking/clip-path/clip-path-circle-007.html android",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-masking/clip-path/clip-path-circle-closest-corner.html android",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-masking/clip-path/clip-path-circle-closest-corner.html ios",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-masking/clip-path/clip-path-circle-closest-corner.html web",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-masking/clip-path/clip-path-circle-farthest-corner.html android",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-masking/clip-path/clip-path-circle-farthest-corner.html ios",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html android",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html ios",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-masking/clip-path/clip-path-inset-round-rendering.html android",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-masking/clip-path/clip-path-inset-round-rendering.html web",
+     "rank": 109,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L10-transforms",
+   "class": "other",
+   "won": 15,
+   "targets": [
+    {
+     "cell": "css/css-color/animation/contrast-color-interpolation.html ios",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-powerless-hue-hsl.html android",
+     "rank": 19,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-powerless-hue-hsl.html ios",
+     "rank": 19,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-powerless-hue-hwb.html android",
+     "rank": 19,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-powerless-hue-hwb.html ios",
+     "rank": 19,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-powerless-hue-lch.html android",
+     "rank": 19,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-powerless-hue-lch.html ios",
+     "rank": 19,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-powerless-hue-oklch.html ios",
+     "rank": 19,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-transforms/backface-visibility-hidden-003.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-transforms/backface-visibility-hidden-004.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-transforms/css-scale-of-clip-path.html android",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/3d-transform-incoming.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/3d-transform-outgoing.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/content-with-transform-new-image.html ios",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/filter-effects/backdrop-filter-plus-filter.html ios",
+     "rank": 142,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L11-abspos-size",
+   "class": "other",
+   "won": 11,
+   "targets": [
+    {
+     "cell": "css/css-flexbox/abspos/flexbox-abspos-child-002.html android",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-position/position-absolute-center-007.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-position/position-absolute-center-007.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-position/position-absolute-semi-replaced-stretch-button.html android",
+     "rank": 24,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-position/position-absolute-semi-replaced-stretch-button.html ios",
+     "rank": 24,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-sizing/aspect-ratio/abspos-007.html android",
+     "rank": 10,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-sizing/aspect-ratio/abspos-007.html ios",
+     "rank": 10,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-sizing/aspect-ratio/abspos-009.html ios",
+     "rank": 10,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-sizing/aspect-ratio/abspos-014.html android",
+     "rank": 10,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-sizing/aspect-ratio/abspos-014.html ios",
+     "rank": 10,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/empty-render-target-capture.html android",
+     "rank": 142,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L12-margin-collapse",
+   "class": "other",
+   "won": 9,
+   "targets": [
+    {
+     "cell": "css/css-break/background-image-001.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/background-image-002.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-cascade/scope-implicit-005-print.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-cascade/scope-implicit-005-print.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-contain/contain-content-002.html android",
+     "rank": 14,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-contain/contain-content-002.html ios",
+     "rank": 14,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-sizing/aspect-ratio/auto-margins-001.html ios",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-propagation-04.html android",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-skip-spaces-001.html android",
+     "rank": 142,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L13-roots-floats",
+   "class": "other",
+   "won": 12,
+   "targets": [
+    {
+     "cell": "css/CSS2/floats-clear/clear-after-top-margin.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/CSS2/floats-clear/clear-after-top-margin.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-display/display-flow-root-001.html android",
+     "rank": 21,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-display/display-flow-root-001.html ios",
+     "rank": 21,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-display/display-flow-root-list-item-001.html web",
+     "rank": 21,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/ch-unit-001.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/fractional-box-new.html android",
+     "rank": 59,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/fractional-box-new.html ios",
+     "rank": 59,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/fractional-box-old.html android",
+     "rank": 59,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-view-transitions/fractional-box-old.html ios",
+     "rank": 59,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L14-tables",
+   "class": "other",
+   "won": 12,
+   "targets": [
+    {
+     "cell": "css/css-tables/baseline-vertical.html web",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-tables/border-collapse-dynamic-col-001.html ios",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-tables/border-collapse-empty-cell.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-tables/border-collapse-empty-cell.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-tables/border-conflict-resolution.html web",
+     "rank": 109,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-tables/colspan-004.html web",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-tables/fixup-dynamic-anonymous-inline-table-001.html android",
+     "rank": 22,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-tables/fixup-dynamic-anonymous-inline-table-001.html ios",
+     "rank": 22,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-tables/fixup-dynamic-anonymous-inline-table-002.html android",
+     "rank": 22,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-tables/fixup-dynamic-anonymous-inline-table-002.html ios",
+     "rank": 22,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-tables/fixup-dynamic-anonymous-table-001.html ios",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/invalidation/nth-child-of-attr-largedom.html android",
+     "rank": 62,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L15-inline-runs",
+   "class": "other",
+   "won": 14,
+   "targets": [
+    {
+     "cell": "css/css-flexbox/align-content-wrap-004.html ios",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-analogous-missing-components-004.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-images/gradient/gradient-analogous-missing-components-004.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-pseudo/first-line-inherited-no-transition.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-pseudo/first-line-inherited-with-transition.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/attr-style-sharing-1.html android",
+     "rank": 8,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/attr-style-sharing-1.html ios",
+     "rank": 8,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/attr-style-sharing-3.html android",
+     "rank": 8,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-values/attr-style-sharing-3.html ios",
+     "rank": 8,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/has-style-sharing-001.html android",
+     "rank": 128,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/has-style-sharing-001.html ios",
+     "rank": 128,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/invalidation/nth-child-of-has.html ios",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/invalidation/nth-child-of-in-ancestor.html android",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/selectors/invalidation/nth-child-of-in-ancestor.html ios",
+     "rank": 62,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L16-vertical",
+   "class": "picker",
+   "won": 16,
+   "targets": [
+    {
+     "cell": "css/css-text-decor/line-through-vertical.html android",
+     "rank": 128,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text-decor/line-through-vertical.html ios",
+     "rank": 128,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-inset-012.html android",
+     "rank": 12,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-inset-012.html web",
+     "rank": 12,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-inset-013.html android",
+     "rank": 12,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-inset-013.html web",
+     "rank": 12,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/abs-pos-border-offset-003.html android",
+     "rank": 14,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/abs-pos-border-offset-003.html ios",
+     "rank": 14,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/ch-units-vrl-001.html android",
+     "rank": 18,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/ch-units-vrl-001.html ios",
+     "rank": 18,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/ch-units-vrl-001.html web",
+     "rank": 18,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/ch-units-vrl-002.html android",
+     "rank": 18,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/ch-units-vrl-002.html ios",
+     "rank": 18,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/ch-units-vrl-002.html web",
+     "rank": 18,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/img-intrinsic-size-contribution-001.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-writing-modes/img-intrinsic-size-contribution-002.html android",
+     "rank": 82,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L17-multicol",
+   "class": "other",
+   "won": 9,
+   "targets": [
+    {
+     "cell": "css/css-break/abspos-in-offset-relpos.html android",
+     "rank": 142,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/block-in-inline-001.html ios",
+     "rank": 22,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/block-in-inline-002.html ios",
+     "rank": 22,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/block-in-inline-003.html ios",
+     "rank": 22,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/borders-002.html ios",
+     "rank": 1,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/borders-006.html android",
+     "rank": 1,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-break/borders-007.html android",
+     "rank": 1,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-multicol/column-balancing-paged-001-print.html android",
+     "rank": 128,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-multicol/column-balancing-paged-001-print.html ios",
+     "rank": 128,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L18-headings-fonts",
+   "class": "picker",
+   "won": 5,
+   "targets": [
+    {
+     "cell": "css/css-text-decor/text-decoration-inset-005.html ios",
+     "rank": 12,
+     "now": "fail"
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-inset-006.html ios",
+     "rank": 12,
+     "now": "fail"
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-inset-007.html ios",
+     "rank": 12,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-inset-008.html ios",
+     "rank": 12,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-inset-014.html android",
+     "rank": 12,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text-decor/text-decoration-inset-014.html ios",
+     "rank": 12,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-text/hyphens/hyphenate-character-004.html ios",
+     "rank": 26,
+     "now": "pass"
+    }
+   ]
+  },
+  {
+   "lane": "L19-replaced-caret",
+   "class": "picker",
+   "won": 15,
+   "targets": [
+    {
+     "cell": "css/css-contain/contain-animation-001.html android",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-contain/contain-animation-001.html ios",
+     "rank": 82,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-ui/box-sizing-012.html android",
+     "rank": 8,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-ui/box-sizing-013.html android",
+     "rank": 8,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-ui/box-sizing-013.html ios",
+     "rank": 8,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-ui/box-sizing-022.html android",
+     "rank": 8,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-ui/box-sizing-022.html ios",
+     "rank": 8,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-ui/box-sizing-023.html android",
+     "rank": 8,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-ui/box-sizing-023.html ios",
+     "rank": 8,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-ui/caret-color-block-shape-text-color-001.html web",
+     "rank": 14,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-ui/caret-color-block-shape-text-color-002.html android",
+     "rank": 14,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-ui/caret-color-block-shape-text-color-002.html web",
+     "rank": 14,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-ui/caret-shape-block-color-001.html android",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-ui/caret-shape-block-color-001.html ios",
+     "rank": 62,
+     "now": "pass"
+    },
+    {
+     "cell": "css/css-ui/caret-shape-block-color-001.html web",
+     "rank": 62,
+     "now": "pass"
+    }
+   ]
+  }
+ ],
+ "information": {
+  "gainedOutside": [
+   "css/css-cascade/scope-part.html android",
+   "css/css-cascade/scope-part.html ios",
+   "css/css-cascade/scope-part.html web",
+   "css/css-cascade/scope-pseudo-element.html ios",
+   "css/css-cascade/scope-visited.html web",
+   "css/css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html android",
+   "css/css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html ios",
+   "css/css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html web",
+   "css/css-display/display-flow-root-list-item-001.html android",
+   "css/css-display/display-flow-root-list-item-001.html ios",
+   "css/css-images/gradient/gradient-powerless-hue-oklch.html android",
+   "css/css-lists/counter-004.html ios",
+   "css/css-masking/clip-path/clip-path-circle-farthest-corner.html web",
+   "css/css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html web",
+   "css/css-masking/clip-path/clip-path-inset-round-rendering.html ios",
+   "css/css-multicol/abspos-multicol-in-second-outer-clipped.html android",
+   "css/css-multicol/broken-column-rule-1.html ios",
+   "css/css-multicol/column-fill-balance-orthog-block-001.html ios",
+   "css/css-position/position-fixed-root-element-flex.html android",
+   "css/css-position/position-fixed-root-element-grid.html android",
+   "css/css-sizing/aspect-ratio/abspos-008.html android",
+   "css/css-tables/anonymous-table-cell-margin-collapsing.html android",
+   "css/css-tables/border-collapse-dynamic-oof.html ios",
+   "css/css-tables/height-distribution/percentage-sizing-of-table-cell-007.html android",
+   "css/css-text-decor/text-decoration-dotted-001.html ios",
+   "css/css-text-decor/text-decoration-dotted-002.html ios",
+   "css/css-text-decor/text-decoration-inset-012.html ios",
+   "css/css-text-decor/text-decoration-inset-013.html ios",
+   "css/css-text-decor/text-decoration-inset-orthogonal-block-001.html web",
+   "css/css-text-decor/text-decoration-subelements-002.html android",
+   "css/css-text/hyphens/hyphenate-character-002.html android",
+   "css/css-ui/caret-color-block-shape-text-color-001.html android",
+   "css/css-ui/caret-color-block-shape-text-color-001.html ios",
+   "css/css-ui/caret-color-block-shape-text-color-002.html ios",
+   "css/css-values/ch-unit-001.html android",
+   "css/css-view-transitions/capture-with-visibility-mixed-descendants.html android",
+   "css/css-view-transitions/capture-with-visibility-mixed-descendants.html ios",
+   "css/css-view-transitions/fragmented-during-transition-skips.html ios",
+   "css/css-writing-modes/ch-units-vrl-005.html android",
+   "css/css-writing-modes/ch-units-vrl-005.html ios",
+   "css/css-writing-modes/ch-units-vrl-006.html android",
+   "css/css-writing-modes/ch-units-vrl-006.html ios",
+   "css/selectors/dir-style-01a.html ios"
+  ],
+  "failingNew": [
+   "css/css-transforms/backface-visibility-hidden-003.html web"
+  ],
+  "sharedTargets": []
+ },
+ "seal": "27057824d53996f79ea8f355bcf1deb7911ef70cfc7c593fa7ff1c594e64b2a3"
+}

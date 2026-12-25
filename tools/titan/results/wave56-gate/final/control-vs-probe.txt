@@ -1,0 +1,116 @@
+--no-plan: no expectations read — every changed capture or wire document is listed as a leak
+CSS2                 web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+CSS2                 ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+CSS2                 android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-anchor-position  web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-anchor-position  ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-anchor-position  android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-backgrounds      web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-backgrounds      ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-backgrounds      android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-break            web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-break            ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-break            android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-cascade          web      compared 43  identical 43  re-encoded  0  changed  0 (carriers 0)
+css-cascade          ios      compared 43  identical 43  re-encoded  0  changed  0 (carriers 0)
+css-cascade          android  compared 43  identical 43  re-encoded  0  changed  0 (carriers 0)
+css-color            web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-color            ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-color            android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-contain          web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-contain          ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-contain          android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-counter-styles   web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-counter-styles   ios      compared 48  identical 47  re-encoded  0  changed  1 (carriers 0)
+      LEAK  wpt__css-counter-styles__counter-style-at-rule__disclosure-styles  8561 px, max channel delta 255
+css-counter-styles   android  compared 48  identical 47  re-encoded  0  changed  1 (carriers 0)
+      LEAK  wpt__css-counter-styles__counter-style-at-rule__disclosure-styles  5838 px, max channel delta 255
+css-display          web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-display          ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-display          android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-flexbox          web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-flexbox          ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-flexbox          android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-gaps             web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-gaps             ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-gaps             android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-grid             web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-grid             ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-grid             android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-images           web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-images           ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-images           android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-lists            web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-lists            ios      compared 48  identical 46  re-encoded  0  changed  2 (carriers 0)
+      LEAK  wpt__css-lists__change-list-style-position-002  215 px, max channel delta 255
+      LEAK  wpt__css-lists__change-list-style-position-003  313 px, max channel delta 255
+css-lists            android  compared 48  identical 46  re-encoded  0  changed  2 (carriers 0)
+      LEAK  wpt__css-lists__change-list-style-position-002  322 px, max channel delta 255
+      LEAK  wpt__css-lists__change-list-style-position-003  342 px, max channel delta 255
+css-masking          web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-masking          ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-masking          android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-multicol         web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-multicol         ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-multicol         android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-overflow         web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-overflow         ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-overflow         android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-position         web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-position         ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-position         android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-pseudo           web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-pseudo           ios      compared 48  identical 47  re-encoded  0  changed  1 (carriers 0)
+      LEAK  wpt__css-pseudo__first-letter-exclude-block-child-marker  6220 px, max channel delta 255
+css-pseudo           android  compared 48  identical 46  re-encoded  0  changed  2 (carriers 0)
+      LEAK  wpt__css-pseudo__first-letter-exclude-block-child-marker  6150 px, max channel delta 255
+      LEAK  wpt__css-pseudo__first-letter-list-item-dynamic-001  69 px, max channel delta 255
+css-sizing           web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-sizing           ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-sizing           android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-tables           web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-tables           ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-tables           android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-text             web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-text             ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-text             android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-text-decor       web      compared 48  identical 47  re-encoded  0  changed  1 (carriers 0)
+      LEAK  wpt__css-text-decor__text-decoration-inset-orthogonal-block-001  21739 px, max channel delta 255
+css-text-decor       ios      compared 48  identical 47  re-encoded  0  changed  1 (carriers 0)
+      LEAK  wpt__css-text-decor__text-decoration-inset-orthogonal-block-001  13289 px, max channel delta 255
+css-text-decor       android  compared 48  identical 47  re-encoded  0  changed  1 (carriers 0)
+      LEAK  wpt__css-text-decor__text-decoration-inset-orthogonal-block-001  size 390x790 vs 390x600
+      WIRE LEAK  css-text-decor/wpt__css-text-decor__text-decoration-inset-orthogonal-block-001
+css-transforms       web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-transforms       ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-transforms       android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-ui               web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-ui               ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-ui               android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-values           web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-values           ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-values           android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-view-transitions web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-view-transitions ios      compared 48  identical 47  re-encoded  0  changed  1 (carriers 0)
+      LEAK  wpt__css-view-transitions__fragmented-during-transition-skips  51600 px, max channel delta 255
+css-view-transitions android  compared 48  identical 47  re-encoded  0  changed  1 (carriers 0)
+      LEAK  wpt__css-view-transitions__fragmented-during-transition-skips  50000 px, max channel delta 255
+css-writing-modes    web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+css-writing-modes    ios      compared 48  identical 45  re-encoded  0  changed  3 (carriers 0)
+      LEAK  wpt__css-writing-modes__available-size-011  296 px, max channel delta 255
+      LEAK  wpt__css-writing-modes__direction-upright-001  2782 px, max channel delta 255
+      LEAK  wpt__css-writing-modes__direction-upright-002  size 390x1982 vs 390x2142
+css-writing-modes    android  compared 48  identical 47  re-encoded  0  changed  1 (carriers 0)
+      LEAK  wpt__css-writing-modes__direction-upright-002  size 390x1742 vs 390x2018
+filter-effects       web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+filter-effects       ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+filter-effects       android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+selectors            web      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+selectors            ios      compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+selectors            android  compared 48  identical 48  re-encoded  0  changed  0 (carriers 0)
+total web: 1435 compared · 1434 identical · 0 re-encoded · 1 changed (0 carriers, 0 may-move, 0 ring-fenced)
+total ios: 1435 compared · 1426 identical · 0 re-encoded · 9 changed (0 carriers, 0 may-move, 0 ring-fenced)
+total android: 1435 compared · 1427 identical · 0 re-encoded · 8 changed (0 carriers, 0 may-move, 0 ring-fenced)
+wire: 1435 documents compared · 1 content-changed · 0 renumbered (ids only, explained by earlier carriers) · 1 outside the plan's wire carriers
+
+CONTROL FAILED: 18 capture(s) and 1 wire document(s) changed outside the carriers

@@ -219,10 +219,11 @@ class FloatAvoidPlanTest {
         com.styleconverter.runtime.core.renderer.ContentsUnboxing.resolve(c).let { r -> listOf(r) + r.children.orEmpty().flatMap(::resolved) }
 
     @Test
-    fun `census - exactly the four carriers over all corpus documents`() {
+    fun `census - exactly the five carriers over all corpus documents`() {
         // Local-only (tools/titan/runs/ is gitignored): skipped where the corpus run of record is absent.
         // The run is CorpusRun's (tools/titan/corpus-run-of-record.txt): cut on wave52-ship, re-keyed in wave 56
-        // after that run was pruned — three carriers then, four since the flow-root rule (L13).
+        // after that run was pruned — three carriers then, four since the flow-root rule (L13), five
+        // since `flow-root list-item` reaches the wire as a flow root (dd4a5235).
         assumeTrue(CorpusRun.absentReason, CorpusRun.sections != null)
         val files = CorpusRun.documents().sortedBy { it.path }
         val hits = mutableListOf<String>()
@@ -233,7 +234,7 @@ class FloatAvoidPlanTest {
                 resolved(r).forEach { c ->
                     components++
                     if (FloatAvoidPlan.shape(c) == null) return@forEach
-                    hits += "${f.name}#${c.id}"
+                    hits += "${f.name}#${c.id.replace(Regex("-\\d+$"), "")}" // the serial is a per-section counter, never a decision
                     // Corpus facts G2 relies on: no EARLIER root lets a float out (one inside a flow-root stays in it), and the container is the last root.
                     assertEquals("earlier-root float before ${c.id}", 0, rs.take(ri).flatMap(::exposed).count { x -> x.properties.any { it.type == "Float" } })
                     // (wave 56: display-flow-root-001 has two roots after box 3; its 22 px of float overhang meets
@@ -245,10 +246,11 @@ class FloatAvoidPlanTest {
         println("FloatAvoid census: ${files.size} documents, $components components, ${hits.size} admitted: $hits")
         assertEquals(1435, files.size)
         assertEquals(listOf(
-            "wpt__css-contain__contain-inline-size-bfc-floats-001.json#wpt__css-contain__contain-inline-size-bfc-floats-001__1-101",
-            "wpt__css-contain__contain-inline-size-bfc-floats-002.json#wpt__css-contain__contain-inline-size-bfc-floats-002__1-109",
-            "wpt__css-display__display-flow-root-001.json#wpt__css-display__display-flow-root-001__3-284",
-            "wpt__css-display__display-flow-root-002.json#wpt__css-display__display-flow-root-002__0-291",
+            "wpt__css-contain__contain-inline-size-bfc-floats-001.json#wpt__css-contain__contain-inline-size-bfc-floats-001__1",
+            "wpt__css-contain__contain-inline-size-bfc-floats-002.json#wpt__css-contain__contain-inline-size-bfc-floats-002__1",
+            "wpt__css-display__display-flow-root-001.json#wpt__css-display__display-flow-root-001__3",
+            "wpt__css-display__display-flow-root-002.json#wpt__css-display__display-flow-root-002__0",
+            "wpt__css-display__display-flow-root-list-item-001.json#wpt__css-display__display-flow-root-list-item-001__3",
         ), hits.sorted())
     }
 

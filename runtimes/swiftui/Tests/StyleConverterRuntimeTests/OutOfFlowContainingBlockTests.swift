@@ -145,7 +145,36 @@ final class OutOfFlowContainingBlockTests: XCTestCase {
         XCTAssertEqual(base.count, now.count)
         // The documents whose split moved, by file name.
         let moved = zip(base, now).filter { $0 != $1 }.map { $0.1.split(separator: " ")[1] }
-        XCTAssertEqual(moved, [
+        // Not a decision change: wave 56 re-extracted these documents (shadow trees, settled view transitions, counter spans, bidi runs):
+        // their content differs from the base's, so their lines do. Checked against wave56-open's documents in
+        // tools/titan/results/wave56-corpus-run/_note.md ("The closing run").
+        let reExtracted: Set<String> = [
+            "wpt__css-cascade__scope-shadow-sharing.json",
+            "wpt__css-display__display-contents-shadow-host-whitespace.json",
+            "wpt__css-lists__counter-001.json",
+            "wpt__css-lists__counter-002.json",
+            "wpt__css-lists__counter-003.json",
+            "wpt__css-lists__counter-004.json",
+            "wpt__css-position__position-absolute-root-element-flex.json",
+            "wpt__css-position__position-absolute-root-element-grid.json",
+            "wpt__css-position__position-fixed-root-element-flex.json",
+            "wpt__css-position__position-fixed-root-element-grid.json",
+            "wpt__css-tables__baseline-vertical.json",
+            "wpt__css-text__hyphens__hyphens-vertical-001.json",
+            "wpt__css-ui__caret-color-block-shape-text-color-001.json",
+            "wpt__css-values__attr-style-sharing-2.json",
+            "wpt__css-values__calc-size__calc-size-no-body-height-quirk-001.json",
+            "wpt__css-view-transitions__capture-with-visibility-mixed-descendants.json",
+            "wpt__css-view-transitions__class-specificity.json",
+            "wpt__css-view-transitions__clip-path-larger-than-border-box-on-child-of-named-element.json",
+            "wpt__css-view-transitions__column-span-during-transition-doesnt-skip.json",
+            "wpt__css-view-transitions__content-with-child-with-transparent-background.json",
+            "wpt__css-view-transitions__content-with-transform-old-image.json",
+            "wpt__css-writing-modes__direction-propagation-body-contain-root.json",
+            "wpt__css-writing-modes__inline-box-border-vlr-001.json",
+        ]
+        XCTAssertEqual(reExtracted.subtracting(moved.map(String.init)), [], "every re-extracted document still differs from the base")
+        XCTAssertEqual(moved.map(String.init).filter { !reExtracted.contains($0) }, [
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__change-insets-inside-strict-containment-nested.json",
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",

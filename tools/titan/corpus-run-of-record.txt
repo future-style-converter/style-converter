@@ -16,4 +16,4 @@
 # decision changed — read it with tools/titan/results/wave56-corpus-run/census-renumber-check.sh.
 # The opt-in full red-square census needs the new run's line in FULL_BANNERS
 # (tools/titan/red-square-census.test.mjs; it fails, not skips, without one).
-wave56-open
+wave56-final

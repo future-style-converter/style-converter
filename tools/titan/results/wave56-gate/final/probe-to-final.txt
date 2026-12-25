@@ -1,0 +1,17 @@
+A/B  exclude=wave56-probe  include=wave56-final  sections=CSS2,css-anchor-position,css-backgrounds,css-break,css-cascade,css-color,css-contain,css-counter-styles,css-display,css-flexbox,css-gaps,css-grid,css-images,css-lists,css-masking,css-multicol,css-overflow,css-position,css-pseudo,css-sizing,css-tables,css-text,css-text-decor,css-transforms,css-ui,css-values,css-view-transitions,css-writing-modes,filter-effects,selectors  platforms=web,ios,android
+compared 4097 cells: 15 differ (flip, or |Δ| ≥ 0.002), 4082 within threshold
+  flip f→P     web      f 0.7469  → P 1       Δ+0.2531  css/css-text-decor/text-decoration-inset-orthogonal-block-001.html
+  flip f→P     ios      f 0.8991  → P 1       Δ+0.1009  css/css-view-transitions/fragmented-during-transition-skips.html
+  flip f→P     android  f 0.9041  → P 1       Δ+0.0959  css/css-view-transitions/fragmented-during-transition-skips.html
+  mover        ios      f 0.6708  → f 0.6305  Δ-0.0403  css/css-counter-styles/counter-style-at-rule/disclosure-styles.html
+  mover        android  f 0.673   → f 0.7038  Δ+0.0308  css/css-counter-styles/counter-style-at-rule/disclosure-styles.html
+  mover        android  f 0.8168  → f 0.7943  Δ-0.0225  css/css-text-decor/text-decoration-inset-orthogonal-block-001.html
+  mover        android  f 0.5751  → f 0.5888  Δ+0.0137  css/css-writing-modes/direction-upright-002.html
+  mover        ios      f 0.595   → f 0.6063  Δ+0.0113  css/css-writing-modes/direction-upright-002.html
+  mover        ios      f 0.5481  → f 0.5546  Δ+0.0065  css/css-writing-modes/direction-upright-001.html
+  mover        ios      f 0.9316  → f 0.9356  Δ+0.004  css/css-writing-modes/available-size-011.html
+  mover        ios      f 0.7446  → f 0.7409  Δ-0.0037  css/css-text-decor/text-decoration-inset-orthogonal-block-001.html
+  mover        ios      P 0.9933  → P 0.9962  Δ+0.0029  css/css-lists/change-list-style-position-003.html
+  mover        ios      f 0.8408  → f 0.8384  Δ-0.0024  css/css-pseudo/first-letter-exclude-block-child-marker.html
+  mover        android  f 0.8436  → f 0.8413  Δ-0.0023  css/css-pseudo/first-letter-exclude-block-child-marker.html
+  mover        android  P 0.9964  → P 0.9987  Δ+0.0023  css/css-pseudo/first-letter-list-item-dynamic-001.html

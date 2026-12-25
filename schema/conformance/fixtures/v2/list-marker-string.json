@@ -1,0 +1,24 @@
+{
+    "irVersion": 2,
+    "minReaderVersion": 2,
+    "components": [
+        {
+            "id": "stringmarker-001",
+            "name": "StringMarker",
+            "properties": [
+                {
+                    "type": "Display",
+                    "data": "LIST_ITEM"
+                },
+                {
+                    "type": "ListStyleType",
+                    "data": "\"Ab \""
+                }
+            ],
+            "text": "item",
+            "meta": {
+                "sourceTag": "li"
+            }
+        }
+    ]
+}

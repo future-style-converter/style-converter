@@ -1,0 +1,1024 @@
+{
+  "_snapshot": "corpus-v6.22",
+  "_note": "Wave 56 (2026-12-25). Run of record wave56-final, launched at 20493320 (a records-only commit on code tree 1a670f2e), compared cell by cell with wave56-open. 19 fix lanes and one instrument lane, 94 fixes in the lanes, then six repair commits after the first full device run. No scoring rule, threshold or reference picture was changed. 30 of 30 sections on the first attempt; css-cascade 43/43/43, every other section 48/48/48. The fixture net exits 0 on all nine fixtures (369 baseline comparisons, none worse).\n\nRESULT. 320 cells gained (web 83, iOS 120, Android 117), 1 lost, 3 newly measured (css-cascade/scope-shadow-sharing on all three platforms, all pass), 2 no longer measured (css-view-transitions/animation-name-ua-prefix android and ios: a blank picture of a blank reference is not scored).\n\nWHAT THE SCORE HIDES. Every gained cell was looked at beside its reference by a first reader and again by a second one on another model; the labels of record are the second reader's (wave56-gate/final/cell-review.json). 264 FAITHFUL, 45 DEGENERATE (passes, with something visible still wrong), 11 HONEST_FAIL (should not be counted as won). The causes of these 56 are in wave56-plan/ship/false-passes.md. The three cells gained after the repairs score 1.0 and were looked at by one reader only.\n\nLOST. css-transforms/backface-visibility-hidden-003 web, P 0.9508 to f 0.9479. The page top is now cropped where Chrome crops it (a015b8d8); the old pass was a false one. Accepted before the first full run (PLAN.md section 9, D6).\n\nPREDICTIONS. 283 cells were predicted to pass in the plan committed before any builder started; 277 passed. Missed: css-lists/change-list-style-type-001 android; css-text/bidi/empty-span-001 ios; css-text-decor/text-decoration-inset-005 and -006 ios; css-view-transitions/animation-name-ua-prefix android and ios. 43 cells passed that had only a \"may improve\" row. The adjudicator's rules R1 to R5 hold: 129 gating predictions, 0 missed; 3317 must-not-move cells, 0 moved.\n\nBETWEEN THE RUNS. wave56-probe (30 sections, code of d7954901) gained 317. Two readers looked at all 542 changed cells: of the 221 that moved without crossing the line 184 were better, 31 the same, 6 worse. The six worse pictures and one revert rule led to repairs R1, R2 and R4; R3 (css-text boundary-shaping-009 android, a wider Arabic font) was accepted as it is. wave56-probe2 (six sections) showed that only the pictures the repairs name had changed. In wave56-final 24 sections are byte-identical to wave56-probe and the six repaired sections to wave56-probe2 (wave56-gate/final/control-vs-probe.txt, control-vs-probe2.txt), so the reviewed pictures are the pictures of record. Five repaired cells score lower with a better picture: css-counter-styles disclosure-styles ios, css-pseudo first-letter-exclude-block-child-marker android and ios, css-text-decor text-decoration-inset-orthogonal-block-001 android and ios. All five fail before and after.\n\nTARGET PICKER, FORWARD TEST, FIRST OF TWO WAVES. The ranking was committed before any lane was chosen: 0f9d553bd4e9962843a2f97976af0ec73304cd45 (2026-12-25T03:45:32+01:00). The lane classes were committed with the plan before any builder started: 9e7de9320a69c58be280913042ea36336645f1ab (2026-12-25T03:48:35+01:00). Neither file was edited afterwards.",
+  "artifact": "tools/titan/runs/wave56-final (gitignored)",
+  "wptRef": "9b5435e55e0b54a6cd09c1c563861eb3c999cef1",
+  "devSha": "4111551b+wave56 (gate tree 20493320; code of 1a670f2e)",
+  "date": "2026-12-25",
+  "bucket": "A",
+  "passThreshold": 0.95,
+  "criterion": "ssim>=0.95 OR wptFuzzyMatch, VETOED by semanticPresence + coverage-RATIO (max/min>2) + colorDivergent-with-dE>=2.3 + extraction-wall exclusion + post-load/structure re-admission (corpus-v5.0 gate) + ref-unachievable exclusion (v5.4) + per-platform native-font-parity exclusion (v5.5) + harness-overhaul gate contract (exits 3/4/5/6; pixelmatch 0.02+AA; fuzzy in WPT-native units) + per-cell absence-only exclusion (v6.18, wave 52 L12 Decision A: a PASS against a reference with ink under the presence floor is undiscriminating and leaves the denominator — inject-wpt-block.mjs isAbsenceOnly / applyAbsenceOnlyGate; a FAIL there is still a measurement and stays)",
+  "sampling": "30 sections x 48 bucket-A tests (depth-48)",
+  "canvasBoundary": "white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin (v6.18, wave 52 L12: the canvas background sits on :where(html) only, and the UA body margin is applied when the test declares a body margin and the reference does not; 23 references re-rendered, 1412 cloned byte-identical)",
+  "totals": {
+    "web": {
+      "passing": 1326,
+      "measured": 1373
+    },
+    "ios": {
+      "passing": 1252,
+      "measured": 1362
+    },
+    "android": {
+      "passing": 1248,
+      "measured": 1362
+    }
+  },
+  "sections": {
+    "CSS2": {
+      "web": {
+        "passing": 47,
+        "measured": 47
+      },
+      "ios": {
+        "passing": 43,
+        "measured": 47
+      },
+      "android": {
+        "passing": 43,
+        "measured": 47
+      }
+    },
+    "css-anchor-position": {
+      "web": {
+        "passing": 31,
+        "measured": 32
+      },
+      "ios": {
+        "passing": 25,
+        "measured": 32
+      },
+      "android": {
+        "passing": 28,
+        "measured": 32
+      }
+    },
+    "css-backgrounds": {
+      "web": {
+        "passing": 29,
+        "measured": 29
+      },
+      "ios": {
+        "passing": 28,
+        "measured": 29
+      },
+      "android": {
+        "passing": 28,
+        "measured": 29
+      }
+    },
+    "css-break": {
+      "web": {
+        "passing": 45,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 35,
+        "measured": 48
+      },
+      "android": {
+        "passing": 35,
+        "measured": 48
+      }
+    },
+    "css-cascade": {
+      "web": {
+        "passing": 41,
+        "measured": 42
+      },
+      "ios": {
+        "passing": 40,
+        "measured": 42
+      },
+      "android": {
+        "passing": 40,
+        "measured": 42
+      }
+    },
+    "css-color": {
+      "web": {
+        "passing": 44,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 44,
+        "measured": 48
+      },
+      "android": {
+        "passing": 44,
+        "measured": 48
+      }
+    },
+    "css-contain": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 43,
+        "measured": 48
+      },
+      "android": {
+        "passing": 43,
+        "measured": 48
+      }
+    },
+    "css-counter-styles": {
+      "web": {
+        "passing": 46,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 35,
+        "measured": 37
+      },
+      "android": {
+        "passing": 35,
+        "measured": 37
+      }
+    },
+    "css-display": {
+      "web": {
+        "passing": 46,
+        "measured": 47
+      },
+      "ios": {
+        "passing": 43,
+        "measured": 47
+      },
+      "android": {
+        "passing": 43,
+        "measured": 47
+      }
+    },
+    "css-flexbox": {
+      "web": {
+        "passing": 46,
+        "measured": 47
+      },
+      "ios": {
+        "passing": 46,
+        "measured": 47
+      },
+      "android": {
+        "passing": 46,
+        "measured": 47
+      }
+    },
+    "css-gaps": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 47,
+        "measured": 48
+      },
+      "android": {
+        "passing": 47,
+        "measured": 48
+      }
+    },
+    "css-grid": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 48,
+        "measured": 48
+      }
+    },
+    "css-images": {
+      "web": {
+        "passing": 43,
+        "measured": 47
+      },
+      "ios": {
+        "passing": 43,
+        "measured": 47
+      },
+      "android": {
+        "passing": 43,
+        "measured": 47
+      }
+    },
+    "css-lists": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 46,
+        "measured": 48
+      },
+      "android": {
+        "passing": 44,
+        "measured": 48
+      }
+    },
+    "css-masking": {
+      "web": {
+        "passing": 47,
+        "measured": 47
+      },
+      "ios": {
+        "passing": 47,
+        "measured": 47
+      },
+      "android": {
+        "passing": 47,
+        "measured": 47
+      }
+    },
+    "css-multicol": {
+      "web": {
+        "passing": 46,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 44,
+        "measured": 48
+      },
+      "android": {
+        "passing": 45,
+        "measured": 48
+      }
+    },
+    "css-overflow": {
+      "web": {
+        "passing": 47,
+        "measured": 47
+      },
+      "ios": {
+        "passing": 47,
+        "measured": 47
+      },
+      "android": {
+        "passing": 46,
+        "measured": 47
+      }
+    },
+    "css-position": {
+      "web": {
+        "passing": 39,
+        "measured": 41
+      },
+      "ios": {
+        "passing": 37,
+        "measured": 41
+      },
+      "android": {
+        "passing": 37,
+        "measured": 41
+      }
+    },
+    "css-pseudo": {
+      "web": {
+        "passing": 37,
+        "measured": 42
+      },
+      "ios": {
+        "passing": 36,
+        "measured": 42
+      },
+      "android": {
+        "passing": 37,
+        "measured": 42
+      }
+    },
+    "css-sizing": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 48,
+        "measured": 48
+      }
+    },
+    "css-tables": {
+      "web": {
+        "passing": 47,
+        "measured": 47
+      },
+      "ios": {
+        "passing": 42,
+        "measured": 47
+      },
+      "android": {
+        "passing": 42,
+        "measured": 47
+      }
+    },
+    "css-text": {
+      "web": {
+        "passing": 44,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 42,
+        "measured": 48
+      },
+      "android": {
+        "passing": 42,
+        "measured": 48
+      }
+    },
+    "css-text-decor": {
+      "web": {
+        "passing": 46,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 39,
+        "measured": 48
+      },
+      "android": {
+        "passing": 36,
+        "measured": 48
+      }
+    },
+    "css-transforms": {
+      "web": {
+        "passing": 45,
+        "measured": 47
+      },
+      "ios": {
+        "passing": 46,
+        "measured": 47
+      },
+      "android": {
+        "passing": 46,
+        "measured": 47
+      }
+    },
+    "css-ui": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 48,
+        "measured": 48
+      }
+    },
+    "css-values": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 47,
+        "measured": 48
+      },
+      "android": {
+        "passing": 47,
+        "measured": 48
+      }
+    },
+    "css-view-transitions": {
+      "web": {
+        "passing": 40,
+        "measured": 45
+      },
+      "ios": {
+        "passing": 40,
+        "measured": 45
+      },
+      "android": {
+        "passing": 40,
+        "measured": 45
+      }
+    },
+    "css-writing-modes": {
+      "web": {
+        "passing": 45,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 37,
+        "measured": 48
+      },
+      "android": {
+        "passing": 35,
+        "measured": 48
+      }
+    },
+    "filter-effects": {
+      "web": {
+        "passing": 41,
+        "measured": 46
+      },
+      "ios": {
+        "passing": 38,
+        "measured": 46
+      },
+      "android": {
+        "passing": 37,
+        "measured": 46
+      }
+    },
+    "selectors": {
+      "web": {
+        "passing": 48,
+        "measured": 48
+      },
+      "ios": {
+        "passing": 48,
+        "measured": 48
+      },
+      "android": {
+        "passing": 48,
+        "measured": 48
+      }
+    }
+  },
+  "perCellDiff": {
+    "against": "wave56-open (the code of wave 55 on upgraded dependencies: against wave55-final 0 gained, 0 lost, 28 scores moved by 0.005 or more, none across the pass line; captures changed: iOS 0, Android 8, web 21)",
+    "scorer": "node tools/titan/score-gate.mjs wave56-open wave56-final --watch tools/titan/results/wave56-plan/watchlist.txt --movers 0.005",
+    "gained": 320,
+    "lost": 1,
+    "newlyMeasured": 3,
+    "unmeasuredNow": 2,
+    "movers": 160,
+    "gainedCells": [
+      "css-anchor-position/css/css-anchor-position/anchor-center-no-default.html android 0.9866 -> 0.9996",
+      "css-anchor-position/css/css-anchor-position/anchor-center-no-default.html ios 0.9864 -> 0.9996",
+      "css-anchor-position/css/css-anchor-position/anchor-center-no-default.html web 0.9865 -> 1",
+      "css-backgrounds/css/css-backgrounds/background-334.html android 0.9759 -> 0.9956",
+      "css-backgrounds/css/css-backgrounds/background-334.html ios 0.9777 -> 0.9974",
+      "css-backgrounds/css/css-backgrounds/background-334.html web 0.9794 -> 0.9992",
+      "css-backgrounds/css/css-backgrounds/background-attachment-350.html web 0.955 -> 0.9987",
+      "css-backgrounds/css/css-backgrounds/background-clip-006.html android 0.9052 -> 0.9967",
+      "css-backgrounds/css/css-backgrounds/background-clip-006.html ios 0.906 -> 0.9974",
+      "css-backgrounds/css/css-backgrounds/background-clip-006.html web 0.9076 -> 0.999",
+      "css-break/css/css-break/abspos-in-offset-relpos.html android 0.9967 -> 0.9966",
+      "css-break/css/css-break/background-image-001.html ios 0.3094 -> 1",
+      "css-break/css/css-break/background-image-002.html ios 0.5458 -> 1",
+      "css-break/css/css-break/block-in-inline-001.html ios 0.9459 -> 0.9974",
+      "css-break/css/css-break/block-in-inline-002.html ios 0.9459 -> 0.9974",
+      "css-break/css/css-break/block-in-inline-003.html ios 0.9459 -> 0.9974",
+      "css-break/css/css-break/block-max-height-001.html web 0.6858 -> 1",
+      "css-break/css/css-break/block-max-height-001b.html web 0.6732 -> 1",
+      "css-break/css/css-break/block-max-height-002.html web 0.6858 -> 1",
+      "css-break/css/css-break/block-max-height-002b.html web 0.6732 -> 1",
+      "css-break/css/css-break/block-max-height-003.html web 0.6858 -> 1",
+      "css-break/css/css-break/block-max-height-003b.html web 0.6732 -> 1",
+      "css-break/css/css-break/block-min-height-001.html web 0.6979 -> 1",
+      "css-break/css/css-break/block-min-height-001b.html web 0.6899 -> 1",
+      "css-break/css/css-break/borders-002.html ios 0.9002 -> 0.96",
+      "css-break/css/css-break/borders-006.html android 0.8669 -> 0.9947",
+      "css-break/css/css-break/borders-007.html android 0.8668 -> 0.9947",
+      "css-cascade/css/css-cascade/scope-implicit-005-print.html android 0.9076 -> 0.9984",
+      "css-cascade/css/css-cascade/scope-implicit-005-print.html ios 0.9065 -> 0.9992",
+      "css-cascade/css/css-cascade/scope-implicit-006-print.html android 0.9076 -> 0.9984",
+      "css-cascade/css/css-cascade/scope-implicit-006-print.html ios 0.9066 -> 0.9992",
+      "css-cascade/css/css-cascade/scope-implicit-006-print.html web 1 -> 1",
+      "css-cascade/css/css-cascade/scope-part.html android 0.7946 -> 1",
+      "css-cascade/css/css-cascade/scope-part.html ios 0.7946 -> 1",
+      "css-cascade/css/css-cascade/scope-part.html web 0.7946 -> 1",
+      "css-cascade/css/css-cascade/scope-pseudo-element.html ios 0.9668 -> 0.9767",
+      "css-cascade/css/css-cascade/scope-visited.html web 0.876 -> 1",
+      "css-color/css/css-color/animation/contrast-color-interpolation.html ios 0.9551 -> 0.9992",
+      "css-color/css/css-color/border-color-currentcolor.html web 0.9038 -> 1",
+      "css-contain/css/css-contain/contain-animation-001.html android 0.9162 -> 0.9967",
+      "css-contain/css/css-contain/contain-animation-001.html ios 0.9169 -> 0.9974",
+      "css-contain/css/css-contain/contain-content-002.html android 0.8601 -> 0.9945",
+      "css-contain/css/css-contain/contain-content-002.html ios 0.8626 -> 0.997",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html android 0.9925 -> 0.9917",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html ios 0.9925 -> 0.9916",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html web 0.9925 -> 1",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html android 0.8821 -> 0.9949",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html ios 0.8821 -> 0.9972",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html web 0.8821 -> 1",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html android 0.9805 -> 0.9918",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html ios 0.9808 -> 0.9923",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html web 0.9816 -> 1",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html android 0.9925 -> 0.9917",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html ios 0.9925 -> 0.9916",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html web 0.9925 -> 1",
+      "css-counter-styles/css/css-counter-styles/cssom/cssom-negative-setter.html android 0.9913 -> 0.9996",
+      "css-counter-styles/css/css-counter-styles/cssom/cssom-negative-setter.html ios 0.9918 -> 0.9999",
+      "css-counter-styles/css/css-counter-styles/cssom/cssom-pad-setter.html android 0.9892 -> 0.9994",
+      "css-counter-styles/css/css-counter-styles/cssom/cssom-pad-setter.html ios 0.9894 -> 0.9998",
+      "css-counter-styles/css/css-counter-styles/cssom/cssom-pad-setter.html web 0.9898 -> 1",
+      "css-counter-styles/css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html android 0.9919 -> 0.9996",
+      "css-counter-styles/css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html ios 0.992 -> 0.9998",
+      "css-counter-styles/css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html web 0.9919 -> 1",
+      "css-display/css/css-display/display-flow-root-001.html android 0.8156 -> 0.9898",
+      "css-display/css/css-display/display-flow-root-001.html ios 0.8156 -> 0.9884",
+      "css-display/css/css-display/display-flow-root-list-item-001.html android 0.8615 -> 0.9844",
+      "css-display/css/css-display/display-flow-root-list-item-001.html ios 0.8615 -> 0.9831",
+      "css-display/css/css-display/display-flow-root-list-item-001.html web 0.8003 -> 1",
+      "css-flexbox/css/css-flexbox/abspos/flexbox-abspos-child-002.html android 0.9847 -> 1",
+      "css-flexbox/css/css-flexbox/align-content-wrap-004.html ios 0.9138 -> 0.9974",
+      "css-grid/css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html android 0.9448 -> 0.9853",
+      "css-grid/css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html ios 0.9448 -> 0.9853",
+      "css-images/css/css-images/gradient-content-box.html android 0.7291 -> 1",
+      "css-images/css/css-images/gradient-content-box.html ios 0.7276 -> 1",
+      "css-images/css/css-images/gradient/gradient-analogous-missing-components-004.html android 0.8581 -> 0.9711",
+      "css-images/css/css-images/gradient/gradient-analogous-missing-components-004.html ios 0.8574 -> 0.9748",
+      "css-images/css/css-images/gradient/gradient-decreasing-hue-lch.html android 0.9583 -> 0.999",
+      "css-images/css/css-images/gradient/gradient-decreasing-hue-lch.html ios 0.9584 -> 0.9985",
+      "css-images/css/css-images/gradient/gradient-increasing-hue-lch.html android 0.9582 -> 0.999",
+      "css-images/css/css-images/gradient/gradient-increasing-hue-lch.html ios 0.9584 -> 0.9986",
+      "css-images/css/css-images/gradient/gradient-powerless-hue-hsl.html android 0.7543 -> 0.997",
+      "css-images/css/css-images/gradient/gradient-powerless-hue-hsl.html ios 0.943 -> 0.9984",
+      "css-images/css/css-images/gradient/gradient-powerless-hue-hwb.html android 0.755 -> 0.997",
+      "css-images/css/css-images/gradient/gradient-powerless-hue-hwb.html ios 0.9445 -> 0.9986",
+      "css-images/css/css-images/gradient/gradient-powerless-hue-lch.html android 0.7013 -> 0.9966",
+      "css-images/css/css-images/gradient/gradient-powerless-hue-lch.html ios 0.9351 -> 0.9984",
+      "css-images/css/css-images/gradient/gradient-powerless-hue-oklch.html android 0.6991 -> 0.9968",
+      "css-images/css/css-images/gradient/gradient-powerless-hue-oklch.html ios 0.9334 -> 0.9985",
+      "css-lists/css/css-lists/change-list-style-type-001.html ios 0.851 -> 0.9695",
+      "css-lists/css/css-lists/counter-001.html android 0.7934 -> 0.995",
+      "css-lists/css/css-lists/counter-001.html ios 0.7901 -> 0.9974",
+      "css-lists/css/css-lists/counter-001.html web 0.8689 -> 1",
+      "css-lists/css/css-lists/counter-002.html android 0.7291 -> 0.9935",
+      "css-lists/css/css-lists/counter-002.html ios 0.7235 -> 0.9962",
+      "css-lists/css/css-lists/counter-002.html web 0.7991 -> 1",
+      "css-lists/css/css-lists/counter-003.html android 0.7351 -> 0.9922",
+      "css-lists/css/css-lists/counter-003.html ios 0.7301 -> 0.9958",
+      "css-lists/css/css-lists/counter-003.html web 0.8049 -> 0.9995",
+      "css-lists/css/css-lists/counter-004.html ios 0.7532 -> 0.9944",
+      "css-lists/css/css-lists/counter-004.html web 0.7779 -> 0.9993",
+      "css-lists/css/css-lists/counter-reset-reversed-list-item-start.html web 0.938 -> 1",
+      "css-lists/css/css-lists/counter-reset-reversed-list-item.html web 0.938 -> 1",
+      "css-masking/css/css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html android 0.7702 -> 1",
+      "css-masking/css/css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html ios 0.7702 -> 1",
+      "css-masking/css/css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html web 0.7702 -> 1",
+      "css-masking/css/css-masking/clip-path/clip-path-circle-007.html android 0.9178 -> 0.9982",
+      "css-masking/css/css-masking/clip-path/clip-path-circle-closest-corner.html android 0.743 -> 0.9981",
+      "css-masking/css/css-masking/clip-path/clip-path-circle-closest-corner.html ios 0.7609 -> 0.9991",
+      "css-masking/css/css-masking/clip-path/clip-path-circle-closest-corner.html web 0.7445 -> 0.9999",
+      "css-masking/css/css-masking/clip-path/clip-path-circle-farthest-corner.html android 0.6527 -> 0.9982",
+      "css-masking/css/css-masking/clip-path/clip-path-circle-farthest-corner.html ios 0.6843 -> 0.9993",
+      "css-masking/css/css-masking/clip-path/clip-path-circle-farthest-corner.html web 0.6544 -> 1",
+      "css-masking/css/css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html android 0.8543 -> 0.9979",
+      "css-masking/css/css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html ios 0.8709 -> 0.9988",
+      "css-masking/css/css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html web 0.856 -> 0.9998",
+      "css-masking/css/css-masking/clip-path/clip-path-inset-round-rendering.html android 0.8235 -> 1",
+      "css-masking/css/css-masking/clip-path/clip-path-inset-round-rendering.html ios 0.7483 -> 1",
+      "css-masking/css/css-masking/clip-path/clip-path-inset-round-rendering.html web 0.9447 -> 1",
+      "css-multicol/css/css-multicol/abspos-multicol-in-second-outer-clipped.html android 0.9967 -> 0.9966",
+      "css-multicol/css/css-multicol/broken-column-rule-1.html ios 0.9752 -> 0.9895",
+      "css-multicol/css/css-multicol/column-balancing-paged-001-print.html android 0.9658 -> 0.9977",
+      "css-multicol/css/css-multicol/column-balancing-paged-001-print.html ios 0.9492 -> 0.9996",
+      "css-multicol/css/css-multicol/column-fill-balance-orthog-block-001.html ios 0.944 -> 0.9949",
+      "css-overflow/css/css-overflow/line-clamp/discard/discard-multicol-003.html web 0.8901 -> 1",
+      "css-position/css/css-position/position-absolute-center-007.html android 0.9445 -> 0.9967",
+      "css-position/css/css-position/position-absolute-center-007.html ios 0.9451 -> 0.9974",
+      "css-position/css/css-position/position-absolute-semi-replaced-stretch-button.html android 0.9843 -> 0.9997",
+      "css-position/css/css-position/position-absolute-semi-replaced-stretch-button.html ios 0.9783 -> 0.9998",
+      "css-position/css/css-position/position-fixed-root-element-flex.html android 0.712 -> 0.9967",
+      "css-position/css/css-position/position-fixed-root-element-flex.html ios 0.8467 -> 0.9971",
+      "css-position/css/css-position/position-fixed-root-element-flex.html web 0.8456 -> 1",
+      "css-position/css/css-position/position-fixed-root-element-grid.html android 0.712 -> 0.9967",
+      "css-position/css/css-position/position-fixed-root-element-grid.html ios 0.8467 -> 0.9971",
+      "css-position/css/css-position/position-fixed-root-element-grid.html web 0.8456 -> 1",
+      "css-pseudo/css/css-pseudo/first-letter-005.html android 0.9224 -> 0.9932",
+      "css-pseudo/css/css-pseudo/first-letter-005.html ios 0.9055 -> 0.974",
+      "css-pseudo/css/css-pseudo/first-letter-005.html web 0.9248 -> 0.9982",
+      "css-pseudo/css/css-pseudo/first-letter-insert-text-node-dynamic.html android 0.9018 -> 0.9953",
+      "css-pseudo/css/css-pseudo/first-letter-insert-text-node-dynamic.html ios 0.9024 -> 0.9969",
+      "css-pseudo/css/css-pseudo/first-letter-insert-text-node-dynamic.html web 0.9031 -> 0.9998",
+      "css-pseudo/css/css-pseudo/first-letter-skip-marker.html android 0.9664 -> 0.9921",
+      "css-pseudo/css/css-pseudo/first-letter-skip-marker.html ios 0.9664 -> 0.9944",
+      "css-pseudo/css/css-pseudo/first-letter-skip-marker.html web 0.9638 -> 0.9999",
+      "css-pseudo/css/css-pseudo/first-line-inherited-no-transition.html android 0.9755 -> 0.9912",
+      "css-pseudo/css/css-pseudo/first-line-inherited-with-transition.html android 0.9299 -> 0.9823",
+      "css-pseudo/css/css-pseudo/first-line-insert-text-node-dynamic.html android 0.8973 -> 0.994",
+      "css-pseudo/css/css-pseudo/first-line-insert-text-node-dynamic.html ios 0.8967 -> 0.9954",
+      "css-pseudo/css/css-pseudo/first-line-insert-text-node-dynamic.html web 0.8983 -> 0.9981",
+      "css-sizing/css/css-sizing/aspect-ratio/abspos-007.html android 0.9525 -> 0.9967",
+      "css-sizing/css/css-sizing/aspect-ratio/abspos-007.html ios 0.9532 -> 0.9974",
+      "css-sizing/css/css-sizing/aspect-ratio/abspos-008.html android 0.6409 -> 0.9967",
+      "css-sizing/css/css-sizing/aspect-ratio/abspos-009.html ios 0.9027 -> 0.9974",
+      "css-sizing/css/css-sizing/aspect-ratio/abspos-014.html android 0.6409 -> 0.9967",
+      "css-sizing/css/css-sizing/aspect-ratio/abspos-014.html ios 0.9532 -> 0.9974",
+      "css-sizing/css/css-sizing/aspect-ratio/abspos-016.html web 0.9043 -> 0.999",
+      "css-sizing/css/css-sizing/aspect-ratio/auto-margins-001.html ios 0.9091 -> 0.9974",
+      "css-tables/css/css-tables/anonymous-table-cell-margin-collapsing.html android 0.9954 -> 0.9955",
+      "css-tables/css/css-tables/baseline-vertical.html web 0.8028 -> 1",
+      "css-tables/css/css-tables/border-collapse-dynamic-col-001.html ios 0.9404 -> 1",
+      "css-tables/css/css-tables/border-collapse-dynamic-oof.html ios 0.9367 -> 0.9974",
+      "css-tables/css/css-tables/border-collapse-empty-cell.html android 0.929 -> 1",
+      "css-tables/css/css-tables/border-collapse-empty-cell.html ios 0.9309 -> 1",
+      "css-tables/css/css-tables/border-conflict-resolution.html web 0.9404 -> 1",
+      "css-tables/css/css-tables/colspan-004.html web 0.999 -> 0.999",
+      "css-tables/css/css-tables/fixup-dynamic-anonymous-inline-table-001.html android 0.944 -> 0.9984",
+      "css-tables/css/css-tables/fixup-dynamic-anonymous-inline-table-001.html ios 0.9456 -> 0.9992",
+      "css-tables/css/css-tables/fixup-dynamic-anonymous-inline-table-002.html android 0.9434 -> 0.9984",
+      "css-tables/css/css-tables/fixup-dynamic-anonymous-inline-table-002.html ios 0.9456 -> 0.9992",
+      "css-tables/css/css-tables/fixup-dynamic-anonymous-table-001.html ios 0.9452 -> 0.9992",
+      "css-tables/css/css-tables/height-distribution/percentage-sizing-of-table-cell-007.html android 0.9412 -> 0.9558",
+      "css-text-decor/css/css-text-decor/line-through-vertical.html android 0.9447 -> 0.9571",
+      "css-text-decor/css/css-text-decor/line-through-vertical.html ios 0.91 -> 0.9753",
+      "css-text-decor/css/css-text-decor/ruby-text-decoration-01.html web 0.9467 -> 1",
+      "css-text-decor/css/css-text-decor/text-decoration-dotted-001.html ios 0.5318 -> 0.9764",
+      "css-text-decor/css/css-text-decor/text-decoration-dotted-002.html ios 0.5426 -> 0.9753",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-007.html ios 0.8732 -> 0.9823",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-008.html ios 0.8762 -> 0.9824",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-012.html android 0.8811 -> 0.9767",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-012.html ios 0.8933 -> 0.9736",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-012.html web 0.9405 -> 0.9856",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-013.html android 0.9162 -> 0.9849",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-013.html ios 0.8968 -> 0.9714",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-013.html web 0.9417 -> 0.9872",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-014.html android 0.9231 -> 0.9867",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-014.html ios 0.9238 -> 0.9937",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-orthogonal-block-001.html web 0.7469 -> 1",
+      "css-text-decor/css/css-text-decor/text-decoration-propagation-04.html android 0.9439 -> 0.9862",
+      "css-text-decor/css/css-text-decor/text-decoration-skip-spaces-001.html android 0.9389 -> 0.9647",
+      "css-text-decor/css/css-text-decor/text-decoration-subelements-002.html android 0.9048 -> 0.9776",
+      "css-text/css/css-text/bidi/empty-span-001.html android 0.7934 -> 0.9879",
+      "css-text/css/css-text/bidi/empty-span-001.html web 0.9037 -> 0.9999",
+      "css-text/css/css-text/boundary-shaping/boundary-shaping-009.html web 0.9482 -> 0.9726",
+      "css-text/css/css-text/hyphens/hyphenate-character-002.html android 0.9249 -> 0.9503",
+      "css-text/css/css-text/hyphens/hyphenate-character-004.html ios 0.9477 -> 0.975",
+      "css-text/css/css-text/hyphens/hyphenate-character-005.html android 0.9476 -> 0.9664",
+      "css-text/css/css-text/hyphens/hyphenate-character-005.html ios 0.9428 -> 0.9654",
+      "css-text/css/css-text/hyphens/hyphenate-limit-chars-001.html web 0.9068 -> 1",
+      "css-text/css/css-text/hyphens/hyphens-auto-001.html web 0.7606 -> 1",
+      "css-text/css/css-text/hyphens/hyphens-vertical-001.html android 0.8819 -> 0.9588",
+      "css-text/css/css-text/hyphens/hyphens-vertical-001.html ios 0.8802 -> 0.9685",
+      "css-text/css/css-text/hyphens/hyphens-vertical-001.html web 0.8909 -> 1",
+      "css-transforms/css/css-transforms/backface-visibility-hidden-003.html android 0.9845 -> 0.9981",
+      "css-transforms/css/css-transforms/backface-visibility-hidden-004.html android 0.998 -> 0.9981",
+      "css-transforms/css/css-transforms/css-scale-of-clip-path.html android 0.935 -> 0.9999",
+      "css-ui/css/css-ui/box-sizing-012.html android 0.9489 -> 0.9696",
+      "css-ui/css/css-ui/box-sizing-013.html android 0.9436 -> 0.9696",
+      "css-ui/css/css-ui/box-sizing-013.html ios 0.945 -> 0.971",
+      "css-ui/css/css-ui/box-sizing-022.html android 0.8773 -> 0.9696",
+      "css-ui/css/css-ui/box-sizing-022.html ios 0.8788 -> 0.971",
+      "css-ui/css/css-ui/box-sizing-023.html android 0.9344 -> 0.9696",
+      "css-ui/css/css-ui/box-sizing-023.html ios 0.9358 -> 0.971",
+      "css-ui/css/css-ui/caret-color-block-shape-text-color-001.html android 0.8631 -> 0.9971",
+      "css-ui/css/css-ui/caret-color-block-shape-text-color-001.html ios 0.8615 -> 0.987",
+      "css-ui/css/css-ui/caret-color-block-shape-text-color-001.html web 0.8608 -> 1",
+      "css-ui/css/css-ui/caret-color-block-shape-text-color-002.html android 0.9666 -> 0.9977",
+      "css-ui/css/css-ui/caret-color-block-shape-text-color-002.html ios 0.962 -> 0.9881",
+      "css-ui/css/css-ui/caret-color-block-shape-text-color-002.html web 0.9674 -> 1",
+      "css-ui/css/css-ui/caret-shape-block-color-001.html android 0.9823 -> 0.9976",
+      "css-ui/css/css-ui/caret-shape-block-color-001.html ios 0.9758 -> 0.9889",
+      "css-ui/css/css-ui/caret-shape-block-color-001.html web 0.9842 -> 1",
+      "css-values/css/css-values/attr-style-sharing-1.html android 0.9447 -> 0.9837",
+      "css-values/css/css-values/attr-style-sharing-1.html ios 0.9445 -> 0.9835",
+      "css-values/css/css-values/attr-style-sharing-2.html android 0.9857 -> 0.9996",
+      "css-values/css/css-values/attr-style-sharing-2.html ios 0.9857 -> 0.9999",
+      "css-values/css/css-values/attr-style-sharing-2.html web 0.9859 -> 1",
+      "css-values/css/css-values/attr-style-sharing-3.html android 0.9513 -> 0.9996",
+      "css-values/css/css-values/attr-style-sharing-3.html ios 0.9515 -> 0.9999",
+      "css-values/css/css-values/calc-in-media-queries-001.html android 0.9997 -> 1",
+      "css-values/css/css-values/calc-in-media-queries-001.html ios 0.9997 -> 1",
+      "css-values/css/css-values/calc-in-media-queries-001.html web 0.9997 -> 1",
+      "css-values/css/css-values/calc-in-media-queries-002.html android 0.9997 -> 1",
+      "css-values/css/css-values/calc-in-media-queries-002.html ios 0.9997 -> 1",
+      "css-values/css/css-values/calc-in-media-queries-002.html web 0.9997 -> 1",
+      "css-values/css/css-values/calc-size/calc-size-no-body-height-quirk-001.html android 0.9053 -> 0.9984",
+      "css-values/css/css-values/calc-size/calc-size-no-body-height-quirk-001.html ios 0.9061 -> 0.999",
+      "css-values/css/css-values/calc-size/calc-size-no-body-height-quirk-001.html web 0.9053 -> 1",
+      "css-values/css/css-values/ch-unit-001.html android 0.8229 -> 0.9742",
+      "css-values/css/css-values/ch-unit-001.html ios 0.8235 -> 0.9769",
+      "css-view-transitions/css/css-view-transitions/3d-transform-incoming.html ios 0.9328 -> 0.9999",
+      "css-view-transitions/css/css-view-transitions/3d-transform-outgoing.html ios 0.9488 -> 1",
+      "css-view-transitions/css/css-view-transitions/capture-with-visibility-mixed-descendants.html android 0.9196 -> 0.9647",
+      "css-view-transitions/css/css-view-transitions/capture-with-visibility-mixed-descendants.html ios 0.9196 -> 0.9647",
+      "css-view-transitions/css/css-view-transitions/capture-with-visibility-mixed-descendants.html web 0.9215 -> 0.9647",
+      "css-view-transitions/css/css-view-transitions/class-specificity.html android 0.8773 -> 1",
+      "css-view-transitions/css/css-view-transitions/class-specificity.html ios 0.8773 -> 1",
+      "css-view-transitions/css/css-view-transitions/class-specificity.html web 0.8773 -> 1",
+      "css-view-transitions/css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html android 0.9067 -> 1",
+      "css-view-transitions/css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html ios 0.9067 -> 1",
+      "css-view-transitions/css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html web 0.9067 -> 1",
+      "css-view-transitions/css/css-view-transitions/column-span-during-transition-doesnt-skip.html android 0.9453 -> 1",
+      "css-view-transitions/css/css-view-transitions/column-span-during-transition-doesnt-skip.html ios 0.9453 -> 1",
+      "css-view-transitions/css/css-view-transitions/column-span-during-transition-doesnt-skip.html web 0.9453 -> 1",
+      "css-view-transitions/css/css-view-transitions/content-with-transform-new-image.html ios 0.7892 -> 0.9987",
+      "css-view-transitions/css/css-view-transitions/content-with-transform-old-image.html android 0.8722 -> 0.9987",
+      "css-view-transitions/css/css-view-transitions/content-with-transform-old-image.html ios 0.8721 -> 0.9987",
+      "css-view-transitions/css/css-view-transitions/content-with-transform-old-image.html web 0.8714 -> 0.999",
+      "css-view-transitions/css/css-view-transitions/empty-render-target-capture.html android 0.9565 -> 1",
+      "css-view-transitions/css/css-view-transitions/fractional-box-new.html android 0.8658 -> 1",
+      "css-view-transitions/css/css-view-transitions/fractional-box-new.html ios 0.9206 -> 1",
+      "css-view-transitions/css/css-view-transitions/fractional-box-old.html android 0.8658 -> 1",
+      "css-view-transitions/css/css-view-transitions/fractional-box-old.html ios 0.9206 -> 1",
+      "css-view-transitions/css/css-view-transitions/fragmented-during-transition-skips.html android 0.9246 -> 1",
+      "css-view-transitions/css/css-view-transitions/fragmented-during-transition-skips.html ios 0.9196 -> 1",
+      "css-view-transitions/css/css-view-transitions/fragmented-during-transition-skips.html web 0.9196 -> 1",
+      "css-view-transitions/css/css-view-transitions/html-becomes-fixed.html android 0.9968 -> 0.9999",
+      "css-view-transitions/css/css-view-transitions/html-becomes-fixed.html ios 0.9969 -> 1",
+      "css-view-transitions/css/css-view-transitions/html-becomes-fixed.html web 0.9969 -> 1",
+      "css-view-transitions/css/css-view-transitions/inline-child-with-overflow-shadow.html android 0.5557 -> 0.9849",
+      "css-view-transitions/css/css-view-transitions/inline-child-with-overflow-shadow.html ios 0.5627 -> 0.9901",
+      "css-view-transitions/css/css-view-transitions/inline-child-with-overflow-shadow.html web 0.5653 -> 1",
+      "css-writing-modes/css/css-writing-modes/abs-pos-border-offset-003.html android 0.9276 -> 0.9853",
+      "css-writing-modes/css/css-writing-modes/abs-pos-border-offset-003.html ios 0.9361 -> 0.9926",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-001.html android 0.8745 -> 0.9661",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-001.html ios 0.8771 -> 0.9705",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-001.html web 0.9254 -> 0.9761",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-002.html android 0.8745 -> 0.9661",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-002.html ios 0.8771 -> 0.9705",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-002.html web 0.9254 -> 0.9761",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-005.html android 0.9348 -> 0.9602",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-005.html ios 0.942 -> 0.97",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-006.html android 0.9348 -> 0.9602",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-006.html ios 0.942 -> 0.97",
+      "css-writing-modes/css/css-writing-modes/direction-propagation-body-contain-root.html android 0.9711 -> 0.9987",
+      "css-writing-modes/css/css-writing-modes/direction-propagation-body-contain-root.html ios 0.9711 -> 0.9994",
+      "css-writing-modes/css/css-writing-modes/direction-propagation-body-contain-root.html web 0.9711 -> 1",
+      "css-writing-modes/css/css-writing-modes/direction-upright-001.html web 0.9269 -> 0.9824",
+      "css-writing-modes/css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html web 0.8468 -> 1",
+      "css-writing-modes/css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html web 0.8659 -> 1",
+      "css-writing-modes/css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html web 0.8574 -> 1",
+      "css-writing-modes/css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html web 0.877 -> 1",
+      "css-writing-modes/css/css-writing-modes/img-intrinsic-size-contribution-001.html android 0.8826 -> 0.9613",
+      "css-writing-modes/css/css-writing-modes/img-intrinsic-size-contribution-002.html android 0.8826 -> 0.9613",
+      "css-writing-modes/css/css-writing-modes/inline-box-border-vlr-001.html ios 0.8905 -> 0.9688",
+      "css-writing-modes/css/css-writing-modes/inline-box-border-vlr-001.html web 0.8919 -> 0.9749",
+      "CSS2/css/CSS2/borders/border-conflict-style-107.html web 0.9381 -> 0.999",
+      "CSS2/css/CSS2/cascade/inherit-computed-002.html web 0.6068 -> 1",
+      "CSS2/css/CSS2/css-e-notation-test-2.html android 0.9002 -> 0.9967",
+      "CSS2/css/CSS2/css-e-notation-test-2.html ios 0.8996 -> 0.9961",
+      "CSS2/css/CSS2/css-e-notation-test-2.html web 0.9035 -> 1",
+      "CSS2/css/CSS2/floats-clear/clear-after-top-margin.html android 0.916 -> 0.9984",
+      "CSS2/css/CSS2/floats-clear/clear-after-top-margin.html ios 0.9168 -> 0.9992",
+      "filter-effects/css/filter-effects/backdrop-filter-plus-filter.html ios 0.9499 -> 0.9974",
+      "selectors/css/selectors/dir-style-01a.html android 0.8173 -> 0.9748",
+      "selectors/css/selectors/dir-style-01a.html ios 0.8479 -> 0.9889",
+      "selectors/css/selectors/dir-style-02a.html ios 0.9456 -> 0.992",
+      "selectors/css/selectors/featureless-002.html android 0.9631 -> 0.9984",
+      "selectors/css/selectors/featureless-003.html android 0.9631 -> 0.9984",
+      "selectors/css/selectors/featureless-004.html android 0.9598 -> 0.9984",
+      "selectors/css/selectors/has-style-sharing-001.html android 0.9281 -> 1",
+      "selectors/css/selectors/has-style-sharing-001.html ios 0.916 -> 0.9868",
+      "selectors/css/selectors/invalidation/nth-child-in-shadow-root.html android 0.9749 -> 0.9994",
+      "selectors/css/selectors/invalidation/nth-child-in-shadow-root.html ios 0.9749 -> 0.9992",
+      "selectors/css/selectors/invalidation/nth-child-in-shadow-root.html web 0.9749 -> 1",
+      "selectors/css/selectors/invalidation/nth-child-of-attr-largedom.html android 0.9442 -> 0.9771",
+      "selectors/css/selectors/invalidation/nth-child-of-has.html ios 0.9368 -> 0.9845",
+      "selectors/css/selectors/invalidation/nth-child-of-in-ancestor.html android 0.9606 -> 0.9969",
+      "selectors/css/selectors/invalidation/nth-child-of-in-ancestor.html ios 0.9387 -> 0.9981",
+      "selectors/css/selectors/invalidation/nth-child-of-in-shadow-root.html android 0.97 -> 0.999",
+      "selectors/css/selectors/invalidation/nth-child-of-in-shadow-root.html ios 0.97 -> 0.9994",
+      "selectors/css/selectors/invalidation/nth-child-of-in-shadow-root.html web 0.97 -> 1"
+    ],
+    "lostCells": [
+      "css-transforms/css/css-transforms/backface-visibility-hidden-003.html web 0.9508 -> 0.9479"
+    ],
+    "newlyMeasuredCells": [
+      "css-cascade/css/css-cascade/scope-shadow-sharing.html android null -> 1",
+      "css-cascade/css/css-cascade/scope-shadow-sharing.html ios null -> 1",
+      "css-cascade/css/css-cascade/scope-shadow-sharing.html web null -> 1"
+    ],
+    "unmeasuredNowCells": [
+      "css-view-transitions/css/css-view-transitions/animation-name-ua-prefix.html android 0.957 -> null",
+      "css-view-transitions/css/css-view-transitions/animation-name-ua-prefix.html ios 0.957 -> null"
+    ],
+    "moverCells": [
+      "css-anchor-position/css/css-anchor-position/anchor-position-multicol-011.html web 0.987 -> 0.999 (+0.012)",
+      "css-break/css/css-break/background-image-005.html ios 0.9815 -> 0.9973 (+0.0158)",
+      "css-break/css/css-break/borders-001.html ios 0.9679 -> 0.9968 (+0.0289)",
+      "css-cascade/css/css-cascade/all-prop-001.html web 0.9689 -> 0.9822 (+0.0133)",
+      "css-cascade/css/css-cascade/scope-pseudo-element.html web 0.9629 -> 0.9741 (+0.0112)",
+      "css-cascade/css/css-cascade/scope-visited.html android 0.876 -> 0.7912 (-0.0848)",
+      "css-cascade/css/css-cascade/scope-visited.html ios 0.876 -> 0.7929 (-0.0831)",
+      "css-color/css/css-color/currentcolor-003.html android 0.7795 -> 0.7896 (+0.0101)",
+      "css-contain/css/css-contain/contain-content-004.html ios 0.8094 -> 0.8263 (+0.0169)",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/disclosure-styles.html android 0.6255 -> 0.7038 (+0.0783)",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/disclosure-styles.html ios 0.6127 -> 0.6305 (+0.0178)",
+      "css-counter-styles/css/css-counter-styles/counter-style-at-rule/disclosure-styles.html web 0.6454 -> 0.8651 (+0.2197)",
+      "css-counter-styles/css/css-counter-styles/cssom/cssom-additive-symbols-setter.html ios 0.9948 -> 0.9999 (+0.0051)",
+      "css-counter-styles/css/css-counter-styles/cssom/cssom-fallback-setter.html ios 0.9949 -> 0.9999 (+0.005)",
+      "css-counter-styles/css/css-counter-styles/cssom/cssom-name-setter.html android 0.9916 -> 0.9993 (+0.0077)",
+      "css-counter-styles/css/css-counter-styles/cssom/cssom-name-setter.html ios 0.9919 -> 0.9998 (+0.0079)",
+      "css-counter-styles/css/css-counter-styles/cssom/cssom-name-setter.html web 0.9928 -> 1 (+0.0072)",
+      "css-counter-styles/css/css-counter-styles/cssom/cssom-negative-setter.html web 0.992 -> 1 (+0.008)",
+      "css-display/css/css-display/display-contents-shadow-host-whitespace.html android 0.9904 -> 0.9976 (+0.0072)",
+      "css-display/css/css-display/display-contents-shadow-host-whitespace.html ios 0.9913 -> 0.9987 (+0.0074)",
+      "css-display/css/css-display/display-contents-shadow-host-whitespace.html web 0.9926 -> 1 (+0.0074)",
+      "css-display/css/css-display/display-contents-tr-001.html web 0.9937 -> 1 (+0.0063)",
+      "css-flexbox/css/css-flexbox/alignment/flex-align-baseline-column-rtl-direction.html ios 0.9725 -> 0.9992 (+0.0267)",
+      "css-images/css/css-images/cross-fade-cross-origin-orientation.sub.html android 0.9477 -> 0.9682 (+0.0205)",
+      "css-images/css/css-images/gradient/gradient-none-interpolation.html android 0.8125 -> 0.8177 (+0.0052)",
+      "css-images/css/css-images/gradient/gradient-none-interpolation.html ios 0.8125 -> 0.8175 (+0.005)",
+      "css-lists/css/css-lists/add-inline-child-after-marker-001.html android 0.9873 -> 0.9964 (+0.0091)",
+      "css-lists/css/css-lists/add-inline-child-after-marker-001.html ios 0.9886 -> 0.9978 (+0.0092)",
+      "css-lists/css/css-lists/add-inline-child-after-marker-001.html web 0.9925 -> 1 (+0.0075)",
+      "css-lists/css/css-lists/change-list-style-type-001.html android 0.9303 -> 0.9375 (+0.0072)",
+      "css-lists/css/css-lists/counter-004.html android 0.7531 -> 0.8839 (+0.1308)",
+      "css-lists/css/css-lists/counter-list-item-slot-order.html ios 0.9517 -> 0.9779 (+0.0262)",
+      "css-lists/css/css-lists/counter-list-item-slot-order.html web 0.9514 -> 1 (+0.0486)",
+      "css-masking/css/css-masking/clip-path/clip-path-ellipse-004.html ios 0.9514 -> 0.9991 (+0.0477)",
+      "css-masking/css/css-masking/clip-path/clip-path-filter-order.html android 0.9549 -> 0.996 (+0.0411)",
+      "css-multicol/css/css-multicol/balance-grid-container.html android 0.8724 -> 0.8854 (+0.013)",
+      "css-multicol/css/css-multicol/balance-grid-container.html ios 0.8735 -> 0.8845 (+0.011)",
+      "css-multicol/css/css-multicol/column-fill-balance-orthog-block-001.html android 0.9531 -> 0.9941 (+0.041)",
+      "css-multicol/css/css-multicol/column-height-009.html android 0.848 -> 0.8541 (+0.0061)",
+      "css-multicol/css/css-multicol/column-height-009.html ios 0.8804 -> 0.8475 (-0.0329)",
+      "css-overflow/css/css-overflow/line-clamp/block-ellipsis-002.html android 0.9896 -> 0.9986 (+0.009)",
+      "css-position/css/css-position/position-absolute-center-006.html android 0.9692 -> 0.9967 (+0.0275)",
+      "css-position/css/css-position/position-absolute-center-006.html ios 0.9699 -> 0.9974 (+0.0275)",
+      "css-position/css/css-position/position-absolute-root-element-flex.html android 0.7222 -> 0.9039 (+0.1817)",
+      "css-position/css/css-position/position-absolute-root-element-flex.html ios 0.7627 -> 0.9042 (+0.1415)",
+      "css-position/css/css-position/position-absolute-root-element-flex.html web 0.7619 -> 0.9073 (+0.1454)",
+      "css-position/css/css-position/position-absolute-root-element-grid.html android 0.7222 -> 0.9039 (+0.1817)",
+      "css-position/css/css-position/position-absolute-root-element-grid.html ios 0.7627 -> 0.9042 (+0.1415)",
+      "css-position/css/css-position/position-absolute-root-element-grid.html web 0.7619 -> 0.9073 (+0.1454)",
+      "css-position/css/css-position/position-absolute-semi-replaced-stretch-input.html android 0.4555 -> 0.4701 (+0.0146)",
+      "css-position/css/css-position/position-absolute-semi-replaced-stretch-input.html ios 0.4425 -> 0.4703 (+0.0278)",
+      "css-position/css/css-position/position-absolute-semi-replaced-stretch-other.html ios 0.4624 -> 0.4782 (+0.0158)",
+      "css-position/css/css-position/position-relative-008.html web 0.9845 -> 1 (+0.0155)",
+      "css-pseudo/css/css-pseudo/first-letter-001.html android 0.9717 -> 0.9785 (+0.0068)",
+      "css-pseudo/css/css-pseudo/first-letter-001.html ios 0.9726 -> 0.9793 (+0.0067)",
+      "css-pseudo/css/css-pseudo/first-letter-exclude-block-child-marker.html android 0.8525 -> 0.8413 (-0.0112)",
+      "css-pseudo/css/css-pseudo/first-letter-exclude-block-child-marker.html ios 0.86 -> 0.8384 (-0.0216)",
+      "css-pseudo/css/css-pseudo/first-letter-exclude-block-child-marker.html web 0.8489 -> 0.838 (-0.0109)",
+      "css-pseudo/css/css-pseudo/first-letter-text-and-display-change.html android 0.9822 -> 0.9905 (+0.0083)",
+      "css-pseudo/css/css-pseudo/first-letter-text-and-display-change.html ios 0.987 -> 0.9922 (+0.0052)",
+      "css-pseudo/css/css-pseudo/first-letter-text-and-display-change.html web 0.9882 -> 0.9934 (+0.0052)",
+      "css-pseudo/css/css-pseudo/first-line-and-marker.html web 0.9538 -> 0.9679 (+0.0141)",
+      "css-pseudo/css/css-pseudo/first-line-inherited-no-transition.html ios 0.9593 -> 0.9908 (+0.0315)",
+      "css-pseudo/css/css-pseudo/first-line-inherited-with-transition.html ios 0.9504 -> 0.9821 (+0.0317)",
+      "css-sizing/css/css-sizing/aspect-ratio/abspos-008.html ios 0.9682 -> 0.9974 (+0.0292)",
+      "css-sizing/css/css-sizing/aspect-ratio/block-aspect-ratio-004.html web 0.9719 -> 0.999 (+0.0271)",
+      "css-sizing/css/css-sizing/aspect-ratio/block-aspect-ratio-006.html web 0.9716 -> 0.999 (+0.0274)",
+      "css-tables/css/css-tables/absolute-tables-013.html web 0.9854 -> 0.999 (+0.0136)",
+      "css-tables/css/css-tables/absolute-tables-014.html web 0.9854 -> 0.999 (+0.0136)",
+      "css-tables/css/css-tables/absolute-tables-015.html web 0.9854 -> 0.999 (+0.0136)",
+      "css-tables/css/css-tables/anonymous-table-cell-margin-collapsing.html ios 0.9541 -> 0.9703 (+0.0162)",
+      "css-tables/css/css-tables/baseline-vertical.html android 0.5727 -> 0.7469 (+0.1742)",
+      "css-tables/css/css-tables/baseline-vertical.html ios 0.6209 -> 0.6933 (+0.0724)",
+      "css-tables/css/css-tables/border-collapse-dynamic-col-001.html android 0.9812 -> 1 (+0.0188)",
+      "css-tables/css/css-tables/border-collapse-dynamic-oof.html android 0.9692 -> 0.9967 (+0.0275)",
+      "css-tables/css/css-tables/collapsed-border-positioned-tr-td.html android 0.974 -> 0.9866 (+0.0126)",
+      "css-tables/css/css-tables/collapsed-border-positioned-tr-td.html ios 0.9826 -> 1 (+0.0174)",
+      "css-tables/css/css-tables/fixup-dynamic-anonymous-inline-table-003.html ios 0.9827 -> 0.9992 (+0.0165)",
+      "css-tables/css/css-tables/fixup-dynamic-anonymous-table-001.html android 0.9709 -> 0.9984 (+0.0275)",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-005.html android 0.9 -> 0.9444 (+0.0444)",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-005.html ios 0.8995 -> 0.9475 (+0.048)",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-006.html android 0.8993 -> 0.9468 (+0.0475)",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-006.html ios 0.8987 -> 0.9483 (+0.0496)",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-007.html android 0.8579 -> 0.8652 (+0.0073)",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-011.html android 0.6867 -> 0.6928 (+0.0061)",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-011.html ios 0.7014 -> 0.7865 (+0.0851)",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-025.html ios 0.4315 -> 0.437 (+0.0055)",
+      "css-text-decor/css/css-text-decor/text-decoration-inset-orthogonal-block-001.html android 0.7721 -> 0.7943 (+0.0222)",
+      "css-text-decor/css/css-text-decor/text-decoration-line.html android 0.9564 -> 0.9753 (+0.0189)",
+      "css-text-decor/css/css-text-decor/text-decoration-propagation-04.html ios 0.9504 -> 0.9875 (+0.0371)",
+      "css-text/css/css-text/bidi/bidi-tab-001.html ios 0.9829 -> 0.9958 (+0.0129)",
+      "css-text/css/css-text/bidi/empty-span-001.html ios 0.7929 -> 0.9051 (+0.1122)",
+      "css-text/css/css-text/boundary-shaping/boundary-shaping-009.html android 0.7531 -> 0.7645 (+0.0114)",
+      "css-text/css/css-text/boundary-shaping/boundary-shaping-009.html ios 0.8919 -> 0.9086 (+0.0167)",
+      "css-text/css/css-text/hyphens/hyphenate-character-001.html ios 0.9611 -> 0.978 (+0.0169)",
+      "css-text/css/css-text/hyphens/hyphenate-character-002.html ios 0.9535 -> 0.964 (+0.0105)",
+      "css-text/css/css-text/hyphens/hyphenate-character-003.html ios 0.957 -> 0.9759 (+0.0189)",
+      "css-text/css/css-text/hyphens/hyphenate-character-005.html web 0.974 -> 0.997 (+0.023)",
+      "css-text/css/css-text/hyphens/hyphens-none-012.html android 0.978 -> 0.9915 (+0.0135)",
+      "css-text/css/css-text/hyphens/hyphens-none-013.html android 0.979 -> 0.9928 (+0.0138)",
+      "css-transforms/css/css-transforms/backface-visibility-hidden-animated-001.html ios 0.9646 -> 0.9985 (+0.0339)",
+      "css-transforms/css/css-transforms/backface-visibility-hidden-animated-002.html ios 0.9646 -> 0.9985 (+0.0339)",
+      "css-ui/css/css-ui/box-sizing-012.html ios 0.9503 -> 0.971 (+0.0207)",
+      "css-ui/css/css-ui/caret-color-block-shape-text-color-004.html android 0.9626 -> 0.9976 (+0.035)",
+      "css-ui/css/css-ui/caret-color-block-shape-text-color-004.html ios 0.9583 -> 0.9883 (+0.03)",
+      "css-ui/css/css-ui/caret-color-block-shape-text-color-004.html web 0.9635 -> 1 (+0.0365)",
+      "css-values/css/css-values/attr-in-slotted.html android 0.9739 -> 0.9996 (+0.0257)",
+      "css-values/css/css-values/attr-in-slotted.html ios 0.9735 -> 0.9995 (+0.026)",
+      "css-values/css/css-values/attr-in-slotted.html web 0.9732 -> 1 (+0.0268)",
+      "css-view-transitions/css/css-view-transitions/content-with-transform-new-image.html android 0.9882 -> 0.9987 (+0.0105)",
+      "css-view-transitions/css/css-view-transitions/content-with-transform-new-image.html web 0.9885 -> 0.999 (+0.0105)",
+      "css-view-transitions/css/css-view-transitions/element-stops-grouping-after-animation.html web 0.9639 -> 0.987 (+0.0231)",
+      "css-writing-modes/css/css-writing-modes/abs-pos-border-offset-001.html android 0.4508 -> 0.906 (+0.4552)",
+      "css-writing-modes/css/css-writing-modes/abs-pos-border-offset-001.html ios 0.4519 -> 0.9063 (+0.4544)",
+      "css-writing-modes/css/css-writing-modes/abs-pos-border-offset-002.html android 0.3383 -> 0.8395 (+0.5012)",
+      "css-writing-modes/css/css-writing-modes/abs-pos-border-offset-002.html ios 0.3384 -> 0.8368 (+0.4984)",
+      "css-writing-modes/css/css-writing-modes/available-size-002.html android 0.9799 -> 0.9849 (+0.005)",
+      "css-writing-modes/css/css-writing-modes/available-size-004.html android 0.9799 -> 0.9849 (+0.005)",
+      "css-writing-modes/css/css-writing-modes/available-size-017.html android 0.9799 -> 0.9849 (+0.005)",
+      "css-writing-modes/css/css-writing-modes/available-size-018.html android 0.9799 -> 0.9849 (+0.005)",
+      "css-writing-modes/css/css-writing-modes/bidi-plaintext-br-001.html ios 0.9572 -> 0.9907 (+0.0335)",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-003.html android 0.9508 -> 0.9661 (+0.0153)",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-003.html ios 0.9536 -> 0.9705 (+0.0169)",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-004.html android 0.9508 -> 0.9661 (+0.0153)",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-004.html ios 0.9536 -> 0.9705 (+0.0169)",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-005.html web 0.9578 -> 0.9761 (+0.0183)",
+      "css-writing-modes/css/css-writing-modes/ch-units-vrl-006.html web 0.9578 -> 0.9761 (+0.0183)",
+      "css-writing-modes/css/css-writing-modes/direction-upright-001.html ios 0.5491 -> 0.5546 (+0.0055)",
+      "css-writing-modes/css/css-writing-modes/direction-upright-002.html android 0.5945 -> 0.5888 (-0.0057)",
+      "css-writing-modes/css/css-writing-modes/direction-upright-002.html web 0.7008 -> 0.8983 (+0.1975)",
+      "css-writing-modes/css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html android 0.8333 -> 0.8384 (+0.0051)",
+      "css-writing-modes/css/css-writing-modes/forms/select-appearance-none-vertical-lr.optional.html android 0.955 -> 0.9602 (+0.0052)",
+      "css-writing-modes/css/css-writing-modes/forms/select-appearance-none-vertical-rl.optional.html android 0.955 -> 0.9602 (+0.0052)",
+      "css-writing-modes/css/css-writing-modes/inline-box-border-vlr-001.html android 0.8474 -> 0.9364 (+0.089)",
+      "CSS2/css/CSS2/borders/border-conflict-style-107.html android 0.3262 -> 0.3124 (-0.0138)",
+      "CSS2/css/CSS2/borders/border-conflict-style-107.html ios 0.6565 -> 0.623 (-0.0335)",
+      "CSS2/css/CSS2/cascade/inherit-computed-002.html android 0.5933 -> 0.6853 (+0.092)",
+      "CSS2/css/CSS2/cascade/inherit-computed-002.html ios 0.5945 -> 0.6866 (+0.0921)",
+      "CSS2/css/CSS2/css21-errata/s-11-1-1b-007.html web 0.994 -> 1 (+0.006)",
+      "filter-effects/css/filter-effects/backdrop-filter-basic.html android 0.9862 -> 0.9971 (+0.0109)",
+      "filter-effects/css/filter-effects/backdrop-filter-box-shadow.html ios 0.9855 -> 0.9975 (+0.012)",
+      "filter-effects/css/filter-effects/backdrop-filter-clip-rect.html android 0.9575 -> 0.9942 (+0.0367)",
+      "filter-effects/css/filter-effects/backdrop-filter-edge-clipping.html android 0.9533 -> 0.995 (+0.0417)",
+      "filter-effects/css/filter-effects/backdrop-filter-edge-pixels.html android 0.9695 -> 0.9962 (+0.0267)",
+      "filter-effects/css/filter-effects/backdrop-filter-fixed-clip.html android 0.9482 -> 0.9726 (+0.0244)",
+      "filter-effects/css/filter-effects/backdrop-filter-inline-positioning.html android 0.4205 -> 0.468 (+0.0475)",
+      "filter-effects/css/filter-effects/backdrop-filter-isolation-fixed.html android 0.9729 -> 0.996 (+0.0231)",
+      "filter-effects/css/filter-effects/backdrop-filter-isolation-isolate.html android 0.9729 -> 0.996 (+0.0231)",
+      "filter-effects/css/filter-effects/backdrop-filter-paint-order.html android 0.9533 -> 0.995 (+0.0417)",
+      "filter-effects/css/filter-effects/backdrop-filter-plus-filter.html android 0.9709 -> 0.996 (+0.0251)",
+      "filter-effects/css/filter-effects/backdrop-filter-scale-transform.html android 0.9843 -> 1 (+0.0157)",
+      "filter-effects/css/filter-effects/backdrop-filter-scale-transform.html ios 0.9843 -> 1 (+0.0157)",
+      "filter-effects/css/filter-effects/backdrop-filter-scale-transform.html web 0.9843 -> 1 (+0.0157)",
+      "selectors/css/selectors/dir-selector-change-001.html android 0.9885 -> 0.9992 (+0.0107)",
+      "selectors/css/selectors/dir-style-01a.html web 0.9564 -> 0.9999 (+0.0435)",
+      "selectors/css/selectors/featureless-001.html android 0.9713 -> 0.9984 (+0.0271)",
+      "selectors/css/selectors/featureless-005.html android 0.9713 -> 0.9984 (+0.0271)",
+      "selectors/css/selectors/has-style-sharing-002.html android 0.975 -> 1 (+0.025)",
+      "selectors/css/selectors/has-style-sharing-002.html ios 0.9624 -> 0.9868 (+0.0244)",
+      "selectors/css/selectors/invalidation/nth-child-of-has.html android 0.9599 -> 0.9887 (+0.0288)"
+    ],
+    "degenerateGains": [
+      "css-break/abspos-in-offset-relpos.html android: HONEST_FAIL — The right half of the square is still solid red, on a test that asks for a green square and no red.",
+      "css-cascade/scope-pseudo-element.html ios: DEGENERATE — The \"B\" and \"A\" ::before/::after boxes with tomato background are missing entirely; only the \"M\" markers are right, and the list sits too high.",
+      "css-display/display-flow-root-001.html android: DEGENERATE — The grey flow-root box starts at the left edge under the float instead of 20px to the right beside it, so the box is too wide and its x is 20px too far left.",
+      "css-display/display-flow-root-001.html ios: DEGENERATE — The grey flow-root box starts at the left edge under the float instead of 20px to the right beside it, so the box is too wide and its x is 20px too far left. The outer border line is also drawn across the pink float.",
+      "css-display/display-flow-root-list-item-001.html android: DEGENERATE — All five list bullets are missing, and the grey box starts 20px too far left.",
+      "css-display/display-flow-root-list-item-001.html ios: DEGENERATE — All five list bullets are missing, and the grey box starts 20px too far left.",
+      "css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html android: DEGENERATE — The boxes now sit in a row, but the teal squares are misplaced: in box 1 it is 7px too far left, and in box 3 it overflows to the right instead of the left.",
+      "css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html ios: DEGENERATE — The boxes now sit in a row, but the teal squares are misplaced: in box 1 it is 7px too far left, and in box 3 it overflows to the right instead of the left.",
+      "css-images/gradient/gradient-analogous-missing-components-004.html android: HONEST_FAIL — Boxes 3 and 4 still have the dark, muddy sRGB gradient in the middle instead of the bright oklab one; the text says all boxes must use oklab.",
+      "css-images/gradient/gradient-analogous-missing-components-004.html ios: HONEST_FAIL — Boxes 3 and 4 still have the dark, muddy sRGB gradient in the middle instead of the bright oklab one; the text says all boxes must use oklab.",
+      "css-multicol/abspos-multicol-in-second-outer-clipped.html android: HONEST_FAIL — The right quarter of the square is red, and the test says there must be no red (before, all of it was red).",
+      "css-pseudo/first-letter-005.html android: DEGENERATE — The pound sign now shows instead of \"&pound;\", but $, (£), ₹ and © are all black where the test asks for green.",
+      "css-pseudo/first-letter-005.html ios: DEGENERATE — The pound sign now shows instead of \"&pound;\", but $, (£), ₹ and © are all black where the test asks for green.",
+      "css-pseudo/first-letter-005.html web: DEGENERATE — The pound sign now shows instead of \"&pound;\", but $, (£), ₹ and © are all black where the test asks for green.",
+      "css-pseudo/first-letter-insert-text-node-dynamic.html android: DEGENERATE — The inserted sentence now shows, but its first letter \"I\" is plain black where the reference has it red and underlined.",
+      "css-pseudo/first-letter-insert-text-node-dynamic.html ios: DEGENERATE — The inserted sentence now shows, but its first letter \"I\" is plain black where the reference has it red and underlined.",
+      "css-pseudo/first-letter-insert-text-node-dynamic.html web: DEGENERATE — The inserted sentence now shows, but its first letter \"I\" is plain black where the reference has it red and underlined.",
+      "css-pseudo/first-letter-skip-marker.html android: DEGENERATE — The \"::marker\" texts now show in the right places, but the i of \"item\" is black in all four lines where the reference has it green.",
+      "css-pseudo/first-letter-skip-marker.html ios: DEGENERATE — The \"::marker\" texts now show in the right places, but the i of \"item\" is black in all four lines where the reference has it green.",
+      "css-pseudo/first-letter-skip-marker.html web: DEGENERATE — The \"::marker\" texts now show in the right places, but the i of \"item\" is black in all four lines where the reference has it green.",
+      "css-pseudo/first-line-inherited-no-transition.html android: DEGENERATE — The second line now shows, but the first line \"Should be bold\" is in regular weight, and its boldness is what the test checks.",
+      "css-pseudo/first-line-inherited-with-transition.html android: DEGENERATE — The second line now shows on a tight green background, but \"Orange on green\" is black where the reference has it orange.",
+      "css-pseudo/first-line-insert-text-node-dynamic.html android: DEGENERATE — The inserted text now shows with the right line breaks, but the first line \"I am adding\" is plain black where the reference has it red and underlined.",
+      "css-pseudo/first-line-insert-text-node-dynamic.html ios: DEGENERATE — The inserted text now shows with the right line breaks, but the first line \"I am adding\" is plain black where the reference has it red and underlined.",
+      "css-pseudo/first-line-insert-text-node-dynamic.html web: DEGENERATE — The inserted text now shows with the right line breaks, but the first line \"I am adding\" is plain black where the reference has it red and underlined.",
+      "css-tables/height-distribution/percentage-sizing-of-table-cell-007.html android: HONEST_FAIL — The green box is a tall rectangle, much taller than the 100x100 square of the reference: the scroll container is not limited to its 100px height.",
+      "css-text-decor/text-decoration-inset-007.html ios: DEGENERATE — The underline runs under the whole sentence instead of only under the two middle words, shifted 10px to the right.",
+      "css-text-decor/text-decoration-inset-008.html ios: DEGENERATE — The underline runs under the whole sentence instead of only under the two middle words, trimmed at both ends.",
+      "css-text-decor/text-decoration-inset-012.html android: DEGENERATE — The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px.",
+      "css-text-decor/text-decoration-inset-012.html ios: DEGENERATE — The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px.",
+      "css-text-decor/text-decoration-inset-012.html web: DEGENERATE — The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px.",
+      "css-text-decor/text-decoration-inset-013.html android: DEGENERATE — The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px.",
+      "css-text-decor/text-decoration-inset-013.html ios: DEGENERATE — The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px.",
+      "css-text-decor/text-decoration-inset-013.html web: DEGENERATE — The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px.",
+      "css-text-decor/text-decoration-inset-014.html android: DEGENERATE — The underline ends exactly at the words; the half-character extension at each end, which is what the test checks, is missing.",
+      "css-text-decor/text-decoration-inset-014.html ios: DEGENERATE — The underline ends exactly at the words; the half-character extension at each end, which is what the test checks, is missing.",
+      "css-text-decor/text-decoration-propagation-04.html android: DEGENERATE — The inherited lines the test is about are missing: no underline under ipsum, sit, amet and adipiscing, no line-through on amet, no overline on consectetur; only spacing was fixed.",
+      "css-text/boundary-shaping/boundary-shaping-009.html web: DEGENERATE — In lines 5 to 8 the red and black words are drawn with separate end and start letter forms, while the reference joins them.",
+      "css-text/hyphens/hyphenate-character-002.html android: HONEST_FAIL — Visible hyphens are drawn (im-, ple-, men-) although the test says that no hyphens may appear, and \"real\" is broken as re-al.",
+      "css-text/hyphens/hyphenate-character-005.html android: DEGENERATE — The space+kashida mark after the first line of the word is missing and the last letter has its final form, so the shaping is interrupted.",
+      "css-text/hyphens/hyphenate-character-005.html ios: DEGENERATE — The space+kashida mark after the first line of the word is missing and the last letter has its final form, so the shaping is interrupted.",
+      "css-text/hyphens/hyphens-vertical-001.html android: HONEST_FAIL — The two boxes differ: the first shows \"hyphenati/on\" without a hyphen, the second one single line that runs out of the box.",
+      "css-text/hyphens/hyphens-vertical-001.html ios: HONEST_FAIL — The two boxes differ: the first is vertical but breaks as \"hyphena-/tion\", the second has horizontal text.",
+      "css-values/ch-unit-001.html android: HONEST_FAIL — The square is mostly red with only a small green strip at the top left, while the test demands a filled green square and no red.",
+      "css-view-transitions/content-with-transform-new-image.html ios: DEGENERATE — The scaled and clipped green/blue box is right, but a 10px grey square that the test hides (image pair at opacity 0) is drawn on the left edge of the blue area.",
+      "css-view-transitions/content-with-transform-old-image.html android: DEGENERATE — The scaled and clipped green/blue box is right, but a 10px grey square that the test hides (image pair at opacity 0) is drawn on the left edge of the blue area.",
+      "css-view-transitions/content-with-transform-old-image.html ios: DEGENERATE — The scaled and clipped green/blue box is right, but a 10px grey square that the test hides (image pair at opacity 0) is drawn on the left edge of the blue area.",
+      "css-view-transitions/content-with-transform-old-image.html web: DEGENERATE — The scaled and clipped green/blue box is right, but a 10px grey square that the test hides (image pair at opacity 0) is drawn on the left edge of the blue area.",
+      "css-view-transitions/inline-child-with-overflow-shadow.html android: DEGENERATE — The green box and its yellow shadow are 100px wide instead of 141px: the part of the inline child that overflows its 100px parent, which is what the test is about, is missing.",
+      "css-writing-modes/abs-pos-border-offset-003.html android: DEGENERATE — The fifth and sixth blue boxes are 10px too far left; the first four match.",
+      "css-writing-modes/abs-pos-border-offset-003.html ios: DEGENERATE — The fifth blue box is 10px too far left; the other five match.",
+      "css-writing-modes/direction-upright-001.html web: HONEST_FAIL — the test row (top) is unchanged and still wrong: in the first two boxes the upright letters and digits run 7-6-5-4-3-2-1 where the reference has 7-3-4-5-6-2-1, so the two rows, which must be identical, differ; only the bottom comparison row was fixed",
+      "css-writing-modes/img-intrinsic-size-contribution-001.html android: DEGENERATE — the image is at the left now, but the outer blue frame spans the whole page width instead of hugging the image, and the orange frame ends at the image instead of filling the 150px height",
+      "css-writing-modes/img-intrinsic-size-contribution-002.html android: DEGENERATE — the image is at the left now, but the outer blue frame spans the whole page width instead of hugging the image, and the orange frame ends at the image instead of filling the 150px height",
+      "css-writing-modes/inline-box-border-vlr-001.html ios: HONEST_FAIL — the second black box is about 47px wide against 27px for the first and its letter is pushed right: the transparent border widens the line, exactly what the test says must not happen",
+      "selectors/invalidation/nth-child-of-has.html ios: DEGENERATE — the green lines are right, but in the toggled paragraph \"Selectively ignored\" the word \"ignored\" still drops to a second line and touches the green line below"
+    ],
+    "instrumentOnly": [],
+    "probeReverts": []
+  },
+  "installedBuilds": [
+    {
+      "launch": "wave56-final corpus launch (closing gate, launch 1) — 2026-12-25T09:06:53Z — HEAD 20493320",
+      "android": "android  serial=emulator-5554  built app-debug.apk sha1=f5926ff8b650ba9821041a6eb47b1e488dfcf277  installed base.apk sha1=f5926ff8b650ba9821041a6eb47b1e488dfcf277",
+      "androidMatch": "android  MATCH",
+      "ios": "ios      udid=0BB986A6-1EAD-4916-9276-079235324DA1  built .app digest=820bc5eb22c38605757838ac3617d12c0d2880bc  installed .app digest=820bc5eb22c38605757838ac3617d12c0d2880bc",
+      "iosMatch": "ios      MATCH"
+    }
+  ],
+  "reproduce": "tools/titan/gate-driver.sh wave56-final --skip-fixture-net, then rm -f /tmp/titan-device-pool/provisioned-* and tools/titan/gate-driver.sh wave56-final --skip-corpus; score with the perCellDiff.scorer line; adjudicate with node tools/titan/adjudicate.mjs tools/titan/results/wave56-gate/score-final.json --exp tools/titan/results/wave56-plan/expectations.json"
+}

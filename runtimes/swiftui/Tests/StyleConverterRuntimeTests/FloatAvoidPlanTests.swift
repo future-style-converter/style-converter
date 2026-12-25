@@ -206,11 +206,12 @@ final class FloatAvoidPlanTests: XCTestCase {
         let r = ContentsUnboxing.resolve(c); return [r] + (r.children ?? []).flatMap(resolved)
     }
 
-    /// S-L4's Swift half: the planner runs in EVERY capture-mode block loop, so it must admit exactly the four
+    /// S-L4's Swift half: the planner runs in EVERY capture-mode block loop, so it must admit exactly the five
     /// carriers over the whole corpus — and not crash on any document. Local-only (tools/titan/runs/ is gitignored).
-    func testCensusExactlyTheFourCarriers() throws {
+    func testCensusExactlyTheFiveCarriers() throws {
         // The corpus run of record (CorpusRun.swift: tools/titan/corpus-run-of-record.txt) — cut on wave52-ship,
-        // re-keyed in wave 56 after that run was pruned: three carriers then, four since the flow-root rule (L13).
+        // re-keyed in wave 56 after that run was pruned: three carriers then, four since the flow-root rule (L13),
+        // five since `flow-root list-item` reaches the wire as a flow root (dd4a5235).
         // Skipped only where the run is absent.
         try CorpusRun.skipUnlessPresent()
         let files = CorpusRun.documents()
@@ -221,7 +222,8 @@ final class FloatAvoidPlanTests: XCTestCase {
                 for c in resolved(r) {
                     components += 1
                     guard FloatAvoidPlan.shape(c) != nil else { continue }
-                    hits.append("\(f.lastPathComponent)#\(c.id)")
+                    // The serial at the end of an id is a per-section counter, never a decision.
+                    hits.append("\(f.lastPathComponent)#\(c.id.replacingOccurrences(of: #"-\d+$"#, with: "", options: .regularExpression))")
                     // Corpus facts G2 relies on: no EARLIER root lets a float out (one inside a flow-root stays in it), and the container is the last root.
                     XCTAssertFalse(rs.prefix(ri).flatMap(exposed).contains { $0.properties.contains { $0.type == "Float" } })
                     // (wave 56: display-flow-root-001 has two roots after box 3; its 22 px of float overhang meets
@@ -233,10 +235,11 @@ final class FloatAvoidPlanTests: XCTestCase {
         print("FloatAvoid census (swift): \(files.count) documents, \(components) components, \(hits.count) admitted: \(hits.sorted())")
         XCTAssertEqual(files.count, 1435)
         XCTAssertEqual(hits.sorted(), [
-            "wpt__css-contain__contain-inline-size-bfc-floats-001.json#wpt__css-contain__contain-inline-size-bfc-floats-001__1-101",
-            "wpt__css-contain__contain-inline-size-bfc-floats-002.json#wpt__css-contain__contain-inline-size-bfc-floats-002__1-109",
-            "wpt__css-display__display-flow-root-001.json#wpt__css-display__display-flow-root-001__3-284",
-            "wpt__css-display__display-flow-root-002.json#wpt__css-display__display-flow-root-002__0-291",
+            "wpt__css-contain__contain-inline-size-bfc-floats-001.json#wpt__css-contain__contain-inline-size-bfc-floats-001__1",
+            "wpt__css-contain__contain-inline-size-bfc-floats-002.json#wpt__css-contain__contain-inline-size-bfc-floats-002__1",
+            "wpt__css-display__display-flow-root-001.json#wpt__css-display__display-flow-root-001__3",
+            "wpt__css-display__display-flow-root-002.json#wpt__css-display__display-flow-root-002__0",
+            "wpt__css-display__display-flow-root-list-item-001.json#wpt__css-display__display-flow-root-list-item-001__3",
         ])
     }
 

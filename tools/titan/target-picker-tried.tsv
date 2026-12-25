@@ -44,3 +44,43 @@ css/css-text-decor/text-decoration-inset-011.html	android	2026-10-21	reverted	wa
 css/css-text-decor/text-decoration-inset-014.html	ios	2026-10-21	reverted	wave 55 lane L4	tools/titan/results/wave55-plan/expectations.json	heading units reverted: the heading was drawn 5 px too high
 css/css-text-decor/text-decoration-inset-014.html	android	2026-10-21	reverted	wave 55 lane L4	tools/titan/results/wave55-plan/expectations.json	heading units reverted: the heading was drawn 5 px too high
 css/css-text/hyphens/hyphenate-character-004.html	ios	2026-10-21	reverted	wave 55 lane L1	tools/titan/results/wave55-plan/expectations.json	iOS line-box unit reverted: it made hyphenate-character-002 fail
+css/css-lists/change-list-style-type-001.html	android	2026-12-25	missed	wave 56 lane L4	tools/titan/results/wave56-gate/final/prediction-cells.txt	predicted to pass, rose to 0.9375 and still failed
+css/css-text-decor/text-decoration-inset-005.html	ios	2026-12-25	missed	wave 56 lane L18	tools/titan/results/wave56-gate/final/prediction-cells.txt	predicted to pass, rose to 0.9475 and still failed
+css/css-text-decor/text-decoration-inset-006.html	ios	2026-12-25	missed	wave 56 lane L18	tools/titan/results/wave56-gate/final/prediction-cells.txt	predicted to pass, rose to 0.9483 and still failed
+css/css-text/bidi/empty-span-001.html	ios	2026-12-25	missed	wave 56 lane L5	tools/titan/results/wave56-gate/final/prediction-cells.txt	predicted to pass, reached 0.9051 and still failed
+css/css-view-transitions/animation-name-ua-prefix.html	android	2026-12-25	missed	wave 56 lane L3	tools/titan/results/wave56-gate/final/prediction-cells.txt	predicted to pass; no longer scored: a blank picture of a blank reference
+css/css-view-transitions/animation-name-ua-prefix.html	ios	2026-12-25	missed	wave 56 lane L3	tools/titan/results/wave56-gate/final/prediction-cells.txt	predicted to pass; no longer scored: a blank picture of a blank reference
+css/css-break/borders-003.html	web	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: three floats wrap in our narrow page, not in the reference
+css/css-break/borders-003.html	ios	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: three floats wrap in our narrow page, not in the reference
+css/css-break/borders-003.html	android	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: three floats wrap in our narrow page, not in the reference
+css/css-break/borders-004.html	web	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: three floats wrap in our narrow page, not in the reference
+css/css-break/borders-004.html	ios	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: three floats wrap in our narrow page, not in the reference
+css/css-break/borders-004.html	android	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: three floats wrap in our narrow page, not in the reference
+css/css-break/borders-005.html	web	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: three floats wrap in our narrow page, not in the reference
+css/css-break/borders-005.html	ios	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: three floats wrap in our narrow page, not in the reference
+css/css-break/borders-005.html	android	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: three floats wrap in our narrow page, not in the reference
+css/css-display/display-contents-sharing-001.html	web	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: the reference shows this pipeline's own style text
+css/css-display/display-contents-sharing-001.html	ios	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: the reference shows this pipeline's own style text
+css/css-display/display-contents-sharing-001.html	android	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: the reference shows this pipeline's own style text
+css/css-anchor-position/anchor-position-005-print.html	web	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: the reference loses a spacer at a page break
+css/css-anchor-position/anchor-position-005-print.html	ios	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: the reference loses a spacer at a page break
+css/css-anchor-position/anchor-position-005-print.html	android	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: the reference loses a spacer at a page break
+css/css-color/color-layers-no-blend-mode.html	web	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: the browser rejects the value
+css/css-color/color-layers-no-blend-mode.html	ios	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: the browser rejects the value
+css/css-color/color-layers-no-blend-mode.html	android	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: the browser rejects the value
+css/css-transforms/css-transform-scale-001-manual.html	web	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: needs a mouse
+css/css-transforms/css-transform-scale-001-manual.html	ios	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: needs a mouse
+css/css-transforms/css-transform-scale-001-manual.html	android	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: needs a mouse
+css/css-images/cross-fade-cross-origin-orientation.sub.html	web	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: needs a server address in the image
+css/css-images/cross-fade-cross-origin-orientation.sub.html	ios	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: needs a server address in the image
+css/css-images/cross-fade-cross-origin-orientation.sub.html	android	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: needs a server address in the image
+css/css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html	web	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: Chrome has no hanging-punctuation
+css/css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html	ios	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: Chrome has no hanging-punctuation
+css/css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html	android	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: Chrome has no hanging-punctuation
+css/css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html	web	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: Chrome has no hanging-punctuation
+css/css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html	ios	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: Chrome has no hanging-punctuation
+css/css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html	android	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: Chrome has no hanging-punctuation
+css/css-text/hanging-punctuation/hanging-punctuation-inline-001.html	android	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: Chrome has no hanging-punctuation
+css/css-view-transitions/far-away-capture.html	web	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: snapshots with text, which the bake refuses by design
+css/css-view-transitions/far-away-capture.html	ios	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: snapshots with text, which the bake refuses by design
+css/css-view-transitions/far-away-capture.html	android	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: snapshots with text, which the bake refuses by design

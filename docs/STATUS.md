@@ -3169,13 +3169,59 @@ apk sha1 tracks the asset it embeds. Gate record and every artifact:
 `tools/titan/results/wave55-gate/`; the plan, the probes and the decisions:
 `tools/titan/results/wave55-plan/`; open items: `docs/BACKLOG.md`.
 
+**Wave 56 (2026-12-25): 19 fix lanes and one repair lane, 94 fixes, four repairs
+after the first full device run.** corpus-v6.22
+(`tools/titan/results/corpus-v6-22.json`): web 1326/1373 96.6%, iOS 1252/1362
+91.9%, Android 1248/1362 91.6% (corpus-v6.21: 1243 · 1131 · 1130); **320 cells
+gained (web 83 · iOS 120 · Android 117), 1 lost, 3 newly measured (all pass), 2
+no longer measured** against `wave56-open`. Run of record `wave56-final`, code
+tree 1a670f2e (launched at 20493320, a records-only commit): 30/30 sections on
+the first attempt, css-cascade 43/43/43 and every other section 48/48/48;
+the fixture net exits 0 on all nine
+fixtures (369 baseline comparisons, none worse). The plan's rules hold: 129 gating predictions, 0 missed; 3317 cells
+that must not move, 0 moved.
+**What the score hides.** A gained cell is not always a right picture. Two
+readers looked at every gained picture: 264 are faithful, 45 pass although
+something visible is still wrong, 11 should not count as won
+(`tools/titan/results/wave56-gate/final/cell-review.json`; causes in
+`tools/titan/results/wave56-plan/ship/false-passes.md`).
+**The loss.** `backface-visibility-hidden-003` web, P 0.9508 → f 0.9479: the page
+top is now cropped where Chrome crops it (a015b8d8), and the old pass was a false
+one, 0.0008 above the line. Accepted before the first full run in PLAN.md section
+9 (D6).
+**Predictions.** 283 cells were predicted to pass before any builder started; 277
+do. The 6 misses: `change-list-style-type-001` android, `bidi/empty-span-001`
+ios, `text-decoration-inset-005` and `-006` ios stay just under the line;
+`animation-name-ua-prefix` on both natives is no longer scored. 43 more cells
+pass that no lane had forecast.
+**What changed.** Extraction: byte order mark, named character references, proven
+`@media` blocks, stray end tags, script-changed text, shadow trees, settled view
+transitions. Converter: `3e2px` lengths, em border widths, colour-first
+`background`, wide-gamut gradient stops, `writing-mode: initial`. Lists: string
+markers and Chromium's marker sizes. Web harness: real `<label>`, `<bdo>`, ruby
+and tables, the body's own width. Natives: clip-path corners, matrix and
+backface transforms, sizes of absolute boxes, margin collapse, floated roots,
+collapsed table borders, inline runs, vertical writing, multi-column slicing,
+heading margins and fonts, replaced elements and carets.
+**How the wave ran.** Each lane worked in its own tree and made one commit per
+fix. A second model checked the combined tree and found four gaps between lanes.
+The first full device run (`wave56-probe`) scored 317 gains; looking at all 542
+changed pictures found six that had become worse, some with a higher score.
+Three repairs fixed those with a known cause, the wider Arabic font of
+`boundary-shaping-009` android was accepted, and `wave56-probe2` confirmed that
+only the pictures the repairs name had changed. In `wave56-final` 24 sections are
+byte-identical to `wave56-probe` and the six repaired ones to `wave56-probe2`.
+Test runs no longer open a browser tab on the screen (0f3147d4). Gate record:
+`tools/titan/results/wave56-gate/`; plan and decisions:
+`tools/titan/results/wave56-plan/`; open items: `docs/BACKLOG.md`.
+
 
 ## Test suites
 
 | suite | command | tests |
 |---|---|---:|
 | converter (Kotlin) | `./gradlew :converter:test` | 592 |
-| web runtime (vitest) | `npm -w runtimes/web run test` | 1421 |
+| web runtime (vitest) | `npm -w runtimes/web run test` | 1424 |
 | compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 3798 |
 | android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 171 |
 | swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 2459 |

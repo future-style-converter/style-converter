@@ -166,6 +166,18 @@ class OutOfFlowContainingBlockTest {
         // Documents whose decisions moved, and those whose host turned off.
         val moved = base.indices.filter { base[it] != now[it] }.map { now[it].substringBefore(' ') }
         val hostOff = base.indices.filter { "host=true" in base[it] && "host=false" in now[it] }.map { now[it].substringBefore(' ') }
+        // Not a decision change: wave 56 re-extracted these documents (shadow trees, settled view transitions, counter spans, bidi runs):
+        // their content differs from the base's, so their lines do. Checked against wave56-open's documents in
+        // tools/titan/results/wave56-corpus-run/_note.md ("The closing run").
+        val reExtracted = setOf(
+            "wpt__css-text__bidi__empty-span-001.json",
+            "wpt__css-view-transitions__capture-with-visibility-mixed-descendants.json",
+            "wpt__css-view-transitions__class-specificity.json",
+            "wpt__css-view-transitions__clip-path-larger-than-border-box-on-child-of-named-element.json",
+            "wpt__css-view-transitions__column-span-during-transition-doesnt-skip.json",
+            "wpt__css-view-transitions__content-with-child-with-transparent-background.json",
+            "wpt__selectors__dir-style-01a.json",
+        )
         assertEquals(listOf(
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-contain__contain-content-003.json", "wpt__css-contain__contain-content-004.json",
@@ -174,8 +186,9 @@ class OutOfFlowContainingBlockTest {
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
             "wpt__css-position__position-relative-003.json", "wpt__css-position__position-relative-004.json",
             "wpt__filter-effects__backdrop-filter-containing-block.json",
-        ), moved)
-        assertEquals(moved - setOf(
+        ), moved - reExtracted)
+        assertEquals("every re-extracted document still differs from the base", emptySet<String>(), reExtracted - moved.toSet())
+        assertEquals(moved - reExtracted - setOf(
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
         ), hostOff)

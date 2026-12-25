@@ -96,3 +96,15 @@ One change since December: the scan now ignores the ids `wave90`..`wave99`. The 
 (on dev since) builds records naming `wave96` / `wave97` runs that never existed. The exemption is pinned both ways.
 
 STATUS: COMPLETE
+
+## The closing run (2026-12-25)
+
+The run of record moved from `wave56-open` to `wave56-final`. Four census tests went red, two per native. No decision had
+changed: on the same code all four were green over `wave56-open` (the sweep after the repairs, 1a670f2e). What changed is
+the documents: the wave's extraction fixes gave 107 of the 1435 documents new content (ids ignored).
+
+- Out-of-flow census: 7 documents on Compose and 23 on Swift now differ from the pre-unit base beyond the units' own
+  carriers. Every one is among the 107. The lines of the 9 and 6 carriers are equal to the ones recorded after the unit
+  (`tools/titan/results/wave54-oof-layout/census-{compose,swift}.after.txt`). The tests name them in `reExtracted`.
+- Float census: a fifth carrier, `display-flow-root-list-item-001`, because `flow-root list-item` now reaches the wire as a
+  flow root (dd4a5235). Its cells went from f to P on all three platforms. Ids are compared without their serials.
