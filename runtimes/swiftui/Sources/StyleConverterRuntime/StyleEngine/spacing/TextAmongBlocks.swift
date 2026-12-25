@@ -60,7 +60,9 @@ enum TextAmongBlocks {
             if !left.isEmpty { slots[i] = left }
         }
         return InlineRunPlan.Plan(before: slots,
-                                  trailing: kept(plan.trailing, after: children.last, before: nil))
+                                  trailing: kept(plan.trailing, after: children.last, before: nil),
+                                  // Still the first piece if its slot was kept.
+                                  firstRunChild: plan.firstRunChild)
     }
 
     /// Where `c`'s own text stands among its children: the index of the child
