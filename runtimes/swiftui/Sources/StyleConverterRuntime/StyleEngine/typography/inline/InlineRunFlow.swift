@@ -176,7 +176,8 @@ enum InlineRunFlow {
     /// excludes atoms (input/img/…, which paint widget/replaced boxes),
     /// br (a forced break is layout, not nothing), and sub/sup (kept out
     /// for symmetry with the text ring). Twin: EMPTY_MEMBER_TAGS.
-    private static let emptyMemberTags: Set<String> = textMemberTags.union([
+    /// Internal for InertMemberSubtree, like the inert types below.
+    static let emptyMemberTags: Set<String> = textMemberTags.union([
         "em", "strong", "b", "i", "code", "small", "q", "cite", "abbr",
         "mark", "samp", "kbd", "var", "dfn",
     ])
@@ -200,7 +201,8 @@ enum InlineRunFlow {
     /// decoration properties cannot paint, so they join the inert set.
     /// FontSize/LineHeight stay OUT: an empty inline still contributes its
     /// strut to the line box (CSS 2.1 §10.8), which this fold drops.
-    private static let emptyMemberInertTypes = textMemberTypes.union([
+    /// Internal: InertMemberSubtree asks the same question of nested boxes.
+    static let emptyMemberInertTypes = textMemberTypes.union([
         "Color", "TextDecorationLine", "TextDecorationColor", "TextDecorationStyle",
     ])
 
@@ -729,7 +731,10 @@ enum InlineRunFlow {
         // tree (the Compose twin's isNullOrEmpty predicate, mirrored).
         let hasNested = member.children?.isEmpty == false || member.meta?.runs?.isEmpty == false
         let text = member.text
-        let isEmpty = text?.isEmpty != false && !hasNested
+        // Wave 57 (L2 U1): nested boxes that are themselves empty and paint
+        // nothing leave the member empty too.
+        let isEmpty = text?.isEmpty != false
+            && (!hasNested || InertMemberSubtree.holds(member))
         if isEmpty {
             // ── The wave-44/45 EMPTY arm, unchanged ─────────────────────
             guard emptyMemberTags.contains(tag) else {

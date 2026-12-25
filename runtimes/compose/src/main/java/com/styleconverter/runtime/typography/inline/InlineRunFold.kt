@@ -181,7 +181,8 @@ object InlineRunFold {
     // still excludes atoms (input/img/…, which paint widget/replaced
     // boxes), br (a forced line break is layout, not nothing), and
     // sub/sup (kept out for symmetry with the text set).
-    private val EMPTY_MEMBER_TAGS = TEXT_MEMBER_TAGS + setOf(
+    // Internal: InertMemberSubtree asks the same question of nested boxes.
+    internal val EMPTY_MEMBER_TAGS = TEXT_MEMBER_TAGS + setOf(
         "em", "strong", "b", "i", "code", "small", "q", "cite", "abbr",
         "mark", "samp", "kbd", "var", "dfn",
     )
@@ -205,7 +206,8 @@ object InlineRunFold {
     // decoration properties cannot paint, so they join the inert set.
     // FontSize/LineHeight stay OUT: an empty inline still contributes its
     // strut to the line box (CSS 2.1 §10.8), which this fold drops.
-    private val EMPTY_MEMBER_INERT_TYPES = TEXT_MEMBER_TYPES + setOf(
+    // Internal for InertMemberSubtree, like the tag set above.
+    internal val EMPTY_MEMBER_INERT_TYPES = TEXT_MEMBER_TYPES + setOf(
         "Color", "TextDecorationLine", "TextDecorationColor", "TextDecorationStyle",
     )
 
@@ -434,7 +436,9 @@ object InlineRunFold {
                 // BR member; EMPTY means no glyphs AND no structure.
                 val text = child._text
                 val hasNested = !child.children.isNullOrEmpty() || !child.runs.isNullOrEmpty()
-                val emptyMember = text.isNullOrEmpty() && !hasNested
+                // Wave 57 (L2 U1): nested boxes that are themselves empty and
+                // paint nothing leave the member empty too.
+                val emptyMember = text.isNullOrEmpty() && (!hasNested || InertMemberSubtree.holds(child))
                 // Alias guard (wave 45) — same as the Entry.Text gate.
                 if (text != null && text.indexOf(InlineAtomRing.MARKER) >= 0) {
                     return Outcome.Bailed("contains-object-replacement")

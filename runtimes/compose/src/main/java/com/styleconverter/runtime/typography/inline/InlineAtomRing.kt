@@ -107,7 +107,7 @@ object InlineAtomRing {
      *  the shape BorderExpander emits for `border: inherit` (dialect banner
      *  above). Both the {"original":"inherit"} envelope and a bare primitive
      *  are accepted so a future converter tweak cannot silently defeat it. */
-    private fun isInheritColor(data: JsonElement?): Boolean = when (data) {
+    internal fun isInheritColor(data: JsonElement?): Boolean = when (data) {
         is JsonObject -> (data["original"] as? JsonPrimitive)?.contentOrNull?.lowercase() == "inherit"
         is JsonPrimitive -> data.contentOrNull?.lowercase() == "inherit"
         else -> false
