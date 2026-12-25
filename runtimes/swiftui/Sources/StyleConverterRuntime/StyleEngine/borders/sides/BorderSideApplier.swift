@@ -242,7 +242,8 @@ struct BorderSideApplier: ViewModifier {
     // threshold is one of the USED width, so a 2px border under zoom 5 is a
     // thick one (filter-effects/backdrop-filter-clip-radius-zoom). A zoom
     // below 1 keeps the plain reading: the thin rhythm is itself too long
-    // (Chrome 155 paints 6px on / 4px off at w=2), so no box is moved onto it.
+    // (Chrome 155, the browser of the reference pictures, paints 6px on / 4px
+    // off at w=2), so no box is moved onto it.
     static func dashedIntervals(width w: CGFloat, zoom: CGFloat = 1) -> [CGFloat] {
         w * max(1, zoom) >= 3 ? [w * 2, w] : [w * 6, w * 4]
     }
