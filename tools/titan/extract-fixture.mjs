@@ -155,6 +155,10 @@ import { CELL_SPAN_TAGS, cellSpanAttrsFor } from './cell-span-attrs.mjs';
 // land on: the block axis of the heading's own writing mode.
 import { uaHeadingPropsForMode, usedWritingMode } from './ua-heading-axis.mjs';
 
+// Wave 56 (lane L16, U2) — a cell's writing mode, text orientation and line
+// height, inherited from the table row or row group that declares them.
+import { rowInheritedProps, ROW_LINE_HEIGHT_DROPPED_REASON } from './table-row-inherit-bake.mjs';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
 const REPO_ROOT  = resolve(__dirname, '..', '..');
@@ -11418,6 +11422,12 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
       Object.assign(props, uaHeadingPropsForMode(node.uaHeadingProps, usedWritingMode(
         props, node.ancestors, mergeCtx.resolveProps, root.props), props));
     }
+    // Wave 56 (L16 U2): the inherited values a table row holds for this cell.
+    // Only properties the cell leaves to its parent (undeclared, or `inherit`)
+    // come back, so an author value always wins.
+    const fromRow = rowInheritedProps(
+      node.tag, props, node.ancestors, mergeCtx.resolveProps);
+    Object.assign(props, fromRow.props);
     // wave-30 A7: UA hyperlink styling (HTML Rendering §15.5.2). Folded
     // HERE, alongside the other UA bake and before the sibling-index /
     // attr() / keyframe passes and the lossy scan, so every later step sees
@@ -11528,6 +11538,9 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // border-model divergence against the ref is ours and is stated.
     if (tablePres?.unmodelled) reasons.push(HTML_TABLE_PRESENTATION_UNMODELLED_REASON);
     else if (tablePres) reasons.push(HTML_TABLE_PRESENTATION_REASON);
+    // Wave 56 (L16 U2): the cell inherits a row line-height this document
+    // cannot express, so its line boxes have the default height. Say so.
+    if (fromRow.lineHeightDropped) reasons.push(ROW_LINE_HEIGHT_DROPPED_REASON);
     // Only PARTIAL-coverage collapses are approximations — a wrapper that
     // held part of the run now decorates all of it (see the flag's
     // assignment in extractBodyTreeNested). Full ancestor chains collapse

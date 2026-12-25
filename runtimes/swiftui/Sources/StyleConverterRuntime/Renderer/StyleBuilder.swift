@@ -373,47 +373,7 @@ enum StyleBuilder {
             s.spacing.margin?.top, s.spacing.margin?.right,
             s.spacing.margin?.bottom, s.spacing.margin?.left,
         ]) {
-            s.spacing.context.chAdvancePx = ChUnitMetrics.zeroAdvancePx(
-                // Generic-family flags in FontMod.design(for:) precedence
-                // (rounded > monospaced > serif > default) so the measured
-                // font is the one the text will render in.
-                rounded: s.typography?.fontFamilyRounded ?? false,
-                monospaced: s.typography?.fontFamilyMonospace ?? false,
-                serif: s.typography?.fontFamilySerif ?? false,
-                sizePx: s.spacing.context.fontSizePx,
-                // wave-47 lane Z4 (SEAM 2 of the monospace pin) — the SAME
-                // css-fonts-4 §5.2 registry walk the label bridge below runs
-                // for `text.fontFaceName`: when this document registered a
-                // face for a name in the list, the label PAINTS that face, so
-                // the ch basis must measure it too. wave-46 Y7 measured the
-                // design-only basis holding a pinned `width: 10ch` box at SF
-                // Mono's 202px against the frozen Menlo ref's (and the
-                // painted DejaVu's) 197px. nil for every face-free document —
-                // the mapping is empty, the walk is a no-op, the design
-                // branch above stays byte-identical.
-                documentFaceName: s.typography?.fontFamilyNames
-                    .lazy
-                    .compactMap { DocumentFontRegistry.shared.resolvedName(for: $0) }
-                    .first,
-                // Wave 52 lane L8 (M-B) — css-values-4 §6.1.1: `ch` is the
-                // advance of '0' "in the inline axis of the element". Under
-                // `vertical-*` + `text-orientation: upright` that axis is
-                // vertical and the upright '0' advances by its em box, so the
-                // basis is round(ascent)+round(descent), not the x-advance
-                // (wave51-fix ch-units-vrl-005..008: the orange `width: 5ch`
-                // box drew 60 px against the ref's 120). This list is the
-                // merged one, so an inherited `writing-mode` reaches the
-                // decision; `text-orientation` is NOT in either native's
-                // inherited set (InheritedText.inheritedTypes / Compose
-                // INHERITED_PROPERTY_TYPES), so only an OWN `upright` counts
-                // — twin-identical, and a known gap for ch-units-vrl-001/002's
-                // td (lane note). The pure decision is the twin-pinned
-                // `VerticalInlineAxis.chAdvanceIsVertical`; absent keywords
-                // fall to the initial values (`horizontal-tb`, `mixed`) and
-                // keep the x-advance — every pre-wave-52 style byte-identical.
-                inlineAxisUpright: VerticalInlineAxis.chAdvanceIsVertical(
-                    writingMode: WritingModeExtractor.extract(from: properties)?.mode ?? .horizontalTb,
-                    textOrientation: TextOrientationExtractor.extract(from: properties)?.value ?? .mixed))
+            s.spacing.context.chAdvancePx = chPx(s, properties)
         }
 
         // Phase 7 step 2 — layout aggregate (flexbox sub-step). The
@@ -491,6 +451,11 @@ enum StyleBuilder {
             if let it = agg.italic         { s.text.fontItalic = it }
             if let tr = agg.letterSpacingPx { s.text.letterSpacing = tr }
             if let lh = agg.lineHeightPx   { s.text.lineHeight = lh }
+            // Wave 56 (L16 U2): a `ch` line-height reaches here unresolved.
+            else if let lh = UprightLineMetrics.usedChLineHeight(
+                properties, fontSizePx: s.spacing.context.fontSizePx, chPx: { chPx(s, properties) }) {
+                s.text.lineHeight = lh
+            }
             // Wave 22 (lane FONT) — carry the DECLARED-`normal` signal to the
             // renderer. Unconditional OR-free assignment is deliberate: the
             // aggregate is the single source of truth for this element's
@@ -1561,3 +1526,52 @@ private struct ZIndexMod: ViewModifier {
 // `BorderRadiusShape` under StyleEngine/borders/radius — it honours
 // per-corner elliptical radii, which the old RoundedRectangle helper
 // couldn't express.
+
+extension StyleBuilder {
+    /// The style's `ch` in px, or nil when the face cannot be measured.
+    /// Wave 56 (L16 U2): factored out of the length pass, because a `ch`
+    /// line-height and an upright line's advance need the same number.
+    static func chPx(_ s: ComponentStyle, _ properties: [IRProperty]) -> Double? {
+        ChUnitMetrics.zeroAdvancePx(
+            // Generic-family flags in FontMod.design(for:) precedence
+            // (rounded > monospaced > serif > default) so the measured
+            // font is the one the text will render in.
+            rounded: s.typography?.fontFamilyRounded ?? false,
+            monospaced: s.typography?.fontFamilyMonospace ?? false,
+            serif: s.typography?.fontFamilySerif ?? false,
+            sizePx: s.spacing.context.fontSizePx,
+            // wave-47 lane Z4 (SEAM 2 of the monospace pin) — the SAME
+            // css-fonts-4 §5.2 registry walk the label bridge below runs
+            // for `text.fontFaceName`: when this document registered a
+            // face for a name in the list, the label PAINTS that face, so
+            // the ch basis must measure it too. wave-46 Y7 measured the
+            // design-only basis holding a pinned `width: 10ch` box at SF
+            // Mono's 202px against the frozen Menlo ref's (and the
+            // painted DejaVu's) 197px. nil for every face-free document —
+            // the mapping is empty, the walk is a no-op, the design
+            // branch above stays byte-identical.
+            documentFaceName: s.typography?.fontFamilyNames
+                .lazy
+                .compactMap { DocumentFontRegistry.shared.resolvedName(for: $0) }
+                .first,
+            // Wave 52 lane L8 (M-B) — css-values-4 §6.1.1: `ch` is the
+            // advance of '0' "in the inline axis of the element". Under
+            // `vertical-*` + `text-orientation: upright` that axis is
+            // vertical and the upright '0' advances by its em box, so the
+            // basis is round(ascent)+round(descent), not the x-advance
+            // (wave51-fix ch-units-vrl-005..008: the orange `width: 5ch`
+            // box drew 60 px against the ref's 120). This list is the
+            // merged one, so an inherited `writing-mode` reaches the
+            // decision; `text-orientation` is NOT in either native's
+            // inherited set (InheritedText.inheritedTypes / Compose
+            // INHERITED_PROPERTY_TYPES), so only an OWN `upright` counts
+            // — twin-identical; the extractor writes a table row's own value
+            // onto its cells (table-row-inherit-bake.mjs). The pure decision is the twin-pinned
+            // `VerticalInlineAxis.chAdvanceIsVertical`; absent keywords
+            // fall to the initial values (`horizontal-tb`, `mixed`) and
+            // keep the x-advance — every pre-wave-52 style byte-identical.
+            inlineAxisUpright: VerticalInlineAxis.chAdvanceIsVertical(
+                writingMode: WritingModeExtractor.extract(from: properties)?.mode ?? .horizontalTb,
+                textOrientation: TextOrientationExtractor.extract(from: properties)?.value ?? .mixed))
+    }
+}

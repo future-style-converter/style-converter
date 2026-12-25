@@ -6868,7 +6868,13 @@ object ComponentRenderer {
         // ancestors.
         val inheritedFontSizeSp = com.styleconverter.runtime.core.variables.DynamicValueResolver
             .fontSizePxOf(LocalInheritedProperties.current)
-        val textStyle = TextStyleApplier.extractTextStyle(properties, inheritedFontSizeSp)
+        // Wave 56 (L16 U2): a `line-height: <n>ch` is filled in here, where the
+        // font and the inline axis are both known; identity for all others.
+        val textStyle = com.styleconverter.runtime.typography.text.UprightLineMetrics.withChLineHeight(
+            TextStyleApplier.extractTextStyle(properties, inheritedFontSizeSp), properties, {
+                com.styleconverter.runtime.typography.text.TextExtractor
+                    .extractWritingModeConfig(properties.map { it.type to it.data })
+            })
 
         // Build final text style with all extracted properties
         // For list-style-position: outside, we'd need padding on the left,
@@ -8084,16 +8090,29 @@ object ComponentRenderer {
             // answers ROTATED here, i.e. the frozen tree below, byte for byte.
             val uprightStack = verticalUprightStack(writingModeConfig, displayText)
             if (uprightStack != null) {
+                // Wave 56 (L16 U2): an author-upright line is `line-height`
+                // wide and advances by the font's em box, both unknown to a
+                // horizontally laid-out glyph — see UprightLineMetrics.
+                val uprightMetrics = com.styleconverter.runtime.typography.text.UprightLineMetrics.of(
+                    writingModeConfig,
+                    emBoxPx = com.styleconverter.runtime.spacing.ChUnitMetrics.measure(
+                        textStyle.fontFamily, effectiveFontSize.value, inlineAxisUpright = true),
+                    lineHeightPx = refLineBoxPx)
+                // With a known advance the glyph paints at its natural height:
+                // its horizontal line box says nothing about this line.
+                val glyphStyle = if (uprightMetrics.advancePx == null) paintedTextStyle
+                    else paintedTextStyle.copy(lineHeight = TextUnit.Unspecified)
                 VerticalUprightTextFlow(
                     text = displayText,
                     stack = uprightStack,
+                    metrics = uprightMetrics,
                     rotatedRun = { VerticalRotatedTextRun(rotation, run = verticalGlyphRun) },
                     // One upright glyph, styled exactly like the run it came
                     // from. No 4dp padding here (each glyph IS a line box —
                     // padding per glyph would insert 8dp of leading between
                     // every character) and no maxLines/softWrap plumbing (a
                     // single code point cannot wrap).
-                    uprightGlyph = { glyph -> Text(text = glyph, style = paintedTextStyle) },
+                    uprightGlyph = { glyph -> Text(text = glyph, style = glyphStyle) },
                 )
             } else {
                 VerticalRotatedTextRun(rotation, run = verticalGlyphRun)

@@ -4443,6 +4443,10 @@ public struct ComponentRenderer: View {
                 verticalUprightBudgetPx: VerticalUprightGate.budgetPx(
                     style: style, viewport: styleViewport,
                     wptCaptureMode: wptCaptureMode),
+                // Wave 56 (L16 U2): an explicit upright line's own metrics.
+                verticalUprightMetrics: VerticalUprightGate.metrics(
+                    properties: resolvedProperties, style: style,
+                    wptCaptureMode: wptCaptureMode),
                 // Wave 53 (lane L2, D3) — horizontal-only soft-hyphen clause:
                 // hyphens-vertical-001's own VERTICAL_RL leaf is the case.
                 horizontalWritingMode: WritingModeExtractor.extract(from: resolvedProperties)?.isVertical != true
@@ -5010,6 +5014,11 @@ private struct PlaceholderLabel: View {
     // keeps the pre-wave-52 decline to the horizontal label.
     var verticalUprightBudgetPx: CGFloat? = nil
 
+    // Wave 56 (L16 U2) — how far one glyph of that run moves the line and how
+    // wide its column is, for an explicit `text-orientation: upright`; `.none`
+    // (the default) reads both off the glyphs.
+    var verticalUprightMetrics: UprightLineMetrics = .none
+
     // Wave 53 (lane L2, F1-iOS; PLAN §9 D3) — the run's USED writing mode is
     // horizontal-tb (WritingModeExtractor over the call site's MERGED list —
     // `writing-mode` is inherited, css-writing-modes-4 §3.2). Read ONLY by
@@ -5196,7 +5205,11 @@ private struct PlaceholderLabel: View {
         // (wave 22, lane FONT — `declaredNormal` routes an explicit
         // `line-height: normal` past the ref-line-box pin to the face's own
         // metrics; see ComponentRenderer.effectiveLineHeight.)
-        let effectiveLineHeight = ComponentRenderer.effectiveLineHeight(
+        // Wave 56 (L16 U2): nil when the line height is the WIDTH of an upright
+        // column — the vertical leading and floor below must not add it again.
+        let uprightColumnCarriesIt = verticalUprightStack != nil
+            && verticalUprightBudgetPx != nil && verticalUprightMetrics.lineBoxPx != nil
+        let effectiveLineHeight = uprightColumnCarriesIt ? nil : ComponentRenderer.effectiveLineHeight(
             declared: textConfig.lineHeight,
             declaredNormal: textConfig.lineHeightIsNormal,
             // Wave 23 (lane DECOR-INSET) — the CALIBRATED row scales with THIS
@@ -5366,7 +5379,8 @@ private struct PlaceholderLabel: View {
                 // Wave 52 L8 (M-C): the §7.3.1 fallback budget rides in as
                 // the layout's override; a bounded proposal still wins.
                 VerticalUprightTextFlow(text: displayText, stack: stack,
-                                        budgetOverridePx: verticalUprightBudgetPx) {
+                                        budgetOverridePx: verticalUprightBudgetPx,
+                                        metrics: verticalUprightMetrics) {
                     if let g = clipTextGradient {
                         textView.foregroundStyle(g)
                     } else {

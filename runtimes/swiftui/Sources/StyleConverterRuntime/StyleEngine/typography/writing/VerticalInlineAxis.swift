@@ -50,9 +50,9 @@ enum VerticalInlineAxis {
     /// x-advance — the same per-character rule `VerticalTextFlow.runOrientation`
     /// applies to the run. Callers pass the MERGED values: `writing-mode`
     /// inherits through both natives' channels, `text-orientation` does not
-    /// (neither inherited set carries it), so a `td` under an upright `tr`
-    /// (ch-units-vrl-001/002) still measures the x-advance — a known gap,
-    /// identical on both twins (lane note).
+    /// (neither inherited set carries it); a `td` under an upright `tr`
+    /// (ch-units-vrl-001/002) gets the row's value written onto it by the
+    /// extractor (tools/titan/table-row-inherit-bake.mjs, wave 56).
     static func chAdvanceIsVertical(writingMode: WritingModeValue,
                                     textOrientation: TextOrientationValue) -> Bool {
         // Only vertical-rl / vertical-lr can stand glyphs upright.

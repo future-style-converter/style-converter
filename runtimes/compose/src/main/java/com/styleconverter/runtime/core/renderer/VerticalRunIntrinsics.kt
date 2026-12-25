@@ -41,6 +41,7 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.unit.Constraints
 import com.styleconverter.runtime.typography.text.LineStack
+import com.styleconverter.runtime.typography.text.UprightLineMetrics
 import com.styleconverter.runtime.typography.text.VerticalTextFlow
 
 // ── wave-50 lane B5: the intrinsic SUMS are the only place this file can
@@ -228,6 +229,9 @@ internal fun uprightFlowMeasurePolicy(
     glyphs: List<String>,
     stack: LineStack,
     fallbackBudgetPx: Double? = null,
+    // Wave 56 (L16 U2): the font's em-box advance and the used line height,
+    // for a run the author made upright. NONE keeps reading the glyph boxes.
+    metrics: UprightLineMetrics = UprightLineMetrics.NONE,
     onDecline: () -> Unit,
 ): MeasurePolicy = object : MeasurePolicy {
     override fun MeasureScope.measure(
@@ -244,7 +248,8 @@ internal fun uprightFlowMeasurePolicy(
         val free = Constraints()
         val glyphPlaceables = measurables.drop(1).map { it.measure(free) }
         // The advance along the vertical inline axis = one line box's height.
-        val advance = glyphPlaceables.firstOrNull()?.height?.toDouble() ?: 0.0
+        // Wave 56 (L16 U2): the font's em box, when known, outranks it.
+        val advance = glyphPlaceables.firstOrNull()?.let { cellHeight(it.height) }?.toDouble() ?: 0.0
         // The wrap budget IS the incoming height constraint when it is
         // bounded. Wave 52 lane L8 (M-C): when the block axis is UNBOUNDED
         // (`height: auto` up the chain — wave51-fix ch-units-vrl-005..008's
@@ -269,8 +274,8 @@ internal fun uprightFlowMeasurePolicy(
         }
         // Per-line cross extent (the line box's width) and main extent
         // (the sum of its glyph advances).
-        val lineW = plan.map { line -> line.maxOf { glyphPlaceables[it].width } }
-        val lineH = plan.map { line -> line.sumOf { glyphPlaceables[it].height } }
+        val lineW = plan.map { line -> columnWidth(line.maxOf { glyphPlaceables[it].width }) }
+        val lineH = plan.map { line -> line.sumOf { cellHeight(glyphPlaceables[it].height) } }
         val totalW = lineW.sum()
         val totalH = lineH.maxOrNull() ?: 0
         val w = totalW.coerceIn(constraints.minWidth, constraints.maxWidth)
@@ -288,20 +293,30 @@ internal fun uprightFlowMeasurePolicy(
                     // Centre the glyph across its line box (no-op when every
                     // glyph in the line shares one advance — every real
                     // upright run).
-                    p.place(x + (lineW[index] - p.width) / 2, y)
-                    y += p.height
+                    // Down the line it sits in the middle of its advance.
+                    val cell = cellHeight(p.height)
+                    p.place(x + (lineW[index] - p.width) / 2, y + (cell - p.height) / 2)
+                    y += cell
                 }
                 if (stack == LineStack.LEFT_TO_RIGHT) x += lineW[index]
             }
         }
     }
 
+    /** Wave 56 (L16 U2): one glyph's share of the line — the em box when the
+     *  metrics carry one, else the glyph's own box. */
+    private fun cellHeight(glyphHeight: Int): Int = metrics.advancePx ?: glyphHeight
+
+    /** Wave 56 (L16 U2): one column's width — the used line height when the
+     *  metrics carry one (css-writing-modes-4 §4.3), else its widest glyph. */
+    private fun columnWidth(widestGlyph: Int): Int = metrics.lineBoxPx ?: widestGlyph
+
     /** One glyph's advance: its single line box's height, read through
      *  the intrinsic channel with an unbounded width hint (a one-code-
      *  point Text never wraps, so the hint is irrelevant but must be
      *  passed). Slot 0 is the fallback — glyphs are slots 1…n. */
     private fun glyphAdvances(measurables: List<IntrinsicMeasurable>): List<Int> =
-        measurables.drop(1).map { it.maxIntrinsicHeight(Constraints.Infinity) }
+        measurables.drop(1).map { cellHeight(it.maxIntrinsicHeight(Constraints.Infinity)) }
 
     /** One glyph's cross extent: its max-content width. */
     private fun glyphWidths(measurables: List<IntrinsicMeasurable>): List<Int> =
@@ -348,7 +363,7 @@ internal fun uprightFlowMeasurePolicy(
         if (fallbackOwnsRun(advances)) return measurables.first().minIntrinsicWidth(height)
         // Narrowest layout = one column = the widest single glyph (class
         // doc); non-empty, because a glyphless run is fallback-owned.
-        return glyphWidths(measurables).max()
+        return columnWidth(glyphWidths(measurables).max())
     }
 
     override fun IntrinsicMeasureScope.maxIntrinsicWidth(
@@ -378,7 +393,7 @@ internal fun uprightFlowMeasurePolicy(
         // budgets, which for the MEASURE means the fallback path, but a
         // max-content QUERY wants the flow's own unwrapped extent (the
         // class-doc bullet on where intrinsic and measure part ways).
-        if (height == Constraints.Infinity) return widths.max()
+        if (height == Constraints.Infinity) return columnWidth(widths.max())
         // Bounded hint: the SAME wrap plan the measure runs at this
         // budget. Content declines were handled above, so a null here
         // is a budget the measure itself would decline to the fallback
@@ -389,7 +404,7 @@ internal fun uprightFlowMeasurePolicy(
         // Planned: sum each column's widest glyph — the measure's own
         // totalW arithmetic, applied to intrinsic widths, and
         // overflow-safe (see sumClampedIntrinsic).
-        return sumClampedIntrinsic(plan.map { line -> line.maxOf { widths[it] } })
+        return sumClampedIntrinsic(plan.map { line -> columnWidth(line.maxOf { widths[it] }) })
     }
 
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
