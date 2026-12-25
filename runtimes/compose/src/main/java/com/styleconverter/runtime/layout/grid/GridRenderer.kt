@@ -1082,17 +1082,20 @@ object GridRenderer {
             // indefinite ones report the tracks' own footprint (the hug).
             // (Hoisted above measurement in wave 19 — the distribution
             // extent below must equal the box the group aligns within.)
-            val gridW = if (definiteWidth && constraints.hasBoundedWidth)
-                constraints.maxWidth
-            else
-                footprint.coerceAtMost(
-                    if (constraints.hasBoundedWidth) constraints.maxWidth else Int.MAX_VALUE
-                )
+            // Wave 56 (L16 U1): never below the minimum constraint, or Compose
+            // centres the whole grid in it — see GridReportedWidth.
+            val gridW = GridReportedWidth.px(
+                definiteWidth = definiteWidth,
+                minWidth = constraints.minWidth,
+                maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth else null,
+                footprint = footprint
+            )
             // Wave-19 RC-A2: physical LEFT-edge origin of every column track
             // — css-align-3 §5.1 content distribution (justify-content) plus
             // the rtl mirror, replacing the old LTR start-packed prefix sums.
-            // Indefinite grids pass their own footprint → leftover 0 →
-            // distribution no-op, rtl a pure order mirror inside the hug.
+            // A hugging grid passes its own footprint → leftover 0 →
+            // distribution no-op, rtl a pure order mirror inside the hug; a
+            // grid held wide by its minimum constraint distributes the rest.
             val origins = GridContentDistribution.trackOrigins(
                 trackWidths = widths.map { it.toDouble() },
                 gap = gapPx.toDouble(),
