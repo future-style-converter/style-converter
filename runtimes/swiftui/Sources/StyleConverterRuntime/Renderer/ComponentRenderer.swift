@@ -2266,6 +2266,14 @@ public struct ComponentRenderer: View {
                                               hasText: component.text?.isEmpty == false)
     }
 
+    /// Wave 57 (L15 U9) — how far this flex box's one baseline item moves
+    /// down, or nil. Capture-gated like the rule above.
+    private var verticalColumnBaselineDrop: CGFloat? {
+        guard wptCaptureMode else { return nil }
+        return VerticalColumnBaseline.drop(resolvedProperties, inFlow: inFlowChildren,
+                                           hasText: component.text?.isEmpty == false)
+    }
+
     /// Wave 56 (L16 U3 + U5a) — where an inset-free absolute child goes when
     /// this box's flow is not the plain top-left one; nil keeps the overlay's
     /// corner. The slot beside in-flow content wins over the empty container's
@@ -4496,6 +4504,12 @@ public struct ComponentRenderer: View {
                         // FlowLayout (wrap) keeps the legacy decoration.
                         ComponentHost(component: child)
                             .modifier(FlexboxApplier.childModifier(for: ca, parent: pa))
+                            .modifier(VerticalColumnBaselineDrop(drop: verticalColumnBaselineDrop))
+                    } else if let drop = verticalColumnBaselineDrop {
+                        // Wave 57 (L15 U9): the bottom start of a vertical rtl
+                        // flex column, for an item with no layout claims.
+                        ComponentHost(component: child)
+                            .modifier(VerticalColumnBaselineDrop(drop: drop))
                     } else {
                         // Block/grid parents — CSSGridLayout reads the
                         // host-attached grid claims; block parents leave

@@ -3854,6 +3854,14 @@ object ComponentRenderer {
                         inFlow = component.children.filterNot { isOutOfFlowChild(it.properties) },
                         hasText = !component._text.isNullOrEmpty())
                 else null
+                // Wave 57 (L15 U9): a baseline item of a vertical rtl flex
+                // column starts at the bottom edge.
+                val baselineDrop = if (LocalWptCaptureMode.current)
+                    com.styleconverter.runtime.layout.flexbox.VerticalColumnBaseline.dropPx(
+                        component.properties,
+                        inFlow = component.children.filterNot { isOutOfFlowChild(it.properties) },
+                        hasText = !component._text.isNullOrEmpty())
+                else null
                 // Render with Box to support absolute positioning.
                 // Wave 56 (L10 U6): out-of-flow children give a TRANSFORMED
                 // auto-height box no height, so its origin is the top edge.
@@ -3902,6 +3910,8 @@ object ComponentRenderer {
                                         com.styleconverter.runtime.layout.position.VerticalBlockStartChild
                                             .fillsHeight(child.properties)))
                             }
+                        } else if (baselineDrop != null) {
+                            RenderComponent(child, Modifier.offset(y = baselineDrop.dp))
                         } else {
                             RenderComponent(child)
                         }
