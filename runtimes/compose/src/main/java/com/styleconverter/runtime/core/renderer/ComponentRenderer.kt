@@ -4024,6 +4024,11 @@ object ComponentRenderer {
                                     composedCapture = LocalWptComposedMode.current,
                                     parentRtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
                                 )
+                                // Wave 57: the only box of a table cell shortens
+                                // it by a negative top margin (NegativeTopInCell).
+                                .then(if (LocalWptCaptureMode.current)
+                                    com.styleconverter.runtime.table.NegativeTopInCell.mount(component, child)
+                                else Modifier)
                         // The child's style chain, with the margin override
                         // when one applies (§8.3.1 plan or §9.5.2 clearance —
                         // both ride the same LocalCollapsedMargin channel).

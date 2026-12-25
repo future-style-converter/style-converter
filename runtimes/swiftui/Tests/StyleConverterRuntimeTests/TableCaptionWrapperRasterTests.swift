@@ -57,12 +57,24 @@ final class TableCaptionWrapperRasterTests: XCTestCase {
 
     @MainActor
     func testABottomCaptionLeavesTheGridAtTheTop() throws {
-        // The caption's 10 px margin stands below, not above. The grid is 35 px
-        // high instead of 20, so the red border of the reference's cut is still
-        // there: a negative margin moves a box on this runtime but does not
-        // shorten its container (MarginApplier), here inside the cell.
+        // The caption's 10 px margin stands below, not above, and the grid is
+        // 20 px high: the 35 px box less its -15 px margin (NegativeTopInCell).
         XCTAssertEqual(try VerticalDocRaster.box(bottomCaption, VerticalDocRaster.isBlack),
-                       CGRect(x: 0, y: 0, width: 20, height: 25))
+                       CGRect(x: 0, y: 0, width: 20, height: 20))
+        XCTAssertEqual(try VerticalDocRaster.box(bottomCaption, isRed), .zero)
+    }
+
+    @MainActor
+    func testTheOtherNegativeMarginsOfTheFamilyLookTheSame() throws {
+        // s-11-1-1b-003: no caption, `overflow: auto`, a 20 px box pulled up by
+        // 15. Its cell shrinks to 5 px; the 5 px that show are the same ones.
+        let scroller = topCaption
+            .replacingOccurrences(of: "\"HIDDEN\"", with: "\"AUTO\"")
+            .replacingOccurrences(of: "\"type\":\"BorderTopWidth\",\"data\":{\"px\":10}",
+                                  with: "\"type\":\"BorderTopWidth\",\"data\":{\"px\":0}")
+            .replacingOccurrences(of: "\"px\":25", with: "\"px\":20")
+        XCTAssertEqual(try VerticalDocRaster.box(scroller, VerticalDocRaster.isBlack),
+                       CGRect(x: 0, y: 10, width: 20, height: 5))
     }
 
     @MainActor
