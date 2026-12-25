@@ -274,7 +274,9 @@ object BackgroundImagePropertyParser : PropertyParser {
         val segments = parts.drop(colorStopStart).map { it.trim() }
         // No clause but a modern colour: the blend space is Oklab, not sRGB (wave 57).
         val space = GradientDefaultSpace.of(interp, segments)
-        val colorStops = segments.flatMap { GradientValueParsers.parseColorStops(it) }
+        // A `none` component is borrowed from the neighbouring stop first (css-color-4 §13.2).
+        val colorStops = GradientMissingComponents.resolve(segments, space)
+            .flatMap { GradientValueParsers.parseColorStops(it) }
         if (colorStops.isEmpty()) return null
 
         return BackgroundImageProperty.BackgroundImage.LinearGradient(angle, colorStops, repeating, space)
@@ -351,7 +353,9 @@ object BackgroundImagePropertyParser : PropertyParser {
         val segments = parts.drop(stopStart).map { it.trim() }
         // Same default as the linear case: Oklab once a stop is a modern colour.
         val space = GradientDefaultSpace.of(interp, segments)
-        val colorStops = segments.flatMap { GradientValueParsers.parseColorStops(it) }
+        // A `none` component is borrowed from the neighbouring stop first (css-color-4 §13.2).
+        val colorStops = GradientMissingComponents.resolve(segments, space)
+            .flatMap { GradientValueParsers.parseColorStops(it) }
         if (colorStops.isEmpty()) return null
 
         return BackgroundImageProperty.BackgroundImage.RadialGradient(shape, size, position, colorStops, repeating, space)
@@ -420,7 +424,9 @@ object BackgroundImagePropertyParser : PropertyParser {
         val segments = parts.drop(colorStopStart).map { it.trim() }
         // Same default as the linear case: Oklab once a stop is a modern colour.
         val space = GradientDefaultSpace.of(interp, segments)
-        val colorStops = segments.flatMap { GradientValueParsers.parseColorStops(it) }
+        // A `none` component is borrowed from the neighbouring stop first (css-color-4 §13.2).
+        val colorStops = GradientMissingComponents.resolve(segments, space)
+            .flatMap { GradientValueParsers.parseColorStops(it) }
         if (colorStops.isEmpty()) return null
 
         return BackgroundImageProperty.BackgroundImage.ConicGradient(fromAngle, position, colorStops, repeating, space)
