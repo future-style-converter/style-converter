@@ -55,6 +55,10 @@ struct TableSeparatedLayout: Layout {
     /// `bandWidth`); kept separate because `border-spacing` takes two
     /// independent lengths.
     let bandHeight: CGFloat
+    /// Wave 57 (L6 U4), vertical tables only: rows start at the right edge.
+    var fromRight: Bool = false
+    /// Wave 57 (L6 U4), vertical tables only: cells start at the bottom edge.
+    var fromBottom: Bool = false
 
     /// Measure every child once with the SAME proposal the place pass
     /// uses, so the two passes cannot derive different plans (the pure
@@ -130,7 +134,12 @@ struct TableSeparatedLayout: Layout {
                           y: bounds.minY + CGFloat(origins[i]))
                 : CGPoint(x: bounds.minX + CGFloat(origins[i]),
                           y: bounds.minY + bandHeight)
-            sub.place(at: point,
+            // A right or bottom start mirrors the same origin (wave 57).
+            let size = sub.sizeThatFits(.unspecified)
+            let mirrored = CGPoint(
+                x: fromRight ? bounds.minX + bounds.maxX - point.x - size.width : point.x,
+                y: fromBottom ? bounds.minY + bounds.maxY - point.y - size.height : point.y)
+            sub.place(at: mirrored,
                       anchor: .topLeading,
                       // Same `.unspecified` the measure pass used, so the
                       // child keeps the geometry its own size chain

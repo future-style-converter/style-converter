@@ -164,6 +164,8 @@ public struct ComponentRenderer: View {
     // cell id → column width map (TableBoxTree.cellColumnWidths), published
     // by the TABLE below and folded by each cell into an unset min-width.
     @Environment(\.tableCellColumnWidths) private var tableCellColumnWidths
+    /// Wave 57 (L6 U4) — the enclosing vertical table's flow, for its rows.
+    @Environment(\.verticalTableFlow) private var verticalTableFlow
 
     // Wave 8 (#35) — motion inputs. The document keyframes map arrives
     // from the host (spec 07 §1.2 — @keyframes are document-scoped)…
@@ -1782,7 +1784,9 @@ public struct ComponentRenderer: View {
                     axis: track.axis,
                     spacing: track.spacing,
                     bandWidth: track.bandWidth,
-                    bandHeight: track.bandHeight
+                    bandHeight: track.bandHeight,
+                    fromRight: track.fromRight,
+                    fromBottom: track.fromBottom
                 ) {
                     // Same content pass as every other container — the
                     // sorted in-flow children become the layout's
@@ -1794,14 +1798,18 @@ public struct ComponentRenderer: View {
                 // below it; a row / row group publishes nothing and lets
                 // its table's value flow through untouched.
                 .environment(\.tableBorderSpacing, track.publish ?? tableBorderSpacing)
+                // Wave 57 (L6 U4): the table's own mode, for its rows only.
+                .environment(\.verticalTableFlow,
+                             track.publish != nil ? ownVerticalTableFlow : verticalTableFlow)
                 // Wave 52 L8 (M-E): only the TABLE (the one plan that
                 // publishes spacing) harvests its UA-only <col>/<colgroup>
                 // widths; row groups and rows pass the map through.
-                .environment(\.tableCellColumnWidths, track.publish != nil
+                .environment(\.tableCellColumnWidths, track.publish != nil && ownVerticalTableFlow == nil
+                    // (A vertical table's columns are heights: no width floor.)
                     ? TableBoxTree.cellColumnWidths(
                         table: component,
                         inherited: InheritedText.inheritable(from: resolvedProperties))
-                    : tableCellColumnWidths)
+                    : (track.publish != nil ? [:] : tableCellColumnWidths))
             } else if multicolDistributes(style: style),
                       // Text of the container itself would be one more strip item.
                       component.text?.isEmpty != false,
@@ -3162,6 +3170,10 @@ public struct ComponentRenderer: View {
         let bandHeight: CGFloat
         /// Non-nil only for a TABLE box: the used spacing its rows read.
         let publish: TableSeparatedTracks.Spacing?
+        /// Wave 57 (L6 U4), vertical tables only: rows start right …
+        var fromRight: Bool = false
+        /// … and cells at the bottom (VerticalTableFlow).
+        var fromBottom: Bool = false
     }
 
     /// The §17.6.1 track plan for THIS box, or nil when it keeps the plain
@@ -3216,6 +3228,9 @@ public struct ComponentRenderer: View {
                 // ELEMENT, and meta.sourceTag is its only sighting — the
                 // same channel AbsposCbUsedHeight's H3 lane reads.
                 sourceTag: component.meta?.sourceTag) ?? .zero
+            if let vertical = ownVerticalTableFlow {
+                return vertical.plan(isRow: false, spacing: used, band: true, publish: used)
+            }
             return TableTrackPlan(
                 axis: .vertical,
                 // §17.6.1: successive rows are separated by the VERTICAL
@@ -3235,6 +3250,11 @@ public struct ComponentRenderer: View {
         // than inventing a band — a stray `display: table-row` still lays
         // its cells out inline, which is the part §17.6.1 and §17.6.2 agree on.
         let inherited = tableBorderSpacing ?? .zero
+        // Wave 57 (L6 U4): inside a vertical table both axes are exchanged.
+        if let vertical = verticalTableFlow {
+            return vertical.plan(isRow: arrangement == .inlineRow, spacing: inherited,
+                                 band: false, publish: nil)
+        }
         switch arrangement {
         case .blockStack:
             // A row group is transparent for row ordering (§2.1): it
@@ -3254,10 +3274,24 @@ public struct ComponentRenderer: View {
         }
     }
 
+    /// Wave 57 (L6 U4) — the flow THIS table box gives its rows, nil when it is
+    /// horizontal. Read only where the box is known to be a table.
+    private var ownVerticalTableFlow: VerticalTableFlow? {
+        guard wptCaptureMode, let sides = VerticalFlowSides.of(resolvedProperties) else { return nil }
+        let collapse = resolvedProperties.last { $0.type == "BorderCollapse" }
+        let keyword = ValueExtractors.normalize(ValueExtractors.extractKeyword(collapse?.data))
+        return VerticalTableFlow(sides: sides, separated: keyword != "COLLAPSE")
+    }
+
     /// Wave 57 (L6) — the used list with a vertical box's axes said in this
-    /// runtime's horizontal words: flex (U3). Identity outside WPT capture.
+    /// runtime's horizontal words: flex (U3), and a vertical table's row without
+    /// the edges it does not have (U4). Identity outside WPT capture.
     private func flowProperties(_ properties: [IRProperty]) -> [IRProperty] {
         guard wptCaptureMode else { return properties }
+        if let table = verticalTableFlow,
+           TableBoxTree.roleOf(properties, sourceTag: component.meta?.sourceTag) == .row {
+            return table.rowBox(properties)
+        }
         return VerticalFlexAxes.turned(component, properties)
     }
 

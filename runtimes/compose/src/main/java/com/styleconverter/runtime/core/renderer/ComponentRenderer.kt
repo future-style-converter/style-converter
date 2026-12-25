@@ -2837,6 +2837,21 @@ object ComponentRenderer {
                             .uaRoleOf(component._tag) ==
                             com.styleconverter.runtime.table.TableBoxTree.Role.TABLE)
                 )
+                // Wave 57 (L6 U4) — a vertical table: rows side by side, cells
+                // down (table/VerticalTableFlow.kt). Capture-gated.
+                val verticalSides = if (LocalWptCaptureMode.current)
+                    com.styleconverter.runtime.typography.text.VerticalFlowSides.of(component.properties)
+                else null
+                if (verticalSides != null) {
+                    // Shared equal borders overlap, as in the horizontal call below.
+                    val overlap = com.styleconverter.runtime.table.CollapsedTableGeometry.overlapPx(component).dp
+                    com.styleconverter.runtime.table.VerticalTableFlow.Table(
+                        component, verticalSides,
+                        inlineSpacing = tableConfig.effectiveSpacingHorizontal - overlap,
+                        blockSpacing = tableConfig.effectiveSpacingVertical - overlap,
+                        modifier = modifier)
+                    return
+                }
                 TableApplier.Table(
                     config = tableConfig,
                     // Wave-38 finish pass — a table this runtime reached
