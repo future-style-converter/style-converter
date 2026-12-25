@@ -2,7 +2,7 @@
 // `display: contents` element belongs to the line of the box around it.
 //
 // THE DEFECT, seen in css-display/display-contents-inline-001 and -002: an
-// element without a box (css-display-3 §2.8) stayed a component of its own, and
+// element without a box (css-display-3 §2.5) stayed a component of its own, and
 // every runtime starts a new line for a component. "P", "AS" and "S" stood on
 // three lines where the browser writes PASS. A `::before` or `::after` of such
 // an element had the same problem.

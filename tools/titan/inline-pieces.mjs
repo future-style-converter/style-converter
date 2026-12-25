@@ -15,7 +15,7 @@ export const INHERITED = new Set([
   'color', 'font-family', 'font-size', 'font-weight', 'font-style', 'font-stretch',
   'font-kerning', 'font-feature-settings', 'line-height', 'letter-spacing', 'word-spacing',
 ]);
-/** Box properties: no box, no effect (css-display-3 §2.8). */
+/** Box properties: no box, no effect (css-display-3 §2.5). */
 const BOX = /^(display|position|box-sizing|vertical-align|(min-|max-)?(width|height)|(margin|padding|border|background|outline|overflow)(-.*)?)$/;
 /** Elements that are inline text by default and paint nothing of their own. */
 export const INLINE_TAGS = new Set(['a', 'abbr', 'b', 'bdi', 'bdo', 'cite', 'code', 'data', 'dfn', 'em', 'i',
@@ -34,7 +34,7 @@ export const displayOf = (c) => c.properties?.display;
 export const isContents = (c) => displayOf(c) === 'contents' && c._role !== 'body-root' && c._role !== 'line-break';
 const SPACE = { text: ' ', bag: {} };
 /** A box-less element whose whole content is white space: that space stands on
- *  the line around it (css-display-3 §2.8), though the component is empty. */
+ *  the line around it (css-display-3 §2.5), though the component is empty. */
 export const isOnlySpace = (c) => isContents(c) && !c._text && !c.children && !!textEdges(c)?.before && !!textEdges(c).after;
 
 /** The inherited part of `properties`, or null when something in it is

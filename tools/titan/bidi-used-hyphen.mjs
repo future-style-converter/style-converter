@@ -19,9 +19,11 @@
 // (which spells the joiners out) does not. The advance of the rewritten string
 // is therefore measured in the page, never derived from its box.
 //
-// The second half gets NO joiner, although the reference spells one there. On
-// Android a string that opens with it is wider than its box and its last letter
-// falls onto a line of its own (wave57-probe); Chromium draws the first letter
+// The second half gets NO joiner, although the reference spells one there. With
+// it, the Android picture of wave57-probe had that half's last letter on a line
+// of its own; without it (wave57-open) it had not. The likely reason, inferred
+// from picture and document and not measured on a device: the string that opens
+// with a joiner is laid out wider than its box. Chromium draws the first letter
 // the same with and without it. So that run stays what the page painted.
 //
 // `restoreUsedHyphens` is pure; `measureHyphens` asks the page for advances.
