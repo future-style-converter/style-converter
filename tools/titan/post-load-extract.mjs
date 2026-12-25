@@ -1524,7 +1524,9 @@ export function mergePostLoadIntoFixture(fixture, stem, records, opts = {}) {
 // launch per test would dominate wall time). Lazily created; callers MUST
 // closePostLoadBrowser() before exit (CLI + extract-fixture's hook do).
 let _browser = null;
-async function getBrowser() {
+// Exported since wave 56: shadow-flatten.mjs works in the same batch and must
+// share this instance, its wedge recovery and its close().
+export async function getBrowser() {
   if (_browser) return _browser;                    // reuse across tests
   _browser = await puppeteer.launch({
     headless: 'new',                                // same mode as browser-ref

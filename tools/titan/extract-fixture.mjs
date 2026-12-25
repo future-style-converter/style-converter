@@ -12148,6 +12148,9 @@ async function main() {
   }
   // Lazily-loaded post-load module handle (null while disabled).
   const postLoad = postLoadEnabled ? await import('./post-load-extract.mjs') : null;
+  // wave-56 L2: shadow trees are flattened from the same live browser, so the
+  // pass shares post-load's switch, its lazy import and its close().
+  const shadow = postLoadEnabled ? await import('./shadow-flatten.mjs') : null;
   // Same lazy-import discipline for the bidi bake: it pulls puppeteer, and
   // the default static path must never pay that cost.
   const bidiBake = bidiBakeEnabled ? await import('./bidi-bake.mjs') : null;
@@ -12170,12 +12173,19 @@ async function main() {
         // Declines/bails leave the fixture byte-identical (the documented
         // bail-to-static contract) and are surfaced in the log line.
         let postLoadNote = '';
+        // wave-56 L2: a shadow page is extracted from its FLAT tree. When that
+        // succeeds, structure and computed state are both delivered, so the
+        // passes that re-open the AUTHORED page (post-load overlay, bidi bake)
+        // have nothing to add and could only map the two trees wrongly.
+        const flat = shadow ? await shadow.shadowFlattenFixture(result.fixture, rel) : null;
+        const flattened = flat?.status === 'flattened';
+        if (flat) postLoadNote = ` [shadow: ${flat.status}${flat.reason ? ` — ${flat.reason}` : ''}]`;
         // wave-30 A3: activation now has TWO routes — the bucketer's
         // extraction-wall tags (wave-16) OR a static rule pass that dropped
         // ≥1 rule as unsupported (countUnsupportedRules above, surfaced on
         // `result.unsupportedRules`). See shouldPostLoadExtract's banner for
         // why a dropped rule is exactly the "ask the browser" signal.
-        if (postLoad && await postLoad.shouldPostLoadExtractFor(rel, result.unsupportedRules)) {
+        if (postLoad && !flattened && await postLoad.shouldPostLoadExtractFor(rel, result.unsupportedRules)) {
           const outcome = await postLoad.postLoadAugmentFixture(result.fixture, rel);
           // wave-20: `+structure` marks the tree-re-extraction path (the
           // fixture carries _wpt.structureExtracted alongside the state stamp).
@@ -12183,7 +12193,7 @@ async function main() {
           // N generated-content bags that the class/attribute mutation moved
           // and that would otherwise have shipped at their pre-mutation
           // value inside a fixture stamped "delivered".
-          postLoadNote = ` [post-load: ${outcome.status}${outcome.structure ? '+structure' : ''}` +
+          postLoadNote += ` [post-load: ${outcome.status}${outcome.structure ? '+structure' : ''}` +
             `${outcome.pseudoRederived ? `+pseudo(${outcome.pseudoRederived})` : ''}` +
             `${outcome.reason ? ` — ${outcome.reason}` : ''}]`;
         }
@@ -12192,7 +12202,7 @@ async function main() {
         // trigger itself (it also has a standalone CLI), so a non-bidi test
         // costs one regex sweep and no browser.
         let bidiNote = '';
-        if (bidiBake) {
+        if (bidiBake && !flattened) {
           const outcome = await bidiBake.bidiBakeFixture(result.fixture, rel);
           // 'skipped' is the overwhelmingly common outcome (no bidi signal)
           // and would drown the batch log — only report real activity.
@@ -12218,7 +12228,9 @@ async function main() {
         // post-load rewrite) because the dynamic-counter gate is about what
         // the test SAYS, and a `<script>` is exactly what post-load ran.
         const counterOutcome = counterBake.bakeCounterStyles(
-          result.fixture, await readTestSource(rel));
+          // A flattened page has no script and no shadow tree left: its own
+          // source is the honest answer to both dynamic gates (wave-56 L2).
+          result.fixture, flattened ? flat.html : await readTestSource(rel));
         const counterNote = counterOutcome.status === 'skipped' ? ''
           : ` [counter-bake: ${counterOutcome.status} — ${counterOutcome.stamped} markers` +
             `${counterOutcome.declined ? `, ${counterOutcome.declined} declined` : ''}` +
