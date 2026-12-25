@@ -14,22 +14,20 @@ package com.styleconverter.runtime.typography.wrapping
 // the glyphs reach over its edge by less than one pixel, as they do in Chrome's
 // own device-pixel snapping. LIMITS, on purpose: the run reads its OWN declared
 // px width, so text in an auto-width box inside a rounded one still wraps, and a
-// paragraph of several lines is not re-broken. Nor is the rule exact: this
-// shaper's advances differ a little from the browser's, so SHAPING_SLACK_PX is
-// allowed on top, and a text really wider than its declared width by less than
-// that stays on one line where a browser breaks it.
+// paragraph of several lines is not re-broken. Nor is the rule exact: the capture
+// device reports line advances in whole pixels too (74.0 for the 73.2656 px of
+// "Filler Text", 260.0 for a 259.406 px line, read in logcat on 2026-12-25), so the
+// limit is the declared width rounded UP, and a text really wider than its declared
+// width by less than that pixel stays on one line where a browser breaks it.
 //
 // No SwiftUI twin: SwiftUI lays out in fractions of a point.
 
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 internal object RoundedWidthLine {
-
-    /** How far a second text shaper's sum of advances may differ from the browser's,
-     *  in device px. A tolerance, not part of CSS (see LIMITS above). */
-    private const val SHAPING_SLACK_PX = 0.5f
 
     /**
      * Does [text] fit the declared width, but not the rounded one?
@@ -55,8 +53,8 @@ internal object RoundedWidthLine {
         // leaves out a border-box width, which is wider than its text's box.
         if (wrapWidthPx != declared.roundToInt() || wrapWidthPx >= declared) return false
         val advance = advancePx(text)
-        // At or under the box nothing was lost; well over the declared width the
-        // text wraps in a browser too.
-        return advance > wrapWidthPx && advance <= declared + SHAPING_SLACK_PX
+        // At or under the box nothing was lost; past the whole pixel that holds the
+        // declared width the text wraps in a browser too.
+        return advance > wrapWidthPx && advance <= ceil(declared)
     }
 }

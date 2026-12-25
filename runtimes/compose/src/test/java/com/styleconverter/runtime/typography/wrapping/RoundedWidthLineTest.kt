@@ -26,17 +26,20 @@ class RoundedWidthLineTest {
     @Test
     fun `Filler Text stays on one line in its 73 px box`() {
         // css-pseudo/first-letter-text-and-display-change: Chrome took the width
-        // from the text, so the width IS the text's advance.
+        // from the text, so the width IS the text's advance. The capture device
+        // reports that advance as 74.0 (logcat), a shaper without rounding as 73.2656.
         val c = root(FILLER)
+        assertTrue(fits(c, wrap = 73, advance = 74f))
         assertTrue(fits(c, wrap = 73, advance = 73.2656f))
-        // css-anchor-position/anchor-center-safe, the same bake.
-        assertTrue(fits(root(ANCHORED), wrap = 259, advance = 259.406f))
+        // css-anchor-position/anchor-center-safe, the same bake; the device says 260.0.
+        assertTrue(fits(root(ANCHORED), wrap = 259, advance = 260f))
     }
 
     @Test
     fun `a text too long for the declared width still wraps`() {
         val c = root(FILLER)
-        assertFalse(fits(c, wrap = 73, advance = 74f))
+        assertFalse(fits(c, wrap = 73, advance = 74.1f))
+        assertFalse(fits(c, wrap = 73, advance = 75f))
         assertFalse(fits(c, wrap = 73, advance = 320f))
         // Nothing was lost: the text fits the rounded box too.
         assertFalse(fits(c, wrap = 73, advance = 70f))
