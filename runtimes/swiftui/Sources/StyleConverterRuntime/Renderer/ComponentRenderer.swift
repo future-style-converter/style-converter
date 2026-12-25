@@ -1266,8 +1266,11 @@ public struct ComponentRenderer: View {
                 // CONTENT, so the frame→declared conversion IS exactly
                 // that §10.3.3 subtraction; without it a padded/bordered
                 // block filled CB + bands and overflowed the browser-ref.
+                // Wave 57 (L11 U4): the margins come off too, in the same sum.
+                let frame = BlockFillMargins.borderBoxWidth(
+                    containingWidth: w, margin: s.spacing.margin, context: s.spacing.context)
                 s.size.width = .exact(px: SizeApplierMath.declaredFromFrame(
-                    w, inflate: StyleBuilder.contentBoxInflation(s).h))
+                    frame, inflate: StyleBuilder.contentBoxInflation(s).h))
             }
             // Wave 47 (lane Z2) — the INLINE-axis (height) stretch fit for
             // vertical boxes: css-writing-modes-4 §7.3 stretches an
