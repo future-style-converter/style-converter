@@ -262,6 +262,10 @@ function setCounter(set, name, value, who = null) {
   inst.value = value;
 }
 
+/** The integers a browser's counter can hold (css-values-4 §5.2 lets it choose;
+ *  Chrome keeps 32 bits). */
+const COUNTER_MIN = -(2 ** 31), COUNTER_MAX = 2 ** 31 - 1;
+
 /** Apply a counter-increment; `who` as for setCounter. */
 function bumpCounter(set, name, delta, who = null) {
   let inst = innermost(set, name);
@@ -269,7 +273,11 @@ function bumpCounter(set, name, delta, who = null) {
     inst = newInstance(name, 0, false);
     (set[name] ??= []).push(inst);
   }
-  inst.value += delta;
+  // css-lists-3 §4.2: a step that would leave the range is not taken. The
+  // reference of counter-reset-increment-overflow-underflow shows 2100000000
+  // twice, where we counted on to 2150000000.
+  const next = inst.value + delta;
+  if (next >= COUNTER_MIN && next <= COUNTER_MAX) inst.value = next;
   // §4.4.2 accumulation for the reversed pre-pass; a forward counter and a
   // walk already stopped by a counter-set both ignore it.
   if (inst.reversed && !inst.stopped) {

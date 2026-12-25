@@ -436,6 +436,18 @@ test('U6: a reset on the next sibling replaces the counter, a nested one adds a 
   assert.deepEqual(contents(components), ['"1"', '"1"', '"1.1"', '"1"']);
 });
 
+test('U6b: a step out of the 32-bit range is not taken', () => {
+  // counter-reset-increment-overflow-underflow, both halves.
+  const run = (from, by) => {
+    const h3 = () => cmp({}, { _tag: 'h3', _pseudo: { before: { properties: { 'counter-increment': `n ${by}`, content: 'counter(n)' } } } });
+    const components = { d: cmp({ 'counter-reset': `n ${from}` }, { children: { a: h3(), b: h3(), c: h3() } }) };
+    bakeCounters({ components });
+    return contents(components);
+  };
+  assert.deepEqual(run(2000000000, 50000000), ['"2050000000"', '"2100000000"', '"2100000000"']);
+  assert.deepEqual(run(-2000000000, -50000000), ['"-2050000000"', '"-2100000000"', '"-2100000000"']);
+});
+
 test('U6: descriptor-suffix: an author style counts through zero', () => {
   // `section { counter-reset: p -3 } p::before { content: counter(p, a) }`.
   const p = () => cmp({ 'counter-increment': 'p' }, { _pseudo: before('counter(p, a)') });
