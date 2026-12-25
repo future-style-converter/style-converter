@@ -161,7 +161,7 @@ describe('lane S — composed WPT capture renders a span as an inline box', () =
   });
 
   it('leaves inline-level tags OUTSIDE the allowlist on the placeholder path', () => {
-    // Scope guard, restated for the tags B4 did NOT take. `label` / `bdo` /
+    // Scope guard, restated for the tags B4 did NOT take. `bdo` /
     // `bdi` / `rt` are inline-level on the wire but absent from
     // TAG_ALLOWLIST, so mapTag demotes them to <div> — a block container,
     // where the placeholder wrapper is the right DOM. Promoting them is a
@@ -169,13 +169,28 @@ describe('lane S — composed WPT capture renders a span as an inline box', () =
     // it is a WIDGET_TAG, so wave-20 W1 already passes it through with bare
     // text — the pin below records that, so a future WIDGET_TAGS edit that
     // dropped `a` would surface here rather than silently in a capture.)
-    for (const tag of ['label', 'bdo', 'bdi', 'rt']) {
+    for (const tag of ['bdo', 'bdi', 'rt']) {
       const html = renderToStaticMarkup(
         <ComponentRenderer node={makeNode(makeComp({ id: `x-${tag}`, meta: { sourceTag: tag }, text: 'X' }))} />,
       );
       expect(html, tag).toMatch(/^<div\b/);
       expect(html, tag).toMatch(/display:\s*block/);
     }
+  });
+
+  // wave-56 L7-U1 — the wire of css-writing-modes/forms/
+  // checkbox-appearance-native-vertical-lr-baseline.optional, component 794.
+  it('<label> is a real inline element with bare text', () => {
+    const html = renderToStaticMarkup(
+      <ComponentRenderer node={makeNode(makeComp({
+        id: 'forms__checkbox-appearance-native-vertical-lr-baseline.optional__1__1-794',
+        meta: { sourceTag: 'label' },
+        text: '\u3053\u3093\u306b\u3061\u308f',
+        properties: [{ type: 'MarginTop', data: { px: -30 } }],
+      }))} />,
+    );
+    expect(html).toMatch(/^<label\b[^>]*>\u3053\u3093\u306b\u3061\u308f<\/label>$/);
+    expect(html).not.toMatch(/display:\s*block/);
   });
 
   it('<a> stays on the wave-20 WIDGET_TAGS passthrough, not the B4 set', () => {

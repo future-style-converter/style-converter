@@ -817,6 +817,10 @@ const TAG_ALLOWLIST = new Set([
   // / whitespace-collapse rules to behave correctly.
   'strong', 'em', 'b', 'i', 'u', 's', 'mark', 'small', 'sub', 'sup',
   'code', 'kbd', 'samp', 'var', 'cite', 'dfn', 'abbr', 'time',
+  // wave-56 L7-U1: <label> is an inline element with no control chrome of its
+  // own. Demoted to <div> it became a block box beside its widget instead of
+  // following it on the line (css-writing-modes forms *-vertical-*-baseline).
+  'label',
 ]);
 
 /**
@@ -836,7 +840,7 @@ const TAG_ALLOWLIST = new Set([
  * never silently drift apart.
  *
  * Deliberately EXCLUDED, each for a reason, not an oversight:
- *   - `label`, `bdi`, `bdo`, `rt`, `rb` — inline-level on the wire but NOT
+ *   - `bdi`, `bdo`, `rt`, `rb` — inline-level on the wire but NOT
  *     in TAG_ALLOWLIST, so they render as <div>; promoting them is a
  *     tag-MAPPING change, a different measurable.
  *   - `a`, `button`, `input`, `select`, `textarea`, `option`, `meter`,
@@ -857,6 +861,8 @@ const INLINE_ALLOWLISTED_TAGS: ReadonlySet<string> = new Set([
   'span', 'q',
   'strong', 'em', 'b', 'i', 'u', 's', 'mark', 'small', 'sub', 'sup',
   'code', 'kbd', 'samp', 'var', 'cite', 'dfn', 'abbr', 'time',
+  // wave-56 L7-U1: inline like the rest, so its text must stay a bare node.
+  'label',
 ]);
 
 /**
