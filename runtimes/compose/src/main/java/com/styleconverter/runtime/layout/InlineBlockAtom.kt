@@ -952,14 +952,13 @@ object InlineBlockAtom {
         val flags = boxes.map { it != null }
         // The wave-20 greedy segmenter — ≥2 consecutive atoms make a run.
         val segments = InlineAtomFlow.segment(flags).map { RootSegment(it.indices, it.isRun) }
+            // Wave 57 (U3) — one row aligns either every top or every baseline,
+            // so a run ends where the alignment changes.
+            .flatMap { splitByAlignment(it, boxes) }
         // H3 — a run whose interior carries a real block gap refuses; it
         // degrades to singles so the harness stacks it exactly as before.
         val gated = segments.map { seg ->
             if (!seg.isRun) seg
-            // Wave 57 (U3) — one row aligns either every top or every baseline;
-            // a mix is not modelled, so it keeps the stack.
-            else if (seg.indices.map { boxes[it]?.alignTop }.distinct().size > 1)
-                RootSegment(seg.indices, isRun = false)
             else if (seg.indices.drop(1).any { (blockGapsAbovePx.getOrNull(it) ?: 0.0) != 0.0 })
                 RootSegment(seg.indices, isRun = false)
             else seg
@@ -972,6 +971,24 @@ object InlineBlockAtom {
         }
         // No surviving run ⇒ no plan ⇒ the harness keeps its frozen loop.
         return if (expanded.any { it.isRun }) expanded else null
+    }
+
+    /**
+     * [seg] cut wherever [RootBox.alignTop] changes; a piece of one box is a
+     * single. A row that mixes the two alignments is not modelled, but the
+     * neighbours of an odd box still share their own row, as they did when a
+     * margined `vertical-align: top` box was no atom at all.
+     */
+    private fun splitByAlignment(seg: RootSegment, boxes: List<RootBox?>): List<RootSegment> {
+        if (!seg.isRun) return listOf(seg)
+        val pieces = mutableListOf<MutableList<Int>>()
+        for (i in seg.indices) {
+            val open = pieces.lastOrNull()
+            // Every member of a run is a box, so the comparison is of two facts.
+            if (open != null && boxes[open.last()]?.alignTop == boxes[i]?.alignTop) open += i
+            else pieces += mutableListOf(i)
+        }
+        return pieces.map { RootSegment(it, isRun = it.size > 1) }
     }
 
     /**

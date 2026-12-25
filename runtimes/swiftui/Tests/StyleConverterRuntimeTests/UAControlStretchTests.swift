@@ -190,9 +190,19 @@ final class UAControlStretchTests: XCTestCase {
         XCTAssertEqual(plan.yPx.map { $0 + 16 }, [21, 21, 137, 137, 253, 369, 485, 601, 717])
         XCTAssertEqual(plan.xPx[1] + 16, 191.5, accuracy: 0.1)
         XCTAssertEqual(plan.heightPx + 32, 844)
-        // A row never mixes the two alignments: one plain margined box refuses it.
+        // A row never mixes the two alignments …
         let plain = InlineBlockAtom.RootBox(widthPx: 156, heightPx: 106, marginTopPx: 5)
         XCTAssertNil(InlineBlockAtom.rootSegments(boxes: [b[0], plain], blockGapsAbovePx: [0, 0]))
+        // … but an odd box ends the row, it does not undo it.
+        func rows(_ of: [InlineBlockAtom.RootBox]) -> [InlineBlockAtom.RootSegment]? {
+            InlineBlockAtom.rootSegments(boxes: of, blockGapsAbovePx: of.map { _ in 0 })
+        }
+        XCTAssertEqual(rows([plain, plain, b[0]]),
+                       [.init(indices: [0, 1], isRun: true), .init(indices: [2], isRun: false)])
+        XCTAssertEqual(rows([plain, b[0], b[1]]),
+                       [.init(indices: [0], isRun: false), .init(indices: [1, 2], isRun: true)])
+        XCTAssertEqual(rows([plain, plain, b[0], b[1]]),
+                       [.init(indices: [0, 1], isRun: true), .init(indices: [2, 3], isRun: true)])
     }
 
     /// Through the real renderer: the meter's green value part starts 1px in

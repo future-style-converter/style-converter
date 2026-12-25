@@ -920,16 +920,13 @@ public enum InlineBlockAtom {
         // The wave-20 greedy segmenter — ≥2 consecutive atoms make a run.
         let segments = InlineAtomFlow.segment(flags)
             .map { RootSegment(indices: $0.indices, isRun: $0.isRun) }
+            // Wave 57 (U3) — one row aligns either every top or every baseline,
+            // so a run ends where the alignment changes.
+            .flatMap { splitByAlignment($0, boxes) }
         // H3 — a run whose interior carries a real block gap refuses; it
         // degrades to singles so the harness stacks it exactly as before.
         let gated = segments.map { seg -> RootSegment in
             guard seg.isRun else { return seg }
-            // Wave 57 (U3) — one row aligns either every top or every
-            // baseline; a mix is not modelled, so it keeps the stack.
-            let tops = seg.indices.filter { boxes[$0]?.alignTop == true }.count
-            if tops != 0 && tops != seg.indices.count {
-                return RootSegment(indices: seg.indices, isRun: false)
-            }
             let interiorGap = seg.indices.dropFirst().contains {
                 ($0 < blockGapsAbovePx.count ? blockGapsAbovePx[$0] : 0) != 0
             }
@@ -943,6 +940,24 @@ public enum InlineBlockAtom {
         }
         // No surviving run ⇒ no plan ⇒ the harness keeps its frozen loop.
         return expanded.contains(where: { $0.isRun }) ? expanded : nil
+    }
+
+    /// `seg` cut wherever `RootBox.alignTop` changes; a piece of one box is a
+    /// single. A row that mixes the two alignments is not modelled, but the
+    /// neighbours of an odd box still share their own row, as they did when a
+    /// margined `vertical-align: top` box was no atom at all.
+    private static func splitByAlignment(_ seg: RootSegment, _ boxes: [RootBox?]) -> [RootSegment] {
+        guard seg.isRun else { return [seg] }
+        var pieces: [[Int]] = []
+        for i in seg.indices {
+            // Every member of a run is a box, so the comparison is of two facts.
+            if let last = pieces.last?.last, boxes[last]?.alignTop == boxes[i]?.alignTop {
+                pieces[pieces.count - 1].append(i)
+            } else {
+                pieces.append([i])
+            }
+        }
+        return pieces.map { RootSegment(indices: $0, isRun: $0.count > 1) }
     }
 
     /// H1 — pack one run into §9.4.2 rows. Pure delegation to the wave-20

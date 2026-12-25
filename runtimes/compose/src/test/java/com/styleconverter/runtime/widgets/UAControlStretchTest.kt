@@ -185,9 +185,15 @@ class UAControlStretchTest {
         assertEquals(listOf(21.0, 21.0, 137.0, 137.0, 253.0, 369.0, 485.0, 601.0, 717.0), plan.yPx.map { it + 16 })
         assertEquals(191.5, plan.xPx[1] + 16, 0.1)
         assertEquals(844.0, plan.heightPx + 32, 0.0)
-        // A row never mixes the two alignments: one plain margined box refuses it.
-        assertNull(InlineBlockAtom.rootSegments(
-            listOf(b[0], b[1].copy(alignTop = false)), listOf(0.0, 0.0)))
+        // A row never mixes the two alignments …
+        val plain = b[1].copy(alignTop = false)
+        assertNull(InlineBlockAtom.rootSegments(listOf(b[0], plain), listOf(0.0, 0.0)))
+        // … but an odd box ends the row, it does not undo it.
+        fun runs(of: List<InlineBlockAtom.RootBox>) =
+            InlineBlockAtom.rootSegments(of, of.map { 0.0 })?.map { it.indices to it.isRun }
+        assertEquals(listOf(listOf(0, 1) to true, listOf(2) to false), runs(listOf(plain, plain, b[0])))
+        assertEquals(listOf(listOf(0) to false, listOf(1, 2) to true), runs(listOf(plain, b[0], b[1])))
+        assertEquals(listOf(listOf(0, 1) to true, listOf(2, 3) to true), runs(listOf(plain, plain, b[0], b[1])))
     }
 
     private companion object {
