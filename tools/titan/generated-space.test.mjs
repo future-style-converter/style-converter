@@ -57,6 +57,11 @@ test('no space where it would show twice or open a line', () => {
   assert.equal(text('div::before { content: "" }'), 'words');                  // no glyph before it
   assert.equal(text('div::before { content: "1. " }'), 'words');               // css-lists counters bake their own
   assert.equal(text('div::after { content: " 1" }'), 'words');
+  // Two items of a flex or grid container are never on one line.
+  for (const d of ['flex', 'inline-flex', 'grid', 'inline-grid', 'block flex']) {
+    assert.equal(text(`${TWO} div { display: ${d} }`), 'words', d);
+  }
+  assert.equal(text(`${TWO} div { display: inline-block }`), ' words');
   // A box a native runtime may leave out (css-cascade/scope-pseudo-element has such boxes).
   assert.equal(text('div::before { content: "B"; display: inline-block; width: 5px }'), 'words');
 });
