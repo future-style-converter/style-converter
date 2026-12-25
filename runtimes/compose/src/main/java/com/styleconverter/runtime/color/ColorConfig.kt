@@ -368,12 +368,16 @@ sealed interface BackgroundImageConfig {
  *   (wire `positionLength: {px: N}`), or null. Resolved against the
  *   gradient-line length by GradientStopResolver.fixup — the applier is
  *   the only place that length exists.
+ * @property typed The authored lab/lch/oklab/oklch components, or null for every
+ *   other colour. [color] is clipped to sRGB; a ramp with an interpolation
+ *   clause starts from these instead (see TypedStopColor).
  */
 data class ColorStop(
     val color: Color,
     val position: Float,
     val declaredPosition: Float? = position,
-    val positionPx: Float? = null
+    val positionPx: Float? = null,
+    val typed: TypedStopColor? = null
 )
 
 /**

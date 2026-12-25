@@ -227,8 +227,10 @@ enum GradientColorMath {
     }
 
     /// Interpolation space → sRGB, clipped to 0…1 per channel (header).
-    static func toSrgb(_ v: Triple, from space: GradientInterpolation.Space) -> Triple {
-        func clip(_ c: Triple) -> Triple { (min(max(c.0, 0), 1), min(max(c.1, 0), 1), min(max(c.2, 0), 1)) }
+    /// `clipped: false` keeps out-of-range channels, for a colour that is
+    /// still on its way into a ramp.
+    static func toSrgb(_ v: Triple, from space: GradientInterpolation.Space, clipped: Bool = true) -> Triple {
+        func clip(_ c: Triple) -> Triple { !clipped ? c : (min(max(c.0, 0), 1), min(max(c.1, 0), 1), min(max(c.2, 0), 1)) }
         switch space {
         case .legacy, .srgb: return clip(v)
         case .hsl: return clip(hslToSrgb(v.0, v.1, v.2))

@@ -22,6 +22,17 @@ extension GradientApplier {
     struct RGBAStop: Equatable {
         var r: Double, g: Double, b: Double, a: Double
         var loc: Double
+        /// Set only on ramps that hold a lab-family stop: the same colour in
+        /// the ramp's own interpolation space, before any clipping. When
+        /// present the ramp maths reads it instead of converting the clipped
+        /// r/g/b (see TypedStopColor).
+        var comps: Components? = nil
+
+        /// Three components in the ramp space (a tuple is not Equatable).
+        struct Components: Equatable {
+            var c0: Double, c1: Double, c2: Double
+            init(_ t: GradientColorMath.Triple) { c0 = t.0; c1 = t.1; c2 = t.2 }
+        }
     }
 
     /// Subdivide each adjacent stop pair with sRGB-lerped micro-stops so
@@ -77,7 +88,7 @@ extension GradientApplier {
                              lengthPx: Double?, repeating: Bool) -> [RGBAStop] {
         // Gradient-level attribute stamped on every stop (see config).
         let interp = stops.first?.interp ?? .legacy
-        var ramp = GradientStopResolver.fixup(stops, lengthPx: lengthPx)
+        var ramp = GradientStopResolver.fixup(stops, lengthPx: lengthPx, space: interp.space)
         if repeating { ramp = GradientStopResolver.expandRepeating(ramp) }
         ramp = GradientStopResolver.clipToUnit(ramp, interp: interp)
         if interp.space == .legacy {

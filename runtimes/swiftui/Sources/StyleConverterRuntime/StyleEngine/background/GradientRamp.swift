@@ -30,8 +30,8 @@ enum GradientRamp {
     /// (§13.5), powerless hue carried from the other stop (§13.3).
     static func interpolate(_ a: Stop, _ b: Stop, t: Double, interp: GradientInterpolation) -> Stop {
         let space = interp.space
-        var ca = comps(GradientColorMath.fromSrgb((a.r, a.g, a.b), to: space))
-        var cb = comps(GradientColorMath.fromSrgb((b.r, b.g, b.b), to: space))
+        var ca = rampComps(a, space)
+        var cb = rampComps(b, space)
         let alpha = a.a + (b.a - a.a) * t
         let hueIx = GradientColorMath.hueIndex(space)
         // Missing-component carry for the hue (§13.3 "analogous"): a
@@ -62,8 +62,20 @@ enum GradientRamp {
                 out[i] = va + (vb - va) * t
             }
         }
-        let rgb = GradientColorMath.toSrgb((out[0], out[1], out[2]), from: space)
-        return Stop(r: rgb.0, g: rgb.1, b: rgb.2, a: alpha, loc: a.loc + (b.loc - a.loc) * t)
+        let mixed = (out[0], out[1], out[2])
+        let rgb = GradientColorMath.toSrgb(mixed, from: space)
+        // A colour sampled at the unit boundary is itself the start of a later
+        // segment, so an unclipped ramp must stay unclipped through it. Ramps
+        // without a lab-family stop keep the round trip they always had.
+        return Stop(r: rgb.0, g: rgb.1, b: rgb.2, a: alpha, loc: a.loc + (b.loc - a.loc) * t,
+                    comps: a.comps != nil || b.comps != nil ? Stop.Components(mixed) : nil)
+    }
+
+    /// A stop's components in the ramp space: the unclipped ones it carries,
+    /// else its sRGB.
+    private static func rampComps(_ s: Stop, _ space: GradientInterpolation.Space) -> [Double] {
+        if let c = s.comps { return [c.c0, c.c1, c.c2] }
+        return comps(GradientColorMath.fromSrgb((s.r, s.g, s.b), to: space))
     }
 
     /// Tuple → array so components are index-addressable.
@@ -120,11 +132,12 @@ enum GradientRamp {
         return out
     }
 
-    /// Hue-sweep-aware segment count for one pair (≥ one per 10°).
+    /// Hue-sweep-aware segment count for one pair (≥ one per 10°, 3° for
+    /// unclipped stops).
     private static func segmentCount(_ a: Stop, _ b: Stop, interp: GradientInterpolation, base: Int) -> Int {
         guard let h = GradientColorMath.hueIndex(interp.space) else { return base }
-        let ca = comps(GradientColorMath.fromSrgb((a.r, a.g, a.b), to: interp.space))
-        let cb = comps(GradientColorMath.fromSrgb((b.r, b.g, b.b), to: interp.space))
+        let ca = rampComps(a, interp.space)
+        let cb = rampComps(b, interp.space)
         // A powerless endpoint adopts the other hue (as interpolate does),
         // so its sweep is measured on the carried pair.
         let pa = GradientColorMath.hueIsPowerless((ca[0], ca[1], ca[2]), in: interp.space)
@@ -132,6 +145,10 @@ enum GradientRamp {
         let h0 = pa && !pb ? cb[h] : ca[h]
         let h1 = pb && !pa ? ca[h] : cb[h]
         let (s, e) = hueArc(h0, h1, method: interp.hue)
-        return max(base, Int(ceil(abs(e - s) / 10)))
+        // An unclipped colour leaves and re-enters the screen's range inside
+        // the sweep, and the sRGB curve is steepest there: 10-degree chords
+        // cut those corners by up to 10/255.
+        let stepDeg: Double = a.comps != nil || b.comps != nil ? 3 : 10
+        return max(base, Int(ceil(abs(e - s) / stepDeg)))
     }
 }

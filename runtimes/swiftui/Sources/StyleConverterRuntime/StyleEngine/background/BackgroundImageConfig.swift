@@ -169,6 +169,10 @@ struct BackgroundImageStop: Equatable {
     // a payload there is not this lane's seam; the extractor stamps the
     // same value on each stop and the resolver reads `stops[0]`.
     var interp: GradientInterpolation = .legacy
+    // Wave 56 (lane L8 U6): the authored lab/lch/oklab/oklch components, nil
+    // for every other colour. `color` is clipped to sRGB; a ramp with an
+    // interpolation clause starts from these instead (see TypedStopColor).
+    var typed: TypedStopColor? = nil
 }
 
 // Top-level container. `layers` is empty when no BackgroundImage property

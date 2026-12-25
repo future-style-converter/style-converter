@@ -634,7 +634,9 @@ object ColorExtractor {
                 // spread) — kept ONLY for the unowned helper consumer.
                 position = declared ?: (index.toFloat() / (array.size - 1).coerceAtLeast(1)),
                 declaredPosition = declared,
-                positionPx = positionPx
+                positionPx = positionPx,
+                // Unclipped components for lab-family stops (TypedStopColor).
+                typed = TypedStopColor.fromWire(obj["color"])
             )
         }
     }

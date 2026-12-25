@@ -249,9 +249,10 @@ internal object GradientColorMath {
         }
     }
 
-    /** Interpolation space → sRGB, clipped to 0…1 per channel (header). */
-    fun toSrgb(v: Triple3, from: GradientInterpolation.Space): Triple3 {
-        fun clip(c: Triple3) = Triple3(
+    /** Interpolation space → sRGB, clipped to 0…1 per channel (header). [clipped] = false
+     *  keeps out-of-range channels, for a colour that is still on its way into a ramp. */
+    fun toSrgb(v: Triple3, from: GradientInterpolation.Space, clipped: Boolean = true): Triple3 {
+        fun clip(c: Triple3) = if (!clipped) c else Triple3(
             min(max(c.c0, 0.0), 1.0), min(max(c.c1, 0.0), 1.0), min(max(c.c2, 0.0), 1.0))
         when (from) {
             GradientInterpolation.Space.LEGACY, GradientInterpolation.Space.SRGB -> return clip(v)
