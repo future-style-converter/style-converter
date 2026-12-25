@@ -170,6 +170,8 @@ import {
 } from './decoration-ranges.mjs';
 // Wave 57 (lane L5, U1): the style attribute of <html> and <body>.
 import { withRootInlineStyles } from './root-inline-style.mjs';
+// wave57 L8: the depth limit every body walk shares, and the note for a page that is deeper than it.
+import { BODY_WALK_MAX_DEPTH, cutNote } from './walk-depth.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -2111,7 +2113,7 @@ const AUTO_CLOSE_TRIGGERS = {
 // tag is closed by its PARENT's close, i.e. its body runs to end-of-
 // fragment, full stop. Applying that unconditionally was MEASURED over all
 // 10681 bucket-A tests: 115 fixtures drift, and 15 of them LOSE content —
-// because the tree walk is depth-capped at 5, and a document like
+// because the tree walk is depth-capped (then at 5), and a document like
 // css-text/text-transform/text-transform-capitalize-035.html (six
 // `<div lang=…>` blocks each terminated by a typo'd `<div>` instead of
 // `</div>`, so TWELVE unclosed divs nest 12 deep) pushes half its text past
@@ -4269,13 +4271,10 @@ export function extractBodyTextRuns(html, mergeCtx = null, preserveWhitespace = 
  *   - extractBodyTree returns a FLAT array (depth ≤ 3) and is consumed by
  *     the legacy unit tests + the matched-rule logic that wants every
  *     descendant with its ancestor chain. Keep it back-compat.
- *   - extractBodyTreeNested returns a TREE (depth ≤ 5 per the swarm-001
- *     fix-A spec) and is consumed only by buildComponents to emit
- *     IRComponent.children. Higher cap (5) covers the deeper nesting
- *     patterns documented in css-grid abspos + css-overflow + css-contain
- *     (e.g. `body > section > div > p > span`) without unbounded blow-up
- *     on pathological fixtures. Empirically the WPT corpus uses ≤4 deep
- *     for 99% of tests; 5 is a safety margin without being absurd.
+ *   - extractBodyTreeNested returns a TREE, down to BODY_WALK_MAX_DEPTH
+ *     (walk-depth.mjs: why 12, and why one number for every walker), and is
+ *     consumed by buildComponents to emit IRComponent.children. An element
+ *     at the limit that still holds element children carries `pos.cut`.
  *
  * Returns Array<NestedNode> where NestedNode is:
  *   { tag, attrs, raw, ownText: string,
@@ -4302,7 +4301,7 @@ export function extractBodyTextRuns(html, mergeCtx = null, preserveWhitespace = 
  *     'inline-run-merged' lossy marker.
  * Null (legacy callers/tests) keeps the pre-wave-12 behaviour exactly.
  */
-export function extractBodyTreeNested(html, maxDepth = 5, mergeCtx = null) {
+export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, mergeCtx = null) {
   // Same body-locator + implicit-<html>/<head> unwrap as every other walker
   // — wave-21 A-RC1: the four sites now share the ONE locateBodyContent
   // (closed <head> keeps the content AFTER </head>; see the helper banner).
@@ -4489,6 +4488,10 @@ export function extractBodyTreeNested(html, maxDepth = 5, mergeCtx = null) {
       } else if (!k.innerHtml) {
         // Empty element — "no children" is a FACT here, not a truncation.
         walkedKids = true;
+      } else if (walkChildren(k.innerHtml).some((c) => !HEAD_ONLY_TAGS.has(c.tag)
+          && !(mergeCtx && isPureInlineMergeable(c.tag, c.attrs, c.innerHtml, mergeCtx.styledTags ?? null)))) {
+        // The limit really drops elements here (not just inline runs whose text the parent took over): say so.
+        pos.cut = true;
       }
       // The DOM-truthful list the recursion just filled (see the domKids
       // banner): every element child, merged-away ones included.
@@ -11394,11 +11397,14 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     emitTopLevel(`${idPrefix}__text`, cmp);
   }
 
-  // EXTFIX-A: walk subtree as a NESTED tree (not flat). depth ≤ 5 covers
+  // EXTFIX-A: walk subtree as a NESTED tree (not flat). The shared depth limit covers
   // the css-grid abspos / css-overflow / css-contain patterns documented
   // in swarm-001 without unbounded blow-up. wave-12: the mergeCtx switches
   // on pure-inline run merging (see extractBodyTreeNested's doc comment).
-  const tree = extractBodyTreeNested(cleaned, 5, mergeCtx);
+  const tree = extractBodyTreeNested(cleaned, BODY_WALK_MAX_DEPTH, mergeCtx);
+  // A page deeper than the limit still loses content, so the extract log names it.
+  const depthNote = cutNote(tree, idPrefix);
+  if (depthNote) console.warn(depthNote);
 
   // wave-21 B-RC2: body-level bare text BETWEEN/AFTER elements — each run
   // becomes an ordered `__text<k>` component (run k renders after tree

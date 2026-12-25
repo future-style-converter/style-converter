@@ -138,6 +138,8 @@ import {
 import { fixtureStem } from './safe-name.mjs';
 // Source reads without the byte order mark, like the static pass.
 import { readSource } from './read-source.mjs';
+// The one depth limit the static walk and this file's in-page walk must agree on.
+import { BODY_WALK_MAX_DEPTH } from './walk-depth.mjs';
 // Wave-54 L1 unit M′: a list item's ::marker inside a bake root, baked as
 // positioned runs (that module's banner: the walker sees text nodes only, so
 // the marker's direction-dependent SIDE used to be dropped silently).
@@ -731,7 +733,7 @@ export function runProperties(run, style, origin) {
 // the serialized params object. It replicates post-load-extract's
 // inPageWalker filters ELEMENT FOR ELEMENT (head-only tags skipped at every
 // depth; pure-inline mergeable children skipped with the wave-12 depth-0
-// leading-run nuance; depth capped at 5) so `mappingMismatch` can cross-check
+// leading-run nuance; depth capped at BODY_WALK_MAX_DEPTH) so `mappingMismatch` can cross-check
 // its output against the SAME static path list the state bake uses. On top of
 // that it collects, per kept element:
 //   - the layout facts a box bake needs (border-box rect, client-rect COUNT,
@@ -1258,7 +1260,7 @@ export async function bidiBakeFixture(fixture, testRel) {
       headOnly:    [...HEAD_ONLY_TAGS],
       inlineMerge: [...INLINE_MERGE_TAGS],
       styledTags:  [...collectStyledTags(parseCss(extractInlineStyle(stripComments(html))))],
-      maxDepth: 5,
+      maxDepth: BODY_WALK_MAX_DEPTH,
       rtlRanges: RTL_CODEPOINT_RANGES,
       authorUnicodeBidi: AUTHOR_UNICODE_BIDI_VALUES,
     });

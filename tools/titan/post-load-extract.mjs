@@ -146,6 +146,8 @@ import { EXTRACTION_WALL_TAGS } from './inject-wpt-block.mjs';
 // static walk below must read the same document extractFixture did) and the
 // steady block caret's bake.
 import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
+// The one depth limit the static walk and both in-page walks must agree on.
+import { BODY_WALK_MAX_DEPTH } from './walk-depth.mjs';
 import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
 // wave-57 L2 U5: an unstyled text input keeps its native look and its placeholder.
 import { applyPlaceholderInk, bareFieldSuppression, readBareField } from './text-field-bake.mjs';
@@ -549,7 +551,7 @@ export function flattenStaticPaths(tree) {
 
 /**
  * Build the static traversal identity for a test's HTML: same comment strip,
- * same stylesheet assembly, same styledTags merge guard, same maxDepth-5
+ * same stylesheet assembly, same styledTags merge guard, same maxDepth
  * nested walk that extractFixture → buildComponents uses. `readLinkedCss`
  * mirrors extractFixture's linked-stylesheet loop (http(s) skipped, missing
  * files tolerated) because styledTags — and therefore the inline-merge
@@ -571,7 +573,7 @@ export async function staticPathsForHtml(html, testAbs) {
   // The SAME mergeCtx filter buildComponents applies (styledTags guard);
   // resolveWhiteSpace only affects text content, never the kept-child
   // filter, so omitting it cannot change traversal identity.
-  const tree = extractBodyTreeNested(cleaned, 5, { styledTags: collectStyledTags(rules) });
+  const tree = extractBodyTreeNested(cleaned, BODY_WALK_MAX_DEPTH, { styledTags: collectStyledTags(rules) });
   return { paths: flattenStaticPaths(tree), rules };
 }
 
@@ -589,7 +591,7 @@ export async function staticPathsForHtml(html, testAbs) {
 //      directly targeted by a rule), with the wave-12 depth-0 nuance: the
 //      LEADING run is absorbed into `__text` (skip), later inline elements
 //      keep the component path (keep once a non-mergeable sibling was kept);
-//   3. depth capped at 5 (the extractBodyTreeNested default buildComponents
+//   3. depth capped at BODY_WALK_MAX_DEPTH (the extractBodyTreeNested default buildComponents
 //      uses).
 // Per kept element it snapshots the enumerated computed properties, the
 // bounding rect (cross-check + stability input), and the element scroll
@@ -1008,7 +1010,7 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
     headOnly:    [...HEAD_ONLY_TAGS],
     inlineMerge: [...INLINE_MERGE_TAGS],
     styledTags:  [...collectStyledTags(newRules)],
-    maxDepth: 5,
+    maxDepth: BODY_WALK_MAX_DEPTH,
     propNames: POST_LOAD_COMPUTED_PROPERTIES,
   });
   // 4. Defensive remap check: serialized-DOM walk vs live walk SHOULD agree
@@ -1757,7 +1759,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
       // aligned now rather than after the first mystery bail.
       styledTags: [...collectStyledTags(parseCss(
         extractInlineStyle(stripComments(html)) + await linkedCssTextFor(html, testAbs)))],
-      maxDepth: 5,
+      maxDepth: BODY_WALK_MAX_DEPTH,
       propNames: POST_LOAD_COMPUTED_PROPERTIES,
     };
     // Settle-stability: two snapshots 100 ms apart must be identical.

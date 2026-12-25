@@ -766,7 +766,7 @@ test('extfixA: extractBodyTreeNested separates parent vs child text', () => {
   assert.equal(tree[0].children[0].ownText, 'child text');
 });
 
-test('extfixA: extractBodyTreeNested honours maxDepth=5 cap', () => {
+test('extfixA: extractBodyTreeNested honours a maxDepth of 5', () => {
   // 7 levels deep; with maxDepth=5 the deepest populated node is at
   // depth 4 (its children stay []), confirming the cap.
   const html =
@@ -775,7 +775,8 @@ test('extfixA: extractBodyTreeNested honours maxDepth=5 cap', () => {
     '<div class="d4"><div class="d5"><div class="d6"></div></div></div>' +
     '</div></div></div></div>' +
     '</body>';
-  const tree = extractBodyTreeNested(html);
+  // The number is passed in: the default moved to walk-depth.mjs (wave 57 L8).
+  const tree = extractBodyTreeNested(html, 5);
   // Walk depth chain.
   let cur = tree[0];
   const seen = [];
