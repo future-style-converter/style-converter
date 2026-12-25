@@ -386,9 +386,10 @@ struct ComposedCaptureCanvas: View {
         // the body-root and hoisted roots, which it leaves untouched).
         // wave-56 L13 (U2/U3): floated body children get a block parent, so the
         // runtime's float rules (CSS 2.1 §9.5) reach them (RootFloatForest).
+        // wave-57 L10 U4: a one-item grid's used row and column (GridSoleItem).
         FixedHoist.split(roots: UABlockMargin.withCanvasOwnedBodyMargin(
-            RootFloatForest.rewrite(TableBodyForest.rewrite(
-                RootBackgroundPropagation.withCanvasOwnedRootBackground(document.components, rootImagePlan))),
+            GridSoleItem.rewrite(RootFloatForest.rewrite(TableBodyForest.rewrite(
+                RootBackgroundPropagation.withCanvasOwnedRootBackground(document.components, rootImagePlan)))),
             UABlockMargin.canvasBodyMargin(document.components))
             .map(UABlockMargin.withUaBlockMarginOnHoistedRoot))
     }

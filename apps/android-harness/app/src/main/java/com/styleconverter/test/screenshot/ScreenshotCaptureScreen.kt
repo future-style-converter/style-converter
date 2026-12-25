@@ -1568,7 +1568,9 @@ internal fun composedCanvasRoots(
     val tabled = com.styleconverter.runtime.table.TableBodyForest.rewrite(owned)
     // wave-56 L13 (U2/U3): floated body children get a block parent, so the
     // runtime's float rules (CSS 2.1 §9.5) reach them (identity otherwise).
-    return com.styleconverter.runtime.layout.RootFloatForest.rewrite(tabled)
+    val floated = com.styleconverter.runtime.layout.RootFloatForest.rewrite(tabled)
+    // wave-57 L10 U4: a one-item grid's used row and column (identity otherwise).
+    return com.styleconverter.runtime.layout.grid.GridSoleItem.rewrite(floated)
 }
 
 /**
