@@ -130,6 +130,8 @@ import * as generatedContentBake from './generated-content-bake.mjs';
 // and browser-free like the attr / counter-style bakes, and it short-circuits
 // on any fixture with no `counter` substring at all.
 import * as counterTreeBake from './counter-bake.mjs';
+// wave-56 lane L4 (U2): a row of style-less counter spans becomes one text.
+import { foldCounterSpans } from './counter-span-fold.mjs';
 // wave-36 THE WIDGET-APPEARANCE BAKE (the sixth bake): the css-ui
 // compute-kind-widget family establishes author-origin appearance-disabling
 // declarations from a GENERATED script whose declared values are, by
@@ -9110,6 +9112,9 @@ export async function extractFixture(testRel, opts = {}) {
         built.lossyReasons.push(generatedContentBake.GENERATED_CONTENT_BAKED_REASON);
       }
     }
+    // wave-56 lane L4 (U2): needs the literal texts both bakes above produced.
+    // No lossy stamp of its own — the two reasons just recorded cover it.
+    foldCounterSpans(built.components);
   }
 
   // wave-34 lane F2 (F2a): the document-level @font-face list. Scanned off
