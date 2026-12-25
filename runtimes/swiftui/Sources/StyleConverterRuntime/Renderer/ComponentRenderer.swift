@@ -3737,8 +3737,18 @@ public struct ComponentRenderer: View {
             // intrinsic 0pt). Nil for every container without such a
             // basis claim — the whole committed corpus.
             let flexWrapMain: [Int: CGFloat]? = isWrapFlex
-                ? flexWrapMainPlan(style: style, children: children,
-                                   column: isColumn)
+                ? (flexWrapMainPlan(style: style, children: children,
+                                    column: isColumn)
+                    // Wave 56 (L15 U6) — a single-line `column wrap` container
+                    // in WPT capture: items fill its width where the wire
+                    // proves it (the plan above is nil for every column).
+                    ?? (wptCaptureMode && parentAgg?.flexDirection == .column
+                            && style.size.height == nil && component.text?.isEmpty != false
+                        ? flexContentSize(style: style, vertical: false).flatMap {
+                            ColumnWrapFillWidth.plan(containerWidth: $0, items: children,
+                                                     alignItems: parentAgg?.alignItems)
+                        }
+                        : nil))
                 : nil
             // Fidelity wave 3 — containing-block publication
             // (css-sizing-3 §5.1): children resolve percent widths
