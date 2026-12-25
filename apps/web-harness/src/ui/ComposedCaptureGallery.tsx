@@ -955,7 +955,14 @@ function ComposedTestCanvas({ testKey, doc, index }: ComposedTestCanvasProps) {
         // would keep painting red outside the clip, where the Chromium ref
         // (clip-path-document-element[-will-change]) is pure white.
         background: canvasClipPath ? CANVAS_BG_DEFAULT : canvasBackground,
-        paddingTop: `${CANVAS_FRAME_PX}px`,
+        // wave-56 L6 (U2) — the TOP frame band is a transparent BORDER, not
+        // padding: this box's `overflow: hidden` clips at its padding edge
+        // (css-overflow-3 §3.1), so a border puts that edge at image y=16 and
+        // content laid out above the viewport is cropped like the ref's (which
+        // is rendered unpadded, so nothing above y=0 can reach its PNG).
+        // Same 16 px of geometry; the background still fills the band, because
+        // `background-clip` starts at the border box.
+        borderTop: `${CANVAS_FRAME_PX}px solid transparent`,
         paddingRight: `${CANVAS_FRAME_PX}px`,
         paddingBottom: `${CANVAS_FRAME_PX}px`,
         paddingLeft: `${CANVAS_FRAME_PX}px`,
@@ -1265,6 +1272,18 @@ const composedCanvasStyle: React.CSSProperties = {
  * bottom, and cropping at the ICB's in-flow height would hide abspos
  * content the ref shows. Never `overflow: clip` (both axes) for that reason
  * — ComposedCanvasIcbClip.test.tsx pins the axis split.
+ *
+ * ── wave-56 lane L6 (U2): THE TOP EDGE ──
+ *
+ * The argument above is about the BOTTOM only. Nothing laid out above the
+ * viewport's top is ever in the ref, because scrolling cannot reach it — yet
+ * css-anchor-position/anchor-center-no-default's first text line, which lies
+ * at negative y, still painted into this canvas's top frame band (0.9865 on
+ * all three platforms). The crop is the OUTER canvas's transparent top border
+ * (see ComposedTestCanvas), not a property here: `overflow-y` on this box
+ * would close the bottom too, and a `clip-path` would make it a backdrop root
+ * (filter-effects-2 §2) and starve every `backdrop-filter` of the canvas
+ * colour painted one box further out.
  */
 const composedIcbStyle: React.CSSProperties = {
   width: '100%',

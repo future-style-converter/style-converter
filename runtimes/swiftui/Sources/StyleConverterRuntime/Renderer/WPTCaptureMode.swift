@@ -179,13 +179,14 @@ public enum WPTCanvas {
     /// `overflow-x: clip` on the ICB div, whose padding edge IS this band.
     public static func icbClipBand(canvasExtent: CGFloat,
                                    frame: CGFloat = canvasFramePx)
-        -> (minX: CGFloat, maxX: CGFloat) {
+        -> (minX: CGFloat, maxX: CGFloat, minY: CGFloat) {
         // Left edge = the frame; right edge = the canvas minus the frame,
         // floored at the left edge (empty band, never an inverted one).
-        (minX: frame, maxX: max(frame, canvasExtent - frame))
+        // The top edge is the frame too: the viewport's y=0 (wave-56 U2).
+        (minX: frame, maxX: max(frame, canvasExtent - frame), minY: frame)
     }
 
-    /// The vertical slack the inline-axis clip leaves open on BOTH sides of
+    /// The vertical slack the viewport clip leaves open BELOW
     /// the canvas box (see `IcbClipBand`). Large enough that no composed
     /// document can reach it (the tallest wave51-fix capture is 4232 px),
     /// finite so the mask path's rect arithmetic stays representable — the
@@ -194,15 +195,20 @@ public enum WPTCanvas {
 
     /// wave-52 lane L2 (Fix A) — the `Shape` the composed canvas applies with
     /// `.clipShape` to the group holding the in-flow root VStack AND both
-    /// `FixedHoistOverlay` attach points: x ∈ [frame, width − frame), y open
-    /// by `icbClipVerticalSlack` on both sides.
+    /// `FixedHoistOverlay` attach points: x ∈ [frame, width − frame), y from
+    /// the frame down, open by `icbClipVerticalSlack` below.
     ///
-    /// ## Why only the inline axis
+    /// ## Why the bottom stays open and the top does not
     /// The ref's second viewport is `max(scrollHeight, 568)`: it never crops
     /// the bottom, and clipping at the ICB's in-flow height would hide abspos
     /// content the ref shows. A `Shape` (rather than `.clipped()`) is the
-    /// SwiftUI way to clip one axis: the path simply extends far past the
-    /// view's bounds on the other.
+    /// SwiftUI way to leave one edge open: the path simply extends far past
+    /// the view's bounds there. The TOP is the opposite case (wave-56 lane
+    /// L6, U2): scrolling cannot reach above y=0, so nothing laid out there
+    /// is ever in the ref, and the path starts at the frame edge —
+    /// css-anchor-position/anchor-center-no-default's first text line sits at
+    /// negative y and painted into the top frame band. Twin of Compose's
+    /// `ComposedIcbClipBand.topPx`.
     public struct IcbClipBand: Shape {
         /// The image-space frame per side — the harness passes its
         /// `ComposedCaptureCanvas.padding` (= `canvasFramePx`), never the
@@ -219,11 +225,12 @@ public enum WPTCanvas {
         public func path(in rect: CGRect) -> Path {
             // The pure band over THIS view's width (tracks a width override).
             let band = WPTCanvas.icbClipBand(canvasExtent: rect.width, frame: frame)
-            // x clipped to the band; y extended by the slack on both sides.
+            // x clipped to the band; y from the band's top edge, extended by
+            // the slack below the view.
             return Path(CGRect(x: rect.minX + band.minX,
-                               y: rect.minY - WPTCanvas.icbClipVerticalSlack,
+                               y: rect.minY + band.minY,
                                width: band.maxX - band.minX,
-                               height: rect.height + 2 * WPTCanvas.icbClipVerticalSlack))
+                               height: rect.height + WPTCanvas.icbClipVerticalSlack))
         }
     }
 

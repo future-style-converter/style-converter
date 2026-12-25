@@ -37,7 +37,7 @@ class ComposedIcbClipTest {
         // THE contract: the 390 canvas with the 16 frame clips content to
         // [16, 374) — image x=374 is the first frame column, exactly where the
         // ref's raster stops having ink (its right ink edge is 373).
-        assertEquals(ComposedIcbClipBand(16f, 374f), composedIcbClipBandPx(390f, 16f))
+        assertEquals(ComposedIcbClipBand(16f, 374f, 16f), composedIcbClipBandPx(390f, 16f))
     }
 
     @Test
@@ -45,7 +45,7 @@ class ComposedIcbClipTest {
         // CAPTURE_WIDTH=250 (the width250 harness path): the frame is the
         // same 16 per side, so the band is [16, 234) — the crop tracks the
         // live canvas width, never a hard-coded 390.
-        assertEquals(ComposedIcbClipBand(16f, 234f), composedIcbClipBandPx(250f, 16f))
+        assertEquals(ComposedIcbClipBand(16f, 234f, 16f), composedIcbClipBandPx(250f, 16f))
     }
 
     @Test
@@ -54,7 +54,7 @@ class ComposedIcbClipTest {
         // frame through the density first; at density 2.75 the 390dp canvas
         // is 1072.5 px and the frame 44 px → [44, 1028.5). The helper is
         // unit-agnostic: it never scales, it only subtracts.
-        assertEquals(ComposedIcbClipBand(44f, 1028.5f), composedIcbClipBandPx(1072.5f, 44f))
+        assertEquals(ComposedIcbClipBand(44f, 1028.5f, 44f), composedIcbClipBandPx(1072.5f, 44f))
     }
 
     @Test
@@ -66,7 +66,7 @@ class ComposedIcbClipTest {
         // scan guards against) would give 56/334, which is NOT what the ref
         // shows for clip-path-circle-007-style padded bodies.
         val resolvedPad = 16f + 40f
-        assertEquals(ComposedIcbClipBand(16f, 374f), composedIcbClipBandPx(390f, 16f))
+        assertEquals(ComposedIcbClipBand(16f, 374f, 16f), composedIcbClipBandPx(390f, 16f))
         assertTrue(composedIcbClipBandPx(390f, resolvedPad) != composedIcbClipBandPx(390f, 16f))
     }
 
@@ -74,15 +74,24 @@ class ComposedIcbClipTest {
     fun band_neverInverts_onADegenerateCanvas() {
         // A canvas narrower than two frames clamps to an EMPTY band at the
         // frame (left == right), never a negative-width rect.
-        assertEquals(ComposedIcbClipBand(16f, 16f), composedIcbClipBandPx(20f, 16f))
+        assertEquals(ComposedIcbClipBand(16f, 16f, 16f), composedIcbClipBandPx(20f, 16f))
     }
 
     @Test
     fun verticalSlack_isLargeAndFinite() {
-        // The block axis stays visible: the slack must dwarf the tallest
+        // The BOTTOM stays visible: the slack must dwarf the tallest
         // wave51-fix capture (4232 px) yet stay finite so the clip rect's
         // arithmetic cannot overflow (a ±MAX_VALUE rect would).
         assertTrue(COMPOSED_ICB_CLIP_VERTICAL_SLACK_PX > 100_000f)
         assertTrue(COMPOSED_ICB_CLIP_VERTICAL_SLACK_PX.isFinite())
+    }
+
+    @Test
+    fun top_isTheFrame_soInkAboveTheViewportIsCropped() {
+        // wave-56 L6 (U2): css-anchor-position/anchor-center-no-default's first
+        // line is laid out above the viewport; the ref cannot contain it, so
+        // the clip starts at the frame (y=16), in the DrawScope's own px.
+        assertEquals(16f, composedIcbClipBandPx(390f, 16f).topPx)
+        assertEquals(44f, composedIcbClipBandPx(1072.5f, 44f).topPx)
     }
 }

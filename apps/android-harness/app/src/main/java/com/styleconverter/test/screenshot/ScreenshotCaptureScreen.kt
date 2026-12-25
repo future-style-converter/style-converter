@@ -1932,7 +1932,8 @@ private fun ComposedCaptureCanvas(
             // fed the FRAME converted to px, never the resolved body pad:
             // an author `body { padding }` insets content inside the
             // viewport but moves neither the viewport nor its crop. The
-            // block axis stays open by a finite slack on both sides: the
+            // BOTTOM stays open by a finite slack (the top is clipped at the
+            // frame since wave 56, U2): the
             // ref's second viewport is max(scrollHeight, 568), so it never
             // crops the bottom, and a vertical clip would hide abspos content
             // the ref shows. ComposedCanvasIcbClipSourceTest pins the
@@ -1940,10 +1941,11 @@ private fun ComposedCaptureCanvas(
             .drawWithContent {
                 // Left/right padding edges of the ICB in this DrawScope's px.
                 val band = composedIcbClipBandPx(size.width, CaptureCanvasFrame.toPx())
-                // Clip x to the band; y open (slack) on both sides.
+                // Clip x to the band and y at its top; the bottom stays open (slack).
                 clipRect(
                     left = band.leftPx,
-                    top = -COMPOSED_ICB_CLIP_VERTICAL_SLACK_PX,
+                    // wave-56 L6 (U2): the viewport's top edge — nothing above it is in the ref.
+                    top = band.topPx,
                     right = band.rightPx,
                     bottom = size.height + COMPOSED_ICB_CLIP_VERTICAL_SLACK_PX,
                 ) {

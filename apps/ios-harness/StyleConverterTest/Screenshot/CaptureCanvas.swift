@@ -960,9 +960,10 @@ struct ComposedCaptureCanvas: View {
         // wave51-fix cells. CSS 2.1 §9.1.1: the ICB has the viewport's
         // dimensions and the ref's viewport IS the content canvas, so the
         // group holding the flow VStack AND both FixedHoistOverlay halves
-        // is clipped to the ICB's padding edges on the INLINE axis only
-        // (the Shape extends far past both y-edges: the ref's second
-        // viewport is max(scrollHeight, 568) and never crops the bottom).
+        // is clipped to the ICB's padding edges on the inline axis and at
+        // the TOP (wave-56 U2: nothing above y=0 is ever in the ref); the
+        // Shape extends far past the bottom, because the ref's second
+        // viewport is max(scrollHeight, 568) and never crops there.
         // Attached BEFORE the canvas-background modifier below so the background
         // stays outside the clip and the frame keeps the propagated body
         // colour. The band is the runtime's pure WPTCanvas.icbClipBand
