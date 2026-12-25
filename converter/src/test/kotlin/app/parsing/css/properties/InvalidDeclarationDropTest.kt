@@ -218,6 +218,8 @@ class InvalidDeclarationDropTest {
         // Verbatim from tools/titan/runs/wave48-final/sections/…/per-test-ir:
         //   {"type":"JustifySelf","data":{"type":"raw","value":"safe anchor-center"}}
         //   {"type":"HyphenateLimitChars","data":{"type":"raw","value":"auto 2 2"}}
+        // (wave 56 models that last one as typed values; it stays here because the rule this
+        // test pins, "the declaration survives", holds for it either way)
         for ((name, value) in listOf(
             "justify-self" to "safe anchor-center",
             "justify-self" to "last baseline",

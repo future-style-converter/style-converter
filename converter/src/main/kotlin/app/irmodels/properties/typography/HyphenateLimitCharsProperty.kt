@@ -13,7 +13,10 @@ sealed interface HyphenateLimitCharsValue {
     @Serializable
     @SerialName("values")
     data class Values(
-        val wordMin: Int,
+        // null = the author wrote `auto` for this position (css-text-4 §5.4: each of the
+        // three values may be `auto` on its own). The wire then omits the key, exactly as
+        // it already does for the two positions below.
+        val wordMin: Int? = null,
         val charsBefore: Int? = null,
         val charsAfter: Int? = null
     ) : HyphenateLimitCharsValue
