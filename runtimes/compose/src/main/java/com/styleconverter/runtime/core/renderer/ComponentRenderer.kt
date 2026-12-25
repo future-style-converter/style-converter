@@ -1069,6 +1069,8 @@ object ComponentRenderer {
                     .let(com.styleconverter.runtime.table.FixedTableTracks::resolve)
                     // (L10 U5) — a scroller in an auto-height cell is as high as its min-height.
                     .let(com.styleconverter.runtime.table.CellScrollerHeight::resolve)
+                    // (L10 U6) — cells of one line under a calc() height.
+                    .let(com.styleconverter.runtime.table.CalcHeightCells::resolve)
             }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)

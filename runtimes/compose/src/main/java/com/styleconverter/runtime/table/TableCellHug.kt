@@ -77,7 +77,8 @@ object TableCellHug {
             // D1: §17.2.1 — an anonymous table's cells carry no border.
             stroke = fabricatedDefault && !anonymous,
             // D2: §17.5.2.2 — its columns take their max-content widths.
-            hug = anonymous,
+            // Wave 57 (L10 U6): so do those of a table CalcHeightCells rewrote.
+            hug = anonymous || CalcHeightCells.isRewritten(component),
         )
     }
 

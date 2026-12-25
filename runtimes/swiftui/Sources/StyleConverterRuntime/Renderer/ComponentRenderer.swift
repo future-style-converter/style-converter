@@ -846,8 +846,10 @@ public struct ComponentRenderer: View {
             of: component, AnonymousTableFixup.childBoxes(of: component, flow))   // §17.2.1: parts without a table
         // Wave 57 (L10 U1): a fixed table hands its definite box out to its cells.
         // (L10 U5): a scroller in an auto-height cell is as high as its min-height.
-        return CellScrollerHeight.childBoxes(
+        let sized = CellScrollerHeight.childBoxes(
             of: component, FixedTableTracks.childBoxes(of: component, boxes))
+        // (L10 U6): cells of one line under a calc() height.
+        return CalcHeightCells.childBoxes(of: component, sized)
     }
 
     /// Absolutely-positioned children. Rendered as a ZStack overlay on
