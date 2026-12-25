@@ -3450,6 +3450,11 @@ object ComponentRenderer {
             // this component had before the channel existed.
             if (painted) return
         }
+        // Wave 57 (L4 U5) — a ruby box, or a block holding only one, is ONE line.
+        com.styleconverter.runtime.typography.ruby.RubyPairs.resolve(component)?.let { line ->
+            RenderRubyLine(component, line, textColor)
+            return
+        }
         if (!component.children.isNullOrEmpty()) {
             // Bug 1: leading _text node — wrapped in a Box so it sits as a
             // sibling of the children. PlaceholderContent uses the parent's
@@ -4326,6 +4331,33 @@ object ComponentRenderer {
         com.styleconverter.runtime.lists.ListMarkerLinePlacement.sameLinePrefix(
             component._tag, component._text, !component.children.isNullOrEmpty(),
             component.properties.map { it.type to it.data })
+
+    /** Wave 57 (L4 U5) — hands [RubyLine] the renderer's own label for the bases and the readings. */
+    @Composable
+    private fun RenderRubyLine(
+        component: IRComponent,
+        line: com.styleconverter.runtime.typography.ruby.RubyPairs.Line,
+        textColor: Color?,
+    ) {
+        val pairs = com.styleconverter.runtime.typography.ruby.RubyPairs
+        // The merged list's size is this block's own computed size when it (or
+        // an ancestor) declares one, else the 16px default.
+        val basePx = com.styleconverter.runtime.core.variables.DynamicValueResolver
+            .fontSizePxOf(component.properties) ?: 16f
+        val declared = component.properties.any { it.type == "FontSize" }
+        val readingPx = pairs.readingSize(basePx, declared)
+        val ink = textColor
+            ?: runCatching { TextStyleApplier.extractTextColor(component.properties) }.getOrNull()
+            // The ink every run without a colour takes; the underline needs it spelled out.
+            ?: defaultTextInk(LocalWptCaptureMode.current, DEFAULT_TEXT_COLOR)
+        com.styleconverter.runtime.typography.ruby.RubyLine(
+            line, basePx, readingPx, ink,
+            base = { PlaceholderContent(it, ink, pairs.baseProperties(component.properties), rawText = it) },
+            reading = {
+                PlaceholderContent(it, ink, pairs.readingProperties(component.properties, readingPx), rawText = it)
+            },
+        )
+    }
 
     @Composable
     private fun RenderOwnListMarker(component: IRComponent, textColor: Color?) {

@@ -3424,6 +3424,42 @@ public struct ComponentRenderer: View {
         )
     }
 
+    /// Wave 57 (L4 U5) — hands `RubyLineLayout` this renderer's own label for
+    /// the bases and the readings (css-ruby-1; see RubyPairs.swift).
+    private func rubyLine(_ line: RubyPairs.Line, style: ComponentStyle) -> some View {
+        // The block's own computed size when it (or an ancestor) declares one,
+        // else the 16px default.
+        let basePx = style.text.fontSize ?? 16
+        let declared = resolvedProperties.contains { $0.type == "FontSize" }
+        let readingPx = RubyPairs.readingSize(basePx: basePx, declared: declared)
+        // The ink every run without a colour takes; the underline needs it spelled out.
+        let ink = style.text.color ?? WPTCanvas.captureTextInk(
+            wptCaptureMode: wptCaptureMode, defaultInk: InheritedText.defaultTextColor)
+        // The layout paints the one underline, so neither label may.
+        var baseText = style.text
+        baseText.underline = false
+        // The UA sheet's `rt { font-size: 50%; line-height: normal }`.
+        var readingText = baseText
+        readingText.fontSize = readingPx
+        readingText.lineHeight = nil
+        // One label per text, exactly as the leading-text site builds it.
+        let label = { (text: String, config: TextConfig) in
+            PlaceholderLabel(name: text, rawText: text, color: ink, textConfig: config,
+                             backgroundColor: style.backgroundColor,
+                             wptCaptureMode: wptCaptureMode, lang: component.meta?.lang,
+                             horizontalWritingMode: true)
+        }
+        return RubyLineLayout(pairCount: line.pairs.count, basePx: basePx, readingPx: readingPx) {
+            ForEach(Array(line.pairs.enumerated()), id: \.offset) { _, pair in
+                label(pair.base, baseText)
+                label(pair.reading, readingText)
+            }
+            if line.underlined { Rectangle().fill(ink) }
+        }
+        // The block's text style set the platform underline on everything in it.
+        .modifier(OwnedDecorationSuppressor(underline: true, strikethrough: false))
+    }
+
     ///
     /// Wave-32 lane R: `interleaveRuns` is opt-in per CALL SITE, not derived
     /// from the component. Only the plain block `VStack` passes true — every
@@ -3564,6 +3600,10 @@ public struct ComponentRenderer: View {
                     intrinsicHeightPx: decodedImage.intrinsicHeightPx,
                     aspectRatio: decodedImage.aspectRatio)
             )
+        }
+        // Wave 57 (L4 U5) — a ruby box, or a block holding only one, is ONE line.
+        else if let ruby = RubyPairs.resolve(component, effective: resolvedProperties) {
+            rubyLine(ruby, style: style)
         }
         // The placeholder only appears when the component has NO
         // children at all — a parent whose children are ALL absolutely
