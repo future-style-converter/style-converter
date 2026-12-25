@@ -70,13 +70,30 @@ class MulticolRunStripTest {
     }
 
     @Test
+    fun `the renderer composes the strip, and only in capture`() {
+        val c = containers(MAX_HEIGHT_001).first()
+        val strip = MulticolRunStrip.resolve(c)!!
+        val content = MulticolCaptureContent.of(c, capture = true)
+        assertEquals(strip.children, content.component.children)
+        assertEquals(strip.specs, content.childSpecs)
+        assertEquals(strip.children.map { it.id }.toSet(), content.overflowing)
+        // Outside capture the container is the one that came in.
+        val plain = MulticolCaptureContent.of(c, capture = false)
+        assertTrue(plain.component === c && plain.overflowing.isEmpty())
+        // css-align-3 §8: a `normal` gap is 1em, here 24px; a declared one stays.
+        val config = MultiColumnConfig()
+        assertEquals(24f, MulticolCaptureContent.withNormalGap(config, c, true).columnGap?.value)
+        assertEquals(null, MulticolCaptureContent.withNormalGap(config, c, false).columnGap)
+    }
+
+    @Test
     fun `the renderer and the layout use the strip`() {
         val main = "runtimes/compose/src/main/java/com/styleconverter/runtime/"
         val root = generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
             .first { File(it, main).exists() }
         val renderer = File(root, main + "core/renderer/ComponentRenderer.kt").readText()
-        assertTrue(renderer.contains("if (multicolCapture) com.styleconverter.runtime.columns.MulticolRunStrip.resolve(component)"))
-        assertTrue(renderer.contains("val childSpecs = runStrip?.specs ?:"))
+        assertTrue(renderer.contains("columns.MulticolCaptureContent.of(component, multicolCapture)"))
+        assertTrue(renderer.contains("childSpecs = multicolContent.childSpecs"))
         assertTrue("the overflow must reach the slices", renderer.contains("Modifier.openHeightOverflow() else Modifier"))
         // Before the pass that would take an auto-height container.
         val applier = File(root, main + "columns/MultiColumnApplier.kt").readText()

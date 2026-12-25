@@ -54,6 +54,14 @@ enum MulticolPositioned {
         return top - padding
     }
 
+    /// The in-flow children `container` really lays out: those of a multicol
+    /// container after `placingStatics`, every other list as it is.
+    static func childBoxes(of container: IRComponent, _ flow: [IRComponent]) -> [IRComponent] {
+        guard container.properties.contains(where: { $0.type == "ColumnCount" }) else { return flow }
+        // The boxes the proof admits hold no text, so any font size will do.
+        return flow.map { placingStatics(in: $0, fontSizePx: 1) }
+    }
+
     /// `box` with a `top` on every absolute box that sits at its static place:
     /// below the siblings before it (CSS 2.1 §10.6.4). Both natives put such a
     /// box at the top of its parent instead. `box` itself when there is none,

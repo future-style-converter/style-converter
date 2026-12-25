@@ -836,11 +836,9 @@ public struct ComponentRenderer: View {
     private var inFlowChildren: [IRComponent] {
         // Wave 57 (L7 U2): a column strip composes children with their used heights.
         if let strip = multicolRunStrip { return strip.children }
-        var flow = (component.children ?? []).filter { !Self.isOutOfFlow($0) }
+        let laidOut = (component.children ?? []).filter { !Self.isOutOfFlow($0) }
         // Wave 57 (L7 U3): absolute boxes of a column at their static place.
-        if wptCaptureMode, component.properties.contains(where: { $0.type == "ColumnCount" }) {
-            flow = flow.map { MulticolPositioned.placingStatics(in: $0, fontSizePx: 1) }
-        }
+        let flow = wptCaptureMode ? MulticolPositioned.childBoxes(of: component, laidOut) : laidOut
         // Wave 56 (L14) — the table rules every consumer of this list must see
         // the same way; capture-gated like every table rule in this file.
         guard wptCaptureMode else { return flow }
