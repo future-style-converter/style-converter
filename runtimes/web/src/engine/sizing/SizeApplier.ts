@@ -66,7 +66,9 @@ export function applySize(cfg: SizeConfig): SizeStyles {
   if (cfg.aspectRatio) {
     out.aspectRatio = cfg.aspectRatio.isAuto
       ? 'auto'                                                    // keyword round-trip
-      : String(cfg.aspectRatio.ratio);                            // concrete ratio
+      // `auto <ratio>` keeps the keyword so a replaced element's natural
+      // ratio still wins (css-sizing-4 §5.1); plain ratios stay a number.
+      : `${cfg.aspectRatio.autoFallback ? 'auto ' : ''}${cfg.aspectRatio.ratio}`;
   }
 
   return out;
