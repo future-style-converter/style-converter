@@ -125,37 +125,12 @@ final class FixedHoistTests: XCTestCase {
         XCTAssertTrue(split.hoisted.isEmpty)
     }
 
-    /// Wave 35 (lane B1) — the ONE row of the cross-native out-of-flow rule
-    /// table where this file and its Compose twin deliberately DISAGREE,
-    /// pinned so the divergence is a decision on the record rather than a
-    /// drift nobody re-derives.
-    ///
-    /// Shape: a nested inset-anchored ABSOLUTE box with NO positioned and NO
-    /// transformed ancestor anywhere above it.
-    ///   • Chromium (CSS 2.1 §10.1 rule 4 — no absolute/relative/fixed
-    ///     ancestor means the INITIAL containing block is the containing
-    ///     block; confirmed by the wave-35 probe): the box lands at
-    ///     (20,10) in viewport space, not at its parent.
-    ///   • Compose `CanvasRootHoist.shouldHoistToCanvasRoot`: hoists it,
-    ///     i.e. implements the browser rule.
-    ///   • This file: keeps it, i.e. anchors it at the parent's padding box.
-    ///
-    /// STATUS: A/B PENDING, not "measured and rejected" (retro P2b, findings
-    /// A4#0 / A10#4 — this doc comment asserted the opposite for fourteen
-    /// waves). The reason it gave — that the IR's positioned-ancestor chain
-    /// is lossy for css-writing-modes available-size-00x, and that Compose's
-    /// spec-correct clause therefore FAILS 001/012 at 0.8998 — is false on
-    /// the frozen wave49-final gate: that run's per-test IR for
-    /// available-size-001/-012 carries the wrapper's Position RELATIVE with
-    /// the abspos child slotted under it, and both cells score web P 0.9881
-    /// · iOS P 0.9771 · android P 0.9791 (flat since wave47-final) — Compose
-    /// PASSES. The clause below is therefore kept only until the device A/B
-    /// in docs/BACKLOG.md queue 6(e) runs over the six frozen carriers of
-    /// this shape; that A/B, not this pin, decides whether iOS adopts the
-    /// ICB clause and this row flips to parity. Retro P2b changed the
-    /// reasoning on the record, NOT the behaviour: the assertions below
-    /// still describe what `split` does today.
-    func testEXPECTED_DIVERGENCE_nestedInsetAbsoluteWithNoContainingBlockAncestor() throws {
+    /// The former EXPECTED-DIVERGENT row, at parity since wave 57 (L15 U7): a
+    /// nested inset ABSOLUTE box with no positioned and no transformed
+    /// ancestor belongs to the page (CSS 2.1 §10.1 rule 4), as in Compose
+    /// `CanvasRootHoist.shouldHoistToCanvasRoot`. More rows, and the wire that
+    /// showed the defect, are in AbsposPageHoistTests.
+    func testNestedInsetAbsoluteWithNoContainingBlockAncestorHoists() throws {
         // A plain STATIC wrapper — no position, no transform — holding an
         // inset-anchored absolute child two levels down.
         let wrapper = try box(
@@ -163,13 +138,10 @@ final class FixedHoistTests: XCTestCase {
             childrenJSON:
                 #"{"id":"nested","name":"nested","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"Left","data":{"px":20.0}},{"type":"Top","data":{"px":10.0}}]}"#)
         let split = FixedHoist.split(roots: [wrapper])
-        // iOS side of the divergence: the box stays in the tree.
-        XCTAssertEqual(split.flow[0].children?.map(\.id), ["nested"],
-                       "EXPECTED DIVERGENCE (A/B pending, BACKLOG 6(e)): iOS keeps a nested absolute where Compose hoists it to the ICB — see this test's doc comment; the wave-35 justification for keeping it is false on the wave49-final wire")
-        XCTAssertTrue(split.hoisted.isEmpty)
-        // …and it is NOT the transform clause doing it: no ancestor in this
-        // tree establishes a transform containing block, so the wave-35 veto
-        // is provably inert here and the divergence is the wave-17 clause.
+        // The box leaves its parent and mounts at the page corner.
+        XCTAssertNil(split.flow[0].children)
+        XCTAssertEqual(split.hoisted.map(\.id), ["nested"])
+        // No ancestor here establishes a transform containing block.
         XCTAssertFalse(TransformContainingBlock.establishes(wrapper))
     }
 

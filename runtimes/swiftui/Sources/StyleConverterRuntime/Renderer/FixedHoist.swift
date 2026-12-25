@@ -34,6 +34,8 @@
 //      is StyleEngine/layout/position/TransformContainingBlock.swift);
 //    • out-of-flow ROOTS (absolute + fixed) are hoisted whole (F2 — the
 //      initial containing block IS the canvas for a root-level box);
+//    • an inset ABSOLUTE descendant with no positioned, transformed or
+//      clipping ancestor is hoisted too (wave 57 — AbsposPageHoist);
 //    • everything else stays byte-identical, so nested absolute boxes
 //      keep the wave-8/9 positioned-ancestor padding-box machinery.
 //  The canvas mounts the hoisted list in a `FixedHoistOverlay` attached
@@ -137,54 +139,14 @@ public enum FixedHoist {
     ///     EXCEPT one whose containing block a transformed ancestor has
     ///     taken over (wave 35, lane B1 — css-transforms-1 §3 /
     ///     css-transforms-2 §8; see `strippingFixedDescendants`).
-    /// Nested ABSOLUTE descendants are never touched — they keep the
-    /// wave-8/9 positioned-ancestor padding-box containing block — with
-    /// ONE wave-52 exception (lane L3, fix F3): an inset absolute
-    /// descendant of a `column-span: all` box whose containing-block chain,
-    /// RESTARTED at the spanner per css-multicol-1 §6.1, has no positioned
-    /// box hoists here too (CSS 2.1 §10.1 rule 4 → the initial containing
-    /// block). See `MulticolSpannerContainingBlock.hoistsToInitialContainingBlock`.
-    ///
-    /// ── PARITY NOTE — A/B PENDING (rewritten by retro P2b, A4#0/A10#4) ──
-    /// That last clause is where this rule table still DIVERGES from its
-    /// Compose twin: `CanvasRootHoist.shouldHoistToCanvasRoot` hoists a
-    /// nested inset-anchored ABSOLUTE box to the initial containing block
-    /// when no positioned (and now no transformed) ancestor exists, while
-    /// `split` leaves every nested absolute where it is.
-    ///
-    /// Chromium says COMPOSE is right — CSS 2.1 §10.1 rule 4 makes the
-    /// INITIAL containing block the containing block of an absolutely
-    /// positioned box with no absolute/relative/fixed ancestor (css-
-    /// position-3 keeps that rule), and the wave-35 probe measured it: an
-    /// inset absolute two levels under un-positioned wrappers anchors at
-    /// (20,10), not at the parent.
-    ///
-    /// THE BLOCKER THIS NOTE USED TO CITE IS FALSE ON THE CURRENT WIRE.
-    /// From wave 35 to wave 49 the paragraph here said the IR's
-    /// positioned-ancestor chain is lossy — that css-writing-modes
-    /// available-size-00x's `body > div { position: relative }` "never
-    /// reaches the wire", so the ICB clause would hoist a box that really
-    /// does have a positioned ancestor, and that Compose therefore "FAILS
-    /// available-size-001/012 at 0.8998". Both halves are contradicted by
-    /// the frozen gate:
-    ///   • `tools/titan/runs/wave49-final/sections/css-writing-modes/
-    ///     per-test-ir/wpt__css-writing-modes__available-size-001.json`
-    ///     carries the wrapper `…available-size-001__1-344` with
-    ///     {"type":"Position","data":"RELATIVE"} and the abspos `aside`
-    ///     (`available-size-001__1__0-345`, Left 0 / Top 1ch) slotted under
-    ///     it — the positioned ancestor IS on the wire (same for -012).
-    ///   • wave49-final available-size-001 and -012 both score
-    ///     web P 0.9881 · iOS P 0.9771 · android P 0.9791, flat since
-    ///     wave47-final. Compose PASSES with the ICB clause; nothing fails
-    ///     at 0.8998.
-    /// So the conservative clause is no longer justified by evidence — it
-    /// is simply not measured yet. It stays ONLY pending the A/B named in
-    /// docs/BACKLOG.md queue 6(e): adopt the §10.1-rule-4 ICB clause here
-    /// behind a device A/B over the six frozen carriers of this shape,
-    /// then flip the FixedHoistTests row from EXPECTED-DIVERGENT to parity.
-    /// Both cells pass today on all three platforms, so this is a
-    /// correctness/parity item, not a cell-flip hunt. Behaviour is
-    /// UNCHANGED by the retro: this is a comment correction.
+    ///   • every inset ABSOLUTE descendant with no positioned, transformed or
+    ///     clipping ancestor: its containing block is the initial one (CSS 2.1
+    ///     §10.1 rule 4, wave 57 — `AbsposPageHoist`, the Compose
+    ///     `shouldHoistToCanvasRoot` rule). The positioned chain restarts at a
+    ///     `column-span: all` box (css-multicol-1 §6.1, wave 52 —
+    ///     `MulticolSpannerContainingBlock.hoistsToInitialContainingBlock`).
+    /// Any other nested absolute keeps the wave-8/9 padding-box containing
+    /// block of its positioned ancestor.
     public static func split(roots: [IRComponent])
         -> (flow: [IRComponent], hoisted: [IRComponent]) {
         // Accumulators preserve document order across both halves.
@@ -305,7 +267,8 @@ public enum FixedHoist {
                                           hasTransformedAncestor: Bool = false,
                                           hasPositionedAncestor: Bool = false,
                                           positionedAtMulticol: Bool? = nil,
-                                          underSpanner: Bool = false)
+                                          underSpanner: Bool = false,
+                                          page: AbsposPageHoist = AbsposPageHoist())
         -> (kept: IRComponent, hoisted: [IRComponent]) {
         // Leaf (nil children): nothing to strip, return verbatim.
         guard let children = component.children else { return (component, []) }
@@ -339,6 +302,8 @@ public enum FixedHoist {
         let childUnderSpanner = underSpanner
             || (positionedAtMulticol != nil
                 && MulticolSpannerContainingBlock.isSpanner(component.properties))
+        // Wave 57 (L15 U7): what binds or styles a box lifted to the page.
+        let childPage = page.below(component)
         // Walk children in order, recursing FIRST so a fixed grandchild
         // inside a kept child hoists too (any depth).
         var keptChildren: [IRComponent] = []
@@ -355,7 +320,8 @@ public enum FixedHoist {
                                                 hasTransformedAncestor: childTransformed,
                                                 hasPositionedAncestor: childPositioned,
                                                 positionedAtMulticol: childAtMulticol,
-                                                underSpanner: childUnderSpanner)
+                                                underSpanner: childUnderSpanner,
+                                                page: childPage)
             // Wave 54 (lane L4, F3): only a DECLARED inset anchors a fixed box
             // at the viewport; an all-auto one stays in the tree and paints at
             // its parent's overlay origin — its static position (§3.5.3).
@@ -379,6 +345,14 @@ public enum FixedHoist {
                 // `bottom`/`right` their basis. Pre-order kept: it follows
                 // its parent's earlier hoists and precedes later siblings'.
                 hoisted.append(sub.kept)
+                hoisted.append(contentsOf: sub.hoisted)
+                changed = true
+            } else if childPage.lifts(child, positionedAncestor: childPositioned,
+                                      transformedAncestor: childTransformed) {
+                // Wave 57 (L15 U7): the page is the containing block. Same
+                // mount and same order as the two branches above.
+                hoisted.append(replacingChildren(of: sub.kept, with: sub.kept.children,
+                                                 properties: childPage.properties(of: sub.kept)))
                 hoisted.append(contentsOf: sub.hoisted)
                 changed = true
             } else {
@@ -407,8 +381,9 @@ public enum FixedHoist {
     /// copied verbatim through the internal memberwise init (the same
     /// constructor IRComposer uses to attach slot children).
     private static func replacingChildren(of c: IRComponent,
-                                          with children: [IRComponent]?) -> IRComponent {
-        IRComponent(id: c.id, name: c.name, properties: c.properties,
+                                          with children: [IRComponent]?,
+                                          properties: [IRProperty]? = nil) -> IRComponent {
+        IRComponent(id: c.id, name: c.name, properties: properties ?? c.properties,
                     selectors: c.selectors, media: c.media,
                     children: children, slot: c.slot,
                     text: c.text, pseudos: c.pseudos, meta: c.meta,
