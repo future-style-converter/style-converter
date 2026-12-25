@@ -41,6 +41,14 @@ class RubyPairsTest {
     }
 
     @Test
+    fun `an ancestor's line does not reach the readings`() {
+        // Source pin: the reading is drawn with the received lines emptied (Chrome draws none there).
+        val source = java.io.File("src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt").readText()
+        val reading = source.substringAfter("            reading = {").substringBefore("readingProperties(")
+        assertEquals(true, reading.contains("DecorationPropagation.LocalReceived provides emptyList()"))
+    }
+
+    @Test
     fun `the reading has Chrome's size and sits on the base's em box`() {
         // Measured in Chrome: 9px under the default 16px, 8px under a declared one.
         assertEquals(9f, RubyPairs.readingSize(16f, declared = false), 0f)

@@ -86,6 +86,15 @@ describe('corpus-v4.1 — WPT_MODE default prose ink is spec black', () => {
     expect(canvas).toMatch(/color: '#000',/);
   });
 
+  it('`color: initial` under a red parent is the canvas text, not red', () => {
+    // css-cascade/initial-color-background-001: a black "W" and no red.
+    const leaf = makeComp({ id: 'w', text: 'W', properties: [prop('Color', { original: 'initial' })] });
+    const outer = makeComp({ id: 'outer', properties: [prop('Color', { srgb: { r: 1, g: 0, b: 0 }, original: 'red' })] });
+    const html = renderToStaticMarkup(<ComponentRenderer node={makeNode(outer, [makeNode(leaf)])} />);
+    // The leaf's own box resets the colour its text then inherits.
+    expect(html.indexOf('color:initial')).toBeGreaterThan(html.indexOf('rgba(255, 0, 0, 1)'));
+  });
+
   it('a leaf under a coloured parent paints the inherited colour', () => {
     // css-tables/absolute-tables-008: a `color: transparent` table, the text
     // in a `td` without a colour of its own. It was pinned to black.

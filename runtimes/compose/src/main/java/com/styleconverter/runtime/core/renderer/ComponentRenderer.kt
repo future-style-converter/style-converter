@@ -4502,7 +4502,12 @@ object ComponentRenderer {
             line, basePx, readingPx, ink,
             base = { PlaceholderContent(it, ink, pairs.baseProperties(component.properties), rawText = it) },
             reading = {
-                PlaceholderContent(it, ink, pairs.readingProperties(component.properties, readingPx), rawText = it)
+                // An ancestor's line stays under the bases: Chrome draws none under a
+                // reading (the `rt` entry of DecorationPropagation's atomic tags).
+                CompositionLocalProvider(com.styleconverter.runtime.typography
+                    .DecorationPropagation.LocalReceived provides emptyList()) {
+                    PlaceholderContent(it, ink, pairs.readingProperties(component.properties, readingPx), rawText = it)
+                }
             },
         )
     }

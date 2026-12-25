@@ -39,6 +39,12 @@ final class VerticalColumnBaselineTests: XCTestCase {
                                                    inFlow: [item()], hasText: false), 50)
     }
 
+    /// VerticalFlexAxes (L6 U3) places the same item by turning the axes: read after it, no second move.
+    func testATurnedContainerDoesNotDropAgain() {
+        let turned = VerticalFlexAxes.turned(component(box(), children: [item()]), box())
+        XCTAssertNil(VerticalColumnBaseline.drop(turned, inFlow: [item()], hasText: false))
+    }
+
     func testEveryOtherBoxKeepsItsPlace() {
         func none(_ c: [IRProperty], _ i: IRComponent..., line: UInt = #line) {
             XCTAssertNil(VerticalColumnBaseline.drop(c, inFlow: i, hasText: false), line: line)

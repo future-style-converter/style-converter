@@ -2268,7 +2268,9 @@ public struct ComponentRenderer: View {
     /// down, or nil. Capture-gated like the rule above.
     private var verticalColumnBaselineDrop: CGFloat? {
         guard wptCaptureMode else { return nil }
-        return VerticalColumnBaseline.drop(resolvedProperties, inFlow: inFlowChildren,
+        // The list the flex layouts read: VerticalFlexAxes (L6 U3) already places the item of a
+        // container it turned, so that one is no COLUMN here and must not drop a second time.
+        return VerticalColumnBaseline.drop(flowProperties(resolvedProperties), inFlow: inFlowChildren,
                                            hasText: component.text?.isEmpty == false)
     }
 
