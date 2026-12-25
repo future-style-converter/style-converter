@@ -23,6 +23,7 @@ import { shadowFlattenTrigger } from './shadow-flatten.mjs';
 import { frameAndSettle } from './shadow-flatten-live.mjs';
 import { fixtureStem } from './safe-name.mjs';
 import { measureFirstLines, holdTransitions, writeFirstLines } from './first-fragment-line.mjs';
+import { writeInlineItems } from './first-fragment-marker.mjs';
 import { writeCapitals, writeFirstLetters, completeFirstLetters } from './first-fragment-letter.mjs';
 import { installFirstFragment, materialisePseudos } from './first-fragment-page.mjs';
 
@@ -35,6 +36,9 @@ const WPT_DIR = process.env.WPT_DIR ?? join(fileURLToPath(new URL('.', import.me
 // the corpus needs 5, and a black letter where a green one belongs is at least 10 (a single quote mark).
 export const CHANNEL_TOLERANCE = 48;
 export const PIXEL_TOLERANCE = 6;
+// The text behind a marker starts on a whole pixel, the same text behind a word starts anywhere, which blurs its upright
+// strokes. The corpus needs 14 pixels an item (12px text); a word in a wrong place or a missing one is over a hundred.
+export const ITEM_TOLERANCE = 20;
 
 /** Does this source (page plus linked sheets) style a first letter or line, and may it be baked?
  *  null — no such rule; else `{ decline }` with a reason or null. Exported for the pins. */
@@ -132,6 +136,9 @@ export async function rewrite(page, testAbs, options) {
   const used = { realFloat: wrote.floats > 0, place: lines > 0 };
   const off = differingPixels(original, await picture(page));
   if (off > PIXEL_TOLERANCE) return { reason: `picture-differs (${off} px)`, used };
+  const items = await page.evaluate(writeInlineItems, { markers });
+  const moved = items ? differingPixels(original, await picture(page)) : 0;
+  if (moved > PIXEL_TOLERANCE + ITEM_TOLERANCE * items) return { reason: `items-differ (${moved} px)`, used };
   // All three were there for the check only (measureFirstLines, holdTransitions, writeFirstLines).
   await page.evaluate(() => {
     window.__ff.mask?.remove();
@@ -140,7 +147,7 @@ export async function rewrite(page, testAbs, options) {
   });
   const grown = await page.evaluate(completeFirstLetters);
   const count = (n, what) => (n ? [`${n} ${what}`] : []);
-  return { page, note: [...count(letters.length, 'letters'), ...count(grown, 'completed'), ...count(lines, 'lines')].join(', ') };
+  return { page, note: [...count(letters.length, 'letters'), ...count(grown, 'completed'), ...count(lines, 'lines'), ...count(items, 'list items')].join(', ') };
 }
 
 /** The ways a page may be written, the one the native runtimes read best first. */
