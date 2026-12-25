@@ -33,12 +33,12 @@ async function flatFixture(rel) {
   return { fixture, outcome };
 }
 
-test('trigger: only a page that builds a shadow tree; closed roots and view transitions are refused by name', () => {
+test('trigger: only a page that builds a shadow tree; declarative closed roots and view transitions are refused by name', () => {
   assert.equal(shadowFlattenTrigger('<div id=a></div><template><p></template>'), null);
   assert.equal(shadowFlattenTrigger('<!-- host.attachShadow({mode:"open"}) --><div></div>'), null);
   assert.deepEqual(shadowFlattenTrigger('<div><template shadowrootmode=open></template></div>'), { decline: null });
   assert.deepEqual(shadowFlattenTrigger('<script>h.attachShadow({mode: "open"})</script>'), { decline: null });
-  assert.deepEqual(shadowFlattenTrigger("<script>h.attachShadow({mode: 'closed'})</script>"), { decline: 'closed-shadow-root' });
+  assert.deepEqual(shadowFlattenTrigger("<script>h.attachShadow({mode: 'closed'})</script>"), { decline: null }, 'a scripted closed root is remembered and read');
   assert.deepEqual(shadowFlattenTrigger('<div><template shadowrootmode="closed"></template></div>'), { decline: 'closed-shadow-root' });
   assert.equal(shadowFlattenTrigger('<script>h.attachShadow({mode:"open"}); document.startViewTransition()</script>').decline, 'view-transition');
   assert.equal(shadowFlattenTrigger('<script>h.attachShadow({mode:"open"}); d.showModal()</script>').decline, 'top-layer-undeliverable');
@@ -84,6 +84,15 @@ test('live: @counter-style names are resolved per tree (override, part, fallback
   assert.equal(await markers('shadow-dom-part'), 'A.B.C.');
   assert.equal(await markers('override-in-shadow-dom'), 'A.B.C.D.E.F.G.H.I.');
   assert.equal(await markers('fallbacks-in-shadow-dom'), 'A.B.C.X.Y.Z.');
+});
+
+test('live: a closed root is drawn like an open one (lang-pseudo-class-across-shadow-boundaries)', live, async () => {
+  const body = await flatBody('css/selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html');
+  // Four hosts, four green strips. The second is painted by the shadow sheet:
+  // reading only light children left its transparent `<div>` in that place.
+  assert.equal(body.match(/background-color: rgb\(0, 128, 0\)/g)?.length, 4);
+  assert.match(body, /<div id="host2"[^>]*><div style="[^"]*background-color: rgb\(0, 128, 0\)/);
+  assert.doesNotMatch(body, /255, 0, 0/);
 });
 
 test('live: slots are replaced by their nodes, in slot order, with generated content', live, async () => {

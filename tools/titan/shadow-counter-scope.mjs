@@ -14,7 +14,7 @@
  * Returns null, or the reason this page cannot be flattened.
  */
 export function scopeCounterStyles() {
-  // Every tree of the page: the document, then each open shadow root.
+  // Every tree of the page: the document, then each readable shadow root.
   const roots = [];
   const addRoot = (root) => {
     roots.push(root);
