@@ -1050,8 +1050,10 @@ object ComponentRenderer {
             ).let { folded ->
                 // Wave 56 (L14 U2) — §17.6.2: half of a collapsing table's own
                 // border lies inside its width. Same instance for all others.
+                // (L14 U3) — §17.2.1: table parts without a table get one.
                 if (!tableRulesActive) folded
-                else com.styleconverter.runtime.table.CollapsedTableGeometry.withHalvedOwnBorder(folded)
+                else com.styleconverter.runtime.table.AnonymousTableFixup.resolve(
+                    com.styleconverter.runtime.table.CollapsedTableGeometry.withHalvedOwnBorder(folded))
             }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)

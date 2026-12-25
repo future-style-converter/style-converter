@@ -783,7 +783,8 @@ public struct ComponentRenderer: View {
         // Wave 56 (L14) — the table rules every consumer of this list must see
         // the same way; capture-gated like every table rule in this file.
         guard wptCaptureMode else { return flow }
-        return CollapsedTableGeometry.childBoxes(of: component, flow)
+        return CollapsedTableGeometry.childBoxes(
+            of: component, AnonymousTableFixup.childBoxes(of: component, flow))   // §17.2.1: parts without a table
     }
 
     /// Absolutely-positioned children. Rendered as a ZStack overlay on
