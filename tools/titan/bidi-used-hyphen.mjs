@@ -11,13 +11,18 @@
 // soft hyphen. The soft hyphen (invisible in a one-line box) is replaced by
 // the element's hyphenation string. A soft hyphen inside a line stays.
 //
-// THE JOINERS: css-text-4 §5.3 says a hyphenation break does not interrupt
+// THE JOINER: css-text-4 §5.3 says a hyphenation break does not interrupt
 // shaping, but the two halves are separate strings now, so for a joining
-// script a zero width joiner goes on each side of the cut. This is a stated
-// departure from "Chromium is the oracle": the Chromium that runs the bake
-// draws the letter before the mark in its end-of-word shape, the reference
-// (which spells the joiners out) does not. The advances of the rewritten
-// strings are therefore measured in the page, never derived from its boxes.
+// script a zero width joiner goes between the first half and its mark. This is
+// a stated departure from "Chromium is the oracle": the Chromium that runs the
+// bake draws the letter before the mark in its end-of-word shape, the reference
+// (which spells the joiners out) does not. The advance of the rewritten string
+// is therefore measured in the page, never derived from its box.
+//
+// The second half gets NO joiner, although the reference spells one there. On
+// Android a string that opens with it is wider than its box and its last letter
+// falls onto a line of its own (wave57-probe); Chromium draws the first letter
+// the same with and without it. So that run stays what the page painted.
 //
 // `restoreUsedHyphens` is pure; `measureHyphens` asks the page for advances.
 
@@ -36,16 +41,12 @@ export const endsInSoftHyphen = (last) => last?.c === SOFT_HYPHEN;
 /** The rewritten string of every run of one text node: `null` where nothing
  *  changes. `mark` is the hyphenation string. */
 function rewrittenTexts(runs, mark) {
-  let cut = false;                       // the previous run ended at a used hyphen
   return runs.map((run) => {
-    // The second half of a cut word: its first letter joins backwards.
-    const head = cut && JOINING.test([...run.text][0] ?? '') ? JOINER : '';
-    cut = run.hyphenated === true;
-    if (!cut) return head ? head + run.text : null;
+    if (run.hyphenated !== true) return null;
     const word = run.text.slice(0, -SOFT_HYPHEN.length);
     // The first half: its last letter joins forwards, across the mark.
     const tail = JOINING.test([...word].at(-1) ?? '') ? JOINER : '';
-    return head + word + tail + mark;
+    return word + tail + mark;
   });
 }
 

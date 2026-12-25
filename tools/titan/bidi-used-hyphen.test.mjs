@@ -27,8 +27,10 @@ test('U2: a line broken at a soft hyphen gets the hyphenation string and keeps i
   // The right edge — where a right-to-left line starts — did not move.
   assert.equal(first.width, 43.87);
   assert.ok(Math.abs(first.x + first.width - 239.36) < 0.02, `right edge ${first.x + first.width}`);
-  // The other half joins backwards; the internal mark never leaves.
-  assert.equal(second.text, '\u200d\u0645\u0649\u063a');
+  // The other half is exactly the run the page painted: a joiner in front of it
+  // tears its last letter off on Android (wave57-probe).
+  assert.deepEqual(second, groupCharRuns(WORD)[1]);
+  assert.equal(second.text, '\u0645\u0649\u063a');
   assert.ok(!('hyphenated' in first) && !('hyphenated' in second));
 });
 
@@ -68,11 +70,12 @@ test('U2: measured in the page and planned — the baked run of the real word', 
   const walk = { elements: [{ path: [1], tag: 'div', rect: { x: 185.97, y: 71, width: 53.39, height: 88 }, rectCount: 1,
     borderLeft: 0, borderTop: 0, display: 'block', position: 'static', decoration: 'none', bidiAffected: true, texts: [text] }] };
   const asked = [];
-  // The page answers with the advances Chromium gave for these two strings.
-  await measureHyphens({ evaluate: async (_, strings, style) => { asked.push(strings, style.font); return [43.87, 37.1]; } }, walk, groupCharRuns);
-  assert.deepEqual(asked, [[`\u0642\u0649\u0644\u200d${KASHIDA}`, '\u200d\u0645\u0649\u063a'], '32px sans-serif']);
+  // The page answers with the advances Chromium gave for the one rewritten string.
+  await measureHyphens({ evaluate: async (_, strings, style) => { asked.push(strings, style.font); return [43.87, null]; } }, walk, groupCharRuns);
+  assert.deepEqual(asked, [[`\u0642\u0649\u0644\u200d${KASHIDA}`, null], '32px sans-serif']);
   const { plan } = planBidiBake(walk);
   assert.equal(plan.runs[0].text, `\u0642\u0649\u0644\u200d${KASHIDA}`);
+  assert.equal(plan.runs[1].text, '\u0645\u0649\u063a');
   assert.equal(plan.runs[0].props.left, '9.52px');
   assert.equal(plan.runs[0].props.width, '43.87px');
   // The mark is not a right-to-left letter: the run states its direction.
