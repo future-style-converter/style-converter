@@ -70,8 +70,8 @@ enum InlineTagShrinkToFit {
     }
 
     /// Inline by declaration (`display: inline`), or by tag when the wire
-    /// declares no display at all.
-    private static func isInlineLevel(_ component: IRComponent) -> Bool {
+    /// declares no display at all. Also read by VerticalInlineBox.
+    static func isInlineLevel(_ component: IRComponent) -> Bool {
         // A `display` value the converter could not map rides as Generic
         // (display-flow-root-list-item-001's `flow-root list-item`): the
         // author DID set a display, so the tag default must not be assumed.

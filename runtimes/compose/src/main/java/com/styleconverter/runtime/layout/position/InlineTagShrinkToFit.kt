@@ -94,8 +94,8 @@ object InlineTagShrinkToFit {
     }
 
     /** Inline by declaration (`display: inline`), or by tag when the wire
-     *  declares no display at all. */
-    private fun isInlineLevel(component: IRComponent): Boolean {
+     *  declares no display at all. Also read by VerticalInlineBox. */
+    internal fun isInlineLevel(component: IRComponent): Boolean {
         // A `display` value the converter could not map rides as Generic
         // (display-flow-root-list-item-001's `flow-root list-item`): the
         // author DID set a display, so the tag default must not be assumed.

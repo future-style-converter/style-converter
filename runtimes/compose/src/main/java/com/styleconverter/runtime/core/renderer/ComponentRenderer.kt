@@ -1666,6 +1666,8 @@ object ComponentRenderer {
                 // for the enumerated nine-test blast radius.
                 !com.styleconverter.runtime.layout.position.AtomicInlineShrinkToFit
                     .suppressesBlockAutoWidth(effectiveProperties, verticalWm) &&
+                // Wave 57 (L6 U1) — a bare line of vertical text hugs its glyphs.
+                !VerticalInlineBox.hugsLine(component, verticalWm) &&
                 !hugsText)
                 Modifier.fillMaxWidth()
             else if (composedWpt && hugsText && !hasExplicitWidth && !isOutOfFlow &&
@@ -1686,7 +1688,12 @@ object ComponentRenderer {
                 applyWidthFloor = !hasExplicitWidth,
                 applyHeightFloor = !hasExplicitHeight
             )
-        val sizedModifier = itemModifier.then(interactionModifier).then(animatedSizeFloor)
+        val sizedModifier = itemModifier
+            // Wave 57 (L6 U1) — an inline box's side borders stay outside its
+            // vertical line (CSS 2.1 §10.8.1); composed WPT capture only.
+            .verticalInlineOverhang(
+                if (composedWpt) VerticalInlineBox.overhang(component, verticalWm) else null)
+            .then(interactionModifier).then(animatedSizeFloor)
             // blockFlowWidth sits just OUTSIDE baseModifier so the component's
             // BackgroundColor (applied inside baseModifier) paints across the
             // full stretched width; a no-op (Modifier) on every non-composed

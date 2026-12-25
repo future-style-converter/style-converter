@@ -1486,6 +1486,10 @@ public struct ComponentRenderer: View {
                     positioned
                 }
             }
+            // Wave 57 (L6 U1) — an inline box's side borders stay outside its
+            // vertical line (CSS 2.1 §10.8.1); WPT capture only.
+            .modifier(VerticalInlineOverhang(insets: wptCaptureMode
+                ? VerticalInlineBox.overhang(component, effective: resolvedProperties) : nil))
             .modifier(InteractionBridge(wantsHover: wantsCondition("hover"),
                                         wantsActive: wantsCondition("active"),
                                         wantsFocus: wantsCondition("focus"),
