@@ -168,7 +168,7 @@ import { rowInheritedProps, ROW_LINE_HEIGHT_DROPPED_REASON } from './table-row-i
 import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
 // Wave 57 (lane L3, U3): the part of a run each decorating box draws over.
 import {
-  countElements, decorationModifiers, elementRanges, ownInsetEntries, wireEntries,
+  countElements, decorationModifiers, elementRanges, isEmptyRange, ownInsetEntries, wireEntries,
 } from './decoration-ranges.mjs';
 // Wave 57 (lane L5, U1): the style attribute of <html> and <body>.
 import { withRootInlineStyles } from './root-inline-style.mjs';
@@ -3238,6 +3238,10 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
   // once lost its `dashed` and `wavy` here without a word).
   let declDropped = false;
   for (const l of links) {
+    // Wave 57 (L3 U3): an element without text decorates nothing and has no
+    // entry on the list, so its line must not reach the flat bag either: with
+    // no list at all the runtimes would paint that line over the whole run.
+    if (isEmptyRange(ranges?.[l.element])) continue;
     // Does THIS link establish a decoration of its own? A link that declares
     // no line (css-text-decor-3 §1.3's decorating box is then an ancestor)
     // contributes no decoration for its sub-properties to modify, so its

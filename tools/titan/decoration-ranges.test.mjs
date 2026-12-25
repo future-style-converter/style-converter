@@ -46,6 +46,20 @@ test('inset-005: a <u> that keeps its sup and sub carries its inset itself', () 
   assert.equal(bare.children[Object.keys(bare.children)[0]]._decorations, undefined);
 });
 
+test('an element without text draws no line and leaves no trace', () => {
+  // The markup of the wave-57 review: the entry was { start: 0, end: 0 }, which the schema refuses.
+  const div = (html, css = '') => buildComponents(`<body><div>${html}</div></body>`, parseCss(css), 'e').components['e__0'];
+  assert.deepEqual(div('<u></u>abc <u>d</u>')._decorations, [{ line: 'underline', start: 4, end: 5 }]);
+  // At the end, or around white space that collapses away, it is just as empty.
+  assert.deepEqual(div('<u>d</u> abc<u></u>')._decorations, [{ line: 'underline', start: 0, end: 1 }]);
+  assert.deepEqual(div('<u>d</u> <u> </u>abc')._decorations, [{ line: 'underline', start: 0, end: 1 }]);
+  // Alone it leaves no list. Its line must then not be on the flat bag either, or the runtimes draw it under "abc".
+  const alone = div('<u class="a"></u>abc', '.a { text-decoration: underline red }');
+  assert.equal(alone._text, 'abc');
+  assert.equal(alone._decorations, undefined);
+  assert.deepEqual(Object.keys(alone.properties).filter((k) => /decoration/.test(k)), []);
+});
+
 test('three levels: ranges of an already collapsed chain move with its place', () => {
   // The inner <span> collapses first, inside the <p>, then into the <div>.
   const css = '#a { text-decoration: underline } #b { text-decoration: overline } #c { text-decoration: line-through }';

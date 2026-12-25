@@ -108,12 +108,19 @@ export const countElements = (html) =>
   [...String(html).matchAll(/<!--[\s\S]*?-->|<[^>]*>/g)]
     .filter(([t]) => !t.startsWith('</') && !t.startsWith('<!')).length;
 
+/** Does this range hold no text of the run? `<u></u>` in front of a word is
+ *  such a box: the browser draws no line for it (css-text-decor-4 §2.1 draws
+ *  over text), and the schema has no empty range (`end` is at least 1). */
+export const isEmptyRange = (r) => !!r && r.end <= r.start;
+
 /**
  * The entries a runtime needs, from the complete per-box list.
  * `flat` holds the component's own merged modifiers: a value that equals
  * them on every line is left out, because the runtimes read it there.
+ * A box without text is left out too, before its modifiers can count.
  */
-export function wireEntries(boxes, textLength, flat) {
+export function wireEntries(allBoxes, textLength, flat) {
+  const boxes = allBoxes.filter((b) => !isEmptyRange(b));
   // Written for all lines or for none, so "absent" keeps one meaning.
   const needed = (key, list) => list.some((b) =>
     (isInitial(key, b[key]) ? null : b[key]) !== (isInitial(key, flat[key]) ? null : flat[key]));
