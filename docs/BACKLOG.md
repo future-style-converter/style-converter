@@ -384,12 +384,18 @@ run (`wave50-final`, obligation #1).
    gating counts (84e6d26a); the probes' self-check still wanted verdicts on
    withdrawn keys (07dd8453, then the record 4ce7b2b0: 37 withdrawn keys
    dropped). The recipe, in the commit of every decision: (1) append the row,
-   run `plan-build.py`, commit `expectations.json` with its diff record; (2)
-   `plan-prose.py --fill`, then `--check`; (3) re-render the closing read-out
-   from its generator and check it in sync; (4) re-run the readers'
-   calibration and the probes' self-check on the new sha256, adapting any case
-   that names a withdrawn carrier or key; (5) `fix-r6.zones.py --check` with
-   its recorded `WINDOWS_ALSO` sources; (6) `watchlist-check.mjs` unmatched 0;
+   run `python3 -B tools/titan/plan/plan-build.py --wave <NN> --out <plan> >
+   <plan>/plan-build.out.txt`, commit `expectations.json` with its
+   `tools/titan/plan/json-intended-diff.py` record; (2) `python3 -B
+   tools/titan/plan/plan-prose.py --fill --wave <NN>`, then `--check`; (3)
+   nothing to re-render: `tools/titan/readout.mjs` reads the plan; re-run the
+   stage read-out (`readout.mjs probe … --stage <n>`) if the decision changes
+   what it holds; (4) re-run any per-wave reader that pins counts or keys (a
+   calibration, a probe self-check), adapting cases that name a withdrawn
+   carrier or key; (5) for a wave with residual specs, re-derive them
+   (`fix-r6.zones.py` stays a frozen per-wave tool); (6) `node
+   tools/titan/watchlist-check.mjs --run <run> --watch <plan>/watchlist.txt`
+   unmatched 0;
    (7) state which reader records were NOT re-run and why — at the looks
    regeneration (77a06f67) `probes-selfcheck.txt` was not re-run (no probe
    changed) and `tools/titan/results/wave55-gate/readers-calibration.txt`
@@ -765,12 +771,12 @@ run (`wave50-final`, obligation #1).
    L2 U2 `PercentContentBoxBand` (C9); the L2 seam comment in
    `ComponentRenderer.kt` and the `ContainingBlockBands.kt` header still say
    "Wave 54 (lane L4, … CBB-android)" with no "re-landed in wave 55" (S1 N2);
-   `tools/titan/results/wave55-gate/adjudicate.mjs`'s header names
-   `hyphenate-character.geometry.py` where the code reads
-   `degenerateRetirementCheck.script` (PLAN §5 hand-offs); and
-   `tools/titan/results/wave55-plan/land-units.sh` ORDER row 30's commit-body
-   note predates the regenerated `[H]` precedence (PLAN §10 item 5) — fix the
-   last two in the next wave's copies.
+   the shared `tools/titan/adjudicate-lib.mjs` reads
+   `degenerateRetirementCheck` and its header names no probe script (the
+   frozen wave-55 copy keeps its stale header as history); the land-units
+   commit-body notes now live in each wave's own `landing.tables`, so the
+   `[H]` note is written fresh by the next wave. There are no next-wave
+   copies.
    (o) **Notes for the next wave's instruments** (`ship-notes.md` §4; §1 item
    6's stage-1 instrument lessons are "Wave 55 lessons" below). L6 XR3: on a
    BORDERED box with overflow-x `visible` and overflow-y `clip`, neither
@@ -4272,10 +4278,14 @@ platform; they are not folded into a rendering wave.
 
   ```bash
   tools/titan/gate-driver.sh waveNN-final          # --resume to continue
-  node tools/titan/score-gate.mjs wavePP-final waveNN-final \
-       --json tools/titan/results/waveNN-gate/score.json \
-       --watch tools/titan/results/waveNN-gate/watchlist.txt
+  node tools/titan/readout.mjs final \
+       --data tools/titan/results/waveNN-gate/readout.json --wave NN
   ```
+
+  The read-out writes `score-final.json` (at `--movers 0`),
+  `score-final.movers0005.json`, the geometry record, adjudicate, the union
+  control, the sheets and the census under `waveNN-gate/`. The watchlist is
+  the plan's `tools/titan/results/waveNN-plan/watchlist.txt`.
 
   `tools/titan/gate-driver.sh` (wave 50) does everything the prose below
   used to ask a human to remember: the quiet-host refusal
@@ -4362,6 +4372,10 @@ platform; they are not folded into a rendering wave.
   failure stops the run). `--dry-run` replays in a throwaway worktree and
   proves APPLY, not compile — untracked new files are absent there — so
   build and sweep the integrated tree afterwards.
+- **Model split (owner, 2026-12-25)**: Opus plans, builds and fixes; Fable
+  only checks finished work for errors (Opus when Fable is at its limit);
+  cheaper models or scripts do mechanical work. Details: `/wave` skill, "Who
+  does what".
 - **Wide lane fan-outs are FILE-DRIVEN, RESUMABLE and run on opus** (wave
   52; this supersedes the "overrides only to dead lanes" clause of
   "Limit-killed workflow lanes" below). Three fan-outs died on the session
@@ -4436,12 +4450,14 @@ platform; they are not folded into a rendering wave.
   §3–§4): when a closing gate forces a fix, do NOT spend the full gate on
   it first. Run only the sections that hold the fix's carriers
   (`gate-driver.sh <probe-run> --sections a,b,… --skip-fixture-net`), prove
-  with `tools/titan/results/wave52-gate/control-check.mjs <pre-fix> <probe>`
-  that every capture outside the fix's carrier set is BYTE-IDENTICAL (it
+  with `node tools/titan/control-check.mjs <pre-fix> <probe> --wave <NN>` (or
+  `--no-plan`) that every capture outside the fix's carrier set is BYTE-IDENTICAL (it
   knows each fix's reachable wire shape; it reports 0 changed on two
   identical runs and 747 leaks across the lanes' own changes — it can
-  fail), read the cells with `ab-diff.mjs <pre-fix> <probe>`, and only then
-  run the full gate. Wave 52 needed three probes: the first fix lost
+  fail), read the cells with `node tools/titan/ab-diff.mjs <pre-fix> <probe>`
+  (or run both, plus the probe's floors and geometry, as `node
+  tools/titan/readout.mjs probe --data <gate>/readout.json --wave <NN>
+  --stage <n> --run <probe>`), and only then run the full gate. Wave 52 needed three probes: the first fix lost
   `block-ellipsis-023` / `-024` android, the second lost `ch-units-vrl-003`
   / `-004` android — two thin passes each probe caught in about 15 minutes
   (1(e)). A symlink assembly of the probes over the pre-fix sections
@@ -4454,13 +4470,19 @@ platform; they are not folded into a rendering wave.
   checks R1 lost ⊆ the pre-registered instrument-only list, R2 render lost
   = 0, R3 / R4 every departure from the denominator named, R5 no missing
   section or short column — exit 1 names the broken rule and every cell
-  (`adjudication.txt` is the failing first attempt). Then
-  `review-sheets.mjs` writes ref | before | after contact sheets for every
-  gained and lost cell, a reader labels each FAITHFUL / DEGENERATE /
+  (`adjudication.txt` is the failing first attempt). Since wave 56: `node
+  tools/titan/adjudicate.mjs <gate>/score-final.json --wave <NN> [--geometry
+  <gate>/geometry-final.json]` (one `--movers 0` record; the closing read-out
+  runs it). Then `node tools/titan/review-sheets.mjs <score.json> <list>
+  <prev> <cur> <outDir>` writes ref | before | after contact sheets for every
+  gained and lost cell (the closing read-out writes
+  `final/sheets-{gained,lost,movers}/`), a reader labels each FAITHFUL / DEGENERATE /
   HONEST_FAIL and every non-plain label plus every sixth plain one goes to a
   second, adversarial reader (wave 52: 26 cells, two verdicts overturned —
   `cell-review.json`), and only a FAITHFUL gain may be written as a fix. `tripwires.mjs` reads the lanes' mechanism checks;
-  `cells.mjs '<regex>' <run> …` looks any cell up across runs.
+  `node tools/titan/cells.mjs lookup '<terms>' <run> …` looks any cell up
+  across runs (words are ANDed, alternatives need `|`; `dump <run> --json
+  <out>` writes every scored cell).
 - **Twin-picture flip claims have a measured noise floor** (wave-50 skeptic
   S7, over the 1366 wave49-final cells scored on all three platforms). Raw
   SSIM agreement between rasterisers: |iOS − Android| p50 0.0008 / p75
