@@ -177,11 +177,15 @@ class DecorationRangesTest {
         val outer = SlotComposer.compose(IRDocumentDecoder.decode(ORTHOGONAL)).single()
         val indent = TextStyleApplier.extractTextStyle(outer.properties).textIndent!!.firstLine.value
         assertEquals(40f, indent, 0f)
-        assertEquals(40f, DecorationRangePaint.indentedLeft(indent, rtl = false, lineLeft = 0f) { 40f }, 0f)
+        assertEquals(40f, DecorationRangePaint.indentedLeft(indent, moved = true, rtl = false, lineLeft = 0f) { 40f }, 0f)
+        // Only the lines Android indents: the first and those after a hard
+        // break. A wrapped line keeps the layout's edge, whatever the caret says.
+        assertEquals(listOf(true, false, true), listOf(0, 11, 16).map { DecorationRangePaint.takesIndent("horizontal text\nb", it) })
+        assertEquals(3f, DecorationRangePaint.indentedLeft(indent, moved = false, rtl = false, lineLeft = 3f) { 4f }, 0f)
         // Right-to-left text has its indent at the other edge.
-        assertEquals(12f, DecorationRangePaint.indentedLeft(indent, rtl = true, lineLeft = 12f) { 300f }, 0f)
+        assertEquals(12f, DecorationRangePaint.indentedLeft(indent, moved = true, rtl = true, lineLeft = 12f) { 300f }, 0f)
         // No indent: the layout's own edge, whatever the caret says.
-        assertEquals(16f, DecorationRangePaint.indentedLeft(0f, rtl = false, lineLeft = 16f) { 17f }, 0f)
+        assertEquals(16f, DecorationRangePaint.indentedLeft(0f, moved = true, rtl = false, lineLeft = 16f) { 17f }, 0f)
         // Both painters need a laid-out paragraph: pinned on their sources.
         val main = "runtimes/compose/src/main/java/com/styleconverter/runtime/"
         val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, main).exists() }

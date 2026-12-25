@@ -106,18 +106,27 @@ object DecorationRangePaint {
      * count the indent), so the line ran through the indent (wave 57 probe,
      * css-text-decor/text-decoration-inset-orthogonal-block-001).
      */
-    fun inkLeft(layout: TextLayoutResult, line: Int): Float = indentedLeft(
-        indent = layout.layoutInput.style.textIndent?.firstLine?.value ?: 0f,
-        rtl = layout.getParagraphDirection(layout.getLineStart(line)) == ResolvedTextDirection.Rtl,
-        lineLeft = layout.getLineLeft(line),
-        caret = { layout.getHorizontalPosition(layout.getLineStart(line), usePrimaryDirection = true) },
-    )
+    fun inkLeft(layout: TextLayoutResult, line: Int): Float {
+        val start = layout.getLineStart(line)
+        return indentedLeft(
+            indent = layout.layoutInput.style.textIndent?.firstLine?.value ?: 0f,
+            moved = takesIndent(layout.layoutInput.text.text, start),
+            rtl = layout.getParagraphDirection(start) == ResolvedTextDirection.Rtl,
+            lineLeft = layout.getLineLeft(line),
+            caret = { layout.getHorizontalPosition(start, usePrimaryDirection = true) },
+        )
+    }
 
-    /** The rule of [inkLeft]: with an indent, the caret before the line's first
-     *  glyph. Right-to-left text starts at the other edge, so its left edge
-     *  has no indent; without an indent the layout's own answer stays. */
-    fun indentedLeft(indent: Float, rtl: Boolean, lineLeft: Float, caret: () -> Float): Float =
-        if (indent == 0f || indent.isNaN() || rtl) lineLeft else caret()
+    /** Whether the line starting at [lineStart] is one Android moves by the
+     *  first-line indent: the first, and also every line after a hard break
+     *  (android.text.Layout.getParagraphLeadingMargin tests the same two). */
+    fun takesIndent(text: String, lineStart: Int): Boolean = lineStart == 0 || text[lineStart - 1] == '\n'
+
+    /** The rule of [inkLeft]: on a line the indent [moved], the caret before
+     *  its first glyph. Right-to-left text starts at the other edge, so its
+     *  left edge has no indent; every other line keeps the layout's answer. */
+    fun indentedLeft(indent: Float, moved: Boolean, rtl: Boolean, lineLeft: Float, caret: () -> Float): Float =
+        if (!moved || indent == 0f || indent.isNaN() || rtl) lineLeft else caret()
 
     /** Left and right edge of from..to on [line]. */
     private fun spanX(
