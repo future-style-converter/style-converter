@@ -48,4 +48,45 @@ final class VerticalRotatedRunTests: XCTestCase {
         // No budget = not a WPT capture: the committed pictures stay.
         XCTAssertNil(try run("VERTICAL_RL", "TEXT", budget: nil))
     }
+
+    // MARK: - text-orientation inherits (css-writing-modes-4 §5.1)
+
+    func testCellsUnderAnUprightBoxStandUpright() throws {
+        // The first float of direction-upright-002; the cell declares neither.
+        let box = try verticalWire(#"{"type":"WritingMode","data":"VERTICAL_RL"},{"type":"TextOrientation","data":"UPRIGHT"},{"type":"Direction","data":"RTL"}"#)
+        let cell = InheritedText.merge(own: [], inherited: InheritedText.inheritable(from: box))
+        XCTAssertEqual(VerticalUprightGate.stack(properties: cell, text: "A"), .rightToLeft)
+        XCTAssertNil(VerticalRotatedRun.of(properties: cell, text: "A", budgetPx: 568))
+        // `sideways-rl` fixes the glyphs itself: upright does not apply there.
+        let sideways = InheritedText.merge(
+            own: [], inherited: InheritedText.inheritable(from: try verticalWire(
+                #"{"type":"WritingMode","data":"SIDEWAYS_RL"},{"type":"TextOrientation","data":"UPRIGHT"}"#)))
+        XCTAssertNil(VerticalUprightGate.stack(properties: sideways, text: "A"))
+        XCTAssertEqual(VerticalRotatedRun.of(properties: sideways, text: "A", budgetPx: 568)?.degrees, 90)
+    }
+
+    // MARK: - Upright glyphs are painted once
+
+    /// Dark pixels of one root.
+    @MainActor
+    private func ink(_ components: String) throws -> Int {
+        var n = 0
+        _ = try VerticalDocRaster.box(components) { r, g, b in
+            guard VerticalDocRaster.isBlack(r, g, b) else { return false }
+            n += 1
+            return true
+        }
+        return n
+    }
+
+    @MainActor
+    func testUprightRunHasTheInkOfOneLabel() throws {
+        func run(_ mode: String) -> String {
+            #"{"id":"x","name":"x","properties":[{"type":"WritingMode","data":"\#(mode)"}],"text":"Ｓ Ｓ Ａ Ｐ"}"#
+        }
+        let once = try ink(run("HORIZONTAL_TB")), upright = try ink(run("VERTICAL_RL"))
+        XCTAssertGreaterThan(once, 50)
+        // The horizontal fallback used to show through, centred.
+        XCTAssertEqual(Double(upright), Double(once), accuracy: Double(once) * 0.15)
+    }
 }

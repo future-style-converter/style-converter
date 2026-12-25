@@ -55,10 +55,7 @@ object VerticalInlineAxis {
      * `mixed` the '0' (Vertical_Orientation R) rotates, so it keeps the
      * x-advance — the same per-character rule `VerticalTextFlow.runOrientation`
      * applies to the run. Callers pass the MERGED values: `writing-mode`
-     * inherits through both natives' channels, `text-orientation` does not
-     * (neither inherited set carries it), so the extractor writes a table row's
-     * declarations on its cells (wave 56, table-row-inherit-bake.mjs) —
-     * identical on both twins.
+     * and `text-orientation` both inherit through both natives' channels.
      */
     fun chAdvanceIsVertical(
         writingMode: WritingModeValue,

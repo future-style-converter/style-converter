@@ -5,8 +5,9 @@
 // §5.1), so a cell under `tr { writing-mode: vertical-rl }` is itself
 // vertical. The extracted document lost that on all three runtimes: Chrome
 // refuses to compute a vertical mode on the row boxes the web runtime
-// rebuilds from separate style rules, and neither native carries
-// `text-orientation` down. The cell of ch-units-vrl-001/002/005/006 was
+// rebuilds from separate style rules, and neither native carried
+// `text-orientation` down when this was written (they do since later in
+// wave 56; the web still needs the value here). The cell of ch-units-vrl-001/002/005/006 was
 // therefore laid out horizontally. Writing the inherited declarations on the
 // cell itself is what the cascade computes anyway.
 

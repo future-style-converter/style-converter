@@ -1571,11 +1571,9 @@ extension StyleBuilder {
             // (wave51-fix ch-units-vrl-005..008: the orange `width: 5ch`
             // box drew 60 px against the ref's 120). This list is the
             // merged one, so an inherited `writing-mode` reaches the
-            // decision; `text-orientation` is NOT in either native's
-            // inherited set (InheritedText.inheritedTypes / Compose
-            // INHERITED_PROPERTY_TYPES), so only an OWN `upright` counts
-            // — twin-identical; the extractor writes a table row's own value
-            // onto its cells (table-row-inherit-bake.mjs). The pure decision is the twin-pinned
+            // decision, and so does an inherited `text-orientation` (both
+            // are in InheritedText.inheritedTypes / Compose
+            // INHERITED_PROPERTY_TYPES). The pure decision is the twin-pinned
             // `VerticalInlineAxis.chAdvanceIsVertical`; absent keywords
             // fall to the initial values (`horizontal-tb`, `mixed`) and
             // keep the x-advance — every pre-wave-52 style byte-identical.

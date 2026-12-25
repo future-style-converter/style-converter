@@ -15,9 +15,12 @@ package com.styleconverter.runtime.core.renderer
 //     default means an unsized container hugs and grow is a no-op).
 
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.typography.text.LineStack
+import com.styleconverter.runtime.typography.text.TextExtractor
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -89,10 +92,31 @@ class InheritanceAndFlexGatingTest {
             "TextEmphasisStyle", "TextEmphasisColor", "TextEmphasisPosition",
             "RubyAlign", "RubyPosition",
             "CaptionSide", "BorderCollapse", "BorderSpacing", "EmptyCells",
-            "Orphans", "Widows"
+            "Orphans", "Widows",
+            // Wave 56: the two vertical-text properties inherit.
+            "WritingMode", "TextOrientation"
         )) {
             assertTrue("$t must inherit (wave 9)", t in ComponentRenderer.INHERITED_PROPERTY_TYPES)
         }
+    }
+
+    // What a child that declares nothing gets from `box`, as a writing config.
+    private fun inheritedStack(vararg box: IRProperty): LineStack? {
+        val channel = box.filter { it.type in ComponentRenderer.INHERITED_PROPERTY_TYPES }
+        val merged = ComponentRenderer.mergeInherited(emptyList(), channel)
+        return verticalUprightStack(
+            TextExtractor.extractWritingModeConfig(merged.map { it.type to it.data }), "A")
+    }
+
+    // css-writing-modes/direction-upright-002: the box declares both, its
+    // table cells neither (css-writing-modes-4 §5.1).
+    @Test
+    fun `a cell under an upright box stands upright`() {
+        assertEquals(LineStack.RIGHT_TO_LEFT, inheritedStack(
+            prop("WritingMode", "\"VERTICAL_RL\""), prop("TextOrientation", "\"UPRIGHT\"")))
+        // `sideways-rl` fixes the glyphs itself: upright does not apply there.
+        assertNull(inheritedStack(
+            prop("WritingMode", "\"SIDEWAYS_RL\""), prop("TextOrientation", "\"UPRIGHT\"")))
     }
 
     // ── wave 9: transitive chains through the merge/filter pair ─────────

@@ -191,6 +191,10 @@ object ComponentRenderer {
         // and gives descendant placeholder glyphs the inherited vertical
         // flow exactly like the browser's cascade.
         "WritingMode",
+        // css-writing-modes-4 §5.1: `text-orientation` is Inherited: yes too.
+        // Wave 56: without it a box under `text-orientation: upright` read
+        // the initial `mixed` and laid its Latin letters on their side.
+        "TextOrientation",
         // css-color-4 §3.2: `color` inherits; the currentColor chain hangs
         // off the inherited value (placeholder gate documented above).
         "Color",
