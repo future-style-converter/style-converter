@@ -1178,6 +1178,9 @@ public struct ComponentRenderer: View {
                // frozen fill (see ownDeclaresWmZ2's doc).
                !(verticalWmZ2 && (ownDeclaresWmZ2 || verticalFlowScopeZ2)),
                !RatioInlineSize.determinesInlineSize(s.size),
+               // Wave 56 (L15 U1): a painted inline text leaf hugs its glyphs.
+               !InlineTagShrinkToFit.hugs(component, effective: displayProperties(now: now),
+                                          verticalWritingMode: verticalWmZ2),
                !TableBoxTree.shrinkToFitBox(
                     TableBoxTree.roleOf(displayProperties(now: now),
                                         sourceTag: component.meta?.sourceTag)) {

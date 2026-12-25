@@ -1633,7 +1633,10 @@ object ComponentRenderer {
                 // orthogonal branch — see AtomicInlineShrinkToFit's header
                 // for the enumerated nine-test blast radius.
                 !com.styleconverter.runtime.layout.position.AtomicInlineShrinkToFit
-                    .suppressesBlockAutoWidth(effectiveProperties, verticalWm))
+                    .suppressesBlockAutoWidth(effectiveProperties, verticalWm) &&
+                // Wave 56 (L15 U1) — a painted inline text leaf hugs its glyphs.
+                !com.styleconverter.runtime.layout.position.InlineTagShrinkToFit
+                    .hugs(component, effectiveProperties, verticalWm))
                 Modifier.fillMaxWidth()
             else Modifier
         // The 50×30 placeholder floor — skipped entirely in composed WPT capture
