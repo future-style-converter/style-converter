@@ -87,6 +87,17 @@ class ColumnRowsWireTest {
     }
 
     @Test
+    fun `a slash inside a function divides and does not start the height`() {
+        // calc() is no width this expander reads, so nothing is set, as before the height was known;
+        // cut at that slash it became `column-height: 2)`.
+        assertEquals(emptyMap(), ColumnsExpander.expand("calc(100px/2)"))
+        // The separator is still found beside such a division.
+        assertEquals(
+            mapOf("column-count" to "2", "column-height" to "calc(100px/2)"),
+            ColumnsExpander.expand("2/calc(100px/2)"))
+    }
+
+    @Test
     fun `the golden is what the converter writes`() {
         // The three runtimes decode schema/conformance/fixtures/v2/column-rows.json in their own suites.
         var root = File(System.getProperty("user.dir"))

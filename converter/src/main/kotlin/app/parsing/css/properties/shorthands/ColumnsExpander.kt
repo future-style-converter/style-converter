@@ -10,7 +10,8 @@ package app.parsing.css.properties.shorthands
 object ColumnsExpander : ShorthandExpander {
     override fun expand(value: String): Map<String, String> {
         // The part after the slash is the column height; the value has at most one slash.
-        val parts = value.split("/")
+        // A slash inside a function is a division (`calc(100px/2)`), not this separator.
+        val parts = splitByTopLevelSlash(value)
         if (parts.size > 2) return emptyMap()
         val height = parts.getOrNull(1)?.trim()
         // `/ 10px` and `2 /` are invalid, and an invalid declaration sets nothing.
@@ -46,6 +47,19 @@ object ColumnsExpander : ShorthandExpander {
         count?.let { result["column-count"] = it }
         height?.let { result["column-height"] = it }
         return result
+    }
+
+    /** [value] cut at every slash outside parentheses, untrimmed, empty parts kept. */
+    private fun splitByTopLevelSlash(value: String): List<String> {
+        val parts = mutableListOf(StringBuilder())
+        var depth = 0
+        for (char in value) {
+            if (char == '(') depth++
+            if (char == ')') depth--
+            // Only a separator starts a new part; everything else belongs to the current one.
+            if (char == '/' && depth == 0) parts.add(StringBuilder()) else parts.last().append(char)
+        }
+        return parts.map { it.toString() }
     }
 
     private fun isLength(value: String): Boolean {
