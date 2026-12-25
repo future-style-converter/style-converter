@@ -188,6 +188,15 @@ enum DecorationMetrics {
         }
     }
 
+    /// The paragraph's offset for the ranged overlay. Once a box brings its own
+    /// range it also brings its own offset, so the declaration is the
+    /// paragraph's alone; without such a box the rule below stays. Twin:
+    /// UnderlineOffset.forRanges.
+    static func rangedUnderlineOffset(_ offsetPx: CGFloat?,
+                                      requests: [DecorationColorOps.DecorationLine]) -> CGFloat? {
+        requests.contains { $0.extent != nil } ? offsetPx : ownedUnderlineOffset(offsetPx, requests: requests)
+    }
+
     /// The declared offset, when it can be attributed. A collapsed run with
     /// several underlines carries ONE offset — its innermost box's — and does
     /// not say which line it belongs to (text-decoration-inset-009: only the

@@ -106,8 +106,15 @@ class DecorationRangesTest {
     @Test
     fun `inset-005 the line leaves the lowered word free, not the raised one`() {
         val folded = fold("text-decoration-inset-005__1__0")
+        // What the label asks, for its lines and the text it draws.
+        fun ask(lines: List<DecorationColorOps.DecorationLine>, drawn: String = folded.text) =
+            DecorationInkSkip.forLabel(emptyList(), lines, folded.text, drawn, folded.spans, 22f)
         val members = ShiftedSpanLineGrowth.ranges(folded.text, folded.text, folded.spans)
-        val words = DecorationInkSkip.words(emptyList(), members, 22f)
+        val words = ask(folded.lines)
+        // No underline, or a text drawn without its members: nothing to skip.
+        val through = folded.lines.map { it.copy(kind = LineKind.LINE_THROUGH) }
+        assertTrue(ask(through).isEmpty())
+        assertTrue(ask(folded.lines, drawn = "zzz").isEmpty())
         // `row` = 17..20, 22/5 + 1 = 5 rows under the baseline.
         assertEquals(listOf(Triple(17, 20, 5f)), words.map { Triple(it.from, it.to, it.inkBottomPx) })
         // The line of the test above, 34.5..215.5, without `row` (170..200).
@@ -117,7 +124,7 @@ class DecorationRangesTest {
         val none = listOf(IRProperty("TextDecorationSkipInk", JsonPrimitive("NONE")))
         assertTrue(DecorationInkSkip.words(none, members, 22f).isEmpty())
         // A line drawn through the letters, or under the whole word, has no gap.
-        assertEquals(1, place(folded.lines.map { it.copy(kind = LineKind.LINE_THROUGH) }, folded.text, lowered = words).size)
+        assertEquals(1, place(through, folded.text, lowered = words).size)
         assertTrue(DecorationInkSkip.crossed(words, 5f, 2f).isEmpty())
     }
 

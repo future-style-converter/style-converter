@@ -8042,7 +8042,7 @@ object ComponentRenderer {
             // keeps the whole-paragraph pass below as it was.
             // The words an underline leaves free need that pass too.
             val loweredWords = com.styleconverter.runtime.typography.DecorationInkSkip
-                .words(properties, shiftedSpans, effectiveFontSize.value)
+                .forLabel(properties, decorationRequests, rawText, spanOverlaidText.text, inlineSpans, effectiveFontSize.value)
             val rangedParagraph = if (loweredWords.isEmpty() && decorationRequests.none { it.extent != null }) null else
                 com.styleconverter.runtime.typography.DecorationRanges.Paragraph(
                     fontSizePx = effectiveFontSize.value,
@@ -8051,7 +8051,7 @@ object ComponentRenderer {
                         .measure(styledTextStyle.fontFamily, effectiveFontSize.value) ?: (effectiveFontSize.value * 0.5f),
                     style = decorationLineStyle,
                     thicknessPx = explicitThicknessPx,
-                    underlineOffsetPx = com.styleconverter.runtime.typography.UnderlineOffset.declaredPx(properties),
+                    underlineOffsetPx = com.styleconverter.runtime.typography.UnderlineOffset.forRanges(properties, decorationRequests),
                     autoThickness = TextStyleApplier::decorationThicknessPx,
                 )
             Modifier.drawWithContent {

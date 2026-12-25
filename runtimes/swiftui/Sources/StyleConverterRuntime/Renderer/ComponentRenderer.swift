@@ -6881,7 +6881,7 @@ private struct PlaceholderLabel: View {
         let baseMeasure = measure(base)
         // `text-decoration-skip-ink` (wave 57): the lowered words stay free.
         let lowered = textConfig.decorationSkipsInk ? DecorationInkSkip.words(
-            spans: inlineSpans ?? [], fontSizePx: size, mapOffset: mapOffset) : []
+            spans: inlineSpans ?? [], original: original, drawn: displayText, fontSizePx: size) : []
         // The same row pitch as the pass above: content height + leading.
         let advance = base.lineHeight + lineSpacing
         return DecorationRangeOverlay(
@@ -6891,7 +6891,8 @@ private struct PlaceholderLabel: View {
                 fontSizePx: size, ascentPx: base.ascender, chPx: baseMeasure("0"),
                 style: ownedDecorationStyle ?? .solid,
                 thicknessPx: textConfig.decorationThicknessPx,
-                underlineOffsetPx: textConfig.underlineOffsetPx),
+                underlineOffsetPx: DecorationMetrics.rangedUnderlineOffset(
+                    textConfig.underlineOffsetPx, requests: decorationRequests)),
             measurer: DecorationRunMeasurer(drawn: displayText, pieces: pieces, base: baseMeasure),
             lowered: lowered,
             mapOffset: mapOffset,

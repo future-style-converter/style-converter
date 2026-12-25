@@ -106,7 +106,11 @@ final class DecorationRangesTests: XCTestCase {
 
     func testInset005TheLineLeavesTheLoweredWordFreeNotTheRaisedOne() throws {
         let folded = try inset005()
-        let words = DecorationInkSkip.words(spans: folded.spans, fontSizePx: 22, mapOffset: { $0 })
+        let words = DecorationInkSkip.words(spans: folded.spans, original: folded.text,
+                                            drawn: folded.text, fontSizePx: 22)
+        // A text drawn without its members: nothing is lowered in it.
+        XCTAssertEqual(DecorationInkSkip.words(spans: folded.spans, original: folded.text,
+                                               drawn: "zzz", fontSizePx: 22), [])
         // `row` = 17..20, 22/5 + 1 px under the baseline.
         XCTAssertEqual(words.map(\.range), [17..<20])
         XCTAssertEqual(words[0].inkBottomPx, 5.4, accuracy: 0.01)

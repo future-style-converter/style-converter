@@ -5,6 +5,7 @@ package com.styleconverter.runtime.typography
 
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.typography.inline.InlineRunFold
 import com.styleconverter.runtime.typography.inline.InlineSpanRing
 import com.styleconverter.runtime.typography.inline.ShiftedSpanLineGrowth
 
@@ -29,6 +30,20 @@ object DecorationInkSkip {
      *  letters, counted downwards from the paragraph's baseline. */
     data class Word(val from: Int, val to: Int, val inkTopPx: Float, val inkBottomPx: Float)
 
+    /**
+     * The lowered words of a label that draws [lines]; [spans] index [runText],
+     * the result indexes [drawn]. Any face counts, as on iOS: every face lowers
+     * the word, and the height of its small letters differs little. A text the
+     * spans cannot be matched to is drawn without them, so nothing is lowered.
+     */
+    fun forLabel(
+        properties: List<IRProperty>, lines: List<DecorationColorOps.DecorationLine>,
+        runText: String?, drawn: String, spans: List<InlineRunFold.Span>?, fontSizePx: Float,
+    ): List<Word> =
+        // Only an underline skips ink here; the other kinds keep their painter.
+        if (lines.none { it.kind == DecorationColorOps.LineKind.UNDERLINE }) emptyList()
+        else words(properties, ShiftedSpanLineGrowth.ranges(runText.orEmpty(), drawn, spans.orEmpty()), fontSizePx)
+
     /** The lowered words of a paragraph; none with `skip-ink: none`. */
     fun words(
         properties: List<IRProperty>, members: List<ShiftedSpanLineGrowth.Range>, fontSizePx: Float,
@@ -39,7 +54,8 @@ object DecorationInkSkip {
             return emptyList()
         }
         return members.mapNotNull { m ->
-            // Raised words stand clear of the line.
+            // Raised words stand clear of the line. The rows are whole ones, as
+            // Android paints them; iOS keeps the fraction (`baselineOffset`).
             val shift = m.style.shift?.takeUnless { it.up } ?: return@mapNotNull null
             val size = m.style.fontSizePx ?: ((m.style.fontSizeEm ?: 1f) * fontSizePx)
             val bottom = -InlineSpanRing.paintedShiftPx(shift, fontSizePx).toFloat()

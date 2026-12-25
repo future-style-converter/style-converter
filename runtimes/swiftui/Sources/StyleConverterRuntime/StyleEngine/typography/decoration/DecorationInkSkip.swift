@@ -39,16 +39,25 @@ enum DecorationInkSkip {
         return declared.flatMap { ValueExtractors.extractKeyword($0.data) }?.lowercased() != "none"
     }
 
-    /// The lowered words of a paragraph. `mapOffset` takes an offset of the
-    /// run's text to the drawn string.
-    static func words(spans: [InlineRunFlow.Span], fontSizePx: CGFloat, mapOffset: (Int) -> Int) -> [Word] {
-        spans.compactMap { span in
+    /// The lowered words of a paragraph. `spans` index `original`, the result
+    /// indexes `drawn`. A text the spans cannot be matched to is drawn without
+    /// them (styledSpanText), so nothing is lowered in it.
+    static func words(spans: [InlineRunFlow.Span], original: String, drawn: String,
+                      fontSizePx: CGFloat) -> [Word] {
+        // Almost every label: leave before the two texts are compared.
+        guard spans.contains(where: { $0.style.shift != nil }),
+              let map = InlineSpanRing.alignment(original: original, transformed: drawn)
+        else { return [] }
+        return spans.compactMap { span in
             // Raised words stand clear of the line.
             guard let shift = span.style.shift, !shift.up else { return nil }
-            let from = mapOffset(span.start)
-            let to = mapOffset(span.end)
+            // The impossible-range guard styledSpanText applies.
+            guard span.start >= 0, span.end < map.count, span.start <= span.end else { return nil }
+            let from = map[span.start]
+            let to = map[span.end]
             guard from < to else { return nil }
             let size = span.style.fontSizePx ?? (span.style.fontSizeEm ?? 1) * fontSizePx
+            // Unrounded, as `baselineOffset` gets it; Android paints whole rows.
             let bottom = -InlineSpanRing.shiftPx(shift, paragraphFontSizePx: fontSizePx)
             return Word(range: from..<to, inkTopPx: bottom - xHeightEm * size, inkBottomPx: bottom)
         }
