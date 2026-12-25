@@ -37,6 +37,33 @@ final class CellScrollerHeightTests: XCTestCase {
         }
     }
 
+    /// The finished cell is higher than the scroller's own min-height when the
+    /// table, a row or a neighbour is, so such a table keeps its children.
+    func testAHeightAroundTheCellOrANeighbourBesideItKeepsTheTable() throws {
+        let table = try table(Self.CELL_007)
+        let cell = try XCTUnwrap(table.children?.first)
+        /// The scroller's height: "length" once settled, "percentage" before.
+        func height(_ table: IRComponent) -> String? {
+            func walk(_ c: IRComponent) -> [IRComponent] { [c] + (c.children ?? []).flatMap(walk) }
+            let boxes = CellScrollerHeight.childBoxes(of: table, table.children ?? []).flatMap(walk)
+            let scroller = boxes.first { c in c.properties.contains { $0.type == "OverflowY" } }
+            return scroller?.properties.last { $0.type == "Height" }?.data["type"]?.stringValue
+        }
+        func row(_ properties: [IRProperty], _ cells: [IRComponent]) -> IRComponent {
+            let display = IRProperty(type: "Display", data: .string("TABLE_ROW"))
+            return IRComponent(id: "r", name: "r", properties: [display] + properties, selectors: nil, media: nil,
+                               children: cells, slot: nil, text: nil, pseudos: nil, meta: nil)
+        }
+        XCTAssertEqual(height(table), "length")
+        XCTAssertEqual(height(table.withChildren([row([], [cell])])), "length")
+        for type in ["Height", "MinHeight"] {
+            let high = IRProperty(type: type, data: .object(["type": .string("length"), "px": .double(300)]))
+            XCTAssertEqual(height(table.withProperties([high])), "percentage", type)
+            XCTAssertEqual(height(table.withChildren([row([high], [cell])])), "percentage", type)
+        }
+        XCTAssertEqual(height(table.withChildren([row([], [cell, cell.withChildren(nil)])])), "percentage")
+    }
+
     /// percentage-sizing-of-table-cell-007, verbatim from wave57-open.
     static let CELL_007 = #"""
 {"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-tables__height-distribution__percentage-sizing-of-table-cell-007__0-275","name":"wpt__css-tables__height-distribution__percentage-sizing-of-table-cell-007__0","properties":[{"type":"Height","data":{"type":"percentage","value":100}}],"meta":{"sourceTag":"table"}},{"id":"height-distribution__percentage-sizing-of-table-cell-007__0__0-276","name":"height-distribution__percentage-sizing-of-table-cell-007__0__0","properties":[{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":1}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":1}}],"slot":{"parent":"wpt__css-tables__height-distribution__percentage-sizing-of-table-cell-007__0-275"},"meta":{"sourceTag":"td"}},{"id":"height-distribution__percentage-sizing-of-table-cell-007__0__0__0-277","name":"height-distribution__percentage-sizing-of-table-cell-007__0__0__0","properties":[{"type":"Width","data":{"type":"length","px":100}},{"type":"MinHeight","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"percentage","value":100}},{"type":"OverflowY","data":"SCROLL"}],"slot":{"parent":"height-distribution__percentage-sizing-of-table-cell-007__0__0-276"}},{"id":"height-distribution__percentage-sizing-of-table-cell-007__0__0__0__0-278","name":"height-distribution__percentage-sizing-of-table-cell-007__0__0__0__0","properties":[{"type":"Height","data":{"type":"length","px":200}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"height-distribution__percentage-sizing-of-table-cell-007__0__0__0-277"}}]}

@@ -6,8 +6,10 @@ package com.styleconverter.runtime.table
 // css-tables-3 §3.10 lays a cell out twice. While the row height is being found
 // such a scroller counts as 0 high (it can scroll, so it asks for no room), with
 // its min-height as the floor; the percentage is then taken of the finished
-// cell. In a cell of nothing else both passes give the same number: the
-// min-height. The runtimes have one pass, where a percentage of an auto height
+// cell. Both passes give the same number, the min-height, when nothing else can
+// make the cell higher: no company in the cell, no second cell in its row, and no
+// height on the cell, its row, its row group or the table. Every other table is
+// left alone. The runtimes have one pass, where a percentage of an auto height
 // is `auto`, so the box took its content's height instead
 // (css-tables/height-distribution/percentage-sizing-of-table-cell-007 painted a
 // 100x200 green box where Chrome shows 100x100).
@@ -15,7 +17,11 @@ package com.styleconverter.runtime.table
 // The settled height is written onto the box. A cell WITH a height settles the
 // percentage elsewhere (percentage-sizing-of-table-cell-children-003 … -006 are
 // right today) and a box that does not scroll keeps its content height, so both
-// stay as they are. Capture-gated by the caller. Twin of CellScrollerHeight.swift.
+// stay as they are. Called with the TABLE, which sees all of that.
+//
+// LIMIT: a percentage height on the table counts as `auto`, which it is on -007
+// (its parent has no height). Under a parent WITH one the cell would be higher.
+// Capture-gated by the caller. Twin of CellScrollerHeight.swift.
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
@@ -29,8 +35,8 @@ import kotlinx.serialization.json.put
 
 object CellScrollerHeight {
 
-    /** Any of these on the cell can make its height definite: not this unit's case. */
-    private val CELL_HEIGHTS = setOf("Height", "BlockSize", "MinHeight", "MinBlockSize")
+    /** Any of these on a cell, a row or a row group can make the cell higher: not this unit's case. */
+    private val HEIGHTS = setOf("Height", "BlockSize", "MinHeight", "MinBlockSize")
 
     /** `overflow` values that make a box a scroll container (css-overflow-3 §3.1). */
     private val SCROLLS = setOf("SCROLL", "AUTO", "HIDDEN")
@@ -56,11 +62,39 @@ object CellScrollerHeight {
         return ValueExtractors.extractDp(floor)?.value?.toDouble()      // % or em floor: not modelled → null
     }
 
+    /** Declared display first, HTML tag second: the reading of the whole table path. */
+    private fun role(c: IRComponent) = TableBoxTree.roleOf(c, useUaTagDefaults = true)
+
+    /** Does [c] declare a height that is neither `auto` nor a percentage? */
+    private fun hasOwnHeight(c: IRComponent): Boolean = HEIGHTS.any { type ->
+        value(c, type) != null && keyword(c, type) != "AUTO" &&
+            (extractLength(value(c, type)) as? LengthValue.Relative)?.unit != LengthUnit.PERCENT
+    }
+
+    /** [table] with the settled heights in its cells, or the same instance. */
+    fun resolve(table: IRComponent): IRComponent =
+        if (role(table) != TableBoxTree.Role.TABLE || hasOwnHeight(table)) table else inPart(table)
+
+    /** The same for a table, row group or row: down to a cell that is alone in its row. */
+    private fun inPart(part: IRComponent): IRComponent {
+        val kids = part.children ?: return part
+        // A taller neighbour would make the row, and with it the finished cell, higher.
+        val alone = kids.count { role(it) == TableBoxTree.Role.CELL } == 1
+        val out = kids.map { kid ->
+            when {
+                kid.properties.any { it.type in HEIGHTS } -> kid
+                // Directly in a table or group too: the anonymous row (§17.2.1) may be missing.
+                role(kid) == TableBoxTree.Role.CELL -> if (alone) inCell(kid) else kid
+                role(kid) == TableBoxTree.Role.ROW || role(kid) == TableBoxTree.Role.ROW_GROUP -> inPart(kid)
+                else -> kid                                             // captions and columns hold no cell
+            }
+        }
+        return if (out.indices.all { out[it] === kids[it] }) part else part.copy(children = out)
+    }
+
     /** [cell] with the settled height on its only in-flow child, or the same instance. */
-    fun resolve(cell: IRComponent): IRComponent {
+    private fun inCell(cell: IRComponent): IRComponent {
         val kids = cell.children ?: return cell
-        if (TableBoxTree.roleOf(cell, useUaTagDefaults = true) != TableBoxTree.Role.CELL) return cell
-        if (cell.properties.any { it.type in CELL_HEIGHTS }) return cell
         // Company in the cell makes it taller than the floor, and the second pass then differs.
         if (kids.size != 1 || !cell._text.isNullOrBlank()) return cell
         if (keyword(kids[0], "Position") in setOf("ABSOLUTE", "FIXED")) return cell

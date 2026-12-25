@@ -20,24 +20,47 @@ class CellScrollerHeightTest {
 
     private fun walk(c: IRComponent): List<IRComponent> = listOf(c) + c.children.orEmpty().flatMap(::walk)
 
+    /** The cell of [table] after the rewrite. */
+    private fun cell(table: IRComponent) = walk(CellScrollerHeight.resolve(table)).single { it._tag == "td" }
+
     @Test
     fun `percentage-sizing-of-table-cell-007 - the scroller is its 100 px min-height`() {
-        val cell = roots(CELL_007).flatMap(::walk).single { it._tag == "td" }
-        val box = CellScrollerHeight.resolve(cell).children!!.single()
-        assertEquals(100.0, ValueExtractors.extractDp(box.properties.single { it.type == "Height" }.data)!!.value.toDouble(), 0.0)
-        // Nothing else moved: same wires in the same order, same 200 px child.
-        assertEquals(cell.children!![0].properties.map { it.type }, box.properties.map { it.type })
-        assertSame(cell.children!![0].children, box.children)
+        // With and without the anonymous row that Compose adds around the cell.
+        val table = roots(CELL_007).single()
+        for (t in listOf(table, AnonymousTableFixup.resolve(table))) {
+            val before = walk(t).single { it._tag == "td" }
+            val box = cell(t).children!!.single()
+            assertEquals(100.0, ValueExtractors.extractDp(box.properties.single { it.type == "Height" }.data)!!.value.toDouble(), 0.0)
+            // Nothing else moved: same wires in the same order, same 200 px child.
+            assertEquals(before.children!![0].properties.map { it.type }, box.properties.map { it.type })
+            assertSame(before.children!![0].children, box.children)
+        }
     }
 
     @Test
     fun `a cell with a height and a box that does not scroll keep their instance`() {
         for (doc in listOf(CHILDREN_003, CHILDREN_004)) for (c in roots(doc).flatMap(::walk))
             assertSame(c, CellScrollerHeight.resolve(c))
-        val cell = roots(CELL_007).flatMap(::walk).single { it._tag == "td" }
-        val visible = cell.copy(children = cell.children!!.map { k ->
-            k.copy(properties = k.properties.filterNot { it.type == "OverflowY" }) })
+        val table = roots(CELL_007).single()
+        val visible = table.copy(children = table.children!!.map { c -> c.copy(children = c.children!!.map { k ->
+            k.copy(properties = k.properties.filterNot { it.type == "OverflowY" }) }) })
         assertSame(visible, CellScrollerHeight.resolve(visible))
+    }
+
+    @Test
+    fun `a height around the cell or a neighbour beside it keeps the table`() {
+        val table = AnonymousTableFixup.resolve(roots(CELL_007).single())
+        val row = table.children!!.single()
+        val px = walk(table).first { c -> c.properties.any { it.type == "MinHeight" } }.properties.first { it.type == "MinHeight" }
+        fun kept(t: IRComponent) = assertSame(t, CellScrollerHeight.resolve(t))
+        // The finished cell is then higher than the scroller's own min-height.
+        for (type in listOf("Height", "MinHeight")) {
+            val high = px.copy(type = type)
+            kept(table.copy(properties = listOf(high)))
+            kept(table.copy(children = listOf(row.copy(properties = row.properties + high))))
+        }
+        val cell = row.children!!.single()
+        kept(table.copy(children = listOf(row.copy(children = listOf(cell, cell.copy(id = "n", children = null))))))
     }
 
     @Test
