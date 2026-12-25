@@ -192,6 +192,8 @@ struct TextConfig {
     // and re-anchors the underline gap (DecorationOps.
     // explicitUnderlineGapPx). nil = auto, byte-identical legacy path.
     var decorationThicknessPx: CGFloat? = nil
+    // `text-underline-offset` as a length (wave 56, lane L18); nil = auto.
+    var underlineOffsetPx: CGFloat? = nil
 }
 
 struct EffectConfig {
@@ -525,6 +527,8 @@ enum StyleBuilder {
             // silent loss this wave kills): the owned overlay now
             // overrides the font-derived auto thickness with it.
             s.text.decorationThicknessPx = agg.decorationThicknessPx
+            // Wave 56 (lane L18): css-text-decor-4 §2.5, read by the same overlay.
+            s.text.underlineOffsetPx = agg.underlineOffsetPx
             // Generic-family bridge. Ordering mirrors FontMod.design(for:):
             // rounded > monospaced > serif > default. PlaceholderLabel uses
             // this to call `.system(size:design:)` so the design survives

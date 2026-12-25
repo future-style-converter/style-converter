@@ -7682,6 +7682,10 @@ object ComponentRenderer {
                 )
             }
             val explicitThicknessPx = decorationConfig?.thickness
+            // Wave 56 (lane L18): the declared `text-underline-offset` length;
+            // null keeps the thickness-derived gap.
+            val underlineOffsetPx = com.styleconverter.runtime.typography.UnderlineOffset
+                .forLabel(properties, decorationRequests)
             Modifier.drawWithContent {
                 drawContent()
                 val layout = layoutResult.value ?: return@drawWithContent
@@ -7738,7 +7742,8 @@ object ComponentRenderer {
                     // Trimmed ink extents (§2.6). Equal left/right for a
                     // spacers-only line = the zero-extent drop above.
                     lineLeft = { trimmedExtent(it)?.first ?: layout.getLineLeft(it) },
-                    lineRight = { trimmedExtent(it)?.second ?: layout.getLineLeft(it) }
+                    lineRight = { trimmedExtent(it)?.second ?: layout.getLineLeft(it) },
+                    underlineOffsetPx = underlineOffsetPx
                 )
                 // Expand every band into its style's ops, each op TAGGED
                 // with its own line's color, and paint. A dotted

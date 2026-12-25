@@ -915,6 +915,10 @@ public struct ComponentRenderer: View {
         // wins per css-align-3 §9's "auto block size" precondition).
         let style: ComponentStyle = {
             var s = StyleBuilder.build(from: displayProperties(now: now))
+            // Wave 56 (lane L18) — a named installed family (Arial, Times New
+            // Roman) beats the generic behind it (css-fonts-4 §5.2).
+            InstalledNamedFonts.apply(to: &s.text, properties: displayProperties(now: now),
+                                      enabled: wptCaptureMode)
             // Wave 46 (lane Y1) — a MARKER-LESS clamp (`line-clamp: 4
             // no-ellipsis` / `4 ""`, css-overflow-4 §5.1) cannot ride the
             // leaf's inner `.lineLimit`: SwiftUI tail truncation always
@@ -5444,6 +5448,11 @@ private struct PlaceholderLabel: View {
                 // reference's unitless 1.25, a length is inherited as is.
                 lineHeightScales: textConfig.lineHeight == nil || textConfig.lineHeightIsNumber)
             : []
+        // Wave 56 (lane L18) — a length `text-underline-offset` is lost when the
+        // built-in underline draws the line; say so (no silent drop).
+        let _ = DecorationMetrics.reportBuiltInUnderline(
+            offsetPx: textConfig.underlineOffsetPx, underline: textConfig.underline,
+            overlayOwnsIt: overlayOwns(.underline))
         let pinnedBoxHeight = LineBoxMetrics.pinnedBoxHeight(
             lineHeightPx: effectiveLineHeight,
             // `line-clamp` truncates the block to N line boxes (css-overflow-4
@@ -6349,6 +6358,9 @@ private struct PlaceholderLabel: View {
             // The ordered per-line list — ancestor-first, each with its
             // own §2.2 colour (see decorationRequests).
             let requests = decorationRequests
+            // Wave 56 (lane L18) — the declared `text-underline-offset`.
+            let underlineOffset = DecorationMetrics.ownedUnderlineOffset(
+                textConfig.underlineOffsetPx, requests: requests)
             // The op emitter's style: owned solid/dotted/dashed, or
             // solid for the overline-only double/wavy path (underline/
             // strike keep the built-ins there; an overline in those
@@ -6400,7 +6412,8 @@ private struct PlaceholderLabel: View {
                             y: lineTop + DecorationMetrics.top(
                                 kind: req.kind, ascentPx: ascent,
                                 fontSizePx: fontSize,
-                                explicitThicknessPx: explicitT))
+                                explicitThicknessPx: explicitT,
+                                underlineOffsetPx: underlineOffset))
                     }
                 }
             }

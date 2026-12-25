@@ -66,7 +66,8 @@ enum FontFamilyExtractor {
 
     // Returns true when `raw` is one of the CSS generic family keywords
     // and should not be added to `names` as a face name.
-    private static func isGeneric(_ raw: String) -> Bool {
+    // (Internal: InstalledNamedFonts ends its family walk on one.)
+    static func isGeneric(_ raw: String) -> Bool {
         switch raw.lowercased() {
         case "monospace", "serif", "sans-serif", "cursive", "fantasy",
              "system-ui", "ui-serif", "ui-sans-serif", "ui-monospace",

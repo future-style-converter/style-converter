@@ -166,6 +166,8 @@ class SeamReachabilityTest {
             // Wave 56 (lane L18, U1) — sup / sub line growth, called by the label.
             "typography/inline/ShiftedSpanLabel.kt",
             "typography/inline/ShiftedSpanLineGrowth.kt",
+            // Wave 56 (lane L18, U2) — the label's text-underline-offset.
+            "typography/UnderlineOffset.kt",
             // A5 — currentcolor / background-color inheritance / color-mix.
             "color/CurrentColorBackground.kt",
             "color/BackgroundColorInheritance.kt",
