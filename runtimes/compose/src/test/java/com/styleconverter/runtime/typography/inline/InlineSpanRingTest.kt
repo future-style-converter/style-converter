@@ -70,7 +70,7 @@ class InlineSpanRingTest {
     }
 
     @Test
-    fun `u tag seeds the UA underline, decoration-line adds line-through, overline refuses`() {
+    fun `u tag seeds the UA underline, decoration-line adds line-through, overline rides`() {
         // HTML rendering §15.3.3: `u { text-decoration: underline }`.
         val u = admit("u") as InlineSpanRing.Admission.Admitted
         assertTrue(u.style.underline)
@@ -78,16 +78,12 @@ class InlineSpanRingTest {
         val strike = admit("span", prop("TextDecorationLine", """["LINE_THROUGH"]"""))
             as InlineSpanRing.Admission.Admitted
         assertTrue(strike.style.lineThrough)
-        // Per-range overline exists on neither platform — refuse, named.
-        val over = admit("span", prop("TextDecorationLine", """["overline"]"""))
-        assertEquals(
-            "member-prop:TextDecorationLine:overline",
-            (over as InlineSpanRing.Admission.Refused).reason
-        )
+        // Wave 57 (L3): the paragraph paints it, so no span API is needed.
+        assertTrue(admit("span", prop("TextDecorationLine", """["overline"]""")) is InlineSpanRing.Admission.Admitted)
     }
 
     @Test
-    fun `decoration color must equal the effective ink (span decorations paint in text color)`() {
+    fun `a line of any colour, style, thickness and offset rides (the paragraph paints it)`() {
         // inset-014's shape: decoration black over host-inherited black —
         // equal, so the span-colored underline is exact.
         val equal = InlineSpanRing.admit(
@@ -96,22 +92,23 @@ class InlineSpanRingTest {
             listOf(prop("Color", """{"srgb":{"r":0,"g":0,"b":0},"original":"black"}""")),
         )
         assertTrue(equal is InlineSpanRing.Admission.Admitted)
-        // inset-011's shape: blue decoration over black text — a span
-        // underline would paint the wrong color, so the ring refuses.
+        // inset-011's shape: blue 20 px below black text. Until wave 57 the
+        // span underline would have been black, so this refused.
         val diverging = InlineSpanRing.admit(
             "u",
-            listOf(prop("TextDecorationColor", """{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}""")),
+            listOf(
+                prop("TextDecorationColor", """{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}"""),
+                prop("TextUnderlineOffset", """{"type":"length","px":20}"""),
+                prop("TextDecorationStyle", "\"WAVY\""),
+                prop("TextDecorationThickness", """{"type":"length","px":3}"""),
+            ),
             listOf(prop("Color", """{"srgb":{"r":0,"g":0,"b":0},"original":"black"}""")),
         )
+        assertTrue(diverging is InlineSpanRing.Admission.Admitted)
+        // A colour the wire could not resolve still refuses by name.
+        val unknown = admit("u", prop("TextDecorationColor", """{"original":"LinkText"}"""))
         assertEquals(
-            "member-prop:TextDecorationColor-divergence",
-            (diverging as InlineSpanRing.Admission.Refused).reason
-        )
-        // Unknown effective ink (no member Color, no host Color) cannot
-        // prove equality — refuse rather than guess.
-        val unknown = admit("u", prop("TextDecorationColor", """{"srgb":{"r":0,"g":0,"b":0}}"""))
-        assertEquals(
-            "member-prop:TextDecorationColor-divergence",
+            "member-prop:TextDecorationColor-unresolved",
             (unknown as InlineSpanRing.Admission.Refused).reason
         )
     }

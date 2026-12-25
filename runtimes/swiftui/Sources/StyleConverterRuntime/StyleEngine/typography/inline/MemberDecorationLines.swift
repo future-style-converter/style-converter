@@ -30,51 +30,71 @@ enum MemberDecorationLines {
     /// its lines, its size and shift are the ones of its box.
     static func lines(of member: IRComponent, style: InlineSpanRing.Style,
                       start: Int, end: Int) -> [DecorationColorOps.DecorationLine] {
+        // The member's own list carries the inset, which has no property on
+        // the wire; it repeats the member's lines and wins over them.
+        guard let listed = DecorationWire.decorationLines(from: member.meta?.decorations) else {
+            return declared(tag: member.meta?.sourceTag, properties: member.properties,
+                            style: style, start: start, end: end)
+        }
+        let (color, box) = box(member.properties, style: style, start: start, end: end)
+        return listed.map { line in
+            var own = box
+            own.insetStart = line.extent?.insetStart ?? .zero
+            own.insetEnd = line.extent?.insetEnd ?? .zero
+            return DecorationColorOps.DecorationLine(kind: line.kind, color: line.color ?? color, extent: own)
+        }
+    }
+
+    /// The lines an element's own properties declare. Without `start` and
+    /// `end` they cover the whole text (DecorationPropagation).
+    static func declared(tag: String?, properties: [IRProperty], style: InlineSpanRing.Style,
+                         start: Int? = nil, end: Int? = nil) -> [DecorationColorOps.DecorationLine] {
+        let (color, box) = box(properties, style: style, start: start, end: end)
+        return kinds(tag: tag, properties).map {
+            DecorationColorOps.DecorationLine(kind: $0, color: color, extent: box)
+        }
+    }
+
+    /// Colour and extent every line of one box shares.
+    private static func box(_ properties: [IRProperty], style: InlineSpanRing.Style,
+                            start: Int?, end: Int?) -> (DecorationColorOps.Rgba?, DecorationExtent) {
         // §2.2: the box's `text-decoration-color`, else its own text colour;
         // nil leaves the paragraph's text colour.
-        let ink = value(member, "TextDecorationColor").flatMap(InlineSpanRing.ink(of:)) ?? style.ink
+        let ink = value(properties, "TextDecorationColor").flatMap(InlineSpanRing.ink(of:)) ?? style.ink
         let color = ink.map {
             DecorationColorOps.Rgba(r: CGFloat($0.r), g: CGFloat($0.g), b: CGFloat($0.b), a: CGFloat($0.a))
         }
         var box = DecorationExtent(start: start, end: end)
         // Not inherited, so a member without a declaration has the initial
         // value and never the paragraph's.
-        box.style = lineStyle(member)
-        box.thickness = value(member, "TextDecorationThickness").map(length) ?? .auto
+        box.style = lineStyle(properties)
+        box.thickness = value(properties, "TextDecorationThickness").map(length) ?? .auto
         // Inherited (css-text-decor-4 §2.5): nil reads the paragraph's.
-        box.underlineOffset = value(member, "TextUnderlineOffset").map(length)
+        box.underlineOffset = value(properties, "TextUnderlineOffset").map(length)
         box.fontSizePx = style.fontSizePx
         box.fontSizeEm = style.fontSizeEm ?? 1
         box.shift = style.shift
-        box.clone = value(member, "BoxDecorationBreak").flatMap(ValueExtractors.extractKeyword)?
+        box.clone = value(properties, "BoxDecorationBreak").flatMap(ValueExtractors.extractKeyword)?
             .lowercased() == "clone"
-        // The member's own list carries the inset, which has no property on
-        // the wire; it repeats the member's lines and wins over them.
-        if let listed = DecorationWire.decorationLines(from: member.meta?.decorations) {
-            return listed.map { line in
-                var own = box
-                own.insetStart = line.extent?.insetStart ?? .zero
-                own.insetEnd = line.extent?.insetEnd ?? .zero
-                return DecorationColorOps.DecorationLine(kind: line.kind, color: line.color ?? color, extent: own)
-            }
-        }
-        return kinds(member).map { DecorationColorOps.DecorationLine(kind: $0, color: color, extent: box) }
+        return (color, box)
     }
 
     /// The lines the member declares, in the painter's fixed order.
-    private static func kinds(_ member: IRComponent) -> [DecorationColorOps.LineKind] {
-        guard let declared = value(member, "TextDecorationLine") else {
+    private static func kinds(tag: String?, _ properties: [IRProperty]) -> [DecorationColorOps.LineKind] {
+        guard let declared = value(properties, "TextDecorationLine") else {
             // An author declaration replaces the UA rule for `u` (HTML §15.3.3).
-            return member.meta?.sourceTag?.lowercased() == "u" ? [.underline] : []
+            return tag?.lowercased() == "u" ? [.underline] : []
         }
         var tokens: [String?] = [ValueExtractors.extractKeyword(declared)]
         if case .array(let list) = declared { tokens = list.map(\.stringValue) }
+        // A list CSS rejects (`none underline`) declares nothing.
+        guard DecorationColorOps.lineListIsValid(tokens.compactMap { $0 }) else { return [] }
         let found = tokens.compactMap { DecorationColorOps.lineKind(from: $0) }
         return [.underline, .overline, .lineThrough].filter { found.contains($0) }
     }
 
-    private static func lineStyle(_ member: IRComponent) -> DecorationOps.LineStyle {
-        switch value(member, "TextDecorationStyle").flatMap(ValueExtractors.extractKeyword)?.lowercased() {
+    private static func lineStyle(_ properties: [IRProperty]) -> DecorationOps.LineStyle {
+        switch value(properties, "TextDecorationStyle").flatMap(ValueExtractors.extractKeyword)?.lowercased() {
         case "double": return .double
         case "dotted": return .dotted
         case "dashed": return .dashed
@@ -85,8 +105,8 @@ enum MemberDecorationLines {
     }
 
     /// The member's last declaration of `type`, as every extractor reads it.
-    private static func value(_ member: IRComponent, _ type: String) -> IRValue? {
-        member.properties.last { $0.type == type }?.data
+    private static func value(_ properties: [IRProperty], _ type: String) -> IRValue? {
+        properties.last { $0.type == type }?.data
     }
 
     /// A length property; keywords (`auto`, `from-font`) are the automatic value.

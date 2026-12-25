@@ -196,8 +196,8 @@ final class UAElementFontRuleTests: XCTestCase {
     /// A heading whose children paint STACKED stands down (a 2em face only
     /// magnifies the stack — see headingAppliesTo for the wave-40 cells).
     /// Wave 54 (lane L5): the flag is now UAHeadingFoldGate's verdict, true
-    /// only when the host's runs do not fold — inset-011 keeps this shape;
-    /// inset-005/-006/-014 fold and take the face (UAHeadingFoldGateTests).
+    /// only when the host's runs do not fold;
+    /// inset-005/-006/-011/-014 fold and take the face (UAHeadingFoldGateTests).
     func testHeadingWithChildrenStandsDown() {
         let merged = props([("FontSize", .object(["px": .double(16)]))])
         let out = UAElementFontRule.apply(sourceTag: "h1", own: [], merged: merged,

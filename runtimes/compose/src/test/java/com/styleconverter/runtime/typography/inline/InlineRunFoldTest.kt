@@ -316,17 +316,13 @@ class InlineRunFoldTest {
     }
 
     @Test
-    fun `text-decoration-inset-014 - the trimmed wire (no inherited Color) refuses on decoration-color divergence`() {
-        // Wave 47 (lane Z6): <u> now joins the styled tag ring — but this
-        // TRIMMED wire carries no host Color (the runtime seam passes the
-        // inheritance-MERGED list, where black arrives from the body), so
-        // the member's TextDecorationColor cannot be proven equal to the
-        // effective ink and the equality gate refuses (span decorations
-        // paint in the span's text color — a divergence would be a lie).
-        val outcome = foldOf(root(INSET_014_HOST, 0))
+    fun `text-decoration-inset-014 - the trimmed wire (no inherited Color) folds with a black line`() {
+        // The line's colour no longer has to equal the text's (wave 57, lane
+        // L3): the paragraph paints it from the member's own declaration.
+        val outcome = foldOf(root(INSET_014_HOST, 0)) as InlineRunFold.Outcome.Folded
         assertEquals(
-            "member-prop:TextDecorationColor-divergence",
-            (outcome as InlineRunFold.Outcome.Bailed).reason
+            listOf(com.styleconverter.runtime.typography.DecorationColorOps.Rgba(0f, 0f, 0f, 1f)),
+            outcome.lines.map { it.color },
         )
     }
 

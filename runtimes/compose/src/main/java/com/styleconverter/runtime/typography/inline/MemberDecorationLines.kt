@@ -11,6 +11,7 @@
 package com.styleconverter.runtime.typography.inline
 
 import com.styleconverter.runtime.core.ir.IRComponent
+import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.typography.DecorationColorOps
 import com.styleconverter.runtime.typography.DecorationExtent
@@ -37,58 +38,77 @@ object MemberDecorationLines {
      *   its lines, its size and shift are the ones of its box.
      */
     fun of(member: IRComponent, style: InlineSpanRing.Style, start: Int, end: Int): List<DecorationColorOps.DecorationLine> {
-        // §2.2: the box's `text-decoration-color`, else its own text colour;
-        // null leaves the paragraph's text colour.
-        val color = value(member, "TextDecorationColor")?.let(InlineSpanRing::inkOf) ?: style.ink
-        val rgba = color?.let { DecorationColorOps.Rgba(it.r, it.g, it.b, it.a) }
-        val box = DecorationExtent(
-            start = start,
-            end = end,
-            // Not inherited, so a member without a declaration has the initial
-            // value and never the paragraph's.
-            style = value(member, "TextDecorationStyle")?.let(ValueExtractors::extractKeyword)
-                ?.let { kw -> DecorationOps.LineStyle.entries.firstOrNull { it.name.equals(kw, ignoreCase = true) } }
-                ?: DecorationOps.LineStyle.SOLID,
-            thickness = value(member, "TextDecorationThickness")?.let(::length) ?: DecorationLength.AUTO,
-            // Inherited (css-text-decor-4 §2.5): null reads the paragraph's.
-            underlineOffset = value(member, "TextUnderlineOffset")?.let(::length),
-            fontSizePx = style.fontSizePx,
-            fontSizeEm = style.fontSizeEm ?: 1f,
-            shift = style.shift,
-            clone = value(member, "BoxDecorationBreak")?.let(ValueExtractors::extractKeyword)
-                .equals("clone", ignoreCase = true),
-        )
+        val declared = declared(member._tag, member.properties, style, start, end)
         // The member's own list carries the inset, which has no property on
         // the wire; it repeats the member's lines and wins over them.
-        val listed = DecorationWire.toDecorationLines(member.decorations)
-        if (listed != null) return listed.map {
+        val listed = DecorationWire.toDecorationLines(member.decorations) ?: return declared
+        val (color, box) = box(member.properties, style, start, end)
+        return listed.map {
             it.copy(
-                color = it.color ?: rgba,
+                color = it.color ?: color,
                 extent = box.copy(
                     insetStart = it.extent?.insetStart ?: DecorationLength.ZERO,
                     insetEnd = it.extent?.insetEnd ?: DecorationLength.ZERO,
                 ),
             )
         }
-        return kinds(member).map { DecorationColorOps.DecorationLine(it, rgba, box) }
+    }
+
+    /** The lines an element's own properties declare. Without [start] and
+     *  [end] they cover the whole text (DecorationPropagation). */
+    fun declared(
+        tag: String?, properties: List<IRProperty>, style: InlineSpanRing.Style, start: Int? = null, end: Int? = null,
+    ): List<DecorationColorOps.DecorationLine> {
+        val (color, box) = box(properties, style, start, end)
+        return kinds(tag, properties).map { DecorationColorOps.DecorationLine(it, color, box) }
+    }
+
+    /** Colour and extent every line of one box shares. */
+    private fun box(
+        properties: List<IRProperty>, style: InlineSpanRing.Style, start: Int?, end: Int?,
+    ): Pair<DecorationColorOps.Rgba?, DecorationExtent> {
+        // §2.2: the box's `text-decoration-color`, else its own text colour;
+        // null leaves the paragraph's text colour.
+        val color = value(properties, "TextDecorationColor")?.let(InlineSpanRing::inkOf) ?: style.ink
+        val rgba = color?.let { DecorationColorOps.Rgba(it.r, it.g, it.b, it.a) }
+        val box = DecorationExtent(
+            start = start,
+            end = end,
+            // Not inherited, so a member without a declaration has the initial
+            // value and never the paragraph's.
+            style = value(properties, "TextDecorationStyle")?.let(ValueExtractors::extractKeyword)
+                ?.let { kw -> DecorationOps.LineStyle.entries.firstOrNull { it.name.equals(kw, ignoreCase = true) } }
+                ?: DecorationOps.LineStyle.SOLID,
+            thickness = value(properties, "TextDecorationThickness")?.let(::length) ?: DecorationLength.AUTO,
+            // Inherited (css-text-decor-4 §2.5): null reads the paragraph's.
+            underlineOffset = value(properties, "TextUnderlineOffset")?.let(::length),
+            fontSizePx = style.fontSizePx,
+            fontSizeEm = style.fontSizeEm ?: 1f,
+            shift = style.shift,
+            clone = value(properties, "BoxDecorationBreak")?.let(ValueExtractors::extractKeyword)
+                .equals("clone", ignoreCase = true),
+        )
+        return rgba to box
     }
 
     /** The lines the member declares, in the painter's fixed order. */
-    private fun kinds(member: IRComponent): List<DecorationColorOps.LineKind> {
-        val declared = value(member, "TextDecorationLine")
+    private fun kinds(tag: String?, properties: List<IRProperty>): List<DecorationColorOps.LineKind> {
+        val declared = value(properties, "TextDecorationLine")
         // An author declaration replaces the UA rule for `u` (HTML §15.3.3).
-            ?: return if (member._tag?.lowercase() == "u") listOf(DecorationColorOps.LineKind.UNDERLINE) else emptyList()
+            ?: return if (tag?.lowercase() == "u") listOf(DecorationColorOps.LineKind.UNDERLINE) else emptyList()
         val tokens = when (declared) {
             is JsonArray -> declared.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
             else -> listOfNotNull(ValueExtractors.extractKeyword(declared))
         }
+        // A list CSS rejects (`none underline`) declares nothing.
+        if (!DecorationColorOps.lineListIsValid(tokens)) return emptyList()
         val found = tokens.mapNotNull(DecorationColorOps::lineKindFrom).toSet()
         return DecorationColorOps.LineKind.entries.filter { it in found }
     }
 
     /** The member's last declaration of [type], as every extractor reads it. */
-    private fun value(member: IRComponent, type: String): JsonElement? =
-        member.properties.lastOrNull { it.type == type }?.data
+    private fun value(properties: List<IRProperty>, type: String): JsonElement? =
+        properties.lastOrNull { it.type == type }?.data
 
     /** A length property; keywords (`auto`, `from-font`) are the automatic value. */
     private fun length(data: JsonElement): DecorationLength =

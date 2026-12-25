@@ -653,18 +653,19 @@ final class InlineRunFlowTests: XCTestCase {
         XCTAssertEqual(folded?.spans.first?.statedLossTypes.isEmpty, true)
     }
 
-    func testDivergingDecorationColorRefusesTheFold() {
-        // inset-011's shape: a blue decoration over black text — the
-        // segment underline would paint the wrong color; the whole fold
-        // refuses (the member also carries TextUnderlineOffset there,
-        // a second named wall this ring does not model).
+    func testALineOfAnotherColourFoldsAndKeepsItsColour() {
+        // inset-011's shape: a blue line under black text. The paragraph
+        // paints it (wave 57, lane L3), so the fold no longer refuses.
         let u = member("u1", tag: "u", text: "phrase",
                        props: [IRProperty(type: "TextDecorationColor", data: srgb(0, 0, 1))])
-        XCTAssertNil(InlineRunFlow.fold(
+        let folded = InlineRunFlow.fold(
             runs: [IRRun(text: "x "), IRRun(child: "u1")],
             children: [u], totalChildCount: 1,
             containerProperties: [IRProperty(type: "Color", data: srgb(0, 0, 0))],
-            containerLang: nil))
+            containerLang: nil)
+        XCTAssertEqual(folded?.lines.map(\.color), [DecorationColorOps.Rgba(r: 0, g: 0, b: 1, a: 1)])
+        XCTAssertEqual(folded?.lines.first?.extent?.start, 2)
+        XCTAssertEqual(folded?.lines.first?.extent?.end, 8)
     }
 
     func testBreakSpacesFallOnBothSides() {

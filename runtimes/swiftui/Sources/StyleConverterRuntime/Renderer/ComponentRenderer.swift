@@ -98,6 +98,8 @@ public struct ComponentRenderer: View {
     // grandchildren — reproducing the transitive chain. Mirrors the
     // Android LocalInheritedProperties channel 1:1.
     @Environment(\.inheritedTextProperties) private var inheritedTextProperties
+    // Wave 57 (lane L3) — the lines the parent handed down.
+    @Environment(\.propagatedDecorations) private var propagatedDecorations
 
     // Wave 6 (#32) — custom-property scope channel. Parents publish
     // their MERGED VariableStore (their own `variables` map layered
@@ -2251,6 +2253,9 @@ public struct ComponentRenderer: View {
         // Wave 6: publish the RESOLVED declarations so children inherit
         // computed values (a var()-valued font-size flows down as px).
         let childInherited = InheritedText.inheritable(from: resolvedProperties)
+        // Wave 57 (lane L3) — the lines the children draw, taken once for all.
+        let childDecorations = DecorationPropagation.handedDown(
+            component, properties: resolvedProperties, received: receivedDecorations)
         // Wave 9 — percent sizes of absolute children resolve against
         // the positioned ancestor's PADDING box (css-position-3 §3.1),
         // matching the wave-8 overlay anchor which already insets by the
@@ -2401,6 +2406,8 @@ public struct ComponentRenderer: View {
                 // ancestors, so a grandparent's basis never leaks).
                 .environment(\.containingBlockHeight, childCBH)
                 .environment(\.inheritedTextProperties, childInherited)
+                // Wave 57 (lane L3) — css-text-decor-3 §2.1.
+                .modifier(HandDownDecorations(lines: childDecorations, hadLines: !propagatedDecorations.isEmpty))
                 // Custom-property scope (wave 6): positioned children
                 // sit in the same slot-parent chain as flow children —
                 // the merged store flows down uncut (css-variables-1 §2).
@@ -3365,6 +3372,12 @@ public struct ComponentRenderer: View {
 
     // MARK: - Content
 
+    /// Wave 57 (lane L3) — the ancestors' lines under this box's own text.
+    private var receivedDecorations: [DecorationColorOps.DecorationLine] {
+        DecorationPropagation.stops(tag: component.meta?.sourceTag, properties: component.properties)
+            ? [] : propagatedDecorations
+    }
+
     /// Wave-32 lane R — ONE anonymous inline run, painted at its slot in the
     /// child walk.
     ///
@@ -3399,6 +3412,8 @@ public struct ComponentRenderer: View {
             // language (`meta.lang`), the input the `hyphens: auto`
             // dictionary gate needs. nil for every CSS-envelope fixture.
             lang: component.meta?.lang,
+            // Wave 57 (lane L3) — the lines of the boxes around this one.
+            receivedDecorations: receivedDecorations + DecorationPropagation.uaLine(component),
             // Wave 52 (lane L9, F4) — the drawn-marker clamp the pre-break
             // bakes; nil for no clamp / a suppressed marker / bare max-lines.
             blockEllipsisClamp: GreedyLineBreaker.drawnClamp(
@@ -3708,6 +3723,8 @@ public struct ComponentRenderer: View {
                     inlineSpans: flow.spans.isEmpty ? nil : flow.spans,
                     // Wave 57 (lane L3) — the members' own underlines.
                     memberDecorations: flow.lines,
+                    // Wave 57 (lane L3) — the lines of the boxes around this one.
+                    receivedDecorations: receivedDecorations + DecorationPropagation.uaLine(component),
                     // Wave 52 (lane L9, F4) — the drawn-marker clamp the pre-break
                     // bakes; nil for no clamp / a suppressed marker / bare max-lines.
                     blockEllipsisClamp: GreedyLineBreaker.drawnClamp(
@@ -3767,6 +3784,8 @@ public struct ComponentRenderer: View {
                     // non-collapsed component.
                     decorations: DecorationWire.decorationLines(
                         from: component.meta?.decorations, text: component.text),
+                    // Wave 57 (lane L3) — the lines of the boxes around this one.
+                    receivedDecorations: receivedDecorations + DecorationPropagation.uaLine(component),
                     // Wave 52 (lane L9, F4) — the drawn-marker clamp the pre-break
                     // bakes; nil for no clamp / a suppressed marker / bare max-lines.
                     blockEllipsisClamp: GreedyLineBreaker.drawnClamp(
@@ -3801,6 +3820,9 @@ public struct ComponentRenderer: View {
             // (css-cascade-4 §7.3 — a var()-valued font-size flows down
             // as the resolved pixels, keeping chained em bases honest).
             let childInherited = InheritedText.inheritable(from: resolvedProperties)
+            // Wave 57 (lane L3) — the lines the children draw, taken once for all.
+            let childDecorations = DecorationPropagation.handedDown(
+                component, properties: resolvedProperties, received: receivedDecorations)
             // Fidelity wave 2 — flex parents route through CSSFlexLayout
             // (single-line) which consumes per-child ItemPlacement.flex
             // claims. FlowLayout (wrap) keeps the legacy FlexChildModifier.
@@ -4375,6 +4397,8 @@ public struct ComponentRenderer: View {
                 // exactly its parent's merged set — no accumulation
                 // beyond the CSS-inherited property list.
                 .environment(\.inheritedTextProperties, childInherited)
+                // Wave 57 (lane L3) — css-text-decor-3 §2.1.
+                .modifier(HandDownDecorations(lines: childDecorations, hadLines: !propagatedDecorations.isEmpty))
                 // Custom-property scope (wave 6, css-variables-1 §2):
                 // publish this element's merged VariableStore — own
                 // definitions shadowing the inherited chain — so every
@@ -4563,6 +4587,8 @@ public struct ComponentRenderer: View {
                 // per-line overlay from here.
                 decorations: DecorationWire.decorationLines(
                     from: component.meta?.decorations, text: component.text),
+                // Wave 57 (lane L3) — the lines of the boxes around this one.
+                receivedDecorations: receivedDecorations + DecorationPropagation.uaLine(component),
                 // Wave 52 (lane L9, F4) — the drawn-marker clamp the pre-break
                 // bakes; nil for no clamp / a suppressed marker / bare max-lines.
                 blockEllipsisClamp: GreedyLineBreaker.drawnClamp(
@@ -5154,6 +5180,10 @@ private struct PlaceholderLabel: View {
     // Wave 57 (lane L3) — the decoration lines of a folded host's members
     // (InlineRunFlow.Folded.lines), painted after this label's own.
     var memberDecorations: [DecorationColorOps.DecorationLine] = []
+
+    // Wave 57 (lane L3) — the lines ancestors draw under this text
+    // (DecorationPropagation), painted before its own.
+    var receivedDecorations: [DecorationColorOps.DecorationLine] = []
 
     // Wave 52 (lane L9, F4) — the drawn-marker `line-clamp` this label's
     // greedy pre-break bakes (css-overflow-4 §5.1 `line-clamp: <n>` ⇒
@@ -6298,10 +6328,12 @@ private struct PlaceholderLabel: View {
     /// flags with nil colours — literally the pre-wave-22 behaviour, so
     /// the dark-stage 327 captures cannot move.
     private var decorationRequests: [DecorationColorOps.DecorationLine] {
-        DecorationColorOps.resolve(wire: decorations,
-                                   underline: ownsUnderline,
-                                   overline: textConfig.overline,
-                                   lineThrough: ownsStrikethrough) + memberDecorations
+        let own = DecorationColorOps.resolve(wire: decorations,
+                                             underline: ownsUnderline,
+                                             overline: textConfig.overline,
+                                             lineThrough: ownsStrikethrough)
+        // Outermost box first, as the browser paints them.
+        return receivedDecorations + own + memberDecorations
     }
 
     /// True when the built-in for `kind` must be SUPPRESSED — i.e. when

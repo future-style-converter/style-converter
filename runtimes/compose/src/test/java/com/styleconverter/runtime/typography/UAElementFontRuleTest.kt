@@ -8,7 +8,7 @@ package com.styleconverter.runtime.typography
 //   • inset-001's h1 (extractor-baked 32/700) → the SAME list instance —
 //     mutation: drop the own-declaration guard;
 //   • the folded inset-005/-006 hosts → 32 / 700 and -014 → 26 / 700, the
-//     bailing inset-011 → the SAME list (UAHeadingFoldGate) — mutations: the
+//     inset-011 with a refused member → the SAME list (UAHeadingFoldGate) — mutations: the
 //     gate always false / always true, and the replay on headingStandsDown
 //     (seam-3 absent);
 //   • inset-014's 2em on the monospace base → 26 — mutation: base 16
@@ -94,9 +94,12 @@ class UAElementFontRuleTest {
     }
 
     @Test
-    fun `fold gate - the folded hosts take the face (005, 006 32, 014 26), the bailing 011 keeps its list`() {
+    fun `fold gate - the folded hosts take the face (005, 006 32, 014 26), a bailing 011 keeps its list`() {
         for ((doc, id) in hostsWithChildren) {
-            val site = UAHeadingFaceReplay.site(doc, id)
+            // Wave 57 (lane L3): 011 itself folds now; a member property the
+            // ring does not model makes it the bailing control again.
+            val site = UAHeadingFaceReplay.site(
+                if (id.startsWith("text-decoration-inset-011")) doc.replace("TextUnderlineOffset", "WordSpacing") else doc, id)
             // Unsized h1 hosts (no own face) — only the gate decides.
             assertNull("$id carries no own size", sizePx(site.own))
             val out = UAHeadingFaceReplay.seam(site)

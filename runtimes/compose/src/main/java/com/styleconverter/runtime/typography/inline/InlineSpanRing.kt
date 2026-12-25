@@ -48,17 +48,11 @@ import kotlinx.serialization.json.jsonPrimitive
  *     rem against the 16px root the harness pins. Any other unit refuses
  *     (no static base — never forge one).
  *   • FontWeight / FontStyle — SpanStyle weight / italic.
- *   • TextDecorationLine underline / line-through — per-range
- *     TextDecoration; `overline` refuses (Compose SpanStyle and SwiftUI
- *     Text both have no per-range overline).
- *   • TextDecorationColor — admitted ONLY when it equals the member's
- *     effective ink (own Color, else the host's): Compose paints span
- *     decorations in the span's TEXT color (no per-range decoration
- *     color API), so an equal wire color renders exactly and a diverging
- *     one would paint a lie — text-decoration-inset-011's blue/green
- *     underlines on black text stay refused (with `TextUnderlineOffset`,
- *     which this ring cannot place either — both walls named).
- *   • TextDecorationStyle — solid only (span decorations are solid).
+ *   • TextDecorationLine / Color / Style / Thickness and
+ *     TextUnderlineOffset — admitted since wave 57 (lane L3): the paragraph
+ *     paints each member's line itself, in its own colour and place
+ *     ([MemberDecorationLines]). Before, the platform's span underline drew
+ *     it in the text colour, so a line of another colour refused.
  *   • Border longhands — a STATED LOSS: a styled member's border box
  *     (block-ellipsis-004's `border: 2px solid blue` around "Line 3
  *     Line 4") cannot be painted by a character-style ring. It is
@@ -273,35 +267,27 @@ object InlineSpanRing {
                 "normal" -> italic = false
                 else -> return Admission.Refused("member-prop:FontStyle-unresolved")
             }
-            // css-text-decor-3 §2.1 — underline/line-through only:
-            // per-range overline exists on neither platform's span API.
+            // css-text-decor-3 §2.1 — the flags only record what is
+            // declared; the line itself, `overline` included, is painted by
+            // the paragraph (wave 57, lane L3).
             "TextDecorationLine" -> {
                 val lines = extractDecorationLines(prop.data)
                     ?: return Admission.Refused("member-prop:TextDecorationLine-unresolved")
                 for (line in lines) when (line) {
                     "underline" -> underline = true
                     "line-through" -> lineThrough = true
-                    "none" -> {}
+                    "none", "overline" -> {}
                     else -> return Admission.Refused("member-prop:TextDecorationLine:$line")
                 }
             }
-            // §2.2 — admitted only when it EQUALS the member's effective
-            // ink (see the class banner: span decorations paint in the
-            // span's text color; a diverging wire color would be a lie).
+            // §2.2 — any colour rides: the paragraph's own painter draws the
+            // member's line (wave 57, lane L3 — MemberDecorationLines).
             "TextDecorationColor" -> {
-                val declared = extractInk(prop.data)
+                extractInk(prop.data)
                     ?: return Admission.Refused("member-prop:TextDecorationColor-unresolved")
-                val effective = ink ?: hostProperties.firstOrNull { it.type == "Color" }
-                    ?.let { extractInk(it.data) }
-                if (effective == null || !inkEquals(declared, effective)) {
-                    return Admission.Refused("member-prop:TextDecorationColor-divergence")
-                }
             }
-            // §2.3 — span decorations are solid; only solid may ride.
-            "TextDecorationStyle" -> when (extractKeywordish(prop.data)) {
-                "solid", null -> {}
-                else -> return Admission.Refused("member-prop:TextDecorationStyle-unsolid")
-            }
+            // Read by the same painter (css-text-decor-4 §2.3 to §2.5).
+            "TextDecorationStyle", "TextDecorationThickness", "TextUnderlineOffset" -> {}
             // ── Wave 50 (lane B9) — the HANGING-WHITESPACE ring ────────
             // `white-space` is a PARAGRAPH policy: Compose lays the merged
             // string out under ONE mode, so a member cannot carry its own.

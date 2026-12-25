@@ -28,15 +28,12 @@
 //  (runtimes/compose/.../typography/inline/InlineSpanRing.kt), including
 //  the walls:
 //    • Color / FontSize (px, em/% factor, keyword ladder) / FontWeight /
-//      FontStyle / TextDecorationLine underline+line-through ride.
-//    • `overline` refuses — Text has no per-range overline.
-//    • TextDecorationColor only when EQUAL to the member's effective ink
-//      (own Color, else the host's): kept parallel with Compose — whose
-//      SpanStyle paints decorations in the span's text color — so the
-//      two folds can never disagree about a host. SwiftUI could color it
-//      (`.underline(color:)`); loosening iOS alone is a deliberate
-//      future divergence, not this wave's.
-//    • TextDecorationStyle solid only; BoxDecorationBreak inert.
+//      FontStyle ride.
+//    • TextDecorationLine / Color / Style / Thickness and
+//      TextUnderlineOffset ride since wave 57 (lane L3): the paragraph
+//      paints each member's line itself, in its own colour and place
+//      (MemberDecorationLines). Before, the segment's own underline drew it.
+//    • BoxDecorationBreak inert.
 //    • Border longhands: a STATED LOSS (the fold's paragraph geometry
 //      beats the stacked full-width block by the measured margins above;
 //      the dropped box ink is reported for the seam's log, never silent).
@@ -252,27 +249,19 @@ enum InlineSpanRing {
                     switch line {
                     case "underline": style.underline = true
                     case "line-through": style.lineThrough = true
-                    case "none": break
+                    // Painted by the paragraph like the two above.
+                    case "none", "overline": break
                     default: return .refused("member-prop:TextDecorationLine:\(line)")
                     }
                 }
-            // §2.2 — only an ink-equal decoration color rides (banner).
+            // §2.2 — any colour rides: the paragraph's own overlay draws the
+            // member's line (wave 57, lane L3 — MemberDecorationLines).
             case "TextDecorationColor":
-                guard let declared = extractInk(prop.data) else {
+                guard extractInk(prop.data) != nil else {
                     return .refused("member-prop:TextDecorationColor-unresolved")
                 }
-                let effective = style.ink ?? hostProperties
-                    .first(where: { $0.type == "Color" })
-                    .flatMap { extractInk($0.data) }
-                guard let effective, inkEquals(declared, effective) else {
-                    return .refused("member-prop:TextDecorationColor-divergence")
-                }
-            // §2.3 — span decorations are solid; only solid may ride.
-            case "TextDecorationStyle":
-                switch ValueExtractors.extractKeyword(prop.data)?.lowercased() {
-                case "solid", nil: break
-                default: return .refused("member-prop:TextDecorationStyle-unsolid")
-                }
+            // Read by the same painter (css-text-decor-4 §2.3 to §2.5).
+            case "TextDecorationStyle", "TextDecorationThickness", "TextUnderlineOffset": break
             // ── Wave 52 (lane L9) — the HANGING-WHITESPACE ring (twin of
             // InlineSpanRing.kt wave 50 / lane B9) ─────────────────────────
             // `white-space` is a PARAGRAPH policy: the label lays the merged

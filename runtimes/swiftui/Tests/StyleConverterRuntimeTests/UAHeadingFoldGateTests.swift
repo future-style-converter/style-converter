@@ -7,8 +7,8 @@
 //  replaying seam-2's cascade step (ComponentRenderer.mergedProperties(now:))
 //  over the decoded, slot-composed document. PLAN §2 L5 "Unit pins":
 //   * inset-005 / -006 / -014 hosts → the face applies (the fold engages);
-//   * inset-011 → stands down (the fold refuses its diverging decoration
-//     colours) — the control whose capture must stay byte-identical;
+//   * inset-011 → applies since wave 57 (lane L3), when the ring let lines of
+//     any colour in; the control is that document with a refused member property;
 //   * a leaf heading → applies.
 //  Mutation: return the old `hasChildren` gate → the inset-005 pin is red.
 //  Plus brief §4 D's soundness pin: the fold verdict on the PRE-UA list
@@ -133,8 +133,14 @@ final class UAHeadingFoldGateTests: XCTestCase {
     }
 
     func testInset011BailingHostStandsDown() throws {
-        let s = try UAHeadingFaceReplay.site(inset011.0, inset011.1)
-        // Blue / green decoration over black ink: the span ring refuses.
+        // Wave 57 (lane L3): the blue and green lines themselves fold now, one
+        // per <u>, 20 px down.
+        let real = try UAHeadingFaceReplay.site(inset011.0, inset011.1)
+        let folded = try XCTUnwrap(UAHeadingFaceReplay.fold(real.component, real.mergedPreUA))
+        XCTAssertEqual(folded.lines.map { $0.extent?.underlineOffset?.px }, [20, 20])
+        // The control: a member property the ring does not model.
+        let s = try UAHeadingFaceReplay.site(
+            inset011.0.replacingOccurrences(of: "TextUnderlineOffset", with: "WordSpacing"), inset011.1)
         XCTAssertNil(UAHeadingFaceReplay.fold(s.component, s.mergedPreUA))
         XCTAssertTrue(UAHeadingFoldGate.standsDown(component: s.component,
                                                    inFlowChildren: UAHeadingFaceReplay.inFlow(s.component),

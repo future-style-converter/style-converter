@@ -2137,8 +2137,19 @@ object ComponentRenderer {
                 .LocalHasClippingAncestor.current ||
                 com.styleconverter.runtime.layout.position.CanvasRootHoist
                     .establishesUnescapableClip(component.properties)
+        // Wave 57 (lane L3) — css-text-decor-3 §2.1: the lines of the
+        // ancestors that run under this box's text, and what it hands on.
+        val receivedDecorations = com.styleconverter.runtime.typography.DecorationPropagation.run {
+            if (stops(component._tag, component.properties)) emptyList() else LocalHandedDown.current
+        }
         val inheritanceWrappedContent: @Composable () -> Unit = {
             CompositionLocalProvider(
+                com.styleconverter.runtime.typography.DecorationPropagation.LocalReceived provides
+                    receivedDecorations + com.styleconverter.runtime.typography.DecorationPropagation.uaLine(component),
+                com.styleconverter.runtime.typography.DecorationPropagation.LocalHandedDown provides
+                    com.styleconverter.runtime.typography.DecorationPropagation
+                        // The second list holds the resolved text colour.
+                        .handedDown(component, effectiveProperties + inheritableForChildren, receivedDecorations),
                 LocalInheritedProperties provides inheritableForChildren,
                 // Wave 40 (lane T2): THIS component's computed content
                 // language (`meta.lang`), verbatim — read by its own
@@ -7698,7 +7709,9 @@ object ComponentRenderer {
         // this component's own three flags with null colors — literally
         // the pre-wave-22 band set, order and color, so the dark-stage
         // 327 baselines cannot move.
-        val decorationRequests = com.styleconverter.runtime.typography.DecorationColorOps.resolve(
+        // The ancestors' lines come first: a box's own line paints over them.
+        val decorationRequests = com.styleconverter.runtime.typography.DecorationPropagation.LocalReceived.current +
+            com.styleconverter.runtime.typography.DecorationColorOps.resolve(
             wire = decorations,
             underline = ownedDecorations.underline,
             overline = ownedDecorations.overline,
