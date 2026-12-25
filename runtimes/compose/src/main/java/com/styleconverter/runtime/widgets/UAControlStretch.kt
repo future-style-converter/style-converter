@@ -42,7 +42,7 @@ object UAControlStretch {
         val base = UAButtonStretch.labelBaseline(h)              // one centred 15px text line
         return when (spec.kind) {
             G.Kind.TEXTFIELD -> field(w, h) + if (spec.field == G.Field.DATE) date(spec, w, h, base - 1)
-                else fieldText(spec, base)
+                else fieldText(spec, w, base)
             G.Kind.COLOR -> color(w, h)
             G.Kind.FILE -> file(spec, measure)
             G.Kind.RANGE -> range(spec, w, h)
@@ -64,10 +64,19 @@ object UAControlStretch {
      * The value of a text field on [baseline]. A password shows one dot per
      * character instead: the bullet is 0.35em wide and its centre is 4.75px
      * above the baseline. Shared with the natural-size plan.
+     *
+     * A `::placeholder` brings its own ink and may bring a background (L2 U5),
+     * which fills the line inside the padding of the [w] wide field — ref
+     * revert-layer-015: x 20..165, y 20..35 in a field at (16, 17).
      */
-    fun fieldText(spec: G.Spec, baseline: Float): List<UAWidgetOp> {
-        if (spec.field != G.Field.PASSWORD)
-            return listOf(UAWidgetOp.Label(spec.label, G.FIELD_PAD_X, baseline, G.FONT, false, G.BLACK))
+    fun fieldText(spec: G.Spec, w: Float, baseline: Float): List<UAWidgetOp> {
+        if (spec.field != G.Field.PASSWORD) {
+            val lineY = baseline - G.LABEL_BASELINE_Y + G.FIELD_LINE_Y // the line box above the baseline
+            return listOfNotNull(
+                spec.labelBand?.let { UAWidgetOp.FillRect(G.FIELD_PAD_X, lineY, w - 2 * G.FIELD_PAD_X, G.FIELD_LINE_H, it) },
+                UAWidgetOp.Label(spec.label, G.FIELD_PAD_X, baseline, G.FONT, false, spec.labelInk),
+            )
+        }
         val step = 0.35f * G.FONT                                // 4.67px per dot
         return spec.label.indices.map { i ->
             UAWidgetOp.FillCircle(G.FIELD_PAD_X + step * (i + 0.5f), baseline - 4.75f, 1.75f, G.BLACK)

@@ -49,7 +49,7 @@ enum UAControlStretch {
         switch spec.kind {
         case .textfield:
             let content = spec.field == .date
-                ? date(spec, w, h, base - 1) : fieldText(spec, baseline: base)
+                ? date(spec, w, h, base - 1) : fieldText(spec, width: w, baseline: base)
             return field(w, h) + content
         case .color: return color(w, h)
         case .file: return file(spec, measure)
@@ -76,8 +76,22 @@ enum UAControlStretch {
     /// The value of a text field on `baseline`. A password shows one dot per
     /// character instead: the bullet is 0.35em wide and its centre is 4.75px
     /// above the baseline. Shared with the natural-size plan.
-    static func fieldText(_ spec: UAWidgetsGeometry.Spec, baseline: CGFloat) -> [UAWidgetOp] {
-        guard spec.field == .password else { return [text(spec.label, G.FIELD_PAD_X, baseline)] }
+    ///
+    /// A `::placeholder` brings its own ink and may bring a background (L2 U5),
+    /// which fills the line inside the padding of the `width` wide field — ref
+    /// revert-layer-015: x 20..165, y 20..35 in a field at (16, 17).
+    static func fieldText(_ spec: UAWidgetsGeometry.Spec, width: CGFloat, baseline: CGFloat) -> [UAWidgetOp] {
+        guard spec.field == .password else {
+            var ops: [UAWidgetOp] = []
+            if let band = spec.labelBand {
+                let lineY: CGFloat = baseline - G.LABEL_BASELINE_Y + G.FIELD_LINE_Y // the line box above the baseline
+                let lineW: CGFloat = width - 2 * G.FIELD_PAD_X
+                ops.append(.fillRect(x: G.FIELD_PAD_X, y: lineY, w: lineW, h: G.FIELD_LINE_H, color: band))
+            }
+            ops.append(.label(text: spec.label, x: G.FIELD_PAD_X, baseline: baseline,
+                              size: G.FONT, mono: false, color: spec.labelInk))
+            return ops
+        }
         let step: CGFloat = 0.35 * G.FONT                        // 4.67px per dot
         return (0..<spec.label.utf16.count).map { i in
             let cx = G.FIELD_PAD_X + step * (CGFloat(i) + 0.5)
