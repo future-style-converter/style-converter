@@ -17,6 +17,14 @@ package com.styleconverter.runtime.sizing
 // clamp has nothing to keep, because the content is gone. Corpus carriers: the
 // one test above — the other 0px parents hold floats, spanners or multicol
 // content, which the gate leaves to their own layout code.
+//
+// Wave 56 (repair R1) — a box that holds only TEXT needs the rule too. The text
+// node is coerced to 0px as well, and its layer is then recorded on a canvas
+// 0px high: Compose's TextLayout.paint asks `Canvas.getClipBounds` first and
+// draws nothing when the clip is empty, whatever the overflow setting. Any
+// height above 0 paints all lines, so again only 0px is special. Measured on
+// css-pseudo/first-letter-list-item-dynamic-001: its "X" floats inside a div
+// that is therefore 0px high; web and iOS painted the X, Android nothing.
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
@@ -42,6 +50,10 @@ internal object ZeroHeightOverflow {
         // A clipping box hides its overflow, so nothing is missing.
         if (listOf("OverflowX", "OverflowY").any { keyword(properties, it) !in setOf(null, "VISIBLE") }) return false
         if (properties.any { it.type == "ColumnCount" || it.type == "ColumnWidth" }) return false
+        // Text only: its lines have their own height. A vertical run is left
+        // alone, because its line length is measured against the height.
+        if (component.children.isNullOrEmpty()) return !component._text.isNullOrBlank() &&
+            keyword(properties, "WritingMode") in setOf(null, "HORIZONTAL_TB")
         val flow = component.children.orEmpty().filter {
             keyword(it.properties, "Position") !in setOf("ABSOLUTE", "FIXED")
         }
