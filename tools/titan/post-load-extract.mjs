@@ -973,9 +973,10 @@ export function adoptReExtractedFixture(fixture, reFixture) {
  * traversal walk (static side = the serialized DOM, so it matches the live
  * DOM by construction) → adopt + state-bake. The passed fixture is only
  * mutated AFTER every cross-check passed — a bail here leaves it
- * byte-identical (same contract as the wave-16 bails).
+ * byte-identical (same contract as the wave-16 bails). Exported for
+ * settled-page-extract.mjs, which runs it on the view-transition bake's page.
  */
-async function structureExtractFromLivePage(page, fixture, testRel, testAbs, stem) {
+export async function structureExtractFromLivePage(page, fixture, testRel, testAbs, stem) {
   // 1. Serialize the settled post-script DOM (canvas frame + scripts out),
   //    then normalize foreign void closers for the regex parser (see
   //    stripForeignVoidClosers — the createElementNS family's round-trip).

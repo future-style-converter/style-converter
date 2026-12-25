@@ -270,6 +270,8 @@ import {
 // unrepresentable for exactly the reason recorded there, and a view transition
 // does not make it representable.
 import { postLoadDecline, CANVAS_FRAME_STYLE_ID } from './post-load-extract.mjs';
+// wave 56: a test that ends WITHOUT a transition ends on an ordinary page; that page is delivered.
+import { deliverSettledPage } from './settled-page-extract.mjs';
 // The ONE canonical fixture-stem derivation: component ids are `<stem>__N…`,
 // so anything appended to the tree must rebuild them the same way.
 import { fixtureStem } from './safe-name.mjs';
@@ -2133,7 +2135,9 @@ async function waitForReftestSettle(page, timeoutMs) {
  *                  clean drive with a uniform non-white settled ring gains the
  *                  body-root frame-ring stamp alone (wave-52 L1; the reason
  *                  then ends `(frame-ring rgb(…) stamped)`, and a sampled ring
- *                  that wrote nothing ends `(frame-ring null not stamped)`);
+ *                  that wrote nothing ends `(frame-ring null not stamped)`),
+ *                  and that `no-active-transition` may deliver the settled page
+ *                  (settled-page-extract.mjs; the reason says which);
  *   - 'baked'    — the settled pseudo tree was delivered, fixture stamped.
  *
  * THE BOUNDED RE-DRIVE (wave-45 lane X5). Two gates in a row lost exactly one
@@ -2222,10 +2226,11 @@ export async function viewTransitionBakeFixture(fixture, testRel) {
  * body, verbatim, plus the dirty-probe channel: opens the page, settles,
  * walks, solves, plans, and on success applies the plan to `fixture` in
  * place. The fixture is mutated ONLY on the 'baked' return (the plan apply is
- * the final synchronous step) and on the wave-52 L1 solve-class bail stamp,
- * which is gated on an EMPTY dirty-probe list — so a re-drive (which only a
- * dirty probe or a thrown drive triggers) always starts from an unmutated
- * fixture.
+ * the final synchronous step), on the wave-52 L1 solve-class bail stamp,
+ * which is gated on an EMPTY dirty-probe list, and by the wave-56 settled-page
+ * delivery at `no-active-transition`, which returns before any solve and so
+ * can set no dirty probe — so a re-drive (which only a dirty probe or a thrown
+ * drive triggers) always starts from an unmutated fixture.
  */
 async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
   const browser = await getBrowser();
@@ -2268,7 +2273,14 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
         reason: `transition-not-frozen (${drift.path}: ${JSON.stringify(drift.a)} → ${JSON.stringify(drift.b)})`,
       };
     }
-    if (!walk.active) return { status: 'bailed', reason: 'no-active-transition' };
+    if (!walk.active) {
+      // Still a bail of the BAKE (there is no pseudo tree), but this drive ran the test's script to its end, which the
+      // post-load pass could not: hand the settled page over. The note says whether the fixture changed.
+      return {
+        status: 'bailed',
+        reason: `no-active-transition (${await deliverSettledPage(page, fixture, testRel, testAbs)})`,
+      };
+    }
     const crossFadeSet = new Set(crossFade);
 
     // Which leaves need a snapshot solve? Only the painted ones — an isolation

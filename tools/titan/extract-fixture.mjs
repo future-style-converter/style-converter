@@ -12230,10 +12230,13 @@ async function main() {
         // above never operate on the synthetic pseudo-tree subtree and the
         // synthetic subtree is never re-walked by a pass that expects real
         // elements. Skips/declines/bails leave the fixture byte-identical,
-        // with ONE exception (wave-52 L1 F-B): a solve-class bail on a clean
+        // with TWO exceptions. (wave-52 L1 F-B) a solve-class bail on a clean
         // drive whose MEASURED settled ring is a uniform non-white colour gains
         // only the body-root frame-ring stamp (view-transition-bake.mjs
         // applyBailFrameRingStamp); the reason then ends `(frame-ring … stamped)`.
+        // (wave-56 L1 U8) a `no-active-transition` bail may replace the tree with
+        // the settled page (settled-page-extract.mjs); the reason then ends
+        // `(settled page delivered)`.
         let vtNote = '';
         if (vtBake) {
           // The bake THROWS on a browser fault rather than dressing one up as
