@@ -63,6 +63,16 @@ object ReplacedBoxSizing {
          *  from the intrinsic ratio (§10.3.2 rule 2). */
         HEIGHT_FILLS_RATIO_WIDTH,
 
+        /** Width definite, height auto, and the source has NO ratio — fill the
+         *  width and keep the intrinsic height (§10.6.2 rule 3: "if 'height'
+         *  has a computed value of 'auto', and the element has an intrinsic
+         *  height"). Wave-56 L19 U1. */
+        WIDTH_FILLS_INTRINSIC_HEIGHT,
+
+        /** The mirror: height definite, no ratio — fill the height and keep
+         *  the intrinsic width (§10.3.2 rule 3). */
+        HEIGHT_FILLS_INTRINSIC_WIDTH,
+
         /** Neither axis definite — the content is its intrinsic size and the
          *  box hugs it (§10.3.2 rule 4). This is the case the css-writing-modes
          *  intrinsic-size-contribution family asserts on. */
@@ -77,14 +87,15 @@ object ReplacedBoxSizing {
      *   `hasDefiniteSize` answers this).
      * @param heightDefinite same, block axis.
      * @param aspectRatio    the content's intrinsic width ÷ height, or null
-     *   when the raster is degenerate.
+     *   when it has none (a ratio-less vector's stand-in, or a degenerate
+     *   raster).
      *
-     * A null ratio DOWNGRADES the two single-axis rows to [Mode.INTRINSIC]
-     * rather than guessing: §10.3.2's rule 2 is written "if ... has an
-     * intrinsic ratio", and its absence sends the used size to the intrinsic
-     * dimension. Falling through to FILL_BOTH instead would stretch the raster
-     * across an axis nothing declared — the exact silent distortion this
-     * table exists to prevent.
+     * A null ratio sends the FREE axis of the two single-axis rows to its
+     * intrinsic dimension (§10.6.2 / §10.3.2 rule 3) and leaves the declared
+     * axis declared. Until wave 56 both axes fell to [Mode.INTRINSIC], which
+     * threw the declaration away. Falling through to FILL_BOTH instead would
+     * stretch the raster across an axis nothing declared — the exact silent
+     * distortion this table exists to prevent.
      */
     fun mode(widthDefinite: Boolean, heightDefinite: Boolean, aspectRatio: Float?): Mode {
         val ratioUsable = aspectRatio != null && aspectRatio.isFinite() && aspectRatio > 0f
@@ -92,6 +103,10 @@ object ReplacedBoxSizing {
             widthDefinite && heightDefinite -> Mode.FILL_BOTH
             widthDefinite && ratioUsable -> Mode.WIDTH_FILLS_RATIO_HEIGHT
             heightDefinite && ratioUsable -> Mode.HEIGHT_FILLS_RATIO_WIDTH
+            // No ratio: nothing links the axes, so only the free one is
+            // intrinsic (rule 3 of each section).
+            widthDefinite -> Mode.WIDTH_FILLS_INTRINSIC_HEIGHT
+            heightDefinite -> Mode.HEIGHT_FILLS_INTRINSIC_WIDTH
             else -> Mode.INTRINSIC
         }
     }

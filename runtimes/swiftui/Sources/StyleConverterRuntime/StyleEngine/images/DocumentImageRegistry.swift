@@ -93,14 +93,28 @@ public final class DocumentImageRegistry {
         /// this runtime assumes.
         public let intrinsicWidthPx: Double
         public let intrinsicHeightPx: Double
+        /// False when the raster stands in for a vector that has NO intrinsic
+        /// ratio (`isRatiolessPreRaster`, wave-56 L19 U1). Its pixel sizes are
+        /// then the object size only, never a proportion to keep.
+        public let hasIntrinsicRatio: Bool
 
         /// The css-images-3 §4.1 intrinsic ASPECT RATIO (width ÷ height), or
-        /// nil when either axis is degenerate — the caller then falls back to
-        /// the intrinsic size rather than dividing by zero.
+        /// nil when there is none — see `intrinsicRatio`.
         public var aspectRatio: Double? {
-            guard intrinsicWidthPx > 0, intrinsicHeightPx > 0 else { return nil }
-            return intrinsicWidthPx / intrinsicHeightPx
+            DocumentImageRegistry.intrinsicRatio(
+                widthPx: intrinsicWidthPx, heightPx: intrinsicHeightPx,
+                hasIntrinsicRatio: hasIntrinsicRatio)
         }
+    }
+
+    /// The ratio rule behind `DecodedImage.aspectRatio`, the twin of Kotlin's
+    /// `intrinsicRatio`. nil when either axis is degenerate (nothing to divide
+    /// by) or when the source has no ratio at all — CSS 2.1 §10.4 then clamps
+    /// each axis on its own.
+    static func intrinsicRatio(widthPx: Double, heightPx: Double,
+                               hasIntrinsicRatio: Bool) -> Double? {
+        guard hasIntrinsicRatio, widthPx > 0, heightPx > 0 else { return nil }
+        return widthPx / heightPx
     }
 
     /// Container formats ImageIO (which backs every `UIImage` file decode) can
@@ -140,10 +154,24 @@ public final class DocumentImageRegistry {
     ///
     /// NOT a gate: a pre-raster decodes through the ordinary PNG path with no
     /// special casing at all. This is *only* the honesty hook — what it
-    /// changes is the log and `Report.preRastered`, never a pixel.
+    /// changes is the log and `Report.preRastered`, never a pixel. (The
+    /// ratio-less subset is the exception: see `isRatiolessPreRaster`.)
     public static func isHostPreRaster(_ src: String?) -> Bool {
         guard let s = src?.trimmingCharacters(in: .whitespacesAndNewlines) else { return false }
-        return s.lowercased().hasSuffix(".svg.png")
+        return s.lowercased().hasSuffix(".svg.png") || isRatiolessPreRaster(s)
+    }
+
+    /// wave-56 L19 U1 — does this pre-raster stand in for a vector with NO
+    /// intrinsic aspect ratio?
+    ///
+    /// The host names such a raster `<path>.svg.noratio.png`
+    /// (tools/titan/svg-preraster.mjs, the naming contract). Unlike
+    /// `isHostPreRaster` this one DOES change layout: a PNG always has two
+    /// dimensions, so without the marker a `width="100"` SVG with no viewBox
+    /// would be scaled in a 100:150 proportion the browser never applies.
+    public static func isRatiolessPreRaster(_ src: String?) -> Bool {
+        guard let s = src?.trimmingCharacters(in: .whitespacesAndNewlines) else { return false }
+        return s.lowercased().hasSuffix(".svg.noratio.png")
     }
 
     /// Outcome of the current document's resolutions — surfaced so the harness
@@ -232,7 +260,8 @@ public final class DocumentImageRegistry {
             log("pre-raster IN USE for '\(key)': a HOST-rasterised PNG stand-in "
                 + "(\(Int(d.intrinsicWidthPx))x\(Int(d.intrinsicHeightPx))px) for the vector of the "
                 + "same name — this platform has no SVG file decoder, so the intrinsic size AND ratio "
-                + "below come from the raster, frozen at ONE size by the host "
+                + "(\(d.aspectRatio.map { String($0) } ?? "none: the vector has no ratio")) "
+                + "come from the raster, frozen at ONE size by the host "
                 + "(tools/titan/svg-preraster.mjs, THE SCALE CONTRACT)")
         }
         lastReport = Report(
@@ -287,7 +316,9 @@ public final class DocumentImageRegistry {
             log("declined image '\(src)': UIImage returned no raster for \(url.lastPathComponent)")
             return nil
         }
-        return wrap(img)
+        // The ratio flag comes from the NAME, the one thing the decode cannot
+        // see, so it is passed along from here where the name still is.
+        return wrap(img, hasIntrinsicRatio: !Self.isRatiolessPreRaster(src))
         #else
         // No UIKit (a pure-Foundation host): every source declines, loudly.
         log("declined image '\(src)': no UIKit on this platform, so nothing can be decoded")
@@ -322,8 +353,9 @@ public final class DocumentImageRegistry {
         return wrap(img)
     }
 
-    /// Wrap a decoded UIImage with its INTRINSIC PIXEL size.
-    private func wrap(_ img: UIImage) -> DecodedImage? {
+    /// Wrap a decoded UIImage with its INTRINSIC PIXEL size. A `data:` source
+    /// is never a pre-raster, so its call site keeps the default.
+    private func wrap(_ img: UIImage, hasIntrinsicRatio: Bool = true) -> DecodedImage? {
         // points × scale = pixels. A file with no @Nx suffix decodes at scale
         // 1.0, so this is an identity for every corpus support image — but it
         // is the conversion that stays correct if one ever isn't.
@@ -333,7 +365,8 @@ public final class DocumentImageRegistry {
             log("declined image: decoded raster has a degenerate size (\(w)×\(h))")
             return nil
         }
-        return DecodedImage(image: img, intrinsicWidthPx: w, intrinsicHeightPx: h)
+        return DecodedImage(image: img, intrinsicWidthPx: w, intrinsicHeightPx: h,
+                            hasIntrinsicRatio: hasIntrinsicRatio)
     }
     #endif
 

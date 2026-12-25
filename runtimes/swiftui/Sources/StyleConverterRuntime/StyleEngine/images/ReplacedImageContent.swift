@@ -177,8 +177,8 @@ struct ReplacedImageView: View {
     let mode: ReplacedBoxSizing.Mode
     let fit: ReplacedImageContent.Fit
     let alignment: Alignment
-    /// Wave-42 W6 — the §10.4-resolved used content size for the `.intrinsic`
-    /// row (nil falls back to the raster's own size, keeping every
+    /// Wave-42 W6 — the §10.4-resolved used content size for the rows that
+    /// use an intrinsic dimension (nil falls back to the raster's own size, keeping every
     /// pre-wave-42 construction site byte-identical). Computed by
     /// `ReplacedImageContent.constrainedAutoContentSize`, which is the
     /// identity when the wire declares no min/max bounds.
@@ -201,6 +201,20 @@ struct ReplacedImageView: View {
             scaled
                 .aspectRatio(decoded.aspectRatio ?? 1, contentMode: .fit)
                 .frame(maxHeight: .infinity, alignment: alignment)
+        // One axis declared and no ratio (wave-56 L19 U1): the declared axis
+        // fills, the free one is its own (min/max-clamped) intrinsic dimension
+        // — with no ratio `resolved` clamps the axes independently. Two frame
+        // calls because SwiftUI has no overload mixing `maxWidth` and `height`.
+        case .widthFillsIntrinsicHeight:
+            scaled
+                .frame(maxWidth: .infinity, alignment: alignment)
+                .frame(height: CGFloat(resolved?.heightPx ?? decoded.intrinsicHeightPx),
+                       alignment: alignment)
+        case .heightFillsIntrinsicWidth:
+            scaled
+                .frame(maxHeight: .infinity, alignment: alignment)
+                .frame(width: CGFloat(resolved?.widthPx ?? decoded.intrinsicWidthPx),
+                       alignment: alignment)
         case .intrinsic:
             // The intrinsic size run through §10.4's constraint table when
             // the caller supplied bounds (wave-42 W6); the raster's own size

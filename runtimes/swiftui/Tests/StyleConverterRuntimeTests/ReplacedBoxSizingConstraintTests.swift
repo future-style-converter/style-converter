@@ -64,10 +64,9 @@ final class ReplacedBoxSizingConstraintTests: XCTestCase {
         assertUsed(70, 70, w: 150, h: 150, ratio: 1, maxH: 70)
         // box-sizing-019 (maxW 100 satisfied, maxH 70 violated) → 70×70.
         assertUsed(70, 70, w: 100, h: 100, ratio: 1, maxW: 100, maxH: 70)
-        // box-sizing-012 (w100 pre-rastered at 100×150): the raster ASSERTS a
-        // 2:3 ratio the real vector never had (svg-preraster.mjs limitation
-        // 2), so the honest §10.4 answer is 46.667×70 — NOT the browser ref's
-        // 100×70. Pinned so the divergence is a documented number, not drift.
+        // An image that really HAS a 2:3 ratio: 46.667×70. (box-sizing-012's
+        // w100.svg took this row until wave 56 although it has no ratio; its
+        // own row is in the ratio-less test below.)
         assertUsed(70.0 * 100.0 / 150.0, 70, w: 100, h: 150, ratio: 100.0 / 150.0, maxH: 70)
     }
 
@@ -75,8 +74,8 @@ final class ReplacedBoxSizingConstraintTests: XCTestCase {
         // box-sizing-011/015/017 (content maxW 70) → 70×70 on every 1:1 raster.
         assertUsed(70, 70, w: 100, h: 100, ratio: 1, maxW: 70)
         assertUsed(70, 70, w: 150, h: 150, ratio: 1, maxW: 70)
-        // box-sizing-013 (h100 pre-rastered at 300×100, ratio 3): 70×23.333 —
-        // again the raster's asserted ratio, not the vector's absent one.
+        // A real 3:1 image: 70×23.333 (box-sizing-013's h100.svg has no ratio
+        // and no longer takes this row).
         assertUsed(70, 70.0 * 100.0 / 300.0, w: 300, h: 100, ratio: 3, maxW: 70)
     }
 
@@ -91,15 +90,16 @@ final class ReplacedBoxSizingConstraintTests: XCTestCase {
     func testMinHeightViolationResolvesWidthThroughRatio() {
         // box-sizing-020/024 (100×100, content minH 130) → the ref's 130×130.
         assertUsed(130, 130, w: 100, h: 100, ratio: 1, minH: 130)
-        // box-sizing-023 (h100 pre-rastered at 300×100): 390×130 — the honest
-        // §10.4 answer for the raster's asserted 3:1 ratio (ref: 300×130).
+        // A real 3:1 image: 390×130 (box-sizing-023's h100.svg has no ratio
+        // and no longer takes this row).
         assertUsed(130.0 * 300.0 / 100.0, 130, w: 300, h: 100, ratio: 3, minH: 130)
     }
 
     func testMinWidthViolationResolvesHeightThroughRatio() {
         // box-sizing-021/025 (100×100, content minW 130) → the ref's 130×130.
         assertUsed(130, 130, w: 100, h: 100, ratio: 1, minW: 130)
-        // box-sizing-022 (w100 pre-rastered at 100×150): 130×195 (ref 130×150).
+        // A real 2:3 image: 130×195 (box-sizing-022's w100.svg has no ratio
+        // and no longer takes this row).
         assertUsed(130, 130.0 * 150.0 / 100.0, w: 100, h: 150, ratio: 100.0 / 150.0, minW: 130)
     }
 
@@ -159,6 +159,41 @@ final class ReplacedBoxSizingConstraintTests: XCTestCase {
     func testDegenerateRatioClampsEachAxisIndependently() {
         assertUsed(120, 70, w: 100, h: 100, ratio: nil, minW: 120, maxH: 70)
         assertUsed(120, 70, w: 100, h: 100, ratio: 0, minW: 120, maxH: 70)
+    }
+
+    /// Wave-56 L19 U1 — the `<img>` boxes of css-ui box-sizing-012, -013, -022
+    /// and -023. The raster name says "no ratio", so §10.4 clamps each axis
+    /// alone; the expected boxes are the ones the browser reference paints. Run
+    /// from the NAME, because dropping the marker is the regression to catch.
+    /// Kotlin twin: "the ratio-less vectors paint the reference boxes …".
+    func testRatiolessVectorsPaintTheReferenceBoxes() {
+        // raster name, raster size, the test's own bound + 30px pad, ref box
+        typealias Row = (src: String, w: Double, h: Double,
+                         set: (inout ComponentStyle) -> Void, box: (Double, Double))
+        let w100 = "css/css-ui/support/w100.svg.noratio.png"
+        let h100 = "css/css-ui/support/h100.svg.noratio.png"
+        let rows: [Row] = [
+            (w100, 100, 150, { $0.size.maxHeight = .exact(px: 100)
+                $0.spacing.padding = PaddingConfig(bottom: .exact(px: 30)) }, (100, 70)),
+            (h100, 300, 100, { $0.size.maxWidth = .exact(px: 100)
+                $0.spacing.padding = PaddingConfig(right: .exact(px: 30)) }, (70, 100)),
+            (w100, 100, 150, { $0.size.minWidth = .exact(px: 160)
+                $0.spacing.padding = PaddingConfig(right: .exact(px: 30)) }, (130, 150)),
+            (h100, 300, 100, { $0.size.minHeight = .exact(px: 160)
+                $0.spacing.padding = PaddingConfig(bottom: .exact(px: 30)) }, (300, 130)),
+        ]
+        for r in rows {
+            var s = ComponentStyle()
+            s.size.boxSizing = .borderBox
+            r.set(&s)
+            let used = ReplacedImageContent.constrainedAutoContentSize(
+                style: s, intrinsicWidthPx: r.w, intrinsicHeightPx: r.h,
+                aspectRatio: DocumentImageRegistry.intrinsicRatio(
+                    widthPx: r.w, heightPx: r.h,
+                    hasIntrinsicRatio: !DocumentImageRegistry.isRatiolessPreRaster(r.src)))
+            XCTAssertEqual(used.widthPx, r.box.0, accuracy: 1e-3, r.src)
+            XCTAssertEqual(used.heightPx, r.box.1, accuracy: 1e-3, r.src)
+        }
     }
 
     // ── the wire half: border-box band subtraction in the caller ───────────
