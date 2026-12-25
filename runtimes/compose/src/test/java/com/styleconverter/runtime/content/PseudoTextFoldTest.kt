@@ -315,6 +315,50 @@ class PseudoTextFoldTest {
         assertFalse(folded.afterFolded)
     }
 
+    // ── Wave 57 (L9 U4): a heading made of its ::before alone ───────────
+
+    /** counter-reset-increment-overflow-underflow __0__0, wave57-open wire. */
+    private val headingBefore = pseudos(
+        """{"before": {"properties": {"counter-increment": "over-counter 50000000", "content": "\"2050000000\""}, "_text": "2050000000", "_lossy": true, "_lossyReasons": ["generated-content-baked"]}}"""
+    )
+
+    @Test
+    fun `a heading with nothing but a before takes it as its own text`() {
+        val h3 = IRComponent(id = "h", name = "h", _tag = "h3", pseudos = headingBefore, role = "ws-after")
+        val folded = PseudoTextFold.resolve(h3)
+        // The heading's own text now, so its bold 1.17em face applies.
+        assertEquals("2050000000", folded.component._text)
+        // ... and the wrapper has nothing left to paint a second time.
+        assertNull(PseudoBucketExtractor.extractBeforeAfterConfig(
+            folded.component.pseudos, folded.component.role, afterFolded = folded.afterFolded)?.before)
+    }
+
+    @Test
+    fun `a paragraph with its own line height takes its before as its own text`() {
+        // css-counter-styles/counter-style-at-rule/descriptor-suffix's first
+        // `<p>`: `line-height: 150%`, content "-2" from its counter.
+        val lineHeight = IRProperty("LineHeight",
+            Json.parseToJsonElement("""{"multiplier":1.5,"original":{"type":"percentage","value":150}}"""))
+        val p = IRComponent(id = "p", name = "p", _tag = "p", pseudos = headingBefore,
+            properties = listOf(lineHeight))
+        assertEquals("2050000000", PseudoTextFold.resolve(p).component._text)
+        // Without one there is nothing the wrapper's text would miss.
+        val plain = p.copy(properties = emptyList())
+        assertSame(plain, PseudoTextFold.resolve(plain).component)
+    }
+
+    @Test
+    fun `other tags and headings with content keep their before in the wrapper`() {
+        val base = IRComponent(id = "h", name = "h", _tag = "h3", pseudos = headingBefore)
+        val kid = IRComponent(id = "k", name = "k")
+        // A div has no UA face to lose; text or a child means the ::before is
+        // not the whole content. Each comes back as the same instance.
+        for (c in listOf(base.copy(_tag = "div"), base.copy(_tag = null),
+                         base.copy(_text = "x"), base.copy(children = listOf(kid)))) {
+            assertSame(c, PseudoTextFold.resolve(c).component)
+        }
+    }
+
     // ── The double-render guard ─────────────────────────────────────────
 
     @Test
