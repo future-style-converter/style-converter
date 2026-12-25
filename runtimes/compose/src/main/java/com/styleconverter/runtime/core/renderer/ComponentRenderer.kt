@@ -8410,7 +8410,12 @@ object ComponentRenderer {
                     uprightGlyph = { glyph -> Text(text = glyph, style = glyphStyle) },
                 )
             } else {
-                VerticalRotatedTextRun(rotation, run = verticalGlyphRun)
+                // Wave 57 (L5 U3): the first line of an `*-rl` run is at the right.
+                VerticalRotatedTextRun(
+                    rotation,
+                    modifier = VerticalRunEdge.modifier(
+                        writingModeConfig.writingMode, properties, LocalWptCaptureMode.current),
+                    run = verticalGlyphRun)
             }
             return
         }

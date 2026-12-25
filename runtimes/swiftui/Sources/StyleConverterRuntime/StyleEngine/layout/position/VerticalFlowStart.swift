@@ -97,11 +97,22 @@ enum VerticalFlowStart {
             .flatMap { ValueExtractors.extractKeyword($0.data) }?
             .uppercased().replacingOccurrences(of: "-", with: "_")
         if let display, !blockDisplays.contains(display) { return false }
-        // A size counts by its physical or its flow-relative name; which axis
-        // the latter means depends on the used mode.
-        let vertical = flow(properties).mode != .horizontalTb
-        return declaresOneOf(["Width", vertical ? "BlockSize" : "InlineSize"], properties)
-            && declaresOneOf(["Height", vertical ? "InlineSize" : "BlockSize"], properties)
+        return declaresWidth(properties) && declaresHeight(properties)
+    }
+
+    /// A declared width, by its physical or its flow-relative name.
+    static func declaresWidth(_ properties: [IRProperty]) -> Bool {
+        declaresOneOf(["Width", isVertical(properties) ? "BlockSize" : "InlineSize"], properties)
+    }
+
+    /// A declared height, by its physical or its flow-relative name.
+    static func declaresHeight(_ properties: [IRProperty]) -> Bool {
+        declaresOneOf(["Height", isVertical(properties) ? "InlineSize" : "BlockSize"], properties)
+    }
+
+    /// Which axis a flow-relative size names depends on the used mode.
+    private static func isVertical(_ properties: [IRProperty]) -> Bool {
+        flow(properties).mode != .horizontalTb
     }
 
     /// `auto` is a keyword on this wire; anything else is a length.
