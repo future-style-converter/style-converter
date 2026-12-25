@@ -98,12 +98,24 @@ function atClause(o: Record<string, unknown>): string {
   return ` at ${positionAxis(pos, 'x', 'xEdge')} ${positionAxis(pos, 'y', 'yEdge')}`;
 }
 
+// The ` round …` tail of inset() / rect() / xywh(). One value rides in `round`;
+// several, or a `/` form, in `roundCorners` as `{h:[TL,TR,BR,BL], v?:[…]}`
+// (wave 56). The browser does the percent basis and the overlap scaling.
+function roundTail(o: Record<string, unknown>): string {
+  const c = o.roundCorners as { h?: unknown; v?: unknown } | undefined;
+  if (c && Array.isArray(c.h)) {
+    const v = Array.isArray(c.v) ? ` / ${c.v.map(len).join(' ')}` : '';               // absent `v` = same values
+    return ` round ${c.h.map(len).join(' ')}${v}`;
+  }
+  return o.round !== undefined ? ` round ${len(o.round)}` : '';                       // one uniform radius, or none
+}
+
 // Helper: single shape function to CSS.  Handles the variants seen in fixtures.
 function shapeToCss(o: Record<string, unknown>): string | undefined {
   switch (o.type) {                                                                  // discriminator
     case 'inset': {
       const t = len(o.t), r = len(o.r), b = len(o.b), l = len(o.l);                  // TRBL lengths
-      const round = o.round !== undefined ? ` round ${len(o.round)}` : '';           // optional round <r>
+      const round = roundTail(o);           // optional round <r>
       return `inset(${t} ${r} ${b} ${l}${round})`;
     }
     case 'circle': {
@@ -153,11 +165,11 @@ function shapeToCss(o: Record<string, unknown>): string | undefined {
     case 'rect': {                                                                   // css-shapes-2 rect()
       // `round <r>` is optional and was previously dropped on the floor
       // here even when the IR carried it; mirror the xywh() branch below.
-      const tail = o.round !== undefined ? ` round ${len(o.round)}` : '';
+      const tail = roundTail(o);
       return `rect(${len(o.t)} ${len(o.r)} ${len(o.b)} ${len(o.l)}${tail})`;
     }
     case 'xywh': {                                                                   // CSS Shapes 2 xywh()
-      const tail = o.round !== undefined ? ` round ${len(o.round)}` : '';
+      const tail = roundTail(o);
       return `xywh(${len(o.x)} ${len(o.y)} ${len(o.w)} ${len(o.h)}${tail})`;
     }
     case 'path': {

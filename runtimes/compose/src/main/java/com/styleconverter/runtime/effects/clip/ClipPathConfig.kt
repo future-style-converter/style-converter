@@ -175,6 +175,9 @@ sealed interface ClipShape {
         // 0..1 fraction the applier multiplies inside createOutline where
         // `size` is in scope.
         val borderRadiusFraction: Float? = null,
+        // `round` with several values or a `/`; replaces the two fields above
+        // when present (ClipCornerRadii.kt).
+        val corners: ClipCornerRadii? = null,
     ) : ClipShape
 
     /**
@@ -193,6 +196,8 @@ sealed interface ClipShape {
         val w: Dp = 0.dp,
         val h: Dp = 0.dp,
         val round: Dp = 0.dp,
+        // As [Inset.corners]; replaces `round` when present.
+        val corners: ClipCornerRadii? = null,
     ) : ClipShape
 
     /**

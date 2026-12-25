@@ -28,6 +28,8 @@ struct InsetShape: Shape {
     // CSS percentage `round` value — resolved against the rect at draw
     // time. nil when the source was a plain length.
     let cornerRadiusFraction: CGFloat?
+    // Independent corner radii; replaces both fields above when present.
+    let corners: BorderRadiusConfig?
     let ref: ClipRef
     func path(in rect: CGRect) -> Path {
         let box = ref.frame(in: rect).rect
@@ -42,6 +44,7 @@ struct InsetShape: Shape {
                        y: box.minY + t,
                        width: max(0, box.width - l - rr),
                        height: max(0, box.height - t - b))
+        if let corners { return ClipRoundCorners.path(r, corners, reference: box.size) }
         // Per CSS Backgrounds 3 §5.2 a percent radius produces an
         // ellipse with rx = width × pct, ry = height × pct. SwiftUI's
         // built-in `Path(roundedRect:cornerSize:)` clamps cornerSize so
@@ -246,6 +249,7 @@ struct SvgPathClip: Shape {
 struct RectClip: Shape {
     let top, right, bottom, left: CGFloat?
     let cornerRadius: CGFloat
+    let corners: BorderRadiusConfig?    // replaces cornerRadius when present
     let ref: ClipRef
     func path(in outer: CGRect) -> Path {
         let rect = ref.frame(in: outer).rect
@@ -255,6 +259,7 @@ struct RectClip: Shape {
         let l = left ?? 0
         let box = CGRect(x: rect.minX + l, y: rect.minY + t,
                          width: max(0, r - l), height: max(0, b - t))
+        if let corners { return ClipRoundCorners.path(box, corners, reference: rect.size) }
         return Path(roundedRect: box, cornerRadius: cornerRadius)
     }
 }
@@ -263,11 +268,13 @@ struct RectClip: Shape {
 // reference box's top-left.
 struct XywhClip: Shape {
     let x, y, w, h, cornerRadius: CGFloat
+    let corners: BorderRadiusConfig?    // replaces cornerRadius when present
     let ref: ClipRef
     func path(in outer: CGRect) -> Path {
         let rect = ref.frame(in: outer).rect
         let box = CGRect(x: rect.minX + x, y: rect.minY + y,
                          width: w, height: h)
+        if let corners { return ClipRoundCorners.path(box, corners, reference: rect.size) }
         return Path(roundedRect: box, cornerRadius: cornerRadius)
     }
 }

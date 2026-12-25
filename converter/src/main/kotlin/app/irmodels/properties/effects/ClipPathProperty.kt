@@ -20,7 +20,10 @@ data class ClipPathProperty(
 
     @Serializable(with = ClipPathShapeSerializer::class)
     sealed interface Shape {
-        @Serializable data class Inset(val top: IRLength, val right: IRLength, val bottom: IRLength, val left: IRLength, val round: IRLength?) : Shape
+        // `round` is the one-value radius of inset() / rect() / xywh();
+        // `corners` replaces it when the author gave several values or a `/`
+        // (wave 56). At most one of the two is set.
+        @Serializable data class Inset(val top: IRLength, val right: IRLength, val bottom: IRLength, val left: IRLength, val round: IRLength?, val corners: ClipRoundRadii? = null) : Shape
         // CSS Shapes 1 §3.1 defines `<shape-radius>` =
         // `<length-percentage> | closest-side | farthest-side`. Previously
         // `radius` was typed `IRLength?` and the parser silently dropped
@@ -73,8 +76,8 @@ data class ClipPathProperty(
          * rather than guessing.
          */
         @Serializable data class ShapeFunction(val text: String) : Shape
-        @Serializable data class Rect(val top: IRLength?, val right: IRLength?, val bottom: IRLength?, val left: IRLength?, val round: IRLength?) : Shape // null means 'auto'
-        @Serializable data class Xywh(val x: IRLength, val y: IRLength, val width: IRLength, val height: IRLength, val round: IRLength?) : Shape
+        @Serializable data class Rect(val top: IRLength?, val right: IRLength?, val bottom: IRLength?, val left: IRLength?, val round: IRLength?, val corners: ClipRoundRadii? = null) : Shape // null means 'auto'
+        @Serializable data class Xywh(val x: IRLength, val y: IRLength, val width: IRLength, val height: IRLength, val round: IRLength?, val corners: ClipRoundRadii? = null) : Shape
     }
 
     /**

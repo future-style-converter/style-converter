@@ -53,14 +53,15 @@ struct ClipApplier: ViewModifier {
                 // No SwiftUI equivalent for url(#id) — log once per run
                 // and leave the view unclipped. TODO: SVG clip lookup.
                 _ = id
-            case .inset(let sides, let cr, let crFrac):
+            case .inset(let sides, let cr, let crFrac, let corners):
                 // `.clipShape` with a rounded-rect inset. CSS `round
                 // <pct>` resolves against the box at draw time — pass
                 // the fraction through so InsetShape can compute it
                 // from `rect.size` (matches the Android fix in
                 // ClipPathApplier.kt).
                 v = AnyView(v.clipShape(InsetShape(sides: sides, cornerRadius: cr,
-                                                   cornerRadiusFraction: crFrac, ref: ref)))
+                                                   cornerRadiusFraction: crFrac,
+                                                   corners: corners, ref: ref)))
             case .circle(let r, let kind, let cx, let cy):
                 v = AnyView(v.clipShape(CircleClip(radius: r, kind: kind,
                                                     cx: cx, cy: cy, ref: ref)))
@@ -80,12 +81,13 @@ struct ClipApplier: ViewModifier {
                 let eo = (cfg.pathFillRule ?? cfg.rule) == .evenodd
                 v = AnyView(v.clipShape(SvgPathClip(data: d, ref: ref),
                                         style: FillStyle(eoFill: eo)))
-            case .rect(let t, let r, let b, let l, let cr):
+            case .rect(let t, let r, let b, let l, let cr, let corners):
                 v = AnyView(v.clipShape(RectClip(top: t, right: r, bottom: b,
-                                                   left: l, cornerRadius: cr, ref: ref)))
-            case .xywh(let x, let y, let w, let h, let cr):
+                                                   left: l, cornerRadius: cr,
+                                                   corners: corners, ref: ref)))
+            case .xywh(let x, let y, let w, let h, let cr, let corners):
                 v = AnyView(v.clipShape(XywhClip(x: x, y: y, w: w, h: h,
-                                                   cornerRadius: cr, ref: ref)))
+                                                   cornerRadius: cr, corners: corners, ref: ref)))
             }
         }
 

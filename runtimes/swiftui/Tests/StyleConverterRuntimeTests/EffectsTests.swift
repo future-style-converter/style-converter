@@ -53,7 +53,7 @@ final class EffectsTests: XCTestCase {
                 "round": obj(["px": .double(5)]),
             ])),
         ]))
-        if case .inset(let sides, let cr, _) = ins?.shape ?? .none,
+        if case .inset(let sides, let cr, _, _) = ins?.shape ?? .none,
            sides.top == 10, sides.right == 20, sides.bottom == 30, sides.left == 40, cr == 5 { /* ok */ }
         else { f.append("ClipPath: inset 10 20 30 40 round 5 mismatch") }
 

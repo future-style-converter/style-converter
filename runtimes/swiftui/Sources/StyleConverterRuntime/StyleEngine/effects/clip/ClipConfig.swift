@@ -23,8 +23,10 @@ enum ClipShape: Equatable {
     // without knowing the rect, so the applier picks one of the two.
     // The four sides ride in `ClipInsetSides` (points + optional
     // reference-box fraction each — wave 46, lane Y4).
+    // `corners` replaces both radius fields when `round` had several values
+    // or a `/` (ClipRoundCorners); the same holds for rect() and xywh().
     case inset(sides: ClipInsetSides, cornerRadius: CGFloat,
-               cornerRadiusFraction: CGFloat?)
+               cornerRadiusFraction: CGFloat?, corners: BorderRadiusConfig?)
     // `circle(radius at cx cy)` — radius is either a length / percent OR
     // a `<shape-radius>` keyword (`closest-side` / `farthest-side` per
     // CSS Shapes 1 §3.1). `radiusKind` discriminates the three flavours
@@ -51,8 +53,9 @@ enum ClipShape: Equatable {
     // `rect(top right bottom left)` / `xywh(x y w h)` — reuse inset with
     // explicit top-left coords.
     case rect(top: CGFloat?, right: CGFloat?, bottom: CGFloat?, left: CGFloat?,
-             cornerRadius: CGFloat)
-    case xywh(x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat, cornerRadius: CGFloat)
+             cornerRadius: CGFloat, corners: BorderRadiusConfig?)
+    case xywh(x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat, cornerRadius: CGFloat,
+              corners: BorderRadiusConfig?)
     // `clip-path: url(#id)` — references an SVG clipPath. No SwiftUI
     // equivalent — we carry the id so the applier can log / skip.
     case url(id: String)

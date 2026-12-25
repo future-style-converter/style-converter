@@ -125,7 +125,8 @@ enum ClipExtractor {
                 bottom: CGFloat(lenPx(o["b"]) ?? 0), left: CGFloat(lenPx(o["l"]) ?? 0),
                 topFraction: percentFraction(o["t"]), rightFraction: percentFraction(o["r"]),
                 bottomFraction: percentFraction(o["b"]), leftFraction: percentFraction(o["l"]))
-            return .inset(sides: sides, cornerRadius: roundPx, cornerRadiusFraction: roundPct)
+            return .inset(sides: sides, cornerRadius: roundPx, cornerRadiusFraction: roundPct,
+                          corners: ClipRoundCorners.fromWire(o["roundCorners"]))
         case "circle":
             // Four shapes can land here, all from ClipPathShapeSerializer
             // (src/main/kotlin/app/irmodels/properties/effects/ClipPathSerializers.kt:63-67)
@@ -203,13 +204,15 @@ enum ClipExtractor {
                          right:  autoOrPx(o["r"]),
                          bottom: autoOrPx(o["b"]),
                          left:   autoOrPx(o["l"]),
-                         cornerRadius: CGFloat(lenPx(o["round"]) ?? 0))
+                         cornerRadius: CGFloat(lenPx(o["round"]) ?? 0),
+                         corners: ClipRoundCorners.fromWire(o["roundCorners"]))
         case "xywh":
             return .xywh(x: CGFloat(lenPx(o["x"]) ?? 0),
                          y: CGFloat(lenPx(o["y"]) ?? 0),
                          w: CGFloat(lenPx(o["w"]) ?? 0),
                          h: CGFloat(lenPx(o["h"]) ?? 0),
-                         cornerRadius: CGFloat(lenPx(o["round"]) ?? 0))
+                         cornerRadius: CGFloat(lenPx(o["round"]) ?? 0),
+                         corners: ClipRoundCorners.fromWire(o["roundCorners"]))
         default:
             return nil
         }

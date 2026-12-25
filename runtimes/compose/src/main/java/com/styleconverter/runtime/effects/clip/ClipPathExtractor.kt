@@ -205,6 +205,7 @@ object ClipPathExtractor {
             w = ValueExtractors.extractDp(json["w"]) ?: 0.dp,
             h = ValueExtractors.extractDp(json["h"]) ?: 0.dp,
             round = ValueExtractors.extractDp(json["round"]) ?: 0.dp,
+            corners = ClipCornerRadii.fromWire(json["roundCorners"]),
         )
     }
 
@@ -546,11 +547,12 @@ object ClipPathExtractor {
             topFraction = percentFraction(topJson), rightFraction = percentFraction(rightJson),
             bottomFraction = percentFraction(bottomJson), leftFraction = percentFraction(leftJson),
             borderRadiusFraction = radiusFraction,
+            corners = ClipCornerRadii.fromWire(json["roundCorners"]),
         )
     }
 
     /** `{original:{v, u:"PERCENT"}}` → v/100, else null (px or absent). */
-    private fun percentFraction(node: JsonElement?): Float? =
+    internal fun percentFraction(node: JsonElement?): Float? =
         (node as? JsonObject)?.let { obj ->
             (obj["original"] as? JsonObject)?.takeIf {
                 it["u"]?.jsonPrimitive?.contentOrNull?.equals("PERCENT", ignoreCase = true) == true

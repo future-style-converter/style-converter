@@ -239,8 +239,10 @@ object ClipPathPropertyParser : PropertyParser {
         val bottom = parseRectValue(values[2])
         val left = parseRectValue(values[3])
         val round = if (roundPart != null) LengthParser.parse(roundPart) else null
+        // More than one radius: the four-corner form (null for a plain `round r`).
+        val corners = if (roundPart != null && round == null) ClipRoundRadiiParser.parse(roundPart) else null
 
-        return ClipPathProperty.Shape.Rect(top, right, bottom, left, round)
+        return ClipPathProperty.Shape.Rect(top, right, bottom, left, round, corners)
     }
 
     /**
@@ -271,8 +273,10 @@ object ClipPathPropertyParser : PropertyParser {
         val width = LengthParser.parse(values[2]) ?: return null
         val height = LengthParser.parse(values[3]) ?: return null
         val round = if (roundPart != null) LengthParser.parse(roundPart) else null
+        // More than one radius: the four-corner form (null for a plain `round r`).
+        val corners = if (roundPart != null && round == null) ClipRoundRadiiParser.parse(roundPart) else null
 
-        return ClipPathProperty.Shape.Xywh(x, y, width, height, round)
+        return ClipPathProperty.Shape.Xywh(x, y, width, height, round, corners)
     }
 
     /**
@@ -455,8 +459,10 @@ object ClipPathPropertyParser : PropertyParser {
         val left = LengthParser.parse(insets.getOrNull(3) ?: insets.getOrNull(1) ?: insets[0]) ?: return null
 
         val round = if (roundPart != null) LengthParser.parse(roundPart) else null
+        // More than one radius: the four-corner form (null for a plain `round r`).
+        val corners = if (roundPart != null && round == null) ClipRoundRadiiParser.parse(roundPart) else null
 
-        return ClipPathProperty.Shape.Inset(top, right, bottom, left, round)
+        return ClipPathProperty.Shape.Inset(top, right, bottom, left, round, corners)
     }
 
     /**

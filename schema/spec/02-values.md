@@ -88,6 +88,14 @@ Readers MUST accept both node kinds per axis. Polygon points are
 (legacy compat, `IRLengthPercentageSerializer`) and an object is an
 IRLength.
 
+The `round` tail of `inset()` / `rect()` / `xywh()` has two spellings. One
+radius is `round: <IRLength>`. Several radii, or a `/`, are `roundCorners:
+{"h":[TL,TR,BR,BL], "v":[TL,TR,BR,BL]}` instead (wave 56; WPT
+clip-path-inset-round-rendering), each entry an IRLength and already expanded
+to four; `v` is absent when the author wrote no `/`, and then the vertical
+radii repeat the horizontal values. Percentages take the reference box's width
+(`h`) and height (`v`). A reader never sees both fields on one shape.
+
 ## Angles / times — `IRAngleSerializer` / `IRTimeSerializer`
 
 Same dual-storage idiom as lengths, with normalization always present:
