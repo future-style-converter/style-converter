@@ -1,0 +1,117 @@
+//
+//  BackgroundOriginBox.swift
+//  StyleEngine/background — wave 56, lane L8 U7.
+//
+//  The background POSITIONING area (css-backgrounds-3 §2.5
+//  `background-origin`). A background image is sized and placed against this
+//  box, then repeated outward over the PAINTING area. The runtime sized every
+//  image against the painted box, so WPT css-images/gradient-content-box drew
+//  one 280px gradient where the page draws a 200px tile starting inside the
+//  padding, and background-334's `100%` image covered the border band it
+//  should stop at.
+//
+//  Twin of Compose `color/BackgroundOriginBox.kt`.
+//
+
+import SwiftUI
+
+/// The boxes `background-origin` can name for one element, each as insets
+/// from the PAINTED box (the border box less any background-clip band).
+struct BackgroundOriginBoxes: Equatable {
+    /// One entry per AUTHORED `background-origin` layer.
+    let authored: [EdgeInsets]
+    /// The padding box — the initial value.
+    let paddingBox: EdgeInsets
+    /// One entry per AUTHORED `background-attachment` layer: is it `fixed`?
+    let fixed: [Bool]
+
+    /// Insets for layer `index`, or nil when the image keeps the whole box.
+    ///
+    /// With no authored value the padding box applies to `raster` (url)
+    /// layers only. A gradient on a bordered box keeps the full-box fill it
+    /// always had: that is a wider change with its own carriers (css-break
+    /// background-image-004/005/006, gradient-button) and belongs to its own
+    /// unit.
+    func forLayer(_ index: Int, raster: Bool) -> EdgeInsets? {
+        // §2.5: the origin has no effect on a `fixed` layer (its area is the
+        // viewport). Only that layer is exempt; the list cycles (§2.3).
+        if !fixed.isEmpty, fixed[index % fixed.count] { return nil }
+        let insets: EdgeInsets
+        if !authored.isEmpty {
+            insets = authored[index % authored.count]        // §2.3 lists cycle
+        } else if raster {
+            insets = paddingBox
+        } else {
+            return nil
+        }
+        // Zero insets = the painted box itself: nothing to move.
+        return insets == EdgeInsets() ? nil : insets
+    }
+
+    /// The element's boxes, or nil when it has no image layer.
+    static func of(_ style: ComponentStyle) -> BackgroundOriginBoxes? {
+        guard style.backgroundImage?.hasAny == true else { return nil }
+        let clip = StyleBuilder.backgroundClipInsets(style)
+        // The paint views are already padded by the clip band, so measure from there.
+        func fromClip(_ e: EdgeInsets) -> EdgeInsets {
+            EdgeInsets(top: e.top - clip.top, leading: e.leading - clip.leading,
+                       bottom: e.bottom - clip.bottom, trailing: e.trailing - clip.trailing)
+        }
+        let padding = fromClip(StyleBuilder.backgroundBoxInsets(style, contentBox: false))
+        let authored = (style.backgroundOrigin?.layers ?? []).map { mode -> EdgeInsets in
+            switch mode {
+            case .borderBox:  return fromClip(EdgeInsets())  // the whole border box
+            case .paddingBox: return padding
+            case .contentBox: return fromClip(StyleBuilder.backgroundBoxInsets(style, contentBox: true))
+            }
+        }
+        return BackgroundOriginBoxes(
+            authored: authored, paddingBox: padding,
+            fixed: (style.backgroundAttachment?.layers ?? []).map { $0 == .fixed })
+    }
+}
+
+enum BackgroundOriginBox {
+    /// The positioning area inside a painted box of `size`; nil insets = all of it.
+    static func area(box size: CGSize, insets: EdgeInsets?) -> CGRect {
+        guard let i = insets else { return CGRect(origin: .zero, size: size) }
+        // Bands wider than the box leave no area rather than a negative one.
+        return CGRect(x: i.leading, y: i.top,
+                      width: max(size.width - i.leading - i.trailing, 0),
+                      height: max(size.height - i.top - i.bottom, 0))
+    }
+
+    /// One axis of the tiling: placed against the positioning area (`inset`,
+    /// `area`) and extended over the painted `box` (§2.4: "tiled … and extended
+    /// infinitely", then clipped). `anchor` is relative to the area. With the
+    /// area equal to the box this is `BackgroundTileMath.axisPlan` itself.
+    static func axisPlan(box: CGFloat, inset: CGFloat, area: CGFloat, tile: CGFloat,
+                         anchor: CGFloat, mode: AxisRepeat) -> BackgroundTileMath.AxisPlan {
+        if inset == 0, area == box {
+            return BackgroundTileMath.axisPlan(area: box, tile: tile, anchor: anchor, mode: mode)
+        }
+        switch mode {
+        // Neither mode depends on the area beyond its anchor: shift it and walk the box.
+        case .noRepeat, .repeat:
+            return BackgroundTileMath.axisPlan(area: box, tile: tile, anchor: inset + anchor, mode: mode)
+        // The area decides the rescaled tile; that tile then repeats across the box.
+        case .round:
+            let fitted = BackgroundTileMath.axisPlan(area: area, tile: tile, anchor: anchor, mode: mode)
+            return BackgroundTileMath.axisPlan(area: box, tile: fitted.tileSize, anchor: inset, mode: .repeat)
+        case .space:
+            let fitted = BackgroundTileMath.axisPlan(area: area, tile: tile, anchor: anchor, mode: mode)
+            // One tile fits: it sits at the position anchor and does not repeat.
+            if fitted.origins.count < 2 {
+                let at = fitted.origins.map { $0 + inset }
+                return .init(tileSize: tile, origins: at, ends: at.map { $0 + tile })
+            }
+            // The area decides the gap; the same pitch continues to both box edges.
+            let pitch = fitted.origins[1] - fitted.origins[0]
+            var x = inset
+            while x > 0 { x -= pitch }
+            var origins: [CGFloat] = []
+            while x < box { origins.append(x); x += pitch }
+            return .init(tileSize: tile, origins: origins, ends: origins.map { $0 + tile })
+        }
+    }
+}

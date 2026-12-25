@@ -32,6 +32,8 @@ struct BackgroundGradientTileView: View {
     let positionY: BackgroundAxisPosition?
     /// Per-layer background-repeat (nil = repeat, the CSS initial).
     let repeatLayer: BackgroundRepeatLayer?
+    /// §2.5 positioning area as insets from the painted box (nil = all of it).
+    var originInsets: EdgeInsets? = nil
 
     var body: some View {
         Canvas { context, size in
@@ -42,15 +44,17 @@ struct BackgroundGradientTileView: View {
             context.clip(to: Path(CGRect(origin: .zero, size: size)))
             // Gradient tile size: auto/cover/contain = the box for an
             // intrinsic-less image; explicit px/% resolve per axis.
-            let tile = BackgroundImageGeometry.gradientTileSize(box: size, size: sizeLayer)
+            // "The box" is the §2.5 positioning area.
+            let area = BackgroundOriginBox.area(box: size, insets: originInsets)
+            let tile = BackgroundImageGeometry.gradientTileSize(box: area.size, size: sizeLayer)
             // §3.6 anchor: (box − tile) × fraction for keywords/percents,
             // plain inset for px — identical to the raster path.
-            let anchor = BackgroundImageGeometry.origin(tile: tile, box: size,
+            let anchor = BackgroundImageGeometry.origin(tile: tile, box: area.size,
                                                         x: positionX, y: positionY)
             // §3.7 per-axis modes → the real space/round arithmetic.
             let modes = BackgroundImageGeometry.repeatModes(repeatLayer)
             let plan = BackgroundImageGeometry.Placement(
-                tileSize: tile, origin: anchor, repeatX: modes.x, repeatY: modes.y)
+                tileSize: tile, origin: anchor, repeatX: modes.x, repeatY: modes.y, area: area)
             // Runaway-lattice guard (wave-1 skeptic finding): "tiles are ≥ a
             // few px by construction" was wishful — percent/px sizes can be
             // arbitrarily small (1px tiles on a 200px box = 40k rects), and

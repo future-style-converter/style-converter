@@ -38,6 +38,9 @@ struct BackgroundImageApplier: ViewModifier {
     var size: BackgroundSizeConfig? = nil
     var position: BackgroundPositionConfig? = nil
     var repeatCfg: BackgroundRepeatConfig? = nil
+    // Wave 56 (L8 U7) — the boxes `background-origin` can name; nil keeps
+    // every layer on the whole painted box.
+    var originBoxes: BackgroundOriginBoxes? = nil
     // IOS-BBM — `background-blend-mode` per-layer modes (CSS Compositing
     // 1 §3.2). Empty (or all-normal) keeps the legacy chained-background
     // path BYTE-IDENTICAL; any non-normal entry routes the whole stack
@@ -155,7 +158,8 @@ struct BackgroundImageApplier: ViewModifier {
                 // extractor.
                 positionX: position?.x,
                 positionY: position?.y,
-                repeatLayer: repeatLayer))
+                repeatLayer: repeatLayer,
+                originInsets: originBoxes?.forLayer(index, raster: true)))
         }
         // `none` paints Clear regardless of geometry knobs (there is no
         // image to size/position/tile) — keep the stack index math.
@@ -170,13 +174,15 @@ struct BackgroundImageApplier: ViewModifier {
         // Gradient layer: geometry-route only when a knob would change
         // the picture; otherwise the wave-5 full-box path is untouched
         // (every knob-less gradient baseline stays byte-identical).
-        if BackgroundImageApplier.gradientNeedsGeometry(
+        // An authored background-origin off the painted box moves the tile too.
+        let originInsets = originBoxes?.forLayer(index, raster: false)
+        if originInsets != nil || BackgroundImageApplier.gradientNeedsGeometry(
             size: sizeLayer, positionX: position?.x, positionY: position?.y,
             repeatLayer: repeatLayer) {
             return AnyView(BackgroundGradientTileView(
                 layer: layer, sizeLayer: sizeLayer,
                 positionX: position?.x, positionY: position?.y,
-                repeatLayer: repeatLayer))
+                repeatLayer: repeatLayer, originInsets: originInsets))
         }
         return GradientApplier.render(layer)
     }
@@ -217,6 +223,7 @@ extension View {
                                size: BackgroundSizeConfig? = nil,
                                position: BackgroundPositionConfig? = nil,
                                repeatCfg: BackgroundRepeatConfig? = nil,
+                               originBoxes: BackgroundOriginBoxes? = nil,
                                blendModes: [BlendMode] = [],
                                blendColor: ColorConfig? = nil,
                                blendRadius: BorderRadiusConfig? = nil) -> some View {
@@ -226,6 +233,7 @@ extension View {
                                         size: size,
                                         position: position,
                                         repeatCfg: repeatCfg,
+                                        originBoxes: originBoxes,
                                         blendModes: blendModes,
                                         blendColor: blendColor,
                                         blendRadius: blendRadius))

@@ -154,6 +154,8 @@ struct BackgroundURLImageView: View {
     let positionY: BackgroundAxisPosition?
     /// Per-layer background-repeat (nil = repeat, the CSS initial).
     let repeatLayer: BackgroundRepeatLayer?
+    /// §2.5 positioning area as insets from the painted box (nil = all of it).
+    var originInsets: EdgeInsets? = nil
 
     var body: some View {
         Canvas { context, size in
@@ -167,10 +169,13 @@ struct BackgroundURLImageView: View {
             // by scale so a decoded PNG's pixels are CSS px at 1×.
             let pixels = CGSize(width: uiImage.size.width * uiImage.scale,
                                 height: uiImage.size.height * uiImage.scale)
-            let plan = BackgroundImageGeometry.placement(
-                imageSize: pixels, box: size, size: sizeLayer,
+            // Sized and anchored in the positioning area, tiled over the painted box.
+            let area = BackgroundOriginBox.area(box: size, insets: originInsets)
+            var plan = BackgroundImageGeometry.placement(
+                imageSize: pixels, box: area.size, size: sizeLayer,
                 positionX: positionX, positionY: positionY,
                 repeatLayer: repeatLayer)
+            plan.area = area
             let img = Image(uiImage: uiImage)
             // Dense lattices (tiny tiles over a big box) blow past the
             // rect cap — a tiled SHADING fills them exactly when the
@@ -183,7 +188,8 @@ struct BackgroundURLImageView: View {
             if count > BackgroundImageGeometry.tileCap,
                plan.repeatX == .repeat, plan.repeatY == .repeat, abs(sx - sy) < 0.0001 {
                 context.fill(Path(CGRect(origin: .zero, size: size)),
-                             with: .tiledImage(img, origin: plan.origin,
+                             with: .tiledImage(img, origin: CGPoint(x: area.minX + plan.origin.x,
+                                                              y: area.minY + plan.origin.y),
                                                sourceRect: CGRect(x: 0, y: 0, width: 1, height: 1),
                                                scale: sx))
             } else {

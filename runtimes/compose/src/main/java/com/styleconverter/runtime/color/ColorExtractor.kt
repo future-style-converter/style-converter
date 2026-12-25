@@ -192,20 +192,9 @@ object ColorExtractor {
         // side contributes 0, mirroring the computed-value rules.
         val backgroundClipInsets: BackgroundClipInsets? = when (clipKeyword) {
             "padding_box", "padding-box", "content_box", "content-box" -> {
-                val sides = com.styleconverter.runtime.borders.sides.BorderSideExtractor
-                    .extractBorderConfig(properties)
-                fun borderOf(side: com.styleconverter.runtime.borders.sides.BorderSideConfig) =
-                    if (side.hasBorder) side.width ?: androidx.compose.ui.unit.Dp(0f)
-                    else androidx.compose.ui.unit.Dp(0f)
-                val contentBox = clipKeyword.startsWith("content")
-                fun paddingOf(type: String) = if (!contentBox) androidx.compose.ui.unit.Dp(0f) else
-                    properties.firstOrNull { it.first == type }?.second
-                        ?.let { ValueExtractors.extractDp(it) } ?: androidx.compose.ui.unit.Dp(0f)
-                BackgroundClipInsets(
-                    top = borderOf(sides.top) + paddingOf("PaddingTop"),
-                    right = borderOf(sides.end) + paddingOf("PaddingRight"),
-                    bottom = borderOf(sides.bottom) + paddingOf("PaddingBottom"),
-                    left = borderOf(sides.start) + paddingOf("PaddingLeft")
+                // The box arithmetic is shared with background-origin (BackgroundOriginBox).
+                BackgroundOriginBox.boxInsets(
+                    properties, contentBox = clipKeyword.startsWith("content")
                 ).takeIf { it.hasInsets }
             }
             else -> null
@@ -224,6 +213,9 @@ object ColorExtractor {
             suppressBackgroundImage = suppressBackgroundImage,
             backgroundBlendModes = backgroundBlendModes,
             backgroundClipInsets = backgroundClipInsets,
+            // css-backgrounds-3 §2.5; `fixed` layers are exempted one by one in forLayer.
+            backgroundOrigin = if (backgroundImages.isEmpty()) null
+                else BackgroundOriginBox.extract(properties),
         )
     }
 

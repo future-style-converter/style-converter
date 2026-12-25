@@ -96,6 +96,11 @@ data class ColorConfig(
      * (border-box sizing) so the paint pass can't discover them on its own.
      */
     val backgroundClipInsets: BackgroundClipInsets? = null,
+    /**
+     * The boxes `background-origin` can name, for sizing and placing image
+     * layers (css-backgrounds-3 §2.5). Null = no image layer.
+     */
+    val backgroundOrigin: BackgroundOriginBoxes? = null,
 ) {
     /** Returns true if any color-related property is set */
     val hasColor: Boolean get() = backgroundColor != null || opacity != null || backgroundImages.isNotEmpty() ||

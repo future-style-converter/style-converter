@@ -808,6 +808,13 @@ enum StyleBuilder {
         // Which band? border-box / text / absent → no shrink.
         let mode = style.backgroundClip?.mode
         guard mode == .paddingBox || mode == .contentBox else { return EdgeInsets() }
+        return backgroundBoxInsets(style, contentBox: mode == .contentBox)
+    }
+
+    /// Distance from the border box to the padding box, or to the content box
+    /// when `contentBox` is set. Shared by background-clip (above) and
+    /// background-origin (BackgroundOriginBox), which name the same boxes.
+    static func backgroundBoxInsets(_ style: ComponentStyle, contentBox: Bool) -> EdgeInsets {
         // Border band: effective width of each side that paints.
         let b = style.borderSides
         var top: CGFloat      = b?.top.hasBorder    == true ? (b?.top.effectiveWidth ?? 0)    : 0
@@ -815,7 +822,7 @@ enum StyleBuilder {
         var bottom: CGFloat   = b?.bottom.hasBorder == true ? (b?.bottom.effectiveWidth ?? 0) : 0
         var trailing: CGFloat = b?.end.hasBorder    == true ? (b?.end.effectiveWidth ?? 0)    : 0
         // content-box additionally excludes the padding band.
-        if mode == .contentBox, let p = style.spacing.padding {
+        if contentBox, let p = style.spacing.padding {
             // Percent padding resolves against the viewport width here —
             // matches the PaddingApplier fallback basis.
             let basis = CGFloat(style.spacing.context.viewportWidth)
@@ -1200,6 +1207,8 @@ extension View {
                 size: style.backgroundSize,
                 position: style.backgroundPosition,
                 repeatCfg: style.backgroundRepeat,
+                // css-backgrounds-3 §2.5: the box image layers are sized and placed in.
+                originBoxes: BackgroundOriginBoxes.of(style),
                 blendModes: StyleBuilder.activeBackgroundBlendModes(style),
                 blendColor: style.color,
                 blendRadius: style.borderRadius

@@ -2,9 +2,10 @@
 //  BackgroundOriginApplier.swift
 //  StyleEngine/background — Phase 4.
 //
-//  Stub — background-origin only has a visible effect when combined with
-//  an explicit background-position, which SwiftUI can't apply to
-//  gradients. The config is preserved for future work / diagnostics.
+//  Identity on purpose: the origin has to reach the image paint itself (it
+//  decides the tile size and anchor), so BackgroundOriginBox.swift applies it
+//  through engineBackgroundImage. This link stays so the chain lists every
+//  background longhand.
 //
 
 import SwiftUI

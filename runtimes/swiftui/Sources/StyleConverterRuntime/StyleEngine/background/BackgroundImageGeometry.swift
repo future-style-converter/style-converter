@@ -37,6 +37,9 @@ enum BackgroundImageGeometry {
         var repeatX: AxisRepeat
         /// y-axis repeat mode.
         var repeatY: AxisRepeat
+        /// The §2.5 positioning area inside the painted box; `origin` is
+        /// relative to it. Nil = the painted box itself.
+        var area: CGRect? = nil
     }
 
     // MARK: - Size (§3.9)
@@ -170,6 +173,17 @@ enum BackgroundImageGeometry {
     /// switch to a shading-based fill above this (see the renderer).
     static let tileCap = 4096
 
+    /// The two per-axis plans, anchored in the positioning area and extended
+    /// over the painted `box`.
+    private static func axisPlans(_ p: Placement, box: CGSize)
+        -> (BackgroundTileMath.AxisPlan, BackgroundTileMath.AxisPlan) {
+        let a = p.area ?? CGRect(origin: .zero, size: box)
+        return (BackgroundOriginBox.axisPlan(box: box.width, inset: a.minX, area: a.width,
+                                             tile: p.tileSize.width, anchor: p.origin.x, mode: p.repeatX),
+                BackgroundOriginBox.axisPlan(box: box.height, inset: a.minY, area: a.height,
+                                             tile: p.tileSize.height, anchor: p.origin.y, mode: p.repeatY))
+    }
+
     /// Enumerate the tile rects covering `box` as the cartesian product
     /// of one BackgroundTileMath axis plan per axis (§3.7: each axis
     /// tiles independently; `round` may rescale its axis's tile size).
@@ -180,10 +194,7 @@ enum BackgroundImageGeometry {
         // Zero-sized tiles paint nothing (avoid an infinite lattice).
         guard p.tileSize.width > 0, p.tileSize.height > 0 else { return [] }
         // Independent per-axis plans (§3.7 two-keyword grammar).
-        let px = BackgroundTileMath.axisPlan(area: box.width, tile: p.tileSize.width,
-                                             anchor: p.origin.x, mode: p.repeatX)
-        let py = BackgroundTileMath.axisPlan(area: box.height, tile: p.tileSize.height,
-                                             anchor: p.origin.y, mode: p.repeatY)
+        let (px, py) = axisPlans(p, box: box)
         var rects: [CGRect] = []
         rects.reserveCapacity(min(px.origins.count * py.origins.count, tileCap))
         for (j, y) in py.origins.enumerated() {
@@ -215,10 +226,7 @@ enum BackgroundImageGeometry {
         guard p.tileSize.width > 0, p.tileSize.height > 0 else { return p.tileSize }
         // Re-run the (cheap, pure) per-axis plans so the rescale here is
         // provably the same arithmetic tileRects used.
-        let px = BackgroundTileMath.axisPlan(area: box.width, tile: p.tileSize.width,
-                                             anchor: p.origin.x, mode: p.repeatX)
-        let py = BackgroundTileMath.axisPlan(area: box.height, tile: p.tileSize.height,
-                                             anchor: p.origin.y, mode: p.repeatY)
+        let (px, py) = axisPlans(p, box: box)
         return CGSize(width: px.tileSize, height: py.tileSize)
     }
 
