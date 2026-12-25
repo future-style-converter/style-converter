@@ -924,7 +924,7 @@ public struct ComponentRenderer: View {
         // the IR declared no explicit height — an explicit height always
         // wins per css-align-3 §9's "auto block size" precondition).
         let style: ComponentStyle = {
-            var s = StyleBuilder.build(from: displayProperties(now: now))
+            var s = StyleBuilder.build(from: flowProperties(displayProperties(now: now)))
             // Wave 56 (lane L18) — a named installed family (Arial, Times New
             // Roman) beats the generic behind it (css-fonts-4 §5.2).
             InstalledNamedFonts.apply(to: &s.text, properties: displayProperties(now: now),
@@ -1513,7 +1513,10 @@ public struct ComponentRenderer: View {
     /// the flex container branches below (the painter) and by the child
     /// loop (the per-item anchor gate).
     private var gapDecorationsConfig: GapDecorationsConfig? {
-        GapDecorationsExtractor.extract(from: component.properties)
+        // Wave 57 (L6 U3): a vertical container's gutters go by the turned axes.
+        let vertical = wptCaptureMode && VerticalFlowSides.of(resolvedProperties) != nil
+        return GapDecorationsExtractor.extract(
+            from: vertical ? flowProperties(resolvedProperties) : component.properties)
     }
 
     /// The normal-flow container for this component's IN-FLOW children
@@ -3249,6 +3252,13 @@ public struct ComponentRenderer: View {
         case .none:
             return nil
         }
+    }
+
+    /// Wave 57 (L6) — the used list with a vertical box's axes said in this
+    /// runtime's horizontal words: flex (U3). Identity outside WPT capture.
+    private func flowProperties(_ properties: [IRProperty]) -> [IRProperty] {
+        guard wptCaptureMode else { return properties }
+        return VerticalFlexAxes.turned(component, properties)
     }
 
     /// The §9.5 float-avoidance shape this container lays out with, or nil. ONE

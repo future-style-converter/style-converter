@@ -1408,6 +1408,11 @@ object ComponentRenderer {
 
         // Extract property pairs for extractors
         val propertyPairs = effectiveProperties.map { it.type to it.data }
+        // Wave 57 (L6 U3) — what the flex layouts read: a vertical container's
+        // axes turned (VerticalFlexAxes); the same list for everything else.
+        val flowProperties = if (LocalWptCaptureMode.current)
+            com.styleconverter.runtime.layout.flexbox.VerticalFlexAxes.turned(component, effectiveProperties)
+        else effectiveProperties
 
         // Style-engine layout hook — LIVE, not the no-op short-circuit this
         // comment described (retro P2e, finding A6#15: it read "extractLayoutConfig()
@@ -1416,7 +1421,8 @@ object ComponentRenderer {
         // grid and position sub-extractors; containerDecision turns that into
         // a Flex / Grid / None kind, which this renderer reads below
         // (`engineDecision.kind`) to choose its container primitive.
-        val layoutConfig = com.styleconverter.runtime.layout.LayoutFacade.extractLayoutConfig(propertyPairs)
+        val layoutConfig = com.styleconverter.runtime.layout.LayoutFacade
+            .extractLayoutConfig(flowProperties.map { it.type to it.data })
         val engineDecision = com.styleconverter.runtime.layout.LayoutFacade.containerDecision(layoutConfig)
         // ContainerDecision.default still means "defer to the legacy container
         // logic below" — but it is now the FALL-THROUGH, reached only when the
@@ -1770,7 +1776,7 @@ object ComponentRenderer {
         val modifier = sizedModifier.then(if (zeroHeightOverflow) Modifier.zeroHeightOverflow() else Modifier)
 
         val displayConfig = try {
-            extractDisplayConfig(effectiveProperties)
+            extractDisplayConfig(flowProperties)
         } catch (e: Exception) {
             DisplayConfig(DisplayType.BLOCK, FlexDirection.ROW, JustifyContent.FLEX_START, AlignItems.STRETCH, AlignContent.STRETCH, FlexWrap.NOWRAP, 0.dp, 0.dp)
         }.let { cfg ->
@@ -1961,7 +1967,7 @@ object ComponentRenderer {
         // §7.3, our merge channel computed them but only fed the modifier
         // chain). Children are untouched — each re-merges from the
         // composition local when recursed.
-        val mergedComponent = component.copy(properties = effectiveProperties)
+        val mergedComponent = component.copy(properties = flowProperties)
 
         // Wrap content with direction if not default LTR
         val content: @Composable () -> Unit = {
