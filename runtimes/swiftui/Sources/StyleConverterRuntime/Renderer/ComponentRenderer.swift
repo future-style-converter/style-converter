@@ -4634,7 +4634,8 @@ public struct ComponentRenderer: View {
                 // Wave 55 (lane L5, U2o-ios): the stand-in for the suffix's
                 // trimmed space, keyed on the RAW marker string — 0 after a
                 // U+3001 suffix (css-counter-styles-3 §6.1), else gapPt.
-                gap: ListMarkerSuffixGap.points(forMarker: markerText),
+                gap: ListMarkerSuffixGap.points(forMarker: markerText,
+                                                 isString: markerType == .custom),
                 alignsByBaseline: ListMarkerRow.rowAlignment(
                     itemExposesTextBaseline: exposesBaseline) == .firstTextBaseline,
                 // An EMPTY item's one line box is the marker's (seam-4's
@@ -4664,7 +4665,8 @@ public struct ComponentRenderer: View {
                         itemExposesTextBaseline: exposesBaseline),
                    // Wave 55 (lane L5, U2i-ios): the same string-keyed
                    // stand-in gap as the hang (ListMarkerSuffixGap).
-                   spacing: ListMarkerSuffixGap.points(forMarker: markerText)) {
+                   spacing: ListMarkerSuffixGap.points(forMarker: markerText,
+                                                 isString: markerType == .custom)) {
                 // Wave 34 (lane F1) — per-script font runs, same rule as the
                 // inside-overlay branch above. This is the OUTSIDE marker row,
                 // the branch the armenian / bengali / cambodian documents take.

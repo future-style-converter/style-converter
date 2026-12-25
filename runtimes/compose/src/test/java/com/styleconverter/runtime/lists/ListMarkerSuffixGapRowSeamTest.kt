@@ -46,7 +46,7 @@ class ListMarkerSuffixGapRowSeamTest {
         // The seam: the Row marker Text's end padding is the marker's gap.
         assertTrue(
             "the Row marker padding does not read ListMarkerSuffixGap.gapDp(marker)",
-            Regex("""\.padding\(end\s*=\s*com\.styleconverter\.runtime\.lists\.ListMarkerSuffixGap\.gapDp\(marker\)\)""")
+            Regex("""\.padding\(end\s*=\s*com\.styleconverter\.runtime\.lists\.ListMarkerSuffixGap\.gapDp\(marker, markerIsString\)\)""")
                 .containsMatchIn(src)
         )
         // …and the bare 4dp stand-in is gone from that padding.

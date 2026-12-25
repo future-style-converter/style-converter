@@ -357,7 +357,10 @@ export function bakeNode(node, inherited, tally = { stamped: 0, declined: 0 }, a
       // Bullets are out of scope BY DESIGN (see the header) — including an
       // author rule that `extends` one (marker-text-matches-disc's
       // `my-disc`); unsupported keywords are a real decline, counted.
-      if (!BULLET_STYLES.has(type) && !author[type]?.bullet && !hasImage) {
+      // A quoted type is a `<string>` marker (css-lists-3 §3.3): it carries its own
+      // text, so there is no counter to resolve and nothing was declined.
+      const isString = typeof type === 'string' && /^["']/.test(type);
+      if (!BULLET_STYLES.has(type) && !author[type]?.bullet && !hasImage && !isString) {
         const marker = markerStringFor(type, ordinal, author);
         if (marker) { child._markerText = marker; tally.stamped++; } else { tally.declined++; }
       }

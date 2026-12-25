@@ -54,13 +54,18 @@ object ListMarkerSuffixGap {
      * RAW marker string (the baked `meta.markerText` or the table's answer):
      * its last code point is the suffix's last code point.
      *
-     * @return 0.dp when the marker ends in U+3001 (its suffix carries no
+     * @param isString the marker is a `<string>` (`list-style-type: "x"`, wave 56):
+     *   it is the whole marker with its own spaces and no counter suffix was ever
+     *   trimmed from it, so there is nothing for the gap to stand in for.
+     * @return 0.dp for a string marker and when the marker ends in U+3001 (its suffix carries no
      *   trailing space to stand in for), else [ListMarkerRow.gapDp].
      */
-    fun gapDp(marker: String): Dp =
+    fun gapDp(marker: String, isString: Boolean = false): Dp =
+        // A string marker already carries every space the author wrote.
+        if (isString) 0.dp
         // `codePointBefore(length)` reads the tail as a code point (a
         // surrogate pair is never split); an empty string has no suffix.
-        if (marker.isNotEmpty() && marker.codePointBefore(marker.length) == IDEOGRAPHIC_COMMA) 0.dp
+        else if (marker.isNotEmpty() && marker.codePointBefore(marker.length) == IDEOGRAPHIC_COMMA) 0.dp
         // Every other suffix stood for a trimmed U+0020: keep the stand-in.
         else ListMarkerRow.gapDp
 }

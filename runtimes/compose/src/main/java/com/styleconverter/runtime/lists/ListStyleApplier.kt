@@ -54,7 +54,10 @@ object ListStyleApplier {
             ListStyleType.KOREAN_HANGUL_FORMAL ->
                 KoreanHangulFormal.expand(index + 1) + KoreanHangulFormal.SUFFIX
 
-            ListStyleType.CUSTOM -> "${index + 1}."
+            // css-lists-3 §3.3 `<string>`: the text itself, no counter and no
+            // suffix. A CUSTOM without text (no producer) keeps the decimal.
+            ListStyleType.CUSTOM ->
+                config.markerString?.let(ListMarkerString::painted) ?: "${index + 1}."
         }
     }
 

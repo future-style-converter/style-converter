@@ -80,7 +80,9 @@ object ListStyleShorthand {
             "initial" -> return base.copy(
                 listStyleType = ListStyleType.DISC,
                 listStylePosition = ListStylePosition.OUTSIDE,
-                listStyleImage = null
+                listStyleImage = null,
+                // The initial type is a counter style, never a `<string>`.
+                markerString = null
             )
         }
 
@@ -140,7 +142,9 @@ object ListStyleShorthand {
             listStyleType = type ?: ListStyleType.DISC,
             listStylePosition = position ?: ListStylePosition.OUTSIDE,
             // Omitted ⇒ initial ⇒ `none` ⇒ null on this config.
-            listStyleImage = image
+            listStyleImage = image,
+            // The shorthand sets every longhand, so an inherited string goes too.
+            markerString = null
         )
     }
 

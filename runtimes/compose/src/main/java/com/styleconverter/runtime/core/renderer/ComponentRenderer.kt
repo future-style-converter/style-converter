@@ -4246,6 +4246,10 @@ object ComponentRenderer {
         // it here could only be worse. Absent ⇒ the local table, unchanged.
         val marker = child.markerText
             ?: listConfig?.let { StyleListApplier.getMarker(index, it) } ?: ""
+        // Wave 56 (L4 U4): a `<string>` marker carries its own spaces, so neither
+        // placement below adds the suffix stand-in gap (ListMarkerSuffixGap).
+        val markerIsString = listConfig?.listStyleType ==
+            com.styleconverter.runtime.lists.ListStyleType.CUSTOM
         if (marker.isEmpty()) {
             // `list-style-type: none` (and the no-config guard). The
             // browser generates NO marker box at all — css-lists-3 §3.1:
@@ -4492,7 +4496,7 @@ object ComponentRenderer {
                 // 0 after a U+3001 suffix (css-counter-styles-3 §6.1), else
                 // ListMarkerRow.gapDp (ListMarkerSuffixGap).
                 gapPx = with(markerSnapDensity) {
-                    com.styleconverter.runtime.lists.ListMarkerSuffixGap.gapDp(marker).roundToPx()
+                    com.styleconverter.runtime.lists.ListMarkerSuffixGap.gapDp(marker, markerIsString).roundToPx()
                 },
                 alignsByBaseline = hangAligns,
                 // An EMPTY item's one line box is the marker's (seam-3's
@@ -4678,7 +4682,7 @@ object ComponentRenderer {
                     .then(markerHalfLeadingCompensation)
                     // Wave 55 (lane L5, U2i-android): the same string-keyed
                     // stand-in gap as the hang (ListMarkerSuffixGap).
-                    .padding(end = com.styleconverter.runtime.lists.ListMarkerSuffixGap.gapDp(marker))
+                    .padding(end = com.styleconverter.runtime.lists.ListMarkerSuffixGap.gapDp(marker, markerIsString))
             )
             RenderComponent(child, markerBaselineClaim(aligns))
         }

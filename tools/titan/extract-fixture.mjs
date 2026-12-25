@@ -132,6 +132,8 @@ import * as generatedContentBake from './generated-content-bake.mjs';
 import * as counterTreeBake from './counter-bake.mjs';
 // wave-56 lane L4 (U2): a row of style-less counter spans becomes one text.
 import { foldCounterSpans } from './counter-span-fold.mjs';
+// wave-56 lane L4: a `::marker` content string, written as the item's list-style-type.
+import { bakeMarkerStrings } from './marker-string-bake.mjs';
 // wave-36 THE WIDGET-APPEARANCE BAKE (the sixth bake): the css-ui
 // compute-kind-widget family establishes author-origin appearance-disabling
 // declarations from a GENERATED script whose declared values are, by
@@ -12211,6 +12213,10 @@ async function main() {
             `${outcome.pseudoRederived ? `+pseudo(${outcome.pseudoRederived})` : ''}` +
             `${outcome.reason ? ` — ${outcome.reason}` : ''}]`;
         }
+        // wave-56 lane L4: `::marker { content: "x" }` becomes the item's own
+        // `list-style-type: "x"`, the one marker-string slot on the wire. Before
+        // the bidi bake, whose `list-style-type: none` on a baked item must win.
+        bakeMarkerStrings(result.fixture);
         // wave-23 BIDI BAKE, after post-load so it measures the settled tree
         // the fixture actually carries. The module re-checks the static
         // trigger itself (it also has a standalone CLI), so a non-bidi test

@@ -54,10 +54,15 @@ enum ListMarkerSuffixGap {
     /// table's answer), never a bidi-wrapped one: its last scalar is the
     /// suffix's last scalar.
     ///
-    /// - Returns: 0 when the marker ends in U+3001 (its suffix carries no
+    /// - Parameter isString: the marker is a `<string>` (`list-style-type: "x"`,
+    ///   wave 56): it is the whole marker with its own spaces and no counter suffix
+    ///   was ever trimmed from it, so there is nothing for the gap to stand in for.
+    /// - Returns: 0 for a string marker and when the marker ends in U+3001 (its suffix carries no
     ///   trailing space to stand in for), else `ListMarkerRow.gapPt`.
-    static func points(forMarker marker: String) -> CGFloat {
+    static func points(forMarker marker: String, isString: Bool = false) -> CGFloat {
+        // A string marker already carries every space the author wrote.
+        if isString { return 0 }
         // The suffix is the string's tail; an empty string has none.
-        marker.unicodeScalars.last == ideographicComma ? 0 : ListMarkerRow.gapPt
+        return marker.unicodeScalars.last == ideographicComma ? 0 : ListMarkerRow.gapPt
     }
 }

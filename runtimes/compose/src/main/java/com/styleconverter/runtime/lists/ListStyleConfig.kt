@@ -6,7 +6,10 @@ data class ListStyleConfig(
     val listStyleType: ListStyleType = ListStyleType.DISC,
     val listStylePosition: ListStylePosition = ListStylePosition.OUTSIDE,
     val listStyleImage: String? = null,
-    val markerColor: Color? = null
+    val markerColor: Color? = null,
+    // Wave 56 (L4 U4): the DECODED text of a `<string>` type; set exactly when
+    // listStyleType is CUSTOM (ListMarkerString), null for every counter style.
+    val markerString: String? = null
 ) {
     val hasListStyle: Boolean
         get() = listStyleType != ListStyleType.NONE || listStyleImage != null
@@ -46,7 +49,7 @@ enum class ListStyleType {
     // (zero corpus carriers — see that file's scope boundary).
     KOREAN_HANGUL_FORMAL,
 
-    // Custom
+    // `list-style-type: "<string>"` — the text is ListStyleConfig.markerString.
     CUSTOM
 }
 

@@ -46,6 +46,9 @@ enum ListMarkerType: String, Equatable {
     // `ListStyleType.KOREAN_HANGUL_FORMAL` landed in wave 52 (lane L6 T1),
     // so the 1:1 claim above holds here too (KoreanHangulFormal.swift).
     case koreanHangulFormal
+    // `list-style-type: "<string>"` (css-lists-3 §3.3) — the text is
+    // `ListMarkerConfig.markerString`. Compose twin: `ListStyleType.CUSTOM`.
+    case custom
 }
 
 /// css-lists-3 §3.5 — where the marker box sits relative to the item's
@@ -61,6 +64,9 @@ struct ListMarkerConfig: Equatable {
     var type: ListMarkerType
     /// Initial value of `list-style-position` is `outside` (css-lists-3 §3.1).
     var position: ListMarkerPosition = .outside
+    /// Wave 56 (L4 U4): the DECODED text of a `<string>` type; set exactly when
+    /// `type` is `.custom` (ListMarkerString), nil for every counter style.
+    var markerString: String? = nil
 }
 
 enum ListMarkerResolver {
@@ -119,8 +125,16 @@ enum ListMarkerResolver {
             switch p.type {
             case "ListStyleType":
                 // nil ⇒ keyword this runtime does not model; keep the
-                // running value (see `markerType(from:)`).
-                if let t = markerType(from: p.data) { cfg.type = t }
+                // running value (see `markerType(from:)`). A quoted value is a
+                // `<string>` marker and is tried first (wave 56,
+                // ListMarkerString); a later keyword clears that string.
+                if let text = ListMarkerString.decode(ValueExtractors.extractKeyword(p.data)) {
+                    cfg.type = .custom
+                    cfg.markerString = text
+                } else if let t = markerType(from: p.data) {
+                    cfg.type = t
+                    cfg.markerString = nil
+                }
             case "ListStylePosition":
                 if let pos = markerPosition(from: p.data) { cfg.position = pos }
             // Wave 25: the UNEXPANDED shorthand. InheritedText.inheritedTypes
@@ -136,6 +150,8 @@ enum ListMarkerResolver {
                 if let expansion = ListStyleShorthand
                     .expand(ValueExtractors.extractKeyword(p.data)) {
                     cfg.type = expansion.type
+                    // The shorthand sets every longhand, a string included.
+                    cfg.markerString = nil
                     cfg.position = expansion.position
                 }
             default: break
