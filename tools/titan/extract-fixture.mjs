@@ -148,6 +148,8 @@ import * as widgetAppearanceBake from './widget-appearance-bake.mjs';
 // wave-56 L9: the path() family of the static animation sampler (lerpCssValue
 // below). Pure and stdlib-only, so a plain top-level import like the bakes.
 import { lerpPathFunction } from './css-path-lerp.mjs';
+// wave-56 L14: colspan / rowspan of <td>/<th> on the `_attrs` wire.
+import { CELL_SPAN_TAGS, cellSpanAttrsFor } from './cell-span-attrs.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -2152,6 +2154,10 @@ export function hasBoxAffectingInlineStyle(styleAttr) {
   return false;
 }
 
+/** Does an adopted table body start with a table part (HTML §4.9)? Whitespace
+ *  before it is dropped by the table parsing rules (§13.2.6.4.9). */
+const UNCLOSED_TABLE_PART = /^\s*<(?:tr|tbody|thead|tfoot|caption|colgroup|col|td|th)[\s>]/i;
+
 /** The N1 gate itself (see the banner above). `tagOpen` is the element's raw
  *  open tag, `html`/`from`/`n` bound the body it WOULD adopt.
  *  Exported so the unit tests can pin the gate without going through a walk. */
@@ -2162,6 +2168,14 @@ export function adoptsUnclosedBody(tagOpen, html, from, n) {
   if (from >= n) return false;
   const firstTag = html.indexOf('<', from);
   if (firstTag < 0 || firstTag >= n) return false;
+  // Condition 2, the TABLE case (wave-56 L14): an unclosed `<table>` whose first
+  // child opens a table part is load-bearing with no style at all — the box tree
+  // IS the table (CSS 2.1 §17.2.1), and a `<tr>` left outside it lays its cells
+  // out as an orphan row. MEASURED: css-tables/baseline-vertical ends with an
+  // unclosed vertical `<table>`; it reached the page as an empty bordered box
+  // followed by a horizontal row (web 0.8028). Narrow on purpose: the only
+  // carrier among the 1435 scored tests.
+  if (/^<table[\s>]/i.test(tagOpen) && UNCLOSED_TABLE_PART.test(html.slice(from, n))) return true;
   // Condition 2 — the wrapper must be load-bearing. Read the `style=`
   // attribute straight off the raw open tag (walkChildren parses attrs a few
   // lines later; doing it here would mean parsing twice for every element,
@@ -5219,6 +5233,9 @@ export function widgetAttrsFor(tag, attrs) {
     }
     return Object.keys(list).length > 0 ? list : null;
   }
+  // wave-56 L14: the table-cell span lane (colspan / rowspan) — its own tag
+  // set and its own keys, see cell-span-attrs.mjs.
+  if (tag && CELL_SPAN_TAGS.has(tag)) return cellSpanAttrsFor(tag, attrs);
   // Non-widget tags never emit attrs — widget identity only (contract).
   if (!tag || !WIDGET_ATTR_TAGS.has(tag)) return null;
   const out = {};

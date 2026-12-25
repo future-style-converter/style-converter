@@ -314,6 +314,29 @@ class IRDocumentDecoderTest {
     }
 
     /**
+     * Wave 56, lane L14 — `meta.attrs.colspan` / `.rowspan` (the td/th span
+     * lane, HTML §4.9.11) join the strict attr key set. The payload is the
+     * spanning cell of css-tables/colspan-004 (`<td colspan="1000">`) and of
+     * border-collapse-rowspan-cell (`<td rowspan="2">`). Nothing here spans
+     * tracks yet, so the DECODE is the whole contract: without the two keys
+     * this reader threw and the document drew nothing at all. TWIN of the iOS
+     * `ConformanceTests` case.
+     */
+    @Test
+    fun `v2 meta attrs admits the cell span keys`() {
+        val doc = IRDocumentDecoder.decode(
+            """{"irVersion":2,"minReaderVersion":2,"components":[
+                {"id":"c","name":"C","properties":[],
+                 "meta":{"sourceTag":"td","attrs":{"colspan":"1000"}}},
+                {"id":"r","name":"R","properties":[],
+                 "meta":{"sourceTag":"td","attrs":{"rowspan":"2"}}}]}"""
+        )
+        // Both cells survive with their tag; no other attribute is invented.
+        assertEquals(listOf("td", "td"), doc.components.map { it._tag })
+        assertNull(doc.components[0].attrs?.size)
+    }
+
+    /**
      * Wave 37, lane W4 (THE LANG WIRE) — `meta.lang` decodes onto
      * [IRComponent.lang] VERBATIM and joins the strict META_KEYS set.
      *

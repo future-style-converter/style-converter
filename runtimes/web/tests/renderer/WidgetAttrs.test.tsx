@@ -234,4 +234,18 @@ describe('list-ordinal attrs (wave-27)', () => {
     expect(out).toContain('reversed=""');
     expect(out).toContain('start="30"');
   });
+
+  // ── wave-56 lane L14: the table-cell span lane ───────────────────────────
+  // css-tables/border-conflict-resolution's `<td colspan="4">` and
+  // border-collapse-rowspan-cell's `<td rowspan="2">`, verbatim wire attrs.
+  it('puts colspan / rowspan on a real cell, and only on a cell', () => {
+    expect(widgetDomProps('td', { colspan: '4' })).toEqual({ colSpan: '4' });
+    expect(widgetDomProps('th', { rowspan: '2' })).toEqual({ rowSpan: '2' });
+    // A skin that demotes the cell to <div> gets no span noise.
+    expect(widgetDomProps('div', { colspan: '4' })).toEqual({});
+    const out = html(node(comp({ meta: { sourceTag: 'td', attrs: { colspan: '4' } } })),
+      { mapTag: (t) => t ?? 'div' });
+    // HTML serialises the attribute name in lower case.
+    expect(out.toLowerCase()).toContain('colspan="4"');
+  });
 });

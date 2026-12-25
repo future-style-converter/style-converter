@@ -155,6 +155,12 @@ one droppable string instead of three new channels.
   `""` is truthy. Consumers thread it into the reversed-ordinal
   countdown (css-lists-3 §4.4.2).
 
+- **`meta.attrs` gained `colspan` / `rowspan` in wave 56**, a further
+  *disjoint* lane for `td` / `th` (HTML §4.9.11): two HTML attributes with
+  no CSS longhand, carried as verbatim source strings so the web renderer —
+  which draws a real cell — lets the browser lay the span out. The native
+  runtimes do not implement spans and ignore the keys.
+
 ## `meta.attrs.src` — the replaced-element source (wave-36)
 
 A third *disjoint* attr lane: `img`, `embed`, `object`, `video`. These
