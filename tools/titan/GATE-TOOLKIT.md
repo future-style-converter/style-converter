@@ -50,6 +50,7 @@ as an id (looked up in `tools/titan/runs/`, then `--runs-root`, then `$TITAN_RUN
 | 14 | `node tools/titan/lanekit.mjs docs\|cells <run> [--json F]` (plus the Python library `tools/titan/lanekit/`) | The readers a lane writes its own census or probe on: walk a run's per-test IR and its scored cells | a run | 0 printed · 2 refused |
 | 15 | `node tools/titan/cell-census.mjs red-square <run>` · `node tools/titan/cell-census.mjs frame-ink <run> --refs <rev dir>` · `node tools/titan/doc-audit.mjs cells --cells <brief-cells.json>` | cell-census: which scored cells are strict red where the reference has none; which captures put ink in the reference's 16 px frame? doc-audit: do the scores a lane brief quotes match the runs it names? | a run (and the refs) · a table of quoted scores | cell-census: 0 computed · 1 frame-ink found an overrun · 2 refused. doc-audit: 0 every row OK · 1 a row FAILed · 2 refused or a run absent |
 | 16 | `node tools/titan/target-picker.mjs rank <run> (--tried F \| --no-history) [--sections F] [--partial] [--top N] [--json F] [--html F]` · `node tools/titan/target-picker.mjs backtest <history.json> [--json F]` · `node tools/titan/target-picker.mjs forward class\|close\|verdict ...` | rank: which failing tests of a finished run look related, how many cells fail in each group, and what has been tried before? backtest: did that order rank usefully on past waves? forward: does it on waves planned after it? | one complete run, the list of tried cells · the reduced past-waves file · the committed ranking, the plan, the closing run and the corpus snapshot that names it | rank: 0 printed · 2 refused. backtest: 0 the three rules hold · 1 they do not · 2 refused. forward class, close: 0 written · 2 refused. forward verdict: 0 keep the order · 1 drop it · 2 not tested, or refused |
+| 17 | `node tools/titan/dropped-properties.mjs <run> [--since <run>] [--json out] [--runs-root D]` | What did the converter throw away, per test: names removed, declarations dropped, values kept only as `Generic`? With `--since`: what is new | a run's `gradle-convert.log` and `out/tmpOutput.json` per section (and a second run) | 0 printed · 2 refused (including a log that does not line up with its document) |
 
 `PY` stands for the plan's interpreter, `/opt/homebrew/bin/python3.12 -B` on the campaign machine (the geometry tools
 need PIL and numpy; `plan-build.py`, `plan-prose.py` and `json-intended-diff.py` need only the standard library and run
@@ -187,6 +188,10 @@ of this toolkit; they appear below only where a reader needs their output.
      `control-open.{json,txt}`, `watchlist-check.wave97-open.txt`.
    - Exit = the worst step's exit; the last line says `OPENING READ-OUT worst step exit N`. 2 means a step could not
      judge: read its record.
+   After it, list what the converter threw away, marked against the previous wave's closing run:
+   `node tools/titan/dropped-properties.mjs wave97-open --since wave96-final > $G/dropped-properties.txt`
+   - 0: written. A `NEW` row or a `*` test is a declaration that started to be thrown away: read it before lanes are
+     planned. 2: refused; the log and the converted document of the named section do not line up.
 9. **Watchlist on the opening run.**
    `node tools/titan/watchlist-check.mjs --run wave97-open --watch $P/watchlist.txt`
    - 0: `unmatched 0`. 1: a watchlist line matches no scored cell: fix the plan data, rebuild (step 2). 2: refused.
