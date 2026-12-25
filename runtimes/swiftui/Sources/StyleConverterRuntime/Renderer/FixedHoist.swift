@@ -473,6 +473,8 @@ public struct FixedHoistOverlay: View {
                         // (geo is the FRAMED ICB — see the padding below.)
                         .environment(\.containingBlockWidth, geo.size.width)
                         .environment(\.containingBlockHeight, geo.size.height)
+                        // Wave 57 (L5 U6): vertical lines wrap at that height too.
+                        .environment(\.verticalWrapLimit, nil)
                     // Honest limitation (documented, not silent): hoisting
                     // is a static tree transform, so a hoisted descendant
                     // inherits text properties from the CANVAS scope, not

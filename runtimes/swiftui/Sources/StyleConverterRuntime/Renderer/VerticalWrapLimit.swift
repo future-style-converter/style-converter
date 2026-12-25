@@ -49,7 +49,9 @@ private struct VerticalWrapLimitKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// `VerticalWrapLimit.of` the parent; written at every tree level.
+    /// `VerticalWrapLimit.of` the parent, or nil where something else is the
+    /// containing block (a column, a cell area, the page). It wins over
+    /// `containingBlockHeight`, so it is written wherever that one is.
     var verticalWrapLimit: CGFloat? {
         get { self[VerticalWrapLimitKey.self] }
         set { self[VerticalWrapLimitKey.self] = newValue }

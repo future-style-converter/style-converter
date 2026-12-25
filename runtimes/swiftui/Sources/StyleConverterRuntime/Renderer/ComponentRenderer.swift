@@ -3287,6 +3287,7 @@ public struct ComponentRenderer: View {
         .environment(\.wptBlockFlowFillWidth, nil)
         .environment(\.containingBlockWidth, nil)
         .environment(\.containingBlockHeight, nil)
+        .environment(\.verticalWrapLimit, nil)
         .environment(\.marginCollapseOverride, nil)
         .environment(\.inheritedTextProperties, InheritedText.inheritable(from: resolvedProperties))
         .environment(\.cssVariables, mergedVariables)
@@ -4974,6 +4975,9 @@ public struct ComponentRenderer: View {
                     // seam ancestor to inherit it from).
                     .environment(\.containingBlockWidth, plan.columnWidthPx)
                     .environment(\.containingBlockHeight, plan.columnBlockSizePx)
+                    // Wave 57 (L5 U6): and not the multicol box's own limit,
+                    // which would win over the column's height.
+                    .environment(\.verticalWrapLimit, nil)
                     .environment(\.verticalFlowScopeZ2, true)
                     // The band shift (−i·W / W−C+i·W) — paint-only, so the
                     // frame below still aligns the UNSHIFTED box.

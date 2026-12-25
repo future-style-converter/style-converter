@@ -35,6 +35,19 @@ final class VerticalWrapLimitTests: XCTestCase {
         XCTAssertLessThan(box.width, 20)
     }
 
+    /// The limit wins over the containing block's height, so a place that writes
+    /// only the height hands its children a limit from further out.
+    func testTheLimitIsWrittenWhereverTheHeightIs() throws {
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Sources/StyleConverterRuntime")
+        for file in ["Renderer/ComponentRenderer.swift", "Renderer/FixedHoist.swift"] {
+            let text = try String(contentsOf: sources.appendingPathComponent(file), encoding: .utf8)
+            let writes = { (key: String) in text.components(separatedBy: ".environment(\\.\(key),").count - 1 }
+            XCTAssertGreaterThan(writes("containingBlockHeight"), 0, file)
+            XCTAssertEqual(writes("containingBlockHeight"), writes("verticalWrapLimit"), file)
+        }
+    }
+
     func testTheLimit() throws {
         func limit(_ wire: String) throws -> CGFloat? {
             VerticalWrapLimit.of(StyleBuilder.build(from: try verticalWire(wire)))
