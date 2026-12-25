@@ -4054,13 +4054,17 @@ object ComponentRenderer {
                     // stacked text box — the same approximation the leading
                     // `_text` box always was, now at the right POSITION. See
                     // InlineRunPlan's "HONEST SCOPE" note.
-                    inlineRunPlan.entries.forEach { entry ->
+                    inlineRunPlan.entries.forEachIndexed { position, entry ->
                         when (entry) {
                             is InlineRunPlan.Entry.Text -> PlaceholderContent(
                                 name = entry.text,
                                 textColor = inheritedAwareTextColor,
                                 properties = component.properties,
-                                rawText = entry.text,
+                                // Wave 56 (lane L12, U5): a stacked run that
+                                // starts a line paints no leading space.
+                                rawText = com.styleconverter.runtime.typography.inline
+                                    .StackedRunText.painted(entry.text, position, inlineRunPlan.entries,
+                                        component.children, component.properties),
                                 // A run belongs to the COMPONENT's own text, so
                                 // it carries the component's decoration list —
                                 // exactly like the leading-text site above.
