@@ -12,6 +12,10 @@
 const ANCHOR_LENGTH = /\banchor(-size)?\(/i;
 const SIZES = ['width', 'height'];
 const PLACES = ['top', 'right', 'bottom', 'left', ...SIZES];
+/** The two sides that stretch a box in each size (CSS 2.1 §10.3.7, §10.6.4). */
+const SIDES = { width: ['left', 'right'], height: ['top', 'bottom'] };
+/** Did the author place this side? */
+const isPlaced = (declarations, side) => !/^(auto)?$/i.test(String(declarations[side] ?? '').trim());
 
 /** The declarations with their used place, or null when nothing needs one. */
 export function withUsedPlace(declarations, used) {
@@ -27,8 +31,13 @@ export function withUsedPlace(declarations, used) {
   // top + left fix the box; the opposite sides would only over-constrain it.
   delete out.right;
   delete out.bottom;
-  // A size the author did not set stays unset.
-  for (const p of SIZES) if (p in declarations) out[p] = used[p];
+  // A size the author set is written as used. So is one that came from the box
+  // being stretched between its two sides: one of them was just deleted, and
+  // the box would shrink to its content. Any other size stays unset, because
+  // the content decides it and each runtime measures that itself.
+  for (const p of SIZES) {
+    if (p in declarations || SIDES[p].every((side) => isPlaced(declarations, side))) out[p] = used[p];
+  }
   return out;
 }
 

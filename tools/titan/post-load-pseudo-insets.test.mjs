@@ -22,6 +22,18 @@ test('opposite sides go, an unset size stays unset', () => {
   assert.deepEqual(out, { position: 'absolute', height: '20px', top: '4px', left: '7px' });
 });
 
+test('a box stretched between two sides keeps the size the deleted side gave it', () => {
+  // CSS 2.1 §10.3.7: left and right set, width auto: the box is as wide as the space between them.
+  const wide = { position: 'absolute', top: '10px', height: '20px', left: 'anchor(--a left)', right: 'anchor(--a right)' };
+  const at = { top: '10px', left: '30px', width: '120px', height: '20px' };
+  assert.deepEqual(withUsedPlace(wide, at), { position: 'absolute', ...at });
+  // §10.6.4, the same for the height; the width is the content's own and stays unset.
+  assert.deepEqual(withUsedPlace({ position: 'absolute', top: 'anchor(top)', bottom: '0px', left: '30px' }, at),
+    { position: 'absolute', top: '10px', left: '30px', height: '20px' });
+  // `auto` is no side: nothing was stretched.
+  assert.equal('width' in withUsedPlace({ ...wide, right: 'auto' }, at), false);
+});
+
 test('everything the runtimes can read stays as written', () => {
   // anchor-name-multicol-003: percentages; the browser harness resolves them.
   assert.equal(withUsedPlace({ position: 'absolute', width: '100%', height: '50%', top: '50%' }, used), null);
