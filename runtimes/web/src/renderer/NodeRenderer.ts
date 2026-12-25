@@ -48,6 +48,8 @@ import { resolveRuns } from './InlineRuns';
 // two shapes Chrome's own ::marker gets wrong — see the rule and its
 // measurements in engine/lists/ListStyleTypeApplier.ts.
 import { bakedMarkerPlan } from '../engine/lists/ListStyleTypeApplier';
+// wave-56 lane L4 (U3): `::marker { content: none }` removes the marker.
+import { markerSuppression } from './MarkerPseudo';
 
 /** Props for one composed node render. */
 export interface NodeRendererProps {
@@ -143,6 +145,8 @@ export function NodeRenderer(
   const styleProp = {
     ...decorated, ...variableStyles, ...hostDecoration, ...(rootWmOverride ?? {}),
     ...(bakedMarkerOverride ?? {}),
+    // Last of all: a removed marker beats whatever type the item resolves to.
+    ...(markerSuppression(component.pseudos?.marker, styles.display, component.meta?.sourceTag) ?? {}),
   } as CSSProperties;
 
   // Element choice: lowercase the trusted wire tag, then let the skin
