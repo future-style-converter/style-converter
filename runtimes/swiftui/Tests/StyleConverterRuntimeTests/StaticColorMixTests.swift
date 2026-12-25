@@ -171,10 +171,10 @@ final class StaticColorMixTests: XCTestCase {
     }
 
     func testUnsupportedSpaceIsRefused() {
-        // display-p3 is grammatical but outside GradientColorMath's table;
-        // mixing in sRGB instead would paint a plausible wrong colour.
+        // A space outside GradientColorMath's table (display-p3 joined it in
+        // wave 57): mixing in sRGB instead would paint a plausible wrong colour.
         XCTAssertNil(StaticColorMix.resolve(
-            mix(#"{"type":"color-mix","colorSpace":"display-p3","color1":"red","color2":"blue"}"#),
+            mix(#"{"type":"color-mix","colorSpace":"jzazbz","color1":"red","color2":"blue"}"#),
             currentColor: nil))
     }
 

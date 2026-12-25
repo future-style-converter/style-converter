@@ -151,6 +151,7 @@ import { BODY_WALK_MAX_DEPTH } from './walk-depth.mjs';
 import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
 // wave-57 L2 U5: an unstyled text input keeps its native look and its placeholder.
 import { applyPlaceholderInk, bareFieldSuppression, readBareField } from './text-field-bake.mjs';
+import { gradientToKeep } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -304,6 +305,11 @@ export const POST_LOAD_COMPUTED_PROPERTIES = [
   'color',
 ];
 
+// What the walker reads per element: the overlay's own list, plus the computed
+// background image, which overlayComputedOnComponent only consults when it has
+// to delete a gradient shorthand (gradient-shorthand-keep.mjs).
+const WALKED_PROPERTIES = [...POST_LOAD_COMPUTED_PROPERTIES, 'background-image'];
+
 // Per-property write rules for the merge. Default (not listed) = write the
 // computed value unconditionally. The listed exceptions encode "the computed
 // default carries no declaration" — writing them would bloat every component
@@ -437,7 +443,8 @@ export function introducesOverParent(rule, name, cmp, value, opts = {}) {
 // stale pre-mutation shorthand would win over the baked longhand. Documented
 // loss: a `background` shorthand's non-color legs (image/position/…) are
 // dropped; acceptable for the wall corpus (plain-color pass/fail ink) and
-// visible in the fixture diff, not silent.
+// visible in the fixture diff, not silent. Wave 57: a shorthand that is one
+// gradient keeps it as `background-image` (gradient-shorthand-keep.mjs).
 export const SHORTHAND_CONFLICTS = [
   'background', 'margin', 'padding', 'inset',
   'border', 'border-width', 'border-style', 'border-color',
@@ -1011,7 +1018,7 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
     inlineMerge: [...INLINE_MERGE_TAGS],
     styledTags:  [...collectStyledTags(newRules)],
     maxDepth: BODY_WALK_MAX_DEPTH,
-    propNames: POST_LOAD_COMPUTED_PROPERTIES,
+    propNames: WALKED_PROPERTIES,
   });
   // 4. Defensive remap check: serialized-DOM walk vs live walk SHOULD agree
   //    by construction — any residual drift (regex-parser blind spot on
@@ -1434,7 +1441,10 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
   // handles its own conflicts in normal overlay mode).
   if (!opts.onlyMissing) {
     // Shorthand strip — see the SHORTHAND_CONFLICTS doc for the loss note.
+    // Read first: a shorthand that is one gradient lives on as its longhand.
+    const gradient = gradientToKeep(props, styles['background-image']);
     for (const sh of SHORTHAND_CONFLICTS) delete props[sh];
+    if (gradient) props['background-image'] = gradient;
   }
   // Enumerated overlay with delete-not-write defaults.
   for (const name of POST_LOAD_COMPUTED_PROPERTIES) {
@@ -1760,7 +1770,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
       styledTags: [...collectStyledTags(parseCss(
         extractInlineStyle(stripComments(html)) + await linkedCssTextFor(html, testAbs)))],
       maxDepth: BODY_WALK_MAX_DEPTH,
-      propNames: POST_LOAD_COMPUTED_PROPERTIES,
+      propNames: WALKED_PROPERTIES,
     };
     // Settle-stability: two snapshots 100 ms apart must be identical.
     const snap1 = await page.evaluate(inPageWalker, params);

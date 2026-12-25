@@ -76,7 +76,7 @@ internal object GradientColorMath {
     // ── Matrices ─────────────────────────────────────────────────────────
 
     /** 3×3 row-major multiply. */
-    private fun mul(m: Array<DoubleArray>, v: Triple3) = Triple3(
+    internal fun mul(m: Array<DoubleArray>, v: Triple3) = Triple3(
         m[0][0] * v.c0 + m[0][1] * v.c1 + m[0][2] * v.c2,
         m[1][0] * v.c0 + m[1][1] * v.c1 + m[1][2] * v.c2,
         m[2][0] * v.c0 + m[2][1] * v.c1 + m[2][2] * v.c2
@@ -93,12 +93,12 @@ internal object GradientColorMath {
         doubleArrayOf(-0.9692436362808796, 1.8759675015077202, 0.04155505740717559),
         doubleArrayOf(0.05563007969699366, -0.20397695888897652, 1.0569715142428786))
     /** Bradford D65 → D50 (css-color-4 `D65_to_D50`) — CIE Lab is D50. */
-    private val d65ToD50 = arrayOf(
+    internal val d65ToD50 = arrayOf(
         doubleArrayOf(1.0479298208405488, 0.022946793341019088, -0.05019222954313557),
         doubleArrayOf(0.029627815688159344, 0.990434484573249, -0.01707382502938514),
         doubleArrayOf(-0.009243058152591178, 0.015055144896577895, 0.7518742899580008))
     /** Bradford D50 → D65 (inverse). */
-    private val d50ToD65 = arrayOf(
+    internal val d50ToD65 = arrayOf(
         doubleArrayOf(0.9554734527042182, -0.023098536874261423, 0.0632593086610217),
         doubleArrayOf(-0.028369706963208136, 1.0099954580058226, 0.021041398966943008),
         doubleArrayOf(0.012314001688319899, -0.020507696433477912, 1.3303659366080753))
@@ -238,6 +238,8 @@ internal object GradientColorMath {
         val lin = Triple3(srgbToLinear(rgb.c0), srgbToLinear(rgb.c1), srgbToLinear(rgb.c2))
         if (to == GradientInterpolation.Space.SRGB_LINEAR) return lin
         val xyz = mul(linToXYZ, lin)
+        // display-p3, a98-rgb, prophoto-rgb, rec2020: their own primaries and curve.
+        PredefinedRgbSpace.of(to)?.let { return it.fromXyz(xyz) }
         return when (to) {
             GradientInterpolation.Space.XYZ_D65 -> xyz
             GradientInterpolation.Space.XYZ_D50 -> mul(d65ToD50, xyz)
@@ -260,7 +262,7 @@ internal object GradientColorMath {
             GradientInterpolation.Space.HWB -> return clip(hwbToSrgb(v.c0, v.c1, v.c2))
             else -> { /* fall through to the linear-light pipeline below */ }
         }
-        val xyz: Triple3 = when (from) {
+        val xyz: Triple3 = PredefinedRgbSpace.of(from)?.toXyz(v) ?: when (from) {
             GradientInterpolation.Space.SRGB_LINEAR ->
                 return clip(Triple3(linearToSrgb(v.c0), linearToSrgb(v.c1), linearToSrgb(v.c2)))
             GradientInterpolation.Space.XYZ_D65 -> v

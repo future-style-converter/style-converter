@@ -63,7 +63,7 @@ enum GradientColorMath {
     // MARK: - Matrices
 
     /// 3×3 row-major multiply.
-    private static func mul(_ m: [[Double]], _ v: Triple) -> Triple {
+    static func mul(_ m: [[Double]], _ v: Triple) -> Triple {
         (m[0][0] * v.0 + m[0][1] * v.1 + m[0][2] * v.2,
          m[1][0] * v.0 + m[1][1] * v.1 + m[1][2] * v.2,
          m[2][0] * v.0 + m[2][1] * v.1 + m[2][2] * v.2)
@@ -80,12 +80,12 @@ enum GradientColorMath {
         [-0.9692436362808796,  1.8759675015077202,  0.04155505740717559],
         [ 0.05563007969699366, -0.20397695888897652, 1.0569715142428786]]
     /// Bradford D65 → D50 (css-color-4 `D65_to_D50`) — CIE Lab is D50.
-    private static let d65ToD50: [[Double]] = [
+    static let d65ToD50: [[Double]] = [
         [ 1.0479298208405488,  0.022946793341019088, -0.05019222954313557],
         [ 0.029627815688159344, 0.990434484573249,   -0.01707382502938514],
         [-0.009243058152591178, 0.015055144896577895, 0.7518742899580008]]
     /// Bradford D50 → D65 (inverse).
-    private static let d50ToD65: [[Double]] = [
+    static let d50ToD65: [[Double]] = [
         [ 0.9554734527042182,  -0.023098536874261423, 0.0632593086610217],
         [-0.028369706963208136, 1.0099954580058226,   0.021041398966943008],
         [ 0.012314001688319899, -0.020507696433477912, 1.3303659366080753]]
@@ -215,6 +215,8 @@ enum GradientColorMath {
         let lin = (srgbToLinear(rgb.0), srgbToLinear(rgb.1), srgbToLinear(rgb.2))
         if space == .srgbLinear { return lin }
         let xyz = mul(linToXYZ, lin)
+        // display-p3, a98-rgb, prophoto-rgb, rec2020: their own primaries and curve.
+        if let rgbSpace = PredefinedRgbSpace.of(space) { return rgbSpace.fromXyz(xyz) }
         switch space {
         case .xyzD65: return xyz
         case .xyzD50: return mul(d65ToD50, xyz)
@@ -246,7 +248,8 @@ enum GradientColorMath {
         case .lch:    xyz = mul(d50ToD65, labToXYZD50(fromPolar(v)))
         case .oklab:  xyz = okLabToXYZ(v)
         case .oklch:  xyz = okLabToXYZ(fromPolar(v))
-        default:      xyz = v // unreachable — every case handled above
+        // The predefined RGB spaces; every other case is handled above.
+        default:      xyz = PredefinedRgbSpace.of(space)?.toXyz(v) ?? v
         }
         let lin = mul(xyzToLin, xyz)
         return clip((linearToSrgb(lin.0), linearToSrgb(lin.1), linearToSrgb(lin.2)))
