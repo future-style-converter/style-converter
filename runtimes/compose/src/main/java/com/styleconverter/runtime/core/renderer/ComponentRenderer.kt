@@ -8075,7 +8075,12 @@ object ComponentRenderer {
                     // inside the rotated branch it draws in the
                     // PRE-rotation frame, so the lines ride the
                     // rotated glyph run.
-                    modifier = Modifier.padding(4.dp).then(emphasisModifier).then(decorationModifier)
+                    // Wave 56 (L16 U4): the same label padding and line-box snap
+                    // the horizontal Text below uses. This branch kept a bare
+                    // 4 dp when composed WPT capture dropped the other to 0,
+                    // so every rotated run sat 4 px in and was 8 px too big.
+                    modifier = Modifier.padding(placeholderPad).then(composedLineBoxSnap)
+                        .then(emphasisModifier).then(decorationModifier)
                 )
             }
             // Wave 35 (lane B5) — css-writing-modes-4 §5.1 `text-orientation`.
