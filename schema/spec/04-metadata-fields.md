@@ -136,8 +136,9 @@ one droppable string instead of three new channels.
 - **Absence is meaningful and never silent.** The key is omitted for the
   ordinal-independent §6.1 bullets (out of scope by design — the
   runtimes already paint those), for `list-style-type: none`, for a
-  `list-style-image` marker, and for any counter style the bake does not
-  model. The last case additionally raises the extractor's
+  `<string>` type (`ListStyleType` then carries the quoted string token,
+  `"\"2. \""`, which IS the marker's text), for a `list-style-image`
+  marker, and for any counter style the bake does not model. The last case additionally raises the extractor's
   `counter-style-unsupported` lossy reason, and a document with dynamic
   counters (`counter-increment`/`counter-reset`/`counter()`/
   `counters()`/`@counter-style`/`<script>`) bails whole under the same
@@ -153,6 +154,12 @@ one droppable string instead of three new channels.
   reverses), so a verbatim string would force every consumer to know
   `""` is truthy. Consumers thread it into the reversed-ordinal
   countdown (css-lists-3 §4.4.2).
+
+- **`meta.attrs` gained `colspan` / `rowspan` in wave 56**, a further
+  *disjoint* lane for `td` / `th` (HTML §4.9.11): two HTML attributes with
+  no CSS longhand, carried as verbatim source strings so the web renderer —
+  which draws a real cell — lets the browser lay the span out. The native
+  runtimes do not implement spans and ignore the keys.
 
 ## `meta.attrs.src` — the replaced-element source (wave-36)
 

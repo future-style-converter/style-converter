@@ -131,8 +131,9 @@ object InlineSpanRing {
          *  null, so [PLAIN] comparisons are untouched by construction. */
         val shift: VerticalShift? = null,
         /** Wave 50 (lane B9, the HANGING-WHITESPACE ring): the member's own
-         *  `background-color`, admitted ONLY for a GLYPH-LESS member (see
-         *  [admit]) — a solid band behind its advance width, which
+         *  `background-color`, admitted for a GLYPH-LESS member and, since
+         *  wave 56 (lane L19), for a FLAT one (see [admit]) — a solid band
+         *  behind its advance width, which
          *  SpanStyle.background and AttributedString.backgroundColor both
          *  express per-range. Null for every pre-wave-50 shape, so [PLAIN]
          *  comparisons are untouched by construction. */
@@ -193,12 +194,17 @@ object InlineSpanRing {
      * @param properties the member's own wire property list.
      * @param hostProperties the host's inheritance-merged list — the
      *   effective-ink base for the TextDecorationColor equality gate.
+     * @param glyphless true when the member's text is white space only.
+     * @param flat wave 56 (lane L19): true when the member has no nested
+     *   members — the shape whose own background band may ride behind
+     *   glyphs. Defaults false: a caller that does not know refuses.
      */
     fun admit(
         tag: String,
         properties: List<IRProperty>,
         hostProperties: List<IRProperty>,
         glyphless: Boolean = false,
+        flat: Boolean = false,
     ): Admission {
         // The UA <u> underline (HTML rendering §15.3.3) seeds the style.
         var ink: Ink? = null
@@ -231,7 +237,10 @@ object InlineSpanRing {
         // Wave 52 (lane L9) — the member's `hanging-punctuation` keywords,
         // kept only to NAME the stated loss below (null = not declared).
         var hangingKeywords: String? = null
-        for (prop in properties) when (prop.type) {
+        // Wave 56 (L15 U2): a declaration that only restates the initial value
+        // (static, 0px, `none`, transparent — the post-load extractor pins
+        // them on every element) paints and moves nothing: InertInitialValue.
+        for (prop in properties.filterNot(InertInitialValue::holds)) when (prop.type) {
             // Paragraph policy — the fold's adoption walk owns it.
             "Hyphens" -> {}
             // The member's own text ink (css-color-4 §3.2).
@@ -318,11 +327,15 @@ object InlineSpanRing {
             // APPROXIMATION: Compose paints the band over the range's
             // layout bounds, which follow the LINE height rather than the
             // font's content area, so a band on a line taller than its own
-            // font is up to the leading taller than CSS's. Glyph-BEARING
-            // members keep refusing: there the same approximation would
-            // ride behind real text, and no corpus member exercises it.
+            // font is up to the leading taller than CSS's.
+            // Wave 56 (lane L19) — a FLAT glyph-bearing member rides the same
+            // way: `<span style="background: black">a</span>bc` is one line
+            // with a box behind the "a" (the block-caret tests of css-ui),
+            // and refusing it stacked "a" and "bc" as two full-width blocks.
+            // A member with nested members, or a nested one, still refuses:
+            // composeNested would drop the outer box behind inner glyphs.
             "BackgroundColor" -> {
-                if (!glyphless) return Admission.Refused("member-prop:BackgroundColor")
+                if (!glyphless && !flat) return Admission.Refused("member-prop:BackgroundColor")
                 background = extractInk(prop.data)
                     ?: return Admission.Refused("member-prop:BackgroundColor-unresolved")
             }

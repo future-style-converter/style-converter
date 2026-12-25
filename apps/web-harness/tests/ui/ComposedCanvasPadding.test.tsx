@@ -139,7 +139,8 @@ describe('ComposedTestCanvas pad wiring', () => {
       { type: 'PaddingLeft', data: px(0) },
     ]);
     const html = renderToStaticMarkup(<ComposedCaptureGallery document={doc} />);
-    expect(canvasStyleOf(html)).toMatch(/padding-top:16px/);
+    // The top side of the frame is a border since wave 56 (U2: the crop at the viewport's top).
+    expect(canvasStyleOf(html)).toMatch(/border-top:16px solid transparent/);
     expect(canvasStyleOf(html)).toMatch(/padding-left:16px/);
     expect(icbStyleOf(html)).toMatch(/padding-top:0px/);
     expect(icbStyleOf(html)).toMatch(/padding-left:0px/);
@@ -167,7 +168,8 @@ describe('ComposedTestCanvas pad wiring', () => {
       components: [{ id: 'r', name: 'wpt__s__t__0', properties: [] }],
     };
     const html = renderToStaticMarkup(<ComposedCaptureGallery document={doc} />);
-    expect(canvasStyleOf(html)).toMatch(/padding-top:16px/);
+    // The top side of the frame is a border since wave 56 (U2: the crop at the viewport's top).
+    expect(canvasStyleOf(html)).toMatch(/border-top:16px solid transparent/);
     expect(canvasStyleOf(html)).toMatch(/padding-right:16px/);
     expect(canvasStyleOf(html)).toMatch(/padding-bottom:16px/);
     expect(canvasStyleOf(html)).toMatch(/padding-left:16px/);

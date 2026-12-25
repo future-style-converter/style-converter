@@ -1,0 +1,567 @@
+{
+ "batch": 5,
+ "cells": [
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-collapse-dynamic-col-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The full 4x3 grid of thin black lines is now drawn; before, most horizontal lines were missing."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-collapse-dynamic-col-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The 4x3 grid has single 1px lines at the right place, as in the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-collapse-dynamic-oof.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green shape is now a square; before it was a rectangle 1.5 times too wide."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-collapse-dynamic-oof.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One green square and no red; before there was a red square inside a too large green one."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-collapse-empty-cell.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The four empty cells have single gray borders of the right width."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-collapse-empty-cell.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The four empty cells have single gray borders of the right width."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-collapse-rowspan-cell.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The border is now all red with the narrow empty second cell at the right of the text, as in the reference; before the right and bottom edges were dark."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-collapse-rowspan-cell.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The empty second cell is now the narrow strip at the right of the text, as in the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-conflict-resolution.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The purple box spans the full row, the blue and green borders match and there is no dashed line."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-positioned-tr-td.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The inner blue lines are now single 1px lines and the gray edge is gone; the table is about 1px wider than the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-positioned-tr-td.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The inner blue lines are now single 1px lines as in the reference; before they were doubled."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/colspan-004.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is green with no red; before it was entirely red."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/fixup-dynamic-anonymous-inline-table-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One solid green square as in the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/fixup-dynamic-anonymous-inline-table-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One solid green square as in the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/fixup-dynamic-anonymous-inline-table-002.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One solid green square as in the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/fixup-dynamic-anonymous-inline-table-002.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One solid green square as in the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/fixup-dynamic-anonymous-inline-table-003.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "One solid green square; before there was a white gap between two halves."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/fixup-dynamic-anonymous-table-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "One full green square; before only the left half was drawn."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/fixup-dynamic-anonymous-table-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One solid green square as in the reference."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/percentage-sizing-of-table-cell-007.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "The green box is a tall rectangle, much taller than the 100x100 square of the reference: the scroll container is not limited to its 100px height."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/bidi/bidi-tab-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The two boxes are now identical and every 0 is beside its blue square, as in the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/bidi/empty-span-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All twelve lines match each other and start at the left with the reordered text of the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/bidi/empty-span-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The lines moved from the right edge to the left as in the reference; the block is about 4px too high."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/bidi/empty-span-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All twelve lines have the right-to-left order of the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-009.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "In lines 2 and 4 the gap between the two words disappeared and the words now collide, while the reference shows a gap; the other lines are unchanged."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-009.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The too wide gap in lines 2 and 4 now has the reference width; the red and black words of lines 5 to 8 are still not joined."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-009.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "In lines 5 to 8 the red and black words are drawn with separate end and start letter forms, while the reference joins them."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still wrong: the green box is one line high instead of three, the first line is missing and the text overflows; the second line is now also cut at the box edge."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still wrong: one green box instead of three line pieces, with the text cut at the top and overflowing below."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-character-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Same words and breaks with no hyphens in both; only the line spacing moved by about 1px."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-character-002.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "Visible hyphens are drawn (im-, ple-, men-) although the test says that no hyphens may appear, and \"real\" is broken as re-al."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-character-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "The same wrong breaks \"tati/on\" and \"atio/n\" are in both; only the line spacing moved by about 1px."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-character-003.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Same words, breaks and bullets in both; only the line spacing moved by about 1px."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-character-004.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Every break shows \"/-/\" at the same positions as the reference; only the dash glyph is a little shorter."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-character-005.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The space+kashida mark after the first line of the word is missing and the last letter has its final form, so the shaping is interrupted."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-character-005.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The space+kashida mark after the first line of the word is missing and the last letter has its final form, so the shaping is interrupted."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-character-005.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The instruction sentence is no longer torn apart; the kashida mark after the first line is still missing."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-limit-chars-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All nine words break, or stay whole, exactly as in the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphens-auto-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "None of the words is hyphenated, as in the reference."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphens-none-012.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first word now breaks after its hyphen (regu-/lation); before it broke as regu-l/ation."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphens-none-013.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first word now breaks after its hyphen (regu-/lation); before it broke as regu-l/ation."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphens-vertical-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "The two boxes differ: the first shows \"hyphenati/on\" without a hyphen, the second one single line that runs out of the box."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphens-vertical-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "The two boxes differ: the first is vertical but breaks as \"hyphena-/tion\", the second has horizontal text."
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphens-vertical-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both boxes show the same vertical \"hyphen-/ation\" as the reference."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/line-through-vertical.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Vertical ABC ABC with a continuous line through the middle; the font is sans-serif instead of Times and the line is thinner."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/line-through-vertical.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Vertical ABC ABC in a serif font with a continuous line through the middle."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/ruby-text-decoration-01.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The small readings are above their characters and the underline is continuous, as in the reference."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-dotted-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The dots are uniform across the direction change, with the size and spacing of the reference."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-dotted-002.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The dots are uniform along each line, with the size and spacing of the reference."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-005.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The sentence now has the large bold heading text; the underline is still not extended, moves with the raised and lowered words, and \"fox\" is cut at the edge instead of wrapping."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-005.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The sentence now has the large bold heading text and wraps as the reference; the underline is still not extended."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-006.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The sentence now has the large bold heading text; the underline is still not trimmed, moves with the raised and lowered words, and \"fox\" is cut at the edge."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-006.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The sentence now has the large bold heading text and wraps as the reference; the underline is still not trimmed."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-007.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline now has its lower position under the text, but it still runs under the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-007.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The underline runs under the whole sentence instead of only under the two middle words, shifted 10px to the right."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-008.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The underline runs under the whole sentence instead of only under the two middle words, trimmed at both ends."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-011.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "The Arabic text only moved down; it is still small and regular, with other line breaks and no blue or green underline."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-011.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still wrong: the Arabic text is tiny (now even smaller) and regular, and every blue and green underline is missing; only the first line break and the instruction font now match."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-012.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-012.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-012.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-013.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-013.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-013.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-014.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The underline ends exactly at the words; the half-character extension at each end, which is what the test checks, is missing."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-014.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The underline ends exactly at the words; the half-character extension at each end, which is what the test checks, is missing."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-025.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Mixed: all lines now start at the same place, but the boxes have uneven heights and overlap; the overlines, the gray colour and the wrapping are still missing."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-orthogonal-block-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still wrong: \"horizontal\" is rotated and below instead of horizontal at the right, and both underlines are missing; the text only moved a few pixels."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-orthogonal-block-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "\"horizontal\" is now rotated although it must be horizontal, \"vertical\" is still not vertical, and both underlines are missing."
+  }
+ ],
+ "changed": [
+  {
+   "test": "css/css-text-decor/text-decoration-inset-011.html",
+   "platform": "ios",
+   "from": "BETTER",
+   "to": "SAME",
+   "why": "The first Arabic line now breaks where the reference does, but the Arabic text became even smaller than before; it is still tiny, regular weight and has none of the blue and green underlines the test is about, so a person sees no net gain."
+  }
+ ],
+ "secondReader": true
+}

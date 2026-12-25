@@ -1,0 +1,130 @@
+package com.styleconverter.runtime.layout
+
+// wave-56 lane L13 (U2 / U3) — FLOATED ROOTS of the composed canvas get the
+// block container they lost. Twin of SwiftUI StyleEngine/layout/
+// RootFloatForest.swift; the web harness lets Chrome's own body do this.
+//
+// WHY: the extractor emits html+body as one synthetic `body-root` whose element
+// children are SIBLING ROOTS, and the canvas stacks roots one below the other.
+// Every float rule this runtime has (FloatRowPacking, FloatClearance) works on
+// the children of ONE block container, so floats that are children of <body>
+// never reached them: css-grid/abspos/grid-abspos-staticpos-align-self-safe-001
+// drew its four `float: left` grids as a column where CSS 2.1 §9.5.1 puts them
+// in a row, and CSS2/floats-clear/clear-after-top-margin stacked its green box
+// under a float that takes no block space at all.
+//
+// The rewrite gives such roots one synthetic, property-less block as parent and
+// lets the existing machinery lay it out. Two shapes, everything else returns
+// the SAME list instance:
+//   A. a maximal run of ≥2 consecutive `float: left` roots → one float row
+//      (FloatRowPacking), wrapping at the real body width (§9.5.1 rule 7);
+//   B. a single floated root + the root after it, only when FloatClearance
+//      proves a §9.5.2 clearance plan for the pair.
+// NOT modelled: in-flow roots after a row still start BELOW the row (today's
+// geometry for a lone float), and right-floated runs stay stacked.
+
+import com.styleconverter.runtime.core.ir.IRComponent
+import com.styleconverter.runtime.core.types.ValueExtractors
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+
+object RootFloatForest {
+
+    /** In-memory role of shape A's block: its float row wraps at the container (never on the wire). */
+    const val FLOAT_ROW_ROLE = "anonymous-float-row"
+
+    /** Is [c] the synthetic block whose float row must wrap at the width it is given? */
+    fun isFloatRow(c: IRComponent): Boolean = c.role == FLOAT_ROW_ROLE
+
+    /** [roots] with floated body children regrouped, or [roots] itself when nothing qualifies. */
+    fun rewrite(roots: List<IRComponent>): List<IRComponent> {
+        // Cheap pre-gate: almost every document has no floated root at all.
+        if (roots.none { sideOf(it) != null }) return roots
+        // A vertical body floats along the other axis (css-writing-modes-4 §6): not this row.
+        if (roots.any { it.role == "body-root" && (keyword(it, "WritingMode") ?: HORIZONTAL) != HORIZONTAL }) return roots
+        val out = mutableListOf<IRComponent>()
+        var i = 0
+        while (i < roots.size) {
+            val end = floatRunEnd(roots, i)                       // first index past the left-float run
+            val next = roots.getOrNull(i + 1)
+            when {
+                // A — a run counts only when EVERY member's size is provable without
+                // the container; packing half of a run would misplace the other half.
+                end - i >= 2 && (i until end).all { hasOwnSize(roots[it]) } -> {
+                    out += block(roots.subList(i, end).toList(), "#floats", FLOAT_ROW_ROLE)
+                    i = end
+                }
+                // An unprovable run stays exactly as it was (stacked).
+                end - i >= 2 -> { out += roots.subList(i, end); i = end }
+                // B — one float and the root it shares the body's formatting context with.
+                next != null && sideOf(roots[i]) != null && clears(roots[i], next) -> {
+                    out += block(listOf(roots[i], next), "#clearance", null)
+                    i += 2
+                }
+                else -> { out += roots[i]; i += 1 }
+            }
+        }
+        // Same instance when no block was made, so callers can compare by identity.
+        return if (out.size == roots.size) roots else out
+    }
+
+    /** One past the last root of the `float: left` run that starts at [from] ([from] itself if none). */
+    private fun floatRunEnd(roots: List<IRComponent>, from: Int): Int {
+        var e = from
+        while (e < roots.size && sideOf(roots[e]) == FloatValue.LEFT) e++
+        return e
+    }
+
+    /** The physical side an IN-FLOW root floats to, or null (absolute/fixed and `none` boxes do not float, §9.7). */
+    private fun sideOf(c: IRComponent): FloatValue? {
+        if (c.role == "body-root") return null                    // the body bag is not a stacked box
+        if (keyword(c, "Position") in setOf("ABSOLUTE", "FIXED") || keyword(c, "Display") == "NONE") return null
+        return FloatExtractor.extractFloatConfig(c.properties.map { it.type to it.data }).float
+            .takeIf { it == FloatValue.LEFT || it == FloatValue.RIGHT }
+    }
+
+    /** Shape A's member rule: a plain box that measures the same without its container. */
+    private fun hasOwnSize(c: IRComponent): Boolean {
+        if (c._tag != null && c._tag.lowercase() != "div") return false          // UA margins / table sizing
+        if (keyword(c, "Clear").let { it != null && it != "NONE" }) return false // clears earlier floats: new row
+        if (SIZE_TYPES.any { t -> isPercent(c, t) }) return false                // % needs the containing block
+        // Under a vertical mode an auto size is a line-length question: demand both sizes.
+        val vertical = (keyword(c, "WritingMode") ?: HORIZONTAL) != HORIZONTAL
+        return !vertical || (isLength(c, "InlineSize") && isLength(c, "BlockSize")) ||
+            (isLength(c, "Width") && isLength(c, "Height"))
+    }
+
+    /** Shape B: the pair forms a proven §9.5.2 scope and [next] brings no margin the stack must still collapse. */
+    private fun clears(float: IRComponent, next: IRComponent): Boolean =
+        sideOf(next) == null && next.role != "body-root" &&
+            BLOCK_MARGINS.none { t -> next.properties.any { it.type == t && px(it.data as? JsonObject) != 0.0 } } &&
+            FloatClearance.resolve(block(listOf(float, next), "#clearance", null)) != null
+
+    /** The synthetic parent: no properties (an anonymous block box, CSS 2.1 §9.2.1.1) and no slot (a root). */
+    private fun block(kids: List<IRComponent>, suffix: String, role: String?) = IRComponent(
+        id = kids.first().id + suffix, name = kids.first().name + suffix,
+        properties = emptyList(), children = kids, role = role)
+
+    /** SHOUTY keyword of the LAST [type] wire (the cascade's winner), null when absent. */
+    private fun keyword(c: IRComponent, type: String): String? =
+        c.properties.lastOrNull { it.type == type }?.data
+            ?.let { ValueExtractors.extractKeyword(it)?.uppercase()?.replace('-', '_') }
+
+    /** Plain px of a length wire, null for keywords, percentages and relative units. */
+    private fun px(o: JsonObject?): Double? = (o?.get("px") as? JsonPrimitive)?.doubleOrNull
+
+    /** Is [type] declared as any length (px or a relative unit), i.e. neither keyword nor percentage? */
+    private fun isLength(c: IRComponent, type: String): Boolean =
+        c.properties.lastOrNull { it.type == type }?.data is JsonObject && !isPercent(c, type)
+
+    /** `{"type":"percentage",…}` — resolves against the containing block. */
+    private fun isPercent(c: IRComponent, type: String): Boolean =
+        ((c.properties.lastOrNull { it.type == type }?.data as? JsonObject)?.get("type") as? JsonPrimitive)
+            ?.contentOrNull == "percentage"
+
+    private const val HORIZONTAL = "HORIZONTAL_TB"               // the initial writing mode
+    private val SIZE_TYPES = listOf("Width", "MinWidth", "MaxWidth", "InlineSize", "MinInlineSize", "MaxInlineSize")
+    private val BLOCK_MARGINS = listOf("MarginTop", "MarginBottom", "MarginBlockStart", "MarginBlockEnd")
+}

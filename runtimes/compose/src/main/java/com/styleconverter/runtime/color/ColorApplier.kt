@@ -234,7 +234,8 @@ object ColorApplier {
                         layerSize = layerValue(config.backgroundSizes, idx)
                             ?: config.backgroundSize,
                         layerRepeat = layerValue(config.backgroundRepeats, idx)
-                            ?: BackgroundRepeatAxes.from(config.backgroundRepeat)
+                            ?: BackgroundRepeatAxes.from(config.backgroundRepeat),
+                        layerIndex = idx
                     )
                 }
             }
@@ -443,13 +444,15 @@ object ColorApplier {
      * @param config Full color config (position + shared fields)
      * @param layerSize THIS layer's background-size entry (§2.3 pairing)
      * @param layerRepeat THIS layer's two-axis background-repeat entry
+     * @param layerIndex THIS layer's source index, for its background-origin entry
      */
     private fun applyBackgroundImage(
         modifier: Modifier,
         image: BackgroundImageConfig,
         config: ColorConfig,
         layerSize: BackgroundSizeConfig = config.backgroundSize,
-        layerRepeat: BackgroundRepeatAxes = BackgroundRepeatAxes.from(config.backgroundRepeat)
+        layerRepeat: BackgroundRepeatAxes = BackgroundRepeatAxes.from(config.backgroundRepeat),
+        layerIndex: Int = 0
     ): Modifier {
         // image() layers collapse to the candidate that actually paints
         // BEFORE any of the routing below runs (css-images-4 §2.5, wave-49
@@ -459,7 +462,7 @@ object ColorApplier {
         // -repeat geometry an author-written url() gets.
         if (image is BackgroundImageConfig.ImageNotation) {
             return applyBackgroundImage(
-                modifier, resolveImageNotation(image), config, layerSize, layerRepeat)
+                modifier, resolveImageNotation(image), config, layerSize, layerRepeat, layerIndex)
         }
         // url() layers take a dedicated bitmap-tile path (wave 9): the
         // brush pipeline below is gradient-only (shaders), while an image
@@ -468,7 +471,9 @@ object ColorApplier {
         // with no log — a silent no-op that violated the house rule and
         // left `background: red url(...)` painting only the red.
         if (image is BackgroundImageConfig.Url) {
-            return applyUrlBackground(modifier, image.url, config, layerSize, layerRepeat)
+            return applyUrlBackground(
+                modifier, image.url, config, layerSize, layerRepeat,
+                config.backgroundOrigin?.forLayer(layerIndex, raster = true))
         }
         // cross-fade() takes the dedicated multi-pass additive path — a
         // weighted premultiplied SUM cannot be expressed as one Brush.
@@ -542,7 +547,10 @@ object ColorApplier {
         // copies re-materialise per createShader size), so a repeating
         // gradient with an explicit background-size tiles correctly like
         // the iOS predicate, which never had the exclusion.
-        if (!gradientNeedsGeometry(layerSize, config.backgroundPosition, layerRepeat)) {
+        // An authored background-origin that differs from the border box also moves the tile.
+        val originInsets = config.backgroundOrigin?.forLayer(layerIndex, raster = false)
+        if (originInsets == null &&
+            !gradientNeedsGeometry(layerSize, config.backgroundPosition, layerRepeat)) {
             return modifier.background(nonNullBrush)
         }
         val pos = config.backgroundPosition
@@ -560,12 +568,15 @@ object ColorApplier {
             // pinShaderToTile call below then pins to the box size, which
             // is exactly what Modifier.background would have handed the
             // shader (a no-op pin).
+            // "The box" here is the §2.5 positioning area: the whole border
+            // box unless background-origin names a smaller one.
+            val area = BackgroundOriginBox.area(this.size, originInsets) { it.toPx() }
             val tileW = sized?.width?.toPx()
-                ?: sized?.widthPercent?.let { this.size.width * it }
-                ?: this.size.width
+                ?: sized?.widthPercent?.let { area.size.width * it }
+                ?: area.size.width
             val tileH = sized?.height?.toPx()
-                ?: sized?.heightPercent?.let { this.size.height * it }
-                ?: this.size.height
+                ?: sized?.heightPercent?.let { area.size.height * it }
+                ?: area.size.height
             if (tileW <= 0f || tileH <= 0f) return@drawBehind
             // CSS background-position: percent of (containerSize − tileSize)
             // free space, plus any absolute px offset (css-backgrounds-3
@@ -577,8 +588,8 @@ object ColorApplier {
             // port (BackgroundImageGeometry.axisOffset). The old
             // coerceAtLeast(0f) silently left oversized tiles start-aligned
             // (wave-1 skeptic finding, both lenses).
-            val freeX = this.size.width - tileW
-            val freeY = this.size.height - tileH
+            val freeX = area.size.width - tileW
+            val freeY = area.size.height - tileH
             val anchorX = freeX * pos.x + pos.xOffset.toPx()
             val anchorY = freeY * pos.y + pos.yOffset.toPx()
             // Per-axis §3.7 tile plans: REPEAT walks edge-to-edge, SPACE
@@ -586,7 +597,7 @@ object ColorApplier {
             // whole count fills the axis, NO_REPEAT anchors a single tile.
             // Pure math — planTilePass combines the two axisPlans and is
             // pinned by ColorApplierGradientTileTest.
-            val pass = planTilePass(this.size, tileW, tileH, anchorX, anchorY, layerRepeat)
+            val pass = planTilePass(this.size, tileW, tileH, anchorX, anchorY, layerRepeat, area)
             // Empty origin list = degenerate plan (nothing to draw).
             if (pass.origins.isEmpty()) return@drawBehind
             // Runaway-lattice guard (wave-1 skeptic finding): a tiny explicit
@@ -720,7 +731,8 @@ object ColorApplier {
         url: String,
         config: ColorConfig,
         layerSize: BackgroundSizeConfig,
-        layerRepeat: BackgroundRepeatAxes
+        layerRepeat: BackgroundRepeatAxes,
+        originInsets: BackgroundClipInsets?
     ): Modifier {
         // Remote/relative schemes: documented, once-logged no-op (above).
         if (!DataUri.isDataUri(url)) {
@@ -755,8 +767,10 @@ object ColorApplier {
             // §3.9 tile size: explicit dimensions / cover / contain resolve
             // against the box; `auto` keeps the image's natural px (the
             // px==dp density-1 convention the capture harness runs at).
+            // The box is the §2.5 positioning area (padding box by default).
+            val area = BackgroundOriginBox.area(this.size, originInsets) { it.toPx() }
             val tile = imageTileSize(
-                box = this.size,
+                box = area.size,
                 imageW = image.width.toFloat(),
                 imageH = image.height.toFloat(),
                 layerSize = layerSize,
@@ -769,10 +783,12 @@ object ColorApplier {
             // §3.6 anchor: percent of the free space + absolute px offset,
             // unclamped so oversized tiles end-align correctly (the same
             // no-clamp rule the gradient path documents).
-            val anchor = tileAnchor(this.size, tile, pos, dpToPx = { it.toPx() })
+            val anchor = tileAnchor(area.size, tile, pos, dpToPx = { it.toPx() })
             // §3.7 lattice from the SAME pinned planner gradients use.
             val pass = planTilePass(this.size, tile.width, tile.height,
-                                    anchor.x, anchor.y, layerRepeat)
+                                    anchor.x, anchor.y, layerRepeat, area)
+            // The anchor in border-box coordinates, for the two past-the-cap paths below.
+            val drawnAnchor = area.offset + anchor
             // Empty origin list = degenerate plan (nothing to draw).
             if (pass.origins.isEmpty()) return@drawBehind
             // Runaway-lattice guard (mirrors the gradient path's 4096 cap
@@ -805,7 +821,7 @@ object ColorApplier {
                     val shader = ImageShader(image, TileMode.Repeated, TileMode.Repeated)
                     shader.setLocalMatrix(android.graphics.Matrix().apply {
                         setScale(sx, sy)
-                        postTranslate(anchor.x, anchor.y)
+                        postTranslate(drawnAnchor.x, drawnAnchor.y)
                     })
                     // §2.2 painting area: `pass.clip` IS the border box (the
                     // planner's `clip = box`), so the shader's infinite grid
@@ -825,7 +841,7 @@ object ColorApplier {
                 // same pathological input, and neither has a corpus carrier.
                 drawImage(
                     image = image,
-                    dstOffset = IntOffset(anchor.x.roundToInt(), anchor.y.roundToInt()),
+                    dstOffset = IntOffset(drawnAnchor.x.roundToInt(), drawnAnchor.y.roundToInt()),
                     dstSize = IntSize(tile.width.roundToInt(), tile.height.roundToInt())
                 )
                 return@drawBehind
@@ -1005,12 +1021,16 @@ object ColorApplier {
         tileH: Float,
         anchorX: Float,
         anchorY: Float,
-        repeat: BackgroundRepeatAxes
+        repeat: BackgroundRepeatAxes,
+        // Where the tiling is anchored; the anchors above are relative to it.
+        area: BackgroundArea = BackgroundArea(Offset.Zero, box)
     ): TilePass {
         // One §3.7 plan per axis — REPEAT/SPACE/ROUND/NO_REPEAT semantics
         // live in BackgroundTileMath (pinned by BackgroundTileMathTest).
-        val planX = BackgroundTileMath.axisPlan(box.width, tileW, anchorX, repeat.x)
-        val planY = BackgroundTileMath.axisPlan(box.height, tileH, anchorY, repeat.y)
+        val planX = BackgroundOriginBox.axisPlan(
+            box.width, area.offset.x, area.size.width, tileW, anchorX, repeat.x)
+        val planY = BackgroundOriginBox.axisPlan(
+            box.height, area.offset.y, area.size.height, tileH, anchorY, repeat.y)
         // Cartesian product: every X origin pairs with every Y origin
         // (background tiling is a rectangular grid, css-backgrounds-3 §2.4).
         // Origin and drawn extent are built together so index i of both

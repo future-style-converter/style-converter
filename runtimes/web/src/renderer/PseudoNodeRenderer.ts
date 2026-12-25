@@ -54,7 +54,7 @@ export function renderPseudoNode(
   p: IRPseudoNode,
   role: 'before' | 'after' | 'marker',
   placement?: CSSProperties | null,
-): ReactElement {
+): ReactElement | null {
   // Same engine as component styles: the pseudo rule's declarations
   // (color, font-*, AND content) reach the inline style attribute.
   // The wire forwards the extractor's payload VERBATIM (spec 01), and
@@ -71,6 +71,11 @@ export function renderPseudoNode(
   // Literal `content:` string — both wire spellings tolerated (`_text`
   // is what the extractor emits today; `text` is the v2 spelling).
   const pText = typeof p._text === 'string' ? p._text : (typeof p.text === 'string' ? p.text : '');
+  // A `::marker` bucket without text has nothing to add to the marker the
+  // browser already paints, and an empty box here would take up a line or
+  // 0.5em of it (wave 56, lane L4 U3 — see MarkerPseudo.ts). `::before` and
+  // `::after` keep theirs: an empty generated box is a real box there.
+  if (role === 'marker' && pText === '') return null;
   // Marker-side gap (see the function doc above); other roles inherit flow.
   const markerStyle: CSSProperties = role === 'marker'
     ? { display: 'inline-block', marginInlineEnd: '0.5em' }

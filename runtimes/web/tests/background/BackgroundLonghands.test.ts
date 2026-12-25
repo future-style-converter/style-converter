@@ -178,6 +178,13 @@ describe('BackgroundClip', () => {
     expect(applyBackgroundClip(extractBackgroundClip([p('BackgroundClip', ['TEXT'])])).backgroundClip)
       .toBe('text');
   });
+
+  // The wire of WPT css-backgrounds/background-clip-006's red child, verbatim: a CSS-wide
+  // keyword is the bare word, not a layer list, and must reach the browser as itself.
+  it('passes the bare word inherit through', () => {
+    expect(applyBackgroundClip(extractBackgroundClip([p('BackgroundClip', 'inherit')])).backgroundClip)
+      .toBe('inherit');
+  });
 });
 
 describe('BackgroundOrigin', () => {

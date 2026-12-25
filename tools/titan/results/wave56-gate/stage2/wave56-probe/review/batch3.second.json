@@ -1,0 +1,567 @@
+{
+ "batch": 3,
+ "cells": [
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-increasing-hue-lch.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four hue-increasing gradient bars show the same colour bands as the reference (before, they were washed out)."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-increasing-hue-lch.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four hue-increasing gradient bars show the same colour bands as the reference (before, they were washed out)."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-none-interpolation.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still wrong: bars 2 and 3 are missing, \"none\" stops are not split into two, the last bar runs green to yellow instead of solid yellow; only the wrong hues in bars 4 and 5 became more saturated."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-none-interpolation.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still wrong: bars 2 and 3 are missing, \"none\" stops are not split into two, the last bar runs green to yellow instead of solid yellow; only the wrong hues in bars 4 and 5 became more saturated."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-hsl.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Four identical red-yellow-white bars at the reference positions, labels to the right of each bar instead of on top of it."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-hsl.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Four identical red-yellow-white bars at the reference positions, labels to the right of each bar instead of on top of it."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-hwb.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Four identical red-yellow-white bars at the reference positions, labels to the right of each bar instead of on top of it."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-hwb.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Four identical red-yellow-white bars at the reference positions, labels to the right of each bar instead of on top of it."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-lch.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Five identical bars at the reference positions and colours, labels to the right of each bar instead of on top of it."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-lch.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Five identical bars at the reference positions and colours, labels to the right of each bar instead of on top of it."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-oklch.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Five identical bars at the reference positions and colours, labels to the right of each bar instead of on top of it."
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-powerless-hue-oklch.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Five identical bars at the reference positions and colours, labels to the right of each bar instead of on top of it."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/add-inline-child-after-marker-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The word \"inline\" now appears on the marker line with \"axxx\" below it; before, \"inline\" was missing."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/add-inline-child-after-marker-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The word \"inline\" now appears on the marker line with \"axxx\" below it; before, \"inline\" was missing."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/add-inline-child-after-marker-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The word \"inline\" now appears on the marker line with \"axxx\" below it; before, \"inline\" was missing."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/add-inline-child-after-marker-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The bullet now stands at the reference distance from \"axxx\" (before, it was too close to the text)."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/change-list-style-position-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Mixed: the gap between bullet and \"inline\" is now right, but \"axxx\" moved further right (about 22px off, was about 12px) instead of starting under the bullet."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/change-list-style-type-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The square markers now have the reference size and position (before, too big and slightly high); text after inside squares is still about 4px too far left."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/change-list-style-type-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All ten markers have the right type, size and place and the rows no longer drift down; only the inside \"1.\" text is about 1-2px off."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Two identical lines 01 to 14 with 99 in the right place, at the reference position (before, one number per line)."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Two identical lines 01 to 14 with 99 in the right place, at the reference position (before, one number per line)."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Two identical number lines, now at the reference height (before, the whole page sat about 20px too low)."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-002.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both lower-roman runs flow and wrap exactly as in the reference (before, one number per line)."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-002.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both lower-roman runs flow and wrap exactly as in the reference (before, one number per line)."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-002.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both lower-roman runs match, now at the reference height (before, about 20px too low)."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-003.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both upper-roman runs flow and wrap as in the reference (before, one number per line and cut off at the bottom)."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-003.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both upper-roman runs flow and wrap as in the reference (before, one number per line and cut off at the bottom)."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-003.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both upper-roman runs match, now at the reference height (before, about 20px too low)."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Both Georgian runs now flow in lines (before, one letter per line); the line breaks two letters earlier than the reference because of another Georgian font."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-004.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both Georgian runs show the same letters and line breaks as the reference (before, one letter per line)."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-004.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both Georgian runs match, now at the reference height (before, about 20px too low)."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-list-item-slot-order.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Order, markers, counters 1 / 2 / 2.1 and indent are now right (before, reversed order and no numbers); the first two lines sit about 16px too high, leaving a gap before the nested list."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-list-item-slot-order.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Order, markers, counters 1 / 2 / 2.1 and indent are identical to the reference (before, reversed order and no numbers)."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-reset-reversed-list-item-start.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The number 7 is shown at the reference place (before, too low and shifted right)."
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-reset-reversed-list-item.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The number 7 is shown at the reference place (before, too low and shifted right)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The two overlapping green squares are clipped out at the reference place and size (before, an unclipped big square)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The two overlapping green squares are clipped out at the reference place and size (before, an unclipped big square)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The two overlapping green squares are clipped out at the reference place and size (before, an unclipped big square)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-circle-007.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Full green circle at the reference place (before, about 20px too far left)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-circle-closest-corner.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Large green circle with the reference radius and centre, cut by the page edge just as in the reference (before, too small)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-circle-closest-corner.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Large green circle with the reference radius and centre, cut by the page edge just as in the reference (before, too small)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-circle-closest-corner.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Large green circle with the reference radius and centre, cut by the page edge just as in the reference (before, too small)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-circle-farthest-corner.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Large green circle with the reference radius and centre, cut by the page edge just as in the reference (before, no circle at all)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-circle-farthest-corner.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Large green circle with the reference radius and centre, cut by the page edge just as in the reference (before, a small circle)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-circle-farthest-corner.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Large green circle with the reference radius and centre, cut by the page edge just as in the reference (before, no circle at all)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-ellipse-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green ellipse is now at the reference place (before, about 25px too far left)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Wide green ellipse with the reference radii and centre, cut by the page edge as in the reference (before, a narrow one)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Wide green ellipse with the reference radii and centre, cut by the page edge as in the reference (before, a narrow one)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Wide green ellipse with the reference radii and centre, cut by the page edge as in the reference (before, a narrow one)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-filter-order.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray leading space on two instruction lines is gone; the crisp green box was already right and is unchanged."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-inset-round-rendering.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Green shape with the large rounded top-left corner, same as the reference (before, a plain rectangle)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-inset-round-rendering.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Green shape with the large rounded top-left corner, same as the reference (before, nothing was drawn)."
+  },
+  {
+   "sec": "css-masking",
+   "test": "css/css-masking/clip-path/clip-path-inset-round-rendering.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Green shape with the large rounded top-left corner, same as the reference (before, a plain rectangle)."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/abspos-multicol-in-second-outer-clipped.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "The right quarter of the square is red, and the test says there must be no red (before, all of it was red)."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/balance-grid-container.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The address now breaks into its four lines as in the reference; \"Relevant Countries\" still sits below instead of in a second column."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/balance-grid-container.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The address now breaks into its four lines as in the reference; \"Relevant Countries\" still sits below instead of in a second column."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/broken-column-rule-1.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Three blue rule pieces 100, 100 and 50px high in one row, as the test's own layout gives (third at x about 366); the reference picture has the short piece in a second row because the reference page's inline blocks wrap at 390px, so the picture differs from the reference there."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-balancing-paged-001-print.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both blocks fill two balanced columns with the green rule between them and the spanner across (before, right column empty and block2 overflowing)."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-balancing-paged-001-print.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both blocks fill two balanced columns with the green rule between them and the spanner across (before, no spanning and no rule)."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-fill-balance-orthog-block-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green box around the rotated TEXT now has the reference size (before, too wide and too tall)."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-fill-balance-orthog-block-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "TEXT is unbroken and turned 90 degrees clockwise in a green box of the reference size (before, horizontal)."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-009.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The letters b to p no longer sit indented from a; still one tall column with full-height rules instead of three rows of short columns."
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-009.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Column rules are now drawn, at the right horizontal places but over the full height of one still unbroken tall column; the three rows of columns are still missing."
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Lines 2 and 3 lost their stray indent; the ellipsis after Line 3 is still missing."
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Line 3 is still cut off to a thin sliver of its top edge and the ellipsis is missing; the sliver only moved about 5px left."
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-009.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Lines 2 and 4 lost their stray indent; Line 4 is still shown, Line 3 is not purple and large, and the ellipsis is missing."
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/discard/discard-multicol-003.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both boxes are identical, with Columns 1 to 3 and no spanner (before, \"Spanner 1\" showed in the first box)."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-center-006.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green shape is now a square of the reference size (before, too wide)."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-center-006.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green shape is now a square of the reference size (before, too wide)."
+  }
+ ],
+ "reader": "second",
+ "changed": [
+  {
+   "test": "css/css-overflow/line-clamp/block-ellipsis-003.html",
+   "platform": "android",
+   "from": "BETTER",
+   "to": "SAME",
+   "why": "Full-size before and after differ only by a shift of about 5px of the thin clipped sliver of Line 3; Line 3 is still cut to its top edge and the ellipsis is still missing, so a person sees the same picture."
+  }
+ ]
+}

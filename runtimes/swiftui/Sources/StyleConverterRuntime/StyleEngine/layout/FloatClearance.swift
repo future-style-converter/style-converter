@@ -128,8 +128,9 @@ enum FloatClearance {
                 // escape the scope root entirely, so adding it literally
                 // would misplace the box. Bail instead. The anchored boxes'
                 // OWN margins stay modeled (a float's in bottomOuter, the
-                // cleared box's in the §8.3.1 group below).
-                if cur !== box && cur.marginTopPx != 0 { return nil }
+                // cleared box's in the §8.3.1 group below). Wave 56 (L13 U3):
+                // a margin its parent HOLDS cannot escape — see heldMargin.
+                if cur !== box && cur.marginTopPx != 0 && !heldMargin(cur) { return nil }
                 guard let idx = p.children.firstIndex(where: { $0 === cur }) else { return nil }
                 for i in 0..<idx where p.children[i].floatSide == nil && !zeroOuter(p.children[i]) {
                     return nil
@@ -179,7 +180,13 @@ enum FloatClearance {
             if p.paddingTopPx != 0 || p.bfcRoot { break }
             // A crossed ancestor's own margin would join the group; that
             // fold is not modeled — bail rather than misplace.
-            if p.marginTopPx != 0 { return nil }
+            if p.marginTopPx != 0 {
+                // Wave 56 (L13 U3) — unless the group is all zeros and p's own
+                // parent holds p's margin: max(p, 0) = p, nothing is displaced,
+                // and the chain ends at that parent's padding/BFC edge.
+                if !heldMargin(p) || group.contains(where: { $0 != 0 }) { return nil }
+                break
+            }
             crossed.append(p); climb = p
         }
         // Relevant floats for this clear side (BOTH clears either side).
@@ -228,6 +235,22 @@ enum FloatClearance {
             adjustments[a.comp.id] = Adjustment(appliedTopPx: 0, appliedBottomPx: 0)
         }
         return Plan(scopeIds: Set(ordered.map { $0.comp.id }), adjustments: adjustments)
+    }
+
+    /// Wave 56 (L13 U3) — `n`'s top margin stays INSIDE its parent: §8.3.1
+    /// margins are not adjoining across a top padding band or a BFC edge, so
+    /// the literal contentTop ledger is exact for it (CSS2/floats-clear/clear-
+    /// after-top-margin: 80px below a 10px padding). Refused while `n` holds a
+    /// float: a crossed box would pull that float along, which the ledger
+    /// cannot say.
+    private static func heldMargin(_ n: ClearanceNode) -> Bool {
+        guard let p = n.parent else { return false }               // the scope root has no holder in sight
+        return (p.paddingTopPx != 0 || p.bfcRoot) && !holdsFloat(n)
+    }
+
+    /// Does `n`'s subtree contain a float?
+    private static func holdsFloat(_ n: ClearanceNode) -> Bool {
+        n.children.contains { $0.floatSide != nil || holdsFloat($0) }
     }
 
     /// Any box in `comp`'s subtree declaring the `type` wire at all.

@@ -46,7 +46,7 @@ class ListMarkerSuffixGapHangSeamTest {
         // The seam: Hang(gapPx = …) resolves the marker's own gap to px.
         assertTrue(
             "the hang's gapPx does not read ListMarkerSuffixGap.gapDp(marker)",
-            Regex("""gapPx\s*=\s*with\(markerSnapDensity\)\s*\{\s*com\.styleconverter\.runtime\.lists\.ListMarkerSuffixGap\.gapDp\(marker\)\.roundToPx\(\)\s*\}""")
+            Regex("""gapPx\s*=\s*with\(markerSnapDensity\)\s*\{\s*com\.styleconverter\.runtime\.lists\.ListMarkerSuffixGap\.gapDp\(marker, markerIsString\)\.roundToPx\(\)\s*\}""")
                 .containsMatchIn(src)
         )
         // …and the bare 4dp stand-in no longer feeds it.

@@ -1414,10 +1414,13 @@ test('VT bail-stamp: a WHITE (null) ring writes nothing — the pipeline default
   assert.equal(JSON.stringify(fx), before);
 });
 
-test('VT bail-stamp: a NON-solve bail writes nothing even with an active walk and a pink ring', () => {
+test('VT bail-stamp: a bail with no settled picture writes nothing even with an active walk and a pink ring', () => {
+  // `root-not-captured` left this list in wave 56: that page IS settled, with
+  // the author's backdrop on screen (vt-in-place-ring.test.mjs pins it).
+  // `no-active-transition` stays because it contradicts an ACTIVE walk.
   const walk = walkOf([grp()]);
   for (const r of ['no-active-transition', 'transition-not-frozen (active: true → false)',
-                   'root-not-captured (page content paints in place)']) {
+                   'generated-names (view-transition-name: auto mints unaddressable groups)']) {
     const fx = fixtureWith(1);
     const before = JSON.stringify(fx);
     assert.equal(applyBailFrameRingStamp(fx, 't', walk, r, LIGHTPINK), 0, r);
@@ -1441,24 +1444,24 @@ test('VT bail-stamp: applyFrameRingStamp is step 2c verbatim — the baked path 
 // own copy later in the file; this one is declared before its first use).
 const EXTRACT_SRC_FOR_8C = readFileSync(join(__dirname, 'extract-fixture.mjs'), 'utf8');
 
-test('VT bail-stamp wiring: the drive samples the ring only for a solve-class bail on a CLEAN drive, and says so in the reason', () => {
+test('VT bail-stamp wiring: the drive samples the ring only for a solve-class or in-place bail on a CLEAN drive, and says so in the reason', () => {
   const src = readFileSync(join(__dirname, 'view-transition-bake.mjs'), 'utf8');
-  // The gate: solve class AND no dirty probe — a re-drive must start unmutated.
-  assert.match(src, /const ringSampled = isSolveClassBail\(bail\) && dirtyProbes\.length === 0;/);
+  // The gate: an owing class AND no dirty probe — a re-drive must start unmutated.
+  assert.match(src, /const ringSampled = \(isSolveClassBail\(bail\) \|\| isInPlaceBail\(walk, bail\)\)\s*\n\s*&& dirtyProbes\.length === 0;/);
   // The screenshot is paid only under that gate.
-  assert.match(src, /const ringOnBail = ringSampled\s*\n\s*\? frameRingColor\(await page\.screenshot\(/);
+  assert.match(src, /const ringOnBail = ringSampled\s*\n(\s*\/\/[^\n]*\n)*\s*\? frameRingColor\(await shootViewport\(page\)\)/);
   // The stamp goes through the PURE function the pins above exercise.
   assert.match(src, /applyBailFrameRingStamp\(fixture, fixtureStem\(testRel\), walk, bail, ringOnBail\)/);
   // The reason keeps its leading token (CLI taxonomy) and names the stamp.
-  assert.match(src, /reason: `\$\{bail\} \(frame-ring \$\{ringOnBail\} stamped\)`/);
+  assert.match(src, /reason: `\$\{bail\}\$\{settledNote\} \(frame-ring \$\{ringOnBail\} stamped\)`/);
   // The stamped return carries no dirty probe (it cannot: the gate above).
   assert.match(src, /frameRing: ringOnBail, written: stampedOnBail,\s*\n(\s*\/\/[^\n]*\n)*\s*dirtyProbe: null,/);
   // A SAMPLED ring that wrote nothing says so (skeptic nit 7): extract.log
   // must tell "sampled → white/non-uniform" from "never sampled", or a census
   // cannot measure the stamp population from the gate's own log.
-  assert.match(src, /if \(ringSampled\) \{[\s\S]{0,700}?reason: `\$\{bail\} \(frame-ring \$\{ringOnBail \?\? 'null'\} not stamped\)`/);
+  assert.match(src, /if \(ringSampled\) \{[\s\S]{0,700}?reason: `\$\{bail\}\$\{settledNote\} \(frame-ring \$\{ringOnBail \?\? 'null'\} not stamped\)`/);
   // The un-stamped bail return is the wave-45 line, verbatim (section 11 pins it too).
-  assert.match(src, /return \{ status: 'bailed', reason: bail, dirtyProbe: dirtyProbes\[0\] \?\? null \};/);
+  assert.match(src, /return \{ status: 'bailed', reason: `\$\{bail\}\$\{settledNote\}`, dirtyProbe: dirtyProbes\[0\] \?\? null \};/);
   // extract-fixture.mjs prints `[vt-bake: bailed — ${reason}]`, so the suffix
   // lands in extract.log with no seam change.
   assert.match(EXTRACT_SRC_FOR_8C, /: ` — \$\{outcome\.reason\}`\) \+ '\]'/);
@@ -1739,7 +1742,7 @@ test('VT re-drive wiring: the dirty probe is classified ONLY on the overflow-bai
   // …and the channel rides the plan-bail return only: a dirty leaf's solve is
   // an error and always bails, so a retry can never re-drive over an applied
   // (mutated) fixture.
-  assert.match(src, /return \{ status: 'bailed', reason: bail, dirtyProbe: dirtyProbes\[0\] \?\? null \};/);
+  assert.match(src, /return \{ status: 'bailed', reason: `\$\{bail\}\$\{settledNote\}`, dirtyProbe: dirtyProbes\[0\] \?\? null \};/);
   assert.equal(src.split('dirtyProbe: dirtyProbes[0]').length - 1, 1,
     'exactly one return carries the channel — the baked path must never');
 });

@@ -1,0 +1,566 @@
+{
+ "batch": 4,
+ "cells": [
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-center-007.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it was twice as tall and covered the sentence."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-center-007.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it was twice as tall and covered the sentence."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-root-element-flex.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The dashed frame now holds the text, wrapped as in the reference; before the frame was a flat dashed strip across the text; the frame bottom is still about 35px too high (canvas 600 tall, reference 635)."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-root-element-flex.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The dashed frame now holds the text, wrapped as in the reference; before the text sat outside and across the frame; the frame bottom is still about 35px too high (canvas 600 tall, reference 635)."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-root-element-flex.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The dashed frame now holds the text, wrapped as in the reference; before the text sat outside and across the frame; the frame bottom is still about 35px too high (canvas 600 tall, reference 635)."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-root-element-grid.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The dashed frame now holds the text, wrapped as in the reference; before the frame was a flat dashed strip across the text; the frame bottom is still about 35px too high (canvas 600 tall, reference 635)."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-root-element-grid.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The dashed frame now holds the text, wrapped as in the reference; before the text sat outside and across the frame; the frame bottom is still about 35px too high (canvas 600 tall, reference 635)."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-root-element-grid.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The dashed frame now holds the text, wrapped as in the reference; before the text sat outside and across the frame; the frame bottom is still about 35px too high (canvas 600 tall, reference 635)."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-semi-replaced-stretch-button.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The button fills its box with the label centred and the lime outline around it, as in the reference; before it was a small button in the corner."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-semi-replaced-stretch-button.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The button and its lime outline fill the box with the label centred, as in the reference; before both were small in the corner."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-semi-replaced-stretch-input.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first three buttons now fill their boxes; the colour, text, file and range controls stay small in the corner, Submit and Reset have no label, and the boxes stack in one column."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-semi-replaced-stretch-input.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The first three buttons and all lime outlines now fill their boxes; the colour, text, file and range controls stay small, Submit and Reset have no label, and the boxes stack in one column."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-semi-replaced-stretch-other.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The lime outlines now fill every box; the select, textarea, progress and meter themselves stay small, the outline hides the l of \"label\", and the boxes stack in one column."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-fixed-root-element-flex.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The dashed frame has the reference size and place with the text inside; before it was a flat strip across the text."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-fixed-root-element-flex.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The dashed frame has the reference size and place with the text inside; before the text sat outside and across the frame."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-fixed-root-element-flex.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The dashed frame has the reference size and place with the text inside; before the text sat outside and across the frame."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-fixed-root-element-grid.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The dashed frame has the reference size and place with the text inside; before it was a flat strip across the text."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-fixed-root-element-grid.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The dashed frame has the reference size and place with the text inside; before the text sat outside and across the frame."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-fixed-root-element-grid.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The dashed frame has the reference size and place with the text inside; before the text sat outside and across the frame."
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-relative-008.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red edge around the green square is gone; it is now the plain green square of the reference."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still a red box with a black \"a\" where the reference is solid green; the red part is narrower but thin red lines now stick out to its right."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still a red box with a black \"a\" where the reference is solid green; the red part is narrower but thin red lines now stick out to its right."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-005.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The pound sign now shows instead of \"&pound;\", but $, (£), ₹ and © are all black where the test asks for green."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-005.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The pound sign now shows instead of \"&pound;\", but $, (£), ₹ and © are all black where the test asks for green."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-005.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The pound sign now shows instead of \"&pound;\", but $, (£), ₹ and © are all black where the test asks for green."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-block-child-marker.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "\"marker\" is now printed on top of \"item\", so neither word can be read; before only a small bullet or digit touched the i of \"item\"."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-block-child-marker.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The inner marker now reads \"marker\" instead of a bullet or \"1.\"; \"item\" and \"after\" are still printed on top of each other and no i is green."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-block-child-marker.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The inner markers now read \"marker\" with \"item\" beside them in the first two lists; in the last two lists \"item\" and \"after\" still overlap, and no i is green."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-insert-text-node-dynamic.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The inserted sentence now shows, but its first letter \"I\" is plain black where the reference has it red and underlined."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-insert-text-node-dynamic.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The inserted sentence now shows, but its first letter \"I\" is plain black where the reference has it red and underlined."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-insert-text-node-dynamic.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The inserted sentence now shows, but its first letter \"I\" is plain black where the reference has it red and underlined."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-list-item-dynamic-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "The X under the sentence has disappeared; before it was there, in black instead of green."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-punctuation-dynamic.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The missing A now shows before \".B\"; it is black where the reference has it green."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-punctuation-dynamic.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The missing A now shows before \".B\"; it is black where the reference has it green."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-punctuation-dynamic.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The missing A now shows before \".B\"; it is black where the reference has it green."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-skip-marker.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The \"::marker\" texts now show in the right places, but the i of \"item\" is black in all four lines where the reference has it green."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-skip-marker.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The \"::marker\" texts now show in the right places, but the i of \"item\" is black in all four lines where the reference has it green."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-skip-marker.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The \"::marker\" texts now show in the right places, but the i of \"item\" is black in all four lines where the reference has it green."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-text-and-display-change.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The line now reads \"filler Text\" instead of \"Test not run\"; the f is still lower case where the test asks for upper case."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-text-and-display-change.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The line now reads \"filler Text\" instead of \"Test not run\"; the f is still lower case where the test asks for upper case."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-text-and-display-change.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The line now reads \"filler Text\" instead of \"Test not run\"; the f is still lower case where the test asks for upper case."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-and-marker.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The extra gap before \"inside content\" and \"outside content\" is gone; the cyan first-line background is still missing on all six lines."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-no-transition.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The second line now shows, but the first line \"Should be bold\" is in regular weight, and its boldness is what the test checks."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-no-transition.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The two sentences are now on two lines instead of run together; \"Should be bold\" is still in regular weight."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-with-transition.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The second line now shows on a tight green background, but \"Orange on green\" is black where the reference has it orange."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-with-transition.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The two texts are now on two lines instead of run together; \"Orange on green\" is still black instead of orange."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-insert-text-node-dynamic.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The inserted text now shows with the right line breaks, but the first line \"I am adding\" is plain black where the reference has it red and underlined."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-insert-text-node-dynamic.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The inserted text now shows with the right line breaks, but the first line \"I am adding\" is plain black where the reference has it red and underlined."
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-insert-text-node-dynamic.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The inserted text now shows with the right line breaks, but the first line \"I am adding\" is plain black where the reference has it red and underlined."
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/abspos-007.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before there was no square at all."
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/abspos-007.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before there was no square at all."
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/abspos-008.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before green covered most of the page."
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/abspos-008.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it was a narrow strip, less than half as wide."
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/abspos-009.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it spanned the full text width."
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/abspos-014.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before green covered most of the page."
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/abspos-014.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before there was no square at all."
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/abspos-016.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it spanned the full text width."
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/auto-margins-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it sat about 200px too low."
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/block-aspect-ratio-004.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it was a rectangle 150px tall."
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/block-aspect-ratio-006.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before a second green piece stuck out on the right."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-013.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it was 2px too far right and down."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-014.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it was 2px too far right and down."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-015.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it was 2px too far right and down."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/anonymous-table-cell-margin-collapsing.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is green, 100x100 and in place, with no red, where before it was all red; a 1px black line that the reference does not have still runs around it."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/anonymous-table-cell-margin-collapsing.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green box is now 150px tall instead of 200px; the reference is a 100px square."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/baseline-vertical.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray small box is gone and the lower table is narrower; both tables still show large red areas, a green block sits outside the first table, and the cells are side by side instead of stacked."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/baseline-vertical.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All red and the stray small box are gone and four green blocks show; they are in side-by-side pairs instead of one stacked column, with an extra frame around each pair."
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/baseline-vertical.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Four green blocks stand in one column inside two joined frames, the same as the reference; before the second table was laid out sideways with a stray box above it."
+  }
+ ],
+ "changed": [
+  {
+   "test": "css/css-pseudo/first-letter-001.html",
+   "platform": "android",
+   "from": "BETTER",
+   "to": "SAME",
+   "why": "Still a red box with a black \"a\" where the reference is a solid green rectangle; the red is only narrower and new thin red lines stick out to the right, so what the test checks (green, no red) is unchanged."
+  },
+  {
+   "test": "css/css-pseudo/first-letter-001.html",
+   "platform": "ios",
+   "from": "BETTER",
+   "to": "SAME",
+   "why": "Still a red box with a black \"a\" where the reference is a solid green rectangle; the red is only narrower and new thin red lines stick out to the right, so what the test checks (green, no red) is unchanged."
+  }
+ ],
+ "secondReader": true
+}

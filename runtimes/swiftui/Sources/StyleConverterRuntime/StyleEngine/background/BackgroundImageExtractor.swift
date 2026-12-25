@@ -334,7 +334,8 @@ enum BackgroundImageExtractor {
                     message: "gradient stop <length> in a runtime-dependent unit — treated as unpositioned on iOS")
             }
             out.append(BackgroundImageStop(color: color, position: pos,
-                                           positionPx: posPx, interp: interp))
+                                           positionPx: posPx, interp: interp,
+                                           typed: TypedStopColor.fromWire(colorValue)))
         }
         return (out, shape)
     }

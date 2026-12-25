@@ -1,0 +1,94 @@
+{
+ "U1-contain-margins": {
+  "web": [],
+  "ios": [
+   "wpt__css-contain__contain-content-002",
+   "wpt__css-tables__anonymous-table-cell-margin-collapsing",
+   "wpt__css-text-decor__text-decoration-propagation-04"
+  ],
+  "android": [
+   "wpt__css-contain__contain-content-002",
+   "wpt__css-tables__anonymous-table-cell-margin-collapsing",
+   "wpt__css-text-decor__text-decoration-propagation-04"
+  ],
+  "wire": []
+ },
+ "U2-sibling-p": {
+  "web": [],
+  "ios": [
+   "wpt__css-cascade__scope-implicit-005-print",
+   "wpt__css-cascade__scope-implicit-006-print"
+  ],
+  "android": [
+   "wpt__css-cascade__scope-implicit-005-print",
+   "wpt__css-cascade__scope-implicit-006-print"
+  ],
+  "wire": []
+ },
+ "U3-ios-vertical": {
+  "web": [],
+  "ios": [
+   "wpt__css-break__background-image-001",
+   "wpt__css-break__background-image-002"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U4-ios-auto": {
+  "web": [],
+  "ios": [
+   "wpt__css-sizing__aspect-ratio__auto-margins-001"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U5-android-empty": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__CSS2__abspos__static-inside-inline-001",
+   "wpt__CSS2__abspos__static-inside-inline-002",
+   "wpt__CSS2__abspos__static-inside-inline-003",
+   "wpt__css-break__block-max-height-001",
+   "wpt__css-break__block-max-height-001b",
+   "wpt__css-break__block-max-height-002",
+   "wpt__css-break__block-max-height-002b",
+   "wpt__css-break__block-max-height-003",
+   "wpt__css-break__block-max-height-003b",
+   "wpt__css-break__block-min-height-001",
+   "wpt__css-break__block-min-height-001b",
+   "wpt__css-cascade__all-prop-001",
+   "wpt__css-cascade__revert-layer-006",
+   "wpt__css-cascade__revert-val-001",
+   "wpt__css-cascade__revert-val-002",
+   "wpt__css-display__display-contents-details-001",
+   "wpt__css-masking__clip-path__clip-path-filter-order",
+   "wpt__css-multicol__balance-grid-container",
+   "wpt__css-multicol__column-height-009",
+   "wpt__css-overflow__line-clamp__block-ellipsis-002",
+   "wpt__css-overflow__line-clamp__block-ellipsis-003",
+   "wpt__css-overflow__line-clamp__block-ellipsis-004",
+   "wpt__css-overflow__line-clamp__block-ellipsis-007",
+   "wpt__css-overflow__line-clamp__block-ellipsis-008",
+   "wpt__css-overflow__line-clamp__block-ellipsis-009",
+   "wpt__css-text__hyphens__hyphenate-character-001",
+   "wpt__css-text__hyphens__hyphenate-character-002",
+   "wpt__css-text__hyphens__hyphenate-character-003",
+   "wpt__css-text__hyphens__hyphenate-character-004",
+   "wpt__css-text-decor__text-decoration-propagation-04",
+   "wpt__css-text-decor__text-decoration-skip-spaces-001",
+   "wpt__css-ui__appearance-auto-details-list-item",
+   "wpt__css-writing-modes__direction-upright-001",
+   "wpt__filter-effects__backdrop-filter-basic",
+   "wpt__filter-effects__backdrop-filter-clip-rect",
+   "wpt__filter-effects__backdrop-filter-edge-clipping",
+   "wpt__filter-effects__backdrop-filter-edge-pixels",
+   "wpt__filter-effects__backdrop-filter-fixed-clip",
+   "wpt__filter-effects__backdrop-filter-isolation-fixed",
+   "wpt__filter-effects__backdrop-filter-isolation-isolate",
+   "wpt__filter-effects__backdrop-filter-paint-order",
+   "wpt__filter-effects__backdrop-filter-plus-filter"
+  ],
+  "wire": []
+ }
+}

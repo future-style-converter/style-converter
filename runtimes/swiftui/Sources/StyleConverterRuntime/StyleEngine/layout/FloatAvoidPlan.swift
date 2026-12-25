@@ -17,6 +17,7 @@ enum FloatAvoidPlan {
         var bfcInlineSizePx: Double       // G7 used inline size, CSS px (var: the P8 what-if)
         let containerWidthPx: Double?     // P7: the container's own px Width (nil = auto)
         let containerIsBfc: Bool          // §10.6.7: a BFC root's auto height encloses floats
+        var bfcFillsGap = false           // wave 56: an auto-width flow-root takes the width the float leaves
     }
     /// Physical float sides (logical ones mapped for LTR, css-logical-1 §2.1).
     enum Side: Equatable { case left, right }
@@ -46,6 +47,11 @@ enum FloatAvoidPlan {
             && [nil, "STATIC", "RELATIVE"].contains(keyword($0.properties, "Position")) }) else { return nil }
         let widths = floats.compactMap { lengthPx($0, "Width") }, heights = floats.compactMap { lengthPx($0, "Height") }
         guard widths.count == floats.count, heights.count == floats.count else { return nil } // every float px-sized
+        // Wave 56 (L13 U4) — one float, then an auto-width flow-root: its width IS the gap (FloatAvoidAutoBfc).
+        if floats.count == 1, FloatAvoidAutoBfc.fillsGap(bfc) {
+            return Shape(sides: sides, floatWidthsPx: widths, floatHeightsPx: heights, bfcInlineSizePx: FloatAvoidAutoBfc.minGapPx,
+                         containerWidthPx: lengthPx(container, "Width"), containerIsBfc: containerBfc, bfcFillsGap: true)
+        }
         let bp = bfc.properties                                        // G4 — the in-flow BFC root itself
         guard sideOf(bfc) == nil, plainBox(bfc), !boxBails(bfc), establishesBfc(bp) else { return nil }
         guard blockDisplays.contains(keyword(bp, "Display")), staticPositions.contains(keyword(bp, "Position")) else { return nil }

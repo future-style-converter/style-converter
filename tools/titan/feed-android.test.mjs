@@ -35,6 +35,7 @@ import { pullVerified } from './feed-android.mjs';
 
 /** The fs probes resolveFontFile takes by injection (so the pure resolution
  *  rules can be pinned without stubbing the module's imports). */
+import { corpusRunId, corpusRunSections } from './corpus-run.mjs';   // the gate run local-only tests read
 const fsProbes = { resolve, existsSync, statSync };
 
 // ── parseArgs ────────────────────────────────────────────────────────────────
@@ -645,15 +646,18 @@ test('assetHopPreflight REFUSES a batch that declares srcs when --wpt-dir is abs
   assert.equal(assetHopPreflight([], null).fatal, false);
 });
 
-test('assetHopPreflight on the VERBATIM wave49-final per-test IR (the font + svg carriers)', (t) => {
+test('assetHopPreflight on the VERBATIM corpus per-test IR (the font + svg carriers)', (t) => {
   // Two real corpus payloads: boundary-shaping-001 carries the LinLibertine
   // woff (css-text), align-items-007 carries ../support/red-rect.svg
   // (css-flexbox) — one test per asset channel. runs/ is local-only, so skip
-  // visibly when the gate artifacts are absent.
-  const runs = resolve(dirname(fileURLToPath(import.meta.url)), 'runs', 'wave49-final', 'sections');
+  // visibly when the gate artifacts are absent. The run is the corpus run of
+  // record (corpus-run.mjs; written on wave49-final, re-keyed in wave 56 after
+  // the 2026-11-17 prune removed that run — corpus-run.test.mjs fails if the
+  // run of record is ever pruned while other runs remain).
+  const runs = corpusRunSections();
   const font = join(runs, 'css-text', 'per-test-ir', 'wpt__css-text__boundary-shaping__boundary-shaping-001.json');
   const img = join(runs, 'css-flexbox', 'per-test-ir', 'wpt__css-flexbox__align-items-007.json');
-  if (!existsSync(font) || !existsSync(img)) { t.skip('wave49-final run artifacts not present on this machine'); return; }
+  if (!existsSync(font) || !existsSync(img)) { t.skip(`corpus run of record (${corpusRunId()}) not present on this machine`); return; }
   const docs = [font, img].map((p) => JSON.parse(readFileSync(p, 'utf8')));
   const r = assetHopPreflight(docs, null);
   assert.equal(r.fatal, true, 'both corpus carriers must trip the preflight without a root');

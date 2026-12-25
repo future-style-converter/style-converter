@@ -59,6 +59,7 @@ object ClipPathShapeSerializer : KSerializer<ClipPathProperty.Shape> {
                 put("b", json.encodeToJsonElement(IRLength.serializer(), value.bottom))
                 put("l", json.encodeToJsonElement(IRLength.serializer(), value.left))
                 value.round?.let { put("round", json.encodeToJsonElement(IRLength.serializer(), it)) }
+                value.corners?.let { put("roundCorners", it.toWire(json)) }
             }
             is ClipPathProperty.Shape.Circle -> buildJsonObject {
                 put("type", "circle")
@@ -113,6 +114,7 @@ object ClipPathShapeSerializer : KSerializer<ClipPathProperty.Shape> {
                 if (value.bottom != null) put("b", json.encodeToJsonElement(IRLength.serializer(), value.bottom)) else put("b", "auto")
                 if (value.left != null) put("l", json.encodeToJsonElement(IRLength.serializer(), value.left)) else put("l", "auto")
                 value.round?.let { put("round", json.encodeToJsonElement(IRLength.serializer(), it)) }
+                value.corners?.let { put("roundCorners", it.toWire(json)) }
             }
             // css-shapes-2 §4 shape() — verbatim passthrough, same
             // treatment as Path's SVG `d` string. See the doc comment on
@@ -129,6 +131,7 @@ object ClipPathShapeSerializer : KSerializer<ClipPathProperty.Shape> {
                 put("w", json.encodeToJsonElement(IRLength.serializer(), value.width))
                 put("h", json.encodeToJsonElement(IRLength.serializer(), value.height))
                 value.round?.let { put("round", json.encodeToJsonElement(IRLength.serializer(), it)) }
+                value.corners?.let { put("roundCorners", it.toWire(json)) }
             }
         })
     }
@@ -143,7 +146,8 @@ object ClipPathShapeSerializer : KSerializer<ClipPathProperty.Shape> {
                 json.decodeFromJsonElement(IRLength.serializer(), obj["r"]!!),
                 json.decodeFromJsonElement(IRLength.serializer(), obj["b"]!!),
                 json.decodeFromJsonElement(IRLength.serializer(), obj["l"]!!),
-                obj["round"]?.let { json.decodeFromJsonElement(IRLength.serializer(), it) }
+                obj["round"]?.let { json.decodeFromJsonElement(IRLength.serializer(), it) },
+                obj["roundCorners"]?.let { ClipRoundRadii.fromWire(json, it) }
             )
             "circle" -> ClipPathProperty.Shape.Circle(
                 // Route through ShapeRadiusSerializer so both the legacy
@@ -174,14 +178,16 @@ object ClipPathShapeSerializer : KSerializer<ClipPathProperty.Shape> {
                 obj["r"]?.let { if (it is JsonPrimitive && it.content == "auto") null else json.decodeFromJsonElement(IRLength.serializer(), it) },
                 obj["b"]?.let { if (it is JsonPrimitive && it.content == "auto") null else json.decodeFromJsonElement(IRLength.serializer(), it) },
                 obj["l"]?.let { if (it is JsonPrimitive && it.content == "auto") null else json.decodeFromJsonElement(IRLength.serializer(), it) },
-                obj["round"]?.let { json.decodeFromJsonElement(IRLength.serializer(), it) }
+                obj["round"]?.let { json.decodeFromJsonElement(IRLength.serializer(), it) },
+                obj["roundCorners"]?.let { ClipRoundRadii.fromWire(json, it) }
             )
             "xywh" -> ClipPathProperty.Shape.Xywh(
                 json.decodeFromJsonElement(IRLength.serializer(), obj["x"]!!),
                 json.decodeFromJsonElement(IRLength.serializer(), obj["y"]!!),
                 json.decodeFromJsonElement(IRLength.serializer(), obj["w"]!!),
                 json.decodeFromJsonElement(IRLength.serializer(), obj["h"]!!),
-                obj["round"]?.let { json.decodeFromJsonElement(IRLength.serializer(), it) }
+                obj["round"]?.let { json.decodeFromJsonElement(IRLength.serializer(), it) },
+                obj["roundCorners"]?.let { ClipRoundRadii.fromWire(json, it) }
             )
             else -> ClipPathProperty.Shape.Circle(null, null)
         }
@@ -191,14 +197,13 @@ object ClipPathShapeSerializer : KSerializer<ClipPathProperty.Shape> {
 /**
  * Serializer for [ClipPathProperty.ShapeRadius]. CSS Shapes 1 §3.1
  * `<shape-radius>` grammar is `<length-percentage> | closest-side |
- * farthest-side` — two structurally distinct forms (a length object vs a
- * keyword string), so the wire format dispatches on JSON node kind on
- * deserialise:
+ * farthest-side | closest-corner | farthest-corner` —
+ * two structurally distinct forms (a length object vs a keyword string), so
+ * the wire format dispatches on JSON node kind on deserialise:
  *
  *  - JSON string primitive → [ClipPathProperty.ShapeRadius.Keyword]
- *    (the new variant; only "closest-side" / "farthest-side" are
- *    canonical, anything else is preserved verbatim and treated as a
- *    keyword by the extractors — they degrade gracefully)
+ *    (canonical values: ShapeRadius.KEYWORDS; anything else is preserved
+ *    verbatim and the extractors fall back to closest-side)
  *  - JSON object → [ClipPathProperty.ShapeRadius.Length] via
  *    [IRLengthSerializer] (the legacy form; matches the pre-keyword wire
  *    shape byte-for-byte so existing fixtures round-trip unchanged)

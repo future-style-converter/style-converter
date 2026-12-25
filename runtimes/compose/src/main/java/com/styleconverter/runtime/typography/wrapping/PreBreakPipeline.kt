@@ -140,6 +140,10 @@ object PreBreakPipeline {
      *   ([HyphenateCharacterApplier.preBreakString]); it enters the fold, so
      *   its WIDTH decides the breaks. The default is the UA hyphen the fold
      *   always used, so every run that declares nothing is byte-identical.
+     * @param hardHyphenBreaks wave 56 (lane L17, U2) — the caller's answer to
+     *   [HardHyphenCuts.eligible]: true lets a break the fold took after a
+     *   literal hyphen fire the pipeline. The default keeps every caller that
+     *   cannot answer (and every older pin) on the two older triggers.
      * @param measure single-line advance of a candidate string, in the
      *   SAME px space as [wrapWidthPx], built over the SAME resolved
      *   style the run renders with.
@@ -155,6 +159,7 @@ object PreBreakPipeline {
         dictionaryHyphenation: Boolean = false,
         clampLines: Int? = null,
         hyphenChar: String = WordBreakOpportunities.DEFAULT_HYPHEN_CHARACTER,
+        hardHyphenBreaks: Boolean = false,
         measure: (String) -> Float
     ): Result {
         // Every decline returns the SAME instance — see Result.text.
@@ -208,7 +213,13 @@ object PreBreakPipeline {
         // opportunities belong to Minikin's dictionary (AutoHyphenation).
         // Wave 54: the walk in SoftHyphenCuts sees a `""` cut too (a count cannot).
         val tookSoftHyphen = !dictionaryHyphenation && SoftHyphenCuts.took(text, lines, hyphenChar)
-        if (!unbreakableOverflow && !tookSoftHyphen) {
+        // Wave 56 (lane L17, U2) — the THIRD trigger: the fold broke after a
+        // literal hyphen, which the platform never does (HardHyphenCuts). A
+        // `hyphens: auto` run stays out like above: the fold cannot see the
+        // dictionary breaks the platform would take in the same paragraph.
+        val tookHardHyphen = hardHyphenBreaks && !dictionaryHyphenation &&
+            HardHyphenCuts.took(text, lines, wrapWidthPx, measure)
+        if (!unbreakableOverflow && !tookSoftHyphen && !tookHardHyphen) {
             // The platform's own greedy breaking already agrees with CSS
             // here — leave the frozen behaviour alone.
             return identity

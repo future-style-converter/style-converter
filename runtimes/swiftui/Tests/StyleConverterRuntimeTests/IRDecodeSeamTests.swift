@@ -11,13 +11,16 @@
 //  `JSONDecoder().decode(IRDocument.self, …)` every harness uses — on the
 //  frozen corpus documents themselves, read off disk rather than retyped.
 //
-//  Corpus source (read at test time, never copied):
-//    tools/titan/runs/wave48-final/sections/css-color/per-test-ir/
-//      wpt__css-color__currentcolor-002.json
-//      wpt__css-color__color-mix-currentcolor-001.json
+//  Corpus source (VENDORED, byte-verbatim — tools/titan/fixtures/README.md):
+//    tools/titan/fixtures/per-test-ir/wave55-final/css-color/
+//      wpt__css-color__currentcolor-002.json            sha1 c30d21f97b16…
+//      wpt__css-color__color-mix-currentcolor-001.json  sha1 fca2ab462281…
 //  These are the only corpus documents whose BackgroundColor carries the
 //  `inherit` keyword (censused across all 1435 frozen per-test-ir docs:
-//  4 components in 3 tests).
+//  4 components in 3 tests). Until wave 56 this file read them at test time
+//  from the gitignored gate run it was written on (wave48-final) with no skip
+//  guard: that run was pruned on 2026-11-17 and all three tests failed. The
+//  same two documents are byte-identical in wave54-final and wave55-final.
 //
 //  NEGATIVE CONTROL, EXECUTED: with IRModels.swift restored to its pre-seam
 //  bytes, this class reports 3 failures / 3 tests —
@@ -35,7 +38,7 @@ import XCTest
 
 final class IRDecodeSeamTests: XCTestCase {
 
-    /// The frozen wave-48 per-test IR directory for one WPT section.
+    /// The vendored per-test IR directory for one WPT section.
     /// Compile-time path hop, the same idiom ConformanceTests uses: this file
     /// sits at …/runtimes/swiftui/Tests/StyleConverterRuntimeTests/, so five
     /// hops up is the repo root.
@@ -46,7 +49,7 @@ final class IRDecodeSeamTests: XCTestCase {
             .deletingLastPathComponent()   // swiftui/
             .deletingLastPathComponent()   // runtimes/
             .deletingLastPathComponent()   // repo root
-            .appendingPathComponent("tools/titan/runs/wave48-final/sections/\(name)/per-test-ir",
+            .appendingPathComponent("tools/titan/fixtures/per-test-ir/wave55-final/\(name)",
                                     isDirectory: true)
     }
 

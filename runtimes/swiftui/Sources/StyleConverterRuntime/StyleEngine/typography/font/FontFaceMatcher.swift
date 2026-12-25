@@ -94,6 +94,9 @@ enum FontFaceMatcher {
         let suffix = String(n.dropFirst(f.count))
         // Bare family name → the Regular face per PostScript convention.
         if suffix.isEmpty { return 400 }
+        // Wave 56 (L18): Monotype's PostScript names mark the REGULAR face with
+        // the vendor tail alone (`ArialMT`, `TimesNewRomanPSMT`).
+        if ["mt", "psmt"].contains(suffix) { return 400 }
         // Italic/oblique faces are a different STYLE axis — never pick
         // them for an upright run (italic rides `.italic()` separately).
         if suffix.contains("italic") || suffix.contains("oblique") { return nil }

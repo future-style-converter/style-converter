@@ -1,0 +1,43 @@
+// typography — wave 56 (lane L18, U2): the text label's `text-underline-offset`
+// (css-text-decor-4 §2.5). The row arithmetic is in DecorationColorOps.
+package com.styleconverter.runtime.typography
+
+import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.types.ValueExtractors
+import java.util.concurrent.atomic.AtomicBoolean
+
+object UnderlineOffset {
+
+    /** One notice per process: the label recomposes, the log must not repeat. */
+    private val dropLogged = AtomicBoolean(false)
+
+    /**
+     * The declared LENGTH in px (px == dp in the runtime), or null for `auto`
+     * and for no declaration: both keep the thickness-derived gap.
+     */
+    fun declaredPx(properties: List<IRProperty>): Float? =
+        // Last declaration wins, as in every other extractor.
+        properties.lastOrNull { it.type == "TextUnderlineOffset" }
+            ?.let { ValueExtractors.extractDp(it.data)?.value }
+
+    /**
+     * The offset the band painter gets for the resolved [lines]. An offset that
+     * DecorationColorOps cannot attribute to one underline is dropped, by name.
+     */
+    fun forLabel(properties: List<IRProperty>, lines: List<DecorationColorOps.DecorationLine>): Float? {
+        // Nothing declared is the common case and not a drop.
+        val declared = declaredPx(properties) ?: return null
+        val owned = DecorationColorOps.ownedUnderlineOffset(declared, lines)
+        if (owned == null && dropLogged.compareAndSet(false, true)) {
+            // runCatching: android.util.Log is a stub that throws in a JVM test.
+            runCatching {
+                android.util.Log.i(
+                    "ComponentRenderer",
+                    "text-underline-offset ignored: the run has several underlines and " +
+                        "the wire does not say which one the offset belongs to"
+                )
+            }
+        }
+        return owned
+    }
+}

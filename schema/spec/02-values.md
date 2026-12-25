@@ -70,7 +70,9 @@ serializers in `ValueTypes.kt`):
 ## ShapeRadius — the asymmetric-by-design pattern
 
 `ClipPathSerializers.kt` / `ShapeRadiusSerializer`. CSS
-`<shape-radius>` is `<length-percentage> | closest-side | farthest-side`
+`<shape-radius>` is `<length-percentage> | closest-side | farthest-side |
+closest-corner | farthest-corner` (the corner pair is on the wire since wave
+56; it is the distance from the centre to that corner of the reference box)
 — two structurally distinct forms, dispatched on JSON node kind:
 
 - keyword → **raw string**: `circle(farthest-side)` →
@@ -85,6 +87,14 @@ Readers MUST accept both node kinds per axis. Polygon points are
 `{"x": <number>, "y": <number>}` where a **raw number means percentage**
 (legacy compat, `IRLengthPercentageSerializer`) and an object is an
 IRLength.
+
+The `round` tail of `inset()` / `rect()` / `xywh()` has two spellings. One
+radius is `round: <IRLength>`. Several radii, or a `/`, are `roundCorners:
+{"h":[TL,TR,BR,BL], "v":[TL,TR,BR,BL]}` instead (wave 56; WPT
+clip-path-inset-round-rendering), each entry an IRLength and already expanded
+to four; `v` is absent when the author wrote no `/`, and then the vertical
+radii repeat the horizontal values. Percentages take the reference box's width
+(`h`) and height (`v`). A reader never sees both fields on one shape.
 
 ## Angles / times — `IRAngleSerializer` / `IRTimeSerializer`
 

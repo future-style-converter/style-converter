@@ -78,6 +78,27 @@ enum VerticalUprightGate {
         return VerticalTextFlow.lineStack(mode)
     }
 
+    /// Wave 56 (L16 U2) — the line metrics of a run under an explicit
+    /// `text-orientation: upright`; `.none` for every other run. The advance is
+    /// the same `ch` basis the box's own lengths resolve against, the column
+    /// the line height the label would use.
+    static func metrics(properties: [IRProperty], style: ComponentStyle,
+                        wptCaptureMode: Bool) -> UprightLineMetrics {
+        let mode = WritingModeExtractor.extract(from: properties)?.mode ?? .horizontalTb
+        let orientation = TextOrientationExtractor.extract(from: properties)?.value ?? .mixed
+        // Checked here too, so a horizontal label never measures a font.
+        guard VerticalInlineAxis.chAdvanceIsVertical(writingMode: mode, textOrientation: orientation)
+        else { return .none }
+        return UprightLineMetrics.of(
+            writingMode: mode, textOrientation: orientation,
+            emBoxPx: StyleBuilder.chPx(style, properties),
+            lineHeightPx: ComponentRenderer.effectiveLineHeight(
+                declared: style.text.lineHeight,
+                declaredNormal: style.text.lineHeightIsNormal,
+                fontSizePx: style.text.fontSize ?? 16,
+                wptCaptureMode: wptCaptureMode))
+    }
+
     /// Wave 52 lane L8 (M-C) — the css-writing-modes-4 §7.3.1 available
     /// inline size for an orthogonal flow whose proposal is indefinite, as
     /// `budgetOverridePx` for `VerticalUprightTextFlow`.
@@ -155,6 +176,9 @@ struct VerticalUprightTextFlowLayout: Layout {
     let stack: LineStack
     /// An explicit block-axis budget in px, or nil to read `proposal.height`.
     var budgetOverridePx: CGFloat? = nil
+    /// Wave 56 (L16 U2): the run's own advance and column width, for an
+    /// explicit `text-orientation: upright`; `.none` reads both off the glyphs.
+    var metrics: UprightLineMetrics = .none
 
     /// The measured plan: per-line glyph indices plus every glyph's natural
     /// size. Nil = DECLINE (the caller's frozen subtree wins).
@@ -162,15 +186,16 @@ struct VerticalUprightTextFlowLayout: Layout {
                       subviews: Subviews) -> (lines: [[Int]], sizes: [CGSize])? {
         guard subviews.count > 1 else { return nil }
         // EVERY subview is sized on BOTH paths — including the fallback the
-        // plan path never places. Sizing costs one text measurement and paints
-        // nothing (an unPLACED subview is not drawn), and it keeps the two
-        // paths symmetric with the Compose twin's measure loop.
+        // plan path retires. Sizing costs one text measurement and paints
+        // nothing, and it keeps the two paths symmetric with the Compose
+        // twin's measure loop.
         _ = subviews[0].sizeThatFits(proposal)
         // Every glyph measures UNSPECIFIED: an upright glyph is its own line
         // box and is never squeezed by the run's box (CSS overflows instead).
         let sizes = (1..<subviews.count).map { subviews[$0].sizeThatFits(.unspecified) }
         // The advance along the vertical inline axis = one line box's height.
-        let advance = Double(sizes.first?.height ?? 0)
+        // Wave 56 (L16 U2): the em box when the metrics know it.
+        let advance = Double(metrics.advancePx ?? sizes.first?.height ?? 0)
         // `.infinity` is SwiftUI's "as much as you like" and is NOT a wrap
         // budget — map it to nil so an unbounded proposal reads as indefinite.
         let bounded: Double? = proposal.height.flatMap { $0.isFinite ? Double($0) : nil }
@@ -206,8 +231,8 @@ struct VerticalUprightTextFlowLayout: Layout {
     /// of its glyph advances) — shared by measure and place so the two can
     /// never compute different columns.
     private func extents(_ lines: [[Int]], _ sizes: [CGSize]) -> (w: [CGFloat], h: [CGFloat]) {
-        let w = lines.map { line in line.map { sizes[$0].width }.max() ?? 0 }
-        let h = lines.map { line in line.reduce(CGFloat(0)) { $0 + sizes[$1].height } }
+        let w = lines.map { line in metrics.lineBoxPx ?? line.map { sizes[$0].width }.max() ?? 0 }
+        let h = lines.map { line in line.reduce(CGFloat(0)) { $0 + (metrics.advancePx ?? sizes[$1].height) } }
         return (w, h)
     }
 
@@ -230,6 +255,11 @@ struct VerticalUprightTextFlowLayout: Layout {
             subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: proposal)
             return
         }
+        // Wave 56: SwiftUI centres a subview nobody places and paints it, so
+        // the horizontal label showed through the glyphs. Compose does not
+        // draw an unplaced one. Retire it instead — see UprightFallbackSlot.
+        subviews[0].place(at: bounds.origin, anchor: .topLeading,
+                          proposal: UprightFallbackSlot.retired)
         let (lineW, _) = extents(lines, sizes)
         let totalW = lineW.reduce(0, +)
         // `vertical-rl` puts line 1 at the RIGHT edge and walks left;
@@ -241,6 +271,9 @@ struct VerticalUprightTextFlowLayout: Layout {
             var y: CGFloat = 0
             for glyphIndex in line {
                 let size = sizes[glyphIndex]
+                // The glyph's cell along the line; the glyph is centred in it
+                // (a zero shift when the cell IS the glyph's own box).
+                let cell = metrics.advancePx ?? size.height
                 // Centre the glyph across its line box — the vertical
                 // typesetting equivalent of a baseline-centred glyph in a
                 // horizontal line box. A no-op when every glyph in the line
@@ -248,10 +281,10 @@ struct VerticalUprightTextFlowLayout: Layout {
                 // upright run).
                 subviews[glyphIndex + 1].place(
                     at: CGPoint(x: bounds.minX + x + (lineW[index] - size.width) / 2,
-                                y: bounds.minY + y),
+                                y: bounds.minY + y + (cell - size.height) / 2),
                     anchor: .topLeading,
                     proposal: ProposedViewSize(size))
-                y += size.height
+                y += cell
             }
             if stack == .leftToRight { x += lineW[index] }
         }
@@ -267,6 +300,8 @@ struct VerticalUprightTextFlow<Fallback: View, Glyph: View>: View {
     let stack: LineStack
     /// An explicit block-axis budget in px, or nil to read the proposal.
     var budgetOverridePx: CGFloat? = nil
+    /// Wave 56 (L16 U2) — see `VerticalUprightTextFlowLayout.metrics`.
+    var metrics: UprightLineMetrics = .none
     /// The frozen horizontal subtree, placed verbatim when the plan declines.
     @ViewBuilder var fallback: () -> Fallback
     /// Paints ONE code point upright, styled like the run it came from.
@@ -276,13 +311,42 @@ struct VerticalUprightTextFlow<Fallback: View, Glyph: View>: View {
         let slots = VerticalTextFlow.codePointsOf(text)
         VerticalUprightTextFlowLayout(glyphs: slots,
                                       stack: stack,
-                                      budgetOverridePx: budgetOverridePx) {
-            fallback()                                   // subview 0
+                                      budgetOverridePx: budgetOverridePx,
+                                      metrics: metrics) {
+            // Subview 0, able to disappear when the plan succeeds.
+            UprightFallbackSlot { fallback() }.clipShape(UprightFallbackClip())
             // `id: \.offset` — the run may repeat a glyph, so the STRING is
             // not a stable identity; the slot index is.
             ForEach(Array(slots.enumerated()), id: \.offset) { _, s in
                 glyph(s)                                 // subviews 1 … n
             }
         }
+    }
+}
+
+/// Hosts the horizontal fallback and shrinks to nothing when it is retired: a
+/// `Layout` cannot hide a subview, only propose a size to it.
+struct UprightFallbackSlot: Layout {
+    /// The proposal that retires the slot. Negative, because no parent makes
+    /// one: every ordinary proposal, zero included, reaches the label as is.
+    static let retired = ProposedViewSize(width: -1, height: -1)
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+        // Zero is what UprightFallbackClip reads as "paint nothing".
+        proposal == Self.retired ? .zero : subviews.first?.sizeThatFits(proposal) ?? .zero
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+        // A declined run: the label exactly where it stood before.
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: proposal)
+    }
+}
+
+/// Clips a retired slot away and leaves a live one alone.
+struct UprightFallbackClip: Shape {
+    func path(in rect: CGRect) -> Path {
+        // Wide margins, so glyph overhang and text shadows of a live label
+        // survive.
+        rect.isEmpty ? Path() : Path(rect.insetBy(dx: -4096, dy: -4096))
     }
 }

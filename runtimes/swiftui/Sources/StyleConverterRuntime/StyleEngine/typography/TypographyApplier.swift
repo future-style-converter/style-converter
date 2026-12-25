@@ -315,13 +315,14 @@ private struct LayoutDirectionMod: ViewModifier {
     }
 }
 
-// MARK: - Wave 52 (lane L9, F2): a glyph-less inline member's own band
+// MARK: - Wave 52 (lane L9, F2): an inline member's own background band
 
 extension TypographyApplier {
-    /// The background band of a GLYPH-LESS fold member (InlineSpanRing's
-    /// hanging-whitespace ring admits `background-color` only there):
+    /// The background band of a fold member (InlineSpanRing admits
+    /// `background-color` for a glyph-less member, and since wave 56 for a
+    /// flat glyph-bearing one):
     /// css-backgrounds-3 §2.1 paints an inline box's background over its
-    /// content area, which for a run of preserved spaces is exactly the
+    /// content area, whose width is exactly the
     /// run's advance — the per-range `AttributedString.backgroundColor`
     /// SwiftUI's `Text` draws behind those characters. Kept here (a
     /// SwiftUI file) because InlineSpanRing is deliberately SwiftUI-free;

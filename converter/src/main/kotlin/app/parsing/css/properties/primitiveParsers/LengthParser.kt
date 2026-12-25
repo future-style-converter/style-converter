@@ -41,7 +41,14 @@ object LengthParser {
         "Q", "%"
     ).joinToString("|")
 
-    private val lengthRegex = """^([+-]?\d*\.?\d+)($allUnits)$""".toRegex(RegexOption.IGNORE_CASE)
+    // CSS 2.2 §4.1.1 / css-syntax-3 §4.3.12: a <number-token> may carry an exponent
+    // (`3e2px` is 300px), and it is consumed BEFORE the unit is attached. The exponent
+    // needs at least one digit, so `1em` and `1ex` still read as units: after the `e`
+    // comes a letter, the optional group matches nothing, and the unit list takes over.
+    // Without it `width: 3e2px` fell through to an unmapped Generic property and the box
+    // kept its automatic width (WPT CSS2/css-e-notation-test-2). Same rule as AngleParser.
+    private val lengthRegex =
+        """^([+-]?\d*\.?\d+(?:e[+-]?\d+)?)($allUnits)$""".toRegex(RegexOption.IGNORE_CASE)
 
     /**
      * Parse a CSS length value, normalizing absolute units to pixels.
@@ -61,7 +68,9 @@ object LengthParser {
         val match = lengthRegex.find(trimmed) ?: return null
 
         val (numStr, unitStr) = match.destructured
-        val numValue = numStr.toDoubleOrNull() ?: return null
+        // An exponent can overflow a Double (`1e999px`). Infinity has no JSON spelling, so such
+        // a value stays unparsed (the caller keeps the author's text) instead of breaking the wire.
+        val numValue = numStr.toDoubleOrNull()?.takeIf { it.isFinite() } ?: return null
 
         // Map unit string to LengthUnit and use factory method for normalization
         val unit = when (unitStr.lowercase()) {

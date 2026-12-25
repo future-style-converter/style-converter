@@ -23,22 +23,24 @@ enum ClipShape: Equatable {
     // without knowing the rect, so the applier picks one of the two.
     // The four sides ride in `ClipInsetSides` (points + optional
     // reference-box fraction each — wave 46, lane Y4).
+    // `corners` replaces both radius fields when `round` had several values
+    // or a `/` (ClipRoundCorners); the same holds for rect() and xywh().
     case inset(sides: ClipInsetSides, cornerRadius: CGFloat,
-               cornerRadiusFraction: CGFloat?)
+               cornerRadiusFraction: CGFloat?, corners: BorderRadiusConfig?)
     // `circle(radius at cx cy)` — radius is either a length / percent OR
     // a `<shape-radius>` keyword (`closest-side` / `farthest-side` per
     // CSS Shapes 1 §3.1). `radiusKind` discriminates the three flavours
     // so the applier (CircleClip) can pick the right resolution path at
-    // draw time. Center is in unit-space (0…1). Defaults to 50% 50%
-    // center when `at` was omitted.
+    // draw time. Each centre axis is a `ClipAxisPosition` (fraction or
+    // points, from either edge); 50% 50% when `at` was omitted.
     case circle(radius: CGFloat, radiusKind: ShapeRadiusKind,
-                cx: CGFloat, cy: CGFloat)
+                cx: ClipAxisPosition, cy: ClipAxisPosition)
     // `ellipse(rx ry at cx cy)` — same centre convention as circle.
     // Each axis carries its own ShapeRadiusKind so e.g.
     // `ellipse(closest-side farthest-side)` lands cleanly.
     case ellipse(rx: CGFloat, ry: CGFloat,
                  rxKind: ShapeRadiusKind, ryKind: ShapeRadiusKind,
-                 cx: CGFloat, cy: CGFloat)
+                 cx: ClipAxisPosition, cy: ClipAxisPosition)
     // `polygon((x,y), (x,y), …)` — each vertex is a CSS Shapes 2 §3.1.4
     // `<length-percentage>` pair. Per-axis the value is either a
     // percentage of the box (legacy form, raw JSON number) or an absolute
@@ -51,8 +53,9 @@ enum ClipShape: Equatable {
     // `rect(top right bottom left)` / `xywh(x y w h)` — reuse inset with
     // explicit top-left coords.
     case rect(top: CGFloat?, right: CGFloat?, bottom: CGFloat?, left: CGFloat?,
-             cornerRadius: CGFloat)
-    case xywh(x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat, cornerRadius: CGFloat)
+             cornerRadius: CGFloat, corners: BorderRadiusConfig?)
+    case xywh(x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat, cornerRadius: CGFloat,
+              corners: BorderRadiusConfig?)
     // `clip-path: url(#id)` — references an SVG clipPath. No SwiftUI
     // equivalent — we carry the id so the applier can log / skip.
     case url(id: String)
@@ -113,18 +116,43 @@ struct ClipBoxMetrics: Equatable {
     static let none = ClipBoxMetrics()
 }
 
+// One axis of a basic shape's `at <position>` (css-values-4 §9): an offset
+// from the box's near edge, or from the far one for `right 40px` / `bottom
+// 40px`. Before wave 56 a px offset was read as the 50% centre here (WPT
+// clip-path-ellipse-004 drew its ellipse 25px too far left). Same three facts
+// as Android's centerX / centerXDp / centerFromRight.
+struct ClipAxisPosition: Equatable {
+    var fraction: CGFloat = 0.5      // 0…1 of the extent; used when px is nil
+    var px: CGFloat? = nil           // absolute offset in points, wins if set
+    var fromFarEdge: Bool = false    // measured from the right / bottom edge
+    /// Centre of the axis — the default when no `at` clause was written.
+    static let center = ClipAxisPosition()
+    /// Offset from the near edge of a box `extent` points long.
+    func offset(in extent: CGFloat) -> CGFloat {
+        let v = px ?? extent * fraction
+        return fromFarEdge ? extent - v : v
+    }
+}
+
 // CSS Shapes 1 §3.1 `<shape-radius>` family. A single axis of a circle
 // or ellipse can be one of three distinct things at parse time:
 //   - an absolute length in points (the IRLength `{"px": N}` form)
 //   - a percentage of the box (the IRLength `{"original":{v,u:"PERCENT"}}` form)
-//   - the keyword `closest-side` or `farthest-side` (the new variant
-//     unblocked by swarm-003 clip-path-borderBox-1a)
+//   - a keyword: `closest-side` / `farthest-side` (swarm-003
+//     clip-path-borderBox-1a) or `closest-corner` / `farthest-corner`
+//     (wave 56)
 // The applier resolves each kind against the rendered rect.
 enum ShapeRadiusKind: Equatable {
     case length        // CGFloat already in points
     case percent       // CGFloat as a 0…1 fraction (50% → 0.5)
     case closestSide   // distance from centre to nearest box edge
     case farthestSide  // distance from centre to furthest box edge
+    // Straight-line distance from the centre to that corner of the box, the
+    // same length on either ellipse axis (WPT clip-path-ellipse-closest-
+    // farthest-corner: rx 247.487 is the distance, not radial-gradient()'s
+    // ratio-scaled size).
+    case closestCorner
+    case farthestCorner
 }
 
 // Winding rule for polygon clipping. SwiftUI's Path ignores this by

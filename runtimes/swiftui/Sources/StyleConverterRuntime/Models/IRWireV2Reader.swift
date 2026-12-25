@@ -315,11 +315,16 @@ enum IRWireV2Reader {
                     // but does not yet paint that one. Wave-44 (lane U5)
                     // added `reversed` — the ol lane's HTML §4.4.5 boolean
                     // attribute (presence-`true` on the wire), the reversed
-                    // input of the wave-43 ListOrdinal countdown — thirteen
-                    // legal attributes now.
+                    // input of the wave-43 ListOrdinal countdown.
+                    // Wave-56 (lane L14) added `colspan` / `rowspan` — the
+                    // td/th span lane (HTML §4.9.11), legal so this reader
+                    // does not reject a table the web runtime can place, and
+                    // not consumed here: the table tracks do not span yet.
+                    // Fifteen legal attributes now.
                     let attrKeys: Set<String> = ["type", "value", "checked", "multiple",
                                                  "size", "alt", "min", "max", "selected",
-                                                 "disabled", "start", "src", "reversed"]
+                                                 "disabled", "start", "src", "reversed",
+                                                 "colspan", "rowspan"]
                     for k in o.keys where !attrKeys.contains(k) {
                         throw violation("unknown meta.attrs key '\(k)' (wave-20 wire contract)", path: decoder.codingPath)
                     }

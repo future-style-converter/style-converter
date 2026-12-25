@@ -42,9 +42,20 @@ extension MarginCollapse {
     ///   `wptCaptureMode`; the default FALSE is the dark-stage identity
     ///   branch that keeps the 327 committed baselines (and every
     ///   pre-wave-25 pin) byte-identical.
+    /// - Parameter verticalFlow: wave 56 (lane L12, U3): the renderer lays
+    ///   this container's children out in its VERTICAL block-flow branch
+    ///   (vertical-rl / -lr). Their block margins are then left and right
+    ///   ones, already applied by each child, while this plan can only write
+    ///   top and bottom: it read `margin-block-end: 20px` as a bottom margin
+    ///   and pushed every later sibling 20px down (css-break/
+    ///   background-image-001 and -002). So no plan, exactly like the Compose
+    ///   twin, whose vertical branch returns before it asks for one.
     static func containerPlan(component: IRComponent,
                               style: ComponentStyle,
-                              uaBlockMargins: Bool = false) -> Plan? {
+                              uaBlockMargins: Bool = false,
+                              verticalFlow: Bool = false) -> Plan? {
+        // Vertical block flow: §8.3.1 along the horizontal axis is not modeled.
+        if verticalFlow { return nil }
         // GATE 1 — block containers only. §8.3.1 collapsing exists in
         // block formatting contexts; flex/grid item margins NEVER
         // collapse (css-flexbox-1 §4 / css-grid-1 §6). `.block` is the
@@ -160,11 +171,15 @@ extension MarginCollapse {
         // Pinned conservative on BOTH natives (§8.3.1 adjoining chains
         // are transitive). Uses the sorted first/last — the children that
         // actually touch the parent's edges in render order.
-        if let first = children.first, isNestedHoistChainChild(first, edgeIsTop: true) {
+        // Wave 56 (lane L12): both bails now ask NestedHoistChain, which in
+        // WPT capture lets a provably margin-free chain through.
+        if let first = children.first,
+           NestedHoistChain.needsBail(first, edgeIsTop: true, wpt: uaBlockMargins) {
             logFallback(component, reason: "nested-hoist chain")
             return nil
         }
-        if let last = children.last, isNestedHoistChainChild(last, edgeIsTop: false) {
+        if let last = children.last,
+           NestedHoistChain.needsBail(last, edgeIsTop: false, wpt: uaBlockMargins) {
             logFallback(component, reason: "nested-hoist chain")
             return nil
         }
@@ -176,8 +191,8 @@ extension MarginCollapse {
         // conservatism B10 applies at the edges. Skipped entirely when UA
         // injection is off, so no pre-wave-25 plan changes shape.
         if uaBlockMargins, children.contains(where: {
-            isNestedHoistChainChild($0, edgeIsTop: true)
-                || isNestedHoistChainChild($0, edgeIsTop: false)
+            NestedHoistChain.needsBail($0, edgeIsTop: true, wpt: uaBlockMargins)
+                || NestedHoistChain.needsBail($0, edgeIsTop: false, wpt: uaBlockMargins)
         }) {
             logFallback(component, reason: "nested-hoist chain (ua)")
             return nil
@@ -206,9 +221,14 @@ extension MarginCollapse {
         // Fold with the parent-edge hoist gates (§8.3.1 adjoining
         // conditions — padding/border/BFC/definite-height, gates G1-G5)
         // and the declared parent-own margins for the hoist composition.
+        // Wave 56 (L13 U4) — gate G3 for `display: flow-root` (and `flow-root
+        // list-item`): a BFC root's margins never collapse with its children's
+        // (css-display-3 §2.5). Read off the wire here because the extracted
+        // style folds the keyword into `.block`; Compose reads it in hoistGates.
+        let flowRoot = FlowRoot.isDeclared(component.properties)
         return fold(edges: edges,
                     parentOwn: parentOwn,
-                    hoistTopAllowed: hoistAllowed(style: style, topEdge: true),
-                    hoistBottomAllowed: hoistAllowed(style: style, topEdge: false))
+                    hoistTopAllowed: !flowRoot && hoistAllowed(style: style, topEdge: true),
+                    hoistBottomAllowed: !flowRoot && hoistAllowed(style: style, topEdge: false))
     }
 }

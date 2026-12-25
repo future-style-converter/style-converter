@@ -50,6 +50,16 @@ export const WIDGET_TAGS: ReadonlySet<string> = new Set([
 export const LIST_ATTR_TAGS: ReadonlySet<string> = new Set(['ol', 'li']);
 
 /**
+ * wave-56 lane L14 — the TABLE-CELL SPAN tags, a third disjoint lane.
+ * `colspan` / `rowspan` (HTML §4.9.11) have no CSS longhand; without them the
+ * browser laid css-tables/border-conflict-resolution's four-column "hello"
+ * cell over one column. Byte-parallel with the extractor's CELL_SPAN_TAGS
+ * (tools/titan/cell-span-attrs.mjs), and separate from WIDGET_TAGS for the
+ * reason LIST_ATTR_TAGS is.
+ */
+export const CELL_SPAN_TAGS: ReadonlySet<string> = new Set(['td', 'th']);
+
+/**
  * The button-like <input> type states (HTML §4.10.5.1.20-22: Submit
  * Button / Reset Button / Button) — the states whose `value` IS the
  * rendered label, not editable form text. React 19's initInput
@@ -87,7 +97,8 @@ export function widgetDomProps(
 ): Record<string, unknown> {
   // No wire attrs, or the skin resolved a non-widget element (e.g. the
   // legacy-capture <div> demotion) → nothing to apply, byte-stable DOM.
-  if (!attrs || !(WIDGET_TAGS.has(elementName) || LIST_ATTR_TAGS.has(elementName))) return {};
+  if (!attrs || !(WIDGET_TAGS.has(elementName)
+      || LIST_ATTR_TAGS.has(elementName) || CELL_SPAN_TAGS.has(elementName))) return {};
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(attrs)) {
     switch (key) {
@@ -145,6 +156,15 @@ export function widgetDomProps(
         // interaction with `start` and `<li value>` overrides, which the
         // renderer could not hope to re-derive itself.
         out.reversed = value === true;
+        break;
+      // wave-56 L14: the span of a table cell. The wire carries HTML's lower
+      // case; React DOM names the props in camel case. The string goes through
+      // verbatim and the browser applies HTML's own parsing and clamping.
+      case 'colspan':
+        out.colSpan = value;
+        break;
+      case 'rowspan':
+        out.rowSpan = value;
         break;
       // Plain passthrough attributes — same name in React DOM.
       case 'type':      // input chrome selector (§4.10.5) / button type

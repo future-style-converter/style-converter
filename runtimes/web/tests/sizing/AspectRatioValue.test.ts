@@ -2,6 +2,7 @@
 // the Kotlin converter against fixtures/properties/sizing/aspect-ratio.json.
 import { describe, it, expect } from 'vitest';
 import { extractAspectRatio } from '../../src/engine/sizing/AspectRatioValue';
+import { applySize } from '../../src/engine/sizing/SizeApplier';
 
 describe('extractAspectRatio', () => {
   it('returns isAuto for bare "auto"', () => {
@@ -21,19 +22,26 @@ describe('extractAspectRatio', () => {
       .toEqual({ ratio: 1.5, isAuto: false });
   });
 
-  it('treats {ratio:{auto:true,w,h}} as a concrete ratio (not auto)', () => {
+  it('keeps the auto keyword of {ratio:{auto:true,w,h}} beside the ratio', () => {
     // Shape: Ratio_Auto_With_Explicit -> ratio has `auto:true` AND w/h; CSS
     // still applies the explicit ratio when height isn't constrained.
     const out = extractAspectRatio({
       ratio: { auto: true, w: 16, h: 9 }, normalizedRatio: 16 / 9,
     });
-    expect(out).toEqual({ ratio: 16 / 9, isAuto: false });
+    expect(out).toEqual({ ratio: 16 / 9, isAuto: false, autoFallback: true });
   });
 
   it('falls back to w/h division when normalizedRatio is missing', () => {
     // Defensive: if normalizedRatio got dropped somewhere, recompute locally.
     expect(extractAspectRatio({ ratio: { w: 4, h: 3 } }))
       .toEqual({ ratio: 4 / 3, isAuto: false });
+  });
+
+  // css-sizing/aspect-ratio/abspos-016, component 102 (an <img>, 100px high):
+  // without `auto` the box is 1000px wide instead of the image's own square.
+  it('re-emits `auto 10` for the abspos-016 wire', () => {
+    const cfg = extractAspectRatio({ ratio: { auto: true, w: 10, h: 1 }, normalizedRatio: 10 });
+    expect(applySize({ aspectRatio: cfg! }).aspectRatio).toBe('auto 10');
   });
 
   it('returns null for unrecognised shapes', () => {

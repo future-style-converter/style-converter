@@ -62,8 +62,11 @@ object BackgroundExpander : ShorthandExpander {
             return mapOf("background-image" to "none")
         }
 
-        // Check if it's a simple color value
-        if (isSimpleColor(trimmed)) {
+        // Check if it's a simple color value. The classifier only looks at how a value STARTS
+        // (`#…`, `rgb(…`), so it may be asked about the whole value only when that value is a
+        // single component: `#CCC url(a.png) top left / 100% auto` starts like a colour and was
+        // swallowed whole into one unparseable background-color (WPT background-334).
+        if (isSingleComponent(trimmed) && isSimpleColor(trimmed)) {
             return mapOf("background-color" to trimmed)
         }
 
@@ -100,6 +103,14 @@ object BackgroundExpander : ShorthandExpander {
         // that the other token roles in this expander claim.
         return ColorSyntaxClassifier.isColorValue(value)
     }
+
+    /**
+     * True when [value] is one top-level component: no second token beside it and no second
+     * layer after a comma. Spaces and commas inside parentheses do not count, so
+     * `rgb(0 0 0 / 50%)` and `color-mix(in srgb, red, blue)` are single components.
+     */
+    private fun isSingleComponent(value: String): Boolean =
+        tokenize(value).size == 1 && TokenizationUtils.splitByTopLevelComma(value).size == 1
 
     private fun isGradientOrImage(value: String): Boolean {
         val lower = value.lowercase()

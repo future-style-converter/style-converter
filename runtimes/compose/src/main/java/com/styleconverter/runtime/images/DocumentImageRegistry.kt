@@ -95,14 +95,24 @@ object DocumentImageRegistry {
         val bitmap: ImageBitmap,
         val intrinsicWidthPx: Int,
         val intrinsicHeightPx: Int,
+        /** False when the raster stands in for a vector that has NO intrinsic
+         *  ratio ([isRatiolessPreRaster], wave-56 L19 U1). Its pixel sizes are
+         *  then the object size only, never a proportion to keep. */
+        val hasIntrinsicRatio: Boolean = true,
     ) {
         /** The css-images-3 §4.1 intrinsic ASPECT RATIO (width ÷ height), or
-         *  null when either axis is degenerate — the caller then falls back to
-         *  the intrinsic size rather than dividing by zero. */
+         *  null when there is none — see [intrinsicRatio]. */
         val aspectRatio: Float?
-            get() = if (intrinsicWidthPx > 0 && intrinsicHeightPx > 0)
-                intrinsicWidthPx.toFloat() / intrinsicHeightPx.toFloat() else null
+            get() = intrinsicRatio(intrinsicWidthPx, intrinsicHeightPx, hasIntrinsicRatio)
     }
+
+    /** The ratio rule behind [DecodedImage.aspectRatio], split out because the
+     *  JVM unit suite cannot construct a bitmap. Null when either axis is
+     *  degenerate (nothing to divide by) or when the source has no ratio at
+     *  all — CSS 2.1 §10.4 then clamps each axis on its own. */
+    internal fun intrinsicRatio(widthPx: Int, heightPx: Int, hasIntrinsicRatio: Boolean): Float? =
+        if (hasIntrinsicRatio && widthPx > 0 && heightPx > 0)
+            widthPx.toFloat() / heightPx.toFloat() else null
 
     /** Image container formats `android.graphics.BitmapFactory` can actually
      *  parse — and, critically, NOT the ones it cannot.
@@ -136,10 +146,24 @@ object DocumentImageRegistry {
      *
      * NOT a gate: a pre-raster decodes through the ordinary PNG path with no
      * special casing at all. This is *only* the honesty hook — what it changes
-     * is the log and [Report.preRastered], never a pixel.
+     * is the log and [Report.preRastered], never a pixel. (The ratio-less
+     * subset is the exception: see [isRatiolessPreRaster].)
      */
     fun isHostPreRaster(src: String?): Boolean =
-        src?.trim()?.endsWith(".svg.png", ignoreCase = true) == true
+        src?.trim()?.endsWith(".svg.png", ignoreCase = true) == true || isRatiolessPreRaster(src)
+
+    /**
+     * wave-56 L19 U1 — does this pre-raster stand in for a vector with NO
+     * intrinsic aspect ratio?
+     *
+     * The host names such a raster `<path>.svg.noratio.png`
+     * (tools/titan/svg-preraster.mjs, the naming contract). Unlike
+     * [isHostPreRaster] this one DOES change layout: a PNG always has two
+     * dimensions, so without the marker a `width="100"` SVG with no viewBox
+     * would be scaled in a 100:150 proportion the browser never applies.
+     */
+    fun isRatiolessPreRaster(src: String?): Boolean =
+        src?.trim()?.endsWith(".svg.noratio.png", ignoreCase = true) == true
 
     /** The directory the host copied the image FILES under; the wire's `src` is
      *  joined onto it verbatim. Null ⇒ nothing on disk can resolve (a `data:`
@@ -214,7 +238,9 @@ object DocumentImageRegistry {
         // rather than `get() ?: decode` so a decline is not re-attempted (and
         // re-logged) once per painting box.
         if (cache.containsKey(key)) return cache[key]
-        val decoded = decodeSource(key)
+        // The ratio flag comes from the NAME, the one thing the decode cannot
+        // see, so it is set here where the name still is.
+        val decoded = decodeSource(key)?.copy(hasIntrinsicRatio = !isRatiolessPreRaster(key))
         cache[key] = decoded
         val preRaster = decoded != null && isHostPreRaster(key)
         // `decoded != null` is repeated so the compiler smart-casts it inside
@@ -231,7 +257,8 @@ object DocumentImageRegistry {
             logw("pre-raster IN USE for '$key': a HOST-rasterised PNG stand-in " +
                 "(${decoded.intrinsicWidthPx}x${decoded.intrinsicHeightPx}px) for the vector of the " +
                 "same name — this platform has no SVG rasteriser, so the intrinsic size AND ratio " +
-                "below come from the raster, frozen at ONE size by the host " +
+                "(${decoded.aspectRatio ?: "none: the vector has no ratio"}) " +
+                "come from the raster, frozen at ONE size by the host " +
                 "(tools/titan/svg-preraster.mjs, THE SCALE CONTRACT)")
         }
         val r = lastReport

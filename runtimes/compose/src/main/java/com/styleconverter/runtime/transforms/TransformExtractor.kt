@@ -102,7 +102,9 @@ object TransformExtractor {
 
         properties.forEach { (type, data) ->
             config = when (type) {
-                "Transform" -> config.copy(functions = extractTransformFunctions(data))
+                "Transform" -> config.copy(
+                    functions = extractTransformFunctions(data, TranslatePercent.isAllowed(properties)),
+                )
                 "TransformOrigin" -> {
                     val origin = extractTransformOrigin(data)
                     val originDp = extractTransformOriginDp(data)
@@ -368,7 +370,11 @@ object TransformExtractor {
      * @param data JSON element containing transform data
      * @return List of TransformFunction objects
      */
-    fun extractTransformFunctions(data: JsonElement?): List<TransformFunction> {
+    fun extractTransformFunctions(
+        data: JsonElement?,
+        // False holds translate percentages at 0 (TranslatePercent.isAllowed).
+        percentAllowed: Boolean = true,
+    ): List<TransformFunction> {
         val obj = (data as? JsonObject) ?: return emptyList()
 
         // Check for expression type (calc, var) - cannot be parsed
@@ -426,11 +432,11 @@ object TransformExtractor {
             val fn = fnObj["fn"]?.jsonPrimitive?.contentOrNull
 
             when (fn?.lowercase()) {
-                "translate" -> extractTranslateFunction(fnObj)
-                "translatex" -> extractTranslateXFunction(fnObj)
-                "translatey" -> extractTranslateYFunction(fnObj)
+                "translate" -> extractTranslateFunction(fnObj, percentAllowed)
+                "translatex" -> extractTranslateXFunction(fnObj, percentAllowed)
+                "translatey" -> extractTranslateYFunction(fnObj, percentAllowed)
                 "translatez" -> extractTranslateZFunction(fnObj)
-                "translate3d" -> extractTranslate3dFunction(fnObj)
+                "translate3d" -> extractTranslate3dFunction(fnObj, percentAllowed)
                 "rotate" -> extractRotateFunction(fnObj)
                 "rotatex" -> extractRotateXFunction(fnObj)
                 "rotatey" -> extractRotateYFunction(fnObj)
@@ -455,19 +461,28 @@ object TransformExtractor {
 
     // ==================== TRANSLATE FUNCTIONS ====================
 
-    private fun extractTranslateFunction(obj: JsonObject): TransformFunction.Translate {
+    private fun extractTranslateFunction(obj: JsonObject, percentAllowed: Boolean): TransformFunction.Translate {
         val x = obj["x"]?.let { ValueExtractors.extractDp(it) } ?: 0.dp
         val y = obj["y"]?.let { ValueExtractors.extractDp(it) } ?: 0.dp
-        return TransformFunction.Translate(x, y, 0.dp)
+        return TransformFunction.Translate(
+            x, y, 0.dp,
+            TranslatePercent.fraction(obj["x"], percentAllowed), TranslatePercent.fraction(obj["y"], percentAllowed),
+        )
     }
 
-    private fun extractTranslateXFunction(obj: JsonObject): TransformFunction.TranslateX {
+    private fun extractTranslateXFunction(obj: JsonObject, percentAllowed: Boolean): TransformFunction {
         val x = obj["x"]?.let { ValueExtractors.extractDp(it) } ?: 0.dp
+        // A percentage rides on Translate, the one member that carries it.
+        val fraction = TranslatePercent.fraction(obj["x"], percentAllowed)
+        if (fraction != 0f) return TransformFunction.Translate(x, 0.dp, xFraction = fraction)
         return TransformFunction.TranslateX(x)
     }
 
-    private fun extractTranslateYFunction(obj: JsonObject): TransformFunction.TranslateY {
+    private fun extractTranslateYFunction(obj: JsonObject, percentAllowed: Boolean): TransformFunction {
         val y = obj["y"]?.let { ValueExtractors.extractDp(it) } ?: 0.dp
+        // Same as translateX, on the block axis.
+        val fraction = TranslatePercent.fraction(obj["y"], percentAllowed)
+        if (fraction != 0f) return TransformFunction.Translate(0.dp, y, yFraction = fraction)
         return TransformFunction.TranslateY(y)
     }
 
@@ -476,11 +491,14 @@ object TransformExtractor {
         return TransformFunction.TranslateZ(z)
     }
 
-    private fun extractTranslate3dFunction(obj: JsonObject): TransformFunction.Translate {
+    private fun extractTranslate3dFunction(obj: JsonObject, percentAllowed: Boolean): TransformFunction.Translate {
         val x = obj["x"]?.let { ValueExtractors.extractDp(it) } ?: 0.dp
         val y = obj["y"]?.let { ValueExtractors.extractDp(it) } ?: 0.dp
         val z = obj["z"]?.let { ValueExtractors.extractDp(it) } ?: 0.dp
-        return TransformFunction.Translate(x, y, z)
+        return TransformFunction.Translate(
+            x, y, z,
+            TranslatePercent.fraction(obj["x"], percentAllowed), TranslatePercent.fraction(obj["y"], percentAllowed),
+        )
     }
 
     // ==================== ROTATE FUNCTIONS ====================

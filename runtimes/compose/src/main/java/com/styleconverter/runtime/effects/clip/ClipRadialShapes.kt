@@ -63,7 +63,7 @@ internal object ClipRadialShapes {
                 // Everything below is in REFERENCE-BOX space (css-masking-1
                 // §7.1): the centre offsets from its top-left, the radius
                 // keywords / percents against its extents.
-                val box = ref.frame(size, density).rect
+                val box = ref.frame(size, density, layoutDirection).rect
                 // Absolute-length center (`at 20px 30px`) wins over the
                 // percent form when present — CSS Shapes 1 §3.1 <position>.
                 val centerX = axisCenter(
@@ -125,7 +125,24 @@ internal object ClipRadialShapes {
                 maxOf(centerX, size.width - centerX),
                 maxOf(centerY, size.height - centerY)
             )
+            ClipRadius.ClosestCorner -> cornerDistance(size, centerX, centerY, farthest = false)
+            ClipRadius.FarthestCorner -> cornerDistance(size, centerX, centerY, farthest = true)
         }
+    }
+
+    /**
+     * css-shapes-1 §3.1 `closest-corner` / `farthest-corner`: the distance
+     * from the centre to that corner of the box. Each axis picks its nearer
+     * (farther) edge on its own, because the corners are every pairing of the
+     * two; `abs` keeps that true for a centre outside the box.
+     */
+    fun cornerDistance(size: Size, centerX: Float, centerY: Float, farthest: Boolean): Float {
+        fun axis(c: Float, extent: Float): Float {
+            val a = kotlin.math.abs(c)
+            val b = kotlin.math.abs(extent - c)
+            return if (farthest) maxOf(a, b) else min(a, b)
+        }
+        return kotlin.math.hypot(axis(centerX, size.width), axis(centerY, size.height))
     }
 
     /**
@@ -139,7 +156,7 @@ internal object ClipRadialShapes {
                 density: Density
             ): Outline {
                 // Reference-box space, as for the circle above.
-                val box = ref.frame(size, density).rect
+                val box = ref.frame(size, density, layoutDirection).rect
                 val centerX = axisCenter(
                     ellipse.centerXDp, ellipse.centerX, ellipse.centerFromRight, box.width, density,
                 )
@@ -205,6 +222,9 @@ internal object ClipRadialShapes {
                 if (isHorizontal) maxOf(centerX, size.width - centerX)
                 else maxOf(centerY, size.height - centerY)
             }
+            // One distance for both axes — see ClipRadius.ClosestCorner.
+            ClipRadius.ClosestCorner -> cornerDistance(size, centerX, centerY, farthest = false)
+            ClipRadius.FarthestCorner -> cornerDistance(size, centerX, centerY, farthest = true)
         }
     }
 

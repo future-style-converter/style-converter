@@ -1,0 +1,1287 @@
+{
+ "run": "wave56-final",
+ "against": "wave56-open",
+ "_": "Labels are the second reader's, from stage2/wave56-probe/review, carried over because every capture of wave56-final is byte-identical to the picture that was read: 24 sections equal wave56-probe, the six repaired sections equal wave56-probe2 (final/control-vs-probe.txt, final/control-vs-probe2.txt).",
+ "gained": {
+  "css-anchor-position/anchor-center-no-default.html android": {
+   "label": "FAITHFUL",
+   "what": "Only the word \"viewport\" is visible at the top left, as in the reference, whose first text line is also off the top."
+  },
+  "css-anchor-position/anchor-center-no-default.html ios": {
+   "label": "FAITHFUL",
+   "what": "Only the word \"viewport\" is visible at the top left, as in the reference, whose first text line is also off the top."
+  },
+  "css-anchor-position/anchor-center-no-default.html web": {
+   "label": "FAITHFUL",
+   "what": "Only the word \"viewport\" is visible at the top left, as in the reference, whose first text line is also off the top."
+  },
+  "css-backgrounds/background-334.html android": {
+   "label": "FAITHFUL",
+   "what": "Green square with light gray visible between the black border dots and no red."
+  },
+  "css-backgrounds/background-334.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green square with light gray visible between the black border dots and no red."
+  },
+  "css-backgrounds/background-334.html web": {
+   "label": "FAITHFUL",
+   "what": "Green square with light gray visible between the black border dots and no red."
+  },
+  "css-backgrounds/background-attachment-350.html web": {
+   "label": "FAITHFUL",
+   "what": "No red below the sentence, as in the reference; before a full red square showed."
+  },
+  "css-backgrounds/background-clip-006.html android": {
+   "label": "FAITHFUL",
+   "what": "Green square alone at the right place; the red frame around it is gone."
+  },
+  "css-backgrounds/background-clip-006.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green square alone at the right place; the red frame around it is gone."
+  },
+  "css-backgrounds/background-clip-006.html web": {
+   "label": "FAITHFUL",
+   "what": "Green square alone at the right place; the red frame around it is gone."
+  },
+  "css-break/abspos-in-offset-relpos.html android": {
+   "label": "HONEST_FAIL",
+   "what": "The right half of the square is still solid red, on a test that asks for a green square and no red."
+  },
+  "css-break/background-image-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "Cat pattern, yellow lines and all three frames match the reference exactly."
+  },
+  "css-break/background-image-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "Cat pattern, yellow lines and all three frames match the reference exactly; before two frames were 20px too low."
+  },
+  "css-break/block-in-inline-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "One solid green square, no red; before a long green strip beside a red area."
+  },
+  "css-break/block-in-inline-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "One solid green square, no red; before a long green strip beside a red area."
+  },
+  "css-break/block-in-inline-003.html ios": {
+   "label": "FAITHFUL",
+   "what": "One solid green square, no red; before a long green strip beside a red area."
+  },
+  "css-break/block-max-height-001.html web": {
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  "css-break/block-max-height-001b.html web": {
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  "css-break/block-max-height-002.html web": {
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  "css-break/block-max-height-002b.html web": {
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  "css-break/block-max-height-003.html web": {
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  "css-break/block-max-height-003b.html web": {
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  "css-break/block-min-height-001.html web": {
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  "css-break/block-min-height-001b.html web": {
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  "css-break/borders-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "The box starts in column two with its top border and ends in column four with its bottom border, as the test source lays it out; the fourth piece is cut by the right page edge, while the reference picture shows it wrapped to a second row because the reference file's floats wrap on the 390px page."
+  },
+  "css-break/borders-006.html android": {
+   "label": "FAITHFUL",
+   "what": "Three box pieces with the borders on the right sides, at the right height; before they sat one text line too low."
+  },
+  "css-break/borders-007.html android": {
+   "label": "FAITHFUL",
+   "what": "Three box pieces with the borders on the right sides, at the right height; before they sat one text line too low."
+  },
+  "css-cascade/scope-implicit-005-print.html android": {
+   "label": "FAITHFUL",
+   "what": "Green square and sentence at the right place; before both sat about 16px too high and touched."
+  },
+  "css-cascade/scope-implicit-005-print.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green square and sentence at the right place; before both sat about 16px too high and touched."
+  },
+  "css-cascade/scope-implicit-006-print.html android": {
+   "label": "FAITHFUL",
+   "what": "The square is green; before it was red."
+  },
+  "css-cascade/scope-implicit-006-print.html ios": {
+   "label": "FAITHFUL",
+   "what": "The square is green; before it was red."
+  },
+  "css-cascade/scope-implicit-006-print.html web": {
+   "label": "FAITHFUL",
+   "what": "The square is green; before it was red."
+  },
+  "css-cascade/scope-part.html android": {
+   "label": "FAITHFUL",
+   "what": "All red and blue bars match the reference exactly; before only one red bar showed."
+  },
+  "css-cascade/scope-part.html ios": {
+   "label": "FAITHFUL",
+   "what": "All red and blue bars match the reference exactly; before only one red bar showed."
+  },
+  "css-cascade/scope-part.html web": {
+   "label": "FAITHFUL",
+   "what": "All red and blue bars match the reference exactly; before only one red bar showed."
+  },
+  "css-cascade/scope-pseudo-element.html ios": {
+   "label": "DEGENERATE",
+   "what": "The \"B\" and \"A\" ::before/::after boxes with tomato background are missing entirely; only the \"M\" markers are right, and the list sits too high."
+  },
+  "css-cascade/scope-visited.html web": {
+   "label": "FAITHFUL",
+   "what": "All nine lines, link colours and highlights are identical to the reference; before the page was blank."
+  },
+  "css-color/animation/contrast-color-interpolation.html ios": {
+   "label": "FAITHFUL",
+   "what": "The green square is there; before it was missing."
+  },
+  "css-color/border-color-currentcolor.html web": {
+   "label": "FAITHFUL",
+   "what": "All four 3D borders are green, identical to the reference; before they were gray."
+  },
+  "css-contain/contain-animation-001.html android": {
+   "label": "FAITHFUL",
+   "what": "A filled 100px green square and no red, as in the reference."
+  },
+  "css-contain/contain-animation-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "A filled 100px green square and no red, as in the reference."
+  },
+  "css-contain/contain-content-002.html android": {
+   "label": "FAITHFUL",
+   "what": "Five equal stripes in the right order; the green stripe is no longer twice as tall."
+  },
+  "css-contain/contain-content-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "Five equal stripes in the right order; the green stripe is no longer twice as tall."
+  },
+  "css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html android": {
+   "label": "FAITHFUL",
+   "what": "The markers A. B. C. now show as in the reference (before was blank), but the list sits about 16px too high: its top margin is missing."
+  },
+  "css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html ios": {
+   "label": "FAITHFUL",
+   "what": "The markers A. B. C. now show as in the reference (before was blank), but the list sits about 16px too high: its top margin is missing."
+  },
+  "css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html web": {
+   "label": "FAITHFUL",
+   "what": "The markers A. B. C. now show exactly as in the reference; before was blank."
+  },
+  "css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html android": {
+   "label": "FAITHFUL",
+   "what": "Both sentences and the markers A. B. C. and X. Y. Z. show as in the reference; before was blank."
+  },
+  "css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both sentences and the markers A. B. C. and X. Y. Z. show as in the reference; before was blank."
+  },
+  "css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html web": {
+   "label": "FAITHFUL",
+   "what": "Both sentences and the markers A. B. C. and X. Y. Z. show as in the reference; before was blank."
+  },
+  "css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html android": {
+   "label": "FAITHFUL",
+   "what": "The third list (G. H. I.) touches the second: the 16px gap between them is missing; all nine markers A. to I. are right."
+  },
+  "css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html ios": {
+   "label": "FAITHFUL",
+   "what": "The third list (G. H. I.) touches the second: the 16px gap between them is missing; all nine markers A. to I. are right."
+  },
+  "css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html web": {
+   "label": "FAITHFUL",
+   "what": "All three lists show with A. to I. and the right gaps."
+  },
+  "css-counter-styles/counter-style-at-rule/shadow-dom-part.html android": {
+   "label": "FAITHFUL",
+   "what": "The markers A. B. C. now show as in the reference (before was blank), but the list sits about 16px too high: its top margin is missing."
+  },
+  "css-counter-styles/counter-style-at-rule/shadow-dom-part.html ios": {
+   "label": "FAITHFUL",
+   "what": "The markers A. B. C. now show as in the reference (before was blank), but the list sits about 16px too high: its top margin is missing."
+  },
+  "css-counter-styles/counter-style-at-rule/shadow-dom-part.html web": {
+   "label": "FAITHFUL",
+   "what": "The markers A. B. C. now show exactly as in the reference; before was blank."
+  },
+  "css-counter-styles/cssom/cssom-negative-setter.html android": {
+   "label": "FAITHFUL",
+   "what": "The markers are (3). (2). (1). as in the reference."
+  },
+  "css-counter-styles/cssom/cssom-negative-setter.html ios": {
+   "label": "FAITHFUL",
+   "what": "The markers are (3). (2). (1). as in the reference."
+  },
+  "css-counter-styles/cssom/cssom-pad-setter.html android": {
+   "label": "FAITHFUL",
+   "what": "The markers are 001. 002. 003. as in the reference."
+  },
+  "css-counter-styles/cssom/cssom-pad-setter.html ios": {
+   "label": "FAITHFUL",
+   "what": "The markers are 001. 002. 003. as in the reference."
+  },
+  "css-counter-styles/cssom/cssom-pad-setter.html web": {
+   "label": "FAITHFUL",
+   "what": "The markers are 001. 002. 003. as in the reference."
+  },
+  "css-counter-styles/cssom/cssom-prefix-suffix-setter.html android": {
+   "label": "FAITHFUL",
+   "what": "The markers are (A) (B) (C) as in the reference."
+  },
+  "css-counter-styles/cssom/cssom-prefix-suffix-setter.html ios": {
+   "label": "FAITHFUL",
+   "what": "The markers are (A) (B) (C) as in the reference."
+  },
+  "css-counter-styles/cssom/cssom-prefix-suffix-setter.html web": {
+   "label": "FAITHFUL",
+   "what": "The markers are (A) (B) (C) as in the reference."
+  },
+  "css-display/display-flow-root-001.html android": {
+   "label": "DEGENERATE",
+   "what": "The grey flow-root box starts at the left edge under the float instead of 20px to the right beside it, so the box is too wide and its x is 20px too far left."
+  },
+  "css-display/display-flow-root-001.html ios": {
+   "label": "DEGENERATE",
+   "what": "The grey flow-root box starts at the left edge under the float instead of 20px to the right beside it, so the box is too wide and its x is 20px too far left. The outer border line is also drawn across the pink float."
+  },
+  "css-display/display-flow-root-list-item-001.html android": {
+   "label": "DEGENERATE",
+   "what": "All five list bullets are missing, and the grey box starts 20px too far left."
+  },
+  "css-display/display-flow-root-list-item-001.html ios": {
+   "label": "DEGENERATE",
+   "what": "All five list bullets are missing, and the grey box starts 20px too far left."
+  },
+  "css-display/display-flow-root-list-item-001.html web": {
+   "label": "FAITHFUL",
+   "what": "All five boxes and all five bullets match the reference."
+  },
+  "css-flexbox/abspos/flexbox-abspos-child-002.html android": {
+   "label": "FAITHFUL",
+   "what": "All twelve small squares match the reference; the last four are no longer stretched into bars."
+  },
+  "css-flexbox/align-content-wrap-004.html ios": {
+   "label": "FAITHFUL",
+   "what": "A filled 100px green square, as in the reference."
+  },
+  "css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html android": {
+   "label": "DEGENERATE",
+   "what": "The boxes now sit in a row, but the teal squares are misplaced: in box 1 it is 7px too far left, and in box 3 it overflows to the right instead of the left."
+  },
+  "css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html ios": {
+   "label": "DEGENERATE",
+   "what": "The boxes now sit in a row, but the teal squares are misplaced: in box 1 it is 7px too far left, and in box 3 it overflows to the right instead of the left."
+  },
+  "css-images/gradient-content-box.html android": {
+   "label": "FAITHFUL",
+   "what": "The gradient now repeats from the content box, with the same seams as the reference."
+  },
+  "css-images/gradient-content-box.html ios": {
+   "label": "FAITHFUL",
+   "what": "The gradient now repeats from the content box, with the same seams as the reference."
+  },
+  "css-images/gradient/gradient-analogous-missing-components-004.html android": {
+   "label": "HONEST_FAIL",
+   "what": "Boxes 3 and 4 still have the dark, muddy sRGB gradient in the middle instead of the bright oklab one; the text says all boxes must use oklab."
+  },
+  "css-images/gradient/gradient-analogous-missing-components-004.html ios": {
+   "label": "HONEST_FAIL",
+   "what": "Boxes 3 and 4 still have the dark, muddy sRGB gradient in the middle instead of the bright oklab one; the text says all boxes must use oklab."
+  },
+  "css-images/gradient/gradient-decreasing-hue-lch.html android": {
+   "label": "FAITHFUL",
+   "what": "All four gradient bars show the same colours in the same places as the reference."
+  },
+  "css-images/gradient/gradient-decreasing-hue-lch.html ios": {
+   "label": "FAITHFUL",
+   "what": "All four gradient bars show the same colours in the same places as the reference."
+  },
+  "css-images/gradient/gradient-increasing-hue-lch.html android": {
+   "label": "FAITHFUL",
+   "what": "All four hue-increasing gradient bars show the same colour bands as the reference (before, they were washed out)."
+  },
+  "css-images/gradient/gradient-increasing-hue-lch.html ios": {
+   "label": "FAITHFUL",
+   "what": "All four hue-increasing gradient bars show the same colour bands as the reference (before, they were washed out)."
+  },
+  "css-images/gradient/gradient-powerless-hue-hsl.html android": {
+   "label": "FAITHFUL",
+   "what": "Four identical red-yellow-white bars at the reference positions, labels to the right of each bar instead of on top of it."
+  },
+  "css-images/gradient/gradient-powerless-hue-hsl.html ios": {
+   "label": "FAITHFUL",
+   "what": "Four identical red-yellow-white bars at the reference positions, labels to the right of each bar instead of on top of it."
+  },
+  "css-images/gradient/gradient-powerless-hue-hwb.html android": {
+   "label": "FAITHFUL",
+   "what": "Four identical red-yellow-white bars at the reference positions, labels to the right of each bar instead of on top of it."
+  },
+  "css-images/gradient/gradient-powerless-hue-hwb.html ios": {
+   "label": "FAITHFUL",
+   "what": "Four identical red-yellow-white bars at the reference positions, labels to the right of each bar instead of on top of it."
+  },
+  "css-images/gradient/gradient-powerless-hue-lch.html android": {
+   "label": "FAITHFUL",
+   "what": "Five identical bars at the reference positions and colours, labels to the right of each bar instead of on top of it."
+  },
+  "css-images/gradient/gradient-powerless-hue-lch.html ios": {
+   "label": "FAITHFUL",
+   "what": "Five identical bars at the reference positions and colours, labels to the right of each bar instead of on top of it."
+  },
+  "css-images/gradient/gradient-powerless-hue-oklch.html android": {
+   "label": "FAITHFUL",
+   "what": "Five identical bars at the reference positions and colours, labels to the right of each bar instead of on top of it."
+  },
+  "css-images/gradient/gradient-powerless-hue-oklch.html ios": {
+   "label": "FAITHFUL",
+   "what": "Five identical bars at the reference positions and colours, labels to the right of each bar instead of on top of it."
+  },
+  "css-lists/change-list-style-type-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "All ten markers have the right type, size and place and the rows no longer drift down; only the inside \"1.\" text is about 1-2px off."
+  },
+  "css-lists/counter-001.html android": {
+   "label": "FAITHFUL",
+   "what": "Two identical lines 01 to 14 with 99 in the right place, at the reference position (before, one number per line)."
+  },
+  "css-lists/counter-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "Two identical lines 01 to 14 with 99 in the right place, at the reference position (before, one number per line)."
+  },
+  "css-lists/counter-001.html web": {
+   "label": "FAITHFUL",
+   "what": "Two identical number lines, now at the reference height (before, the whole page sat about 20px too low)."
+  },
+  "css-lists/counter-002.html android": {
+   "label": "FAITHFUL",
+   "what": "Both lower-roman runs flow and wrap exactly as in the reference (before, one number per line)."
+  },
+  "css-lists/counter-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both lower-roman runs flow and wrap exactly as in the reference (before, one number per line)."
+  },
+  "css-lists/counter-002.html web": {
+   "label": "FAITHFUL",
+   "what": "Both lower-roman runs match, now at the reference height (before, about 20px too low)."
+  },
+  "css-lists/counter-003.html android": {
+   "label": "FAITHFUL",
+   "what": "Both upper-roman runs flow and wrap as in the reference (before, one number per line and cut off at the bottom)."
+  },
+  "css-lists/counter-003.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both upper-roman runs flow and wrap as in the reference (before, one number per line and cut off at the bottom)."
+  },
+  "css-lists/counter-003.html web": {
+   "label": "FAITHFUL",
+   "what": "Both upper-roman runs match, now at the reference height (before, about 20px too low)."
+  },
+  "css-lists/counter-004.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both Georgian runs show the same letters and line breaks as the reference (before, one letter per line)."
+  },
+  "css-lists/counter-004.html web": {
+   "label": "FAITHFUL",
+   "what": "Both Georgian runs match, now at the reference height (before, about 20px too low)."
+  },
+  "css-lists/counter-reset-reversed-list-item-start.html web": {
+   "label": "FAITHFUL",
+   "what": "The number 7 is shown at the reference place (before, too low and shifted right)."
+  },
+  "css-lists/counter-reset-reversed-list-item.html web": {
+   "label": "FAITHFUL",
+   "what": "The number 7 is shown at the reference place (before, too low and shifted right)."
+  },
+  "css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html android": {
+   "label": "FAITHFUL",
+   "what": "The two overlapping green squares are clipped out at the reference place and size (before, an unclipped big square)."
+  },
+  "css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html ios": {
+   "label": "FAITHFUL",
+   "what": "The two overlapping green squares are clipped out at the reference place and size (before, an unclipped big square)."
+  },
+  "css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html web": {
+   "label": "FAITHFUL",
+   "what": "The two overlapping green squares are clipped out at the reference place and size (before, an unclipped big square)."
+  },
+  "css-masking/clip-path/clip-path-circle-007.html android": {
+   "label": "FAITHFUL",
+   "what": "Full green circle at the reference place (before, about 20px too far left)."
+  },
+  "css-masking/clip-path/clip-path-circle-closest-corner.html android": {
+   "label": "FAITHFUL",
+   "what": "Large green circle with the reference radius and centre, cut by the page edge just as in the reference (before, too small)."
+  },
+  "css-masking/clip-path/clip-path-circle-closest-corner.html ios": {
+   "label": "FAITHFUL",
+   "what": "Large green circle with the reference radius and centre, cut by the page edge just as in the reference (before, too small)."
+  },
+  "css-masking/clip-path/clip-path-circle-closest-corner.html web": {
+   "label": "FAITHFUL",
+   "what": "Large green circle with the reference radius and centre, cut by the page edge just as in the reference (before, too small)."
+  },
+  "css-masking/clip-path/clip-path-circle-farthest-corner.html android": {
+   "label": "FAITHFUL",
+   "what": "Large green circle with the reference radius and centre, cut by the page edge just as in the reference (before, no circle at all)."
+  },
+  "css-masking/clip-path/clip-path-circle-farthest-corner.html ios": {
+   "label": "FAITHFUL",
+   "what": "Large green circle with the reference radius and centre, cut by the page edge just as in the reference (before, a small circle)."
+  },
+  "css-masking/clip-path/clip-path-circle-farthest-corner.html web": {
+   "label": "FAITHFUL",
+   "what": "Large green circle with the reference radius and centre, cut by the page edge just as in the reference (before, no circle at all)."
+  },
+  "css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html android": {
+   "label": "FAITHFUL",
+   "what": "Wide green ellipse with the reference radii and centre, cut by the page edge as in the reference (before, a narrow one)."
+  },
+  "css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html ios": {
+   "label": "FAITHFUL",
+   "what": "Wide green ellipse with the reference radii and centre, cut by the page edge as in the reference (before, a narrow one)."
+  },
+  "css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html web": {
+   "label": "FAITHFUL",
+   "what": "Wide green ellipse with the reference radii and centre, cut by the page edge as in the reference (before, a narrow one)."
+  },
+  "css-masking/clip-path/clip-path-inset-round-rendering.html android": {
+   "label": "FAITHFUL",
+   "what": "Green shape with the large rounded top-left corner, same as the reference (before, a plain rectangle)."
+  },
+  "css-masking/clip-path/clip-path-inset-round-rendering.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green shape with the large rounded top-left corner, same as the reference (before, nothing was drawn)."
+  },
+  "css-masking/clip-path/clip-path-inset-round-rendering.html web": {
+   "label": "FAITHFUL",
+   "what": "Green shape with the large rounded top-left corner, same as the reference (before, a plain rectangle)."
+  },
+  "css-multicol/abspos-multicol-in-second-outer-clipped.html android": {
+   "label": "HONEST_FAIL",
+   "what": "The right quarter of the square is red, and the test says there must be no red (before, all of it was red)."
+  },
+  "css-multicol/broken-column-rule-1.html ios": {
+   "label": "FAITHFUL",
+   "what": "Three blue rule pieces 100, 100 and 50px high in one row, as the test's own layout gives (third at x about 366); the reference picture has the short piece in a second row because the reference page's inline blocks wrap at 390px, so the picture differs from the reference there."
+  },
+  "css-multicol/column-balancing-paged-001-print.html android": {
+   "label": "FAITHFUL",
+   "what": "Both blocks fill two balanced columns with the green rule between them and the spanner across (before, right column empty and block2 overflowing)."
+  },
+  "css-multicol/column-balancing-paged-001-print.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both blocks fill two balanced columns with the green rule between them and the spanner across (before, no spanning and no rule)."
+  },
+  "css-multicol/column-fill-balance-orthog-block-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "TEXT is unbroken and turned 90 degrees clockwise in a green box of the reference size (before, horizontal)."
+  },
+  "css-overflow/line-clamp/discard/discard-multicol-003.html web": {
+   "label": "FAITHFUL",
+   "what": "Both boxes are identical, with Columns 1 to 3 and no spanner (before, \"Spanner 1\" showed in the first box)."
+  },
+  "css-position/position-absolute-center-007.html android": {
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it was twice as tall and covered the sentence."
+  },
+  "css-position/position-absolute-center-007.html ios": {
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it was twice as tall and covered the sentence."
+  },
+  "css-position/position-absolute-semi-replaced-stretch-button.html android": {
+   "label": "FAITHFUL",
+   "what": "The button fills its box with the label centred and the lime outline around it, as in the reference; before it was a small button in the corner."
+  },
+  "css-position/position-absolute-semi-replaced-stretch-button.html ios": {
+   "label": "FAITHFUL",
+   "what": "The button and its lime outline fill the box with the label centred, as in the reference; before both were small in the corner."
+  },
+  "css-position/position-fixed-root-element-flex.html android": {
+   "label": "FAITHFUL",
+   "what": "The dashed frame has the reference size and place with the text inside; before it was a flat strip across the text."
+  },
+  "css-position/position-fixed-root-element-flex.html ios": {
+   "label": "FAITHFUL",
+   "what": "The dashed frame has the reference size and place with the text inside; before the text sat outside and across the frame."
+  },
+  "css-position/position-fixed-root-element-flex.html web": {
+   "label": "FAITHFUL",
+   "what": "The dashed frame has the reference size and place with the text inside; before the text sat outside and across the frame."
+  },
+  "css-position/position-fixed-root-element-grid.html android": {
+   "label": "FAITHFUL",
+   "what": "The dashed frame has the reference size and place with the text inside; before it was a flat strip across the text."
+  },
+  "css-position/position-fixed-root-element-grid.html ios": {
+   "label": "FAITHFUL",
+   "what": "The dashed frame has the reference size and place with the text inside; before the text sat outside and across the frame."
+  },
+  "css-position/position-fixed-root-element-grid.html web": {
+   "label": "FAITHFUL",
+   "what": "The dashed frame has the reference size and place with the text inside; before the text sat outside and across the frame."
+  },
+  "css-pseudo/first-letter-005.html android": {
+   "label": "DEGENERATE",
+   "what": "The pound sign now shows instead of \"&pound;\", but $, (£), ₹ and © are all black where the test asks for green."
+  },
+  "css-pseudo/first-letter-005.html ios": {
+   "label": "DEGENERATE",
+   "what": "The pound sign now shows instead of \"&pound;\", but $, (£), ₹ and © are all black where the test asks for green."
+  },
+  "css-pseudo/first-letter-005.html web": {
+   "label": "DEGENERATE",
+   "what": "The pound sign now shows instead of \"&pound;\", but $, (£), ₹ and © are all black where the test asks for green."
+  },
+  "css-pseudo/first-letter-insert-text-node-dynamic.html android": {
+   "label": "DEGENERATE",
+   "what": "The inserted sentence now shows, but its first letter \"I\" is plain black where the reference has it red and underlined."
+  },
+  "css-pseudo/first-letter-insert-text-node-dynamic.html ios": {
+   "label": "DEGENERATE",
+   "what": "The inserted sentence now shows, but its first letter \"I\" is plain black where the reference has it red and underlined."
+  },
+  "css-pseudo/first-letter-insert-text-node-dynamic.html web": {
+   "label": "DEGENERATE",
+   "what": "The inserted sentence now shows, but its first letter \"I\" is plain black where the reference has it red and underlined."
+  },
+  "css-pseudo/first-letter-skip-marker.html android": {
+   "label": "DEGENERATE",
+   "what": "The \"::marker\" texts now show in the right places, but the i of \"item\" is black in all four lines where the reference has it green."
+  },
+  "css-pseudo/first-letter-skip-marker.html ios": {
+   "label": "DEGENERATE",
+   "what": "The \"::marker\" texts now show in the right places, but the i of \"item\" is black in all four lines where the reference has it green."
+  },
+  "css-pseudo/first-letter-skip-marker.html web": {
+   "label": "DEGENERATE",
+   "what": "The \"::marker\" texts now show in the right places, but the i of \"item\" is black in all four lines where the reference has it green."
+  },
+  "css-pseudo/first-line-inherited-no-transition.html android": {
+   "label": "DEGENERATE",
+   "what": "The second line now shows, but the first line \"Should be bold\" is in regular weight, and its boldness is what the test checks."
+  },
+  "css-pseudo/first-line-inherited-with-transition.html android": {
+   "label": "DEGENERATE",
+   "what": "The second line now shows on a tight green background, but \"Orange on green\" is black where the reference has it orange."
+  },
+  "css-pseudo/first-line-insert-text-node-dynamic.html android": {
+   "label": "DEGENERATE",
+   "what": "The inserted text now shows with the right line breaks, but the first line \"I am adding\" is plain black where the reference has it red and underlined."
+  },
+  "css-pseudo/first-line-insert-text-node-dynamic.html ios": {
+   "label": "DEGENERATE",
+   "what": "The inserted text now shows with the right line breaks, but the first line \"I am adding\" is plain black where the reference has it red and underlined."
+  },
+  "css-pseudo/first-line-insert-text-node-dynamic.html web": {
+   "label": "DEGENERATE",
+   "what": "The inserted text now shows with the right line breaks, but the first line \"I am adding\" is plain black where the reference has it red and underlined."
+  },
+  "css-sizing/aspect-ratio/abspos-007.html android": {
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before there was no square at all."
+  },
+  "css-sizing/aspect-ratio/abspos-007.html ios": {
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before there was no square at all."
+  },
+  "css-sizing/aspect-ratio/abspos-008.html android": {
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before green covered most of the page."
+  },
+  "css-sizing/aspect-ratio/abspos-009.html ios": {
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it spanned the full text width."
+  },
+  "css-sizing/aspect-ratio/abspos-014.html android": {
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before green covered most of the page."
+  },
+  "css-sizing/aspect-ratio/abspos-014.html ios": {
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before there was no square at all."
+  },
+  "css-sizing/aspect-ratio/abspos-016.html web": {
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it spanned the full text width."
+  },
+  "css-sizing/aspect-ratio/auto-margins-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "The square is 100x100, solid green and in the reference position with no red; before it sat about 200px too low."
+  },
+  "css-tables/anonymous-table-cell-margin-collapsing.html android": {
+   "label": "FAITHFUL",
+   "what": "The square is green, 100x100 and in place, with no red, where before it was all red; a 1px black line that the reference does not have still runs around it."
+  },
+  "css-tables/baseline-vertical.html web": {
+   "label": "FAITHFUL",
+   "what": "Four green blocks stand in one column inside two joined frames, the same as the reference; before the second table was laid out sideways with a stray box above it."
+  },
+  "css-tables/border-collapse-dynamic-col-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "The 4x3 grid has single 1px lines at the right place, as in the reference."
+  },
+  "css-tables/border-collapse-dynamic-oof.html ios": {
+   "label": "FAITHFUL",
+   "what": "One green square and no red; before there was a red square inside a too large green one."
+  },
+  "css-tables/border-collapse-empty-cell.html android": {
+   "label": "FAITHFUL",
+   "what": "The four empty cells have single gray borders of the right width."
+  },
+  "css-tables/border-collapse-empty-cell.html ios": {
+   "label": "FAITHFUL",
+   "what": "The four empty cells have single gray borders of the right width."
+  },
+  "css-tables/border-conflict-resolution.html web": {
+   "label": "FAITHFUL",
+   "what": "The purple box spans the full row, the blue and green borders match and there is no dashed line."
+  },
+  "css-tables/colspan-004.html web": {
+   "label": "FAITHFUL",
+   "what": "The square is green with no red; before it was entirely red."
+  },
+  "css-tables/fixup-dynamic-anonymous-inline-table-001.html android": {
+   "label": "FAITHFUL",
+   "what": "One solid green square as in the reference."
+  },
+  "css-tables/fixup-dynamic-anonymous-inline-table-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "One solid green square as in the reference."
+  },
+  "css-tables/fixup-dynamic-anonymous-inline-table-002.html android": {
+   "label": "FAITHFUL",
+   "what": "One solid green square as in the reference."
+  },
+  "css-tables/fixup-dynamic-anonymous-inline-table-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "One solid green square as in the reference."
+  },
+  "css-tables/fixup-dynamic-anonymous-table-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "One solid green square as in the reference."
+  },
+  "css-tables/height-distribution/percentage-sizing-of-table-cell-007.html android": {
+   "label": "HONEST_FAIL",
+   "what": "The green box is a tall rectangle, much taller than the 100x100 square of the reference: the scroll container is not limited to its 100px height."
+  },
+  "css-text-decor/line-through-vertical.html android": {
+   "label": "FAITHFUL",
+   "what": "Vertical ABC ABC with a continuous line through the middle; the font is sans-serif instead of Times and the line is thinner."
+  },
+  "css-text-decor/line-through-vertical.html ios": {
+   "label": "FAITHFUL",
+   "what": "Vertical ABC ABC in a serif font with a continuous line through the middle."
+  },
+  "css-text-decor/ruby-text-decoration-01.html web": {
+   "label": "FAITHFUL",
+   "what": "The small readings are above their characters and the underline is continuous, as in the reference."
+  },
+  "css-text-decor/text-decoration-dotted-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "The dots are uniform across the direction change, with the size and spacing of the reference."
+  },
+  "css-text-decor/text-decoration-dotted-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "The dots are uniform along each line, with the size and spacing of the reference."
+  },
+  "css-text-decor/text-decoration-inset-007.html ios": {
+   "label": "DEGENERATE",
+   "what": "The underline runs under the whole sentence instead of only under the two middle words, shifted 10px to the right."
+  },
+  "css-text-decor/text-decoration-inset-008.html ios": {
+   "label": "DEGENERATE",
+   "what": "The underline runs under the whole sentence instead of only under the two middle words, trimmed at both ends."
+  },
+  "css-text-decor/text-decoration-inset-012.html android": {
+   "label": "DEGENERATE",
+   "what": "The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px."
+  },
+  "css-text-decor/text-decoration-inset-012.html ios": {
+   "label": "DEGENERATE",
+   "what": "The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px."
+  },
+  "css-text-decor/text-decoration-inset-012.html web": {
+   "label": "DEGENERATE",
+   "what": "The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px."
+  },
+  "css-text-decor/text-decoration-inset-013.html android": {
+   "label": "DEGENERATE",
+   "what": "The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px."
+  },
+  "css-text-decor/text-decoration-inset-013.html ios": {
+   "label": "DEGENERATE",
+   "what": "The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px."
+  },
+  "css-text-decor/text-decoration-inset-013.html web": {
+   "label": "DEGENERATE",
+   "what": "The underline runs along the whole vertical sentence instead of only along \"brown\", shifted by 10px."
+  },
+  "css-text-decor/text-decoration-inset-014.html android": {
+   "label": "DEGENERATE",
+   "what": "The underline ends exactly at the words; the half-character extension at each end, which is what the test checks, is missing."
+  },
+  "css-text-decor/text-decoration-inset-014.html ios": {
+   "label": "DEGENERATE",
+   "what": "The underline ends exactly at the words; the half-character extension at each end, which is what the test checks, is missing."
+  },
+  "css-text-decor/text-decoration-inset-orthogonal-block-001.html web": {
+   "label": "FAITHFUL",
+   "what": "Identical to the reference (score 1): writing-mode: initial is now accepted, so the block lies the right way. Repair R2 after the first full device run; not in the first review."
+  },
+  "css-text-decor/text-decoration-propagation-04.html android": {
+   "label": "DEGENERATE",
+   "what": "The inherited lines the test is about are missing: no underline under ipsum, sit, amet and adipiscing, no line-through on amet, no overline on consectetur; only spacing was fixed."
+  },
+  "css-text-decor/text-decoration-skip-spaces-001.html android": {
+   "label": "FAITHFUL",
+   "what": "Blue underline runs under A to F and no further, with the two small orange marks left and right as in the reference; the letters sit about 3px lower."
+  },
+  "css-text-decor/text-decoration-subelements-002.html android": {
+   "label": "FAITHFUL",
+   "what": "Each line has one single underline at one height, also under the superscripts, at the reference position."
+  },
+  "css-text/bidi/empty-span-001.html android": {
+   "label": "FAITHFUL",
+   "what": "All twelve lines match each other and start at the left with the reordered text of the reference."
+  },
+  "css-text/bidi/empty-span-001.html web": {
+   "label": "FAITHFUL",
+   "what": "All twelve lines have the right-to-left order of the reference."
+  },
+  "css-text/boundary-shaping/boundary-shaping-009.html web": {
+   "label": "DEGENERATE",
+   "what": "In lines 5 to 8 the red and black words are drawn with separate end and start letter forms, while the reference joins them."
+  },
+  "css-text/hyphens/hyphenate-character-002.html android": {
+   "label": "HONEST_FAIL",
+   "what": "Visible hyphens are drawn (im-, ple-, men-) although the test says that no hyphens may appear, and \"real\" is broken as re-al."
+  },
+  "css-text/hyphens/hyphenate-character-004.html ios": {
+   "label": "FAITHFUL",
+   "what": "Every break shows \"/-/\" at the same positions as the reference; only the dash glyph is a little shorter."
+  },
+  "css-text/hyphens/hyphenate-character-005.html android": {
+   "label": "DEGENERATE",
+   "what": "The space+kashida mark after the first line of the word is missing and the last letter has its final form, so the shaping is interrupted."
+  },
+  "css-text/hyphens/hyphenate-character-005.html ios": {
+   "label": "DEGENERATE",
+   "what": "The space+kashida mark after the first line of the word is missing and the last letter has its final form, so the shaping is interrupted."
+  },
+  "css-text/hyphens/hyphenate-limit-chars-001.html web": {
+   "label": "FAITHFUL",
+   "what": "All nine words break, or stay whole, exactly as in the reference."
+  },
+  "css-text/hyphens/hyphens-auto-001.html web": {
+   "label": "FAITHFUL",
+   "what": "None of the words is hyphenated, as in the reference."
+  },
+  "css-text/hyphens/hyphens-vertical-001.html android": {
+   "label": "HONEST_FAIL",
+   "what": "The two boxes differ: the first shows \"hyphenati/on\" without a hyphen, the second one single line that runs out of the box."
+  },
+  "css-text/hyphens/hyphens-vertical-001.html ios": {
+   "label": "HONEST_FAIL",
+   "what": "The two boxes differ: the first is vertical but breaks as \"hyphena-/tion\", the second has horizontal text."
+  },
+  "css-text/hyphens/hyphens-vertical-001.html web": {
+   "label": "FAITHFUL",
+   "what": "Both boxes show the same vertical \"hyphen-/ation\" as the reference."
+  },
+  "css-transforms/backface-visibility-hidden-003.html android": {
+   "label": "FAITHFUL",
+   "what": "One green 100px square in the right place, where the before picture had a blue one."
+  },
+  "css-transforms/backface-visibility-hidden-004.html android": {
+   "label": "FAITHFUL",
+   "what": "One green 100px square in the right place, where the before picture had a red one."
+  },
+  "css-transforms/css-scale-of-clip-path.html android": {
+   "label": "FAITHFUL",
+   "what": "The two overlapping light blue circles are identical to the reference; before they sat far too low."
+  },
+  "css-ui/box-sizing-012.html android": {
+   "label": "FAITHFUL",
+   "what": "Both green rectangles are now 100x70 and stacked as in the reference; before the second was too narrow."
+  },
+  "css-ui/box-sizing-013.html android": {
+   "label": "FAITHFUL",
+   "what": "Both green rectangles stand side by side with equal height as in the reference; before the second was a short strip."
+  },
+  "css-ui/box-sizing-013.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both green rectangles stand side by side with equal height as in the reference; before the second was a short strip."
+  },
+  "css-ui/box-sizing-022.html android": {
+   "label": "FAITHFUL",
+   "what": "Both green rectangles stand side by side with equal height as in the reference; before the second was too tall."
+  },
+  "css-ui/box-sizing-022.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both green rectangles stand side by side with equal height as in the reference; before the second was too tall."
+  },
+  "css-ui/box-sizing-023.html android": {
+   "label": "FAITHFUL",
+   "what": "Both green rectangles are stacked with equal width as in the reference; before the second was too wide."
+  },
+  "css-ui/box-sizing-023.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both green rectangles are stacked with equal width as in the reference; before the second was too wide."
+  },
+  "css-ui/caret-color-block-shape-text-color-001.html android": {
+   "label": "FAITHFUL",
+   "what": "A black block caret covers the 'a', which is painted white; the stray text above is gone."
+  },
+  "css-ui/caret-color-block-shape-text-color-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "A black block caret covers the 'a', which is painted white; the stray text above is gone."
+  },
+  "css-ui/caret-color-block-shape-text-color-001.html web": {
+   "label": "FAITHFUL",
+   "what": "A black block caret covers the 'a', which is painted white; the stray text above is gone."
+  },
+  "css-ui/caret-color-block-shape-text-color-002.html android": {
+   "label": "FAITHFUL",
+   "what": "A black block caret covers the 'a', which stays red, as in the reference."
+  },
+  "css-ui/caret-color-block-shape-text-color-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "A black block caret covers the 'a', which stays red, as in the reference."
+  },
+  "css-ui/caret-color-block-shape-text-color-002.html web": {
+   "label": "FAITHFUL",
+   "what": "A black block caret covers the 'a', which stays red, as in the reference."
+  },
+  "css-ui/caret-shape-block-color-001.html android": {
+   "label": "FAITHFUL",
+   "what": "A lime block caret covers the 'a', which stays black, as in the reference."
+  },
+  "css-ui/caret-shape-block-color-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "A lime block caret covers the 'a', which stays black, as in the reference."
+  },
+  "css-ui/caret-shape-block-color-001.html web": {
+   "label": "FAITHFUL",
+   "what": "A lime block caret covers the 'a', which stays black, as in the reference."
+  },
+  "css-values/attr-style-sharing-1.html android": {
+   "label": "FAITHFUL",
+   "what": "Green background only behind the word 'green' and none behind 'not green', which is what is tested; but the two inline words are stacked on two lines where the reference has 'green not green' on one line."
+  },
+  "css-values/attr-style-sharing-1.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green background only behind the word 'green' and none behind 'not green', which is what is tested; but the two inline words are stacked on two lines where the reference has 'green not green' on one line."
+  },
+  "css-values/attr-style-sharing-2.html android": {
+   "label": "FAITHFUL",
+   "what": "The green background covers only the word 'green' and 'not green' stands plain on the second line, as in the reference."
+  },
+  "css-values/attr-style-sharing-2.html ios": {
+   "label": "FAITHFUL",
+   "what": "The green background covers only the word 'green' and 'not green' stands plain on the second line, as in the reference."
+  },
+  "css-values/attr-style-sharing-2.html web": {
+   "label": "FAITHFUL",
+   "what": "The green background covers only the word 'green' and 'not green' stands plain on the second line, as in the reference."
+  },
+  "css-values/attr-style-sharing-3.html android": {
+   "label": "FAITHFUL",
+   "what": "The green background now covers only the word 'green' instead of the full line, with 'not green' plain below, as in the reference."
+  },
+  "css-values/attr-style-sharing-3.html ios": {
+   "label": "FAITHFUL",
+   "what": "The green background now covers only the word 'green' instead of the full line, with 'not green' plain below, as in the reference."
+  },
+  "css-values/calc-in-media-queries-001.html android": {
+   "label": "FAITHFUL",
+   "what": "The whole page is green as in the reference; before it was red."
+  },
+  "css-values/calc-in-media-queries-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "The whole page is green as in the reference; before it was red."
+  },
+  "css-values/calc-in-media-queries-001.html web": {
+   "label": "FAITHFUL",
+   "what": "The whole page is green as in the reference; before it was red."
+  },
+  "css-values/calc-in-media-queries-002.html android": {
+   "label": "FAITHFUL",
+   "what": "The whole page is green as in the reference; before it was red."
+  },
+  "css-values/calc-in-media-queries-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "The whole page is green as in the reference; before it was red."
+  },
+  "css-values/calc-in-media-queries-002.html web": {
+   "label": "FAITHFUL",
+   "what": "The whole page is green as in the reference; before it was red."
+  },
+  "css-values/calc-size/calc-size-no-body-height-quirk-001.html android": {
+   "label": "FAITHFUL",
+   "what": "A complete four-sided border closes right around the two lines of text, as in the reference; before only a thick bar on top was drawn."
+  },
+  "css-values/calc-size/calc-size-no-body-height-quirk-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "A complete four-sided border closes right around the two lines of text, as in the reference; before only a thick bar on top was drawn."
+  },
+  "css-values/calc-size/calc-size-no-body-height-quirk-001.html web": {
+   "label": "FAITHFUL",
+   "what": "A complete four-sided border closes right around the two lines of text, as in the reference; before only a thick bar on top was drawn."
+  },
+  "css-values/ch-unit-001.html android": {
+   "label": "HONEST_FAIL",
+   "what": "The square is mostly red with only a small green strip at the top left, while the test demands a filled green square and no red."
+  },
+  "css-values/ch-unit-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "A filled green square of the reference size and no red."
+  },
+  "css-view-transitions/3d-transform-incoming.html ios": {
+   "label": "FAITHFUL",
+   "what": "The blue trapezoid on pink is identical to the reference in shape and place."
+  },
+  "css-view-transitions/3d-transform-outgoing.html ios": {
+   "label": "FAITHFUL",
+   "what": "The rotated green shape on pink is identical to the reference in shape and place."
+  },
+  "css-view-transitions/capture-with-visibility-mixed-descendants.html android": {
+   "label": "FAITHFUL",
+   "what": "Blue square, the small green square at the reference place, no red, pink backdrop; the pink stops 16px above the bottom of the 600px capture just as it stops 16px above the bottom of the 732px reference page, so the last 16px are white where the cropped reference is still pink."
+  },
+  "css-view-transitions/capture-with-visibility-mixed-descendants.html ios": {
+   "label": "FAITHFUL",
+   "what": "Blue square, the small green square at the reference place, no red, pink backdrop; the pink stops 16px above the bottom of the 600px capture just as it stops 16px above the bottom of the 732px reference page, so the last 16px are white where the cropped reference is still pink."
+  },
+  "css-view-transitions/capture-with-visibility-mixed-descendants.html web": {
+   "label": "FAITHFUL",
+   "what": "Blue square, the small green square at the reference place, no red, pink backdrop; the pink stops 16px above the bottom of the 600px capture just as it stops 16px above the bottom of the 732px reference page, so the last 16px are white where the cropped reference is still pink."
+  },
+  "css-view-transitions/class-specificity.html android": {
+   "label": "FAITHFUL",
+   "what": "The blue square has the green 10px border on pink, identical to the reference."
+  },
+  "css-view-transitions/class-specificity.html ios": {
+   "label": "FAITHFUL",
+   "what": "The blue square has the green 10px border on pink, identical to the reference."
+  },
+  "css-view-transitions/class-specificity.html web": {
+   "label": "FAITHFUL",
+   "what": "The blue square has the green 10px border on pink, identical to the reference."
+  },
+  "css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html android": {
+   "label": "FAITHFUL",
+   "what": "Blue square with the small green square at its bottom right corner on light pink, identical to the reference."
+  },
+  "css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html ios": {
+   "label": "FAITHFUL",
+   "what": "Blue square with the small green square at its bottom right corner on light pink, identical to the reference."
+  },
+  "css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html web": {
+   "label": "FAITHFUL",
+   "what": "Blue square with the small green square at its bottom right corner on light pink, identical to the reference."
+  },
+  "css-view-transitions/column-span-during-transition-doesnt-skip.html android": {
+   "label": "FAITHFUL",
+   "what": "The full-width green bar on top of the pink backdrop is identical to the reference."
+  },
+  "css-view-transitions/column-span-during-transition-doesnt-skip.html ios": {
+   "label": "FAITHFUL",
+   "what": "The full-width green bar on top of the pink backdrop is identical to the reference."
+  },
+  "css-view-transitions/column-span-during-transition-doesnt-skip.html web": {
+   "label": "FAITHFUL",
+   "what": "The full-width green bar on top of the pink backdrop is identical to the reference."
+  },
+  "css-view-transitions/content-with-transform-new-image.html ios": {
+   "label": "DEGENERATE",
+   "what": "The scaled and clipped green/blue box is right, but a 10px grey square that the test hides (image pair at opacity 0) is drawn on the left edge of the blue area."
+  },
+  "css-view-transitions/content-with-transform-old-image.html android": {
+   "label": "DEGENERATE",
+   "what": "The scaled and clipped green/blue box is right, but a 10px grey square that the test hides (image pair at opacity 0) is drawn on the left edge of the blue area."
+  },
+  "css-view-transitions/content-with-transform-old-image.html ios": {
+   "label": "DEGENERATE",
+   "what": "The scaled and clipped green/blue box is right, but a 10px grey square that the test hides (image pair at opacity 0) is drawn on the left edge of the blue area."
+  },
+  "css-view-transitions/content-with-transform-old-image.html web": {
+   "label": "DEGENERATE",
+   "what": "The scaled and clipped green/blue box is right, but a 10px grey square that the test hides (image pair at opacity 0) is drawn on the left edge of the blue area."
+  },
+  "css-view-transitions/empty-render-target-capture.html android": {
+   "label": "FAITHFUL",
+   "what": "The 100px green square is drawn at the reference position; before the picture was blank."
+  },
+  "css-view-transitions/fractional-box-new.html android": {
+   "label": "FAITHFUL",
+   "what": "Both green boxes sit at the reference position on the pink page; before they were shifted down."
+  },
+  "css-view-transitions/fractional-box-new.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both green boxes sit at the reference position on the pink page; before they were shifted down."
+  },
+  "css-view-transitions/fractional-box-old.html android": {
+   "label": "FAITHFUL",
+   "what": "Both green boxes sit at the reference position on the pink page; before they were shifted down."
+  },
+  "css-view-transitions/fractional-box-old.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both green boxes sit at the reference position on the pink page; before they were shifted down."
+  },
+  "css-view-transitions/fragmented-during-transition-skips.html android": {
+   "label": "FAITHFUL",
+   "what": "Identical to the reference (score 1): the split block is now cut across the columns like the reference. Repair R4 after the first full device run; not in the first review."
+  },
+  "css-view-transitions/fragmented-during-transition-skips.html ios": {
+   "label": "FAITHFUL",
+   "what": "Identical to the reference (score 1): the split block is now cut across the columns like the reference. Repair R4 after the first full device run; not in the first review."
+  },
+  "css-view-transitions/fragmented-during-transition-skips.html web": {
+   "label": "FAITHFUL",
+   "what": "The second column now shows the light green remainder with the 50px dark green piece at its bottom, as in the reference."
+  },
+  "css-view-transitions/html-becomes-fixed.html android": {
+   "label": "FAITHFUL",
+   "what": "The page background is now light grey as in the reference (was white); the blue box with A is in place."
+  },
+  "css-view-transitions/html-becomes-fixed.html ios": {
+   "label": "FAITHFUL",
+   "what": "The page background is now light grey as in the reference (was white); the blue box with A is in place."
+  },
+  "css-view-transitions/html-becomes-fixed.html web": {
+   "label": "FAITHFUL",
+   "what": "The page background is now light grey as in the reference (was white); the blue box with A is in place."
+  },
+  "css-view-transitions/inline-child-with-overflow-shadow.html android": {
+   "label": "DEGENERATE",
+   "what": "The green box and its yellow shadow are 100px wide instead of 141px: the part of the inline child that overflows its 100px parent, which is what the test is about, is missing."
+  },
+  "css-view-transitions/inline-child-with-overflow-shadow.html ios": {
+   "label": "FAITHFUL",
+   "what": "Purple page, green box and yellow shadow match; the box is only 2px taller at top and bottom."
+  },
+  "css-view-transitions/inline-child-with-overflow-shadow.html web": {
+   "label": "FAITHFUL",
+   "what": "Purple page, green box and yellow shadow match the reference."
+  },
+  "css-writing-modes/abs-pos-border-offset-003.html android": {
+   "label": "DEGENERATE",
+   "what": "The fifth and sixth blue boxes are 10px too far left; the first four match."
+  },
+  "css-writing-modes/abs-pos-border-offset-003.html ios": {
+   "label": "DEGENERATE",
+   "what": "The fifth blue box is 10px too far left; the other five match."
+  },
+  "css-writing-modes/ch-units-vrl-001.html android": {
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  "css-writing-modes/ch-units-vrl-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  "css-writing-modes/ch-units-vrl-001.html web": {
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  "css-writing-modes/ch-units-vrl-002.html android": {
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  "css-writing-modes/ch-units-vrl-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  "css-writing-modes/ch-units-vrl-002.html web": {
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  "css-writing-modes/ch-units-vrl-005.html android": {
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  "css-writing-modes/ch-units-vrl-005.html ios": {
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  "css-writing-modes/ch-units-vrl-006.html android": {
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  "css-writing-modes/ch-units-vrl-006.html ios": {
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  "css-writing-modes/direction-propagation-body-contain-root.html android": {
+   "label": "FAITHFUL",
+   "what": "The left-aligned sentence is drawn at the reference position; before the picture was blank."
+  },
+  "css-writing-modes/direction-propagation-body-contain-root.html ios": {
+   "label": "FAITHFUL",
+   "what": "The left-aligned sentence is drawn at the reference position; before the picture was blank."
+  },
+  "css-writing-modes/direction-propagation-body-contain-root.html web": {
+   "label": "FAITHFUL",
+   "what": "The left-aligned sentence is drawn at the reference position; before the picture was blank."
+  },
+  "css-writing-modes/direction-upright-001.html web": {
+   "label": "HONEST_FAIL",
+   "what": "the test row (top) is unchanged and still wrong: in the first two boxes the upright letters and digits run 7-6-5-4-3-2-1 where the reference has 7-3-4-5-6-2-1, so the two rows, which must be identical, differ; only the bottom comparison row was fixed"
+  },
+  "css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html web": {
+   "label": "FAITHFUL",
+   "what": "identical to the reference: both red labels sit over their checkboxes"
+  },
+  "css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html web": {
+   "label": "FAITHFUL",
+   "what": "identical to the reference: both red labels sit over their checkboxes"
+  },
+  "css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html web": {
+   "label": "FAITHFUL",
+   "what": "identical to the reference: both red labels sit over their radio buttons"
+  },
+  "css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html web": {
+   "label": "FAITHFUL",
+   "what": "identical to the reference: both red labels sit over their radio buttons"
+  },
+  "css-writing-modes/img-intrinsic-size-contribution-001.html android": {
+   "label": "DEGENERATE",
+   "what": "the image is at the left now, but the outer blue frame spans the whole page width instead of hugging the image, and the orange frame ends at the image instead of filling the 150px height"
+  },
+  "css-writing-modes/img-intrinsic-size-contribution-002.html android": {
+   "label": "DEGENERATE",
+   "what": "the image is at the left now, but the outer blue frame spans the whole page width instead of hugging the image, and the orange frame ends at the image instead of filling the 150px height"
+  },
+  "css-writing-modes/inline-box-border-vlr-001.html ios": {
+   "label": "HONEST_FAIL",
+   "what": "the second black box is about 47px wide against 27px for the first and its letter is pushed right: the transparent border widens the line, exactly what the test says must not happen"
+  },
+  "css-writing-modes/inline-box-border-vlr-001.html web": {
+   "label": "FAITHFUL",
+   "what": "both black boxes have the same size and letter position as in the reference; only the bottom edge of the blue page frame shows, which the reference picture does not have"
+  },
+  "CSS2/borders/border-conflict-style-107.html web": {
+   "label": "FAITHFUL",
+   "what": "One solid 200px green square, no red; before it had a red block and missing corners."
+  },
+  "CSS2/cascade/inherit-computed-002.html web": {
+   "label": "FAITHFUL",
+   "what": "Two nested borders of equal thickness, identical to the reference."
+  },
+  "CSS2/css-e-notation-test-2.html android": {
+   "label": "FAITHFUL",
+   "what": "All ten bars are 300px wide; before nine of them filled the page width."
+  },
+  "CSS2/css-e-notation-test-2.html ios": {
+   "label": "FAITHFUL",
+   "what": "All ten bars are 300px wide; before nine of them filled the page width."
+  },
+  "CSS2/css-e-notation-test-2.html web": {
+   "label": "FAITHFUL",
+   "what": "All ten bars are 300px wide; before nine of them filled the page width."
+  },
+  "CSS2/floats-clear/clear-after-top-margin.html android": {
+   "label": "FAITHFUL",
+   "what": "Full green square directly below the sentence; before it was 100px too low and cut short."
+  },
+  "CSS2/floats-clear/clear-after-top-margin.html ios": {
+   "label": "FAITHFUL",
+   "what": "Full green square directly below the sentence; before it was 100px too low and cut short."
+  },
+  "filter-effects/backdrop-filter-plus-filter.html ios": {
+   "label": "FAITHFUL",
+   "what": "purple box with a bright magenta overlap as in the reference; before it was a pink box with a gray overlap"
+  },
+  "selectors/dir-style-01a.html android": {
+   "label": "FAITHFUL",
+   "what": "every line has the right colour, place, word order and full-stop side, and the two \"Every word\" lines are complete"
+  },
+  "selectors/dir-style-01a.html ios": {
+   "label": "FAITHFUL",
+   "what": "every line has the right colour, place, word order and full-stop side, and the two \"Every word\" lines are complete"
+  },
+  "selectors/dir-style-02a.html ios": {
+   "label": "FAITHFUL",
+   "what": "all lines have the right colour and place, and the two right-to-left lines that sat at the right edge are back at the left with the full stop in front"
+  },
+  "selectors/featureless-002.html android": {
+   "label": "FAITHFUL",
+   "what": "solid green square as in the reference; before it was a short red bar"
+  },
+  "selectors/featureless-003.html android": {
+   "label": "FAITHFUL",
+   "what": "solid green square as in the reference; before it was a short red bar"
+  },
+  "selectors/featureless-004.html android": {
+   "label": "FAITHFUL",
+   "what": "solid green square as in the reference; before it was a short red bar"
+  },
+  "selectors/has-style-sharing-001.html android": {
+   "label": "FAITHFUL",
+   "what": "identical to the reference: green box with the pink square, then the blue box"
+  },
+  "selectors/has-style-sharing-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "colours, order and heights are right; both bars still run about 16px too far right, their right margin is missing"
+  },
+  "selectors/invalidation/nth-child-in-shadow-root.html android": {
+   "label": "FAITHFUL",
+   "what": "the green line and the red line are both there in the right colours; before the page was blank"
+  },
+  "selectors/invalidation/nth-child-in-shadow-root.html ios": {
+   "label": "FAITHFUL",
+   "what": "the green line and the red line are both there in the right colours; before the page was blank"
+  },
+  "selectors/invalidation/nth-child-in-shadow-root.html web": {
+   "label": "FAITHFUL",
+   "what": "identical to the reference: the green line and the red line; before the page was blank"
+  },
+  "selectors/invalidation/nth-child-of-attr-largedom.html android": {
+   "label": "FAITHFUL",
+   "what": "the same rows are shown and the same rows are gray down to 142; only the header is not bold and centred and the cell borders are darker"
+  },
+  "selectors/invalidation/nth-child-of-has.html ios": {
+   "label": "DEGENERATE",
+   "what": "the green lines are right, but in the toggled paragraph \"Selectively ignored\" the word \"ignored\" still drops to a second line and touches the green line below"
+  },
+  "selectors/invalidation/nth-child-of-in-ancestor.html android": {
+   "label": "FAITHFUL",
+   "what": "all lines are complete and exactly the first and fourth \"ignored\" are green, as in the reference"
+  },
+  "selectors/invalidation/nth-child-of-in-ancestor.html ios": {
+   "label": "FAITHFUL",
+   "what": "all lines are complete on one line and exactly the first and fourth \"ignored\" are green, as in the reference"
+  },
+  "selectors/invalidation/nth-child-of-in-shadow-root.html android": {
+   "label": "FAITHFUL",
+   "what": "three lines shown, only the third green, as in the reference; before the page was blank"
+  },
+  "selectors/invalidation/nth-child-of-in-shadow-root.html ios": {
+   "label": "FAITHFUL",
+   "what": "three lines shown, only the third green, as in the reference; before the page was blank"
+  },
+  "selectors/invalidation/nth-child-of-in-shadow-root.html web": {
+   "label": "FAITHFUL",
+   "what": "identical to the reference: three lines, only the third green; before the page was blank"
+  }
+ }
+}

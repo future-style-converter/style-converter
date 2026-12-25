@@ -41,8 +41,15 @@ internal object GradientStopResolver {
      * Skia consumes float positions, and float keeps the all-nil spread
      * bit-identical to the pre-wave extractor's `i/(n−1)` (pinned by
      * GradientStopResolverTest's dark-stage block).
+     *
+     * [comps] is set only on ramps that hold a lab-family stop: the same colour in the
+     * ramp's own interpolation space, before any clipping. When present the ramp maths
+     * reads it instead of converting the clipped r/g/b (see TypedStopColor).
      */
-    data class RGBAStop(val r: Double, val g: Double, val b: Double, val a: Double, val loc: Float) {
+    data class RGBAStop(
+        val r: Double, val g: Double, val b: Double, val a: Double, val loc: Float,
+        val comps: GradientColorMath.Triple3? = null
+    ) {
         /** Back to a Compose colour (sRGB float ctor — the packed ARGB
          *  round trip is lossless for extractor-built colours). */
         fun toColor(): Color = Color(r.toFloat(), g.toFloat(), b.toFloat(), a.toFloat())
@@ -55,9 +62,13 @@ internal object GradientStopResolver {
      * radius for radial flavours); null means px stops cannot resolve
      * here (conic stops are angles — the converter never emits a length
      * for them) and such a stop behaves as unpositioned, with a
-     * breadcrumb so the gap is never silent.
+     * breadcrumb so the gap is never silent. [space] is the ramp's
+     * interpolation space, needed to carry lab-family stops unclipped.
      */
-    fun fixup(stops: List<ColorStop>, lengthPx: Float?): List<RGBAStop> {
+    fun fixup(
+        stops: List<ColorStop>, lengthPx: Float?,
+        space: GradientInterpolation.Space = GradientInterpolation.Space.LEGACY
+    ): List<RGBAStop> {
         if (stops.isEmpty()) return emptyList()
         // Step 0 — declared position per stop (fraction) or null. The
         // declared percent wins over a px length (grammar allows one or
@@ -107,7 +118,8 @@ internal object GradientStopResolver {
             RGBAStop(
                 r = s.color.red.toDouble(), g = s.color.green.toDouble(),
                 b = s.color.blue.toDouble(), a = s.color.alpha.toDouble(),
-                loc = loc[idx]!!
+                loc = loc[idx]!!,
+                comps = s.typed?.inRampSpace(space)
             )
         }
     }
@@ -270,7 +282,7 @@ internal object GradientStopResolver {
         repeating: Boolean,
         interp: GradientInterpolation
     ): List<RGBAStop> {
-        var ramp = fixup(stops, lengthPx)
+        var ramp = fixup(stops, lengthPx, interp.space)
         if (repeating) ramp = expandRepeating(ramp)
         ramp = clipToUnit(ramp, interp)
         if (interp.space == GradientInterpolation.Space.LEGACY) return ramp

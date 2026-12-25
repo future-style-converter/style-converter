@@ -150,7 +150,8 @@ object InlineSpanContent {
             // pre-wave-48 SpanStyle byte-identical.
             baselineShift = baselineShift,
             textDecoration = decoration,
-            // Wave 50 (lane B9): a GLYPH-LESS member's own background band
+            // Wave 50 (lane B9): a glyph-less member's own background band,
+            // and since wave 56 (lane L19) a flat glyph-bearing member's
             // (css-backgrounds-3 §2.1) — Unspecified, hence byte-identical,
             // for every member the ring admits without one.
             background = style.background?.let { Color(it.r, it.g, it.b, it.a) }

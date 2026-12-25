@@ -172,7 +172,7 @@ final class ClipReferenceBoxTests: XCTestCase {
                 "round": obj(["original": obj(["v": .double(8), "u": .string("PERCENT")])]),
             ])),
         ]))?.shape
-        if case .inset(let sides, _, let frac) = shape ?? .none {
+        if case .inset(let sides, _, let frac, _) = shape ?? .none {
             XCTAssertEqual(sides.topFraction ?? -1, 0.8, accuracy: 0.0001)
             XCTAssertNil(sides.rightFraction)
             XCTAssertEqual(sides.top, 0)

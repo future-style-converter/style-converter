@@ -55,6 +55,10 @@ enum InheritedText {
         // ColumnsApplier.fragmentPlan's vertical-mode bail (and its
         // PropertyTracker.logOnce breadcrumb) could never fire.
         "WritingMode",
+        // css-writing-modes-4 §5.1: `text-orientation` is Inherited: yes too.
+        // Wave 56: without it a box under `text-orientation: upright` read
+        // the initial `mixed` and laid its Latin letters on their side.
+        "TextOrientation",
         // css-color-4 §3.2: `color` inherits — the currentColor chain hangs
         // off the inherited value (leaf placeholder gate documented above).
         "Color",

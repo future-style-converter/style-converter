@@ -220,11 +220,10 @@ test('parseCss strips !important', () => {
   assert.equal(rules[0].props.color, 'red');
 });
 
-test('parseCss skips @media block wholesale', () => {
-  // @media bodies aren't expanded — we treat them as conditional and
-  // leave them out of the flat IR. The bucketer should have flagged
-  // these earlier, but defensive parsing avoids surprises.
-  const rules = parseCss('.a{color:red}@media (min-width:0){.b{color:blue}}.c{color:green}');
+test('parseCss skips a @media block it cannot prove true', () => {
+  // Wave 56: a proven query is applied (mq-calc.test.mjs); this pin used `(min-width:0)`, which IS true, so it
+  // encoded the defect. A false query and one we cannot decide both stay out of the flat rule list.
+  const rules = parseCss('.a{color:red}@media (max-width:1px){.b{color:blue}}@media (hover){.b{top:0}}.c{color:green}');
   const sels = rules.map((r) => r.selector);
   assert.deepEqual(sels, ['.a', '.c']);
 });
@@ -269,7 +268,7 @@ test('parseCss records !important per declaration', () => {
   assert.deepEqual(rules[0].important, { color: true });
 });
 
-test('parseCss still skips @media / @supports wholesale after the carve-out', () => {
+test('parseCss still skips a non-matching @media and every @supports after the carve-out', () => {
   const rules = parseCss('@media print{.b{color:blue}}@supports (a:b){.c{color:teal}}.d{color:red}');
   assert.deepEqual(rules.map((r) => r.selector), ['.d']);
 });
@@ -2123,8 +2122,12 @@ test('wave35 B7: composite values interpolate component-wise', () => {
   // refuse the WHOLE value — no half-interpolated composites.
   assert.equal(lerpCssValue('red 1px', 'blue 1px 2px', 0.5), null);
   assert.equal(lerpCssValue('red solid', 'blue dashed', 0.5), null);
-  // A single paren-wrapped token is not a composite (path() stays out).
-  assert.equal(lerpCssValue("path(nonzero, 'M0,0h1z')", "path(nonzero, 'M2,2h3z')", 0.5), null);
+  // A single paren-wrapped token is not a composite. path() has its own family
+  // since wave 56 (css-path-lerp.mjs); this pin used to expect null here.
+  assert.equal(lerpCssValue("path(nonzero, 'M0,0h1z')", "path(nonzero, 'M2,2h3z')", 0.5),
+               "path(nonzero, 'M1 1 h2 z')");
+  // Other functions still refuse.
+  assert.equal(lerpCssValue('circle(10px)', 'circle(20px)', 0.5), null);
 });
 
 test('wave35 B7: iterationProgressAt implements the Web-Animations phases', () => {
@@ -2530,7 +2533,7 @@ test('wave20: extractFixture htmlOverride swaps only the input source', () => {
   // override must feed the same `html` variable the disk read feeds — every
   // downstream step (stylesheets, ref, assets) then runs unchanged on it.
   const src = _rfs(new URL('./extract-fixture.mjs', import.meta.url), 'utf8');
-  assert.match(src, /const html = opts\.htmlOverride \?\? await fs\.readFile\(testAbs, 'utf8'\)/,
+  assert.match(src, /const html = opts\.htmlOverride \?\? await readSource\(testAbs\)/,
     'htmlOverride must substitute the html input and nothing else');
 });
 
@@ -5956,7 +5959,9 @@ test('N4 @import: mqLengthPx converts the absolute units and refuses the rest', 
   assert.equal(mqLengthPx('0'), 0);                 // unitless zero is a <length>
   assert.equal(mqLengthPx('5'), null);              // unitless non-zero is not
   assert.equal(mqLengthPx('50vw'), null);           // viewport units decline
-  assert.equal(mqLengthPx('calc(1px + 1px)'), null);
+  // Wave 56 evaluates calc() (mq-calc.mjs); what it cannot prove still declines.
+  assert.equal(mqLengthPx('calc(1px + 1px)'), 2);
+  assert.equal(mqLengthPx('calc(1px + 1vw)'), null);
 });
 
 test('N4 @import: mqFeature answers only the features it can measure', () => {

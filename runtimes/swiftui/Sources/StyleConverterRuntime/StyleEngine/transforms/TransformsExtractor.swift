@@ -31,10 +31,12 @@ enum TransformsExtractor {
     static func extract(from properties: [IRProperty]) -> TransformsAggregate? {
         // Mutable aggregate; each `apply*` helper may set `touched`.
         var agg = TransformsAggregate()
+        // Decided once per element — see TranslatePercent.
+        let percentAllowed = TranslatePercent.isAllowed(for: properties)
         // Loop once — registry membership per-entry is cheap.
         for p in properties {
             switch p.type {
-            case "Transform":          applyTransform(p.data, into: &agg)
+            case "Transform":          applyTransform(p.data, percentAllowed: percentAllowed, into: &agg)
             case "Rotate":             applyRotate(p.data, into: &agg)
             case "Scale":              applyScale(p.data, into: &agg)
             case "Translate":          applyTranslate(p.data, into: &agg)
@@ -56,7 +58,8 @@ enum TransformsExtractor {
     // Parses `{ "type": "functions", "list": [...] }` into TransformFn entries.
     // Each entry carries `"fn"` + axis-specific keys documented in
     // `fixtures/properties/transforms/transform-functions.json`.
-    private static func applyTransform(_ data: IRValue, into agg: inout TransformsAggregate) {
+    private static func applyTransform(_ data: IRValue, percentAllowed: Bool,
+                                       into agg: inout TransformsAggregate) {
         // Variant 1: `"none"` → empty list, no-op (but still "touched" so
         // the applier knows the property was present). The IR carries
         // `transform: none` as EITHER a bare string or a `{ "type":
@@ -109,7 +112,8 @@ enum TransformsExtractor {
         for entry in list {
             guard case .object(let fn) = entry,
                   let name = fn["fn"]?.stringValue else { continue }
-            if let parsed = parseFunction(name: name, fields: fn) {
+            if let parsed = parseFunction(name: name, fields: fn,
+                                          percentAllowed: percentAllowed) {
                 agg.functions.append(parsed)
                 agg.touched = true
             }
@@ -118,10 +122,16 @@ enum TransformsExtractor {
 
     // Dispatch table for the CSS transform function palette. Defaults
     // missing axes to identity values so the applier never has to branch.
-    private static func parseFunction(name: String, fields: [String: IRValue]) -> TransformFn? {
+    private static func parseFunction(name: String, fields: [String: IRValue],
+                                      percentAllowed: Bool) -> TransformFn? {
         // Helper — pixel length out of a `{ "px": N }` blob or nested length.
         func lenPx(_ k: String) -> CGFloat {
             CGFloat(extractLengthPx(fields[k]) ?? 0)
+        }
+        // Percentage component as a 0…1 fraction of the element's own box
+        // (css-transforms-1 §8); 0 when the axis is a length or absent.
+        func frac(_ k: String) -> CGFloat {
+            TranslatePercent.fraction(fields[k], allowed: percentAllowed)
         }
         // Number / percentage → scalar (percentages arrive as 150 → 1.5).
         func scalar(_ k: String, default def: Double = 1) -> CGFloat {
@@ -136,9 +146,12 @@ enum TransformsExtractor {
         switch name {
         // ── translate family ───────────────────────────────────────────
         case "translate", "translate3d":
-            return .translate(x: lenPx("x"), y: lenPx("y"), z: lenPx("z"))
-        case "translateX": return .translate(x: lenPx("x"), y: 0, z: 0)
-        case "translateY": return .translate(x: 0, y: lenPx("y"), z: 0)
+            return .translate(x: lenPx("x"), y: lenPx("y"), z: lenPx("z"),
+                              xFrac: frac("x"), yFrac: frac("y"))
+        case "translateX":
+            return .translate(x: lenPx("x"), y: 0, z: 0, xFrac: frac("x"))
+        case "translateY":
+            return .translate(x: 0, y: lenPx("y"), z: 0, yFrac: frac("y"))
         case "translateZ": return .translate(x: 0, y: 0, z: lenPx("z"))
         // ── scale family ───────────────────────────────────────────────
         case "scale", "scale3d":
@@ -166,15 +179,22 @@ enum TransformsExtractor {
             return .matrix(a: scalar("a"), b: scalar("b"), c: scalar("c"),
                            d: scalar("d"), e: scalar("e"), f: scalar("f"))
         case "matrix3d":
-            // 3D matrix → collapse to 2D affine for SwiftUI: pull the 4
-            // meaningful entries from the 4×4 column-major IR. That drops
-            // the perspective column — documented limitation. 3D preview
-            // requires CoreAnimation `CATransform3D` which isn't exposed
-            // in SwiftUI modifier space.
-            let a = scalar("a1"), b = scalar("b1")
-            let c = scalar("a2"), d = scalar("b2")
-            let e = scalar("a4"), f = scalar("b4")
-            return .matrix(a: a, b: b, c: c, d: d, e: e, f: f)
+            // Column-major 4×4 (css-transforms-2 §12.2). For flat content
+            // only columns 1, 2, 4 and rows x, y, w can show — see
+            // ProjectiveMatrix. The z row and column are dropped because
+            // they are invisible here, not because they are unsupported.
+            let a = scalar("a1"), b = scalar("b1", default: 0)
+            let c = scalar("a2", default: 0), d = scalar("b2")
+            let e = scalar("a4", default: 0), f = scalar("b4", default: 0)
+            // The w row; the identity values make the matrix affine.
+            let g = scalar("d1", default: 0), h = scalar("d2", default: 0)
+            let w = scalar("d4", default: 1)
+            if g == 0, h == 0, w == 1 {
+                return .matrix(a: a, b: b, c: c, d: d, e: e, f: f)
+            }
+            return .projective(ProjectiveMatrix(a: a, c: c, e: e,
+                                                b: b, d: d, f: f,
+                                                g: g, h: h, w: w))
         // ── perspective function (inline, not the longhand) ───────────
         case "perspective":
             // Wave 5: the parser emits the distance under "l" (see the

@@ -1,0 +1,551 @@
+{
+ "batch": 7,
+ "cells": [
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-child-with-transparent-background.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray 10px grey square at the top left, which the test hides, is gone; grey, light blue and light green boxes match."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-child-with-transparent-background.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray 10px grey square at the top left, which the test hides, is gone; grey, light blue and light green boxes match."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-child-with-transparent-background.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray 10px grey square at the top left, which the test hides, is gone; grey, light blue and light green boxes match."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-transform-new-image.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green band now starts 16px from the top like the reference instead of touching the edge; a stray 10px grey square, which the test hides, is still drawn on the blue area."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-transform-new-image.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The scaled and clipped green/blue box is right, but a 10px grey square that the test hides (image pair at opacity 0) is drawn on the left edge of the blue area."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-transform-new-image.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green band now starts 16px from the top like the reference instead of touching the edge; a stray 10px grey square, which the test hides, is still drawn on the blue area."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-transform-old-image.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The scaled and clipped green/blue box is right, but a 10px grey square that the test hides (image pair at opacity 0) is drawn on the left edge of the blue area."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-transform-old-image.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The scaled and clipped green/blue box is right, but a 10px grey square that the test hides (image pair at opacity 0) is drawn on the left edge of the blue area."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-transform-old-image.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The scaled and clipped green/blue box is right, but a 10px grey square that the test hides (image pair at opacity 0) is drawn on the left edge of the blue area."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/element-stops-grouping-after-animation.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The blue square and the smaller green square behind it now both show (before: only a full-size green square), but the green one sits 11px too high."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/empty-render-target-capture.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The 100px green square is drawn at the reference position; before the picture was blank."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/fractional-box-new.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both green boxes sit at the reference position on the pink page; before they were shifted down."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/fractional-box-new.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both green boxes sit at the reference position on the pink page; before they were shifted down."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/fractional-box-old.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both green boxes sit at the reference position on the pink page; before they were shifted down."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/fractional-box-old.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both green boxes sit at the reference position on the pink page; before they were shifted down."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/fragmented-during-transition-skips.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Both wrong in different ways: the second column was empty, now it holds an unbroken 200px dark green block at its top, where the reference has light green with a 50px dark green piece at the bottom."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/fragmented-during-transition-skips.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Both wrong in different ways: the second column was empty, now it holds an unbroken 200px dark green block at its top, where the reference has light green with a 50px dark green piece at the bottom."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/fragmented-during-transition-skips.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The second column now shows the light green remainder with the 50px dark green piece at its bottom, as in the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/html-becomes-fixed.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The page background is now light grey as in the reference (was white); the blue box with A is in place."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/html-becomes-fixed.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The page background is now light grey as in the reference (was white); the blue box with A is in place."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/html-becomes-fixed.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The page background is now light grey as in the reference (was white); the blue box with A is in place."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/inline-child-with-overflow-shadow.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The green box and its yellow shadow are 100px wide instead of 141px: the part of the inline child that overflows its 100px parent, which is what the test is about, is missing."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/inline-child-with-overflow-shadow.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Purple page, green box and yellow shadow match; the box is only 2px taller at top and bottom."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/inline-child-with-overflow-shadow.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Purple page, green box and yellow shadow match the reference."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The boxes now line up in rows as in the reference instead of one long column; the pink mark is still in the wrong corner or offset inside many boxes."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The boxes now line up in rows as in the reference instead of one long column; the pink mark is still in the wrong corner or offset inside many boxes."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The boxes now line up in rows as in the reference instead of one long column; the pink mark is still in the wrong corner or offset inside many boxes."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The boxes now line up in rows as in the reference instead of one long column; the pink mark is still in the wrong corner or offset inside many boxes."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-003.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The fifth and sixth blue boxes are 10px too far left; the first four match."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-003.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The fifth blue box is 10px too far left; the other five match."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The rectangle now has the reference size (was too large), but it is still red instead of green with a visible black 0."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The boxes now lie sideways with the reference shape (were upright), but a red box is still visible above the green one, the green one is too low, and black 0s show."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green rectangle now has the reference size (was too large); a black 0 that should be transparent is still drawn on it."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green rectangle now has the reference shape (was narrow and upright); a black 0 on it and a second 0 below it are still visible, both should be transparent."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The rectangle now has the reference size (was too large), but it is still red instead of green with a visible black 0."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-003.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The boxes now lie sideways with the reference shape (were upright), but a red box is still visible above the green one, the green one is too low, and black 0s show."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green rectangle now has the reference size (was too large); a black 0 that should be transparent is still drawn on it."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green rectangle now has the reference shape (was narrow and upright); a black 0 on it and a second 0 below it are still visible, both should be transparent."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-005.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The boxes now lie sideways with the reference shape (were upright), but a red box is still visible above the green one, the green one is too low, and black 0s show."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-012.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The rectangle now has the reference size (was too large), but it is still red instead of green with a visible black 0."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-012.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The boxes now lie sideways with the reference shape (were upright), but a red box is still visible above the green one, the green one is too low, and black 0s show."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-013.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The rectangle now has the reference size (was too large), but it is still red instead of green with a visible black 0."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-013.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The boxes now lie sideways with the reference shape (were upright), but a red box is still visible above the green one, the green one is too low, and black 0s show."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-014.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The boxes now lie sideways with the reference shape (were upright), but a red box is still visible above the green one, the green one is too low, and black 0s show."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-017.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The rectangle now has the reference size (was too large), but it is still red instead of green with a visible black 0."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-017.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The boxes now lie sideways with the reference shape (were upright), but a red box is still visible above the green one, the green one is too low, and black 0s show."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-018.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The rectangle now has the reference size (was too large), but it is still red instead of green with a visible black 0."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-018.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The boxes now lie sideways with the reference shape (were upright), but a red box is still visible above the green one, the green one is too low, and black 0s show."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/bidi-plaintext-br-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The MMMMM lines now end inside the blue boxes as in the reference; before they stuck out on the right."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-002.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-002.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-002.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The blue square is now a true square of the green one's size; before it was about 5px too tall."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-003.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The blue square is now a true square of the green one's size; before it was about 5px too tall."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The blue square is now a true square of the green one's size; before it was about 5px too tall."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The blue square is now a true square of the green one's size; before it was about 5px too tall."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-005.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-005.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-005.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-006.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-006.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-006.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green shape is now a square of the same size as the blue one, with the orange one of the other size; before it was a thin strip."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/direction-propagation-body-contain-root.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The left-aligned sentence is drawn at the reference position; before the picture was blank."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/direction-propagation-body-contain-root.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The left-aligned sentence is drawn at the reference position; before the picture was blank."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/direction-propagation-body-contain-root.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The left-aligned sentence is drawn at the reference position; before the picture was blank."
+  }
+ ],
+ "reader": "second",
+ "changed": []
+}

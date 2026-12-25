@@ -28,6 +28,8 @@ struct InsetShape: Shape {
     // CSS percentage `round` value — resolved against the rect at draw
     // time. nil when the source was a plain length.
     let cornerRadiusFraction: CGFloat?
+    // Independent corner radii; replaces both fields above when present.
+    let corners: BorderRadiusConfig?
     let ref: ClipRef
     func path(in rect: CGRect) -> Path {
         let box = ref.frame(in: rect).rect
@@ -42,6 +44,7 @@ struct InsetShape: Shape {
                        y: box.minY + t,
                        width: max(0, box.width - l - rr),
                        height: max(0, box.height - t - b))
+        if let corners { return ClipRoundCorners.path(r, corners, reference: box.size) }
         // Per CSS Backgrounds 3 §5.2 a percent radius produces an
         // ellipse with rx = width × pct, ry = height × pct. SwiftUI's
         // built-in `Path(roundedRect:cornerSize:)` clamps cornerSize so
@@ -99,11 +102,25 @@ func ellipticalRoundedRectPath(in r: CGRect, rx: CGFloat, ry: CGFloat) -> Path {
     return p
 }
 
+// css-shapes-1 §3.1 `closest-corner` / `farthest-corner`: the distance from
+// the centre to that corner of the box. Each axis picks its nearer (farther)
+// edge on its own, since the corners are every pairing of the two; `abs` keeps
+// that true for a centre outside the box. Twin of Android's
+// ClipRadialShapes.cornerDistance.
+func cornerDistance(_ c: CGPoint, _ box: CGRect, farthest: Bool) -> CGFloat {
+    func axis(_ v: CGFloat, _ lo: CGFloat, _ hi: CGFloat) -> CGFloat {
+        let (a, b) = (abs(v - lo), abs(hi - v))
+        return farthest ? max(a, b) : min(a, b)
+    }
+    return hypot(axis(c.x, box.minX, box.maxX), axis(c.y, box.minY, box.maxY))
+}
+
 // Circle clip — radius resolution dispatched by ShapeRadiusKind:
 //   .length        → use `radius` verbatim (already in points)
 //   .percent       → `radius` is a 0…1 fraction of min(width, height)
 //   .closestSide   → distance from centre to nearest box edge
 //   .farthestSide  → distance from centre to furthest box edge
+//   .closestCorner / .farthestCorner → distance to that box corner
 // The two keyword cases were added in swarm-003 clip-path-borderBox-1a;
 // before that, `circle(farthest-side)` lost the keyword at parse and
 // silently rendered with a 0-radius fallback. All of it in
@@ -111,12 +128,12 @@ func ellipticalRoundedRectPath(in r: CGRect, rx: CGFloat, ry: CGFloat) -> Path {
 struct CircleClip: Shape {
     let radius: CGFloat
     let kind: ShapeRadiusKind
-    let cx, cy: CGFloat    // unit-space centre.
+    let cx, cy: ClipAxisPosition    // `at` clause, one value per axis.
     let ref: ClipRef
     func path(in outer: CGRect) -> Path {
         let rect = ref.frame(in: outer).rect
-        let centre = CGPoint(x: rect.minX + rect.width * cx,
-                             y: rect.minY + rect.height * cy)
+        let centre = CGPoint(x: rect.minX + cx.offset(in: rect.width),
+                             y: rect.minY + cy.offset(in: rect.height))
         let effR: CGFloat = {
             switch kind {
             case .length:  return radius
@@ -129,6 +146,8 @@ struct CircleClip: Shape {
                 // Distance from centre to furthest side.
                 return max(max(centre.x - rect.minX, rect.maxX - centre.x),
                            max(centre.y - rect.minY, rect.maxY - centre.y))
+            case .closestCorner:  return cornerDistance(centre, rect, farthest: false)
+            case .farthestCorner: return cornerDistance(centre, rect, farthest: true)
             }
         }()
         var p = Path()
@@ -144,12 +163,12 @@ struct CircleClip: Shape {
 struct EllipseClip: Shape {
     let rx, ry: CGFloat
     let rxKind, ryKind: ShapeRadiusKind
-    let cx, cy: CGFloat
+    let cx, cy: ClipAxisPosition
     let ref: ClipRef
     func path(in outer: CGRect) -> Path {
         let rect = ref.frame(in: outer).rect
-        let centre = CGPoint(x: rect.minX + rect.width * cx,
-                             y: rect.minY + rect.height * cy)
+        let centre = CGPoint(x: rect.minX + cx.offset(in: rect.width),
+                             y: rect.minY + cy.offset(in: rect.height))
         func resolve(_ r: CGFloat, _ k: ShapeRadiusKind, isHorizontal: Bool) -> CGFloat {
             switch k {
             case .length:  return r
@@ -162,6 +181,9 @@ struct EllipseClip: Shape {
                 return isHorizontal
                     ? max(centre.x - rect.minX, rect.maxX - centre.x)
                     : max(centre.y - rect.minY, rect.maxY - centre.y)
+            // One distance for both axes — see ShapeRadiusKind.
+            case .closestCorner:  return cornerDistance(centre, rect, farthest: false)
+            case .farthestCorner: return cornerDistance(centre, rect, farthest: true)
             }
         }
         let rrx = resolve(rx, rxKind, isHorizontal: true)
@@ -227,6 +249,7 @@ struct SvgPathClip: Shape {
 struct RectClip: Shape {
     let top, right, bottom, left: CGFloat?
     let cornerRadius: CGFloat
+    let corners: BorderRadiusConfig?    // replaces cornerRadius when present
     let ref: ClipRef
     func path(in outer: CGRect) -> Path {
         let rect = ref.frame(in: outer).rect
@@ -236,6 +259,7 @@ struct RectClip: Shape {
         let l = left ?? 0
         let box = CGRect(x: rect.minX + l, y: rect.minY + t,
                          width: max(0, r - l), height: max(0, b - t))
+        if let corners { return ClipRoundCorners.path(box, corners, reference: rect.size) }
         return Path(roundedRect: box, cornerRadius: cornerRadius)
     }
 }
@@ -244,11 +268,13 @@ struct RectClip: Shape {
 // reference box's top-left.
 struct XywhClip: Shape {
     let x, y, w, h, cornerRadius: CGFloat
+    let corners: BorderRadiusConfig?    // replaces cornerRadius when present
     let ref: ClipRef
     func path(in outer: CGRect) -> Path {
         let rect = ref.frame(in: outer).rect
         let box = CGRect(x: rect.minX + x, y: rect.minY + y,
                          width: w, height: h)
+        if let corners { return ClipRoundCorners.path(box, corners, reference: rect.size) }
         return Path(roundedRect: box, cornerRadius: cornerRadius)
     }
 }

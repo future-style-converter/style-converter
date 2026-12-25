@@ -66,7 +66,22 @@ data class ContainingBlock(
      * back to) or the §10.6.3 rule refused to answer
      * ([com.styleconverter.runtime.layout.position.AbsposCbUsedHeight]).
      */
-    val absHeightPx: Float? = null
+    val absHeightPx: Float? = null,
+    /**
+     * Wave 56 (lane L17) — the used COLUMN width when the publishing
+     * component is a multicol container, else null. Read by its children
+     * only, to derive [absWidthPx]
+     * ([com.styleconverter.runtime.columns.MulticolAbsposWidth]).
+     */
+    val columnWidthPx: Float? = null,
+    /**
+     * Wave 56 (lane L17) — the ABSPOS-ONLY inline-axis fallback, the twin
+     * of [absHeightPx]: the publisher's USED width when it is an auto-width
+     * child of a multicol container (it fills its column). Separate from
+     * [widthPx] because in-flow percentages already resolve in the layout
+     * pass; only the out-of-flow branch reads this field.
+     */
+    val absWidthPx: Float? = null
 )
 
 /**

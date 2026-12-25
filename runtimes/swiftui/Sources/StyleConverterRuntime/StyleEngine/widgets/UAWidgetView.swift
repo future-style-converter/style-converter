@@ -24,6 +24,9 @@ import SwiftUI
 struct UAWidgetView: View {
     /// The resolved widget instance (identity + values + accent).
     let spec: UAWidgetsGeometry.Spec
+    /// The used box of a button stretched between its insets (UAButtonStretch);
+    /// nil — every other widget — paints at the intrinsic size.
+    var box: CGSize? = nil
 
     /// Packed-ARGB → SwiftUI color (sRGB — the plan speaks UInt32 for
     /// cross-native pin parity).
@@ -56,8 +59,10 @@ struct UAWidgetView: View {
 
     var body: some View {
         // Pure geometry: intrinsic border-box + ordered op list.
-        let size = UAWidgetsGeometry.intrinsicSize(spec: spec, measure: Self.measureLabel)
-        let ops = UAWidgetsGeometry.plan(spec: spec, measure: Self.measureLabel)
+        let size = box.map { (w: $0.width, h: $0.height) }
+            ?? UAWidgetsGeometry.intrinsicSize(spec: spec, measure: Self.measureLabel)
+        let ops = box.map { UAButtonStretch.plan(spec, box: $0, measure: Self.measureLabel) }
+            ?? UAWidgetsGeometry.plan(spec: spec, measure: Self.measureLabel)
         // Nothing to paint (input type=hidden) → no box at all.
         if size.w > 0 && size.h > 0 {
             Canvas { ctx, _ in

@@ -234,7 +234,7 @@ object TransformListComposer {
         for (fn in config.functions) {
             when (fn) {
                 // z components are guaranteed 0/1 here by the 3D gate.
-                is TransformFunction.Translate -> steps += Step.Translate(fn.x.value, fn.y.value, 0f, 0f)
+                is TransformFunction.Translate -> steps += Step.Translate(fn.x.value, fn.y.value, fn.xFraction, fn.yFraction)
                 is TransformFunction.TranslateX -> steps += Step.Translate(fn.x.value, 0f, 0f, 0f)
                 is TransformFunction.TranslateY -> steps += Step.Translate(0f, fn.y.value, 0f, 0f)
                 is TransformFunction.Rotate -> steps += Step.Rotate(fn.degrees)

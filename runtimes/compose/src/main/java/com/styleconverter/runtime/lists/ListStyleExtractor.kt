@@ -23,8 +23,13 @@ object ListStyleExtractor {
             config = when (type) {
                 // Unrecognised keywords leave the running value alone (the
                 // extractors return null) — see extractListStyleType.
+                // A quoted value is a `<string>` marker and is tried first (wave
+                // 56, ListMarkerString); a later keyword clears that string.
                 "ListStyleType" ->
-                    extractListStyleType(data)?.let { config.copy(listStyleType = it) } ?: config
+                    ListMarkerString.decode(ValueExtractors.extractKeyword(data))
+                        ?.let { config.copy(listStyleType = ListStyleType.CUSTOM, markerString = it) }
+                        ?: extractListStyleType(data)?.let { config.copy(listStyleType = it, markerString = null) }
+                        ?: config
                 "ListStylePosition" ->
                     extractListStylePosition(data)?.let { config.copy(listStylePosition = it) } ?: config
                 "ListStyleImage" -> config.copy(listStyleImage = extractListStyleImage(data))

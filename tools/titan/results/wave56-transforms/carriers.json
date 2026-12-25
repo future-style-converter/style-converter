@@ -1,0 +1,113 @@
+{
+ "U1-ios-matrix": {
+  "web": [],
+  "ios": [
+   "wpt__css-anchor-position__anchor-position-multicol-002",
+   "wpt__css-anchor-position__anchor-position-multicol-004",
+   "wpt__css-multicol__ancestor-toggle-spanner-002",
+   "wpt__css-multicol__change-transform",
+   "wpt__css-multicol__change-transform-in-nested",
+   "wpt__css-multicol__change-transform-in-second-column",
+   "wpt__css-multicol__change-transform-in-spanner",
+   "wpt__css-position__position-absolute-scrollable-overflow-zero",
+   "wpt__css-position__position-fixed-dynamic-transformed-sibling",
+   "wpt__css-transforms__backface-visibility-hidden-animated-001",
+   "wpt__css-transforms__backface-visibility-hidden-animated-002",
+   "wpt__css-view-transitions__3d-transform-incoming",
+   "wpt__css-view-transitions__3d-transform-outgoing",
+   "wpt__css-view-transitions__capture-with-offscreen-child",
+   "wpt__css-view-transitions__capture-with-offscreen-child-translated",
+   "wpt__css-view-transitions__capture-with-opacity-zero-child",
+   "wpt__css-view-transitions__capture-with-visibility-hidden-child",
+   "wpt__css-view-transitions__content-smaller-than-box-size",
+   "wpt__css-view-transitions__content-visibility-auto-shared-element",
+   "wpt__css-view-transitions__content-with-transform-new-image",
+   "wpt__css-view-transitions__content-with-transparent-background",
+   "wpt__css-view-transitions__css-tags-paint-order-with-entry",
+   "wpt__css-view-transitions__css-tags-shared-element",
+   "wpt__css-view-transitions__element-is-grouping-during-animation",
+   "wpt__css-view-transitions__element-stops-grouping-after-animation",
+   "wpt__css-view-transitions__fractional-box-new",
+   "wpt__css-view-transitions__fractional-box-old",
+   "wpt__css-view-transitions__fragmented-at-start-ignored",
+   "wpt__css-view-transitions__inline-child-with-composited-filter",
+   "wpt__filter-effects__backdrop-filter-border-radius-change",
+   "wpt__filter-effects__backdrop-filter-corner-shape-change"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U2-ios-labels": {
+  "web": [],
+  "ios": [
+   "wpt__css-images__gradient__gradient-powerless-hue-hsl",
+   "wpt__css-images__gradient__gradient-powerless-hue-hwb",
+   "wpt__css-images__gradient__gradient-powerless-hue-lch",
+   "wpt__css-images__gradient__gradient-powerless-hue-oklch",
+   "wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U3-android-labels": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-images__gradient__gradient-powerless-hue-hsl",
+   "wpt__css-images__gradient__gradient-powerless-hue-hwb",
+   "wpt__css-images__gradient__gradient-powerless-hue-lch",
+   "wpt__css-images__gradient__gradient-powerless-hue-oklch",
+   "wpt__css-lists__counter-reset-reversed-nested",
+   "wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch"
+  ],
+  "wire": []
+ },
+ "U4-backface-parent": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-transforms__backface-visibility-hidden-001",
+   "wpt__css-transforms__backface-visibility-hidden-003",
+   "wpt__css-transforms__backface-visibility-hidden-004",
+   "wpt__css-transforms__backface-visibility-hidden-animated-001",
+   "wpt__css-transforms__backface-visibility-hidden-animated-002"
+  ],
+  "wire": []
+ },
+ "U5-backface-block": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-transforms__backface-visibility-hidden-003",
+   "wpt__css-transforms__backface-visibility-hidden-004",
+   "wpt__css-transforms__backface-visibility-hidden-animated-001",
+   "wpt__css-transforms__backface-visibility-hidden-animated-002"
+  ],
+  "wire": []
+ },
+ "U6-scale-height": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-transforms__css-scale-of-clip-path"
+  ],
+  "wire": []
+ },
+ "U7-ios-filter-order": {
+  "web": [],
+  "ios": [
+   "wpt__filter-effects__backdrop-filter-plus-filter"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U8-ios-shadow": {
+  "web": [],
+  "ios": [
+   "wpt__css-color__animation__contrast-color-interpolation",
+   "wpt__filter-effects__backdrop-filter-box-shadow"
+  ],
+  "android": [],
+  "wire": []
+ }
+}

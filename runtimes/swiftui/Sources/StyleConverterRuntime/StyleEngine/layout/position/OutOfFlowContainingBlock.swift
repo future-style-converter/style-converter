@@ -113,6 +113,13 @@ public enum OutOfFlowContainingBlock {
         properties.contains { insetTypes.contains($0.type) && $0.data.stringValue != "auto" }
     }
 
+    /// Does the list declare layout or paint containment? The `contain` clause
+    /// alone, for MarginCollapse's gate G6 (wave 56): both kinds also start a
+    /// new formatting context. One decoder, so the two uses cannot disagree.
+    static func hasLayoutOrPaintContainment(_ properties: [IRProperty]) -> Bool {
+        properties.contains { $0.type == "Contain" && containsLayoutOrPaint($0.data) }
+    }
+
     /// `contain` — css-contain-2 §3.2 (layout) / §3.4 (paint); `strict` and
     /// `content` expand to sets that include both. The three wire shapes the
     /// Compose PerformanceExtractor reads, read the same way: a bare array of

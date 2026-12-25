@@ -31,6 +31,12 @@ struct FloatBlockLayout: Layout {
     /// The VStack's `spacing: gap.row` twin — applied between stacked
     /// top-level items (leading text, singles, runs), not inside runs.
     let spacing: CGFloat
+    /// Wave 56 (L13 U2) — pack at the PROPOSED width instead of P4's infinity.
+    /// P4 exists because a run inside a captured frame may sit in a synthetic
+    /// width; RootFloatForest's row is the BODY's own row, its width is the
+    /// real containing block, so CSS 2.1 §9.5.1 rule 7 applies (css-writing-
+    /// modes/abs-pos-border-offset-002: ten 51-px floats wrap 7 + 3).
+    var wrapAtContainer = false
 
     /// One measured top-level item: its stacked size plus — for runs —
     /// the member geometry the place pass re-applies.
@@ -117,11 +123,13 @@ struct FloatBlockLayout: Layout {
                 // P6 — the br line-box strut for `<br clear>`-terminated
                 // runs; bare height otherwise.
                 let strut = seg.strutted ? FloatRowPacking.strutPx : 0.0
+                // Rule 7's wrap width: finite only for the body's own row.
+                let available = wrapAtContainer ? Double(proposal.width ?? .infinity) : .infinity
                 let plan = seg.rightRun
                     ? FloatRowPacking.layoutEnd(widths: widths, heights: heights,
-                                                availableWidth: .infinity, strutPx: strut)
+                                                availableWidth: available, strutPx: strut)
                     : FloatRowPacking.layout(widths: widths, heights: heights,
-                                             availableWidth: .infinity, strutPx: strut)
+                                             availableWidth: available, strutPx: strut)
                 out.append(Item(size: CGSize(width: plan.width, height: plan.height),
                                 subviewIndices: idxs,
                                 memberX: plan.x, memberY: plan.y,

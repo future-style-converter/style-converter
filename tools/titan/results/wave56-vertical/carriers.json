@@ -1,0 +1,160 @@
+{
+ "U1-grid-start": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-writing-modes__img-intrinsic-size-contribution-001",
+   "wpt__css-writing-modes__img-intrinsic-size-contribution-002"
+  ],
+  "wire": []
+ },
+ "U2-row-mode": {
+  "web": [
+   "wpt__css-writing-modes__ch-units-vrl-001",
+   "wpt__css-writing-modes__ch-units-vrl-002",
+   "wpt__css-writing-modes__ch-units-vrl-005",
+   "wpt__css-writing-modes__ch-units-vrl-006"
+  ],
+  "ios": [
+   "wpt__css-writing-modes__ch-units-vrl-001",
+   "wpt__css-writing-modes__ch-units-vrl-002",
+   "wpt__css-writing-modes__ch-units-vrl-003",
+   "wpt__css-writing-modes__ch-units-vrl-004",
+   "wpt__css-writing-modes__ch-units-vrl-005",
+   "wpt__css-writing-modes__ch-units-vrl-006",
+   "wpt__css-writing-modes__ch-units-vrl-007",
+   "wpt__css-writing-modes__ch-units-vrl-008",
+   "wpt__css-writing-modes__direction-upright-001",
+   "wpt__css-writing-modes__direction-upright-002"
+  ],
+  "android": [
+   "wpt__css-writing-modes__ch-units-vrl-001",
+   "wpt__css-writing-modes__ch-units-vrl-002",
+   "wpt__css-writing-modes__ch-units-vrl-003",
+   "wpt__css-writing-modes__ch-units-vrl-004",
+   "wpt__css-writing-modes__ch-units-vrl-005",
+   "wpt__css-writing-modes__ch-units-vrl-006",
+   "wpt__css-writing-modes__ch-units-vrl-007",
+   "wpt__css-writing-modes__ch-units-vrl-008",
+   "wpt__css-writing-modes__direction-upright-001",
+   "wpt__css-writing-modes__direction-upright-002"
+  ],
+  "wire": [
+   "wpt__css-writing-modes__ch-units-vrl-001",
+   "wpt__css-writing-modes__ch-units-vrl-002",
+   "wpt__css-writing-modes__ch-units-vrl-005",
+   "wpt__css-writing-modes__ch-units-vrl-006"
+  ]
+ },
+ "U6-h1-axis": {
+  "web": [
+   "wpt__css-text-decor__text-decoration-inset-012",
+   "wpt__css-text-decor__text-decoration-inset-013"
+  ],
+  "ios": [
+   "wpt__css-text-decor__text-decoration-inset-012",
+   "wpt__css-text-decor__text-decoration-inset-013"
+  ],
+  "android": [
+   "wpt__css-text-decor__text-decoration-inset-012",
+   "wpt__css-text-decor__text-decoration-inset-013"
+  ],
+  "wire": [
+   "wpt__css-text-decor__text-decoration-inset-012",
+   "wpt__css-text-decor__text-decoration-inset-013"
+  ]
+ },
+ "U4-android-pad": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+   "wpt__css-gaps__flex__flex-gap-decorations-006",
+   "wpt__css-gaps__flex__flex-gap-decorations-031",
+   "wpt__css-gaps__flex__flex-gap-decorations-032",
+   "wpt__css-multicol__column-fill-balance-orthog-block-001",
+   "wpt__css-text-decor__line-through-vertical",
+   "wpt__css-text-decor__text-decoration-inset-012",
+   "wpt__css-text-decor__text-decoration-inset-013",
+   "wpt__css-text-decor__text-decoration-inset-orthogonal-block-001",
+   "wpt__css-text__hyphens__hyphens-vertical-001",
+   "wpt__css-writing-modes__available-size-001",
+   "wpt__css-writing-modes__available-size-002",
+   "wpt__css-writing-modes__available-size-003",
+   "wpt__css-writing-modes__available-size-004",
+   "wpt__css-writing-modes__available-size-005",
+   "wpt__css-writing-modes__available-size-012",
+   "wpt__css-writing-modes__available-size-013",
+   "wpt__css-writing-modes__available-size-014",
+   "wpt__css-writing-modes__available-size-017",
+   "wpt__css-writing-modes__available-size-018",
+   "wpt__css-writing-modes__baseline-with-orthogonal-flow-001",
+   "wpt__css-writing-modes__ch-units-vrl-005",
+   "wpt__css-writing-modes__ch-units-vrl-006",
+   "wpt__css-writing-modes__direction-upright-001",
+   "wpt__css-writing-modes__direction-upright-002",
+   "wpt__css-writing-modes__float-vlr-014",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-rl-baseline.optional",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-rl-baseline.optional",
+   "wpt__css-writing-modes__forms__select-appearance-none-vertical-lr.optional",
+   "wpt__css-writing-modes__forms__select-appearance-none-vertical-rl.optional",
+   "wpt__css-writing-modes__inline-box-border-vlr-001"
+  ],
+  "wire": []
+ },
+ "U3-static-side": {
+  "web": [],
+  "ios": [
+   "wpt__css-writing-modes__abs-pos-border-offset-003"
+  ],
+  "android": [
+   "wpt__css-writing-modes__abs-pos-border-offset-003"
+  ],
+  "wire": []
+ },
+ "U5-ios-rotated": {
+  "web": [],
+  "ios": [
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+   "wpt__css-gaps__flex__flex-gap-decorations-006",
+   "wpt__css-gaps__flex__flex-gap-decorations-031",
+   "wpt__css-gaps__flex__flex-gap-decorations-032",
+   "wpt__css-multicol__column-fill-balance-orthog-block-001",
+   "wpt__css-text-decor__line-through-vertical",
+   "wpt__css-text-decor__text-decoration-inset-012",
+   "wpt__css-text-decor__text-decoration-inset-013",
+   "wpt__css-text-decor__text-decoration-inset-orthogonal-block-001",
+   "wpt__css-text__hyphens__hyphens-vertical-001",
+   "wpt__css-writing-modes__available-size-001",
+   "wpt__css-writing-modes__available-size-002",
+   "wpt__css-writing-modes__available-size-003",
+   "wpt__css-writing-modes__available-size-004",
+   "wpt__css-writing-modes__available-size-005",
+   "wpt__css-writing-modes__available-size-012",
+   "wpt__css-writing-modes__available-size-013",
+   "wpt__css-writing-modes__available-size-014",
+   "wpt__css-writing-modes__available-size-017",
+   "wpt__css-writing-modes__available-size-018",
+   "wpt__css-writing-modes__baseline-with-orthogonal-flow-001",
+   "wpt__css-writing-modes__ch-units-vrl-005",
+   "wpt__css-writing-modes__ch-units-vrl-006",
+   "wpt__css-writing-modes__direction-upright-001",
+   "wpt__css-writing-modes__direction-upright-002",
+   "wpt__css-writing-modes__float-vlr-014",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-rl-baseline.optional",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-rl-baseline.optional",
+   "wpt__css-writing-modes__forms__select-appearance-none-vertical-lr.optional",
+   "wpt__css-writing-modes__forms__select-appearance-none-vertical-rl.optional",
+   "wpt__css-writing-modes__inline-box-border-vlr-001"
+  ],
+  "android": [
+   "wpt__css-text-decor__text-decoration-inset-012",
+   "wpt__css-text-decor__text-decoration-inset-013"
+  ],
+  "wire": []
+ }
+}

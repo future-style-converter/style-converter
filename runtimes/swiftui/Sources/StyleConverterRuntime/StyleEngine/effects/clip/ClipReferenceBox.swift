@@ -39,7 +39,7 @@ enum ClipReferenceBox {
     /// carries square corners — byte-identical to the pre-wave-46 shapes.
     static func resolve(_ box: ClipGeometryBox, metrics m: ClipBoxMetrics,
                         in rect: CGRect) -> ClipReferenceFrame {
-        let radii = borderRadii(m.radius, in: rect)
+        let radii = usedRadii(m.radius, in: rect)
         switch box {
         case .borderBox:
             return ClipReferenceFrame(rect: rect, topLeft: radii[0], topRight: radii[1],
@@ -100,11 +100,15 @@ enum ClipReferenceBox {
     /// resolve against the border box (css-backgrounds-3 §4.1 via
     /// BorderRadiusCorner.resolved), then the §5.1 overlap rule scales ALL
     /// radii by the smallest `side / (sum of adjacent radii)` ratio below 1.
-    private static func borderRadii(_ cfg: BorderRadiusConfig, in rect: CGRect) -> [BorderRadiusCorner] {
-        let tl = cfg.topLeft.resolved(in: rect.size)
-        let tr = cfg.topRight.resolved(in: rect.size)
-        let br = cfg.bottomRight.resolved(in: rect.size)
-        let bl = cfg.bottomLeft.resolved(in: rect.size)
+    /// `percentBasis` differs from `rect` only for a basic shape's own `round`
+    /// radii, whose percents take the reference box (ClipRoundCorners).
+    static func usedRadii(_ cfg: BorderRadiusConfig, in rect: CGRect,
+                          percentBasis: CGSize? = nil) -> [BorderRadiusCorner] {
+        let basis = percentBasis ?? rect.size
+        let tl = cfg.topLeft.resolved(in: basis)
+        let tr = cfg.topRight.resolved(in: basis)
+        let br = cfg.bottomRight.resolved(in: basis)
+        let bl = cfg.bottomLeft.resolved(in: basis)
         func ratio(_ extent: CGFloat, _ sum: CGFloat) -> CGFloat {
             (sum > extent && sum > 0) ? extent / sum : 1
         }

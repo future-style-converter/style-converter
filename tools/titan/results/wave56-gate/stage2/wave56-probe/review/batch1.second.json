@@ -1,0 +1,551 @@
+{
+ "batch": 1,
+ "cells": [
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/abspos/static-inside-inline-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still broken the same way: the green square sits about 100px too high over the start of the sentence and the whole red square shows; it only moved 16px down."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/abspos/static-inside-inline-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still broken the same way: the green square sits about 100px too high over the start of the sentence and the whole red square shows; it only moved 16px down."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/abspos/static-inside-inline-002.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still broken the same way: the green square sits about 100px too high over the start of the sentence and the whole red square shows; it only moved 16px down."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/borders/border-conflict-style-107.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Still a tall stack of full-width red tables instead of one green square, but four red bands turned into green winning borders and no green was lost."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/borders/border-conflict-style-107.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Still a tall stack of red frames instead of one green square, but several red bands turned into green winning borders and no green was lost."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/borders/border-conflict-style-107.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One solid 200px green square, no red; before it had a red block and missing corners."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/cascade/inherit-computed-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Both thick borders are now drawn at equal thickness (before one thin border); the inner box sits about 16px too high because its margin is missing."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/cascade/inherit-computed-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Both thick borders are now drawn at equal thickness (before one thin border); the inner box sits about 16px too high because its margin is missing."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/cascade/inherit-computed-002.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Two nested borders of equal thickness, identical to the reference."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css-e-notation-test-2.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All ten bars are 300px wide; before nine of them filled the page width."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css-e-notation-test-2.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All ten bars are 300px wide; before nine of them filled the page width."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css-e-notation-test-2.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All ten bars are 300px wide; before nine of them filled the page width."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red strip above the black box shrank from 9px to 5px and the box bottom now lines up with the reference, but red still shows and the box is 25px tall instead of 20px."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-007.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The black square is now full and at the right place; before it was a flat cut rectangle."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-008.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red strip above the black box shrank from 9px to 5px and the box bottom now lines up with the reference, but red still shows and the box is too tall."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-009.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red strip above the black box shrank from 9px to 5px, but red still shows and the box is too tall and ends about 6px too low."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/floats-clear/clear-after-top-margin.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Full green square directly below the sentence; before it was 100px too low and cut short."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/floats-clear/clear-after-top-margin.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Full green square directly below the sentence; before it was 100px too low and cut short."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-center-no-default.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Only the word \"viewport\" is visible at the top left, as in the reference, whose first text line is also off the top."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-center-no-default.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Only the word \"viewport\" is visible at the top left, as in the reference, whose first text line is also off the top."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-center-no-default.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Only the word \"viewport\" is visible at the top left, as in the reference, whose first text line is also off the top."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-multicol-011.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "One full green square; before a notch was missing at the top and a green piece stuck out to the right."
+  },
+  {
+   "sec": "css-backgrounds",
+   "test": "css/css-backgrounds/background-334.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Green square with light gray visible between the black border dots and no red."
+  },
+  {
+   "sec": "css-backgrounds",
+   "test": "css/css-backgrounds/background-334.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Green square with light gray visible between the black border dots and no red."
+  },
+  {
+   "sec": "css-backgrounds",
+   "test": "css/css-backgrounds/background-334.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Green square with light gray visible between the black border dots and no red."
+  },
+  {
+   "sec": "css-backgrounds",
+   "test": "css/css-backgrounds/background-attachment-350.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "No red below the sentence, as in the reference; before a full red square showed."
+  },
+  {
+   "sec": "css-backgrounds",
+   "test": "css/css-backgrounds/background-clip-006.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Green square alone at the right place; the red frame around it is gone."
+  },
+  {
+   "sec": "css-backgrounds",
+   "test": "css/css-backgrounds/background-clip-006.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Green square alone at the right place; the red frame around it is gone."
+  },
+  {
+   "sec": "css-backgrounds",
+   "test": "css/css-backgrounds/background-clip-006.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Green square alone at the right place; the red frame around it is gone."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/abspos-in-offset-relpos.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "The right half of the square is still solid red, on a test that asks for a green square and no red."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/background-image-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Cat pattern, yellow lines and all three frames match the reference exactly."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/background-image-002.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Cat pattern, yellow lines and all three frames match the reference exactly; before two frames were 20px too low."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/background-image-005.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green tail that hung 80px below the square is gone and the top half is green, but red blocks remain in the bottom corners and in two thin stripes."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-in-inline-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One solid green square, no red; before a long green strip beside a red area."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-in-inline-002.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One solid green square, no red; before a long green strip beside a red area."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-in-inline-003.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One solid green square, no red; before a long green strip beside a red area."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-001b.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-002.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-002b.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-003.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-003b.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-min-height-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still not split across columns: one whole yellow box between BEFORE and AFTER; only the column gap changed by a few pixels."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-min-height-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-min-height-001b.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four column boxes match, including the fourth-column pieces at the right edge that were missing before."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/borders-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The box is now split over the second and third columns with the bottom border in the third; before it was one unsplit box."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/borders-002.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The box starts in column two with its top border and ends in column four with its bottom border, as the test source lays it out; the fourth piece is cut by the right page edge, while the reference picture shows it wrapped to a second row because the reference file's floats wrap on the 390px page."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/borders-006.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Three box pieces with the borders on the right sides, at the right height; before they sat one text line too low."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/borders-007.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Three box pieces with the borders on the right sides, at the right height; before they sat one text line too low."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/all-prop-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The digits now read 123 456 789 on one line at the left; before they were out of order and split; the digits are in a serif font, the reference is sans-serif."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-implicit-005-print.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Green square and sentence at the right place; before both sat about 16px too high and touched."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-implicit-005-print.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Green square and sentence at the right place; before both sat about 16px too high and touched."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-implicit-006-print.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is green; before it was red."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-implicit-006-print.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is green; before it was red."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-implicit-006-print.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The square is green; before it was red."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-part.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All red and blue bars match the reference exactly; before only one red bar showed."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-part.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All red and blue bars match the reference exactly; before only one red bar showed."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-part.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All red and blue bars match the reference exactly; before only one red bar showed."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-pseudo-element.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The \"B\" and \"A\" ::before/::after boxes with tomato background are missing entirely; only the \"M\" markers are right, and the list sits too high."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-pseudo-element.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "List markers are now \"M\" instead of bullets; the \"B\" and \"A\" boxes are still on their own lines instead of beside \"Foo\"."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-shadow-sharing.html",
+   "platform": "android",
+   "kind": "newly",
+   "label": "FAITHFUL",
+   "what": "Red rows with alternating blue and green inner bars, identical to the reference; before all bars were blue."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-shadow-sharing.html",
+   "platform": "ios",
+   "kind": "newly",
+   "label": "FAITHFUL",
+   "what": "Red rows with alternating blue and green inner bars, identical to the reference; before all bars were blue."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-shadow-sharing.html",
+   "platform": "web",
+   "kind": "newly",
+   "label": "FAITHFUL",
+   "what": "Red rows with alternating blue and green inner bars, identical to the reference; before all bars were blue."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-visited.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All links now show with the right text colours, before the page was blank; but each link breaks onto its own line and some backgrounds stretch across the page."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-visited.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All links now show with the right text colours, before the page was blank; but each link breaks onto its own line and some backgrounds stretch across the page."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-visited.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All nine lines, link colours and highlights are identical to the reference; before the page was blank."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/animation/contrast-color-interpolation.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green square is there; before it was missing."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/border-color-currentcolor.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four 3D borders are green, identical to the reference; before they were gray."
+  }
+ ],
+ "reader": "second",
+ "changed": []
+}

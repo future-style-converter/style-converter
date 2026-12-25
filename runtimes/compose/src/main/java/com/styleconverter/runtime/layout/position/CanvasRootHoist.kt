@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 // (JVM-pinned by CanvasRootHoistTest, no Robolectric in this repo).
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.variables.ContainingBlock
+import com.styleconverter.runtime.core.variables.LocalContainingBlock
 
 /**
  * Canvas-root hoist for out-of-flow boxes.
@@ -978,6 +980,24 @@ object CanvasRootHoist {
         if (widthIsAuto(properties)) ShrinkToFitSpec(widthAuto = true) else null
 
     /**
+     * Wave 56 (lane L6, U3) — the containing block a HOISTED box sizes
+     * against. css-position-3 §3.1: the viewport for `fixed`, the initial
+     * containing block for an un-ancestored `absolute`; both have a definite
+     * height, so §3.5's stretch between `top` and `bottom` applies. The capture
+     * root publishes a width only, so Android drew the four
+     * css-position/position-{absolute,fixed}-root-element-{flex,grid} boxes as
+     * tall as their content where Chrome, web and iOS stretch them (iOS
+     * publishes `containingBlockHeight` in FixedHoistOverlay — the twin).
+     *
+     * The height rides the abspos-only channel ([ContainingBlock.absHeightPx]),
+     * read by RenderComponent's out-of-flow branch alone: percentages inside
+     * calc() and the box's in-flow descendants see what they saw before.
+     * [canvasHeightPx] null (a caller with no canvas geometry) is identity.
+     */
+    internal fun hoistedContainingBlock(cb: ContainingBlock, canvasHeightPx: Float?): ContainingBlock =
+        if (canvasHeightPx == null) cb else cb.copy(absHeightPx = canvasHeightPx)
+
+    /**
      * The canvas-root host. Wrap the document content (INCLUDING its canvas
      * padding — the padding must sit inside so the overlay's own origin is
      * the raw canvas corner, from which `canvasFrame` translates it to the
@@ -1067,6 +1087,10 @@ object CanvasRootHoist {
                     LocalActive provides true,
                     // …but this node itself renders (see LocalBypass docs).
                     LocalBypass provides node,
+                    // Wave 56 (lane L6, U3) — its containing block is the
+                    // ICB, whose height is known HERE and nowhere above.
+                    LocalContainingBlock provides
+                        hoistedContainingBlock(LocalContainingBlock.current, canvasHeight?.value),
                 ) {
                     // Render through the SAME engine entry as flow content —
                     // parity is inherited, not re-implemented. The anchor

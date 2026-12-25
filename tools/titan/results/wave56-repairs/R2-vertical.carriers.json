@@ -1,0 +1,27 @@
+{
+ "U1-initial-mode": {
+  "web": ["wpt__css-text-decor__text-decoration-inset-orthogonal-block-001"],
+  "ios": ["wpt__css-text-decor__text-decoration-inset-orthogonal-block-001"],
+  "android": ["wpt__css-text-decor__text-decoration-inset-orthogonal-block-001"],
+  "wire": ["wpt__css-text-decor__text-decoration-inset-orthogonal-block-001"]
+ },
+ "U2-upright-inherits": {
+  "web": [],
+  "ios": [
+   "wpt__css-writing-modes__available-size-011",
+   "wpt__css-writing-modes__direction-upright-001",
+   "wpt__css-writing-modes__direction-upright-002"
+  ],
+  "android": ["wpt__css-writing-modes__direction-upright-002"],
+  "wire": []
+ },
+ "U3-vertical-rtl": {
+  "web": [],
+  "ios": [
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+   "wpt__css-writing-modes__direction-upright-002"
+  ],
+  "android": ["wpt__css-counter-styles__counter-style-at-rule__disclosure-styles"],
+  "wire": []
+ }
+}

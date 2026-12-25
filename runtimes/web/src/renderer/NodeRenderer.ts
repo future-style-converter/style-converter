@@ -43,11 +43,14 @@ import { rootPseudoPlacementStyle, rootWritingModeSuppression } from './RootPseu
 // wave-32 lane R: the wire `meta.runs` → an ordered render plan over the
 // composed children (the inline anonymous-run box) — see InlineRuns.ts.
 import { resolveRuns } from './InlineRuns';
+import { discardOverflowRef, needsOverflowDiscard } from '../engine/regions/ContinueDiscard';
 // wave-52 lane L6 (T3): the wire `meta.markerText` → a `<string>`
 // list-style-type (or, inside + childless, a leading inline box) for the
 // two shapes Chrome's own ::marker gets wrong — see the rule and its
 // measurements in engine/lists/ListStyleTypeApplier.ts.
 import { bakedMarkerPlan } from '../engine/lists/ListStyleTypeApplier';
+// wave-56 lane L4 (U3): `::marker { content: none }` removes the marker.
+import { markerSuppression } from './MarkerPseudo';
 
 /** Props for one composed node render. */
 export interface NodeRendererProps {
@@ -143,6 +146,8 @@ export function NodeRenderer(
   const styleProp = {
     ...decorated, ...variableStyles, ...hostDecoration, ...(rootWmOverride ?? {}),
     ...(bakedMarkerOverride ?? {}),
+    // Last of all: a removed marker beats whatever type the item resolves to.
+    ...(markerSuppression(component.pseudos?.marker, styles.display, component.meta?.sourceTag) ?? {}),
   } as CSSProperties;
 
   // Element choice: lowercase the trusted wire tag, then let the skin
@@ -418,6 +423,9 @@ export function NodeRenderer(
     className,
     ...widgetDomProps(elementName, component.meta?.attrs),
     style: styleProp,
+    // wave-56 L7-U6: `continue: discard` needs a measured pass (the browser
+    // has no such property); absent for every other box, so no prop appears.
+    ...(needsOverflowDiscard(styleProp as Record<string, unknown>) ? { ref: discardOverflowRef } : {}),
   };
   return createElement(
     elementName,

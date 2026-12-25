@@ -32,6 +32,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { corpusRunId, corpusRunSections } from '../titan/corpus-run.mjs';   // the gate run local-only tests read
 
 import {
   componentSpansAllColumns,
@@ -210,15 +211,13 @@ test('keys: the vendored css-multicol set flags exactly the 7 wave49-final tests
 
 test('keys: the vendored subset still matches the LIVE section when a run is on disk', (t) => {
   // Drift guard for the vendoring itself: when a campaign worktree carries
-  // the wave49-final run, the full 48-document section must flag the SAME
-  // 7 keys the vendored 9-document set does. Skip-guarded — but unlike the
-  // pins above, nothing else depends on it: the pins execute everywhere.
-  const irDir = resolve(
-    dirname(fileURLToPath(import.meta.url)),
-    '../titan/runs/wave49-final/sections/css-multicol/per-test-ir',
-  );
+  // the corpus run of record (tools/titan/corpus-run.mjs; wave49-final when
+  // this was written, re-keyed in wave 56), the full 48-document section must
+  // flag the SAME 7 keys the vendored 9-document set does. Skip-guarded — but
+  // unlike the pins above, nothing else depends on it: the pins execute everywhere.
+  const irDir = resolve(corpusRunSections(), 'css-multicol', 'per-test-ir');
   if (!existsSync(irDir)) {
-    t.skip('wave49-final run artifacts not present on this machine (vendored pins above still ran)');
+    t.skip(`corpus run of record (${corpusRunId()}) not present on this machine (vendored pins above still ran)`);
     return;
   }
   const live = [];

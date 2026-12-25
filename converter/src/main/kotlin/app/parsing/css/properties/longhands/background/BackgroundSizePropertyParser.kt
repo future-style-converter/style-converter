@@ -41,7 +41,12 @@ object BackgroundSizePropertyParser : PropertyParser {
                 val isPercent1 = parts[0].endsWith("%")
                 val isPercent2 = parts.getOrNull(1)?.endsWith("%") == true
                 
-                if (isPercent1 && (parts.size == 1 || isPercent2)) {
+                // css-backgrounds-3 §2.9: a missing second value IS `auto`, so `100% auto` is
+                // `100%`. Sent through the length branch it became `{original:{v,u}}`, a shape
+                // no runtime reads for a size axis (WPT css-backgrounds/background-334).
+                val autoHeight = parts.size == 2 && parts[1] == "auto"
+
+                if (isPercent1 && (parts.size == 1 || isPercent2 || autoHeight)) {
                     val width = parts[0].dropLast(1).toDoubleOrNull() ?: return null
                     val height = parts.getOrNull(1)?.dropLast(1)?.toDoubleOrNull()
                     BackgroundSizeProperty.BackgroundSize.PercentageValue(

@@ -1,0 +1,22 @@
+{
+ "CSS2/borders/border-conflict-style-107.html android": {
+  "direction": "undirected",
+  "directionWhy": "PLAN 10: looked at on wave56-probe by two readers, BETTER: the two missing table rows now exist and four red bands became green; the fall comes from a still wrong table being taller",
+  "why": "PLAN 10: looked at on wave56-probe by two readers, BETTER: the two missing table rows now exist and four red bands became green; the fall comes from a still wrong table being taller"
+ },
+ "CSS2/borders/border-conflict-style-107.html ios": {
+  "direction": "undirected",
+  "directionWhy": "PLAN 10: looked at on wave56-probe by two readers, BETTER: the two missing table rows now exist and four red bands became green; the fall comes from a still wrong table being taller",
+  "why": "PLAN 10: looked at on wave56-probe by two readers, BETTER: the two missing table rows now exist and four red bands became green; the fall comes from a still wrong table being taller"
+ },
+ "css-cascade/scope-visited.html android": {
+  "direction": "undirected",
+  "directionWhy": "PLAN 10: looked at on wave56-probe by two readers, BETTER: a blank page now shows all its links in the right colours, each on its own line",
+  "why": "PLAN 10: looked at on wave56-probe by two readers, BETTER: a blank page now shows all its links in the right colours, each on its own line"
+ },
+ "css-cascade/scope-visited.html ios": {
+  "direction": "undirected",
+  "directionWhy": "PLAN 10: looked at on wave56-probe by two readers, BETTER: a blank page now shows all its links in the right colours, each on its own line",
+  "why": "PLAN 10: looked at on wave56-probe by two readers, BETTER: a blank page now shows all its links in the right colours, each on its own line"
+ }
+}

@@ -101,3 +101,27 @@ struct VerticalBlockFlowLayout: Layout {
         }
     }
 }
+
+/// `VerticalBlockFlowLayout` in physical coordinates.
+///
+/// SwiftUI mirrors every `place()` of a `Layout` under a right-to-left
+/// environment, but the side a vertical flow starts on is the writing mode's
+/// alone: `direction` turns the INLINE axis only (css-writing-modes-4 §6.4).
+/// Wave 56: an rtl list in a vertical-lr box walked right to left without this.
+/// The Compose twin places absolutely and never mirrored.
+@available(iOS 16.0, *)
+struct VerticalBlockFlow<Content: View>: View {
+    /// See `VerticalBlockFlowLayout.blockRtl`.
+    let blockRtl: Bool
+    /// The container's in-flow children.
+    @ViewBuilder var content: () -> Content
+    /// The ambient direction, handed back to the children.
+    @Environment(\.layoutDirection) private var direction
+
+    var body: some View {
+        VerticalBlockFlowLayout(blockRtl: blockRtl) {
+            content().environment(\.layoutDirection, direction)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+    }
+}

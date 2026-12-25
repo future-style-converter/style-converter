@@ -1,0 +1,64 @@
+{
+ "U1-ring-stamp": {
+  "web": [
+   "wpt__css-view-transitions__html-becomes-fixed",
+   "wpt__css-view-transitions__inline-child-with-overflow-shadow"
+  ],
+  "ios": [
+   "wpt__css-view-transitions__html-becomes-fixed",
+   "wpt__css-view-transitions__inline-child-with-overflow-shadow"
+  ],
+  "android": [
+   "wpt__css-view-transitions__html-becomes-fixed",
+   "wpt__css-view-transitions__inline-child-with-overflow-shadow"
+  ],
+  "wire": [
+   "wpt__css-view-transitions__html-becomes-fixed",
+   "wpt__css-view-transitions__inline-child-with-overflow-shadow"
+  ]
+ },
+ "U2-ink-overflow": {
+  "web": [
+   "wpt__css-view-transitions__capture-with-visibility-mixed-descendants",
+   "wpt__css-view-transitions__class-specificity",
+   "wpt__css-view-transitions__clip-path-larger-than-border-box-on-child-of-named-element",
+   "wpt__css-view-transitions__column-span-during-transition-doesnt-skip",
+   "wpt__css-view-transitions__content-with-child-with-transparent-background"
+  ],
+  "ios": [
+   "wpt__css-view-transitions__capture-with-visibility-mixed-descendants",
+   "wpt__css-view-transitions__class-specificity",
+   "wpt__css-view-transitions__clip-path-larger-than-border-box-on-child-of-named-element",
+   "wpt__css-view-transitions__column-span-during-transition-doesnt-skip",
+   "wpt__css-view-transitions__content-with-child-with-transparent-background"
+  ],
+  "android": [
+   "wpt__css-view-transitions__capture-with-visibility-mixed-descendants",
+   "wpt__css-view-transitions__class-specificity",
+   "wpt__css-view-transitions__clip-path-larger-than-border-box-on-child-of-named-element",
+   "wpt__css-view-transitions__column-span-during-transition-doesnt-skip",
+   "wpt__css-view-transitions__content-with-child-with-transparent-background"
+  ],
+  "wire": [
+   "wpt__css-view-transitions__capture-with-visibility-mixed-descendants",
+   "wpt__css-view-transitions__class-specificity",
+   "wpt__css-view-transitions__clip-path-larger-than-border-box-on-child-of-named-element",
+   "wpt__css-view-transitions__column-span-during-transition-doesnt-skip",
+   "wpt__css-view-transitions__content-with-child-with-transparent-background"
+  ]
+ },
+ "U3-ua-keyframes": {
+  "web": [
+   "wpt__css-view-transitions__animation-name-ua-prefix"
+  ],
+  "ios": [
+   "wpt__css-view-transitions__animation-name-ua-prefix"
+  ],
+  "android": [
+   "wpt__css-view-transitions__animation-name-ua-prefix"
+  ],
+  "wire": [
+   "wpt__css-view-transitions__animation-name-ua-prefix"
+  ]
+ }
+}

@@ -48,6 +48,9 @@ describe('rootBackgroundPlan — css-backgrounds-3 §2.11.2 / §3.4', () => {
     expect(css.backgroundImage).toBe(`url("${TARGET_URL}")`);
     // Framed surface: the origin rides the 16-px frame.
     expect(css.backgroundPosition).toBe('16px 16px');
+    // ...measured from the surface's BORDER box: since wave-56 L6 (U2) the top
+    // frame band is a border, so 'padding-box' would add those 16 px again.
+    expect(css.backgroundOrigin).toBe('border-box');
   });
 
   it('a1_strip_removesTheImageKeys_keepsDisplay', () => {

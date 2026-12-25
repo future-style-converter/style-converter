@@ -18,6 +18,8 @@ import androidx.compose.ui.layout.MeasureScope
 // Constraints.Infinity marks the unbounded child measure — each child lays
 // out (and paints) at its natural block-size inside the continuous strip.
 import androidx.compose.ui.unit.Constraints
+// The guarded intrinsic query (some subtrees refuse one).
+import com.styleconverter.runtime.layout.IntrinsicChannel
 
 /**
  * Measures + places a definite-height `column-fill: auto` multicol
@@ -52,7 +54,8 @@ import androidx.compose.ui.unit.Constraints
  *    until the float lane lands real out-of-flow geometry);
  *  - `column-fill: auto` — under `balance` the whole-child greedy spread
  *    is the breakpoint-faithful approximation (see MulticolRunFragment's
- *    class doc for the green-cell evidence).
+ *    class doc for the green-cell evidence). One exception (wave 56, R4):
+ *    plain blocks that cannot fit in N columns ([MulticolOverfullColumns]).
  */
 internal object MulticolRunFragmentMeasure {
 
@@ -76,6 +79,9 @@ internal object MulticolRunFragmentMeasure {
         columnWidthPx: Int,
         // Used column-gap in px.
         gapPx: Int,
+        // False under `continue: discard`, which drops the content past the
+        // last column instead of making overflow columns.
+        overflowColumnsShown: Boolean = true,
         // H — the definite column block-size (the caller's gate proved it).
         columnBlockSizePx: Int,
         // The measure→draw bridge state ([] = plain drawContent). Written
@@ -162,9 +168,25 @@ internal object MulticolRunFragmentMeasure {
             logFallback("run fragmentation: forced column break inside a child — whole-child distribution kept (the run model cannot see it)")
             return null
         }
-        // fill:balance keeps the whole-child greedy spread (green-cell
-        // evidence in MulticolRunFragment's class doc).
-        if (!columnFillAuto) {
+        // Wave 56 (R4): plain blocks taller together than all the columns
+        // leave balance nothing to choose — every column is H tall, as under
+        // fill:auto (MulticolOverfullColumns has the rule). Intrinsic heights,
+        // because a child may be measured only once and a bail may follow.
+        val overfullCount =
+            if (columnFillAuto || !overflowColumnsShown || childSpecs.any { !it.plainBlock }) null
+            else measurables.map { child ->
+                IntrinsicChannel.probe(
+                    logTag = "MulticolRunFragment",
+                    refusalContext = "overfull balance probe skipped — whole-child distribution kept."
+                ) { child.minIntrinsicHeight(columnWidthPx) }
+            }.let { heights ->
+                // One unknown height leaves the total unknown.
+                if (heights.any { it == null }) null
+                else MulticolOverfullColumns.columnCount(heights.filterNotNull(), columnBlockSizePx, usedCount)
+            }
+        // Every other fill:balance container keeps the whole-child greedy
+        // spread (green-cell evidence in MulticolRunFragment's class doc).
+        if (!columnFillAuto && overfullCount == null) {
             logFallback("run fragmentation: column-fill balance — whole-child distribution kept (breakpoint-faithful)")
             return null
         }
@@ -188,11 +210,16 @@ internal object MulticolRunFragmentMeasure {
             columnBlockSizePx = columnBlockSizePx,
             columnWidthPx = columnWidthPx,
             columnGapPx = gapPx,
-            columnCount = usedCount,
+            // The overfull run also shows its overflow columns
+            // (css-multicol-1 §8.2); fill:auto keeps the N cap.
+            columnCount = overfullCount ?: usedCount,
             // css-break-3 §4.1: an empty box has no breakpoint inside it,
             // so a column boundary must not pass through it — the plan
             // pushes such a child whole into the next column.
-            monolithic = childSpecs.map { it.monolithicContent }
+            // The plain blocks of an overfull run are cut where the column
+            // ends: the reference shows 50px of the second box under the first.
+            monolithic = if (overfullCount != null) emptyList()
+                else childSpecs.map { it.monolithicContent }
         )
         // The container stays exactly H tall (min==max==H under the
         // definite gate) and full width — like the wave-10 branch.

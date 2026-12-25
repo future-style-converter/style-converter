@@ -34,8 +34,10 @@ enum GradientStopResolver {
     /// radius for radial flavours); nil means px stops cannot resolve
     /// here (conic stops are angles — the converter never emits a
     /// length for them) and such a stop behaves as unpositioned, with a
-    /// breadcrumb so the gap is never silent.
-    static func fixup(_ stops: [BackgroundImageStop], lengthPx: Double?) -> [Stop] {
+    /// breadcrumb so the gap is never silent. `space` is the ramp's
+    /// interpolation space, needed to carry lab-family stops unclipped.
+    static func fixup(_ stops: [BackgroundImageStop], lengthPx: Double?,
+                      space: GradientInterpolation.Space = .legacy) -> [Stop] {
         guard !stops.isEmpty else { return [] }
         // Step 0 — declared position per stop (fraction) or nil.
         var loc: [Double?] = stops.map { s in
@@ -72,7 +74,8 @@ enum GradientStopResolver {
         }
         return zip(stops, loc).map { s, l in
             let (r, g, b, a) = rgba(s.color)
-            return Stop(r: r, g: g, b: b, a: a, loc: l!)
+            return Stop(r: r, g: g, b: b, a: a, loc: l!,
+                        comps: s.typed?.inRampSpace(space).map(Stop.Components.init))
         }
     }
 
@@ -125,7 +128,7 @@ enum GradientStopResolver {
         out.reserveCapacity((kMax - kMin + 1) * stops.count)
         for k in kMin...kMax {
             let shift = Double(k) * period
-            for s in stops { out.append(Stop(r: s.r, g: s.g, b: s.b, a: s.a, loc: s.loc + shift)) }
+            for s in stops { out.append(withLoc(s, s.loc + shift)) }
         }
         // Monotonicity repair (wave 48, F3 — the Kotlin twin's wave-47
         // clamp, GradientStopResolver.kt): copy k's LAST stop and copy

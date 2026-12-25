@@ -58,18 +58,20 @@ final class ReplacedImageChannelTests: XCTestCase {
             .intrinsic)
     }
 
-    func testAnUnusableRatioDowngradesToIntrinsicNeverToFill() {
+    func testAnUnusableRatioKeepsTheDeclaredAxisAndNeverFillsTheFreeOne() {
         // §10.3.2 rule 2 is conditioned on "has an intrinsic ratio"; without
-        // one the used size falls to the intrinsic dimension. Falling through
+        // one the FREE axis falls to its intrinsic dimension (rule 3) and the
+        // declared axis stays declared. Until wave 56 this pin expected
+        // .intrinsic for both, i.e. a declared axis thrown away. Falling through
         // to .fillBoth instead would stretch the raster across an axis nothing
         // declared — the silent distortion this table exists to prevent.
         for bad: Double? in [nil, 0, -1, .nan, .infinity] {
             XCTAssertEqual(
                 ReplacedBoxSizing.mode(widthDefinite: true, heightDefinite: false, aspectRatio: bad),
-                .intrinsic, "ratio=\(String(describing: bad))")
+                .widthFillsIntrinsicHeight, "ratio=\(String(describing: bad))")
             XCTAssertEqual(
                 ReplacedBoxSizing.mode(widthDefinite: false, heightDefinite: true, aspectRatio: bad),
-                .intrinsic, "ratio=\(String(describing: bad))")
+                .heightFillsIntrinsicWidth, "ratio=\(String(describing: bad))")
         }
     }
 
@@ -259,6 +261,12 @@ final class ReplacedImageChannelTests: XCTestCase {
         // with nothing in any log saying it was one — the single failure mode
         // this whole honesty hook exists to prevent.
         XCTAssertTrue(DocumentImageRegistry.isHostPreRaster("css/s/r1-1.svg.png"))
+        // Wave-56 L19 U1: the ratio-less name is a stand-in too, and is the
+        // only one that also answers the ratio question.
+        XCTAssertTrue(DocumentImageRegistry.isHostPreRaster("css/s/w100.svg.noratio.png"))
+        XCTAssertTrue(DocumentImageRegistry.isRatiolessPreRaster("css/s/w100.svg.noratio.png"))
+        XCTAssertFalse(DocumentImageRegistry.isRatiolessPreRaster("css/s/r1-1.svg.png"))
+        XCTAssertFalse(DocumentImageRegistry.isRatiolessPreRaster("css/s/noratio.png"))
         XCTAssertTrue(DocumentImageRegistry.isHostPreRaster("css/s/R1-1.SVG.PNG"))
         XCTAssertTrue(DocumentImageRegistry.isHostPreRaster("  css/s/a.svg.png  "))
         // An AUTHORED raster is not a stand-in — claiming it were would
@@ -317,6 +325,14 @@ final class ReplacedImageChannelTests: XCTestCase {
         // scale contract's entire consequence for the CSS box model.
         XCTAssertEqual(decoded?.intrinsicWidthPx, 1.0)
         XCTAssertEqual(decoded?.intrinsicHeightPx, 1.0)
+        XCTAssertEqual(decoded?.aspectRatio, 1.0)
+        // Wave-56 L19 U1: the SAME bytes under the ratio-less name keep their
+        // size and lose only the ratio.
+        try onePixelPNG.write(to: dir.appendingPathComponent("w100.svg.noratio.png"))
+        let bare = DocumentImageRegistry.shared.resolve("w100.svg.noratio.png")
+        XCTAssertEqual(bare?.intrinsicWidthPx, 1.0)
+        XCTAssertNotNil(bare, "the marked name still decodes through the PNG path")
+        XCTAssertNil(bare?.aspectRatio)
     }
 
     func testAnAuthoredRasterIsDecodedButNOTCountedAsAPreRaster() throws {

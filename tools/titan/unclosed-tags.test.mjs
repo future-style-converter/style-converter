@@ -1,0 +1,77 @@
+// tools/titan/unclosed-tags.test.mjs — stray end tags are skipped, an unclosed phrase element keeps its text.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { UNCLOSED_TEXT_TAGS, adoptsUnclosedText, skipStrayEndTag } from './unclosed-tags.mjs';
+import {
+  INLINE_MERGE_TAGS, extractBodyChildren, extractBodyTreeNested, extractFixture, extractLeadingBodyTextInfo,
+} from './extract-fixture.mjs';
+
+// Corpus pins skip on a checkout without the WPT corpus and its bucket index.
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const WPT_DIR = process.env.WPT_DIR ?? join(REPO_ROOT, 'tools', 'wpt');
+const SHARING = 'css/css-values/attr-style-sharing-2.html';
+const BORDERS = 'css/CSS2/borders/border-conflict-style-107.html';
+const ready = (t) => existsSync(join(WPT_DIR, t)) && existsSync(join(REPO_ROOT, 'tools', 'titan', 'wpt-buckets.json'));
+
+const body = (inner) => `<html><body>${inner}</body></html>`;
+const tags = (inner) => extractBodyChildren(body(inner)).map((c) => c.tag);
+
+test('skipStrayEndTag: skips an unmatched end tag, stops at </p>, </br> and a cut-off tail', () => {
+  assert.equal(skipStrayEndTag('</col><td>', 0), 6);
+  assert.equal(skipStrayEndTag('x</DIV >y', 1), 8);
+  // The parser CREATES an element for these two, so they are not "ignored".
+  assert.equal(skipStrayEndTag('</p>', 0), -1);
+  assert.equal(skipStrayEndTag('</BR>', 0), -1);
+  assert.equal(skipStrayEndTag('</pre>', 0), 6);     // a longer name that only starts like `p`
+  assert.equal(skipStrayEndTag('</div', 0), -1);
+});
+
+test('the walk reads on after a stray end tag', () => {
+  assert.deepEqual(tags('<div></div></section><i id=a></i>'), ['div', 'i']);
+  assert.deepEqual(tags('<div></div></p><i id=a></i>'), ['div']);      // unchanged: see skipStrayEndTag
+});
+
+test('adoptsUnclosedText: phrase elements with text only', () => {
+  assert.deepEqual(UNCLOSED_TEXT_TAGS, INLINE_MERGE_TAGS);             // the two lists must stay the same six names
+  assert.equal(adoptsUnclosedText('span', '<span>green', 6), true);
+  assert.equal(adoptsUnclosedText('span', '<span>green</i> x', 6), true);
+  assert.equal(adoptsUnclosedText('span', '<span> \n', 6), false);     // nothing to adopt
+  assert.equal(adoptsUnclosedText('span', '<span>a<b>c</b>', 6), false); // an element follows: the older gate decides
+  assert.equal(adoptsUnclosedText('div', '<div>a', 5), false);
+});
+
+test('an unclosed plain phrase element merges like a closed one, and its text is never counted twice or lost', () => {
+  const ctx = { styledTags: new Set() };
+  // Inside an element: absorbed into the parent's text, no component of its own.
+  const [div] = extractBodyTreeNested(body('<div>one <b>two</div>'), 5, ctx);
+  assert.equal(div.ownText, 'one two');
+  assert.equal(div.children.length, 0);
+  // At body level the leading-text scanner absorbs it, because the tree filter skips it there.
+  assert.equal(extractLeadingBodyTextInfo(body('one <b>two'), ctx).text, 'one two');
+  assert.equal(extractBodyTreeNested(body('one <b>two'), 5, ctx).length, 0);
+  // With an attribute it stays a component and OWNS the text; the parent does not repeat it.
+  const [d2] = extractBodyTreeNested(body('<div>one <b id=x>two</div>'), 5, ctx);
+  assert.equal(d2.ownText, 'one');
+  assert.equal(d2.children[0].ownText, 'two');
+});
+
+test(`corpus: ${SHARING} has both lines and a coloured span with text`, { skip: !ready(SHARING) }, async () => {
+  const { fixture } = await extractFixture(SHARING);
+  const divs = Object.values(fixture.components);
+  const spans = divs.map((d) => Object.values(d.children)[0]);
+  assert.deepEqual(spans.map((s) => s._text), ['green', 'not green']);
+  assert.equal(spans[0].properties['background-color'], 'green');
+  assert.ok(divs.every((d) => d._text === undefined), 'the text belongs to the spans, not to their parents');
+});
+
+test(`corpus: ${BORDERS} keeps the cells after </col>`, { skip: !ready(BORDERS) }, async () => {
+  const { fixture } = await extractFixture(BORDERS);
+  // Every table in the page ends in a cell; before the fix five of them held only a column element.
+  const flat = (c) => [c._tag, ...Object.values(c.children ?? {}).flatMap(flat)];
+  const tables = Object.values(fixture.components).filter((c) => c.children);
+  const bare = tables.filter((t) => !flat(t).includes('td'));
+  assert.equal(bare.length, 0, `tables without a cell: ${bare.length} of ${tables.length}`);
+});

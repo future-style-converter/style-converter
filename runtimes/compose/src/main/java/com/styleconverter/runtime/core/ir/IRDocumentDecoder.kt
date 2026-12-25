@@ -144,9 +144,14 @@ object IRDocumentDecoder {
     // Wave-44 (lane U5) added `reversed` — the ol lane's HTML §4.4.5
     // boolean attribute (presence-`true` on the wire), the reversed input
     // of the wave-43 ListOrdinal countdown.
+    // Wave-56 (lane L14) added `colspan` / `rowspan` — the td/th span lane
+    // (HTML §4.9.11), admitted so the strict reader does not REJECT a table
+    // the web runtime can place. Legal but not yet consumed here: Compose's
+    // table path has no spanning tracks, so IRAttrs gains no field for them.
     private val ATTR_KEYS = setOf(
         "type", "value", "checked", "multiple", "size",
-        "alt", "min", "max", "selected", "disabled", "start", "src", "reversed"
+        "alt", "min", "max", "selected", "disabled", "start", "src", "reversed",
+        "colspan", "rowspan"
     )
     private val PROPERTY_KEYS = setOf("type", "data")
     private val SELECTOR_KEYS = setOf("condition", "properties")

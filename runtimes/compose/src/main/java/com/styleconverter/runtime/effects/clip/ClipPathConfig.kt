@@ -175,6 +175,9 @@ sealed interface ClipShape {
         // 0..1 fraction the applier multiplies inside createOutline where
         // `size` is in scope.
         val borderRadiusFraction: Float? = null,
+        // `round` with several values or a `/`; replaces the two fields above
+        // when present (ClipCornerRadii.kt).
+        val corners: ClipCornerRadii? = null,
     ) : ClipShape
 
     /**
@@ -193,6 +196,8 @@ sealed interface ClipShape {
         val w: Dp = 0.dp,
         val h: Dp = 0.dp,
         val round: Dp = 0.dp,
+        // As [Inset.corners]; replaces `round` when present.
+        val corners: ClipCornerRadii? = null,
     ) : ClipShape
 
     /**
@@ -269,7 +274,8 @@ sealed interface ClipShape {
  * CSS clip-path radius can be:
  * - Fixed length (e.g., `50px`)
  * - Percentage of reference box (e.g., `50%`)
- * - Keyword (`closest-side` or `farthest-side`)
+ * - Keyword (`closest-side`, `farthest-side`, `closest-corner` or
+ *   `farthest-corner`)
  */
 sealed interface ClipRadius {
 
@@ -298,4 +304,15 @@ sealed interface ClipRadius {
      * For ellipse: maximum horizontal/vertical distance separately.
      */
     data object FarthestSide : ClipRadius
+
+    /**
+     * Radius reaches the corner of the reference box nearest to the centre:
+     * the straight-line distance, and the SAME length on either ellipse axis
+     * (the WPT ellipse reference has rx 247.487 = the distance itself, not the
+     * ratio-scaled size radial-gradient() would use).
+     */
+    data object ClosestCorner : ClipRadius
+
+    /** As [ClosestCorner], to the corner farthest from the centre. */
+    data object FarthestCorner : ClipRadius
 }

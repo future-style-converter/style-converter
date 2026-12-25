@@ -56,6 +56,16 @@ struct MarginConfig: Equatable {
         return .none
     }
 
+    // Wave 56 (lane L12, U4) — the used margins of a box in normal block flow:
+    // `auto` on top or bottom is 0 there (CSS 2.1 §10.6.3). Left and right are
+    // untouched: `auto` does centre on that axis (§10.3.3).
+    func zeroingAutoTopAndBottom() -> MarginConfig {
+        var used = self
+        if isAuto(top) { used.top = .exact(px: 0) }
+        if isAuto(bottom) { used.bottom = .exact(px: 0) }
+        return used
+    }
+
     // Shared helper.
     private func isAuto(_ v: LengthValue) -> Bool {
         if case .auto = v { return true }

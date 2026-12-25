@@ -45,12 +45,17 @@ import kotlinx.serialization.json.JsonElement
  * ends up owning a LEADING line box of its own. That is what web renders
  * above (`1.` on its own line, `text` on the next), and it is what the
  * natives must render to match. The browser REFERENCE puts `1. text` on
- * ONE line, because there the item's text is a real inline run; that
- * divergence is shared by all three runtimes and is NOT this gate's to
- * fix (it needs an interleaved inline-run IR shape — the same known
- * limitation `contentOrPlaceholder`'s Bug-1 note already carries).
+ * ONE line, because there the item's text is a real inline run. Since wave
+ * 56 (R1) both natives do the same for an item that holds only text
+ * (ListMarkerLinePlacement.sameLinePrefix); web still paints two lines.
  */
 object ListItemMarkerGate {
+
+    // TODO: FLOW_ROOT_LIST_ITEM (`flow-root list-item`) is a list item too
+    // (css-display-3 §2), but both predicates below compare with LIST_ITEM
+    // only. So such a box paints no marker of its own, and an `<li>` declaring
+    // it LOSES its marker ([displayTakesMarkerAway] returns true). Accept both
+    // keywords here and in the Swift twin, with device proof of the marker.
 
     /** The wire keyword `display: list-item` computes to (schema 02-values). */
     private const val LIST_ITEM_KEYWORD = "list_item"

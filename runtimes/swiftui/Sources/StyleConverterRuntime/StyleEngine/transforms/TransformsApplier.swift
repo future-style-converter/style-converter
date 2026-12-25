@@ -391,11 +391,14 @@ struct TransformsApplier: ViewModifier {
             v.modifier(SkewEffect(xDeg: xDeg, yDeg: yDeg, anchor: anchor,
                                   anchorXPx: pxX, anchorYPx: pxY))
         case .matrix(let a, let b, let c, let d, let e, let f):
-            // Direct 2D affine. CSS matrix(a,b,c,d,e,f) maps to
-            // [[a,c,e],[b,d,f],[0,0,1]]; CGAffineTransform uses the
-            // identical convention, so no adjustment needed.
-            v.projectionEffect(ProjectionTransform(CGAffineTransform(
-                a: a, b: b, c: c, d: d, tx: e, ty: f)))
+            // matrix() composes about `transform-origin` like every other
+            // function (css-transforms-1 §4). The bare `.projectionEffect`
+            // used here before wave 56 mapped about the top-left corner.
+            matrixEffect(ProjectiveMatrix(a: a, c: c, e: e, b: b, d: d, f: f),
+                         on: v, anchor: anchor, perspectivePx: perspectivePx)
+        case .projective(let m):
+            // matrix3d() with a perspective row — same path, w row included.
+            matrixEffect(m, on: v, anchor: anchor, perspectivePx: perspectivePx)
         case .perspective(let distance):
             // Inline perspective() inside a transform list contributes
             // the §13.1 perspective matrix to the local accumulation.
@@ -408,6 +411,24 @@ struct TransformsApplier: ViewModifier {
             let _ = distance
             v
         }
+    }
+
+    /// Attach one CSS matrix about the element's transform-origin.
+    private func matrixEffect(_ m: ProjectiveMatrix, on v: AnyView,
+                              anchor: UnitPoint,
+                              perspectivePx: CGFloat?) -> some View {
+        // A preceding perspective() FUNCTION would need the matrix's z row,
+        // which the extractor drops. No corpus document pairs the two; say
+        // so once instead of silently drawing it flat.
+        if perspectivePx != nil {
+            PropertyTracker.logOnce(
+                key: "Transform[perspective-then-matrix]",
+                message: "transform: perspective() before matrix()/matrix3d() "
+                    + "— the perspective is not applied to the matrix")
+        }
+        return v.modifier(MatrixEffect(matrix: m, anchor: anchor,
+                                       anchorXPx: config?.origin?.xPx,
+                                       anchorYPx: config?.origin?.yPx))
     }
 
     // Wave 19: the old isBackFacing angle-sum heuristic was deleted —

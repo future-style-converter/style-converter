@@ -15,6 +15,9 @@ enum LineHeightApplier {
         // wins, keeping the committed dark-stage baselines byte-identical.
         // See LineHeightNormal.lineBoxSource for the full table + stated risk.
         agg.lineHeightIsNormal = cfg.isNormalKeyword
+        // Wave 56 (lane L18) — the resolved px below no longer shows whether a
+        // number or a length was declared; the line-growth rule needs to know.
+        agg.lineHeightIsNumber = cfg.isNumber
         if let px = cfg.px {
             // Absolute line-box height; TypographyApplier subtracts the
             // font size before calling `.lineSpacing(_:)`.

@@ -46,13 +46,14 @@
 //   • STATIC COUNTERS ONLY. Anything that makes a marker depend on
 //     document state the fixture does not carry — counter-increment /
 //     counter-reset / counter() / counters() / a <script> the CSSOM
-//     recogniser cannot read, or one whose setter TAKES EFFECT — bails the
-//     WHOLE fixture with the `counter-style-unsupported` reason.
+//     recogniser cannot read — bails the WHOLE fixture with the
+//     `counter-style-unsupported` reason. (A readable setter that takes
+//     effect is applied to its rule first: counter-style-setters.mjs.)
 //   • AUTHOR `@counter-style` RULES ARE RESOLVED (wave 52, lane L6 T7): the
 //     descriptors ARE in the authored <style>, §3 is a closed grammar and
 //     §7.1 a closed algorithm, so counter-style-author.mjs parses them into
 //     the PREDEFINED shape and the same pass stamps them. Only the shadow-
-//     DOM and script-MUTATION documents still bail (see cssomScriptVerdict).
+//     DOM documents and unreadable scripts still bail (cssomScriptVerdict).
 //   • NO LISTS ⇒ NO-OP. A fixture with no <ol>/<ul> + <li> pair is
 //     untouched byte-for-byte, which is the overwhelming majority.
 
@@ -61,6 +62,7 @@ import {
   extractCounterStyleRules, buildAuthorTable, cssomScriptVerdict,
   cyclicRepresentation, fixedRepresentation, symbolicRepresentation,
 } from './counter-style-author.mjs';
+import { applyCssomSetters } from './counter-style-setters.mjs';
 
 /** The single lossy reason this bake ever pushes. One string, so the
  *  aggregate roll-up can count declines without parsing prose. */
@@ -74,12 +76,13 @@ export const COUNTER_STYLE_LOSSY_REASON = 'counter-style-unsupported';
  *  descriptors are static and now resolved — counter-style-author.mjs) and
  *  `<script` (now judged by cssomScriptVerdict: a script the recogniser
  *  cannot read still bails; one made only of CSSOM counter-style setters
- *  bails iff a setter takes effect). */
+ *  is replayed onto the rules). */
 const DYNAMIC_SIGNAL_RX = /counter-increment|counter-reset|counter-set|counters?\s*\(/i;
 
 /** The second lossy reason this bake can push (beside
  *  COUNTER_STYLE_LOSSY_REASON): a document whose CSSCounterStyleRule setter
- *  TAKES EFFECT after load, so the static rule is not what the ref shows.
+ *  TAKES EFFECT after load on a rule we cannot identify, so the static rule is
+ *  not what the ref shows and the setter cannot be replayed either.
  *  Spelled as the corpus's extraction-wall tag so the manifest's
  *  `lossyReasons` names the wall; stamping the test's notApplicable tag
  *  itself lives in tools/titan/wpt-not-applicable.mjs (no lane owns it this
@@ -354,7 +357,10 @@ export function bakeNode(node, inherited, tally = { stamped: 0, declined: 0 }, a
       // Bullets are out of scope BY DESIGN (see the header) — including an
       // author rule that `extends` one (marker-text-matches-disc's
       // `my-disc`); unsupported keywords are a real decline, counted.
-      if (!BULLET_STYLES.has(type) && !author[type]?.bullet && !hasImage) {
+      // A quoted type is a `<string>` marker (css-lists-3 §3.3): it carries its own
+      // text, so there is no counter to resolve and nothing was declined.
+      const isString = typeof type === 'string' && /^["']/.test(type);
+      if (!BULLET_STYLES.has(type) && !author[type]?.bullet && !hasImage && !isString) {
         const marker = markerStringFor(type, ordinal, author);
         if (marker) { child._markerText = marker; tally.stamped++; } else { tally.declined++; }
       }
@@ -390,22 +396,26 @@ export function bakeCounterStyles(fixture, html = '') {
   // Wave 52 (lane L6 T7) — the author `@counter-style` table and the
   // script verdict. A script the recogniser cannot read (attachShadow,
   // external src, anything not a CSSCounterStyleRule setter) bails exactly
-  // as the old `<script` substring did; a setter-only script bails ONLY
-  // when a setter takes effect under §7.1 (the 7 valid cssom tests in the
-  // gate), and is inert when every assignment is one the CSSOM ignores (the
-  // 8 gate `-invalid` tests — "Invalid values should be ignored").
+  // as the old `<script` substring did. A setter-only script is inert when
+  // every assignment is one the CSSOM ignores (the 8 gate `-invalid` tests —
+  // "Invalid values should be ignored"); since wave 56 a setter that takes
+  // effect (the 7 valid cssom tests) is APPLIED to the rules before the table
+  // is built, because the reference shows the document after the script ran.
   const rules = extractCounterStyleRules(html);
-  const author = buildAuthorTable(rules);
   const script = cssomScriptVerdict(html, rules);
   if (script.kind === 'foreign') {
     markLossy(fixture);
     return { status: 'bailed', stamped: 0, declined: 0, reason: 'dynamic counters (<script>)' };
   }
-  if (script.kind === 'cssom' && script.mutates) {
+  const settled = script.kind === 'cssom' && script.mutates
+    ? applyCssomSetters(rules, script.assignments) : rules;
+  // null: the setter reaches a sheet whose rule indexes we cannot trust.
+  if (settled === null) {
     markLossy(fixture, SCRIPT_MUTATION_REASON);
     return { status: 'bailed', stamped: 0, declined: 0,
       reason: `${SCRIPT_MUTATION_REASON} (a CSSOM counter-style setter takes effect after load)` };
   }
+  const author = buildAuthorTable(settled);
   // Same discipline for the two MEASURED marker-override signals: a
   // `::marker { content }` rule replaces the counter text and `<ol reversed>`
   // re-anchors the whole run downward. See MARKER_OVERRIDE_RX for the tests

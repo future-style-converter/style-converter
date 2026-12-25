@@ -339,7 +339,6 @@ test('a <ul> without any declaration keeps its UA disc — nothing baked', () =>
 // (cmp-verified against the pre-mutation snapshot).
 
 import fs from 'node:fs';
-import { SCRIPT_MUTATION_REASON } from './counter-style-bake.mjs';
 
 /** The three-item `<ol style="list-style-type: foo …">` shape every cssom
  *  test uses, as an extractor fixture; `start` optional. */
@@ -394,7 +393,7 @@ test('T7: fixed / range / additive author systems fall back exactly like the ref
   assert.deepEqual(markersOf(al), ['A.', 'B.', 'C.']);
 });
 
-test('T7: a script of INVALID CSSOM setters is inert; a setter that takes effect bails', () => {
+test('T7: a script of INVALID CSSOM setters is inert', () => {
   // cssom-pad-setter-invalid's script, verbatim: every value the §7.1
   // grammar rejects — the static rule IS the rendering.
   const inert = `<style id="sheet">@counter-style foo { system: extends decimal; pad: 3 '0'; }</style>
@@ -409,21 +408,8 @@ foo_rule.pad = '3 "X" "Y"';
   const fx = authorListFixture();
   assert.equal(bakeCounterStyles(fx, inert).status, 'baked');
   assert.deepEqual(markersOf(fx), ['001.', '002.', '003.']);
-  // cssom-pad-setter (the VALID twin): `pad = '3 "0"'` on a rule without pad
-  // changes the rendering after load → the extraction wall, named as such.
-  const live = `<style id="sheet">@counter-style foo { system: extends decimal; }</style>
-<script>
-document.body.offsetWidth;
-const sheet = document.getElementById('sheet');
-const foo_rule = sheet.sheet.rules[0];
-foo_rule.pad = '3 "0"';
-</script>`;
-  const fy = authorListFixture();
-  const out = bakeCounterStyles(fy, live);
-  assert.equal(out.status, 'bailed');
-  assert.match(out.reason, /^requires-script-mutation/);
-  assert.deepEqual(fy._wpt.lossyReasons, [COUNTER_STYLE_LOSSY_REASON, SCRIPT_MUTATION_REASON]);
-  assert.equal(fy.components.root.children.a._markerText, undefined);
+  // The VALID twin (a setter that takes effect) bailed here until wave 56; it
+  // is now applied — see counter-style-setters.test.mjs.
 });
 
 test('T7: an author rule extending a bullet is out of scope like the bullet', () => {

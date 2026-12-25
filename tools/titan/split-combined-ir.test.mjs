@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { corpusRunId, corpusRunSections } from './corpus-run.mjs';   // the gate run local-only tests read
 
 import {
   splitCombinedIr, testKeyOf, rootTestKey, safe,
@@ -252,16 +253,14 @@ test('live css-text combined IR: the 4 undeclared docs drop the face, the 8 carr
 });
 
 test('live css-text combined IR: a run directory, when present, still splits 48 ways', (t) => {
-  // Drift guard on the vendoring: on a campaign worktree carrying the
-  // wave49-final run, the FULL section must still split into 48 documents
-  // whose carrier set is the same 8. Skip-guarded — but nothing depends on
-  // it: the vendored pin above executes everywhere.
-  const runCombined = join(
-    dirname(fileURLToPath(import.meta.url)),
-    'runs', 'wave49-final', 'sections', 'css-text', 'out', 'tmpOutput.json',
-  );
+  // Drift guard on the vendoring: on a campaign worktree carrying the corpus
+  // run of record (corpus-run.mjs; wave49-final when this was written, re-keyed
+  // in wave 56), the FULL section must still split into 48 documents whose
+  // carrier set is the same 8. Skip-guarded — but nothing depends on it: the
+  // vendored pin above executes everywhere.
+  const runCombined = join(corpusRunSections(), 'css-text', 'out', 'tmpOutput.json');
   if (!existsSync(runCombined)) {
-    t.skip('wave49-final css-text run artifact not present (vendored pin above still ran)');
+    t.skip(`corpus run of record (${corpusRunId()}) css-text artifact not present (vendored pin above still ran)`);
     return;
   }
   const docs = splitCombinedIr(JSON.parse(readFileSync(runCombined, 'utf8')));

@@ -118,6 +118,12 @@ import {
 // use the SAME subdir-encoded stem extractFixture seeded buildComponents
 // with — see the two derivation sites in postLoadAugmentFixture.
 import { fixtureStem } from './safe-name.mjs';
+// Source reads without the byte order mark — the SAME reader the static pass uses, or the two walks would differ by one text run.
+import { readSource } from './read-source.mjs';
+// wave 56: a script that changes only TEXT is found by comparing the two documents' text lists.
+import { documentTexts, textMismatch } from './post-load-own-text.mjs';
+// wave 56: text a script put under <html>, beside the body.
+import { HTML_TEXT_PROPERTIES, inPageHtmlText, insertHtmlText } from './post-load-html-text.mjs';
 // The browser-ref capture's rendering contract: same launch flags, same
 // 358-wide unpadded white canvas, same Inter face embed + line-height pin —
 // computed geometry must be measured under the environment the ref PNGs
@@ -136,6 +142,11 @@ import {
 // the gate excludes on, or the two would disagree about which tests need
 // post-load delivery.
 import { EXTRACTION_WALL_TAGS } from './inject-wpt-block.mjs';
+// wave-56: the two halves of the caret family — the quoted-`>` escape (the
+// static walk below must read the same document extractFixture did) and the
+// steady block caret's bake.
+import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
+import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -543,7 +554,7 @@ export function flattenStaticPaths(tree) {
  * filter — must see the SAME rule set the fixture was built from.
  */
 export async function staticPathsForHtml(html, testAbs) {
-  const cleaned = stripComments(html);              // same pre-pass as extractFixture
+  const cleaned = escapeQuotedGtInMeta(stripComments(html)); // same pre-pass as extractFixture
   let allCss = extractInlineStyle(cleaned);         // inline <style> blocks
   for (const href of extractLinkedStylesheets(cleaned)) {
     if (/^https?:\/\//i.test(href)) continue;       // remote — bucketer filtered
@@ -551,7 +562,7 @@ export async function staticPathsForHtml(html, testAbs) {
       ? join(WPT_DIR, href.slice(1))                // corpus-absolute href
       : resolve(dirname(testAbs), href);            // test-relative href
     try {
-      allCss += '\n' + stripComments(await fs.readFile(cssAbs, 'utf8'));
+      allCss += '\n' + stripComments(await readSource(cssAbs));
     } catch { /* missing linked CSS tolerated — mirrors extractFixture */ }
   }
   const rules = parseCss(allCss);                   // the fixture's rule set
@@ -925,6 +936,25 @@ function inPageSerializer(params) {
   return { headInner: head.innerHTML, bodyOuter: body.outerHTML };
 }
 
+/** The settled page as the static pipeline would read it: serialized without the canvas frame and scripts, closers of
+ *  foreign void elements normalized. One place, so every consumer means the same "post-script document". */
+async function serializeLivePage(page) {
+  const { headInner, bodyOuter } = await page.evaluate(inPageSerializer, {
+    canvasStyleId: CANVAS_FRAME_STYLE_ID,
+    // fix 5: the marker the serializer stamps on non-XHTML elements so widget identity never survives the
+    // namespace-losing re-parse.
+    foreignNsMarker: FOREIGN_NS_MARKER_ATTR,
+  });
+  return buildSyntheticHtml(headInner, stripForeignVoidClosers(bodyOuter));
+}
+
+/** The text list of the settled page (see post-load-own-text.mjs), read with the page's OWN post-script rules. */
+async function liveDocumentTexts(page, testAbs) {
+  const liveHtml = await serializeLivePage(page);
+  const { rules } = await staticPathsForHtml(liveHtml, testAbs);
+  return documentTexts(liveHtml, rules);
+}
+
 /** Adopt a re-extracted fixture's content into the ORIGINAL fixture object
  *  in place (callers hold the reference: extract-fixture's CLI writes the
  *  object it passed in). The re-extracted `_wpt` block is authoritative —
@@ -948,20 +978,14 @@ export function adoptReExtractedFixture(fixture, reFixture) {
  * traversal walk (static side = the serialized DOM, so it matches the live
  * DOM by construction) → adopt + state-bake. The passed fixture is only
  * mutated AFTER every cross-check passed — a bail here leaves it
- * byte-identical (same contract as the wave-16 bails).
+ * byte-identical (same contract as the wave-16 bails). Exported for
+ * settled-page-extract.mjs, which runs it on the view-transition bake's page.
  */
-async function structureExtractFromLivePage(page, fixture, testRel, testAbs, stem) {
+export async function structureExtractFromLivePage(page, fixture, testRel, testAbs, stem) {
   // 1. Serialize the settled post-script DOM (canvas frame + scripts out),
   //    then normalize foreign void closers for the regex parser (see
   //    stripForeignVoidClosers — the createElementNS family's round-trip).
-  const { headInner, bodyOuter } =
-    await page.evaluate(inPageSerializer, {
-      canvasStyleId: CANVAS_FRAME_STYLE_ID,
-      // fix 5: the marker the serializer stamps on non-XHTML elements so
-      // widget identity never survives the namespace-losing re-parse.
-      foreignNsMarker: FOREIGN_NS_MARKER_ATTR,
-    });
-  const syntheticHtml = buildSyntheticHtml(headInner, stripForeignVoidClosers(bodyOuter));
+  const syntheticHtml = await serializeLivePage(page);
   // 2. Re-run the FULL static extraction on the serialized document —
   //    extractFixture's htmlOverride swaps only the input source; stylesheet
   //    resolution / ref lookup / asset inlining all run against testAbs's
@@ -1001,6 +1025,8 @@ async function structureExtractFromLivePage(page, fixture, testRel, testAbs, ste
   adoptReExtractedFixture(fixture, reResult.fixture);
   const overlaid = mergePostLoadIntoFixture(fixture, stem, snap3.records,
     { bodyStyles: snap3.bodyStyles });
+  // Text beside the body has no element record, so it joins last, on the tree that is now final.
+  insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
   return { status: 'extracted', structure: true, overlaid,
            elements: newPaths.length, records: snap3.records };
 }
@@ -1098,7 +1124,7 @@ export async function linkedCssTextFor(html, testAbs) {
     const cssAbs = href.startsWith('/')
       ? join(WPT_DIR, href.slice(1))                  // corpus-absolute href
       : resolve(dirname(testAbs), href);              // test-relative href
-    try { out += '\n' + await fs.readFile(cssAbs, 'utf8'); } catch { /* tolerated */ }
+    try { out += '\n' + await readSource(cssAbs); } catch { /* tolerated */ }
   }
   return out;
 }
@@ -1199,11 +1225,7 @@ async function rePseudoFromLivePage(page, fixture, testRel, html, testAbs) {
   // Serialize the settled DOM with the SAME serializer the structure path
   // uses (canvas frame + scripts stripped, foreign namespaces marked), then
   // the same void-closer normalization for the regex-based static parser.
-  const { headInner, bodyOuter } = await page.evaluate(inPageSerializer, {
-    canvasStyleId: CANVAS_FRAME_STYLE_ID,
-    foreignNsMarker: FOREIGN_NS_MARKER_ATTR,
-  });
-  const syntheticHtml = buildSyntheticHtml(headInner, stripForeignVoidClosers(bodyOuter));
+  const syntheticHtml = await serializeLivePage(page);
   // Re-run the FULL static extraction on the post-load document. Only its
   // `_pseudo` bags are consumed — `properties` are about to be overwritten by
   // the computed overlay, which is strictly better state than any re-parse.
@@ -1507,7 +1529,9 @@ export function mergePostLoadIntoFixture(fixture, stem, records, opts = {}) {
 // launch per test would dominate wall time). Lazily created; callers MUST
 // closePostLoadBrowser() before exit (CLI + extract-fixture's hook do).
 let _browser = null;
-async function getBrowser() {
+// Exported since wave 56: shadow-flatten.mjs works in the same batch and must
+// share this instance, its wedge recovery and its close().
+export async function getBrowser() {
   if (_browser) return _browser;                    // reuse across tests
   _browser = await puppeteer.launch({
     headless: 'new',                                // same mode as browser-ref
@@ -1654,13 +1678,13 @@ export async function postLoadAugmentFixture(fixture, testRel) {
 /** The single post-load pass. Wrapped by postLoadAugmentFixture. */
 async function postLoadAugmentOnce(fixture, testRel) {
   const testAbs = join(WPT_DIR, testRel);
-  const html = await fs.readFile(testAbs, 'utf8');
+  const html = await readSource(testAbs);
   // Static decline first — cheap, and avoids a browser launch for the
   // whole top-layer family.
   const decline = postLoadDecline(html);
   if (decline) return { status: 'declined', reason: decline };
   // Static traversal identity (paths + tags) for the mapping cross-check.
-  const { paths: staticPaths } = await staticPathsForHtml(html, testAbs);
+  const { paths: staticPaths, rules: staticRules } = await staticPathsForHtml(html, testAbs);
   // Live page under the browser-ref rendering contract.
   const browser = await getBrowser();
   const page = await browser.newPage();
@@ -1774,6 +1798,17 @@ async function postLoadAugmentOnce(fixture, testRel) {
       }
       return { status: 'bailed', reason: `element-mapping-mismatch (${mismatch})` };
     }
+    // wave 56: same elements, but did the script change their text? The same tag gate as above keeps this to the tests
+    // that are known to mutate the page. A bail of the re-extraction left the fixture untouched, so unlike the element
+    // case the overlay below can still deliver the computed styles, which is what these tests got before.
+    const mutates = (await notApplicableIndex())[testRel]?.includes(STRUCTURE_TRIGGER_TAG);
+    const textDrift = mutates
+      ? textMismatch(documentTexts(html, staticRules), await liveDocumentTexts(page, testAbs)) : null;
+    if (textDrift) {
+      const outcome = await structureExtractFromLivePage(page, fixture, testRel, testAbs, fixtureStem(testRel));
+      if (outcome.status === 'extracted') return outcome;
+      console.warn(`post-load: ${testRel} changed its text (${textDrift}) but ${outcome.reason}; static text kept`);
+    }
     // wave-29 S-RC5: re-derive the `_pseudo` bags from the settled DOM
     // BEFORE the overlay + stamp. Order matters twice over: (a) its bail
     // must leave the fixture byte-identical, which is only true while
@@ -1793,7 +1828,13 @@ async function postLoadAugmentOnce(fixture, testRel) {
     const stem = fixtureStem(testRel);
     const overlaid = mergePostLoadIntoFixture(fixture, stem, snap2.records,
       { bodyStyles: snap2.bodyStyles });
-    return { status: 'extracted', overlaid, records: snap2.records,
+    // Same as the structure path: text beside the body joins the finished tree.
+    insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
+    // wave-56: a steady block caret is painted by no runtime — bake it as the
+    // inline box the WPT refs use (block-caret-bake.mjs). After the merge, so
+    // the element's own component already carries its computed state.
+    const caret = bakeBlockCaret(fixture, await page.evaluate(inPageBlockCaret));
+    return { status: 'extracted', overlaid, caret, records: snap2.records,
              // Surfaced in the CLI/extract-fixture log line so a bag repair
              // is visible in a batch run rather than silent.
              pseudoRederived: pseudo.changed };
@@ -1873,7 +1914,9 @@ async function main() {
               // fixture was about to be stamped delivered with pre-mutation
               // generated content) — never let it land silently.
               : ` (${outcome.overlaid} components overlaid` +
-                `${outcome.pseudoRederived ? `, ${outcome.pseudoRederived} pseudo bags re-derived` : ''})`));
+                `${outcome.pseudoRederived ? `, ${outcome.pseudoRederived} pseudo bags re-derived` : ''}` +
+                // wave-56: a baked (or declined) block caret is named too.
+                `${outcome.caret?.note ? `, ${outcome.caret.note}` : ''})`));
       } catch (err) {
         hardFail++;
         console.error(`ERROR     ${rel}: ${err.message ?? err}`);

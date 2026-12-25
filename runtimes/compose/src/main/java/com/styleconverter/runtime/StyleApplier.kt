@@ -327,6 +327,10 @@ object StyleApplier {
         // fixed-count clamp on the wire), so the guard below can never wipe
         // a cap the extractor legitimately produced.
         lineClampCapPx: Float? = null,
+        // Wave 56 (L10 U4) — the preserve-3d rotation above this element,
+        // read by ComponentRenderer for the same reason as the others.
+        backfaceAncestry: com.styleconverter.runtime.transforms.BackfaceAncestry =
+            com.styleconverter.runtime.transforms.BackfaceAncestry.NONE,
     ): Modifier {
         // Convert to type/data pairs for extractors
         val pairs = properties.map { it.type to it.data }
@@ -352,6 +356,7 @@ object StyleApplier {
             wptCaptureMode = wptCaptureMode,
             lineHeightDeclaredNormal = com.styleconverter.runtime.typography
                 .LineHeightNormal.isDeclaredNormal(properties),
+            backfaceAncestry = backfaceAncestry,
         )
     }
 
@@ -475,6 +480,9 @@ object StyleApplier {
         // (ContentApplier's pseudo boxes, tests) byte-identical.
         wptCaptureMode: Boolean = false,
         lineHeightDeclaredNormal: Boolean = false,
+        // Wave 56 (L10 U4) — see applyProperties; NONE = element-local rule.
+        backfaceAncestry: com.styleconverter.runtime.transforms.BackfaceAncestry =
+            com.styleconverter.runtime.transforms.BackfaceAncestry.NONE,
     ): Modifier {
         var result = modifier
 
@@ -543,7 +551,11 @@ object StyleApplier {
         //     `rotateY(180deg); backface-visibility: hidden; preserve-3d`
         //     alpha'd its green 100×100 child and painted a BLANK canvas
         //     where the frozen ref paints the square at (16,16).
-        val backface = com.styleconverter.runtime.transforms.BackfaceCull.decide(config)
+        //     Wave 56 (L10 U4): the degree sum starts from the preserve-3d
+        //     context above (BackfaceAncestry), so a child judged alone is
+        //     no longer hidden or shown the wrong way round
+        //     (backface-visibility-hidden-004). matrix3d still adds nothing.
+        val backface = com.styleconverter.runtime.transforms.BackfaceCull.decide(config, backfaceAncestry)
         if (backface == com.styleconverter.runtime.transforms.BackfaceCull.Decision.HIDE_SUBTREE) {
             result = result.alpha(0f)
         }
@@ -615,8 +627,13 @@ object StyleApplier {
         // this read keeps the DEFAULT context — the divergence MarginApplier
         // documents; only pre-pass-kept units (ch/ex/lh/ic/cap) can differ,
         // and no corpus backdrop carries one (skeptic S5's enumeration).
+        // wave 56 L9: a clipped box wider than its parent reports the parent's
+        // width; ClipDeclaredWidth hands the clip the width step 4 will paint.
+        val effects = com.styleconverter.runtime.effects.clip.ClipDeclaredWidth.attach(
+            config.effects, config.layout.sizing,
+        ) { buildSpacingContext(config, wptCaptureMode, lineHeightDeclaredNormal) }
         result = EffectsFacade.apply(
-            result, config.effects, config.borders.radius,
+            result, effects, config.borders.radius,
             elementAlpha = config.colors.opacity ?: 1f,
             // Gated on a consumer actually being declared: the resolve is
             // cheap but not free, and every element in the corpus would pay

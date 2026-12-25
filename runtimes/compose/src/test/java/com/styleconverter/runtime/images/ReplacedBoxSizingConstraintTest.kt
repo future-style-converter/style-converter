@@ -71,10 +71,9 @@ class ReplacedBoxSizingConstraintTest {
         assertUsed(70f, 70f, w = 150f, h = 150f, ratio = 1f, maxH = 70f)
         // box-sizing-019 (maxW 100 satisfied, maxH 70 violated) → 70×70.
         assertUsed(70f, 70f, w = 100f, h = 100f, ratio = 1f, maxW = 100f, maxH = 70f)
-        // box-sizing-012 (w100 pre-rastered at 100×150): the raster ASSERTS a
-        // 2:3 ratio the real vector never had (svg-preraster.mjs limitation
-        // 2), so the honest §10.4 answer is 46.667×70 — NOT the browser ref's
-        // 100×70. Pinned so the divergence is a documented number, not drift.
+        // An image that really HAS a 2:3 ratio: 46.667×70. (box-sizing-012's
+        // w100.svg took this row until wave 56 although it has no ratio; its
+        // own row is in the ratio-less test below.)
         assertUsed(70f * 100f / 150f, 70f, w = 100f, h = 150f, ratio = 100f / 150f, maxH = 70f)
     }
 
@@ -83,8 +82,8 @@ class ReplacedBoxSizingConstraintTest {
         // box-sizing-011/015/017 (content maxW 70) → 70×70 on every 1:1 raster.
         assertUsed(70f, 70f, w = 100f, h = 100f, ratio = 1f, maxW = 70f)
         assertUsed(70f, 70f, w = 150f, h = 150f, ratio = 1f, maxW = 70f)
-        // box-sizing-013 (h100 pre-rastered at 300×100, ratio 3): 70×23.333 —
-        // again the raster's asserted ratio, not the vector's absent one.
+        // A real 3:1 image: 70×23.333 (box-sizing-013's h100.svg has no ratio
+        // and no longer takes this row).
         assertUsed(70f, 70f * 100f / 300f, w = 300f, h = 100f, ratio = 3f, maxW = 70f)
     }
 
@@ -101,8 +100,8 @@ class ReplacedBoxSizingConstraintTest {
     fun `min-height violation re-solves width through the ratio`() {
         // box-sizing-020/024 (100×100, content minH 130) → the ref's 130×130.
         assertUsed(130f, 130f, w = 100f, h = 100f, ratio = 1f, minH = 130f)
-        // box-sizing-023 (h100 pre-rastered at 300×100): 390×130 — the honest
-        // §10.4 answer for the raster's asserted 3:1 ratio (ref: 300×130).
+        // A real 3:1 image: 390×130 (box-sizing-023's h100.svg has no ratio
+        // and no longer takes this row).
         assertUsed(130f * 300f / 100f, 130f, w = 300f, h = 100f, ratio = 3f, minH = 130f)
     }
 
@@ -110,8 +109,44 @@ class ReplacedBoxSizingConstraintTest {
     fun `min-width violation re-solves height through the ratio`() {
         // box-sizing-021/025 (100×100, content minW 130) → the ref's 130×130.
         assertUsed(130f, 130f, w = 100f, h = 100f, ratio = 1f, minW = 130f)
-        // box-sizing-022 (w100 pre-rastered at 100×150): 130×195 (ref 130×150).
+        // A real 2:3 image: 130×195 (box-sizing-022's w100.svg has no ratio
+        // and no longer takes this row).
         assertUsed(130f, 130f * 150f / 100f, w = 100f, h = 150f, ratio = 100f / 150f, minW = 130f)
+    }
+
+    @Test
+    fun `the ratio-less vectors paint the reference boxes from their real wire`() {
+        // Wave-56 L19 U1. The `<img>` property lists of css-ui box-sizing-012,
+        // -013, -022 and -023, copied from the converted documents. The raster
+        // name says "no ratio", so §10.4 clamps each axis alone; the expected
+        // boxes are the ones the browser reference paints. Run end to end from
+        // the NAME, because dropping the marker is the regression to catch.
+        fun len(px: Int) = buildJsonObject { put("type", "length"); put("px", px) }
+        fun pad(px: Int) = buildJsonObject { put("px", px) }
+        val auto = listOf<Pair<String, JsonElement?>>(
+            "BoxSizing" to JsonPrimitive("BORDER_BOX"),
+            "Width" to JsonPrimitive("auto"), "Height" to JsonPrimitive("auto"),
+        )
+        // raster name, raster size, the test's own declarations, reference box
+        class Row(val src: String, val w: Int, val h: Int,
+                  val props: List<Pair<String, JsonElement?>>, val box: Pair<Float, Float>)
+        val w100 = "css/css-ui/support/w100.svg.noratio.png"
+        val h100 = "css/css-ui/support/h100.svg.noratio.png"
+        for (r in listOf(
+            Row(w100, 100, 150, listOf("PaddingBottom" to pad(30), "MaxHeight" to len(100)), 100f to 70f),
+            Row(h100, 300, 100, listOf("PaddingRight" to pad(30), "MaxWidth" to len(100)), 70f to 100f),
+            Row(w100, 100, 150, listOf("PaddingRight" to pad(30), "MinWidth" to len(160)), 130f to 150f),
+            Row(h100, 300, 100, listOf("PaddingBottom" to pad(30), "MinHeight" to len(160)), 300f to 130f),
+        )) {
+            val used = ReplacedImageContent.constrainedAutoContentSize(
+                properties = auto + r.props, wptCaptureMode = true,
+                intrinsicWidthPx = r.w.toFloat(), intrinsicHeightPx = r.h.toFloat(),
+                aspectRatio = DocumentImageRegistry.intrinsicRatio(
+                    r.w, r.h, hasIntrinsicRatio = !DocumentImageRegistry.isRatiolessPreRaster(r.src)),
+            )
+            assertEquals("${r.src} ${r.props} width", r.box.first, used.widthPx, 1e-3f)
+            assertEquals("${r.src} ${r.props} height", r.box.second, used.heightPx, 1e-3f)
+        }
     }
 
     @Test

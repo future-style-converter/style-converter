@@ -116,6 +116,18 @@ describe('ComposedTestCanvas ICB horizontal clip (wave-52 L2 Fix A)', () => {
     expect(icb.replace('overflow-x:clip', '')).not.toMatch(/overflow\s*:/);
   });
 
+  it('canvas_cropsAtTheViewportTop: the top frame band lies outside the canvas clip', () => {
+    // wave-56 L6 (U2): `overflow: hidden` clips at the PADDING edge, so the top
+    // band must be a border (edge at y=16) and not padding (edge at y=0), or
+    // ink laid out above the viewport lands in it — anchor-center-no-default's
+    // first line. The ICB itself must not carry a `clip-path`: that would make
+    // it a backdrop root and hide the canvas colour from `backdrop-filter`.
+    const canvas = canvasStyleOf(render());
+    expect(canvas).toContain('border-top:16px solid transparent');
+    expect(canvas).not.toMatch(/padding(-top)?:/);
+    expect(icbStyleOf(render())).not.toContain('clip-path');
+  });
+
   it('canvas_keepsItsOwnIsolationClip: the outer framed div stays overflow:hidden', () => {
     // The gallery's per-canvas crop isolation is unchanged — the ICB clip is
     // an ADDITIONAL, inner clip at the viewport edge, not a move of this one.

@@ -1,0 +1,402 @@
+{
+ "_": "Wave 56: which mined findings each lane builds. One revert unit (= one commit) per entry; ids listed together are the same cause found by several miners (first id = the brief of record). Chosen AFTER target-picker-rank.json was committed.",
+ "L1-extract-reads": {
+  "from": "picker ranks 6, 8, 20",
+  "units": {
+   "U1-bom": [
+    "pseudo-lists-counters#2",
+    "text-css2#4"
+   ],
+   "U2-inserted-text": [
+    "pseudo-lists-counters#4"
+   ],
+   "U3-html-text": [
+    "writing-modes#1"
+   ],
+   "U4-end-tags": [
+    "position-anchor-values#2",
+    "text-css2#5"
+   ],
+   "U5-meta-head": [
+    "view-transitions#4"
+   ],
+   "U6-entities": [
+    "pseudo-lists-counters#6",
+    "requeued#1"
+   ],
+   "U7-media": [
+    "position-anchor-values#1"
+   ],
+   "U8-final-dom": [
+    "view-transitions#7"
+   ]
+  }
+ },
+ "L2-shadow-trees": {
+  "from": "backlog queue (shadow DOM)",
+  "units": {
+   "U1-shadow-flatten": [
+    "selectors-ui-cascade-contain#9",
+    "pseudo-lists-counters#5",
+    "queue-b#2"
+   ]
+  }
+ },
+ "L3-transition-bake": {
+  "from": "picker ranks 3, 11",
+  "units": {
+   "U1-ring-stamp": [
+    "view-transitions#1"
+   ],
+   "U2-ink-overflow": [
+    "view-transitions#5",
+    "requeued#2"
+   ],
+   "U3-ua-keyframes": [
+    "view-transitions#6"
+   ]
+  }
+ },
+ "L4-list-markers": {
+  "from": "picker ranks 5, 6, 7",
+  "units": {
+   "U1-cssom-setters": [
+    "pseudo-lists-counters#1"
+   ],
+   "U2-counter-spans": [
+    "pseudo-lists-counters#3"
+   ],
+   "U3-marker-none": [
+    "pseudo-lists-counters#7",
+    "queue-a#1",
+    "queue-b#7"
+   ],
+   "U4-string-markers": [
+    "pseudo-lists-counters#8",
+    "queue-a#2"
+   ],
+   "U5-marker-geometry": [
+    "pseudo-lists-counters#9",
+    "queue-a#5"
+   ]
+  }
+ },
+ "L5-bidi-text": {
+  "from": "backlog queue 0(f)/(g) neighbours",
+  "units": {
+   "U1-pre-newline": [
+    "text-css2#2"
+   ],
+   "U2-rtl-root": [
+    "text-css2#3"
+   ],
+   "U3-inline-margin": [
+    "text-css2#8"
+   ],
+   "U4-nested-span": [
+    "selectors-ui-cascade-contain#3"
+   ],
+   "U5-ios-rtl-overlay": [
+    "requeued#4"
+   ]
+  }
+ },
+ "L6-root-canvas": {
+  "from": "picker ranks 2, 4",
+  "units": {
+   "U1-body-width": [
+    "break-multicol#1"
+   ],
+   "U2-top-band": [
+    "position-anchor-values#4"
+   ],
+   "U3-root-box": [
+    "position-anchor-values#5",
+    "writing-modes#4"
+   ]
+  }
+ },
+ "L7-web-small": {
+  "from": "picker rank 13",
+  "units": {
+   "U1-label": [
+    "writing-modes#2"
+   ],
+   "U2-bdo": [
+    "writing-modes#8"
+   ],
+   "U3-lang": [
+    "text-css2#6"
+   ],
+   "U4-ratio-auto": [
+    "tables-display-flex-grid#5",
+    "queue-a#4",
+    "queue-b#8"
+   ],
+   "U5-currentcolor": [
+    "filter-mask-color-transform#9",
+    "queue-b#9"
+   ],
+   "U6-discard": [
+    "text-css2#14",
+    "queue-b#11"
+   ],
+   "U8-ruby": [
+    "text-decor#6"
+   ]
+  }
+ },
+ "L8-converter-values": {
+  "from": "mined (singletons)",
+  "units": {
+   "U1-e-notation": [
+    "break-multicol#15",
+    "text-css2#1"
+   ],
+   "U2-limit-chars": [
+    "text-css2#7"
+   ],
+   "U3-border-width": [
+    "text-css2#9"
+   ],
+   "U4-clip-inherit": [
+    "images-backgrounds#2"
+   ],
+   "U5-background-hex": [
+    "images-backgrounds#3",
+    "images-backgrounds#8"
+   ],
+   "U6-lch-stops": [
+    "images-backgrounds#1"
+   ],
+   "U7-origin": [
+    "images-backgrounds#6"
+   ]
+  }
+ },
+ "L9-clip-path": {
+  "from": "picker rank 17",
+  "units": {
+   "U1-path-keyframes": [
+    "filter-mask-color-transform#1"
+   ],
+   "U2-corner-radii": [
+    "filter-mask-color-transform#2"
+   ],
+   "U3-reference-box": [
+    "filter-mask-color-transform#6"
+   ],
+   "U4-inset-round": [
+    "filter-mask-color-transform#8"
+   ],
+   "U4b-inline-block-fill": []
+  }
+ },
+ "L10-transforms": {
+  "from": "picker rank 19",
+  "units": {
+   "U1-ios-matrix": [
+    "view-transitions#3"
+   ],
+   "U2-ios-labels": [
+    "images-backgrounds#4",
+    "queue-b#5"
+   ],
+   "U3-android-labels": [
+    "images-backgrounds#7"
+   ],
+   "U4-backface-parent": [
+    "filter-mask-color-transform#4"
+   ],
+   "U5-backface-block": [
+    "filter-mask-color-transform#5"
+   ],
+   "U6-scale-height": [
+    "filter-mask-color-transform#10"
+   ],
+   "U7-ios-filter-order": [
+    "filter-mask-color-transform#3"
+   ],
+   "U8-ios-shadow": [
+    "filter-mask-color-transform#7"
+   ]
+  }
+ },
+ "L11-abspos-size": {
+  "from": "picker ranks 10, 24",
+  "units": {
+   "U1-ratio": [
+    "tables-display-flex-grid#1",
+    "queue-a#3"
+   ],
+   "U2-android-floor": [
+    "tables-display-flex-grid#3"
+   ],
+   "U3-table-insets": [
+    "queue-b#4",
+    "position-anchor-values#6"
+   ],
+   "U4-button-fill": [
+    "requeued#6",
+    "position-anchor-values#7"
+   ],
+   "U5-definite-height": [
+    "view-transitions#9"
+   ]
+  }
+ },
+ "L12-margin-collapse": {
+  "from": "picker rank 14",
+  "units": {
+   "U1-contain-margins": [
+    "selectors-ui-cascade-contain#4"
+   ],
+   "U2-sibling-p": [
+    "selectors-ui-cascade-contain#5",
+    "queue-b#1"
+   ],
+   "U3-ios-vertical": [
+    "break-multicol#2"
+   ],
+   "U4-ios-auto": [
+    "tables-display-flex-grid#4"
+   ],
+   "U5-android-empty": [
+    "text-decor#4"
+   ]
+  }
+ },
+ "L13-roots-floats": {
+  "from": "picker rank 21",
+  "units": {
+   "U1-none-roots": [
+    "view-transitions#2"
+   ],
+   "U2-float-row": [
+    "tables-display-flex-grid#6",
+    "position-anchor-values#9"
+   ],
+   "U3-float-clear": [
+    "text-css2#10"
+   ],
+   "U4-flow-root": [
+    "tables-display-flex-grid#10"
+   ]
+  }
+ },
+ "L14-tables": {
+  "from": "picker ranks 22, 24",
+  "units": {
+   "U1-web-tables": [
+    "tables-display-flex-grid#2",
+    "queue-b#10"
+   ],
+   "U2-collapsed": [
+    "tables-display-flex-grid#8"
+   ],
+   "U3-anonymous": [
+    "tables-display-flex-grid#9",
+    "queue-b#6"
+   ],
+   "U4-hidden-rows": [
+    "selectors-ui-cascade-contain#8"
+   ],
+   "U3b-direct-cells": []
+  }
+ },
+ "L15-inline-runs": {
+  "from": "picker rank 8, backlog 4(a)",
+  "units": {
+   "U1-coloured-span": [
+    "position-anchor-values#3",
+    "queue-b#3"
+   ],
+   "U2-inert-defaults": [
+    "selectors-ui-cascade-contain#2"
+   ],
+   "U3-row-br": [
+    "pseudo-lists-counters#10"
+   ],
+   "U4-strut": [
+    "selectors-ui-cascade-contain#10"
+   ],
+   "U5-flex-text": [
+    "images-backgrounds#5"
+   ],
+   "U6-column-wrap": [
+    "tables-display-flex-grid#7"
+   ]
+  }
+ },
+ "L16-vertical": {
+  "from": "picker ranks 14, 18",
+  "units": {
+   "U1-grid-start": [
+    "writing-modes#3"
+   ],
+   "U2-row-mode": [
+    "writing-modes#5"
+   ],
+   "U3-static-side": [
+    "writing-modes#6",
+    "requeued#7"
+   ],
+   "U4-android-pad": [
+    "text-decor#3"
+   ],
+   "U5-ios-rotated": [
+    "text-decor#7"
+   ],
+   "U6-h1-axis": [
+    "text-decor#1"
+   ]
+  }
+ },
+ "L17-multicol": {
+  "from": "picker ranks 1, 22",
+  "units": {
+   "U1-ios-slices": [
+    "break-multicol#3"
+   ],
+   "U2-hyphen-break": [
+    "break-multicol#4"
+   ],
+   "U3-spanner-slices": [
+    "break-multicol#7"
+   ],
+   "U4-android-abspos": [
+    "break-multicol#5"
+   ]
+  }
+ },
+ "L18-headings-fonts": {
+  "from": "backlog 0(f)/(g), picker rank 12",
+  "units": {
+   "U1-heading-margin": [
+    "text-decor#2",
+    "requeued#3"
+   ],
+   "U2-ios-fonts": [
+    "text-decor#5"
+   ],
+   "U3-ios-linebox": [
+    "requeued#5",
+    "text-css2#12"
+   ]
+  }
+ },
+ "L19-replaced-caret": {
+  "from": "picker ranks 8, 14",
+  "units": {
+   "U1-svg-ratio": [
+    "selectors-ui-cascade-contain#1"
+   ],
+   "U2-caret": [
+    "selectors-ui-cascade-contain#6"
+   ],
+   "U3-size-contain": [
+    "selectors-ui-cascade-contain#7"
+   ]
+  }
+ }
+}

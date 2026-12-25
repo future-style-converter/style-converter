@@ -1,0 +1,133 @@
+//
+//  ShiftedSpanLineGrowth.swift
+//  StyleEngine/typography/inline — wave 56 (lane L18, U1): how much a
+//  raised or lowered inline box (`<sup>` / `<sub>`) makes ITS line box
+//  taller. Twin of ShiftedSpanLineGrowth.kt; the two pin the same numbers.
+//
+//  CSS 2.1 §10.8.1: a line box runs from the uppermost inline-box top to
+//  the lowermost inline-box bottom, the strut included. A box moved off the
+//  baseline by `vertical-align: super | sub` can stick out of the strut's
+//  `line-height` box, and the line grows by exactly what sticks out.
+//
+//  SwiftUI's Text already grows the line's NATURAL height for a
+//  `.baselineOffset` run, but in composed WPT capture the label is pinned to
+//  N × line-height and centred in it, so the grown text was pushed up by half
+//  the growth (css-text-decor/text-decoration-inset-005 at the 2em heading
+//  face: 5-6 px high). The pin adds this growth. The owned decoration overlay
+//  counts line tops itself, so it adds the growth above each baseline too.
+//
+//  Scope, stated: only spans that carry a VerticalShift are counted (a merely
+//  bigger member also grows a line; no corpus document needs it and it would
+//  move passing block-ellipsis captures), and only the bundled Inter face's
+//  metrics are known here — the caller skips any other face.
+//
+
+import Foundation
+
+enum ShiftedSpanLineGrowth {
+
+    /// Extra line-box extent above / below the strut's own box, both ≥ 0.
+    struct Edge: Equatable {
+        var top: CGFloat = 0
+        var bottom: CGFloat = 0
+    }
+
+    /// Inter's hhea ascender / descender over its em (1984, 494 / 2048) —
+    /// the two halves of LineBoxMetrics.interContentRatio.
+    private static let ascentEm: CGFloat = 1984.0 / 2048.0
+    private static let descentEm: CGFloat = 494.0 / 2048.0
+
+    /// An inline box's ascent / descent once `line-height` is split around it.
+    /// Blink rounds the face's two metrics separately, half up
+    /// (SimpleFontData), floors the half-leading into the ascent
+    /// (FontHeight::AddLeading) and lets the descent take the rest.
+    private static func box(size: CGFloat, lineHeight: CGFloat) -> (up: CGFloat, down: CGFloat) {
+        // Rounded one by one: rounding their sum would lose a row at some sizes.
+        let ascent = (ascentEm * size + 0.5).rounded(.down)
+        let descent = (descentEm * size + 0.5).rounded(.down)
+        // §10.8.1 leading, half above; negative half-leading is legitimate.
+        let up = (ascent + (lineHeight - (ascent + descent)) / 2).rounded(.down)
+        // The two parts always add up to the used line-height.
+        return (up, lineHeight - up)
+    }
+
+    /// The growth of one line holding the shifted `styles`.
+    ///
+    /// `lineHeightScales` is true when the host's line-height is a NUMBER
+    /// (the reference's `line-height: 1.25`), which a member inherits as a
+    /// factor of its own size; false for a length, inherited as is.
+    static func edge(styles: [InlineSpanRing.Style], fontSizePx: CGFloat,
+                     lineHeightPx: CGFloat, lineHeightScales: Bool) -> Edge {
+        // No size or no CSS box (`normal`): natural stacking is the answer.
+        guard fontSizePx > 0, lineHeightPx > 0 else { return Edge() }
+        // The host's own box is what every line has at least (the strut).
+        let strut = box(size: fontSizePx, lineHeight: lineHeightPx)
+        // 0 = nothing sticks out; members can only make the line taller.
+        var out = Edge()
+        for style in styles {
+            // Unshifted members are out of scope (header).
+            guard let shift = style.shift else { continue }
+            // The member's used size, the rule segmentConfig paints with.
+            let size = style.fontSizePx ?? (style.fontSizeEm ?? 1) * fontSizePx
+            // Its own line-height, by the inheritance rule above.
+            let own = box(size: size, lineHeight: lineHeightScales
+                          ? lineHeightPx / fontSizePx * size : lineHeightPx)
+            // Positive = raised: the box top climbs, its bottom with it.
+            let raise = InlineSpanRing.shiftPx(shift, paragraphFontSizePx: fontSizePx)
+            // Only what passes the strut's edge counts, and the tallest wins.
+            out.top = max(out.top, own.up + raise - strut.up)
+            out.bottom = max(out.bottom, own.down - raise - strut.down)
+        }
+        return out
+    }
+
+    /// One Edge per hard line of `displayText`, or [] when nothing grows (no
+    /// shifted member, or no line-height) — callers then keep their untouched
+    /// arithmetic. An unalignable rewrite also answers []: styledSpanText
+    /// logged it and drew the run without member styles, so nothing is raised.
+    static func perLine(displayText: String, original: String?,
+                        spans: [InlineRunFlow.Span]?, fontSizePx: CGFloat,
+                        lineHeightPx: CGFloat?, lineHeightScales: Bool) -> [Edge] {
+        // Spans index the folded text; text-transform and line breaking may
+        // have changed it, so their ends go through the ring's own index map.
+        guard let original, let lineHeightPx,
+              let shifted = spans?.filter({ $0.style.shift != nil }), !shifted.isEmpty,
+              let map = InlineSpanRing.alignment(original: original, transformed: displayText)
+        else { return [] }
+        var edges: [Edge] = []
+        // Character position of the line's start, the unit of the index map.
+        var start = 0
+        for line in displayText.split(separator: "\n", omittingEmptySubsequences: false) {
+            // The label's hard breaks ARE its rendered lines (pre-broken text).
+            let end = start + line.count
+            // A member split over two lines grows both (a fragment on each).
+            let here = shifted.filter { span in
+                // The same impossible-range guard styledSpanText applies.
+                guard span.start >= 0, span.end < map.count, span.start <= span.end
+                else { return false }
+                // Overlap of the member's final range with this line's range.
+                return map[span.start] < end && map[span.end] > start
+            }
+            edges.append(edge(styles: here.map(\.style), fontSizePx: fontSizePx,
+                              lineHeightPx: lineHeightPx, lineHeightScales: lineHeightScales))
+            start = end + 1 // past the hard break itself
+        }
+        // Members that all fit inside the strut change nothing: same as none.
+        return edges.contains { $0 != Edge() } ? edges : []
+    }
+
+    /// What the first `lineCount` lines add to an N × line-height box
+    /// (a `line-clamp` renders fewer lines than the string holds).
+    static func total(_ edges: [Edge], lineCount: Int) -> CGFloat {
+        // Both edges: the box grows above and below the strut.
+        edges.prefix(max(0, lineCount)).reduce(0) { $0 + $1.top + $1.bottom }
+    }
+
+    /// How far line `index`'s baseline sits below its un-grown place: the
+    /// whole growth of the lines above plus its own top growth.
+    static func baselineDrop(_ edges: [Edge], line index: Int) -> CGFloat {
+        // [] (nothing grows) and a line past the string both mean "no drop".
+        guard edges.indices.contains(index) else { return 0 }
+        return total(edges, lineCount: index) + edges[index].top
+    }
+}

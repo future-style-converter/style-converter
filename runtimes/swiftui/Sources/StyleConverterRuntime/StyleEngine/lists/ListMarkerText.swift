@@ -52,6 +52,10 @@ enum ListMarkerText {
         // corpus census, and the Compose twin (closed in wave 52).
         case .koreanHangulFormal:
             return KoreanHangulFormal.expand(index + 1) + KoreanHangulFormal.suffix
+        // css-lists-3 §3.3 `<string>`: the text itself, no counter and no
+        // suffix. A `.custom` without text (no producer) keeps the decimal.
+        case .custom:
+            return config.markerString.map(ListMarkerString.painted) ?? "\(index + 1)."
         }
     }
 

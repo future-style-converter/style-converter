@@ -23,7 +23,7 @@
 //  under the Catalyst destination, source restored byte-exact — sha256
 //  checked; record in tools/titan/results/wave52-composed-canvas/_note.md):
 //    M1 `maxX: canvasExtent` (frame not subtracted)   → testBandIs16To374 red.
-//    M2 `x: rect.minX` in the Shape (inset 0 dropped) → testShapeClipsOnlyTheInlineAxis red.
+//    M2 `x: rect.minX` in the Shape (inset 0 dropped) → testShapeClipsTheInlineAxisAndTheTopOnly red.
 //
 
 import XCTest
@@ -72,16 +72,16 @@ final class ComposedIcbClipTests: XCTestCase {
 
     // MARK: - The Shape
 
-    func testShapeClipsOnlyTheInlineAxis() {
+    func testShapeClipsTheInlineAxisAndTheTopOnly() {
         // path(in: the 390x600 canvas): x ∈ [16, 374) (width 358 = the ICB),
-        // y open far past both edges — the block axis stays visible because
-        // the ref's second viewport is max(scrollHeight, 568) and never
-        // crops the bottom. Mutation M2 (inset 0) lands minX at 0.
+        // y from the frame (wave-56 U2: nothing above the viewport's y=0 is
+        // ever in the ref) to far past the bottom edge, which stays open
+        // because the ref's second viewport is max(scrollHeight, 568). Mutation M2 (inset 0) lands minX at 0.
         let rect = WPTCanvas.IcbClipBand(frame: WPTCanvas.canvasFramePx)
             .path(in: CGRect(x: 0, y: 0, width: 390, height: 600)).boundingRect
         XCTAssertEqual(rect.minX, 16)
         XCTAssertEqual(rect.width, 358)
-        XCTAssertLessThan(rect.minY, -100_000)
+        XCTAssertEqual(rect.minY, 16)
         XCTAssertGreaterThan(rect.maxY, 100_600)
     }
 

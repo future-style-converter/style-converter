@@ -1,0 +1,508 @@
+{
+ "wpt__CSS2__abspos__static-inside-inline-002 android": {
+  "L6-root-canvas": [
+   "U2-top-band"
+  ],
+  "L12-margin-collapse": [
+   "U5-android-empty"
+  ]
+ },
+ "wpt__css-cascade__all-prop-001 android": {
+  "L4-list-markers": [
+   "U5-marker-geometry"
+  ],
+  "L12-margin-collapse": [
+   "U5-android-empty"
+  ]
+ },
+ "wpt__css-cascade__scope-implicit-005-print android": {
+  "L2-shadow-trees": [
+   "U1-shadow-flatten"
+  ],
+  "L12-margin-collapse": [
+   "U2-sibling-p"
+  ]
+ },
+ "wpt__css-cascade__scope-implicit-005-print ios": {
+  "L2-shadow-trees": [
+   "U1-shadow-flatten"
+  ],
+  "L12-margin-collapse": [
+   "U2-sibling-p"
+  ]
+ },
+ "wpt__css-cascade__scope-implicit-006-print android": {
+  "L2-shadow-trees": [
+   "U1-shadow-flatten"
+  ],
+  "L12-margin-collapse": [
+   "U2-sibling-p"
+  ]
+ },
+ "wpt__css-cascade__scope-implicit-006-print ios": {
+  "L2-shadow-trees": [
+   "U1-shadow-flatten"
+  ],
+  "L12-margin-collapse": [
+   "U2-sibling-p"
+  ]
+ },
+ "wpt__css-cascade__scope-pseudo-element ios": {
+  "L4-list-markers": [
+   "U4-string-markers",
+   "U5-marker-geometry"
+  ],
+  "L9-clip-path": [
+   "U4b-inline-block-fill"
+  ]
+ },
+ "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles android": {
+  "L4-list-markers": [
+   "U5-marker-geometry"
+  ],
+  "L16-vertical": [
+   "U4-android-pad"
+  ]
+ },
+ "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles ios": {
+  "L4-list-markers": [
+   "U5-marker-geometry"
+  ],
+  "L16-vertical": [
+   "U5-ios-rotated"
+  ]
+ },
+ "wpt__css-display__display-contents-suppression-dynamic-001 android": {
+  "L1-extract-reads": [
+   "U2-inserted-text"
+  ],
+  "L13-roots-floats": [
+   "U1-none-roots"
+  ]
+ },
+ "wpt__css-display__display-contents-suppression-dynamic-001 ios": {
+  "L1-extract-reads": [
+   "U2-inserted-text"
+  ],
+  "L13-roots-floats": [
+   "U1-none-roots"
+  ]
+ },
+ "wpt__css-images__gradient__gradient-powerless-hue-lch android": {
+  "L8-converter-values": [
+   "U6-lch-stops"
+  ],
+  "L10-transforms": [
+   "U3-android-labels"
+  ]
+ },
+ "wpt__css-images__gradient__gradient-powerless-hue-lch ios": {
+  "L8-converter-values": [
+   "U6-lch-stops"
+  ],
+  "L10-transforms": [
+   "U2-ios-labels"
+  ]
+ },
+ "wpt__css-images__gradient__gradient-powerless-hue-oklch android": {
+  "L8-converter-values": [
+   "U6-lch-stops"
+  ],
+  "L10-transforms": [
+   "U3-android-labels"
+  ]
+ },
+ "wpt__css-images__gradient__gradient-powerless-hue-oklch ios": {
+  "L8-converter-values": [
+   "U6-lch-stops"
+  ],
+  "L10-transforms": [
+   "U2-ios-labels"
+  ]
+ },
+ "wpt__css-lists__add-inline-child-after-marker-001 android": {
+  "L1-extract-reads": [
+   "U2-inserted-text"
+  ],
+  "L4-list-markers": [
+   "U5-marker-geometry"
+  ]
+ },
+ "wpt__css-lists__add-inline-child-after-marker-001 ios": {
+  "L1-extract-reads": [
+   "U2-inserted-text"
+  ],
+  "L4-list-markers": [
+   "U5-marker-geometry"
+  ]
+ },
+ "wpt__css-lists__counter-001 android": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-001 ios": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-001 web": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-001 wire": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-002 android": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-002 ios": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-002 web": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-002 wire": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-003 android": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-003 ios": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-003 web": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-003 wire": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-004 android": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-004 ios": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-004 web": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-004 wire": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L4-list-markers": [
+   "U2-counter-spans"
+  ]
+ },
+ "wpt__css-lists__counter-list-item android": {
+  "L4-list-markers": [
+   "U5-marker-geometry"
+  ],
+  "L13-roots-floats": [
+   "U2-float-row"
+  ]
+ },
+ "wpt__css-lists__counter-list-item ios": {
+  "L4-list-markers": [
+   "U5-marker-geometry"
+  ],
+  "L13-roots-floats": [
+   "U2-float-row"
+  ]
+ },
+ "wpt__css-masking__clip-path__clip-path-filter-order android": {
+  "L9-clip-path": [
+   "U3-reference-box"
+  ],
+  "L12-margin-collapse": [
+   "U5-android-empty"
+  ]
+ },
+ "wpt__css-multicol__balance-grid-container android": {
+  "L12-margin-collapse": [
+   "U5-android-empty"
+  ],
+  "L15-inline-runs": [
+   "U3-row-br"
+  ]
+ },
+ "wpt__css-pseudo__first-letter-list-item-dynamic-001 android": {
+  "L1-extract-reads": [
+   "U2-inserted-text"
+  ],
+  "L4-list-markers": [
+   "U5-marker-geometry"
+  ]
+ },
+ "wpt__css-pseudo__first-letter-list-item-dynamic-001 ios": {
+  "L1-extract-reads": [
+   "U2-inserted-text"
+  ],
+  "L4-list-markers": [
+   "U5-marker-geometry"
+  ]
+ },
+ "wpt__css-tables__anonymous-table-cell-margin-collapsing android": {
+  "L12-margin-collapse": [
+   "U1-contain-margins"
+  ],
+  "L14-tables": [
+   "U4-hidden-rows"
+  ]
+ },
+ "wpt__css-tables__baseline-vertical ios": {
+  "L6-root-canvas": [
+   "U2-top-band"
+  ],
+  "L14-tables": [
+   "U1-web-tables"
+  ]
+ },
+ "wpt__css-text-decor__line-through-vertical ios": {
+  "L16-vertical": [
+   "U5-ios-rotated"
+  ],
+  "L18-headings-fonts": [
+   "U2-ios-fonts"
+  ]
+ },
+ "wpt__css-text-decor__text-decoration-inset-005 android": {
+  "L17-multicol": [
+   "U2-hyphen-break"
+  ],
+  "L18-headings-fonts": [
+   "U1-heading-margin"
+  ]
+ },
+ "wpt__css-text-decor__text-decoration-inset-006 android": {
+  "L17-multicol": [
+   "U2-hyphen-break"
+  ],
+  "L18-headings-fonts": [
+   "U1-heading-margin"
+  ]
+ },
+ "wpt__css-text-decor__text-decoration-inset-014 android": {
+  "L17-multicol": [
+   "U2-hyphen-break"
+  ],
+  "L18-headings-fonts": [
+   "U1-heading-margin"
+  ]
+ },
+ "wpt__css-text-decor__text-decoration-inset-025 android": {
+  "L8-converter-values": [
+   "U3-border-width"
+  ],
+  "L17-multicol": [
+   "U2-hyphen-break"
+  ]
+ },
+ "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001 ios": {
+  "L6-root-canvas": [
+   "U2-top-band"
+  ],
+  "L15-inline-runs": [
+   "U1-coloured-span"
+  ]
+ },
+ "wpt__css-text__hyphens__hyphenate-character-005 android": {
+  "L5-bidi-text": [
+   "U1-pre-newline"
+  ],
+  "L17-multicol": [
+   "U2-hyphen-break"
+  ]
+ },
+ "wpt__css-text__hyphens__hyphenate-limit-chars-001 ios": {
+  "L6-root-canvas": [
+   "U2-top-band"
+  ],
+  "L8-converter-values": [
+   "U2-limit-chars"
+  ]
+ },
+ "wpt__css-text__hyphens__hyphens-vertical-001 android": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L16-vertical": [
+   "U4-android-pad"
+  ]
+ },
+ "wpt__css-text__hyphens__hyphens-vertical-001 ios": {
+  "L1-extract-reads": [
+   "U1-bom"
+  ],
+  "L16-vertical": [
+   "U5-ios-rotated"
+  ]
+ },
+ "wpt__css-transforms__css-scale-of-clip-path android": {
+  "L9-clip-path": [
+   "U3-reference-box"
+  ],
+  "L10-transforms": [
+   "U6-scale-height"
+  ]
+ },
+ "wpt__css-ui__appearance-auto-details-list-item android": {
+  "L4-list-markers": [
+   "U5-marker-geometry"
+  ],
+  "L12-margin-collapse": [
+   "U5-android-empty"
+  ]
+ },
+ "wpt__css-view-transitions__element-stops-grouping-after-animation ios": {
+  "L1-extract-reads": [
+   "U8-final-dom"
+  ],
+  "L10-transforms": [
+   "U1-ios-matrix"
+  ]
+ },
+ "wpt__css-view-transitions__fractional-box-new ios": {
+  "L10-transforms": [
+   "U1-ios-matrix"
+  ],
+  "L13-roots-floats": [
+   "U1-none-roots"
+  ]
+ },
+ "wpt__css-view-transitions__fractional-box-old ios": {
+  "L10-transforms": [
+   "U1-ios-matrix"
+  ],
+  "L13-roots-floats": [
+   "U1-none-roots"
+  ]
+ },
+ "wpt__css-view-transitions__inline-child-with-overflow-shadow android": {
+  "L3-transition-bake": [
+   "U1-ring-stamp"
+  ],
+  "L15-inline-runs": [
+   "U1-coloured-span"
+  ]
+ },
+ "wpt__css-writing-modes__direction-upright-001 android": {
+  "L12-margin-collapse": [
+   "U5-android-empty"
+  ],
+  "L16-vertical": [
+   "U2-row-mode",
+   "U4-android-pad"
+  ]
+ },
+ "wpt__css-writing-modes__inline-box-border-vlr-001 android": {
+  "L6-root-canvas": [
+   "U3-root-box"
+  ],
+  "L16-vertical": [
+   "U4-android-pad"
+  ]
+ },
+ "wpt__css-writing-modes__inline-box-border-vlr-001 ios": {
+  "L6-root-canvas": [
+   "U3-root-box"
+  ],
+  "L16-vertical": [
+   "U5-ios-rotated"
+  ]
+ },
+ "wpt__selectors__dir-selector-auto-direction-change-001 android": {
+  "L1-extract-reads": [
+   "U2-inserted-text"
+  ],
+  "L13-roots-floats": [
+   "U1-none-roots"
+  ]
+ },
+ "wpt__selectors__dir-selector-auto-direction-change-001 ios": {
+  "L1-extract-reads": [
+   "U2-inserted-text"
+  ],
+  "L13-roots-floats": [
+   "U1-none-roots"
+  ]
+ },
+ "wpt__selectors__dir-style-01a android": {
+  "L5-bidi-text": [
+   "U4-nested-span"
+  ],
+  "L15-inline-runs": [
+   "U2-inert-defaults"
+  ]
+ }
+}

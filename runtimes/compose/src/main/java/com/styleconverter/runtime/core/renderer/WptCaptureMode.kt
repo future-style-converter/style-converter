@@ -241,12 +241,16 @@ fun composedIcbExtentDp(canvasExtentDp: Float, frameDp: Float = WPT_CANVAS_FRAME
  * the harness's `resolveComposedCanvasPadding` sum (ComposedIcbClipTest pins
  * that a 56-px resolved pad still yields 16/374).
  *
- * ## Why only the inline axis
+ * ## Why the bottom stays open and the top does not
  * The ref's second viewport is `max(scrollHeight, 568)`: it never crops the
  * bottom, and clipping at the ICB's in-flow height would hide abspos content
- * the ref shows. The harness therefore clips x∈[left, right) and leaves y
- * open by [COMPOSED_ICB_CLIP_VERTICAL_SLACK_PX] on both sides (a finite
- * number, because a ±Float.MAX_VALUE rect overflows Skia's width arithmetic).
+ * the ref shows — so the harness leaves the bottom open by
+ * [COMPOSED_ICB_CLIP_VERTICAL_SLACK_PX] (a finite number, because a
+ * Float.MAX_VALUE rect overflows Skia's width arithmetic). The TOP is the
+ * opposite case (wave-56 lane L6, U2): scrolling cannot reach above y=0, so
+ * nothing laid out there is ever in the ref, and the clip starts at the frame
+ * edge ([topPx]). css-anchor-position/anchor-center-no-default is the carrier:
+ * its first text line sits at negative y and painted into the top frame band.
  *
  * Pure so the geometry is JVM-pinnable (the Modifier itself is not — same
  * constraint RootCanvasClipTest states); clamped so a degenerate narrow
@@ -259,19 +263,24 @@ fun composedIcbExtentDp(canvasExtentDp: Float, frameDp: Float = WPT_CANVAS_FRAME
  * @param framePx the image-space frame per side in the SAME px — the
  *   harness passes its `CaptureCanvasFrame` converted through the density.
  */
-data class ComposedIcbClipBand(val leftPx: Float, val rightPx: Float)
+data class ComposedIcbClipBand(val leftPx: Float, val rightPx: Float, val topPx: Float)
 
-/** See [ComposedIcbClipBand]: `[frame, extent − frame)`, right never below left. */
+/** See [ComposedIcbClipBand]: x `[frame, extent − frame)`, right never below left; y from the frame down. */
 fun composedIcbClipBandPx(canvasExtentPx: Float, framePx: Float): ComposedIcbClipBand =
     // Left edge = the frame; right edge = the canvas minus the frame, floored
     // at the left edge so a pathological override yields an empty band, not
     // an inverted one.
-    ComposedIcbClipBand(leftPx = framePx, rightPx = maxOf(framePx, canvasExtentPx - framePx))
+    // The top edge is the frame too: the viewport's y=0 (wave-56 U2).
+    ComposedIcbClipBand(
+        leftPx = framePx,
+        rightPx = maxOf(framePx, canvasExtentPx - framePx),
+        topPx = framePx,
+    )
 
 /**
- * The vertical slack the composed canvas's inline-axis clip leaves open on
- * BOTH sides of the canvas box (see [composedIcbClipBandPx] "Why only the
- * inline axis"). Large enough that no composed document can reach it
+ * The vertical slack the composed canvas's viewport clip leaves open BELOW
+ * the canvas box (see [composedIcbClipBandPx] "Why the bottom stays open").
+ * Large enough that no composed document can reach it
  * (the tallest wave51-fix capture is 4232 px), finite so the clip rect's
  * width/height arithmetic stays representable.
  */

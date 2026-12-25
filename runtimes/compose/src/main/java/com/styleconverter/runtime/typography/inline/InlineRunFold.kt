@@ -305,6 +305,11 @@ object InlineRunFold {
         children: List<IRComponent>,
         hostProperties: List<IRProperty>,
         hostEffectiveLang: String?,
+        // Wave 56 (L15 U3): true when the renderer emits this host's content
+        // in a horizontal Row (`display: inline` / `inline-block`). The
+        // break-only refusal below rests on a STACKED fallback, and a Row's
+        // fallback puts the two lines on one line instead.
+        hostIsRow: Boolean = false,
     ): Outcome {
         // Host gate 1 — text-transform rewrites the string downstream
         // (PlaceholderContent applies it to the WHOLE merged text); a
@@ -412,7 +417,7 @@ object InlineRunFold {
                     ) return Outcome.Bailed("br-member-structure")
                     // Width/Height are the converter's measured break box —
                     // geometry the '\n' expresses; anything else bails.
-                    val brOffending = child.properties.firstOrNull { it.type !in BR_MEMBER_TYPES }
+                    val brOffending = child.properties.firstOrNull { it.type !in BR_MEMBER_TYPES && !InertInitialValue.holds(it) }
                     if (brOffending != null) return Outcome.Bailed("member-prop:${brOffending.type}")
                     appendBreak(sb)
                     breakMembers++
@@ -443,7 +448,9 @@ object InlineRunFold {
                     // Property admission — the first unsupported type
                     // names the bail so logcat can be audited per member.
                     val offending = child.properties.firstOrNull {
-                        it.type !in (if (atomSpec != null) ATOM_MEMBER_TYPES else EMPTY_MEMBER_INERT_TYPES)
+                        // Wave 56 (L15 U2): pinned initial values are inert here too.
+                        it.type !in (if (atomSpec != null) ATOM_MEMBER_TYPES else EMPTY_MEMBER_INERT_TYPES) &&
+                            !InertInitialValue.holds(it)
                     }
                     if (offending != null) return Outcome.Bailed("member-prop:${offending.type}")
                     // Hyphens contribution (class banner's adoption rules).
@@ -482,7 +489,9 @@ object InlineRunFold {
                     // glyphs live in nodes this test cannot see.
                     val glyphless = !hasNested && text != null && text.isNotEmpty() && text.isBlank()
                     val admission =
-                        InlineSpanRing.admit(tag, child.properties, hostProperties, glyphless)
+                        // Wave 56 (lane L19): `flat` lets a member without
+                        // nested members keep its own background band.
+                        InlineSpanRing.admit(tag, child.properties, hostProperties, glyphless, flat = !hasNested)
                     if (admission is InlineSpanRing.Admission.Refused) {
                         return Outcome.Bailed(admission.reason)
                     }
@@ -542,7 +551,10 @@ object InlineRunFold {
         // while the failing rest (hyphenate-character-00x, multicol,
         // masking, blur) fail on defects a fold cannot touch — the rule
         // stands on evidence.
-        if (breakMembers > 0 && glyphMembers == 0) {
+        // Wave 56 (L15 U3): "stacked" is the equivalence, so a Row host
+        // (css-pseudo/first-line-inherited-with-transition: "Orange on
+        // greenBlack on green" on one line) must fold.
+        if (breakMembers > 0 && glyphMembers == 0 && !hostIsRow) {
             return Outcome.Bailed("br-stacked-equivalent")
         }
         // Host gate 3 — tab-size expansion downstream rewrites '\t' into
@@ -659,7 +671,7 @@ object InlineRunFold {
                 if (!kid.children.isNullOrEmpty() || !kid.runs.isNullOrEmpty() ||
                     !kid.decorations.isNullOrEmpty()
                 ) return Flattened.Bail("br-member-structure")
-                val offending = kid.properties.firstOrNull { it.type !in BR_MEMBER_TYPES }
+                val offending = kid.properties.firstOrNull { it.type !in BR_MEMBER_TYPES && !InertInitialValue.holds(it) }
                 if (offending != null) return Flattened.Bail("member-prop:${offending.type}")
                 appendBreak(sb)
                 claimed++

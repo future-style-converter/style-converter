@@ -1,0 +1,76 @@
+{
+    "irVersion": 2,
+    "minReaderVersion": 2,
+    "components": [
+        {
+            "id": "spannedtable-001",
+            "name": "SpannedTable",
+            "properties": [
+                {
+                    "type": "Display",
+                    "data": "TABLE"
+                },
+                {
+                    "type": "BorderSpacing",
+                    "data": {
+                        "type": "single",
+                        "px": 4.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": "row-002",
+            "name": "Row",
+            "properties": [
+                {
+                    "type": "Display",
+                    "data": "TABLE_ROW"
+                }
+            ],
+            "slot": {
+                "parent": "spannedtable-001"
+            }
+        },
+        {
+            "id": "widecell-003",
+            "name": "WideCell",
+            "properties": [
+                {
+                    "type": "Display",
+                    "data": "TABLE_CELL"
+                }
+            ],
+            "slot": {
+                "parent": "row-002"
+            },
+            "text": "two columns",
+            "meta": {
+                "sourceTag": "td",
+                "attrs": {
+                    "colspan": "2"
+                }
+            }
+        },
+        {
+            "id": "tallcell-004",
+            "name": "TallCell",
+            "properties": [
+                {
+                    "type": "Display",
+                    "data": "TABLE_CELL"
+                }
+            ],
+            "slot": {
+                "parent": "row-002"
+            },
+            "text": "three rows",
+            "meta": {
+                "sourceTag": "th",
+                "attrs": {
+                    "rowspan": "3"
+                }
+            }
+        }
+    ]
+}

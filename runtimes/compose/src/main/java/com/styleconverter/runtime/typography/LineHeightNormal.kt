@@ -94,6 +94,22 @@ object LineHeightNormal {
     fun isDeclaredNormal(properties: List<IRProperty>): Boolean =
         isDeclaredNormal(properties.lastOrNull { it.type == PROPERTY_TYPE }?.data)
 
+    /**
+     * True iff the LAST `LineHeight` in [properties] is a unitless NUMBER.
+     *
+     * CSS 2.1 §10.8.1: a number is inherited as the FACTOR (an inline member
+     * multiplies it by its own size); a length and a percentage are inherited
+     * as the computed length. Both number and percentage carry `multiplier`,
+     * so only `original.type` tells them apart (wave 56, ShiftedSpanLineGrowth).
+     */
+    fun isDeclaredNumber(properties: List<IRProperty>): Boolean {
+        // Last declaration wins, like the value extraction it describes.
+        val data = properties.lastOrNull { it.type == PROPERTY_TYPE }?.data as? JsonObject
+        // `normal` rides a bare string here and so answers false.
+        val original = data?.get("original") as? JsonObject
+        return (original?.get("type") as? JsonPrimitive)?.content == "number"
+    }
+
     /** Where a text run's line box comes from — the three states above. */
     enum class LineBoxSource {
         /** A number/length was declared: use it verbatim. */

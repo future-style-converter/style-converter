@@ -320,7 +320,9 @@ object TableBoxTree {
      *    loop — the exact defect wave 32 fixed for the DECLARED spelling;
      *  * a UA-only `<col>` / `<colgroup>` is DROPPED rather than swept into
      *    the row list ([generatesNoBoxes] — css-tables-3 §2.1: a column box
-     *    does not render).
+     *    does not render). Since wave 56 (L14 U2) a DECLARED column box goes
+     *    too: only a post-load capture declares one, and it baked the
+     *    column's size as if it were a row (border-collapse-dynamic-col-001).
      *
      * CORRECTION (wave-38 finish pass). The wave-38 first cut justified this
      * with "an HTML parse ALWAYS inserts an implied `<tbody>`". That is true
@@ -338,7 +340,11 @@ object TableBoxTree {
         // splice, so the fast path must also see it. Both reads are the
         // constant `false` on the frozen path, which keeps that branch exact.
         val dropsColumn = { c: IRComponent ->
-            useUaTagDefaults && c.properties.none { it.type == "Display" } && generatesNoBoxes(c._tag)
+            useUaTagDefaults && (
+                (c.properties.none { it.type == "Display" } && generatesNoBoxes(c._tag)) ||
+                    // Wave 56 (L14 U2): declared, e.g. baked onto <col> by a post-load capture.
+                    CollapsedTableGeometry.isDeclaredColumn(c)
+                )
         }
         // Fast path — nothing to splice and nothing to drop means the
         // caller's list is already the row list, returned as-is so no

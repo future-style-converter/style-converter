@@ -96,6 +96,11 @@ data class ColorConfig(
      * (border-box sizing) so the paint pass can't discover them on its own.
      */
     val backgroundClipInsets: BackgroundClipInsets? = null,
+    /**
+     * The boxes `background-origin` can name, for sizing and placing image
+     * layers (css-backgrounds-3 §2.5). Null = no image layer.
+     */
+    val backgroundOrigin: BackgroundOriginBoxes? = null,
 ) {
     /** Returns true if any color-related property is set */
     val hasColor: Boolean get() = backgroundColor != null || opacity != null || backgroundImages.isNotEmpty() ||
@@ -368,12 +373,16 @@ sealed interface BackgroundImageConfig {
  *   (wire `positionLength: {px: N}`), or null. Resolved against the
  *   gradient-line length by GradientStopResolver.fixup — the applier is
  *   the only place that length exists.
+ * @property typed The authored lab/lch/oklab/oklch components, or null for every
+ *   other colour. [color] is clipped to sRGB; a ramp with an interpolation
+ *   clause starts from these instead (see TypedStopColor).
  */
 data class ColorStop(
     val color: Color,
     val position: Float,
     val declaredPosition: Float? = position,
-    val positionPx: Float? = null
+    val positionPx: Float? = null,
+    val typed: TypedStopColor? = null
 )
 
 /**

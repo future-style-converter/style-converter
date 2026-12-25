@@ -1,0 +1,90 @@
+//
+//  InstalledNamedFonts.swift
+//  StyleEngine/typography/font — wave 56 (lane L18, U2).
+//
+//  css-fonts-4 §5.2: a family NAME in `font-family` matches an installed
+//  family before the generic keyword behind it. The runtime matched only the
+//  families a document declared with `@font-face`; `times new roman, serif`
+//  fell through to New York and `arial` to the bundled Inter, with other
+//  widths and line breaks than Chromium's (css-text-decor/
+//  text-decoration-inset-007 / -008, text-decoration-dotted-001 / -002).
+//
+//  Only the families below. Arial and Times New Roman were checked to be the
+//  same fonts (version and metrics) on iOS as on the reference machine. `times`
+//  is an APPROXIMATION: that machine draws the Mac's separate Times face, iOS
+//  has none and gets Times New Roman (one corpus document, css-text-decor/
+//  line-through-vertical). `courier new`
+//  is left out on purpose: its one corpus document (hyphens-auto-control)
+//  passes on the monospace fallback.
+//
+//  WPT capture only: outside it every platform paints text without a declared
+//  face in Inter so the three runtimes agree, and Android ships neither family.
+//  Compose has no twin for that reason (nothing to resolve on the device).
+//
+
+import UIKit
+
+enum InstalledNamedFonts {
+
+    /// CSS family name (lower case) → installed families to try, in order.
+    /// `times`: only a Mac (Catalyst, where the unit tests run) finds the first
+    /// name; a device falls to Times New Roman, close but not the same face.
+    private static let families: [String: [String]] = [
+        "arial": ["Arial"],
+        "times new roman": ["Times New Roman"],
+        "times": ["Times", "Times New Roman"],
+    ]
+
+    /// The PostScript name of the face for the declared family list, or nil
+    /// when the list does not reach one of ours.
+    ///
+    /// `walk` is FontFamilyConfig.walk — names AND generics in author order —
+    /// because the first AVAILABLE entry wins: a generic keyword, the bundled
+    /// Inter or any other installed family in front of ours ends the search.
+    static func faceName(walk: [String], weight: Int?) -> String? {
+        for entry in walk {
+            // Family names match case-insensitively (css-fonts-4 §5.1).
+            let key = entry.lowercased()
+            guard let candidates = families[key] else {
+                // A generic always matches; its own branch paints it.
+                if FontFamilyExtractor.isGeneric(key) { return nil }
+                // Installed, but not a family we vouch for: keep today's
+                // fallback for it, and say so (no silent fallthrough).
+                if !UIFont.fontNames(forFamilyName: entry).isEmpty {
+                    // Inter IS what the fallback paints: nothing to report.
+                    if key != "inter" {
+                        _ = PropertyTracker.logOnce(
+                            key: "font-family:installed:\(key)",
+                            message: "font-family '\(entry)' is installed but not used "
+                                + "(InstalledNamedFonts lists the checked families)")
+                    }
+                    // It would have won in a browser, so the search ends here.
+                    return nil
+                }
+                continue // not available here: the next name gets its turn
+            }
+            // The first of our names that this system really has.
+            for family in candidates {
+                // §5.2 weight matching over the real faces, so bold text gets
+                // the family's bold outlines and advances, not a synthetic one.
+                if let face = FontFaceMatcher.faceName(family: family,
+                                                       desiredWeight: weight ?? 400) {
+                    return face
+                }
+            }
+        }
+        // The list ran out: the label keeps the face it had.
+        return nil
+    }
+
+    /// The renderer's step after StyleBuilder: fill the label's face when no
+    /// document face already did.
+    static func apply(to text: inout TextConfig, properties: [IRProperty], enabled: Bool) {
+        // A document's own @font-face was matched by StyleBuilder and wins:
+        // §5.2 looks at defined faces before installed ones.
+        guard enabled, text.fontFaceName == nil,
+              let cfg = FontFamilyExtractor.extract(from: properties) else { return }
+        // nil leaves the face unset, i.e. the generic / Inter path as before.
+        text.fontFaceName = faceName(walk: cfg.walk, weight: text.fontWeightNumeric)
+    }
+}

@@ -14,64 +14,37 @@ this file is incomplete.
 
 Corpus history and per-wave findings live in `docs/STATUS.md` (one dated
 paragraph per wave) and `tools/titan/results/corpus-v*.json` (one snapshot
-per wave, `_note` carries the full story). Current: **corpus-v6.21**
-(wave 55, device gate of record `wave55-final` on a quiet host, gate tree
-26cd6610 (5a4ab5d4 at launch, a records-only commit apart), 2026-10-12 —
-web 1243/1372 90.6%, iOS 1131/1362 83.0%, Android 1130/1362 83.0%; per
-cell against `wave55-open` **2 gained, 0 lost, 0 newly measured, 0
-unmeasured-now** (14 movers ≥ 0.005, none downward, every one a carrier or
-a looked-at may-move stem; adjudicator R1–R5 hold — 27 gating predictions
-missed 0, 4084 must-not-move cells moved 0
-(`tools/titan/results/wave55-gate/final/adjudicate-final.txt`) — once the
-three looked-at may-move stems were encoded, PLAN §10 item 17; union control
-holds) — the two gains, the 14 movers and the 41 prediction-row cells of the
-kept lanes were looked at against the reference, 51 of them again by an
-adversarial second reader: FAITHFUL 21 · DEGENERATE 25 (the pre-registered
-DEGENERATE-even-if-P pictures, `counter-suffix` iOS — kept DEGENERATE by the
-second reader — and the looked-at may-move stem `break-inside-avoid-child`
-android; none claimed) · HONEST_FAIL 11, both gains FAITHFUL
-(`tools/titan/results/wave55-gate/final/cell-review.json`); `node
-tools/titan/score-gate.mjs wave55-open wave55-final --watch
-tools/titan/results/wave55-plan/watchlist.txt --movers 0.005`; snapshot
-`tools/titan/results/corpus-v6-21.json`; record
-`tools/titan/results/wave55-gate/_note.md`). `wave55-open` is the wave-54 ship
-tree 0d0d3a3d (corpus-v6.20's gate tree ef20c977 plus the post-gate regex
-rewrite in `runtimes/web/src/renderer/InertOutOfFlowWordJoin.ts`) re-measured
-on the same host: **0 gained / 0 lost / 0 movers (at any Δ) / 0 newly
-measured / 0 unmeasured-now over 4096 cells** against
-`wave54-final` (1435/1435 captures byte-identical on web, iOS and Android,
-and every wire document), fixture net exit 0 ×9. **Stage 1 (`wave55-pre`, 9
-sections) reverted five of the 27 landed units under pre-registered rules**
-before the closing gate: L1's NB-ios (22c51ee9; rule 1 —
-`hyphenate-character-002 ios` P 0.9534 → f 0.9165, a lost carrier) and all
-four L4 ua-heading-margin units (131cd6e1, adc05081, db7b2417, 2b0e0b2b;
-rules 3 and 4 — `text-decoration-inset-005` / `-006` below the 0.95 floor on
-both natives, the heading 5 px high); stage 2 (`wave55-probe`, 26 sections)
-fired no rule, and the closing tree reproduced the probe
-(`tools/titan/results/wave55-gate/final/probe-to-final.txt`: 3538 cells
-compared, 0 differ). The previous snapshot's story (wave 54: 30 gained / 0
-lost against wave54-open, one probe revert) is in `docs/STATUS.md` and
-corpus-v6-20.json's `_note`.
+per wave, `_note` carries the full story).
+Current: **corpus-v6.22** (`tools/titan/results/corpus-v6-22.json`). The run of record is
+**`wave56-final`**, the closing run of wave 56 (2026-12-25): web
+1326/1373, iOS 1252/1362, Android 1248/1362 (320 gained, 1 lost against
+`wave56-open`).
+It is compared with `wave56-open`, the opening run of the same day on the
+code that wave 55 shipped plus the dependency upgrades
+(`tools/titan/results/wave56-gate/_note.md`). The snapshot before it is
+corpus-v6.21 (`tools/titan/results/corpus-v6-21.json`, run `wave55-final`);
+its story is in `docs/STATUS.md` and in the snapshot's `_note`.
 
-This revision is the **wave-52 refill** (twelve builder lanes L1–L12 from
-`tools/titan/results/wave52-plan/PLAN.md`, 35 seam patches applied in one
-ordered pass by `tools/titan/results/wave52-plan/integrate-seams.sh`, an
-executed-repro skeptic per lane, and the two closing-gate fixes of aaf676c5;
-every artifact under `tools/titan/results/wave52-*/`). Every prediction a
-lane wrote is resolved below against `wave52-ship` in the gate-cell form:
-held (closed or shrunk), MISSED (written "predicted …; measured …", kept
-open) or DEGENERATE (a pass whose picture does not earn it — never written
-as a fix, kept open with what the picture shows); a sentence that waits on
-one of the three device A/Bs run after the gate (L6 T5, L8 M-A, L9 F1) is
-marked as owed, naming its arm. Every "landed" / "fixed" / "pinned by"
-sentence was re-checked against the final tree by grepping the symbol, and
-`path:LINE` pointers are cited by symbol where the line drifts. Older
-labels: "S6-NN" are wave-50 skeptic S6's verified corrections
-(`tools/titan/results/wave50-S6/backlog-corrections.json`, folded in
-verbatim); "retro Rn" / "A<n>#<m>" are the 2026-09-04 retrospective's fix
-lanes and audit findings (`tools/titan/results/retro-2026-09-04/`); an entry
-that still says "pending the gate" dates from waves 50–51 and its gate has
-run (`wave50-final`, obligation #1).
+This revision is the **wave-56 refill**. Wave 56 had 19 builder lanes and one
+instrument lane (`tools/titan/results/wave56-plan/PLAN.md`; one note per lane
+under `tools/titan/results/wave56-*/_note.md`), then six repairs
+(`tools/titan/results/wave56-repairs/`). What it settled is listed entry by
+entry in `tools/titan/results/wave56-plan/ship/backlog-settled.md`. The new
+items come from the three lane-queue drafts and the false-pass list in the
+same folder.
+
+How to read a cell: `wave56-final css-lists/counter-001.html web P 1` is run,
+test, platform, P (passes) or f (fails), score. A **false pass** is a cell
+that passes with a wrong picture. It is never counted as a fix.
+
+Labels in older text: "S6-NN" are the corrections of a wave-50 check
+(`tools/titan/results/wave50-S6/backlog-corrections.json`); "retro Rn" and
+"A<n>#<m>" are the lanes and findings of the 2026-09-04 look back
+(`tools/titan/results/retro-2026-09-04/`). "Obligation 0(x)" and "obligation
+#N" mean the obligations section as it stood before this refill (`git show
+92d7f55f:docs/BACKLOG.md`, the last text on dev before wave 56). The rules in
+it that still hold are under
+"Rules kept from the old obligations" in Operational recipes.
 
 ---
 
@@ -95,6 +68,19 @@ run (`wave50-final`, obligation #1).
   reads code has failed.
 - A new check must be **proven able to fail** (mutation/negative test)
   before it is trusted.
+- **Never prune the corpus run of record, and no test names a gate run of
+  its own.** `tools/titan/corpus-run-of-record.txt` holds the one run id the
+  local-only corpus tests read (`tools/titan/corpus-run.mjs`, `CorpusRun.kt`,
+  `CorpusRun.swift`); `tools/titan/corpus-run.test.mjs` fails when a test
+  spells a `runs/<id>` of its own, and when the named run is missing from a
+  machine that still carries other runs. A document a pin needs on every
+  checkout is VENDORED (`tools/titan/fixtures/README.md`), never read from
+  `tools/titan/runs/`. The 2026-11-17 disk cleanup kept "current + previous
+  gate" and removed the four runs eleven tests were keyed to: three failed,
+  eight skipped, and a twelfth (web-harness, keyed to `wave19-final` behind an
+  early `return`) had been reporting a vacuous PASS for months
+  (`tools/titan/results/wave56-corpus-run/_note.md`). The pointer moves at
+  ship time, to the closing gate's run id, with the corpus tests re-run.
 - **Never commit `node_modules` in any form.** PR #126 accidentally
   committed it as an absolute symlink into a sibling worktree, which
   silently served THAT tree's web runtime to every vite capture (wave-48
@@ -239,1039 +225,1538 @@ run (`wave50-final`, obligation #1).
   (`tools/titan/results/wave52-gate/adjudication.txt`) were two older
   defects, fixed at the root in aaf676c5 (queue 1(e), 2(f)).
 
-## Next-wave obligations (wave 56 opens with these)
+## Next-wave obligations (wave 57 opens with these)
 
-0. **Wave 55 shipped as one wave** (seven lanes; the records commit fb94a502
-   and 27 unit commits fb94a502..5bbc2a41 (4c1a3d66 … 5bbc2a41) landed in PLAN
-   §4's order, then five stage-1 reverts 22c51ee9 · 131cd6e1 · adc05081 ·
-   db7b2417 · 2b0e0b2b),
-   measured by the gate of record `wave55-final` → corpus-v6.21 (header). Its
-   opening obligation is DISCHARGED: `wave55-open` scored 0 gained / 0 lost /
-   0 movers (at any Δ) / 0 newly measured / 0 unmeasured-now over 4096 cells
-   against wave54-final, with 1435/1435 captures byte-identical on all three
-   platforms and the wire, fixture net exit 0 ×9
-   (`tools/titan/results/wave55-gate/_note.md` "Opening gate",
-   `score-open.txt`, `control-open.txt`).
-   **Wave 56 opens, as always, with the FULL gate on a quiet host** —
-   `tools/titan/gate-driver.sh wave56-open` (two launches:
-   `--skip-fixture-net`, then `rm -f /tmp/titan-device-pool/provisioned-*` and
-   `--skip-corpus`; `timeout: 7200000` each), scored `node
-   tools/titan/score-gate.mjs wave55-final wave56-open --watch
-   tools/titan/results/wave55-plan/watchlist.txt` — and it must print **0
-   gained / 0 lost / 0 movers / 0 newly measured / 0 unmeasured-now** against
-   wave55-final, with the byte-identity control at 1435/1435 on web, iOS,
-   Android and the wire and fixture net exit 0 on all 9 gate fixtures. Check
-   `sysctl vm.swapusage` as well as load before each launch; `wave55-final`'s
-   net launch was refused once at load1 6.25 right after the corpus run's own
-   teardown
-   (`tools/titan/results/wave55-gate/final/net-launch.refused.driver.txt`) —
-   wait for a quiet host, never `--force`. Then, in this order:
-   (a) **The opening-gate witnesses: the corpus launch block of
-   `wave55-final`** (`tools/titan/results/wave55-gate/build-hashes.txt` `==
-   wave55-final corpus launch`; corpus-v6-21.json `installedBuilds[0]`):
-   android app-debug.apk `ecafaf0d` built == installed MATCH, iOS .app
-   `ff158a4e` MATCH, asset `05118ad1` — the same three digests as
-   `wave55-probe`'s block, read after `attempt 1 starting`. No file under
-   `runtimes/`, `apps/`, `converter/`, `schema/`, `tools/visual/` or the
-   `tools/titan/` scripts changed between the probe tree aaf51b1b and the last
-   wave-55 record commit 56595fa7, so `wave56-open`'s corpus-launch block is
-   read against this one: built == installed MATCH on both platforms is the
-   check of record, and a digest is compared with this block only on an asset
-   line that reads `05118ad1` — both bundles embed the last IR `test-all.sh`
-   synced in (the block's own note), and the wave-55 opening gate traced wave
-   54's apk-sha1 "irreproducibility" to that asset
-   (`tools/titan/results/wave55-gate/_note.md` "The apk sha1 question
-   settled"; "Wave 55 lessons" below). On that asset line a different digest
-   is an input change to explain before the score is read, never attributed to
-   a runtime source without the other platform's witness. The net-launch blocks
-   (android `caa0fd42`, the net's own apk) and the post-net re-reads (devices
-   torn down: MISSING / MISMATCH) are annotated, never of record and never a
-   comparison base.
-   (b) **The three may-move looks** (PLAN §10 items 16–17;
-   `tools/titan/results/wave55-plan/probe-decisions/looks.json`, 3 rows).
-   `css-grid/abspos/descendant-static-position-001` / `-002` and
-   `css-view-transitions/break-inside-avoid-child` android moved beyond L6's
-   0.002 may-move band at `wave55-probe` (P 0.9892 → P 0.9991, P 0.9601 → P
-   0.9724, P 0.9735 → P 0.9872; the same at `wave55-final`); each was looked
-   at against `wave55-open` and the ref and recorded as `mayMoveRule`'s first
-   picture, "a band now under its child" (400 / 800 px black → grey; 300 px
-   black → light blue on row y317). The regeneration e65366b6 → 77a06f67 made
-   them non-gating, undirected L6 prediction rows outside the complement
-   (`tools/titan/results/wave55-plan/stage2-regen.expectations-diff.txt`), and
-   the closing arm attributes the two grid cells to L6 U2
-   (`tools/titan/results/wave55-gate/final/ab-drop-L6-U2.txt`: `-002` +0.0123,
-   `-001` +0.0099; `break-inside-avoid-child` lies outside the arm's seven
-   sections). Wave 56 owes them three things: (1) `wave56-open` reads all
-   three identical to `wave55-final` (their lines are in
-   `tools/titan/results/wave55-plan/watchlist.txt`); (2) a look certified the
-   pre-registered picture class only — the cell review labels `-001` FAITHFUL
-   but `-002` DEGENERATE (a 3-px red sliver at the green box's right edge in
-   rows 2, 3, 5 and 6; the children keep the base's offsets) and
-   `break-inside-avoid-child` DEGENERATE (the blue square runs to the canvas
-   bottom where the ref leaves a 16-px white band, about 4800 px;
-   `tools/titan/results/wave55-gate/final/cell-review.json`), so neither is
-   ever written as a fix; (3) the next plan's generator reads a looks file
-   from its first regeneration, so a may-move rule decided by a look has a
-   mechanical reading in the adjudicator
-   (`tools/titan/results/wave55-gate/adjudicate.mjs`) — R5 failed the first
-   closing read-out on exactly these three (must-not-move 4087, moved 3; PLAN
-   §10 item 17).
-   (c) **The instrument classes MF1–MF7 are open must-fixes for the next
-   wave's probes** (`tools/titan/results/wave55-plan/ship-notes.md` §1 item 2;
-   found by plan-skeptic round 7,
-   `tools/titan/results/wave55-plan/plan-skeptic-round-7.verify.md` §3 — 1973
-   acceptances > 2 px on 35 / 43 gating keys and 16 tally cells, PLAN §10 item
-   9; measured fix bases in `plan-skeptic-round-7.verify.d/basis7*.out.txt`
-   and `propose7.out.txt`). Wave 55 shipped with them NAMED, not closed (no
-   round 8 ran before the landing): a gating PASS and a `pictureCorrectTally`
-   count certify the probes' reads, the residual read and the recorded looks,
-   never the absence of these classes — cite the bounded claim
-   (`ship-notes.md` §2), never "class closed". The L1 / L4 keys that MF1 and
-   MF4 reach were withdrawn with the stage-1 reverts and come back with (f) /
-   (g).
-   - MF1 — faint in-zone ink (min channel ≥ 200) on a neutral / ramp zone;
-     4–2558 px; 24 gating keys plus tally cells. Basis: on 71 legitimate
-     pictures every changed non-white in-zone px lies ≤ 1 px from probe-level
-     ink (min < 200), so such a px farther away is non-class (closes 1063 /
-     1134; leaves the MF4 shifts and 59 4-px specks inside the 1-px AA ring,
-     to name or close).
-   - MF2 — L3 bidi: class blue outside the four RTL bands (4–144 px; `[S]
-     bidi-tab-001 android rtl-rows`, gating + tally). Basis: restrict the zone
-     to `blue3` ∩ the four bands (∪ the windows); closes all 22.
-   - MF3 — palette paint grown 1–4 px from a recorded window (6–1008 px; clip,
-     clip-2, clip-4, bidi). Basis: declare each window's capture classes, and
-     record the window as the fixed change's pixel MASK, not its bbox + 1.
-   - MF4 — an L4 face-present heading moved ±2–3 px in x (3350–4888 px; 10
-     keys, `X0_TOL` ±3). Basis: set `X0_TOL` and the `face xor:` dx span from
-     the measured Δx0 at stage 1 (web's left edges equal the ref's), or name
-     the ±3 as a residual with its reason.
-   - MF5 — L6 `[X]`: child fill painted over the parent band (4–138 px;
-     safe-001, grid align-self-001 / -rtl-001 / -vertWM-001,
-     justify-self-001). Basis: count ORPHAN reveals (0 on all six U2 replays,
-     40–162 on the band fakes).
-   - MF6 — L6 `[PO]`: 4 / 6 / 8 overlap px reverted to the base's blue with as
-     many red px added elsewhere (8–16 px; `[PO] backdrop-filter-clip-rect
-     android`). Basis: require blue ≤ 0 (or the 2-px floor) with red = 416.
-   - MF7 — L3 stack: an "other" square relocated 24–40 px (200 px; `[W]
-     anchor-position-multicol-nested-001 android stack`). No tolerance-0
-     reference exists; decide where the squares belong first.
-   - The 2-px floor (≤ 2 px class-consistent paint inside a zone, D39; 32
-     acceptances in round 7): a stage-1 device question.
-   (d) **The readers' post-decision regeneration recipe** (PLAN §10 items 15
-   and 17; commits aaf51b1b, 84e6d26a, 07dd8453, 4ce7b2b0, 334e2fde). A probe
-   decision row
-   (`probe-decisions/{reverted,restate,contingency,holds,looks}.json`,
-   append-only) regenerates `expectations.json` through `plan-build.py`, and
-   every reader record that names the old sha256 or a withdrawn carrier goes
-   stale with it. Wave 55 found each by hand: the stage-1 regeneration left
-   `final55-analysis.sh` STALE on b773904f (re-rendered at aaf51b1b);
-   `readers-calibration.sh` hard-coded `hyphenate-character-001 ios`, a
-   withdrawn NB-ios carrier that would now read as a complement leak, and had
-   to read its vanished carrier from `unionCaptureCarriers` and compute its
-   gating counts (84e6d26a); the probes' self-check still wanted verdicts on
-   withdrawn keys (07dd8453, then the record 4ce7b2b0: 37 withdrawn keys
-   dropped). The recipe, in the commit of every decision: (1) append the row,
-   run `plan-build.py`, commit `expectations.json` with its diff record; (2)
-   `plan-prose.py --fill`, then `--check`; (3) re-render the closing read-out
-   from its generator and check it in sync; (4) re-run the readers'
-   calibration and the probes' self-check on the new sha256, adapting any case
-   that names a withdrawn carrier or key; (5) `fix-r6.zones.py --check` with
-   its recorded `WINDOWS_ALSO` sources; (6) `watchlist-check.mjs` unmatched 0;
-   (7) state which reader records were NOT re-run and why — at the looks
-   regeneration (77a06f67) `probes-selfcheck.txt` was not re-run (no probe
-   changed) and `tools/titan/results/wave55-gate/readers-calibration.txt`
-   still names e65366b6.
-   (e) **DISCHARGED by wave 55 — removed from this list** (each unit
-   re-checked on the final tree by symbol; cells `wave55-final`; labels from
-   `tools/titan/results/wave55-gate/final/cell-review.json`):
-   - **wave-55 0(g), CBB-android's 20-px source.** L2 U1 re-lands
-     `ContainingBlockBands` (5ade247e, the reverted 5b333c8a;
-     `runtimes/compose/src/main/java/com/styleconverter/runtime/core/variables/ContainingBlockBands.kt`)
-     and U2 adds `PercentContentBoxBand` (bc0678b9;
-     `runtimes/compose/src/main/java/com/styleconverter/runtime/sizing/PercentContentBoxBand.kt`:
-     under WPT capture the in-flow percentage of a content-box box gets its
-     containing block's content band at layout time, CSS 2.1 §10.2) — the
-     missing 20 px was #middle's padding, its percentage frame drawn as the
-     border box (PLAN §2 L2).
-     `filter-effects/backdrop-filter-nested-border-radius-clip-3 android P
-     0.9999` (from f 0.9574; GEOMETRY OK; FAITHFUL), `-clip` / `-clip-2` /
-     `-clip-4 android P 1 / 1 / 0.9999` (FAITHFUL),
-     `css-flexbox/abspos/abspos-autopos-{htb,vlr,vrl}-ltr android P 0.9967`
-     (DEGENERATE → FAITHFUL). Residues: (j), (k).
-   - **wave-55 0(i), the Compose `PositionedParentFlowSlot` defect M′ routed
-     around.** L3 U1 `PositionedParentSlotGate` (56c69e24: under a
-     host-inactive composed capture an LTR positioned parent's flow slot
-     mounts; RTL parents stay unmounted under U1, with a breadcrumb) and U2
-     `PositionedParentRtlOrigin` (0c6b071c: the physical-left origin of an RTL
-     parent's slot, CSS 2.1 §10.3.7). The radius re-trued: 8 parents in 5
-     documents, the mount reaching 53 parents in 17; the queue's literal "drop
-     the LocalActive gate" (PLAIN) passed dir-style-02a DEGENERATE in the
-     replay and was never shipped (PLAN §2 L3). `selectors/dir-style-02a
-     android P 0.9854` (from f 0.9425; every row left-aligned with its leading
-     period; FAITHFUL), `css-text/bidi/bidi-tab-001 android P 0.9929` (from P
-     0.9805, DEGENERATE; FAITHFUL), `css-writing-modes/dynamic-offset-rtl-001`
-     / `-vrl-rtl-001 android P 1` (from 0.9952; FAITHFUL). Residue: the iOS
-     twin, (k).
-   - **wave-55 0(j), counter-suffix's out-of-family rows, and 0(n), the stale
-     list comments.** L5 U1-ios `ListMarkerBidi` (2ca54bc8: a marker whose
-     natural direction differs from its item's is bidi-isolated, css-lists-3
-     §3.1.1), `ListMarkerSuffixGap` outside and inside on both natives
-     (3179cf60, 5faec331, 3a8249d2, c5699c09: a U+3001-suffixed marker gets no
-     stand-in gap, css-counter-styles-3 §6), U3-ios `tabular-nums` as
-     `Font.monospacedDigit()` (fc436181), and D (5bbc2a41, comment-only: the
-     RTL notes of `ListMarkerOutsideHang.swift` / `.kt`, the TWIN banner of
-     `KoreanHangulFormal.swift`, `ListMarkerText.swift`,
-     `ListMarkerStyle.swift`, and the SUFFIX NOTE of
-     `tools/titan/counter-style-table.mjs`).
-     `css-counter-styles/counter-suffix android P 0.9924` (from 0.989;
-     FAITHFUL), `ios P 0.992` (from 0.9873; rows 3–6 and 9–12 the ref's, row 1
-     DEGENERATE — (j)), `cjk-decimal/css3-counter-styles-005 ios P 0.9971` /
-     `android P 0.9741` (the pre-registered −0.0018 dip; FAITHFUL).
-   - **wave-55 0(k)(1), the paint-order residue.** L6 U1 `BehindContentBorder`
-     (b9d210d9: a Compose self-painted border band paints behind its content,
-     CSS 2.1 Appendix E), U2 (103deb33: the legacy Compose border sides move
-     inner of the background and paint behind content — `BorderSideApplier`,
-     `BordersFacade`, three `StyleApplier` call-site lines) and U3, the FO pin
-     (1f138c9e, `EffectsClipFilterOrderTest`: the clip is installed outer of
-     the drop-shadow, filter → clip).
-     `filter-effects/backdrop-filter-clip-rect android P 0.9574` (from 0.9559;
-     the 416 overlap px blue → red, as the ref; FAITHFUL),
-     `css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-001` / `-002
-     android P 0.9943 / 0.9932` (from 0.9619 / 0.9635; the yellow abspos box
-     over the container border; FAITHFUL). The closing arm `drop-L6-U2` moves
-     exactly safe-001 / -002, descendant-static-position-002 / -001 and the
-     ring-fenced `backdrop-filter-basic-blur` android (+0.0036, D2's band
-     move, reported plainly, never a target), no P → f revealed
-     (`tools/titan/results/wave55-gate/final/ab-drop-L6-U2.txt`). wave-55
-     0(k)(2), the clip-path / filter ORDER, closes at the chain level only
-     (U3's JVM pin); whether the drop-shadow renders on device is [W1], at
-     (k).
-   - **wave-55 0(l), L6's docs hand-offs.** L7 U4 (1ed93e6b): the
-     renderer-latitude paragraph in `schema/spec/03-children.md` §4.1 (a
-     reader-side exception to rule 2, counted by web
-     `RunsPlacement.joinedOutOfFlowMembers` and Compose
-     `Folded.droppedOutOfFlowMembers`; no wire change, not a freeze event),
-     the four citations corrected from rule 1 to rule 2
-     (`InertOutOfFlowWordJoin.ts`, `InlineRuns.ts`; pinned by
-     `runtimes/web/tests/renderer/InlineRunsLatitudeCitation.test.ts`), and
-     the separator-font limit D5 recorded as `TODO(D5)` in
-     `apps/web-harness/src/ui/ComposedRootSeparator.ts` (U4c). The rest of
-     0(l) is at (k).
-   - **wave-55 0(m), two instruments that could not fail.** (1) L7 U1: the
-     wave-55 copy
-     `tools/titan/results/wave55-plan/flex-zero-gap-rules.geometry.py` reads
-     the row rules' HORIZONTAL extent (five fakes the wave-54 probe passed
-     read WRONG, `flex-zero-gap-rules.geometry.out.txt`); (2) L7 U2
-     (4c1a3d66): `tools/titan/wire-differential.{sh,mjs}` resolves every path
-     before any `cd`, refuses its own checkout, and exits 3 on a pipeline
-     failure, 4 on a one-sided document or section and 5 on an unexpected
-     changed set; [W-L7a] ran it pre vs post U5 over six bidi-baked sections —
-     identical 288, content-changed 0, exit 0 — and turned it red on demand,
-     exit 5 (`tools/titan/results/wave55-gate/_note.md` "[W-L7a]").
-   - **wave-55 0(o), the parts taken.** L7 U6: 21 pins — C1–C7 Compose
-     (1079534d), S1–S6 Swift (a888476c), W1–W6 web (6d8c571d), T1–T2 tooling
-     (b24526a9) — each mutation red → restore → green
-     (`tools/titan/results/wave55-instruments/_note.md`); L7 U5 (b724b5af):
-     `maskImage` / `mixBlendMode` join `MARKER_PAINT_INITIAL` in
-     `tools/titan/bidi-marker-paint.mjs`, landed behind [W-L7a]'s wire
-     identity; L7 U3 (a8deff25): the arm runner
-     `tools/titan/results/wave55-gate/ab-arms55.sh` writes its records after
-     the tree is restored and ran both wave-55 arms; the six gitignored
-     wave-54 dry-run `out/` files are tracked (force-added in the records
-     commit fb94a502 under `tools/titan/results/wave54-oof-layout/`). The rest
-     of 0(o) is at (k) and (m).
-   (f) **RE-QUEUED — L1 NB-ios, the iOS declared-`normal` line box** (replaces
-   wave-55 0(f); `tools/titan/results/wave55-plan/ship-notes.md` §1 item 4;
-   PLAN §10 item 13). Wave 55 re-trued the defect — U3b removed a
-   compensation; the iOS TEXT RUN lays `line-height: normal` on the face's raw
-   metrics (18.625 px/line for DejaVu Sans Mono 16 px) where Chromium and
-   Compose round each metric (19 px; PLAN §2 L1) — and landed NB-ios
-   (b7108a42: `NormalLineBox`, a declared-normal WPT run on Blink's rounded
-   line box, CSS 2.1 §10.8.1; the file now lives only in its unit patch).
-   Stage 1 reverted it under rule 1 (22c51ee9): `wave55-pre css-text/hyphens/hyphenate-character-002 ios f
-   0.9165` (from `wave55-open … P 0.9534`; rule 2 Δ −0.0369; predicted P
-   ≈0.969) — the no-visible-hyphen host, whose lines sit tighter than the
-   ref's on the rounded box
-   (`tools/titan/results/wave55-gate/stage1/wave55-pre/sheets-lost/lost-01.png`)
-   — while the same mechanism moved `-001` / `-003` / `-004 ios` to P 0.978 /
-   0.9759 / 0.975 (`-004` a flip) with every gating row `→ LINEBOX OK`; those
-   gains left with the revert, and the cells stand at `wave55-final … -001 ios
-   P 0.9611`, `-003 P 0.957`, `-004 f 0.9477`, `-002 P 0.9534` (DEGENERATE:
-   TextKit emergency breaks). The next cut: the rounded line box must not
-   apply (or must keep the normal pitch) on a host whose breaks carry no
-   hyphen glyph, and it gets a one-section DEVICE probe before the closing
-   gate with `-002 ios` a GATING row — the replay composites glyph crops at
-   the right x and cannot see the line pitch (it predicted +0.016 on `-002`;
-   the device read −0.037). Starting point:
-   `tools/titan/results/wave55-hyphen-ios-linebox/unit-NB-ios.patch`,
-   `seam-1.patch` and the `NormalLineBoxTests` they carry; the contingency
-   `unit-NB-ios-b.patch` addresses the R1 anchor-offset world, not this one,
-   and was never landed. Order rule unchanged: NB-ios is additive on the
-   wave-54 U3b — revert NB-ios before U3b, never U3b alone (PLAN §2 L1). Pin
-   gap: (i).
-   (g) **RE-QUEUED — L4 ua-heading-margin: the out-of-flow heading's UA margin
-   and the held folded-host face, both natives** (replaces wave-55 0(h);
-   `ship-notes.md` §1 item 5; PLAN §10 item 14). Wave 55 traced the mechanism,
-   closing wave-54 0(h)'s "Not traced" clause (PLAN §2 L4): each folded `<h1>`
-   of `text-decoration-inset-005` / `-006` / `-014` is `position: absolute`
-   inside a relative `<div>`, Chromium's UA sheet gives it the 2em bold face
-   and a `.67em` block margin of that face, and neither native gives a NESTED
-   out-of-flow box any UA margin. It landed U1-android / U1-ios (the margin,
-   `UaPositionedHeadingMargin` / `UAPositionedHeadingMargin`; 85afc360 /
-   cac1d6a3) and U2-android / U2-ios (the held face, `UAHeadingFoldGate`,
-   restored from `tools/titan/results/wave54-ua-heading-face/held/`; 69f95267
-   / 1dc521c1), and stage 1 reverted all four, U2 before U1 per platform
-   (131cd6e1, adc05081, db7b2417, 2b0e0b2b), under rules 3 and 4: `wave55-pre
-   css-text-decor/text-decoration-inset-005 ios f 0.93`, `-006 ios f 0.9284`,
-   `-005` / `-006 android f 0.9147` (floor 0.95; predicted P ≈0.966 /
-   ≈0.967), `[M]` GEOMETRY WRONG on both natives. The picture
-   (`tools/titan/results/wave55-gate/stage1/wave55-pre/sheets-movers/movers-01.png`
-   rows 6–8): U2's 2em face is present and right — the probe-time arm
-   `drop-L4-U2`, run before the reverts, reads U1 alone at the expectation's
-   arm M to the third decimal
-   (`tools/titan/results/wave55-gate/final/ab-drop-L4-U2.txt`: `-014` ios
-   0.9337 / android 0.9328) — and the WHOLE heading sits 5 px high: the ref's
-   `the` cap top y143, iOS and Android y138, so U1's margin is 5 px short of
-   the ref's at a 32-px face. Android besides: the superscript top y126 vs the
-   ref's y134, the subscript bottom y176 vs y173 (the offsets at a 32-px
-   parent) and no wrap (x1 373 vs 336). `-014` flipped f → P on both
-   (`wave55-pre … ios P 0.9936` / `android P 0.9867`) with its `[M]` `face
-   ink:` read WRONG (iOS 1757 dark px vs the ref's 1907; Android 15 glyph
-   components vs 17) — withdrawn with the units, and a gain the next cut may
-   claim only with the face reads re-pinned to the device faces
-   (`FACE_RUN_DEFAULT`, `FACE_INK_TOL`; round 2's re-read, never done: no face
-   key was kept). The Δx1 re-read of record: iOS −6 / +4 / −7, Android +37 /
-   +41 / −8 (005 / 006 / 014). The cells stand at `wave55-final … inset-005
-   ios f 0.8995 / android f 0.9`, `-006 f 0.8987 / f 0.8993`, `-014 f 0.9238 /
-   f 0.923`, `-011 f 0.6999 / f 0.6852`. The margin's source is the first
-   question; starting point:
-   `tools/titan/results/wave55-ua-heading-margin/unit-U{1,2}-{ios,android}.patch`
-   and its `seam-1.patch` … `seam-4.patch`. The 005 / 006 android passes the
-   plan expected were DEGENERATE by construction until Compose shrink-to-fits
-   an abspos child of a relative parent ((k)); MF1 / MF4 reach this lane's
-   keys ((c)).
-   (h) **Delete `UAElementFontRule.headingStandsDown` (Compose) — only after
-   (g)'s seam 3 has landed and survived its stage-1 / stage-2 probes**
-   (`ship-notes.md` §1 item 1; PLAN §10 item 7;
-   `tools/titan/results/wave55-ua-heading-margin/_note.md` "Decisions" 1). On
-   the final tree the function is LIVE: `ComponentRenderer.kt` calls
-   `UAElementFontRule.headingStandsDown(component)`, because seam 3 — which
-   replaces that call with `UAHeadingFoldGate.standsDown` — left with
-   U2-android (db7b2417), and the kdoc sentence "its removal is queued
-   (BACKLOG)" left with it (wave55-S1 N7). When (g) re-lands: grep
-   `headingStandsDown` under `runtimes/` first, then delete the function, its
-   kdoc and any test row that still names it.
-   (i) **Open skeptic pin gaps, not taken in wave 55** (each changes patch
-   bytes; `ship-notes.md` §1 item 3;
-   `tools/titan/results/wave55-gate/prelanding/censuses-and-deliveries.md` §4;
-   if taken, `land-units.sh --check`, the revert states and the patch-sha rule
-   re-run). On the tree: L2's `PercentFillPlusBandModifier.measure` pin
-   (in `PercentContentBoxBand.kt`), L3's
-   `PositionedParentRtlOrigin.originModifier` mechanism pin, L7's D2 five
-   guards. Riding the re-queued lanes: L1's registered-face pin for
-   `NormalLineBox.faceMetrics` (the L1 skeptic's should-fix 2; its mutation
-   SX1 survives the lane's nine tests) with (f), and L4's seam-4 patch-borne
-   pin with (g).
-   (j) **Still-degenerate and still-failing cells the wave touched — none
-   counted as fixes**
-   (`tools/titan/results/wave55-gate/final/cell-review.json` and
-   `cell-review.second-reader.json`; all `wave55-final`):
-   - `css-counter-styles/counter-suffix ios P 0.992`, DEGENERATE on row 1
-     only: its `1.` keeps the proportional glyph where the ref draws the
-     footed tabular `1` — the second reader's one label change, and the `[L]`
-     report row pre-registered WRONG on both natives (U3-ios's `tnum` covers
-     row 9's run, not the UA marker). The UA-marker `tabular-nums` unit is at
-     (k).
-   - L2's autopos RTL rows: `css-flexbox/abspos/abspos-autopos-htb-rtl android
-     P 0.9966` (from 0.9869; a 10×100 red strip at x106–115 where the ref is
-     green), `-vlr-rtl` / `-vrl-rtl android P 0.9966` — the Android picture is
-     now the iOS one, so the 10-px RTL static-position residue is on BOTH
-     natives (`ios P 0.9974`; `tools/titan/results/wave55-plan/cbb-android.md`
-     §9 R6; ranked 0(j′)).
-   - L6's paint-order carriers whose children sit off the ref's positions
-     (paint order was the claim, not position): 13
-     `css-grid/abspos/grid-abspos-staticpos-*` and three
-     `css-flexbox/abspos/flex-abspos-staticpos-*` DEGENERATE rows, plus
-     `descendant-static-position-002` and `break-inside-avoid-child` android
-     ((b)). `css-writing-modes/dynamic-offset-rtl-002` / `-vrl-rtl-002 android
-     P 0.9956 / 0.9955` are DEGENERATE as pre-registered (their ref is
-     post-script). `css-anchor-position/anchor-position-multicol-004 android P
-     0.9686` draws two red rectangles and no green where the ref draws one
-     green 20×50 rectangle (byte-identical to `wave55-open`).
-   - HONEST_FAIL, moved toward the ref and still failing:
-     `css-position/position-absolute-semi-replaced-stretch-button` / `-input`
-     / `-other android f 0.9843 / 0.4555 / 0.4685` (the green inset now
-     fills its frame, as in the ref; the semi-replaced stretch is not
-     applied — the controls stay at intrinsic size — and on `-input` /
-     `-other` the boxes stack one per row where the ref packs two;
-     `tools/titan/results/wave55-gate/final/cell-review.json`);
-     `css-anchor-position/anchor-position-multicol-nested-001 android f
-     0.9688` (seven 10×10 squares, none of the ref's bars or block; the
-     coverage veto holds); `css-text/hyphens/hyphenate-character-005 android f
-     0.9475` (the kashida bar 5 px toward the ref, intro line 3 still broken
-     apart). Flat HONEST_FAIL rows read with the lanes:
-     `css-gaps/flex/flex-gap-decorations-006 android f 0.8223` (the flex main
-     axis and its gap decorations run horizontally under a vertical writing
-     mode), `css-images/gradient/gradient-powerless-hue-{hsl,hwb,lch}
-     android`, `css-counter-styles/counter-style-at-rule/disclosure-styles ios
-     f 0.6127`, `css-grid/abspos/grid-abspos-staticpos-align-self-safe-001
-     android f 0.9448`.
-   - L1 carriers, staffed and given back with the NB-ios revert ((f)):
-     `hyphenate-character-002 ios P 0.9534` (DEGENERATE, TextKit emergency
-     breaks; `wave55-pre` f 0.9165) and `hyphenate-character-004 ios f 0.9477`
-     (`wave55-pre` P 0.975).
-   - Carried from wave 54, not staffed in wave 55 (PLAN §5):
-     `hyphenate-character-002` web f 0.9344 / android f 0.9249;
-     `css-text/bidi/bidi-lines-002 android P 0.9818` (the orange "!" still on
-     the left);
-     `css-overflow/line-clamp/block-ellipsis-002 ios P 0.9928` (Line 4 painted
-     and no "…"); `css-contain/contain-content-011 android P 0.9849` ("25"
-     where the test needs "17", on all three);
-     `position-absolute-semi-replaced-stretch-other web P 0.9965` ("abel");
-     `css-cascade/scope-pseudo-element web P 0.9629`;
-     `anchor-position-multicol-007 android P 0.9519` (red-ink pass, a recorded
-     wall, watched).
-   (k) **Queued by the wave-55 briefs and lane records, not staffed** (PLAN §5
-   "Not staffed this wave"; cells `wave55-final`, unmoved by the wave unless
-   said):
-   - **L3 R7 — the SwiftUI out-of-flow ZStack treats a physical `left` as
-     leading under RTL**, the iOS twin of what L3 fixed on Compose
-     (`tools/titan/results/wave55-plan/positioned-parent-slot.md` §9 R7):
-     `selectors/dir-style-02a ios f 0.9455` (rows 6 / 9 at x236),
-     `css-text/bidi/bidi-tab-001 ios P 0.9829` (DEGENERATE, the four RTL
-     rows), `css-writing-modes/dynamic-offset-rtl-001 ios P 0.9955`
-     (DEGENERATE, the magenta at x36); the same 11 parents / 7 documents (iOS
-     is not host-gated). After L3, dir-style-02a fails on iOS only.
-   - **L2 R6 — the autopos `*-rtl` 10-px RTL static-position residue on both
-     natives** ((j); `cbb-android.md` §9 R6; ranked 0(j′)).
-   - **L1 — U3b-exact**: it needs an `extract-fixture.mjs` seam, changes wire
-     bytes, and its Android byte identity is unproven.
-   - **L4 — three items beside (g)**
-     (`tools/titan/results/wave55-plan/ua-heading-margin.md` §9): the Compose
-     relative-parent abspos shrink-to-fit (CSS 2.1 §10.3.7; its degenerate
-     carrier `css-text-decor/text-decoration-inset-009 android P 0.9638`, one
-     line running to x373 where iOS wraps at the containing block, `ios P
-     0.9585`), the prerequisite of a faithful 005 / 006 android; the
-     non-heading out-of-flow UA margin (R9; `CSS2/css21-errata/s-11-1-1b-005
-     android f 0.9307`); the in-flow siblings' UA margins dropped by the B4
-     bail (R10, not censused).
-   - **L5 — three items** (`counter-suffix-rows.md`): the UA-marker
-     `tabular-nums` on row 1 (`[L]`, report; (j)); the 71 unbaked CJK-family
-     `<li>` (§2.B); Android `css3-counter-styles-005`'s 2–4 px vertical offset
-     and lighter CJK face (`android P 0.9741`).
-   - **L6 — three items** (`android-paint-order.md` §9): the leading-space
-     residual after a forced break (Compose's stacked `{text, <br>}*` runs
-     keep a run's leading collapsible space, css-text-3 §4.1.2; Compose
-     typography, 30 hosts in 27 documents); the drop-shadow silhouette
-     (Compose's is the node's rect, not the alpha mask, filter-effects-1 §6.1;
-     `css-color/currentcolor-003 android f 0.7794`); and [W1], the optional
-     evidence window on whether the drop-shadow renders on device (`SKIP_IOS=1
-     ./test-all.sh fixtures/properties/effects/filter-functions.json` after
-     the closing gate, PLAN §9 D11) — the wave-55 gate note has no [W1]
-     record, so wave-55 0(k)(2) is closed at the chain level only.
-   - **L7 — deferred, not pins** (PLAN §5;
-     `tools/titan/results/wave55-instruments/_note.md` "Not pins"): L3 N1
-     (`hyphenate-character` is not inherited on either native — a seam
-     behaviour change), the SK-X3 residue, L6 note-D3, wave-54 L7 S3, X4 / N3.
-   - **wave-55 0(l), the parts not done**: the dated erratum of the wave-54
-     web-tail lane note (`tools/titan/results/wave54-web-tail/_note.md:77`
-     still cites "spec 03 §4.1 rule 1"; PLAN §5 assigned the erratum to the
-     records commit, and the note is unchanged since 0d0d3a3d); the table-body
-     decline D3, still `TODO(wave-55+): measure, then drop`
-     (`apps/web-harness/src/ui/ComposedRootSeparator.ts:61`); the latent W2
-     hazard (the harness's per-piece `<span>` would block hyphenation of an
-     `auto` word split across two `{text}` entries; corpus 0); and W1's two
-     reach limits, still TODOs with 0 corpus members in the header of
-     `runtimes/web/src/renderer/InertOutOfFlowWordJoin.ts` (only the host's
-     OWN `hyphens` gates the join; inherited paint the predicate cannot see).
-   - **Ranked 0(j) / 0(j′), out-of-flow static position and the composed-root
-     float rows** — not staffed in wave 55 (PLAN §5, D16); staged for wave 56
-     as one lane with its oracle, the per-box identity count:
-     `css-writing-modes/abs-pos-border-offset-001 ios f 0.4519 / android f
-     0.4508`, `-002 f 0.3384 / f 0.3383`.
-   - **Carried from wave 54 §5, still unstaffed** (PLAN §5): ranked 0(b′), the
-     iOS twin; 0(k) F4 / F5 / F6; 3(a) `<br clear>` in multicol; 4(f), the iOS
-     space-less CJK one-line pin
-     (`css-text/hanging-punctuation/hanging-punctuation-inline-001 ios P
-     0.9555`, a thin pass); ranked 0(m) `::first-letter`
-     (`css-pseudo/first-letter-005 web f 0.9248`); 4(c) `block-ellipsis-032`
-     android (f 0.9452); the 4(b) residue; 0(ad)
-     (`css-view-transitions/column-span-during-transition-doesnt-skip web f
-     0.9453`, no brief); the Compose table chrome item; the web singletons; T5
-     (Known-broken).
-   (l) **The size-rule exceptions, still not split** (a split is a
-   byte-identity refactor unit of its own, never inside a behaviour lane; not
-   staffed in wave 55, PLAN §5). Carried from wave 54
-   (`tools/titan/results/wave54-S1/_note.md` N8 and the wave-54 lane notes):
-   `tools/titan/bidi-bake.mjs` 1283,
-   `apps/web-harness/src/ui/ComposedCaptureGallery.tsx` 1273,
-   `apps/android-harness/…/ScreenshotCaptureScreen.kt` 2570,
-   `apps/ios-harness/…/CaptureCanvas.swift` 1163, `PseudoTextFold.swift` 291 /
-   `.kt` 269, `tools/visual/smoke.sh` 354, the generated FloatAvoidPlan pin
-   files, `tools/titan/bidi-bake.test.mjs` (1403 now),
-   `PreBreakPipelineTest.kt`, `GreedyLineBreakerTests.swift`,
-   `tools/titan/extract-fixture-br-line-context.test.mjs`,
-   `UAElementFontRuleTest.kt`, `PreBreakPipeline.kt`, the call-site edits in
-   already-oversized `TableApplier.kt`, `CanvasRootHoist.kt`,
-   `FixedHoist.swift`, `NodeRenderer.ts`, `StyleBuilder.swift`,
-   `GreedyLineBreaker.swift`, `TypographyAggregate.swift`,
-   `GapDecorationSegments.swift`, and five test files already over 200. Added
-   by wave 55 (`tools/titan/results/wave55-S1/_note.md` "Sizes"): seam hunks
-   in `ComponentRenderer.kt` (8504 lines on the final tree) and
-   `ComponentRenderer.swift` (6317); edits in already-oversized
-   `StyleApplier.kt`, `BorderSideApplier.kt`, `DynamicValueResolver.kt`,
-   `SizingApplier.kt`, `StyleBuilder.swift`, `TypographyAggregate.swift`,
-   `ListMarkerRow.kt` (296) / `ListMarkerRow.swift` (236) (+6 doc lines each,
-   L5); one NEW test file over 200, `BehindContentBorderTest.kt` 266 (the S1
-   note's three others were L4's and left the tree with the reverts); and
-   `DynamicValueResolverTest.kt` 447 → 626 (L2 U1's restored rows, 5ade247e).
-   Every NEW main-source file is ≤ 200 lines (`BehindContentBorder.kt` 200).
-   Split when a lane next owns each file, as its own byte-identity unit.
-   (m) **Carried from wave 54, still open**: the six other gate-only fixtures
-   (44 exempt nodes, unblocked by wave-54 L7 U1) are still unseeded (wave-55
-   PLAN §5: not staffed). And a note for any lane that changes hoisting: the
-   OOF corpus pins are whole-corpus tripwires keyed to wave53-final — an
-   intended hoist change anywhere turns `OutOfFlowContainingBlockTest` /
-   `OutOfFlowContainingBlockTests` P3 red until
-   `census-{compose,swift}.base.txt` are re-cut from the new base run
-   (`tools/titan/results/wave54-oof-layout/_note.md:497`); wave 55's L3
-   changed the mount, not the hoist (PLAN §2 L3), and the Compose suite stayed
-   green (`tools/titan/results/wave55-gate/sweep-stage1.txt`).
-   (n) **Stale text no wave-55 unit owned** (`ship-notes.md` §3 and the
-   wave55-S1 nits; each re-read on the final tree):
-   `runtimes/compose/src/main/java/com/styleconverter/runtime/color/ColorApplier.kt`
-   `applyColors` kdoc — "border draws sit OUTSIDE the alpha layer … left as
-   future work", false on the legacy route since L6 U2
-   (`tools/titan/results/wave55-android-paint-order/_note.md` deviation 6);
-   `runtimes/compose/src/test/java/com/styleconverter/runtime/lists/ListMarkerOutsideHangTest.kt:89`
-   "RTL: the inline-END side" and its test name "hangs after the item's end
-   edge", the false claim L5 D fixed in the main file
-   (`tools/titan/results/wave55-counter-suffix-rows/_note.md` deviation 5);
-   `ContentBoxRelativeInflationTest.kt`'s `percent stays fractional -
-   documented pass-through` — "a layout-time add is future work", false since
-   L2 U2 `PercentContentBoxBand` (C9); the L2 seam comment in
-   `ComponentRenderer.kt` and the `ContainingBlockBands.kt` header still say
-   "Wave 54 (lane L4, … CBB-android)" with no "re-landed in wave 55" (S1 N2);
-   `tools/titan/results/wave55-gate/adjudicate.mjs`'s header names
-   `hyphenate-character.geometry.py` where the code reads
-   `degenerateRetirementCheck.script` (PLAN §5 hand-offs); and
-   `tools/titan/results/wave55-plan/land-units.sh` ORDER row 30's commit-body
-   note predates the regenerated `[H]` precedence (PLAN §10 item 5) — fix the
-   last two in the next wave's copies.
-   (o) **Notes for the next wave's instruments** (`ship-notes.md` §4; §1 item
-   6's stage-1 instrument lessons are "Wave 55 lessons" below). L6 XR3: on a
-   BORDERED box with overflow-x `visible` and overflow-y `clip`, neither
-   `shouldClip` nor `clipsX` gives the CSS picture — 0 corpus carriers today;
-   a future carrier needs a per-axis band split
-   (`tools/titan/results/wave55-android-paint-order/_note.md` fix-r2).
-   `probes-selfcheck.py` §C4 builds its fake run id with
-   `os.path.relpath(fake, ROOT/tools/titan/runs)`, not the real path as
-   `probes-teeth.py` `make_run` does, so in a throwaway worktree whose
-   `tools/titan/runs` is a symlink the §C4 keys print MISSING (one-line fix:
-   `realpath`; `tools/titan/results/wave55-plan/regen-verify.md`). The L5
-   score arms
-   (`tools/titan/results/wave55-plan/counter-suffix-rows-replay/arms/`) model
-   only row 9's `1` for U3-ios: scoring its five other tabular glyphs needs a
-   re-graft, and until then a counter-suffix iOS score prediction is MED.
+0. **Open with a full device run and compare it with `wave56-final`.**
+   Run `tools/titan/gate-driver.sh wave57-open` on a quiet host, in two
+   launches: first `--skip-fixture-net`; then
+   `rm -f /tmp/titan-device-pool/provisioned-*` and `--skip-corpus`. Give each
+   launch `timeout: 7200000`. Boot the seed simulator first and let the load
+   settle. Check `sysctl vm.swapusage` as well as the load. Never `--force`.
+   After each launch read the installed build: `bash tools/titan/build-hash.sh
+   "wave57-open corpus launch (opening gate, launch 1)" --out
+   tools/titan/results/wave57-gate/build-hashes.txt`.
+   Score it with `node tools/titan/score-gate.mjs wave56-final wave57-open
+   --movers 0 --watch tools/titan/results/wave56-plan/watchlist.txt`, and
+   check byte identity with `node tools/titan/control-check.mjs wave56-final
+   wave57-open --no-plan`. Both, with the watchlist check, run in one command
+   once `tools/titan/results/wave57-gate/readout.json` exists (copy wave 56's;
+   `open`: prev `wave56-final`, cur `wave57-open`, band `0.005`, watch
+   `tools/titan/results/wave56-plan/watchlist.txt`): `node
+   tools/titan/readout.mjs open --data
+   tools/titan/results/wave57-gate/readout.json --no-plan`.
+   Expected: **0 gained, 0 lost, 0 moved (at any difference), 0 newly measured, 0 no longer
+   measured**. All 1435 pictures of each platform and all 1435 wire documents
+   are byte-identical. The fixture net exits 0.
+   One exception. If a browser, compiler or library was upgraded in between,
+   byte identity is only a guess for that platform. Wave 56 opened that way:
+   0 gained and 0 lost, but 28 scores moved by 0.005 or more, none across the
+   pass line; Android had 8 changed pictures, web 21, iOS none
+   (`tools/titan/results/wave56-gate/_note.md`). Explain each change before
+   any lane starts.
+   (a) **Check which builds were measured.** Compare the launch block of
+   `wave57-open` with the block `wave56-final corpus launch` in
+   `tools/titan/results/wave56-gate/build-hashes.txt`: android apk
+   `f5926ff8`, iOS app `820bc5eb`, asset `05118ad1`. "Built equals
+   installed" on both platforms is the check that counts. Compare a digest with
+   this block only when the `asset` lines are equal; both apps embed the last
+   document that `test-all.sh` copied in. The `wave56-probe` block is from
+   before the repairs and is not a base. Blocks of the fixture-net launch are
+   not a base either.
+   (b) **Passes that are never written as fixes.** Two old ones are unchanged:
+   `wave56-final css-grid/abspos/descendant-static-position-002.html android P 0.9724`
+   (a 3 px red sliver, see item 57.24)
+   and
+   `wave56-final css-view-transitions/break-inside-avoid-child.html android P 0.9872`
+   (the blue square runs
+   to the bottom edge; no cause known). Of the 317 cells wave 56 gained in
+   `wave56-probe`, two readers called 45 right by score only and 11 not to be
+   counted. They are listed with their causes in
+   `tools/titan/results/wave56-plan/ship/false-passes.md` and queued below.
+   (c) **Only if the wave uses geometry probes again:** first close the seven
+   named holes MF1 to MF7 and the 2 px floor
+   (`tools/titan/results/wave55-plan/ship-notes.md` section 1). Wave 56 used no
+   geometry probes. Two readers looked at every changed picture instead.
+   (d) **After every probe decision, rebuild the plan and its readers.** This
+   is now a standing recipe, see "Rules kept from the old obligations".
+1. **Second wave of the target picker's forward test.** Wave 56 was the first.
+   Its files are
+   `tools/titan/results/wave56-plan/target-picker-rank.json` (commit 0f9d553b,
+   before any lane was chosen),
+   `tools/titan/results/wave56-plan/target-picker-class.json` (commit 9e7de932,
+   before any builder started) and `target-picker-won.json` in the same folder
+   (written at the close of wave 56: the 5 picker lanes won 76 cells, 15.2 per
+   lane; the 14 other lanes won 201, 14.4 per lane; no verdict yet). Do not edit
+   any of them. In wave 57, with
+   `<plan>` = `tools/titan/results/wave57-plan`:
+   - Before the ranking, check that `tools/titan/target-picker-tried.tsv` has
+     wave 56's rows (wave 56 adds them when it ships; never edit the frozen
+     `tried-v1.tsv`). If they are missing, add them: one row for every cell
+     that failed in `wave56-open`, was predicted to pass in
+     `tools/titan/results/wave56-plan/expectations.json` and was missed, held
+     back or reverted, and one for every failing cell recorded as a wall. The
+     columns are in `tools/titan/results/target-picker/README.md`, "Applied".
+   - Before anybody chooses a lane: `node tools/titan/target-picker.mjs rank
+     wave57-open --tried tools/titan/target-picker-tried.tsv --json
+     <plan>/target-picker-rank.json`. Commit it.
+   - When the plan is built, before any builder or probe run: `node
+     tools/titan/target-picker.mjs forward class <plan>/target-picker-rank.json
+     <plan>/expectations.json --json <plan>/target-picker-class.json`. Commit it
+     with the plan. Every prediction must start with P or f on both sides.
+   - When lanes are chosen: at least 3 lanes from picker groups ranked 20 or
+     less and at least 2 from this queue, each predicting a failing cell to
+     pass. With fewer the verdict reads "not tested".
+   - At ship, after the corpus snapshot is written and before the ship commit:
+     `node tools/titan/target-picker.mjs forward close
+     <plan>/target-picker-class.json <run of record> --record
+     tools/titan/results/corpus-v6-<n>.json --json
+     <plan>/target-picker-won.json`. Write the hash and date of the rank and
+     class commits into the snapshot note before this; do not edit the snapshot
+     afterwards.
+   - Then `node tools/titan/target-picker.mjs forward verdict
+     tools/titan/results/wave56-plan/target-picker-won.json
+     <plan>/target-picker-won.json` (exit 0 keep, 1 drop, 2 not tested or
+     refused). Put the printed text here and in the wave report. If it says
+     "not tested", wave 58 is the third and last wave: same steps, all three
+     won files to the same command. Do not tune the picker in between.
+   Steps and limits: `tools/titan/results/target-picker/README.md`.
+2. **At ship, move the run the corpus tests read.** Put the closing run's name
+   in `tools/titan/corpus-run-of-record.txt`, add its counts to `FULL_BANNERS`
+   in `tools/titan/red-square-census.test.mjs`, and run the corpus tests of all
+   three suites (Compose with `--rerun-tasks`).
 
-1. **The wave-50 gate RAN (run `wave50-final`, 2026-09-14 21:14 → 22:44 UTC,
-   quiet host, `tools/titan/gate-driver.sh`): 30/30 sections, every column
-   48/48/48 on the first attempt; `score-gate.mjs` wave49-final →
-   wave50-final = 40 gained / 3 lost / 6 newly measured / 46 movers;
-   snapshot `tools/titan/results/corpus-v6-16.json`; the full account is
-   `tools/titan/results/wave50-gate/_note.md` ("What the gate REPORTED").**
-   Predictions that LANDED (every one replayed by skeptic S7 first):
-   angle-units-001 ×3 (B1), gradient-hue-direction ×3 (B7 — the baked `<hr>`
-   rule paints on both natives), contain-html-overflow-002 ×3 (B7),
-   background-color-animation-with-table1/3 web+iOS and table4 ×3 (B4;
-   +7), contain-content-004 web, broken-symbols both natives (+2 unclaimed),
-   descriptor-suffix ×3 (+3 unpredicted, same auto-close), counter-suffix
-   web, s-11-1-1b-005 web, position-relative-006 Android (B2 hunk 2),
-   clip-path-contentBox-1d/-1e Android (B2 hunk 1), line-clamp-006/-007
-   Android (B9), all five B3 ::after cells, css-gaps 045 natives +0.04 (B10,
-   no flip as predicted); retro gains confirmed: currentcolor-001/-002
-   Android (R3), box-sizing-026 Android (R2), css3-transform-scale-002 /
-   3d-transform-incoming / backdrop-filter-transform Android (R1/R6), the
-   rotate3d family +0.01 toward web. MISSES: block-ellipsis-032 Android
-   0.9451 → 0.9397 still f (B9's ring, the thin claim); ch-units-vrl ×8
-   Android +0.03..+0.09 no flip; direction-upright-002 web 0.58 → 0.70 /
-   iOS → 0.60 no flip. **LOST — 3 cells, one family (queue 0(z) — FOUND
-   AND FIXED in wave 51):** css-tables/height-distribution/
-   percentage-sizing-of-table-cell-children-003/-004/-006 Android (P 0.9954
-   → f 0.9966 colorFailed: the `overflow-y:auto; height:100%; min-height:
-   100px` child of a `height:100%` table cell renders 0-tall and the abspos
-   z-index:-1 red square shows). ~~Bisected ON DEVICE, four runs … Neither
-   the retro's nor wave 50's Compose code is the cause~~ — **that bisection
-   was WRONG** (`lost-cells-bisection.json` `_wave51_correction`): the cause
-   is retro R2's `PercentSizeClamp` dropping the min floor in Compose's
-   INTRINSIC pass, fixed in wave 51 and proven on device with the installed
-   APK's sha1 verified against the build; the wave-50 A/B runs had recorded
-   no install evidence. **Wave-51 opening gate — DONE** (`wave51-open`,
-   2026-09-15 14:32 → 16:10 UTC, quiet host, `gate-driver.sh`): 30/30
-   sections at 48/48/48 on the first attempt, fixture net **exit 0 on all
-   8 fixtures** (the post-gate ledger/baseline edits and the iOS blend fix
-   confirmed on device), and `score-gate.mjs wave50-final wave51-open` =
-   **0 gained / 0 lost / 0 movers / 0 newly measured over 4117 cells** —
-   the pipeline is deterministic run-to-run on this host, and the 3 lost
-   cells reproduced byte-for-byte. Fixture net: exactly the pre-announced exits (17 stale ledger
-   lines and 3 stale nested-transforms waivers DELETED, radius-overflow-
-   transform passes on iOS) plus two iOS-only exit-4s — filter-sepia-amounts
-   006_Sepia_Translucent (0.9931 / Δpx 17 % / ΔE95 11.5) and blend-isolation
-   003_wrapper (0.9492) — resolved by the post-gate iOS lane (queue 6(x)).
-   35 baselines refreshed after measurement + crop inspection; 30 of 33
-   native PNGs moved TOWARD web (the retro's R1/R4/R6 and B11 on device).
-   **For wave 51** the standing instruction is unchanged, with a driver
-   instead of a recipe: **open with the full gate on a QUIET host** (idle
-   1-min load < 6 with all of our processes stopped; ONE emulator; one
-   simulator; browsers closed) — `tools/titan/gate-driver.sh <run-id>`,
-   which refuses with exit 2 rather than starting on a host that cannot hold
-   it — scored with `node tools/titan/score-gate.mjs <prev> <run-id> --json
-   … --watch tools/titan/results/wave50-gate/watchlist.txt`. Deltas
-   attribute against the most recent snapshot. ~~First act: verify
-   `corpus-v6-15.json`'s `artifact` / `reproduce --run-id`~~ **DONE** — both
-   read `wave49-final` in this tree (re-read at wave-50 ship time; retro R11's
-   correction stands, and an opener that "fixes" them again would be editing
-   a correct snapshot). The retro's rendering changes (R1 transforms, R2
-   flex/sizing, R3 typography, R4 iOS borders/clip, R5 iOS fallbacks, R6
-   effects, R10/R13 instrument+ledger) AND wave 50's eleven applied seam
-   patches predict the cell flips listed per item below; this gate is the
-   confirmation of both, and it refreshes the fixture baselines they move
-   (`UPDATE_BASELINE=1` only after LOOKING at every changed PNG). **R4's
-   iOS clip fix moves every committed iOS baseline carrying a rounded box
-   with content past the curve** — 12 ledger lines are pre-marked EXPECTED
-   STALE for it and for the Android blur pair (obligation #7), so budget an
-   exit-5 pass whose only action is deleting them — AND an exit-1 pass on
-   the iOS column that is expected, not a regression (obligation #7 names
-   the components). **Three ANDROID baselines move too** — wave 50's
-   placeholder-floor fix, obligation #7 — and a fourth changed Android PNG
-   is its stop condition. The full expected-exit list, the denominator rule
-   and the per-prediction confidence table are
-   `tools/titan/results/wave50-gate/_note.md`; the per-cell watchlist the
-   scorer reads is `tools/titan/results/wave50-gate/watchlist.txt`.
-   **Gate-watch record — movers the lane reports under-listed, added by
-   the round-2 skeptics (S3, S4; 2026-09-05), so the gate attributes them
-   instead of debugging them:**
-   (i) iOS `BASELINE=1` on `fixtures/visual-test.json` WILL flag
-   iOS__019_BorderRadius_Uniform / __020_BorderRadius_Pill /
-   __022_BorderRadius_Mixed / __101_Edge_VeryLargeRadius /
-   __107_Edge_InsetRoundShadow as REGRESSED (exit 1) alongside the exit-5
-   stale lines: the label now spills past the curve like web, and the
-   committed iOS PNGs are missing that ink (S4 measured new-vs-committed
-   SSIM 0.9416 / 0.9411 / 0.9465 / 0.9275 / 0.9414). Expected — PNG review,
-   then `UPDATE_BASELINE=1` for the iOS column. Up to 13 more iOS radius
-   captures shift by 0.2–0.9% px (BorderRadius_Circle, Card_Complete,
-   Button_Primary, Button_Outline, Badge_Success, Avatar_Circle,
-   Input_Field, Tag_Chip, Tooltip_Style, Glass_Effect, Neumorphic_Light,
-   Edge_PercentRadius, Edge_DeepNesting); Button_Primary / Button_Outline /
-   Edge_DeepNesting sit at the 0.95 edge (0.9536 / 0.9540 / 0.9510). Any
-   exit-1 on an iOS component NOT in this list is a real regression.
-   Gradient_Conic and Edge_GradientWithRadius keep the legacy clip (under
-   background layers) and must NOT move.
-   (ii) **Gradient_Radial (visual-test __029) is NOT a mover** — R5's
-   lane note expected iOS to "move back onto its baseline" via the radial
-   shape key; S4 measured the committed gradient FIELD as a 60×60 SQUARE
-   on all three platforms (the "127×60" was the label-spill bbox), and on a
-   square positioning area the farthest-corner circle and ellipse are the
-   same picture. The shape-key movers are the non-square radial fixtures
-   OFF the gate net (pairs-01 011, `background-image(-gradients).json`,
-   `border-image.json`, `mask-image.json`, audit-phase12, `borders.combos`);
-   if a gate-net witness is wanted, author a non-square
-   `radial-gradient(circle, …)` component (e.g. 200×80, no label overlap)
-   in a gate fixture and seed its baseline. If __029 moves, it is not the
-   shape key.
-   (iii) R6's Android dark-stage movers beyond the margin cells (no
-   committed baselines, so no exit-5 risk — they surface as Android-moved
-   rows in the fidelity/pairwise nets): `components/Toast` (bg alpha 0.85 +
-   opacity 0.95), `components/Tooltip` (translucent bg),
-   `components/MaterialCard` (margin 8 + shadow), the 18 fidelity
-   `*_Decorated` combos (opacity .55/.7/.85 — the A11#2 class itself), the
-   `fixtures/visual-test-controls.json` `*__no_background_color` shadow
-   variants; and for the OutlineApplier Blink-model switch, pairs-02
-   PW_Borders_Sizing_02/_04 and PW_Borders_Transforms_03 (outline
-   ridge/groove with currentColor ink — `#eee` v=0.933 early-outs, so only
-   the dark band moves) and fidelity `borders.combos` Borders_C14_CornerShape
-   (outline ridge crimson). R6 named only `fixtures/properties/borders/outline.json`.
-   (iv) The iOS BlinkBorderShade twin (0(f) below) is a RENDER change on
-   iOS for every 0 < v ≤ 0.33 groove/ridge/inset/outset base: zero corpus
-   carriers (S4: OutlineStyle in-corpus is SOLID ×16 / NONE ×2, 3D border
-   declarations 0; S3: all 61 dark-stage 3D declarations use colours that
-   early-out or pass the gate identically under old and new rules), so the
-   PNG check is on fixture/fidelity baselines with dark 3D borders — look,
-   do not assume.
-   ~~**TWO red tests inherited from the retro**~~ **FIXED in the retro**
-   (R12's two seam patches were applied by the integrator; re-run
-   2026-09-05: `node --test tools/visual/gen-fidelity.test.mjs` 14 pass /
-   0 fail / 1 skip, `tools/visual/cross-platform-gate.test.mjs` 33 pass /
-   0 fail; ledger 27 entries). What they were, kept as the lessons:
-   (i) `cross-platform-gate.test.mjs` `every seeded entry actually breaches
-   the threshold it claims` failed because R13's honest re-measure brought
-   `Sepia_Translucent.png` (iOS-web AND iOS-Android) back at ssim
-   0.9979/0.9986, dpx 0.858%, ΔE95 0.574 — inside every threshold, so the
-   lines excused a pair that was NOT diverging (the seed's 0.95 / 0.0 /
-   20.0 block was round numbers, not a measurement — A12#1, A9#5).
-   **Adjudicated and DONE: both lines DELETED** (29 → 27, the test's
-   deliberately-hardcoded count moved to 27) — the exit-5 contract applied
-   to the ledger's own numbers. If the live gate ever does diverge there it
-   surfaces as a fresh exit 4 with real numbers, which beats a pre-excused
-   pair.
-   (ii) `gen-fidelity.test.mjs` `committed fixtures/fidelity/ files are
-   byte-identical to a regeneration` failed because the seize-only header
-   (A11#16) was hand-added to `fixtures/fidelity/motion/keyframes-basic.json`
-   while `tools/visual/gen-fidelity.mjs` never emitted it, and
-   `fixtures/fidelity/manifest.json` recorded the pre-header `"bytes":
-   4279`. **DONE**: `buildMotionKeyframes()` emits `_capture`, the
-   regeneration is byte-identical to the committed fixture, the manifest
-   says 4463 (= file size). The wave-44 "lesson unapplied" shape in
-   miniature — a generated fixture edited by hand — is the recipe entry
-   "Seize-only motion fixtures" below.
-2. The 327-net's fatal exit classes stay in force: exit 3 (non-sRGB
-   capture), exit 4 (unledgered divergence), exit 5 (**stale
-   ledger/waiver — the action is always DELETE the named line, never
-   re-add**), exit 6 (spec oracle), and — since the retro (R8a, A9#0) —
-   **exit 7 (a platform column MISSING or SHORT without its `SKIP_<P>=1`)**:
-   fix the capture (adb pin via `ANDROID_SERIAL`, simulator, app crash,
-   poll exhaustion); never "skip it away". The comparator's own halves: a
-   PARTIAL column is exit 1 (every baseline the column skipped is a
-   regression), an ABSENT column with committed baselines is exit 2, and a
-   ledger line without a real `owner` / parseable `expires` is exit 2
-   naming the `file:line` (A9#5; `compare-screenshots.mjs`
-   `validateLedger`). The ledger (`tools/visual/cross-platform-expectations.json`)
-   is co-maintained by every wave that touches rendering.
-3. ~~**The pass column is ~35% degenerate … and its per-cell evidence is
-   LOST**~~ **DISCHARGED (wave 50, lane B12) — the rate is re-measured and
-   the evidence is in git.** Pointer:
-   `tools/titan/results/wave50-B12/handverdicts.json` (with its committed
-   sampler `draw-sample.mjs` and the method in the same directory's
-   `README.md`). **35 of 100 randomly-drawn PASSING cells are visibly wrong
-   renders — 35.0%, Wilson 95% [0.264, 0.448]**; dropping the two cells on
-   the severity rule's 4 px boundary gives 33%, [0.246, 0.427]. The draw is
-   a simple random sample without replacement (mulberry32 seed 20260914)
-   over all **3344** passing scored cells of `wave49-final`, reproducible
-   byte-for-byte; every verdict quotes a measured quantity, not an
-   impression. Wave-49 lane I1's lost 27/78 = 34.6% sits inside the
-   interval, so **the campaign's "~35% degenerate" headline reproduces** —
-   this time from committed per-cell verdicts. Skeptic S6 re-read 12 of the
-   100 from its own seed and agreed with all 12. Per platform: web 11/36,
-   iOS 12/38, Android 12/26. Categories: wrong-colour 11, wrong-text 8,
-   wrong-position 7, wrong-size 5, missing-content 4.
-   **The problem itself is NOT discharged — only its measurement.** The
-   ranked mechanism table that replaces the veto hunt is
-   `tools/titan/results/wave50-B12/README.md` §4 and its top five families
-   are queued at 0(j)–0(n). Further committed evidence of the same class,
-   found by lanes B5/B6/B10/B12 and verified by S6:
-   - **12** `CSS2/floats-clear/floats-clear-multicol-*` cells pass at
-     0.9839–0.9890 with the orange in column 0 where the ref puts it in
-     column 2, on ALL THREE platforms — the exemplar is 12 cells, not the 8
-     this entry used to record (S6-04; queue 3(a)).
-   - **21 blank-vs-blank PASS cells at ssim 1.0000** — 7 tests whose frozen
-     reference is a single uniform colour and whose captures are that same
-     colour on all three platforms; a runtime that rendered nothing at all
-     would score 1.0000 on every one
-     (`tools/titan/results/wave50-S6/blank-vs-blank-passes.json`).
-   - **42 captures that are a single uniform colour against a reference
-     carrying ink, all still SCORED**, with scores up to 0.9959 for a page
-     with no ink in it
-     (`tools/titan/results/wave50-S6/blank-capture-vs-inked-ref.json`) —
-     the population for the blank-capture guard under "Instrument decisions
-     pending".
-   - `css-gaps/flex-gap-decorations-033` natives P 1.0000 is blank-vs-blank
-     against an ERASED reference (queue 7(e)).
-   - `css-text-decor/text-decoration-shorthands-001` passes on all three
-     while painting a black underline where the test asserts a green one
-     (48 px of 234 000 — queue 9(b)).
-   - **~67 cells of the passing column carry no information at all**: 2 of
-     the 100 sampled cannot fail (blank-on-blank, or a pass condition that
-     IS the absence of a mark). Queued at 0(n).
-   The red-square slice keeps its committed predicate `node
-   tools/titan/red-square-census.mjs wave49-final` (strict red
-   r>200&&g<80&&b<80, capture >0.5%, ref 0%; retro R8b, A1#3): **179
-   passing red cells (web 23 / iOS 66 / Android 90, 105 tests) and 87
-   failing (15/35/37, 51 tests)**. **No colour-based and no scalar check
-   reaches the rest** — obligation #4 is now a measured result, not a
-   conjecture.
-4. **Obligation #4's named successor was BUILT, PRE-REGISTERED, MEASURED —
-   and it FAILED, for a structural reason. Both vetoes now ship DISARMED and
-   the recommendation is to stop looking for a scalar veto over the pass
-   column.** (a) The wave-49 **novel-ink veto** stays disarmed
-   (`TITAN_NOVEL_INK_VETO=1` to arm; stamped on every diff for triage
-   regardless): 66.7% recall on the census-selected defect set, **16.7% on
-   an unbiased sample**, against a 95% bar. Do NOT arm it by lowering the
-   threshold. (b) The **displacement-aware denominator** this obligation
-   named — exclude divergent pixels a rigid translation of reference ink
-   already explains — is built as `tools/titan/degenerate-veto-probe.mjs`,
-   wired into `tools/titan/inject-wpt-block.mjs` (the block is computed and
-   stored on every cell) and **SHIPPED DISARMED behind
-   `TITAN_DEGENERATE_VETO=1`**, pinned both ways in
-   `inject-wpt-block.test.mjs`. Its rule and its 95%-recall / ≤2%-FP
-   decision bars were written down BEFORE it was run, on obligation #3's
-   committed sample — the only defect set not selected by any rule
-   correlated with its own bars. Measured once, on those 100 cells:
-   **precision 0.9286 (13 true / 1 false), recall 0.3714 (22 missed)**,
-   FP 1.5% (1/65; 2.4% among the 42 cells that genuinely differ) —
-   re-derived from the PNGs by skeptic S6 and recomputed from the raw
-   blocks by S5, both exactly. **The pre-registered rule fails
-   conclusively**: the recall bar was 95% and the UPPER end of the
-   measurement's interval is 53.7%.
-   **Why, and why this is the useful part.** Of the 22 missed defects 15
-   bind on the FRACTION bar, not the mass bar — *for a typical wrong render
-   in this corpus the MAJORITY of the disagreeing pixels are explained by a
-   small rigid translation of reference ink*. A wrong render is mostly a
-   locally-explicable render with a minority of novel paint, so a
-   displacement-aware denominator sharpens precision and spends recall. The
-   committed post-hoc sweep (`tools/titan/results/wave50-B12/README.md`
-   §5.3, reported and NOT adopted) shows **no operating point of the metric
-   family reaching 95% recall at usable precision** — the two rows that
-   reach high recall have precision 46.7% against a 35% base rate.
-   **The next step is NOT another scalar veto.** Keep the block as a triage
-   stamp (precision 0.9286 means a fire is almost always a real defect — on
-   this sample it would have surfaced 13 real degenerate passes for one
-   gradient false alarm), spend the effort on obligation #3's ranked
-   mechanism families (0(j)–0(n)), and fix the two DENOMINATOR problems no
-   veto can touch: the absence-only class (0(n)) and the blank-capture
-   family (Instrument decisions pending). Cost, measured, so nobody
-   re-litigates it: `computeDegenerate` averages 6.8 ms/cell over the 144
-   `css-tables` cells (S5's own probe 13.8 ms), worst 35 ms on that section
-   and 985 ms on the 390×9470 `text-decoration-inset-025` Android capture —
-   not a gate-runtime risk while the seam is dark. Known limitation, named
-   not hidden: the single false positive is a smooth colour ramp, because no
-   small translation carries an interpolated sample onto its neighbour;
-   `novel-ink.mjs` guards that class with a palette-coverage precondition
-   and this probe has none — adding one AFTER seeing which cell it fixes
-   would be tuning, so it was deliberately not done. The 13 extraction-wall
-   tests whose raw metrics pass on all three
-   (`tools/titan/results/retro-2026-09-04/excl-detail-wave49-final.out`)
-   remain a calibration set — A12#9 opened them and found mostly the
-   degenerate-pass shape, not hidden wins.
-5. ~~Column-presence check~~ DONE (wave 49, made CODE in the retro):
-   `assertPlatformColumns` in `inject-wpt-block.mjs` (warns by default,
-   fatal exit 3 under `TITAN_REQUIRE_ALL_COLUMNS=1`) — and
-   `section-runner.sh` now SETS that variable for `--all-platforms`
-   (`SKIP_IOS=1 SKIP_ANDROID=1` for `--web-only`) on both inject
-   invocations, flags every native delivery failure (no slot, failed
-   split, feeder non-zero, capture count ≠ per-test count, inject exit 3)
-   as `NATIVE_SHORT`, and exits 1 after writing the manifest (retro R8b,
-   A9#1; pinned in `section-runner.test.mjs`). The 327-net half —
-   `test-all.sh` exit 7 + `compare-screenshots.mjs` partial/absent-column
-   failure — shipped in the retro too (R8a, A9#0; proven by mutation in
-   `tools/visual/test-all-guards.test.mjs` and
-   `column-presence-e2e.test.mjs`). The wave-49 gate's "reprovision and
-   retry once" guard lived only in the per-wave gate script and was never
-   committed — the 50-min watchdog + reprovision is still prose
-   (`tools/titan/README.md` "The device gate").
-6. **Mid-run disk is a gate abort (<8G) — now CODE, not recipe**:
-   `section-runner.sh` refuses to start below `TITAN_MIN_FREE_GB` (10)
-   with exit 2 and a 30 s watchdog aborts the section (exit 2,
-   `DISK_ABORT` marker in the section dir, feeders killed) below
-   `TITAN_ABORT_FREE_GB` (8) (retro R8b, A10#12; pinned in
-   `section-runner.test.mjs`). The first wave-49 gate attempt lost its
-   Android column when the HOST hit 94% and destabilised the emulator
-   into an adb "Broken pipe" during `:app:installDebug`. Start-only `df`
-   is not enough — hence the watchdog. Pre-gate pruning recipe that
-   worked: `xcrun simctl delete unavailable` + delete every Shutdown sim
-   except the seed (81 sims → 5, CoreSimulator 38G → 11G), then `tmutil
-   thinlocalsnapshots / 21474836480 4` — APFS holds freed space in local
-   snapshots, so `df` barely moves until you thin them.
-7. **The ledger is owned and re-measured; 12 of its lines are marked
-   EXPECTED STALE and the gate's job is to DELETE them.** The retro
-   rewrote `tools/visual/cross-platform-expectations.json` end to end
-   (R13; A12#0/#1/#2/#8, A9#5) — verified in this tree 2026-09-05 (own
-   dump of `tools/visual/cross-platform-expectations.json`): **27 lines**
-   (29 at audit time; the two `Sepia_Translucent.png` lines were deleted
-   in the retro — obligation #1), `validateLedger` (retro R8a;
-   `compare-screenshots.mjs:868` → exit 2) reports **0 problems**, every
-   `owner` is a lane/mechanism handle (`ios-borders-radius` ×10,
-   `android-harness-placeholder-floor` ×6, `harness-composed-capture` ×4,
-   `ios-effects-shadow-sigma` ×2, `android-effects-blur` ×2,
-   `android-borders-radius-layer-painter` / `ios-borders-radius-layer-painter`
-   / `android-effects-shadow-inset` ×1 each), and every `observed` block is
-   a 2026-09-04 re-measurement under the shipping metric stack (the
-   0.25/AA-off → 0.02/AA-on flip had left them stale: Neumorphic_Light
-   pixelPct 0.47 recorded vs 10.8/11.0 measured, Edge_InsetRoundShadow
-   iOS-Android 0.87 vs 3.2, and the Sepia block was round numbers rather
-   than a measurement — A12#8; the working is
-   `tools/titan/results/retro-2026-09-04/ledger-remeasure.json`). **The
-   seed's "corner AA" story was wrong for 14 lines** — the divergence is a
-   CLIP asymmetry — so the gate must expect exit 5 on the **12
-   EXPECTED-STALE lines** (10 `ios-borders-radius`: BorderRadius_Uniform /
-   _Pill / _Mixed, Edge_VeryLargeRadius, Edge_InsetRoundShadow — retro R4
-   stopped `BorderRadiusApplier.swift` clipping in-flow content
-   unconditionally; 2 `android-effects-blur`: Filter_Blur). **Exit 5's only
-   action is DELETE the named line** — never re-date, never re-add. Any of
-   the 10 iOS lines NOT going stale means R4's clip fix missed that
-   component (S6). **The same R4 change also fires exit 1 on the iOS
-   column** — the five BorderRadius/Edge components above now spill their
-   label like web and score 0.93–0.95 against their committed iOS PNGs
-   (S4) — expected; PNG-review, then `UPDATE_BASELINE=1` for the iOS
-   column; obligation #1's gate-watch record carries the full list of iOS
-   captures that may shift and the three at the 0.95 edge.
-   Expiries: **6 lines on 2026-09-30**, all six the
-   `android-harness-placeholder-floor` bug (Button_Outline ×2, Input_Field
-   ×2, Edge_DeepNesting ×2 — queue 9(f)), and **21 on 2026-11-30**; expiry
-   is warning-only, so those six need a decision (fix, or let them expire
-   into exit 4), never a silent extension.
-   **The six placeholder-floor lines now have a decision and a PROCEDURE,
-   because the code fix is already applied** (wave 50 lane B11, in-tree in
-   `StyleApplier.kt` — `placeholderFloorInsets` no longer subtracts the
-   border band as well as the padding). What the gate owes, in this order
-   and not out of it: (1) run the fixture net and LOOK at the PNGs — exit 1
-   on exactly three Android baselines is expected,
-   `Android__091_Button_Outline`, `Android__094_Input_Field`,
-   `Android__105_Edge_DeepNesting`, each coming back canvas 390×62 with ink
-   115×30 / 200×30 / 115×30 (they are 115×26 / 200×28 / 115×26 today), and
-   091's / 105's border boxes also widening 48→50 and 46→50, which is part
-   of the same one-line correction and not a fourth defect; **a FOURTH
-   changed Android PNG is the STOP CONDITION — revert, do not refresh**;
-   (2) `UPDATE_BASELINE=1 ./test-all.sh fixtures/visual-test.json` for those
-   three; (3) **RE-MEASURE the pairs, then delete or REPLACE the six
-   lines** — S7 puts the post-fix iOS-Android pairs at **091 0.9540 · 094
-   0.9998 · 105 0.9510**, so 105 clears the bar by 0.001 and a pair that
-   does not clear it needs a NEW line naming the REAL divergence (iOS draws
-   the synthesized placeholder label at HALF width — 50 px against web's and
-   Android's 115 — a width defect no ledger line names; queue 9(f)), never
-   the survival of a height line whose reason has become false. Working:
-   `tools/titan/results/wave50-B11/baseline-ink-boxes.json` (+ its
-   re-runnable `.mjs`), `tools/titan/results/wave50-S7/_note.md`.
-   **The 12 EXPECTED-STALE lines are unchanged** — exit 5, delete, nothing
-   else. Four lines are scoped to
-   `composition-test.json` — a fixture the OLD single-fixture gate never
-   ran, so they could not go stale at all; the two `filter-sepia-amounts.json`
-   lines were in the same position until the retro looked at them and
-   deleted them. `--gate-set` (standing constraint above) is what makes
-   exit 5 able to reach fixture-scoped lines, and the Sepia adjudication
-   was the first result of looking.
-   **Wave 51 PR 3 (label chrome):** the refresh's MEASURE run named the
-   two `Edge_GradientWithRadius` lines (Android-web, iOS-web) stale at
-   0.9995 / 0.9996 — their reason was the web label painted past the
-   rounded box, and no platform paints a label inside a box any more —
-   DELETED per the contract, **12 → 10 lines**; the count pin in
-   `cross-platform-gate.test.mjs` moved with it and says why. The
-   remaining ten: `Edge_InsetRoundShadow` ×2, `Neumorphic_Light` ×2
-   (penumbra / Δpx lines whose HEAD PNGs carry the chrome identically ×3 —
-   staleness is a measurement at the next gate), 4 `harness-composed-capture`
-   (backdrop-filter colour drift, composition-test.json), 2
-   `Sepia_Translucent` (iOS filter-composite drift).
+## Decided, and still unstarted
 
-## Decided, and still unstarted — the first PRs of wave 51, in this order
+This gets its own PR because it moves every committed web baseline that has
+such a child. It is not folded into a rendering wave. ((A), label chrome, and
+(C), ledger owners, are done: waves 51 and 50.)
 
-These are their OWN PRs because each moves every committed baseline of a
-platform; they are not folded into a rendering wave.
-
-- **(A) ~~Harness debug-label chrome drawn OUTSIDE the paint chain on all
-  three platforms~~ — DONE (wave 51 PR 3, branch `campaign/wave51-labels`).**
-  The label is capture-frame chrome on all three: a sibling layer over the
-  capture root at (8,6), text = the plain component name, truncated to the
-  frame width, gated by the existing WPT/composed flags, composited byte
-  (174,174,180) on all three (natives α 179/255, web CSS α 0.706 because
-  Chromium rounds α to 8 bits — the 179/255 spelling composited to 173);
-  the runtimes render no label. Design, reviews, lane reports, skeptic
-  verdicts and the refresh record: `tools/titan/results/wave51-A/`
-  (design-record.md, lane-reports.json, skeptic-*.md, skeptic-defects.json,
-  refresh/review.md). Measured: the refresh MEASURE run (`BASELINE=1` on
-  the fixed harnesses before any refresh) returned exactly the predicted
-  exits — visual-test exit 5 naming the two `Edge_GradientWithRadius`
-  ledger lines (DELETED, 12 → 10), then 92 relocation exit-1s; sepia /
-  aspect-ratio / grayscale exit 1 — with S1 dimensions unchanged on all
-  390, the band byte-identical across platforms on 93 of 109 visual-test
-  stems (the 16 others are the design's glyph-mask stems, where component
-  paint reaches the band), and every glyph pixel on every glyph-mask stem
-  equal to ink-over-that-platform's-own-band-paint within 1 LSB
-  (refresh-check.mjs S4b). PNG review: 390 sheets, 385 clean, 5 flagged
-  and adjudicated (refresh/review.md): four Android blurred-shadow stems
-  carry a +1-LSB column beside vertical glyph strokes that the committed
-  baselines already showed beside the OLD label (an Android capture
-  resampling property, queued below as a residual), and web
-  046_Perspective_Rotate's rotated layer re-anti-aliased two 1-px edge
-  columns once the label child left it. Then `UPDATE_BASELINE=1` on all
-  four baselined fixtures (visual-test, filter-sepia-amounts, and the
-  off-gate-list aspect-ratio and filter-grayscale-basis), baseline-stats
-  regenerated, `BASELINE=1 ./test-all.sh --gate-set` **exit 0 on all 8**,
-  `tools/visual/label-chrome-tripwire.test.mjs` **136/136 green** (it was
-  6/136 on the pre-refresh baselines — its proof of teeth). Corpus impact:
-  zero by construction (§6 of the design record). **The fidelity win,
-  measured** (`tools/titan/results/wave51-A/refresh/fidelity-compare.txt`,
-  18 combos/pairwise fixtures captured on all three platforms with the
-  chrome, "before" = the retro's 2026-09-04 classification): all **14
-  WEB-LABEL-SPILL rows** go from iOS-web 0.919–0.950 / Android-web
-  0.921–0.949 to **0.9991–0.9998 / 0.9971–0.9996**; **38 rows moved by
-  ≥ 0.005 on some pair, none downward** — among them every iOS
-  "label truncated at the box edge" row in pairs-02 (PW_Borders_Color_01
-  0.9137 → 1.0000, Images_03 0.8882 → 0.9999, Sizing_01 0.8774 → 1.0000,
-  Typography_01 0.9781 → 1.0000), Borders_Transforms_03 iOS-Android
-  0.8225 → 0.9965, Background_Decorated three-way 0.92 → 0.997, and the
-  two 9(g) carriers now 1.0000 on every pair. Caveat stated: the "before"
-  predates waves 50–51's runtime changes, so a row's movement is
-  attributable to the chrome only where its class or `label_ink` named the
-  label — which is every row listed. The original brief
-  follows for the record. The shared spec promises byte-identical label
-  rects at (8,6), but today the label is composited by the component:
-  iOS draws it INSIDE the element's `.blendMode` group
-  (`runtimes/swiftui/.../Renderer/ComponentRenderer.swift`, the `BlockLabel(`
-  call inside the blend group — :4065 at wave-50 ship time) —
-  blend-isolation `003_wrapper` iOS (97,193,242) == 0.3·bg + 0.7·(237·bg/255)
-  exactly, Android/web (196,227,242) plain src-over → SSIM 0.9492, exit 4;
-  Android places `BlockLabelPlaceholder` inside the content slot
-  (`runtimes/compose/.../core/renderer/ComponentRenderer.kt`, the
-  `BlockLabelPlaceholder(displayText)` call in the block-font label branch —
-  cite it by that expression; the line moved 6191→**6288** in wave 50 and is
-  re-resolved at ship time), so `align-items`/`text-align` move it
-  (Layout_C01_AlignContent bottom-RIGHT, Layout_TextBlock right of the box
-  0.89); web's zero-footprint absolute svg with `componentWidth ?? Infinity`
-  (`apps/web-harness/src/sdui/ComponentRenderer.tsx`, the
-  `layoutBlockLabel(visibleText, componentWidth ?? Infinity)` call — cite it
-  by that expression; the line moved 1343→**1353** in wave 50) spills past
-  width-less padded boxes that the natives clip — 14 WEB-LABEL-SPILL rows,
-  one per `fixtures/fidelity/*.combos.json`. Together the label drives 51
-  exit-4 fidelity fixtures
-  (`tools/titan/results/retro-2026-09-04/fidelity-classified.csv`, column
-  `class`). Design: draw the label as harness chrome after blend / opacity
-  / clip / transform, pinned at (8,6) in the capture frame, never laid out
-  by align-*/text-align/writing-mode; one PR, all three platforms, baseline
-  refresh with PNG review. **Half of the iOS side already landed in the
-  retro (R4, A12#0/A11#7) and is NOT this PR's work**: iOS was also
-  CLIPPING the label, because `BorderRadiusApplier.swift` applied
-  `.clipShape(BorderRadiusShape)` unconditionally where css-backgrounds-3
-  §4.3 bounds only the element's own background/border painting at the
-  curve and css-overflow-3 §3.1 clips descendants only when `overflow` is
-  not `visible` (BorderRadius_Uniform read "BORD" on iOS vs
-  "BORDERRADIUS UNIFORM" elsewhere). That fix is why 10 ledger lines are
-  EXPECTED STALE (obligation #7). What remains for this PR is the
-  COMPOSITING half — the blend-group, the align-driven placement and the
-  web spill. Independent runtime bug surfaced alongside — **FIXED FIRST, as
-  its own PR (wave 51 PR 2, commit e88dec76), so the gate records it as a
-  runtime fix and not as a side effect of (A)**: Android applied
-  `align-items:end` HORIZONTALLY to a non-flex Box; the block-flow fallback
-  Box in `ComponentRenderer.kt` is now `contentAlignment = Alignment.TopStart`
-  unconditionally and the callerless `toBoxAlignment()` is deleted (queue
-  9(g) carries the device numbers). What (A) still owes on those two
-  components is the label itself, not its placement.
-- **(B) Drop the web-harness `width: fit-content` initialiser for
-  flex/grid items whose cross axis is `auto`** (A11#12; the initialiser is
-  the unconditional `width: 'fit-content'` in
-  `apps/web-harness/src/sdui/ComponentRenderer.tsx` — the
+- **(B) Drop the web harness's `width: fit-content` start value for flex and
+  grid items whose cross axis is `auto`.** The code is the
   `...(aspectRatioInlineUnconstrained ? {} : { width: 'fit-content' })`
-  spread, :513 at wave-50 ship time with its rationale in the comment block
-  immediately above; cite it by that expression, the file moved this wave —
-  note it is ALREADY skipped for `aspect-ratio` and under `WPT_MODE`, so a
-  third exemption is the established shape, not a new mechanism). `align-self: stretch` / default stretch
-  of width-less children in COLUMN flex containers: iOS stretches
-  (FC_AlignSelf child `d` 188 wide; N3_ColumnOfRows inner rows 264) —
-  css-flexbox-1 §9.4 step 11 — while web and Android rendered them
-  content-sized (48 / ~120): three IOS-ODD rows (0.9142–0.9667) in
-  `fixtures/fidelity/trees/{flex-column,nested-3level,mixed-direction}.json`
-  where the odd platform is the correct one. **The Compose half is FIXED
-  (retro R2: `FlexCrossStretch` no longer gates stretch on composed-WPT
-  mode; zero visual-test.json carriers, pinned)**; the web half moves every
-  web baseline with a width-less flex child, hence its own PR. Re-pin the
-  three trees only after both halves land.
-- **(C) ~~Ledger owners~~ DONE in the retro (R13)** — all 27 lines (29 at
-  audit time) carry a real mechanism-handle owner and a 2026-09-04
-  re-measurement, and `validateLedger` passes clean (obligation #7). What
-  is left is not a PR
-  but a gate action: delete the 12 EXPECTED-STALE lines when exit 5 names
-  them, and decide the six 2026-09-30 `android-harness-placeholder-floor`
-  expiries (queue 9(f)) rather than extending them.
+  expression in `apps/web-harness/src/sdui/ComponentRenderer.tsx`. It is
+  already skipped for `aspect-ratio` and under `WPT_MODE`. Children without a
+  width in a COLUMN flex container should stretch (css-flexbox-1 section 9.4
+  step 11). iOS and Compose do so; web draws them as wide as their content.
+  Three rows in `fixtures/fidelity/trees/flex-column.json`,
+  `fixtures/fidelity/trees/nested-3level.json` and
+  `fixtures/fidelity/trees/mixed-direction.json` show it. No failing corpus
+  cell does. Re-pin the three trees with the change.
 
-## Ranked queue (wave 51+)
+## Ranked queue for wave 57
+
+These items come from wave 56. They are merged with the older queue below, one
+item per cause. Group A has the small fixes with a known cause: first those that
+should turn a failing cell, then those that make a false pass honest. Group B is
+ordered by the number of cells each item could turn, failing or falsely passing.
+The order is a judgement, not a forecast; the target picker gives a second one.
+The counts are upper limits. A fix often has to meet another fault in the same
+test. Unless a line says "not traced", the cause was read in the code.
+"Both natives" means iOS and Android.
+
+### A. Small, cause known
+
+57.1. **Android drops the 4 px gap after an inside disc, circle or square** (1
+failing cell; the safest item here)
+- Wrong: the text of such a list item starts 4 to 5 px too far left.
+- Cells:
+  `wave56-final css-lists/change-list-style-type-001.html android f 0.9375`. iOS
+  is right:
+  `wave56-final css-lists/change-list-style-type-001.html ios P 0.9695`.
+- Cause: in the inside-marker row of Compose `ComponentRenderer.kt` the gap
+  (`ListMarkerSuffixGap.gapDp`) is a padding inside `markerSymbolPaint`, whose
+  own layout reports the fixed `ListMarkerSymbolMetrics.boxWidth`. The gap never
+  reaches the row.
+- Fix: put the gap outside `markerSymbolPaint`. `ListMarkerSymbolPaintTest`
+  tests the paint alone, so add a test that measures the whole chain.
+- Risk: low; it also moves css-lists/change-list-style-position-001 on Android,
+  which passes. The lane's simulation gave .9649.
+- Evidence: 794b3393, `tools/titan/results/wave56-list-markers/_note.md`.
+
+57.2. **A nested `<p>` with its own font size gets a 16 px margin instead of
+1em** (both natives; 2 failing cells)
+- Wrong: the inner box stands 16 px too high.
+- Cells: `wave56-final CSS2/cascade/inherit-computed-002.html ios f 0.6866`,
+  `wave56-final CSS2/cascade/inherit-computed-002.html android f 0.6853`.
+- Cause: the browser margin of a nested block comes from the 16 px table.
+  `UABlockMargin.childBlockEdges` (Swift) has an `ownFontSizePx` input that no
+  caller fills; `uaChildBlockEdges`, called from `blockCollapsePlanFor` in
+  Compose, has no such input. Only page-level boxes use the font size
+  (`UABlockMarginFontBasis`, `UaBlockMarginFontBasis`).
+- Fix: hand the child's own font size to both calls (Swift callers:
+  `MarginCollapsePlanner`, `NestedHoistChain`).
+- Risk: every nested p, h1 to h6, ul or pre with its own font size moves. List
+  them first. Known second one:
+  css-counter-styles/counter-style-at-rule/disclosure-styles.
+- Evidence: 31b3446e repaired the borders of this test;
+  `tools/titan/results/wave56-converter-values/_note.md`.
+
+57.3. **Inline-block page boxes with `vertical-align: top` stack in one column;
+form controls do not stretch** (both natives; 4 failing cells)
+- Wrong: the reference has two boxes per line, the natives have one, so the page
+  is 1036 px high instead of 844. Inside the boxes all controls except buttons
+  keep their natural size, and `submit` and `reset` without a value are blank.
+- Cells:
+  `wave56-final css-position/position-absolute-semi-replaced-stretch-input.html ios f 0.4703`,
+  `wave56-final css-position/position-absolute-semi-replaced-stretch-input.html android f 0.4701`;
+  `wave56-final css-position/position-absolute-semi-replaced-stretch-other.html ios f 0.4782`,
+  `wave56-final css-position/position-absolute-semi-replaced-stretch-other.html android f 0.4686`.
+- Cause: `InlineBlockAtom.rootBox` refuses a page-level box with margins whose
+  `vertical-align` is not the baseline. Second part: `UAButtonStretch.usedBox`
+  accepts buttons only, and `UAWidgetsResolve` uses an empty string where the
+  browser has a default label.
+- Fix: add a `top` row to the packer, in both twins (row height = tallest margin
+  box). Do that first; it is most of the score. Then let the other control kinds
+  stretch.
+- Risk: these two tests are the only documents with that shape. Keep
+  css-cascade/scope-pseudo-element (no margins, `top`) as it is. The control
+  part is medium: each kind has its own painter.
+- Evidence: `tools/titan/results/wave56-abspos-size/_note.md`.
+
+57.4. **The extractor stops at nesting level five** (all platforms; 7 failing
+cells, expect 1 to 3)
+- Wrong: boxes that sit deeper are missing: the blue and green boxes, the pink
+  and green squares, the bars of the third test.
+- Cells: `wave56-final css-color/clip-opacity-out-of-flow.html web f 0.9271`,
+  `wave56-final css-color/clip-opacity-out-of-flow.html ios f 0.9271`,
+  `wave56-final css-color/clip-opacity-out-of-flow.html android f 0.9271`;
+  `wave56-final css-break/block-end-aligned-abspos-with-overflow.html ios f 0.977`,
+  `wave56-final css-break/block-end-aligned-abspos-with-overflow.html android f 0.9761`;
+  `wave56-final css-anchor-position/anchor-position-multicol-nested-001.html ios f 0.9704`,
+  `wave56-final css-anchor-position/anchor-position-multicol-nested-001.html android f 0.9688`.
+- Cause: `extractBodyTreeNested` in `tools/titan/extract-fixture.mjs` has
+  `maxDepth = 5` and leaves out deeper children without a word on the wire.
+- Fix: raise the limit and log every cut. Web is likely to pass the first test.
+  The natives then still have to move a square to the second column, or not clip
+  the boxes.
+- Risk: every document deeper than five levels changes. Compare all 1435
+  documents first.
+- Evidence: `tools/titan/results/wave56-plan/mine-candidates.json`, entries
+  break-multicol#8 and filter-mask-color-transform#13.
+
+57.5. **A body margin in `em` is ignored, and `inline list-item` is not known**
+(all platforms; 9 failing cells, expect 0 to 2)
+- Wrong: the three pictures stand 60 or 80 px too far left. In the two inline
+  tests words are printed over each other or are missing, and the second number
+  is `2.` instead of `3.`.
+- Cells:
+  `wave56-final css-pseudo/first-letter-exclude-block-child-marker.html web f 0.838`,
+  `wave56-final css-pseudo/first-letter-exclude-block-child-marker.html ios f 0.8384`,
+  `wave56-final css-pseudo/first-letter-exclude-block-child-marker.html android f 0.8413`;
+  `wave56-final css-pseudo/first-letter-exclude-inline-child-marker.html web f 0.7354`,
+  `wave56-final css-pseudo/first-letter-exclude-inline-child-marker.html ios f 0.737`,
+  `wave56-final css-pseudo/first-letter-exclude-inline-child-marker.html android f 0.7549`;
+  `wave56-final css-pseudo/first-letter-exclude-inline-marker.html web f 0.8317`,
+  `wave56-final css-pseudo/first-letter-exclude-inline-marker.html ios f 0.8329`,
+  `wave56-final css-pseudo/first-letter-exclude-inline-marker.html android f 0.8458`.
+- Cause, three parts. (1) All readers of the body margin accept px only:
+  `resolveCanvasMargin` and `bodyMarginLeafPx` (web), `canvasBodyMargin`
+  (Swift), `resolveComposedCanvasMargin` (Android). (2) `display: inline
+  list-item` and `inline flow-root list-item` reach the runtimes as an unknown
+  value. (3) `ListOrdinal` does not count the inner list items (see 2(g) below).
+- Fix: turn the `em` into px in the converter; `BorderWidthContext` already
+  carries the font size down the tree. Then add the two display values.
+- Risk: low. These are the only three documents with an `em` body margin. Eight
+  css-contain documents have `auto` body margins and pass; keep `auto`. All
+  three tests also want a green first letter (item 57.17), so a pass would still
+  have one wrong letter. The web block-child test also needs item 57.25.
+- Evidence: `tools/titan/results/wave56-repairs/R1-lists.md`, ae9c294b.
+
+57.6. **View transitions: a hidden snapshot is still painted** (all platforms; 6
+false passes, 6 more seen)
+- Wrong: a stray 10 px grey square that the test hides with `opacity: 0` on its
+  image pair.
+- Cells:
+  `wave56-final css-view-transitions/content-with-transform-old-image.html web P 0.999`,
+  `wave56-final css-view-transitions/content-with-transform-old-image.html ios P 0.9987`,
+  `wave56-final css-view-transitions/content-with-transform-old-image.html android P 0.9987`;
+  `wave56-final css-view-transitions/content-with-transform-new-image.html web P 0.999`,
+  `wave56-final css-view-transitions/content-with-transform-new-image.html ios P 0.9987`,
+  `wave56-final css-view-transitions/content-with-transform-new-image.html android P 0.9987`.
+  The same way: css-view-transitions/animating-new-content and
+  css-view-transitions/animating-new-content-subset on all platforms.
+- Cause: `planViewTransitionBake` in `tools/titan/view-transition-bake.mjs`
+  gives up on the document because one snapshot is not a flat colour. The page
+  elements are then sent as they are, without the opacities.
+- Fix: on that path of `driveViewTransitionBake`, hide every element whose group
+  paints nothing (`leafPainted` answers that).
+- Risk: low; it needs a map from the transition name to the element. Pages that
+  never settle must stay as they are.
+- Evidence: `tools/titan/results/wave56-transition-bake/_note.md`.
+
+57.7. **Bullets of list items that are not `<li>`, and of `flow-root list-item`,
+are missing** (both natives; 6 false passes)
+- Wrong: all five bullets of the first test and the two outer markers of the
+  others.
+- Cells:
+  `wave56-final css-display/display-flow-root-list-item-001.html ios P 0.9831`,
+  `wave56-final css-display/display-flow-root-list-item-001.html android P 0.9844`;
+  `wave56-final css-lists/change-list-style-position-002.html ios P 0.9966`,
+  `wave56-final css-lists/change-list-style-position-002.html android P 0.9966`;
+  `wave56-final css-lists/change-list-style-position-003.html ios P 0.9962`,
+  `wave56-final css-lists/change-list-style-position-003.html android P 0.9962`.
+- Cause: `ListItemMarkerGate` (both twins) compares with LIST_ITEM only and has
+  a TODO for `FLOW_ROOT_LIST_ITEM`. For boxes that are not `<li>` it answers for
+  `inside` markers only.
+- Fix: accept the second value, and hang the outside marker with
+  `ListMarkerOutsideHang`, which already does this for real lists.
+- Risk: low; the tests pass today and should rise. The first test also needs the
+  float part of item 57.29.
+- Evidence: dd4a5235, `tools/titan/results/wave56-repairs/R1-lists.md`.
+
+57.8. **Gradients with modern colours use the wrong default colour space** (all
+platforms; 6 false passes)
+- Wrong: the middle of the ramp is too dark and muddy.
+- Cells:
+  `wave56-final css-images/gradient/gradient-analogous-missing-components-004.html web P 0.9782`,
+  `wave56-final css-images/gradient/gradient-analogous-missing-components-004.html ios P 0.9748`,
+  `wave56-final css-images/gradient/gradient-analogous-missing-components-004.html android P 0.9711`;
+  `wave56-final css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html web P 0.9924`,
+  `wave56-final css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html ios P 0.9926`,
+  `wave56-final css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html android P 0.9924`.
+- Cause: css-images-4 makes Oklab the default as soon as one stop is not written
+  in the old colour syntax. `interpolationMethodOf` sends a space only when the
+  author wrote one.
+- Fix: in `BackgroundImagePropertyParser`, write `in oklab` when no space is
+  given and one stop uses modern syntax. No new wire shape. The runtimes already
+  draw Oklab ramps.
+- Risk: low; search the corpus for such stops first.
+- Evidence: `tools/titan/results/wave56-plan/ship/false-passes.md` entry 8.
+
+57.9. **`right` or `bottom` alone on an absolute child of a column flex box**
+(Android 3, iOS 2 false passes)
+- Wrong: half of the green square is missing.
+- Cells:
+  `wave56-final css-flexbox/alignment/flex-align-baseline-column-rtl-direction.html android P 0.9709`;
+  `wave56-final css-flexbox/alignment/flex-align-baseline-column-vert-lr-rtl-wrap-reverse.html ios P 0.9721`,
+  `wave56-final css-flexbox/alignment/flex-align-baseline-column-vert-lr-rtl-wrap-reverse.html android P 0.9713`;
+  `wave56-final css-flexbox/alignment/flex-align-baseline-column-vert-rl-rtl-wrap-reverse.html ios P 0.9721`,
+  `wave56-final css-flexbox/alignment/flex-align-baseline-column-vert-rl-rtl-wrap-reverse.html android P 0.9713`.
+- Cause: on Android `FlexRowEndInset.endEdgePx` handles rows with one child
+  only. The two vertical tests on iOS are not traced.
+- Risk: low; three tests carry it.
+- Evidence: `tools/titan/results/wave56-transforms/_note.md`.
+
+57.10. **Vertical text in a box with a declared width stands at the wrong side**
+(both natives; 4 false passes)
+- Wrong: in a `vertical-rl` box the text stands at the left edge, not the right.
+- Cells:
+  `wave56-final css-gaps/flex/flex-gap-decorations-031.html ios P 0.9607`,
+  `wave56-final css-gaps/flex/flex-gap-decorations-031.html android P 0.9609`;
+  `wave56-final css-gaps/flex/flex-gap-decorations-032.html ios P 0.9607`,
+  `wave56-final css-gaps/flex/flex-gap-decorations-032.html android P 0.9608`.
+- Fix: place the run through `VerticalFlowStart` where `VerticalRotatedTextRun`
+  (Compose) and `VerticalRotatedRunModifier` (iOS) are called.
+- Risk: it also reaches css-writing-modes/ch-units-vrl-001 to -006, which pass,
+  and css-text/hyphens/hyphens-vertical-001.
+- Evidence: `tools/titan/results/wave56-repairs/R2-vertical.md`.
+
+57.11. **The hyphen string is lost when the bidi bake cuts a word** (all
+platforms; 3 false passes)
+- Wrong: the stretch mark after line 1 is missing and the last letter has its
+  end form.
+- Cells:
+  `wave56-final css-text/hyphens/hyphenate-character-005.html web P 0.997`,
+  `wave56-final css-text/hyphens/hyphenate-character-005.html ios P 0.9654`,
+  `wave56-final css-text/hyphens/hyphenate-character-005.html android P 0.9664`.
+- Cause: `tools/titan/bidi-bake.mjs` sends line 1 as text that ends in a soft
+  hyphen with `white-space: pre`. Nothing breaks there any more, so no runtime
+  draws the string.
+- Fix: when a baked line ends at a soft hyphen that was used, write the hyphen
+  string there and keep the joining letter form.
+- Risk: low; only baked lines that end in U+00AD.
+- Evidence: 9f0cf180, `tools/titan/results/wave56-bidi-text/_note.md`.
+
+57.12. **Empty spans inside a span split or lose the rest of the line** (both
+natives; 2 false passes)
+- Wrong: "ignored" drops to a second line (iOS) or is missing (Android).
+- Cells:
+  `wave56-final selectors/invalidation/nth-child-of-has.html ios P 0.9845`,
+  `wave56-final selectors/invalidation/nth-child-of-has.html android P 0.9887`.
+- Cause: `InlineRunFold.flattenNestedRuns` and its Swift twin refuse an empty
+  member that has children of its own.
+- Fix: treat a member as empty when nothing below it has text or paint, at any
+  depth.
+- Risk: low; the only scored document with that shape.
+- Evidence: `tools/titan/results/wave56-inline-runs/_note.md`.
+
+57.13. **A stretched absolute box ignores `max-height` through its aspect
+ratio** (both natives; 2 false passes, both thin)
+- Wrong: a green 200 x 100 box instead of 100 x 100.
+- Cells: `wave56-final css-sizing/aspect-ratio/abspos-021.html ios P 0.9534`,
+  `wave56-final css-sizing/aspect-ratio/abspos-021.html android P 0.9527`.
+- Cause: `AbsposInsetStretch.resolve` has no maximum for the other axis.
+  `AbsposRatioShrinkToFit` has the arithmetic but stands down when an inset
+  pair (left and right, or top and bottom) is set.
+- Fix: apply the transferred maximum in the stretch path, both twins.
+- Risk: low. Evidence: 1d1d783a,
+  `tools/titan/results/wave56-abspos-size/_note.md`.
+
+57.14. **A container sized in `ch` has no known height for its absolute child**
+(Android; 1 false pass)
+- Wrong: mostly red; green covers a strip of 51 x 20 of the 101 x 101 square.
+- Cells: `wave56-final css-values/ch-unit-001.html android P 0.9742`.
+- Cause: `DynamicValueResolver.childContainingBlock` reads px and percentages
+  only, so `AbsposInsetStretch.resolve` does not stretch.
+- Fix: resolve `ch` with `ChUnitMetrics` before the block is published.
+- Risk: low; more children get a known base. Compare the documents with sizes in
+  font units.
+- Evidence: `tools/titan/results/wave56-plan/ship/false-passes.md` entry 16.
+
+57.15. **`circle()` with a percentage uses the shorter side** (iOS; 1 false
+pass)
+- Wrong: the circle is too small on boxes that are not square.
+- Cells: `wave56-final css-transforms/css-scale-of-clip-path.html ios P 0.9793`.
+- Cause: `CircleClip` in `ClipShapes.swift` multiplies with `min(width,
+  height)`. css-shapes takes the square root of half the sum of the squares;
+  `ClipRadialShapes` on Compose already does.
+- Risk: square boxes do not change. The fixture `ClipPath_Circle_AtCorner`
+  (`fixtures/properties/effects/clip-path-basic-shapes.json`) changes on iOS;
+  refresh its picture on purpose if a baseline covers it.
+- Evidence: `tools/titan/results/wave56-clip-path/_note.md`.
+
+57.16. **Tidy-ups, no cell expected**
+- Delete `UAElementFontRule.headingStandsDown` with its comment, and the line in
+  `UAElementFontRuleTest` that names it. It has no caller since 4e46f525.
+- The Android column rule without a colour is gray (`config.ruleColor ?:
+  Color.Gray` in `MultiColumnApplier.kt`). CSS uses the text colour, and iOS
+  does so since wave 56.
+- Old notes: `tools/titan/results/wave54-web-tail/_note.md` still cites "rule
+  1"; `ComposedRootSeparator.ts` still says `TODO(wave-55+)`.
+- Stale text: `ColorApplier.applyColors` ("left as future work"),
+  `ListMarkerOutsideHangTest` ("the inline-END side"),
+  `ContentBoxRelativeInflationTest` ("a layout-time add is future work"), and
+  the comments in `ComponentRenderer.kt`, `ContainingBlockBands.kt` and
+  `DynamicValueResolver.kt` that name wave 54 but not the re-landing in wave 55.
+- Weak tests: `PercentContentBoxBandTest` checks that the modifiers are there,
+  not what they measure; `PositionedParentRtlOriginTest` reads source text. Six
+  gate-only fixtures with 44 exempt nodes still have no committed baseline.
+- Carried from wave 55, not done in wave 56: L1 U3b-exact (needs a seam in
+  `tools/titan/extract-fixture.mjs`, changes wire bytes); the 71 CJK-family
+  `<li>` whose markers are not baked
+  (`tools/titan/results/wave55-plan/counter-suffix-rows.md` section 2.B); the
+  device look at the Compose drop shadow (`SKIP_IOS=1 ./test-all.sh
+  fixtures/properties/effects/filter-functions.json`; no record exists); the
+  deferred instrument items SK-X3, L6 note-D3, wave-54 L7 S3 and X4 / N3
+  (`tools/titan/results/wave55-instruments/_note.md`, "Not pins"); the pin
+  gaps L7 D2 (five guards), the registered-face pin for
+  `NormalLineBox.faceMetrics` and the heading seam-4 pin, which came back
+  with their lanes but were not checked
+  (`tools/titan/results/wave55-plan/ship-notes.md` section 1 item 3); and the
+  two reach limits kept as TODOs in the header of
+  `runtimes/web/src/renderer/InertOutOfFlowWordJoin.ts`, with the hyphenation
+  hazard of a word split over two text entries (0 corpus documents each).
+- Files over the size rule (split each as its own commit that changes no byte of
+  output): `ComponentRenderer.kt` and `.swift`,
+  `tools/titan/extract-fixture.mjs`, `tools/titan/bidi-bake.mjs`,
+  `ComposedCaptureGallery.tsx`, `ScreenshotCaptureScreen.kt`,
+  `CaptureCanvas.swift`, `PreBreakPipeline.kt`, `GreedyLineBreaker.swift`.
+  Measure again first.
+
+### B. Larger work, most cells first
+
+57.17. **`::first-letter` and `::first-line` are never drawn** (all platforms;
+10 failing cells, 56 or more false passes)
+- Wrong: the coloured letter, or the coloured or larger first line, has the
+  plain text style.
+- Failing: `wave56-final css-pseudo/first-line-and-marker.html web f 0.9679`,
+  `wave56-final css-pseudo/first-line-and-marker.html ios f 0.9739`,
+  `wave56-final css-pseudo/first-line-and-marker.html android f 0.9725`;
+  `wave56-final css-pseudo/first-line-line-height-001.html web f 0.6812`,
+  `wave56-final css-pseudo/first-line-line-height-001.html ios f 0.689`,
+  `wave56-final css-pseudo/first-line-line-height-001.html android f 0.6914`;
+  `wave56-final css-color/currentcolor-003.html web f 1`,
+  `wave56-final css-color/currentcolor-003.html ios f 0.7707`,
+  `wave56-final css-color/currentcolor-003.html android f 0.7896`;
+  `wave56-final css-pseudo/first-letter-digraph.html ios f 0.932`.
+- False passes: in 19 scored tests every coloured pixel of the reference is
+  missing on every platform. Examples:
+  `wave56-final css-pseudo/first-letter-005.html web P 0.9982`,
+  `wave56-final css-pseudo/first-letter-005.html ios P 0.974`,
+  `wave56-final css-pseudo/first-letter-005.html android P 0.9932`;
+  `wave56-final css-pseudo/first-letter-skip-marker.html web P 0.9999`,
+  `wave56-final css-pseudo/first-letter-skip-marker.html ios P 0.9944`,
+  `wave56-final css-pseudo/first-letter-skip-marker.html android P 0.9921`;
+  `wave56-final css-pseudo/first-line-inherited-no-transition.html android P 0.9912`.
+  Two pass with a red block in the picture:
+  `wave56-final css-pseudo/first-letter-001.html web P 0.9806`,
+  `wave56-final css-pseudo/first-letter-001.html ios P 0.9793`,
+  `wave56-final css-pseudo/first-letter-001.html android P 0.9785`;
+  `wave56-final css-pseudo/first-letter-002.html web P 0.9821`,
+  `wave56-final css-pseudo/first-letter-002.html ios P 0.9807`,
+  `wave56-final css-pseudo/first-letter-002.html android P 0.9799`. The full
+  list is in `tools/titan/results/wave56-plan/ship/false-passes.md` entry 1.
+- Cause: `SUPPORTED_PSEUDO_ELEMENTS` in `tools/titan/extract-fixture.mjs` holds
+  only before, after and marker. The rule is dropped when the selector is read,
+  and no runtime has code for it.
+- Fix in two steps. (1) First-letter colour and background: send the letter,
+  with its punctuation, as a coloured inline run. Both native folds accept such
+  a run now (`InlineSpanRing`). (2) First line: web can write a real rule; the
+  natives must take the first line from the browser's settled page, as the bidi
+  bake does, or lay the text out twice.
+- Risk: step 1 changes about 17 passing documents for almost no score. The
+  failing cells need step 2, which is a new feature. A larger letter changes
+  line height and wrapping. The rule must not hit a letter that comes from a
+  marker or `::before`.
+- Also there: css-pseudo/first-line-and-placeholder loses its red text through
+  `input::placeholder` (item 57.46). currentcolor-003 on Android also has a
+  wrong drop shadow (item 57.53).
+- Replaces the open part of 0(m). Evidence: 1209d298 repaired the pound sign
+  only.
+
+57.18. **An absolute child of a grid ignores its grid area, `safe` and its
+writing mode** (both natives; 0 failing cells, about 50 false passes)
+- Wrong: the boxes are aligned in the whole grid, not in their own cell. `safe
+  end` does not fall back to the start. A vertical item keeps the horizontal
+  axes.
+- Cells:
+  `wave56-final css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html ios P 0.9853`,
+  `wave56-final css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html android P 0.9853`;
+  `wave56-final css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html ios P 0.9613`,
+  `wave56-final css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html android P 0.9613`;
+  `wave56-final css-grid/abspos/grid-abspos-staticpos-justify-self-001.html ios P 0.9662`,
+  `wave56-final css-grid/abspos/grid-abspos-staticpos-justify-self-001.html android P 0.9667`.
+  26 tests of this family are listed in
+  `tools/titan/results/wave56-plan/ship/false-passes.md` entry 7.
+- Cause: the containing block of such a child is its grid area (css-grid-1
+  section 9.1). `AbsposGridStaticPosition` (iOS) and the `absposStaticSpecs`
+  branch of `GridRenderer` (Compose) use the whole content box.
+  `JustifySelfPropertyParser` sends `safe end` in a raw form that
+  `ItemPlacementExtractor` (Compose) and `AbsposStaticAlignment` (iOS) do not
+  read.
+- Fix: compute the area from the resolved tracks. Then read the raw value. Then
+  swap the axes for vertical boxes.
+- Also open from 0(j′): `normal` and `stretch` still fall back to `align-items`
+  on the natives, and `GridAbsposPartitionTest` (K3b) pins that wrong `normal`,
+  so a fix must turn it.
+  `wave56-final css-flexbox/align-self-003.html ios P 0.9774`,
+  `wave56-final css-flexbox/align-self-003.html android P 0.9767` and
+  css-flexbox/align-self-009 pass with red: a negative block margin does not
+  pull the next boxes up.
+- Risk: medium. Watch css-anchor-position/anchor-center-safe on Android, which
+  is close to the line and also has a raw `justify-self`. No score to win.
+
+57.19. **An underline has no range, no inset and no owner for its offset** (all
+platforms; 6 failing cells, about 40 false passes)
+- Wrong: in `the quick <u>brown</u> fox` the line runs under the whole sentence,
+  on web too. `text-decoration-inset`, the property these tests are about, does
+  nothing on any platform.
+- Failing:
+  `wave56-final css-text-decor/text-decoration-inset-005.html ios f 0.9475`,
+  `wave56-final css-text-decor/text-decoration-inset-005.html android f 0.9444`;
+  `wave56-final css-text-decor/text-decoration-inset-006.html ios f 0.9483`,
+  `wave56-final css-text-decor/text-decoration-inset-006.html android f 0.9468`;
+  `wave56-final css-text-decor/text-decoration-inset-011.html ios f 0.7865`,
+  `wave56-final css-text-decor/text-decoration-inset-011.html android f 0.6928`
+  (this one also needs a coloured underline offset and other fonts).
+- False passes: css-text-decor/text-decoration-inset-001 to -004, -009, -012,
+  -013, -015, -016 and -024 on all platforms, -007 and -008 on web and iOS, -014
+  on all. Examples:
+  `wave56-final css-text-decor/text-decoration-inset-009.html web P 0.9715`,
+  `wave56-final css-text-decor/text-decoration-inset-009.html ios P 0.9586`,
+  `wave56-final css-text-decor/text-decoration-inset-009.html android P 0.9639`;
+  `wave56-final css-text-decor/text-decoration-inset-012.html web P 0.9856`,
+  `wave56-final css-text-decor/text-decoration-inset-012.html ios P 0.9736`,
+  `wave56-final css-text-decor/text-decoration-inset-012.html android P 0.9767`;
+  `wave56-final css-text-decor/text-decoration-inset-014.html ios P 0.9937`,
+  `wave56-final css-text-decor/text-decoration-inset-014.html android P 0.9867`.
+- Cause, two losses. (1) `collapseInlineRun` in the extractor writes the line of
+  an inner element as `{line, color}` only; the words it covers, its offset,
+  thickness, style and inset are gone (`DECORATION_MODIFIER_PROPS`). (2) The
+  converter throws `text-decoration-inset` away: it is not in
+  `CssPropertyValidator` and has no IR property.
+- Fix: give each `meta.decorations` entry a start and end in the text, plus its
+  own inset, offset, thickness and style. Parse the new property. Read both in
+  `DecorationSpans.ts` (web), `DecorationWire`, `DecorationMetrics.swift` and
+  `DecorationColorOps.kt`. `ownedUnderlineOffset` then no longer has to stand
+  down when a text has several lines.
+- Risk: medium. It adds an optional wire key, and about 40 passing cells change
+  picture; they should rise. Keeping the inner element as a child once cost 0.16
+  on -001 and -002; measure that again. Offsets must follow the text through
+  white-space collapsing.
+- What is left on -005 and -006 after that: iOS draws one straight line under
+  raised and lowered words where the reference breaks it. Android moves the line
+  with the word and also needs item 57.39.
+- Replaces 4(b′). Evidence: 4e46f525, 861e8716,
+  `tools/titan/results/wave56-headings-fonts/_note.md`.
+
+57.20. **Loose inline text of the page becomes one box per piece** (all
+platforms; about 27 false passes, 12 of them looked at)
+- Wrong: the pieces of one word stand on three lines where the reference has
+  one.
+- Cells:
+  `wave56-final css-text/boundary-shaping/boundary-shaping-002.html web P 0.9685`,
+  `wave56-final css-text/boundary-shaping/boundary-shaping-002.html ios P 0.9694`,
+  `wave56-final css-text/boundary-shaping/boundary-shaping-002.html android P 0.9694`;
+  `wave56-final css-text/boundary-shaping/boundary-shaping-006.html web P 0.9708`,
+  `wave56-final css-text/boundary-shaping/boundary-shaping-006.html ios P 0.9716`,
+  `wave56-final css-text/boundary-shaping/boundary-shaping-006.html android P 0.9715`;
+  `wave56-final css-text/boundary-shaping/boundary-shaping-008.html web P 0.9785`,
+  `wave56-final css-text/boundary-shaping/boundary-shaping-008.html ios P 0.9789`,
+  `wave56-final css-text/boundary-shaping/boundary-shaping-008.html android P 0.9788`;
+  `wave56-final css-text/boundary-shaping/boundary-shaping-010.html web P 0.9641`,
+  `wave56-final css-text/boundary-shaping/boundary-shaping-010.html ios P 0.965`,
+  `wave56-final css-text/boundary-shaping/boundary-shaping-010.html android P 0.961`.
+  -001 has the same document shape; -003 to -005 and -007 were not opened. On
+  the natives also
+  `wave56-final css-values/attr-style-sharing-1.html ios P 0.9835`,
+  `wave56-final css-values/attr-style-sharing-1.html android P 0.9837`: two
+  words on two lines.
+- Cause: inline content directly under `<body>` becomes one page-level component
+  per piece, with no `meta.runs`, so no runtime can join it.
+- Fix: in the extractor, join neighbouring inline pieces of the body into one
+  text with runs.
+- Risk: medium; it changes the component tree of every page with such text.
+  Count the documents first.
+- Evidence: `tools/titan/results/wave56-plan/ship/false-passes.md` entry 12.
+
+57.21. **Inline neighbours with generated text are stacked in blocks** (both
+natives; 2 failing cells, 23 false passes)
+- Wrong: the word PASS is drawn over two to four lines, or partly lost.
+- Failing:
+  `wave56-final css-display/display-contents-fieldset-nested-legend.html ios f 0.9451`,
+  `wave56-final css-display/display-contents-fieldset-nested-legend.html android f 0.9453`
+  (two lines instead of one; it also has no legend box, see item 57.36).
+- False passes:
+  `wave56-final css-display/display-contents-before-after-001.html ios P 0.968`,
+  `wave56-final css-display/display-contents-before-after-001.html android P 0.9692`;
+  `wave56-final css-display/display-contents-first-letter-001.html ios P 0.9907`,
+  `wave56-final css-display/display-contents-first-letter-001.html android P 0.9937`;
+  `wave56-final css-display/display-contents-td-001.html android P 0.9753`; the
+  others (css-display/display-contents-before-after-003, -details, -details-001,
+  -dynamic-before-after-001, -fieldset, -first-line-002, -inline-001,
+  -inline-002, -tr-001) are named in
+  `tools/titan/results/wave56-plan/ship/queue-lanes-a.md` item 5.
+- Cause: `ContentsUnboxing.isUnboxable` (both twins) keeps the box of a
+  `display: contents` element that has a before or after text. Once unboxed, the
+  texts are separate block children. The second half is an inference.
+- Fix: unbox such texts as first and last child, then join neighbouring inline
+  texts of one block into one run. This also closes gap 3 of 4(a).
+- Risk: medium; `ContentsUnboxingTest` pins today's refusal on purpose.
+
+57.22. **A parent's `max-height` does not limit vertical text, and transparent
+text is painted black** (both natives; 2 failing cells, about 16 false passes)
+- Wrong: the line should wrap so that a green box covers a red one. A red box
+  shows instead. A black `0` is drawn although the text is transparent.
+- Failing:
+  `wave56-final css-writing-modes/available-size-011.html ios f 0.9356`,
+  `wave56-final css-writing-modes/available-size-011.html android f 0.9297` (its
+  line also fits one word more than in Chrome, by about 1 px of font width).
+- False passes: css-writing-modes/available-size-001, -003, -005, -012, -013,
+  -014, -017 and -018, for example
+  `wave56-final css-writing-modes/available-size-001.html ios P 0.9742`,
+  `wave56-final css-writing-modes/available-size-001.html android P 0.9818`.
+  -005 and -014 on Android were not opened.
+- Cause: `VerticalInlineAxis.orthogonalBudget` takes the nearest fixed height or
+  the viewport; its comment says no native publishes `max-height`. The black
+  text is not traced.
+- Fix: publish the parent's `max-height` as the wrap limit of vertical text
+  only, never as a base for percentages.
+- Risk: the passing tests are in reach; the change should only remove red.
+  Evidence: `tools/titan/results/wave56-vertical/_note.md`.
+
+57.23. **Text, block, text in balanced columns is never cut** (both natives; 17
+failing cells)
+- Wrong: Android puts BEFORE, the block and AFTER in one column each; iOS stacks
+  all three in column one. In the last test the 80 px content is squeezed into
+  two columns.
+- Cells: `wave56-final css-break/block-max-height-001.html ios f 0.4489`,
+  `wave56-final css-break/block-max-height-001.html android f 0.4095`;
+  `wave56-final css-break/block-max-height-001b.html ios f 0.4672`,
+  `wave56-final css-break/block-max-height-001b.html android f 0.4119`;
+  `wave56-final css-break/block-max-height-002.html ios f 0.4489`,
+  `wave56-final css-break/block-max-height-002.html android f 0.4095`;
+  `wave56-final css-break/block-max-height-002b.html ios f 0.4672`,
+  `wave56-final css-break/block-max-height-002b.html android f 0.4119`;
+  `wave56-final css-break/block-max-height-003.html ios f 0.4489`,
+  `wave56-final css-break/block-max-height-003.html android f 0.4095`;
+  `wave56-final css-break/block-max-height-003b.html ios f 0.4672`,
+  `wave56-final css-break/block-max-height-003b.html android f 0.4119`;
+  `wave56-final css-break/block-min-height-001.html ios f 0.4263`,
+  `wave56-final css-break/block-min-height-001.html android f 0.3856`;
+  `wave56-final css-break/block-min-height-001b.html ios f 0.3982`,
+  `wave56-final css-break/block-min-height-001b.html android f 0.3571`;
+  `wave56-final css-break/block-max-height-004.html android f 0.9655`.
+- Cause: Android falls to `MultiColumnDistribution.distribute` (whole
+  children); iOS `multicolDistributes` in `ComponentRenderer.swift` sees one
+  element child and does not balance. Both natives also ignore the body's
+  declared width: web lays the page out in it since d465495f
+  (`resolveCanvasBodyWidth`), `ScreenshotCaptureScreen.kt` and
+  `ComposedRootStack.swift` have no twin. Do that first. The right picture is
+  one strip, cut per column, with the overflow counted in the balance.
+- Risk: large, and only half of the cells look winnable: low scores and small
+  details. The native scores hardly moved in wave 56 although 53dc5577 and
+  d340c49d changed the column code, so open the pictures first.
+- Evidence: `tools/titan/results/wave56-plan/mine-break-multicol.md`.
+
+57.24. **Absolute children of vertical boxes stand in the wrong corner, and left
+and right borders swap under `rtl`** (both natives; 4 failing cells, about 12
+false passes)
+- Wrong: in many of the small boxes the pink mark and the orange box are in the
+  wrong corner. In right-to-left boxes with unequal side borders a child stands
+  10 px off, and red shows.
+- Failing:
+  `wave56-final css-writing-modes/abs-pos-border-offset-001.html ios f 0.9063`,
+  `wave56-final css-writing-modes/abs-pos-border-offset-001.html android f 0.906`;
+  `wave56-final css-writing-modes/abs-pos-border-offset-002.html ios f 0.8368`,
+  `wave56-final css-writing-modes/abs-pos-border-offset-002.html android f 0.8395`.
+- False passes:
+  `wave56-final css-writing-modes/abs-pos-border-offset-003.html ios P 0.9926`,
+  `wave56-final css-writing-modes/abs-pos-border-offset-003.html android P 0.9853`;
+  `wave56-final css-flexbox/abspos/abspos-autopos-htb-rtl.html ios P 0.9974`,
+  `wave56-final css-flexbox/abspos/abspos-autopos-htb-rtl.html android P 0.9967`;
+  css-flexbox/abspos/abspos-autopos-vlr-rtl and
+  css-flexbox/abspos/abspos-autopos-vrl-rtl the same way.
+  `wave56-final css-grid/abspos/descendant-static-position-002.html ios P 0.9616`,
+  `wave56-final css-grid/abspos/descendant-static-position-002.html android P 0.9724`
+  and css-grid/abspos/descendant-static-position-004 have 1 to 3 px errors;
+  check them with the fix.
+- Cause, two parts. (1) The static position is worked out for horizontal text;
+  `VerticalBlockStartChild` lets only one narrow shape through. (2) The physical
+  left border is stored as a start edge: `borderBandInsets` and
+  `borderContentInset` in Compose `StyleApplier`, `AllBordersConfig.bandInsets`
+  on iOS. `BorderSideExtractor` folds the physical and the logical width into
+  one field.
+- Fix: map the static position through the container's writing mode and
+  direction. Keep physical border sides physical and logical ones logical, in
+  the band and in the painter together.
+- Risk: part 1 touches vertical containers only. Part 2 is a rule for every box,
+  but only 8 documents have an rtl box with unequal side borders, and most of
+  them pass. Count the right boxes per test; the score alone does not show it.
+- Replaces 0(j). Evidence: 30314519 repaired the rows of these boxes; 6b58ba53,
+  ae74ac36.
+
+57.25. **The web harness puts the text of most elements in a block** (web; 15
+false passes, part of 1 failing cell)
+- Wrong: a word is stacked, one letter or box per line, when its text has a
+  before or after text, an inside marker or a `display: contents` neighbour.
+- Cells:
+  `wave56-final css-display/display-contents-before-after-001.html web P 0.9701`,
+  `wave56-final css-display/display-contents-td-001.html web P 0.9701`,
+  `wave56-final css-lists/counter-reset-reversed-pseudo-001.html web P 0.9867`,
+  `wave56-final css-cascade/scope-pseudo-element.html web P 0.9741` and eleven
+  more in `tools/titan/results/wave56-plan/ship/queue-lanes-a.md` item 4. Also
+  the last two lists of css-pseudo/first-letter-exclude-block-child-marker.
+- Cause: `renderEmptyContent` in
+  `apps/web-harness/src/sdui/ComponentRenderer.tsx` returns bare text only for
+  widgets, `li` and `INLINE_ALLOWLISTED_TAGS`. Everything else goes through
+  `PlaceholderContent`, a block. Read from code and pictures, not tried.
+- Fix: under `WPT_MODE` only, return bare text when the component has a before
+  or after text, is a list item, or is `display: contents`.
+- Risk: the markup of every passing web cell with such a shape changes. Draw
+  them in a hidden browser first. Committed baselines are not touched.
+
+57.26. **A vertical line cannot hold inline boxes, markers or children** (mostly
+natives; 8 failing cells, 4 false passes)
+- Wrong: no cell backgrounds, no ruby, boxes one per row, missing underlines, a
+  line 20 px too wide.
+- Failing:
+  `wave56-final css-writing-modes/direction-upright-001.html ios f 0.5546`,
+  `wave56-final css-writing-modes/direction-upright-001.html android f 0.4911`;
+  `wave56-final css-writing-modes/direction-upright-002.html web f 0.8983`,
+  `wave56-final css-writing-modes/direction-upright-002.html ios f 0.6063`,
+  `wave56-final css-writing-modes/direction-upright-002.html android f 0.5888`;
+  `wave56-final css-text-decor/text-decoration-inset-orthogonal-block-001.html ios f 0.7409`,
+  `wave56-final css-text-decor/text-decoration-inset-orthogonal-block-001.html android f 0.7943`;
+  `wave56-final css-writing-modes/inline-box-border-vlr-001.html android f 0.9364`.
+- False passes:
+  `wave56-final css-writing-modes/direction-upright-001.html web P 0.9824` (the
+  first two boxes of the top row read 7-6-5-4-3-2-1; probably Chrome itself, not
+  confirmed);
+  `wave56-final css-writing-modes/inline-box-border-vlr-001.html ios P 0.9688`;
+  `wave56-final css-text/hyphens/hyphens-vertical-001.html ios P 0.9685`,
+  `wave56-final css-text/hyphens/hyphens-vertical-001.html android P 0.9588`.
+- Three parts that can be done alone. (1) A border in the block direction of an
+  inline box must not widen its line (CSS 2.1 section 10.8.1): paint it outside
+  the measured size; `VerticalInlineLeaf.isInline` finds the leaf. (2) Soft
+  hyphens: `SoftHyphenPolicy.admitsPreBreak` refuses vertical runs for a reason
+  that no longer holds, because `VerticalRotatedRun.budgetPx` knows the height
+  now; on Compose `PreBreakPipeline` never runs for `VerticalRotatedTextRun`.
+  (3) A list of runs that holds only `<br>` should become line ends before the
+  vertical path.
+- The rest is a new layout: a vertical line made of boxes, a vertical
+  `ListMarkerRow`, ruby on the natives.
+- Risk: parts 1 to 3 are low, one document each. The rest is large.
+- Replaces the open parts of 0(k) F6, 1(b) and 1(d). Evidence: e9167c38,
+  ecff0d69, bde059a6, aa0be864,
+  `tools/titan/results/wave56-repairs/R2-vertical.md`.
+
+57.27. **A parent's underline does not reach child blocks on Android, and an
+unclosed `<div>` gives text to the wrong box** (5 failing cells, 9 false passes)
+- Wrong: underlines, overlines and line-throughs are missing on several words,
+  or stand at the wrong height, or have the text colour.
+- Failing:
+  `wave56-final css-text-decor/text-decoration-subelements-003.html ios f 0.9043`,
+  `wave56-final css-text-decor/text-decoration-subelements-003.html android f 0.9159`;
+  `wave56-final css-text-decor/text-decoration-subelements-002.html ios f 0.7988`;
+  `wave56-final css-text-decor/text-decoration-color.html ios f 0.674`,
+  `wave56-final css-text-decor/text-decoration-color.html android f 0.672`.
+- False passes:
+  `wave56-final css-text-decor/text-decoration-propagation-04.html web P 0.9922`,
+  `wave56-final css-text-decor/text-decoration-propagation-04.html ios P 0.9875`,
+  `wave56-final css-text-decor/text-decoration-propagation-04.html android P 0.9862`;
+  `wave56-final css-text-decor/text-decoration-propagation-05.html android P 0.9928`;
+  the opposite fault on iOS, a line that goes into an inline-flex child:
+  `wave56-final css-text-decor/text-decoration-propagation-02.html ios P 0.9844`,
+  `wave56-final css-text-decor/text-decoration-propagation-03.html ios P 0.9844`.
+  `wave56-final css-text-decor/text-decoration-propagation-dynamic-001.html web P 0.984`,
+  `wave56-final css-text-decor/text-decoration-propagation-dynamic-001.html ios P 0.9827`,
+  `wave56-final css-text-decor/text-decoration-propagation-dynamic-001.html android P 0.983`:
+  neither underline nor bold: the script's change is not on the wire.
+- Causes. (1) `walkChildren` in the extractor gives the last `</div>` to the
+  outermost open box; HTML closes the innermost. `adoptsUnclosedBody` handles
+  only a box with no closing tag at all. (2) Compose paints lines per component
+  and does not hand them to child blocks. (3) subelements-002 on iOS: `top: 1em`
+  is not resolved, because the 2em font size is inherited. (4) subelements-003
+  and text-decoration-color: the inline fold refuses a member with its own line
+  colour, and Compose text spans have no line colour.
+- Fix: (1) in the extractor, compared over all documents. (2) an inherited value
+  on Compose, cut at floats, absolute boxes and inline-block, inline-flex and
+  inline-table boxes. (3) and (4) one by one; no single fix makes any of the
+  five pass.
+- Risk: medium. (2) must not underline what propagation-02 and -03 forbid.
+- Joins 4(b).
+
+57.28. **`view-transition-name: auto` does nothing in the browser that bakes
+transitions** (all platforms; 9 failing cells)
+- Wrong: the reference shows a green and a yellow square side by side on a
+  purple page. Ours stacks them on white.
+- Cells: `wave56-final css-view-transitions/auto-name.html web f 0.555`,
+  `wave56-final css-view-transitions/auto-name.html ios f 0.555`,
+  `wave56-final css-view-transitions/auto-name.html android f 0.555`;
+  `wave56-final css-view-transitions/auto-name-from-id.html web f 0.555`,
+  `wave56-final css-view-transitions/auto-name-from-id.html ios f 0.555`,
+  `wave56-final css-view-transitions/auto-name-from-id.html android f 0.555`;
+  `wave56-final css-view-transitions/auto-name-from-id-shadow.html web f 0.5621`,
+  `wave56-final css-view-transitions/auto-name-from-id-shadow.html ios f 0.5621`,
+  `wave56-final css-view-transitions/auto-name-from-id-shadow.html android f 0.5621`.
+- Cause: the names do not resolve, the transition ends at once, and
+  `tools/titan/view-transition-bake.mjs` gives up. The shadow test is also
+  refused by the shadow reader.
+- Fix: first one short trial. Does
+  `--enable-blink-features=CSSViewTransitionAutoName` on the bake browser create
+  the groups, and can the generated names be listed and read? If yes, list them
+  in `inPageVtWalker`. If no, drop the item.
+- Risk: the flag must never reach the reference browser. An earlier wave found
+  `match-element` groups unreadable; the same can happen here.
+- Evidence: `tools/titan/results/wave56-plan/mine-view-transitions.md` item 7
+  (simulated from the boxes: 1.0).
+
+57.29. **Floated page-level boxes: what the float rows leave out** (both
+natives, web in one test; 5 failing cells, 4 false passes)
+- Wrong: a box that must stand beside a float stands below it or under it. A
+  float that hangs out of one box is ignored by the next.
+- Failing: `wave56-final css-contain/contain-content-001.html ios f 0.8908`,
+  `wave56-final css-contain/contain-content-001.html android f 0.8898`;
+  `wave56-final css-counter-styles/counter-style-at-rule/name-case-sensitivity.html web f 0.9593`,
+  `wave56-final css-counter-styles/counter-style-at-rule/name-case-sensitivity.html ios f 0.9354`,
+  `wave56-final css-counter-styles/counter-style-at-rule/name-case-sensitivity.html android f 0.9364`
+  (the natives start a new float line in every list; web is missing marker
+  text).
+- False passes:
+  `wave56-final css-display/display-flow-root-001.html ios P 0.9884`,
+  `wave56-final css-display/display-flow-root-001.html android P 0.9898`;
+  `wave56-final css-display/display-flow-root-list-item-001.html ios P 0.9831`,
+  `wave56-final css-display/display-flow-root-list-item-001.html android P 0.9844`.
+- Cause: `RootFloatForest` takes only `div` or untagged boxes with a fixed size,
+  only left floats, no percentages and no `clear`. In-flow boxes always start
+  below the row. `FloatAvoidPlan` works inside one parent.
+- Fix: carry the rest of the float to the next page-level box, and let a box
+  that starts a new formatting context use it (`contain: content`, `flow-root`).
+- Risk: medium. Nine documents have a floated page-level box followed by an
+  in-flow one. css2 clear-after-top-margin and
+  adjoining-float-nested-forced-clearance-004 pass and must not move.
+- Joins 2(c⁵). Evidence: 30314519, 0678c67d,
+  `tools/titan/results/wave56-roots-floats/_note.md`.
+
+57.30. **Vertical tables are laid out as horizontal ones** (both natives; 8
+failing cells)
+- Wrong: the rows run down instead of across.
+- Cells: `wave56-final css-tables/baseline-vertical.html ios f 0.6933`,
+  `wave56-final css-tables/baseline-vertical.html android f 0.7469`;
+  `wave56-final css-tables/collapsed-border-vertical-rtl-overflow.html ios f 0.8732`,
+  `wave56-final css-tables/collapsed-border-vertical-rtl-overflow.html android f 0.8549`;
+  `wave56-final css-tables/collapsed-border-vertical-lr-rtl-overflow.html ios f 0.8675`,
+  `wave56-final css-tables/collapsed-border-vertical-lr-rtl-overflow.html android f 0.8578`;
+  `wave56-final css-tables/collapsed-border-sideways-rl-rtl-overflow.html ios f 0.8732`,
+  `wave56-final css-tables/collapsed-border-sideways-rl-rtl-overflow.html android f 0.8549`.
+- Cause: the table code does not read the table's writing mode. Seen in the
+  pictures; the exact place is not traced.
+- Fix: swap the row and cell axes, then the shared borders. The three overflow
+  tests also need unequal borders (item 57.35).
+- Risk: medium.
+  css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl
+  passes today.
+
+57.31. **Checkboxes and radio buttons with a label in vertical text** (both
+natives; 8 failing cells)
+- Wrong: the control and its label are not on one vertical line.
+- Cells:
+  `wave56-final css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html ios f 0.8477`,
+  `wave56-final css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html android f 0.826`;
+  `wave56-final css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html ios f 0.8477`,
+  `wave56-final css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html android f 0.8384`;
+  `wave56-final css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html ios f 0.8388`,
+  `wave56-final css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html android f 0.8196`;
+  `wave56-final css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html ios f 0.8388`,
+  `wave56-final css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html android f 0.83`.
+- Cause: several faults at once: stacked floats, sideways text, control and
+  label in separate rows. Not split up. Do it with item 57.26.
+- Evidence: `tools/titan/results/wave56-plan/mine-writing-modes.md`.
+
+57.32. **`column-height` and `column-wrap` are not modelled** (all platforms; 5
+failing cells, 1 false pass)
+- Wrong: the first test is a strip beside red instead of a green square. The
+  second has one tall column instead of three rows.
+- Cells: `wave56-final css-multicol/column-height-005.html web f 0.9476`,
+  `wave56-final css-multicol/column-height-005.html ios f 0.9459`;
+  `wave56-final css-multicol/column-height-009.html web f 0.9092`,
+  `wave56-final css-multicol/column-height-009.html ios f 0.8475`,
+  `wave56-final css-multicol/column-height-009.html android f 0.8541`; false
+  pass, half red:
+  `wave56-final css-multicol/column-height-005.html android P 0.9966`.
+- Cause: the converter removes both properties as invalid. 13 scored tests use
+  them.
+- Fix: two IR properties and parsers. Check first whether the capture Chrome
+  knows them; if so, web is almost free. On the natives the height goes into
+  `MulticolSlicePlan` and `MulticolRunFragmentMeasure`; rows of columns need new
+  placement.
+- Risk: eleven more column-height tests pass without it, some of them only just.
+- Evidence: `tools/titan/results/wave56-plan/mine-break-multicol.md` section 9.
+
+57.33. **The reference picture is laid out in a taller window than ours** (needs
+a decision; 6 failing cells, 3 more related)
+- Wrong: nothing in our picture. A page box stretched by insets is 600 px high
+  in ours and 635 px in the reference.
+- Cells:
+  `wave56-final css-position/position-absolute-root-element-flex.html web f 0.9073`,
+  `wave56-final css-position/position-absolute-root-element-flex.html ios f 0.9042`,
+  `wave56-final css-position/position-absolute-root-element-flex.html android f 0.9039`;
+  `wave56-final css-position/position-absolute-root-element-grid.html web f 0.9073`,
+  `wave56-final css-position/position-absolute-root-element-grid.html ios f 0.9042`,
+  `wave56-final css-position/position-absolute-root-element-grid.html android f 0.9039`.
+  Related:
+  `wave56-final css-view-transitions/element-with-overflow.html web f 0.8497`,
+  `wave56-final css-view-transitions/element-with-overflow.html ios f 0.8497`,
+  `wave56-final css-view-transitions/element-with-overflow.html android f 0.8483`,
+  where our captures set the body margin to 0 and the reference keeps the
+  browser's 8 px, so a perfect bake still stands 8 px off.
+- Cause and decision: see "The reference window grows with the page" under
+  "Instrument decisions pending". A lane cannot win these cells.
+
+57.34. **`contain: inline-size` is not applied** (both natives; 6 failing cells,
+cause not proven)
+- Cells:
+  `wave56-final css-contain/contain-inline-size-fieldset.html ios f 0.8686`,
+  `wave56-final css-contain/contain-inline-size-fieldset.html android f 0.8268`;
+  `wave56-final css-contain/contain-inline-size-legend.html ios f 0.8535`,
+  `wave56-final css-contain/contain-inline-size-legend.html android f 0.8427`;
+  `wave56-final css-contain/contain-inline-size-grid-auto-fit.html ios f 0.9551`,
+  `wave56-final css-contain/contain-inline-size-grid-auto-fit.html android f 0.9542`.
+- Cause: `SizeContainment` (both twins) leaves this value out on purpose. That
+  it explains these six was not checked. 11 documents declare it.
+- Fix: open the six pictures first, then add the width axis.
+- Risk: two passing css-contain tests with a wrong picture change too. Evidence:
+  68b63f45, `tools/titan/results/wave56-replaced-caret/_note.md`.
+
+57.35. **Tables: cell spans and border conflicts** (both natives; 4 failing
+cells, 2 false passes)
+- Wrong: cells are missing or as narrow as their text, losing borders are drawn,
+  and one test is a tall stack instead of a green square.
+- Cells: `wave56-final css-tables/border-conflict-resolution.html ios f 0.8539`,
+  `wave56-final css-tables/border-conflict-resolution.html android f 0.8391`;
+  `wave56-final CSS2/borders/border-conflict-style-107.html ios f 0.623`,
+  `wave56-final CSS2/borders/border-conflict-style-107.html android f 0.3124`;
+  false passes, the square 5 to 10 px too wide:
+  `wave56-final css-tables/colspan-004.html ios P 0.9847`,
+  `wave56-final css-tables/colspan-004.html android P 0.9873`.
+- Cause: `colspan` and `rowspan` arrive in `meta.attrs` since 3615244e, but no
+  native code reads them. `CollapsedTableGeometry` works only when all cells
+  share one border and neither table nor rows have one.
+- Fix in this order: read the spans; decide each edge by CSS 2.1 section
+  17.6.2.1, including columns and row groups; then, for the second test, let
+  floated tables share a row and size tables to their content on Android.
+- Risk: high for the table code. css-tables/border-collapse-rowspan-cell and
+  css-tables/collapsed-border-color-change-with-compositing pass today. The
+  second test needs all parts.
+- Evidence: 2e63d545, `tools/titan/results/wave56-tables/_note.md`.
+
+57.36. **There is no fieldset box with a legend in its border** (both natives; 6
+failing cells)
+- Wrong: plain lines of text where the reference draws a frame with the legend
+  cut into its top edge.
+- Cells:
+  `wave56-final css-display/display-contents-dynamic-fieldset-legend-001.html ios f 0.7224`,
+  `wave56-final css-display/display-contents-dynamic-fieldset-legend-001.html android f 0.5239`;
+  `wave56-final css-display/display-contents-fieldset-002.html ios f 0.6092`,
+  `wave56-final css-display/display-contents-fieldset-002.html android f 0.4785`;
+  css-display/display-contents-fieldset-nested-legend, whose cells are in item
+  57.21.
+- Cause: neither native has fieldset code. Web uses the real tags.
+- Fix: a container that draws its border with a gap for the legend. Expect one
+  test; the others have more faults. The two fieldset tests of item 57.34 may
+  need it as well.
+- Evidence: `tools/titan/results/wave56-plan/mine-tables-display-flex-grid.md`.
+
+57.37. **Columns do not cut content that overflows a short box** (both natives;
+3 failing cells, 3 false passes)
+- Wrong: red stays where green should flow into the next column.
+- Cells:
+  `wave56-final css-multicol/column-balancing-with-span-and-oof-001.html ios f 0.9452`,
+  `wave56-final css-multicol/column-balancing-with-span-and-oof-001.html android f 0.9443`;
+  `wave56-final css-break/block-in-inline-011.html ios f 0.934` (expected to
+  move in wave 56, did not; not traced). False passes:
+  `wave56-final css-break/abspos-in-offset-relpos.html ios P 0.9706`,
+  `wave56-final css-break/abspos-in-offset-relpos.html android P 0.9966`;
+  `wave56-final css-multicol/abspos-multicol-in-second-outer-clipped.html android P 0.9966`.
+- Cause: the cut uses the box's own height, not the height of its content. iOS
+  uses the content only when `MulticolInkExtent` can prove it, Android never
+  does. In the first test the balance step refuses the child because it has no
+  declared height and holds an absolute box. In the last one a box with
+  `margin-left: auto; width: 50%` paints nothing; not traced.
+- Fix: give Android the twin of `MulticolInkExtent` and feed it to
+  `MulticolRunFragmentMeasure`; the position in the flow keeps the declared
+  height.
+- Risk: medium; many passing documents share the column plan.
+  css-break/abspos-in-opacity-002 and -003 were left out on purpose and pass.
+- Evidence: 71631f3f, 4ccfa766, `tools/titan/results/wave56-multicol/_note.md`.
+
+57.38. **`writing-mode` written on the `<html>` tag is lost** (all platforms; 6
+false passes)
+- Wrong: the blue frame is as wide as the page instead of closing around the
+  image.
+- Cells:
+  `wave56-final css-writing-modes/img-intrinsic-size-contribution-001.html web P 0.9623`,
+  `wave56-final css-writing-modes/img-intrinsic-size-contribution-001.html ios P 0.9613`,
+  `wave56-final css-writing-modes/img-intrinsic-size-contribution-001.html android P 0.9613`;
+  `wave56-final css-writing-modes/img-intrinsic-size-contribution-002.html web P 0.9623`,
+  `wave56-final css-writing-modes/img-intrinsic-size-contribution-002.html ios P 0.9613`,
+  `wave56-final css-writing-modes/img-intrinsic-size-contribution-002.html android P 0.9613`.
+- Cause: `propsForBodyRoot` in the extractor reads stylesheet rules only, not
+  the tag's own `style`.
+- Fix: merge the root tag's style as the last declaration for `html`, and add
+  `writing-mode` to `ROOT_INHERITED_TRIGGER_PROPS`. Then the natives need
+  shrink-to-fit width for a grid in a vertical parent.
+- Risk: these are the only scored tests with a style on `<html>`. The scores can
+  fall before the runtimes follow.
+
+57.39. **Absolute text does not wrap at the page width** (Android; part of 2
+failing cells, 1 false pass)
+- Wrong: the heading runs off the right edge; the reference wraps it.
+- Cells: the two Android cells -005 and -006 of item 57.19;
+  `wave56-final css-text-decor/text-decoration-inset-009.html android P 0.9639`.
+- Cause: `absposOverflowMeasure` in Compose `ComponentRenderer` measures the
+  child without any limit. CSS 2.1 section 10.3.7 limits it to the available
+  width.
+- Fix: pass the available width when the child has auto width, no left and right
+  pair, and text that can wrap. `CanvasRootHoist` already does it for one shape.
+- Risk: medium; every positioned text without a width is in reach. Boxes that
+  overflow on purpose must keep doing so. Count first.
+
+57.40. **List margins inside a plain `div` are missing** (both natives; 2
+failing cells, 2 at risk)
+- Wrong: the 16 px top margin of an `<ol>` in a `div` is missing. iOS adds 16 px
+  before a nested list.
+- Cells: `wave56-final css-lists/counter-list-item.html ios f 0.7875`,
+  `wave56-final css-lists/counter-list-item.html android f 0.7863` (also loses
+  the white space between its lists);
+  `wave56-final css-lists/counter-list-item-slot-order.html ios P 0.9779`,
+  `wave56-final css-lists/counter-list-item-slot-order.html android P 0.9516`,
+  Android just above the line.
+- Cause: `UABlockMargin` (Swift) and its Compose twin do not give the list its
+  browser margin under a parent that is not page level. The exact condition is
+  not traced.
+- Risk: 11 documents have such a list. Look at each. Replaces 11(a).
+
+57.41. **Anchored boxes in columns arrive as one rectangle** (natives; 4 failing
+cells)
+- Wrong: a box that Chrome cuts over several columns is one box in ours.
+- Cells:
+  `wave56-final css-anchor-position/anchor-position-multicol-002.html ios f 0.9175`,
+  `wave56-final css-anchor-position/anchor-position-multicol-002.html android f 0.9381`;
+  `wave56-final css-anchor-position/anchor-position-multicol-007.html ios f 0.9399`;
+  `wave56-final css-anchor-position/anchor-position-grid-001.html ios f 0.907`.
+  False pass with red:
+  `wave56-final css-anchor-position/anchor-position-multicol-007.html android P 0.952`.
+  `wave56-final css-anchor-position/anchor-position-multicol-004.html android P 0.9687`
+  draws two red boxes and no green.
+- Cause: the bake writes one rectangle per element. Fix: one per piece, which is
+  a wire change. Large.
+
+57.42. **Disclosure triangles** (all platforms; 3 failing cells, expect 0 or 1)
+- Cells:
+  `wave56-final css-counter-styles/counter-style-at-rule/disclosure-styles.html web f 0.8651`,
+  `wave56-final css-counter-styles/counter-style-at-rule/disclosure-styles.html ios f 0.6305`,
+  `wave56-final css-counter-styles/counter-style-at-rule/disclosure-styles.html android f 0.7038`.
+- Cause: `counter-style-author.mjs` does not bake an author style that extends
+  `disclosure-open` or `disclosure-closed`. The natives have no such marker. A
+  `counter()` in a `::before` with that style has no baked text. A vertical
+  marker row is missing too (item 57.26).
+- The iOS score is lower than before ecff0d69 and the picture is better.
+
+57.43. **A missing colour component (`none`) is lost** (all platforms; 3 failing
+cells)
+- Wrong: two of seven bars are blank, one has no middle stop, others have a
+  wrong hue.
+- Cells:
+  `wave56-final css-images/gradient/gradient-none-interpolation.html web f 0.8199`,
+  `wave56-final css-images/gradient/gradient-none-interpolation.html ios f 0.8175`,
+  `wave56-final css-images/gradient/gradient-none-interpolation.html android f 0.8177`.
+- Cause: `color(srgb none .5 .5)` gets no colour at all; elsewhere
+  `parseRgbValue` in `ColorParser` and its siblings turn `none` into 0.
+- Fix: a mark for a missing component in the IR. Resolve it in the converter
+  where possible: take the neighbour's value, and split a middle stop in two.
+- Risk: a wire change on three platforms for one scored test. Replaces 5(b).
+
+57.44. **Column-wrap flex box with items wider than the line** (all platforms; 3
+failing cells)
+- Cells: `wave56-final css-flexbox/align-self-016.html web f 0.9226`,
+  `wave56-final css-flexbox/align-self-016.html ios f 0.9209`,
+  `wave56-final css-flexbox/align-self-016.html android f 0.9202`. Reference: a
+  green 200 x 200 square; web and Android paint 200 x 100, iOS a green and a red
+  100 x 100.
+- Not traced. The browser does the web layout itself, so Chrome may fail this
+  test. Look at the test page in Chrome before anything else. On iOS
+  `ColumnWrapFillWidth` refuses an item wider than the box.
+
+57.45. **Gradients made by a script are not baked** (all platforms; 3 failing
+cells)
+- Cells:
+  `wave56-final css-images/gradient/gradient-eval-predefined-color-spaces.html web f 0.9247`,
+  `wave56-final css-images/gradient/gradient-eval-predefined-color-spaces.html ios f 0.9247`,
+  `wave56-final css-images/gradient/gradient-eval-predefined-color-spaces.html android f 0.9247`:
+  a blank page where the reference has six swatches.
+- Cause: `POST_LOAD_COMPUTED_PROPERTIES` in `tools/titan/post-load-extract.mjs`
+  records the background colour only.
+- Fix: record the computed `background-image` too when it is a pure gradient on
+  an element a script made, and let the converter accept `calc()` and `1e8px`
+  stops. The natives also lack some of the colour spaces. Joins 5(c).
+
+57.46. **Input placeholder text is missing** (all platforms; 3 failing cells, 3
+false passes)
+- Cells: `wave56-final css-cascade/revert-layer-015.html web f 0.9755`,
+  `wave56-final css-cascade/revert-layer-015.html ios f 0.9663`,
+  `wave56-final css-cascade/revert-layer-015.html android f 0.9663`; false
+  passes `wave56-final css-pseudo/first-line-and-placeholder.html web P 0.9834`,
+  `wave56-final css-pseudo/first-line-and-placeholder.html ios P 0.9743`,
+  `wave56-final css-pseudo/first-line-and-placeholder.html android P 0.9743`.
+- Cause: the `placeholder` attribute and the `::placeholder` rule are not on the
+  wire, and the post-load bake writes the browser's own input border as if the
+  author had set it.
+
+57.47. **Arabic words that touch are baked as separate boxes** (all platforms; 2
+failing cells, 1 false pass)
+- Wrong: letters that should join across two colours keep their separate form.
+  On Android the words also touch.
+- Cells:
+  `wave56-final css-text/boundary-shaping/boundary-shaping-009.html web P 0.9726`,
+  `wave56-final css-text/boundary-shaping/boundary-shaping-009.html ios f 0.9086`,
+  `wave56-final css-text/boundary-shaping/boundary-shaping-009.html android f 0.7645`.
+- Fix: in `tools/titan/bidi-bake.mjs`, keep words that touch in one text with
+  two colours. A zero-width joiner was tried and does not help. Separately,
+  `runProperties` must say `rtl` for all-Arabic words, and Compose must let a
+  wide word spill to the left; that part wins no cell.
+- Risk: medium to large; the bake serves every right-to-left document. Android
+  cannot pass by placement: its Arabic font is wider. Keep 3bf1b1a5. Evidence:
+  `tools/titan/results/wave56-repairs/R3-bidi.md`.
+
+57.48. **Two failing cells each, cause known or nearly**
+- **Links with a background break onto their own lines** (both natives):
+  `wave56-final css-cascade/scope-visited.html ios f 0.7929`,
+  `wave56-final css-cascade/scope-visited.html android f 0.7912`. The inline
+  fold refuses coloured children of an `<a>`; which condition in `InlineRunPlan`
+  refuses is not traced. The score fell in wave 56 while the picture got better.
+- **Columns do not split a grid between its rows** (both natives):
+  `wave56-final css-multicol/balance-grid-container.html ios f 0.8845`,
+  `wave56-final css-multicol/balance-grid-container.html android f 0.8854`.
+  Offer the row edges as break points to `MulticolRunFragment.runPlan` and
+  `MulticolSlicePlan`. Real work on iOS, which plans before layout.
+- **A fixed table height is not shared among the rows** (both natives):
+  `wave56-final css-contain/contain-content-004.html ios f 0.8263`,
+  `wave56-final css-contain/contain-content-004.html android f 0.8344`. The
+  extra height goes to the table background. iOS also puts the second column
+  outside the table; not traced. Replaces the open part of 5(g).
+- **`background-attachment: local` acts like `scroll`** (both natives):
+  `wave56-final css-backgrounds/background-attachment-350.html ios f 0.9543`,
+  `wave56-final css-backgrounds/background-attachment-350.html android f 0.9535`.
+  No native places the image against the scrollable content;
+  `RootBackgroundPropagation` treats LOCAL as scroll. 18 documents carry it, 16
+  of them unscored.
+- **`hyphenate-limit-chars` is not applied** (both natives):
+  `wave56-final css-text/hyphens/hyphenate-limit-chars-001.html ios f 0.8926`,
+  `wave56-final css-text/hyphens/hyphenate-limit-chars-001.html android f 0.8581`.
+  The property is only registered. Needs own line breaking.
+  `hyphenate-character` is not inherited on the natives either.
+- **Generated boxes with a position are not painted** (both natives):
+  `wave56-final css-anchor-position/anchor-function-chain-pseudo-elements.html ios f 0.9489`,
+  `wave56-final css-anchor-position/anchor-function-chain-pseudo-elements.html android f 0.9481`.
+  `tools/titan/post-load-extract.mjs` bakes geometry for elements, not for
+  before and after boxes, and `PseudoGeneratedBox.kt` and
+  `PseudoBoxBridge.swift` refuse any that declare a position. Bake the used px
+  offsets, then admit empty absolute ones.
+- **A flex box in vertical text keeps its horizontal axis** (both natives):
+  `wave56-final css-gaps/flex/flex-gap-decorations-006.html ios f 0.8226`,
+  `wave56-final css-gaps/flex/flex-gap-decorations-006.html android f 0.8234`.
+  See 7(e²); at most 4 cells to win and 27 passing cells in reach.
+- **Heading with only a `::before` text** (both natives):
+  `wave56-final css-lists/counter-reset-increment-overflow-underflow.html ios f 0.857`,
+  `wave56-final css-lists/counter-reset-increment-overflow-underflow.html android f 0.8699`.
+  Android draws the numbers small and without margins: `PseudoTextFold` folds
+  only `::after`, so `UAElementFontRule` never reaches the text. Idea: write the
+  text into the heading in the bake. iOS rows are 2.5 px too close; not traced.
+- **Table with a `calc()` height** (both natives):
+  `wave56-final css-values/calc-height-table-1.html ios f 0.8742`,
+  `wave56-final css-values/calc-height-table-1.html android f 0.8989`. Cell text
+  stands at the top instead of the middle, the borders are dark, and Android
+  loses a column.
+- **Ruby has no layout** (both natives):
+  `wave56-final css-text-decor/ruby-text-decoration-01.html ios f 0.9289`,
+  `wave56-final css-text-decor/ruby-text-decoration-01.html android f 0.9375`.
+  Web has it since aa0be864.
+- **`display: table-cell` page with an absolute `<p>`** (both natives):
+  `wave56-final CSS2/css21-errata/s-11-1-1b-005.html ios f 0.9543`,
+  `wave56-final CSS2/css21-errata/s-11-1-1b-005.html android f 0.9307`. A
+  positioned box that is not a heading gets no browser margin; iOS applies the
+  body's `overflow: hidden` to the body box instead of the viewport; the black
+  square is missing on all platforms.
+- **Float after text, and a positioned box over a float** (both natives):
+  `wave56-final CSS2/abspos/between-float-and-text.html ios f 0.9221`,
+  `wave56-final CSS2/abspos/between-float-and-text.html android f 0.9527`. Four
+  separate gaps in one test. Not worth it alone.
+
+57.49. **Backdrop filter tests, several layout gaps** (15 failing cells, none
+cheap)
+-
+  `wave56-final filter-effects/backdrop-filter-border-radius-change.html ios f 0.6637`,
+  `wave56-final filter-effects/backdrop-filter-border-radius-change.html android f 0.6397`:
+  a negative margin between page-level boxes is ignored; backgrounds of single
+  lines are missing.
+-
+  `wave56-final filter-effects/backdrop-filter-inline-positioning.html web f 0.8814`,
+  `wave56-final filter-effects/backdrop-filter-inline-positioning.html ios f 0.4685`,
+  `wave56-final filter-effects/backdrop-filter-inline-positioning.html android f 0.468`:
+  inline boxes are stacked as blocks; web splits an inline `div`. It also needs
+  the frame-colour decision.
+-
+  `wave56-final filter-effects/backdrop-filter-backdrop-root-clip-path-2.html ios f 0.6698`,
+  `wave56-final filter-effects/backdrop-filter-backdrop-root-clip-path-2.html android f 0.5396`:
+  a padded inline box is laid out as a block.
+-
+  `wave56-final filter-effects/backdrop-filter-corner-shape-change.html web f 0.8454`,
+  `wave56-final filter-effects/backdrop-filter-corner-shape-change.html ios f 0.5503`,
+  `wave56-final filter-effects/backdrop-filter-corner-shape-change.html android f 0.5296`:
+  `corner-shape: scoop` exists nowhere.
+-
+  `wave56-final filter-effects/backdrop-filter-clip-radius-zoom.html web f 0.907`,
+  `wave56-final filter-effects/backdrop-filter-clip-radius-zoom.html ios f 0.907`,
+  `wave56-final filter-effects/backdrop-filter-clip-radius-zoom.html android f 0.907`:
+  `zoom` on the body is ignored, and the reference is 2872 px high.
+- `wave56-final filter-effects/backdrop-filter-fixed-clip.html ios f 0.9733`,
+  `wave56-final filter-effects/backdrop-filter-fixed-clip.html android f 0.9726`
+  has another cause: `CanvasRootHoist` and `FixedHoist` lift fixed boxes above
+  everything, so the red box is painted over a later sibling.
+- Never use or change filter-effects/backdrop-filter-basic-blur here; it is
+  ring-fenced.
+
+57.50. **Single failing cells**
+- iOS, rows 4 px too high:
+  `wave56-final css-text/bidi/empty-span-001.html ios f 0.9051`. All twelve
+  rows, after a `<p>`; probably one constant. An older reading blames the
+  missing isolation of inline page boxes with `dir`; measure first.
+- iOS, anchored box at the wrong height:
+  `wave56-final css-anchor-position/anchor-position-005.html ios f 0.9419`. Not
+  traced; likely inline-blocks that stack in right-to-left text.
+- iOS, `width: min-content` collapses for text without a space:
+  `wave56-final css-text/hyphens/hyphens-auto-min-content.html ios f 0.9849`.
+  `MinContentWidthLayout` offers width zero. Use the widest piece between two
+  places where a line may break. Not simulated.
+- Android, `wave56-final css-lists/counter-004.html android f 0.8839`: the bake
+  now writes the counters as one text (b6bca807), and web and iOS pass.
+  Android's Georgian font wraps two letters earlier.
+- Android,
+  `wave56-final css-overflow/line-clamp/block-ellipsis-032.tentative.html android f 0.9453`:
+  three waves predicted it and missed. Without the red band it simulates at
+  .9447, still below. It also needs the hanging space dropped before the "…".
+  See 4(c).
+- Android,
+  `wave56-final css-writing-modes/bidi-plaintext-br-001.html android f 0.9482`:
+  wider glyphs. Moving the lines back inside gives .9444, less than today.
+
+57.51. **False passes with a known place, few cells**
+- **Static position of an absolute box inside an inline** (all):
+  `wave56-final CSS2/abspos/static-inside-inline-002.html web P 0.9601`,
+  `wave56-final CSS2/abspos/static-inside-inline-002.html ios P 0.9593`,
+  `wave56-final CSS2/abspos/static-inside-inline-002.html android P 0.9589`. The
+  green square is 100 px too high and red shows. Not traced; all three are 0.01
+  above the line.
+- **Closed shadow roots are not read** (all):
+  `wave56-final selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html web P 0.9818`,
+  `wave56-final selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html ios P 0.9804`,
+  `wave56-final selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html android P 0.9794`:
+  a 25 px strip is missing. Record closed roots when `attachShadow` is called.
+- **Boxes generated beside text** (natives):
+  `wave56-final css-cascade/scope-pseudo-element.html ios P 0.9767`,
+  `wave56-final css-cascade/scope-pseudo-element.html android P 0.9749`.
+  `PseudoTextBridge.inlineRun` refuses a before or after box with a size or
+  background. Join it to the line with `InlineAtomFlow`.
+- **Page after a view transition**:
+  `wave56-final css-view-transitions/element-stops-grouping-after-animation.html web P 0.987`,
+  `wave56-final css-view-transitions/element-stops-grouping-after-animation.html ios P 0.9639`,
+  `wave56-final css-view-transitions/element-stops-grouping-after-animation.html android P 0.9639`:
+  web 11 px too high, natives without the body's `perspective`.
+- **Android cuts an inline box to its parent's width**:
+  `wave56-final css-view-transitions/inline-child-with-overflow-shadow.html android P 0.9849`.
+  `InlineTagShrinkToFit.hugs` keeps it from filling the line, but Compose still
+  limits it. Measure without a limit when the text cannot break.
+- **A scroller with `height: 100%` in a table cell grows to its content**
+  (natives):
+  `wave56-final css-tables/height-distribution/percentage-sizing-of-table-cell-007.html ios P 0.9558`,
+  `wave56-final css-tables/height-distribution/percentage-sizing-of-table-cell-007.html android P 0.9558`.
+  Its content should not raise the row.
+- **iOS, right margin in `em` is missing on page-level boxes**:
+  `wave56-final selectors/has-style-sharing-001.html ios P 0.9868`;
+  `wave56-final selectors/has-style-sharing-002.html ios P 0.9868`. Not traced.
+- **Three hyphen dictionaries**:
+  `wave56-final css-text/hyphens/hyphenate-character-002.html ios P 0.964`,
+  `wave56-final css-text/hyphens/hyphenate-character-002.html android P 0.9503`.
+  Android paints hyphens that `hyphenate-character: ""` forbids, because
+  `PreBreakPipeline` stays out of dictionary runs. A right picture would match
+  web's, which fails:
+  `wave56-final css-text/hyphens/hyphenate-character-002.html web f 0.9344` (the
+  reference spells the breaks out by hand).
+- **Older ones, not moved by wave 56**:
+  `wave56-final css-text/bidi/bidi-lines-002.html android P 0.9818`;
+  `wave56-final css-overflow/line-clamp/block-ellipsis-002.html ios P 0.9928`;
+  `wave56-final css-contain/contain-content-011.html android P 0.9849`;
+  `wave56-final css-position/position-absolute-semi-replaced-stretch-other.html web P 0.9965`;
+  `wave56-final css-counter-styles/counter-suffix.html ios P 0.992` (row 1 has a
+  narrow `1`; item 57.53);
+  `wave56-final css-counter-styles/cjk-decimal/css3-counter-styles-005.html android P 0.9742`
+  (2 to 4 px low, lighter font).
+- **Seen in the review, cause not looked for**: a 5 px red strip above the black
+  box in `wave56-final CSS2/css21-errata/s-11-1-1b-001.html web P 0.997`,
+  `wave56-final CSS2/css21-errata/s-11-1-1b-008.html web P 0.997` and
+  `wave56-final CSS2/css21-errata/s-11-1-1b-009.html web P 0.9963`; no "…" in
+  css-overflow/line-clamp/block-ellipsis-002, -003 and -009 on Android; solid
+  instead of dashed and wavy lines in
+  css-text-decor/text-decoration-style-multiple; a yellow box too many in
+  css-view-transitions/css-tags-paint-order and
+  css-view-transitions/hit-test-unpainted-element.
+
+### C. Measure on a device before writing code
+
+57.52. **Three rules whose reach is not known**
+- Android: `OutOfFlowOnlyBox.collapses` gives an empty relative box no height
+  only when it has a transform. 27 other scored tests have the shape; the boxes
+  after them would move up. `ZeroHeightOverflow` acts at exactly 0 px; a parent
+  that is only shorter than its child still cuts it (98 documents, about 75
+  passing cells). No failing cell is known. Evidence:
+  `tools/titan/results/wave56-transforms/_note.md`,
+  `tools/titan/results/wave56-abspos-size/_note.md`.
+- Both natives: `TranslatePercent` skips boxes with a backdrop filter, because
+  the backdrop is cropped from the capture canvas, not the page. Correct
+  `BackdropSampleGeometry` first; without the hold,
+  filter-effects/backdrop-filter-image-size-filter-size-mismatch fell from .984
+  to .9732 in the lane's iOS replay.
+- Both natives: an empty child turns margin collapse off for its whole container
+  (`blockCollapsePlanFor`).
+  `wave56-final css-tables/anonymous-table-cell-margin-collapsing.html ios P 0.9703`,
+  `wave56-final css-tables/anonymous-table-cell-margin-collapsing.html android P 0.9955`:
+  iOS 50 px too high, Android with a black line. This is T2-children of 11(h).
+  Every container with an empty child and margins is in reach.
+
+### D. Small remainders without a failing cell
+
+57.53. **Take one with a lane that owns the file**
+- Digits of the browser's own `1.` markers are too narrow on the natives.
+  Tabular digits would raise css-lists/change-list-style-type-001 by about .025
+  but lower passing cells such as
+  `wave56-final css-counter-styles/counter-style-at-rule/descriptor-suffix.html ios P 0.9596`,
+  `wave56-final css-counter-styles/counter-style-at-rule/descriptor-suffix.html android P 0.9593`.
+  Needs a score per passing cell first.
+- Backgrounds: a gradient on a bordered box without a declared origin starts at
+  the border box (`BackgroundOriginBoxes`, 12 documents, almost all pass).
+  Compose `ColorApplier` ignores origin, size, position and repeat with
+  `background-blend-mode`.
+- Converter: `rem` border widths become 0 (`BorderWidthContext.settle` handles
+  `em` only; `fixtures/properties/borders/border-widths.json`). Three-value
+  `background-position` stays raw. `background-size: auto X%` and mixed px and
+  percent pairs are not read. `hyphenate-limit-chars: 6 2 auto` reads as `6 2`.
+  `display: unset` and `revert`, `position: initial`, `vertical-align: initial`
+  and `direction: initial` are not understood (`writing-mode` and
+  `text-orientation` are, bde059a6). `caret-color` with two values is not read.
+  `ListStyleExpander` splits a quoted marker string at its space.
+- Clip path: Compose `ClipPathExtractor.extractShape` has no `rect` case
+  (fixture `ClipPath_Rect`). Web `resolveCornerRadii` gives up when the box has
+  padding, borders, min or max, or sizes that are not px.
+- Tables: iOS `CollapsedTableGeometry.childBoxes` skips the half-border rule for
+  a page-level or positioned table. `TableRowBoxes.paint` also colours the gaps
+  between cells. `AnonymousTableFixup` leaves loose table parts between other
+  content alone. Compose still draws demo grid lines and fills the first cell in
+  tables that do not collapse their borders.
+- Margins: iOS `composedRootHoistBand` does not pass on that the flow is
+  vertical. `hoistGates` and `hoistAllowed` also run outside capture mode, with
+  no picture; add a fixture. `margin: auto` across an iOS flex row was reported
+  as not centring; reproduce it first. A page-level margin plan that gives up on
+  one box also drops the browser margins of its neighbours.
+- Right to left: iOS `PositionApplier` moves a relative box with an offset that
+  SwiftUI mirrors. `PositionedRtlOrigin.bothInsets` declines `left` plus
+  `right`. A plain `rotate()` on an rtl element may be mirrored by SwiftUI;
+  write one raster test.
+- Text: iOS drops `text-underline-offset` on double and wavy lines
+  (`reportBuiltInUnderline`). The 4 px below a lone inline-block are missing
+  around a parent that paints nothing (`SoleInlineBlockStrut`). Compose paints a
+  drop shadow from the box, not from its ink.
+- Web and extractor: `ContinueDiscard` leaves bare text lines painted.
+  `ThreeDCurrentColor` leaves the keyword when the colour is inherited.
+  `sampleKeyframesAnimation` ignores `animation-timeline` with two points.
+  `tools/titan/table-row-inherit-bake.mjs` does not reset a row's line height
+  for a `font` shorthand.
+- Columns: an empty box under `column-fill: auto` moves whole to the next
+  column; Chrome cuts it. d340c49d changed that for overfull balanced columns
+  only. css-break/background-image-006 on Android passes with the old rule.
+- iOS skips `perspective()` before `matrix()`.
+
+### E. Failing cells that no lane should take as they are
+
+57.54. **Walls and tests that need a decision first**
+- The reference cannot be matched:
+  `wave56-final css-writing-modes/ch-units-vrl-007.html web f 0.917`,
+  `wave56-final css-writing-modes/ch-units-vrl-007.html ios f 0.9119`,
+  `wave56-final css-writing-modes/ch-units-vrl-007.html android f 0.9045`;
+  `wave56-final css-writing-modes/ch-units-vrl-008.html web f 0.917`,
+  `wave56-final css-writing-modes/ch-units-vrl-008.html ios f 0.9119`,
+  `wave56-final css-writing-modes/ch-units-vrl-008.html android f 0.9045` (it
+  expects 63 px where the rules give 120).
+  `wave56-final css-break/borders-003.html web f 0.9042`,
+  `wave56-final css-break/borders-003.html ios f 0.9012`,
+  `wave56-final css-break/borders-003.html android f 0.8994`;
+  `wave56-final css-break/borders-004.html web f 0.9061`,
+  `wave56-final css-break/borders-004.html ios f 0.9031`,
+  `wave56-final css-break/borders-004.html android f 0.9012`;
+  `wave56-final css-break/borders-005.html web f 0.9096`,
+  `wave56-final css-break/borders-005.html ios f 0.9066`,
+  `wave56-final css-break/borders-005.html android f 0.9047` (three floats that
+  wrap in our narrow page).
+  `wave56-final css-images/css-image-fallbacks-and-annotations005.html web f 0.9038`,
+  `wave56-final css-images/css-image-fallbacks-and-annotations005.html ios f 0.9034`,
+  `wave56-final css-images/css-image-fallbacks-and-annotations005.html android f 0.9034`
+  (shares the reference of test 001).
+  `wave56-final css-display/display-contents-sharing-001.html web f 0.6815`,
+  `wave56-final css-display/display-contents-sharing-001.html ios f 0.6815`,
+  `wave56-final css-display/display-contents-sharing-001.html android f 0.6816`
+  (shows this pipeline's own style text).
+  `wave56-final css-anchor-position/anchor-position-005-print.html web f 0.8783`,
+  `wave56-final css-anchor-position/anchor-position-005-print.html ios f 0.8778`,
+  `wave56-final css-anchor-position/anchor-position-005-print.html android f 0.8779`
+  (the reference loses a spacer at a page break).
+  `wave56-final filter-effects/backdrop-filter-plus-mask-large.html web f 0.606`,
+  `wave56-final filter-effects/backdrop-filter-plus-mask-large.html ios f 0.606`,
+  `wave56-final filter-effects/backdrop-filter-plus-mask-large.html android f 0.606`
+  (reference 2132 px high, captures 600).
+  `wave56-final css-text/hyphens/hyphens-auto-last-word-001.html web f 0.9458`,
+  `wave56-final css-text/hyphens/hyphens-auto-last-word-001.html android f 0.945`
+  (a second allowed reference is ignored, see "Instrument decisions pending").
+  `wave56-final filter-effects/backdrop-filter-boundary.html web f 0.9184`,
+  `wave56-final filter-effects/backdrop-filter-boundary.html ios f 0.9181`,
+  `wave56-final filter-effects/backdrop-filter-boundary.html android f 0.9183`
+  (frame colour, same place).
+- The browser or the harness cannot do it:
+  `wave56-final css-color/at-color-profile-001.html web f 0.9346`,
+  `wave56-final css-color/at-color-profile-001.html ios f 0.9335`,
+  `wave56-final css-color/at-color-profile-001.html android f 0.9327` (colour
+  profile file).
+  `wave56-final css-color/color-layers-no-blend-mode.html web f 0.5189`,
+  `wave56-final css-color/color-layers-no-blend-mode.html ios f 0.5189`,
+  `wave56-final css-color/color-layers-no-blend-mode.html android f 0.5189` (the
+  browser rejects the value).
+  `wave56-final css-transforms/css-transform-scale-001-manual.html web f 0.9067`,
+  `wave56-final css-transforms/css-transform-scale-001-manual.html ios f 0.9053`,
+  `wave56-final css-transforms/css-transform-scale-001-manual.html android f 0.9039`
+  (needs a mouse).
+  `wave56-final css-images/cross-fade-cross-origin-orientation.sub.html web f 0.9717`,
+  `wave56-final css-images/cross-fade-cross-origin-orientation.sub.html ios f 0.9698`,
+  `wave56-final css-images/cross-fade-cross-origin-orientation.sub.html android f 0.9682`
+  (server address in the image; baking the image would hard-code the answer).
+  `wave56-final css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html web f 0.8416`,
+  `wave56-final css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html ios f 0.739`,
+  `wave56-final css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html android f 0.745`;
+  `wave56-final css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html web f 0.8467`,
+  `wave56-final css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html ios f 0.682`,
+  `wave56-final css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html android f 0.6176`;
+  `wave56-final css-text/hanging-punctuation/hanging-punctuation-inline-001.html android f 0.9454`
+  (Chrome has no `hanging-punctuation`; see 10).
+  `wave56-final css-view-transitions/far-away-capture.html web f 0.2117`,
+  `wave56-final css-view-transitions/far-away-capture.html ios f 0.2118`,
+  `wave56-final css-view-transitions/far-away-capture.html android f 0.2118`
+  (snapshots with text, which the bake refuses by design).
+- Not understood:
+  `wave56-final css-text-decor/text-decoration-inset-025.html web f 0.4421`,
+  `wave56-final css-text-decor/text-decoration-inset-025.html ios f 0.437`,
+  `wave56-final css-text-decor/text-decoration-inset-025.html android f 0` (four
+  lines per cell in the reference, two on web; the Android picture is fully
+  transparent, see 1(c)).
+  `wave56-final css-text-decor/text-decoration-dotted-001.html web f 0.9027`
+  (Chrome restarts the dots where the direction changes).
+- Accepted:
+  `wave56-final css-transforms/backface-visibility-hidden-003.html web f 0.9479`.
+  It passed before wave 56 with a wrong picture (decision D6 in
+  `tools/titan/results/wave56-plan/PLAN.md`).
+- Fonts on Android:
+  `wave56-final css-text-decor/text-decoration-dotted-001.html android f 0.5459`;
+  `wave56-final css-text-decor/text-decoration-dotted-002.html android f 0.5925`;
+  `wave56-final css-text-decor/text-decoration-inset-007.html android f 0.8652`;
+  `wave56-final css-text-decor/text-decoration-inset-008.html android f 0.8637`.
+  See "Android has no Arial and no Times" under "Instrument decisions pending".
+-
+  `wave56-final filter-effects/backdrop-filter-basic-blur.html android f 0.9076`:
+  ring-fenced, named here only so that every failing test has a line.
+
+### F. Tools
+
+57.55. **Tools and process**
+- **Keep the Mac picture replay.** Three lanes each built the same thing and
+  threw it away: the harness's `ComposedCaptureCanvas` in the Catalyst test
+  target draws all 1435 documents before and after a change in about 20 s. It
+  gives the exact list of iOS pictures a change moves, without a device. It is
+  good for reach, not for promises: css-text-decor/text-decoration-inset-005 was
+  predicted .9632 and measured .9475. Android has no such tool.
+- **Report the properties the converter throws away.** `PropertiesParser` prints
+  "Removed invalid properties" and nothing reads it. In `wave56-probe` it named
+  `text-decoration-inset` (43 lines), `column-height` and `column-wrap` (13),
+  `caret-animation` (6) and a few others. Collect the names per test and list
+  them at each opening run. item 57.19 and item 57.32 would have been on that
+  list.
+- **Tell Gradle about the corpus run.** `runtimes/compose/build.gradle.kts` does
+  not name `tools/titan/corpus-run-of-record.txt` as a test input, so after the
+  pointer moves the tests can be reported as up to date without running. Until
+  then use `--rerun-tasks`.
+- **Counts in native corpus tests change with the code.** `FloatAvoidPlanTest`,
+  `OutOfFlowContainingBlockTest`, `PercentContentBoxBandTest`,
+  `DynamicValueResolverTest` and their Swift twins run today's code over the
+  recorded run. Read which document changed before you write a new number.
+- **Keep warnings in the web capture log.** The page console handler in
+  `apps/web-harness/capture-screenshots.mjs` keeps errors only, so the warnings
+  about unsupported values are lost.
+- **The browser tests of the shadow and post-load readers do not run in CI**
+  (they need `POST_LOAD_E2E=1` and the WPT files).
+- **Track the two helper scripts** that made the lane trees and the web probes
+  (`mktree.sh`, `webprobe.sh`). They are not in the repo.
+  `tools/titan/wpt-buckets.json` is git-ignored and must be copied into every
+  lane tree.
+- **A run folder left in a lane tree** makes about 30 local-only tests fail. The
+  `ComposedRootSeparatorWire` and `LabelChrome.raster` tests time out on a
+  loaded machine.
+- **Before the corpus grows**, look at the 52 tests outside it that
+  `body-border-slot.mjs` changes (33 in css-grid), and at two shadow tests:
+  counter-slot-order-scoping fails on web, pseudo-element-with-slotted-anchor is
+  refused.
+
+## Older ranked queue (waves 51 to 55)
+
+Labels such as 0(j) or 4(b′) point here. Wave 56 went through it: what it
+finished is out, what it left half done is short, and what moved up has a
+pointer. Entries marked DONE, CLOSED or FIXED are history from earlier waves.
 
 0. **Wave-49/50 discoveries, retro corrections and the wave-50 skeptic
    findings, ranked above the older queue:**
@@ -1383,19 +1868,17 @@ platform; they are not folded into a rendering wave.
    must carry**: the −006 pixel cannot by itself distinguish the two
    hypotheses — −10000% × 100 px equals the legacy number-as-pixels value —
    so the confirmation is the f→P, not the arithmetic.
-   (b′) **The CSS 2.1 §10.1 republish for NON-BLOCK-CONTAINER ancestors is a
-   real and SEPARATE gap**, still open, in
-   `DynamicValueResolver.childContainingBlock` — it is not what blocked
-   −006, and **it is NOT
-   zero-movement** (wave 52 lane L4, which therefore did not land it): the
-   inset-only scan that called it inert (−002's `<span>`, −008's `<tbody>`,
-   pinned as `PercentInsetResolveTest`'s L4/L5) is right for insets, but
-   `tools/titan/results/wave52-small-fixes/census.json` (`b1`) also counts
-   percentage SIZES and finds 8 percentage consumers in 6 tests whose base
-   changes, 7 of them `Width: 100%` children of a `<span>` in
-   `css-break/block-in-inline-000…004` (wave51-fix android P 0.9966 ×4 +
-   P 0.9967, ios f 0.9459 ×3). Needs its own brief with a size-aware census
-   before any lane picks it up.
+   (b′) **The containing block of a percentage under an ancestor that is not a
+   block container** (CSS 2.1 section 10.1), in
+   `DynamicValueResolver.childContainingBlock`. Still open. 8 percentage values
+   in 6 tests would get another base, 7 of them `width: 100%` children of a
+   `<span>` in css-break/block-in-inline-000 to -004
+   (`tools/titan/results/wave52-small-fixes/census.json`, `b1`). **Corrected in
+   wave 56:** the iOS failures of -001, -002 and -003 were not caused by this.
+   They were missing column cuts and pass since 53dc5577
+   (`wave56-final css-break/block-in-inline-001.html ios P 0.9974`). So no
+   failing cell is known. Count the
+   sizes, not only the insets, before a lane takes it.
    (b″) ~~The SAME level defect in `spacing/MarginApplier.kt` and
    `spacing/PaddingApplier.kt`~~ **PORTED in wave 52 (lane L4), correctness
    only** (`tools/titan/results/wave52-small-fixes/_note.md` § b″): both
@@ -1447,7 +1930,10 @@ platform; they are not folded into a rendering wave.
    `backface-visibility-hidden-animated-001/002` ios P 0.9646 and the 0(c)
    HOLD cells (`css-transform-3d-transform-style` android P 0.9577,
    `backdrop-filter-3d-transform-perspective` android P 0.9868,
-   `-nested-3d-transform-perspective` android P 0.9749). **Open:** iOS keeps a culled preserve-3d element's own
+   `-nested-3d-transform-perspective` android P 0.9749). Wave 56 judges back
+   faces inside the parent's 3D context on Compose
+   (`BackfaceAncestry`; 9bc44720, ecc7021c).
+   **Open:** iOS keeps a culled preserve-3d element's own
    background / border (its decoration is inner of `TransformsApplier`;
    breadcrumbed `BackfaceVisibility[preserve-3d-own-face-approximated]`, 0
    carriers); the element's own text under `CULL_OWN_FACE` is neither culled
@@ -1598,8 +2084,12 @@ platform; they are not folded into a rendering wave.
    flip row"); the 8-bit-input contract is stated in both banners.
    (g) **Retro finding A4#7 — the two iOS-only wave-40 T7 rules whose
    "DEFERRED Compose twin" banners never became tracked work.**
-   **Wave 55 — the abspos-heading UA margin and the folded-host face LANDED on both natives and were REVERTED at stage 1** (L4: margin 85afc360 / cac1d6a3, face 69f95267 / 1dc521c1; reverts 2b0e0b2b / adc05081 / db7b2417 / 131cd6e1; obligation 0(g)): the face was right, the heading 5 px high. The wave-54 state stands on the final tree — leaf headings and rendered sub / sup, with `headingStandsDown` live until seam 3 re-lands (obligation 0(h)).
-   **Wave 54 — the Compose twin LANDED for leaf headings (L5 U1-android, a5708b7e; GO-SMALL):** `runtimes/compose/src/main/java/com/styleconverter/runtime/typography/UAElementFontRule.kt` (199 lines: headings h1…h6 and rendered sub / sup, standing down for a heading with element children like the iOS wave-40 gate — `headingStandsDown`) — `wave54-final css-break/block-in-inline-015-print android P 0.9986` (from f 0.9489; `ua-heading-face.geometry.py` gating PASS); `css-text-decor/text-decoration-color` android f 0.6164 → f 0.672 (predicted ≈0.67, still f; ios f 0.674 unchanged). The Swift header now reads "TWIN STATUS (wave 54, lane L5): PORTED" (`UAElementFontRule.swift:83`). Residue: the folded-host heading face is HELD behind the abspos-heading UA margin (obligation 0(h)), and the iOS "stand down for a heading with children" gate is now wrong for FOLDED hosts (`tools/titan/results/wave54-plan/queue-scout-text-web.md:231`). The "STILL DEFERRED" sentence below is history.
+   **Done in wave 56** (4e46f525): positioned headings have their browser margin
+   and 2em face on both natives, and a raised or lowered word makes its line
+   taller (`ShiftedSpanLineGrowth`). That was the missing 5 px of wave 55; the
+   margin itself had been right. `UAElementFontRule.headingStandsDown` is dead
+   code now (item 57.16). What still fails here is
+   css-text-decor/text-decoration-color (item 57.27).
    `sizing/BorderBoxFloor.kt` is now PORTED (retro R2): explicit
    `box-sizing: border-box` floors an under-band declared size to its
    padding+border sum (css-ui-3 §3.1), wired in SizingExtractor, pinned by
@@ -1608,12 +2098,6 @@ platform; they are not folded into a rendering wave.
    green dot over red becomes the 100×100 green square; iOS 0.9974 PASS
    since wave 40; exactly ONE explicit-BORDER_BOX under-band carrier in
    all 1435 wave49-final per-test IR docs, so no other cell moves).
-   STILL DEFERRED, now queued: `typography/UAElementFontRule.kt` (twin of
-   `UAElementFontRule.swift`) — `css-text-decor/text-decoration-color`
-   Android 0.6164 FAIL; carry the iOS gate table's caveat that only
-   leaf-text hosts improve (iOS 0.674 after the gated heading face). Owner
-   needed; until then `UAElementFontRule.swift:80-84` should point here
-   instead of promising a twin.
    (h) **Compose transforms after retro R1 (A10#1, A11#6, A11#0, A11#14) —
    what landed and what remains.** Landed, pending the gate: the skew
    route's Taylor `1 + z/P` (and the inverted `P/(P + z)` in its
@@ -1672,96 +2156,27 @@ platform; they are not folded into a rendering wave.
    larger in the corpus by roughly the sampling factor — and the per-cell
    verdicts naming them are in
    `tools/titan/results/wave50-B12/handverdicts.json`.**
-   (j) **Out-of-flow static position — 7 of the 35 wrong cells, all three
-   platforms, the single largest family.**
-   **Wave 55 — not staffed** (PLAN §5, D16); staged for wave 56 as one lane with its oracle, the per-box identity count (obligation 0(k)). Cells unchanged: `wave55-final css-writing-modes/abs-pos-border-offset-001 ios f 0.4519 / android f 0.4508`, `-002 f 0.3384 / f 0.3383`.
-   **Wave 54 — NO-GO, staged for wave 55 as one lane with 0(j′)'s T4** (PLAN §5): the layout scout's float-rows simulation re-composites the native boxes at the ref's positions and scores `abs-pos-border-offset-001` 0.9063 ios / 0.906 android (6 of 36 boxes ref-identical) and `-002` 0.8368 / 0.8395 (0 of 64; `tools/titan/results/wave54-plan/queue-scout-layout.float-rows.out.txt`) — packing the composed float roots alone does not flip, and the writing-mode static position is wrong too; the lane's oracle is the per-box identity count. Cells unchanged: `wave54-final css-writing-modes/abs-pos-border-offset-001 ios f 0.4519 / android f 0.4508`, `-002 f 0.3384 / f 0.3383`. The slice L4 took (OOF-android 7a1a09bb / OOF-ios a1ce2502 — an all-auto-inset fixed box sits at its static position): `wave54-final CSS2/abspos/static-fixed-inside-abspos ios P 0.9974 / android P 0.9967` (from 0.9841 / 0.9835; DEGENERATE → faithful, gating geometry PASS). The seven sampled cells were not re-identified. History below.
-   The abspos child's static
-   position inside a grid/flex/block container is wrong by 5–25 px, or its
-   containing block has its axes transposed. Sampled cells: 000, 058, 076
-   (web) · 020, 032, 036 (iOS) · 045 (Android). Owner: `layout/position`
-   plus the grid/flex abspos paths on all three runtimes. Worth a lane on
-   its own — and note that together with (l)'s clip/mask-origin pair and the
-   one block/float vertical-placement cell, **10 of the 35 wrong cells are
-   pure geometry with correct ink**: the mark is the right shape and the
-   right colour, in the wrong place. That is the single largest thing the
-   scorer cannot see, and (obligation #4) the class a displacement-aware
-   instrument is structurally WORST at.
-   (j′) **Static position (wave 52 lane L7;
-   `tools/titan/results/wave52-static-position/_note.md`).**
-   **Wave 55:** L2's CBB-android re-land gave the Android autopos `*-rtl` rows the iOS picture, so the 10-px RTL static-position residue is on BOTH natives: `wave55-final css-flexbox/abspos/abspos-autopos-htb-rtl android P 0.9966` (from 0.9869; a 10×100 red strip at x106–115, DEGENERATE) and `ios P 0.9974` (`tools/titan/results/wave55-plan/cbb-android.md` §9 R6; obligation 0(j)). `css-grid/abspos/grid-abspos-staticpos-align-self-safe-001` stands at `wave55-final … ios f 0.9448 / android f 0.9448`.
-   **Wave 54:** not staffed (folded into 0(j)'s wave-55 lane). New and untraced (PLAN §5): the iOS rtl abspos static position is 10 px left (`wave54-final css-flexbox/abspos/abspos-autopos-{htb,vlr,vrl}-rtl ios P 0.9974`), `css-grid/abspos/grid-abspos-staticpos-align-self-safe-001`'s `safe end` box is 6 px off (ios f 0.9448 / android f 0.9441), and a negative block margin does not pull later siblings on either native (`css-flexbox/align-self-003` / `-009` ios P 0.9774 / android P 0.9767, red-ink passes).
-   Compose's
-   css-grid-1 §9.2 grid overlay owns its children's static position (the RC1
-   zero-flow mount stands down by identity, `LocalStaticPositionOwner`),
-   `align-items: self-start|self-end` fold to start/end
-   (`GridRenderer.foldAlignItems`), the iOS flex overlay aligns in the
-   CONTENT box from the padding-start edge and falls back to `align-items`
-   (`AbsposStaticOffset.swift` + the renderer's content-box arguments), and
-   `align-self: normal | [first|last] baseline` are typed (web emits `last
-   baseline`; mobile uses the css-align-3 §4.2 safe self-start/self-end
-   fallback, `baselineFallback`; `left|right` are dropped as invalid).
-   **Measured — every prediction held**: `wave52-ship
-   css-flexbox/abspos/position-absolute-containing-block-002 ios P 1.0000`
-   (f 0.9373; FAITHFUL); the 16 Android
-   `css-grid/abspos/grid-abspos-staticpos-align-{self,items}-{center,end,flex-end,self-end}(-large-border-padding)`
-   cells → P 1.0000 and the 10 web non-img `*-last-baseline-*` → P
-   0.9998–1.0000; the drops stayed P (`…-align-self-vertWM-003/-004` android
-   P 0.9667 / 0.9682, `…-vertWM-last-baseline-003/-004` ios P 0.9950); no
-   L7 cell lost.
-   **Open:** T4 (grid area as alignment container, RTL / vertical-rl axes —
-   the last-baseline marks overshoot on mobile until then); abspos
-   `normal`/`stretch` still defer to `align-items` on mobile, and
-   `GridAbsposPartitionTest` K3b pins that known-wrong `normal` (a fix must
-   flip it); justify-self baseline fallback (iOS-only would split the
-   natives). Skeptic findings: the `AbsposStaticOffset.swift` change REQUIRES
-   L7's seam-2 content-box arguments — both are in the tree; never revert one
-   without the other (containing-block-002, margin-002/-003 and
-   fallback-justify-content-001 over-shift otherwise); the fold also moves the
-   dark-stage fixture `fixtures/properties/layout/flex-align-items.json`
-   `AI_SelfEnd` (CSS-correct direction; no baseline, off the gate set);
-   `fixtures/properties/layout/flex-align-self.json` / `grid-align-self.json`
-   do not exercise `normal`, `first baseline` or `last baseline`
-   (done-definition #1 gap).
-   (k) **The test's own failure-indicator ink reaches the canvas — 7
-   cells.**
-   **Wave 54:** F4 / F5 / F6 not staffed (PLAN §5: F4 `block-in-inline-009` and F5 `s-11-1-1b-008` are correctness-only, P ×3; F6's failing carriers `available-size-011` ios f 0.9317 and `column-fill-balance-orthog-block-001` ios f 0.944 fail on text metrics / vertical-in-multicol, not on §7.3.1). The red-square CLASS was worked by L4 OOF-android 7a1a09bb / OOF-ios a1ce2502 (`contain`, a non-empty filter / backdrop-filter, or `will-change` of those establishes the containing block of out-of-flow descendants): `wave54-final css-contain/contain-content-003 android P 0.9967` (from f 0.9405), `filter-effects/backdrop-filter-containing-block ios P 0.9987 / android P 0.9977` (from f 0.7955 / 0.7506), and eight red-ink DEGENERATE passes turned faithful with their `oof-containing-block.geometry.py` rows PASS — `css-position/position-relative-003` / `-004` and `change-insets-inside-strict-containment-nested` ios P 0.9594 → 0.9974 / android P 0.9589 → 0.9967, `static-fixed-inside-abspos` ×2; `contain-content-011` android P 0.9849 stays DEGENERATE ("25" for "17"). Census `tools/titan/results/wave54-gate/final/red-square-census.txt`: PASSING red 164 → 156, FAILING red 62 → 59. `anchor-position-multicol-017` unchanged (ios P 0.9511 / android P 0.9823, DEGENERATE).
-   The element the test expects covered, clipped or sized away is
-   painted, so the capture displays the very mark that means "fail": 031
-   (web) · 038, 046, 068 (iOS) · 012, 091, 098 (Android). It splits by
-   mechanism rather than by platform — orthogonal-flow / available-size
-   sizing (012, 031, 068), fragmentation (046, 091), anchor-position (038),
-   float/clear (098). Worth a lane.
-   **Wave 52 (lane L3, `tools/titan/results/wave52-failure-ink/_note.md`):
-   F1/F2/F3 shipped; the seven sampled 0(k) cells all PASS and are
-   correctness work — F4 (§7.2 sequential fill, 046), F5 (table-box clip,
-   098), F6 (§7.3.1 orthogonal available size, 031/068) remain queued with
-   the carrier counts in `tools/titan/results/wave52-plan/failure-ink.md`
-   §5.** F1: the baked-layout guard reads the post-load extractor's real
-   signature (`BakedLayoutSignature.bakedPhysicalBox` = Width ∧ Height ∧
-   BoxSizing ∧ (PaddingTop ∨ BorderTopStyle), both natives, plus the Swift
-   `VerticalMulticolPlan` twin); F2: a floated `display: contents` unboxes
-   (css-display-3 §2.7 — the wave-18 Float clause is deleted on both
-   natives); F3: iOS `MulticolSpannerContainingBlock.swift` restarts the
-   abspos containing-block chain at a `column-span: all` box and hoists to the
-   ICB (Compose has had its twin since wave 49). **Measured — every
-   prediction held**: `wave52-ship css-display/display-contents-float-001 ios
-   P 0.9988` / `android P 0.9979` (f 0.9417 / 0.941; FAITHFUL); `wave52-ship
-   css-multicol/abspos-containing-block-outside-spanner ios P 0.9994` (f
-   0.9553) — and its PNG shows ZERO red (both green squares cover the red
-   ones; `cell-review.json`), so it is the fix; `wave52-ship
-   css-writing-modes/flexbox_align-items-stretch-writing-modes ios P 0.9991`
-   (f 0.999; FAITHFUL). Movers: `abs-pos-border-offset-003` rose and stays f
-   (ios 0.9342 → 0.9361, android 0.9262 → 0.9276); `css-tables/baseline-vertical`
-   did not move (f 0.5727 / 0.6209 / 0.8028). **Open
-   (skeptic nits):** the bake-gate comment and `VerticalMulticolBakeGateTests`
-   justify protecting `anchor-position-multicol-017` by its P verdicts, which
-   are DEGENERATE (ios 7 800 / android 8 000 red px at P 0.9511 / 0.9823) —
-   say so or drop the "PASSES" wording; no RASTER pin covers an authored
-   Width+Height sole child that now takes the wave-47 vertical plan (zero
-   corpus carriers); 39 authored `box-sizing`-carrying Width+Height
-   components (17 docs) are the guard's residual false-positive potential
-   should one ever sit under a vertical container.
+   (j), (j′) **Static position of out-of-flow boxes.** Moved up: boxes inside
+   vertical containers and the 10 px error in right-to-left ones to
+   item 57.24, the grid area and `normal` / `stretch` to item 57.18. The rows of
+   floated page boxes are done (30314519). Keep in mind: the wave-52 change of
+   `AbsposStaticOffset.swift` needs the renderer's content-box arguments; never
+   take back one without the other.
+   `fixtures/properties/layout/flex-align-self.json`
+   and `fixtures/properties/layout/grid-align-self.json` do not show `normal`,
+   `first baseline` or `last baseline`.
+   (k) **The test's own "fail" colour is visible although the cell passes.**
+   Most
+   of this family is done (waves 52, 54 and 56; 104c9507 turned the sideways
+   letters of css-multicol/column-fill-balance-orthog-block-001 on iOS). Left:
+   F4
+   (one column filled after the other, css-break/block-in-inline-009) and F5 (a
+   table box that does not clip, CSS2/css21-errata/s-11-1-1b-008); both tests
+   pass everywhere. F6 moved to item 57.22 and item 57.26.
+   css-anchor-position/anchor-position-multicol-017 passes on both natives with
+   red in the picture; the comment in `VerticalMulticolBakeGateTests` that calls
+   it a right pass is wrong. Carrier counts:
+   `tools/titan/results/wave52-plan/failure-ink.md` section 5.
    (l) **The 16 px page-padding overrun — 3 cells, possibly ONE root cause,
    and the cheapest three in the table.**
    **CLOSED in wave 52** (layout scout, `tools/titan/results/wave54-plan/queue-scout-layout.md:135`): Fix A clips at the ICB on all three platforms and the clip/mask pair was the reference (re-frozen under UAMARGIN); no 16-px overrun cell remains in the queue. History below.
@@ -1854,39 +2269,10 @@ platform; they are not folded into a rendering wave.
    composed `graphicsLayer.record` and the SwiftUI band `.clipShape` under
    `ImageRenderer`, unexecuted at lane time, ran at the closing gate
    (overrun-right 208 → 0 above); they still have no raster pin.
-   (l″) **Three tests (five cells) the composed-canvas changes flipped pass
-   **Wave 54:** `s-11-1-1b-006` android FIXED (L2 TB-android e86d3dd2 + 099fc540: for the anonymous table forest of a `display: table` body, Compose paints no fabricated cell stroke and hugs each cell to its column's max-intrinsic width) — `wave54-final CSS2/css21-errata/s-11-1-1b-006 android P 0.9983` (from 0.9944), one square at x24–43, rows 56–75, both table-body geometry keys PASS: DEGENERATE → faithful; the anonymous-table marker is Compose-only (the Swift twin keeps `meta: nil`; `runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableBodyForest.kt:33`). Residue: `anchor-position-multicol-007` android (`wave54-final … P 0.9519`, red-ink pass, a recorded wall, watched). New from L2's brief — **Compose table chrome** (CSS 2.1 §17.6.1 / §17.5.2.2): the demo stroke on declared tables (12 documents, one with a visible 396-px rim on a passing cell), the first-cell block fill (8 documents) and `s-11-1-1b-009`'s INLINE_TABLE → BLOCK fold, the census as the starting radius (`tools/titan/results/wave54-plan/PLAN.md:1230-1233`).
-   **Wave 53:** `s-11-1-1b-006` iOS FIXED (L3 B-ios, `wave53-final … ios P 0.9992`, square at y56–75) and web picture-corrected (P 0.9941 → 1); android attempted (L3 B-android) and REVERTED at the probe (extra empty cell, obligation 0(a)(2)) — still P 0.9944 DEGENERATE. `contain-inline-size-bfc-floats-001` ios + android FIXED (L4, `wave53-final … ios P 0.9984 / android P 0.9972`, orange bar at y288–307 beside the float; `-002` f → P 0.9985 / 0.9974 with it). `anchor-position-multicol-007` android untouched (P 0.9519, red-ink pass).
-   DEGENERATE in `wave52-ship` — wrong pictures the scorer lets through** (each looked at
-   against the reference by two readers; `s-11-1-1b-006` android carries its
-   overturned iOS twin's measured geometry —
-   `tools/titan/results/wave52-gate/cell-review.json`; never counted
-   as fixes; obligation 0(b)):
-   - `wave52-ship CSS2/css21-errata/s-11-1-1b-006 ios P 0.9953` / `android P
-     0.9944` (f 0.9321 / 0.9332): the black 20×20 square is 5 px too high on
-     both (ink rows 51–70 against the reference's 56–75, touching the text).
-     Mechanism guess (reviewer, untraced): a `display: table` body is laid
-     out as a block stack, so the `display: table-cell` child's
-     `margin-top: -15px` is honoured and nets with the preceding block's
-     `margin-bottom: 10px` to −5. CSS 2.1 §17.5
-     ignores margins on table cells, and the block sibling belongs in an
-     anonymous cell (§17.2.1; 11(h) T10 is the fixup). Sibling
-     `s-11-1-1b-005` web passes at 0.9658 with no black square at all (5(g)).
-   - `wave52-ship css-contain/contain-inline-size-bfc-floats-001 ios P
-     0.9531` / `android P 0.9519` (f 0.9406 / 0.9394): the orange 200×20 bar
-     sits at y 388–407, wholly below the third float, where the reference
-     puts it at y 288–307 beside and over that float — the test's
-     assertion; only the float's right edge moved (Fix A). Mechanism guess:
-     the flow-root BFC is placed by its 200 px content width instead of the
-     zero inline size `contain: inline-size` gives it, so it clears every
-     float.
-   - `wave52-ship css-anchor-position/anchor-position-multicol-007 android P
-     0.9519` (f 0.9499): the red anchor box the test forbids is still drawn
-     (800 red px at x 52–121 / y 88–107, unchanged) beside a stray hollow
-     green rectangle at x ≈163–231; only the outer green bar at x 7–15 went
-     (Fix A). Mechanism guess: Compose's anchor() / position-area ignores
-     vertical-rl multicol fragmentation (siblings: 0(k)'s
-     `anchor-position-multicol-017`, also a red-ink pass).
+   (l″) **Wrong passes that the wave-52 canvas change let through.** All but one
+   were repaired in waves 53 and 54. Left:
+   css-anchor-position/anchor-position-multicol-007 on Android (item 57.41)
+   and the Compose table chrome (item 57.53).
    (m) **A computed colour never reaches the text run** — three
    mechanisms, two fixed in wave 52 (lane L11,
    `tools/titan/results/wave52-all-reset-postload-colour/_note.md`): (052)
@@ -1898,13 +2284,8 @@ platform; they are not folded into a rendering wave.
    differs from the parent's, UA-coloured tags skipped —
    `introducesOverParent` / `UA_COLOURED_TAGS` in
    `tools/titan/post-load-extract.mjs`; 13 tests / 27 components gain a
-   colour in the executed 277-test replay). Still open: (087)
-   `::first-letter` dropped at parse time (`extract-fixture.mjs`
-   `SUPPORTED_PSEUDO_ELEMENTS`) — brief F3, ~15 colour-only carriers,
-   extractor seam (not staffed in wave 54 — PLAN §5: an L-size
-   extractor-seam lane for ≤ 3 flips plus the `&pound;` singleton;
-   `wave54-final css-pseudo/first-letter-005 web f 0.9248 / ios f 0.9054 /
-   android f 0.9224`). Distinct from the converter-side colour drop closed at
+   colour in the executed 277-test replay). (087), `::first-letter`,
+   moved to item 57.17. Distinct from the converter-side colour drop closed at
    9(b). The gate-set pin is `fixtures/combinations/all-then-color.json` —
    gate + oracle, and since wave 54 its 18 committed baselines (L7 U2-seed
    c941633e, seeded after a montage look of every canvas; first compared at
@@ -2060,43 +2441,9 @@ platform; they are not folded into a rendering wave.
    product runtimes (the iOS chrome view too, for Catalyst testability).
    Nothing blocks moving it (the harnesses already import the runtimes);
    the checksum pins and `HarnessLabelChrome*` tests move with it.
-   (ac) **`css-display/display-contents-root-background` ×3 — an honest
-   **Wave 53 — FIXED on all three (L3 A, add9de84):** `wave53-final … web P 1 / ios P 0.9995 / android P 0.9989` (`RootBackgroundPropagation` + `RootBackgroundUniformity` twins, css-backgrounds-3 §2.11.2; `canvas-root.geometry.py` green 0.994, chrome 1.0). The same mechanism flipped `background-attachment-margin-root-001` / `-002` ×3 (f 0.34–0.45 → P ≥ 0.9994). History below.
-   failure the wave-52 reference re-freeze exposed (a new defect, not a
-   regression).** `wave52-open … P 1.0000 / 0.9994 / 0.9988` (web / ios /
-   android) → `wave52-calib css-display/display-contents-root-background web
-   f 0.5340` (ios f 0.5346, android f 0.5355) on byte-identical captures —
-   only the ref changed. The old pass was degenerate: the erasing body
-   background whitened the old ref. The re-frozen ref shows Chrome's green
-   root canvas (the test's `:root { display: contents; background-image:
-   url(1x1-green.png) }`, blockified per css-display-3 §2.7 and propagated to
-   the canvas) and all three runtimes paint white. No lane repays it.
-   Evidence: `tools/titan/results/wave52-instrument-and-calibration/_note.md`
-   § Calibration gate (LOST). Next (no runtime traced yet): find, per
-   runtime, where a `display: contents` root's `background-image` is dropped
-   on the way to the canvas (root-to-canvas background propagation in the
-   three renderers and the harness canvases), and census the corpus's other
-   root-`background` carriers before staffing a lane. Closing gate:
-   `wave52-ship … web f 0.534` (ios f 0.5346, android f 0.5355), one of v6.18's
-   eight lost cells, HONEST_FAIL on all three (`cell-review.json` — the
-   reference is right; the captures have no green at all).
-   (ad) **`css-view-transitions/column-span-during-transition-doesnt-skip` ×3
-   — the second honest failure the re-freeze exposed.**
-   **Wave 54:** still no brief, watched (PLAN §5); css-view-transitions was not in the probe, and the closing gate reads it unchanged: `wave54-final css-view-transitions/column-span-during-transition-doesnt-skip web / ios / android f 0.9453` ×3.
-   `wave52-open … P
-   0.9879` → `wave52-calib … f 0.9332` on all three, capture bytes identical:
-   the re-frozen ref shows the pink `::view-transition` region, the captures
-   do not. Lane L1 MEASURED that its frame-ring stamp (F-B, 5(j)) does not
-   apply: the vt-bake bails `isolation window 500x200 exceeds the 358x568
-   viewport` and the settled ring is NON-UNIFORM (the `target` group's green
-   snapshot reaches the top edge — three ring points read (1,129,1), five
-   read (255,192,203)) → null → nothing stamped
-   (`tools/titan/results/wave52-web-tail-colour-vt/_note.md` § Real drive).
-   Remedy candidates, both outside wave 52's budget: an isolation window that
-   fits the 500×200 spanner, or a group-tolerant ring rule shared with
-   `capture-browser-ref.mjs`. Closing gate: `wave52-ship … f 0.9453` on all
-   three (Fix A blanked the x 374–389 strip, so the captures are no longer
-   byte-identical; still no pink), HONEST_FAIL (`cell-review.json`).
+   (ac), (ad) Done: css-display/display-contents-root-background (add9de84, wave
+   53) and css-view-transitions/column-span-during-transition-doesnt-skip
+   (79be85be, wave 56: the snapshot is measured in place).
 
 1. **Vertical-wedge residuals** (the wave-47 wedges are FIXED as
    mechanisms — W1 wave 48): (a) `css-break/background-image-006` **scores
@@ -2109,58 +2456,17 @@ platform; they are not folded into a rendering wave.
    `MulticolCloneMeasure.kt:102` bail, a mechanism gap with no currently
    FAILING carrier — and the fix will not move the pass column (the
    wave-48 headline "now PASSES on all three" is corrected in STATUS/the
-   v6-14 note by the docs lane). (b) **`css-writing-modes/direction-upright-002` — the "why 2805px?"
-   diagnostic is DONE; three named modelling gaps, two of them closed in
-   tree.** wave49-final frames vs the 390×954 ref — web 390×**2805** f
-   0.5826, iOS 390×2544 f 0.5758, Android 390×2316 f 0.5946; an ALL-THREE
-   failure (A10#3), so the mechanism is upstream of every runtime. Lane B5
-   measured it in headless Chrome on the harness's OWN composed DOM: the ref
-   packs the eleven `body > div` floats into wrapped rows and we stack them
-   one per row, because the first float lays out at **364×230** where
-   Chromium lays it out at **98×150**. The three gaps, with the composed
-   canvas each one buys (replica canvas 3045 px for the shipped tree,
-   against the real capture's 2805 — good enough to attribute deltas, not to
-   quote as a score): **(1)** `col` / `colgroup` / `ruby` / `rt` have no
-   display model on any platform — they fall outside the harness
-   `TAG_ALLOWLIST`, map to `<div>` and become BLOCK boxes, where
-   css-display-3 gives them `table-column` / `table-column-group` / `ruby` /
-   `ruby-text`; in a VERTICAL writing mode the block axis is horizontal, so
-   every invented block box widens the element physically, which is why all
-   three platforms blow the canvas by the same 2.4–2.9×. Fixed for web only,
-   as the applied seam `apps/web-harness/src/sdui/UaBoxlessDisplay.ts` +
-   its one-line `decorateStyles` hook → 2766. **(2)** the extractor stamped
-   100×100 on the first `<col>` of each `<colgroup>` (the same "empty node"
-   placeholder as 5(a)'s `<hr>`), which on a `<col>` PINS the table's column
-   width — 10 components in this test; fixed in tree
-   (`NON_BOX_GENERATING_TAGS` in `tools/titan/extract-fixture.mjs`,
-   `extract-fixture-col-placeholder.test.mjs`, 4 pins, mutation-proved
-   twice) → **1864**. **(3)** the residual 192 px against Chromium's 98 is
-   ALL in the harness's per-text content wrapper — the colgroup boxes still
-   carry the `display:block; padding:4px` content span, each `<rt>`'s
-   content is an `inline-block` span so every annotation takes its own
-   block-axis column instead of riding over its base, and the `<td>` texts
-   are ALSO emitted as inline spans inside the `<tr>`. That last one is the
-   duplicate-table-text class, now fixed upstream by lane B4's autoclose
-   (queue 2(c)) — this test loses 13 duplicated table texts and is **the
-   single most likely place in the wave for a large unpredicted move**.
-   **Prediction, with numbers: (1)+(2) do NOT flip this cell** — two 192 px
-   floats still do not fit the 358 px ICB, so the one-per-row stacking
-   survives and the canvas goes 2805 → ~1750 against a 954 ref. Flipping it
-   needs (3), which is decided-PR (A)'s territory. Where seam (1)'s value
-   actually is: `CSS2/borders/border-conflict-style-107`, web pixel mismatch
-   **39.276% → 10.431%** (natives 390×1404 / 390×1204 against a 390×600 ref,
-   f 0.6564 / f 0.3262 — the lowest Android score of any carrier). Full
-   per-test table incl. the seven passing cells the seam touches, all
-   measured flat or better on web: `tools/titan/results/wave50-B5/carriers.json`.
-   **Two gate-watch consequences of (2)**, both found by skeptic S2 after
-   the lane's own census missed them: the predicate runs on the STATIC
-   walker, where **two** tests carry the stamp, not one — the second is
-   `css-tables/border-collapse-dynamic-col-001`, **web P 1.0000 · Android
-   P 0.9812** (iOS f 0.9404), two currently-PASSING cells at risk; and it was
-   invisible to an IR census because that test ran `[post-load:
-   extracted+structure]` in wave49-final, where post-load **bailed 49× and
-   declined 9×**, so bail-to-static is a live path and an IR census is not a
-   safe proxy for a static-path predicate. (c) **`css-text-decor/text-decoration-inset-025` Android is a BLANK
+   v6-14 note by the docs lane). (b)
+   **`css-writing-modes/direction-upright-002`** still
+   fails on all three platforms; what is missing is in item 57.26. Web has real
+   ruby elements since aa0be864. The two other tests this entry watched are
+   settled on web and iOS: CSS2/borders/border-conflict-style-107 passes on web
+   (0e1f2363; natives in item 57.35) and
+   css-tables/border-collapse-dynamic-col-001 passes everywhere (2e63d545).
+   Still true: a rule of the static reader can act on a page that the post-load
+   reader normally serves, because that reader sometimes gives up. A count over
+   IR documents does not show it. (c)
+   **`css-text-decor/text-decoration-inset-025` Android is a BLANK
    CAPTURE, not a tall render** (S6-14, CONFIRMED and widened). The PNG is
    390×9470 RGBA with ONE pixel value, `(0,0,0,0)` over all 3.69 M pixels,
    14 483 bytes — and it is scored like any other row: ssim 0,
@@ -2183,104 +2489,38 @@ platform; they are not folded into a rendering wave.
    1230, and the Android/web height ratio of 12.63× is an outlier (next
    worst in the corpus is 4.67×). **The guard this test motivates is keyed
    on UNIFORM COLOUR, not on alpha** — see "Instrument decisions pending".
-   (d) **Vertical wedges (wave 52 lane L8;
-   `tools/titan/results/wave52-vertical-wedges/_note.md`).** Landed on both
-   natives (pins on verbatim per-test IR, every mutation executed): M-A `ch`
-   measures the face the label paints (css-values-4 §6.1.1) — Compose
-   `ChUnitMetrics.paintsInter` routes only face-less and Inter families
-   through the Inter loader the renderer installs (`bindInterFace`), every
-   other family keeps `Typeface.DEFAULT` (the skeptic's must-fix: the first
-   cut sent `FontFamily.Default` labels to Inter); iOS measures Inter for the
-   design-default family; M-B `ch` along the inline axis under upright text
-   (`VerticalInlineAxis.{kt,swift}`); M-C an upright run's
-   css-writing-modes-4 §7.3.1 budget (definite ancestor block size, else the
-   ICB), WPT-capture-only on both (`uprightFallbackBudgetPx`); M-E UA `<col
-   width>` harvested into a per-cell min width (`TableBoxTree.columnChains` /
-   `columnWidthsPx`, Swift twin); M-G a widget whose used width or height is
-   0 paints no UA atom (`UAWidgetsResolve.hasZeroUsedBox`). M-F (the baked
-   guard) is 0(k)'s F1. **Measured — six predicted flips held, four
-   MISSED**: `wave52-ship css-writing-modes/forms/input-range-zero-inline-size
-   ios P 0.9993` / `android P 0.9989` (f 0.9747 / 0.9743; FAITHFUL — the
-   slider widgets are gone, the green L-mark matches);
-   `css-writing-modes/ch-units-vrl-003` / `-004` ios P 0.9535 / android P
-   0.9507 (+4, f 0.8396 / 0.8404; FAITHFUL — the green table-column square
-   is the reference's 120×120; residuals: the blue control is 120×125–126,
-   so the orange square sits 5–6 px low, and `<strong>` is not bold). The
-   Android pair already passed at 0.9504 in the first attempt; it holds
-   0.0007 over the bar, and the closing-gate `ch` fix nearly cost it (a
-   "strictly above" snap took it to f 0.9440 on a probe — 1(e)). **`ch-units-vrl-005` / `-006`: predicted f → P on iOS
-   (MED-LOW) and Android (LOW); measured `wave52-ship
-   css-writing-modes/ch-units-vrl-005 ios f 0.942` / `android f 0.9347`
-   (from f 0.9159 / 0.9103), the same for `-006` — still failing, open.**
-   `-001` / `-002` landed where predicted (ios f 0.8771, android f 0.8744);
-   `-007` / `-008` fell (ios f 0.911, android f 0.9034, from 0.9159 / 0.9103 —
-   unfixable as scored, below). The M-A at-risk cells all stay P
-   (`hyphens-auto-001`, `hyphens-none-shy-on-2nd-line-001`, `hyphens-span-002`,
-   `text-decoration-inset-004` unchanged or rising; `hyphens-out-of-flow-002`
-   / `hyphens-punctuation-001` ios rose to P 0.9971 / 0.9588); `bidi-lines-001
-   / -002` ios unchanged at P 0.9926 / 0.989; `hyphenate-character-005` ios f
-   0.945 → f 0.9428. One cell on L8's M-A mover list flipped, unpredicted
-   as a flip (whether M-A moved it is arm `ma`'s question, below):
-   `wave52-ship css-text/hyphens/hyphens-auto-last-word-001 ios P 0.9991`
-   (f 0.9032 at wave51-fix; already `wave52-final` P 0.9991, before
-   aaf676c5; FAITHFUL — the first box reads
-   `Test example` on one line where it broke `Test exam-` / `ple`, all six
-   boxes match the reference; android f 0.8697 → f 0.945, still failing; L8
-   listed it in `tools/titan/results/wave52-vertical-wedges/watchlist-additions.txt`
-   as a mover that "can move, cannot be lost"). MEASURED by arm `ma` (`tools/titan/results/wave52-gate/ab-ma.txt`; exclude = Compose `git apply -R` of L8 seam-1 + iOS `ma-exclude-ios.integrated.patch`, hashes in `build-hashes.txt`): M-A is what flipped `hyphens-auto-last-word-001` ios (f 0.9032 without it → P 0.9991 with it) and, together with the closing `ch` fix present in both arms, the four Android hyphens cells of 4(g); it costs `hyphens-manual-inline-012` android −0.010 (P 0.9903 → P 0.9803) and `ch-units-vrl-003` / `-004` −0.003 on both natives (P in both arms — those flips are M-B's); `text-decoration-inset-004` and `bidi-lines-001` / `-002` did not move at |Δ| ≥ 0.002; P → f 0.
-   **Open:** M-G's second clause (size the atom to a declared px box) is not
-   built — every post-load widget wire carries px Width/Height, so it would
-   move every passing widget cell, unpriced; `text-orientation` is inherited
-   on neither native (twin-identical), so a `td` under an upright `tr`
-   (`ch-units-vrl-001/-002`) measures the x-advance — making it inherit is a
-   seam change with an unmeasured radius; `ch-units-vrl-007/-008` are
-   unfixable as scored (the td's own upright `height: 5ch` is 120 per spec
-   and Chromium; the ref expects 63); `colspan` / `<col span>` are absent
-   from the IR v2 wire (0 corpus components carry them — a v3-gated wire
-   change, not a runtime one); `ChUnitMetrics.cacheName` reads the volatile
-   loader outside the memo lock (a racing install could memoise one stale
-   advance; installs happen once per process). Never executed:
-   `bindInterFace`'s real `Resources.getFont` load, the Compose M-E cell
-   width and the upright glyph line box (24 / 24.2 / 25 px).
-   (e) **Android `ch` is the font's advance — FIXED at the root by the
-   closing gate (commit aaf676c5); one residual.** `ChUnitMetrics` measured
-   '0' with a plain `Paint()` (advance hinted to a whole pixel) through
-   `Paint.measureText` (`Math.ceil` of the run): 19 for 32 px monospace
-   (font: 19.2), 13 for 20 px Inter (12.6). A `10ch` box therefore held nine
-   glyphs, and L9's F5 soft-hyphen pre-break, correct for that box, took the
-   earlier opportunity — `wave52-final css-text/hyphens/hyphens-manual-011
-   android f 0.8925`, `-012` f 0.8983, `-manual-inline-011` f 0.8842, three
-   of the first closing attempt's five lost cells; every `5ch` box of
-   `ch-units-vrl-005…008` was 65 px against the reference's 63. Fix:
-   `ChUnitMetrics.ADVANCE_PAINT_FLAGS` (linear + sub-pixel) and
-   `Paint.getRunAdvance`; `ChUnitMetrics.fitSafePx` rounds a `ch`-derived
-   length UP to a whole device pixel and leaves one already on a pixel
-   alone (both `SpacingResolve` `ch` arms go through it); pinned in
-   `ChUnitMetricsTest`, seven of the nine mutations in
-   `tools/titan/results/wave52-gate/closing-fixes-mutations.log` (C1–C3,
-   F1–F4; G1 / G2 are the marker gate's). Why
-   round-up-only (`tools/titan/results/wave52-gate/_note.md` §3): with no
-   snap, `css-overflow/line-clamp/block-ellipsis-023` / `-024` android lost
-   a line (`32ch` = 655.2 device px rounded to 655); with a "strictly above"
-   snap, `ch-units-vrl-003` / `-004` android lost their pass (an exact
-   315-px tie became 316). Measured: `wave52-ship
-   css-text/hyphens/hyphens-auto-010 android P 0.9915` (f 0.8636) and
-   `hyphens-punctuation-001 android P 0.9981` (f 0.938), both FAITHFUL
-   (`tools/titan/results/wave52-gate/cell-review.json`);
-   `hyphens-manual-011 android P 0.9952` (`-012` P 0.9952,
-   `-manual-inline-011` P 0.9927) — back above their wave51-fix 0.9811 /
-   0.9811 / 0.9739, but P → P against wave51-fix, so their post-fix
-   pictures were not in the gate review (the gate note §2 geometry — the
-   194-px `10ch` box — measures `wave52-final`, not the fixed build).
-   `hyphens-span-001` android also flipped with aaf676c5 (`wave52-final` f
-   0.945 → `wave52-ship` P 0.9532) and is DEGENERATE (4(g));
-   `hyphens-out-of-flow-001` / `-002` android, DEGENERATE too, had already
-   flipped in the first attempt, before aaf676c5 (4(g)). **RESIDUAL** (the
-   `fitSafePx` KDoc's KNOWN GAP): an exact tie (N × advance × density a whole number) has no headroom
-   and holds only while Minikin's summed advances do not exceed it by float
-   noise — `ch-units-vrl-003` / `-004` android pass at P 0.9507 with nothing
-   to spare; `ch-units-vrl-005` / `-006` android still fail (f 0.9347) and
-   `-007` / `-008` too (f 0.9034, unfixable as scored — 1(d)).
+   (d) **Upright vertical text.** css-writing-modes/ch-units-vrl-001 to -006
+   pass
+   on all platforms since wave 56: a table cell now gets its row's writing mode
+   and upright lines their own height (8bcc622c), and a turned run has no label
+   padding (8cdea568). Examples:
+   `wave56-final css-writing-modes/ch-units-vrl-001.html web P 0.9761`,
+   `wave56-final css-writing-modes/ch-units-vrl-001.html ios P 0.9705`,
+   `wave56-final css-writing-modes/ch-units-vrl-001.html android P 0.9661`;
+   `wave56-final css-writing-modes/ch-units-vrl-005.html web P 0.9761`,
+   `wave56-final css-writing-modes/ch-units-vrl-005.html ios P 0.97`,
+   `wave56-final css-writing-modes/ch-units-vrl-005.html android P 0.9602`. -007
+   and -008 cannot pass
+   (item 57.54). `text-orientation` is inherited on both natives since e9167c38;
+   that changed one document. `colspan` and `rowspan` are on the wire since
+   3615244e, as optional keys of `meta.attrs`; they were not a v3 change
+   (item 57.35). **Open:** a widget is not sized to a declared px box (it
+   would move every passing widget cell; not priced). `ChUnitMetrics.cacheName`
+   reads the loader outside the lock, so a font installed at that moment could
+   leave one old width in memory. Record of wave 52:
+   `tools/titan/results/wave52-vertical-wedges/_note.md`.
+   (e) **Android `ch`: one gap left.** Done at the root in aaf676c5: `ch` is the
+   font's real advance (`ChUnitMetrics.ADVANCE_PAINT_FLAGS`), and
+   `ChUnitMetrics.fitSafePx` rounds up to a whole pixel. Always rounding down
+   lost
+   a line in css-overflow/line-clamp/block-ellipsis-023; rounding a length that
+   already lies on a pixel lost css-writing-modes/ch-units-vrl-003
+   (`tools/titan/results/wave52-gate/_note.md` section 3). The gap: a length
+   that
+   is exactly a whole number of pixels has no room to spare. The cell that
+   showed
+   it is no longer thin:
+   `wave56-final css-writing-modes/ch-units-vrl-003.html android P 0.9661`.
 2. **Counter/marker follow-ups from the Rule-43 unexclusion** (W2 wave 48
    unexcluded 15 of 28; the refusal list in `tools/titan/inject-wpt-block.mjs`
    `NATIVE_FONT_PARITY_REFUSED_TESTS` carries per-key measured scores):
@@ -2334,18 +2574,11 @@ platform; they are not folded into a rendering wave.
    fails the same cell on the bold `<h2>` (queue 0(g)); and
    `display-contents-dynamic-pseudo-insertion-001` is already failing while
    **over-inking 25×**, so adding the `::after` could worsen it.
-   (b) ~~both-native zero-width wrap: `css-lists/counter-004`~~ **MOVED to
-   queue 4(a) as a named carrier, and the "zero-width wrap" reading is
-   DELETED — no capture supports it** (S6-02, CONFIRMED; lanes B3 and B4
-   measured the same thing from the Compose and SwiftUI sides). The document
-   is **80 inline `<span>`s** and both natives give each one its OWN line
-   box: 81 contiguous ink row-bands (1 for the `<p>` + 80) at 390×1704 (iOS)
-   / 390×1784 (Android) against a 390×600 ref that has 5, and web and the
-   ref agree on 5. The two five-glyph strings `ჵჰშჟთ` that COULD have
-   wrapped each sit on ONE line. It is the inline-run wall (4(a)), not a
-   counter, marker or font defect, and it is not fixable inside `lists/` or
-   `counters/`. Both native cells are `scoreExcluded` (native-font-parity);
-   only web f 0.7779 is scored; (c) ~~adjudicate the three self-declared
+   (b) `css-lists/counter-004`: the bake now writes a row of counter spans as
+   one
+   text (b6bca807), and the byte order mark at the start of the file is removed
+   (73e95aec). Web and iOS pass. Android is scored and fails (item 57.50); (c)
+   ~~adjudicate the three self-declared
    re-label candidates~~ **DECIDED (A12#5, retro R13 — pending in the retro
    PR)**: `armenian/css3-counter-styles-008`, `counter-suffix` and
    `css-lists/counter-004` leave the refusal list — the PNGs show non-font
@@ -2474,18 +2707,7 @@ platform; they are not folded into a rendering wave.
    list's) and `一、` carries a trailing space
    (`tools/titan/results/wave52-gate/cell-review.json`). Never count these
    two cells as fixed; obligation 0(b).
-   (c⁵) **`name-case-sensitivity` is TWO DIFFERENT DEFECTS, and the old
-   "missing marker content on all three" erases web's real one** (S6-06,
-   PARTIALLY-CONFIRMED). wave49-final web f 0.9593 / iOS f 0.9535 / Android
-   f 0.9542, cvF. **On the NATIVES it is FLOAT PLACEMENT**: all 14 `float:
-   left` boxes collapse onto a single cluster at x16–35 (184 px iOS / 204 px
-   Android) where the ref runs x17–344 over two line-boxes — every float is
-   placed at its own container's origin instead of continuing the float line
-   across sibling containers (the document is 14 floats inside 8 zero-height
-   `<ol>`s). That is outside `lists/`. **On WEB the float line is correct**
-   (three clusters at x[17–36] [49–123] [135–246] against the ref's [17–36]
-   [49–132] [144–344]) **and the defect IS missing marker content**: 1008 px
-   of ink against the ref's 2026, and no second row-band at all.
+   (c⁵) `name-case-sensitivity` moved to item 57.29.
    (c⁶) **Compose `KoreanHangulFormal` negatives are unmodelled, and one pin
    asserts the wrong answer** (skeptic S4; a comment/pin honesty defect, not
    a render defect — unreachable from the marker path, where `index + 1 ≥ 1`,
@@ -2497,61 +2719,31 @@ platform; they are not folded into a rendering wave.
    `KoreanHangulFormalTests.testExpandCoversTheAdditiveTable` pins
    `expand(-1) == "-1"` as if correct. Model the negative, or say plainly
    that negatives are unmodelled and pin the refusal.
-   (d) **Outside markers hang (wave 52 lane L6 T5).** `lists/ListMarkerOutsideHang.{kt,swift}`
-   (pure geometry + Layout) and `ListMarkerRow.hangsOutside`, wired by L6's
-   seam-1 / seam-2 (`tools/titan/results/wave52-counters-and-lists/_note.md`):
-   an outside marker is painted outside the item's border box (css-lists-3
-   §3.5) instead of taking inline space as a Row / HStack sibling, which
-   displaced every item by marker width + gap (100 outside `<li>` in 19
-   tests). **Measured: the predicted flip happened and is DEGENERATE** —
-   `wave52-ship css-counter-styles/counter-suffix ios P 0.9802` (f 0.9285;
-   MED) and, unpredicted, `android P 0.9547` (f 0.9051), both passing while
-   the `dir=rtl` rows drew no marker (c⁴): not a fix (wave 54's M′ put the
-   markers on those rows — `wave54-final … ios P 0.9873 / android P 0.989`,
-   both still DEGENERATE on out-of-family rows). The at-risk thin
-   native list passes all held and rose — `css-lists/counter-list-item-2` /
-   `-3` ios P 0.9939 / 0.9965, android P 0.9923 / 0.9947 (from ≈0.981),
-   `add-inline-child-after-marker-001` / `-002` natives P 0.9873–0.9962;
-   `css-pseudo/first-line-and-marker` natives stay f (0.9434 / 0.945 →
-   0.9725 / 0.9739). The other cells on the arm's list moved and all stay
-   f: `wave52-ship css-pseudo/first-letter-exclude-inline-marker android f
-   0.8466` / `ios f 0.8346` FELL (from f 0.8554 / 0.8407);
-   `css-lists/change-list-style-type-001` android f 0.9303 / ios f 0.851
-   (from 0.8558 / 0.7671) and `css-lists/counter-list-item` android f
-   0.7307 / ios f 0.7864 (from 0.7064 / 0.7518) rose. MEASURED by arm `t5` (`tools/titan/results/wave52-gate/ab-t5.txt`; exclude = Compose `git apply -R` of L6 seam-1 + iOS `tools/titan/results/wave52-counters-and-lists/t5-exclude-ios.integrated.patch` — seam-2 reversed, re-cut because the closing-gate `<li>`-display fix sits inside seam-2's context; seam-3/4 stay; installed `base.apk` sha1 / `.app` digest MATCH in `build-hashes.txt`): over the 254 ios/android cells of css-lists / css-counter-styles / css-pseudo the hang flips `counter-suffix` ios + android (both DEGENERATE), moves 18 more cells UP (`change-list-style-type-001` ios +0.084 / android +0.075, `first-line-and-marker` +0.029 both, `counter-list-item` ×2, `counter-list-item-2` / `-3` ×4, `broken-symbols` ×2, `change-list-style-type-002` ×2, `first-letter-skip-marker` ×2, `add-inline-child-after-marker-002` ×2) and 2 DOWN (`first-letter-exclude-inline-marker` ios −0.006 / android −0.009, both failing before and after); P → f 0.
-   (e) **Author `@counter-style` resolved by the bake (wave 52 lane L6 T7).**
-   `tools/titan/counter-style-bake.mjs` lifts `@counter-style` out of the
-   dynamic-signal bail and parses the css-counter-styles-3 descriptors into
-   the predefined shape (`counter-style-author.mjs`,
-   `counter-style-descriptors.mjs`); a `<script>` is judged by a CSSOM
-   recogniser (setters that take effect → bail `requires-script-mutation`;
-   all-invalid setters → inert). Native half: an EMPTY inside `<li>` takes
-   the Row/HStack instead of the zero-size overlay
-   (`lists/ListMarkerEmptyItem.{kt,swift}` + L6 seam-3/seam-4), landed with
-   L5's F-E (0(a⁗)) — never one without the other. Web: a baked
-   `meta.markerText` for range-limited additive and author styles, rendered by
-   `NodeRenderer.ts`. **Measured — every prediction held, the MED-LOW tier
-   included**: `wave52-ship
-   css-counter-styles/cssom/cssom-pad-setter-invalid web P 1.0000` and
-   `cssom-prefix-suffix-setter-invalid web P 1.0000` (f 0.9821 / 0.9844);
-   natives `pad` / `prefix-suffix` / `negative` `-invalid` ×6 all P
-   0.9994–0.9998 (f 0.9819–0.9849) — all eight FAITHFUL, markers `001.` /
-   `(A)` / `(3).` on the reference's 20-px rows; `armenian/css3-counter-styles-006`
-   / `-007` web P 1.0000, `-009` web P 0.9985,
-   `css-lists/content-property/marker-text-matches-georgian` web P 1.0000. The
-   seven VALID cssom setter tests stay scored (`pad` / `prefix-suffix` /
-   `negative` valid natives still f 0.989–0.992) — their not-applicable
-   tags were deferred ("Instrument decisions pending"). The named seam-3/4
-   mover fell on both natives: `wave52-ship
-   css-counter-styles/counter-style-at-rule/name-case-sensitivity ios f
-   0.9354` / `android f 0.9364` (from f 0.9535 / 0.9542, −0.018; web
-   unmoved at f 0.9593) — still failing; its two defects are 2(c⁵)'s.
-   **Open (skeptic, not fixed):** Compose seam-1 (hang) and seam-3 (empty
-   item) have no source-level pin — the device A/B is their only proof (S1);
-   the `<string>` / CSS-wide-keyword guard in `bakedMarkerListStyleType` (N2,
-   0 carriers); Swift `ListMarkerOutsideHangLayout` returns a silent `.zero`
-   on a broken contract (N4); uncommented runs in `counter-style-author.mjs` /
-   `counter-style-descriptors.mjs` (N6); file sizes in 9(m).
+   (d) **Outside markers hang outside the box** (`ListMarkerOutsideHang`, wave
+   52)
+   and disc, circle and square have Chrome's size, height and spacing (794b3393,
+   wave 56). Left: the Android gap (item 57.1), the three
+   css-pseudo/first-letter-exclude tests (item 57.5),
+   css-pseudo/first-line-and-marker
+   (item 57.17) and css-lists/counter-list-item (item 57.40).
+   (e) **Author `@counter-style` in the bake**
+   (`tools/titan/counter-style-bake.mjs`,
+   `tools/titan/counter-style-author.mjs`).
+   Done, wave 56 included: valid setters of a script are applied before the
+   markers are written (57f7ac63), and all seven valid setter tests pass on all
+   platforms
+   (`wave56-final css-counter-styles/cssom/cssom-pad-setter.html web P 1`,
+   `wave56-final css-counter-styles/cssom/cssom-pad-setter.html ios P 0.9998`,
+   `wave56-final css-counter-styles/cssom/cssom-pad-setter.html android P 0.9994`).
+   **Open, no corpus
+   carrier:** the Compose wiring of the hanging marker and of the empty item has
+   no
+   test that would notice its loss; `bakedMarkerListStyleType` does not guard
+   against strings and CSS-wide keywords; the Swift
+   `ListMarkerOutsideHangLayout` returns zero without a word when its input is
+   wrong. The empty-item part and the extractor change F-E (0(a⁗)) belong
+   together;
+   never take back one alone.
    (f) **`css-lists/counter-reset-reversed-nested` ×3 passes with a WRONG
    **Wave 53 — FIXED on all three (L1 U1, 9df67ae3):** `wave53-final … web P 1 / ios P 0.9989 / android P 0.9852`, the list 3 / 2 / 11 / 9 / 8 / 1 as the reference (`lists-bakes.geometry.py` OK ×3; `wave53-gate/final/cell-review.json`). The extractor defect WAS the optional-end-tag rule: `findImpliedClose` (HTML §13.2.6.4.7) now closes an `<li>` only at a sibling in the same list scope. History below.
    picture on all three platforms** (`wave52-ship … web P 0.9506` / ios P
@@ -2584,7 +2776,8 @@ platform; they are not folded into a rendering wave.
    KDoc (both twins): css-lists-3 §4.6 increments `list-item` only on
    list-item boxes. No corpus list mixes the two kinds, so no ordinal is
    observably wrong today; a fixture mixing `display: block` and list-item
-   `<li>` siblings is the pin to write first.
+   `<li>` siblings is the pin to write first. Seen from the other side in wave
+   56: boxes that are list items but not `<li>` are not counted (item 57.5).
 3. **Multicol float residuals** (W3 wave 48 closed seam 2 — the iOS
    slice-replay renders ref-exact rows):
    (a) **the converter/inline bake drops `<br clear="all">` — and it is an
@@ -2678,123 +2871,26 @@ platform; they are not folded into a rendering wave.
    shipped instead). Remaining, in value order: (a) the
    **br-stacked-equivalent wall** — lifting it flips 29 hosts across 27
    tests, ~16 currently passing: needs a device A/B, never a blind lift.
-   **Named carrier moved here from 2(b)** (S6-02): `css-lists/counter-004`
-   — 80 inline `<span>` siblings each become their own block line box, 81
-   contiguous ink bands at 390×1704 (iOS raw 0.7532) / 390×1784 (Android raw
-   0.7531) against a 390×600 ref that has 5, web f 0.7779 scored separately;
-   both native cells are `scoreExcluded` (native-font-parity). Lane B4's
-   executed Catalyst repro names **three independent gaps** that all have to
-   fall, none of them in `lists/`: (1) **no `meta.runs` on the wire** — the
-   two `<div>`s have 40 children each and no `runs` key, so
-   `InlineRunFlow.fold(runs: nil, …)` returns nil and `ComponentRenderer`
-   stacks the 40 spans as blocks; that is by design upstream, since
-   `scanOwnText`'s wave-34 emission condition needs own text AND a kept
-   child and the only own text here is inter-sibling whitespace the
-   `ws-after` channel owns; (2) **even WITH runs the fold refuses** — each
-   member declares `CounterIncrement`, which is not in
-   `InlineRunFlow.emptyMemberInertTypes`, so `classify` bails `member-prop`;
-   (3) **even if admitted the glyphs vanish** — the control run folds to
-   `text: " "` with `droppedEmptyMembers: 2`, because `classify` reads
-   `member.text` only and these members' glyphs live in
-   `pseudos.before._text`, while `PseudoTextFold.resolve` runs in a
-   component's OWN `ComponentRenderer` init so a CHILD's pseudo text is
-   invisible to the parent's fold. **Gap (3) is a genuine correctness bug
-   with a reach far wider than this test**: any `::before`-only inline
-   member is silently dropped from a folded paragraph today;
-   (b) **`subelements-003` — "missing from EVERY render" is REFUTED; it is
-   three separate pieces and only ONE platform is blank** (S6-05, CONFIRMED;
-   wave49-final web **P 0.9987** · iOS f 0.9043 · Android f 0.9084). **Web
-   reproduces the wrapper's blue underline byte-identically to the ref**
-   (1404 blue-dominant px at rows 193-195 / 240-242, x48-324); **iOS paints
-   978 px but at the wrong rows plus a spurious third band at 309-311**;
-   **Android paints none at all.** The three pieces, none inside the fold:
-   (1) **no block-level decoration PROPAGATION channel on Compose** —
-   `text-decoration` is not inherited, it propagates to in-flow descendants
-   (css-text-decor-3 §2.1), which iOS gets for free because
-   `TypographyApplier` attaches `content.underline(…)` at the BOX level and
-   SwiftUI's text-styling environment reaches descendant `Text`s, whereas
-   Compose's `TextDecoration` is per-`Text`/per-`SpanStyle` and
-   `TextDecorationLine` is (correctly) absent from
-   `ComponentRenderer.INHERITED_PROPERTY_TYPES`, so the wrapper's `underline
-   blue` reaches nothing. Owner: a Compose decoration lane plus a renderer
-   channel; (2) **iOS's wrong rows and spurious third band**, which is a
-   per-range placement defect and the tractable half; (3) **this test's own
-   member cannot be closed on Compose at all today** — its `<sup>` declares
-   `text-decoration-color: green` over black text and Compose's `SpanStyle`
-   has NO decoration-colour field, so admitting it would paint a black
-   underline and call it green. A per-range green underline needs a custom
-   draw off `TextLayoutResult` in the leaf seam. **iOS CAN express it**
-   (`Text(seg).underline(true, color:)` at the per-segment concatenation
-   seam), so staff iOS first; (b′) **the
-   underline-inset wall — the wave-48 prediction misses were untracked**
-   **Wave 55 — traced, attempted on both natives and REVERTED at stage 1** (L4; obligation 0(g)): each folded `<h1>` is abspos, Chromium gives it the 2em face and a `.67em` block margin, and no native gave a nested out-of-flow box a UA margin; with the margin and the face landed the heading sat 5 px high on both natives (`wave55-pre css-text-decor/text-decoration-inset-005 ios f 0.93`, `android f 0.9147`). The cells stand at `wave55-final … inset-005 ios f 0.8995 / android f 0.9`, `-006 f 0.8987 / f 0.8993`, `-014 f 0.9238 / f 0.923`.
-   **Wave 54 — mechanism SUPERSEDED** (`tools/titan/results/wave54-plan/ua-heading-face.md:121`, §4 E; `tools/titan/results/wave54-plan/queue-scout-text-web.md:228`): at wave53-final the div above each `<h1>` carries Color black (body-inherited-baked), so both natives already FOLD the inset-005/-006/-014 hosts — the "one line of code away" refusal below no longer limits them. The residual is the UA heading face plus the UA `.67em` margin of the positioned (abspos) heading; L5's folded-host face is HELD and the six native rows were withdrawn to must-not-move (obligation 0(h)): `wave54-final … inset-005 ios f 0.8995 / android f 0.9`, `-006 f 0.8987 / f 0.8993`, `-014 f 0.9238 / f 0.923`. `subelements-002` ios f 0.7975 is an iOS em-inset LAYOUT defect (`top: 1em` / `3em` with `original`-only data), not decoration — route it to layout (`queue-scout-text-web.md:243`). History below.
-   (A10#9): `text-decoration-subelements-002` iOS f 0.7974 / android f
-   0.9040 (Android improved 0.765→0.904 in wave 48 without flipping),
-   `text-decoration-inset-005` iOS 0.8995 / android 0.9000,
-   `text-decoration-inset-006` 0.8987 / 0.8993 (web P on all three; flat
-   since wave48-final). corpus-v6-14: "the underline-inset wall dominates;
-   the UA-styled ring is correct but insufficient". **Wave-50 lane B9 named
-   the wall precisely and it is one line of code away from three of those
-   cells**: the fold refuses on `member-prop:TextDecorationColor-divergence`,
-   and the divergence is measured against a NULL base. Only 6 run members in
-   the whole corpus carry `TextDecorationColor`, in 5 tests, and all six
-   refuse today — including `text-decoration-inset-005/-006/-014`, whose
-   members declare `text-decoration-color: black` over text that is black by
-   UA default. They refuse ONLY because neither the member nor the fold host
-   declares `color`, so `InlineSpanRing.admit`'s `effective` ink is null.
-   Bottoming that base out at the capture mode's default ink (the RC-B1 "WPT
-   black / dark-stage #eee" split the borders and effects lanes already use)
-   would admit exactly those three — `-005` iOS f 0.8995 / Android f 0.9000,
-   `-006` 0.8987 / 0.8993, `-014` iOS f 0.9238 / Android f 0.9230, all
-   FAILING on both natives, so the standing "fold decisions change only on
-   currently-failing hosts" rule allows it. It needs the capture-mode flag
-   threaded into the ring — a signature change through the renderer seam.
-   `text-decoration-inset-011`'s two members stay refused by a second rule
-   (`TextUnderlineOffset`);
-   (c) **`block-ellipsis-032` — the hanging-whitespace ring LANDED (wave 50,
-   lane B9, in tree), pending the gate.** `InlineSpanRing.admit(…,
-   glyphless)` now admits `white-space` (preserving keywords only) and
-   `background-color` on a member whose text is white space and NOTHING
-   else; `InlineRunFold` computes `glyphless`, `InlineSpanContent` paints the
-   band as `SpanStyle.background`. Corpus census over all 298 `meta.runs`
-   hosts: **6** whitespace-only glyph members exist, and exactly **3 fold
-   decisions change — all in `block-ellipsis-032`**, where Android is the
-   failing column (wave49-final android f 0.9451; iOS P 0.9577, web P
-   0.9834), so the fold-decision rule holds. The `contain-content-004` pair
-   still refuses (tag outside the ring, `Padding*` outside it too) and
-   `first-letter-001` still refuses (13 types still outside). Prediction:
-   Android folds to one `Text`, `maxLines = 1`, ellipsised — the shape our
-   web runtime already renders at 0.9834 — so **f 0.9451 → P, thin at 0.0334
-   of headroom against a web→Android raster gap whose p75 is 0.0222 and p90
-   0.0520, with today's gap on this very test 0.0383**. Honest caveat: the
-   ref REMOVES the hanging white space before placing the ellipsis
-   (css-overflow-4 §4) and neither our web runtime nor this ring does, so
-   Android should land near web rather than on the ref; the exact ellipsis
-   column depends on `StaticLayout`'s end-ellipsis arithmetic, which no JVM
-   pin can reach. **iOS was deliberately NOT changed** — its column PASSES
-   (0.9577) on the same visibly-wrong render, and the standing rule forbids
-   moving a fold decision on a passing host; the Swift twin
-   (`InlineSpanRing.swift` + `InlineRunFlow.swift` plus
-   `AttributedString.backgroundColor` at the segment seam) is queued, not
-   shipped, and skeptic S4 confirmed nothing slipped into SwiftUI this wave.
-   **The Swift twin SHIPPED in wave 52 (lane L9 F2)**: `InlineSpanRing.swift`
-   `glyphless:` with the `WhiteSpace` (preserving only) / `BackgroundColor`
-   arms, the `InlineRunFlow.swift` predicate, and
-   `TypographyApplier.bandedRun` at the segment seam. **Measured: iOS held,
-   Android MISSED again.** iOS: predicted P 0.9577 → ≈0.98 (MED); measured
-   `wave52-ship css-overflow/line-clamp/block-ellipsis-032.tentative ios P
-   0.9899`. Android: **predicted a thin P (MED-LOW); measured `wave52-ship
-   css-overflow/line-clamp/block-ellipsis-032.tentative android f 0.9457`**
-   (f 0.9397 at wave51-fix) — still failing, the second wave in a row this
-   cell's flip was predicted and did not come (obligation #1 records wave
-   50's miss); open. F2 is a device A/B still owed — NOT among the three arms
-   `tools/titan/results/wave52-gate/device-ab.sh` runs (no drop patch exists — arm A is
-   the integrated tree minus F2 — the Swift ring's `glyphless:` arm, the
-   `InlineRunFlow.swift` predicate, `TypographyApplier.bandedRun` and L9
-   seam-2's band hunk, reverted for the run and never committed — built and
-   installed with its `.app` hash recorded per run (no wave51-fix `.app` hash
-   was ever committed, so the wave51-fix capture is a score, not an arm));
+   **Gap 3 is a real fault of its own:** an inline member that has only a
+   `::before` text is dropped from a folded line, because `classify` reads
+   `member.text` and the text lives in `pseudos.before._text`. Its old carrier,
+   css-lists/counter-004, no longer needs the fold: the bake writes one text
+   (b6bca807). Do it with item 57.21;
+   (b), (b′) **Underlines.** How a parent's line reaches its children moved to
+   item 57.27, lines under part of a text to item 57.19. Wave 56 repaired the
+   heading face and margin (4e46f525) and the iOS fonts and offsets (861e8716);
+   css-text-decor/text-decoration-subelements-002 passes on Android with it. For
+   whoever takes subelements-003: iOS can draw a coloured line under one part
+   (`Text` with `underline(true, color:)`), Compose spans cannot, so start with
+   iOS;
+   (c) **`block-ellipsis-032` on Android** (item 57.50). Both twins of
+   `InlineSpanRing` take white-space-only members with a background since waves
+   50
+   and 52. iOS and web pass. A pass on Android was predicted and missed in waves
+   50
+   and 52, and wave 56 left it alone. The reference removes the hanging white
+   space
+   before it places the "…" (css-overflow-4 section 4); no runtime does;
    (d) **Compose line-clamp-006/007 — the cross-block line-box census
    LANDED and its renderer seam is APPLIED (wave 50, lane B9); CLOSABLE at
    the gate.** `typography/inline/LineBoxCensus.kt` + `LineBoxCensusRuns.kt`
@@ -2916,7 +3012,11 @@ platform; they are not folded into a rendering wave.
    0.8652 / f 0.8935) — check whether it shares the cause before staffing.
 5. **Web tail residuals** (W5 wave 48 measured +14 web: contain-body ×8,
    lch/oklch %, degenerate calc, image(), contain-intrinsic bridge):
-   **Wave 54 — L6 RS (110f4b4e + 95328b2d, `ComposedRootSeparator`: one collapsed space between inline-level ROOTS on the composed web canvas, CSS Text 3 §4.1) fixed a web tail this item did not track:** `wave54-final css-ui/box-sizing-007 / -008 / -022 web P 0.9854 / 0.9741 / 0.9725` (from f 0.9036 / 0.8943 / 0.9442; gating geometry PASS), 13 more box-sizing web P → P movers (to 0.9843 / 0.9725), `css-position/position-absolute-semi-replaced-stretch-input web P 1`; `-stretch-other` web P 0.9965 and `css-cascade/scope-pseudo-element` web P 0.9629 are DEGENERATE even if P (obligation 0(b)). Queued here, web-only fails where both natives pass (PLAN §5; `tools/titan/results/wave54-plan/queue-scout-text-web.md:233-242`), all `wave54-final`: `css-color/border-color-currentcolor` web f 0.9038 (the four 3D borders GREY where ref and natives paint green — the web side emits `currentColor` for `BorderTopColor {"original":"currentColor"}`, traced no further), `css-sizing/aspect-ratio/abspos-016` web f 0.9043 (the abspos aspect-ratio box stretched to the full 358 px where the ref has a 100×100 square), `css-tables/colspan-004` web f 0.999, `line-clamp/discard/discard-multicol-003` web f 0.8901 (= 11(d)).
+   The web-only failures listed here are done, all in wave 56:
+   css-color/border-color-currentcolor (e5897bc7),
+   css-sizing/aspect-ratio/abspos-016 (87b69e70), css-tables/colspan-004
+   (3615244e) and css-overflow/line-clamp/discard/discard-multicol-003
+   (978b6721).
    (a) ~~`tools/titan/extract-fixture.mjs` stamps 100×100 on `<hr>`~~
    **FIXED in tree (wave 50, lane B7's `ua-hr-separator-box.patch`,
    APPLIED), pending the gate — but the flip claim is +1 CERTAIN, +2
@@ -2959,90 +3059,23 @@ platform; they are not folded into a rendering wave.
    not three). `direction-upright-001/-002` gain a ~2 px rule each; no flip
    claimed. The lane's earlier "zero pixels over 8, maxDelta ≤ 1" proof was
    true only over the gradient BANDS — a reminder that a band statement is
-   not a frame statement; (b) `none` colour
-   components need an IR wire shape (gradient-none-interpolation,
-   all-three 0.8199/0.8125/0.8125 cF); (c) gradient-eval-predefined-
-   color-spaces: script-templated test extracts zero styled components
-   (0.9247 cF pF cvF ×3); (d) fallbacks-005 is UNPASSABLE AS SCORED (five
+   not a frame statement; (b) and (c) moved
+   to item 57.43 and item 57.45; (d) fallbacks-005 is UNPASSABLE AS SCORED (five
    tests share one solid-green ref whose prose is 001's — WPT authoring
    artifact; exclusion-lane decision, never a code carve-out; web honest
-   loss 0.9144→0.9038 recorded); (e) native powerless-hue/lch gradients
-   (0.65–0.86) need polar interpolation with alpha-carrying stops — and
-   (wave-52 closing gate) `css-images/gradient/gradient-powerless-hue-{hsl,hwb,lch,oklch}`
-   are `li { display: flex }` documents: the
-   closing-gate marker fix (aaf676c5, 2(f)) took their stray native marker
-   away (+0.009…+0.012 on both natives) and they still fail — `wave52-ship
-   … ios f 0.9334–0.9445`, `android f 0.6991–0.755` (scores only; their
-   pictures were not in the gate review — open them before naming a second
-   defect); (f)
+   loss 0.9144→0.9038 recorded); (e) done
+   in wave 56. The old cause was wrong: the gradients were right and the labels
+   stood in the wrong place, because a percentage in `translateX()` was dropped,
+   an absolute label was not centred and list margins did not collapse
+   (3d964a75,
+   dee857a0); (f)
    color-mix in lch needs a static mixer (srgb→lch in ColorConversion);
-   (g) **contain-content-004 / contain-html-overflow-002 — both mechanisms
-   FOUND and both fixes APPLIED in tree (wave 50, lane B7), pending the
-   gate** (previously: "all three paint blue-FILLED blocks where the ref
-   wants blue-BORDERED hollow cells", 0.8448/0.7940/0.8286 and
-   0.8709/0.8705/0.8698, cF cvF). **`contain-html-overflow-002` was a
-   root-scope conflict**: `propsForBodyRoot` folded `html`-scope and
-   `body`-scope declarations onto ONE synthetic component in source order,
-   so `html { height: 400px }` beat `body { height: 200px }`, the root came
-   out 200×400 carrying body's `overflow: hidden`, the 200×200 `<p>` and the
-   200×200 red `<div>` both FIT, nothing was clipped, and the capture
-   painted the red square the ref forbids. Its six siblings
-   `contain-{body,html}-overflow-001/003/004` are byte-identical documents
-   whose `<html>` rule declares only `contain:` — no conflict — and all six
-   PASS at 1.0000 / 0.9996 / 0.9989. The fix records which scope last wrote
-   each key and re-decides ONLY the keys both scopes declare, per family: the
-   canvas background is the ROOT element's (css-backgrounds-3 §2.11.2 — body's
-   background propagates only when the root's is transparent), everything
-   else on this component describes the BODY box it renders, so body scope
-   wins; overwriting leaves the key's position in the bag untouched, so a
-   document with no conflict emits byte-identical IR (skeptic S1 proved that
-   over all 1435 tests: exactly 2 documents change, 1433 identical).
-   **Predicted +3: `contain-html-overflow-002` f → P on all three at its
-   siblings' scores** — the patched root IR differs from the PASSING -001
-   root in exactly ONE token (`Contain=["PAINT"]` vs `["LAYOUT"]`), the two
-   child components are byte-identical, and `contain: paint` adds clipping
-   and never removes any (S7 replayed 1.0000 / 0.9996 / 0.9989). The second
-   changed document, `CSS2/css21-errata/s-11-1-1b-005`, is a REPAIR not a
-   claimed pass: **234 000 of 234 000 pixels are black on ALL THREE
-   platforms** (body's `background: black` flooding the canvas) against a
-   white ref with one line of text, f 0.0001 ×3; restoring the root's white
-   should give a white canvas plus the `<p>`, but the document also puts
-   `display: table-cell` on the root and an abspos `<p>` over it, so no flip
-   is claimed. **The `*`-selector residual this item used to carry is
-   WITHDRAWN as FALSE** (skeptic S2 defect 3, corrected in tree by fix lane
-   F3): `parseCompound` consumes `*` as "universal — no constraint" and never
-   writes `needTag`, so `rootScopeOf`'s `parsed.needTag === '*'` arm was
-   unreachable — instrumented over the synthetic cases and all 1435 corpus
-   tests it fired **0** times while the no-tag fallthrough took 41. Every
-   `*` root-scope rule buckets as **html** scope, like `:root`, and IS
-   re-decided. The dead arm and its `star` bucket are deleted rather than
-   left as a lie about what the pass sees. **The honest residual that
-   replaces it**: the re-decision is by FAMILY, not by Selectors-4 §17
-   specificity — `*` has specificity 0 and would lose to both `html` and
-   `body` in a real cascade, which this pass does not model. Corpus
-   exposure nil: of the 1435 tests, 17 carry a bare `*` root-scope rule (24
-   rules) and ZERO declare a property an `html`/`body` root-scope rule in the
-   same document also declares; the census is complete because ZERO corpus
-   tests link an external stylesheet. **`contain-content-004`'s own mechanism
-   is the duplicate table text** — each `<tr>` got `[td, dup, td, dup]`, so
-   `table-layout: fixed` split the declared 206 px over FOUR columns
-   ((206 − 5×2 px border-spacing)/4 = 49 px, which is exactly what the web
-   capture's white cells measure) and the `<table>`'s own duplicate added an
-   anonymous ROW, the 66 px blue band above the real ones and the reason the
-   green "PASS" sits at y 226 against the ref's y 192: **29 500 blue pixels
-   on web, 34 836 Android, 34 636 iOS, against the ref's 2436**. That is
-   fixed upstream by lane B4's autoclose (2(c²)); the web cell should gain
-   (the table becomes two real 100 px columns and "PASS" lands at the ref's
-   y) while **both natives stay blocked by the abspos containing block**
-   (0(b)), so +1 likely, +3 at best. A stray-text guard with the
-   complementary predicate ("the parent's text IS its children's text", which
-   B4's end-tag pairing does not express) is kept as defence in depth at
-   `tools/titan/results/wave50-B7/table-duplicate-text.patch` — **it adds
-   ZERO cells of its own** and must never be counted alongside B4's.
-   **Wave 52 residual (lane L5 F-D):** Selectors-4 specificity now orders the
-   per-ELEMENT cascade; `propsForBodyRoot`'s html/body/`*` root-scope merge
-   still uses document order inside each scope — not measured, no known
-   carrier; (h) ~~native image() carries only the FIRST src~~ **DONE (wave 49,
+   (g) css-contain/contain-content-004 on the natives moved to item 57.48. Left
+   from this
+   entry: when `html` and `body` both declare a property, `propsForBodyRoot`
+   decides by
+   family and by document order, not by selector weight. No known carrier; (h)
+   ~~native image() carries only the FIRST src~~ **DONE (wave 49,
    `ImageCandidateChain` on both natives; fallbacks-and-annotations
    002/003/004 P on all three — web 1.0000 / iOS 0.9990 / Android 0.9982).
    Re-verified and PNG-checked at wave 50 (S6-01, CONFIRMED)**: every capture
@@ -3076,32 +3109,17 @@ platform; they are not folded into a rendering wave.
    0.9522–0.9568); tripwire T-L1 — the frame ring stamped on exactly the four
    fractional-box tests (`tools/titan/results/wave52-gate/tripwires-ship.txt`).
    **Open:** the
-   `prophoto-rgb(-linear)` arm (no ProPhoto matrix; 0 corpus docs); a
-   shadow-aware overflow window (css-backgrounds-3 §7.1) so the fractional-box
-   groups BAKE instead of bailing; the 5 backdrop authors whose settled ring
-   reads null (white or non-uniform — `column-span-during-transition-doesnt-skip`
-   measured non-uniform, 0(ad)). Nits: the bail-path body-root mint is still
-   tagged `baked-view-transition-tree` (component-level only, never reaches
-   inject's `lossyReasons`); the converter rounds `rgb(100% 100% 100%)` to
-   254 and `rgb(44.8436% 53.537% 28.8112%)` one step below the ref
-   (pre-existing, harmless on these tests). The rest of the web tail
-   (`tools/titan/results/wave52-plan/web-tail.md` §2) not taken by L1/L5 is
-   wave-53 singletons, each its own mechanism (web-tail.md §9, PNG-clustered,
-   not root-caused per cell): `css-view-transitions/html-becomes-fixed` (the
-   post-load serializer `inPageSerializer` returns only `headInner` /
-   `bodyOuter` and `buildSyntheticHtml` writes a bare `<html>`, so the
-   script's `<html class>` is lost; 3 cells, S–M);
-   `css-cascade/scope-implicit-006-print` (`extractInlineStyle` in
-   `extract-fixture.mjs` collects a `<template shadowrootmode>` `<style>` as a
-   document sheet; 13 corpus carriers, 7 passing web cells at risk — needs
-   shadow-scoped rules, M); `css-tables/colspan-004` web f 0.999 (natives
-   pass — web-runtime table attributes); caret-shape (§9 counts ×2,
-   `web-tail.failing-cells.json` lists `css-ui/caret-shape-block-color-001`;
-   no caret paints in a capture); `css-color/at-color-profile-001` (ICC
-   profile — unpassable, an exclusion candidate). §9's other ≥0.93 web
-   failures (shadow-DOM presence → the absence-only lane; hyphenation /
-   text-decoration-inset / table / flex-gap singletons at 0.93–0.95) are
-   clustered only.
+   `prophoto-rgb(-linear)` arm (no matrix; no corpus document); a window that
+   knows
+   about shadows, so that the fractional-box groups are baked and not refused;
+   the
+   converter rounds `rgb(100% 100% 100%)` to 254. The rest of the web tail is
+   done
+   in wave 56: html-becomes-fixed (7d0f2961, by the settled canvas colour; the
+   class
+   a script sets on `<html>` is still lost), scope-implicit-006-print (f12802d0,
+   2db27acb), colspan-004 (3615244e) and the block caret (68d3d8ef). Only
+   css-color/at-color-profile-001 is left (item 57.54).
 6. **Open runtime bugs from the harness overhaul:** (a) ~~Compose
    transform-list~~ FIXED wave 48 (`TransformListComposer`, ordered §11
    product; exit-5 deletions done). Residuals after retro R1: pure-2D
@@ -3390,7 +3408,8 @@ platform; they are not folded into a rendering wave.
    the natives' missing zero-width-gap decorations are now this item's
    runtime work (wave-52 obligation 0(c)).
    **(e²) 006 is a writing-mode flex-axis defect, PRICED and declined.**
-   `flex-gap-decorations-006` (natives f 0.8266 / f 0.8223, web P) has a
+   `flex-gap-decorations-006` (fails on both natives, item 57.48; web passes)
+   has a
    `writing-mode: vertical-lr` container, so css-flexbox-1 §4 makes the flex
    main axis the writing mode's INLINE axis — vertical — and the whole layout
    transposes; the refs and web do that, while both natives derive
@@ -3463,7 +3482,10 @@ platform; they are not folded into a rendering wave.
    with no breadcrumb while `MarginApplier` still paints them (#7); iOS M2
    (ungated) was not examined for RTL; file sizes in 9(m).
 8. Vertical mechanism completion: multi-child balancing, clone-under-
-   vertical, §8.3.1 horizontal collapse (wave-47 Z2 logged bails). ~~the
+   vertical, §8.3.1 horizontal collapse (wave-47 Z2 logged bails). Wave 56:
+   iOS no longer plans a top and bottom collapse in vertical flow (11b6cbda); a
+   real left and right collapse, and `composedRootHoistBand` for a vertical page
+   box, stay open. ~~the
    upright intrinsic Int-overflow at ~2.1e9px summed advances~~ **DONE (wave
    50, lane B5, in tree)**: `core/renderer/VerticalRunIntrinsics.kt` now sums
    through `sumClampedIntrinsic` into `[0, INTRINSIC_SUM_CAP]` (262142 =
@@ -3506,7 +3528,8 @@ platform; they are not folded into a rendering wave.
    committed shape in this wave's git history, and the Swift file is the
    reference. **The mixed-descendants defect is NOT fixed and needs more than
    a call-site swap.** `css-view-transitions/capture-with-visibility-mixed-descendants`
-   (web f 0.9215 · iOS f 0.9196 · Android f 0.9196) has a `visibility: hidden`
+   (passes on all platforms since 79be85be, which bakes its snapshot as flat
+   boxes; the fault below now has no corpus carrier) has a `visibility: hidden`
    red 500×500 box whose child declares `visibility: visible` and is a green
    10×10 square that CSS 2.2 §11.2 says must paint: web paints it, **both
    natives do not**, because each hides with ONE subtree layer a descendant
@@ -3527,13 +3550,8 @@ platform; they are not folded into a rendering wave.
    sites for whoever takes it: Compose `InteractionApplier.applyVisibility`
    (reached from `StyleApplier.applyConfig`) and the child render loop in
    `core/renderer/ComponentRenderer.kt`; iOS `VisibilityApplier`'s
-   `.opacity(0)` branch and `Renderer/ComponentRenderer.swift`. **Prediction
-   if it lands**: one cell changes ink — the natives gain the 100 px square
-   (0.043% of the canvas) and move 0.9196 → ~0.9215, **still `f`**, because
-   web fails the same cell for an unrelated reason (the ref is 390×732 and
-   paints a pink `::view-transition` ground the harness does not bake,
-   `viewTransitionBaked: false`). What it buys is native parity:
-   `nativeParity` iOS-web / Android-web 0.9973 → ~1.0.
+   `.opacity(0)` branch and `Renderer/ComponentRenderer.swift`. No
+   cell would move.
    (b) ~~`text-decoration` shorthand colour-function drop~~ **DONE (wave 50,
    lane B6, LANDED in the converter), pending the gate — and its target is a
    DEGENERATE PASS, so record the visible change, not a score delta.**
@@ -3743,23 +3761,15 @@ platform; they are not folded into a rendering wave.
     first time rather than an exclusion candidate. See queue 7(e¹) and
     "Instrument decisions pending". **The calibration landed (wave 52 lane
     L12)**: its ref is re-frozen; the cell stays f and is now actionable (the
-    web and Android captures wrap the 。).
+    web and Android captures wrap the 。). **Wave 56:** shadow pages are read now
+    (f12802d0). Six shadow tests outside the corpus are candidates; one of them
+    failed on web in the lane's trial (item 57.55). Chrome has no
+    `hanging-punctuation`, so the three tests stay in item 57.54.
 11. **Untracked native/web fails with named mechanisms** (A10#10 — named
     as deferred in corpus notes or commit bodies, never queued; all
     wave49-final, flat since wave47-final unless noted):
-    (a) `css-lists/counter-list-item` iOS f 0.7518 / android f 0.7407
-    (wave49-final; `wave54-final … ios f 0.7864 / android f 0.785`)
-    (canvas 1990 vs ref 1028) — "Android missing ::after + spacing
-    dominate" (corpus-v6-9). **The Android half is addressed by the wave-50
-    `::after` fold (2(a)) and the cell is predicted to IMPROVE but NOT to
-    flip**: the 33 `" N"` runs come back and the canvas should collapse
-    1990 → ≈959, while iOS keeps failing the same cell on the bold `<h2>` —
-    which is 0(g)'s `UAElementFontRule` (its Compose twin landed in wave 54,
-    a5708b7e: the Android heading is now bold and large as the ref, every
-    `counter(list-item)` value matches, and the cell fails on SPACING — no
-    16 px `ol` margin-top, inter-list gaps 40 vs 36 px, bullets 4 px right;
-    `tools/titan/results/wave54-gate/final/cell-review.json`). Watch it as a
-    mover, not as a flip; (b) ~~`css-flexbox/align-items-007` natives f
+    (a) `css-lists/counter-list-item` moved to item 57.40; (b)
+    ~~`css-flexbox/align-items-007` natives f
     0.9974/0.9966 cF — the red `<img>` painted over the abspos green~~
     **DONE (wave 52 lane L2 T3, 0(l′))**: `wave52-ship
     css-flexbox/align-items-007 ios P 0.9974` / `android P 0.9967`, FAITHFUL
@@ -3770,11 +3780,9 @@ platform; they are not folded into a rendering wave.
     the lane did not argue for**: the web capture prints `1. Should have "1."
     as bullet point.` TWICE where the ref prints it once (a degenerate pass
     at P 0.9749), and S7 erased the duplicate line and scored web **P
-    1.0000**, iOS **P 0.9713**, Android **P 0.9713**; (d)
-    `line-clamp/discard/discard-multicol-003` web f 0.8896 while both
-    natives PASS (0.9954/0.9530) — a web fail since ≥ wave 47 that no note
-    mentions; (e) `hyphens/hyphenate-character-005` natives f 0.9450/0.9474
-    (wave-45 S5's "sole 10ch case"); (f) `css-color/currentcolor-001/-002`
+    1.0000**, iOS **P 0.9713**, Android **P 0.9713**; (d) done
+    (978b6721); (e) `hyphens/hyphenate-character-005` passes with a wrong
+    picture (item 57.11); (f) `css-color/currentcolor-001/-002`
     Android 0.8957 — FontSize `{type:percentage}` was not resolved against
     the inherited size before it became the em basis (A3#0; **retro R3's
     seam patch is APPLIED in this tree — `DynamicValueResolver.kt`'s
@@ -3783,55 +3791,18 @@ platform; they are not folded into a rendering wave.
     (4 tests), verified 2026-09-05 — 96×96 → 192×192 box, predicted Android
     flip pending the gate; iOS 0.9990 P / web 1.0000 P must not move; 6
     carriers, the other 4 score-excluded**); (g) the css-gaps cells in 7(e);
-    (h) **Wave-52 plan findings not staffed (PLAN §6), each with its brief —
-    census before staffing** (wave51-fix numbers). From
-    `tools/titan/results/wave52-plan/native-near-misses.md` §3.8 (predictions
-    §5, all speculative): **T8** inline-tag components boxed block-level —
-    `css-values/attr-style-sharing-1` ios/android f 0.9445/0.9447, `-3` f
-    0.9515/0.9513 (a text-bearing `<span>` with `BackgroundColor` and no
-    `Display` paints a full-width bar; 9 passing carriers in its census, and
-    the ref's same-line join stays unreproduced in a Column of roots);
-    **T9** LCH hue interpolation —
-    `css-images/gradient/gradient-{decreasing,increasing}-hue-lch` ios/android
-    (4 cells, f ≈0.958; Compose has no interpolation module, iOS has
-    `GradientInterpolation.swift` yet paints byte-close to Android —
-    mechanism unverified on iOS); **T10** anonymous table fixup, CSS 2.1
-    §17.2.1 — `css-tables/fixup-dynamic-anonymous-inline-table-001/-002`
-    ios/android + `fixup-dynamic-anonymous-table-001` ios (5 cells;
-    `TableBoxTree.{kt,swift}` classify only table → row-group → row → cell,
-    and the iOS 4-px gap is a whitespace run the same fixup must drop);
-    **T11** abspos `display: table` with `top: 0; bottom: 0; margin: auto`,
-    CSS 2.1 §10.6.4 — `css-position/position-absolute-center-007`
-    ios/android f 0.9451/0.9445 (natives stretch to 200;
-    `layout/position/AbsposInsetStretch.kt` owns the stretch); **T2-children**
-    a self-collapsing `height: 0` CHILD (CSS 2.1 §8.3.1) — Compose
-    `ComponentRenderer.kt` `SELF_COLLAPSE_HEIGHT_TYPES` treats a declared 0
-    as a floor and bails the plan, twin `MarginCollapseChildGates.swift` +
-    `MarginCollapsePlanner.swift`; 0 predicted flips
-    (`change-list-style-type-002` / `anonymous-table-cell-margin-collapsing`
-    thin) and it rewrites the S1–S12 pin table on both natives. PLAN §6 names
-    T10 / T11 wave-53 lanes. From
-    `tools/titan/results/wave52-plan/counters-and-multicol.md` §3/§4: **B**
-    `css-lists/counter-reset-reversed-list-item(-start)` web f 0.9369/0.9377
-    (natives P 0.999) — Chrome paints the UA disc on `<span
-    style="display: list-item">` because `::marker { content: none }` did not
-    reach the wave51-fix wire (no `pseudos.marker` bag; 10 gate tests carry a
-    `::marker` rule). Re-read at the wave-52 closing gate: the per-test IR
-    the gate extracted (vendored at
-    `tools/titan/results/wave52-gate/per-test-ir/css-lists/`, identical in
-    `wave52-final` and `wave52-ship`)
-    carries `pseudos.marker {content: none}` on 9 of 9 components of both
-    tests and web still fails (`wave52-ship
-    css-lists/counter-reset-reversed-list-item web f 0.938`, `-start` f
-    0.938) — the bag arrives, so the defect is its web consumer.
-    A second web defect there (two 20 px anonymous line boxes) has no
-    identified mechanism. **C**
-    `css-counter-styles/counter-style-at-rule/{override-in-shadow-dom,access-from-shadow-dom,shadow-dom-part}`
-    ×3 each (f 0.98 / 0.9925 / 0.9925): no `shadowRoot` / `attachShadow` in
-    `extract-fixture.mjs` or `post-load-extract.mjs` (grep) — the post-load
-    pass sizes the hosts but never walks their shadow trees; the fix walks
-    them with tree-scoped `@counter-style` names on top of L6 T7's author-rule
-    bake (2(e)).
+    (h) **Wave-52 plan findings: all done in wave 56 but one.** T8 inline tags
+    as
+    blocks (57cb5e81, 0e1f2363). T9 LCH ramps (c9f7c56b; the natives had cut
+    each
+    stop to sRGB before the ramp, Compose did have a ramp module,
+    `GradientRamp`). T10 anonymous tables (07b5f60e). T11 absolute table
+    (5064878e). B `::marker { content: none }` (607caf6d; the "second defect"
+    was
+    the same one). C shadow trees (f12802d0; the native list still stands about
+    16 px
+    high). Open: T2-children, an empty child inside a margin collapse
+    (item 57.52).
 12. **Feature briefs that exist only in corpus notes** (A10#10): css-logical
     "residual is orthogonal-flow" + the "direction half" of orthogonal flow
     (corpus-v6-1/v6-2, W6 "deferred"); css-ruby / css-inline "briefs on
@@ -4007,47 +3978,54 @@ platform; they are not folded into a rendering wave.
   `bodyDeclaresMargin` miss the every-line-comment rule; D8 the run's
   `calib-logs/_status` lists 29 sections (css-masking ran separately a
   minute earlier), so "30/30 rc 0" cannot be read off it.
-- **L6's `requires-script-mutation` tags for the seven VALID cssom setter
-  tests — DEFERRED by the orchestrator, not applied (wave 52); decide, then
-  execute or Park.** L6 (`tools/titan/results/wave52-counters-and-lists/_note.md`
-  §8; `tools/titan/results/wave52-counters-and-lists/census.json`
-  `T7_author_counter_style.scriptMutationWall`) asked to
-  tag `css/css-counter-styles/cssom/cssom-{additive-symbols,fallback,name,negative,pad,prefix-suffix,range}-setter.html`
-  in `tools/titan/wpt-not-applicable.mjs` (no owner; L6 named no mechanism,
-  and today's `RX.scriptDomMutation` does not match them). The tag is in
-  `inject-wpt-block.mjs` `EXTRACTION_WALL_TAGS`, which excludes a tagged
-  test only when post-load or structure extraction did NOT deliver it
-  (`applyNaScoreGate`: `return !delivered`). The tag also turns post-load
-  extraction ON for the seven: `post-load-extract.mjs`
-  `shouldPostLoadExtract` route 1 is `hasWallTag`, read from
-  `wpt-buckets.json`. wave51-fix's `postLoadExtracted=false` was measured
-  without the tag. So "21 scored cells leave, 13 of them passing" (additive
-  ×3, fallback ×3, name ×3, range ×3, negative web; 8 of L5's 18 watched
-  native cssom cells) holds only if that post-load pass fails to deliver. If
-  it delivers, the cells stay scored on re-extracted fixtures — which may
-  still carry the pre-script `@counter-style`: `inPageSerializer` ships the
-  cloned `head.innerHTML`, and a CSSOM descriptor setter does not rewrite a
-  `<style>` element's text (the counters brief already says the valid tests
-  "need post-load CSSOM serialisation"). Either way cells move in the same
-  gate as L5/L6's cssom work, so the movement would be unreadable
-  (`tools/titan/results/wave52-plan/PLAN.md` §10, "Deferred by the
-  orchestrator" — its "excludes unconditionally" is the error corrected
-  here; `tools/titan/results/wave52-plan/ORCHESTRATOR-TODO.md` §1d).
-  Decide: apply it after the wave-52 gate as its own instrument change, with
-  a full extract + capture run of the seven tests (NOT an inject-only
-  calibration — the fixtures can change), naming every cell that leaves the
-  denominator or moves (open each PNG first — a pass on the pre-script
-  document may be honest), or Park it: the bake already names the wall in
-  `lossyReasons`.
+- **The reference window grows with the page** (wave 56; 6 cells).
+  `tools/titan/capture-browser-ref.mjs` measures the height of the page and
+  calls
+  `page.setViewport` again with it, and the page lays out a second time in the
+  taller window. Our captures never have that window, so a page-level box
+  stretched by insets is 635 px in the reference and 600 px in ours (item
+  57.33). Decide whether a reference may be laid out in a window our
+  captures never have. If not: take a taller picture without a new layout. That
+  changes references, so it needs a count of the references that move, a new
+  freeze and its own calibration. Decide the body margin of
+  css-view-transitions/element-with-overflow with it.
+- **A second allowed reference is ignored** (wave 56, left out by decision D4 of
+  `tools/titan/results/wave56-plan/PLAN.md`). `extractRefHref` keeps the first
+  `rel=match` link only; WPT accepts any. In
+  css-text/hyphens/hyphens-auto-last-word-001 web and Android paint the second
+  one exactly (simulated against it: .9979 on Android). Decide whether all
+  allowed references are captured and the best one counts. Book such gains apart
+  from rendering fixes.
+- **Frame colour of a reference whose ink touches the page edge** (wave 56, same
+  decision). In filter-effects/backdrop-filter-boundary the reference has a
+  white
+  16 px frame around a coloured page, the captures have the page colour.
+  `padColorFor` reads the border ring of the picture and falls back to white
+  when
+  a tile touches the edge. Proposal: take the colour from the page background.
+  About 2% of the area still differs after that.
+- **Android has no Arial and no Times, and another Arabic font** (wave 56).
+  Widths
+  and line breaks differ from the reference in at least five failing Android
+  cells (item 57.54, item 57.47). iOS gained four cells from the installed fonts
+  (`InstalledNamedFonts.swift`, 861e8716). Decide whether the Android test app
+  may
+  carry free fonts with the same widths, as it already carries the documents'
+  own
+  fonts. That changes the instrument, not the runtime. It is not shown that a
+  font
+  alone would pass any of them.
 - **Coverage ratio on dark ink — a decision, not a fix** (wave-52 brief
   `tools/titan/results/wave52-plan/native-near-misses.md` §3.9; not staffed,
   PLAN §6). Where native and reference line boxes coincide to the pixel, the
   natives carry 5–10 % less ink at threshold 8 (Android glyphs have almost no
   grey AA fringe), and the coverage-ratio veto's 2.0 bar then DECIDES 9
-  verdicts where web PASSES the same render (e.g.
-  `anchor-position-multicol-nested-001` web P at ratio 1.98 vs natives f at
-  2.03 / 2.08; `nth-child-of-attr-largedom` android ratio 2.04 at threshold 8,
-  1.17 at threshold 64). Proposal: compute the ratio on ink > 64/channel, or
+  verdicts where web PASSES the same render (wave 56:
+  both examples given here were wrong: `nth-child-of-attr-largedom` on Android
+  had a
+  real fault and passes since 02214887, and the picture of
+  `anchor-position-multicol-nested-001` is wrong, see item 57.4; count the 9
+  again before deciding). Proposal: compute the ratio on ink > 64/channel, or
   dilate both masks by 1 px; either moves those 9 without touching a runtime.
   Obligation #4 applies: pre-register the rule and measure it on the
   committed sample before arming it.
@@ -4259,10 +4237,14 @@ platform; they are not folded into a rendering wave.
 
   ```bash
   tools/titan/gate-driver.sh waveNN-final          # --resume to continue
-  node tools/titan/score-gate.mjs wavePP-final waveNN-final \
-       --json tools/titan/results/waveNN-gate/score.json \
-       --watch tools/titan/results/waveNN-gate/watchlist.txt
+  node tools/titan/readout.mjs final \
+       --data tools/titan/results/waveNN-gate/readout.json --wave NN
   ```
+
+  The read-out writes `score-final.json` (at `--movers 0`),
+  `score-final.movers0005.json`, the geometry record, adjudicate, the union
+  control, the sheets and the census under `waveNN-gate/`. The watchlist is
+  the plan's `tools/titan/results/waveNN-plan/watchlist.txt`.
 
   `tools/titan/gate-driver.sh` (wave 50) does everything the prose below
   used to ask a human to remember: the quiet-host refusal
@@ -4349,6 +4331,10 @@ platform; they are not folded into a rendering wave.
   failure stops the run). `--dry-run` replays in a throwaway worktree and
   proves APPLY, not compile — untracked new files are absent there — so
   build and sweep the integrated tree afterwards.
+- **Model split (owner, 2026-12-25)**: Opus plans, builds and fixes; Fable
+  only checks finished work for errors (Opus when Fable is at its limit);
+  cheaper models or scripts do mechanical work. Details: `/wave` skill, "Who
+  does what".
 - **Wide lane fan-outs are FILE-DRIVEN, RESUMABLE and run on opus** (wave
   52; this supersedes the "overrides only to dead lanes" clause of
   "Limit-killed workflow lanes" below). Three fan-outs died on the session
@@ -4423,12 +4409,14 @@ platform; they are not folded into a rendering wave.
   §3–§4): when a closing gate forces a fix, do NOT spend the full gate on
   it first. Run only the sections that hold the fix's carriers
   (`gate-driver.sh <probe-run> --sections a,b,… --skip-fixture-net`), prove
-  with `tools/titan/results/wave52-gate/control-check.mjs <pre-fix> <probe>`
-  that every capture outside the fix's carrier set is BYTE-IDENTICAL (it
+  with `node tools/titan/control-check.mjs <pre-fix> <probe> --wave <NN>` (or
+  `--no-plan`) that every capture outside the fix's carrier set is BYTE-IDENTICAL (it
   knows each fix's reachable wire shape; it reports 0 changed on two
   identical runs and 747 leaks across the lanes' own changes — it can
-  fail), read the cells with `ab-diff.mjs <pre-fix> <probe>`, and only then
-  run the full gate. Wave 52 needed three probes: the first fix lost
+  fail), read the cells with `node tools/titan/ab-diff.mjs <pre-fix> <probe>`
+  (or run both, plus the probe's floors and geometry, as `node
+  tools/titan/readout.mjs probe --data <gate>/readout.json --wave <NN>
+  --stage <n> --run <probe>`), and only then run the full gate. Wave 52 needed three probes: the first fix lost
   `block-ellipsis-023` / `-024` android, the second lost `ch-units-vrl-003`
   / `-004` android — two thin passes each probe caught in about 15 minutes
   (1(e)). A symlink assembly of the probes over the pre-fix sections
@@ -4441,13 +4429,19 @@ platform; they are not folded into a rendering wave.
   checks R1 lost ⊆ the pre-registered instrument-only list, R2 render lost
   = 0, R3 / R4 every departure from the denominator named, R5 no missing
   section or short column — exit 1 names the broken rule and every cell
-  (`adjudication.txt` is the failing first attempt). Then
-  `review-sheets.mjs` writes ref | before | after contact sheets for every
-  gained and lost cell, a reader labels each FAITHFUL / DEGENERATE /
+  (`adjudication.txt` is the failing first attempt). Since wave 56: `node
+  tools/titan/adjudicate.mjs <gate>/score-final.json --wave <NN> [--geometry
+  <gate>/geometry-final.json]` (one `--movers 0` record; the closing read-out
+  runs it). Then `node tools/titan/review-sheets.mjs <score.json> <list>
+  <prev> <cur> <outDir>` writes ref | before | after contact sheets for every
+  gained and lost cell (the closing read-out writes
+  `final/sheets-{gained,lost,movers}/`), a reader labels each FAITHFUL / DEGENERATE /
   HONEST_FAIL and every non-plain label plus every sixth plain one goes to a
   second, adversarial reader (wave 52: 26 cells, two verdicts overturned —
   `cell-review.json`), and only a FAITHFUL gain may be written as a fix. `tripwires.mjs` reads the lanes' mechanism checks;
-  `cells.mjs '<regex>' <run> …` looks any cell up across runs.
+  `node tools/titan/cells.mjs lookup '<terms>' <run> …` looks any cell up
+  across runs (words are ANDed, alternatives need `|`; `dump <run> --json
+  <out>` writes every scored cell).
 - **Twin-picture flip claims have a measured noise floor** (wave-50 skeptic
   S7, over the 1366 wave49-final cells scored on all three platforms). Raw
   SSIM agreement between rasterisers: |iOS − Android| p50 0.0008 / p75
@@ -4637,6 +4631,55 @@ platform; they are not folded into a rendering wave.
   absolute (lch 150 = 100%, oklch 0.4 = 100%). The web typed-original
   re-emission and the converter's percentage scaling are a COUPLED pair
   — reverting either half alone regresses gradient-powerless-hue-oklch.
+
+### Rules kept from the old obligations
+
+Tools and skills still cite these by number. #1
+(the wave-50 gate record) is history; read it in the old text named in the
+header.
+
+- **#2, exit codes of the fixture net.** 3: a capture is not sRGB. 4: a
+  difference that no ledger line explains. 5: a ledger line or waiver is out of
+  date; the action is always to DELETE the named line. 6: the spec oracle. 7: a
+  platform column is missing or short without its `SKIP_<P>=1`; repair the
+  capture, never skip it away. A partial column is exit 1, an absent column with
+  committed baselines, or a ledger line without a real owner or a readable
+  expiry date, is exit 2.
+- **#3, about a third of the passes are wrong pictures.** 35 of 100 passing
+  cells drawn at random from `wave49-final` were visibly wrong (95% interval
+  0.264 to 0.448; `tools/titan/results/wave50-B12/handverdicts.json`). Look at
+  the picture before you call a pass a fix.
+- **#4, no single-number check finds them.** Two were built, measured and left
+  switched off: `TITAN_NOVEL_INK_VETO=1` (finds 16.7% on an unbiased sample) and
+  `TITAN_DEGENERATE_VETO=1` (precision 0.9286, finds 37%). Do not arm one by
+  lowering its limit. Keep the stamps for sorting. A new rule is written down
+  before it is measured on that committed sample.
+- **#5, missing platform columns.** `assertPlatformColumns` in
+  `tools/titan/inject-wpt-block.mjs` warns by default and is fatal (exit 3)
+  under `TITAN_REQUIRE_ALL_COLUMNS=1`, which `tools/titan/section-runner.sh`
+  sets for `--all-platforms`. The fixture net's half is exit 7 of rule #2.
+- **#6, disk.** `tools/titan/section-runner.sh` refuses to start below
+  `TITAN_MIN_FREE_GB` (10) and aborts below `TITAN_ABORT_FREE_GB` (8). To free
+  space: `xcrun simctl delete unavailable`, delete every shut-down simulator
+  except the seed, then `tmutil thinlocalsnapshots / 21474836480 4`; `df` barely
+  moves before that last step.
+- **#7, the ledger** (`tools/visual/cross-platform-expectations.json`) has 10
+  lines. Every wave that touches rendering keeps it true. A line has an owner
+  and an expiry date. An expired line needs a decision, not a new date. All
+  10 lines expired on 2026-11-30 and the gate only warns: wave 57 decides
+  each one (repair, delete, or a new line that names the real difference).
+- **0(d), after a probe decision** (a row added to a file in
+  `<plan>/probe-decisions/`), in the same commit: (1) rebuild with `python3 -B
+  tools/titan/plan/plan-build.py --wave <NN> --out <plan>` and record the
+  difference with `tools/titan/plan/json-intended-diff.py`; (2) run
+  `tools/titan/plan/plan-prose.py --fill --wave <NN>`, then `--check`; (3) run
+  `tools/titan/readout.mjs` again if the decision changes what a stage holds;
+  (4) run again every reader that pins counts or cells, and adapt cases that
+  name a withdrawn carrier or key; (5) in a wave with residual specs, derive
+  them again (`fix-r6.zones.py` stays a frozen per-wave tool); (6) run `node
+  tools/titan/watchlist-check.mjs --run <run> --watch <plan>/watchlist.txt`,
+  which must print `unmatched 0`; (7) write down which records were not run
+  again, and why.
 
 ### Wave 53 lessons (2026-10-07; records under `tools/titan/results/wave53-gate/`)
 
@@ -5129,3 +5172,29 @@ platform; they are not folded into a rendering wave.
   and prints MISSING under a symlinked `tools/titan/runs` (one-line fix:
   `realpath`); the L5 score arms model only row 9's `1` for U3-ios, so a
   counter-suffix iOS score prediction stays MED until they are re-grafted.
+
+### Wave 56 lessons (2026-12-25; records under `tools/titan/results/wave56-gate/`)
+
+- **A wide wave works.** 19 builder lanes ran at the same time, each in its own
+  tree. Each fix was one commit. The commits were cherry-picked in lane order,
+  so a fix can still be taken out alone. 96 commits landed and none was dropped
+  (`tools/titan/results/wave56-plan/PLAN.md` section 10).
+- **Check the combined tree, not only the lanes.** After all lanes had landed, a
+  second model checked them together. It found four gaps between lanes that no
+  lane could see (d7954901).
+- **Look at every changed picture before the closing run.** After the first full
+  device run two readers looked at all 542 changed cells. They found six worse
+  pictures that the scores hid. Six repair commits followed
+  (`tools/titan/results/wave56-repairs/`). A second run of six sections showed
+  that only the named pictures had changed
+  (`tools/titan/results/wave56-gate/stage2/wave56-probe2/looked-at.txt`).
+- **A score can fall while the picture gets better, and the other way round.**
+  Five of the 19 repaired pictures score a little lower and are closer to the
+  reference. Write such cells down before the run, and judge the picture.
+- **Split the work by model.** Opus builds. Fable only checks finished work.
+  Scripts or small models do the mechanical work.
+- **Try web changes in a hidden browser first.** Each lane could draw its own
+  web
+  tests that way before any device run. It saved device time.
+- **Run gate steps in bash, not zsh.** In zsh a pattern such as `runs/wave57*`
+  that matches nothing stops the whole command.

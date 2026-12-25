@@ -1,0 +1,12 @@
+{
+ "prev": "tools/titan/results/corpus-v6-21.json",
+ "snapshot": "corpus-v6.22",
+ "run": "wave56-final",
+ "base": "wave56-open",
+ "exp": "tools/titan/results/wave56-plan/expectations.json",
+ "gate": "tools/titan/results/wave56-gate",
+ "date": "2026-12-25",
+ "devSha": "4111551b+wave56 (gate tree 20493320; code of 1a670f2e)",
+ "against": "wave56-open (the code of wave 55 on upgraded dependencies: against wave55-final 0 gained, 0 lost, 28 scores moved by 0.005 or more, none across the pass line; captures changed: iOS 0, Android 8, web 21)",
+ "reproduceAdjudicate": "node tools/titan/adjudicate.mjs tools/titan/results/wave56-gate/score-final.json --exp tools/titan/results/wave56-plan/expectations.json"
+}

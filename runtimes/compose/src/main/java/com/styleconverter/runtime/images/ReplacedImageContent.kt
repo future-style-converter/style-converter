@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -91,6 +93,21 @@ object ReplacedImageContent {
         val fit = ObjectFitExtractor.extractObjectFitConfig(props)
         // §10.3.2 used-content-size decision (pure, twinned on iOS).
         val mode = ReplacedBoxSizing.mode(widthDefinite, heightDefinite, decoded.aspectRatio)
+        // The intrinsic size through §10.4's min/max resolution (wave-42 W6 —
+        // identity when no bounds are declared, so every pre-wave-42 capture
+        // is byte-identical). Read by the three rows that use an intrinsic
+        // dimension. §10.4 bounds live on the SAME wire properties the sizing
+        // chain clamps the box with, so box and content stay agreed.
+        val used = constrainedAutoContentSize(
+            properties = props,
+            // The chain's own box-sizing tri-state resolution needs the WPT
+            // flag (unset defaults to content-box ONLY there —
+            // SizingApplier.effectiveBoxSizing's pinned decision).
+            wptCaptureMode = LocalWptCaptureMode.current,
+            intrinsicWidthPx = decoded.intrinsicWidthPx.toFloat(),
+            intrinsicHeightPx = decoded.intrinsicHeightPx.toFloat(),
+            aspectRatio = decoded.aspectRatio,
+        )
         val sizing = when (mode) {
             // Fill the box the chain produced; object-fit maps the raster in.
             ReplacedBoxSizing.Mode.FILL_BOTH -> Modifier.fillMaxSize()
@@ -103,27 +120,18 @@ object ReplacedImageContent {
                 Modifier.fillMaxWidth().aspectRatio(decoded.aspectRatio!!, false)
             ReplacedBoxSizing.Mode.HEIGHT_FILLS_RATIO_WIDTH ->
                 Modifier.fillMaxHeight().aspectRatio(decoded.aspectRatio!!, true)
-            // Neither axis declared: the content is its intrinsic size run
-            // through §10.4's min/max constraint resolution (wave-42 W6 —
-            // identity when no bounds are declared, so every pre-wave-42
-            // capture is byte-identical). The wrapping Box hugs the result.
+            // One axis declared and no ratio (wave-56 L19 U1): the declared
+            // axis fills, the free one is its own (min/max-clamped) intrinsic
+            // dimension — with no ratio [used] clamps the axes independently.
+            ReplacedBoxSizing.Mode.WIDTH_FILLS_INTRINSIC_HEIGHT ->
+                Modifier.fillMaxWidth().height(used.heightPx.dp)
+            ReplacedBoxSizing.Mode.HEIGHT_FILLS_INTRINSIC_WIDTH ->
+                Modifier.fillMaxHeight().width(used.widthPx.dp)
+            // Neither axis declared: the wrapping Box hugs the resolved size.
             // CSS px == dp at the 160 dpi capture density, the identity every
             // geometry constant here assumes.
-            ReplacedBoxSizing.Mode.INTRINSIC -> {
-                // §10.4 bounds live on the SAME wire properties the sizing
-                // chain clamps the box with, so box and content stay agreed.
-                val used = constrainedAutoContentSize(
-                    properties = props,
-                    // The chain's own box-sizing tri-state resolution needs
-                    // the WPT flag (unset defaults to content-box ONLY there
-                    // — SizingApplier.effectiveBoxSizing's pinned decision).
-                    wptCaptureMode = LocalWptCaptureMode.current,
-                    intrinsicWidthPx = decoded.intrinsicWidthPx.toFloat(),
-                    intrinsicHeightPx = decoded.intrinsicHeightPx.toFloat(),
-                    aspectRatio = decoded.aspectRatio,
-                )
+            ReplacedBoxSizing.Mode.INTRINSIC ->
                 Modifier.size(used.widthPx.dp, used.heightPx.dp)
-            }
         }
         Image(
             bitmap = decoded.bitmap,

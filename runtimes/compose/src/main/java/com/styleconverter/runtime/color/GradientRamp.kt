@@ -38,8 +38,8 @@ internal object GradientRamp {
         interp: GradientInterpolation
     ): GradientStopResolver.RGBAStop {
         val space = interp.space
-        val ca = comps(GradientColorMath.fromSrgb(GradientColorMath.Triple3(a.r, a.g, a.b), space))
-        val cb = comps(GradientColorMath.fromSrgb(GradientColorMath.Triple3(b.r, b.g, b.b), space))
+        val ca = rampComps(a, space)
+        val cb = rampComps(b, space)
         val alpha = a.a + (b.a - a.a) * t
         val hueIx = GradientColorMath.hueIndex(space)
         // Missing-component carry for the hue (§13.3 "analogous"): a
@@ -71,14 +71,23 @@ internal object GradientRamp {
                     va + (vb - va) * t
             }
         }
-        val rgb = GradientColorMath.toSrgb(GradientColorMath.Triple3(out[0], out[1], out[2]), space)
+        val mixed = GradientColorMath.Triple3(out[0], out[1], out[2])
+        val rgb = GradientColorMath.toSrgb(mixed, space)
         return GradientStopResolver.RGBAStop(
             r = rgb.c0, g = rgb.c1, b = rgb.c2, a = alpha,
             // Location interpolates in FLOAT — Skia consumes float
             // positions, and the resolver keeps loc float throughout.
-            loc = a.loc + (b.loc - a.loc) * t.toFloat()
+            loc = a.loc + (b.loc - a.loc) * t.toFloat(),
+            // A colour sampled at the unit boundary is itself the start of a later
+            // segment, so an unclipped ramp must stay unclipped through it. Ramps
+            // without a lab-family stop keep the round trip they always had.
+            comps = if (a.comps != null || b.comps != null) mixed else null
         )
     }
+
+    /** A stop's components in the ramp space: the unclipped ones it carries, else its sRGB. */
+    private fun rampComps(s: GradientStopResolver.RGBAStop, space: GradientInterpolation.Space): DoubleArray =
+        comps(s.comps ?: GradientColorMath.fromSrgb(GradientColorMath.Triple3(s.r, s.g, s.b), space))
 
     /** Triple3 → mutable array so components are index-addressable. */
     private fun comps(c: GradientColorMath.Triple3) = doubleArrayOf(c.c0, c.c1, c.c2)
@@ -156,7 +165,7 @@ internal object GradientRamp {
         return out
     }
 
-    /** Hue-sweep-aware segment count for one pair (≥ one per 10°). */
+    /** Hue-sweep-aware segment count for one pair (≥ one per 10°, 3° for unclipped stops). */
     private fun segmentCount(
         a: GradientStopResolver.RGBAStop,
         b: GradientStopResolver.RGBAStop,
@@ -164,8 +173,8 @@ internal object GradientRamp {
         base: Int
     ): Int {
         val h = GradientColorMath.hueIndex(interp.space) ?: return base
-        val ca = comps(GradientColorMath.fromSrgb(GradientColorMath.Triple3(a.r, a.g, a.b), interp.space))
-        val cb = comps(GradientColorMath.fromSrgb(GradientColorMath.Triple3(b.r, b.g, b.b), interp.space))
+        val ca = rampComps(a, interp.space)
+        val cb = rampComps(b, interp.space)
         // A powerless endpoint adopts the other hue (as interpolate does),
         // so its sweep is measured on the carried pair.
         val pa = GradientColorMath.hueIsPowerless(triple(ca), interp.space)
@@ -173,6 +182,9 @@ internal object GradientRamp {
         val h0 = if (pa && !pb) cb[h] else ca[h]
         val h1 = if (pb && !pa) ca[h] else cb[h]
         val (s, e) = hueArc(h0, h1, interp.hue)
-        return max(base, ceil(abs(e - s) / 10).toInt())
+        // An unclipped colour leaves and re-enters the screen's range inside the sweep, and the
+        // sRGB curve is steepest there: 10-degree chords cut those corners by up to 10/255.
+        val stepDeg = if (a.comps != null || b.comps != null) 3.0 else 10.0
+        return max(base, ceil(abs(e - s) / stepDeg).toInt())
     }
 }

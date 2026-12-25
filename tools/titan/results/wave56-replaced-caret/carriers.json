@@ -1,0 +1,58 @@
+{
+ "U1-svg-ratio": {
+  "web": [],
+  "ios": [
+   "wpt__css-ui__box-sizing-008",
+   "wpt__css-ui__box-sizing-009",
+   "wpt__css-ui__box-sizing-012",
+   "wpt__css-ui__box-sizing-013",
+   "wpt__css-ui__box-sizing-022",
+   "wpt__css-ui__box-sizing-023"
+  ],
+  "android": [
+   "wpt__css-ui__box-sizing-008",
+   "wpt__css-ui__box-sizing-009",
+   "wpt__css-ui__box-sizing-012",
+   "wpt__css-ui__box-sizing-013",
+   "wpt__css-ui__box-sizing-022",
+   "wpt__css-ui__box-sizing-023"
+  ],
+  "wire": []
+ },
+ "U2-caret": {
+  "web": [
+   "wpt__css-ui__caret-color-block-shape-text-color-001",
+   "wpt__css-ui__caret-color-block-shape-text-color-002",
+   "wpt__css-ui__caret-color-block-shape-text-color-004",
+   "wpt__css-ui__caret-shape-block-color-001"
+  ],
+  "ios": [
+   "wpt__css-ui__caret-color-block-shape-text-color-001",
+   "wpt__css-ui__caret-color-block-shape-text-color-002",
+   "wpt__css-ui__caret-color-block-shape-text-color-004",
+   "wpt__css-ui__caret-shape-block-color-001"
+  ],
+  "android": [
+   "wpt__css-ui__caret-color-block-shape-text-color-001",
+   "wpt__css-ui__caret-color-block-shape-text-color-002",
+   "wpt__css-ui__caret-color-block-shape-text-color-004",
+   "wpt__css-ui__caret-shape-block-color-001"
+  ],
+  "wire": [
+   "wpt__css-ui__caret-color-block-shape-text-color-001",
+   "wpt__css-ui__caret-color-block-shape-text-color-002",
+   "wpt__css-ui__caret-color-block-shape-text-color-004",
+   "wpt__css-ui__caret-shape-block-color-001"
+  ]
+ },
+ "U3-size-contain": {
+  "web": [],
+  "ios": [
+   "wpt__css-contain__contain-animation-001"
+  ],
+  "android": [
+   "wpt__css-contain__contain-animation-001"
+  ],
+  "wire": []
+ }
+}

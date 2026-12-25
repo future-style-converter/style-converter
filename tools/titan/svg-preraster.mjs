@@ -76,6 +76,8 @@
 //      RATIO survives (which is what the single-axis rules need), the absence
 //      does not. A box that leaves BOTH axes auto will therefore hug 150×150
 //      on the natives where a browser stretch-fits the containing block.
+//      A missing RATIO, by contrast, IS carried since wave 56 — see the
+//      `.noratio` marker in the naming contract below.
 //   3. Anything the SVG reaches for OUTSIDE itself (an external stylesheet, a
 //      remote font, a nested <image href>) is not fetched: the file is loaded
 //      as a self-contained `data:` payload, so such a reference renders as it
@@ -93,6 +95,12 @@
 //     it is a stand-in and for what;
 //   * replacement (`h100.png`) could COLLIDE with a real `h100.png` sibling
 //     the corpus already ships, and silently deliver the wrong picture.
+// A vector with NO intrinsic ratio (one dimension, no viewBox: w100.svg,
+// h100.svg) is written as `<path>.svg.noratio.png` instead (wave-56 L19 U1).
+// Its PNG still has two pixel dimensions, so without the marker both natives
+// divide them, get a ratio the vector never had, and run CSS 2.1 §10.4's ratio
+// table where the browser clamps each axis alone (box-sizing-012/013/022/023).
+// Both DocumentImageRegistry twins read the marker and report a null ratio.
 // The raster is a SIBLING of the vector for the same reason the feeders keep
 // the corpus-relative path verbatim: no name mangling means no escaping rule
 // to drift between the four codebases, and the existing
@@ -110,10 +118,15 @@
 import { promises as fs } from 'node:fs';
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { svgHasIntrinsicRatio } from './svg-intrinsic-ratio.mjs';
 
 /** The suffix appended to a vector's path to name its raster stand-in. See
  *  the naming-contract banner: APPENDED, never substituted. */
 export const PRERASTER_SUFFIX = '.png';
+
+/** The same, for a vector that has no intrinsic aspect ratio (wave-56 L19 U1).
+ *  Still ends in `.png`, so every extension check downstream accepts it. */
+export const PRERASTER_NO_RATIO_SUFFIX = '.noratio.png';
 
 /** MIME type used for the `data:` payload the rasteriser loads. Fixed rather
  *  than sniffed: this hop only ever admits `.svg`, and a wrong type here would
@@ -145,9 +158,10 @@ export function isPrerasterCandidate(src) {
 }
 
 /** The raster stand-in path for one vector `src` (naming contract above).
- *  Pure string math — says nothing about whether the file exists. */
-export function prerasterSrcFor(src) {
-  return `${src}${PRERASTER_SUFFIX}`;
+ *  Pure string math — says nothing about whether the file exists. `hasRatio`
+ *  is svgHasIntrinsicRatio's answer for the vector's bytes. */
+export function prerasterSrcFor(src, hasRatio = true) {
+  return `${src}${hasRatio ? PRERASTER_SUFFIX : PRERASTER_NO_RATIO_SUFFIX}`;
 }
 
 /** Does this `src` name a HOST PRE-RASTER (rather than an authored PNG)?
@@ -157,7 +171,7 @@ export function prerasterSrcFor(src) {
  *  too — and unit-pinned on all three codebases — because a drift between them
  *  would mean a raster painting with no line in any log saying it was one. */
 export function isPrerasterSrc(src) {
-  return typeof src === 'string' && /\.svg\.png$/i.test(src.trim());
+  return typeof src === 'string' && /\.svg(?:\.noratio)?\.png$/i.test(src.trim());
 }
 
 /**
@@ -410,8 +424,8 @@ export async function prerasterizeSvgSources(srcs, opts) {
   // misses; 012 splits (iOS 0.9503 PASS / Android 0.9489); and 022
   // regresses fail→fail by ~0.02 (0.8989 → 0.8773) because w100.svg.png
   // asserts a 2:3 ratio the VECTOR does not have, so §10.4's min-width row
-  // re-solves height to 195 where the browser keeps 150 — the scale
-  // contract's limitation 2, priced in and still a net win.
+  // re-solves height to 195 where the browser keeps 150 — priced in and still
+  // a net win. (Wave 56 removed that cause: the `.noratio.png` name.)
   //
   // The A/B procedure, verbatim (re-run it before ever flipping BACK):
   //
@@ -452,7 +466,17 @@ export async function prerasterizeSvgSources(srcs, opts) {
       log(`svg pre-raster DECLINED ${src}: no such vector on disk`);
       continue;
     }
-    const rasterSrc = prerasterSrcFor(src);
+    // The NAME carries whether the vector has a ratio, so the vector is read
+    // before the cache check: a `.svg.png` left by an earlier run must not
+    // answer for a vector whose raster is now called `.svg.noratio.png`.
+    let hasRatio;
+    try {
+      hasRatio = svgHasIntrinsicRatio(await fs.readFile(svgAbs, 'utf8'));
+    } catch (err) {
+      log(`svg pre-raster DECLINED ${src}: unreadable vector (${err.message})`);
+      continue;
+    }
+    const rasterSrc = prerasterSrcFor(src, hasRatio);
     const pngAbs = resolve(root, rasterSrc);
     if (await rasterIsFresh(svgAbs, pngAbs, opts.force)) {
       // LOUD even on a cache hit: the stamp is about the raster path being

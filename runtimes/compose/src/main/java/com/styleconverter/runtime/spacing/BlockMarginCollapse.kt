@@ -301,6 +301,11 @@ object BlockMarginCollapse {
         // per css-overflow-3 §2.1 `overflow-x: hidden` computes overflow-y
         // to auto, so one non-visible axis already implies a BFC (G3).
         val overflow = OverflowExtractorBridge.isScrollContainer(pairs)
+        // Wave 56 (L13 U4) — G3 for `display: flow-root` (and `flow-root
+        // list-item`): the same BFC-root rule, declared directly
+        // (css-display-3 §2.5). css-display/display-flow-root-001's first box
+        // keeps its child's 20px margins inside instead of merging them.
+        val flowRoot = com.styleconverter.runtime.layout.FlowRoot.isDeclared(pairs)
         // Unified gate contract G4: an absolutely/fixed-positioned parent is
         // out of flow and establishes a new BFC-like context (CSS2 §9.4.1 /
         // §10.1) — its margins never collapse with its children's. Close
@@ -309,6 +314,17 @@ object BlockMarginCollapse {
             ?.second
             ?.let { com.styleconverter.runtime.core.types.ValueExtractors.extractKeyword(it)?.uppercase() }
             .let { it == "ABSOLUTE" || it == "FIXED" }
+        // Gate G6 (wave 56, lane L12): layout or paint containment makes the
+        // box a formatting-context root too (css-contain-2 §3.2 / §3.4), so
+        // its margins never meet its children's. `strict` and `content`
+        // include both; `size`, `inline-size` and `style` do not. A malformed
+        // value claims nothing: the gate stays as it was before.
+        val contained = pairs.filter { it.first == "Contain" }.let { decl ->
+            decl.isNotEmpty() && runCatching {
+                com.styleconverter.runtime.performance.PerformanceExtractor
+                    .extractPerformanceConfig(decl).contain.let { it.layout || it.paint }
+            }.getOrDefault(false)
+        }
         // §8.3.1: the parent/last-child BOTTOM margins are adjoining only
         // when the parent's height is auto ("height is auto and min-height
         // is zero") — any explicit block-size, min-block-size, or
@@ -321,8 +337,8 @@ object BlockMarginCollapse {
         // emitted by the converter for these fixtures.
         val heightPinned = pairs.any { (type, _) -> type in HEIGHT_PINNING_TYPES }
         return HoistGates(
-            top = padTopZero && !border.top && !overflow && !outOfFlowParent,
-            bottom = padBottomZero && !border.bottom && !overflow &&
+            top = padTopZero && !border.top && !overflow && !flowRoot && !outOfFlowParent && !contained,
+            bottom = padBottomZero && !border.bottom && !overflow && !flowRoot && !contained &&
                 !outOfFlowParent && !heightPinned,
         )
     }

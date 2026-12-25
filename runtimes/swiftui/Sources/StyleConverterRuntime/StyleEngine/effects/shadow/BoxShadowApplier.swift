@@ -26,6 +26,11 @@ struct BoxShadowApplier: ViewModifier {
     let config: BoxShadowConfig?
     // Optional radius so the inset-shadow mask hugs the rounded shape.
     let radius: BorderRadiusConfig?
+    /// True when the element fills its whole border box with opaque paint.
+    /// Only then does SwiftUI's `.shadow`, which shadows the OPAQUE PIXELS
+    /// of a view, cast the border-box shadow css-backgrounds-3 §6.1 asks
+    /// for. False sends every outer layer through the silhouette path.
+    var opaqueFill: Bool = true
 
     func body(content: Content) -> some View {
         guard let cfg = config, cfg.hasAny else { return AnyView(content) }
@@ -55,7 +60,14 @@ struct BoxShadowApplier: ViewModifier {
             let colour = layer.color ?? .black.opacity(0.25)
             // CSS blur ≈ 2× SwiftUI radius.
             let radius = layer.blur / 2
-            if layer.spread != 0 {
+            // Wave 56 (lane L10, U8): `spread == 0` alone used to pick the
+            // `.shadow` path, so a box without a background cast no shadow
+            // at all (css-color/animation/contrast-color-interpolation: a
+            // transparent 100×100 box whose `100px 0 green` shadow IS the
+            // expected square) or a shadow of its text. A box that is not
+            // opaque takes the drawn silhouette instead; an opaque one keeps
+            // `.shadow`, and with it every committed baseline.
+            if layer.spread != 0 || !opaqueFill {
                 // NEGATIVE spread contracts the silhouette
                 // (css-backgrounds-3 §6.1: "Negative values cause the
                 // shadow to shrink") — Tailwind's entire default scale
@@ -115,7 +127,7 @@ struct BoxShadowApplier: ViewModifier {
                     .compositingGroup()
                 ))
             } else {
-                // Pure blur (or zero) shadow — keep the lightweight
+                // Pure blur (or zero) shadow of an OPAQUE box — keep the lightweight
                 // `.shadow(...)` path. It's a single Core Animation layer
                 // and doesn't allocate an extra view.
                 v = AnyView(v.shadow(color: colour, radius: radius,
@@ -243,7 +255,9 @@ struct InsetShadowGeometry: Equatable {
 // View chain helper.
 extension View {
     func engineBoxShadow(_ config: BoxShadowConfig?,
-                         radius: BorderRadiusConfig? = nil) -> some View {
-        modifier(BoxShadowApplier(config: config, radius: radius))
+                         radius: BorderRadiusConfig? = nil,
+                         opaqueFill: Bool = true) -> some View {
+        modifier(BoxShadowApplier(config: config, radius: radius,
+                                  opaqueFill: opaqueFill))
     }
 }

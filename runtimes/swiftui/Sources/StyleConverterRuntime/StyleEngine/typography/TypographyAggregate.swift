@@ -100,6 +100,9 @@ struct TypographyAggregate: Equatable {
     /// declared" (all nil) — see LineHeightNormal for why the distinction
     /// matters to the WPT ref-line-box calibration.
     var lineHeightIsNormal: Bool = false
+    /// Wave 56 (lane L18) — `line-height` was a unitless number, inherited by
+    /// inline members as a factor (LineHeightNormal.isDeclaredNumber).
+    var lineHeightIsNumber: Bool = false
     /// `text-indent` in points — applied as `.padding(.leading, …)` on the
     /// first line by the text renderer. Stored here for the future.
     var textIndentPx: CGFloat? = nil

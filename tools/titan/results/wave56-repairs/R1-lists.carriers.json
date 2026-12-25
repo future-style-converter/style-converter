@@ -1,0 +1,22 @@
+{
+ "U1-zero-height-text": {
+  "web": [],
+  "ios": [],
+  "android": ["wpt__css-pseudo__first-letter-list-item-dynamic-001"],
+  "wire": []
+ },
+ "U2-marker-line": {
+  "web": [],
+  "ios": [
+   "wpt__css-lists__change-list-style-position-002",
+   "wpt__css-lists__change-list-style-position-003",
+   "wpt__css-pseudo__first-letter-exclude-block-child-marker"
+  ],
+  "android": [
+   "wpt__css-lists__change-list-style-position-002",
+   "wpt__css-lists__change-list-style-position-003",
+   "wpt__css-pseudo__first-letter-exclude-block-child-marker"
+  ],
+  "wire": []
+ }
+}

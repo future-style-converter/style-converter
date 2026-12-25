@@ -305,6 +305,28 @@ final class ConformanceTests: XCTestCase {
         XCTAssertNil(try byName(doc, "S").meta?.attrs?.reversed)
     }
 
+    // MARK: - wave-56 lane L14: meta.attrs.colspan / .rowspan (the td/th span wire)
+
+    /// The two span attributes (HTML §4.9.11) join the strict attr key set.
+    /// The payload is css-tables/colspan-004's `<td colspan="1000">` and
+    /// border-collapse-rowspan-cell's `<td rowspan="2">`. Nothing here spans
+    /// tracks yet, so the DECODE is the whole contract: without the two keys
+    /// this reader threw and the document drew nothing at all. TWIN of the
+    /// Compose `IRDocumentDecoderTest` case.
+    func testV2MetaAttrsAdmitsTheCellSpanKeys() throws {
+        let json = """
+        { "irVersion": 2, "minReaderVersion": 2, "components": [
+          { "id": "c-1", "name": "C", "properties": [],
+            "meta": { "sourceTag": "td", "attrs": { "colspan": "1000" } } },
+          { "id": "r-1", "name": "R", "properties": [],
+            "meta": { "sourceTag": "td", "attrs": { "rowspan": "2" } } } ] }
+        """
+        let doc = try decodeDoc(json)
+        // Both cells survive with their tag; no other attribute is invented.
+        XCTAssertEqual(doc.components.map { $0.meta?.sourceTag }, ["td", "td"])
+        XCTAssertNil(try byName(doc, "C").meta?.attrs?.size)
+    }
+
     // MARK: - wave-37 lane W4: meta.lang (the computed content language)
 
     /// The element's COMPUTED content language decodes verbatim off the

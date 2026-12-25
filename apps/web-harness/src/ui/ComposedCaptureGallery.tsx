@@ -74,6 +74,8 @@ import {
 // wave-53 lane L3 (item B) — a `display: table` body makes the flow wrapper
 // below a table box, so Chrome runs CSS 2.1 §17.2.1's fixup itself.
 import { resolveCanvasTableBody } from './CanvasTableBody';
+// wave-56 lane L6 (U1): the body's declared width sizes the same flow wrapper.
+import { resolveCanvasBodyWidth } from './CanvasBodyWidth';
 import { composeTree } from '../sdui/Composer';
 // wave-54 lane L6 (RS): the WWS predicate lifted out of renderChildSeparator,
 // handed to the root walk below so roots are spaced by the child-level rule.
@@ -875,6 +877,9 @@ function ComposedTestCanvas({ testKey, doc, index }: ComposedTestCanvasProps) {
   // wave-53 L3 (item B): the body's table-box declarations, or null for every
   // non-table body (1434 of 1435 documents — their markup is unchanged).
   const canvasTableBody = React.useMemo(() => resolveCanvasTableBody(doc), [doc]);
+  // wave-56 L6 (U1): the content width the body's px `width` gives its children,
+  // or null (no wrapper on its account — 1427 of 1435 documents).
+  const canvasBodyWidth = React.useMemo(() => resolveCanvasBodyWidth(doc), [doc]);
   // The forest the wrapper below renders: the body-root node minus the
   // margin sides the wrapper now owns (one owner, never applied twice).
   // The SAME array as `roots` whenever the margin is all-zero.
@@ -950,7 +955,14 @@ function ComposedTestCanvas({ testKey, doc, index }: ComposedTestCanvasProps) {
         // would keep painting red outside the clip, where the Chromium ref
         // (clip-path-document-element[-will-change]) is pure white.
         background: canvasClipPath ? CANVAS_BG_DEFAULT : canvasBackground,
-        paddingTop: `${CANVAS_FRAME_PX}px`,
+        // wave-56 L6 (U2) — the TOP frame band is a transparent BORDER, not
+        // padding: this box's `overflow: hidden` clips at its padding edge
+        // (css-overflow-3 §3.1), so a border puts that edge at image y=16 and
+        // content laid out above the viewport is cropped like the ref's (which
+        // is rendered unpadded, so nothing above y=0 can reach its PNG).
+        // Same 16 px of geometry; the background still fills the band, because
+        // `background-clip` starts at the border box.
+        borderTop: `${CANVAS_FRAME_PX}px solid transparent`,
         paddingRight: `${CANVAS_FRAME_PX}px`,
         paddingBottom: `${CANVAS_FRAME_PX}px`,
         paddingLeft: `${CANVAS_FRAME_PX}px`,
@@ -1057,7 +1069,11 @@ function ComposedTestCanvas({ testKey, doc, index }: ComposedTestCanvasProps) {
             non-row roots in an anonymous row + cells (CSS 2.1 §17.2.1 rule
             2) and drops a cell root's margin (§8.3) — s-11-1-1b-006's td
             lands at the reference's (8, 40). See CanvasTableBody.ts. */}
-        {canvasTableBody || canvasMargin.top !== 0 || canvasMargin.right !== 0
+        {/* wave-56 lane L6 (U1) — a body with a px `width` gets the wrapper
+            too, at that content width: the root forest then fills the body,
+            not the viewport (css-break/block-max-height-001's 300-px
+            multicol). See CanvasBodyWidth.ts. */}
+        {canvasTableBody || canvasBodyWidth !== null || canvasMargin.top !== 0 || canvasMargin.right !== 0
           || canvasMargin.bottom !== 0 || canvasMargin.left !== 0 ? (
           <div
             data-capture-flow
@@ -1067,6 +1083,9 @@ function ComposedTestCanvas({ testKey, doc, index }: ComposedTestCanvasProps) {
               marginRight: `${canvasMargin.right}px`,
               marginBottom: `${canvasMargin.bottom}px`,
               marginLeft: `${canvasMargin.left}px`,
+              // U1: written only when the body declares a px width; `content-box`
+              // is the div's initial box-sizing and the wrapper has no padding.
+              ...(canvasBodyWidth !== null ? { width: `${canvasBodyWidth}px` } : {}),
               // Written only for a table body that declares one (key absent otherwise).
               ...(canvasTableBody?.borderSpacing ? { borderSpacing: canvasTableBody.borderSpacing } : {}),
             }}
@@ -1253,6 +1272,18 @@ const composedCanvasStyle: React.CSSProperties = {
  * bottom, and cropping at the ICB's in-flow height would hide abspos
  * content the ref shows. Never `overflow: clip` (both axes) for that reason
  * — ComposedCanvasIcbClip.test.tsx pins the axis split.
+ *
+ * ── wave-56 lane L6 (U2): THE TOP EDGE ──
+ *
+ * The argument above is about the BOTTOM only. Nothing laid out above the
+ * viewport's top is ever in the ref, because scrolling cannot reach it — yet
+ * css-anchor-position/anchor-center-no-default's first text line, which lies
+ * at negative y, still painted into this canvas's top frame band (0.9865 on
+ * all three platforms). The crop is the OUTER canvas's transparent top border
+ * (see ComposedTestCanvas), not a property here: `overflow-y` on this box
+ * would close the bottom too, and a `clip-path` would make it a backdrop root
+ * (filter-effects-2 §2) and starve every `backdrop-filter` of the canvas
+ * colour painted one box further out.
  */
 const composedIcbStyle: React.CSSProperties = {
   width: '100%',

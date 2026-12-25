@@ -69,13 +69,39 @@ object BackfaceCull {
     }
 
     /**
-     * The element-local degree rule: total X or Y rotation in (90°, 270°)
+     * The degree rule: total X or Y rotation in (90°, 270°)
      * mod 360 ⇔ cos θ < 0 ⇔ the plane's normal points away from the viewer.
      * Sums the `rotate` longhand axes with every `rotateX`/`rotateY` in the
      * `transform` function list; other functions (translate, scale, skew,
-     * matrix*, rotateZ) never turn a plane's normal in this rule.
+     * matrix*, rotateZ) never turn a plane's normal in this rule. Since
+     * wave 56 the sum starts from the preserve-3d context above.
      */
-    fun isBackFacing(transforms: TransformConfig): Boolean {
+    fun isBackFacing(
+        transforms: TransformConfig,
+        // Wave 56 (L10 U4): the rotation of the preserve-3d context above
+        // (BackfaceAncestry). NONE keeps the element-local rule.
+        ancestry: BackfaceAncestry = BackfaceAncestry.NONE,
+    ): Boolean {
+        val (ownX, ownY) = rotationSums(transforms)
+        val rx = ownX + ancestry.rotateXDegrees
+        val ry = ownY + ancestry.rotateYDegrees
+        // Normalise to [-180, 180] so 270° reads as −90° (edge-on, visible).
+        fun normalised(deg: Float): Float {
+            var d = deg % 360f
+            if (d > 180f) d -= 360f
+            if (d < -180f) d += 360f
+            return d
+        }
+        // Strictly greater: an exactly edge-on 90° plane stays visible (§10
+        // hides on a NEGATIVE z, and cos 90° is zero). The normal's z is
+        // cos(rx)·cos(ry), so turned over on BOTH axes faces front again —
+        // the iOS twin's matrix gives the same sign.
+        return (kotlin.math.abs(normalised(ry)) > 90f) !=
+            (kotlin.math.abs(normalised(rx)) > 90f)
+    }
+
+    /** Total (X, Y) rotation degrees of one element: longhand plus list. */
+    internal fun rotationSums(transforms: TransformConfig): Pair<Float, Float> {
         // Y-axis total: the longhand (rotateY) plus every list RotateY.
         val ry = (transforms.rotateY ?: 0f) +
             transforms.functions.sumOf {
@@ -92,17 +118,7 @@ object BackfaceCull {
                     else -> 0.0
                 }
             }.toFloat()
-        // Normalise to [-180, 180] so 270° reads as −90° (edge-on, visible).
-        fun normalised(deg: Float): Float {
-            var d = deg % 360f
-            if (d > 180f) d -= 360f
-            if (d < -180f) d += 360f
-            return d
-        }
-        // Strictly greater: an exactly edge-on 90° plane stays visible (§10
-        // hides on a NEGATIVE z, and cos 90° is zero).
-        return kotlin.math.abs(normalised(ry)) > 90f ||
-            kotlin.math.abs(normalised(rx)) > 90f
+        return rx to ry
     }
 
     /**
@@ -115,11 +131,12 @@ object BackfaceCull {
         interactions: InteractionConfig,
         transforms: TransformConfig,
         transform3D: Transform3DConfig,
+        ancestry: BackfaceAncestry = BackfaceAncestry.NONE,
     ): Decision {
         // `backface-visibility: visible` (the initial value) never culls.
         if (interactions.backfaceVisibility != BackfaceVisibilityMode.HIDDEN) return Decision.NONE
         // A front-facing plane paints its front face — nothing to hide.
-        if (!isBackFacing(transforms)) return Decision.NONE
+        if (!isBackFacing(transforms, ancestry)) return Decision.NONE
         // §4.1.2: preserve-3d keeps the descendants as their own planes.
         return if (transform3D.transformStyle == TransformStyleValue.PRESERVE_3D)
             Decision.CULL_OWN_FACE
@@ -127,8 +144,8 @@ object BackfaceCull {
     }
 
     /** [decide] over one extracted [StyleConfig] — the applier's call shape. */
-    fun decide(config: StyleConfig): Decision =
-        decide(config.interactions, config.transforms, config.transform3D)
+    fun decide(config: StyleConfig, ancestry: BackfaceAncestry = BackfaceAncestry.NONE): Decision =
+        decide(config.interactions, config.transforms, config.transform3D, ancestry)
 
     /**
      * The config StyleApplier's DECORATION steps (borders, then colors) paint

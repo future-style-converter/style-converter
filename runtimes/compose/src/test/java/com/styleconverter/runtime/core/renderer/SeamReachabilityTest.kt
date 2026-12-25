@@ -157,6 +157,17 @@ class SeamReachabilityTest {
             // A2 — the generated-BOX path (fold + its pure claim half).
             "content/PseudoBoxFold.kt",
             "content/PseudoGeneratedBox.kt",
+            // Wave 55 (lane L4, U1-android) — the out-of-flow heading's UA
+            // margin; its ONLY caller is seam-1, which carries this line.
+            "spacing/UaPositionedHeadingMargin.kt",
+            // Wave 55 (lane L4, U2-android) — the fold-aware heading face
+            // gate; its ONLY caller is seam-3, which carries this line.
+            "typography/UAHeadingFoldGate.kt",
+            // Wave 56 (lane L18, U1) — sup / sub line growth, called by the label.
+            "typography/inline/ShiftedSpanLabel.kt",
+            "typography/inline/ShiftedSpanLineGrowth.kt",
+            // Wave 56 (lane L18, U2) — the label's text-underline-offset.
+            "typography/UnderlineOffset.kt",
             // A5 — currentcolor / background-color inheritance / color-mix.
             "color/CurrentColorBackground.kt",
             "color/BackgroundColorInheritance.kt",
@@ -183,8 +194,11 @@ class SeamReachabilityTest {
             // that seam, so a merge without it fails here instead of shipping
             // dead runtime code (the wave-49 S5 class).
             "transforms/BackfaceCull.kt",
+            "transforms/BackfaceAncestry.kt", // wave 56 L10 U4: the renderer provides and reads it
             "transforms/TransformInheritance.kt",
             "layout/position/PositionedParentSlotGate.kt", // wave 55 L3 U1: called only by seam 1
+            "layout/position/FlexRowEndInset.kt", // wave 56 L10 U3: the flex Row loop
+            "layout/position/OutOfFlowOnlyBox.kt", // wave 56 L10 U6: the positioned-container Box
             "layout/position/PositionedParentRtlOrigin.kt", // wave 55 L3 U2: the gate's RTL branch
         )
         val dead = modules.filterNot { File(runtimeTree, it) in reachable }

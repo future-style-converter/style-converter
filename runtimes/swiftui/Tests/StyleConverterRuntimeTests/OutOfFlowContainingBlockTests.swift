@@ -109,12 +109,6 @@ final class OutOfFlowContainingBlockTests: XCTestCase {
 
     // MARK: - P3 over the whole corpus (local-only: tools/titan/runs is gitignored)
 
-    // The repo root, five hops above this file.
-    private static var repoRoot: URL {
-        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-    }
-
     // One line per document, the base file's exact format.
     private func censusLine(_ name: String, _ roots: [IRComponent]) -> String {
         let split = FixedHoist.split(roots: roots)
@@ -130,29 +124,57 @@ final class OutOfFlowContainingBlockTests: XCTestCase {
 
     func testP3TheCorpusMovesInExactlyTheSixOOFiosCarriers() throws {
         let fm = FileManager.default
-        let sections = Self.repoRoot.appendingPathComponent("tools/titan/runs/wave53-final/sections")
-        guard fm.fileExists(atPath: sections.path) else { throw XCTSkip("wave53-final corpus not present") }
+        // The corpus run of record (CorpusRun.swift: tools/titan/corpus-run-of-record.txt); skipped only where absent.
+        try CorpusRun.skipUnlessPresent()
         // Every per-test IR document, sorted by name (the base file's order).
-        var files: [URL] = []
-        for sec in try fm.contentsOfDirectory(at: sections, includingPropertiesForKeys: nil) {
-            let d = sec.appendingPathComponent("per-test-ir")
-            files += ((try? fm.contentsOfDirectory(at: d, includingPropertiesForKeys: nil)) ?? []).filter { $0.pathExtension == "json" }
-        }
-        files.sort { $0.lastPathComponent < $1.lastPathComponent }
-        let now = try files.map { f in
+        let files = CorpusRun.documents().sorted { $0.lastPathComponent < $1.lastPathComponent }
+        let raw = try files.map { f in
             censusLine(f.lastPathComponent, try JSONDecoder().decode(IRDocument.self, from: Data(contentsOf: f)).components)
         }
-        // Written beside the build products so a red run can be read line by line.
-        try (now.joined(separator: "\n") + "\n").write(
+        // Written beside the build products, serials kept, so a red run can be read line by line.
+        try (raw.joined(separator: "\n") + "\n").write(
             to: fm.temporaryDirectory.appendingPathComponent("oof-census-swift.now.txt"), atomically: true, encoding: .utf8)
-        let base = try String(contentsOf: Self.repoRoot.appendingPathComponent(
+        // The base is the PRE-UNIT census, cut on wave53-final's documents. Wave 54's bakes shifted the id serials of
+        // later documents (`-NNN`, a per-section counter — never a decision), so both sides are read without serials:
+        // a component is still named by its tree path. Record: tools/titan/results/wave56-corpus-run/_note.md.
+        let now = raw.map(CorpusRun.withoutIdSerials)
+        let base = try String(contentsOf: CorpusRun.repoRoot.appendingPathComponent(
             "tools/titan/results/wave54-oof-layout/census-swift.base.txt"), encoding: .utf8)
-            .split(separator: "\n").map(String.init)
+            .split(separator: "\n").map { CorpusRun.withoutIdSerials(String($0)) }
         XCTAssertEqual(now.count, 1435)
         XCTAssertEqual(base.count, now.count)
         // The documents whose split moved, by file name.
         let moved = zip(base, now).filter { $0 != $1 }.map { $0.1.split(separator: " ")[1] }
-        XCTAssertEqual(moved, [
+        // Not a decision change: wave 56 re-extracted these documents (shadow trees, settled view transitions, counter spans, bidi runs):
+        // their content differs from the base's, so their lines do. Checked against wave56-open's documents in
+        // tools/titan/results/wave56-corpus-run/_note.md ("The closing run").
+        let reExtracted: Set<String> = [
+            "wpt__css-cascade__scope-shadow-sharing.json",
+            "wpt__css-display__display-contents-shadow-host-whitespace.json",
+            "wpt__css-lists__counter-001.json",
+            "wpt__css-lists__counter-002.json",
+            "wpt__css-lists__counter-003.json",
+            "wpt__css-lists__counter-004.json",
+            "wpt__css-position__position-absolute-root-element-flex.json",
+            "wpt__css-position__position-absolute-root-element-grid.json",
+            "wpt__css-position__position-fixed-root-element-flex.json",
+            "wpt__css-position__position-fixed-root-element-grid.json",
+            "wpt__css-tables__baseline-vertical.json",
+            "wpt__css-text__hyphens__hyphens-vertical-001.json",
+            "wpt__css-ui__caret-color-block-shape-text-color-001.json",
+            "wpt__css-values__attr-style-sharing-2.json",
+            "wpt__css-values__calc-size__calc-size-no-body-height-quirk-001.json",
+            "wpt__css-view-transitions__capture-with-visibility-mixed-descendants.json",
+            "wpt__css-view-transitions__class-specificity.json",
+            "wpt__css-view-transitions__clip-path-larger-than-border-box-on-child-of-named-element.json",
+            "wpt__css-view-transitions__column-span-during-transition-doesnt-skip.json",
+            "wpt__css-view-transitions__content-with-child-with-transparent-background.json",
+            "wpt__css-view-transitions__content-with-transform-old-image.json",
+            "wpt__css-writing-modes__direction-propagation-body-contain-root.json",
+            "wpt__css-writing-modes__inline-box-border-vlr-001.json",
+        ]
+        XCTAssertEqual(reExtracted.subtracting(moved.map(String.init)), [], "every re-extracted document still differs from the base")
+        XCTAssertEqual(moved.map(String.init).filter { !reExtracted.contains($0) }, [
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__change-insets-inside-strict-containment-nested.json",
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",

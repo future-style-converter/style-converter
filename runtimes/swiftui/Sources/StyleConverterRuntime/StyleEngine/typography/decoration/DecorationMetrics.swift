@@ -159,7 +159,8 @@ enum DecorationMetrics {
     static func top(kind: DecorationColorOps.LineKind,
                     ascentPx: CGFloat,
                     fontSizePx: CGFloat,
-                    explicitThicknessPx: CGFloat?) -> CGFloat {
+                    explicitThicknessPx: CGFloat?,
+                    underlineOffsetPx: CGFloat? = nil) -> CGFloat {
         switch kind {
         case .overline:
             // Band BOTTOM flush with the line-box top; explicit swaps T in.
@@ -173,12 +174,54 @@ enum DecorationMetrics {
                                                      thicknessPx: $0)
             } ?? lineThroughTop(ascentPx: ascentPx, fontSizePx: fontSizePx)
         case .underline:
+            // css-text-decor-4 §2.5: a LENGTH is measured from the baseline and
+            // replaces the thickness-derived gap (Blink: "when
+            // text-underline-offset is a fixed length, the gap adjustment is
+            // ignored"; ref pin: text-decoration-inset-007, baseline row 160,
+            // offset 10px, first underline row 170).
+            if let offset = underlineOffsetPx { return ascentPx.rounded() + offset.rounded() }
             // Gap under the snapped baseline: auto = the measured F·2/22
             // rule, explicit = Blink's ref-pinned max(1, ceil(T/2)).
             return explicitThicknessPx.map {
                 DecorationOps.explicitUnderlineTop(ascentPx: ascentPx, thicknessPx: $0)
             } ?? underlineTop(ascentPx: ascentPx, fontSizePx: fontSizePx)
         }
+    }
+
+    /// The declared offset, when it can be attributed. A collapsed run with
+    /// several underlines carries ONE offset — its innermost box's — and does
+    /// not say which line it belongs to (text-decoration-inset-009: only the
+    /// green line is offset), so the offset stands down there, by name.
+    static func ownedUnderlineOffset(_ offsetPx: CGFloat?,
+                                     requests: [DecorationColorOps.DecorationLine]) -> CGFloat? {
+        // `auto` or undeclared: the thickness-derived gap stays.
+        guard let offsetPx else { return nil }
+        // Zero underlines is fine too: no row will read the value.
+        guard requests.filter({ $0.kind == .underline }).count <= 1 else {
+            _ = PropertyTracker.logOnce(
+                key: "TextUnderlineOffset:several-underlines",
+                message: "text-underline-offset ignored: the run has several underlines "
+                    + "and the wire does not say which one the offset belongs to")
+            return nil
+        }
+        return offsetPx
+    }
+
+    /// Says once that a length offset is not applied because SwiftUI's built-in
+    /// underline draws the line (`double` / `wavy`: the owned overlay has no
+    /// emitter for them, and `.underline(pattern:)` takes no offset). Compose
+    /// paints both styles as solid bands and does apply the offset.
+    /// Returns true when the offset is dropped (every time, not only the first).
+    @discardableResult
+    static func reportBuiltInUnderline(offsetPx: CGFloat?, underline: Bool,
+                                       overlayOwnsIt: Bool) -> Bool {
+        // No offset, no underline, or our own row: nothing is lost.
+        guard offsetPx != nil, underline, !overlayOwnsIt else { return false }
+        _ = PropertyTracker.logOnce(
+            key: "TextUnderlineOffset:built-in-underline",
+            message: "text-underline-offset ignored: a double / wavy underline is drawn "
+                + "by SwiftUI's built-in, which has no offset")
+        return true
     }
 
     /// Segments for a display string already hard-broken into rendered

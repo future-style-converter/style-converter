@@ -62,6 +62,14 @@ enum ReplacedBoxSizing {
         /// Height definite, width auto — fill the height, derive the width
         /// from the intrinsic ratio (§10.3.2 rule 2).
         case heightFillsRatioWidth
+        /// Width definite, height auto, and the source has NO ratio — fill the
+        /// width and keep the intrinsic height (§10.6.2 rule 3: "if 'height'
+        /// has a computed value of 'auto', and the element has an intrinsic
+        /// height"). Wave-56 L19 U1.
+        case widthFillsIntrinsicHeight
+        /// The mirror: height definite, no ratio — fill the height and keep
+        /// the intrinsic width (§10.3.2 rule 3).
+        case heightFillsIntrinsicWidth
         /// Neither axis definite — the content is its intrinsic size and the
         /// box hugs it (§10.3.2 rule 4). The case the css-writing-modes
         /// intrinsic-size-contribution family asserts on.
@@ -74,20 +82,24 @@ enum ReplacedBoxSizing {
     ///   - widthDefinite: the box's inline axis was given a used size by the
     ///     style chain (a resolved length or a percentage).
     ///   - heightDefinite: same, block axis.
-    ///   - aspectRatio: the content's intrinsic width ÷ height, or nil when the
-    ///     raster is degenerate.
+    ///   - aspectRatio: the content's intrinsic width ÷ height, or nil when it
+    ///     has none (a ratio-less vector's stand-in, or a degenerate raster).
     ///
-    /// A nil ratio DOWNGRADES the two single-axis rows to `.intrinsic` rather
-    /// than guessing: §10.3.2's rule 2 is written "if … has an intrinsic
-    /// ratio", and its absence sends the used size to the intrinsic dimension.
-    /// Falling through to `.fillBoth` instead would stretch the raster across
-    /// an axis nothing declared — the exact silent distortion this table
-    /// exists to prevent.
+    /// A nil ratio sends the FREE axis of the two single-axis rows to its
+    /// intrinsic dimension (§10.6.2 / §10.3.2 rule 3) and leaves the declared
+    /// axis declared. Until wave 56 both axes fell to `.intrinsic`, which threw
+    /// the declaration away. Falling through to `.fillBoth` instead would
+    /// stretch the raster across an axis nothing declared — the exact silent
+    /// distortion this table exists to prevent.
     static func mode(widthDefinite: Bool, heightDefinite: Bool, aspectRatio: Double?) -> Mode {
         let ratioUsable = (aspectRatio.map { $0.isFinite && $0 > 0 }) ?? false
         if widthDefinite && heightDefinite { return .fillBoth }
         if widthDefinite && ratioUsable { return .widthFillsRatioHeight }
         if heightDefinite && ratioUsable { return .heightFillsRatioWidth }
+        // No ratio: nothing links the axes, so only the free one is intrinsic
+        // (rule 3 of each section).
+        if widthDefinite { return .widthFillsIntrinsicHeight }
+        if heightDefinite { return .heightFillsIntrinsicWidth }
         return .intrinsic
     }
 

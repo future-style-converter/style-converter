@@ -126,7 +126,10 @@ export function rootCanvasBackgroundStyle(
     ...applyBackgroundSize(extractBackgroundSize(props as never)),        // §3.9 sizes, verbatim
     ...applyBackgroundRepeat(extractBackgroundRepeat(props as never)),    // §3.7 repeats, verbatim
     backgroundPosition: plan.origins.map((o) => `${o.x + base}px ${o.y + base}px`).join(', '),
-    backgroundOrigin: Array(n).fill('padding-box').join(', '),            // the surface's own corner
+    // The surface's own corner: its BORDER box, because the framed canvas's top
+    // frame band is a border (wave-56 L6); the ICB surface has none, so there
+    // the two boxes are the same.
+    backgroundOrigin: Array(n).fill('border-box').join(', '),
     backgroundClip: Array(n).fill('border-box').join(', '),               // §2.11.2: the whole surface
     backgroundAttachment: Array(n).fill('scroll').join(', '),             // never the gallery viewport
   };

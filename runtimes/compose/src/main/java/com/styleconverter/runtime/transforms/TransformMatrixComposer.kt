@@ -156,12 +156,12 @@ object TransformMatrixComposer {
      * One function's 4x4 in DEVICE px. Lengths in the IR are CSS px read as
      * dp, so translations scale by [density]; a matrix3d's perspective row
      * scales by 1/density (S·M·S⁻¹ with S = diag(ρ,ρ,ρ,1)); linear parts are
-     * unit-free. [w]/[h] are reserved for own-size percentages, which the
-     * function form does not carry yet (extractTranslateFunction resolves
-     * only lengths) — kept in the signature so the seam is ready.
+     * unit-free. [w]/[h] are the element's own size, which a translate
+     * percentage refers to (wave 56, TranslatePercent).
      */
-    fun functionMatrix(fn: TransformFunction, density: Float, @Suppress("UNUSED_PARAMETER") w: Float, @Suppress("UNUSED_PARAMETER") h: Float): Mat4 = when (fn) {
-        is TransformFunction.Translate -> Mat4.translate(fn.x.value * density, fn.y.value * density, fn.z.value * density)
+    fun functionMatrix(fn: TransformFunction, density: Float, w: Float, h: Float): Mat4 = when (fn) {
+        is TransformFunction.Translate -> Mat4.translate(
+            fn.x.value * density + fn.xFraction * w, fn.y.value * density + fn.yFraction * h, fn.z.value * density)
         is TransformFunction.TranslateX -> Mat4.translate(fn.x.value * density, 0f, 0f)
         is TransformFunction.TranslateY -> Mat4.translate(0f, fn.y.value * density, 0f)
         is TransformFunction.TranslateZ -> Mat4.translate(0f, 0f, fn.z.value * density)

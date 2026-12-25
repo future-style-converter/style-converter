@@ -1,0 +1,21 @@
+{
+ "why": "For the plan rebuild of decision D2, before any probe. adjudicate.mjs reads the rebuilt expectations.json, not this file. The first-build predictions stay as they are.",
+ "expected.unmeasuredNow add": {
+  "cells": [
+   "css-view-transitions/animation-name-ua-prefix.html android",
+   "css-view-transitions/animation-name-ua-prefix.html ios"
+  ],
+  "unit": "U3-ua-keyframes",
+  "reason": "blank capture of a blank reference is stamped absence-only and not scored (the web cell already is). Two failures fewer, no new pass. Without this row rule R2 breaks. The two non-gating predictions f 0.957 -> P 0.95 are not reachable as written."
+ },
+ "mustNotMove remove, captureCarriers add (non-gating, up-or-stay)": {
+  "lane": "L3-transition-bake",
+  "cells": [
+   "css-view-transitions/content-with-child-with-transparent-background.html android",
+   "css-view-transitions/content-with-child-with-transparent-background.html ios",
+   "css-view-transitions/content-with-child-with-transparent-background.html web"
+  ],
+  "unit": "U2-ink-overflow",
+  "reason": "0.9977 -> 1.0000 expected on all three (web measured). Without this row rule R5 breaks. Check both native cells FIRST on the device probe; if either falls, take this test out of the ink pass or revert U2."
+ }
+}

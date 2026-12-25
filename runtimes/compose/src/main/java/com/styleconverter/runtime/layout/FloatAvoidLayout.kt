@@ -58,10 +58,18 @@ internal fun FloatAvoidLayout(
         val floats = measurables.take(k).map { it.measure(Constraints()) }
         // The BFC measures with the Column's own child constraints, so its
         // rendering (content, line boxes, height) is what the frozen path drew.
-        val bfc = measurables[k].measure(constraints.copy(minWidth = 0, minHeight = 0))
+        // Wave 56 (L13 U4): an auto-width flow-root gets the gap instead, and its
+        // own §10.3.3 fill then makes the gap its border-box width.
+        val bfcMax = if (shape.bfcFillsGap && constraints.hasBoundedWidth) FloatAvoidAutoBfc.usedWidth(
+            containerWidth = shape.containerWidthPx?.let { it * density } ?: constraints.maxWidth.toDouble(),
+            floatWidth = floats[0].width.toDouble(), scale = density.toDouble(),
+        ).roundToInt() else constraints.maxWidth
+        val bfc = measurables[k].measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = bfcMax))
         // Incoming width: the Column's content width (bounded in block flow);
         // the unbounded fallback is the widest child, like a shrink-to-fit box.
         val incoming = if (constraints.hasBoundedWidth) constraints.maxWidth.toDouble()
+            // …except an auto-width flow-root, which stands BESIDE its float: their sum.
+            else if (shape.bfcFillsGap) (floats[0].width + bfc.width).toDouble()
             else (floats + bfc).maxOf { it.width }.toDouble()
         // The pure plan in device px: CSS px == dp at the capture density, so
         // the shape's px values scale by `density` (MeasureScope is a Density).

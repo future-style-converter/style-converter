@@ -148,6 +148,9 @@ internal fun VerticalUprightTextFlow(
     text: String,
     stack: LineStack,
     modifier: Modifier = Modifier,
+    // Wave 56 (L16 U2): the em-box advance and column width of the run.
+    metrics: com.styleconverter.runtime.typography.text.UprightLineMetrics =
+        com.styleconverter.runtime.typography.text.UprightLineMetrics.NONE,
     rotatedRun: @Composable () -> Unit,
     uprightGlyph: @Composable (String) -> Unit,
 ) {
@@ -191,7 +194,7 @@ internal fun VerticalUprightTextFlow(
         },
         // The policy is keyed on the fallback too: a viewport or containing
         // block that changes between compositions must re-plan, not replay.
-        measurePolicy = remember(glyphs, stack, fallbackBudgetPx) {
+        measurePolicy = remember(glyphs, stack, fallbackBudgetPx, metrics) {
             uprightFlowMeasurePolicy(glyphs, stack, onDecline = {
                 // No silent fallthrough: the GATE already said this run is
                 // upright, so a decline is a real, named gap and not a
@@ -210,7 +213,7 @@ internal fun VerticalUprightTextFlow(
                             "or a glyphless/zero-advance run; run kept on the rotated path",
                     )
                 }
-            }, fallbackBudgetPx = fallbackBudgetPx)
+            }, fallbackBudgetPx = fallbackBudgetPx, metrics = metrics)
         },
     )
 }

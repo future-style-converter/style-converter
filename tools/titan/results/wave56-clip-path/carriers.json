@@ -1,0 +1,77 @@
+{
+ "U1-path-keyframes": {
+  "web": [
+   "wpt__css-masking__clip-path__animations__clip-path-path-interpolation-with-zoom"
+  ],
+  "ios": [
+   "wpt__css-masking__clip-path__animations__clip-path-path-interpolation-with-zoom"
+  ],
+  "android": [
+   "wpt__css-masking__clip-path__animations__clip-path-path-interpolation-with-zoom"
+  ],
+  "wire": [
+   "wpt__css-masking__clip-path__animations__clip-path-path-interpolation-with-zoom"
+  ]
+ },
+ "U3-reference-box": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-masking__clip-path__clip-path-circle-007",
+   "wpt__css-masking__clip-path__clip-path-inset-round-rendering",
+   "wpt__css-masking__clip-path__clip-path-filter-order",
+   "wpt__css-transforms__css-scale-of-clip-path",
+   "wpt__filter-effects__backdrop-filter-plus-mask-large"
+  ],
+  "wire": []
+ },
+ "U2-corner-radii": {
+  "web": [
+   "wpt__css-masking__clip-path__clip-path-circle-closest-corner",
+   "wpt__css-masking__clip-path__clip-path-circle-farthest-corner",
+   "wpt__css-masking__clip-path__clip-path-ellipse-closest-farthest-corner"
+  ],
+  "ios": [
+   "wpt__css-masking__clip-path__clip-path-circle-closest-corner",
+   "wpt__css-masking__clip-path__clip-path-circle-farthest-corner",
+   "wpt__css-masking__clip-path__clip-path-ellipse-closest-farthest-corner",
+   "wpt__css-masking__clip-path__clip-path-ellipse-001",
+   "wpt__css-masking__clip-path__clip-path-ellipse-004"
+  ],
+  "android": [
+   "wpt__css-masking__clip-path__clip-path-circle-closest-corner",
+   "wpt__css-masking__clip-path__clip-path-circle-farthest-corner",
+   "wpt__css-masking__clip-path__clip-path-ellipse-closest-farthest-corner"
+  ],
+  "wire": [
+   "wpt__css-masking__clip-path__clip-path-circle-closest-corner",
+   "wpt__css-masking__clip-path__clip-path-circle-farthest-corner",
+   "wpt__css-masking__clip-path__clip-path-ellipse-closest-farthest-corner"
+  ]
+ },
+ "U4-inset-round": {
+  "web": [
+   "wpt__css-masking__clip-path__clip-path-inset-round-rendering"
+  ],
+  "ios": [
+   "wpt__css-masking__clip-path__clip-path-inset-round-rendering"
+  ],
+  "android": [
+   "wpt__css-masking__clip-path__clip-path-inset-round-rendering"
+  ],
+  "wire": [
+   "wpt__css-masking__clip-path__clip-path-inset-round-rendering"
+  ]
+ },
+ "U4b-inline-block-fill": {
+  "web": [],
+  "ios": [
+   "wpt__css-masking__clip-path__clip-path-inset-round-rendering",
+   "wpt__css-cascade__scope-pseudo-element",
+   "wpt__css-multicol__baseline-008",
+   "wpt__css-ui__appearance-progress-bar-002"
+  ],
+  "android": [],
+  "wire": []
+ }
+}

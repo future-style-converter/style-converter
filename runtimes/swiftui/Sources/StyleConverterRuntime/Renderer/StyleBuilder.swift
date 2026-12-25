@@ -68,6 +68,9 @@ struct TextConfig {
     // capture, so `normal` falls through to the face's natural metrics there
     // while the committed dark-stage baselines keep the numeric box.
     var lineHeightIsNormal: Bool = false
+    // Wave 56 (lane L18) — the declared line-height is a unitless number: a
+    // sup / sub member scales it by its own size (ShiftedSpanLineGrowth).
+    var lineHeightIsNumber: Bool = false
     var textAlign: TextAlignment = .leading
     var underline: Bool          = false
     var strikethrough: Bool      = false
@@ -189,6 +192,8 @@ struct TextConfig {
     // and re-anchors the underline gap (DecorationOps.
     // explicitUnderlineGapPx). nil = auto, byte-identical legacy path.
     var decorationThicknessPx: CGFloat? = nil
+    // `text-underline-offset` as a length (wave 56, lane L18); nil = auto.
+    var underlineOffsetPx: CGFloat? = nil
 }
 
 struct EffectConfig {
@@ -203,6 +208,9 @@ struct ComponentStyle {
     var layout: LayoutConfig    = LayoutConfig()
     var size: SizeConfig        = SizeConfig()
     var spacing: SpacingConfig  = SpacingConfig()
+    // Wave 56 (lane L12) — layout or paint containment (css-contain-2): the
+    // box is a formatting-context root, read by MarginCollapse.hoistAllowed.
+    var isContained: Bool       = false
     var text: TextConfig        = TextConfig()
     var effect: EffectConfig    = EffectConfig()
     var backgroundColor: Color? = nil
@@ -370,47 +378,7 @@ enum StyleBuilder {
             s.spacing.margin?.top, s.spacing.margin?.right,
             s.spacing.margin?.bottom, s.spacing.margin?.left,
         ]) {
-            s.spacing.context.chAdvancePx = ChUnitMetrics.zeroAdvancePx(
-                // Generic-family flags in FontMod.design(for:) precedence
-                // (rounded > monospaced > serif > default) so the measured
-                // font is the one the text will render in.
-                rounded: s.typography?.fontFamilyRounded ?? false,
-                monospaced: s.typography?.fontFamilyMonospace ?? false,
-                serif: s.typography?.fontFamilySerif ?? false,
-                sizePx: s.spacing.context.fontSizePx,
-                // wave-47 lane Z4 (SEAM 2 of the monospace pin) — the SAME
-                // css-fonts-4 §5.2 registry walk the label bridge below runs
-                // for `text.fontFaceName`: when this document registered a
-                // face for a name in the list, the label PAINTS that face, so
-                // the ch basis must measure it too. wave-46 Y7 measured the
-                // design-only basis holding a pinned `width: 10ch` box at SF
-                // Mono's 202px against the frozen Menlo ref's (and the
-                // painted DejaVu's) 197px. nil for every face-free document —
-                // the mapping is empty, the walk is a no-op, the design
-                // branch above stays byte-identical.
-                documentFaceName: s.typography?.fontFamilyNames
-                    .lazy
-                    .compactMap { DocumentFontRegistry.shared.resolvedName(for: $0) }
-                    .first,
-                // Wave 52 lane L8 (M-B) — css-values-4 §6.1.1: `ch` is the
-                // advance of '0' "in the inline axis of the element". Under
-                // `vertical-*` + `text-orientation: upright` that axis is
-                // vertical and the upright '0' advances by its em box, so the
-                // basis is round(ascent)+round(descent), not the x-advance
-                // (wave51-fix ch-units-vrl-005..008: the orange `width: 5ch`
-                // box drew 60 px against the ref's 120). This list is the
-                // merged one, so an inherited `writing-mode` reaches the
-                // decision; `text-orientation` is NOT in either native's
-                // inherited set (InheritedText.inheritedTypes / Compose
-                // INHERITED_PROPERTY_TYPES), so only an OWN `upright` counts
-                // — twin-identical, and a known gap for ch-units-vrl-001/002's
-                // td (lane note). The pure decision is the twin-pinned
-                // `VerticalInlineAxis.chAdvanceIsVertical`; absent keywords
-                // fall to the initial values (`horizontal-tb`, `mixed`) and
-                // keep the x-advance — every pre-wave-52 style byte-identical.
-                inlineAxisUpright: VerticalInlineAxis.chAdvanceIsVertical(
-                    writingMode: WritingModeExtractor.extract(from: properties)?.mode ?? .horizontalTb,
-                    textOrientation: TextOrientationExtractor.extract(from: properties)?.value ?? .mixed))
+            s.spacing.context.chAdvancePx = chPx(s, properties)
         }
 
         // Phase 7 step 2 — layout aggregate (flexbox sub-step). The
@@ -427,6 +395,7 @@ enum StyleBuilder {
         s.transforms = TransformsExtractor.extract(from: properties)
         s.clipPath   = ClipExtractor.extract(from: properties)
         s.visibility = VisibilityExtractor.extract(from: properties)
+        s.isContained = OutOfFlowContainingBlock.hasLayoutOrPaintContainment(properties)
         s.filter     = FilterExtractor.extract(from: properties)
         s.mask       = MaskExtractor.extract(from: properties)
         // Fidelity wave 2 — CSS Motion Path family (motion-1). Extracted
@@ -487,6 +456,11 @@ enum StyleBuilder {
             if let it = agg.italic         { s.text.fontItalic = it }
             if let tr = agg.letterSpacingPx { s.text.letterSpacing = tr }
             if let lh = agg.lineHeightPx   { s.text.lineHeight = lh }
+            // Wave 56 (L16 U2): a `ch` line-height reaches here unresolved.
+            else if let lh = UprightLineMetrics.usedChLineHeight(
+                properties, fontSizePx: s.spacing.context.fontSizePx, chPx: { chPx(s, properties) }) {
+                s.text.lineHeight = lh
+            }
             // Wave 22 (lane FONT) — carry the DECLARED-`normal` signal to the
             // renderer. Unconditional OR-free assignment is deliberate: the
             // aggregate is the single source of truth for this element's
@@ -494,6 +468,8 @@ enum StyleBuilder {
             // false) must be able to clear a stale true, exactly like the
             // px/multiplier fields above are last-write-wins.
             s.text.lineHeightIsNormal = agg.lineHeightIsNormal
+            // Same assignment rule: a length must clear an earlier number.
+            s.text.lineHeightIsNumber = agg.lineHeightIsNumber
             if let ti = agg.textIndentPx   { s.text.textIndentPx = ti }
             if let a = agg.textAlign       { s.text.textAlign = a }
             s.text.underline = s.text.underline || agg.underline
@@ -551,6 +527,8 @@ enum StyleBuilder {
             // silent loss this wave kills): the owned overlay now
             // overrides the font-derived auto thickness with it.
             s.text.decorationThicknessPx = agg.decorationThicknessPx
+            // Wave 56 (lane L18): css-text-decor-4 §2.5, read by the same overlay.
+            s.text.underlineOffsetPx = agg.underlineOffsetPx
             // Generic-family bridge. Ordering mirrors FontMod.design(for:):
             // rounded > monospaced > serif > default. PlaceholderLabel uses
             // this to call `.system(size:design:)` so the design survives
@@ -808,6 +786,13 @@ enum StyleBuilder {
         // Which band? border-box / text / absent → no shrink.
         let mode = style.backgroundClip?.mode
         guard mode == .paddingBox || mode == .contentBox else { return EdgeInsets() }
+        return backgroundBoxInsets(style, contentBox: mode == .contentBox)
+    }
+
+    /// Distance from the border box to the padding box, or to the content box
+    /// when `contentBox` is set. Shared by background-clip (above) and
+    /// background-origin (BackgroundOriginBox), which name the same boxes.
+    static func backgroundBoxInsets(_ style: ComponentStyle, contentBox: Bool) -> EdgeInsets {
         // Border band: effective width of each side that paints.
         let b = style.borderSides
         var top: CGFloat      = b?.top.hasBorder    == true ? (b?.top.effectiveWidth ?? 0)    : 0
@@ -815,7 +800,7 @@ enum StyleBuilder {
         var bottom: CGFloat   = b?.bottom.hasBorder == true ? (b?.bottom.effectiveWidth ?? 0) : 0
         var trailing: CGFloat = b?.end.hasBorder    == true ? (b?.end.effectiveWidth ?? 0)    : 0
         // content-box additionally excludes the padding band.
-        if mode == .contentBox, let p = style.spacing.padding {
+        if contentBox, let p = style.spacing.padding {
             // Percent padding resolves against the viewport width here —
             // matches the PaddingApplier fallback basis.
             let basis = CGFloat(style.spacing.context.viewportWidth)
@@ -1200,6 +1185,8 @@ extension View {
                 size: style.backgroundSize,
                 position: style.backgroundPosition,
                 repeatCfg: style.backgroundRepeat,
+                // css-backgrounds-3 §2.5: the box image layers are sized and placed in.
+                originBoxes: BackgroundOriginBoxes.of(style),
                 blendModes: StyleBuilder.activeBackgroundBlendModes(style),
                 blendColor: style.color,
                 blendRadius: style.borderRadius
@@ -1277,7 +1264,12 @@ extension View {
                            radius: style.borderRadius,
                            currentColor: style.text.color)
             .engineBorderMisc(style.borderMisc)
-            .engineBoxShadow(style.boxShadow, radius: style.borderRadius)
+            // A box that is not opaque needs the drawn silhouette: SwiftUI's
+            // `.shadow` only sees opaque pixels (wave 56, L10 U8).
+            .engineBoxShadow(style.boxShadow, radius: style.borderRadius,
+                             opaqueFill: BoxShadowConfig.hasOpaqueFill(
+                                background: style.color?.background,
+                                hasImage: style.backgroundImage?.hasAny == true))
     }
 
     /// SECOND half of the style chain — GROUP effects that wrap the
@@ -1543,3 +1535,50 @@ private struct ZIndexMod: ViewModifier {
 // `BorderRadiusShape` under StyleEngine/borders/radius — it honours
 // per-corner elliptical radii, which the old RoundedRectangle helper
 // couldn't express.
+
+extension StyleBuilder {
+    /// The style's `ch` in px, or nil when the face cannot be measured.
+    /// Wave 56 (L16 U2): factored out of the length pass, because a `ch`
+    /// line-height and an upright line's advance need the same number.
+    static func chPx(_ s: ComponentStyle, _ properties: [IRProperty]) -> Double? {
+        ChUnitMetrics.zeroAdvancePx(
+            // Generic-family flags in FontMod.design(for:) precedence
+            // (rounded > monospaced > serif > default) so the measured
+            // font is the one the text will render in.
+            rounded: s.typography?.fontFamilyRounded ?? false,
+            monospaced: s.typography?.fontFamilyMonospace ?? false,
+            serif: s.typography?.fontFamilySerif ?? false,
+            sizePx: s.spacing.context.fontSizePx,
+            // wave-47 lane Z4 (SEAM 2 of the monospace pin) — the SAME
+            // css-fonts-4 §5.2 registry walk the label bridge below runs
+            // for `text.fontFaceName`: when this document registered a
+            // face for a name in the list, the label PAINTS that face, so
+            // the ch basis must measure it too. wave-46 Y7 measured the
+            // design-only basis holding a pinned `width: 10ch` box at SF
+            // Mono's 202px against the frozen Menlo ref's (and the
+            // painted DejaVu's) 197px. nil for every face-free document —
+            // the mapping is empty, the walk is a no-op, the design
+            // branch above stays byte-identical.
+            documentFaceName: s.typography?.fontFamilyNames
+                .lazy
+                .compactMap { DocumentFontRegistry.shared.resolvedName(for: $0) }
+                .first,
+            // Wave 52 lane L8 (M-B) — css-values-4 §6.1.1: `ch` is the
+            // advance of '0' "in the inline axis of the element". Under
+            // `vertical-*` + `text-orientation: upright` that axis is
+            // vertical and the upright '0' advances by its em box, so the
+            // basis is round(ascent)+round(descent), not the x-advance
+            // (wave51-fix ch-units-vrl-005..008: the orange `width: 5ch`
+            // box drew 60 px against the ref's 120). This list is the
+            // merged one, so an inherited `writing-mode` reaches the
+            // decision, and so does an inherited `text-orientation` (both
+            // are in InheritedText.inheritedTypes / Compose
+            // INHERITED_PROPERTY_TYPES). The pure decision is the twin-pinned
+            // `VerticalInlineAxis.chAdvanceIsVertical`; absent keywords
+            // fall to the initial values (`horizontal-tb`, `mixed`) and
+            // keep the x-advance — every pre-wave-52 style byte-identical.
+            inlineAxisUpright: VerticalInlineAxis.chAdvanceIsVertical(
+                writingMode: WritingModeExtractor.extract(from: properties)?.mode ?? .horizontalTb,
+                textOrientation: TextOrientationExtractor.extract(from: properties)?.value ?? .mixed))
+    }
+}

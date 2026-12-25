@@ -17,6 +17,9 @@ data class DisplayProperty(
         TABLE_ROW_GROUP, TABLE_COLUMN_GROUP, TABLE_HEADER_GROUP,
         TABLE_FOOTER_GROUP, TABLE_CAPTION,
         LIST_ITEM, CONTENTS, FLOW_ROOT,
+        // css-display-3 §2.4: `<display-listitem>` = outside? && [flow | flow-root]? && list-item.
+        // The only two-keyword member kept as its own value: it is BOTH a BFC root and a list item.
+        FLOW_ROOT_LIST_ITEM,
         RUBY, RUBY_BASE, RUBY_TEXT, RUBY_BASE_CONTAINER, RUBY_TEXT_CONTAINER
     }
 }

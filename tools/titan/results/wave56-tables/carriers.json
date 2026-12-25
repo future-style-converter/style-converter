@@ -1,0 +1,101 @@
+{
+ "U1-web-tables": {
+  "web": [
+   "wpt__CSS2__css21-errata__s-11-1-1b-001",
+   "wpt__CSS2__css21-errata__s-11-1-1b-002",
+   "wpt__CSS2__css21-errata__s-11-1-1b-003",
+   "wpt__CSS2__css21-errata__s-11-1-1b-004",
+   "wpt__CSS2__css21-errata__s-11-1-1b-005",
+   "wpt__CSS2__css21-errata__s-11-1-1b-006",
+   "wpt__CSS2__css21-errata__s-11-1-1b-007",
+   "wpt__CSS2__css21-errata__s-11-1-1b-008",
+   "wpt__CSS2__css21-errata__s-11-1-1b-009",
+   "wpt__css-contain__contain-content-004",
+   "wpt__css-display__display-contents-td-001",
+   "wpt__css-display__display-contents-tr-001",
+   "wpt__css-position__position-relative-008",
+   "wpt__css-tables__absolute-tables-006",
+   "wpt__css-tables__absolute-tables-008.tentative",
+   "wpt__css-tables__absolute-tables-009.tentative",
+   "wpt__css-tables__absolute-tables-010.tentative",
+   "wpt__css-tables__absolute-tables-011.tentative",
+   "wpt__css-tables__absolute-tables-013",
+   "wpt__css-tables__absolute-tables-014",
+   "wpt__css-tables__absolute-tables-015",
+   "wpt__css-tables__baseline-vertical",
+   "wpt__css-tables__border-collapse-dynamic-col-001",
+   "wpt__css-tables__border-collapse-rowspan-cell",
+   "wpt__css-tables__border-conflict-resolution",
+   "wpt__css-tables__collapsed-border-paint-phase-001",
+   "wpt__css-tables__collapsed-border-paint-phase-002",
+   "wpt__css-tables__colspan-004"
+  ],
+  "ios": [
+   "wpt__css-tables__baseline-vertical"
+  ],
+  "android": [
+   "wpt__css-tables__baseline-vertical"
+  ],
+  "wire": [
+   "wpt__css-tables__baseline-vertical",
+   "wpt__css-tables__border-collapse-rowspan-cell",
+   "wpt__css-tables__border-conflict-resolution",
+   "wpt__css-tables__colspan-004"
+  ]
+ },
+ "U2-collapsed": {
+  "web": [],
+  "ios": [
+   "wpt__css-tables__baseline-empty-cell-001",
+   "wpt__css-tables__border-collapse-dynamic-col-001",
+   "wpt__css-tables__border-collapse-dynamic-oof",
+   "wpt__css-tables__border-collapse-dynamic-section",
+   "wpt__css-tables__border-collapse-empty-cell",
+   "wpt__css-tables__border-collapse-rowspan-cell",
+   "wpt__css-tables__collapsed-border-positioned-tr-td"
+  ],
+  "android": [
+   "wpt__css-tables__baseline-empty-cell-001",
+   "wpt__css-tables__border-collapse-dynamic-col-001",
+   "wpt__css-tables__border-collapse-dynamic-oof",
+   "wpt__css-tables__border-collapse-dynamic-section",
+   "wpt__css-tables__border-collapse-empty-cell",
+   "wpt__css-tables__border-collapse-rowspan-cell",
+   "wpt__css-tables__collapsed-border-positioned-tr-td"
+  ],
+  "wire": []
+ },
+ "U3-anonymous": {
+  "web": [],
+  "ios": [
+   "wpt__css-tables__fixup-dynamic-anonymous-inline-table-001",
+   "wpt__css-tables__fixup-dynamic-anonymous-inline-table-002",
+   "wpt__css-tables__fixup-dynamic-anonymous-inline-table-003",
+   "wpt__css-tables__fixup-dynamic-anonymous-table-001"
+  ],
+  "android": [
+   "wpt__css-tables__fixup-dynamic-anonymous-inline-table-001",
+   "wpt__css-tables__fixup-dynamic-anonymous-inline-table-002",
+   "wpt__css-tables__fixup-dynamic-anonymous-inline-table-003",
+   "wpt__css-tables__fixup-dynamic-anonymous-table-001"
+  ],
+  "wire": []
+ },
+ "U3b-direct-cells": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-tables__height-distribution__percentage-sizing-of-table-cell-007"
+  ],
+  "wire": []
+ },
+ "U4-hidden-rows": {
+  "web": [],
+  "ios": [],
+  "android": [
+   "wpt__css-tables__anonymous-table-cell-margin-collapsing",
+   "wpt__selectors__invalidation__nth-child-of-attr-largedom"
+  ],
+  "wire": []
+ }
+}

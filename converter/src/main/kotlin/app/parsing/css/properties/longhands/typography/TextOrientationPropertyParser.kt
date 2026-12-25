@@ -8,7 +8,9 @@ object TextOrientationPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
         val trimmed = value.trim().lowercase()
         val orientation = when (trimmed) {
-            "mixed" -> TextOrientationProperty.TextOrientation.MIXED
+            // css-cascade-4 §7.1: `initial` IS the initial value, mixed
+            // (css-writing-modes-4 §5.1) — see WritingModePropertyParser.
+            "mixed", "initial" -> TextOrientationProperty.TextOrientation.MIXED
             "upright" -> TextOrientationProperty.TextOrientation.UPRIGHT
             "sideways" -> TextOrientationProperty.TextOrientation.SIDEWAYS
             else -> return null

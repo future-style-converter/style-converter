@@ -3,6 +3,7 @@ package app.parsing.css.properties.longhands.lists
 import app.irmodels.IRProperty
 import app.irmodels.properties.lists.ListStyleTypeProperty
 import app.parsing.css.properties.longhands.PropertyParser
+import app.parsing.css.properties.primitiveParsers.CssStringParser
 
 object ListStyleTypePropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
@@ -28,12 +29,13 @@ object ListStyleTypePropertyParser : PropertyParser {
             trimmed == "hiragana" -> ListStyleTypeProperty.ListStyleType.Keyword(ListStyleTypeProperty.ListMarkerKeyword.HIRAGANA)
             trimmed == "katakana" -> ListStyleTypeProperty.ListStyleType.Keyword(ListStyleTypeProperty.ListMarkerKeyword.KATAKANA)
             trimmed.startsWith("symbols(") -> parseSymbols(value) ?: return null
-            trimmed.startsWith("\"") && trimmed.endsWith("\"") -> {
-                ListStyleTypeProperty.ListStyleType.CustomString(trimmed.removeSurrounding("\""))
-            }
-            trimmed.startsWith("'") && trimmed.endsWith("'") -> {
-                ListStyleTypeProperty.ListStyleType.CustomString(trimmed.removeSurrounding("'"))
-            }
+            // css-lists-3 §3.3 `<string>`: the marker's text IS the string. Decoded
+            // from the RAW value — `trimmed` is lower-cased, which would repaint
+            // `"A. "` as `"a. "` — and kept as a string token (see StringMarker).
+            trimmed.startsWith("\"") || trimmed.startsWith("'") -> ListStyleTypeProperty.ListStyleType.StringMarker(
+                // null = a bad string or trailing tokens: the declaration is invalid and drops.
+                CssStringParser.parse(value) ?: return null
+            )
             // Additional standard keywords
             trimmed == "disclosure-open" -> ListStyleTypeProperty.ListStyleType.CustomString("disclosure-open")
             trimmed == "disclosure-closed" -> ListStyleTypeProperty.ListStyleType.CustomString("disclosure-closed")

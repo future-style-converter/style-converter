@@ -71,21 +71,23 @@ class ReplacedImageChannelTest {
     }
 
     @Test
-    fun `an unusable ratio DOWNGRADES a single-axis box to intrinsic, never to fill`() {
+    fun `an unusable ratio keeps the declared axis and never fills the free one`() {
         // §10.3.2 rule 2 is conditioned on "has an intrinsic ratio"; without
-        // one the used size falls to the intrinsic dimension. Falling through
+        // one the FREE axis falls to its intrinsic dimension (rule 3) and the
+        // declared axis stays declared. Until wave 56 this pin expected
+        // INTRINSIC for both, i.e. a declared axis thrown away. Falling through
         // to FILL_BOTH instead would stretch the raster across an axis nothing
         // declared — a silent distortion, which is the failure mode this whole
         // channel exists to avoid.
         for (bad in listOf(null, 0f, -1f, Float.NaN, Float.POSITIVE_INFINITY)) {
             assertEquals(
                 "ratio=$bad",
-                ReplacedBoxSizing.Mode.INTRINSIC,
+                ReplacedBoxSizing.Mode.WIDTH_FILLS_INTRINSIC_HEIGHT,
                 ReplacedBoxSizing.mode(widthDefinite = true, heightDefinite = false, aspectRatio = bad),
             )
             assertEquals(
                 "ratio=$bad",
-                ReplacedBoxSizing.Mode.INTRINSIC,
+                ReplacedBoxSizing.Mode.HEIGHT_FILLS_INTRINSIC_WIDTH,
                 ReplacedBoxSizing.mode(widthDefinite = false, heightDefinite = true, aspectRatio = bad),
             )
         }
@@ -193,6 +195,12 @@ class ReplacedImageChannelTest {
         assertTrue(DocumentImageRegistry.isHostPreRaster("css/s/r1-1.svg.png"))
         assertTrue(DocumentImageRegistry.isHostPreRaster("css/s/R1-1.SVG.PNG"))
         assertTrue(DocumentImageRegistry.isHostPreRaster("  css/s/a.svg.png  "))
+        // Wave-56 L19 U1: the ratio-less name is a stand-in too, and is the
+        // only one that also answers the ratio question.
+        assertTrue(DocumentImageRegistry.isHostPreRaster("css/s/w100.svg.noratio.png"))
+        assertTrue(DocumentImageRegistry.isRatiolessPreRaster("css/s/w100.svg.noratio.png"))
+        assertFalse(DocumentImageRegistry.isRatiolessPreRaster("css/s/r1-1.svg.png"))
+        assertFalse(DocumentImageRegistry.isRatiolessPreRaster("css/s/noratio.png"))
         // An AUTHORED raster is not a stand-in — claiming it were would
         // over-report the lossy surface and make every capture look worse than
         // it is.

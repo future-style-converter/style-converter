@@ -32,7 +32,7 @@ internal object ClipRectShapes {
      */
     fun createReferenceBoxShape(ref: ClipPathApplier.ClipRefBox): Shape = object : Shape {
         override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-            val f = ref.frame(size, density)
+            val f = ref.frame(size, density, layoutDirection)
             val path = Path().apply {
                 addRoundRect(RoundRect(f.rect, f.topLeft, f.topRight, f.bottomRight, f.bottomLeft))
             }
@@ -56,11 +56,15 @@ internal object ClipRectShapes {
                 density: Density
             ): Outline {
                 // Anchored at the reference box's top-left (css-shapes-1 §3.1).
-                val box = ref.frame(size, density).rect
+                val box = ref.frame(size, density, layoutDirection).rect
                 val x = box.left + with(density) { xywh.x.toPx() }
                 val y = box.top + with(density) { xywh.y.toPx() }
                 val w = with(density) { xywh.w.toPx() }.coerceAtLeast(0f)
                 val h = with(density) { xywh.h.toPx() }.coerceAtLeast(0f)
+                // Independent corners (wave 56) take their own path.
+                xywh.corners?.let {
+                    return Outline.Rounded(it.roundRect(Rect(x, y, x + w, y + h), box.size, density))
+                }
                 val r = with(density) { xywh.round.toPx() }
                     // CSS Backgrounds 3 §5.5 corner-overlap rule: radii
                     // never exceed half the rect's shorter dimension.
@@ -75,6 +79,34 @@ internal object ClipRectShapes {
         }
     }
 
+    /** The rounded rect `inset()` keeps of the reference box [box] — pure arithmetic, so JVM tests can read it. */
+    fun insetRoundRect(inset: ClipShape.Inset, box: Rect, density: Density): RoundRect {
+        // Insets measure from the REFERENCE BOX's edges; a percent
+        // side is that fraction of its height (top/bottom) or width
+        // (left/right) — css-shapes-1 §3.1, pinned by WPT
+        // clip-path-inset-round-percent (`inset(80% 0 0 round 8%)`).
+        val top = with(density) { inset.top.toPx() } + (inset.topFraction?.let { box.height * it } ?: 0f)
+        val right = with(density) { inset.right.toPx() } + (inset.rightFraction?.let { box.width * it } ?: 0f)
+        val bottom = with(density) { inset.bottom.toPx() } + (inset.bottomFraction?.let { box.height * it } ?: 0f)
+        val left = with(density) { inset.left.toPx() } + (inset.leftFraction?.let { box.width * it } ?: 0f)
+        val absRadius = with(density) { inset.borderRadius.toPx() }
+        // CSS percentage radius resolves to width × fraction on
+        // the X axis and height × fraction on the Y axis (per
+        // CSS Backgrounds 3 §5.2). For non-square boxes that
+        // produces an ellipse on each corner, which is what
+        // `clip-path: inset(0 round 50%)` looks like in browsers.
+        val rx = absRadius + (inset.borderRadiusFraction?.let { box.width * it } ?: 0f)
+        val ry = absRadius + (inset.borderRadiusFraction?.let { box.height * it } ?: 0f)
+
+        val rect = Rect(
+            left = box.left + left, top = box.top + top,
+            right = box.right - right, bottom = box.bottom - bottom,
+        )
+        // Independent corners (wave 56) replace the uniform radius.
+        inset.corners?.let { return it.roundRect(rect, box.size, density) }
+        return RoundRect(rect = rect, radiusX = rx, radiusY = ry)
+    }
+
     /**
      * Create a Compose Shape for inset clip-path.
      */
@@ -85,40 +117,8 @@ internal object ClipRectShapes {
                 layoutDirection: LayoutDirection,
                 density: Density
             ): Outline {
-                // Insets measure from the REFERENCE BOX's edges; a percent
-                // side is that fraction of its height (top/bottom) or width
-                // (left/right) — css-shapes-1 §3.1, pinned by WPT
-                // clip-path-inset-round-percent (`inset(80% 0 0 round 8%)`).
-                val box = ref.frame(size, density).rect
-                val top = with(density) { inset.top.toPx() } + (inset.topFraction?.let { box.height * it } ?: 0f)
-                val right = with(density) { inset.right.toPx() } + (inset.rightFraction?.let { box.width * it } ?: 0f)
-                val bottom = with(density) { inset.bottom.toPx() } + (inset.bottomFraction?.let { box.height * it } ?: 0f)
-                val left = with(density) { inset.left.toPx() } + (inset.leftFraction?.let { box.width * it } ?: 0f)
-                val absRadius = with(density) { inset.borderRadius.toPx() }
-                // CSS percentage radius resolves to width × fraction on
-                // the X axis and height × fraction on the Y axis (per
-                // CSS Backgrounds 3 §5.2). For non-square boxes that
-                // produces an ellipse on each corner, which is what
-                // `clip-path: inset(0 round 50%)` looks like in browsers.
-                val rx = absRadius + (inset.borderRadiusFraction?.let { box.width * it } ?: 0f)
-                val ry = absRadius + (inset.borderRadiusFraction?.let { box.height * it } ?: 0f)
-
-                val path = Path().apply {
-                    addRoundRect(
-                        RoundRect(
-                            rect = Rect(
-                                left = box.left + left,
-                                top = box.top + top,
-                                right = box.right - right,
-                                bottom = box.bottom - bottom
-                            ),
-                            radiusX = rx,
-                            radiusY = ry
-                        )
-                    )
-                }
-
-                return Outline.Generic(path)
+                val box = ref.frame(size, density, layoutDirection).rect
+                return Outline.Generic(Path().apply { addRoundRect(insetRoundRect(inset, box, density)) })
             }
         }
     }
@@ -139,7 +139,7 @@ internal object ClipRectShapes {
                 // CSS 2.1 §11.1.2: offsets from the BORDER box's top-left —
                 // which, for the absolutely positioned box `clip` applies
                 // to, sits at the position offset inside this node.
-                val box = ref.frame(size, density).rect
+                val box = ref.frame(size, density, layoutDirection).rect
                 val t = rect.top?.let { with(density) { it.toPx() } } ?: 0f
                 val l = rect.left?.let { with(density) { it.toPx() } } ?: 0f
                 val r = rect.right?.let { with(density) { it.toPx() } } ?: box.width
@@ -170,7 +170,7 @@ internal object ClipRectShapes {
                 // Vertices are offsets from the reference box's top-left;
                 // percents scale by its extents (css-shapes-1 §3.1 — WPT
                 // clip-path-geometryBox-2: `polygon(…) margin-box`).
-                val box = ref.frame(size, density).rect
+                val box = ref.frame(size, density, layoutDirection).rect
                 // Resolve a PolygonAxis to a concrete pixel coordinate
                 // within the reference box. `extent` is the relevant
                 // dimension (width for x, height for y).
@@ -223,7 +223,7 @@ internal object ClipRectShapes {
                     // the reference box's top-left. Translate only when the
                     // box is displaced so the frozen no-margin renders keep
                     // the untouched Path object.
-                    val box = ref.frame(size, density).rect
+                    val box = ref.frame(size, density, layoutDirection).rect
                     if (box.left != 0f || box.top != 0f) {
                         parsedPath.translate(androidx.compose.ui.geometry.Offset(box.left, box.top))
                     }

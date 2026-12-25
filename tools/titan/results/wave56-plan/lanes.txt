@@ -1,0 +1,75 @@
+# wave 56, phase 1 of the plan: lanes, revert units and predictions, built from three data files beside this one:
+#   lane-map.json         lane -> unit -> the mined findings it builds (chosen after the ranking was committed)
+#   mine-predictions.json finding -> cells with the brief's prediction, and passing cells to watch
+#   carriers.json         (optional, added after the builders finish) lane -> unit -> {"web": [...], "ios": [...],
+#                         "android": [...], "wire": [...]}: measured carriers beyond the predicted cells. Every such
+#                         cell becomes a non-gating "may move" row; the predictions of the first build never change.
+_d = lambda n: os.path.join(ROOT, PLAN_DIR, n)
+_map = _read_json(_d('lane-map.json')); _map.pop('_', None)
+_preds = {x['id']: x for x in _read_json(_d('mine-predictions.json'))}
+_cand = {x['id']: x for x in _read_json(_d('mine-candidates.json'))}
+_extra = _read_json(_d('carriers.json')) if os.path.exists(_d('carriers.json')) else {}
+_conf = {'high': 'HIGH', 'medium': 'MED', 'low': 'LOW'}
+_claimed = {}                                   # cell -> lane: a cell belongs to the first lane that predicts it to pass
+for _ln, _l in _map.items():
+    for _ids in _l['units'].values():
+        for _i in _ids:
+            for _x in _preds[_i]['cells']:
+                if _x['to'].startswith('P'): _claimed.setdefault(_x['cell'], _ln)
+# The plan tool wants one owner per picture. A picture several lanes can change belongs to the lane that has a prediction
+# row for it (a pass first), else to the first lane in order; every sharer is written in shared-carriers.json, and a moved
+# picture listed there is attributed by looking at all of them (decision D5).
+_own = {}
+for _ln, _l in _map.items():
+    for _ids in _l['units'].values():
+        for _i in _ids:
+            for _x in _preds[_i]['cells']:
+                _t, _pl = _x['cell'].rsplit(' ', 1); _own.setdefault((_pl, stem(_t)), _claimed.get(_x['cell'], _ln))
+for _ln, _us in _extra.items():
+    for _c in _us.values():
+        for _pl in _c:
+            for _s in _c[_pl]: _own.setdefault((_pl, _s), _ln)
+_extra = {_ln: {_u: {_pl: [_s for _s in _c[_pl] if _own[(_pl, _s)] == _ln] for _pl in _c} for _u, _c in _us.items()} for _ln, _us in _extra.items()}
+lanes = {}
+for _ln, _l in _map.items():
+    _rows, _units, _watch = {}, {}, set()       # cell -> {'P': [(unit, conf, to)], 'f': [unit]}
+    for _u, _ids in _l['units'].items():
+        for _i in _ids:
+            _watch |= {w for w in _preds[_i]['mustWatch'] if w in CELLS}
+            for _x in _preds[_i]['cells']:
+                if _claimed.get(_x['cell'], _ln) != _ln: continue
+                _r = _rows.setdefault(_x['cell'], {'units': [], 'P': []})
+                if _u not in _r['units']: _r['units'].append(_u)
+                if _x['to'].startswith('P'): _r['P'].append((_conf[_cand[_i]['confidence']], _x['to'], _x['why']))
+    _may = {}
+    for _u, _c in (_extra.get(_ln) or {}).items():
+        for _pl in PLATS:
+            for _s in _c.get(_pl, []):
+                _k = f'{test_of(_s)} {_pl}'
+                if _k in _rows:
+                    if _u not in _rows[_k]['units']: _rows[_k]['units'].append(_u)
+                else: _may.setdefault(_k, []).append(_u)
+    _out = []
+    for _k, _r in sorted(_rows.items()):
+        if _r['P']:
+            _c = min(_r['P'], key=lambda t: ['HIGH', 'MED', 'LOW'].index(t[0])); _g = _c[0] == 'HIGH'
+            _out.append(pred(_k, CELLS[_k], _c[1], 'flip: ' + _c[2], _c[0], floor=PASS if _g else None, gating=_g, units=tuple(_r['units'])))
+        else:
+            _out.append(pred(_k, CELLS[_k], 'f, no pass forecast', 'may improve', 'LOW', units=tuple(_r['units']), floorNA=FLOOR_NA))
+    for _k, _us in sorted(_may.items()):
+        if _k in CELLS:
+            _stays = CELLS[_k].split()[0]
+            _out.append(pred(_k, CELLS[_k], f'{_stays}, same verdict', 'may move (measured carrier)', 'LOW', units=tuple(_us), direction='undirected',
+                             directionWhy='found by the lane\'s own census after the build; its sign was not forecast', **({'floorNA': FLOOR_NA} if _stays == 'f' else {})))
+    def _caps_of(u):
+        d = {p: {stem(k.rsplit(' ', 1)[0]) for k, r in list(_rows.items()) if u in r['units'] and k.endswith(' ' + p)} for p in PLATS}
+        for p in PLATS: d[p] |= set((_extra.get(_ln) or {}).get(u, {}).get(p, []))
+        return caps(**d)
+    for _u in _l['units']:
+        _units[_u] = {'commit': f'wave56/{_ln.split("-")[0]} {_u}', 'captures': _caps_of(_u), 'wire': sorted((_extra.get(_ln) or {}).get(_u, {}).get('wire', [])), 'revertOrder': [_u]}
+    _all = caps(**{p: {s for v in _units.values() for s in v['captures'][p]} for p in PLATS})
+    _secs = sorted({section_of(s) for p in PLATS for s in _all[p]})
+    lanes[_ln] = {'dir': f'tools/titan/results/wave56-{_ln.split("-", 1)[1]}', 'captureCarriers': _all, 'wireCarriers': sorted({s for v in _units.values() for s in v['wire']}),
+                  'predictions': _out, 'mustNotMove': sorted(k for k in _watch if k not in _rows and k not in _may), 'geometryProbes': [], 'revertUnits': _units,
+                  'probeSections': _secs, 'stage1Sections': _secs, 'from': _l['from']}
+RING = T('filter-effects', 'backdrop-filter-basic-blur')   # BACKLOG standing constraint: never a target, never carved out

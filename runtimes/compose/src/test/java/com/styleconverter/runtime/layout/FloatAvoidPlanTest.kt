@@ -9,10 +9,10 @@ package com.styleconverter.runtime.layout
 // the executed mutations are logged in tools/titan/results/wave53-float-avoid/
 // _note.md. Twin: StyleConverterRuntimeTests/FloatAvoidPlanTests.swift.
 
+import com.styleconverter.runtime.CorpusRun
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
 import com.styleconverter.runtime.core.renderer.SlotComposer
-import java.io.File
 import java.security.MessageDigest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -80,11 +80,46 @@ class FloatAvoidPlanTest {
 
     @Test
     fun `P5 - the refused float-then-BFC shapes are null on every component`() {
-        // display-flow-root-001 (span BFC with text), adjoining-float-new-fc and floats-bfc-003 (Clear,
-        // margins, same-side run), contain-content-001 (root-level float), direction-upright-001 (Clear, runs).
-        for (doc in listOf(PFR1, PNFC, PBFC3, PCC1, PDU1)) {
+        // adjoining-float-new-fc and floats-bfc-003 (Clear, margins, same-side run), contain-content-001
+        // (root-level float), direction-upright-001 (Clear, runs).
+        for (doc in listOf(PNFC, PBFC3, PCC1, PDU1)) {
             roots(doc).flatMap(::all).forEach { assertNull("admitted ${it.id}", FloatAvoidPlan.shape(it)) }
         }
+        // display-flow-root-001 pinned its third box here too until wave 56 (L13 U4): that refusal WAS the
+        // defect (the bordered flow-root painted below the float). Every OTHER box of it still refuses.
+        val admitted = roots(PFR1).flatMap(::all).filter { FloatAvoidPlan.shape(it) != null }
+        assertEquals(listOf("wpt__css-display__display-flow-root-001__3-284"), admitted.map { it.id })
+    }
+
+    @Test
+    fun `P10 - flow-root-001 box 3 - the auto-width flow-root takes the width the float leaves`() {
+        val sh = shape(PFR1, 3)
+        assertEquals(true, sh.bfcFillsGap)
+        assertEquals(listOf(20.0), sh.floatWidthsPx)
+        // 356 = the 358 body minus the container's two 1-px borders: 336 is left beside the 20-px float.
+        assertEquals(336.0, FloatAvoidAutoBfc.usedWidth(356.0, 20.0), 0.0)
+        // The box starts at the float's right edge, on the float's row, whatever its height (a 40-px float).
+        for (h in listOf(0.0, 18.0, 300.0)) {
+            val p = FloatAvoidPlan.place(sh, sh.floatWidthsPx, sh.floatHeightsPx, 356.0, h)
+            assertEquals(20.0 to 0.0, p.at(1))
+            assertEquals(h, p.height, 0.0)                               // §10.6.3: the float adds no height
+        }
+        // No room beside the float: full width, below it (§9.5 "clear the said element").
+        assertEquals(15.0, FloatAvoidAutoBfc.usedWidth(15.0, 20.0), 0.0)
+        assertEquals(0.0 to 40.0, FloatAvoidPlan.place(sh, sh.floatWidthsPx, sh.floatHeightsPx, 15.0, 18.0).at(1))
+    }
+
+    @Test
+    fun `P10d - a declared width, a margin or a plain block is not this arm's`() {
+        val kid = roots(PFR1)[3].children!![1]
+        assertEquals(true, FloatAvoidAutoBfc.fillsGap(kid))
+        fun with(json: String) = roots("""{"irVersion":2,"minReaderVersion":2,"components":[{"id":"k","name":"k","properties":$json}]}""").single()
+        val fr = """{"type":"Display","data":"FLOW_ROOT"}"""
+        assertEquals(true, FloatAvoidAutoBfc.fillsGap(with("[$fr]")))
+        for (extra in listOf("""{"type":"Width","data":{"type":"length","px":50}}""", """{"type":"MarginLeft","data":{"px":5}}""",
+            """{"type":"Position","data":"ABSOLUTE"}""", """{"type":"Float","data":"LEFT"}"""))
+            assertEquals(extra, false, FloatAvoidAutoBfc.fillsGap(with("[$fr,$extra]")))
+        assertEquals(false, FloatAvoidAutoBfc.fillsGap(with("""[{"type":"Display","data":"BLOCK"}]""")))
     }
 
     // 001's BFC property run, the anchor of every derived edit below.
@@ -171,6 +206,11 @@ class FloatAvoidPlanTest {
         }
     }
 
+    /** The component and its descendants, without what a flow-root encloses: CSS 2.1 §9.4.1, a formatting context keeps its floats in. */
+    private fun exposed(c: IRComponent): List<IRComponent> =
+        if (FlowRoot.isDeclared(c.properties.map { it.type to it.data })) emptyList()
+        else listOf(c) + c.children.orEmpty().flatMap(::exposed)
+
     // wave53 fix pass (L4 skeptic should-fix 4): the census runs the renderer-entry rewrite first — every
     // component the renderer composes is ContentsUnboxing.resolve(raw), whose child list has any
     // `display: contents` children spliced in (ComponentRenderer.kt RenderComponent), so a contents wrapper
@@ -179,14 +219,13 @@ class FloatAvoidPlanTest {
         com.styleconverter.runtime.core.renderer.ContentsUnboxing.resolve(c).let { r -> listOf(r) + r.children.orEmpty().flatMap(::resolved) }
 
     @Test
-    fun `census - exactly the three carriers over all wave52-ship documents`() {
-        // Local-only (tools/titan/runs/ is gitignored): skipped where the corpus is absent.
-        var dir: File? = File(System.getProperty("user.dir") ?: ".").absoluteFile
-        val rel = "tools/titan/runs/wave52-ship/sections"
-        while (dir != null && !File(dir, rel).isDirectory) dir = dir.parentFile
-        assumeTrue("wave52-ship corpus not present", dir != null)
-        val files = File(dir, rel).listFiles().orEmpty().flatMap { File(it, "per-test-ir").listFiles().orEmpty().toList() }
-            .filter { it.name.endsWith(".json") }.sortedBy { it.path }
+    fun `census - exactly the five carriers over all corpus documents`() {
+        // Local-only (tools/titan/runs/ is gitignored): skipped where the corpus run of record is absent.
+        // The run is CorpusRun's (tools/titan/corpus-run-of-record.txt): cut on wave52-ship, re-keyed in wave 56
+        // after that run was pruned — three carriers then, four since the flow-root rule (L13), five
+        // since `flow-root list-item` reaches the wire as a flow root (dd4a5235).
+        assumeTrue(CorpusRun.absentReason, CorpusRun.sections != null)
+        val files = CorpusRun.documents().sortedBy { it.path }
         val hits = mutableListOf<String>()
         var components = 0
         for (f in files) {
@@ -195,19 +234,23 @@ class FloatAvoidPlanTest {
                 resolved(r).forEach { c ->
                     components++
                     if (FloatAvoidPlan.shape(c) == null) return@forEach
-                    hits += "${f.name}#${c.id}"
-                    // Corpus facts G2 relies on: no EARLIER root carries a Float, and the container is the last root.
-                    assertEquals("earlier-root float before ${c.id}", 0, rs.take(ri).flatMap(::all).count { x -> x.properties.any { it.type == "Float" } })
-                    assertEquals("a root follows ${c.id}", rs.size - 1, ri)
+                    hits += "${f.name}#${c.id.replace(Regex("-\\d+$"), "")}" // the serial is a per-section counter, never a decision
+                    // Corpus facts G2 relies on: no EARLIER root lets a float out (one inside a flow-root stays in it), and the container is the last root.
+                    assertEquals("earlier-root float before ${c.id}", 0, rs.take(ri).flatMap(::exposed).count { x -> x.properties.any { it.type == "Float" } })
+                    // (wave 56: display-flow-root-001 has two roots after box 3; its 22 px of float overhang meets
+                    // them, which the plan does not model — see the lane note.)
+                    if (FloatAvoidPlan.shape(c)?.bfcFillsGap != true) assertEquals("a root follows ${c.id}", rs.size - 1, ri)
                 }
             }
         }
         println("FloatAvoid census: ${files.size} documents, $components components, ${hits.size} admitted: $hits")
         assertEquals(1435, files.size)
         assertEquals(listOf(
-            "wpt__css-contain__contain-inline-size-bfc-floats-001.json#wpt__css-contain__contain-inline-size-bfc-floats-001__1-101",
-            "wpt__css-contain__contain-inline-size-bfc-floats-002.json#wpt__css-contain__contain-inline-size-bfc-floats-002__1-109",
-            "wpt__css-display__display-flow-root-002.json#wpt__css-display__display-flow-root-002__0-291",
+            "wpt__css-contain__contain-inline-size-bfc-floats-001.json#wpt__css-contain__contain-inline-size-bfc-floats-001__1",
+            "wpt__css-contain__contain-inline-size-bfc-floats-002.json#wpt__css-contain__contain-inline-size-bfc-floats-002__1",
+            "wpt__css-display__display-flow-root-001.json#wpt__css-display__display-flow-root-001__3",
+            "wpt__css-display__display-flow-root-002.json#wpt__css-display__display-flow-root-002__0",
+            "wpt__css-display__display-flow-root-list-item-001.json#wpt__css-display__display-flow-root-list-item-001__3",
         ), hits.sorted())
     }
 

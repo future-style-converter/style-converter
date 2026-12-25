@@ -17,8 +17,8 @@ package com.styleconverter.test.screenshot
 //      earlier draw modifier wraps the later ones, so the background stays
 //      OUTSIDE the clip and the frame keeps the propagated body colour) and
 //      BEFORE the `.testTag("composed-capture-canvas")` that ends the chain;
-//   3. the clip is `clipRect` on the band's two x-edges with the finite
-//      vertical slack on BOTH y-edges — the block axis stays visible.
+//   3. the clip is `clipRect` on the band's two x-edges and its top edge,
+//      with the finite vertical slack at the BOTTOM — that edge stays open.
 //
 // EXECUTED MUTATIONS (applied to ScreenshotCaptureScreen.kt, this class run
 // alone, source restored byte-exact — sha256 checked; record in
@@ -101,13 +101,13 @@ class ComposedCanvasIcbClipSourceTest {
     }
 
     @Test
-    fun clip_isInlineAxisOnly_withFiniteVerticalSlack() {
-        // The clipRect's x-edges are the band's; both y-edges carry the
-        // finite slack so the block axis stays visible (the ref never crops
-        // the bottom). Read from the code lines, not the prose.
+    fun clip_startsAtTheViewportTop_andLeavesTheBottomOpen() {
+        // The clipRect's x-edges and top edge are the band's (wave-56 U2: the
+        // ref never shows ink above the viewport); the bottom carries the
+        // finite slack (the ref never crops the bottom). Read from the code lines, not the prose.
         assertTrue(composedCode.contains("left = band.leftPx"))
         assertTrue(composedCode.contains("right = band.rightPx"))
-        assertTrue(composedCode.contains("top = -COMPOSED_ICB_CLIP_VERTICAL_SLACK_PX"))
+        assertTrue(composedCode.contains("top = band.topPx"))
         assertTrue(composedCode.contains("bottom = size.height + COMPOSED_ICB_CLIP_VERTICAL_SLACK_PX"))
     }
 }

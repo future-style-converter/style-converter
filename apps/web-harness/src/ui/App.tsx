@@ -22,6 +22,7 @@ import { useDynamicRules } from '../sdui/useDynamicRules';
 // through vite.config.ts's /wpt-font/ route. Harness-side, not engine-side —
 // a face is a document RESOURCE, not a per-property style (see the hook).
 import { useFontFaces } from '../sdui/useFontFaces';
+import { clearDocumentLanguage } from './WptDocumentLanguage';
 
 const IR_ASSET_PATH = '/ir-components.json';
 
@@ -149,6 +150,14 @@ export function App() {
       };
     }
   }, [wptMode]);
+
+  // wave-56 L7-U3: a WPT page declares no language unless its wire does;
+  // drop index.html's `lang="en"` in both WPT modes (WptDocumentLanguage.ts).
+  // The ordinary fixture gallery keeps English.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !(wptMode || wptComposed)) return;
+    return clearDocumentLanguage(window.document.documentElement);
+  }, [wptMode, wptComposed]);
 
   // Toggle the `wpt-composed-mode` body class, gated on `?wptComposed=1`.
   // GAP 1 (UA default margins): the index.html `* { margin: 0 }` reset zeroes

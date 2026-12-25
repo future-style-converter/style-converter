@@ -83,6 +83,14 @@ import { fileURLToPath } from 'node:url';
 // subdirs can never overwrite each other's fixtures/wpt/<section>/ files.
 // Top-level tests keep the historical bare basename. See safe-name.mjs.
 import { fixtureStem } from './safe-name.mjs';
+// Every HTML/CSS read below goes through this: it drops the byte order mark a browser never shows as text.
+import { readSource } from './read-source.mjs';
+// The named character references of U+00A0 to U+00FF (&pound; and friends).
+import { LATIN1_CHARACTER_REFS } from './html-latin1-entities.mjs';
+// calc() inside a media feature's length.
+import { calcLengthPx } from './mq-calc.mjs';
+// Stray end tags and unclosed text-only phrase elements, shared by the walker and the text scanners.
+import { adoptsUnclosedText, skipStrayEndTag } from './unclosed-tags.mjs';
 // wave-25 THE ATTR BAKE (the fourth bake): css-values-5 §7 attr() reads the
 // element's OWN attributes, which this extractor already parses — so the
 // substitution is statically resolvable HERE and nowhere downstream. Static
@@ -94,12 +102,17 @@ import {
   bakeAttr, hasAttrFunction,
   ATTR_BAKED_REASON, ATTR_UNRESOLVED_REASON, ATTR_IACVT_REASON,
 } from './attr-bake.mjs';
+// Wave 56 L3 U3: the UA's own view-transition keyframes, and the value of an
+// animation that is over before any picture is taken.
+import { framesFor, settledAnimationBake } from './settled-animation.mjs';
 // wave-27 THE COUNTER-STYLE BAKE (the fifth bake): a list marker is a pure
 // function of (resolved list-style-type, <ol start>, item position) and
 // css-counter-styles-3 §6 is a closed table, so — like the attr bake and
 // unlike the post-load/bidi bakes — it needs no browser and stays a plain
 // top-level import. It short-circuits on fixtures with no list at all.
 import * as counterBake from './counter-style-bake.mjs';
+// wave-56 L6 (U3): a root or body with a visible border holds the content.
+import { bodyDeclaresVisibleBorder, borderedBodyBox } from './body-border-slot.mjs';
 // wave-36 lane M3 THE GENERATED-CONTENT TEXT BAKE: a pseudo bag's `content`
 // declaration reaches the web renderer as an INLINE STYLE on a real <span>,
 // and Blink paints nothing for a <string> there (css-content-3 §2.1 element
@@ -119,6 +132,10 @@ import * as generatedContentBake from './generated-content-bake.mjs';
 // and browser-free like the attr / counter-style bakes, and it short-circuits
 // on any fixture with no `counter` substring at all.
 import * as counterTreeBake from './counter-bake.mjs';
+// wave-56 lane L4 (U2): a row of style-less counter spans becomes one text.
+import { foldCounterSpans } from './counter-span-fold.mjs';
+// wave-56 lane L4: a `::marker` content string, written as the item's list-style-type.
+import { bakeMarkerStrings } from './marker-string-bake.mjs';
 // wave-36 THE WIDGET-APPEARANCE BAKE (the sixth bake): the css-ui
 // compute-kind-widget family establishes author-origin appearance-disabling
 // declarations from a GENERATED script whose declared values are, by
@@ -128,6 +145,21 @@ import * as counterTreeBake from './counter-bake.mjs';
 // counter-style bakes, and it short-circuits to a no-op ([] rules) on every
 // document without the idiom. See widget-appearance-bake.mjs.
 import * as widgetAppearanceBake from './widget-appearance-bake.mjs';
+// wave-56 L9: the path() family of the static animation sampler (lerpCssValue
+// below). Pure and stdlib-only, so a plain top-level import like the bakes.
+import { lerpPathFunction } from './css-path-lerp.mjs';
+// wave-56 L14: colspan / rowspan of <td>/<th> on the `_attrs` wire.
+import { CELL_SPAN_TAGS, cellSpanAttrsFor } from './cell-span-attrs.mjs';
+
+// Wave 56 (lane L16, U6) — which physical sides the UA heading's block margins
+// land on: the block axis of the heading's own writing mode.
+import { uaHeadingPropsForMode, usedWritingMode } from './ua-heading-axis.mjs';
+
+// Wave 56 (lane L16, U2) — a cell's writing mode, text orientation and line
+// height, inherited from the table row or row group that declares them.
+import { rowInheritedProps, ROW_LINE_HEIGHT_DROPPED_REASON } from './table-row-inherit-bake.mjs';
+// wave-56: a quoted `>` in a <meta> value must not end the tag for the scans.
+import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -284,8 +316,13 @@ const MQ_ABSOLUTE_UNITS_PX = { px: 1, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, q: 9
 const MQ_INITIAL_FONT_PX = 16;
 
 /** A media-query `<length>` in px, or null when the token is not one we can
- *  evaluate (a calc(), a viewport unit, an unknown unit). Exported for tests. */
+ *  evaluate (a viewport unit, an unknown unit). Exported for tests. */
 export function mqLengthPx(token) {
+  if (/^calc\(/i.test(String(token).trim())) {
+    // Range clamping (css-values-4 §10.12): the only callers are width/height features, whose range starts at 0.
+    const px = calcLengthPx(String(token), mqLengthPx);
+    return px === null ? null : Math.max(0, px);
+  }
   const m = /^([+-]?(?:\d+\.?\d*|\.\d+))(px|in|cm|mm|q|pt|pc|em|rem)?$/i.exec(String(token).trim());
   if (!m) return null;
   const n = Number.parseFloat(m[1]);
@@ -590,7 +627,7 @@ export async function resolveImports(css, sheetDir, baseDir, seen = new Set(), d
     if (seen.has(abs)) { out += statement; declined++; re.lastIndex = end; continue; }
     let text;
     try {
-      text = stripComments(await fs.readFile(abs, 'utf8'));
+      text = stripComments(await readSource(abs));
     } catch {
       out += statement;                            // not on disk — verbatim
       declined++;
@@ -1200,8 +1237,9 @@ export function assignDeclarations(target, source) {
 //     The `to (<end>)` scoping LIMIT is not modelled — it can only ever make
 //     a rule apply too WIDELY, never drop one that should paint, and every
 //     corpus test that uses it is shadow-DOM bound anyway.
-// Every OTHER at-rule (@media, @supports, @font-face, @keyframes, …) keeps
-// the byte-identical skip, so no non-layer/non-scope fixture moves.
+// Every OTHER at-rule (@supports, @font-face, @keyframes, …) keeps the
+// byte-identical skip. `@media` is descended into since wave 56, but only when
+// mediaQueryListMatches PROVES the query true at the ref viewport.
 //
 // Returns: Array<{ selector, props, specificity, layerName?, layerIdx?, important? }>
 //   `layerName`/`layerIdx` appear ONLY on rules that came from a `@layer`
@@ -1307,6 +1345,9 @@ export function parseCss(css) {
           const m = /^\(([^)]*)\)/.exec(prelude);
           scanRules(body, { ...ctx, inScope: true, scopeStart: m ? m[1].trim() : null });
         }
+        // wave 56: a `@media` block whose query is PROVEN true for the ref viewport is transparent, so its rules join the
+        // sheet at this place and keep the enclosing layer/scope. False and undecidable queries keep the skip.
+        else if (atName === 'media' && mediaQueryListMatches(prelude)) scanRules(body, ctx);
         // Every other at-rule keeps the historical wholesale skip.
         i = k;
         continue;
@@ -1787,9 +1828,16 @@ function walkChildren(html, opts = {}) {
       i = close < 0 ? n : close + 1;
       continue;
     }
-    // Closing tag at this level — the parent's recursion already paired it.
-    // Treat as end of fragment.
-    if (html.startsWith('</', i)) break;
+    // Closing tag at this level — the parent's recursion already paired ours, so
+    // this one closes nothing that is open here. HTML ignores such a tag and
+    // reads on (wave 56, see skipStrayEndTag); the two it does not ignore still
+    // end the fragment, as every stray end tag did before.
+    if (html.startsWith('</', i)) {
+      const past = skipStrayEndTag(html, i);
+      if (past < 0) break;
+      i = past;
+      continue;
+    }
     // Self-closing or void element handling: collect tag name + attrs.
     const tagOpenEnd = html.indexOf('>', i);
     if (tagOpenEnd < 0) break;
@@ -1879,6 +1927,12 @@ function walkChildren(html, opts = {}) {
         // auto-closing branch above grants, but for a tag whose end tag is
         // NOT spec-omittable; see adoptsUnclosedBody for the gate and for
         // why it is deliberately narrower than the raw HTML5 rule.
+        elementEnd = n;
+        innerStart = tagOpenEnd + 1;
+        innerEnd = n;
+      } else if (lastCloseStart < 0 && adoptsUnclosedText(tagName, html, tagOpenEnd + 1)) {
+        // wave 56 — an unclosed phrase element followed only by text owns that
+        // text: `<span data-foo="green">green` up to its parent's end tag.
         elementEnd = n;
         innerStart = tagOpenEnd + 1;
         innerEnd = n;
@@ -2110,6 +2164,10 @@ export function hasBoxAffectingInlineStyle(styleAttr) {
   return false;
 }
 
+/** Does an adopted table body start with a table part (HTML §4.9)? Whitespace
+ *  before it is dropped by the table parsing rules (§13.2.6.4.9). */
+const UNCLOSED_TABLE_PART = /^\s*<(?:tr|tbody|thead|tfoot|caption|colgroup|col|td|th)[\s>]/i;
+
 /** The N1 gate itself (see the banner above). `tagOpen` is the element's raw
  *  open tag, `html`/`from`/`n` bound the body it WOULD adopt.
  *  Exported so the unit tests can pin the gate without going through a walk. */
@@ -2120,6 +2178,14 @@ export function adoptsUnclosedBody(tagOpen, html, from, n) {
   if (from >= n) return false;
   const firstTag = html.indexOf('<', from);
   if (firstTag < 0 || firstTag >= n) return false;
+  // Condition 2, the TABLE case (wave-56 L14): an unclosed `<table>` whose first
+  // child opens a table part is load-bearing with no style at all — the box tree
+  // IS the table (CSS 2.1 §17.2.1), and a `<tr>` left outside it lays its cells
+  // out as an orphan row. MEASURED: css-tables/baseline-vertical ends with an
+  // unclosed vertical `<table>`; it reached the page as an empty bordered box
+  // followed by a horizontal row (web 0.8028). Narrow on purpose: the only
+  // carrier among the 1435 scored tests.
+  if (/^<table[\s>]/i.test(tagOpen) && UNCLOSED_TABLE_PART.test(html.slice(from, n))) return true;
   // Condition 2 — the wrapper must be load-bearing. Read the `style=`
   // attribute straight off the raw open tag (walkChildren parses attrs a few
   // lines later; doing it here would mean parsing twice for every element,
@@ -2313,8 +2379,14 @@ export function locateBodyContent(html) {
     // <script>/<style> still cannot manufacture a phantom component.
     return { inner: html.slice(openBody.index + openBody[0].length), fallback: true };
   }
+  // Step 1.6 (wave 56) — head tags BEFORE `<html …>` (`<meta name=timeout><html class=reftest-wait>`). The parser opened the
+  // html element at the first of them, so the later start tag is not an element: it only merges its attributes into the open
+  // one (HTML §13.2.6.4.7, "html"). Cut it out here: step 2 peels only a FIRST tag, and the walk made a 100x100 box of it.
+  const openHtml = /<html\b[^>]*>/i.exec(masked);
+  const beforeHtml = openHtml ? masked.slice(0, openHtml.index) : '';
+  const lateHtml = /<[a-z]/i.test(beforeHtml) && isBeforeBodyPrefix(beforeHtml);  // a real tag first, and only head tags
   // Step 2 — no <body> pair: peel document-shell wrappers front-to-back.
-  let inner = html;
+  let inner = lateHtml ? html.slice(0, openHtml.index) + html.slice(openHtml.index + openHtml[0].length) : html;
   for (let unwrap = 0; unwrap < 3; unwrap++) {
     // Skip an optional <!doctype …> + leading whitespace before the wrapper.
     const skipped = inner.replace(/^\s*<!doctype\b[^>]*>\s*/i, '').replace(/^\s+/, '');
@@ -3266,6 +3338,8 @@ export function extractOwnTextMerged(innerHtml, mergeCtx = null, preserveWhitesp
 // NOT in this map are left verbatim (conservative: an unknown `&foo;` stays
 // visible in the capture instead of silently vanishing).
 const NAMED_CHARACTER_REFS = {
+  // The whole Latin-1 block (wave 56); the few of its names repeated below map to the same characters.
+  ...LATIN1_CHARACTER_REFS,
   // XML core five — the escaping set every HTML author uses.
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'",
   // Non-ASCII spaces — preserved verbatim by the §4.1 ASCII-only collapse,
@@ -3642,6 +3716,12 @@ function scanOwnText(innerHtml, mergeCtx, preserveWhitespace = false) {
       // `</span>` to an outer div's close-pairing: the `&nbsp;` was emitted on
       // both the span and its parent. Same gate, same fragment, one answer.
       cursor = n;
+    } else if (lastCloseStart < 0 && adoptsUnclosedText(tagName, innerHtml, tagOpenEnd + 1)) {
+      // wave 56 — the same agreement for walkChildren's text-only adoption. The
+      // end of the fragment is also where the element closes, so the merge
+      // branch below may absorb a plain `<b>text` exactly like `<b>text</b>`.
+      cursor = n;
+      lastCloseStart = n;
     }
     // wave-12 EXTRACTOR-INLINE: pure-inline run merging. When merging is
     // on and this child is a text-only phrase element with no attributes
@@ -4009,7 +4089,11 @@ export function extractLeadingBodyTextInfo(html, mergeCtx = null, preserveWhites
         if (!selfClose) {
           const closeRe = new RegExp(`</${tagName}\\s*>`, 'gi');
           closeRe.lastIndex = tagOpenEnd + 1;
-          const c = closeRe.exec(inner);
+          // wave 56: an unclosed phrase element holding only text ends with the
+          // body; a zero-length match there lets the merge below absorb it, the
+          // way the depth-0 tree filter (which skips it) expects.
+          const c = closeRe.exec(inner) ?? (adoptsUnclosedText(tagName, inner, tagOpenEnd + 1)
+            ? Object.assign([''], { index: n }) : null);
           if (c) {
             // Candidate inner content + attrs, then the shared predicate —
             // EXACTLY the one the depth-0 tree filter uses, so an element
@@ -5159,6 +5243,9 @@ export function widgetAttrsFor(tag, attrs) {
     }
     return Object.keys(list).length > 0 ? list : null;
   }
+  // wave-56 L14: the table-cell span lane (colspan / rowspan) — its own tag
+  // set and its own keys, see cell-span-attrs.mjs.
+  if (tag && CELL_SPAN_TAGS.has(tag)) return cellSpanAttrsFor(tag, attrs);
   // Non-widget tags never emit attrs — widget identity only (contract).
   if (!tag || !WIDGET_ATTR_TAGS.has(tag)) return null;
   const out = {};
@@ -7147,7 +7234,9 @@ export function propsForBodyRoot(rules) {
   // reaches every list item through propsForElement — this scope is the
   // only place it does not apply.
   if (pseudo.marker && !isListItemDisplay(props.display)) delete pseudo.marker;
-  return { props, matchedRules, pseudo };
+  // wave-56 L6 (U3): `bodyDisplay` is the display <body> ITSELF declares — the
+  // merged bag cannot say which of the two elements a `display` came from.
+  return { props, matchedRules, pseudo, bodyDisplay: scoped.body.display };
 }
 
 /**
@@ -7862,6 +7951,11 @@ export function lerpCssValue(aRaw, bRaw, t) {
   //     interpolation needs per-item padding rules we do not model. The
   //     recursion below only ever sees whitespace components because a comma
   //     survives inside a component and then fails its own pair check.
+  // wave-56 L9 — path() family: one paren-wrapped token whose numbers sit
+  // inside a quoted string, so neither the scalar nor the composite branch can
+  // see them. Null (not a matching path() pair) falls through to the refusal.
+  const path = lerpPathFunction(av, bv, t);
+  if (path !== null) return path;
   const p1 = splitTopLevel(av, null);              // depth-0 whitespace components
   const p2 = splitTopLevel(bv, null);
   if (p1.length >= 2 && p1.length === p2.length) {
@@ -8198,7 +8292,7 @@ export function sampleKeyframesAnimation(props, keyframesMap) {
   const anim = parseAnimationDecl(props);          // resolve shorthand+longhands
   if (!anim) return null;                          // unparseable / multi-animation — boundary
   if (!anim.name || anim.name.toLowerCase() === 'none') return null; // no keyframes to run
-  const frames = keyframesMap[anim.name];          // the referenced @keyframes block
+  const frames = framesFor(anim.name, keyframesMap); // the author's @keyframes block, else the UA's
   if (!frames || frames.length === 0) return null; // undeclared / empty name — boundary
   if (!(anim.durationMs > 0)) return null;         // zero/negative duration never advances
   if (anim.direction !== 'normal') return null;    // directed-progress mapping — boundary
@@ -8217,6 +8311,12 @@ export function sampleKeyframesAnimation(props, keyframesMap) {
     const baked = sampleFramesAt(frames, progress, elementTf);
     return baked ? { baked, dropped: animKeys } : null;
   }
+
+  // ── wave-56 L3 U3: over before any capture and holding its last keyframe ──
+  // The window below also asks for the value at t = 0, which no picture shows
+  // when the whole animation ends within 50 ms (settled-animation.mjs).
+  const settled = settledAnimationBake(anim, frames, KEYFRAME_NON_ANIMATABLE, props);
+  if (settled) return { baked: settled, dropped: animKeys };
 
   // ── wave-35 B7 path: non-negative delay + a two-point stability proof ───
   // Evaluate the effect at both ends of the capture window. Both ends must
@@ -8953,8 +9053,10 @@ export async function extractFixture(testRel, opts = {}) {
   // resolution relative to testAbs, ref lookup, asset inlining, bucket check)
   // runs unchanged: the override is a different document, not a fork of the
   // extraction logic.
-  const html = opts.htmlOverride ?? await fs.readFile(testAbs, 'utf8');
-  const cleaned = stripComments(html);
+  const html = opts.htmlOverride ?? await readSource(testAbs);
+  // wave-56: a `>` inside a quoted <meta> value must not end the tag — see
+  // meta-quoted-gt.mjs (the leaked sentence of caret-color-block-shape-*-001).
+  const cleaned = escapeQuotedGtInMeta(stripComments(html));
 
   const inlineCss = extractInlineStyle(cleaned);
   const linkedHrefs = extractLinkedStylesheets(cleaned);
@@ -8971,7 +9073,7 @@ export async function extractFixture(testRel, opts = {}) {
       ? join(WPT_DIR, href.slice(1))
       : resolve(docDir, href);
     try {
-      const cssRaw = await fs.readFile(cssAbs, 'utf8');
+      const cssRaw = await readSource(cssAbs);
       const linked = await resolveImports(stripComments(cssRaw), dirname(cssAbs), docDir);
       allCss += '\n' + linked.css;
     } catch {
@@ -9053,6 +9155,9 @@ export async function extractFixture(testRel, opts = {}) {
         built.lossyReasons.push(generatedContentBake.GENERATED_CONTENT_BAKED_REASON);
       }
     }
+    // wave-56 lane L4 (U2): needs the literal texts both bakes above produced.
+    // No lossy stamp of its own — the two reasons just recorded cover it.
+    foldCounterSpans(built.components);
   }
 
   // wave-34 lane F2 (F2a): the document-level @font-face list. Scanned off
@@ -9092,8 +9197,8 @@ export async function extractFixture(testRel, opts = {}) {
   // is mainly retained for diagnostic parity).
   let refFixture = null;
   try {
-    const refHtml = await fs.readFile(refAbs, 'utf8');
-    const refCleaned = stripComments(refHtml);
+    const refHtml = await readSource(refAbs);
+    const refCleaned = escapeQuotedGtInMeta(stripComments(refHtml)); // wave-56: as the test half
     const refInline = extractInlineStyle(refCleaned);
     const refLinks  = extractLinkedStylesheets(refCleaned);
     // wave-38 lane N4: the ref half of the @import resolution, resolved
@@ -9110,7 +9215,7 @@ export async function extractFixture(testRel, opts = {}) {
         : resolve(refDir, href);
       try {
         const linkedRef = await resolveImports(
-          stripComments(await fs.readFile(cssAbs, 'utf8')), dirname(cssAbs), refDir,
+          stripComments(await readSource(cssAbs)), dirname(cssAbs), refDir,
         );
         refCss += '\n' + linkedRef.css;
       } catch { /* tolerate missing */ }
@@ -11136,7 +11241,16 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // to slot into) and the SIZED-body geometry trigger pinned in
   // shouldSlotBodyChildren.
   const bodyCmp = components[`${idPrefix}__body`];
-  const slotIntoBody = bodyCmp !== undefined && shouldSlotBodyChildren(root.props);
+  // wave-56 L6 (U3): the second arm, a visible root-scope BORDER — a painted box
+  // the content must sit inside (body-border-slot.mjs has the six carriers and
+  // why the trigger is no wider). Only that arm rewrites the box's own bag.
+  const borderSlot = bodyCmp !== undefined && !shouldSlotBodyChildren(root.props)
+    && bodyDeclaresVisibleBorder(root.props);
+  if (borderSlot) {
+    bodyCmp.properties = borderedBodyBox(root.props, root.bodyDisplay, MQ_VIEWPORT_HEIGHT_PX);
+  }
+  const slotIntoBody = bodyCmp !== undefined
+    && (borderSlot || shouldSlotBodyChildren(root.props));
 
   // wave-30 A4 (reworked): the ROOT-INHERITANCE bake-down. Same decision
   // point, same once-per-document evaluation, but it delivers VALUES instead
@@ -11306,7 +11420,18 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     if (node.collapsedProps) Object.assign(props, node.collapsedProps);
     // UA heading metrics for a collapsed <h1> wrapper (see UA_H1_PROPS) —
     // the guard list already proved the root declares none of them.
-    if (node.uaHeadingProps) Object.assign(props, node.uaHeadingProps);
+    // Wave 56 (L16 U6): the margins go on the block axis of the heading's own
+    // writing mode — left/right in a vertical one (see ua-heading-axis.mjs).
+    if (node.uaHeadingProps) {
+      Object.assign(props, uaHeadingPropsForMode(node.uaHeadingProps, usedWritingMode(
+        props, node.ancestors, mergeCtx.resolveProps, root.props), props));
+    }
+    // Wave 56 (L16 U2): the inherited values a table row holds for this cell.
+    // Only properties the cell leaves to its parent (undeclared, or `inherit`)
+    // come back, so an author value always wins.
+    const fromRow = rowInheritedProps(
+      node.tag, props, node.ancestors, mergeCtx.resolveProps);
+    Object.assign(props, fromRow.props);
     // wave-30 A7: UA hyperlink styling (HTML Rendering §15.5.2). Folded
     // HERE, alongside the other UA bake and before the sibling-index /
     // attr() / keyframe passes and the lossy scan, so every later step sees
@@ -11417,6 +11542,9 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // border-model divergence against the ref is ours and is stated.
     if (tablePres?.unmodelled) reasons.push(HTML_TABLE_PRESENTATION_UNMODELLED_REASON);
     else if (tablePres) reasons.push(HTML_TABLE_PRESENTATION_REASON);
+    // Wave 56 (L16 U2): the cell inherits a row line-height this document
+    // cannot express, so its line boxes have the default height. Say so.
+    if (fromRow.lineHeightDropped) reasons.push(ROW_LINE_HEIGHT_DROPPED_REASON);
     // Only PARTIAL-coverage collapses are approximations — a wrapper that
     // held part of the run now decorates all of it (see the flag's
     // assignment in extractBodyTreeNested). Full ancestor chains collapse
@@ -12059,7 +12187,7 @@ function specSectionOf(testRel) {
  *  the safe answer — it means "no dynamic signal", and the bake still has
  *  its own per-item declines. */
 async function readTestSource(testRel) {
-  try { return await fs.readFile(join(WPT_DIR, testRel), 'utf8'); } catch { return ''; }
+  try { return await readSource(join(WPT_DIR, testRel)); } catch { return ''; }
 }
 
 // ── CLI ──────────────────────────────────────────────────────────────────────
@@ -12100,6 +12228,9 @@ async function main() {
   }
   // Lazily-loaded post-load module handle (null while disabled).
   const postLoad = postLoadEnabled ? await import('./post-load-extract.mjs') : null;
+  // wave-56 L2: shadow trees are flattened from the same live browser, so the
+  // pass shares post-load's switch, its lazy import and its close().
+  const shadow = postLoadEnabled ? await import('./shadow-flatten.mjs') : null;
   // Same lazy-import discipline for the bidi bake: it pulls puppeteer, and
   // the default static path must never pay that cost.
   const bidiBake = bidiBakeEnabled ? await import('./bidi-bake.mjs') : null;
@@ -12122,12 +12253,19 @@ async function main() {
         // Declines/bails leave the fixture byte-identical (the documented
         // bail-to-static contract) and are surfaced in the log line.
         let postLoadNote = '';
+        // wave-56 L2: a shadow page is extracted from its FLAT tree. When that
+        // succeeds, structure and computed state are both delivered, so the
+        // passes that re-open the AUTHORED page (post-load overlay, bidi bake)
+        // have nothing to add and could only map the two trees wrongly.
+        const flat = shadow ? await shadow.shadowFlattenFixture(result.fixture, rel) : null;
+        const flattened = flat?.status === 'flattened';
+        if (flat) postLoadNote = ` [shadow: ${flat.status}${flat.reason ? ` — ${flat.reason}` : ''}]`;
         // wave-30 A3: activation now has TWO routes — the bucketer's
         // extraction-wall tags (wave-16) OR a static rule pass that dropped
         // ≥1 rule as unsupported (countUnsupportedRules above, surfaced on
         // `result.unsupportedRules`). See shouldPostLoadExtract's banner for
         // why a dropped rule is exactly the "ask the browser" signal.
-        if (postLoad && await postLoad.shouldPostLoadExtractFor(rel, result.unsupportedRules)) {
+        if (postLoad && !flattened && await postLoad.shouldPostLoadExtractFor(rel, result.unsupportedRules)) {
           const outcome = await postLoad.postLoadAugmentFixture(result.fixture, rel);
           // wave-20: `+structure` marks the tree-re-extraction path (the
           // fixture carries _wpt.structureExtracted alongside the state stamp).
@@ -12135,16 +12273,22 @@ async function main() {
           // N generated-content bags that the class/attribute mutation moved
           // and that would otherwise have shipped at their pre-mutation
           // value inside a fixture stamped "delivered".
-          postLoadNote = ` [post-load: ${outcome.status}${outcome.structure ? '+structure' : ''}` +
+          postLoadNote += ` [post-load: ${outcome.status}${outcome.structure ? '+structure' : ''}` +
             `${outcome.pseudoRederived ? `+pseudo(${outcome.pseudoRederived})` : ''}` +
+            // wave-56: a baked (or declined) block caret is named, never silent.
+            `${outcome.caret?.note ? `+${outcome.caret.note}` : ''}` +
             `${outcome.reason ? ` — ${outcome.reason}` : ''}]`;
         }
+        // wave-56 lane L4: `::marker { content: "x" }` becomes the item's own
+        // `list-style-type: "x"`, the one marker-string slot on the wire. Before
+        // the bidi bake, whose `list-style-type: none` on a baked item must win.
+        bakeMarkerStrings(result.fixture);
         // wave-23 BIDI BAKE, after post-load so it measures the settled tree
         // the fixture actually carries. The module re-checks the static
         // trigger itself (it also has a standalone CLI), so a non-bidi test
         // costs one regex sweep and no browser.
         let bidiNote = '';
-        if (bidiBake) {
+        if (bidiBake && !flattened) {
           const outcome = await bidiBake.bidiBakeFixture(result.fixture, rel);
           // 'skipped' is the overwhelmingly common outcome (no bidi signal)
           // and would drown the batch log — only report real activity.
@@ -12170,7 +12314,9 @@ async function main() {
         // post-load rewrite) because the dynamic-counter gate is about what
         // the test SAYS, and a `<script>` is exactly what post-load ran.
         const counterOutcome = counterBake.bakeCounterStyles(
-          result.fixture, await readTestSource(rel));
+          // A flattened page has no script and no shadow tree left: its own
+          // source is the honest answer to both dynamic gates (wave-56 L2).
+          result.fixture, flattened ? flat.html : await readTestSource(rel));
         const counterNote = counterOutcome.status === 'skipped' ? ''
           : ` [counter-bake: ${counterOutcome.status} — ${counterOutcome.stamped} markers` +
             `${counterOutcome.declined ? `, ${counterOutcome.declined} declined` : ''}` +
@@ -12182,10 +12328,13 @@ async function main() {
         // above never operate on the synthetic pseudo-tree subtree and the
         // synthetic subtree is never re-walked by a pass that expects real
         // elements. Skips/declines/bails leave the fixture byte-identical,
-        // with ONE exception (wave-52 L1 F-B): a solve-class bail on a clean
+        // with TWO exceptions. (wave-52 L1 F-B) a solve-class bail on a clean
         // drive whose MEASURED settled ring is a uniform non-white colour gains
         // only the body-root frame-ring stamp (view-transition-bake.mjs
         // applyBailFrameRingStamp); the reason then ends `(frame-ring … stamped)`.
+        // (wave-56 L1 U8) a `no-active-transition` bail may replace the tree with
+        // the settled page (settled-page-extract.mjs); the reason then ends
+        // `(settled page delivered)`.
         let vtNote = '';
         if (vtBake) {
           // The bake THROWS on a browser fault rather than dressing one up as
@@ -12212,6 +12361,9 @@ async function main() {
                     // a frozen single leaf. Silent when zero, so the wave-38
                     // log shape is unchanged for every test that had none.
                     (outcome.crossFade ? `, ${outcome.crossFade} invariant cross-fade` : '') +
+                    // wave-56 L3 U2: leaves whose ink left their box and were
+                    // measured in place instead. Silent when none.
+                    (outcome.inkLeaves ? `, ${outcome.inkLeaves} by ink pass` : '') +
                     // wave-40 T4 provenance: which leaves needed the
                     // TWO-COLOUR fit, by measured shape (band-h / band-v /
                     // nested / corner). Silent when none, so a batch log only

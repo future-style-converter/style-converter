@@ -5,6 +5,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import com.styleconverter.runtime.spacing.CollapsedMargin
 
 /**
@@ -81,8 +82,9 @@ object ClipPathApplier {
         private val box: ClipGeometryBox,
         private val insets: ClipNodeInsets,
     ) {
-        fun frame(size: Size, density: Density): ClipReferenceFrame =
-            ClipReferenceBox.resolve(geometry, box, insets, size, density)
+        // The direction picks the side an overflowing box spills to.
+        fun frame(size: Size, density: Density, direction: LayoutDirection = LayoutDirection.Ltr): ClipReferenceFrame =
+            ClipReferenceBox.resolve(geometry, box, insets, size, density, direction)
     }
 
     /** Build the Compose [Shape] for [config] with the border box at [insets]. */

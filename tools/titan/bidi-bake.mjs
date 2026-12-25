@@ -70,9 +70,10 @@
 //     bidi-lines-002 is a BROWSER divergence from the reference and is
 //     reported as such. Baking a wrong-but-real browser layout is honest;
 //     hand-authoring the spec-correct one would not be.
-//   - NO FRAGMENTED BOXES. A kept element with more than one client rect
-//     (an inline split across line boxes / columns) has no single box to
-//     bake, so the whole test bails to the static path.
+//   - NO FRAGMENTED BOXES. A kept element split across line boxes / columns
+//     has no single box to bake, so the whole test bails to the static path.
+//     (Several client rects tiling one line are NOT a split: bidi-one-line-
+//     inline.mjs.)
 //   - NO PSEUDO GEOMETRY, NO PROPAGATED DECORATIONS. `_pseudo` content and
 //     `text-decoration-line` propagate from boxes we are about to dissolve;
 //     both bail rather than silently drop.
@@ -104,7 +105,6 @@
 // 1 — at least one hard error (browser / IO failure).
 
 import puppeteer from 'puppeteer';
-import { promises as fs } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -136,6 +136,8 @@ import {
 // `<stem>__N…`, so the bake must rebuild them from the same subdir-encoded
 // stem extractFixture seeded buildComponents with (wave-21 collision fix).
 import { fixtureStem } from './safe-name.mjs';
+// Source reads without the byte order mark, like the static pass.
+import { readSource } from './read-source.mjs';
 // Wave-54 L1 unit M′: a list item's ::marker inside a bake root, baked as
 // positioned runs (that module's banner: the walker sees text nodes only, so
 // the marker's direction-dependent SIDE used to be dropped silently).
@@ -143,6 +145,14 @@ import { collectMarkerFacts, planMarker, MARKER_STAMPS } from './bidi-marker-bak
 // Wave-54 S1 S6: the paint-effect decline of that marker bake (its banner: a
 // root-owned run escapes the item's opacity / transform / clip / visibility…).
 import { markerPaintLoss } from './bidi-marker-paint.mjs';
+// Wave-56 L5 U2: an isolated inline right under <body> can host its own bake.
+import { isInlineBakeRoot, inlineRootProperties } from './bidi-inline-root.mjs';
+// Wave-56 L5 U2: an RTL run without any letter leaves glyph by glyph.
+import { splitWeakRtlRun } from './bidi-weak-rtl-run.mjs';
+// Wave-56 L5 U4: several client rects on ONE line are one box, not a split.
+import { isOneLineInline } from './bidi-one-line-inline.mjs';
+// Wave-56 L5 U3: a nested box's margin is already inside its baked `left`/`top`.
+import { spentMarginProperties, dropMarginSides } from './bidi-spent-margin.mjs';
 // The browser-ref rendering contract: same launch flags, same 358-wide
 // UNPADDED white canvas, same embedded Inter faces + line-height pin.
 // Geometry must be measured under the environment the ref PNGs and the
@@ -330,8 +340,14 @@ export function groupCharRuns(chars) {
     const y  = Math.min(...boxed.map((k) => k.r.y));
     const x2 = Math.max(...boxed.map((k) => k.r.x + k.r.w));
     const y2 = Math.max(...boxed.map((k) => k.r.y + k.r.h));
+    const text = kept.map((k) => k.c).join('');
+    // Wave-56 L5 U2: `1;` painted `;1` — no letter to order it by, and a text
+    // stack that ignores the stated direction flips it. One run per glyph.
+    // A left-to-right letter keeps the run whole: `abc` painted `cba` is an
+    // override, and runDirectionConflict must still see it and decline.
+    if (dir === 'rtl' && !hasStrongRtlLetter(text) && !hasStrongLtrCodepoint(text)) { runs.push(...splitWeakRtlRun(kept)); return; }
     runs.push({
-      text: kept.map((k) => k.c).join(''),
+      text,
       // Informational: which way Chromium advanced through this level.
       // Nothing in the emitted wire depends on it (a single-level string is
       // ordered by its own strong characters) — the unit pins assert it.
@@ -361,11 +377,20 @@ export function groupCharRuns(chars) {
       cur.items.push({ c: ch.c, r: null });
       continue;
     }
-    if (!cur) { open(ch.c, b); continue; }
+    // A source newline that OWNS a positive-width box is a COLLAPSED one:
+    // Chromium turned it into an inter-word space (css-text-3 §4.1.1 segment
+    // break transformation), and the box is that space. It rides on as the
+    // space it was painted as — the run is re-emitted under `white-space:
+    // pre` (runProperties), where the raw `\n` would FORCE a line break
+    // (measured: hyphenate-character-005's `",⏎and shaping is` broke in two
+    // on every runtime). A PRESERVED newline has no positive-width box and
+    // ended the run just above, so pre-formatted text never gets here.
+    const c = /[\n\r\f]/.test(ch.c) ? ' ' : ch.c;
+    if (!cur) { open(c, b); continue; }
     // Same line? Line identity is the box's top edge and height — a bidi
     // level change never changes either, a line break always does.
     if (Math.abs(b.y - cur.y) > RUN_ADJACENCY_EPS || Math.abs(b.h - cur.h) > RUN_ADJACENCY_EPS) {
-      flush(); open(ch.c, b); continue;
+      flush(); open(c, b); continue;
     }
     // Adjacency decides the direction: attaching on the right continues an
     // LTR level, attaching on the left continues an RTL one.
@@ -374,10 +399,10 @@ export function groupCharRuns(chars) {
     const ok = cur.dir === 'ltr' ? attachRight
              : cur.dir === 'rtl' ? attachLeft
              : (attachRight || attachLeft);
-    if (!ok) { flush(); open(ch.c, b); continue; }
+    if (!ok) { flush(); open(c, b); continue; }
     // First continuation fixes the run's direction for the rest of its life.
     if (cur.dir === null) cur.dir = attachRight ? 'ltr' : 'rtl';
-    cur.items.push({ c: ch.c, r: b });
+    cur.items.push({ c, r: b });
     // Grow the union box (x may move LEFT on an RTL run).
     const right = Math.max(cur.x + cur.w, b.x + b.w);
     cur.x = Math.min(cur.x, b.x);
@@ -431,6 +456,10 @@ export function selectBakeRoots(elements) {
       // css-text/bidi/empty-span-001's top-level `<span>`); an anchorless
       // affected element with no text of its own is simply passed over.
       if (!el.texts?.length) continue;
+      // Wave-56 L5 U2: unless the top-level inline is an isolate, which is
+      // laid out alone by definition and can stand as an atom.
+      const top = byKey.get(String(el.path[0]));
+      if (isInlineBakeRoot(top, RUN_ADJACENCY_EPS)) { chosen.set(top.path.join('.'), top); continue; }
       return { roots: [], reason: `no block-level bake root for <${el.tag}> at ${el.path.join('.')}` };
     }
     chosen.set(cand.path.join('.'), cand);
@@ -806,16 +835,30 @@ function inPageBidiWalker(params) {
                 width: +r.width.toFixed(2), height: +r.height.toFixed(2) },
         // Fragmentation probe: an inline split across line boxes reports >1.
         rectCount: el.getClientRects().length,
+        // Wave-56 L5 U4: WHERE those rects are, only when there are several —
+        // isOneLineInline tells a box-less inline on one line from a split.
+        ...(el.getClientRects().length > 1 ? { lineRects: [...el.getClientRects()].map((q) => ({
+          x: +q.left.toFixed(2), y: +q.top.toFixed(2), w: +q.width.toFixed(2), h: +q.height.toFixed(2) })) } : {}),
         borderLeft: parseFloat(cs.borderLeftWidth) || 0,
         borderTop:  parseFloat(cs.borderTopWidth)  || 0,
         display: cs.display,
         position: cs.position,
+        // Wave-56 L5 U2: what isInlineBakeRoot reads — only for an inline
+        // directly under <body>, the one place with no block to climb to.
+        ...(depth === 0 && cs.display === 'inline' ? { inlineRoot: {
+          unicodeBidi: cs.unicodeBidi,
+          edges: ['margin', 'padding', 'border'].flatMap((p) => ['Top', 'Right', 'Bottom', 'Left']
+            .map((s) => parseFloat(cs[p + s + (p === 'border' ? 'Width' : '')]) || 0)),
+        } } : {}),
         // Wave-54 lane L1 unit P: the resolved padding (top/right/bottom/left
         // px) and the two guards paddingIsSpent reads before zeroing it.
         padding: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map((v) => parseFloat(v) || 0),
         backgroundClip: cs.backgroundClip,
         backgroundOrigin: cs.backgroundOrigin,
         overflow: [cs.overflowX, cs.overflowY],
+        // Wave-56 L5 U3: the used margins (px) marginIsSpent reads — a box
+        // positioned at its border-box edge must not be pushed by them again.
+        margin: [cs.marginTop, cs.marginRight, cs.marginBottom, cs.marginLeft].map((v) => parseFloat(v) || 0),
         // Decorations propagate from a box to its inline descendants; an
         // absolutely positioned run would NOT receive them, so their presence
         // bails rather than silently dropping an underline.
@@ -919,10 +962,14 @@ export function planBidiBake(walk) {
       return { bail: `text-decoration-line: ${e.decoration} on <${e.tag}> at ${e.path.join('.')}` };
     }
     // Roots must be a single unfragmented box — they carry the used size.
-    if (isRootPath(e.path) && e.rectCount !== 1) {
+    // (Wave-56 L5 U2: an inline root may show several rects, already checked
+    // to tile one line when it was chosen.)
+    if (isRootPath(e.path) && e.rectCount !== 1 && !isInlineBakeRoot(e, RUN_ADJACENCY_EPS)) {
       return { bail: `bake root <${e.tag}> at ${e.path.join('.')} has ${e.rectCount} client rects` };
     }
-    if (!isRootPath(e.path) && e.rectCount > 1) {
+    // Wave-56 L5 U4: pieces that tile one line are one box — `e.rect` is their
+    // union, so the box below needs nothing else.
+    if (!isRootPath(e.path) && e.rectCount > 1 && !isOneLineInline(e.lineRects, RUN_ADJACENCY_EPS)) {
       return { bail: `fragmented inline <${e.tag}> at ${e.path.join('.')} (${e.rectCount} client rects)` };
     }
   }
@@ -953,7 +1000,8 @@ export function planBidiBake(walk) {
   for (const e of inScope) {
     if (isRootPath(e.path)) {
       // Unit P: the walk record carries the resolved padding paddingIsSpent reads.
-      plan.roots.push({ path: e.path, props: rootProperties(e.rect, e.position, e) });
+      // Wave-56 L5 U2: an inline root also takes the display its size needs.
+      plan.roots.push({ path: e.path, props: { ...rootProperties(e.rect, e.position, e), ...inlineRootProperties(e, RUN_ADJACENCY_EPS) } });
     } else if (e.rectCount === 0 || e.tag === 'br') {
       // Nothing to bake:
       //   - rectCount 0 — the browser painted no box at all (display:none);
@@ -971,7 +1019,9 @@ export function planBidiBake(walk) {
       if (!parent) return { bail: `missing containing block for <${e.tag}> at ${e.path.join('.')}` };
       // Unit M′: a baked marker adds `list-style-type: none` and its stamps.
       const m = markers.get(e.path.join('.'));
-      plan.boxes.push({ path: e.path, props: { ...boxProperties(e.rect, parent), ...(m?.boxProps ?? {}) },
+      // Wave-56 L5 U3: a spent margin leaves with `margin: 0`; zero-margin
+      // boxes (all but two tests' in the corpus) get no key.
+      plan.boxes.push({ path: e.path, props: { ...boxProperties(e.rect, parent), ...spentMarginProperties(e), ...(m?.boxProps ?? {}) },
         ...(m?.lossy?.length ? { lossy: m.lossy } : {}) });
     }
   }
@@ -1066,6 +1116,8 @@ export function applyBidiBakePlan(fixture, stem, plan) {
   for (const { path, props, lossy } of plan.boxes) {
     const cmp = componentAtPath(fixture, stem, path);
     if (!cmp) throw new Error(`bidi-bake: no component at ${path.join('.')}`);
+    // Wave-56 L5 U3: the margin longhands go before `margin: 0` arrives.
+    dropMarginSides(cmp.properties, props);
     Object.assign(cmp.properties ??= {}, props);
     delete cmp._text;
     // Unit M′: a modelled / mismatched / declined marker is stamped LOUDLY.
@@ -1136,7 +1188,7 @@ export async function closeBidiBakeBrowser() {
  */
 export async function bidiBakeFixture(fixture, testRel) {
   const testAbs = join(WPT_DIR, testRel);
-  const html = await fs.readFile(testAbs, 'utf8');
+  const html = await readSource(testAbs);
   // Cheap static gates first — neither needs a browser.
   const trigger = bidiBakeTrigger(html);
   if (!trigger) return { status: 'skipped', reason: 'no bidi trigger' };

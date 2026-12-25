@@ -108,6 +108,8 @@ import { applyCornerShape }          from './CornerShapeApplier';
 import { extractBorderBoundary }     from './BorderBoundaryExtractor';
 import { applyBorderBoundary }       from './BorderBoundaryApplier';
 
+import { paintThreeDCurrentColor } from './ThreeDCurrentColor';
+
 // Minimal IRProperty shape — matches what extractors expect.
 interface IRPropertyLike { type: string; data: unknown; }
 
@@ -169,5 +171,7 @@ export function applyBordersPhase5(properties: IRPropertyLike[]): Partial<CSSPro
   Object.assign(out, applyBoxDecorationBreak(extractBoxDecorationBreak(properties)));
   Object.assign(out, applyCornerShape(extractCornerShape(properties)));
   Object.assign(out, applyBorderBoundary(extractBorderBoundary(properties)));
-  return out;
+  // Cross-property pass (needs style AND colour of a side): Chromium paints a
+  // currentColor-derived colour grey on 3D styles — see ThreeDCurrentColor.ts.
+  return paintThreeDCurrentColor(out, properties);
 }

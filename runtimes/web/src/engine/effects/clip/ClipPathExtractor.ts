@@ -6,6 +6,7 @@ import { extractLength, toCssLength } from '../../core/types/LengthValue';      
 import { foldLast, type IRPropertyLike } from '../_shared';                          // cascade helper
 import type { ClipPathConfig } from './ClipPathConfig';
 import { CLIP_PATH_PROPERTY_TYPE } from './ClipPathConfig';
+import { CORNER_KEYWORDS, resolveCornerRadii } from './ClipCornerRadius';           // corner-distance radii as px
 
 // Helper: convert an IR length-ish value to a CSS string, defaulting to '0'.
 function len(raw: unknown): string {
@@ -16,8 +17,8 @@ function len(raw: unknown): string {
 }
 
 // CSS Shapes 1 §3.1 `<shape-radius>` = `<length-percentage> | closest-side
-// | farthest-side`. The Kotlin parser routes the keyword form as a JSON
-// string primitive at the `r` / `rx` / `ry` key (new wire variant added
+// | farthest-side | closest-corner | farthest-corner`. The Kotlin parser
+// routes the keyword form as a JSON string primitive at the `r` / `rx` / `ry` key (new wire variant added
 // in swarm-003 clip-path-borderBox-1a); the length / percent form stays
 // as the legacy IRLength object. We emit the keyword verbatim so the
 // browser receives e.g. `circle(farthest-side)` instead of the prior
@@ -29,6 +30,9 @@ function shapeRadius(raw: unknown): string {
   if (typeof raw === 'string') {                                                     // keyword branch
     const k = raw.toLowerCase();
     if (k === 'closest-side' || k === 'farthest-side') return k;                     // canonical only
+    // A corner keyword still here had no px box or centre to resolve against
+    // (ClipCornerRadius.ts); hand the browser what the author wrote.
+    if ((CORNER_KEYWORDS as readonly string[]).includes(k)) return k;
     return 'closest-side';                                                            // unknown keyword → spec default
   }
   // An ABSENT axis means the author wrote `ellipse()` (or `ellipse(at …)`),
@@ -94,12 +98,24 @@ function atClause(o: Record<string, unknown>): string {
   return ` at ${positionAxis(pos, 'x', 'xEdge')} ${positionAxis(pos, 'y', 'yEdge')}`;
 }
 
+// The ` round …` tail of inset() / rect() / xywh(). One value rides in `round`;
+// several, or a `/` form, in `roundCorners` as `{h:[TL,TR,BR,BL], v?:[…]}`
+// (wave 56). The browser does the percent basis and the overlap scaling.
+function roundTail(o: Record<string, unknown>): string {
+  const c = o.roundCorners as { h?: unknown; v?: unknown } | undefined;
+  if (c && Array.isArray(c.h)) {
+    const v = Array.isArray(c.v) ? ` / ${c.v.map(len).join(' ')}` : '';               // absent `v` = same values
+    return ` round ${c.h.map(len).join(' ')}${v}`;
+  }
+  return o.round !== undefined ? ` round ${len(o.round)}` : '';                       // one uniform radius, or none
+}
+
 // Helper: single shape function to CSS.  Handles the variants seen in fixtures.
 function shapeToCss(o: Record<string, unknown>): string | undefined {
   switch (o.type) {                                                                  // discriminator
     case 'inset': {
       const t = len(o.t), r = len(o.r), b = len(o.b), l = len(o.l);                  // TRBL lengths
-      const round = o.round !== undefined ? ` round ${len(o.round)}` : '';           // optional round <r>
+      const round = roundTail(o);           // optional round <r>
       return `inset(${t} ${r} ${b} ${l}${round})`;
     }
     case 'circle': {
@@ -149,11 +165,11 @@ function shapeToCss(o: Record<string, unknown>): string | undefined {
     case 'rect': {                                                                   // css-shapes-2 rect()
       // `round <r>` is optional and was previously dropped on the floor
       // here even when the IR carried it; mirror the xywh() branch below.
-      const tail = o.round !== undefined ? ` round ${len(o.round)}` : '';
+      const tail = roundTail(o);
       return `rect(${len(o.t)} ${len(o.r)} ${len(o.b)} ${len(o.l)}${tail})`;
     }
     case 'xywh': {                                                                   // CSS Shapes 2 xywh()
-      const tail = o.round !== undefined ? ` round ${len(o.round)}` : '';
+      const tail = roundTail(o);
       return `xywh(${len(o.x)} ${len(o.y)} ${len(o.w)} ${len(o.h)}${tail})`;
     }
     case 'path': {
@@ -177,7 +193,7 @@ function shapeToCss(o: Record<string, unknown>): string | undefined {
 
 // Entry-point per-property parser.  Handles the `{geometry-box, shape?}` wrapper
 // that the Kotlin parser emits for combined box+shape values.
-function parseOne(data: unknown): string | undefined {
+function parseOne(data: unknown, properties: IRPropertyLike[]): string | undefined {
   if (data === null || data === undefined) return undefined;                         // absent
   if (typeof data === 'string') {                                                    // 'none' | '#id' | url ref
     return data;
@@ -188,15 +204,18 @@ function parseOne(data: unknown): string | undefined {
   if (typeof o['geometry-box'] === 'string') {
     const box = o['geometry-box'] as string;
     if (o.shape && typeof o.shape === 'object') {
-      const s = shapeToCss(o.shape as Record<string, unknown>);
+      const inner = o.shape as Record<string, unknown>;
+      // Corner radii resolve against the border box only; any other box keeps
+      // the authored keyword.
+      const s = shapeToCss(box === 'border-box' ? resolveCornerRadii(inner, positionOf(inner), properties) : inner);
       return s ? `${s} ${box}` : box;                                                 // CSS: <shape> <box>
     }
     return box;                                                                       // box keyword alone
   }
-  // Bare shape: delegate.
-  return shapeToCss(o);
+  // Bare shape: delegate (border-box is the css-masking-1 §5.1 default box).
+  return shapeToCss(resolveCornerRadii(o, positionOf(o), properties));
 }
 
 export function extractClipPath(properties: IRPropertyLike[]): ClipPathConfig {
-  return { value: foldLast(properties, CLIP_PATH_PROPERTY_TYPE, parseOne) };
+  return { value: foldLast(properties, CLIP_PATH_PROPERTY_TYPE, (data) => parseOne(data, properties)) };
 }

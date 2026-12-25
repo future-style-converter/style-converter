@@ -161,6 +161,9 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    open: true,
+    // Never open a browser tab. Every pipeline start (test-all.sh, smoke.sh, each of section-runner.sh's 30 sections)
+    // runs a bare `npx vite`, so `true` opened the gallery in the user's own browser each time: a window on their
+    // screen, and a live page competing with the gate for memory. Interactive use opts in: `npx vite --open`.
+    open: false,
   },
 })

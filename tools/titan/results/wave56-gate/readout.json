@@ -1,0 +1,6 @@
+{
+  "_": "Wave 56's read-out data for the shared readers (default tools table).",
+  "gateDir": "tools/titan/results/wave56-gate",
+  "open": { "prev": "wave55-final", "cur": "wave56-open", "band": "0.005", "watch": "tools/titan/results/wave55-plan/watchlist.txt" },
+  "final": { "cur": "wave56-final", "band": "0.005", "probeRun": "wave56-probe", "abThreshold": "0.002" }
+}

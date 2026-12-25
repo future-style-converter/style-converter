@@ -3,7 +3,8 @@
 //  StyleEngine/color — wave-49 lane A5.
 //
 //  `background-color: inherit` (css-cascade-5 §7.3.2). Byte-parallel twin of
-//  the Compose `color/BackgroundColorInheritance.kt`.
+//  the Compose `color/BackgroundColorInheritance.kt`. By the same rule it also
+//  resolves `background-clip: inherit` (wave 56, WPT background-clip-006).
 //
 //  WHY A TREE PASS AND NOT AN EXTRACTOR
 //  `background-color` is a NON-inherited property, so the only way a child
@@ -37,13 +38,17 @@ import Foundation
 
 enum BackgroundColorInheritance {
 
-    /// The IR type this pass rewrites.
-    private static let type = "BackgroundColor"
+    /// The IR types this pass rewrites. All are non-inherited, and for all of
+    /// them "no declaration" already renders as the initial value (`transparent`,
+    /// `border-box`), which is what the root case below relies on. A box keyword
+    /// computes to itself, so handing down the parent's wire value is exact for
+    /// BackgroundClip too.
+    private static let types = ["BackgroundColor", "BackgroundClip"]
 
     /// Resolve `inherit` through a whole composed forest — the shape
     /// `IRComposer.compose` returns.
     static func resolveAll(_ roots: [IRComponent]) -> [IRComponent] {
-        roots.map { resolve($0, inherited: nil) }
+        roots.map { resolve($0) }
     }
 
     /// Resolve one composed tree. A root has no parent, so an `inherit` there
@@ -51,13 +56,16 @@ enum BackgroundColorInheritance {
     /// expressed by dropping the declaration, which is already what "no
     /// BackgroundColor property" means to every applier.
     static func resolve(_ root: IRComponent) -> IRComponent {
-        resolve(root, inherited: nil)
+        // One walk per type: each keeps its own parent value.
+        types.reduce(root) { tree, type in resolve(tree, type: type, inherited: nil) }
     }
 
-    /// - Parameter inherited: the parent's COMPUTED `background-color` wire
-    ///   value; nil when the parent declared none (its computed value is then
-    ///   the initial `transparent`, which needs no declaration).
-    private static func resolve(_ component: IRComponent, inherited: IRValue?) -> IRComponent {
+    /// - Parameters:
+    ///   - type: the one IR type this walk resolves.
+    ///   - inherited: the parent's COMPUTED wire value for `type`; nil when the
+    ///     parent declared none (its computed value is then the initial one,
+    ///     which needs no declaration).
+    private static func resolve(_ component: IRComponent, type: String, inherited: IRValue?) -> IRComponent {
         // The cascade already ran in the converter, so the LAST declaration of
         // the type is the specified one — the same last-wins rule every
         // extractor applies within one property list.
@@ -72,7 +80,7 @@ enum BackgroundColorInheritance {
         // uses `inherit` comes back structurally untouched.
         var out = component
         if declaredIsInherit {
-            // Drop EVERY BackgroundColor entry and re-add the resolved one
+            // Drop EVERY entry of the type and re-add the resolved one
             // last. Dropping all of them keeps last-wins honest: an earlier
             // real colour must not resurface when the winning `inherit`
             // resolves to nothing (the root case).
@@ -90,7 +98,7 @@ enum BackgroundColorInheritance {
         // inheritance source. `children` is nil (never []) for leaves — the
         // absent-vs-empty discipline the composer keeps — so preserve it.
         guard let kids = out.children else { return out }
-        return out.withChildren(kids.map { resolve($0, inherited: computed) })
+        return out.withChildren(kids.map { resolve($0, type: type, inherited: computed) })
     }
 
     /// True when the wire value is the CSS-wide keyword `inherit`.
@@ -99,8 +107,8 @@ enum BackgroundColorInheritance {
     /// srgb-less envelope it uses for `currentColor` — `{"original":"inherit"}`
     /// (verbatim in tools/titan/runs/wave48-final/sections/css-color/
     /// per-test-ir/wpt__css-color__currentcolor-002.json and both
-    /// color-mix-currentcolor-00{1,2}.json); a bare `"inherit"` string is
-    /// accepted for symmetry with the other keyword readers. Deliberately
+    /// color-mix-currentcolor-00{1,2}.json); a bare `"inherit"` string is how
+    /// BackgroundClip ships it (background-clip-006). Deliberately
     /// narrow: `initial` / `unset` / `revert` all compute to the initial value
     /// on a non-inherited property, which is already what no declaration
     /// produces, so claiming them would widen the surface for no effect.

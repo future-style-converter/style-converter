@@ -88,6 +88,19 @@ enum LineHeightNormal {
         isDeclaredNormal(properties.last { $0.type == propertyType }?.data)
     }
 
+    /// True iff `data` is a unitless NUMBER.
+    ///
+    /// CSS 2.1 §10.8.1: a number is inherited as the FACTOR (an inline member
+    /// multiplies it by its own size); a length and a percentage are inherited
+    /// as the computed length. Both number and percentage carry `multiplier`,
+    /// so only `original.type` tells them apart (wave 56, ShiftedSpanLineGrowth).
+    static func isDeclaredNumber(_ data: IRValue?) -> Bool {
+        // `normal` rides a bare string at `original` and so answers false.
+        guard let data, case .object(let o) = data,
+              case .object(let original)? = o["original"] else { return false }
+        return original["type"]?.stringValue == "number"
+    }
+
     /// Where a text run's line box comes from — the three states above.
     enum LineBoxSource {
         /// A number/length was declared: use it verbatim.

@@ -326,7 +326,8 @@ object SizingApplier {
      * because their resolution depends on parent context that's only
      * available at layout time.
      */
-    private fun clampLength(
+    // internal, not private: ClipDeclaredWidth needs the same clamped width.
+    internal fun clampLength(
         v: LengthValue?,
         min: LengthValue?,
         max: LengthValue?,

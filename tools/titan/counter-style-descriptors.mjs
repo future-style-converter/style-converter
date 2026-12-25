@@ -192,7 +192,9 @@ export function setterTakesEffect(setter, value, rule) {
     return parsed.system === rule.system && (parsed.system !== 'extends' || parsed.base !== rule.base);
   }
   if (desc === 'symbols') {
-    if (!rule || rule.system === 'additive') return false;
+    // An `extends` rule may not carry symbols at all (§3.1.1), so §7.1 drops
+    // the assignment; storing it would make the whole rule invalid instead.
+    if (!rule || rule.system === 'additive' || rule.system === 'extends') return false;
     return !(['alphabetic', 'numeric'].includes(rule.system) && parsed.length < 2);
   }
   if (desc === 'additive-symbols') return !!rule && rule.system === 'additive';

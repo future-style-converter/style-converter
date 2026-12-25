@@ -1,0 +1,546 @@
+A/B  exclude=wave56-open  include=wave56-probe  sections=CSS2,css-anchor-position,css-backgrounds,css-break,css-cascade,css-color,css-contain,css-counter-styles,css-display,css-flexbox,css-gaps,css-grid,css-images,css-lists,css-masking,css-multicol,css-overflow,css-position,css-pseudo,css-sizing,css-tables,css-text,css-text-decor,css-transforms,css-ui,css-values,css-view-transitions,css-writing-modes,filter-effects,selectors  platforms=web,ios,android
+compared 4099 cells: 544 differ (flip, or |Δ| ≥ 0.002), 3555 within threshold
+  flip f→P     ios      f 0.3094  → P 1       Δ+0.6906  css/css-break/background-image-001.html
+  flip f→P     ios      f 0.5458  → P 1       Δ+0.4542  css/css-break/background-image-002.html
+  flip f→P     ios      f 0.5318  → P 0.9764  Δ+0.4446  css/css-text-decor/text-decoration-dotted-001.html
+  flip f→P     web      f 0.5653  → P 1       Δ+0.4347  css/css-view-transitions/inline-child-with-overflow-shadow.html
+  flip f→P     ios      f 0.5426  → P 0.9753  Δ+0.4327  css/css-text-decor/text-decoration-dotted-002.html
+  flip f→P     android  f 0.5557  → P 0.9849  Δ+0.4292  css/css-view-transitions/inline-child-with-overflow-shadow.html
+  flip f→P     ios      f 0.5627  → P 0.9901  Δ+0.4274  css/css-view-transitions/inline-child-with-overflow-shadow.html
+  flip f→P     web      f 0.6068  → P 1       Δ+0.3932  css/CSS2/cascade/inherit-computed-002.html
+  flip f→P     android  f 0.6409  → P 0.9967  Δ+0.3558  css/css-sizing/aspect-ratio/abspos-008.html
+  flip f→P     android  f 0.6409  → P 0.9967  Δ+0.3558  css/css-sizing/aspect-ratio/abspos-014.html
+  flip f→P     web      f 0.6544  → P 1       Δ+0.3456  css/css-masking/clip-path/clip-path-circle-farthest-corner.html
+  flip f→P     android  f 0.6527  → P 0.9982  Δ+0.3455  css/css-masking/clip-path/clip-path-circle-farthest-corner.html
+  flip f→P     web      f 0.6732  → P 1       Δ+0.3268  css/css-break/block-max-height-001b.html
+  flip f→P     web      f 0.6732  → P 1       Δ+0.3268  css/css-break/block-max-height-002b.html
+  flip f→P     web      f 0.6732  → P 1       Δ+0.3268  css/css-break/block-max-height-003b.html
+  flip f→P     ios      f 0.6843  → P 0.9993  Δ+0.315  css/css-masking/clip-path/clip-path-circle-farthest-corner.html
+  flip f→P     web      f 0.6858  → P 1       Δ+0.3142  css/css-break/block-max-height-001.html
+  flip f→P     web      f 0.6858  → P 1       Δ+0.3142  css/css-break/block-max-height-002.html
+  flip f→P     web      f 0.6858  → P 1       Δ+0.3142  css/css-break/block-max-height-003.html
+  flip f→P     web      f 0.6899  → P 1       Δ+0.3101  css/css-break/block-min-height-001b.html
+  flip f→P     web      f 0.6979  → P 1       Δ+0.3021  css/css-break/block-min-height-001.html
+  flip f→P     android  f 0.6991  → P 0.9968  Δ+0.2977  css/css-images/gradient/gradient-powerless-hue-oklch.html
+  flip f→P     android  f 0.7013  → P 0.9966  Δ+0.2953  css/css-images/gradient/gradient-powerless-hue-lch.html
+  flip f→P     android  f 0.712   → P 0.9967  Δ+0.2847  css/css-position/position-fixed-root-element-flex.html
+  flip f→P     android  f 0.712   → P 0.9967  Δ+0.2847  css/css-position/position-fixed-root-element-grid.html
+  flip f→P     ios      f 0.7235  → P 0.9962  Δ+0.2727  css/css-lists/counter-002.html
+  flip f→P     ios      f 0.7276  → P 1       Δ+0.2724  css/css-images/gradient-content-box.html
+  flip f→P     android  f 0.7291  → P 1       Δ+0.2709  css/css-images/gradient-content-box.html
+  flip f→P     ios      f 0.7301  → P 0.9958  Δ+0.2657  css/css-lists/counter-003.html
+  flip f→P     android  f 0.7291  → P 0.9935  Δ+0.2644  css/css-lists/counter-002.html
+  flip f→P     android  f 0.7351  → P 0.9922  Δ+0.2571  css/css-lists/counter-003.html
+  flip f→P     web      f 0.7445  → P 0.9999  Δ+0.2554  css/css-masking/clip-path/clip-path-circle-closest-corner.html
+  flip f→P     android  f 0.743   → P 0.9981  Δ+0.2551  css/css-masking/clip-path/clip-path-circle-closest-corner.html
+  flip f→P     ios      f 0.7483  → P 1       Δ+0.2517  css/css-masking/clip-path/clip-path-inset-round-rendering.html
+  flip f→P     android  f 0.7543  → P 0.997   Δ+0.2427  css/css-images/gradient/gradient-powerless-hue-hsl.html
+  flip f→P     android  f 0.755   → P 0.997   Δ+0.242  css/css-images/gradient/gradient-powerless-hue-hwb.html
+  flip f→P     ios      f 0.7532  → P 0.9944  Δ+0.2412  css/css-lists/counter-004.html
+  flip f→P     web      f 0.7606  → P 1       Δ+0.2394  css/css-text/hyphens/hyphens-auto-001.html
+  flip f→P     ios      f 0.7609  → P 0.9991  Δ+0.2382  css/css-masking/clip-path/clip-path-circle-closest-corner.html
+  flip f→P     web      f 0.7702  → P 1       Δ+0.2298  css/css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html
+  flip f→P     ios      f 0.7702  → P 1       Δ+0.2298  css/css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html
+  flip f→P     android  f 0.7702  → P 1       Δ+0.2298  css/css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html
+  flip f→P     web      f 0.7779  → P 0.9993  Δ+0.2214  css/css-lists/counter-004.html
+  flip f→P     ios      f 0.7892  → P 0.9987  Δ+0.2095  css/css-view-transitions/content-with-transform-new-image.html
+  flip f→P     ios      f 0.7901  → P 0.9974  Δ+0.2073  css/css-lists/counter-001.html
+  flip f→P     web      f 0.7946  → P 1       Δ+0.2054  css/css-cascade/scope-part.html
+  flip f→P     ios      f 0.7946  → P 1       Δ+0.2054  css/css-cascade/scope-part.html
+  flip f→P     android  f 0.7946  → P 1       Δ+0.2054  css/css-cascade/scope-part.html
+  flip f→P     android  f 0.7934  → P 0.995   Δ+0.2016  css/css-lists/counter-001.html
+  flip f→P     web      f 0.7991  → P 1       Δ+0.2009  css/css-lists/counter-002.html
+  flip f→P     web      f 0.8003  → P 1       Δ+0.1997  css/css-display/display-flow-root-list-item-001.html
+  flip f→P     web      f 0.8028  → P 1       Δ+0.1972  css/css-tables/baseline-vertical.html
+  flip f→P     web      f 0.8049  → P 0.9995  Δ+0.1946  css/css-lists/counter-003.html
+  flip f→P     android  f 0.7934  → P 0.9879  Δ+0.1945  css/css-text/bidi/empty-span-001.html
+  flip f→P     android  f 0.8235  → P 1       Δ+0.1765  css/css-masking/clip-path/clip-path-inset-round-rendering.html
+  flip f→P     android  f 0.8156  → P 0.9898  Δ+0.1742  css/css-display/display-flow-root-001.html
+  flip f→P     ios      f 0.8156  → P 0.9884  Δ+0.1728  css/css-display/display-flow-root-001.html
+  flip f→P     android  f 0.8173  → P 0.9748  Δ+0.1575  css/selectors/dir-style-01a.html
+  flip f→P     web      f 0.8456  → P 1       Δ+0.1544  css/css-position/position-fixed-root-element-flex.html
+  flip f→P     web      f 0.8456  → P 1       Δ+0.1544  css/css-position/position-fixed-root-element-grid.html
+  flip f→P     ios      f 0.8235  → P 0.9769  Δ+0.1534  css/css-values/ch-unit-001.html
+  flip f→P     web      f 0.8468  → P 1       Δ+0.1532  css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html
+  flip f→P     android  f 0.8229  → P 0.9742  Δ+0.1513  css/css-values/ch-unit-001.html
+  flip f→P     ios      f 0.8467  → P 0.9971  Δ+0.1504  css/css-position/position-fixed-root-element-flex.html
+  flip f→P     ios      f 0.8467  → P 0.9971  Δ+0.1504  css/css-position/position-fixed-root-element-grid.html
+  flip f→P     web      f 0.856   → P 0.9998  Δ+0.1438  css/css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html
+  flip f→P     android  f 0.8543  → P 0.9979  Δ+0.1436  css/css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html
+  flip f→P     web      f 0.8574  → P 1       Δ+0.1426  css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html
+  flip f→P     ios      f 0.8479  → P 0.9889  Δ+0.141  css/selectors/dir-style-01a.html
+  flip f→P     web      f 0.8608  → P 1       Δ+0.1392  css/css-ui/caret-color-block-shape-text-color-001.html
+  flip f→P     ios      f 0.8626  → P 0.997   Δ+0.1344  css/css-contain/contain-content-002.html
+  flip f→P     android  f 0.8601  → P 0.9945  Δ+0.1344  css/css-contain/contain-content-002.html
+  flip f→P     android  f 0.8658  → P 1       Δ+0.1342  css/css-view-transitions/fractional-box-new.html
+  flip f→P     android  f 0.8658  → P 1       Δ+0.1342  css/css-view-transitions/fractional-box-old.html
+  flip f→P     web      f 0.8659  → P 1       Δ+0.1341  css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html
+  flip f→P     android  f 0.8631  → P 0.9971  Δ+0.134  css/css-ui/caret-color-block-shape-text-color-001.html
+  flip f→P     web      f 0.8689  → P 1       Δ+0.1311  css/css-lists/counter-001.html
+  flip f→P     android  f 0.8668  → P 0.9947  Δ+0.1279  css/css-break/borders-007.html
+  flip f→P     ios      f 0.8709  → P 0.9988  Δ+0.1279  css/css-masking/clip-path/clip-path-ellipse-closest-farthest-corner.html
+  flip f→P     android  f 0.8669  → P 0.9947  Δ+0.1278  css/css-break/borders-006.html
+  flip f→P     web      f 0.8714  → P 0.999   Δ+0.1276  css/css-view-transitions/content-with-transform-old-image.html
+  flip f→P     ios      f 0.8721  → P 0.9987  Δ+0.1266  css/css-view-transitions/content-with-transform-old-image.html
+  flip f→P     android  f 0.8722  → P 0.9987  Δ+0.1265  css/css-view-transitions/content-with-transform-old-image.html
+  flip f→P     ios      f 0.8615  → P 0.987   Δ+0.1255  css/css-ui/caret-color-block-shape-text-color-001.html
+  flip f→P     web      f 0.876   → P 1       Δ+0.124  css/css-cascade/scope-visited.html
+  flip f→P     web      f 0.877   → P 1       Δ+0.123  css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html
+  flip f→P     android  f 0.8615  → P 0.9844  Δ+0.1229  css/css-display/display-flow-root-list-item-001.html
+  flip f→P     web      f 0.8773  → P 1       Δ+0.1227  css/css-view-transitions/class-specificity.html
+  flip f→P     ios      f 0.8773  → P 1       Δ+0.1227  css/css-view-transitions/class-specificity.html
+  flip f→P     android  f 0.8773  → P 1       Δ+0.1227  css/css-view-transitions/class-specificity.html
+  flip f→P     ios      f 0.8615  → P 0.9831  Δ+0.1216  css/css-display/display-flow-root-list-item-001.html
+  flip f→P     ios      f 0.851   → P 0.9695  Δ+0.1185  css/css-lists/change-list-style-type-001.html
+  flip f→P     web      f 0.8821  → P 1       Δ+0.1179  css/css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html
+  flip f→P     ios      f 0.8574  → P 0.9748  Δ+0.1174  css/css-images/gradient/gradient-analogous-missing-components-004.html
+  flip f→P     ios      f 0.8821  → P 0.9972  Δ+0.1151  css/css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html
+  flip f→P     android  f 0.8581  → P 0.9711  Δ+0.113  css/css-images/gradient/gradient-analogous-missing-components-004.html
+  flip f→P     android  f 0.8821  → P 0.9949  Δ+0.1128  css/css-counter-styles/counter-style-at-rule/fallbacks-in-shadow-dom.html
+  flip f→P     web      f 0.8901  → P 1       Δ+0.1099  css/css-overflow/line-clamp/discard/discard-multicol-003.html
+  flip f→P     web      f 0.8909  → P 1       Δ+0.1091  css/css-text/hyphens/hyphens-vertical-001.html
+  flip f→P     ios      f 0.8732  → P 0.9823  Δ+0.1091  css/css-text-decor/text-decoration-inset-007.html
+  flip f→P     ios      f 0.8762  → P 0.9824  Δ+0.1062  css/css-text-decor/text-decoration-inset-008.html
+  flip f→P     web      f 0.8983  → P 0.9981  Δ+0.0998  css/css-pseudo/first-line-insert-text-node-dynamic.html
+  flip f→P     ios      f 0.8967  → P 0.9954  Δ+0.0987  css/css-pseudo/first-line-insert-text-node-dynamic.html
+  flip f→P     web      f 0.9031  → P 0.9998  Δ+0.0967  css/css-pseudo/first-letter-insert-text-node-dynamic.html
+  flip f→P     android  f 0.8973  → P 0.994   Δ+0.0967  css/css-pseudo/first-line-insert-text-node-dynamic.html
+  flip f→P     web      f 0.9035  → P 1       Δ+0.0965  css/CSS2/css-e-notation-test-2.html
+  flip f→P     ios      f 0.8996  → P 0.9961  Δ+0.0965  css/CSS2/css-e-notation-test-2.html
+  flip f→P     android  f 0.9002  → P 0.9967  Δ+0.0965  css/CSS2/css-e-notation-test-2.html
+  flip f→P     web      f 0.9038  → P 1       Δ+0.0962  css/css-color/border-color-currentcolor.html
+  flip f→P     web      f 0.9037  → P 0.9999  Δ+0.0962  css/css-text/bidi/empty-span-001.html
+  flip f→P     android  f 0.8811  → P 0.9767  Δ+0.0956  css/css-text-decor/text-decoration-inset-012.html
+  flip f→P     ios      f 0.9027  → P 0.9974  Δ+0.0947  css/css-sizing/aspect-ratio/abspos-009.html
+  flip f→P     web      f 0.9043  → P 0.999   Δ+0.0947  css/css-sizing/aspect-ratio/abspos-016.html
+  flip f→P     web      f 0.9053  → P 1       Δ+0.0947  css/css-values/calc-size/calc-size-no-body-height-quirk-001.html
+  flip f→P     ios      f 0.9024  → P 0.9969  Δ+0.0945  css/css-pseudo/first-letter-insert-text-node-dynamic.html
+  flip f→P     android  f 0.9018  → P 0.9953  Δ+0.0935  css/css-pseudo/first-letter-insert-text-node-dynamic.html
+  flip f→P     ios      f 0.8771  → P 0.9705  Δ+0.0934  css/css-writing-modes/ch-units-vrl-001.html
+  flip f→P     ios      f 0.8771  → P 0.9705  Δ+0.0934  css/css-writing-modes/ch-units-vrl-002.html
+  flip f→P     web      f 0.9067  → P 1       Δ+0.0933  css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html
+  flip f→P     ios      f 0.9067  → P 1       Δ+0.0933  css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html
+  flip f→P     android  f 0.9067  → P 1       Δ+0.0933  css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html
+  flip f→P     web      f 0.9068  → P 1       Δ+0.0932  css/css-text/hyphens/hyphenate-limit-chars-001.html
+  flip f→P     android  f 0.9053  → P 0.9984  Δ+0.0931  css/css-values/calc-size/calc-size-no-body-height-quirk-001.html
+  flip f→P     ios      f 0.9061  → P 0.999   Δ+0.0929  css/css-values/calc-size/calc-size-no-body-height-quirk-001.html
+  flip f→P     ios      f 0.9065  → P 0.9992  Δ+0.0927  css/css-cascade/scope-implicit-005-print.html
+  flip f→P     ios      f 0.9066  → P 0.9992  Δ+0.0926  css/css-cascade/scope-implicit-006-print.html
+  flip f→P     android  f 0.8773  → P 0.9696  Δ+0.0923  css/css-ui/box-sizing-022.html
+  flip f→P     ios      f 0.8788  → P 0.971   Δ+0.0922  css/css-ui/box-sizing-022.html
+  flip f→P     android  f 0.8745  → P 0.9661  Δ+0.0916  css/css-writing-modes/ch-units-vrl-001.html
+  flip f→P     android  f 0.8745  → P 0.9661  Δ+0.0916  css/css-writing-modes/ch-units-vrl-002.html
+  flip f→P     android  f 0.9052  → P 0.9967  Δ+0.0915  css/css-backgrounds/background-clip-006.html
+  flip f→P     web      f 0.9076  → P 0.999   Δ+0.0914  css/css-backgrounds/background-clip-006.html
+  flip f→P     ios      f 0.906   → P 0.9974  Δ+0.0914  css/css-backgrounds/background-clip-006.html
+  flip f→P     android  f 0.9076  → P 0.9984  Δ+0.0908  css/css-cascade/scope-implicit-005-print.html
+  flip f→P     android  f 0.9076  → P 0.9984  Δ+0.0908  css/css-cascade/scope-implicit-006-print.html
+  flip f→P     ios      f 0.9091  → P 0.9974  Δ+0.0883  css/css-sizing/aspect-ratio/auto-margins-001.html
+  flip f→P     ios      f 0.8802  → P 0.9685  Δ+0.0883  css/css-text/hyphens/hyphens-vertical-001.html
+  flip f→P     ios      f 0.9138  → P 0.9974  Δ+0.0836  css/css-flexbox/align-content-wrap-004.html
+  flip f→P     web      f 0.8919  → P 0.9749  Δ+0.083  css/css-writing-modes/inline-box-border-vlr-001.html
+  flip f→P     ios      f 0.9168  → P 0.9992  Δ+0.0824  css/CSS2/floats-clear/clear-after-top-margin.html
+  flip f→P     android  f 0.916   → P 0.9984  Δ+0.0824  css/CSS2/floats-clear/clear-after-top-margin.html
+  flip f→P     ios      f 0.9169  → P 0.9974  Δ+0.0805  css/css-contain/contain-animation-001.html
+  flip f→P     android  f 0.9162  → P 0.9967  Δ+0.0805  css/css-contain/contain-animation-001.html
+  flip f→P     android  f 0.9178  → P 0.9982  Δ+0.0804  css/css-masking/clip-path/clip-path-circle-007.html
+  flip f→P     web      f 0.9196  → P 1       Δ+0.0804  css/css-view-transitions/fragmented-during-transition-skips.html
+  flip f→P     ios      f 0.8933  → P 0.9736  Δ+0.0803  css/css-text-decor/text-decoration-inset-012.html
+  flip f→P     ios      f 0.9206  → P 1       Δ+0.0794  css/css-view-transitions/fractional-box-new.html
+  flip f→P     ios      f 0.9206  → P 1       Δ+0.0794  css/css-view-transitions/fractional-box-old.html
+  flip f→P     android  f 0.8826  → P 0.9613  Δ+0.0787  css/css-writing-modes/img-intrinsic-size-contribution-001.html
+  flip f→P     android  f 0.8826  → P 0.9613  Δ+0.0787  css/css-writing-modes/img-intrinsic-size-contribution-002.html
+  flip f→P     ios      f 0.8905  → P 0.9688  Δ+0.0783  css/css-writing-modes/inline-box-border-vlr-001.html
+  flip f→P     android  f 0.8819  → P 0.9588  Δ+0.0769  css/css-text/hyphens/hyphens-vertical-001.html
+  flip f→P     ios      f 0.8968  → P 0.9714  Δ+0.0746  css/css-text-decor/text-decoration-inset-013.html
+  flip f→P     web      f 0.9248  → P 0.9982  Δ+0.0734  css/css-pseudo/first-letter-005.html
+  flip f→P     android  f 0.9048  → P 0.9776  Δ+0.0728  css/css-text-decor/text-decoration-subelements-002.html
+  flip f→P     android  f 0.9281  → P 1       Δ+0.0719  css/selectors/has-style-sharing-001.html
+  flip f→P     android  f 0.929   → P 1       Δ+0.071  css/css-tables/border-collapse-empty-cell.html
+  flip f→P     android  f 0.9224  → P 0.9932  Δ+0.0708  css/css-pseudo/first-letter-005.html
+  flip f→P     ios      f 0.916   → P 0.9868  Δ+0.0708  css/selectors/has-style-sharing-001.html
+  flip f→P     ios      f 0.9238  → P 0.9937  Δ+0.0699  css/css-text-decor/text-decoration-inset-014.html
+  flip f→P     ios      f 0.9309  → P 1       Δ+0.0691  css/css-tables/border-collapse-empty-cell.html
+  flip f→P     android  f 0.9162  → P 0.9849  Δ+0.0687  css/css-text-decor/text-decoration-inset-013.html
+  flip f→P     ios      f 0.9055  → P 0.974   Δ+0.0685  css/css-pseudo/first-letter-005.html
+  flip f→P     ios      f 0.9328  → P 0.9999  Δ+0.0671  css/css-view-transitions/3d-transform-incoming.html
+  flip f→P     ios      f 0.91    → P 0.9753  Δ+0.0653  css/css-text-decor/line-through-vertical.html
+  flip f→P     ios      f 0.9334  → P 0.9985  Δ+0.0651  css/css-images/gradient/gradient-powerless-hue-oklch.html
+  flip f→P     android  f 0.935   → P 0.9999  Δ+0.0649  css/css-transforms/css-scale-of-clip-path.html
+  flip f→P     android  f 0.9231  → P 0.9867  Δ+0.0636  css/css-text-decor/text-decoration-inset-014.html
+  flip f→P     ios      f 0.9351  → P 0.9984  Δ+0.0633  css/css-images/gradient/gradient-powerless-hue-lch.html
+  flip f→P     web      f 0.938   → P 1       Δ+0.062  css/css-lists/counter-reset-reversed-list-item-start.html
+  flip f→P     web      f 0.938   → P 1       Δ+0.062  css/css-lists/counter-reset-reversed-list-item.html
+  flip f→P     web      f 0.9381  → P 0.999   Δ+0.0609  css/CSS2/borders/border-conflict-style-107.html
+  flip f→P     ios      f 0.9367  → P 0.9974  Δ+0.0607  css/css-tables/border-collapse-dynamic-oof.html
+  flip f→P     ios      f 0.9002  → P 0.96    Δ+0.0598  css/css-break/borders-002.html
+  flip f→P     ios      f 0.9404  → P 1       Δ+0.0596  css/css-tables/border-collapse-dynamic-col-001.html
+  flip f→P     web      f 0.9404  → P 1       Δ+0.0596  css/css-tables/border-conflict-resolution.html
+  flip f→P     ios      f 0.9387  → P 0.9981  Δ+0.0594  css/selectors/invalidation/nth-child-of-in-ancestor.html
+  flip f→P     android  f 0.9276  → P 0.9853  Δ+0.0577  css/css-writing-modes/abs-pos-border-offset-003.html
+  flip f→P     ios      f 0.9361  → P 0.9926  Δ+0.0565  css/css-writing-modes/abs-pos-border-offset-003.html
+  flip f→P     web      f 0.9269  → P 0.9824  Δ+0.0555  css/css-writing-modes/direction-upright-001.html
+  flip f→P     ios      f 0.943   → P 0.9984  Δ+0.0554  css/css-images/gradient/gradient-powerless-hue-hsl.html
+  flip f→P     web      f 0.9447  → P 1       Δ+0.0553  css/css-masking/clip-path/clip-path-inset-round-rendering.html
+  flip f→P     android  f 0.9434  → P 0.9984  Δ+0.055  css/css-tables/fixup-dynamic-anonymous-inline-table-002.html
+  flip f→P     web      f 0.9453  → P 1       Δ+0.0547  css/css-view-transitions/column-span-during-transition-doesnt-skip.html
+  flip f→P     ios      f 0.9453  → P 1       Δ+0.0547  css/css-view-transitions/column-span-during-transition-doesnt-skip.html
+  flip f→P     android  f 0.9453  → P 1       Δ+0.0547  css/css-view-transitions/column-span-during-transition-doesnt-skip.html
+  flip f→P     android  f 0.944   → P 0.9984  Δ+0.0544  css/css-tables/fixup-dynamic-anonymous-inline-table-001.html
+  flip f→P     ios      f 0.9445  → P 0.9986  Δ+0.0541  css/css-images/gradient/gradient-powerless-hue-hwb.html
+  flip f→P     ios      f 0.9452  → P 0.9992  Δ+0.054  css/css-tables/fixup-dynamic-anonymous-table-001.html
+  flip f→P     ios      f 0.9456  → P 0.9992  Δ+0.0536  css/css-tables/fixup-dynamic-anonymous-inline-table-001.html
+  flip f→P     ios      f 0.9456  → P 0.9992  Δ+0.0536  css/css-tables/fixup-dynamic-anonymous-inline-table-002.html
+  flip f→P     web      f 0.9467  → P 1       Δ+0.0533  css/css-text-decor/ruby-text-decoration-01.html
+  flip f→P     android  f 0.9299  → P 0.9823  Δ+0.0524  css/css-pseudo/first-line-inherited-with-transition.html
+  flip f→P     ios      f 0.9451  → P 0.9974  Δ+0.0523  css/css-position/position-absolute-center-007.html
+  flip f→P     android  f 0.9445  → P 0.9967  Δ+0.0522  css/css-position/position-absolute-center-007.html
+  flip f→P     ios      f 0.9459  → P 0.9974  Δ+0.0515  css/css-break/block-in-inline-001.html
+  flip f→P     ios      f 0.9459  → P 0.9974  Δ+0.0515  css/css-break/block-in-inline-002.html
+  flip f→P     ios      f 0.9459  → P 0.9974  Δ+0.0515  css/css-break/block-in-inline-003.html
+  flip f→P     ios      f 0.9488  → P 1       Δ+0.0512  css/css-view-transitions/3d-transform-outgoing.html
+  flip f→P     ios      f 0.944   → P 0.9949  Δ+0.0509  css/css-multicol/column-fill-balance-orthog-block-001.html
+  flip f→P     web      f 0.9254  → P 0.9761  Δ+0.0507  css/css-writing-modes/ch-units-vrl-001.html
+  flip f→P     web      f 0.9254  → P 0.9761  Δ+0.0507  css/css-writing-modes/ch-units-vrl-002.html
+  flip f→P     ios      f 0.9492  → P 0.9996  Δ+0.0504  css/css-multicol/column-balancing-paged-001-print.html
+  flip f→P     ios      f 0.9515  → P 0.9999  Δ+0.0484  css/css-values/attr-style-sharing-3.html
+  flip f→P     android  f 0.9513  → P 0.9996  Δ+0.0483  css/css-values/attr-style-sharing-3.html
+  flip f→P     ios      f 0.9368  → P 0.9845  Δ+0.0477  css/selectors/invalidation/nth-child-of-has.html
+  flip f→P     ios      f 0.9499  → P 0.9974  Δ+0.0475  css/filter-effects/backdrop-filter-plus-filter.html
+  flip f→P     ios      f 0.9456  → P 0.992   Δ+0.0464  css/selectors/dir-style-02a.html
+  flip f→P     web      f 0.9417  → P 0.9872  Δ+0.0455  css/css-text-decor/text-decoration-inset-013.html
+  flip f→P     web      f 0.9405  → P 0.9856  Δ+0.0451  css/css-text-decor/text-decoration-inset-012.html
+  flip f→P     ios      f 0.9196  → P 0.9647  Δ+0.0451  css/css-view-transitions/capture-with-visibility-mixed-descendants.html
+  flip f→P     android  f 0.9196  → P 0.9647  Δ+0.0451  css/css-view-transitions/capture-with-visibility-mixed-descendants.html
+  flip f→P     ios      f 0.9532  → P 0.9974  Δ+0.0442  css/css-sizing/aspect-ratio/abspos-007.html
+  flip f→P     android  f 0.9525  → P 0.9967  Δ+0.0442  css/css-sizing/aspect-ratio/abspos-007.html
+  flip f→P     ios      f 0.9532  → P 0.9974  Δ+0.0442  css/css-sizing/aspect-ratio/abspos-014.html
+  flip f→P     ios      f 0.9551  → P 0.9992  Δ+0.0441  css/css-color/animation/contrast-color-interpolation.html
+  flip f→P     web      f 0.955   → P 0.9987  Δ+0.0437  css/css-backgrounds/background-attachment-350.html
+  flip f→P     android  f 0.9565  → P 1       Δ+0.0435  css/css-view-transitions/empty-render-target-capture.html
+  flip f→P     web      f 0.9215  → P 0.9647  Δ+0.0432  css/css-view-transitions/capture-with-visibility-mixed-descendants.html
+  flip f→P     android  f 0.9439  → P 0.9862  Δ+0.0423  css/css-text-decor/text-decoration-propagation-04.html
+  flip f→P     android  f 0.9582  → P 0.999   Δ+0.0408  css/css-images/gradient/gradient-increasing-hue-lch.html
+  flip f→P     android  f 0.9583  → P 0.999   Δ+0.0407  css/css-images/gradient/gradient-decreasing-hue-lch.html
+  flip f→P     ios      f 0.9448  → P 0.9853  Δ+0.0405  css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html
+  flip f→P     android  f 0.9448  → P 0.9853  Δ+0.0405  css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html
+  flip f→P     ios      f 0.9584  → P 0.9986  Δ+0.0402  css/css-images/gradient/gradient-increasing-hue-lch.html
+  flip f→P     ios      f 0.9584  → P 0.9985  Δ+0.0401  css/css-images/gradient/gradient-decreasing-hue-lch.html
+  flip f→P     ios      f 0.9445  → P 0.9835  Δ+0.039  css/css-values/attr-style-sharing-1.html
+  flip f→P     android  f 0.9447  → P 0.9837  Δ+0.039  css/css-values/attr-style-sharing-1.html
+  flip f→P     android  f 0.9598  → P 0.9984  Δ+0.0386  css/selectors/featureless-004.html
+  flip f→P     android  f 0.9606  → P 0.9969  Δ+0.0363  css/selectors/invalidation/nth-child-of-in-ancestor.html
+  flip f→P     web      f 0.9638  → P 0.9999  Δ+0.0361  css/css-pseudo/first-letter-skip-marker.html
+  flip f→P     android  f 0.9631  → P 0.9984  Δ+0.0353  css/selectors/featureless-002.html
+  flip f→P     android  f 0.9631  → P 0.9984  Δ+0.0353  css/selectors/featureless-003.html
+  flip f→P     ios      f 0.9358  → P 0.971   Δ+0.0352  css/css-ui/box-sizing-023.html
+  flip f→P     android  f 0.9344  → P 0.9696  Δ+0.0352  css/css-ui/box-sizing-023.html
+  flip f→P     android  f 0.9442  → P 0.9771  Δ+0.0329  css/selectors/invalidation/nth-child-of-attr-largedom.html
+  flip f→P     web      f 0.9674  → P 1       Δ+0.0326  css/css-ui/caret-color-block-shape-text-color-002.html
+  flip f→P     android  f 0.9658  → P 0.9977  Δ+0.0319  css/css-multicol/column-balancing-paged-001-print.html
+  flip f→P     android  f 0.9666  → P 0.9977  Δ+0.0311  css/css-ui/caret-color-block-shape-text-color-002.html
+  flip f→P     web      f 0.97    → P 1       Δ+0.03  css/selectors/invalidation/nth-child-of-in-shadow-root.html
+  flip f→P     ios      f 0.97    → P 0.9994  Δ+0.0294  css/selectors/invalidation/nth-child-of-in-shadow-root.html
+  flip f→P     android  f 0.97    → P 0.999   Δ+0.029  css/selectors/invalidation/nth-child-of-in-shadow-root.html
+  flip f→P     web      f 0.9711  → P 1       Δ+0.0289  css/css-writing-modes/direction-propagation-body-contain-root.html
+  flip f→P     ios      f 0.9711  → P 0.9994  Δ+0.0283  css/css-writing-modes/direction-propagation-body-contain-root.html
+  flip f→P     ios      f 0.9664  → P 0.9944  Δ+0.028  css/css-pseudo/first-letter-skip-marker.html
+  flip f→P     ios      f 0.942   → P 0.97    Δ+0.028  css/css-writing-modes/ch-units-vrl-005.html
+  flip f→P     ios      f 0.942   → P 0.97    Δ+0.028  css/css-writing-modes/ch-units-vrl-006.html
+  flip f→P     android  f 0.9711  → P 0.9987  Δ+0.0276  css/css-writing-modes/direction-propagation-body-contain-root.html
+  flip f→P     ios      f 0.9477  → P 0.975   Δ+0.0273  css/css-text/hyphens/hyphenate-character-004.html
+  flip f→P     ios      f 0.962   → P 0.9881  Δ+0.0261  css/css-ui/caret-color-block-shape-text-color-002.html
+  flip f→P     ios      f 0.945   → P 0.971   Δ+0.026  css/css-ui/box-sizing-013.html
+  flip f→P     android  f 0.9436  → P 0.9696  Δ+0.026  css/css-ui/box-sizing-013.html
+  flip f→P     android  f 0.9389  → P 0.9647  Δ+0.0258  css/css-text-decor/text-decoration-skip-spaces-001.html
+  flip f→P     android  f 0.9664  → P 0.9921  Δ+0.0257  css/css-pseudo/first-letter-skip-marker.html
+  flip f→P     android  f 0.9249  → P 0.9503  Δ+0.0254  css/css-text/hyphens/hyphenate-character-002.html
+  flip f→P     android  f 0.9348  → P 0.9602  Δ+0.0254  css/css-writing-modes/ch-units-vrl-005.html
+  flip f→P     android  f 0.9348  → P 0.9602  Δ+0.0254  css/css-writing-modes/ch-units-vrl-006.html
+  flip f→P     web      f 0.9749  → P 1       Δ+0.0251  css/selectors/invalidation/nth-child-in-shadow-root.html
+  flip f→P     android  f 0.9749  → P 0.9994  Δ+0.0245  css/selectors/invalidation/nth-child-in-shadow-root.html
+  flip f→P     web      f 0.9482  → P 0.9726  Δ+0.0244  css/css-text/boundary-shaping/boundary-shaping-009.html
+  flip f→P     ios      f 0.9749  → P 0.9992  Δ+0.0243  css/selectors/invalidation/nth-child-in-shadow-root.html
+  flip f→P     ios      f 0.9428  → P 0.9654  Δ+0.0226  css/css-text/hyphens/hyphenate-character-005.html
+  flip f→P     ios      f 0.9783  → P 0.9998  Δ+0.0215  css/css-position/position-absolute-semi-replaced-stretch-button.html
+  flip f→P     android  f 0.9489  → P 0.9696  Δ+0.0207  css/css-ui/box-sizing-012.html
+  flip f→P     web      f 0.9794  → P 0.9992  Δ+0.0198  css/css-backgrounds/background-334.html
+  flip f→P     ios      f 0.9777  → P 0.9974  Δ+0.0197  css/css-backgrounds/background-334.html
+  flip f→P     android  f 0.9759  → P 0.9956  Δ+0.0197  css/css-backgrounds/background-334.html
+  flip f→P     android  f 0.9476  → P 0.9664  Δ+0.0188  css/css-text/hyphens/hyphenate-character-005.html
+  flip f→P     web      f 0.9816  → P 1       Δ+0.0184  css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html
+  flip f→P     web      f 0.9842  → P 1       Δ+0.0158  css/css-ui/caret-shape-block-color-001.html
+  flip f→P     android  f 0.9755  → P 0.9912  Δ+0.0157  css/css-pseudo/first-line-inherited-no-transition.html
+  flip f→P     android  f 0.9843  → P 0.9997  Δ+0.0154  css/css-position/position-absolute-semi-replaced-stretch-button.html
+  flip f→P     android  f 0.9847  → P 1       Δ+0.0153  css/css-flexbox/abspos/flexbox-abspos-child-002.html
+  flip f→P     android  f 0.9823  → P 0.9976  Δ+0.0153  css/css-ui/caret-shape-block-color-001.html
+  flip f→P     android  f 0.9412  → P 0.9558  Δ+0.0146  css/css-tables/height-distribution/percentage-sizing-of-table-cell-007.html
+  flip f→P     ios      f 0.9752  → P 0.9895  Δ+0.0143  css/css-multicol/broken-column-rule-1.html
+  flip f→P     ios      f 0.9857  → P 0.9999  Δ+0.0142  css/css-values/attr-style-sharing-2.html
+  flip f→P     web      f 0.9859  → P 1       Δ+0.0141  css/css-values/attr-style-sharing-2.html
+  flip f→P     android  f 0.9857  → P 0.9996  Δ+0.0139  css/css-values/attr-style-sharing-2.html
+  flip f→P     android  f 0.9845  → P 0.9981  Δ+0.0136  css/css-transforms/backface-visibility-hidden-003.html
+  flip f→P     web      f 0.9865  → P 1       Δ+0.0135  css/css-anchor-position/anchor-center-no-default.html
+  flip f→P     ios      f 0.9864  → P 0.9996  Δ+0.0132  css/css-anchor-position/anchor-center-no-default.html
+  flip f→P     ios      f 0.9758  → P 0.9889  Δ+0.0131  css/css-ui/caret-shape-block-color-001.html
+  flip f→P     android  f 0.9866  → P 0.9996  Δ+0.013  css/css-anchor-position/anchor-center-no-default.html
+  flip f→P     android  f 0.9447  → P 0.9571  Δ+0.0124  css/css-text-decor/line-through-vertical.html
+  flip f→P     ios      f 0.9808  → P 0.9923  Δ+0.0115  css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html
+  flip f→P     android  f 0.9805  → P 0.9918  Δ+0.0113  css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html
+  flip f→P     ios      f 0.9894  → P 0.9998  Δ+0.0104  css/css-counter-styles/cssom/cssom-pad-setter.html
+  flip f→P     web      f 0.9898  → P 1       Δ+0.0102  css/css-counter-styles/cssom/cssom-pad-setter.html
+  flip f→P     android  f 0.9892  → P 0.9994  Δ+0.0102  css/css-counter-styles/cssom/cssom-pad-setter.html
+  flip f→P     ios      f 0.9668  → P 0.9767  Δ+0.0099  css/css-cascade/scope-pseudo-element.html
+  flip f→P     android  f 0.9913  → P 0.9996  Δ+0.0083  css/css-counter-styles/cssom/cssom-negative-setter.html
+  flip f→P     ios      f 0.9918  → P 0.9999  Δ+0.0081  css/css-counter-styles/cssom/cssom-negative-setter.html
+  flip f→P     web      f 0.9919  → P 1       Δ+0.0081  css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html
+  flip f→P     ios      f 0.992   → P 0.9998  Δ+0.0078  css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html
+  flip f→P     android  f 0.9919  → P 0.9996  Δ+0.0077  css/css-counter-styles/cssom/cssom-prefix-suffix-setter.html
+  flip f→P     web      f 0.9925  → P 1       Δ+0.0075  css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html
+  flip f→P     web      f 0.9925  → P 1       Δ+0.0075  css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html
+  flip f→P     web      f 0.9969  → P 1       Δ+0.0031  css/css-view-transitions/html-becomes-fixed.html
+  flip f→P     ios      f 0.9969  → P 1       Δ+0.0031  css/css-view-transitions/html-becomes-fixed.html
+  flip f→P     android  f 0.9968  → P 0.9999  Δ+0.0031  css/css-view-transitions/html-becomes-fixed.html
+  flip P→f     web      P 0.9508  → f 0.9479  Δ-0.0029  css/css-transforms/backface-visibility-hidden-003.html
+  flip f→P     ios      f 0.9925  → P 0.9916  Δ-0.0009  css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html
+  flip f→P     ios      f 0.9925  → P 0.9916  Δ-0.0009  css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html
+  flip f→P     android  f 0.9925  → P 0.9917  Δ-0.0008  css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html
+  flip f→P     android  f 0.9925  → P 0.9917  Δ-0.0008  css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html
+  flip f→P     web      f 0.9997  → P 1       Δ+0.0003  css/css-values/calc-in-media-queries-001.html
+  flip f→P     ios      f 0.9997  → P 1       Δ+0.0003  css/css-values/calc-in-media-queries-001.html
+  flip f→P     android  f 0.9997  → P 1       Δ+0.0003  css/css-values/calc-in-media-queries-001.html
+  flip f→P     web      f 0.9997  → P 1       Δ+0.0003  css/css-values/calc-in-media-queries-002.html
+  flip f→P     ios      f 0.9997  → P 1       Δ+0.0003  css/css-values/calc-in-media-queries-002.html
+  flip f→P     android  f 0.9997  → P 1       Δ+0.0003  css/css-values/calc-in-media-queries-002.html
+  flip f→P     android  f 0.9967  → P 0.9966  Δ-0.0001  css/css-break/abspos-in-offset-relpos.html
+  flip f→P     android  f 0.9967  → P 0.9966  Δ-0.0001  css/css-multicol/abspos-multicol-in-second-outer-clipped.html
+  flip f→P     android  f 0.9954  → P 0.9955  Δ+0.0001  css/css-tables/anonymous-table-cell-margin-collapsing.html
+  flip f→P     android  f 0.998   → P 0.9981  Δ+0.0001  css/css-transforms/backface-visibility-hidden-004.html
+  flip f→P     web      f 1       → P 1       Δ+0  css/css-cascade/scope-implicit-006-print.html
+  flip f→P     web      f 0.999   → P 0.999   Δ+0  css/css-tables/colspan-004.html
+  mover        android  f 0.3383  → f 0.8395  Δ+0.5012  css/css-writing-modes/abs-pos-border-offset-002.html
+  mover        ios      f 0.3384  → f 0.8368  Δ+0.4984  css/css-writing-modes/abs-pos-border-offset-002.html
+  mover        android  f 0.4508  → f 0.906   Δ+0.4552  css/css-writing-modes/abs-pos-border-offset-001.html
+  mover        ios      f 0.4519  → f 0.9063  Δ+0.4544  css/css-writing-modes/abs-pos-border-offset-001.html
+  mover        web      f 0.6454  → f 0.8651  Δ+0.2197  css/css-counter-styles/counter-style-at-rule/disclosure-styles.html
+  mover        web      f 0.7008  → f 0.8983  Δ+0.1975  css/css-writing-modes/direction-upright-002.html
+  mover        android  f 0.7222  → f 0.9039  Δ+0.1817  css/css-position/position-absolute-root-element-flex.html
+  mover        android  f 0.7222  → f 0.9039  Δ+0.1817  css/css-position/position-absolute-root-element-grid.html
+  mover        android  f 0.5727  → f 0.7469  Δ+0.1742  css/css-tables/baseline-vertical.html
+  mover        web      f 0.7619  → f 0.9073  Δ+0.1454  css/css-position/position-absolute-root-element-flex.html
+  mover        web      f 0.7619  → f 0.9073  Δ+0.1454  css/css-position/position-absolute-root-element-grid.html
+  mover        ios      f 0.7627  → f 0.9042  Δ+0.1415  css/css-position/position-absolute-root-element-flex.html
+  mover        ios      f 0.7627  → f 0.9042  Δ+0.1415  css/css-position/position-absolute-root-element-grid.html
+  mover        android  f 0.7531  → f 0.8839  Δ+0.1308  css/css-lists/counter-004.html
+  mover        ios      f 0.7929  → f 0.9051  Δ+0.1122  css/css-text/bidi/empty-span-001.html
+  mover        ios      f 0.5945  → f 0.6866  Δ+0.0921  css/CSS2/cascade/inherit-computed-002.html
+  mover        android  f 0.5933  → f 0.6853  Δ+0.092  css/CSS2/cascade/inherit-computed-002.html
+  mover        android  f 0.8474  → f 0.9364  Δ+0.089  css/css-writing-modes/inline-box-border-vlr-001.html
+  mover        ios      f 0.7014  → f 0.7865  Δ+0.0851  css/css-text-decor/text-decoration-inset-011.html
+  mover        android  f 0.876   → f 0.7912  Δ-0.0848  css/css-cascade/scope-visited.html
+  mover        ios      f 0.876   → f 0.7929  Δ-0.0831  css/css-cascade/scope-visited.html
+  mover        ios      f 0.6209  → f 0.6933  Δ+0.0724  css/css-tables/baseline-vertical.html
+  mover        ios      f 0.6127  → f 0.6708  Δ+0.0581  css/css-counter-styles/counter-style-at-rule/disclosure-styles.html
+  mover        ios      f 0.8987  → f 0.9483  Δ+0.0496  css/css-text-decor/text-decoration-inset-006.html
+  mover        web      P 0.9514  → P 1       Δ+0.0486  css/css-lists/counter-list-item-slot-order.html
+  mover        ios      f 0.8995  → f 0.9475  Δ+0.048  css/css-text-decor/text-decoration-inset-005.html
+  mover        ios      P 0.9514  → P 0.9991  Δ+0.0477  css/css-masking/clip-path/clip-path-ellipse-004.html
+  mover        android  f 0.6255  → f 0.673   Δ+0.0475  css/css-counter-styles/counter-style-at-rule/disclosure-styles.html
+  mover        android  f 0.8993  → f 0.9468  Δ+0.0475  css/css-text-decor/text-decoration-inset-006.html
+  mover        android  f 0.4205  → f 0.468   Δ+0.0475  css/filter-effects/backdrop-filter-inline-positioning.html
+  mover        android  f 0.7721  → f 0.8168  Δ+0.0447  css/css-text-decor/text-decoration-inset-orthogonal-block-001.html
+  mover        android  f 0.9     → f 0.9444  Δ+0.0444  css/css-text-decor/text-decoration-inset-005.html
+  mover        web      P 0.9564  → P 0.9999  Δ+0.0435  css/selectors/dir-style-01a.html
+  mover        android  P 0.9533  → P 0.995   Δ+0.0417  css/filter-effects/backdrop-filter-edge-clipping.html
+  mover        android  P 0.9533  → P 0.995   Δ+0.0417  css/filter-effects/backdrop-filter-paint-order.html
+  mover        android  P 0.9549  → P 0.996   Δ+0.0411  css/css-masking/clip-path/clip-path-filter-order.html
+  mover        android  P 0.9531  → P 0.9941  Δ+0.041  css/css-multicol/column-fill-balance-orthog-block-001.html
+  mover        ios      P 0.9504  → P 0.9875  Δ+0.0371  css/css-text-decor/text-decoration-propagation-04.html
+  mover        android  P 0.9575  → P 0.9942  Δ+0.0367  css/filter-effects/backdrop-filter-clip-rect.html
+  mover        web      P 0.9635  → P 1       Δ+0.0365  css/css-ui/caret-color-block-shape-text-color-004.html
+  mover        android  P 0.9626  → P 0.9976  Δ+0.035  css/css-ui/caret-color-block-shape-text-color-004.html
+  mover        ios      P 0.9646  → P 0.9985  Δ+0.0339  css/css-transforms/backface-visibility-hidden-animated-001.html
+  mover        ios      P 0.9646  → P 0.9985  Δ+0.0339  css/css-transforms/backface-visibility-hidden-animated-002.html
+  mover        ios      f 0.6565  → f 0.623   Δ-0.0335  css/CSS2/borders/border-conflict-style-107.html
+  mover        ios      P 0.9572  → P 0.9907  Δ+0.0335  css/css-writing-modes/bidi-plaintext-br-001.html
+  mover        ios      f 0.8804  → f 0.8475  Δ-0.0329  css/css-multicol/column-height-009.html
+  mover        ios      P 0.9504  → P 0.9821  Δ+0.0317  css/css-pseudo/first-line-inherited-with-transition.html
+  mover        ios      P 0.9593  → P 0.9908  Δ+0.0315  css/css-pseudo/first-line-inherited-no-transition.html
+  mover        ios      P 0.9583  → P 0.9883  Δ+0.03  css/css-ui/caret-color-block-shape-text-color-004.html
+  mover        ios      P 0.9682  → P 0.9974  Δ+0.0292  css/css-sizing/aspect-ratio/abspos-008.html
+  mover        ios      P 0.9679  → P 0.9968  Δ+0.0289  css/css-break/borders-001.html
+  mover        android  P 0.9599  → P 0.9887  Δ+0.0288  css/selectors/invalidation/nth-child-of-has.html
+  mover        ios      f 0.4425  → f 0.4703  Δ+0.0278  css/css-position/position-absolute-semi-replaced-stretch-input.html
+  mover        ios      P 0.9699  → P 0.9974  Δ+0.0275  css/css-position/position-absolute-center-006.html
+  mover        android  P 0.9692  → P 0.9967  Δ+0.0275  css/css-position/position-absolute-center-006.html
+  mover        android  P 0.9692  → P 0.9967  Δ+0.0275  css/css-tables/border-collapse-dynamic-oof.html
+  mover        android  P 0.9709  → P 0.9984  Δ+0.0275  css/css-tables/fixup-dynamic-anonymous-table-001.html
+  mover        web      P 0.9716  → P 0.999   Δ+0.0274  css/css-sizing/aspect-ratio/block-aspect-ratio-006.html
+  mover        web      P 0.9719  → P 0.999   Δ+0.0271  css/css-sizing/aspect-ratio/block-aspect-ratio-004.html
+  mover        android  P 0.9713  → P 0.9984  Δ+0.0271  css/selectors/featureless-001.html
+  mover        android  P 0.9713  → P 0.9984  Δ+0.0271  css/selectors/featureless-005.html
+  mover        web      P 0.9732  → P 1       Δ+0.0268  css/css-values/attr-in-slotted.html
+  mover        ios      P 0.9725  → P 0.9992  Δ+0.0267  css/css-flexbox/alignment/flex-align-baseline-column-rtl-direction.html
+  mover        android  P 0.9695  → P 0.9962  Δ+0.0267  css/filter-effects/backdrop-filter-edge-pixels.html
+  mover        ios      P 0.9517  → P 0.9779  Δ+0.0262  css/css-lists/counter-list-item-slot-order.html
+  mover        ios      P 0.9735  → P 0.9995  Δ+0.026  css/css-values/attr-in-slotted.html
+  mover        android  P 0.9739  → P 0.9996  Δ+0.0257  css/css-values/attr-in-slotted.html
+  mover        android  P 0.9709  → P 0.996   Δ+0.0251  css/filter-effects/backdrop-filter-plus-filter.html
+  mover        android  P 0.975   → P 1       Δ+0.025  css/selectors/has-style-sharing-002.html
+  mover        android  f 0.9482  → f 0.9726  Δ+0.0244  css/filter-effects/backdrop-filter-fixed-clip.html
+  mover        ios      P 0.9624  → P 0.9868  Δ+0.0244  css/selectors/has-style-sharing-002.html
+  mover        web      P 0.9639  → P 0.987   Δ+0.0231  css/css-view-transitions/element-stops-grouping-after-animation.html
+  mover        android  P 0.9729  → P 0.996   Δ+0.0231  css/filter-effects/backdrop-filter-isolation-fixed.html
+  mover        android  P 0.9729  → P 0.996   Δ+0.0231  css/filter-effects/backdrop-filter-isolation-isolate.html
+  mover        web      P 0.974   → P 0.997   Δ+0.023  css/css-text/hyphens/hyphenate-character-005.html
+  mover        ios      P 0.9503  → P 0.971   Δ+0.0207  css/css-ui/box-sizing-012.html
+  mover        android  f 0.9477  → f 0.9682  Δ+0.0205  css/css-images/cross-fade-cross-origin-orientation.sub.html
+  mover        ios      f 0.9196  → f 0.8991  Δ-0.0205  css/css-view-transitions/fragmented-during-transition-skips.html
+  mover        android  f 0.9246  → f 0.9041  Δ-0.0205  css/css-view-transitions/fragmented-during-transition-skips.html
+  mover        android  f 0.5945  → f 0.5751  Δ-0.0194  css/css-writing-modes/direction-upright-002.html
+  mover        ios      f 0.86    → f 0.8408  Δ-0.0192  css/css-pseudo/first-letter-exclude-block-child-marker.html
+  mover        ios      P 0.957   → P 0.9759  Δ+0.0189  css/css-text/hyphens/hyphenate-character-003.html
+  mover        android  P 0.9564  → P 0.9753  Δ+0.0189  css/css-text-decor/text-decoration-line.html
+  mover        android  P 0.9812  → P 1       Δ+0.0188  css/css-tables/border-collapse-dynamic-col-001.html
+  mover        web      P 0.9578  → P 0.9761  Δ+0.0183  css/css-writing-modes/ch-units-vrl-005.html
+  mover        web      P 0.9578  → P 0.9761  Δ+0.0183  css/css-writing-modes/ch-units-vrl-006.html
+  mover        ios      P 0.9826  → P 1       Δ+0.0174  css/css-tables/collapsed-border-positioned-tr-td.html
+  mover        ios      f 0.8094  → f 0.8263  Δ+0.0169  css/css-contain/contain-content-004.html
+  mover        ios      P 0.9611  → P 0.978   Δ+0.0169  css/css-text/hyphens/hyphenate-character-001.html
+  mover        ios      P 0.9536  → P 0.9705  Δ+0.0169  css/css-writing-modes/ch-units-vrl-003.html
+  mover        ios      P 0.9536  → P 0.9705  Δ+0.0169  css/css-writing-modes/ch-units-vrl-004.html
+  mover        ios      f 0.8919  → f 0.9086  Δ+0.0167  css/css-text/boundary-shaping/boundary-shaping-009.html
+  mover        ios      P 0.9827  → P 0.9992  Δ+0.0165  css/css-tables/fixup-dynamic-anonymous-inline-table-003.html
+  mover        ios      P 0.9541  → P 0.9703  Δ+0.0162  css/css-tables/anonymous-table-cell-margin-collapsing.html
+  mover        ios      P 0.9815  → P 0.9973  Δ+0.0158  css/css-break/background-image-005.html
+  mover        ios      f 0.4624  → f 0.4782  Δ+0.0158  css/css-position/position-absolute-semi-replaced-stretch-other.html
+  mover        web      P 0.9843  → P 1       Δ+0.0157  css/filter-effects/backdrop-filter-scale-transform.html
+  mover        ios      P 0.9843  → P 1       Δ+0.0157  css/filter-effects/backdrop-filter-scale-transform.html
+  mover        android  P 0.9843  → P 1       Δ+0.0157  css/filter-effects/backdrop-filter-scale-transform.html
+  mover        web      P 0.9845  → P 1       Δ+0.0155  css/css-position/position-relative-008.html
+  mover        android  P 0.9508  → P 0.9661  Δ+0.0153  css/css-writing-modes/ch-units-vrl-003.html
+  mover        android  P 0.9508  → P 0.9661  Δ+0.0153  css/css-writing-modes/ch-units-vrl-004.html
+  mover        ios      f 0.6098  → f 0.595   Δ-0.0148  css/css-writing-modes/direction-upright-002.html
+  mover        android  f 0.4555  → f 0.4701  Δ+0.0146  css/css-position/position-absolute-semi-replaced-stretch-input.html
+  mover        web      f 0.9538  → f 0.9679  Δ+0.0141  css/css-pseudo/first-line-and-marker.html
+  mover        android  f 0.3262  → f 0.3124  Δ-0.0138  css/CSS2/borders/border-conflict-style-107.html
+  mover        android  P 0.979   → P 0.9928  Δ+0.0138  css/css-text/hyphens/hyphens-none-013.html
+  mover        web      P 0.9854  → P 0.999   Δ+0.0136  css/css-tables/absolute-tables-013.html
+  mover        web      P 0.9854  → P 0.999   Δ+0.0136  css/css-tables/absolute-tables-014.html
+  mover        web      P 0.9854  → P 0.999   Δ+0.0136  css/css-tables/absolute-tables-015.html
+  mover        android  P 0.978   → P 0.9915  Δ+0.0135  css/css-text/hyphens/hyphens-none-012.html
+  mover        web      P 0.9689  → P 0.9822  Δ+0.0133  css/css-cascade/all-prop-001.html
+  mover        android  f 0.8724  → f 0.8854  Δ+0.013  css/css-multicol/balance-grid-container.html
+  mover        ios      P 0.9829  → P 0.9958  Δ+0.0129  css/css-text/bidi/bidi-tab-001.html
+  mover        android  P 0.974   → P 0.9866  Δ+0.0126  css/css-tables/collapsed-border-positioned-tr-td.html
+  mover        web      P 0.987   → P 0.999   Δ+0.012  css/css-anchor-position/anchor-position-multicol-011.html
+  mover        ios      P 0.9855  → P 0.9975  Δ+0.012  css/filter-effects/backdrop-filter-box-shadow.html
+  mover        android  f 0.7531  → f 0.7645  Δ+0.0114  css/css-text/boundary-shaping/boundary-shaping-009.html
+  mover        web      P 0.9629  → P 0.9741  Δ+0.0112  css/css-cascade/scope-pseudo-element.html
+  mover        ios      f 0.8735  → f 0.8845  Δ+0.011  css/css-multicol/balance-grid-container.html
+  mover        web      f 0.8489  → f 0.838   Δ-0.0109  css/css-pseudo/first-letter-exclude-block-child-marker.html
+  mover        android  P 0.9862  → P 0.9971  Δ+0.0109  css/filter-effects/backdrop-filter-basic.html
+  mover        android  P 0.9885  → P 0.9992  Δ+0.0107  css/selectors/dir-selector-change-001.html
+  mover        ios      P 0.9535  → P 0.964   Δ+0.0105  css/css-text/hyphens/hyphenate-character-002.html
+  mover        web      P 0.9885  → P 0.999   Δ+0.0105  css/css-view-transitions/content-with-transform-new-image.html
+  mover        android  P 0.9882  → P 0.9987  Δ+0.0105  css/css-view-transitions/content-with-transform-new-image.html
+  mover        android  f 0.7795  → f 0.7896  Δ+0.0101  css/css-color/currentcolor-003.html
+  mover        ios      P 0.9886  → P 0.9978  Δ+0.0092  css/css-lists/add-inline-child-after-marker-001.html
+  mover        android  P 0.9873  → P 0.9964  Δ+0.0091  css/css-lists/add-inline-child-after-marker-001.html
+  mover        android  P 0.9896  → P 0.9986  Δ+0.009  css/css-overflow/line-clamp/block-ellipsis-002.html
+  mover        android  f 0.8525  → f 0.8436  Δ-0.0089  css/css-pseudo/first-letter-exclude-block-child-marker.html
+  mover        android  P 0.9822  → P 0.9905  Δ+0.0083  css/css-pseudo/first-letter-text-and-display-change.html
+  mover        web      P 0.992   → P 1       Δ+0.008  css/css-counter-styles/cssom/cssom-negative-setter.html
+  mover        ios      P 0.9919  → P 0.9998  Δ+0.0079  css/css-counter-styles/cssom/cssom-name-setter.html
+  mover        android  P 0.9916  → P 0.9993  Δ+0.0077  css/css-counter-styles/cssom/cssom-name-setter.html
+  mover        web      P 0.9925  → P 1       Δ+0.0075  css/css-lists/add-inline-child-after-marker-001.html
+  mover        web      P 0.9926  → P 1       Δ+0.0074  css/css-display/display-contents-shadow-host-whitespace.html
+  mover        ios      P 0.9913  → P 0.9987  Δ+0.0074  css/css-display/display-contents-shadow-host-whitespace.html
+  mover        android  f 0.8579  → f 0.8652  Δ+0.0073  css/css-text-decor/text-decoration-inset-007.html
+  mover        web      P 0.9928  → P 1       Δ+0.0072  css/css-counter-styles/cssom/cssom-name-setter.html
+  mover        android  P 0.9904  → P 0.9976  Δ+0.0072  css/css-display/display-contents-shadow-host-whitespace.html
+  mover        android  f 0.9303  → f 0.9375  Δ+0.0072  css/css-lists/change-list-style-type-001.html
+  mover        android  P 0.9717  → P 0.9785  Δ+0.0068  css/css-pseudo/first-letter-001.html
+  mover        ios      P 0.9726  → P 0.9793  Δ+0.0067  css/css-pseudo/first-letter-001.html
+  mover        web      P 0.9937  → P 1       Δ+0.0063  css/css-display/display-contents-tr-001.html
+  mover        android  f 0.848   → f 0.8541  Δ+0.0061  css/css-multicol/column-height-009.html
+  mover        android  f 0.6867  → f 0.6928  Δ+0.0061  css/css-text-decor/text-decoration-inset-011.html
+  mover        web      P 0.994   → P 1       Δ+0.006  css/CSS2/css21-errata/s-11-1-1b-007.html
+  mover        ios      f 0.4315  → f 0.437   Δ+0.0055  css/css-text-decor/text-decoration-inset-025.html
+  mover        android  f 0.8125  → f 0.8177  Δ+0.0052  css/css-images/gradient/gradient-none-interpolation.html
+  mover        web      P 0.9882  → P 0.9934  Δ+0.0052  css/css-pseudo/first-letter-text-and-display-change.html
+  mover        ios      P 0.987   → P 0.9922  Δ+0.0052  css/css-pseudo/first-letter-text-and-display-change.html
+  mover        android  P 0.955   → P 0.9602  Δ+0.0052  css/css-writing-modes/forms/select-appearance-none-vertical-lr.optional.html
+  mover        android  P 0.955   → P 0.9602  Δ+0.0052  css/css-writing-modes/forms/select-appearance-none-vertical-rl.optional.html
+  mover        ios      P 0.9948  → P 0.9999  Δ+0.0051  css/css-counter-styles/cssom/cssom-additive-symbols-setter.html
+  mover        android  f 0.8333  → f 0.8384  Δ+0.0051  css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html
+  mover        ios      P 0.9949  → P 0.9999  Δ+0.005  css/css-counter-styles/cssom/cssom-fallback-setter.html
+  mover        ios      f 0.8125  → f 0.8175  Δ+0.005  css/css-images/gradient/gradient-none-interpolation.html
+  mover        android  P 0.9799  → P 0.9849  Δ+0.005  css/css-writing-modes/available-size-002.html
+  mover        android  P 0.9799  → P 0.9849  Δ+0.005  css/css-writing-modes/available-size-004.html
+  mover        android  P 0.9799  → P 0.9849  Δ+0.005  css/css-writing-modes/available-size-017.html
+  mover        android  P 0.9799  → P 0.9849  Δ+0.005  css/css-writing-modes/available-size-018.html
+  mover        android  P 0.9948  → P 0.9997  Δ+0.0049  css/css-counter-styles/cssom/cssom-additive-symbols-setter.html
+  mover        android  P 0.9948  → P 0.9997  Δ+0.0049  css/css-counter-styles/cssom/cssom-fallback-setter.html
+  mover        web      P 0.9852  → P 0.9901  Δ+0.0049  css/css-text-decor/text-decoration-style-multiple.html
+  mover        ios      P 0.9726  → P 0.9773  Δ+0.0047  css/css-text-decor/text-decoration-style-multiple.html
+  mover        web      P 0.9954  → P 1       Δ+0.0046  css/css-tables/border-collapse-rowspan-cell.html
+  mover        android  P 0.9795  → P 0.984   Δ+0.0045  css/css-overflow/line-clamp/block-ellipsis-009.html
+  mover        ios      P 0.9955  → P 1       Δ+0.0045  css/css-writing-modes/dynamic-offset-rtl-001.html
+  mover        ios      P 0.9955  → P 1       Δ+0.0045  css/css-writing-modes/dynamic-offset-vrl-rtl-001.html
+  mover        android  f 0.8255  → f 0.83    Δ+0.0045  css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html
+  mover        web      P 0.9957  → P 1       Δ+0.0043  css/css-counter-styles/cssom/cssom-fallback-setter.html
+  mover        web      P 0.9958  → P 1       Δ+0.0042  css/css-counter-styles/cssom/cssom-additive-symbols-setter.html
+  mover        web      P 0.9957  → P 0.9999  Δ+0.0042  css/css-pseudo/first-letter-punctuation-dynamic.html
+  mover        ios      P 0.9947  → P 0.9989  Δ+0.0042  css/css-pseudo/first-letter-punctuation-dynamic.html
+  mover        android  P 0.9944  → P 0.9985  Δ+0.0041  css/css-pseudo/first-letter-punctuation-dynamic.html
+  mover        ios      f 0.8266  → f 0.8226  Δ-0.004  css/css-gaps/flex/flex-gap-decorations-006.html
+  mover        ios      P 0.9877  → P 0.9916  Δ+0.0039  css/css-lists/change-list-style-position-001.html
+  mover        ios      P 0.9796  → P 0.9834  Δ+0.0038  css/css-writing-modes/available-size-002.html
+  mover        ios      P 0.9796  → P 0.9834  Δ+0.0038  css/css-writing-modes/available-size-004.html
+  mover        ios      f 0.7409  → f 0.7446  Δ+0.0037  css/css-text-decor/text-decoration-inset-orthogonal-block-001.html
+  mover        ios      P 0.99    → P 0.9935  Δ+0.0035  css/css-display/display-inline-dynamic-001.html
+  mover        android  P 0.9861  → P 0.9892  Δ+0.0031  css/css-overflow/line-clamp/block-ellipsis-003.html
+  mover        ios      f 0.6789  → f 0.682   Δ+0.0031  css/css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html
+  mover        android  P 0.9759  → P 0.9789  Δ+0.003  css/css-text-decor/text-decoration-style-multiple.html
+  mover        web      P 0.963   → P 0.9601  Δ-0.0029  css/CSS2/abspos/static-inside-inline-002.html
+  mover        ios      P 0.9622  → P 0.9593  Δ-0.0029  css/CSS2/abspos/static-inside-inline-002.html
+  mover        web      P 0.9941  → P 0.997   Δ+0.0029  css/CSS2/css21-errata/s-11-1-1b-001.html
+  mover        web      P 0.9941  → P 0.997   Δ+0.0029  css/CSS2/css21-errata/s-11-1-1b-008.html
+  mover        ios      f 0.7361  → f 0.739   Δ+0.0029  css/css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html
+  mover        ios      P 0.9771  → P 0.9742  Δ-0.0029  css/css-writing-modes/available-size-001.html
+  mover        ios      P 0.9771  → P 0.9742  Δ-0.0029  css/css-writing-modes/available-size-003.html
+  mover        ios      P 0.9771  → P 0.9742  Δ-0.0029  css/css-writing-modes/available-size-005.html
+  mover        ios      P 0.9771  → P 0.9742  Δ-0.0029  css/css-writing-modes/available-size-012.html
+  mover        ios      P 0.9771  → P 0.9742  Δ-0.0029  css/css-writing-modes/available-size-013.html
+  mover        ios      P 0.9771  → P 0.9742  Δ-0.0029  css/css-writing-modes/available-size-014.html
+  mover        ios      P 0.9785  → P 0.9814  Δ+0.0029  css/css-writing-modes/available-size-017.html
+  mover        ios      P 0.9785  → P 0.9814  Δ+0.0029  css/css-writing-modes/available-size-018.html
+  mover        android  P 0.9617  → P 0.9589  Δ-0.0028  css/CSS2/abspos/static-inside-inline-002.html
+  mover        android  f 0.8232  → f 0.826   Δ+0.0028  css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html
+  mover        android  f 0.8168  → f 0.8196  Δ+0.0028  css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html
+  mover        ios      P 0.9972  → P 0.9999  Δ+0.0027  css/css-counter-styles/cssom/cssom-range-setter.html
+  mover        android  P 0.997   → P 0.9997  Δ+0.0027  css/css-counter-styles/cssom/cssom-range-setter.html
+  mover        android  P 0.9792  → P 0.9818  Δ+0.0026  css/css-writing-modes/available-size-001.html
+  mover        android  P 0.9792  → P 0.9818  Δ+0.0026  css/css-writing-modes/available-size-003.html
+  mover        android  P 0.9792  → P 0.9818  Δ+0.0026  css/css-writing-modes/available-size-012.html
+  mover        android  P 0.9792  → P 0.9818  Δ+0.0026  css/css-writing-modes/available-size-013.html
+  mover        web      P 0.9938  → P 0.9963  Δ+0.0025  css/CSS2/css21-errata/s-11-1-1b-009.html
+  mover        android  P 0.9926  → P 0.9951  Δ+0.0025  css/css-tables/border-collapse-rowspan-cell.html
+  mover        android  P 0.9585  → P 0.9609  Δ+0.0024  css/css-gaps/flex/flex-gap-decorations-031.html
+  mover        ios      f 0.8453  → f 0.8477  Δ+0.0024  css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html
+  mover        ios      f 0.8453  → f 0.8477  Δ+0.0024  css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html
+  mover        web      P 0.9977  → P 1       Δ+0.0023  css/css-counter-styles/cssom/cssom-range-setter.html
+  mover        android  P 0.9585  → P 0.9608  Δ+0.0023  css/css-gaps/flex/flex-gap-decorations-032.html
+  mover        android  P 0.9987  → P 0.9964  Δ-0.0023  css/css-pseudo/first-letter-list-item-dynamic-001.html
+  mover        web      P 0.9977  → P 1       Δ+0.0023  css/css-view-transitions/content-with-child-with-transparent-background.html
+  mover        ios      P 0.9977  → P 1       Δ+0.0023  css/css-view-transitions/content-with-child-with-transparent-background.html
+  mover        android  P 0.9977  → P 1       Δ+0.0023  css/css-view-transitions/content-with-child-with-transparent-background.html
+  mover        android  f 0.3877  → f 0.3856  Δ-0.0021  css/css-break/block-min-height-001.html
+  mover        web      P 0.968   → P 0.9701  Δ+0.0021  css/css-display/display-contents-td-001.html
+  mover        ios      P 0.9962  → P 0.9982  Δ+0.002  css/css-lists/add-inline-child-after-marker-002.html
+  only-include web      —         → P 1       Δ+0  css/css-cascade/scope-shadow-sharing.html
+  only-include ios      —         → P 1       Δ+0  css/css-cascade/scope-shadow-sharing.html
+  only-include android  —         → P 1       Δ+0  css/css-cascade/scope-shadow-sharing.html
+  only-exclude ios      f 0.957   → —         Δ+0  css/css-view-transitions/animation-name-ua-prefix.html
+  only-exclude android  f 0.957   → —         Δ+0  css/css-view-transitions/animation-name-ua-prefix.html

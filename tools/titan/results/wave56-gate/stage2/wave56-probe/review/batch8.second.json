@@ -1,0 +1,511 @@
+{
+ "batch": 8,
+ "reader": "second",
+ "cells": [
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/direction-upright-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "the test row (top) is unchanged and still wrong: in the first two boxes the upright letters and digits run 7-6-5-4-3-2-1 where the reference has 7-3-4-5-6-2-1, so the two rows, which must be identical, differ; only the bottom comparison row was fixed"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/direction-upright-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "still wrong everywhere: letters sideways, columns reversed, no fuchsia/purple cells, boxes stacked one per line; boxes are now smaller but the letters of the long column are crammed together"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/direction-upright-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "letters that stood upright in the vertical boxes, as in the reference, now lie on their side (C B A, the A B pairs, and the small b c d e mixed with upright capitals); colours and stacking still wrong"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/direction-upright-002.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "small ruby letters b c d e are now small and beside their capitals and the boxes have the right size; the first two boxes of the test row still run bottom to top and the A B pair order is off"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/dynamic-offset-rtl-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "pink square moved from the left to the right side of the yellow box, identical to the reference"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/dynamic-offset-vrl-rtl-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "pink square moved from the left to the right side of the yellow box, identical to the reference"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "second red bar now has the reference size (was too wide and too tall); both checkboxes still show beside the bars, the first bar is too long and the bars cover the text"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "second red bar is now vertical and covers its checkbox as in the reference; the first bar is still too narrow and too long, and the second block sits too low"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "identical to the reference: both red labels sit over their checkboxes"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "second red bar now has the reference size (was too wide and too tall); both checkboxes still show beside the bars, the first bar is too long and the bars cover the text"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "second red bar is now vertical and covers its checkbox as in the reference; the first bar is still too narrow and too long, and the second block sits too low"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "identical to the reference: both red labels sit over their checkboxes"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "second red bar now has the reference size (was too wide and too tall); both radio buttons still show beside the bars and the first bar is too long"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "identical to the reference: both red labels sit over their radio buttons"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "second red bar now has the reference size (was too wide and too tall); both radio buttons still show beside the bars and the first bar is too long"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "identical to the reference: both red labels sit over their radio buttons"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/select-appearance-none-vertical-lr.optional.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "still all five options in one sideways line with no frame instead of one framed small \"Option 1\"; the line starts at the right place now but the options run together without spaces"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/select-appearance-none-vertical-rl.optional.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "still all five options in one sideways line with no frame instead of one framed small \"Option 1\"; the line starts at the right place now but the options run together without spaces"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/img-intrinsic-size-contribution-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "the image is at the left now, but the outer blue frame spans the whole page width instead of hugging the image, and the orange frame ends at the image instead of filling the 150px height"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/img-intrinsic-size-contribution-002.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "the image is at the left now, but the outer blue frame spans the whole page width instead of hugging the image, and the orange frame ends at the image instead of filling the 150px height"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/inline-box-border-vlr-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "the blue body frame now encloses the boxes at the right place; the first black box still spans the full width and the second is still widened by its transparent border"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/inline-box-border-vlr-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "the second black box is about 47px wide against 27px for the first and its letter is pushed right: the transparent border widens the line, exactly what the test says must not happen"
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/inline-box-border-vlr-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "both black boxes have the same size and letter position as in the reference; only the bottom edge of the blue page frame shows, which the reference picture does not have"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-basic.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "only change is the stray space that indented a line after a line break, now gone; the shapes and colours matched already"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-box-shadow.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "the blurred gray shadow beside the pink box, missing before, is now drawn as in the reference"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-clip-rect.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "only change is the stray space that indented a line after a line break, now gone; the shapes and colours matched already"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-edge-clipping.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "only change is the stray space that indented a line after a line break, now gone; the shapes and colours matched already"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-edge-pixels.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "only change is the stray space that indented a line after a line break, now gone; the shapes and colours matched already"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-fixed-clip.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "only the stray indent of the second text line is gone; the inset square is still dull pink instead of pale cyan, so what the test checks is still wrong"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-inline-positioning.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "the blue boxes now hug their numbers instead of spanning the page; vertical gaps are still far too big, AB sits above box 3 instead of beside it, and the orange fills the page margins"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-isolation-fixed.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "only change is the stray space that indented a line after a line break, now gone; the shapes and colours matched already"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-isolation-isolate.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "only change is the stray space that indented a line after a line break, now gone; the shapes and colours matched already"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-paint-order.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "only change is the stray space that indented a line after a line break, now gone; the shapes and colours matched already"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-plus-filter.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "only change is the stray space that indented a line after a line break, now gone; the shapes and colours matched already"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-plus-filter.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "purple box with a bright magenta overlap as in the reference; before it was a pink box with a gray overlap"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-scale-transform.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "black square now has the right top edge and height, identical to the reference; before it reached too high"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-scale-transform.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "black square now has the right top edge and height, identical to the reference; before it reached too high"
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-scale-transform.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "black square now has the right top edge and height, identical to the reference; before it reached too high"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/dir-selector-change-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "the lime background now ends with the text as in the reference instead of running to the page edge"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/dir-style-01a.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "every line has the right colour, place, word order and full-stop side, and the two \"Every word\" lines are complete"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/dir-style-01a.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "every line has the right colour, place, word order and full-stop side, and the two \"Every word\" lines are complete"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/dir-style-01a.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "the two \"Every word in this element should inherit\" lines are now complete; before they stopped after \"in\""
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/dir-style-02a.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "all lines have the right colour and place, and the two right-to-left lines that sat at the right edge are back at the left with the full stop in front"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/featureless-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "solid green square as in the reference; before it was a short red bar"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/featureless-002.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "solid green square as in the reference; before it was a short red bar"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/featureless-003.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "solid green square as in the reference; before it was a short red bar"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/featureless-004.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "solid green square as in the reference; before it was a short red bar"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/featureless-005.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "solid green square as in the reference; before it was a short red bar"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/has-style-sharing-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "identical to the reference: green box with the pink square, then the blue box"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/has-style-sharing-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "colours, order and heights are right; both bars still run about 16px too far right, their right margin is missing"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/has-style-sharing-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "the green box now has the right height, identical to the reference"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/has-style-sharing-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "the green box now has the right height; both bars still run about 16px too far right, their right margin is missing"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-in-shadow-root.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "the green line and the red line are both there in the right colours; before the page was blank"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-in-shadow-root.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "the green line and the red line are both there in the right colours; before the page was blank"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-in-shadow-root.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "identical to the reference: the green line and the red line; before the page was blank"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-of-attr-largedom.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "the same rows are shown and the same rows are gray down to 142; only the header is not bold and centred and the cell borders are darker"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-of-has.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"Not ignored\" is now complete on all four lines with the right colours; the word \"ignored\" is still missing after \"Selectively\""
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-of-has.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "the green lines are right, but in the toggled paragraph \"Selectively ignored\" the word \"ignored\" still drops to a second line and touches the green line below"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-of-in-ancestor.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "all lines are complete and exactly the first and fourth \"ignored\" are green, as in the reference"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-of-in-ancestor.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "all lines are complete on one line and exactly the first and fourth \"ignored\" are green, as in the reference"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-of-in-shadow-root.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "three lines shown, only the third green, as in the reference; before the page was blank"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-of-in-shadow-root.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "three lines shown, only the third green, as in the reference; before the page was blank"
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-of-in-shadow-root.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "identical to the reference: three lines, only the third green; before the page was blank"
+  }
+ ],
+ "changed": []
+}

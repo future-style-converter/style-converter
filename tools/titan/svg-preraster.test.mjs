@@ -23,6 +23,7 @@ import {
   PRERASTER_SUFFIX, isPrerasterCandidate, prerasterSrcFor, isPrerasterSrc,
   applyPrerasterRewrite, collectSvgSources, prerasterizeSvgSources,
 } from './svg-preraster.mjs';
+import { svgHasIntrinsicRatio } from './svg-intrinsic-ratio.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WPT_DIR = join(REPO_ROOT, 'tools', 'wpt');
@@ -74,6 +75,32 @@ test('isPrerasterSrc is the same predicate the two natives implement', () => {
   assert.equal(isPrerasterSrc('css/s/a.svg'), false, 'the vector itself is not a stand-in');
   assert.equal(isPrerasterSrc('css/s/svg.png'), false, 'the dot before svg is required');
   assert.equal(isPrerasterSrc(null), false);
+  // Wave-56 L19 U1: the stand-in of a vector with no ratio is one too.
+  assert.equal(prerasterSrcFor('css/s/w100.svg', false), 'css/s/w100.svg.noratio.png');
+  assert.equal(isPrerasterSrc('css/s/w100.svg.noratio.png'), true);
+});
+
+test('svgHasIntrinsicRatio reads css-images-3 §4.1 off the root start tag', () => {
+  const root = (attrs) => svgHasIntrinsicRatio(`<svg xmlns="http://www.w3.org/2000/svg" ${attrs}><g/></svg>`);
+  // Both dimensions, or a usable viewBox: a ratio.
+  assert.equal(root('width="100" height="50"'), true);
+  assert.equal(root("viewBox='0 0 100 100'"), true, 'single quotes too');
+  assert.equal(root('width="100" viewBox="0,0,10,20"'), true, 'commas separate as well');
+  // One dimension, none, a percentage, or a viewBox with no area: no ratio.
+  assert.equal(root('width="100"'), false);
+  assert.equal(root('height="100"'), false);
+  assert.equal(root(''), false);
+  assert.equal(root('width="100" height="100%"'), false);
+  assert.equal(root('width="100" viewBox="0 0 0 10"'), false);
+  // Another attribute's name must not answer for `height`.
+  assert.equal(root('width="100" line-height="20"'), false);
+  // A size in the style attribute is not read, so the old claim is kept.
+  assert.equal(root('width="100" style="height: 10px"'), true);
+  assert.equal(root('width="100" style="background: green"'), false);
+  // Only the ROOT counts, and a commented-out root is not one.
+  assert.equal(svgHasIntrinsicRatio('<!-- <svg viewBox="0 0 1 1"> --><svg width="1"><svg viewBox="0 0 1 1"/></svg>'), false);
+  // Not SVG at all: unchanged behaviour, never a silent new one.
+  assert.equal(svgHasIntrinsicRatio('not an svg'), true);
 });
 
 // ── the wire rewrite ────────────────────────────────────────────────────────
@@ -371,6 +398,9 @@ const EXPECTED_NATURAL = {
   'h100_r1-1.svg': [100, 100],   // intrinsic height + ratio
 };
 
+/** Which of them have no intrinsic ratio (one dimension, no viewBox). */
+const RATIOLESS = new Set(['w100.svg', 'h100.svg']);
+
 test('the corpus vectors rasterise at their concrete object size', { skip: !haveCorpus ? 'tools/wpt not materialised (gitignored mirror)' : false }, async (t) => {
   // Rasterise into a THROWAWAY corpus root so the test never writes into
   // tools/wpt (a re-run of the pipeline must not inherit a test artefact) —
@@ -390,11 +420,12 @@ test('the corpus vectors rasterise at their concrete object size', { skip: !have
 
   for (const [name, [w, h]] of Object.entries(EXPECTED_NATURAL)) {
     const rasterSrc = map.get(rel(name));
-    assert.equal(rasterSrc, `${rel(name)}.png`, `${name} produced no raster — log:\n${lines.join('\n')}`);
+    const suffix = RATIOLESS.has(name) ? '.noratio.png' : '.png';
+    assert.equal(rasterSrc, `${rel(name)}${suffix}`, `${name} produced no raster — log:\n${lines.join('\n')}`);
     const png = PNG.sync.read(await fs.readFile(join(root, rasterSrc)));
     assert.deepEqual([png.width, png.height], [w, h], `${name} raster size`);
     // The stamp names the size, because the size is the lossy part of the hop.
-    assert.match(lines.join('\n'), new RegExp(`${name}\\.png at ${w}x${h}`));
+    assert.match(lines.join('\n'), new RegExp(`${name}${suffix.replaceAll('.', '\\.')} at ${w}x${h}`));
     // The vectors paint `background: green` over their whole viewport, so the
     // centre pixel proves the RASTER IS THE VECTOR'S PIXELS and not a blank
     // canvas of the right size — the failure mode a size-only assertion would

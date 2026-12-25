@@ -1,0 +1,557 @@
+{
+ "batch": 6,
+ "cells": [
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-line.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All decorations were already right; the instruction sentence now breaks inside 'text-decoration' at the same place as the reference."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-propagation-04.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The inherited lines the test is about are missing: no underline under ipsum, sit, amet and adipiscing, no line-through on amet, no overline on consectetur; only spacing was fixed."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-propagation-04.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The extra gap above 'amet' is gone so every line sits at the reference height; the line-through on amet, the overline on consectetur and the underline on adipiscing are still missing."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-skip-spaces-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Blue underline runs under A to F and no further, with the two small orange marks; the stray leading space in the note is gone (letters sit about 3px low)."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-style-multiple.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The overline is now a thin 1px line as in the reference instead of a thick bar; it is still solid not dashed, the green line is still straight not wavy, the letters still black not grey."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-style-multiple.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The overline is now a thin 1px line as in the reference instead of a thick bar; it is still solid not dashed, the green line is still straight not wavy, the letters still black not grey."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-style-multiple.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The overline is now a thin 1px line as in the reference instead of a thick bar; it is still solid not dashed and the green line is still straight not wavy."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-subelements-002.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Each line has one single underline at one height, also under the superscripts, at the reference position."
+  },
+  {
+   "sec": "css-transforms",
+   "test": "css/css-transforms/backface-visibility-hidden-003.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One green 100px square in the right place, where the before picture had a blue one."
+  },
+  {
+   "sec": "css-transforms",
+   "test": "css/css-transforms/backface-visibility-hidden-003.html",
+   "platform": "web",
+   "kind": "lost",
+   "label": "SAME",
+   "what": "Both pictures are wrong the same way: a blue square where green should be and the green square above it covering the sentence; after only cuts the green square's top 16px."
+  },
+  {
+   "sec": "css-transforms",
+   "test": "css/css-transforms/backface-visibility-hidden-004.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One green 100px square in the right place, where the before picture had a red one."
+  },
+  {
+   "sec": "css-transforms",
+   "test": "css/css-transforms/backface-visibility-hidden-animated-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The light blue box is now 100px wide with the yellow Text label at its bottom right corner, as in the reference; before it was twice as wide."
+  },
+  {
+   "sec": "css-transforms",
+   "test": "css/css-transforms/backface-visibility-hidden-animated-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The light blue box is now 100px wide with the yellow Text label at its bottom right corner, as in the reference; before it was twice as wide."
+  },
+  {
+   "sec": "css-transforms",
+   "test": "css/css-transforms/css-scale-of-clip-path.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The two overlapping light blue circles are identical to the reference; before they sat far too low."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/box-sizing-012.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both green rectangles are now 100x70 and stacked as in the reference; before the second was too narrow."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/box-sizing-012.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Both green rectangles are now 100x70 and stacked as in the reference; before the second was too narrow."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/box-sizing-013.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both green rectangles stand side by side with equal height as in the reference; before the second was a short strip."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/box-sizing-013.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both green rectangles stand side by side with equal height as in the reference; before the second was a short strip."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/box-sizing-022.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both green rectangles stand side by side with equal height as in the reference; before the second was too tall."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/box-sizing-022.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both green rectangles stand side by side with equal height as in the reference; before the second was too tall."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/box-sizing-023.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both green rectangles are stacked with equal width as in the reference; before the second was too wide."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/box-sizing-023.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both green rectangles are stacked with equal width as in the reference; before the second was too wide."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/caret-color-block-shape-text-color-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A black block caret covers the 'a', which is painted white; the stray text above is gone."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/caret-color-block-shape-text-color-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A black block caret covers the 'a', which is painted white; the stray text above is gone."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/caret-color-block-shape-text-color-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A black block caret covers the 'a', which is painted white; the stray text above is gone."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/caret-color-block-shape-text-color-002.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A black block caret covers the 'a', which stays red, as in the reference."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/caret-color-block-shape-text-color-002.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A black block caret covers the 'a', which stays red, as in the reference."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/caret-color-block-shape-text-color-002.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A black block caret covers the 'a', which stays red, as in the reference."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/caret-color-block-shape-text-color-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "A blue block caret now covers the 'a', which is painted white, as in the reference; before there was no caret."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/caret-color-block-shape-text-color-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "A blue block caret now covers the 'a', which is painted white, as in the reference; before there was no caret."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/caret-color-block-shape-text-color-004.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "A blue block caret now covers the 'a', which is painted white, as in the reference; before there was no caret."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/caret-shape-block-color-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A lime block caret covers the 'a', which stays black, as in the reference."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/caret-shape-block-color-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A lime block caret covers the 'a', which stays black, as in the reference."
+  },
+  {
+   "sec": "css-ui",
+   "test": "css/css-ui/caret-shape-block-color-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A lime block caret covers the 'a', which stays black, as in the reference."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/attr-in-slotted.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "'PASS if green' is now green and at the top of the page as in the reference; before it was black and far too low."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/attr-in-slotted.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "'PASS if green' is now green and at the top of the page as in the reference; before it was black and far too low."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/attr-in-slotted.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "'PASS if green' is now green and at the top of the page as in the reference; before it was black and far too low."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/attr-style-sharing-1.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green background covers only the word 'green' and not 'not green', which is what is tested; but 'not green' still falls on a second line where the reference has both on one line."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/attr-style-sharing-1.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green background covers only the word 'green' and not 'not green', which is what is tested; but 'not green' still falls on a second line where the reference has both on one line."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/attr-style-sharing-2.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green background covers only the word 'green' and 'not green' stands plain on the second line, as in the reference."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/attr-style-sharing-2.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green background covers only the word 'green' and 'not green' stands plain on the second line, as in the reference."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/attr-style-sharing-2.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green background covers only the word 'green' and 'not green' stands plain on the second line, as in the reference."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/attr-style-sharing-3.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green background now covers only the word 'green' instead of the full line, with 'not green' plain below, as in the reference."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/attr-style-sharing-3.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green background now covers only the word 'green' instead of the full line, with 'not green' plain below, as in the reference."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/calc-in-media-queries-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The whole page is green as in the reference; before it was red."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/calc-in-media-queries-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The whole page is green as in the reference; before it was red."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/calc-in-media-queries-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The whole page is green as in the reference; before it was red."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/calc-in-media-queries-002.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The whole page is green as in the reference; before it was red."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/calc-in-media-queries-002.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The whole page is green as in the reference; before it was red."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/calc-in-media-queries-002.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The whole page is green as in the reference; before it was red."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/calc-size/calc-size-no-body-height-quirk-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A complete four-sided border closes right around the two lines of text, as in the reference; before only a thick bar on top was drawn."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/calc-size/calc-size-no-body-height-quirk-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A complete four-sided border closes right around the two lines of text, as in the reference; before only a thick bar on top was drawn."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/calc-size/calc-size-no-body-height-quirk-001.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A complete four-sided border closes right around the two lines of text, as in the reference; before only a thick bar on top was drawn."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/ch-unit-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "The square is mostly red with only a small green strip at the top left, while the test demands a filled green square and no red."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/ch-unit-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "A filled green square of the reference size and no red."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/3d-transform-incoming.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The blue trapezoid on pink is identical to the reference in shape and place."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/3d-transform-outgoing.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The rotated green shape on pink is identical to the reference in shape and place."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/capture-with-visibility-mixed-descendants.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Blue square, small green square at the reference place, no red and a pink backdrop; the pink ends with the shorter captured page (600px against 732px in the reference)."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/capture-with-visibility-mixed-descendants.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Blue square, small green square at the reference place, no red and a pink backdrop; the pink ends with the shorter captured page (600px against 732px in the reference)."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/capture-with-visibility-mixed-descendants.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Blue square, small green square at the reference place, no red and a pink backdrop; the pink ends with the shorter captured page (600px against 732px in the reference)."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/class-specificity.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The blue square has the green 10px border on pink, identical to the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/class-specificity.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The blue square has the green 10px border on pink, identical to the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/class-specificity.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The blue square has the green 10px border on pink, identical to the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Blue square with the small green square at its bottom right corner on light pink, identical to the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Blue square with the small green square at its bottom right corner on light pink, identical to the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/clip-path-larger-than-border-box-on-child-of-named-element.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Blue square with the small green square at its bottom right corner on light pink, identical to the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/column-span-during-transition-doesnt-skip.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The full-width green bar on top of the pink backdrop is identical to the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/column-span-during-transition-doesnt-skip.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The full-width green bar on top of the pink backdrop is identical to the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/column-span-during-transition-doesnt-skip.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The full-width green bar on top of the pink backdrop is identical to the reference."
+  }
+ ]
+}

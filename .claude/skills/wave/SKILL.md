@@ -14,8 +14,25 @@ update it before shipping. `docs/STATUS.md` carries the per-wave record;
 `tools/titan/results/corpus-v*.json` the score snapshots.
 
 The whole wave is autonomous: one invocation runs to the shipped PR and
-the final report, pacing itself with ScheduleWakeup heartbeats while
-background work runs. Stop the loop and report when the wave ships.
+the final report. While background work runs it waits for the task
+notifications: no heartbeats (the owner does not want them). Report when
+the wave ships.
+
+## Who does what (owner's model split, 2026-12-25)
+
+- **Opus** plans, builds and fixes.
+- **Fable** only checks finished work for errors. It writes no code and no
+  plan. When Fable is at its limit, Opus does the check.
+- **Cheaper models or plain scripts** do mechanical work: counting,
+  censuses, score diffs, capture counts, log reading.
+- Name the model in every agent call. Do not leave it to the default.
+- **No browser window may open during tests or gates.** It lands on the
+  owner's screen and competes with the gate for memory. The web harness
+  keeps `server.open: false` (pinned by `tools/visual/smoke-port.test.mjs`).
+  Any new browser launch must be headless.
+- **Commit trailers name the model that wrote the commit**
+  (`Co-Authored-By: Claude <model and version> <noreply@anthropic.com>`).
+  Never copy the name from an older commit or from this file.
 
 ## Phase 0 — preflight (every invocation, no exceptions)
 
@@ -42,9 +59,20 @@ background work runs. Stop the loop and report when the wave ships.
    from another worktree** — its relative workspace links silently
    serve that tree's web runtime to every vite capture (proven wave
    48). Clear `apps/web-harness/node_modules/.vite*` after repointing.
-3. **Disk** ≥ 10G free (`df -g /System/Volumes/Data`); if low, prune old
-   `tools/titan/runs/*` (keep current + previous gate + wave35-webmap),
+3. **Disk**: a full gate needs ≈ 18G free (`df -g /System/Volumes/Data`;
+   it consumes up to ~5G and `section-runner.sh` refuses below 10G). If
+   low, prune old `tools/titan/runs/*` — but KEEP the corpus run of record
+   (the id in `tools/titan/corpus-run-of-record.txt`: the local-only corpus
+   tests of all three suites read it), every run a
+   `tools/titan/fixtures/*/goldens.json` names (the toolkit's local
+   goldens; `gate-testkit.test.mjs` fails when one is gone), the current
+   and the previous gate, and wave35-webmap — then run `node --test tools/titan/corpus-run.test.mjs`
+   (it fails when the run of record is gone; the 2026-11-17 prune kept
+   "current + previous gate" and silently switched twelve tests off). Then
    erase shutdown simulators, DerivedData, sibling worktree build dirs.
+   Before REMOVING a sibling worktree, check that nothing links into it
+   (`find node_modules -maxdepth 2 -type l -lname '*<its name>*'`): the same
+   cleanup left 116 dangling `node_modules` links here.
 4. Devices quiet: no emulators attached, no booted sims beyond the seed
    iPhone (`0BB986A6-1EAD-4916-9276-079235324DA1`).
 5. Quick health: tooling suite (`node --test tools/visual/*.test.mjs
@@ -135,7 +163,28 @@ pattern). Device lanes are rare and explicit (private `-read-only`
 emulator on a unique port, provision via `provision-devices.sh`, kill on
 exit); all other lanes work from the frozen gate captures + refs.
 
+The plan is DATA: `wave<N>-plan/plan.json`, `lanes.txt`, `expectations.txt`,
+`decisions.txt`, `probe-decisions/*.json`, `landing.tables`, `lanes.json`
+(`tools/titan/GATE-TOOLKIT.md` section (d)). Snapshot the run of record with
+`node tools/titan/cells.mjs dump wave<N-1>-final --json
+<plan>/cells-wave<N-1>-final.json`. Build with `python3 -B
+tools/titan/plan/plan-build.py --wave <N> --out <plan> >
+<plan>/plan-build.out.txt`. Render PLAN.md with
+`tools/titan/plan/plan-prose.py --fill`, then `--check`. Copy no script into
+`results/`.
+
 ## Phase 2 — builder lanes (Workflow tool, max width)
+
+The Workflow script is generated, never hand-copied. Write
+`tools/titan/results/wave<N>-plan/lanes.json` (format:
+`tools/titan/wave-workflow/README.md`), then `node
+tools/titan/wave-workflow/render.mjs --lanes <plan>/lanes.json --wave <N>
+--out <plan>/build-workflow.gen.js` and commit it. `--check
+<plan>/build-workflow.gen.js` must match before launch (exit 1 = drift).
+Lanes with no geometry probe in the plan are told they owe no geometry
+self-test. The generated script runs all four of its roles (build, skeptic,
+fix, re-verify) on one model, `args.model`, default `opus`: keep it on Opus.
+The Fable check is Phase 3.
 
 One Workflow call, all lanes parallel, each returning the structured
 schema `{lane, findings, changes[], expectedFlips, suites, risks,
@@ -182,8 +231,8 @@ deferred}`. The COMMON preamble every lane gets:
 - Fixture authoring rules (BACKLOG "Operational recipes" tail) whenever
   a lane adds fixtures — `_expect` with shown arithmetic preferred.
 
-Wide fan-outs are FILE-DRIVEN and run every lane on `model: 'opus'` from
-the start (wave 52: three fan-outs died on the session usage limit
+Wide fan-outs are FILE-DRIVEN and run every builder lane on `model: 'opus'`
+from the start (wave 52: three fan-outs died on the session usage limit
 mid-run and left partial edits): each lane ends its
 `tools/titan/results/<wave>-<lane>/_note.md` with a `STATUS: COMPLETE` /
 `STATUS: PARTIAL — …` line, and a relaunch skips the COMPLETE ones. If
@@ -191,6 +240,9 @@ lanes still die on a limit: resume the same Workflow (`resumeFromRunId`)
 — completed lanes replay from cache.
 
 ## Phase 3 — skeptics (executed repros, non-negotiable)
+
+These lanes check finished work for errors: run them on Fable, or on Opus
+when Fable is at its limit. They report; they do not fix.
 
 A second Workflow: 5–6 adversarial lanes attacking the riskiest builder
 claims, schema `{skeptic, verdict: DEFECT-CONFIRMED|CLAIM-HOLDS|MIXED,
@@ -212,7 +264,7 @@ executedRepros, defects, mustFixBeforeGate}`. Always include:
   spec-derived adjudications cite the spec.
 
 Apply `mustFixBeforeGate` items via a small fix Workflow (precise
-prescriptions, opus is fine) or inline when trivial. Re-run touched
+prescriptions, on Opus) or inline when trivial. Re-run touched
 suites after.
 
 ## Phase 4 — final sweep + docs
@@ -256,6 +308,16 @@ bash reads a script as it runs, and provisioning builds from the tree.
 Prepare such changes as a patch file and apply it when the device is
 idle.
 
+The read-outs are one command each, from
+`tools/titan/results/wave<N>-gate/readout.json`. Opening: `node
+tools/titan/readout.mjs open --data <gate>/readout.json --no-plan`. Each
+stage probe: `node tools/titan/readout.mjs probe --data <gate>/readout.json
+--wave <N> --stage 1` (or `2`). Closing: `node tools/titan/readout.mjs final
+--data <gate>/readout.json --wave <N>` (exit 0 HOLDS / 1 FAILS / 2
+UNFINISHED; `--print` lists the steps first). After each launch, read the
+installed build: `bash tools/titan/build-hash.sh "<run> corpus launch
+(<what>, launch 1)" --out <gate>/build-hashes.txt`.
+
 Scoring: full per-section deltas vs the previous snapshot; capture
 columns verified against tests.list; every skeptic watchlist cell
 checked by name; flips identified per test (LOST cells get diagnosed —
@@ -272,7 +334,10 @@ rules from the retrospective, none optional:
   three" or naming a mechanism's flips, open the capture next to the frozen
   ref (`tools/wpt/refs/<sha>/white-black-ink-font-lh-imgpad-htmlpins-rootbg-uamargin/<sec>/`).
   ~35% of PASS cells are visibly wrong renders and the red-square class is
-  the committed proof (`node tools/titan/red-square-census.mjs <run-id>`) —
+  the committed proof (`node tools/titan/red-square-census.mjs <run-id>`;
+  the closing read-out writes it to `<gate>/final/red-square-census.txt`,
+  and `node tools/titan/cell-census.mjs red-square <run-id>` takes
+  `--runs-root` / `--tree-root`) —
   a currently-passing cell that MOVES is not automatically a regression
   either; look (A1#0).
 - **A calibration run (instrument change, same captures) carries the
@@ -308,6 +373,11 @@ rules from the retrospective, none optional:
   (`git checkout`, `rm`, `git apply`) and is first exercised in a throwaway
   worktree: wave 54's `land-units.sh --check` rewound the shared files and
   wiped a lane's in-tree edits (restored byte-exact from its unit patches).
+  The shared engine is `bash tools/titan/land-units.sh --tables
+  <plan>/landing.tables --manifest <plan>/landing-manifest.json --exp
+  <plan>/expectations.json --root <throwaway clone> --check`. It refuses a
+  `--root` that shares this tree's git store unless `--live` is given, which
+  only the landing itself passes.
 - **While any instrument is still writing, orchestrator commits stage named
   paths only** — a directory-wide `git add` captured 379 half-written
   per-test-IR files and a 0-byte differential output (wave 54, c7e37409);
@@ -338,6 +408,17 @@ rules from the retrospective, none optional:
   7 / 8" and the decision commit "items 4-9", written before the nine
   pre-landing items were counted; they are items 13 / 14 and 10-15, and the
   renumbering cost a second, text-only regeneration (item 15).
+  With the shared tools the chain is: append the decision row; `python3 -B
+  tools/titan/plan/plan-build.py --wave <N> --out <plan> >
+  <plan>/plan-build.out.txt`; `python3 -B
+  tools/titan/plan/json-intended-diff.py <old expectations.json>
+  <plan>/expectations.json "<label>" tools/titan/plan/plan-build.py
+  --appends-only` (it answers NO after every decision because the decision
+  file's own sha256 changes: read the listed paths); `plan-prose.py --fill`,
+  then `--check`; `watchlist-check.mjs` unmatched 0. There is no generated
+  read-out to re-render: `readout.mjs` reads the plan directly. Per-wave
+  readers that pin counts (a calibration, a probe self-check) are still
+  re-run by hand.
 - **A may-move cell beyond its band whose look is right needs a generator
   input, not only a recorded look** (wave-55 PLAN §10 items 16-17):
   `wave55-probe` looked at the three L6 may-move stems beyond the 0.002
@@ -459,8 +540,12 @@ per lane" lines; the owner decides what happens to the order and to these
 two blocks (do not remove them yourself).
 
 1. Kill emulators/extra sims.
-2. Write `tools/titan/results/corpus-v6-<n>.json` (same shape as the
-   previous; `_note` carries the full wave story including honest
+2. Write `tools/titan/results/corpus-v6-<n>.json` with `node
+   tools/titan/corpus-snapshot.mjs <gate>/score-final.movers0005.json
+   <gate>/snapshot.note.txt tools/titan/results/corpus-v6-<n>.json --args
+   <gate>/snapshot.args.json`. It refuses without
+   `<gate>/final/cell-review.json` covering every gained cell (no tool writes
+   that file: the review workflow does). Same shape as the previous; `_note` carries the full wave story including honest
    losses, instrument events, and prediction misses; while the picker's
    test runs, also the hash and date of the ranking commit and of the
    class commit: "Picker close" above runs after this step). **`artifact` and
@@ -495,8 +580,8 @@ two blocks (do not remove them yourself).
    not the line, so read each one.
 5. On `campaign/wave<N>` (create it if Phase 1 did not), `git add -A` (check
    for strays first; `target-picker-rank.html` is one),
-   commit with the full story + `Co-Authored-By: Claude Fable 5.1
-   <noreply@anthropic.com>`, push, PR to dev with
+   commit with the full story and a trailer naming the model that wrote the
+   commit (see "Who does what"), push, PR to dev with
    `-R future-style-converter/style-converter` (gh's default repo is an
    archived legacy repo).
 6. CI watch via JSON (`gh pr checks N --json state` polled in a
@@ -504,7 +589,7 @@ two blocks (do not remove them yourself).
    via `gh api .../jobs/<id>/logs`, fix, amend, force-push.
 7. Squash-merge, **verify `state == MERGED` before resyncing**, then
    `git checkout -f -B campaign/applier-campaign neworigin/dev`.
-8. Stop the wakeup loop. Report: the corpus table (prev → new per
+8. Report: the corpus table (prev → new per
    platform), the headline mechanisms, honest losses stated plainly,
    instrument events, and the refreshed queue's top items.
 

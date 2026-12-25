@@ -48,3 +48,22 @@ struct BoxShadowConfig: Equatable {
     // True when there's anything to paint.
     var hasAny: Bool { !layers.isEmpty }
 }
+
+extension BoxShadowConfig {
+    /// Does this element fill its border box with opaque paint, so that
+    /// `.shadow` (a shadow of the opaque pixels) equals the CSS border-box
+    /// shadow? Decided from the declared `background-color` alone.
+    /// A box with no colour or a translucent one is not opaque. A colour the
+    /// extractor could not resolve (`dynamic`/`unknown`) counts as opaque:
+    /// the paint is unknown, so the pre-wave-56 `.shadow` path is kept.
+    /// A background image without a colour also keeps it — the gradient or
+    /// picture normally covers the box and its alpha is not knowable here.
+    static func hasOpaqueFill(background: ColorValue?, hasImage: Bool) -> Bool {
+        if hasImage { return true }
+        switch background {
+        case nil: return false
+        case .srgb(_, _, _, let a)?: return a >= 1
+        case .dynamic?, .unknown?: return true
+        }
+    }
+}

@@ -75,33 +75,14 @@ final class ListMarkerSymbolTests: XCTestCase {
 
     // MARK: - the geometry
 
-    func testTheShapeIs035EmOfTheResolvedFontSize() {
-        // 5.6pt at the ref's 16px root, against Chromium's
-        // `(ascent * 2 / 3 + 1) / 2` = 5.5 at ascent 15 — and against the
-        // 5px of solid ink the reference actually rasterized.
-        XCTAssertEqual(ListMarkerSymbol.sizePt(fontSizePx: 16), 5.6, accuracy: 0.001)
-        // Scales with the item, exactly as the glyph it replaces did: the
-        // counter-styles corpus inherits `font-size: 25px`.
-        XCTAssertEqual(ListMarkerSymbol.sizePt(fontSizePx: 25), 8.75, accuracy: 0.001)
-    }
+    // Size, position and advance are pinned in ListMarkerSymbolMetricsTests.
 
-    func testAnUnresolvedFontSizePaintsNothingRatherThanAnInvertedRect() {
-        XCTAssertEqual(ListMarkerSymbol.sizePt(fontSizePx: 0), 0)
-        XCTAssertEqual(ListMarkerSymbol.sizePt(fontSizePx: -4), 0)
+    func testAnUnresolvedFontSizeHasNoStroke() {
         XCTAssertEqual(ListMarkerSymbol.strokePt(fontSizePx: 0), 0)
     }
 
     func testTheHollowCircleStrokesAtOneDevicePixelOfTheRefRoot() {
         XCTAssertEqual(ListMarkerSymbol.strokePt(fontSizePx: 16), 1, accuracy: 0.001)
-    }
-
-    func testTheTwoNativesResolveTheSameConstants() {
-        // The parity half: Compose's ListMarkerSymbol.SIZE_EM / STROKE_EM
-        // carry these exact numbers, which is what closes the 11×11 vs
-        // 13×13 glyph gap in the table above — a painted shape is
-        // font-independent, so both natives now land on one size.
-        XCTAssertEqual(ListMarkerSymbol.sizeEm, 0.35, accuracy: 0.0001)
-        XCTAssertEqual(ListMarkerSymbol.strokeEm, 1.0 / 16.0, accuracy: 0.0001)
     }
 
     // MARK: - wave 41 (lane T4): the TEXT branch's typography
@@ -120,23 +101,22 @@ final class ListMarkerSymbolTests: XCTestCase {
         // into both consumers so shape and text can never disagree.
         let m = ListMarkerSymbolPaint(
             shape: nil,
-            sizePt: ListMarkerSymbol.sizePt(fontSizePx: 16),
             strokePt: ListMarkerSymbol.strokePt(fontSizePx: 16),
             markerFontPt: 16)
         XCTAssertEqual(m.markerFontPt, 16)
         // A declared container size reaches the text branch verbatim — the
         // 25px counter-styles shape keeps painting its markers at 25.
-        let large = ListMarkerSymbolPaint(shape: nil, sizePt: 8.75,
+        let large = ListMarkerSymbolPaint(shape: nil,
                                           strokePt: 25.0 / 16.0,
                                           markerFontPt: 25)
         XCTAssertEqual(large.markerFontPt, 25)
     }
 
     func testAnUnresolvableFontSizeDisablesTheTextBranchFont() {
-        // Defensive twin of the `sizePt > 0` symbol guard: ≤ 0 must keep
+        // Defensive twin of the symbol branch's own guard: ≤ 0 must keep
         // the pre-wave-41 render (no font modifier) rather than handing
         // `.custom` a degenerate size-0 face.
-        let m = ListMarkerSymbolPaint(shape: nil, sizePt: 0, strokePt: 0,
+        let m = ListMarkerSymbolPaint(shape: nil, strokePt: 0,
                                       markerFontPt: 0)
         XCTAssertEqual(m.markerFontPt, 0)
         // The branch condition itself is `markerFontPt > 0` — pinned here
@@ -158,7 +138,7 @@ final class ListMarkerSymbolTests: XCTestCase {
         // on a white stage, and return the glyph band's ink height.
         func inkHeight(markerFontPt: CGFloat) throws -> Int {
             let view = Text("1.")
-                .modifier(ListMarkerSymbolPaint(shape: nil, sizePt: 0,
+                .modifier(ListMarkerSymbolPaint(shape: nil,
                                                 strokePt: 0,
                                                 markerFontPt: markerFontPt))
                 .frame(width: 80, height: 80, alignment: .topLeading)

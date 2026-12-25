@@ -43,8 +43,9 @@ import com.styleconverter.runtime.layout.IntrinsicChannel
  * the sole flow child is measured ONCE unbounded and its fragments are
  * published for the caller's drawWithContent clip+translate replay
  * (wave-10 pass, geometry from [FragmentGeometry] with the BALANCED
- * column block-size as the fragmentainer). Otherwise children place
- * whole from their start column — an approximation when a child crosses
+ * column block-size as the fragmentainer). Beside a PAINTED spanner
+ * [MulticolSegmentSlices] slices each segment (wave 56). Otherwise children
+ * place whole from their start column — an approximation when a child crosses
  * a balanced boundary, logged once via [logFallback] (repo
  * no-silent-fallthrough rule).
  */
@@ -167,6 +168,16 @@ internal object MulticolSpannerFlowMeasure {
         // Wave-42: the discard flag rides into the plan — slots past the
         // first overflow column come back marked discarded (skipped below).
         val plan = MulticolSpannerFlow.plan(children, usedCount, discardOverflow)
+        // Wave 56 (L17): a child cut by a balanced column edge next to a
+        // painted spanner is replayed in slices (css-break-3 §4). Not under
+        // `continue: discard` (which drops content by column) and not in a
+        // definite height (a segment then ends at the container's edge); the
+        // sole-flow replay below keeps the shape it already owns.
+        val segments = if (discardOverflow || definiteBlockSize ||
+            MulticolSpannerFlow.soleFlowFragmentReplay(children)) null
+        else MulticolSegmentSlices.plan(
+            children, usedCount, columnWidthPx, gapPx, constraints.maxWidth
+        )
         // The replay fragment list this pass wants drawn — computed HERE,
         // but published only inside the placement block below (the wedge
         // lane's B-RC6 contract: a measure-body snapshot write executes
@@ -191,6 +202,9 @@ internal object MulticolSpannerFlowMeasure {
                 columnGapPx = gapPx,
                 columnCount = usedCount
             ) else emptyList()
+        } else if (segments != null) {
+            // Every visible band is one replay of the stacked strip.
+            fragments = segments.fragments
         } else {
             // Whole-child placement — no replay (empty list also clears
             // any stale fragments from a previous size).
@@ -210,6 +224,11 @@ internal object MulticolSpannerFlowMeasure {
             // per layout pass; mutableStateOf's structuralEqualityPolicy
             // swallows equal-value republishes.
             fragmentsBridge.value = fragments
+            // The sliced shape places the strip once; the replay above shows it.
+            if (segments != null) {
+                segments.stripOffsetsPx.forEachIndexed { index, y -> placeables[index].place(0, y) }
+                return@layout
+            }
             // In-flow content first — spanners at x=0 (full width), flow
             // children at their column's inline origin i·(W+G). Wave-42:
             // css-overflow-4 §5.3 DISCARDED slots are simply never placed —

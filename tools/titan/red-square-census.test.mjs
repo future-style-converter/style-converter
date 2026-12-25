@@ -5,7 +5,7 @@
 // not reproduce). Three layers: (1) the PREDICATE constants, exactly — a silent
 // widening/narrowing of "red" would move every number this census produced;
 // (2) a SYNTHETIC run dir with hand-built PNGs where every count is known by
-// construction — the mutation test; (3) the VERBATIM wave49-final artifact
+// construction — the mutation test; (3) the VERBATIM corpus run of record
 // (local-only, skipped visibly when absent): the canonical
 // hit-test-unrelated-element cell, and under TITAN_CENSUS_FULL=1 the full-run
 // totals the module banner quotes.
@@ -17,6 +17,7 @@ import { join, resolve, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
+import { corpusRunDir, corpusRunId } from './corpus-run.mjs';   // the gate run local-only tests read
 import {
   RED_SQUARE_PREDICATE, redPct, isScored, captureName, censusRun, summarize,
 } from './red-square-census.mjs';
@@ -168,16 +169,19 @@ test('summarize counts distinct tests, not cells', () => {
   });
 });
 
-// ── 3. the verbatim wave49-final artifact (local-only) ──────────────────────
+// ── 3. the verbatim corpus run of record (local-only) ───────────────────────
 
-const WAVE49 = resolve(here, 'runs', 'wave49-final');
+// The gate run local-only tests read (corpus-run.mjs). This layer was written
+// on wave49-final; that run was pruned on 2026-11-17 and the layer re-keyed
+// in wave 56 — the canonical cell is still red-passing on the run of record.
+const RUN = corpusRunDir();
 
-test('wave49-final: the canonical hit-test-unrelated-element cell is red-passing on all three platforms', (t) => {
-  if (!existsSync(join(WAVE49, 'sections', 'css-view-transitions', 'manifest.json'))) {
-    t.skip('wave49-final run artifacts not present on this machine'); return;
+test('corpus run: the canonical hit-test-unrelated-element cell is red-passing on all three platforms', (t) => {
+  if (!existsSync(join(RUN, 'sections', 'css-view-transitions', 'manifest.json'))) {
+    t.skip(`corpus run of record (${corpusRunId()}) not present on this machine`); return;
   }
   // One section only (fast); the full census is behind TITAN_CENSUS_FULL below.
-  const { cells } = censusRun(WAVE49, { sections: ['css-view-transitions'] });
+  const { cells } = censusRun(RUN, { sections: ['css-view-transitions'] });
   const canon = cells.filter((c) => c.test === 'css/css-view-transitions/hit-test-unrelated-element.html');
   assert.equal(canon.length, 3, 'three scored platforms');
   for (const c of canon) {
@@ -188,15 +192,54 @@ test('wave49-final: the canonical hit-test-unrelated-element cell is red-passing
   }
 });
 
-test('wave49-final FULL census reproduces the banner: 179 passing (23/66/90, 105 tests), 87 failing (15/35/37, 51 tests)', (t) => {
-  // 15–50 s of PNG decoding over 4111 cells (measured 14 s on an idle host
+// The full-run totals, per run id, as the committed tool printed them. A run
+// has an entry only once `node tools/titan/red-square-census.mjs <id>` was
+// run and its line recorded here; the tool and its predicate are unchanged
+// since 747b28e4 (2026-09-07), which is what makes a new entry a census of a
+// new run rather than a new definition of "red".
+const FULL_BANNERS = {
+  // The module banner's numbers. The run was pruned on 2026-11-17; the entry
+  // stays as the record those sentences quote (4111 cells, measured 2026-09-04).
+  'wave49-final': {
+    scoredCells: 4111,
+    passing: { total: 179, web: 23, ios: 66, android: 90, tests: 105 },
+    failing: { total: 87, web: 15, ios: 35, android: 37, tests: 51 },
+  },
+  // Wave 56, 2026-12-12: the same tool over wave55-final (corpus-v6.21's run).
+  'wave55-final': {
+    scoredCells: 4096,
+    passing: { total: 150, web: 22, ios: 62, android: 66, tests: 80 },
+    failing: { total: 58, web: 10, ios: 26, android: 22, tests: 34 },
+  },
+  // Wave 56, 2026-12-25: the same tool over wave56-open, the opening gate after
+  // the toolchain upgrades (Chrome 155 among them): no cell changed colour.
+  'wave56-open': {
+    scoredCells: 4096,
+    passing: { total: 150, web: 22, ios: 62, android: 66, tests: 80 },
+    failing: { total: 58, web: 10, ios: 26, android: 22, tests: 34 },
+  },
+  // Wave 56, 2026-12-25: the closing gate (corpus-v6.22's run). 4097 cells: three
+  // newly measured, two no longer measured.
+  'wave56-final': {
+    scoredCells: 4097,
+    passing: { total: 139, web: 17, ios: 56, android: 66, tests: 75 },
+    failing: { total: 22, web: 2, ios: 12, android: 8, tests: 14 },
+  },
+};
+
+test('corpus run FULL census reproduces the banner recorded for the run of record', (t) => {
+  // 15–50 s of PNG decoding over ~4100 cells (measured 14 s on an idle host
   // 2026-09-04, 52 s alongside concurrent lanes 2026-09-05) — opt-in so the
   // tooling sweep stays fast. Run with
   // TITAN_CENSUS_FULL=1 node --test tools/titan/red-square-census.test.mjs
   if (process.env.TITAN_CENSUS_FULL !== '1') { t.skip('set TITAN_CENSUS_FULL=1 to run the full-corpus census pin'); return; }
-  if (!existsSync(join(WAVE49, 'sections'))) { t.skip('wave49-final run artifacts not present on this machine'); return; }
-  const { summary } = censusRun(WAVE49);
-  assert.equal(summary.scoredCells, 4111, 'the wave-49 scored denominator');
-  assert.deepEqual(summary.passing, { total: 179, web: 23, ios: 66, android: 90, tests: 105 });
-  assert.deepEqual(summary.failing, { total: 87, web: 15, ios: 35, android: 37, tests: 51 });
+  if (!existsSync(join(RUN, 'sections'))) { t.skip(`corpus run of record (${corpusRunId()}) not present on this machine`); return; }
+  // A run of record with no recorded banner is a FAILURE, not a skip: moving
+  // the pointer must not quietly retire this pin.
+  const want = FULL_BANNERS[corpusRunId()];
+  assert.ok(want, `no recorded banner for ${corpusRunId()}: run the census tool on it and add its line to FULL_BANNERS`);
+  const { summary } = censusRun(RUN);
+  assert.equal(summary.scoredCells, want.scoredCells, 'the scored denominator of the run of record');
+  assert.deepEqual(summary.passing, want.passing);
+  assert.deepEqual(summary.failing, want.failing);
 });

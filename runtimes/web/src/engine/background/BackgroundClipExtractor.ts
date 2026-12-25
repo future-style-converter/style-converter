@@ -38,6 +38,11 @@ function layerCss(entry: unknown): string {
 
 // Parse one IR payload.
 function parseLayers(data: unknown): BackgroundClipLayer[] {
+  // `background-clip: inherit` arrives as the bare word, never inside a layer list
+  // (css-cascade-4 §7.3: a CSS-wide keyword is the whole value). The property does not
+  // inherit by itself, so the word has to reach the browser; folding it into the unknown-word
+  // fallback below painted border-box instead of the parent's box (WPT background-clip-006).
+  if (typeof data === 'string' && data.toLowerCase() === 'inherit') return [{ css: 'inherit' }];
   const arr = Array.isArray(data) ? data : [data];                    // scalar -> single
   return arr.map((e) => ({ css: layerCss(e) }));                      // one fragment per layer
 }
