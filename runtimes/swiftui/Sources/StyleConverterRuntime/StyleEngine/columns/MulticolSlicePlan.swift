@@ -1,0 +1,96 @@
+//
+//  MulticolSlicePlan.swift
+//  StyleEngine/columns — wave 56 lane L17 (U1-ios-slices).
+//
+//  Slices for a multicol container with SEVERAL children. The children
+//  are stacked once into one continuous strip; every window then shows one
+//  band of that strip at its place in the container. Compose draws the same
+//  thing by replaying one picture per band (MulticolRunFragmentMeasure);
+//  iOS composes one clone of the content per window (the wave-10
+//  multicolFragmentRow pattern), so its plan must exist before layout and
+//  reads the heights MulticolInkExtent can prove.
+//
+//  A plan is only returned when a child really is cut by a column edge:
+//  containers whose children all fit whole keep MulticolGreedyLayout.
+//
+
+// CoreGraphics for the Fragment shapes.
+import CoreGraphics
+
+/// Where the children sit in the strip, and which bands of it show where.
+struct MulticolSlicePlan: Equatable {
+    /// Strip offset of each child, in child order.
+    let offsetsPx: [Double]
+    /// One window per visible band (clip rect + strip translation).
+    let windows: [FragmentGeometry.Fragment]
+    /// The container's content-box height.
+    let blockSizePx: Double
+    /// The used column width: what a child in a column is offered.
+    let columnWidthPx: Double
+
+    /// The container-side facts every builder needs.
+    struct Container {
+        /// The §3 used columns (count and width).
+        let used: MulticolMath.UsedColumns
+        /// The used column gap in px.
+        let gapPx: Double
+        /// The container's definite content width.
+        let widthPx: Double
+        /// Its definite content height, or nil for auto.
+        let heightPx: Double?
+        /// `column-fill: auto` (css-multicol-1 §7.2) as opposed to balance.
+        let fillAuto: Bool
+        /// The inherited font size (see MulticolInkExtent).
+        let fontSizePx: Double
+    }
+
+    /// The definite-height `column-fill: auto` run (css-multicol-1 §7.2),
+    /// or nil when it does not apply. The gates are the Compose twin's
+    /// (MulticolRunFragmentMeasure), plus the height proof.
+    ///
+    /// - Parameters:
+    ///   - children: the in-flow children, in order.
+    ///   - specs: MulticolSpannerFlow.specsFor of the same children.
+    static func run(children: [IRComponent],
+                    specs: [MulticolSpannerFlow.ChildSpec],
+                    in container: Container) -> MulticolSlicePlan? {
+        // Without a definite height there is no column edge to cut at, and
+        // under balance the whole-child spread is the closer model
+        // (MulticolRunFragment's banner). One column overflows, never clips.
+        guard container.fillAuto, let h = container.heightPx, h > 0,
+              container.used.count > 1, children.count == specs.count else { return nil }
+        // Spanners, abspos anchors, forced breaks and floats have their own
+        // models; a run would draw each of them wrongly.
+        guard specs.allSatisfy({ $0.role == .flow && !$0.floatedContent && !$0.forcedBreakContent })
+        else { return nil }
+        // Every height must be proven, and nothing may paint past its box:
+        // the run stacks boxes, so overflow would land under a sibling.
+        guard let heights = provenHeights(children, in: container) else { return nil }
+        // The R-table plan shared with Compose (monolithic pushes included).
+        let plan = MulticolRunFragment.runPlan(
+            childHeightsPx: heights, columnBlockSize: h,
+            columnWidth: container.used.widthPx, gapPx: container.gapPx,
+            columnCount: container.used.count,
+            monolithic: specs.map(\.monolithicContent))
+        // Only a child that spans a column edge needs slicing.
+        guard zip(plan.yOffsetsPx, heights).contains(where: { y, height in
+            height > 0 && (y / h).rounded(.down) != ((y + height - 1) / h).rounded(.down)
+        }) else { return nil }
+        return MulticolSlicePlan(offsetsPx: plan.yOffsetsPx, windows: plan.fragments,
+                                 blockSizePx: h, columnWidthPx: container.used.widthPx)
+    }
+
+    /// The proven border-box heights, or nil when a child has none or
+    /// paints below its own box.
+    static func provenHeights(_ children: [IRComponent], in container: Container) -> [Double]? {
+        var heights: [Double] = []
+        for child in children {
+            guard let e = MulticolInkExtent.extent(of: child,
+                                                   lineWidthPx: container.used.widthPx,
+                                                   fontSizePx: container.fontSizePx),
+                  e.inkPx == e.flowPx else { return nil }
+            heights.append(e.flowPx)
+        }
+        return heights
+    }
+}

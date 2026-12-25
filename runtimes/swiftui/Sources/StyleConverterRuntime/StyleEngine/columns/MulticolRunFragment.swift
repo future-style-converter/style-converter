@@ -22,12 +22,10 @@
 //  ceil(T/N) slicing would re-introduce the mid-line tearing wave-42
 //  removes elsewhere.
 //
-//  CONSUMPTION STATUS (iOS): pure module + pins only. iOS fragments via
-//  renderer-composed clone rows (multicolFragmentRow), and a multi-child
-//  clone row is a ComponentRenderer seam (core — out of this lane's
-//  ownership); the seam design is in the wave-42 report. On Android the
-//  Kotlin twin IS consumed (MulticolRunFragmentMeasure), so landing this
-//  twin keeps the R table native-pair-pinned.
+//  CONSUMPTION (iOS): MulticolSlicePlan.run (wave 56 lane L17) builds its
+//  windows from this plan, and the renderer composes one clone of the
+//  content per window. Compose consumes the Kotlin twin in
+//  MulticolRunFragmentMeasure.
 //
 
 // CoreGraphics for the Fragment shapes; Foundation for max().

@@ -1748,6 +1748,17 @@ public struct ComponentRenderer: View {
                         table: component,
                         inherited: InheritedText.inheritable(from: resolvedProperties))
                     : tableCellColumnWidths)
+            } else if multicolDistributes(style: style),
+                      // Text of the container itself would be one more strip item.
+                      component.text?.isEmpty != false,
+                      let slices = multicolBox(style: style)?.slicePlan(
+                        children: FlexboxApplier.sorted(inFlowChildren)) {
+                // Wave 56 (L17): a child cut by a column edge shows as one
+                // window per column band (css-break-3 §4) instead of whole;
+                // MulticolSlicePlan owns every gate.
+                MulticolSliceWindows(plan: slices.plan, containerWidthPx: slices.widthPx) {
+                    contentOrPlaceholder(style: style)
+                }
             } else if multicolDistributes(style: style) {
                 // ── X3 (wave 45): the iOS FLOAT-STRIP seam ──────────────
                 // The wave-44 U8 strip model (CSS 2.1 §9.5 floats +
@@ -3009,6 +3020,13 @@ public struct ComponentRenderer: View {
         return CGFloat(style.spacing.context.fontSizePx)
     }
 
+    /// Wave 56 (L17) — this multicol container's used box, WPT capture only.
+    private func multicolBox(style: ComponentStyle) -> MulticolCaptureBox? {
+        guard wptCaptureMode else { return nil }
+        return MulticolCaptureBox(style: style, properties: resolvedProperties,
+                                  gapPx: multicolUsedGapPx(style: style))
+    }
+
     /// The distribution gate: does THIS container route its children
     /// through MulticolGreedyLayout (Android's greedy multi-child column
     /// distribution) instead of the block vertical stack?
@@ -4091,6 +4109,12 @@ public struct ComponentRenderer: View {
                     // leaf predicate, computed here because the plan sees
                     // properties only.
                     childIsLeaf: MulticolSpannerFlow.isLeafBox(child),
+                    // Wave 56 (L17): the height of a child that declares
+                    // none, when the IR proves it (read only under
+                    // `column-fill: auto` with a definite column height).
+                    childProvenInkPx: wptCaptureMode
+                        ? MulticolInkExtent.undeclaredInkPx(of: child)
+                        : nil,
                     // Wave 47 (lane Z2): the vertical plan's band
                     // direction — vertical-rl / sideways-rl walk the
                     // child's physical bands leftward (css-writing-modes-4

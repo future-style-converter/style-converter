@@ -124,6 +124,11 @@ enum ColumnsApplier {
                              ctx: SpacingContext,
                              wptCaptureMode: Bool = false,
                              childIsLeaf: Bool = false,
+                             // Wave 56 (L17): how far down the child paints
+                             // when it declares no height
+                             // (MulticolInkExtent.undeclaredInkPx); nil =
+                             // it declares one, or no proof exists.
+                             childProvenInkPx: Double? = nil,
                              // Wave-47 lane Z2: vertical-rl / sideways-rl —
                              // the vertical plan's band direction. Default
                              // false keeps every legacy caller compiling
@@ -191,9 +196,20 @@ enum ColumnsApplier {
             // container's content-box height; the child's percent height
             // resolves against it (CSS 2.1 §10.5).
             h = hh
-            guard let cc = SizeApplierResolve.exact(childSize.height, ctx: ctx,
-                                                    parent: hh) else { return nil }
-            c = cc
+            if let cc = SizeApplierResolve.exact(childSize.height, ctx: ctx, parent: hh) {
+                c = cc
+            } else if let ink = childProvenInkPx, columns?.fillAuto == true, used.count > 1 {
+                // Wave 56 (L17): no declared height, but the IR proves how
+                // far the child paints — css-break-3 §4 breaks that whole
+                // extent (block-in-inline-001: 400px over four columns).
+                // Sequential fill only: under balance the used column height
+                // depends on break points this pass does not know; and one
+                // single column overflows instead of clipping.
+                c = CGFloat(ink)
+            } else {
+                // Not statically knowable: keep the unfragmented render.
+                return nil
+            }
         } else if wptCaptureMode {
             // Wave-21 AUTO-height branch (B-RC5, capture-only): §7.1 — an
             // unconstrained multicol container ALWAYS balances, so the
