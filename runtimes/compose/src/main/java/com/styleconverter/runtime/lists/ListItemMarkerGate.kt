@@ -45,10 +45,9 @@ import kotlinx.serialization.json.JsonElement
  * ends up owning a LEADING line box of its own. That is what web renders
  * above (`1.` on its own line, `text` on the next), and it is what the
  * natives must render to match. The browser REFERENCE puts `1. text` on
- * ONE line, because there the item's text is a real inline run; that
- * divergence is shared by all three runtimes and is NOT this gate's to
- * fix (it needs an interleaved inline-run IR shape — the same known
- * limitation `contentOrPlaceholder`'s Bug-1 note already carries).
+ * ONE line, because there the item's text is a real inline run. Since wave
+ * 56 (R1) both natives do the same for an item that holds only text
+ * (ListMarkerLinePlacement.sameLinePrefix); web still paints two lines.
  */
 object ListItemMarkerGate {
 

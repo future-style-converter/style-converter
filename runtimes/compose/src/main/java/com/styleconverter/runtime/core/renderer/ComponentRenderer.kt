@@ -4215,6 +4215,8 @@ object ComponentRenderer {
                 textColor = textColor,
                 properties = component.properties,
                 rawText = component._text,
+                // Wave 56 (R1) — a list item's own `inside` marker shares the line.
+                leadingMarker = ownMarkerPrefix(component),
                 // Wave 22 (lane DECOR): the LEAF site — where a collapsed
                 // inline run lands (the extractor flattens the chain to one
                 // childless text component). `meta.decorations` reaches the
@@ -4266,7 +4268,10 @@ object ComponentRenderer {
      * line box of its own at the top of the item's content — which is
      * exactly what the web runtime produces (`1.` on one line, `text` on
      * the next, ink rows 46–65 / 76–82 of the live
-     * change-list-style-position-003 web capture). It is NOT an overlay:
+     * change-list-style-position-003 web capture). (Wave 56, R1: no longer
+     * for an item that holds only text. Its container is a Box, so this line
+     * and the text were painted on top of each other; the reference has them
+     * on ONE line — ListMarkerLinePlacement.) It is NOT an overlay:
      * an overlay reports zero size and would leave the item's block
      * content 20px too high, which is the current defect. It is NOT a Row
      * either: a Row would put the marker BESIDE the item's content, which
@@ -4294,14 +4299,28 @@ object ComponentRenderer {
             !com.styleconverter.runtime.lists.ListItemMarkerGate
                 .displayTakesMarkerAway(child.properties.map { it.type to it.data })
 
+    /** Wave 56 (R1) — the own marker a text-only list item paints on its text's line. */
+    private fun ownMarkerPrefix(component: IRComponent): String =
+        com.styleconverter.runtime.lists.ListMarkerLinePlacement.sameLinePrefix(
+            component._tag, component._text, !component.children.isNullOrEmpty(),
+            component.properties.map { it.type to it.data })
+
     @Composable
     private fun RenderOwnListMarker(component: IRComponent, textColor: Color?) {
         val pairs = component.properties.map { it.type to it.data }
-        if (!com.styleconverter.runtime.lists.ListItemMarkerGate
-                .rendersOwnLeadingMarker(component._tag, pairs)) return
-        val config = com.styleconverter.runtime.lists.ListItemMarkerGate
+        // Wave 56 (R1) — an `<li>` whose content starts with a block box: the
+        // list resolved its marker and handed it down, for this same line.
+        val handed = com.styleconverter.runtime.lists.LocalHandedListMarker.current
+            ?.takeIf { it.itemId == component.id }
+        if (handed == null) {
+            if (!com.styleconverter.runtime.lists.ListItemMarkerGate
+                    .rendersOwnLeadingMarker(component._tag, pairs)) return
+            // Wave 56 (R1) — marker and text are one line: the leaf text paints it.
+            if (ownMarkerPrefix(component).isNotEmpty()) return
+        }
+        val config = handed?.config ?: com.styleconverter.runtime.lists.ListItemMarkerGate
             .ownMarkerConfig(pairs)
-        val marker = com.styleconverter.runtime.lists.ListItemMarkerGate
+        val marker = handed?.text ?: com.styleconverter.runtime.lists.ListItemMarkerGate
             .ownMarkerText(pairs)
         // The marker inherits from its originating element (css-lists-3
         // §3.2) — which HERE is the component itself, not a container, so
@@ -4448,6 +4467,17 @@ object ComponentRenderer {
             // `none` item right by a space-plus-4dp (live fixture:
             // change-list-style-type-001's "square to none" rows).
             RenderComponent(child)
+            return
+        }
+        // Wave 56 (R1) — an `inside` marker in front of a block box stands on a
+        // line of its own INSIDE the item (ListMarkerLinePlacement rule 2), so
+        // the item paints it, as its first line box (RenderOwnListMarker).
+        if (listConfig != null && com.styleconverter.runtime.lists.ListMarkerLinePlacement
+                .ownsFirstLine(listConfig.listStylePosition, child)) {
+            CompositionLocalProvider(
+                com.styleconverter.runtime.lists.LocalHandedListMarker provides
+                    com.styleconverter.runtime.lists.HandedListMarker(child.id, marker, listConfig)
+            ) { RenderComponent(child) }
             return
         }
         // Wave 28 (lane MC) — the marker's typography, hoisted so BOTH
@@ -6701,7 +6731,11 @@ object ComponentRenderer {
         // em-factor sizes multiply. null (every caller but the fold seam,
         // and every span-less fold) keeps this function byte-identical to
         // wave 45.
-        inlineSpans: List<com.styleconverter.runtime.typography.inline.InlineRunFold.Span>? = null
+        inlineSpans: List<com.styleconverter.runtime.typography.inline.InlineRunFold.Span>? = null,
+        // Wave 56 (R1) — the `inside` ::marker on this text's first line, or "".
+        // Never passed together with [inlineAtoms] / [inlineSpans], whose
+        // ranges count from the start of [rawText].
+        leadingMarker: String = "",
     ) {
         // When rawText is supplied (the IR's `_text` channel), it wins
         // over the synthesised "Component Name" placeholder. For legacy
@@ -6748,7 +6782,9 @@ object ComponentRenderer {
         // WptCaptureModeTest pins; it never fires for real text, so this
         // return only subsumes the nameless case it already covered.
         if (!hasRawText) return
-        var displayText = placeholderDisplayText(name, rawText, properties)
+        // The marker goes in front AFTER text-transform: the UA sheet gives
+        // ::marker `text-transform: none` (css-lists-3 Appendix A).
+        var displayText = leadingMarker + placeholderDisplayText(name, rawText, properties)
 
         // Extract tab-size and process tabs in text
         val tabConfig = TextStyleApplier.extractTabSize(properties)

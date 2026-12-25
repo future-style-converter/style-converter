@@ -41,9 +41,8 @@
 //  is what web renders above (`1.` on one line, `text` on the next) and
 //  what the natives must render to match. The browser REFERENCE puts
 //  `1. text` on ONE line, because there the item's text is a real inline
-//  run; that divergence is shared by all three runtimes and is NOT this
-//  gate's to fix (it needs the interleaved inline-run IR shape
-//  `contentOrPlaceholder`'s Bug-1 note already calls out).
+//  run. Since wave 56 (R1) both natives do the same for an item that holds
+//  only text (ListMarkerLinePlacement.sameLinePrefix); web still paints two.
 //
 
 import Foundation

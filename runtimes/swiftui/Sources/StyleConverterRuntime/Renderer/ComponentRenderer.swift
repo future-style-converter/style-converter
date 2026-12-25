@@ -146,6 +146,9 @@ public struct ComponentRenderer: View {
     // must NOT add the block-context lead there; false (the default) means
     // a lone, block-stacked widget that does need it.
     @Environment(\.inlineAtomRunMember) private var inlineAtomRunMember
+    /// Wave 56 (R1) — the marker the enclosing list handed to ONE of its items
+    /// (ListMarkerLinePlacement); every other box compares ids and ignores it.
+    @Environment(\.handedListMarker) private var handedListMarker
 
     // Wave 34 (lane T) — the enclosing TABLE box's used `border-spacing`
     // (CSS 2.1 §17.6.1). Declared on the table, but SPENT by the row it
@@ -3429,10 +3432,20 @@ public struct ComponentRenderer: View {
         // Skipped for every component that is not a self-marking `inside`
         // list item, i.e. for the whole 327-pair dark stage and every tagged
         // `<li>` (those keep the parent-loop markerPlacement path).
-        if ListItemMarkerGate.rendersOwnLeadingMarker(
+        if let handed = handedListMarker, handed.itemId == component.id {
+            // Wave 56 (R1) — an `<li>` whose content starts with a block box: the
+            // list resolved its marker and handed it down, for this same line.
+            ownListMarker(style: style, painted: handed.painted,
+                          markerText: handed.text, type: handed.type)
+        } else if ListItemMarkerGate.rendersOwnLeadingMarker(
                 sourceTag: component.meta?.sourceTag,
-                properties: resolvedProperties) {
-            ownListMarker(style: style)
+                properties: resolvedProperties),
+                  // Wave 56 (R1) — marker and text are one line: the leaf
+                  // label below paints it.
+                  ownMarkerPrefix.isEmpty {
+            let markerText = ListItemMarkerGate.ownMarkerText(resolvedProperties)
+            ownListMarker(style: style, painted: markerText, markerText: markerText,
+                          type: ListItemMarkerGate.ownMarkerConfig(resolvedProperties).type)
         }
         // ── wave-28 lane-PG ROOT-SCOPE generated box (see RootPseudoBox.swift).
         // This function is the ONE content emitter every container branch
@@ -4194,6 +4207,8 @@ public struct ComponentRenderer: View {
                                         itemIsRTL: ListMarkerBidi.itemIsRTL(
                                             own: child.properties,
                                             inherited: childInherited),
+                                        ownsFirstLine: ListMarkerLinePlacement.ownsFirstLine(
+                                            position: markerConfig?.position, item: child),
                                         insideOverlay: markerInsideOverlay,
                                         hangsOutside: markerHangsOutside,
                                         exposesBaseline: markerExposesBaseline,
@@ -4491,6 +4506,8 @@ public struct ComponentRenderer: View {
             PlaceholderLabel(
                 name: component.name,
                 rawText: component.text,
+                // Wave 56 (R1) — a list item's own `inside` marker shares the line.
+                leadingMarker: ownMarkerPrefix,
                 // Wave-5 gate follow-up — a currentColor declaration
                 // with no ancestor to resolve it bottoms out into the
                 // runtime DEFAULT TEXT COLOR (web-harness stage
@@ -4821,7 +4838,7 @@ public struct ComponentRenderer: View {
     /// A/B (tools/titan/results/wave52-counters-and-lists/seam-2.patch).
     @ViewBuilder
     private func markerPlacement(child: IRComponent, markerText: String,
-                                 itemIsRTL: Bool = false,
+                                 itemIsRTL: Bool = false, ownsFirstLine: Bool,
                                  insideOverlay: Bool, hangsOutside: Bool,
                                  exposesBaseline: Bool,
                                  markerType: ListMarkerType,
@@ -4835,7 +4852,15 @@ public struct ComponentRenderer: View {
         // else the raw string. `.listMarkerSymbol` keeps the RAW `markerText`
         // (its disc / circle / square string match must not see controls).
         let painted = ListMarkerBidi.painted(markerText, itemIsRTL: itemIsRTL)
-        if insideOverlay {
+        if ownsFirstLine {
+            // Wave 56 (R1) — an `inside` marker in front of a block box stands on
+            // a line of its own INSIDE the item (ListMarkerLinePlacement rule 2),
+            // so the item paints it, as its first line box (ownListMarker).
+            markerItemView(child: child, isCSSFlex: isCSSFlex,
+                           childAgg: childAgg, parentAgg: parentAgg)
+                .environment(\.handedListMarker, HandedListMarker(
+                    itemId: child.id, text: markerText, painted: painted, type: markerType))
+        } else if insideOverlay {
             // `list-style-position: inside` on an item with no in-flow
             // text: the marker is the item's FIRST INLINE BOX, so it lives
             // INSIDE the principal box and must not move it. `.overlay`
@@ -4940,6 +4965,14 @@ public struct ComponentRenderer: View {
         }
     }
 
+    /// Wave 56 (R1) — the own marker a text-only list item paints on its text's
+    /// line, or "" (ListMarkerLinePlacement rule 1).
+    private var ownMarkerPrefix: String {
+        ListMarkerLinePlacement.sameLinePrefix(
+            sourceTag: component.meta?.sourceTag, text: component.text,
+            hasChildren: component.children?.isEmpty == false, properties: resolvedProperties)
+    }
+
     /// The `::marker` a box generates from its OWN `display: list-item`
     /// (css-lists-3 §3.1) — wave 30, lane 3 (fix B1). Twin of Compose's
     /// `ComponentRenderer.RenderOwnListMarker`.
@@ -4971,9 +5004,13 @@ public struct ComponentRenderer: View {
     /// that box (SwiftUI's `.leading` is horizontal-leading +
     /// vertical-centre) and, with no width in the frame, leaves the
     /// horizontal placement to the enclosing `VStack(alignment: .leading)`.
+    ///
+    /// Wave 56 (R1): no longer for an item that holds only text — the reference
+    /// has marker and text on ONE line (`ownMarkerPrefix`). The caller now
+    /// resolves the marker, because an `<li>`'s comes from its list.
     @ViewBuilder
-    private func ownListMarker(style: ComponentStyle) -> some View {
-        let markerText = ListItemMarkerGate.ownMarkerText(resolvedProperties)
+    private func ownListMarker(style: ComponentStyle, painted: String, markerText: String,
+                               type: ListMarkerType) -> some View {
         // The marker inherits from its originating element (css-lists-3
         // §3.2) — which HERE is the component itself, so this is the one
         // marker call site whose font really is the item's (the
@@ -4983,14 +5020,14 @@ public struct ComponentRenderer: View {
         let fontSizePx = style.text.fontSize ?? 16
         // Wave 34 (lane F1) — per-script font runs, same rule as the two row
         // placements above (`display: list-item` on a non-`<li>` box).
-        Text(ScriptFallbackFonts.annotate(markerText,
+        Text(ScriptFallbackFonts.annotate(painted,
                                           enabled: wptCaptureMode,
                                           size: fontSizePx))
             // Shrink-to-fit ::marker box (css-lists-3 §3.5) — the same
             // rule both row placements above carry.
             .fixedSize(horizontal: true, vertical: true)
             .listMarkerSymbol(
-                type: ListItemMarkerGate.ownMarkerConfig(resolvedProperties).type,
+                type: type,
                 markerText: markerText,
                 fontSizePx: fontSizePx)
             .frame(height: ComponentRenderer.effectiveLineHeight(
@@ -5017,6 +5054,10 @@ public struct ComponentRenderer: View {
 private struct PlaceholderLabel: View {
     let name: String
     var rawText: String? = nil
+    // Wave 56 (R1) — the `inside` ::marker on this text's first line, or "".
+    // Never passed together with `inlineSpans`, whose ranges count from the
+    // start of `rawText`.
+    var leadingMarker: String = ""
     let color: Color?
     let textConfig: TextConfig
     let backgroundColor: Color?
@@ -5171,7 +5212,9 @@ private struct PlaceholderLabel: View {
         // chain below suppresses the environment transform so measure
         // and render share ONE string (mirror of Compose's
         // placeholderDisplayText, which transforms before layout).
-        let casedText = TextTransformApplier.renderString(
+        // The marker goes in front AFTER the transform: the UA sheet gives
+        // ::marker `text-transform: none` (css-lists-3 Appendix A).
+        let casedText = leadingMarker + TextTransformApplier.renderString(
             visibleText,
             textCase: textConfig.textCase,
             capitalize: textConfig.capitalizeWords)
