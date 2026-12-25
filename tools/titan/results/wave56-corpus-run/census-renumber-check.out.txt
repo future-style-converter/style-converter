@@ -1,0 +1,60 @@
+# census-renumber-check.py over the censuses the two out-of-flow corpus pins wrote — 2026-12-25T04:10Z,
+# corpus run of record wave56-open, tree 9e7de932.
+# base / after = tools/titan/results/wave54-oof-layout/census-{compose,swift}.{base,after}.txt
+
+== compose
+base  census-compose.base.txt  1435 lines
+after census-compose.after.txt  1435 lines
+now   oof-census.now.txt  1435 lines  sha1 31a8640d0723
+carriers (base != after): 9
+  wpt__CSS2__abspos__static-fixed-inside-abspos.json
+  wpt__css-contain__contain-content-003.json
+  wpt__css-contain__contain-content-004.json
+  wpt__css-contain__contain-content-011.json
+  wpt__css-position__change-insets-inside-strict-containment-nested.json
+  wpt__css-position__position-fixed-scroll-nested-fixed.json
+  wpt__css-position__position-relative-003.json
+  wpt__css-position__position-relative-004.json
+  wpt__filter-effects__backdrop-filter-containing-block.json
+carriers reading exactly as after the unit: 9; equal without serials: 0; MOVED: 0 []
+non-carrier documents that differ byte-wise from the base: 1
+  renumbered only (equal without id serials): 1
+    wpt__css-counter-styles__counter-suffix.json
+  STRUCTURAL (different without serials): 0 []
+moved set without serials == carriers: True
+VERDICT: the serial-free pin HOLDS on these documents
+exit 0
+
+== swift
+base  census-swift.base.txt  1435 lines
+after census-swift.after.txt  1435 lines
+now   oof-census-swift.now.txt  1435 lines  sha1 dcec0b971b62
+carriers (base != after): 6
+  wpt__CSS2__abspos__static-fixed-inside-abspos.json
+  wpt__css-position__change-insets-inside-strict-containment-nested.json
+  wpt__css-position__position-fixed-scroll-nested-fixed.json
+  wpt__css-position__position-relative-003.json
+  wpt__css-position__position-relative-004.json
+  wpt__filter-effects__backdrop-filter-containing-block.json
+carriers reading exactly as after the unit: 6; equal without serials: 0; MOVED: 0 []
+non-carrier documents that differ byte-wise from the base: 15
+  renumbered only (equal without id serials): 15
+    wpt__css-counter-styles__cssom__cssom-additive-symbols-setter-invalid.json
+    wpt__css-counter-styles__cssom__cssom-additive-symbols-setter.json
+    wpt__css-counter-styles__cssom__cssom-fallback-setter-invalid.json
+    wpt__css-counter-styles__cssom__cssom-fallback-setter.json
+    wpt__css-counter-styles__cssom__cssom-name-setter-invalid.json
+    wpt__css-counter-styles__cssom__cssom-name-setter.json
+    wpt__css-counter-styles__cssom__cssom-negative-setter-invalid.json
+    wpt__css-counter-styles__cssom__cssom-negative-setter.json
+    wpt__css-counter-styles__cssom__cssom-pad-setter-invalid.json
+    wpt__css-counter-styles__cssom__cssom-pad-setter.json
+    wpt__css-counter-styles__cssom__cssom-prefix-suffix-setter-invalid.json
+    wpt__css-counter-styles__cssom__cssom-prefix-suffix-setter.json
+    wpt__css-counter-styles__cssom__cssom-range-setter-invalid.json
+    wpt__css-counter-styles__cssom__cssom-range-setter.json
+    wpt__css-counter-styles__cssom__cssom-symbols-setter-invalid.json
+  STRUCTURAL (different without serials): 0 []
+moved set without serials == carriers: True
+VERDICT: the serial-free pin HOLDS on these documents
+exit 0

@@ -201,21 +201,14 @@ final class FloatAvoidPlanTests: XCTestCase {
         let r = ContentsUnboxing.resolve(c); return [r] + (r.children ?? []).flatMap(resolved)
     }
 
-    /// S-L4's Swift half: the planner runs in EVERY capture-mode block loop, so it must admit exactly the three
+    /// S-L4's Swift half: the planner runs in EVERY capture-mode block loop, so it must admit exactly the four
     /// carriers over the whole corpus — and not crash on any document. Local-only (tools/titan/runs/ is gitignored).
     func testCensusExactlyTheFourCarriers() throws {
-        var dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-        let rel = "tools/titan/runs/wave52-ship/sections"
-        while dir.path != "/" && !FileManager.default.fileExists(atPath: dir.appendingPathComponent(rel).path) {
-            dir = dir.deletingLastPathComponent()
-        }
-        let sections = dir.appendingPathComponent(rel)
-        try XCTSkipUnless(FileManager.default.fileExists(atPath: sections.path), "wave52-ship corpus not present")
-        let fm = FileManager.default
-        let files = try fm.contentsOfDirectory(atPath: sections.path).flatMap { sec -> [URL] in
-            let d = sections.appendingPathComponent(sec).appendingPathComponent("per-test-ir")
-            return ((try? fm.contentsOfDirectory(atPath: d.path)) ?? []).filter { $0.hasSuffix(".json") }.map { d.appendingPathComponent($0) }
-        }
+        // The corpus run of record (CorpusRun.swift: tools/titan/corpus-run-of-record.txt) — cut on wave52-ship,
+        // re-keyed in wave 56 after that run was pruned: three carriers then, four since the flow-root rule (L13).
+        // Skipped only where the run is absent.
+        try CorpusRun.skipUnlessPresent()
+        let files = CorpusRun.documents()
         var hits: [String] = [], components = 0
         for f in files {
             let rs = try roots(try String(contentsOf: f, encoding: .utf8))

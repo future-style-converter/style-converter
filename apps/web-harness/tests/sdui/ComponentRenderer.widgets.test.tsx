@@ -18,29 +18,32 @@
 // ComponentRenderer.wptInk.test.tsx established.
 //
 // LIVE-WIRE PINS: the select/option and checked-checkbox shapes below are
-// read from the real wave19-final per-test IR
-// (tools/titan/runs/wave19-final/sections/css-ui/per-test-ir/) — skip-
-// guarded so hermetic checkouts without the run directory stay green. The
+// read from the real per-test IR, VENDORED byte-verbatim
+// (tools/titan/fixtures/per-test-ir/wave55-final/css-ui/ — see
+// tools/titan/fixtures/README.md), so the pin executes on every checkout.
+// Until wave 56 it read tools/titan/runs/wave19-final/ behind an early
+// `return` when the run was absent: that run was pruned long ago and the
+// test reported PASS having asserted nothing (found by the scan in
+// tools/titan/corpus-run.test.mjs). The
 // `meta.attrs` payloads are byte-copies of the live converter run on the
 // re-extracted appearance-checkbox-001 fixture (verified against
 // schema/ir-v2.schema.json in this lane's verification pass).
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { composeTree } from '../../src/sdui/Composer';
 import type { ComposedNode } from '../../src/sdui/Composer';
 import type { IRComponent, IRDocument, IRProperty } from '@style-converter/web/core/ir/IRModels';
 
-// Repo-root anchored path to the real wave19 per-test IR (the live wire).
+// Repo-root anchored path to the vendored per-test IR (the live wire, verbatim).
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 const LIVE_IR = join(
-  REPO_ROOT, 'tools', 'titan', 'runs', 'wave19-final',
-  'sections', 'css-ui', 'per-test-ir', 'wpt__css-ui__appearance-checkbox-001.json',
+  REPO_ROOT, 'tools', 'titan', 'fixtures', 'per-test-ir', 'wave55-final',
+  'css-ui', 'wpt__css-ui__appearance-checkbox-001.json',
 );
-const liveIrReady = existsSync(LIVE_IR);
 
 // Helpers (same shapes as the sibling suites).
 function comp(overrides: Partial<IRComponent> = {}): IRComponent {
@@ -172,8 +175,8 @@ describe('wave-20 W1 — WPT mode widget passthrough', () => {
   });
 
   it('LIVE WIRE: appearance-checkbox-001 composes select>option with real widget tags', () => {
-    if (!liveIrReady) return; // run-dir absent on hermetic checkouts — skip
-    // The REAL wave19 per-test IR (flat v2 wire) → composed forest.
+    // The REAL per-test IR (flat v2 wire, 19 components) → composed forest. No
+    // guard: the document is tracked, so a missing file is a broken checkout.
     const doc = JSON.parse(readFileSync(LIVE_IR, 'utf8')) as IRDocument;
     const roots = composeTree(doc);
     const out = renderToStaticMarkup(

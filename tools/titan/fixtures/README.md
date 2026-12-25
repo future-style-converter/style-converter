@@ -46,6 +46,8 @@ re-vendoring here:
 | `per-test-ir/wave49-final/css-multicol/*.json` (9 files: the 7 spanner+abspos tests the wave49-final section flags, plus 2 non-prone controls) | `tools/visual/capture-divergence.test.mjs` |
 | `per-test-ir/wave56-open/{selectors,css-writing-modes,css-flexbox}/*.json` (3 files; the wave-56 opening run) | `runtimes/swiftui/Tests/…/PositionedRtlOriginTests.swift` (`left`/`right` inside an RTL box) |
 | `combined-ir/css-text.wave49-final.12-doc-subset.json` | `tools/titan/split-combined-ir.test.mjs` (face scoping) |
+| `per-test-ir/wave55-final/css-ui/wpt__css-ui__appearance-checkbox-001.json` (19 components: every form-widget tag; byte-identical in wave54-final and wave55-final) | `apps/web-harness/tests/sdui/ComponentRenderer.widgets.test.tsx` (the WPT-mode widget passthrough on the live wire; read `tools/titan/runs/wave19-final/` behind an early `return` — a vacuous PASS once that run was pruned — until wave 56) |
+| `per-test-ir/wave55-final/css-color/wpt__css-color__currentcolor-002.json` and `…__color-mix-currentcolor-001.json` (the two `background-color: inherit` carriers; byte-identical in wave54-final and wave55-final) | `runtimes/swiftui/Tests/…/IRDecodeSeamTests.swift` (the decode seam on the real documents; read `tools/titan/runs/wave48-final/` until that run was pruned on 2026-11-17, vendored in wave 56) |
 
 `bidi-walks/*.walk.json` are not IR: each is the record the bidi bake's
 in-page walker (`tools/titan/bidi-bake.mjs`, `inPageBidiWalker`) returned from

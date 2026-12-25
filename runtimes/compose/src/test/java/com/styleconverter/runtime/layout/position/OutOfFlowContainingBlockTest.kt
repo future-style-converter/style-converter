@@ -14,6 +14,7 @@ package com.styleconverter.runtime.layout.position
 // before the rule table existed and committed beside the lane note:
 // tools/titan/results/wave54-oof-layout/census-compose.base.txt.
 
+import com.styleconverter.runtime.CorpusRun
 import com.styleconverter.runtime.PropertyTracker
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
@@ -123,13 +124,6 @@ class OutOfFlowContainingBlockTest {
 
     // ── P3 / P4 over the whole corpus (local-only: tools/titan/runs is gitignored) ──
 
-    // The repo root (the directory holding tools/titan/runs/wave53-final).
-    private fun repoRoot(): File? {
-        var dir: File? = File(System.getProperty("user.dir") ?: ".").absoluteFile
-        while (dir != null && !File(dir, "tools/titan/runs/wave53-final/sections").isDirectory) dir = dir.parentFile
-        return dir
-    }
-
     // One line per document: every decision the OOF unit can move (same format as the base file).
     private fun censusLine(name: String, rs: List<IRComponent>): String {
         val h = mutableListOf<String>(); val r = mutableListOf<String>(); val b = mutableListOf<String>()
@@ -154,16 +148,19 @@ class OutOfFlowContainingBlockTest {
     }
 
     @Test fun `P3 P4 the corpus moves in exactly the 9 OOF-android carriers and the host in exactly 7`() {
-        val root = repoRoot()
-        assumeTrue("wave53-final corpus not present", root != null)
+        // The corpus run of record (CorpusRun: tools/titan/corpus-run-of-record.txt); skipped only where it is absent.
+        assumeTrue(CorpusRun.absentReason, CorpusRun.sections != null)
+        val root = CorpusRun.repoRoot
         // Every per-test IR document, in the base file's order (file name).
-        val files = File(root, "tools/titan/runs/wave53-final/sections").listFiles().orEmpty()
-            .flatMap { File(it, "per-test-ir").listFiles().orEmpty().toList() }
-            .filter { it.name.endsWith(".json") }.sortedBy { it.name }
-        val base = File(root, "tools/titan/results/wave54-oof-layout/census-compose.base.txt").readLines()
-        val now = files.map { censusLine(it.name, roots(it.readText())) }
-        // Written to the build dir so a red run can be read (and a base re-cut) line by line.
-        File(root, "runtimes/compose/build/oof-census.now.txt").writeText(now.joinToString("\n", postfix = "\n"))
+        val files = CorpusRun.documents().sortedBy { it.name }
+        // The base is the PRE-UNIT census, cut on wave53-final's documents. Wave 54's bakes shifted the id serials
+        // of later documents (`-NNN`, a per-section counter — never a decision), so both sides are read without
+        // serials: a component is still named by its tree path. Record: tools/titan/results/wave56-corpus-run/_note.md.
+        val base = File(root, "tools/titan/results/wave54-oof-layout/census-compose.base.txt").readLines().map(CorpusRun::withoutIdSerials)
+        val raw = files.map { censusLine(it.name, roots(it.readText())) }
+        // Written to the build dir, serials kept, so a red run can be read (and a base re-cut) line by line.
+        File(root, "runtimes/compose/build/oof-census.now.txt").writeText(raw.joinToString("\n", postfix = "\n"))
+        val now = raw.map(CorpusRun::withoutIdSerials)
         assertEquals(1435, now.size)
         assertEquals(base.size, now.size)
         // Documents whose decisions moved, and those whose host turned off.

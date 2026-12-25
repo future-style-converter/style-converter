@@ -42,9 +42,20 @@ background work runs. Stop the loop and report when the wave ships.
    from another worktree** — its relative workspace links silently
    serve that tree's web runtime to every vite capture (proven wave
    48). Clear `apps/web-harness/node_modules/.vite*` after repointing.
-3. **Disk** ≥ 10G free (`df -g /System/Volumes/Data`); if low, prune old
-   `tools/titan/runs/*` (keep current + previous gate + wave35-webmap),
+3. **Disk**: a full gate needs ≈ 18G free (`df -g /System/Volumes/Data`;
+   it consumes up to ~5G and `section-runner.sh` refuses below 10G). If
+   low, prune old `tools/titan/runs/*` — but KEEP the corpus run of record
+   (the id in `tools/titan/corpus-run-of-record.txt`: the local-only corpus
+   tests of all three suites read it), every run a
+   `tools/titan/fixtures/*/goldens.json` names (the toolkit's local
+   goldens; `gate-testkit.test.mjs` fails when one is gone), the current
+   and the previous gate, and wave35-webmap — then run `node --test tools/titan/corpus-run.test.mjs`
+   (it fails when the run of record is gone; the 2026-11-17 prune kept
+   "current + previous gate" and silently switched twelve tests off). Then
    erase shutdown simulators, DerivedData, sibling worktree build dirs.
+   Before REMOVING a sibling worktree, check that nothing links into it
+   (`find node_modules -maxdepth 2 -type l -lname '*<its name>*'`): the same
+   cleanup left 116 dangling `node_modules` links here.
 4. Devices quiet: no emulators attached, no booted sims beyond the seed
    iPhone (`0BB986A6-1EAD-4916-9276-079235324DA1`).
 5. Quick health: tooling suite (`node --test tools/visual/*.test.mjs

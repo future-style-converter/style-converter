@@ -7,6 +7,7 @@ package com.styleconverter.runtime.sizing
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Constraints
+import com.styleconverter.runtime.CorpusRun
 import com.styleconverter.runtime.PropertyTracker
 import com.styleconverter.runtime.StyleApplier
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
@@ -163,12 +164,12 @@ class PercentContentBoxBandTest {
 
     @Test
     fun `P-U2-6 census - owns selects exactly middle W and H of clip-3 among the percentage axes`() {
-        // Local-only: tools/titan/runs is gitignored (assume, like the CBB census).
-        val run = "tools/titan/runs/wave54-final/sections"
-        val dir = rootHolding(run).also { assumeTrue("wave54-final corpus not present", it != null) }
+        // Local-only: tools/titan/runs is gitignored (assume, like the CBB census). The run is the corpus run of
+        // record (CorpusRun: tools/titan/corpus-run-of-record.txt) — cut on wave54-final, re-keyed in wave 56.
+        assumeTrue(CorpusRun.absentReason, CorpusRun.sections != null)
+        val dir = CorpusRun.repoRoot
         // Every per-test IR document of the run (1435).
-        val files = File(dir, run).listFiles().orEmpty().flatMap { File(it, "per-test-ir").listFiles().orEmpty().toList() }
-            .filter { it.name.endsWith(".json") }.sortedBy { it.name }.also { assertEquals(1435, it.size) }
+        val files = CorpusRun.documents().sortedBy { it.name }.also { assertEquals(1435, it.size) }
         // blockLevelWidthAuto = true for EVERY box (a superset): the resolver rewrites a
         // guaranteed-invalid block width to the wire's 100% shape, which would read as a % axis.
         val ctx = DynamicValueResolver.Context(containingBlockWidthPx = 358f, blockLevelWidthAuto = true)

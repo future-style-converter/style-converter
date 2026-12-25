@@ -592,12 +592,12 @@ class DynamicValueResolverTest {
 
     @Test
     fun `CBB census - the readers that see a different block are exactly the carriers and the control`() {
-        var dir: java.io.File? = java.io.File(System.getProperty("user.dir") ?: ".").absoluteFile
-        while (dir != null && !java.io.File(dir, "tools/titan/runs/wave54-final/sections").isDirectory) dir = dir.parentFile
-        org.junit.Assume.assumeTrue("wave54-final corpus not present", dir != null)
-        val files = java.io.File(dir, "tools/titan/runs/wave54-final/sections").listFiles().orEmpty()
-            .flatMap { java.io.File(it, "per-test-ir").listFiles().orEmpty().toList() }
-            .filter { it.name.endsWith(".json") }.sortedBy { it.name }
+        // Local-only: the corpus run of record (CorpusRun: tools/titan/corpus-run-of-record.txt). Cut on wave54-final,
+        // re-keyed in wave 56 to the run of record (the pointer names it).
+        val corpus = com.styleconverter.runtime.CorpusRun
+        org.junit.Assume.assumeTrue(corpus.absentReason, corpus.sections != null)
+        val dir = corpus.repoRoot
+        val files = corpus.documents().sortedBy { it.name }
         val lines = files.flatMap { f ->
             cbbCensus(com.styleconverter.runtime.core.renderer.SlotComposer.compose(
                 com.styleconverter.runtime.core.ir.IRDocumentDecoder.decode(f.readText()))).map { "${f.name} $it" }

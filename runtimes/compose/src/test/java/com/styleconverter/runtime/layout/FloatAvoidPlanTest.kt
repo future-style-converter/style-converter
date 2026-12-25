@@ -9,10 +9,10 @@ package com.styleconverter.runtime.layout
 // the executed mutations are logged in tools/titan/results/wave53-float-avoid/
 // _note.md. Twin: StyleConverterRuntimeTests/FloatAvoidPlanTests.swift.
 
+import com.styleconverter.runtime.CorpusRun
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
 import com.styleconverter.runtime.core.renderer.SlotComposer
-import java.io.File
 import java.security.MessageDigest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -214,14 +214,12 @@ class FloatAvoidPlanTest {
         com.styleconverter.runtime.core.renderer.ContentsUnboxing.resolve(c).let { r -> listOf(r) + r.children.orEmpty().flatMap(::resolved) }
 
     @Test
-    fun `census - exactly the four carriers over all wave52-ship documents`() {
-        // Local-only (tools/titan/runs/ is gitignored): skipped where the corpus is absent.
-        var dir: File? = File(System.getProperty("user.dir") ?: ".").absoluteFile
-        val rel = "tools/titan/runs/wave52-ship/sections"
-        while (dir != null && !File(dir, rel).isDirectory) dir = dir.parentFile
-        assumeTrue("wave52-ship corpus not present", dir != null)
-        val files = File(dir, rel).listFiles().orEmpty().flatMap { File(it, "per-test-ir").listFiles().orEmpty().toList() }
-            .filter { it.name.endsWith(".json") }.sortedBy { it.path }
+    fun `census - exactly the four carriers over all corpus documents`() {
+        // Local-only (tools/titan/runs/ is gitignored): skipped where the corpus run of record is absent.
+        // The run is CorpusRun's (tools/titan/corpus-run-of-record.txt): cut on wave52-ship, re-keyed in wave 56
+        // after that run was pruned — three carriers then, four since the flow-root rule (L13).
+        assumeTrue(CorpusRun.absentReason, CorpusRun.sections != null)
+        val files = CorpusRun.documents().sortedBy { it.path }
         val hits = mutableListOf<String>()
         var components = 0
         for (f in files) {

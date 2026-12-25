@@ -95,6 +95,19 @@ run (`wave50-final`, obligation #1).
   reads code has failed.
 - A new check must be **proven able to fail** (mutation/negative test)
   before it is trusted.
+- **Never prune the corpus run of record, and no test names a gate run of
+  its own.** `tools/titan/corpus-run-of-record.txt` holds the one run id the
+  local-only corpus tests read (`tools/titan/corpus-run.mjs`, `CorpusRun.kt`,
+  `CorpusRun.swift`); `tools/titan/corpus-run.test.mjs` fails when a test
+  spells a `runs/<id>` of its own, and when the named run is missing from a
+  machine that still carries other runs. A document a pin needs on every
+  checkout is VENDORED (`tools/titan/fixtures/README.md`), never read from
+  `tools/titan/runs/`. The 2026-11-17 disk cleanup kept "current + previous
+  gate" and removed the four runs eleven tests were keyed to: three failed,
+  eight skipped, and a twelfth (web-harness, keyed to `wave19-final` behind an
+  early `return`) had been reporting a vacuous PASS for months
+  (`tools/titan/results/wave56-corpus-run/_note.md`). The pointer moves at
+  ship time, to the closing gate's run id, with the corpus tests re-run.
 - **Never commit `node_modules` in any form.** PR #126 accidentally
   committed it as an absolute symlink into a sibling worktree, which
   silently served THAT tree's web runtime to every vite capture (wave-48
