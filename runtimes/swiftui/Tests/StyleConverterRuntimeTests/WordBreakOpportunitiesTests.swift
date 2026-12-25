@@ -46,12 +46,14 @@ final class WordBreakOpportunitiesTests: XCTestCase {
         XCTAssertTrue(w.ops.allSatisfy { !$0.paintsHyphen })
     }
 
-    /// UAX #14 forbids HY × NU (`1-2` stays together); a word-final
-    /// hyphen has no tail to move; a word-initial soft hyphen has no
+    /// A hyphen that starts a number is a minus sign and keeps its digits
+    /// (UAX #14, HY × NU); between two digits Chrome does break (wave 57, L4
+    /// U1: css-text/hyphens/hyphens-auto-min-content); a word-final hyphen has no tail to move; a word-initial soft hyphen has no
     /// head to break off; a shy right after a literal hyphen collapses
     /// into the literal op (one break point, nothing extra painted).
     func testDegenerateMarksProduceNoDuplicateOrUselessOps() {
-        XCTAssertTrue(WordBreakOpportunities.analyze("1-2").ops.isEmpty)
+        XCTAssertTrue(WordBreakOpportunities.analyze("-2").ops.isEmpty)
+        XCTAssertEqual(WordBreakOpportunities.analyze("2020-12-12").ops.map(\.offset), [5, 8])
         XCTAssertTrue(WordBreakOpportunities.analyze("word-").ops.isEmpty)
         XCTAssertTrue(WordBreakOpportunities.analyze("\u{AD}word").ops.isEmpty)
         let merged = WordBreakOpportunities.analyze("foo-\u{AD}bar")

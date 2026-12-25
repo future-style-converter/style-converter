@@ -7408,7 +7408,38 @@ object ComponentRenderer {
         }
         val wrapWidthPx = if (wptComposedWrap) wrapWidthState.intValue else -1
         val textMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
-        val preBroken = com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.preBreak(
+        // Single-line advance through the EXACT render style and the
+        // EXACT run transform (runAnnotated), so measure and paint can
+        // never disagree. getLineWidth(0) is the raw float advance —
+        // TextLayoutResult.size.width would be the ceil'd integer box
+        // and could shift a break by a pixel.
+        val lineAdvance: (String) -> Float = { candidate ->
+            textMeasurer.measure(
+                text = runAnnotated(candidate),
+                style = styledTextStyle,
+                softWrap = false,
+                maxLines = 1
+            ).multiParagraph.getLineWidth(0)
+        }
+        // Wave 57 (L4 U1): `width: min-content` text sizes its own box — its
+        // lines are cut at the widest unbreakable piece, not at a parent width
+        // (MinContentText). Null for every other run, which then takes the
+        // pre-break below. A live dictionary adds pieces it does not cut.
+        val minContentLines = if (wptComposedWrap && wrapConfig.softWrap && !wrapConfig.allowMidWordBreak &&
+            !dictionaryHyphenation && inlineAtoms.isNullOrEmpty() &&
+            com.styleconverter.runtime.typography.wrapping.MinContentText.sizesTheBox(properties) &&
+            TextStyleApplier.extractWhiteSpace(properties).let {
+                it != TextStyleApplier.WhiteSpaceMode.PRE_WRAP && it != TextStyleApplier.WhiteSpaceMode.BREAK_SPACES
+            }
+        ) com.styleconverter.runtime.typography.wrapping.MinContentText.lines(
+            displayText,
+            com.styleconverter.runtime.typography.wrapping.HyphenateCharacterApplier.preBreakString(
+                com.styleconverter.runtime.typography.wrapping.HyphenateCharacterExtractor.extract(properties), false),
+            lineAdvance
+        ) else null
+        val preBroken = if (minContentLines != null) {
+            com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.Result(minContentLines.joinToString("\n"), true)
+        } else com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.preBreak(
             text = displayText,
             wrapWidthPx = wrapWidthPx.toFloat(),
             enabled = wptComposedWrap,
@@ -7455,19 +7486,7 @@ object ComponentRenderer {
             hardHyphenBreaks = com.styleconverter.runtime.typography.wrapping.HardHyphenCuts.eligible(
                 hasAtoms = !inlineAtoms.isNullOrEmpty(), spans = inlineSpans,
                 justified = effectiveTextAlign == TextAlign.Justify),
-            // Single-line advance through the EXACT render style and the
-            // EXACT run transform (runAnnotated), so measure and paint can
-            // never disagree. getLineWidth(0) is the raw float advance —
-            // TextLayoutResult.size.width would be the ceil'd integer box
-            // and could shift a break by a pixel.
-            measure = { candidate ->
-                textMeasurer.measure(
-                    text = runAnnotated(candidate),
-                    style = styledTextStyle,
-                    softWrap = false,
-                    maxLines = 1
-                ).multiParagraph.getLineWidth(0)
-            }
+            measure = lineAdvance
         )
         // Rule B fired ⇒ the hard newlines are OUR line breaks and Minikin
         // must not add any (softWrap off is the only switch that stops the
@@ -7914,7 +7933,9 @@ object ComponentRenderer {
         // Compose Text already breaks words mid-grapheme when the incoming
         // constraint is narrower than the word — the same fallback
         // break-word uses.
-        val breakWordShim = BreakWordMinIntrinsicModifier(effectiveFontSize.value)
+        // Wave 57 (L4 U1): a min-content run already carries its own breaks, so
+        // the text's own answer — its widest line — is the width CSS asks for.
+        val breakWordShim = if (minContentLines != null) Modifier else BreakWordMinIntrinsicModifier(effectiveFontSize.value)
         // Round-4b (composed WPT line-box, FIX 2): drop the 4dp placeholder pad
         // to 0 in composed WPT capture so a text bar is exactly one line box
         // tall (matching the ref's tight <p>); every other path keeps 4dp

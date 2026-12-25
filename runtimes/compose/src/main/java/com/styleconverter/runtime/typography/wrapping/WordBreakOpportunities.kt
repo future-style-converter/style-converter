@@ -96,13 +96,15 @@ object WordBreakOpportunities {
                 continue
             }
             // A pending literal-hyphen op is confirmed by its successor —
-            // unless that successor is a digit (UAX #14 forbids HY × NU:
-            // `1-2` ranges keep their halves together). A soft hyphen
-            // recorded at the same offset is REPLACED: the break lands in
-            // one place and the literal glyph is already there, so
-            // nothing extra may be painted.
+            // unless that successor is a digit and the hyphen may be a minus
+            // sign (UAX #14 HY × NU). Chromium narrows that rule: after an
+            // ASCII letter or digit the hyphen joins two halves (`ABCD-1234`)
+            // and the break is allowed — WPT hyphens-auto-min-content breaks
+            // `2020-12-12` after `2020-` (wave 57). A soft hyphen recorded at
+            // the same offset is REPLACED: the break lands in one place and
+            // the literal glyph is already there, so nothing extra is painted.
             if (pendingHyphen) {
-                if (ch !in '0'..'9') {
+                if (ch !in '0'..'9' || joinsDigits(text)) {
                     if (ops.lastOrNull()?.offset == text.length) ops.removeAt(ops.size - 1)
                     ops.add(Op(text.length, paintsHyphen = false))
                 }
@@ -114,6 +116,14 @@ object WordBreakOpportunities {
             if (ch == '-' || ch == '\u2010') pendingHyphen = true
         }
         return Word(text.toString(), ops)
+    }
+
+    /** Does [text] end in U+002D right after an ASCII letter or digit (Chromium's exception to HY × NU)? */
+    private fun joinsDigits(text: CharSequence): Boolean {
+        val n = text.length
+        if (n < 2 || text[n - 1] != '-') return false
+        val before = text[n - 2]
+        return before in '0'..'9' || before in 'a'..'z' || before in 'A'..'Z'
     }
 
     /**

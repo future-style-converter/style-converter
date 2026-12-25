@@ -4615,7 +4615,11 @@ public struct ComponentRenderer: View {
                     wptCaptureMode: wptCaptureMode),
                 // Wave 53 (lane L2, D3) — horizontal-only soft-hyphen clause:
                 // hyphens-vertical-001's own VERTICAL_RL leaf is the case.
-                horizontalWritingMode: WritingModeExtractor.extract(from: resolvedProperties)?.isVertical != true
+                horizontalWritingMode: WritingModeExtractor.extract(from: resolvedProperties)?.isVertical != true,
+                // Wave 57 (L4 U1): `width: min-content` text sizes its own box.
+                minContentWidth: MinContentText.applies(
+                    width: style.size.width, properties: resolvedProperties,
+                    wptCaptureMode: wptCaptureMode)
             )
             // Wave 56 (L16 U5b): sideways glyphs — turn the finished label.
             .modifier(VerticalRotatedRunModifier(run: rotatedRun))
@@ -5226,6 +5230,11 @@ private struct PlaceholderLabel: View {
     // admit a vertical soft-hyphen run by omission.
     var horizontalWritingMode: Bool
 
+    // Wave 57 (L4 U1) — the box is as wide as this run's widest unbreakable
+    // piece (`width: min-content`, MinContentText.applies at the leaf call
+    // site): the run breaks at that width instead of at `wrapWidth`.
+    var minContentWidth: Bool = false
+
     var body: some View {
         // Resolve the visible string: rawText wins when present (the IR
         // carried explicit element text content), otherwise fall back to
@@ -5325,6 +5334,21 @@ private struct PlaceholderLabel: View {
                     + "explicit opportunities `manual` allows")
         }
         let broken: (text: String, preBroken: Bool, overlong: Bool, reWraps: Bool) = {
+            // Wave 57 (L4 U1): a min-content box takes its width FROM the
+            // lines, so the containing block plays no part. `overlong` keeps
+            // the label at that width under MinContentWidthLayout's 1px
+            // proposal. A live dictionary adds pieces MinContentText does not
+            // cut; such a run stays on the older path.
+            if minContentWidth, !textConfig.noWrap, !textConfig.preservesSpaces,
+               horizontalWritingMode, hyphenLocale == nil,
+               let own = MinContentText.lines(
+                    text: transformedText,
+                    hyphenChar: textConfig.hyphenateCharacter ?? AutoHyphenation.defaultHyphenCharacter,
+                    measure: GreedyLineBreaker.measurer(
+                        font: measurementUIFont, letterSpacingPx: textConfig.letterSpacing,
+                        wordSpacingPx: textConfig.wordSpacingPx, scriptFallback: wptCaptureMode)) {
+                return (own.joined(separator: "\n"), true, true, false)
+            }
             guard let cb = wrapWidth, !textConfig.noWrap,
                   !textConfig.preservesSpaces,
                   SoftHyphenPolicy.admitsPreBreak(transformedText,
