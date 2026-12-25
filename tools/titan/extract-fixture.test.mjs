@@ -2530,7 +2530,7 @@ test('wave20: extractFixture htmlOverride swaps only the input source', () => {
   // override must feed the same `html` variable the disk read feeds — every
   // downstream step (stylesheets, ref, assets) then runs unchanged on it.
   const src = _rfs(new URL('./extract-fixture.mjs', import.meta.url), 'utf8');
-  assert.match(src, /const html = opts\.htmlOverride \?\? await fs\.readFile\(testAbs, 'utf8'\)/,
+  assert.match(src, /const html = opts\.htmlOverride \?\? await readSource\(testAbs\)/,
     'htmlOverride must substitute the html input and nothing else');
 });
 

@@ -118,6 +118,8 @@ import {
 // use the SAME subdir-encoded stem extractFixture seeded buildComponents
 // with — see the two derivation sites in postLoadAugmentFixture.
 import { fixtureStem } from './safe-name.mjs';
+// Source reads without the byte order mark — the SAME reader the static pass uses, or the two walks would differ by one text run.
+import { readSource } from './read-source.mjs';
 // The browser-ref capture's rendering contract: same launch flags, same
 // 358-wide unpadded white canvas, same Inter face embed + line-height pin —
 // computed geometry must be measured under the environment the ref PNGs
@@ -551,7 +553,7 @@ export async function staticPathsForHtml(html, testAbs) {
       ? join(WPT_DIR, href.slice(1))                // corpus-absolute href
       : resolve(dirname(testAbs), href);            // test-relative href
     try {
-      allCss += '\n' + stripComments(await fs.readFile(cssAbs, 'utf8'));
+      allCss += '\n' + stripComments(await readSource(cssAbs));
     } catch { /* missing linked CSS tolerated — mirrors extractFixture */ }
   }
   const rules = parseCss(allCss);                   // the fixture's rule set
@@ -1098,7 +1100,7 @@ export async function linkedCssTextFor(html, testAbs) {
     const cssAbs = href.startsWith('/')
       ? join(WPT_DIR, href.slice(1))                  // corpus-absolute href
       : resolve(dirname(testAbs), href);              // test-relative href
-    try { out += '\n' + await fs.readFile(cssAbs, 'utf8'); } catch { /* tolerated */ }
+    try { out += '\n' + await readSource(cssAbs); } catch { /* tolerated */ }
   }
   return out;
 }
@@ -1654,7 +1656,7 @@ export async function postLoadAugmentFixture(fixture, testRel) {
 /** The single post-load pass. Wrapped by postLoadAugmentFixture. */
 async function postLoadAugmentOnce(fixture, testRel) {
   const testAbs = join(WPT_DIR, testRel);
-  const html = await fs.readFile(testAbs, 'utf8');
+  const html = await readSource(testAbs);
   // Static decline first — cheap, and avoids a browser launch for the
   // whole top-layer family.
   const decline = postLoadDecline(html);

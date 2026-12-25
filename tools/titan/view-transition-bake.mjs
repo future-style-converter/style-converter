@@ -257,7 +257,6 @@
 // 1 — at least one hard error (browser / IO failure).
 
 import puppeteer from 'puppeteer';
-import { promises as fs } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
@@ -274,6 +273,8 @@ import { postLoadDecline, CANVAS_FRAME_STYLE_ID } from './post-load-extract.mjs'
 // The ONE canonical fixture-stem derivation: component ids are `<stem>__N…`,
 // so anything appended to the tree must rebuild them the same way.
 import { fixtureStem } from './safe-name.mjs';
+// Source reads without the byte order mark, like the static pass.
+import { readSource } from './read-source.mjs';
 // The browser-ref rendering contract: same launch flags, same 358×568 UNPADDED
 // white canvas, same embedded Inter faces + line-height pin. Geometry read
 // under any other environment would carry a systematic offset.
@@ -2168,7 +2169,7 @@ async function waitForReftestSettle(page, timeoutMs) {
  */
 export async function viewTransitionBakeFixture(fixture, testRel) {
   const testAbs = join(WPT_DIR, testRel);
-  const html = await fs.readFile(testAbs, 'utf8');
+  const html = await readSource(testAbs);
   // Cheap static gates first — neither needs a browser.
   const trigger = viewTransitionBakeTrigger(html);
   if (!trigger) return { status: 'skipped', reason: 'no view-transition trigger' };

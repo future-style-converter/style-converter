@@ -104,7 +104,6 @@
 // 1 — at least one hard error (browser / IO failure).
 
 import puppeteer from 'puppeteer';
-import { promises as fs } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -136,6 +135,8 @@ import {
 // `<stem>__N…`, so the bake must rebuild them from the same subdir-encoded
 // stem extractFixture seeded buildComponents with (wave-21 collision fix).
 import { fixtureStem } from './safe-name.mjs';
+// Source reads without the byte order mark, like the static pass.
+import { readSource } from './read-source.mjs';
 // Wave-54 L1 unit M′: a list item's ::marker inside a bake root, baked as
 // positioned runs (that module's banner: the walker sees text nodes only, so
 // the marker's direction-dependent SIDE used to be dropped silently).
@@ -1136,7 +1137,7 @@ export async function closeBidiBakeBrowser() {
  */
 export async function bidiBakeFixture(fixture, testRel) {
   const testAbs = join(WPT_DIR, testRel);
-  const html = await fs.readFile(testAbs, 'utf8');
+  const html = await readSource(testAbs);
   // Cheap static gates first — neither needs a browser.
   const trigger = bidiBakeTrigger(html);
   if (!trigger) return { status: 'skipped', reason: 'no bidi trigger' };

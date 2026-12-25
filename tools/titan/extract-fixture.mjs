@@ -83,6 +83,8 @@ import { fileURLToPath } from 'node:url';
 // subdirs can never overwrite each other's fixtures/wpt/<section>/ files.
 // Top-level tests keep the historical bare basename. See safe-name.mjs.
 import { fixtureStem } from './safe-name.mjs';
+// Every HTML/CSS read below goes through this: it drops the byte order mark a browser never shows as text.
+import { readSource } from './read-source.mjs';
 // wave-25 THE ATTR BAKE (the fourth bake): css-values-5 §7 attr() reads the
 // element's OWN attributes, which this extractor already parses — so the
 // substitution is statically resolvable HERE and nowhere downstream. Static
@@ -590,7 +592,7 @@ export async function resolveImports(css, sheetDir, baseDir, seen = new Set(), d
     if (seen.has(abs)) { out += statement; declined++; re.lastIndex = end; continue; }
     let text;
     try {
-      text = stripComments(await fs.readFile(abs, 'utf8'));
+      text = stripComments(await readSource(abs));
     } catch {
       out += statement;                            // not on disk — verbatim
       declined++;
@@ -8953,7 +8955,7 @@ export async function extractFixture(testRel, opts = {}) {
   // resolution relative to testAbs, ref lookup, asset inlining, bucket check)
   // runs unchanged: the override is a different document, not a fork of the
   // extraction logic.
-  const html = opts.htmlOverride ?? await fs.readFile(testAbs, 'utf8');
+  const html = opts.htmlOverride ?? await readSource(testAbs);
   const cleaned = stripComments(html);
 
   const inlineCss = extractInlineStyle(cleaned);
@@ -8971,7 +8973,7 @@ export async function extractFixture(testRel, opts = {}) {
       ? join(WPT_DIR, href.slice(1))
       : resolve(docDir, href);
     try {
-      const cssRaw = await fs.readFile(cssAbs, 'utf8');
+      const cssRaw = await readSource(cssAbs);
       const linked = await resolveImports(stripComments(cssRaw), dirname(cssAbs), docDir);
       allCss += '\n' + linked.css;
     } catch {
@@ -9092,7 +9094,7 @@ export async function extractFixture(testRel, opts = {}) {
   // is mainly retained for diagnostic parity).
   let refFixture = null;
   try {
-    const refHtml = await fs.readFile(refAbs, 'utf8');
+    const refHtml = await readSource(refAbs);
     const refCleaned = stripComments(refHtml);
     const refInline = extractInlineStyle(refCleaned);
     const refLinks  = extractLinkedStylesheets(refCleaned);
@@ -9110,7 +9112,7 @@ export async function extractFixture(testRel, opts = {}) {
         : resolve(refDir, href);
       try {
         const linkedRef = await resolveImports(
-          stripComments(await fs.readFile(cssAbs, 'utf8')), dirname(cssAbs), refDir,
+          stripComments(await readSource(cssAbs)), dirname(cssAbs), refDir,
         );
         refCss += '\n' + linkedRef.css;
       } catch { /* tolerate missing */ }
@@ -12059,7 +12061,7 @@ function specSectionOf(testRel) {
  *  the safe answer — it means "no dynamic signal", and the bake still has
  *  its own per-item declines. */
 async function readTestSource(testRel) {
-  try { return await fs.readFile(join(WPT_DIR, testRel), 'utf8'); } catch { return ''; }
+  try { return await readSource(join(WPT_DIR, testRel)); } catch { return ''; }
 }
 
 // ── CLI ──────────────────────────────────────────────────────────────────────
