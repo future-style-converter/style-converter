@@ -3517,9 +3517,15 @@ object ComponentRenderer {
             // IN-FLOW children (every `transform:` box in the corpus with
             // kids) must keep its block layout untouched. The out-of-flow
             // child is both the reason the branch exists and its gate.
+            // Wave 56 (L10 U5): a hidden-backface child of a preserve-3d
+            // parent contains its out-of-flow children the same way.
             val transformCbHostsOutOfFlowChild =
-                com.styleconverter.runtime.layout.position.CanvasRootHoist
-                    .establishesTransformContainingBlock(component.properties) &&
+                (com.styleconverter.runtime.layout.position.CanvasRootHoist
+                    .establishesTransformContainingBlock(component.properties) ||
+                    com.styleconverter.runtime.transforms.BackfaceAncestry.hiddenFaceContainsOutOfFlow(
+                        component.properties,
+                        com.styleconverter.runtime.transforms.BackfaceAncestry.Local.current,
+                    )) &&
                     component.children.any { isOutOfFlowChild(it.properties) }
             val isPositionedContainer =
                 extractPositionType(component.properties) == PositionType.RELATIVE ||

@@ -82,4 +82,35 @@ class BackfaceAncestryTest {
         assertTrue("not applied", src.contains("lineClampCapPx, backfaceAncestry, )"))
         assertTrue("not published", src.contains("BackfaceAncestry.Local provides"))
     }
+
+    // ── U5 — the hidden face as containing block ──
+
+    @Test fun `hidden-003 - the hidden div in a preserve-3d parent contains its absolute child`() {
+        // `__1` (preserve-3d) and its child `__1__1` (hidden, nothing else).
+        val parent = BackfaceAncestry.published(listOf(preserve3d), BackfaceAncestry.NONE)
+        val own = BackfaceAncestry.published(listOf(hidden), parent)
+        assertTrue(BackfaceAncestry.hiddenFaceContainsOutOfFlow(listOf(hidden), own))
+        // Its blue sibling declares nothing: an ordinary block.
+        assertFalse(BackfaceAncestry.hiddenFaceContainsOutOfFlow(emptyList(), own))
+    }
+
+    @Test fun `a hidden face outside a preserve-3d parent contains nothing`() {
+        // backface-visibility-001: hidden, no 3D parent.
+        val own = BackfaceAncestry.published(listOf(hidden), BackfaceAncestry.NONE)
+        assertFalse(BackfaceAncestry.hiddenFaceContainsOutOfFlow(listOf(hidden), own))
+        // …and only the PARENT counts, not a preserve-3d grandparent.
+        val grandparent = BackfaceAncestry.published(listOf(preserve3d), BackfaceAncestry.NONE)
+        val flat = BackfaceAncestry.published(emptyList(), grandparent)
+        assertFalse(BackfaceAncestry.hiddenFaceContainsOutOfFlow(
+            listOf(hidden), BackfaceAncestry.published(listOf(hidden), flat)))
+    }
+
+    @Test fun `the renderer asks the hidden-face clause where it picks the container branch`() {
+        val src = File("src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt")
+            .readText().replace(Regex("\\s+"), " ")
+        assertTrue(src.contains(
+            "establishesTransformContainingBlock(component.properties) || " +
+                "com.styleconverter.runtime.transforms.BackfaceAncestry.hiddenFaceContainsOutOfFlow( " +
+                "component.properties, com.styleconverter.runtime.transforms.BackfaceAncestry.Local.current,"))
+    }
 }

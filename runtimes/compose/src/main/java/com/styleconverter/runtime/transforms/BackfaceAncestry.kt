@@ -1,6 +1,6 @@
 package com.styleconverter.runtime.transforms
 
-// Wave 56 (lane L10, U4) — what an element's `backface-visibility`
+// Wave 56 (lane L10, U4 + U5) — what an element's `backface-visibility`
 // needs to know about its PARENT.
 //
 // css-transforms-2 §4.1.2 / §5.1: under `transform-style: preserve-3d` a
@@ -78,6 +78,24 @@ data class BackfaceAncestry(
                 parentPreserves3d = inherited.preserves3d,
             )
         }
+
+        /**
+         * U5 — is this element the containing block of its out-of-flow
+         * descendants because it is a hidden-backface plane of its own?
+         *
+         * Blink makes a `backface-visibility: hidden` box whose parent is
+         * preserve-3d a containing block (and stacking context), like a
+         * transformed one. css-transforms/backface-visibility-hidden-003:
+         * an empty hidden div holds a green `absolute; top: -100px;
+         * z-index: -1` square that must cover the blue one before it; as an
+         * ordinary block the div squeezed it to nothing. The canvas hoist
+         * needs no such clause: the preserve-3d parent already vetoes it.
+         *
+         * @param own what THIS element published ([published]).
+         */
+        fun hiddenFaceContainsOutOfFlow(properties: List<IRProperty>, own: BackfaceAncestry): Boolean =
+            own.parentPreserves3d &&
+                keyword(properties, "BackfaceVisibility") == "HIDDEN"
 
         /** `transform-style: preserve-3d` declared (last one wins). */
         private fun preserves3d(properties: List<IRProperty>): Boolean =
