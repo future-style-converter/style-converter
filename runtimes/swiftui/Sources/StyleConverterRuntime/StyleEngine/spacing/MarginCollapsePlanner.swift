@@ -70,11 +70,18 @@ extension MarginCollapse {
         // container through CSSGridLayout (flowContainer's gridKind
         // branch), where children are grid items: no collapsing.
         if let agg = style.layout7, GridApplier.containerKind(for: agg) != nil { return nil }
-        // GATE 3 — leading element text renders as an anonymous box
-        // between the parent's top edge and the first child, breaking
-        // §8.3.1 adjacency ("adjoining" forbids line boxes between the
-        // margins). Legacy behaviour is honest there.
-        if component.text?.isEmpty == false { return nil }
+        // GATE 3 — the element's own text renders as line boxes between or
+        // around the children, and "adjoining" (§8.3.1) forbids those between
+        // two margins. In WPT capture the fold steps around them (wave 57, L9
+        // U7); everywhere else such a container has no plan, as before.
+        var textAt: Set<Int> = []
+        if component.text?.isEmpty == false {
+            // A relative container has none on Compose either (its children
+            // render in another branch there).
+            guard uaBlockMargins, LayoutExtractor.extract(from: component.properties)?.position != .relative,
+                  let breaks = TextAmongBlocks.breaks(component) else { return nil }
+            textAt = breaks
+        }
         // GATE 4 — a non-zero row gap means the VStack already inserts
         // spacing between children; folding collapsed margins on top
         // would double-count (gap isn't CSS-valid on block containers,
@@ -224,10 +231,15 @@ extension MarginCollapse {
         // list-item`): a BFC root's margins never collapse with its children's
         // (css-display-3 §2.5). Read off the wire here because the extracted
         // style folds the keyword into `.block`; Compose reads it in hoistGates.
-        let flowRoot = FlowRoot.isDeclared(component.properties)
+        // Wave 57 (L9 U7): a float starts a formatting context of its own as
+        // well (§9.4.1). WPT capture only, like the plans of text containers,
+        // the shape that needs it.
+        let floats = uaBlockMargins && childIsFloated(component)
+        let flowRoot = FlowRoot.isDeclared(component.properties) || floats
         return fold(edges: edges,
                     parentOwn: parentOwn,
                     hoistTopAllowed: !flowRoot && hoistAllowed(style: style, topEdge: true),
-                    hoistBottomAllowed: !flowRoot && hoistAllowed(style: style, topEdge: false))
+                    hoistBottomAllowed: !flowRoot && hoistAllowed(style: style, topEdge: false),
+                    breaks: textAt)
     }
 }

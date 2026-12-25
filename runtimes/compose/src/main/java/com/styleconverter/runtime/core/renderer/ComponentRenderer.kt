@@ -421,9 +421,9 @@ object ComponentRenderer {
      * byte-for-byte with the iOS runtime — divergence between the two
      * implementations is the bug class this contract exists to kill).
      * Scope gates, in order:
-     *  - children must exist, and the container must not also carry leading
-     *    `_text` (the text renders as an extra first sibling the plan's
-     *    index-aligned margins cannot describe);
+     *  - children must exist, and the container must not also carry `_text`,
+     *    except in WPT capture, where TextAmongBlocks says between which
+     *    children its lines stand;
      *  - `position: relative` parents render children as an absolute-overlay
      *    Box (RenderContent's positioned branch), not a block Column;
      *  - <ol>/<ul> parents route children through the list-marker Row path;
@@ -488,7 +488,11 @@ object ComponentRenderer {
         // Structural silence cases first (correct to skip, nothing to log).
         val children = component.children
         if (children.isNullOrEmpty()) return CollapsePlanResult(null, null)
-        if (!component._text.isNullOrEmpty()) return CollapsePlanResult(null, null)
+        // Own text beside the children: in WPT capture the fold steps around its
+        // lines (wave 57, L9 U7); everywhere else such a container has no plan.
+        val textAt = if (component._text.isNullOrEmpty()) emptySet()
+            else com.styleconverter.runtime.spacing.TextAmongBlocks.takeIf { uaBlockMargins }
+                ?.breaks(component) ?: return CollapsePlanResult(null, null)
         if (extractPositionType(component.properties) == PositionType.RELATIVE) {
             return CollapsePlanResult(null, null)
         }
@@ -630,12 +634,18 @@ object ComponentRenderer {
         val parentOwn = above.edges(component, enabled = uaBlockMargins)
             ?: return CollapsePlanResult(null, "auto/negative/relative parent margin")
         // Edge gates (§8.3.1 adjoining conditions: padding/border/BFC/height).
-        val gates = com.styleconverter.runtime.spacing.BlockMarginCollapse
-            .hoistGates(parentPairs)
+        // Wave 57 (L9 U7): a float starts a formatting context of its own, so
+        // its children's margins stay inside it (§8.3.1, §9.4.1). WPT capture
+        // only, like the plans of text containers, the shape that needs it.
+        val floats = uaBlockMargins && component.properties.any {
+            it.type == "Float" && ValueExtractors.extractKeyword(it.data)?.uppercase() != "NONE"
+        }
+        val gates = if (floats) com.styleconverter.runtime.spacing.BlockMarginCollapse.HoistGates(false, false)
+            else com.styleconverter.runtime.spacing.BlockMarginCollapse.hoistGates(parentPairs)
         // Pure collapse math — max rule between siblings + edge hoisting.
         return CollapsePlanResult(
             com.styleconverter.runtime.spacing.BlockMarginCollapse
-                .computePlan(childMargins, parentOwn, gates),
+                .computePlan(childMargins, parentOwn, gates, textAt),
             null
         )
     }
@@ -723,7 +733,8 @@ object ComponentRenderer {
         // Leaf children (or text-first containers) cannot hoist anything —
         // their own plan builder structurally skips them.
         if (child.children.isNullOrEmpty()) return false
-        if (!child._text.isNullOrEmpty()) return false
+        if (!child._text.isNullOrEmpty() &&
+            com.styleconverter.runtime.spacing.TextAmongBlocks.closesEdge(child, edgeIsTop)) return false
         // Only block-flow containers hoist: an explicit non-block display
         // (flex/grid/table/…) establishes an independent formatting context
         // whose margins never collapse through (css-display-3 §2.1).
@@ -3634,7 +3645,10 @@ object ComponentRenderer {
                     if (blockFloatSegments(component.children, component.properties) != null) return@run null
                     if (blockInlineAtomSegments(component.children) != null) return@run null
                 }
-                InlineRunPlan.resolve(component.runs, component.children)
+                // Wave 57 (L9 U7): the space between two blocks makes no line.
+                InlineRunPlan.resolve(component.runs, component.children)?.let {
+                    com.styleconverter.runtime.spacing.TextAmongBlocks.withoutBlockGaps(it, component)
+                }
             }
             if (!parentText.isNullOrEmpty() && inlineRunPlan == null) {
                 PlaceholderContent(

@@ -58,7 +58,14 @@ enum NestedHoistChain {
         // them and the edge have margins adjoining it. Render order, like the
         // planner's own first / last child.
         let sorted = FlexboxApplier.sorted(container.children ?? [])
-        for child in edgeIsTop ? sorted : sorted.reversed() {
+        // The container's own text ends the walk where it stands (wave 57, L9
+        // U7): a line box. Nil cannot happen here, the open-container test asked.
+        guard let textAt = TextAmongBlocks.breaks(container) else { return true }
+        let order = edgeIsTop ? Array(sorted.indices) : Array(sorted.indices.reversed())
+        for i in order {
+            // Text on the edge's side of this child: nothing further adjoins.
+            if textAt.contains(edgeIsTop ? i : i + 1) { return false }
+            let child = sorted[i]
             // A removed or out-of-flow box has no margin in this chain (§8.3.1
             // is about in-flow boxes) and separates nothing: look past it.
             if hasNoFlowBox(child) { continue }
@@ -83,7 +90,7 @@ enum NestedHoistChain {
     }
 
     /// `display: none`, a float, or an absolutely / fixed positioned box.
-    private static func hasNoFlowBox(_ c: IRComponent) -> Bool {
+    static func hasNoFlowBox(_ c: IRComponent) -> Bool {
         MarginCollapse.rawDisplayKeyword(c) == "NONE"
             || MarginCollapse.childIsFloated(c)
             || ComponentRenderer.isOutOfFlow(c)

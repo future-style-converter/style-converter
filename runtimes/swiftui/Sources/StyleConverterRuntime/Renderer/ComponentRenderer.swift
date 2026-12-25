@@ -3774,6 +3774,10 @@ public struct ComponentRenderer: View {
             let runPlan = (interleaveRuns && inlineFlow == nil)
                 ? InlineRunPlan.resolve(component.meta?.runs,
                                         children: FlexboxApplier.sorted(inFlowChildren))
+                    // Wave 57 (L9 U7): the space between two blocks makes no line.
+                    .map { TextAmongBlocks.withoutBlockGaps(
+                        $0, children: FlexboxApplier.sorted(inFlowChildren),
+                        properties: resolvedProperties) }
                 : nil
             // Wave 44 (lane U2) — the engaged fold renders HERE, as the
             // container's single paragraph, through the SAME label the

@@ -100,7 +100,8 @@ extension MarginCollapse {
         // Leaf children (or text-first containers) cannot hoist anything —
         // the plan builder structurally skips them.
         if (child.children ?? []).isEmpty { return false }
-        if child.text?.isEmpty == false { return false }
+        if child.text?.isEmpty == false,
+           TextAmongBlocks.closesEdge(child, edgeIsTop: edgeIsTop) { return false }
         // Only block-flow containers hoist: an explicit non-block display
         // (flex/grid/inline/…) establishes an independent formatting
         // context whose margins never collapse through (css-display-3 §2.1).

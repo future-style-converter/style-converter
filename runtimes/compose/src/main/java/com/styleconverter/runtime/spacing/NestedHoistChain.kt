@@ -57,8 +57,14 @@ object NestedHoistChain {
         val inner = within.inside(container)
         // Walk inwards from the edge: only boxes with nothing solid between
         // them and the edge have margins adjoining it.
-        val ordered = container.children.orEmpty().let { if (edgeIsTop) it else it.reversed() }
-        for (child in ordered) {
+        val children = container.children.orEmpty()
+        // The container's own text ends the walk where it stands (wave 57, L9
+        // U7): a line box. Null cannot happen here, isOpenContainer asked first.
+        val textAt = TextAmongBlocks.breaks(container) ?: return true
+        for (i in if (edgeIsTop) children.indices else children.indices.reversed()) {
+            // Text on the edge's side of this child: nothing further adjoins.
+            if ((if (edgeIsTop) i else i + 1) in textAt) return false
+            val child = children[i]
             // A removed or out-of-flow box has no margin in this chain (§8.3.1
             // is about in-flow boxes) and separates nothing: look past it.
             if (hasNoFlowBox(child)) continue
@@ -84,7 +90,7 @@ object NestedHoistChain {
     }
 
     /** `display: none`, a float, or an absolutely / fixed positioned box. */
-    private fun hasNoFlowBox(c: IRComponent): Boolean {
+    internal fun hasNoFlowBox(c: IRComponent): Boolean {
         val float = keyword(c, "Float")
         return keyword(c, "Display") == "NONE" ||
             (float != null && float != "NONE") ||

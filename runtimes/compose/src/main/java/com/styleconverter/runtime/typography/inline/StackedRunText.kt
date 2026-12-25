@@ -36,7 +36,7 @@ object StackedRunText {
     private val BLOCK_TAGS = setOf(
         "div", "p", "section", "article", "header", "footer", "main", "nav",
         "aside", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "ul",
-        "ol", "li", "dl", "dt", "dd", "table", "form", "fieldset", "figure",
+        "ol", "menu", "dir", "li", "dl", "dt", "dd", "table", "form", "fieldset", "figure",
         "details", "summary", "hr",
     )
 
@@ -72,19 +72,30 @@ object StackedRunText {
             // Text directly before it is on the same line.
             val entry = entries[i] as? InlineRunPlan.Entry.Child ?: return false
             val child = children[entry.index]
-            val tag = child._tag?.lowercase()
             // A forced break ends the line.
-            if (tag == "br" || child.role == "line-break") return true
+            if (child._tag?.lowercase() == "br" || child.role == "line-break") return true
             // Out-of-flow and floated boxes put nothing on it: look further.
             if (keyword(child, "Position") in setOf("ABSOLUTE", "FIXED")) continue
             if (keyword(child, "Float").let { it != null && it != "NONE" }) continue
             // A block-level box ends it (CSS 2.1 §9.2.1.1); anything else may
             // be inline, and then the space is not at a line start.
-            return (tag == null || tag in BLOCK_TAGS) &&
-                keyword(child, "Display").let { it == null || it in BLOCK_DISPLAYS }
+            return isBlockLevel(child)
         }
         // First on the first line.
         return true
+    }
+
+    /** Is [c] block-level by its tag and its declared `display`? */
+    internal fun isBlockLevel(c: IRComponent): Boolean {
+        val tag = c._tag?.lowercase()
+        return (tag == null || tag in BLOCK_TAGS) &&
+            keyword(c, "Display").let { it == null || it in BLOCK_DISPLAYS }
+    }
+
+    /** Does the host's `white-space` keep spaces as they are written? */
+    internal fun preservesSpaces(properties: List<IRProperty>): Boolean = properties.any { p ->
+        (p.type == "WhiteSpace" || p.type == "WhiteSpaceCollapse") &&
+            ValueExtractors.extractKeyword(p.data)?.uppercase()?.replace('-', '_') in PRESERVING
     }
 
     /** [text] as it reads at the start of a line (css-text-3 §4.1.2). */
@@ -95,11 +106,7 @@ object StackedRunText {
         // Unchanged, or nothing but spaces. The latter stays as it is: an empty
         // string would make the label fall back to painting the box's name.
         if (trimmed.length == text.length || trimmed.isEmpty()) return text
-        val preserved = properties.any { p ->
-            (p.type == "WhiteSpace" || p.type == "WhiteSpaceCollapse") &&
-                ValueExtractors.extractKeyword(p.data)?.uppercase()?.replace('-', '_') in PRESERVING
-        }
-        return if (preserved) text else trimmed
+        return if (preservesSpaces(properties)) text else trimmed
     }
 
     /** A property's keyword, upper-cased with underscores, or null. */

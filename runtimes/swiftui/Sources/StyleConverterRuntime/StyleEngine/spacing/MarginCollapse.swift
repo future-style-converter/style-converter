@@ -164,10 +164,18 @@ enum MarginCollapse {
     /// double-count: the caller must NOT pass the override-folded own
     /// margin (an outer collapse could have zeroed the parent's own top,
     /// which would make the band the full child edge instead of the excess).
+    ///
+    /// `breaks` (wave 57, L9 U7) are the child indices with a line of the
+    /// parent's own text right before them (TextAmongBlocks.breaks). Such a
+    /// line keeps both margins at full size, and at an end it closes the edge.
     static func fold(edges: [(top: CGFloat, bottom: CGFloat)],
                      parentOwn: (top: CGFloat, bottom: CGFloat),
-                     hoistTopAllowed: Bool,
-                     hoistBottomAllowed: Bool) -> Plan {
+                     hoistTopAllowed topOpen: Bool,
+                     hoistBottomAllowed bottomOpen: Bool,
+                     breaks: Set<Int> = []) -> Plan {
+        // A line box at an edge separates the margins there like a border.
+        let hoistTopAllowed = topOpen && !breaks.contains(0)
+        let hoistBottomAllowed = bottomOpen && !breaks.contains(edges.count)
         // Build one override per child, walking render order.
         var overrides: [MarginCollapseOverride] = []
         for (i, e) in edges.enumerated() {
@@ -177,14 +185,16 @@ enum MarginCollapse {
             let top: CGFloat = i == 0
                 ? (hoistTopAllowed ? 0 : e.top)
                 // Interior: the single collapsed gap with the previous
-                // sibling's bottom margin (max of the two, §8.3.1).
-                : max(edges[i - 1].bottom, e.top)
+                // sibling's bottom margin (max of the two, §8.3.1), unless a
+                // line of text keeps them apart.
+                : (breaks.contains(i) ? e.top : max(edges[i - 1].bottom, e.top))
             // Used bottom: interior children carry 0 (gap rides the next
             // child's top); the last child hoists or keeps its declared
             // bottom, mirroring the top-edge logic.
             let bottom: CGFloat = i == edges.count - 1
                 ? (hoistBottomAllowed ? 0 : e.bottom)
-                : 0
+                // A line of text below: this child carries its own margin.
+                : (breaks.contains(i + 1) ? e.bottom : 0)
             overrides.append(MarginCollapseOverride(top: top, bottom: bottom))
         }
         // Hoisted bands: the first-top / last-bottom child margin composed
