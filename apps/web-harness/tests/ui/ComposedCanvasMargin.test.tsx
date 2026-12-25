@@ -54,6 +54,10 @@ const BODY_AUTO = {"id":"wpt__css-contain__contain-body-dir-001__0-011","name":"
 const doc = (body: unknown): IRDocument =>
   ({ irVersion: 2, minReaderVersion: 2,
      components: [body, { id: 'r-1', name: 'wpt__t__1', properties: [] }] }) as unknown as IRDocument;
+/** The same with the child SLOTTED in the body, which is what the extractor emits for BODY_AUTO's sized body. */
+const slottedDoc = (body: { id: string }): IRDocument =>
+  ({ irVersion: 2, minReaderVersion: 2,
+     components: [body, { id: 'r-1', name: 'wpt__t__1', properties: [], slot: { parent: body.id, index: 0 } }] }) as unknown as IRDocument;
 
 /** The flow wrapper's inline style, or null when no wrapper was emitted. */
 const flowStyleOf = (html: string) => /data-capture-flow[^>]*?style="([^"]*)"/.exec(html)?.[1] ?? null;
@@ -88,7 +92,9 @@ describe('resolveCanvasMargin (wave-52 L2 M1)', () => {
   it('autoAndEmLeaves_keepZero_noWrapper', () => {
     // `margin-right: auto` has no absolute answer here; the zero sides are 0.
     expect(resolveCanvasMargin(doc(BODY_AUTO))).toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
-    expect(flowStyleOf(render(doc(BODY_AUTO)))).toBeNull();
+    // Slotted as in the real document: the body's own 200-px box already holds
+    // the child, so the wave-56 width wrapper (CanvasBodyWidth.ts) stays out too.
+    expect(flowStyleOf(render(slottedDoc(BODY_AUTO)))).toBeNull();
     // An em leaf likewise (first-letter-exclude-* shape).
     const em = { ...BODY_027, properties: [{ type: 'MarginLeft', data: { original: { v: 1, u: 'EM' } } }] };
     expect(resolveCanvasMargin(doc(em)).left).toBe(0);
