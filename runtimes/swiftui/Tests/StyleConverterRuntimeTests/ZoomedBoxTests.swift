@@ -19,6 +19,15 @@ final class ZoomedBoxTests: XCTestCase {
         XCTAssertEqual(try VerticalDocRaster.box(plain, VerticalDocRaster.isGreen).minY, 5, accuracy: 1)
     }
 
+    /// The same for an absolute box: `.box` of backdrop-filter-clip-rect-zoom
+    /// (`top: 100px; left: 100px`) stands 500 px in from both edges.
+    @MainActor
+    func testTheInsetsOfAZoomedAbsoluteBoxAreZoomed() throws {
+        let box = try VerticalDocRaster.box(Self.absolute, side: 600, VerticalDocRaster.isGreen)
+        XCTAssertEqual(box.minX, 500, accuracy: 1)
+        XCTAssertEqual(box.minY, 500, accuracy: 1)
+    }
+
     @MainActor
     func testTheDashesOfAZoomedBorderFollowItsUsedWidth() throws {
         // Along the straight part of the top edge (from x = 100).
@@ -59,6 +68,9 @@ final class ZoomedBoxTests: XCTestCase {
         XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 3, zoom: 0.5), [6, 3])        // never moved to thin
     }
 
+    private static let absolute = #"""
+        {"id":"c","name":"c","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"Width","data":{"type":"length","px":200}},{"type":"Height","data":{"type":"length","px":200}},{"type":"Top","data":{"px":100}},{"type":"Left","data":{"px":100}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"Zoom","data":{"type":"number","value":5}}],"meta":{"role":"ws-after"}}
+        """#
     private static let first = #"""
         {"id":"a","name":"a","properties":[{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":20}},{"type":"BackdropFilter","data":[{"fn":"invert","v":100}]},{"type":"BorderTopWidth","data":{"px":2}},{"type":"BorderRightWidth","data":{"px":2}},{"type":"BorderBottomWidth","data":{"px":2}},{"type":"BorderLeftWidth","data":{"px":2}},{"type":"BorderTopStyle","data":"DASHED"},{"type":"BorderRightStyle","data":"DASHED"},{"type":"BorderBottomStyle","data":"DASHED"},{"type":"BorderLeftStyle","data":"DASHED"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderTopLeftRadius","data":{"horizontal":{"px":20},"vertical":{"px":5}}},{"type":"BorderTopRightRadius","data":{"horizontal":{"px":20},"vertical":{"px":5}}},{"type":"BorderBottomRightRadius","data":{"horizontal":{"px":20},"vertical":{"px":5}}},{"type":"BorderBottomLeftRadius","data":{"horizontal":{"px":20},"vertical":{"px":5}}},{"type":"Zoom","data":{"type":"number","value":5}}],"meta":{"role":"ws-after"}}
         """#
