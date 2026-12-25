@@ -88,6 +88,20 @@ class FieldsetBoxTest {
     }
 
     @Test
+    fun `only a frame with a legend and a content is drawn as one`() {
+        val frame = requireNotNull(resolve(fieldset(FieldsetIR.containFieldset))).children!!.single()
+        assertEquals(true, FieldsetBox.isFrame(frame))
+        // The word alone, as a document could carry it: FieldsetFrame would crash on it.
+        for (kids in listOf(null, emptyList(), frame.children!!.take(1), frame.children!! + frame.children!!)) {
+            var logged = 0
+            assertEquals("${kids?.size}", false, FieldsetBox.isFrame(frame.copy(children = kids)) { logged++ })
+            assertEquals("not silently", 1, logged)
+        }
+        // Any other role is not looked at any further.
+        assertEquals(false, FieldsetBox.isFrame(frame.copy(role = "ws-after")))
+    }
+
+    @Test
     fun `a legend without a box is no rendered legend`() {
         // display-contents-fieldset-002: `legend { display: contents }` with an ::after.
         val drawn = requireNotNull(resolve(fieldset(FieldsetIR.contentsLegend)))

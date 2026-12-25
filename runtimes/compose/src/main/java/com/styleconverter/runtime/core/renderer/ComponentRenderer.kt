@@ -892,7 +892,7 @@ object ComponentRenderer {
         // FieldsetFrame draws the part it generates; all others pass through.
         // First of all, so that the seams below see the rewritten box once.
         if (LocalWptCaptureMode.current) {
-            if (component.role == com.styleconverter.runtime.borders.FieldsetBox.FRAME_ROLE) {
+            if (com.styleconverter.runtime.borders.FieldsetBox.isFrame(component)) {
                 com.styleconverter.runtime.borders.FieldsetFrame.Render(component, itemModifier)
                 return
             }

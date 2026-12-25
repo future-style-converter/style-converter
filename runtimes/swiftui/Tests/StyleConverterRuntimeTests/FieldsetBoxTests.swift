@@ -66,6 +66,18 @@ final class FieldsetBoxTests: XCTestCase {
             "box 64.0xauto | frame 20.0 20.0 20.0 20.0 | legend at 32.0 wide 204.0 '' | content 5.6 12.0 10.0 12.0 kids 1")
     }
 
+    func testOnlyAFrameWithALegendAndAContentIsDrawnAsOne() throws {
+        let frame = try XCTUnwrap(resolve(fieldset(FieldsetIR.containFieldset))?.children?.first)
+        XCTAssertTrue(FieldsetBox.isFrame(frame))
+        // The word alone, as a document could carry it: FieldsetFrame would crash on it.
+        let kids = try XCTUnwrap(frame.children)
+        for list in [nil, [], [kids[0]], kids + kids] as [[IRComponent]?] {
+            XCTAssertFalse(FieldsetBox.isFrame(frame.withChildren(list)), "\(list?.count ?? -1)")
+        }
+        // Any other role is not looked at any further.
+        XCTAssertFalse(FieldsetBox.isFrame(kids[0]))
+    }
+
     func testAContainedLegendDoesNotWidenTheFieldset() throws {
         XCTAssertEqual(try outline(FieldsetIR.containLegend),
             "box 128.0xauto | frame 2.0 2.0 2.0 2.0 | legend at 14.0 wide 100.0 '' | content 5.6 12.0 10.0 12.0 kids 1")

@@ -22,8 +22,18 @@ import Foundation
 
 enum FieldsetBox {
 
-    /// The role of the generated frame; ComponentRenderer hands it to FieldsetFrame.
+    /// The role of the generated frame; see `isFrame`.
     static let frameRole = "fieldset-frame"
+
+    /// Is `c` the frame this rewrite generates, which FieldsetFrame draws? The
+    /// role is only a word a document could carry too, and FieldsetFrame takes
+    /// exactly a legend and a content; anything else is drawn as an ordinary box.
+    static func isFrame(_ c: IRComponent) -> Bool {
+        guard c.meta?.role == frameRole else { return false }                    // the cheap test first
+        if c.children?.count == 2 { return true }
+        _ = refuse(c, "a frame without exactly a legend and a content")
+        return false
+    }
 
     /// Widths that shrink to the content.
     private static let shrinkKeywords: Set<String> = ["FIT_CONTENT", "MAX_CONTENT", "MIN_CONTENT"]

@@ -23,8 +23,20 @@ import kotlinx.serialization.json.JsonPrimitive
 
 internal object FieldsetBox {
 
-    /** The role of the generated frame; ComponentRenderer hands it to FieldsetFrame. */
+    /** The role of the generated frame; see [isFrame]. */
     const val FRAME_ROLE = "fieldset-frame"
+
+    /**
+     * Is [c] the frame this rewrite generates, which FieldsetFrame draws? The
+     * role is only a word a document could carry too, and FieldsetFrame takes
+     * exactly a legend and a content; anything else is drawn as an ordinary box.
+     */
+    fun isFrame(c: IRComponent, log: (String) -> Unit = { refuse(c, it) }): Boolean {
+        if (c.role != FRAME_ROLE) return false                                  // the cheap test first
+        if (c.children?.size == 2) return true
+        log("a frame without exactly a legend and a content")
+        return false
+    }
 
     /** Widths that shrink to the content. */
     private val SHRINK_KEYWORDS = setOf("FIT_CONTENT", "MAX_CONTENT", "MIN_CONTENT")
