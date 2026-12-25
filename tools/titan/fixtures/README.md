@@ -44,6 +44,7 @@ re-vendoring here:
 | `per-test-ir/wave49-final/css-cascade/wpt__css-cascade__scope-pseudo-element.json` | `apps/android-harness/app/src/test/…/ComposedRootInlineFlowTest.kt` and `apps/ios-harness/StyleConverterTestTests/ComposedRootInlineFlowTests.swift` (B8 pass-preservation; the iOS read is a bundle resource via `project.yml`) |
 | `per-test-ir/wave49-final/CSS2/wpt__CSS2__abspos__static-inside-inline-block.json` | `apps/ios-harness/StyleConverterTestTests/ComposedRootInlineFlowTests.swift` (the wave-34 target document; a bundle resource via `project.yml`) |
 | `per-test-ir/wave49-final/css-multicol/*.json` (9 files: the 7 spanner+abspos tests the wave49-final section flags, plus 2 non-prone controls) | `tools/visual/capture-divergence.test.mjs` |
+| `per-test-ir/wave56-open/{selectors,css-writing-modes,css-flexbox}/*.json` (3 files; the wave-56 opening run) | `runtimes/swiftui/Tests/…/PositionedRtlOriginTests.swift` (`left`/`right` inside an RTL box) |
 | `combined-ir/css-text.wave49-final.12-doc-subset.json` | `tools/titan/split-combined-ir.test.mjs` (face scoping) |
 
 `bidi-walks/*.walk.json` are not IR: each is the record the bidi bake's

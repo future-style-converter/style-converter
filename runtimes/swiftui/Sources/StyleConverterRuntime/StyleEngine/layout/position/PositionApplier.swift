@@ -37,10 +37,12 @@ enum PositionApplier {
 
     /// Apply positioning to a single child view. `agg` is the child's
     /// own LayoutAggregate; `isRTL` comes from the SwiftUI Environment
-    /// at the call site.
+    /// at the call site. `rtlOrigin` (wave 56) says whether an out-of-flow
+    /// box's `left`/`right` must stay physical inside an RTL container.
     static func apply(_ view: AnyView,
                       aggregate agg: LayoutAggregate?,
-                      isRTL: Bool = false) -> AnyView {
+                      isRTL: Bool = false,
+                      rtlOrigin: PositionedRtlOrigin = .directionRelative) -> AnyView {
         // Identity pass when no position fields were set — matches the
         // typography/sizing pattern of "no IR → no modifier overhead".
         guard let agg = agg else { return view }
@@ -69,12 +71,13 @@ enum PositionApplier {
             out = AnyView(view.modifier(PercentInsetPositioned(
                 kind: agg.position ?? .staticPos,
                 legacyRect: rect,
-                percents: pct.resolved(isRTL: isRTL))))
+                percents: pct.resolved(isRTL: isRTL),
+                rtlOrigin: rtlOrigin)))
             if let z = agg.zIndex { out = AnyView(out.zIndex(z)) }
             return out
         }
 
-        out = insetGeometry(view, kind: agg.position ?? .staticPos, rect: rect)
+        out = insetGeometry(view, kind: agg.position ?? .staticPos, rect: rect, rtlOrigin: rtlOrigin)
 
         // zIndex applies regardless of positioning scheme — CSS allows
         // z-index on any positioned element, and SwiftUI's .zIndex works
@@ -91,7 +94,8 @@ enum PositionApplier {
     /// the two can never drift apart.
     fileprivate static func insetGeometry(_ view: AnyView,
                                           kind: PositionKind,
-                                          rect: InsetRect?) -> AnyView {
+                                          rect: InsetRect?,
+                                          rtlOrigin: PositionedRtlOrigin) -> AnyView {
         var out = view
         switch kind {
         case .staticPos:
@@ -120,7 +124,7 @@ enum PositionApplier {
             // containing block is the UNPADDED canvas, per the measured
             // web behavior). Either way THIS modifier only expresses
             // "corner of my anchoring ZStack + inset offset".
-            out = anchoredInsetOffset(out, rect: rect)
+            out = anchoredInsetOffset(out, rect: rect, rtlOrigin: rtlOrigin)
 
         case .fixed:
             // F1 (wave 17, css-position-3 §3.1): a fixed box's containing
@@ -137,7 +141,7 @@ enum PositionApplier {
             // per-component canvas, plain SDUI trees) keeps the legacy
             // parent-anchored geometry byte-identically — the
             // 327-baseline gate — because the math below is shared.
-            out = anchoredInsetOffset(out, rect: rect)
+            out = anchoredInsetOffset(out, rect: rect, rtlOrigin: rtlOrigin)
 
         case .sticky:
             // SwiftUI has no sticky modifier; the closest thing is a
@@ -166,7 +170,8 @@ enum PositionApplier {
     /// static position (CSS 2.1 §10.3.7/§10.6.4 — all-auto insets),
     /// which the renderer's static-position shifts then own.
     private static func anchoredInsetOffset(_ view: AnyView,
-                                            rect r: InsetRect?) -> AnyView {
+                                            rect r: InsetRect?,
+                                            rtlOrigin: PositionedRtlOrigin) -> AnyView {
         // No insets → static position; nothing for this modifier to do.
         guard let r = r else { return view }
         // Any declared side on an axis claims that axis's anchor.
@@ -187,17 +192,13 @@ enum PositionApplier {
         // (right/bottom) pull NEGATIVELY from the trailing anchor.
         let dx = r.left ?? (r.right.map { -$0 } ?? 0)
         let dy = r.top  ?? (r.bottom.map { -$0 } ?? 0)
-        return AnyView(
-            view
-                // Flow-filling frame so we can anchor to a corner of
-                // whatever ZStack mounts this box (parent overlay for
-                // absolute, canvas-root FixedHoistOverlay for hoisted
-                // fixed/absolute roots).
-                .frame(maxWidth: .infinity,
-                       maxHeight: .infinity,
-                       alignment: Alignment(horizontal: h, vertical: v))
-                .offset(x: dx, y: dy)
-        )
+        // Wave 56 (lane L5): the frame + offset live in a modifier that can
+        // read the container's direction — SwiftUI mirrors both under RTL,
+        // and CSS `left` is physical (PositionedRtlOrigin.swift).
+        return AnyView(view.modifier(AnchoredInsetPlacement(
+            origin: rtlOrigin,
+            alignment: Alignment(horizontal: h, vertical: v),
+            dx: dx, dy: dy)))
     }
 
     /// Returns true when at least one child of a container carries
@@ -242,6 +243,8 @@ enum PositionApplier {
         let kind: PositionKind
         let legacyRect: InsetRect?
         let percents: InsetPercents
+        /// Passed through to the shared geometry (wave 56).
+        let rtlOrigin: PositionedRtlOrigin
 
         func body(content: Content) -> some View {
             let rect = wptCaptureMode
@@ -250,7 +253,8 @@ enum PositionApplier {
                                               cbWidth: cbWidth,
                                               cbHeight: cbHeight)
                 : legacyRect
-            return PositionApplier.insetGeometry(AnyView(content), kind: kind, rect: rect)
+            return PositionApplier.insetGeometry(AnyView(content), kind: kind, rect: rect,
+                                                 rtlOrigin: rtlOrigin)
         }
     }
 }

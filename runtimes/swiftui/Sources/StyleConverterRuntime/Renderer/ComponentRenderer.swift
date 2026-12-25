@@ -1375,7 +1375,9 @@ public struct ComponentRenderer: View {
                     ? AnyView(styledBox.padding(EdgeInsets(top: bandTop, leading: 0,
                                                            bottom: bandBottom, trailing: 0)))
                     : styledBox,
-                aggregate: style.layout7
+                aggregate: style.layout7,
+                // Wave 56 (lane L5): `left`/`right` stay physical in an RTL container.
+                rtlOrigin: PositionedRtlOrigin.decide(component.properties)
             )
             // Wave 5 — `float: right | inline-end` (LTR: both anchor to
             // the containing block's right edge, CSS 2.1 §9.5.1 rule 1).
