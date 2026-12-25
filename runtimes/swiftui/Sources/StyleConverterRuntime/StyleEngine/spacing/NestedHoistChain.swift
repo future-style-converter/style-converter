@@ -72,7 +72,7 @@ enum NestedHoistChain {
             if MarginCollapse.isNestedHoistChainChild(child, edgeIsTop: edgeIsTop),
                edgeCarriesMargin(child, edgeIsTop: edgeIsTop, within: inner) { return true }
             // A solid child ends the walk: nothing beyond it touches the edge.
-            if separatesEdges(child) { return false }
+            if separatesEdges(child, parent: container) { return false }
             // A box that may be empty lets its far margin through as well.
             if own.top > 0 || own.bottom > 0 { return true }
         }
@@ -90,9 +90,11 @@ enum NestedHoistChain {
     }
 
     /// True when `c` provably has something between its top and bottom edge.
-    private static func separatesEdges(_ c: IRComponent) -> Bool {
+    private static func separatesEdges(_ c: IRComponent, parent: IRComponent?) -> Bool {
         // A line of text is a line box, which ends adjacency (§8.3.1).
         if c.text?.isEmpty == false { return true }
+        // So is a list marker or generated text (wave 57, L9 U5).
+        if GeneratedLineBox.isIn(c, parent: parent) { return true }
         // Replaced content and form controls have a box of their own.
         if let tag = c.meta?.sourceTag?.lowercased(), replacedTags.contains(tag) { return true }
         // A positive definite height or min-height.
@@ -107,7 +109,7 @@ enum NestedHoistChain {
         if !MarginCollapse.hoistAllowed(style: style, topEdge: true)
             || !MarginCollapse.hoistAllowed(style: style, topEdge: false) { return true }
         // Any in-flow descendant that does so.
-        return (c.children ?? []).contains { !hasNoFlowBox($0) && separatesEdges($0) }
+        return (c.children ?? []).contains { !hasNoFlowBox($0) && separatesEdges($0, parent: c) }
     }
 
     /// An exact length above zero (percentages and calc prove nothing here).

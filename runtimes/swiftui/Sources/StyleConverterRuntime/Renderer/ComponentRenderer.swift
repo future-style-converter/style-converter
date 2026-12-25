@@ -144,6 +144,9 @@ public struct ComponentRenderer: View {
     // Mirrors the web harness's ?wpt=1 WPT_MODE empty-visible-text path.
     @Environment(\.wptCaptureMode) private var wptCaptureMode
 
+    /// Wave 57 (L9 U5): some ancestor is a list (UABlockEdgeContext.insideList).
+    @Environment(\.insideList) private var insideList
+
     // Wave 38 (lane N1) — "my subtree is packed by the inline atom flow"
     // (InlineAtomBlockLayout.swift). The run packer already gives each atom
     // its §10.8 line box and row-baseline slot, so the UA-widget mount hook
@@ -458,7 +461,7 @@ public struct ComponentRenderer: View {
     /// Wave 57 (L9 U2) — what the ancestors contribute to this element's own
     /// UA block margins; both collapse-plan calls pass it.
     private var blockEdgesAbove: UABlockEdgeContext {
-        UABlockEdgeContext(fontSizePx: inheritedFontSizePx)
+        UABlockEdgeContext(fontSizePx: inheritedFontSizePx, insideList: insideList)
     }
 
     /// Wave 8 — clock-parameterized variant of the wave-6 resolution
@@ -2466,6 +2469,8 @@ public struct ComponentRenderer: View {
                 .environment(\.inheritedTextProperties, childInherited)
                 // Wave 57 (lane L3) — css-text-decor-3 §2.1.
                 .modifier(HandDownDecorations(lines: childDecorations, hadLines: !propagatedDecorations.isEmpty))
+                // Wave 57 (L9 U5): lists below a list have no UA margins.
+                .environment(\.insideList, insideList || UABlockEdgeContext.isList(component))
                 // Custom-property scope (wave 6): positioned children
                 // sit in the same slot-parent chain as flow children —
                 // the merged store flows down uncut (css-variables-1 §2).
@@ -4544,6 +4549,8 @@ public struct ComponentRenderer: View {
                 .environment(\.inheritedTextProperties, childInherited)
                 // Wave 57 (lane L3) — css-text-decor-3 §2.1.
                 .modifier(HandDownDecorations(lines: childDecorations, hadLines: !propagatedDecorations.isEmpty))
+                // Wave 57 (L9 U5): lists below a list have no UA margins.
+                .environment(\.insideList, insideList || UABlockEdgeContext.isList(component))
                 // Custom-property scope (wave 6, css-variables-1 §2):
                 // publish this element's merged VariableStore — own
                 // definitions shadowing the inherited chain — so every

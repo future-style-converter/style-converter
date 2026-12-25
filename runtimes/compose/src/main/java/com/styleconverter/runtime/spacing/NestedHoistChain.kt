@@ -73,7 +73,7 @@ object NestedHoistChain {
                 edgeCarriesMargin(child, edgeIsTop, inner, isOpenContainer)
             ) return true
             // A solid child ends the walk: nothing beyond it touches the edge.
-            if (separatesEdges(child)) return false
+            if (separatesEdges(child, container)) return false
             // A box that may be empty lets its far margin through as well.
             if (own.topPx > 0f || own.bottomPx > 0f) return true
         }
@@ -92,9 +92,11 @@ object NestedHoistChain {
     }
 
     /** True when [c] provably has something between its top and bottom edge. */
-    private fun separatesEdges(c: IRComponent): Boolean =
+    private fun separatesEdges(c: IRComponent, parent: IRComponent?): Boolean =
         // A line of text is a line box, which ends adjacency (§8.3.1).
         !c._text.isNullOrEmpty() ||
+            // So is a list marker or generated text (wave 57, L9 U5).
+            GeneratedLineBox.isIn(c, parent) ||
             // Replaced content and form controls have a box of their own.
             c._tag?.lowercase() in REPLACED_TAGS ||
             // A positive definite height or min-height.
@@ -104,7 +106,7 @@ object NestedHoistChain {
             // above, while the gate reads their mere presence.
             closesAnEdge(c) ||
             // Any in-flow descendant that does so.
-            c.children.orEmpty().any { !hasNoFlowBox(it) && separatesEdges(it) }
+            c.children.orEmpty().any { !hasNoFlowBox(it) && separatesEdges(it, c) }
 
     /** One of the two hoist gates is shut for a reason other than height. */
     private fun closesAnEdge(c: IRComponent): Boolean {

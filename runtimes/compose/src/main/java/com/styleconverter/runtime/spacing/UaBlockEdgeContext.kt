@@ -14,15 +14,24 @@ package com.styleconverter.runtime.spacing
 //
 // Twin: runtimes/swiftui/.../StyleEngine/spacing/UABlockEdgeContext.swift.
 
+import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.compositionLocalOf
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.typography.UAElementFontRule
 
-/** @property fontSizePx the font size a box in this context inherits. */
+/**
+ * @property fontSizePx the font size a box in this context inherits.
+ * @property insideList some ancestor is a list (wave 57, L9 U5). HTML 15.3.7:
+ *   `:is(ul, ol, dir, menu, dl) :is(ul, ol, ...)` has no block margins, at any
+ *   depth below the outer list.
+ */
 data class UaBlockEdgeContext(
     val fontSizePx: Float = UaBlockMarginFontBasis.UA_DEFAULT_FONT_SIZE_PX,
+    val insideList: Boolean = false,
 ) {
     /** The context of [c]'s children. */
-    fun inside(c: IRComponent): UaBlockEdgeContext = copy(fontSizePx = ownFontSizePx(c))
+    fun inside(c: IRComponent): UaBlockEdgeContext =
+        UaBlockEdgeContext(ownFontSizePx(c), insideList || isList(c))
 
     /**
      * [c]'s static block margins with the UA defaults on undeclared edges, or
@@ -35,6 +44,8 @@ data class UaBlockEdgeContext(
         val declared = BlockMarginCollapse.blockMarginsOrNull(
             MarginExtractor.extract(c.properties.map { it.type to it.data })
         ) ?: return null
+        // A nested list: the sheet's own rule is 0, so the declared edges stand.
+        if (insideList && isList(c)) return declared
         return uaChildBlockEdges(
             sourceTag = c._tag,
             propertyTypes = c.properties.map { it.type },
@@ -49,4 +60,28 @@ data class UaBlockEdgeContext(
         UaBlockMarginFontBasis.ownFontSizePx(c.properties, fontSizePx, c._tag)
             // No readable declaration: h2 is 1.5em, plain blocks inherit.
             ?: ((UAElementFontRule.sizeMultiplier(c._tag)?.toFloat() ?: 1f) * fontSizePx)
+
+    companion object {
+        /** The five list elements of the sheet's nesting rule. */
+        private val LIST_TAGS = setOf("ul", "ol", "dir", "menu", "dl")
+
+        /** Is [c] one of them? */
+        fun isList(c: IRComponent): Boolean = c._tag?.lowercase() in LIST_TAGS
+
+        /**
+         * How many lists the composition is inside, the current element
+         * included. A count, so that a list can take itself out again.
+         */
+        val LocalListDepth: ProvidableCompositionLocal<Int> = compositionLocalOf { 0 }
+
+        /**
+         * The context [c] itself sits in, for the renderer. [c]'s properties
+         * are the merged ones there, resolved font size included, so only the
+         * list ancestry has to come from the composition.
+         *
+         * @param depth [LocalListDepth] as read below [c]'s own provider.
+         */
+        fun above(c: IRComponent, depth: Int): UaBlockEdgeContext =
+            UaBlockEdgeContext(insideList = depth > (if (isList(c)) 1 else 0))
+    }
 }

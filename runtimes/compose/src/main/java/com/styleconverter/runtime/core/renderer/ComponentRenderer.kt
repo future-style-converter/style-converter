@@ -2166,6 +2166,8 @@ object ComponentRenderer {
         val receivedDecorations = com.styleconverter.runtime.typography.DecorationPropagation.run {
             if (stops(component._tag, component.properties)) emptyList() else LocalHandedDown.current
         }
+        val listDepth = com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth.current +
+            (if (com.styleconverter.runtime.spacing.UaBlockEdgeContext.isList(component)) 1 else 0)
         val inheritanceWrappedContent: @Composable () -> Unit = {
             CompositionLocalProvider(
                 com.styleconverter.runtime.typography.DecorationPropagation.LocalReceived provides
@@ -2229,6 +2231,9 @@ object ComponentRenderer {
                 com.styleconverter.runtime.transforms.BackfaceAncestry.Local provides
                     com.styleconverter.runtime.transforms.BackfaceAncestry
                         .published(effectiveProperties, backfaceAncestry),
+                // Wave 57 (L9 U5): how many lists enclose the content, this
+                // element included (UaBlockEdgeContext.above reads it).
+                com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth provides listDepth,
                 // §8.3.1 collapse channels are strictly one-level: THIS
                 // component consumed its own override above, and any plan it
                 // publishes for its children is provided deeper (inside its
@@ -3176,7 +3181,13 @@ object ComponentRenderer {
                         if (clearancePlan != null)
                             CollapsePlanResult(null, null)
                         else if (displayConfig.type == DisplayType.BLOCK)
-                            blockCollapsePlanFor(component, LocalWptCaptureMode.current)
+                            blockCollapsePlanFor(
+                                component, LocalWptCaptureMode.current,
+                                // Wave 57 (L9 U5): a list inside a list has no UA margins.
+                                com.styleconverter.runtime.spacing.UaBlockEdgeContext.above(
+                                    component,
+                                    com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth.current)
+                            )
                         else CollapsePlanResult(null, null)
                     // No-silent-fallthrough: an in-scope-looking container we
                     // skipped for an unemulated value flavor logs once.

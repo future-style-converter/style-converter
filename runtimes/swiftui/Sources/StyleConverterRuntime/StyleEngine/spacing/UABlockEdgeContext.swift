@@ -15,16 +15,29 @@
 //  Twin: runtimes/compose/.../runtime/spacing/UaBlockEdgeContext.kt.
 //
 
-// CGFloat edge tuples.
-import CoreGraphics
+// CGFloat edge tuples; EnvironmentValues.
+import SwiftUI
 
 struct UABlockEdgeContext {
     /// The font size a box in this context inherits.
     var fontSizePx: CGFloat = UABlockMarginFontBasis.uaDefaultFontSizePx
 
+    /// Some ancestor is a list (wave 57, L9 U5). HTML 15.3.7:
+    /// `:is(ul, ol, dir, menu, dl) :is(ul, ol, ...)` has no block margins, at
+    /// any depth below the outer list.
+    var insideList = false
+
+    /// The five list elements of that rule.
+    private static let listTags: Set<String> = ["ul", "ol", "dir", "menu", "dl"]
+
+    /// Is `c` one of them?
+    static func isList(_ c: IRComponent) -> Bool {
+        listTags.contains(c.meta?.sourceTag?.lowercased() ?? "")
+    }
+
     /// The context of `c`'s children.
     func inside(_ c: IRComponent) -> UABlockEdgeContext {
-        UABlockEdgeContext(fontSizePx: ownFontSizePx(c))
+        UABlockEdgeContext(fontSizePx: ownFontSizePx(c), insideList: insideList || Self.isList(c))
     }
 
     /// `c`'s static block margins with the UA defaults on undeclared edges, or
@@ -33,6 +46,8 @@ struct UABlockEdgeContext {
     func edges(_ c: IRComponent, enabled: Bool) -> (top: CGFloat, bottom: CGFloat)? {
         // Auto, negative and relative margins are outside the collapse fold.
         guard let declared = MarginCollapse.staticVerticalEdges(c.properties) else { return nil }
+        // A nested list: the sheet's own rule is 0, so the declared edges stand.
+        if insideList && Self.isList(c) { return declared }
         return UABlockMargin.childBlockEdges(tag: c.meta?.sourceTag,
                                              properties: c.properties,
                                              declared: declared,
@@ -49,5 +64,18 @@ struct UABlockEdgeContext {
         // No readable declaration: h2 is 1.5em, plain blocks inherit.
         let multiplier = UAElementFontRule.sizeMultiplier(forTag: tag).map { CGFloat($0) } ?? 1
         return multiplier * fontSizePx
+    }
+}
+
+// MARK: - The list ancestry, for the renderer
+
+/// "Some ancestor is a list." The renderer sets it on its children, so a read
+/// answers for the element's ancestors, never for the element itself.
+private struct InsideListKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    var insideList: Bool {
+        get { self[InsideListKey.self] }
+        set { self[InsideListKey.self] = newValue }
     }
 }
