@@ -1627,6 +1627,9 @@ object ComponentRenderer {
         // see LocalVerticalFlowScope's blast-radius doc)?
         val ownDeclaresWm = component.properties.any { it.type == "WritingMode" }
         val verticalFlowScope = LocalVerticalFlowScope.current
+        // Wave 56 (L15 U1) — a painted inline text leaf hugs its glyphs.
+        val hugsText = com.styleconverter.runtime.layout.position.InlineTagShrinkToFit
+            .hugs(component, effectiveProperties, verticalWm)
         val blockFlowWidth: Modifier =
             if (composedWpt && verticalWm && (ownDeclaresWm || verticalFlowScope)) {
                 // VERTICAL writing mode, in a modeled context: the §10.3.3
@@ -1662,10 +1665,15 @@ object ComponentRenderer {
                 // for the enumerated nine-test blast radius.
                 !com.styleconverter.runtime.layout.position.AtomicInlineShrinkToFit
                     .suppressesBlockAutoWidth(effectiveProperties, verticalWm) &&
-                // Wave 56 (L15 U1) — a painted inline text leaf hugs its glyphs.
-                !com.styleconverter.runtime.layout.position.InlineTagShrinkToFit
-                    .hugs(component, effectiveProperties, verticalWm))
+                !hugsText)
                 Modifier.fillMaxWidth()
+            else if (composedWpt && hugsText && !hasExplicitWidth && !isOutOfFlow &&
+                // A flex or grid item is blockified; its container sizes it.
+                !LocalSelfAlignmentHandled.current &&
+                // Wave 57 (L4 U3) — and keeps their full width in a narrower parent.
+                com.styleconverter.runtime.layout.position.UnbreakableInlineOverflow
+                    .applies(component, effectiveProperties))
+                com.styleconverter.runtime.layout.position.UnbreakableInlineOverflow.modifier
             else Modifier
         // The 50×30 placeholder floor — skipped entirely in composed WPT capture
         // so the box hugs its content height (one line box), matching the ref's

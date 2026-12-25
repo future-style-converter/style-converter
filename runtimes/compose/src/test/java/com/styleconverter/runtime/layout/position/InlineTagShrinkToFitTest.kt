@@ -73,8 +73,11 @@ class InlineTagShrinkToFitTest {
 
     @Test
     fun `the block fill consults the gate`() {
-        assertTrue(rendererSource().replace(Regex("\\s+"), "")
-            .contains("!com.styleconverter.runtime.layout.position.InlineTagShrinkToFit.hugs(component,effectiveProperties,verticalWm))Modifier.fillMaxWidth()"))
+        val source = rendererSource().replace(Regex("\\s+"), "")
+        // Wave 57 (L4 U3): named once, because the overflow clause reads it too.
+        assertTrue(source.contains(
+            "valhugsText=com.styleconverter.runtime.layout.position.InlineTagShrinkToFit.hugs(component,effectiveProperties,verticalWm)"))
+        assertTrue(source.contains("!hugsText)Modifier.fillMaxWidth()"))
     }
 
     private companion object {
