@@ -62,6 +62,14 @@ class AnonymousTableFixupTest {
         {"id":"fixup-dynamic-anonymous-table-001__1__1-253","name":"fixup-dynamic-anonymous-table-001__1__1","properties":[{"type":"Display","data":"TABLE_CELL"},{"type":"Width","data":{"type":"length","px":50}},{"type":"Height","data":{"type":"length","px":100}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":{"r":0,"g":128,"b":0}}},{"type":"Position","data":"STATIC"}],"slot":{"parent":"wpt__css-tables__fixup-dynamic-anonymous-table-001__1-251"},"meta":{"sourceTag":"span"}}
     """.trimIndent()
 
+    /** height-distribution/percentage-sizing-of-table-cell-007 — `<table><td>`, verbatim. */
+    private val directCell = """
+        {"id":"wpt__css-tables__height-distribution__percentage-sizing-of-table-cell-007__0-275","name":"wpt__css-tables__height-distribution__percentage-sizing-of-table-cell-007__0","properties":[{"type":"Height","data":{"type":"percentage","value":100}}],"meta":{"sourceTag":"table"}},
+        {"id":"height-distribution__percentage-sizing-of-table-cell-007__0__0-276","name":"height-distribution__percentage-sizing-of-table-cell-007__0__0","properties":[{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":1}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":1}}],"slot":{"parent":"wpt__css-tables__height-distribution__percentage-sizing-of-table-cell-007__0-275"},"meta":{"sourceTag":"td"}},
+        {"id":"height-distribution__percentage-sizing-of-table-cell-007__0__0__0-277","name":"height-distribution__percentage-sizing-of-table-cell-007__0__0__0","properties":[{"type":"Width","data":{"type":"length","px":100}},{"type":"MinHeight","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"percentage","value":100}},{"type":"OverflowY","data":"SCROLL"}],"slot":{"parent":"height-distribution__percentage-sizing-of-table-cell-007__0__0-276"}},
+        {"id":"height-distribution__percentage-sizing-of-table-cell-007__0__0__0__0-278","name":"height-distribution__percentage-sizing-of-table-cell-007__0__0__0__0","properties":[{"type":"Height","data":{"type":"length","px":200}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"height-distribution__percentage-sizing-of-table-cell-007__0__0__0-277"}}
+    """.trimIndent()
+
     /** The tree as nested display names, the anonymous boxes marked with a star. */
     private fun shape(c: IRComponent): String {
         val display = ValueExtractors.extractKeyword(c.properties.lastOrNull { it.type == "Display" }?.data)
@@ -96,6 +104,21 @@ class AnonymousTableFixupTest {
         val table = fixed.children!!.single()
         assertEquals(2, TableBoxTree.rowsOf(table.children, true).single().children!!.size)
         assertEquals(TableCellHug.Chrome(stroke = false, hug = true), TableCellHug.chrome(table, true))
+    }
+
+    @Test
+    fun `cell-007 - a td directly in a table gets the row that makes the table a grid`() {
+        val table = root(directCell)
+        assertEquals(false, TableBoxTree.consumableRowList(table.children, true))   // why the 2 px were lost
+        val fixed = AnonymousTableFixup.resolve(table)
+        assertEquals(true, TableBoxTree.consumableRowList(fixed.children, true))
+        assertEquals(listOf("td"), fixed.children!!.single().children!!.map { it._tag })
+        // Without spacing (css-tables/absolute-tables-013 …) the table stays as it was.
+        val zero = table.copy(properties = table.properties +
+            IRProperty("BorderSpacing", kotlinx.serialization.json.Json.parseToJsonElement("""{"type":"single","px":0}""")))
+        assertSame(zero, AnonymousTableFixup.resolve(zero))
+        val collapsed = table.copy(properties = table.properties + IRProperty("BorderCollapse", JsonPrimitive("COLLAPSE")))
+        assertSame(collapsed, AnonymousTableFixup.resolve(collapsed))
     }
 
     @Test

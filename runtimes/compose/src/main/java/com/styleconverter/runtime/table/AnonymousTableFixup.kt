@@ -66,10 +66,33 @@ object AnonymousTableFixup {
         return out
     }
 
+    /**
+     * §17.2.1 rule 2 one level up: a table whose children are all cells gets the
+     * row they lack. Without it TableBoxTree.consumableRowList declines the
+     * table and its border-spacing is lost
+     * (height-distribution/percentage-sizing-of-table-cell-007 sat 2 px too far
+     * up and left). Only a table WITH spacing is rewritten: at 0, and in the
+     * collapsing model, the block path already draws a lone cell in its place.
+     * Compose only — the iOS tracks place a cell directly in the table.
+     */
+    private fun withRowForDirectCells(table: IRComponent, children: List<IRComponent>): IRComponent {
+        val spacing = TableSeparatedTracks.usedSpacing(table.properties.map { it.type to it.data }, table._tag)
+        if (spacing == null || spacing == TableSeparatedTracks.Spacing.ZERO) return table
+        val flow = children.filterNot(::isOutOfFlow)
+        // The HTML tag counts here: the parser does leave a <td> directly in a <table> on this wire.
+        if (flow.isEmpty() ||
+            flow.any { TableBoxTree.roleOf(it, useUaTagDefaults = true) != TableBoxTree.Role.CELL }) return table
+        return table.copy(children =
+            listOf(anonymous(table, "#row", "TABLE_ROW", flow)) + children.filter(::isOutOfFlow))
+    }
+
     /** [component] with its loose table parts wrapped, or the same instance. */
     fun resolve(component: IRComponent): IRComponent {
         val children = component.children ?: return component
-        // A table, row group or row is a proper parent of table parts; a cell is out of scope.
+        if (TableBoxTree.roleOf(component, useUaTagDefaults = true) == TableBoxTree.Role.TABLE) {
+            return withRowForDirectCells(component, children)
+        }
+        // A row group or row is a proper parent of table parts; a cell is out of scope.
         if (TableBoxTree.roleOf(component, useUaTagDefaults = true) != TableBoxTree.Role.NONE) return component
         if (display(component) in NO_FIXUP) return component
         if (!component._text.isNullOrBlank()) return component          // text beside parts: line layout
