@@ -20,6 +20,9 @@ package com.styleconverter.runtime.schema
 // is CLOSED for v2: unknown envelope keys are a loud error (spec 05
 // tolerance rule 2) and meta.role now round-trips — both pinned below.
 
+import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.color.BackgroundSizeConfig
+import com.styleconverter.runtime.color.ColorExtractor
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocument
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
@@ -261,6 +264,22 @@ class SchemaConformanceTest {
         // Absence stays null — that is what keeps every other component on
         // the pre-wave-32 leading-text path.
         assertNull(underlined.runs)
+    }
+
+    @Test
+    fun `v2 background-size-mixed — each axis keeps its own kind and auto is null`() {
+        // `background-size: auto 50%, 100px 50%, 50% 10px`, through the runtime's own extractor.
+        val box = byName(loadV2("background-size-mixed.json"), "SizeMixed")
+        val sizes = ColorExtractor.extractColorConfig(pairs(box)).backgroundSizes
+        // Percentages are fractions here; an axis with neither value is `auto`.
+        assertEquals(
+            listOf(
+                BackgroundSizeConfig.Dimensions(heightPercent = 0.5f),
+                BackgroundSizeConfig.Dimensions(width = 100.dp, heightPercent = 0.5f),
+                BackgroundSizeConfig.Dimensions(widthPercent = 0.5f, height = 10.dp),
+            ),
+            sizes,
+        )
     }
 
     @Test

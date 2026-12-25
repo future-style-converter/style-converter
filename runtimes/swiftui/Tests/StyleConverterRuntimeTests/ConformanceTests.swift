@@ -768,6 +768,18 @@ final class ConformanceTests: XCTestCase {
             "unknown fontFaces entry key must fail (additionalProperties false)")
     }
 
+    /// `background-size: auto 50%, 100px 50%, 50% 10px`, through the runtime's own extractor:
+    /// each axis keeps its kind and an absent `w` is `auto`. Twin of the Compose case.
+    func testV2BackgroundSizeMixedAxes() throws {
+        let box = try byName(try loadV2("background-size-mixed.json"), "SizeMixed")
+        let layers = try XCTUnwrap(BackgroundSizeExtractor.extract(from: box.properties)).layers
+        // One line per layer keeps the type checker's work small.
+        let first = BackgroundSizeLayer.explicit(w: .auto, h: .percent(50))
+        let second = BackgroundSizeLayer.explicit(w: .px(100), h: .percent(50))
+        let third = BackgroundSizeLayer.explicit(w: .percent(50), h: .px(10))
+        XCTAssertEqual(layers, [first, second, third])
+    }
+
     func testFontWeightKeywords() throws {
         let doc = try load("font-weight-keywords.json")
         let bold = try byName(doc, "FontWeight_BoldKeyword").properties[0]

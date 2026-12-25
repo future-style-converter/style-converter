@@ -1,5 +1,6 @@
 package app.parsing.css.properties.longhands.background
 
+import app.irmodels.IRLengthPercentage
 import app.irmodels.IRPercentage
 import app.irmodels.IRProperty
 import app.irmodels.properties.background.BackgroundSizeProperty
@@ -21,6 +22,19 @@ object BackgroundSizePropertyParser : PropertyParser {
         }
         if (sizes.isEmpty()) return null
         return BackgroundSizeProperty(sizes)
+    }
+
+    /**
+     * A pair whose axes are not both lengths or both percentages. Null (the layer drops, as
+     * for any other bad value) when an axis is neither, so `auto foo` is not read as `auto`.
+     */
+    private fun parseMixed(first: String, second: String): BackgroundSizeProperty.BackgroundSize? {
+        fun axis(token: String): IRLengthPercentage? =
+            if (token.endsWith("%")) token.dropLast(1).toDoubleOrNull()
+                ?.let { IRLengthPercentage.Percentage(IRPercentage(it)) }
+            else LengthParser.parse(token)?.let { IRLengthPercentage.Length(it) }
+        val width = if (first == "auto") null else axis(first) ?: return null
+        return BackgroundSizeProperty.BackgroundSize.MixedValue(width, axis(second) ?: return null)
     }
 
     private fun parseSize(value: String): BackgroundSizeProperty.BackgroundSize? {
@@ -45,6 +59,13 @@ object BackgroundSizePropertyParser : PropertyParser {
                 // `100%`. Sent through the length branch it became `{original:{v,u}}`, a shape
                 // no runtime reads for a size axis (WPT css-backgrounds/background-334).
                 val autoHeight = parts.size == 2 && parts[1] == "auto"
+
+                // `auto X`, or a percentage beside a length: one kind per axis.
+                if (parts.size == 2 && !autoHeight && (parts[0] == "auto" || isPercent1 != isPercent2)) {
+                    return parseMixed(parts[0], parts[1])
+                }
+                // css-backgrounds-3 §2.9: `auto auto` is `auto`.
+                if (autoHeight && parts[0] == "auto") return parseSize("auto")
 
                 if (isPercent1 && (parts.size == 1 || isPercent2 || autoHeight)) {
                     val width = parts[0].dropLast(1).toDoubleOrNull() ?: return null

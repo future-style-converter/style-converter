@@ -1,5 +1,6 @@
 // Background longhands: size, position, repeat, clip, origin, attachment.
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { extractBackgroundSize } from '../../src/engine/background/BackgroundSizeExtractor';
 import { applyBackgroundSize } from '../../src/engine/background/BackgroundSizeApplier';
 import { extractBackgroundPosition } from '../../src/engine/background/BackgroundPositionExtractor';
@@ -40,6 +41,14 @@ describe('BackgroundSize', () => {
   it('handles {w:{px}, h:{px}}', () => {
     const cfg = extractBackgroundSize([p('BackgroundSize', [{ w: { px: 100 }, h: { px: 50 } }])]);
     expect(applyBackgroundSize(cfg).backgroundSize).toBe('100px 50px');
+  });
+
+  it('axes of different kinds, and an auto width (golden background-size-mixed)', () => {
+    // The converter's own bytes for `auto 50%, 100px 50%, 50% 10px`: the declaration comes back.
+    const golden = JSON.parse(readFileSync(
+      new URL('../../../../schema/conformance/fixtures/v2/background-size-mixed.json', import.meta.url), 'utf8'));
+    const cfg = extractBackgroundSize(golden.components[0].properties);
+    expect(applyBackgroundSize(cfg).backgroundSize).toBe('auto 50%, 100px 50%, 50% 10px');
   });
 });
 

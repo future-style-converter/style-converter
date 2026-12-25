@@ -30,6 +30,7 @@ today. JSON has no comments, so the commentary lives here.
 | `v2/text-field-placeholder.json` | `meta.attrs.placeholder` and its two colours on `input` (spec 04, wave 57): the hint verbatim, the computed `::placeholder` colours as CSS tokens, each absent when the page did not change it | `HintField` has `placeholderColor` and no background; `BandField` the reverse |
 | `v2/shape-corners.json` | corner radii of basic shapes (spec 02, wave 56): one radius stays `round`, several become `roundCorners` with four `h` entries and an optional four `v`; `closest-corner` / `farthest-corner` as raw strings | `InsetFourRadii` has no `v`; `InsetEllipticalRadii` repeats its 2-value list as 4; no shape has both `round` and `roundCorners` |
 | `v2/list-marker-string.json` | a `<string>` `list-style-type` (spec 04, wave 56): the quoted CSS string token, case and trailing space kept | `ListStyleType` data is `"\"Ab \""`; no `markerText` |
+| `v2/background-size-mixed.json` | `background-size` pairs whose axes differ in kind (wave 57): a percentage stays a bare number, a length its px object, an `auto` width is an absent `w` as an `auto` height is an absent `h` | first layer is `{"h":50}` with no `w`; the second mixes `{"px":100}` with the number 50, the third the other way round |
 
 The v2-only goldens are **verbatim converter output** (the authoring
 inputs live in the freeze / wave-6 PR descriptions); regenerate by
