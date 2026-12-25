@@ -129,11 +129,14 @@ class UAControlStretchTest {
 
     @Test
     fun `a submit and a reset button without a value show their default label`() {
-        fun label(attrs: String) = UAWidgetsResolve.resolve(page("input", attrs, 150, null).children!!.single())!!.label
+        fun label(attrs: String, tag: String = "input") =
+            UAWidgetsResolve.resolve(page(tag, attrs, 150, null).children!!.single())!!.label
         assertEquals("Submit", label("""{"type":"submit"}"""))
         assertEquals("Reset", label("""{"type":"reset"}"""))
         assertEquals("", label("""{"type":"button"}"""))                    // no default
         assertEquals("", label("""{"type":"submit","value":""}"""))         // empty is a value
+        assertEquals("", label("""{"type":"submit"}""", "button"))          // only <input> has one
+        assertEquals("", label("""{"type":"reset"}""", "button"))
     }
 
     @Test

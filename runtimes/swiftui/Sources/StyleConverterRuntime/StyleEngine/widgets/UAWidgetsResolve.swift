@@ -189,7 +189,9 @@ enum UAWidgetsResolve {
         switch kind {
         // <button> label is its element text; input buttons the value attr,
         // or the default label of their type.
-        case .button: label = component.text ?? attrs?.value ?? defaultLabel(attrs?.type)
+        case .button:
+            label = component.text ?? attrs?.value
+                ?? defaultLabel(tag: component.meta?.sourceTag, type: attrs?.type)
         case .textfield: label = field.text
         case .textarea: label = component.text ?? ""
         // Menulist shows the SELECTED option (first as UA default).
@@ -224,8 +226,10 @@ enum UAWidgetsResolve {
     }
 
     /// HTML §4.10.5.1.18/.20: a submit or reset button WITHOUT a value
-    /// attribute shows a default label (an empty value stays empty).
-    private static func defaultLabel(_ type: String?) -> String {
+    /// attribute shows a default label (an empty value stays empty). The rule
+    /// is about `<input>`: an empty `<button type=submit>` is drawn empty.
+    private static func defaultLabel(tag: String?, type: String?) -> String {
+        guard tag?.lowercased() == "input" else { return "" }
         switch type {
         case "submit": return "Submit"
         case "reset": return "Reset"

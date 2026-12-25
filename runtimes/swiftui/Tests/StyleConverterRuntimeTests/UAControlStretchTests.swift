@@ -125,14 +125,16 @@ final class UAControlStretchTests: XCTestCase {
     }
 
     func testSubmitAndResetShowTheirDefaultLabel() throws {
-        func label(_ attrs: String) throws -> String? {
-            let c = try XCTUnwrap(try page("input", attrs, 150).children?.first)
+        func label(_ attrs: String, _ tag: String = "input") throws -> String? {
+            let c = try XCTUnwrap(try page(tag, attrs, 150).children?.first)
             return UAWidgetsResolve.resolve(component: c, properties: c.properties)?.label
         }
         XCTAssertEqual(try label(#"{"type":"submit"}"#), "Submit")
         XCTAssertEqual(try label(#"{"type":"reset"}"#), "Reset")
         XCTAssertEqual(try label(#"{"type":"button"}"#), "")                // no default
         XCTAssertEqual(try label(#"{"type":"submit","value":""}"#), "")     // empty is a value
+        XCTAssertEqual(try label(#"{"type":"submit"}"#, "button"), "")      // only <input> has one
+        XCTAssertEqual(try label(#"{"type":"reset"}"#, "button"), "")
     }
 
     func testNaturalPasswordShowsDots() {

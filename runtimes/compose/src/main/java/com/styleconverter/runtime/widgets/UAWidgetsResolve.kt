@@ -187,7 +187,8 @@ object UAWidgetsResolve {
         val label = when (kind) {
             // <button> label is its element text; input buttons use the
             // value attr, or the default label of their type.
-            UAWidgetsGeometry.Kind.BUTTON -> component._text ?: a?.value ?: defaultLabel(a?.type)
+            UAWidgetsGeometry.Kind.BUTTON -> component._text ?: a?.value
+                ?: defaultLabel(component._tag, a?.type)
             UAWidgetsGeometry.Kind.TEXTFIELD -> field.text
             UAWidgetsGeometry.Kind.TEXTAREA -> component._text.orEmpty()
             // Menulist shows the SELECTED option (first as UA default).
@@ -221,10 +222,12 @@ object UAWidgetsResolve {
     }
 
     /** HTML §4.10.5.1.18/.20: a submit or reset button WITHOUT a value
-     *  attribute shows a default label (an empty value stays empty). */
-    private fun defaultLabel(type: String?): String = when (type) {
-        "submit" -> "Submit"
-        "reset" -> "Reset"
+     *  attribute shows a default label (an empty value stays empty). The rule
+     *  is about `<input>`: an empty `<button type=submit>` is drawn empty. */
+    private fun defaultLabel(tag: String?, type: String?): String = when {
+        tag?.lowercase() != "input" -> ""
+        type == "submit" -> "Submit"
+        type == "reset" -> "Reset"
         else -> ""                                               // type=button has no default
     }
 
