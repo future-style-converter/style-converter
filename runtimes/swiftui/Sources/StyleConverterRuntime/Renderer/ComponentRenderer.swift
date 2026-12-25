@@ -2086,6 +2086,21 @@ public struct ComponentRenderer: View {
                                       bottom: CGFloat(adj.appliedBottomPx ?? 0))
     }
 
+    /// Wave 56 (L16 U5a) — where an inset-free absolute child goes when
+    /// this box's flow is not the plain top-left one; nil keeps the overlay's
+    /// corner.
+    private func verticalStaticOrigin(_ child: IRComponent) -> ((CGSize, CGSize) -> CGPoint)? {
+        guard wptCaptureMode else { return nil }
+        guard VerticalFlowStart.isStatic(child.properties),
+              let corner = VerticalFlowStart.containerCorner(
+                resolvedProperties, inFlowChildren: inFlowChildren.count,
+                hasText: component.text?.isEmpty == false) else { return nil }
+        return { box, size in
+            CGPoint(x: VerticalFlowStart.origin(box.width, size.width, atEnd: corner.right),
+                    y: VerticalFlowStart.origin(box.height, size.height, atEnd: corner.bottom))
+        }
+    }
+
     // MARK: - Absolute overlay (fidelity wave 3)
 
     /// Render the absolutely-positioned children on top of the in-flow
@@ -2283,6 +2298,9 @@ public struct ComponentRenderer: View {
                 // shifts are mutually exclusive (display is exactly one
                 // of flex/grid/block-multicol), so adding them keeps
                 // exactly one lane's geometry.
+                // Wave 56 (L16): a vertical flow's static position, which
+                // excludes the three shifts below; identity when nil.
+                .modifier(VerticalStaticModifier(origin: verticalStaticOrigin(child)))
                 .offset(x: staticShift.width + gridShift.width + multicolShift.width,
                         y: staticShift.height + gridShift.height + multicolShift.height)
                 // Reset the size-injection channels: an absolute child

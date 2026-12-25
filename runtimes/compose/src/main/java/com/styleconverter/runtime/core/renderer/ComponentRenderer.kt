@@ -3628,6 +3628,14 @@ object ComponentRenderer {
                         // losslessly (a translucent layer would double-blend).
                         ?.takeIf { it.alpha == 1f }
                 }
+                // Wave 56 (L16 U5a): in a vertical container the inset-free
+                // absolute children start at another corner than the top left.
+                val verticalFlowStart = if (LocalWptCaptureMode.current)
+                    com.styleconverter.runtime.layout.position.VerticalFlowStart.containerCorner(
+                        component.properties,
+                        inFlowChildren = component.children.count { !isOutOfFlowChild(it.properties) },
+                        hasText = !component._text.isNullOrEmpty())
+                else null
                 // Render with Box to support absolute positioning.
                 // Wave 56 (L10 U6): out-of-flow children give a TRANSFORMED
                 // auto-height box no height, so its origin is the top edge.
@@ -3653,7 +3661,7 @@ object ComponentRenderer {
                         val childPosition = extractPositionType(child.properties)
                         if (childPosition == PositionType.ABSOLUTE || childPosition == PositionType.FIXED) {
                             // Render absolutely positioned child with offset
-                            RenderAbsoluteChild(child)
+                            RenderAbsoluteChild(child, verticalFlowStart)
                         } else if (isListParent && child._tag?.lowercase() == "li" && liKeepsItsMarker(child)) {
                             // Wave 43 (lane V4): the marker numbers from the
                             // HTML ordinal plan, not the raw loop index —
@@ -4846,7 +4854,12 @@ object ComponentRenderer {
      * byte-identically, which is the frozen-baseline guarantee.
      */
     @Composable
-    private fun RenderAbsoluteChild(child: IRComponent) {
+    private fun RenderAbsoluteChild(
+        child: IRComponent,
+        // Wave 56 (L16 U5a): the corner a vertical container's flow starts
+        // from, for a child whose insets are all auto; null = top left.
+        flowStart: com.styleconverter.runtime.layout.position.VerticalFlowStart.Corner? = null,
+    ) {
         // Read the insets through the SAME extractor the child's own style
         // chain will use, so the mount and the offset can never disagree
         // about which sides are declared (the rule CanvasRootHoist
@@ -4867,6 +4880,11 @@ object ComponentRenderer {
                 // declare only right/bottom, wave-8 measure for the rest.
                 com.styleconverter.runtime.layout.position.PositionedAncestorAnchor
                     .endAnchoredMeasure(positionConfig)
+            } else if (flowStart != null && com.styleconverter.runtime.layout.position
+                    .VerticalFlowStart.isStatic(child.properties)
+            ) {
+                // No inset at all: the static position of a vertical flow.
+                com.styleconverter.runtime.layout.position.VerticalFlowStart.mount(flowStart)
             } else {
                 // The wave-8 mount, verbatim (A2/A3/A4 and every in-flow-
                 // anchored box).
