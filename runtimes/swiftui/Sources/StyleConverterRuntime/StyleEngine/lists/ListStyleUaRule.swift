@@ -95,7 +95,7 @@ enum ListStyleUaRule {
     ///
     /// `Padding` is DEFENSIVE ONLY — honestly, not load-bearing: the
     /// converter's `PaddingExpander` always expands the `padding`
-    /// shorthand into the four longhands and the 558-property catalogue
+    /// shorthand into the four longhands and the 560-property catalogue
     /// contains no `PaddingProperty`, so no `Padding` entry can reach this
     /// on today's wire. It is kept (and pinned by a test) so that a
     /// foreign producer emitting the unexpanded shorthand — a shape

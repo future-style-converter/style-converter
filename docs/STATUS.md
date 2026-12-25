@@ -34,8 +34,8 @@ the full history lives in git history.
 
 | claim | number | source of truth |
 |---|---|---|
-| Registration coverage — triplet exists + claims the IR type (a string-presence facade; not native rendering) | **558 / 558 per platform** (Android 558 / 558 · iOS 558 / 558 · Web 558 / 558) | `node tools/visual/coverage-audit.mjs` (`registered:`) → `tools/visual/COVERAGE.md` |
-| Real-applier floor — a dedicated `<Name>Applier` file exists (under-counts grouped appliers) | **Android 16 / 558 · iOS 70 / 558 · Web 516 / 558** | `coverage-audit.mjs` (`real:` line) |
+| Registration coverage — triplet exists + claims the IR type (a string-presence facade; not native rendering) | **560 / 560 per platform** (Android 560 / 560 · iOS 560 / 560 · Web 560 / 560) | `node tools/visual/coverage-audit.mjs` (`registered:`) → `tools/visual/COVERAGE.md` |
+| Real-applier floor — a dedicated `<Name>Applier` file exists (under-counts grouped appliers) | **Android 16 / 560 · iOS 70 / 560 · Web 518 / 560** | `coverage-audit.mjs` (`real:` line) |
 | Verified rendering coverage — SSIM ≥ 0.95, every variant, every platform pair | **91 / 550 (~17%)** | converged audit campaign, round 40 (below) |
 
 "Registered" is only a string-presence facade — a triplet exists and
@@ -45,7 +45,7 @@ property natively. The stricter real-applier floor counts a dedicated
 (one file — e.g. Compose `LayoutApplier.kt`, iOS `FlexboxApplier.swift`,
 web `PaddingApplier.ts` — renders many properties but its basename
 matches at most one IR name, so the raw dedicated-applier file counts
-Android 45 · iOS 94 · Web 520 sit above the per-property floor). Some
+Android 45 · iOS 94 · Web 522 sit above the per-property floor). Some
 registered appliers are intentional no-op + TODO where no mobile analogue
 exists (speech/, regions/, print/, …).
 

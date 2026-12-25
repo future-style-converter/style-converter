@@ -145,6 +145,6 @@ object MultiColumnExtractor {
     private val MULTI_COLUMN_PROPERTIES = setOf(
         "ColumnCount", "ColumnWidth", "ColumnGap",
         "ColumnRuleWidth", "ColumnRuleStyle", "ColumnRuleColor",
-        "ColumnSpan", "ColumnFill"
+        "ColumnSpan", "ColumnFill", "ColumnHeight", "ColumnWrap"
     )
 }

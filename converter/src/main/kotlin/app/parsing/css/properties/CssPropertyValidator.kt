@@ -192,6 +192,8 @@ object CssPropertyValidator {
         "columns", "column-count", "column-width", "column-gap", "column-rule",
         "column-rule-width", "column-rule-style", "column-rule-color",
         "column-span", "column-fill",
+        // css-multicol-2: rows of columns
+        "column-height", "column-wrap",
 
         // Gap decorations (CSS Gap Decorations Level 1). The validator runs
         // FIRST in the pipeline, so every name registered in

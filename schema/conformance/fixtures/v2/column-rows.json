@@ -1,0 +1,58 @@
+{
+    "irVersion": 2,
+    "minReaderVersion": 2,
+    "components": [
+        {
+            "id": "columnrows-001",
+            "name": "ColumnRows",
+            "properties": [
+                {
+                    "type": "ColumnCount",
+                    "data": 2.0
+                },
+                {
+                    "type": "ColumnFill",
+                    "data": "AUTO"
+                },
+                {
+                    "type": "ColumnHeight",
+                    "data": {
+                        "px": 100.0
+                    }
+                },
+                {
+                    "type": "ColumnWrap",
+                    "data": "NOWRAP"
+                },
+                {
+                    "type": "Width",
+                    "data": {
+                        "type": "length",
+                        "px": 50.0
+                    }
+                },
+                {
+                    "type": "Height",
+                    "data": {
+                        "type": "length",
+                        "px": 400.0
+                    }
+                },
+                {
+                    "type": "RowGap",
+                    "data": {
+                        "type": "length",
+                        "px": 20.0
+                    }
+                },
+                {
+                    "type": "ColumnGap",
+                    "data": {
+                        "type": "length",
+                        "px": 0.0
+                    }
+                }
+            ]
+        }
+    ]
+}

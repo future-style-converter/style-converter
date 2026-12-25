@@ -270,7 +270,7 @@ final class ListMarkerTests: XCTestCase {
         // physical longhand for THIS direction, the logical longhand, and
         // the `Padding` shorthand — the last one defensive only, since the
         // converter's PaddingExpander always expands `padding` and no
-        // `PaddingProperty` exists in the 558-property catalogue.
+        // `PaddingProperty` exists in the 560-property catalogue.
         let authored = [IRProperty(type: "PaddingLeft",
                                    data: .object(["px": .double(128)]))]
         XCTAssertEqual(paddingPx(ListStyleUaRule.apply(sourceTag: "ol",

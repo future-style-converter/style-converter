@@ -55,6 +55,7 @@ enum class PropertyScope {
             "align-tracks", "justify-tracks", "masonry-auto-flow",
             // multicol container policy (design: "column-* (multicol)")
             "columns", "column-count", "column-width", "column-fill",
+            "column-height", "column-wrap",
             "column-span", "column-rule", "column-rule-width",
             "column-rule-style", "column-rule-color",
             // gap decorations (CSS Gap Decorations L1): every one of these is

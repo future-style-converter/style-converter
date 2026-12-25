@@ -6,10 +6,12 @@
 import Foundation
 
 enum ColumnsProperty {
-    /// 6 entries — ColumnGap deliberately omitted (owned by GapExtractor).
+    /// 9 entries — ColumnGap deliberately omitted (owned by GapExtractor).
     static let names: [String] = [
         "ColumnCount", "ColumnWidth", "ColumnFill", "ColumnSpan",
         "ColumnRuleStyle", "ColumnRuleWidth", "ColumnRuleColor",
+        // css-multicol-2: rows of columns.
+        "ColumnHeight", "ColumnWrap",
     ]
     static var set: Set<String> { Set(names) }
 }

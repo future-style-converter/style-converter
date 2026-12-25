@@ -1,0 +1,10 @@
+{
+  "components": {
+    "ColumnHeight_Auto": { "properties": { "width": "160px", "height": "80px", "background-color": "#16a085", "column-height": "auto" } },
+    "ColumnHeight_Length": { "properties": { "width": "160px", "height": "80px", "background-color": "#8e44ad", "column-count": "2", "column-height": "40px" } },
+    "ColumnHeight_Shorthand": { "properties": { "width": "160px", "height": "80px", "background-color": "#2980b9", "columns": "2 / 40px" } },
+    "ColumnWrap_Auto": { "properties": { "width": "160px", "height": "80px", "background-color": "#27ae60", "column-wrap": "auto" } },
+    "ColumnWrap_Nowrap": { "properties": { "width": "160px", "height": "80px", "background-color": "#7f8c8d", "column-count": "2", "column-height": "40px", "column-wrap": "nowrap" } },
+    "ColumnWrap_Wrap": { "properties": { "width": "160px", "height": "80px", "background-color": "#d35400", "column-count": "2", "column-height": "40px", "column-wrap": "wrap" } }
+  }
+}

@@ -274,7 +274,7 @@ class ListMarkerResolutionTest {
         // physical longhand for THIS direction, the logical longhand, and
         // the `Padding` shorthand — the last one defensive only, since the
         // converter's PaddingExpander always expands `padding` and no
-        // `PaddingProperty` exists in the 558-property catalogue.
+        // `PaddingProperty` exists in the 560-property catalogue.
         assertEquals(listOf(128.0),
             paddingPx(ListStyleUaRule.apply("ol",
                 listOf(prop("PaddingLeft", """{"px":128.0}""")),

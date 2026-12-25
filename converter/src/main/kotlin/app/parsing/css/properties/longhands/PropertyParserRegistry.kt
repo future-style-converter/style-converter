@@ -450,11 +450,14 @@ object PropertyParserRegistry {
         "text-underline-offset" to TextUnderlineOffsetPropertyParser,
         "text-underline-position" to TextUnderlinePositionPropertyParser,
 
-        // Columns (15 parsers)
+        // Columns (17 parsers)
         "column-span" to ColumnSpanPropertyParser,
         "column-fill" to ColumnFillPropertyParser,
         "column-count" to ColumnCountPropertyParser,
         "column-width" to ColumnWidthPropertyParser,
+        // css-multicol-2: the height of a row of columns, and whether further rows are made.
+        "column-height" to ColumnHeightPropertyParser,
+        "column-wrap" to ColumnWrapPropertyParser,
         "column-rule-width" to ColumnRuleWidthPropertyParser,
         "column-rule-style" to ColumnRuleStylePropertyParser,
         "column-rule-color" to colorParser(::ColumnRuleColorProperty),

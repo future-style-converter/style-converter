@@ -43,8 +43,8 @@ Three coverage numbers, all true — and they mean different things:
 
 | claim | number | source of truth |
 |---|---|---|
-| Registration coverage — a triplet exists + claims the IR type (a string-presence facade; does **not** imply native rendering) | **558 / 558 per platform** (Android 558 / 558 · iOS 558 / 558 · Web 558 / 558) | `node tools/visual/coverage-audit.mjs` (`registered:`) → `tools/visual/COVERAGE.md` |
-| Real-applier floor — a dedicated `<Name>Applier` file exists (under-counts grouped appliers) | **Android 16 / 558 · iOS 70 / 558 · Web 516 / 558** | `coverage-audit.mjs` (`real:` line) |
+| Registration coverage — a triplet exists + claims the IR type (a string-presence facade; does **not** imply native rendering) | **560 / 560 per platform** (Android 560 / 560 · iOS 560 / 560 · Web 560 / 560) | `node tools/visual/coverage-audit.mjs` (`registered:`) → `tools/visual/COVERAGE.md` |
+| Real-applier floor — a dedicated `<Name>Applier` file exists (under-counts grouped appliers) | **Android 16 / 560 · iOS 70 / 560 · Web 518 / 560** | `coverage-audit.mjs` (`real:` line) |
 | Verified rendering coverage — SSIM ≥ 0.95, every variant, every platform pair | **91/550 (~17%)** | [docs/STATUS.md](docs/STATUS.md) |
 
 `registered` is only a string-presence facade — the triplet exists and
@@ -53,7 +53,7 @@ claims the type, but that alone does not render the property natively. The
 under-counts grouped appliers (one file — e.g. Compose `LayoutApplier.kt`,
 iOS `FlexboxApplier.swift`, web `PaddingApplier.ts` — renders many
 properties but its basename matches at most one IR name, so the raw
-dedicated-applier file counts Android 45 · iOS 94 · Web 520 sit above the
+dedicated-applier file counts Android 45 · iOS 94 · Web 522 sit above the
 per-property floor).
 
 Of the unverified remainder: 419 are blocked on platform capability gaps
@@ -136,7 +136,7 @@ to handle.
 
 ```
 converter/src/main/kotlin/app/
-├── irmodels/            # typed IR: one file per CSS property (558-property catalogue)
+├── irmodels/            # typed IR: one file per CSS property (560-property catalogue)
 └── parsing/css/         # CSS value parsers (longhands, shorthands, primitives)
 
 runtimes/                # ← the three runtime style engines (the product)
@@ -177,7 +177,7 @@ machine-checked, not folklore:
   2020-12): **strict** on the v2 envelope (`irVersion`/`minReaderVersion`,
   flat component list, `slot`/`meta` structures), **permissive** at
   property-data leaves (full leaf strictness is deferred to a future
-  revision — the 558-property surface is still moving). This is what the
+  revision — the 560-property surface is still moving). This is what the
   converter emits by default. `schema/ir-v1.schema.json` is the
   **deprecated** legacy contract for the pre-v2 nested-children wire,
   still emitted byte-for-byte by `--emit-ir v1` for one deprecation window.
