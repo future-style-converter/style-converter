@@ -74,7 +74,9 @@ class VerticalInlineLineTest {
         val source = File(requireNotNull(dir), anchor).readText()
         val line = source.indexOf("VerticalInlineLineLayout(controlLine, modifier)")
         assertTrue(line > 0 && line < source.indexOf("val anyBakedChild = seamInFlowChildren.any"))
-        assertTrue(source.contains("UprightLineMetrics.ofMixed("))
+        // The 1em advance is for WPT capture only, as on SwiftUI.
+        assertTrue(Regex("""val uprightMetrics = \(if \(!LocalWptCaptureMode\.current\) null\s+else [\w.]+UprightLineMetrics\.ofMixed\(""")
+            .containsMatchIn(source))
     }
 
     private companion object {
