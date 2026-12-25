@@ -102,6 +102,9 @@ import {
   bakeAttr, hasAttrFunction,
   ATTR_BAKED_REASON, ATTR_UNRESOLVED_REASON, ATTR_IACVT_REASON,
 } from './attr-bake.mjs';
+// Wave 56 L3 U3: the UA's own view-transition keyframes, and the value of an
+// animation that is over before any picture is taken.
+import { framesFor, settledAnimationBake } from './settled-animation.mjs';
 // wave-27 THE COUNTER-STYLE BAKE (the fifth bake): a list marker is a pure
 // function of (resolved list-style-type, <ol start>, item position) and
 // css-counter-styles-3 §6 is a closed table, so — like the attr bake and
@@ -8246,7 +8249,7 @@ export function sampleKeyframesAnimation(props, keyframesMap) {
   const anim = parseAnimationDecl(props);          // resolve shorthand+longhands
   if (!anim) return null;                          // unparseable / multi-animation — boundary
   if (!anim.name || anim.name.toLowerCase() === 'none') return null; // no keyframes to run
-  const frames = keyframesMap[anim.name];          // the referenced @keyframes block
+  const frames = framesFor(anim.name, keyframesMap); // the author's @keyframes block, else the UA's
   if (!frames || frames.length === 0) return null; // undeclared / empty name — boundary
   if (!(anim.durationMs > 0)) return null;         // zero/negative duration never advances
   if (anim.direction !== 'normal') return null;    // directed-progress mapping — boundary
@@ -8265,6 +8268,12 @@ export function sampleKeyframesAnimation(props, keyframesMap) {
     const baked = sampleFramesAt(frames, progress, elementTf);
     return baked ? { baked, dropped: animKeys } : null;
   }
+
+  // ── wave-56 L3 U3: over before any capture and holding its last keyframe ──
+  // The window below also asks for the value at t = 0, which no picture shows
+  // when the whole animation ends within 50 ms (settled-animation.mjs).
+  const settled = settledAnimationBake(anim, frames, KEYFRAME_NON_ANIMATABLE, props);
+  if (settled) return { baked: settled, dropped: animKeys };
 
   // ── wave-35 B7 path: non-negative delay + a two-point stability proof ───
   // Evaluate the effect at both ends of the capture window. Both ends must
