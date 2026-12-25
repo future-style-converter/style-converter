@@ -305,6 +305,11 @@ object InlineRunFold {
         children: List<IRComponent>,
         hostProperties: List<IRProperty>,
         hostEffectiveLang: String?,
+        // Wave 56 (L15 U3): true when the renderer emits this host's content
+        // in a horizontal Row (`display: inline` / `inline-block`). The
+        // break-only refusal below rests on a STACKED fallback, and a Row's
+        // fallback puts the two lines on one line instead.
+        hostIsRow: Boolean = false,
     ): Outcome {
         // Host gate 1 — text-transform rewrites the string downstream
         // (PlaceholderContent applies it to the WHOLE merged text); a
@@ -544,7 +549,10 @@ object InlineRunFold {
         // while the failing rest (hyphenate-character-00x, multicol,
         // masking, blur) fail on defects a fold cannot touch — the rule
         // stands on evidence.
-        if (breakMembers > 0 && glyphMembers == 0) {
+        // Wave 56 (L15 U3): "stacked" is the equivalence, so a Row host
+        // (css-pseudo/first-line-inherited-with-transition: "Orange on
+        // greenBlack on green" on one line) must fold.
+        if (breakMembers > 0 && glyphMembers == 0 && !hostIsRow) {
             return Outcome.Bailed("br-stacked-equivalent")
         }
         // Host gate 3 — tab-size expansion downstream rewrites '\t' into

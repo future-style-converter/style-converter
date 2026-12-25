@@ -1681,8 +1681,17 @@ public struct ComponentRenderer: View {
                 }
             }
         case .inline:
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                contentOrPlaceholder(style: style)
+            // Wave 56 (L15 U3) — `<br>` ends a line (CSS 2.1 §9.4.2): an
+            // inline host of text and breaks renders as ONE folded paragraph;
+            // the HStack put its lines side by side.
+            if RowHostBreaks.folds(component, effective: resolvedProperties) {
+                VStack(alignment: .leading, spacing: 0) {
+                    contentOrPlaceholder(style: style, interleaveRuns: true, hostIsRow: true)
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    contentOrPlaceholder(style: style)
+                }
             }
         case .none:
             EmptyView()
@@ -3300,7 +3309,9 @@ public struct ComponentRenderer: View {
     /// keeps this function byte-identical to wave 31.
     @ViewBuilder
     private func contentOrPlaceholder(style: ComponentStyle,
-                                      interleaveRuns: Bool = false) -> some View {
+                                      interleaveRuns: Bool = false,
+                                      // Wave 56 (L15 U3): see RowHostBreaks.
+                                      hostIsRow: Bool = false) -> some View {
         // ── wave-30 lane-3 OWN-DISPLAY marker (fix B1, see
         // StyleEngine/lists/ListItemMarkerGate.swift). css-lists-3 §3.1
         // attaches the ::marker to the BOX, not the tag: a
@@ -3463,7 +3474,8 @@ public struct ComponentRenderer: View {
                                      // language — gates `auto` ADOPTION,
                                      // whose dictionary is language-
                                      // selected (css-text-3 §5.3).
-                                     containerLang: component.meta?.lang)
+                                     containerLang: component.meta?.lang,
+                                     hostIsRow: hostIsRow)
                 : nil
             // ── Wave-32 lane R: the ordered inline content ──────────────
             // `meta.runs` says where this component's own text sits RELATIVE

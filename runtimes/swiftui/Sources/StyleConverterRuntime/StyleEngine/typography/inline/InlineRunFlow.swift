@@ -287,7 +287,11 @@ enum InlineRunFlow {
                      children: [IRComponent],
                      totalChildCount: Int,
                      containerProperties: [IRProperty],
-                     containerLang: String?) -> Folded? {
+                     containerLang: String?,
+                     // Wave 56 (L15 U3): true when the renderer emits this
+                     // host's content side by side (the `.inline` HStack). The
+                     // break-only refusal below rests on a STACKED fallback.
+                     hostIsRow: Bool = false) -> Folded? {
         // Absent / childless is the overwhelming common case (every
         // non-runs component) — silent nil, mirroring InlineRunPlan.
         guard let runs, !runs.isEmpty, !children.isEmpty else { return nil }
@@ -448,7 +452,9 @@ enum InlineRunFlow {
         // tests, ~16 of them PASSING, while the failing rest fail on
         // defects a fold cannot touch — the rule stands on evidence
         // (the Compose twin carries the per-test enumeration).
-        if breakMembers > 0, glyphMembers == 0 {
+        // Wave 56 (L15 U3): "stacked" is the equivalence, so a host whose
+        // fallback is a horizontal row must fold (RowHostBreaks).
+        if breakMembers > 0, glyphMembers == 0, !hostIsRow {
             return bail("br-stacked-equivalent",
                         "text-and-br-only host — the stacked fallback already " +
                         "renders the forced-break line structure")

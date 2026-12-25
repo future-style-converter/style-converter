@@ -3994,6 +3994,9 @@ object ComponentRenderer {
                         // the RenderComponent seam) — gates `hyphens: auto`
                         // adoption, whose dictionary is language-selected.
                         hostEffectiveLang = LocalContentLanguage.current,
+                        // Wave 56 (L15 U3) — an inline host is emitted in a
+                        // Row, where unfolded runs sit side by side.
+                        hostIsRow = displayConfig?.type == DisplayType.INLINE,
                     )
                     // One breadcrumb per host per outcome (repo rule: no
                     // silent path change and no silent refusal). Keyed via
