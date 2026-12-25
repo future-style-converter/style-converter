@@ -236,4 +236,16 @@ extension InsetRect {
         out.right = self.left
         return out
     }
+
+    /// Wave 57 — the insets of a box with its own `zoom` (css-viewport-1: used
+    /// lengths are multiplied). Identity without a factor.
+    func zoomed(_ zoom: ZoomConfig?) -> InsetRect {
+        guard let zoom, zoom.hasZoom else { return self }
+        var out = self
+        out.top = top.map { $0 * zoom.factor }
+        out.right = right.map { $0 * zoom.factor }
+        out.bottom = bottom.map { $0 * zoom.factor }
+        out.left = left.map { $0 * zoom.factor }
+        return out
+    }
 }

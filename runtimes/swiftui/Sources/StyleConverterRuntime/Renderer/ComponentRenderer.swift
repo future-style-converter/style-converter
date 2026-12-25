@@ -1521,7 +1521,8 @@ public struct ComponentRenderer: View {
                     : styledBox,
                 aggregate: style.layout7,
                 // Wave 56 (lane L5): `left`/`right` stay physical in an RTL container.
-                rtlOrigin: PositionedRtlOrigin.decide(component.properties)
+                rtlOrigin: PositionedRtlOrigin.decide(component.properties),
+                zoom: style.zoom
             )
             // Wave 5 — `float: right | inline-end` (LTR: both anchor to
             // the containing block's right edge, CSS 2.1 §9.5.1 rule 1).

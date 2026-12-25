@@ -39,10 +39,13 @@ enum PositionApplier {
     /// own LayoutAggregate; `isRTL` comes from the SwiftUI Environment
     /// at the call site. `rtlOrigin` (wave 56) says whether an out-of-flow
     /// box's `left`/`right` must stay physical inside an RTL container.
+    /// `zoom` (wave 57) is the box's OWN factor: css-viewport-1 multiplies its
+    /// used insets too, and the offset is applied outside ZoomLayout.
     static func apply(_ view: AnyView,
                       aggregate agg: LayoutAggregate?,
                       isRTL: Bool = false,
-                      rtlOrigin: PositionedRtlOrigin = .directionRelative) -> AnyView {
+                      rtlOrigin: PositionedRtlOrigin = .directionRelative,
+                      zoom: ZoomConfig? = nil) -> AnyView {
         // Identity pass when no position fields were set — matches the
         // typography/sizing pattern of "no IR → no modifier overhead".
         guard let agg = agg else { return view }
@@ -50,7 +53,9 @@ enum PositionApplier {
         // Resolve logical sides against the current layout direction.
         // The extractor defaulted to LTR; flip for RTL here where we can
         // actually see the Environment.
-        let rect = agg.inset?.resolved(isRTL: isRTL)
+        // A percentage side is replaced below by a share of the containing
+        // block, which the box's own zoom does not scale.
+        let rect = agg.inset?.resolved(isRTL: isRTL).zoomed(zoom)
 
         // Start from the incoming view and layer modifiers. Use AnyView
         // erasures at each step — consistent with the other engine
