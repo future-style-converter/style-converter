@@ -184,6 +184,9 @@ object TransformApplier {
         var translateX = 0f
         var translateY = 0f
         var translateZ = 0f
+        // Own-size percentages of translate(); size is known at draw time.
+        var translateXFraction = 0f
+        var translateYFraction = 0f
         var rotation = 0f
         var scaleX = 1f
         var scaleY = 1f
@@ -202,6 +205,8 @@ object TransformApplier {
                     translateX += fn.x.value
                     translateY += fn.y.value
                     translateZ += fn.z.value
+                    translateXFraction += fn.xFraction
+                    translateYFraction += fn.yFraction
                 }
                 is TransformFunction.TranslateX -> translateX += fn.x.value
                 is TransformFunction.TranslateY -> translateY += fn.y.value
@@ -247,6 +252,8 @@ object TransformApplier {
                     translateX = 0f
                     translateY = 0f
                     translateZ = 0f
+                    translateXFraction = 0f
+                    translateYFraction = 0f
                     rotation = 0f
                     scaleX = 1f
                     scaleY = 1f
@@ -307,8 +314,8 @@ object TransformApplier {
             val pivotY = TransformPivot.axisPx(config.originYDp?.value, density, originY, size.height, pivotShift.y.toPx())
 
             // Convert Dp values to pixels
-            val txPx = translateX * density
-            val tyPx = translateY * density
+            val txPx = translateX * density + translateXFraction * size.width
+            val tyPx = translateY * density + translateYFraction * size.height
             val tzPx = translateZ * density
 
             // Perspective in effect, device px — 0 when none (retro R1: no
@@ -586,8 +593,9 @@ object TransformApplier {
             config.functions.forEach { fn ->
                 when (fn) {
                     is TransformFunction.Translate -> {
-                        totalTranslationX += fn.x.toPx()
-                        totalTranslationY += fn.y.toPx()
+                        // Percentages refer to the element's own box (§8).
+                        totalTranslationX += fn.x.toPx() + fn.xFraction * size.width
+                        totalTranslationY += fn.y.toPx() + fn.yFraction * size.height
                         totalTranslationZ += fn.z.toPx()
                     }
                     is TransformFunction.TranslateX -> {

@@ -490,7 +490,14 @@ object ComponentRenderer {
         // same predicate or a <menu> would build a plan whose per-child
         // margins the marker branch silently drops. Routing both through
         // uaMarkerDefault makes the two sets un-driftable.
-        if (ListStyleExtractor.uaMarkerDefault(tag) != null) return CollapsePlanResult(null, null)
+        // Wave 56 (L10 U3): the bail is about the marker Row, so it stands
+        // only while some item gets one. A list whose every child is an
+        // `<li>` without a marker (`display: flex`) renders as plain blocks and
+        // collapses like them; without this css-images/gradient/
+        // gradient-powerless-hue-* stacked 10px margins to 72px rows for 62.
+        if (ListStyleExtractor.uaMarkerDefault(tag) != null &&
+            !children.all { it._tag?.lowercase() == "li" && !liKeepsItsMarker(it) }
+        ) return CollapsePlanResult(null, null)
         // B6: the plan is computed ONCE from base properties, but selector
         // (hover/focus) and media buckets re-style live — a bucket that can
         // touch the parent's padding/border/height/overflow/position could
@@ -5006,7 +5013,11 @@ object ComponentRenderer {
         xSpec: com.styleconverter.runtime.layout.flexbox.AbsposStaticPosition.AxisSpec?,
         ySpec: com.styleconverter.runtime.layout.flexbox.AbsposStaticPosition.AxisSpec?,
         containerWPx: Double?,
-        containerHPx: Double?
+        containerHPx: Double?,
+        // Wave 56 (L10 U3): the containing block's end edge (dp from the
+        // content start) for a child anchored by `right` alone; null keeps
+        // the start anchor. See FlexRowEndInset.
+        endEdgeXDp: Float? = null,
     ): Modifier = Modifier.layout { measurable, constraints ->
         // Unbounded measure: the child's own size chain decides (wave 8).
         val placeable = measurable.measure(androidx.compose.ui.unit.Constraints())
@@ -5025,7 +5036,10 @@ object ComponentRenderer {
                         spec = spec
                     )
                 ).toInt()
-            } ?: 0
+                // An inset owns the axis, so xSpec is null here: put the
+                // box's end edge on the edge, `−right` follows in the chain.
+            } ?: com.styleconverter.runtime.layout.position.EndInsetAnchor
+                .placePx(endEdgeXDp?.let { it * density }, placeable.width)
             val yOff = ySpec?.let { spec ->
                 kotlin.math.round(
                     com.styleconverter.runtime.layout.flexbox.AbsposStaticPosition.axisOffset(
@@ -5611,7 +5625,15 @@ object ComponentRenderer {
                     // modes); the dark-stage path keeps the wave-18
                     // cross-only modifier byte-identically.
                     itemModifier = if (absposStatic != null)
-                        absposStaticMeasure(absposX, absposY, absposCbW, absposCbH)
+                        absposStaticMeasure(
+                            absposX, absposY, absposCbW, absposCbH,
+                            endEdgeXDp = com.styleconverter.runtime.layout.position.FlexRowEndInset.endEdgePx(
+                                component.properties, child.properties, absposCbW,
+                                onlyChild = sortedChildren.size == 1,
+                                ltr = LocalLayoutDirection.current == LayoutDirection.Ltr,
+                                justifyPlaces = absposStatic.justifyTyped,
+                            ),
+                        )
                     else
                         absposOverflowMeasure(absposCross, crossIsVertical = true)
                 } else {

@@ -186,6 +186,7 @@ class SeamReachabilityTest {
             "transforms/BackfaceAncestry.kt", // wave 56 L10 U4: the renderer provides and reads it
             "transforms/TransformInheritance.kt",
             "layout/position/PositionedParentSlotGate.kt", // wave 55 L3 U1: called only by seam 1
+            "layout/position/FlexRowEndInset.kt", // wave 56 L10 U3: the flex Row loop
             "layout/position/OutOfFlowOnlyBox.kt", // wave 56 L10 U6: the positioned-container Box
             "layout/position/PositionedParentRtlOrigin.kt", // wave 55 L3 U2: the gate's RTL branch
         )

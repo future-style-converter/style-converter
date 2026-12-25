@@ -212,8 +212,18 @@ sealed interface TransformFunction {
      *
      * CSS: `translate(x, y)` or `translate3d(x, y, z)`
      * Compose: `graphicsLayer { translationX = ...; translationY = ... }`
+     *
+     * [xFraction]/[yFraction] carry a percentage component as a fraction of
+     * the element's own box (css-transforms-1 §8), added to the dp part when
+     * the size is known; `translateX(100%)` is a Translate with xFraction 1.
      */
-    data class Translate(val x: Dp, val y: Dp, val z: Dp = 0.dp) : TransformFunction
+    data class Translate(
+        val x: Dp,
+        val y: Dp,
+        val z: Dp = 0.dp,
+        val xFraction: Float = 0f,
+        val yFraction: Float = 0f,
+    ) : TransformFunction
 
     /**
      * Horizontal translation.
