@@ -473,7 +473,7 @@ object ColorApplier {
         if (image is BackgroundImageConfig.Url) {
             return applyUrlBackground(
                 modifier, image.url, config, layerSize, layerRepeat,
-                config.backgroundOrigin?.forLayer(layerIndex, raster = true))
+                config.backgroundOrigin?.forLayer(layerIndex))
         }
         // cross-fade() takes the dedicated multi-pass additive path — a
         // weighted premultiplied SUM cannot be expressed as one Brush.
@@ -547,8 +547,9 @@ object ColorApplier {
         // copies re-materialise per createShader size), so a repeating
         // gradient with an explicit background-size tiles correctly like
         // the iOS predicate, which never had the exclusion.
-        // An authored background-origin that differs from the border box also moves the tile.
-        val originInsets = config.backgroundOrigin?.forLayer(layerIndex, raster = false)
+        // So does a positioning area that is not the border box: a border (the default origin is
+        // the padding box) or an authored background-origin.
+        val originInsets = config.backgroundOrigin?.forLayer(layerIndex)
         if (originInsets == null &&
             !gradientNeedsGeometry(layerSize, config.backgroundPosition, layerRepeat)) {
             return modifier.background(nonNullBrush)

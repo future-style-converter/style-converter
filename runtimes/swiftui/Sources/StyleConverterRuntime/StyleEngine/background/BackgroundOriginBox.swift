@@ -27,23 +27,16 @@ struct BackgroundOriginBoxes: Equatable {
 
     /// Insets for layer `index`, or nil when the image keeps the whole box.
     ///
-    /// With no authored value the padding box applies to `raster` (url)
-    /// layers only. A gradient on a bordered box keeps the full-box fill it
-    /// always had: that is a wider change with its own carriers (css-break
-    /// background-image-004/005/006, gradient-button) and belongs to its own
-    /// unit.
-    func forLayer(_ index: Int, raster: Bool) -> EdgeInsets? {
+    /// With no authored value it is the padding box, for a gradient as for a
+    /// url() image. A gradient used to start at the border box (wave 57): on
+    /// css-break/background-image-004 the 10px border pushed its red stop back
+    /// into view at the bottom of both columns.
+    func forLayer(_ index: Int) -> EdgeInsets? {
         // §2.5: the origin has no effect on a `fixed` layer (its area is the
         // viewport). Only that layer is exempt; the list cycles (§2.3).
         if !fixed.isEmpty, fixed[index % fixed.count] { return nil }
-        let insets: EdgeInsets
-        if !authored.isEmpty {
-            insets = authored[index % authored.count]        // §2.3 lists cycle
-        } else if raster {
-            insets = paddingBox
-        } else {
-            return nil
-        }
+        // §2.3 lists cycle
+        let insets = authored.isEmpty ? paddingBox : authored[index % authored.count]
         // Zero insets = the painted box itself: nothing to move.
         return insets == EdgeInsets() ? nil : insets
     }

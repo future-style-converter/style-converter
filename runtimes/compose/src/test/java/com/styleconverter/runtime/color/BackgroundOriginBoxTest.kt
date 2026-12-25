@@ -35,7 +35,7 @@ class BackgroundOriginBoxTest {
 
     @Test
     fun `gradient-content-box draws a 200px tile from the padding edge and repeats it outward`() {
-        val insets = boxes(listOf(CONTENT, GRADIENT) + padding(40)).forLayer(0, raster = false)
+        val insets = boxes(listOf(CONTENT, GRADIENT) + padding(40)).forLayer(0)
         assertEquals(BackgroundClipInsets(40.dp, 40.dp, 40.dp, 40.dp), insets)
         val box = Size(280f, 280f)
         val area = BackgroundOriginBox.area(box, insets) { it.value }
@@ -50,21 +50,31 @@ class BackgroundOriginBoxTest {
     @Test
     fun `background-334 image fills the padding box and leaves the border band grey`() {
         val url = p("BackgroundImage", """[{"url":"data:image/png,x"}]""")
-        val insets = boxes(listOf(url) + border(5) + padding(25)).forLayer(0, raster = true)
+        val insets = boxes(listOf(url) + border(5) + padding(25)).forLayer(0)
         val area = BackgroundOriginBox.area(Size(160f, 160f), insets) { it.value }
         // `background-size: 100% auto` of a square image: 150px wide at 5px in.
         assertEquals(BackgroundArea(Offset(5f, 5f), Size(150f, 150f)), area)
     }
 
     @Test
-    fun `a gradient without an authored origin keeps the whole border box`() {
-        assertNull(boxes(listOf(GRADIENT) + border(5)).forLayer(0, raster = false))
+    fun `a gradient without an authored origin starts at the padding box - background-image-004`() {
+        // Pinned the other way round until wave 57. One 50x100px column fragment of css-break/
+        // background-image-004: 10px border, `linear-gradient(green 80px, red 80px)`. The page
+        // shows no red, because the area is 80px high and the red stop lies at its very end.
+        val g = p("BackgroundImage", """[{"type":"linear-gradient","stops":[
+            {"color":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"},"position":null,"positionLength":{"px":80}},
+            {"color":{"srgb":{"r":1,"g":0,"b":0},"original":"red"},"position":null,"positionLength":{"px":80}}]}]""")
+        val insets = boxes(listOf(g) + border(10) + padding(10)).forLayer(0)
+        assertEquals(BackgroundArea(Offset(10f, 10f), Size(30f, 80f)),
+            BackgroundOriginBox.area(Size(50f, 100f), insets) { it.value })
+        // Without a border the two boxes are one, and the plain full-box fill stays.
+        assertNull(boxes(listOf(g) + padding(10)).forLayer(0))
     }
 
     @Test
     fun `an authored border-box is the whole box - gradient-border-box`() {
         val o = p("BackgroundOrigin", """[{"type":"border-box"}]""")
-        assertNull(boxes(listOf(o, GRADIENT) + border(40)).forLayer(0, raster = false))
+        assertNull(boxes(listOf(o, GRADIENT) + border(40)).forLayer(0))
     }
 
     @Test
@@ -72,7 +82,7 @@ class BackgroundOriginBoxTest {
         val all = BackgroundClipInsets(40.dp, 40.dp, 40.dp, 40.dp)
         fun insets(attachment: String) = boxes(
             listOf(CONTENT, GRADIENT, p("BackgroundAttachment", attachment)) + padding(40)
-        ).let { b -> List(3) { b.forLayer(it, raster = false) } }
+        ).let { b -> List(3) { b.forLayer(it) } }
         assertEquals(listOf(null, null, null), insets("""[{"type":"fixed"}]"""))
         // The verbatim wire of background-attachment-margin-root-001; layer 2 cycles to `scroll`.
         assertEquals(listOf(all, null, all), insets("""[{"type":"scroll"},{"type":"fixed"}]"""))

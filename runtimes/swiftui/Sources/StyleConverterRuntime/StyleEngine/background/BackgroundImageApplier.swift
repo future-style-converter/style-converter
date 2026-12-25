@@ -161,7 +161,7 @@ struct BackgroundImageApplier: ViewModifier {
                 positionX: position?.x,
                 positionY: position?.y,
                 repeatLayer: repeatLayer,
-                originInsets: originBoxes?.forLayer(index, raster: true)))
+                originInsets: originBoxes?.forLayer(index)))
         }
         // `none` paints Clear regardless of geometry knobs (there is no
         // image to size/position/tile) — keep the stack index math.
@@ -176,8 +176,9 @@ struct BackgroundImageApplier: ViewModifier {
         // Gradient layer: geometry-route only when a knob would change
         // the picture; otherwise the wave-5 full-box path is untouched
         // (every knob-less gradient baseline stays byte-identical).
-        // An authored background-origin off the painted box moves the tile too.
-        let originInsets = originBoxes?.forLayer(index, raster: false)
+        // A positioning area off the painted box moves the tile too: a border
+        // (the default origin is the padding box) or an authored origin.
+        let originInsets = originBoxes?.forLayer(index)
         if originInsets != nil || BackgroundImageApplier.gradientNeedsGeometry(
             size: sizeLayer, positionX: position?.x, positionY: position?.y,
             repeatLayer: repeatLayer) {
