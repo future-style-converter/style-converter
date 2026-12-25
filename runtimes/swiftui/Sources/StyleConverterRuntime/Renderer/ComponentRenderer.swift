@@ -5242,19 +5242,19 @@ private struct PlaceholderLabel: View {
                     + "\(hyphenLocaleTag ?? "<no lang>"); falls back to the "
                     + "explicit opportunities `manual` allows")
         }
-        let broken: (text: String, preBroken: Bool, overlong: Bool) = {
+        let broken: (text: String, preBroken: Bool, overlong: Bool, reWraps: Bool) = {
             guard let cb = wrapWidth, !textConfig.noWrap,
                   !textConfig.preservesSpaces,
                   SoftHyphenPolicy.admitsPreBreak(transformedText,
                                                   dictionary: hyphenLocale != nil,
                                                   horizontal: horizontalWritingMode)
-            else { return (transformedText, false, false) }
+            else { return (transformedText, false, false, false) }
             // Text width available inside the label: the content box
             // minus the 4px breathing inset each side (dropped in WPT
             // capture, mirroring the padding gate below) and the
             // text-indent leading pad — both shrink the line box.
             let avail = cb - (wptCaptureMode ? 0 : 8) - (textConfig.textIndentPx ?? 0)
-            guard avail > 0 else { return (transformedText, false, false) }
+            guard avail > 0 else { return (transformedText, false, false, false) }
             // Measure with the EXACT resolved render face + spacing so
             // the fit test uses the advances TextKit renders with.
             // Bound ONCE (wave 37) so the overflow probe below re-uses the
@@ -5309,7 +5309,11 @@ private struct PlaceholderLabel: View {
                 // string its own break painted has no opportunity left (css-text-3
                 // §5.5, SpentHyphen) — so TextKit must not re-wrap `tial/-/`.
                 spentHyphen: textConfig.hyphenateCharacter, measure: measure)
-            return (lines.joined(separator: "\n"), true, overlong)
+            // Wave 56 (lane L18) — an over-wide line that is NOT taken out of
+            // the constrained layout is wrapped again by TextKit, so our line
+            // count is short (hyphenate-character-002 ios: `tation` in 4.5ch).
+            let reWraps = !overlong && lines.contains { measure($0) > avail + 0.5 }
+            return (lines.joined(separator: "\n"), true, overlong, reWraps)
         }()
         // The rendered string — identical to the pre-wave-30 `displayText`.
         let displayText = broken.text
@@ -5335,21 +5339,6 @@ private struct PlaceholderLabel: View {
             // default the rest of this label uses for a size-less run.
             fontSizePx: textConfig.fontSize ?? 16,
             wptCaptureMode: wptCaptureMode)
-        // Fidelity wave 3 — CSS line-box leading split (CSS 2.1 §10.8):
-        // `spacing` makes each line ADVANCE exactly line-height px;
-        // `halfLeading` restores the band above the first / below the
-        // last line that browsers paint and SwiftUI's between-lines-only
-        // `.lineSpacing` dropped (IH_LineHeight band-sits-high channel).
-        // Both are 0 when the effective line-height is nil.
-        let leading = LineBoxMetrics.leading(lineHeightPx: effectiveLineHeight,
-                                             fontSizePx: textConfig.fontSize ?? 16,
-                                             design: textConfig.fontDesign,
-                                             // wave-47 Z4: the leading splits
-                                             // around the RENDERED face — the
-                                             // document @font-face when one
-                                             // is declared (see
-                                             // LineBoxMetrics.contentHeight).
-                                             faceName: textConfig.fontFaceName)
         // TITAN Round 4 (GAP 1, height half) — single-line proxy for the
         // WPT line-box CAP below. A run with NO internal whitespace can never
         // wrap, so in composed WPT capture we can pin its box to EXACTLY one
@@ -5448,13 +5437,47 @@ private struct PlaceholderLabel: View {
                 // reference's unitless 1.25, a length is inherited as is.
                 lineHeightScales: textConfig.lineHeight == nil || textConfig.lineHeightIsNumber)
             : []
+        // Wave 55 (lane L1, NB-ios) — the line box this run lays out on:
+        // `effectiveLineHeight` VERBATIM for every declared / calibrated run;
+        // for a declared `normal` under WPT capture with an exact line count
+        // in a horizontal run, Blink's ROUNDED box (CSS 2.1 §10.8.1 — see
+        // NormalLineBox for the rule and its guards); else nil as before.
+        // It feeds the leading split and the pin, so it is bound here, after
+        // the exactness it depends on.
+        let usedLineHeight = NormalLineBox.usedLineHeight(
+            effective: effectiveLineHeight,
+            declaredNormal: textConfig.lineHeightIsNormal,
+            // An under-counted pin would pull the next sibling up a line.
+            lineCountIsExact: lineCountIsExact && !broken.reWraps,
+            wptCapture: wptCaptureMode,
+            // css-writing-modes-4 §7: the line-count proxy is horizontal-only
+            // (plan D22 — hyphens-vertical-001's run is declined).
+            horizontalWritingMode: horizontalWritingMode,
+            fontSizePx: textConfig.fontSize ?? 16,
+            design: textConfig.fontDesign,
+            faceName: textConfig.fontFaceName)
+        // Fidelity wave 3 — CSS line-box leading split (CSS 2.1 §10.8):
+        // `spacing` makes each line ADVANCE exactly line-height px;
+        // `halfLeading` restores the band above the first / below the
+        // last line that browsers paint and SwiftUI's between-lines-only
+        // `.lineSpacing` dropped (IH_LineHeight band-sits-high channel).
+        // Both are 0 when the used line-height is nil.
+        let leading = LineBoxMetrics.leading(lineHeightPx: usedLineHeight,
+                                             fontSizePx: textConfig.fontSize ?? 16,
+                                             design: textConfig.fontDesign,
+                                             // wave-47 Z4: the leading splits
+                                             // around the RENDERED face — the
+                                             // document @font-face when one
+                                             // is declared (see
+                                             // LineBoxMetrics.contentHeight).
+                                             faceName: textConfig.fontFaceName)
         // Wave 56 (lane L18) — a length `text-underline-offset` is lost when the
         // built-in underline draws the line; say so (no silent drop).
         let _ = DecorationMetrics.reportBuiltInUnderline(
             offsetPx: textConfig.underlineOffsetPx, underline: textConfig.underline,
             overlayOwnsIt: overlayOwns(.underline))
         let pinnedBoxHeight = LineBoxMetrics.pinnedBoxHeight(
-            lineHeightPx: effectiveLineHeight,
+            lineHeightPx: usedLineHeight,
             // `line-clamp` truncates the block to N line boxes (css-overflow-4
             // §5) — the `.lineLimit` below is what TextKit obeys, so the pin
             // must count the same lines it renders, not the pre-broken string.
