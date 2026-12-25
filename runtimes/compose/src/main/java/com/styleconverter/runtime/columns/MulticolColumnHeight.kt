@@ -41,6 +41,15 @@ internal object MulticolColumnHeight {
         return height
     }
 
+    /** Why this pass cannot run on a container with a row height, or null when it can. */
+    fun outOfReach(vertical: Boolean, widthKnown: Boolean): String? = when {
+        // The slices run down a horizontal column; a vertical one is cut sideways.
+        vertical -> "column-height in a vertical writing mode"
+        // No used width, no used column width (css-multicol-1 §3).
+        !widthKnown -> "column-height in a container of unknown width"
+        else -> null
+    }
+
     /**
      * How many columns a child of [childPx] needs at [rowPx] each; null when the caller's own
      * path is right already or this pass cannot know.
@@ -76,7 +85,10 @@ internal object MulticolColumnHeight {
         // Asked first, so that a document without the property is never probed or logged.
         val rowPx = singleRowHeight(config, logFallback)?.roundToPx() ?: return null
         // Horizontal columns only, and a real column width.
-        if (config.verticalWritingMode || constraints.maxWidth == Constraints.Infinity) return null
+        outOfReach(config.verticalWritingMode, constraints.maxWidth != Constraints.Infinity)?.let {
+            logFallback(it)
+            return null
+        }
         val spec = childSpecs?.singleOrNull()
         val inFlow = spec != null && with(MulticolSpannerFlow) { spec.role.isFlow }
         // An empty box of a declared height may be cut anywhere; text and children may not.

@@ -39,6 +39,24 @@ enum MulticolColumnHeight {
         return height
     }
 
+    /// Why this pass cannot run on a container with a row height, or nil when it can.
+    static func outOfReach(vertical: Bool, widthKnown: Bool) -> String? {
+        // The slices run down a horizontal column; a vertical one is cut sideways.
+        if vertical { return "column-height in a vertical writing mode" }
+        // No used width, no used column width (css-multicol-1 §3).
+        return widthKnown ? nil : "column-height in a container of unknown width"
+    }
+
+    /// Says so when a container with a row height never gets to `plan`: the
+    /// caller leaves before it for these two (Compose asks inside its pass).
+    static func logOutOfReach(_ columns: ColumnsConfig?, vertical: Bool, widthKnown: Bool,
+                              log: (String) -> Void = logOnce) {
+        // The reason first: a container `plan` will see is not asked twice.
+        guard let reason = outOfReach(vertical: vertical, widthKnown: widthKnown),
+              singleRowHeightPx(columns, log: log) != nil else { return }
+        log(reason)
+    }
+
     /// How many columns a child of `childPx` needs at `rowPx` each; nil when the caller's own
     /// path is right already or this pass cannot know.
     static func columnCount(childPx: Double, rowPx: Double, usedCount: Int, fillAuto: Bool) -> Int? {

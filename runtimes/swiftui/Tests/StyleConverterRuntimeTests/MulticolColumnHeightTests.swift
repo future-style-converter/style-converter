@@ -49,6 +49,24 @@ final class MulticolColumnHeightTests: XCTestCase {
         XCTAssertNil(MulticolColumnHeight.singleRowHeightPx(level1, log: { XCTFail($0) }))
     }
 
+    func testH2bAVerticalContainerAndOneOfUnknownWidthAreRefusedAloud() throws {
+        func logs(_ columns: ColumnsConfig, vertical: Bool, widthKnown: Bool) -> [String] {
+            var logs: [String] = []
+            MulticolColumnHeight.logOutOfReach(columns, vertical: vertical, widthKnown: widthKnown,
+                                               log: { logs.append($0) })
+            return logs
+        }
+        let live = try config()
+        XCTAssertEqual(logs(live, vertical: false, widthKnown: true), [])
+        XCTAssertEqual(logs(live, vertical: true, widthKnown: true), ["column-height in a vertical writing mode"])
+        XCTAssertEqual(logs(live, vertical: false, widthKnown: false),
+                       ["column-height in a container of unknown width"])
+        // Without a column height there is nothing to say.
+        var level1 = live
+        level1.columnHeightPx = nil
+        XCTAssertEqual(logs(level1, vertical: true, widthKnown: false), [])
+    }
+
     func testH3TheNumberOfColumns() {
         func count(_ child: Double, fillAuto: Bool) -> Int? {
             MulticolColumnHeight.columnCount(childPx: child, rowPx: 100, usedCount: 2, fillAuto: fillAuto)

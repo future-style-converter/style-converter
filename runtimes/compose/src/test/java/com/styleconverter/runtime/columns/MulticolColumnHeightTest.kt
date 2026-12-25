@@ -60,6 +60,29 @@ class MulticolColumnHeightTest {
     }
 
     @Test
+    fun `H2b a vertical container and one of unknown width are refused aloud`() {
+        assertNull(MulticolColumnHeight.outOfReach(vertical = false, widthKnown = true))
+        // Through the pass: the reason is logged, and nothing was measured.
+        fun logs(vertical: Boolean, maxWidth: Int): List<String> {
+            val logs = mutableListOf<String>()
+            val child = FakeMeasurable(mutableListOf())
+            assertNull(with(MulticolColumnHeight) {
+                scope.measureSingleRow(
+                    measurables = listOf(child), constraints = Constraints(maxWidth = maxWidth, maxHeight = 400),
+                    childSpecs = MulticolSpannerFlow.specsFor(columns.children!!),
+                    config = config().copy(verticalWritingMode = vertical), usedCount = 2, columnWidthPx = 25,
+                    gapPx = 0, definiteBlockSize = true, fragmentsBridge = mutableStateOf(emptyList()),
+                    logFallback = { logs += it })
+            })
+            assertEquals(0, child.measured)
+            return logs
+        }
+        assertEquals(listOf("column-height in a vertical writing mode"), logs(vertical = true, maxWidth = 50))
+        assertEquals(listOf("column-height in a container of unknown width"),
+            logs(vertical = false, maxWidth = Constraints.Infinity))
+    }
+
+    @Test
     fun `H3 the number of columns`() {
         assertEquals(4, MulticolColumnHeight.columnCount(400, 100, 2, fillAuto = true))
         assertEquals(5, MulticolColumnHeight.columnCount(401, 100, 2, fillAuto = true))
