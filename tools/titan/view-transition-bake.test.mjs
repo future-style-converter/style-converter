@@ -1577,9 +1577,10 @@ test('VT wiring: the bake runs LAST, after post-load, bidi and the counter bake'
 test('VT wiring: the module recycles a WEDGED browser so one sick renderer cannot condemn the batch', () => {
   const src = readFileSync(join(__dirname, 'view-transition-bake.mjs'), 'utf8');
   assert.match(src, /function discardWedgedBrowser\(\)/);
-  // Handle dropped FIRST, close fired unawaited: a wedged browser is exactly
+  // Handles dropped FIRST, close fired unawaited (since wave 57 there may be
+  // two, the second for the auto-name pages): a wedged browser is exactly
   // the one whose close() can itself hang.
-  assert.match(src, /_browser = null;\s*\n\s*if \(dead\) dead\.close\(\)\.catch\(\(\) => \{\}\);/);
+  assert.match(src, /_browsers\.clear\(\);\s*\n\s*for \(const browser of dead\) browser\.close\(\)\.catch\(\(\) => \{\}\);/);
   // Both the open path and the mid-bake path recycle.
   assert.ok(src.split('discardWedgedBrowser();').length - 1 >= 2,
     'both the page-open and mid-bake failure paths must recycle');
