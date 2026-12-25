@@ -56,7 +56,7 @@ class StackedRunTextTest {
     private fun first(text: String, vararg properties: IRProperty): String =
         StackedRunText.painted(text, 0, listOf(InlineRunPlan.Entry.Text(text)), emptyList(), properties.toList())
 
-    /** `white-space` that preserves spaces keeps them (css-text-4 §3.1). */
+    /** `white-space` that preserves spaces keeps them (css-text-3 §3). */
     @Test
     fun `preserved space is painted`() {
         fun trim(ws: String) = first("  a", IRProperty("WhiteSpace", JsonPrimitive(ws)))

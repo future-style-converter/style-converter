@@ -54,12 +54,18 @@ class InertInitialValueTest {
         for (p in listOf(
             prop("Position", "\"RELATIVE\""),
             prop("MarginLeft", """{"type":"length","px":1}"""),
-            prop("BackgroundColor", """{"srgb":{"r":1,"g":0,"b":0},"original":"red"}"""),
             prop("Display", "\"BLOCK\""),
         )) {
             assertFalse(p.type, InertInitialValue.holds(p))
             assertTrue(p.type, with(p) is InlineRunFold.Outcome.Bailed)
         }
+        // A painted background is not inert either, but since lane L19 a member without nested members keeps it: the
+        // fold succeeds and the red band rides behind the member's own glyphs.
+        val red = prop("BackgroundColor", """{"srgb":{"r":1,"g":0,"b":0},"original":"red"}""")
+        assertFalse(InertInitialValue.holds(red))
+        val span = (with(red) as InlineRunFold.Outcome.Folded).spans.single()
+        assertEquals("ignored", "Not ignored".substring(span.start, span.end))
+        assertEquals(1.0, span.style.background!!.r.toDouble(), 0.0)
         // Unreadable values are never assumed inert: an em, and a colour with no resolved channels.
         assertFalse(InertInitialValue.holds(prop("PaddingLeft", """{"original":{"v":0.5,"u":"EM"}}""")))
         assertFalse(InertInitialValue.holds(prop("BackgroundColor", """{"original":"currentcolor"}""")))

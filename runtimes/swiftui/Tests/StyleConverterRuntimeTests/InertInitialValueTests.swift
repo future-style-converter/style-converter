@@ -51,11 +51,15 @@ final class InertInitialValueTests: XCTestCase {
         let red: IRValue = .object(["srgb": .object(["r": .int(1), "g": .int(0), "b": .int(0)])])
         for p in [IRProperty(type: "Position", data: .string("RELATIVE")),
                   IRProperty(type: "MarginLeft", data: .object(["type": .string("length"), "px": .int(1)])),
-                  IRProperty(type: "BackgroundColor", data: red),
                   IRProperty(type: "Display", data: .string("BLOCK"))] {
             XCTAssertFalse(InertInitialValue.holds(p), p.type)
             XCTAssertNil(fold(host, [adding(p, to: child)]), p.type)
         }
+        // A painted background is not inert either, but since lane L19 a member without nested members keeps it: the
+        // fold succeeds and the red band rides behind the member's own glyphs.
+        let redBand = IRProperty(type: "BackgroundColor", data: red)
+        XCTAssertFalse(InertInitialValue.holds(redBand))
+        XCTAssertNotNil(fold(host, [adding(redBand, to: child)])?.spans.first?.style.background)
         // Unreadable values are never assumed inert: an em, and a colour with no resolved channels.
         XCTAssertFalse(InertInitialValue.holds(IRProperty(type: "PaddingLeft", data: .object(
             ["original": .object(["v": .double(0.5), "u": .string("EM")])]))))

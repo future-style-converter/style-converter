@@ -206,6 +206,11 @@ class FloatAvoidPlanTest {
         }
     }
 
+    /** The component and its descendants, without what a flow-root encloses: CSS 2.1 §9.4.1, a formatting context keeps its floats in. */
+    private fun exposed(c: IRComponent): List<IRComponent> =
+        if (FlowRoot.isDeclared(c.properties.map { it.type to it.data })) emptyList()
+        else listOf(c) + c.children.orEmpty().flatMap(::exposed)
+
     // wave53 fix pass (L4 skeptic should-fix 4): the census runs the renderer-entry rewrite first — every
     // component the renderer composes is ContentsUnboxing.resolve(raw), whose child list has any
     // `display: contents` children spliced in (ComponentRenderer.kt RenderComponent), so a contents wrapper
@@ -229,8 +234,8 @@ class FloatAvoidPlanTest {
                     components++
                     if (FloatAvoidPlan.shape(c) == null) return@forEach
                     hits += "${f.name}#${c.id}"
-                    // Corpus facts G2 relies on: no EARLIER root carries a Float, and the container is the last root.
-                    assertEquals("earlier-root float before ${c.id}", 0, rs.take(ri).flatMap(::all).count { x -> x.properties.any { it.type == "Float" } })
+                    // Corpus facts G2 relies on: no EARLIER root lets a float out (one inside a flow-root stays in it), and the container is the last root.
+                    assertEquals("earlier-root float before ${c.id}", 0, rs.take(ri).flatMap(::exposed).count { x -> x.properties.any { it.type == "Float" } })
                     // (wave 56: display-flow-root-001 has two roots after box 3; its 22 px of float overhang meets
                     // them, which the plan does not model — see the lane note.)
                     if (FloatAvoidPlan.shape(c)?.bfcFillsGap != true) assertEquals("a root follows ${c.id}", rs.size - 1, ri)

@@ -75,7 +75,7 @@ object BackgroundPositionPropertyParser : PropertyParser {
     }
 
     private fun parseTwoValues(first: String, second: String): PositionValue {
-        // css-backgrounds-3 §3.6: keyword pairs may be written vertical-first, and the wire
+        // CSS 2.2 §14.2.1 (background-position): keyword pairs may be written vertical-first, and the wire
         // names its axes, so `top left` must leave here as x=left y=top. The natives read
         // the two axes separately and do not know `top` as a horizontal edge.
         val swap = BackgroundPositionExpander.isVerticalFirst(first, second)

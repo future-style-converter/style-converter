@@ -57,7 +57,7 @@ object BackgroundPositionExpander : ShorthandExpander {
                 }
             }
             2 -> {
-                // css-backgrounds-3 §3.6: a pair of KEYWORDS may come in either order, so
+                // CSS 2.2 §14.2.1 (background-position): a pair of KEYWORDS may come in either order, so
                 // `bottom right` is x=right y=bottom. Reading it positionally sent `bottom`
                 // to the x longhand, which rejects it (WPT background-attachment-350).
                 val verticalFirst = isVerticalFirst(parts[0], parts[1])

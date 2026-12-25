@@ -654,6 +654,11 @@ test('local golden: final — PROJECTION(drop-wave55-pre-reads) of gate.py equal
     return out.join('\n');
   };
   const recJson = fs.readFileSync(rel(P.g.recordJson), 'utf8'), recOut = fs.readFileSync(rel(P.g.recordOut), 'utf8');
+  // The record measured the reference pictures of its day. They are drawn again after a browser upgrade (wave 56: Chrome
+  // 155), and then even the FROZEN gate, the tool that wrote the record, no longer reproduces it. That says nothing about
+  // gate.py, which the DIFFERENTIAL test above still holds byte-equal to the frozen gate on the same pictures.
+  if (projJson(P.fj) !== projJson(recJson)) { t.skip('the reference pictures were drawn again since the record: the frozen gate does not reproduce it either'); return; }
+  dropped.rows = 0;                                             // that comparison counted the dropped rows too
   assert.equal(projJson(P.sj), projJson(recJson));
   assert.equal(dropped.rows, 2 * pr.dropRows.length, 'each named row was found on both sides');
   assert.equal(projOut(P.sh.stdout), projOut(recOut));

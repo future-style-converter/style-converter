@@ -27,7 +27,7 @@ import com.styleconverter.runtime.core.types.ValueExtractors
 object StackedRunText {
 
     // `white-space` / `white-space-collapse` values that keep spaces as they
-    // are written (css-text-4 §3.1): nothing is collapsible, nothing is removed.
+    // are written (css-text-3 §3): nothing is collapsible, nothing is removed.
     private val PRESERVING =
         setOf("PRE", "PRE_WRAP", "BREAK_SPACES", "PRESERVE", "PRESERVE_SPACES")
 

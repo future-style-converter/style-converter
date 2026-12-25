@@ -2,8 +2,8 @@
 // tools/titan/block-caret-bake.mjs — draw a STEADY block caret as the inline
 // box it looks like.
 //
-// WHY. css-ui-4 §4.3 `caret-shape: block` paints the caret as a filled box
-// behind the character that follows the insertion point, and §4.1 lets the
+// WHY. css-ui-4 §5.2.3 `caret-shape: block` paints the caret as a filled box
+// behind the character that follows the insertion point, and §5.2.1 lets the
 // second `caret-color` value recolour that character. No runtime owns a text
 // insertion point (the fixtures are static documents), so nothing painted it:
 // every capture of the block-caret tests lacked the 45x97 block of the ref.

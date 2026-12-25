@@ -1,4 +1,4 @@
-// Wave 56 lane L17 (U3-spanner-slices). The css-multicol-1 §6.2 segments
+// Wave 56 lane L17 (U3-spanner-slices). The css-multicol-1 §6.1 segments
 // between spanners, sliced across the columns — split from
 // MulticolSpannerFlow.kt because that file is far past the size target.
 package com.styleconverter.runtime.columns

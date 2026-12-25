@@ -195,6 +195,11 @@ final class FloatAvoidPlanTests: XCTestCase {
         }
     }
 
+    /// The component and its descendants, without what a flow-root encloses: CSS 2.1 §9.4.1, a formatting context keeps its floats in.
+    private func exposed(_ c: IRComponent) -> [IRComponent] {
+        FlowRoot.isDeclared(c.properties) ? [] : [c] + (c.children ?? []).flatMap(exposed)
+    }
+
     /// wave53 fix pass (L4 skeptic should-fix 4): the renderer composes ContentsUnboxing.resolve(raw) (its child
     /// list splices `display: contents` children), so the census walks that rewritten tree, not the raw one.
     private func resolved(_ c: IRComponent) -> [IRComponent] {
@@ -217,8 +222,8 @@ final class FloatAvoidPlanTests: XCTestCase {
                     components += 1
                     guard FloatAvoidPlan.shape(c) != nil else { continue }
                     hits.append("\(f.lastPathComponent)#\(c.id)")
-                    // Corpus facts G2 relies on: no EARLIER root carries a Float, and the container is the last root.
-                    XCTAssertFalse(rs.prefix(ri).flatMap(all).contains { $0.properties.contains { $0.type == "Float" } })
+                    // Corpus facts G2 relies on: no EARLIER root lets a float out (one inside a flow-root stays in it), and the container is the last root.
+                    XCTAssertFalse(rs.prefix(ri).flatMap(exposed).contains { $0.properties.contains { $0.type == "Float" } })
                     // (wave 56: display-flow-root-001 has two roots after box 3; its 22 px of float overhang meets
                     // them, which the plan does not model — see the lane note.)
                     if FloatAvoidPlan.shape(c)?.bfcFillsGap != true { XCTAssertEqual(ri, rs.count - 1, "a root follows \(c.id)") }

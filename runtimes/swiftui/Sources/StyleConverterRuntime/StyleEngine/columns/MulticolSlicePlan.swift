@@ -38,13 +38,13 @@ struct MulticolSlicePlan: Equatable {
         let widthPx: Double
         /// Its definite content height, or nil for auto.
         let heightPx: Double?
-        /// `column-fill: auto` (css-multicol-1 §7.2) as opposed to balance.
+        /// `column-fill: auto` (css-multicol-1 §7.1) as opposed to balance.
         let fillAuto: Bool
         /// The inherited font size (see MulticolInkExtent).
         let fontSizePx: Double
     }
 
-    /// The definite-height `column-fill: auto` run (css-multicol-1 §7.2),
+    /// The definite-height `column-fill: auto` run (css-multicol-1 §7.1),
     /// or nil when it does not apply. The gates are the Compose twin's
     /// (MulticolRunFragmentMeasure), plus the height proof.
     ///
@@ -80,7 +80,7 @@ struct MulticolSlicePlan: Equatable {
                                  blockSizePx: h, columnWidthPx: container.used.widthPx)
     }
 
-    /// The auto-height shape with a painted spanner (css-multicol-1 §6.2):
+    /// The auto-height shape with a painted spanner (css-multicol-1 §6.1):
     /// each side balances on its own and may need slicing. The Compose
     /// twin measures; here every height must be proven.
     static func segments(children: [IRComponent],
