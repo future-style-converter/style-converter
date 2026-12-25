@@ -36,7 +36,10 @@ extension EnvironmentValues {
 enum VerticalBlockStartChild {
 
     /// Declarations that size or place the child by other rules.
-    private static let ownLaneTypes: Set<String> = ["Width", "InlineSize", "BlockSize", "Float", "Display"]
+    private static let ownLaneTypes: Set<String> = ["Float", "Display"]
+
+    /// The sizes that can fix the child's width, by any name.
+    private static let widthTypes: Set<String> = ["Width", "InlineSize", "BlockSize"]
 
     /// The corner the child is placed from, or nil when this pair of boxes is
     /// not the shape above. Deliberately narrow: exactly one in-flow child, so
@@ -54,12 +57,26 @@ enum VerticalBlockStartChild {
         // The child's OWN mode is what makes its flow a separate one; without
         // it the box stays in the container's modeled vertical flow.
         guard child.properties.contains(where: { $0.type == "WritingMode" }) else { return nil }
-        // A declared width, a float or another display keeps its own lane.
+        // A float or another display keeps its own lane.
         guard !child.properties.contains(where: { ownLaneTypes.contains($0.type) }) else { return nil }
+        // A declared size is fine when it covers both axes and nothing in the
+        // child has to be placed AFTER its content, whose extent a sized box
+        // no longer tells (wave 57, L5 U5: abs-pos-border-offset-001 / -002).
+        if child.properties.contains(where: { widthTypes.contains($0.type) }) {
+            guard VerticalFlowStart.isDefiniteBlock(child.properties),
+                  !absoluteAfterContent(child) else { return nil }
+        }
         // Text in the child needs an available width this rule does not give.
         guard !hasAnyText(child) else { return nil }
         let f = VerticalFlowStart.flow(container)
         return VerticalFlowStart.corner(f.mode, rtl: f.rtl)
+    }
+
+    /// Does an inset-free absolute box of `c` stand behind in-flow content?
+    private static func absoluteAfterContent(_ c: IRComponent) -> Bool {
+        let children = (c.children ?? []).map(\.properties)
+        return children.contains(where: VerticalFlowStart.isStatic)
+            && !children.allSatisfy(VerticalFlowStart.isOutOfFlow)
     }
 
     /// Is there text anywhere in this box?
@@ -78,10 +95,16 @@ enum VerticalBlockStartChild {
                      child: IRComponent) -> ((CGSize, CGSize) -> CGPoint)? {
         guard let owner, owner == component.id, VerticalFlowStart.isStatic(child.properties) else { return nil }
         let f = VerticalFlowStart.flow(merged)
+        // No content: the start itself, not the far edge of a sized box.
+        let empty = (component.children ?? []).allSatisfy { VerticalFlowStart.isOutOfFlow($0.properties) }
         guard let from = VerticalFlowStart.corner(f.mode, rtl: f.rtl) else {
             // Horizontal: below the content, at the inline start.
             return { box, size in CGPoint(x: VerticalFlowStart.origin(box.width, size.width, atEnd: f.rtl),
-                                          y: box.height) }
+                                          y: empty ? 0 : box.height) }
+        }
+        if empty {
+            return { box, size in CGPoint(x: VerticalFlowStart.origin(box.width, size.width, atEnd: from.right),
+                                          y: VerticalFlowStart.origin(box.height, size.height, atEnd: from.bottom)) }
         }
         // Vertical: beside the content, growing on from it.
         return { box, size in CGPoint(x: from.right ? -size.width : box.width,

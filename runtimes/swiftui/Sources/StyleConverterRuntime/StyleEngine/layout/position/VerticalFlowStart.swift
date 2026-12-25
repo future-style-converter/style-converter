@@ -55,10 +55,31 @@ enum VerticalFlowStart {
     ///     them moves the static position away from the corner.
     ///   - hasText: its own text would do the same.
     static func containerCorner(_ properties: [IRProperty], inFlowChildren: Int, hasText: Bool) -> Corner? {
-        // Only the box that hosts them — `position: relative` — with an empty
-        // flow leaves the static position at the very start.
-        guard inFlowChildren == 0, !hasText, isRelative(properties),
-              isDefiniteBlock(properties) else { return nil }
+        guard isRelative(properties) else { return nil }
+        return emptyCorner(properties, inFlowChildren: inFlowChildren, hasText: hasText)
+    }
+
+    /// The same corner for a container that is NOT positioned. Its absolute
+    /// child belongs to an ancestor's containing block, but a static position
+    /// is a place in THIS box's flow (css-position-3 §3.5.3).
+    /// css-writing-modes/abs-pos-border-offset-001 and -002 (wave 57, L5 U5):
+    /// 80 orange boxes, each holding one absolute pink box without insets.
+    static func staticCorner(_ properties: [IRProperty], inFlowChildren: Int, hasText: Bool) -> Corner? {
+        // Absolute, fixed and sticky containers keep their own lanes.
+        guard (LayoutExtractor.extract(from: properties)?.position ?? .staticPos) == .staticPos else { return nil }
+        return emptyCorner(properties, inFlowChildren: inFlowChildren, hasText: hasText)
+    }
+
+    /// `containerCorner` or `staticCorner`; the two exclude each other.
+    static func hostCorner(_ properties: [IRProperty], inFlowChildren: Int, hasText: Bool) -> Corner? {
+        containerCorner(properties, inFlowChildren: inFlowChildren, hasText: hasText)
+            ?? staticCorner(properties, inFlowChildren: inFlowChildren, hasText: hasText)
+    }
+
+    /// The corner of a definite block container with nothing in its flow.
+    private static func emptyCorner(_ properties: [IRProperty], inFlowChildren: Int, hasText: Bool) -> Corner? {
+        // Only an empty flow leaves the static position at the very start.
+        guard inFlowChildren == 0, !hasText, isDefiniteBlock(properties) else { return nil }
         let f = flow(properties)
         return corner(f.mode, rtl: f.rtl)
     }
@@ -76,11 +97,25 @@ enum VerticalFlowStart {
             .flatMap { ValueExtractors.extractKeyword($0.data) }?
             .uppercased().replacingOccurrences(of: "-", with: "_")
         if let display, !blockDisplays.contains(display) { return false }
-        // `auto` is a keyword on this wire; anything else is a length.
-        return ["Width", "Height"].allSatisfy { type in
+        // A size counts by its physical or its flow-relative name; which axis
+        // the latter means depends on the used mode.
+        let vertical = flow(properties).mode != .horizontalTb
+        return declaresOneOf(["Width", vertical ? "BlockSize" : "InlineSize"], properties)
+            && declaresOneOf(["Height", vertical ? "InlineSize" : "BlockSize"], properties)
+    }
+
+    /// `auto` is a keyword on this wire; anything else is a length.
+    private static func declaresOneOf(_ types: [String], _ properties: [IRProperty]) -> Bool {
+        types.contains { type in
             guard let p = properties.last(where: { $0.type == type }) else { return false }
             return ValueExtractors.extractKeyword(p.data)?.lowercased() != "auto"
         }
+    }
+
+    /// Does this child take part in no flow at all, insets or not?
+    static func isOutOfFlow(_ child: [IRProperty]) -> Bool {
+        let position = LayoutExtractor.extract(from: child)?.position
+        return position == .absolute || position == .fixed
     }
 
     /// Is this child absolute with every inset `auto`? One declared inset and

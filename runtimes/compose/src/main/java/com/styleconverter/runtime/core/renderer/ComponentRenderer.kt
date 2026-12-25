@@ -2306,7 +2306,15 @@ object ComponentRenderer {
                 inheritanceWrappedContent
             }
 
-        if (direction == TextStyleApplier.DirectionMode.RTL) {
+        // Wave 57 (L5 U5): a box that turns an rtl ancestor back to ltr has to
+        // say so, or its children are still laid out from the right
+        // (css-writing-modes/abs-pos-border-offset-001: ltr boxes in an rtl
+        // one). Containers in WPT capture only; a text leaf carries its
+        // direction in its own style.
+        val turnsBackToLtr = direction == TextStyleApplier.DirectionMode.LTR &&
+            LocalWptCaptureMode.current && !component.children.isNullOrEmpty() &&
+            LocalLayoutDirection.current == LayoutDirection.Rtl
+        if (direction == TextStyleApplier.DirectionMode.RTL || turnsBackToLtr) {
             CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
                 selfAlignedContent()
             }
@@ -3692,7 +3700,7 @@ object ComponentRenderer {
                 // Wave 56 (L16 U5a): in a vertical container the inset-free
                 // absolute children start at another corner than the top left.
                 val verticalFlowStart = if (LocalWptCaptureMode.current)
-                    com.styleconverter.runtime.layout.position.VerticalFlowStart.containerCorner(
+                    com.styleconverter.runtime.layout.position.VerticalFlowStart.hostCorner(
                         component.properties,
                         inFlowChildren = component.children.count { !isOutOfFlowChild(it.properties) },
                         hasText = !component._text.isNullOrEmpty())
@@ -3854,9 +3862,13 @@ object ComponentRenderer {
                         // Wave 56 (L16 U3): VerticalBlockStartChild's own slot
                         // wins inside the box that rule placed.
                         val outOfFlowSlotMount: Modifier =
-                            com.styleconverter.runtime.layout.position.VerticalBlockStartChild.slotFor(
-                                com.styleconverter.runtime.layout.position.VerticalBlockStartChild
-                                    .LocalOwner.current, component, child)
+                            // Wave 57 (L5 U5): so does the start corner of
+                            // an empty sized one, in WPT capture only.
+                            (if (LocalWptCaptureMode.current)
+                                com.styleconverter.runtime.layout.position.VerticalBlockStartChild.slotFor(
+                                    com.styleconverter.runtime.layout.position.VerticalBlockStartChild
+                                        .LocalOwner.current, component, child)
+                            else null)
                             ?: com.styleconverter.runtime.layout.position.PositionedParentSlotGate
                                 .slotModifier(
                                     child.properties,

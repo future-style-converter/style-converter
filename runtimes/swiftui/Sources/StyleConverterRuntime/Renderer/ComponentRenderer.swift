@@ -2173,7 +2173,9 @@ public struct ComponentRenderer: View {
         if let slot = VerticalBlockStartChild.slot(owner: verticalBlockStartOwner, component: component,
                                                    merged: resolvedProperties, child: child) { return slot }
         guard VerticalFlowStart.isStatic(child.properties),
-              let corner = VerticalFlowStart.containerCorner(
+              // Wave 57 (L5 U5): positioned or not, an empty sized vertical
+              // box gives its start corner.
+              let corner = VerticalFlowStart.hostCorner(
                 resolvedProperties, inFlowChildren: inFlowChildren.count,
                 hasText: component.text?.isEmpty == false) else { return nil }
         return { box, size in
