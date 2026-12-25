@@ -4965,6 +4965,10 @@ object ComponentRenderer {
         // which would compose anchor and offset from opposite edges).
         val positionConfig = com.styleconverter.runtime.layout.position.PositionedAncestorAnchor
             .anchorGate(child.properties.map { it.type to it.data })
+        // Wave 57 (L3 U2): an auto-width TEXT box is no wider than this slot,
+        // so its sentence wraps; null (every other box) measures unbounded.
+        val textWrap = com.styleconverter.runtime.layout.position.AbsposTextWrap
+            .spec(child, LocalInheritedProperties.current)
         val mount =
             if (com.styleconverter.runtime.layout.position.PositionedAncestorAnchor
                     .anchors(positionConfig)
@@ -4972,7 +4976,7 @@ object ComponentRenderer {
                 // End-anchored mount (A1/A5) — fills + anchors the axes that
                 // declare only right/bottom, wave-8 measure for the rest.
                 com.styleconverter.runtime.layout.position.PositionedAncestorAnchor
-                    .endAnchoredMeasure(positionConfig)
+                    .endAnchoredMeasure(positionConfig, textWrap)
             } else if (flowStart != null && com.styleconverter.runtime.layout.position
                     .VerticalFlowStart.isStatic(child.properties)
             ) {
@@ -4981,7 +4985,7 @@ object ComponentRenderer {
             } else {
                 // The wave-8 mount, verbatim (A2/A3/A4 and every in-flow-
                 // anchored box).
-                absposOverflowMeasure()
+                absposOverflowMeasure(textWrap = textWrap)
             }
         RenderComponent(child, absposPaintOrder(child).then(mount))
     }
@@ -5144,11 +5148,17 @@ object ComponentRenderer {
      */
     internal fun absposOverflowMeasure(
         crossSpec: com.styleconverter.runtime.layout.flexbox.AbsposStaticAlignment.Spec? = null,
-        crossIsVertical: Boolean = true
+        crossIsVertical: Boolean = true,
+        // Wave 57 (L3 U2): the shrink-to-fit clamp of an auto-width text box
+        // (AbsposTextWrap); null = the wave-8 unbounded measure.
+        textWrap: com.styleconverter.runtime.layout.position.AbsposTextWrap.Spec? = null,
     ): Modifier = Modifier.layout { measurable, constraints ->
         // Unbounded measure: min 0 / max ∞ both axes — the child's own
         // size chain (width/height/padding/border modifiers) decides.
-        val placeable = measurable.measure(androidx.compose.ui.unit.Constraints())
+        val placeable = measurable.measure(
+            with(com.styleconverter.runtime.layout.position.AbsposTextWrap) {
+                childConstraints(textWrap, measurable, constraints)
+            })
         // Report a size the parent flow can live with (fits the incoming
         // envelope); the flow geometry is byte-identical to the clamped
         // behaviour, only the drawn ink now overflows.
