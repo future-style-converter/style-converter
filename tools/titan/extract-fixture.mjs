@@ -151,6 +151,10 @@ import { lerpPathFunction } from './css-path-lerp.mjs';
 // wave-56 L14: colspan / rowspan of <td>/<th> on the `_attrs` wire.
 import { CELL_SPAN_TAGS, cellSpanAttrsFor } from './cell-span-attrs.mjs';
 
+// Wave 56 (lane L16, U6) — which physical sides the UA heading's block margins
+// land on: the block axis of the heading's own writing mode.
+import { uaHeadingPropsForMode, usedWritingMode } from './ua-heading-axis.mjs';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
 const REPO_ROOT  = resolve(__dirname, '..', '..');
@@ -11408,7 +11412,12 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     if (node.collapsedProps) Object.assign(props, node.collapsedProps);
     // UA heading metrics for a collapsed <h1> wrapper (see UA_H1_PROPS) —
     // the guard list already proved the root declares none of them.
-    if (node.uaHeadingProps) Object.assign(props, node.uaHeadingProps);
+    // Wave 56 (L16 U6): the margins go on the block axis of the heading's own
+    // writing mode — left/right in a vertical one (see ua-heading-axis.mjs).
+    if (node.uaHeadingProps) {
+      Object.assign(props, uaHeadingPropsForMode(node.uaHeadingProps, usedWritingMode(
+        props, node.ancestors, mergeCtx.resolveProps, root.props), props));
+    }
     // wave-30 A7: UA hyperlink styling (HTML Rendering §15.5.2). Folded
     // HERE, alongside the other UA bake and before the sibling-index /
     // attr() / keyframe passes and the lossy scan, so every later step sees
