@@ -87,6 +87,8 @@ import { fixtureStem } from './safe-name.mjs';
 import { readSource } from './read-source.mjs';
 // The named character references of U+00A0 to U+00FF (&pound; and friends).
 import { LATIN1_CHARACTER_REFS } from './html-latin1-entities.mjs';
+// calc() inside a media feature's length.
+import { calcLengthPx } from './mq-calc.mjs';
 // wave-25 THE ATTR BAKE (the fourth bake): css-values-5 §7 attr() reads the
 // element's OWN attributes, which this extractor already parses — so the
 // substitution is statically resolvable HERE and nowhere downstream. Static
@@ -288,8 +290,13 @@ const MQ_ABSOLUTE_UNITS_PX = { px: 1, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, q: 9
 const MQ_INITIAL_FONT_PX = 16;
 
 /** A media-query `<length>` in px, or null when the token is not one we can
- *  evaluate (a calc(), a viewport unit, an unknown unit). Exported for tests. */
+ *  evaluate (a viewport unit, an unknown unit). Exported for tests. */
 export function mqLengthPx(token) {
+  if (/^calc\(/i.test(String(token).trim())) {
+    // Range clamping (css-values-4 §10.12): the only callers are width/height features, whose range starts at 0.
+    const px = calcLengthPx(String(token), mqLengthPx);
+    return px === null ? null : Math.max(0, px);
+  }
   const m = /^([+-]?(?:\d+\.?\d*|\.\d+))(px|in|cm|mm|q|pt|pc|em|rem)?$/i.exec(String(token).trim());
   if (!m) return null;
   const n = Number.parseFloat(m[1]);
@@ -1204,8 +1211,9 @@ export function assignDeclarations(target, source) {
 //     The `to (<end>)` scoping LIMIT is not modelled — it can only ever make
 //     a rule apply too WIDELY, never drop one that should paint, and every
 //     corpus test that uses it is shadow-DOM bound anyway.
-// Every OTHER at-rule (@media, @supports, @font-face, @keyframes, …) keeps
-// the byte-identical skip, so no non-layer/non-scope fixture moves.
+// Every OTHER at-rule (@supports, @font-face, @keyframes, …) keeps the
+// byte-identical skip. `@media` is descended into since wave 56, but only when
+// mediaQueryListMatches PROVES the query true at the ref viewport.
 //
 // Returns: Array<{ selector, props, specificity, layerName?, layerIdx?, important? }>
 //   `layerName`/`layerIdx` appear ONLY on rules that came from a `@layer`
@@ -1311,6 +1319,9 @@ export function parseCss(css) {
           const m = /^\(([^)]*)\)/.exec(prelude);
           scanRules(body, { ...ctx, inScope: true, scopeStart: m ? m[1].trim() : null });
         }
+        // wave 56: a `@media` block whose query is PROVEN true for the ref viewport is transparent, so its rules join the
+        // sheet at this place and keep the enclosing layer/scope. False and undecidable queries keep the skip.
+        else if (atName === 'media' && mediaQueryListMatches(prelude)) scanRules(body, ctx);
         // Every other at-rule keeps the historical wholesale skip.
         i = k;
         continue;

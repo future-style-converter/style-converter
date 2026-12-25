@@ -220,11 +220,10 @@ test('parseCss strips !important', () => {
   assert.equal(rules[0].props.color, 'red');
 });
 
-test('parseCss skips @media block wholesale', () => {
-  // @media bodies aren't expanded — we treat them as conditional and
-  // leave them out of the flat IR. The bucketer should have flagged
-  // these earlier, but defensive parsing avoids surprises.
-  const rules = parseCss('.a{color:red}@media (min-width:0){.b{color:blue}}.c{color:green}');
+test('parseCss skips a @media block it cannot prove true', () => {
+  // Wave 56: a proven query is applied (mq-calc.test.mjs); this pin used `(min-width:0)`, which IS true, so it
+  // encoded the defect. A false query and one we cannot decide both stay out of the flat rule list.
+  const rules = parseCss('.a{color:red}@media (max-width:1px){.b{color:blue}}@media (hover){.b{top:0}}.c{color:green}');
   const sels = rules.map((r) => r.selector);
   assert.deepEqual(sels, ['.a', '.c']);
 });
@@ -269,7 +268,7 @@ test('parseCss records !important per declaration', () => {
   assert.deepEqual(rules[0].important, { color: true });
 });
 
-test('parseCss still skips @media / @supports wholesale after the carve-out', () => {
+test('parseCss still skips a non-matching @media and every @supports after the carve-out', () => {
   const rules = parseCss('@media print{.b{color:blue}}@supports (a:b){.c{color:teal}}.d{color:red}');
   assert.deepEqual(rules.map((r) => r.selector), ['.d']);
 });
@@ -5956,7 +5955,9 @@ test('N4 @import: mqLengthPx converts the absolute units and refuses the rest', 
   assert.equal(mqLengthPx('0'), 0);                 // unitless zero is a <length>
   assert.equal(mqLengthPx('5'), null);              // unitless non-zero is not
   assert.equal(mqLengthPx('50vw'), null);           // viewport units decline
-  assert.equal(mqLengthPx('calc(1px + 1px)'), null);
+  // Wave 56 evaluates calc() (mq-calc.mjs); what it cannot prove still declines.
+  assert.equal(mqLengthPx('calc(1px + 1px)'), 2);
+  assert.equal(mqLengthPx('calc(1px + 1vw)'), null);
 });
 
 test('N4 @import: mqFeature answers only the features it can measure', () => {
