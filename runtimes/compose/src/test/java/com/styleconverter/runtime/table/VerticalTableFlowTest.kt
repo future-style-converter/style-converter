@@ -34,6 +34,37 @@ class VerticalTableFlowTest {
     }
 
     @Test
+    fun `upright text runs from the top even in an rtl table`() {
+        // css-writing-modes/direction-upright-002, what its first box declares
+        // and its table inherits. css-writing-modes-4 §5.1: the USED direction
+        // of upright text is ltr in the two vertical modes.
+        val declared = IRDocumentDecoder.decode(
+            """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"u","name":"u","properties":[$UPRIGHT]}]}"""
+        ).components.single().properties
+        fun sides(mode: String, orientation: String = "UPRIGHT") = VerticalFlowSides.of(declared.map {
+            when (it.type) {
+                "WritingMode" -> it.copy(data = str(mode))
+                "TextOrientation" -> it.copy(data = str(orientation))
+                else -> it
+            }
+        })!!
+        for (mode in listOf("VERTICAL_RL", "VERTICAL_LR")) {
+            assertEquals(mode, false, sides(mode).inlineStartBottom)
+            // A, B, C from the top (three 22 px cells, 2 px spacing), where C stood first.
+            assertEquals(listOf(2, 26, 50), VerticalTableFlow.offsets(
+                listOf(22, 22, 22), 2, 2, fromEnd = sides(mode).inlineStartBottom, extent = 74))
+            // Any other orientation keeps rtl: the text runs up from the bottom.
+            assertEquals(mode, true, sides(mode, "MIXED").inlineStartBottom)
+            assertEquals(mode, true, sides(mode, "SIDEWAYS").inlineStartBottom)
+            // Compose still mirrors by the declared direction, which the flex turn undoes.
+            assertEquals(mode, true, sides(mode).rtl)
+        }
+        // The property has no effect in the sideways modes (the page's boxes 4 and 5).
+        assertEquals(true, sides("SIDEWAYS_RL").inlineStartBottom)
+        assertEquals(false, sides("SIDEWAYS_LR").inlineStartBottom)
+    }
+
+    @Test
     fun `cells follow each other down the row`() {
         val cells = TableBoxTree.rowsOf(table.children, useUaTagDefaults = true).single().children!!
         assertEquals(2, cells.size)
@@ -60,6 +91,7 @@ class VerticalTableFlowTest {
     private fun str(s: String) = kotlinx.serialization.json.JsonPrimitive(s)
 
     private companion object {
+        const val UPRIGHT = """{"type":"WritingMode","data":"VERTICAL_RL"},{"type":"TextOrientation","data":"UPRIGHT"},{"type":"Direction","data":"RTL"}"""
         const val WIRE = """{"id":"a","name":"a","properties":[{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":2}},{"type":"BorderBottomWidth","data":{"px":3}},{"type":"BorderLeftWidth","data":{"px":4}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"PaddingTop","data":{"px":5}},{"type":"PaddingRight","data":{"px":6}},{"type":"PaddingBottom","data":{"px":7}},{"type":"PaddingLeft","data":{"px":8}},{"type":"BorderSpacing","data":{"type":"single","px":0}},{"type":"WritingMode","data":"VERTICAL_LR"}],"meta":{"sourceTag":"table","role":"ws-after"}},
 {"id":"b","name":"b","properties":[{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":2}},{"type":"BorderBottomWidth","data":{"px":3}},{"type":"BorderLeftWidth","data":{"px":4}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"PaddingTop","data":{"px":5}},{"type":"PaddingRight","data":{"px":6}},{"type":"PaddingBottom","data":{"px":7}},{"type":"PaddingLeft","data":{"px":8}},{"type":"BorderSpacing","data":{"type":"single","px":0}}],"slot":{"parent":"a"},"meta":{"sourceTag":"tr"}},
 {"id":"c","name":"c","properties":[{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":2}},{"type":"BorderBottomWidth","data":{"px":3}},{"type":"BorderLeftWidth","data":{"px":4}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"PaddingTop","data":{"px":5}},{"type":"PaddingRight","data":{"px":6}},{"type":"PaddingBottom","data":{"px":7}},{"type":"PaddingLeft","data":{"px":8}},{"type":"BorderSpacing","data":{"type":"single","px":0}},{"type":"VerticalAlign","data":{"type":"keyword","value":"BASELINE"}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}},{"type":"BackgroundClip","data":["CONTENT_BOX"]}],"slot":{"parent":"b"},"meta":{"sourceTag":"td"}},
