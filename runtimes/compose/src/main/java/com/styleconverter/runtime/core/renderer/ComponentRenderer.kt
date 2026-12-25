@@ -4005,7 +4005,7 @@ object ComponentRenderer {
                         val outOfFlowSlotMount: Modifier =
                             // Wave 57 (L5 U5): so does the start corner of
                             // an empty sized one, in WPT capture only.
-                            (if (LocalWptCaptureMode.current)
+                            ((if (LocalWptCaptureMode.current)
                                 com.styleconverter.runtime.layout.position.VerticalBlockStartChild.slotFor(
                                     com.styleconverter.runtime.layout.position.VerticalBlockStartChild
                                         .LocalOwner.current, component, child)
@@ -4018,9 +4018,12 @@ object ComponentRenderer {
                                         .CanvasRootHoist.LocalActive.current,
                                     composedCapture = LocalWptComposedMode.current,
                                     parentRtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
-                                )
+                                ))
                                 // Wave 57: the only box of a table cell shortens
-                                // it by a negative top margin (NegativeTopInCell).
+                                // it by a negative top margin (NegativeTopInCell),
+                                // whichever slot stands before it: hence the
+                                // parentheses. An absolute box, the only one with
+                                // a vertical slot, gets the empty modifier here.
                                 .then(if (LocalWptCaptureMode.current)
                                     com.styleconverter.runtime.table.NegativeTopInCell.mount(component, child)
                                 else Modifier)

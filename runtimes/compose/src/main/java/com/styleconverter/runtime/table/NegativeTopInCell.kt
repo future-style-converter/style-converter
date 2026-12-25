@@ -57,7 +57,8 @@ internal object NegativeTopInCell {
     fun reportedHeight(childPx: Int, pullPx: Int, minPx: Int): Int =
         (childPx + pullPx).coerceAtLeast(0).coerceAtLeast(minPx)
 
-    /** The outermost modifier of [child] in [cell]; the empty one for every other pair. */
+    /** The modifier around [child]'s own chain in [cell], after its out-of-flow slot
+     *  (an identity for the in-flow child this is for); empty for every other pair. */
     fun mount(cell: IRComponent, child: IRComponent): Modifier {
         val pull = shortenPx(cell, child) ?: return Modifier
         return Modifier.layout { measurable, constraints ->

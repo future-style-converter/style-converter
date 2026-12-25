@@ -72,9 +72,16 @@ class NegativeTopInCellTest {
 
     @Test
     fun `the block loop mounts it on the child, in WPT capture`() {
-        assertTrue(renderer.contains(
+        val mount = renderer.indexOf(
             ".then(if (LocalWptCaptureMode.current)\n" +
-                "                                    com.styleconverter.runtime.table.NegativeTopInCell.mount(component, child)"))
+                "                                    com.styleconverter.runtime.table.NegativeTopInCell.mount(component, child)")
+        // The slot in front of it is one closed expression: `a ?: b.then(mount)`
+        // would lose the mount whenever `a` is there.
+        val slot = renderer.indexOf("((if (LocalWptCaptureMode.current)\n" +
+            "                                com.styleconverter.runtime.layout.position.VerticalBlockStartChild.slotFor(")
+        val closed = renderer.indexOf("parentRtl = LocalLayoutDirection.current == LayoutDirection.Rtl,\n" +
+            "                                ))\n", slot)
+        assertTrue(slot in 1 until closed && closed < mount)
     }
 
     /** The renderer's text: a composable cannot run in this module's JVM tests. */

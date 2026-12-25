@@ -14,6 +14,9 @@
 //
 //  LIMITS: cells only, because elsewhere the margin may leave the parent
 //  (§8.3.1), and a single plain px margin; every other shape is left as it was.
+//  The caller asks after its multicol, list-marker and flex branches. A flex
+//  container is no cell; a multicol cell, or one whose child has a marker, keeps
+//  its full height (no such page in the corpus).
 //  Twin of the Compose NegativeTopInCell.kt.
 //
 
