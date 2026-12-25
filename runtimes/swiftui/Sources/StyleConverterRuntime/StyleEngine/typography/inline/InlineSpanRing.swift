@@ -195,7 +195,10 @@ enum InlineSpanRing {
         // Wave 52 (lane L9) — the member's `hanging-punctuation` keywords,
         // kept only to NAME the stated loss below (nil = not declared).
         var hangingKeywords: String? = nil
-        for prop in properties {
+        // Wave 56 (L15 U2): a declaration that only restates the initial value
+        // (static, 0px, `none`, transparent — the post-load extractor pins
+        // them on every element) paints and moves nothing: InertInitialValue.
+        for prop in properties where !InertInitialValue.holds(prop) {
             switch prop.type {
             // Paragraph policy — the fold's adoption walk owns it.
             case "Hyphens":

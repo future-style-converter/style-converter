@@ -575,7 +575,7 @@ enum InlineRunFlow {
                     _ = bail("br-member-structure", "nested <br> carries structure")
                     return .bail
                 }
-                if let offending = kid.properties.first(where: { !brMemberTypes.contains($0.type) }) {
+                if let offending = kid.properties.first(where: { !brMemberTypes.contains($0.type) && !InertInitialValue.holds($0) }) {
                     _ = bail("member-prop", "nested <br> declares '\(offending.type)'")
                     return .bail
                 }
@@ -684,7 +684,7 @@ enum InlineRunFlow {
             }
             // Width/Height are the converter's measured break box —
             // geometry the '\n' expresses; anything else refuses.
-            if let offending = member.properties.first(where: { !brMemberTypes.contains($0.type) }) {
+            if let offending = member.properties.first(where: { !brMemberTypes.contains($0.type) && !InertInitialValue.holds($0) }) {
                 _ = bail("member-prop", "<br> member declares '\(offending.type)'")
                 return .refused
             }
@@ -729,7 +729,7 @@ enum InlineRunFlow {
                 _ = bail("member-tag", "unsupported member tag '\(tag)'")
                 return .refused
             }
-            if let offending = member.properties.first(where: { !emptyMemberInertTypes.contains($0.type) }) {
+            if let offending = member.properties.first(where: { !emptyMemberInertTypes.contains($0.type) && !InertInitialValue.holds($0) }) {
                 _ = bail("member-prop", "member declares '\(offending.type)' — " +
                          "styled-span / atom ring deferred")
                 return .refused

@@ -412,7 +412,7 @@ object InlineRunFold {
                     ) return Outcome.Bailed("br-member-structure")
                     // Width/Height are the converter's measured break box —
                     // geometry the '\n' expresses; anything else bails.
-                    val brOffending = child.properties.firstOrNull { it.type !in BR_MEMBER_TYPES }
+                    val brOffending = child.properties.firstOrNull { it.type !in BR_MEMBER_TYPES && !InertInitialValue.holds(it) }
                     if (brOffending != null) return Outcome.Bailed("member-prop:${brOffending.type}")
                     appendBreak(sb)
                     breakMembers++
@@ -443,7 +443,9 @@ object InlineRunFold {
                     // Property admission — the first unsupported type
                     // names the bail so logcat can be audited per member.
                     val offending = child.properties.firstOrNull {
-                        it.type !in (if (atomSpec != null) ATOM_MEMBER_TYPES else EMPTY_MEMBER_INERT_TYPES)
+                        // Wave 56 (L15 U2): pinned initial values are inert here too.
+                        it.type !in (if (atomSpec != null) ATOM_MEMBER_TYPES else EMPTY_MEMBER_INERT_TYPES) &&
+                            !InertInitialValue.holds(it)
                     }
                     if (offending != null) return Outcome.Bailed("member-prop:${offending.type}")
                     // Hyphens contribution (class banner's adoption rules).
@@ -659,7 +661,7 @@ object InlineRunFold {
                 if (!kid.children.isNullOrEmpty() || !kid.runs.isNullOrEmpty() ||
                     !kid.decorations.isNullOrEmpty()
                 ) return Flattened.Bail("br-member-structure")
-                val offending = kid.properties.firstOrNull { it.type !in BR_MEMBER_TYPES }
+                val offending = kid.properties.firstOrNull { it.type !in BR_MEMBER_TYPES && !InertInitialValue.holds(it) }
                 if (offending != null) return Flattened.Bail("member-prop:${offending.type}")
                 appendBreak(sb)
                 claimed++

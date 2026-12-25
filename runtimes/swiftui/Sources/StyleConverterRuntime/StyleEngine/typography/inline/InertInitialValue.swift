@@ -1,0 +1,76 @@
+//
+//  InertInitialValue.swift
+//  StyleEngine/typography/inline — wave 56 (lane L15, unit U2): "this
+//  declaration only restates the CSS initial value of a box property on an
+//  inline box".
+//
+//  THE DEFECT. The post-load extractor pins the browser's COMPUTED style on
+//  every element, so a plain `<span>` arrives with `Position: STATIC`,
+//  `BoxSizing: CONTENT_BOX`, `Display: INLINE`, zero margins and paddings,
+//  `none` borders, visible overflow and a transparent background. The inline
+//  fold's member gates listed admitted property TYPES only, so each of those
+//  no-op declarations refused the whole paragraph and
+//  `Not <span>ignored</span>` was split in two boxes (selectors/
+//  invalidation/nth-child-of-in-ancestor: iOS put "ignored" on a second
+//  line over the next paragraph, Android lost the word).
+//
+//  THE RULE. A member property is inert when its VALUE is the initial value
+//  of a property that then neither paints nor moves an inline box. The check
+//  is per value, never per type: `Position: RELATIVE`, a 1px margin or an
+//  opaque background still refuses the fold, by name, as before.
+//
+//  Twin: InertInitialValue.kt (same table, same answers).
+//
+
+import Foundation
+
+enum InertInitialValue {
+    /// Keyword properties → the one keyword that is inert on an inline box,
+    /// spelled as the wire normalises them (upper case, underscores).
+    private static let initialKeywords: [String: String] = [
+        // css-position-3 §2: `static` = laid out by the normal flow.
+        "Position": "STATIC",
+        // css-sizing-3 §3: the initial value; an inline box takes no
+        // width/height anyway (CSS 2.1 §10.3.1).
+        "BoxSizing": "CONTENT_BOX",
+        // css-display-3 §2: the member IS an inline box.
+        "Display": "INLINE",
+        // css-overflow-3 §3.1: no clip and no scroll container.
+        "OverflowX": "VISIBLE", "OverflowY": "VISIBLE",
+        // css-backgrounds-3 §3.2: a `none` side paints nothing.
+        "BorderTopStyle": "NONE", "BorderRightStyle": "NONE",
+        "BorderBottomStyle": "NONE", "BorderLeftStyle": "NONE",
+    ]
+
+    /// Length properties whose zero adds no space around an inline box
+    /// (CSS 2.1 §8.3 margins, §8.4 padding, §8.5.1 border widths).
+    private static let zeroLengths: Set<String> = [
+        "MarginTop", "MarginRight", "MarginBottom", "MarginLeft",
+        "PaddingTop", "PaddingRight", "PaddingBottom", "PaddingLeft",
+        "BorderTopWidth", "BorderRightWidth", "BorderBottomWidth", "BorderLeftWidth",
+    ]
+
+    /// True when `prop` restates an initial value, so ignoring it cannot
+    /// change what the member paints or where. Anything unreadable answers
+    /// false — the fold then refuses with the property named.
+    static func holds(_ prop: IRProperty) -> Bool {
+        // Keyword family — compare the normalised keyword exactly.
+        if let initial = initialKeywords[prop.type] {
+            return ValueExtractors.normalize(ValueExtractors.extractKeyword(prop.data)) == initial
+        }
+        // Length family — an exact 0px only; %, em and calc refuse.
+        if zeroLengths.contains(prop.type) {
+            return extractLength(prop.data) == .exact(px: 0)
+        }
+        // css-backgrounds-3 §2.2: the initial background is `transparent`.
+        return prop.type == "BackgroundColor" && alphaIsZero(prop.data)
+    }
+
+    /// The wire colour's alpha is exactly 0. A missing alpha means opaque
+    /// (css-color-4 §4.1) and an unresolved colour could paint: both false.
+    private static func alphaIsZero(_ data: IRValue) -> Bool {
+        guard case .object(let o) = data, case .object(let srgb)? = o["srgb"],
+              let alpha = srgb["a"]?.doubleValue else { return false }
+        return alpha == 0
+    }
+}

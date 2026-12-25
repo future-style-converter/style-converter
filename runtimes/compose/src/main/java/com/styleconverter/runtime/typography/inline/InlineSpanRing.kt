@@ -231,7 +231,10 @@ object InlineSpanRing {
         // Wave 52 (lane L9) — the member's `hanging-punctuation` keywords,
         // kept only to NAME the stated loss below (null = not declared).
         var hangingKeywords: String? = null
-        for (prop in properties) when (prop.type) {
+        // Wave 56 (L15 U2): a declaration that only restates the initial value
+        // (static, 0px, `none`, transparent — the post-load extractor pins
+        // them on every element) paints and moves nothing: InertInitialValue.
+        for (prop in properties.filterNot(InertInitialValue::holds)) when (prop.type) {
             // Paragraph policy — the fold's adoption walk owns it.
             "Hyphens" -> {}
             // The member's own text ink (css-color-4 §3.2).
