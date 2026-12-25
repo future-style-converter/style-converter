@@ -18,8 +18,15 @@ enum VerticalAlignExtractor {
                 switch kw {
                 case "super":    cfg.offsetPx = 4
                 case "sub":      cfg.offsetPx = -4
-                case "top":      cfg.offsetPx = 8
-                case "bottom":   cfg.offsetPx = -8
+                // CSS 2.1 §10.8.1: these four align the element's BOX with its
+                // line box or its parent's text; the glyphs keep their place
+                // inside that box. The ±8 px `top`/`bottom` had here went to
+                // `.baselineOffset`, which every text inside inherits: each
+                // line grew by 8 px and its glyphs sat 4 px high (WPT
+                // css-text/bidi/empty-span-001, css-cascade/scope-pseudo-
+                // element). 0, not nil, so an ancestor's raise ends here.
+                case "top", "bottom", "text-top", "text-bottom", "text_top", "text_bottom":
+                    cfg.offsetPx = 0
                 case "middle":   cfg.offsetPx = 0
                 case "baseline": cfg.offsetPx = 0
                 default:         cfg.offsetPx = nil
