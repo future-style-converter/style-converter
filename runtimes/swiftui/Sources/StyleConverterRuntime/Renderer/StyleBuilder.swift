@@ -203,6 +203,9 @@ struct ComponentStyle {
     var layout: LayoutConfig    = LayoutConfig()
     var size: SizeConfig        = SizeConfig()
     var spacing: SpacingConfig  = SpacingConfig()
+    // Wave 56 (lane L12) — layout or paint containment (css-contain-2): the
+    // box is a formatting-context root, read by MarginCollapse.hoistAllowed.
+    var isContained: Bool       = false
     var text: TextConfig        = TextConfig()
     var effect: EffectConfig    = EffectConfig()
     var backgroundColor: Color? = nil
@@ -427,6 +430,7 @@ enum StyleBuilder {
         s.transforms = TransformsExtractor.extract(from: properties)
         s.clipPath   = ClipExtractor.extract(from: properties)
         s.visibility = VisibilityExtractor.extract(from: properties)
+        s.isContained = OutOfFlowContainingBlock.hasLayoutOrPaintContainment(properties)
         s.filter     = FilterExtractor.extract(from: properties)
         s.mask       = MaskExtractor.extract(from: properties)
         // Fidelity wave 2 — CSS Motion Path family (motion-1). Extracted

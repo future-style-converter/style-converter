@@ -216,6 +216,7 @@ enum MarginCollapse {
     ///      §9.4.1; css-overflow-3 §2.1 computes the sibling axis to auto).
     ///   G4 position: an absolutely/fixed-positioned parent closes BOTH
     ///      gates (out of flow, establishes its own context).
+    ///   G6 contain: layout / paint (also strict, content) closes BOTH gates.
     ///   G5 bottom only: Height / BlockSize / MinHeight / MinBlockSize /
     ///      AspectRatio pin the bottom edge (§8.3.1 needs computed
     ///      `height: auto`); MaxHeight / MaxBlockSize do NOT close it.
@@ -247,6 +248,10 @@ enum MarginCollapse {
         // G4 — out-of-flow parents establish their own context — no
         // collapse through (css-position-3 §2: absolute/fixed are out of flow).
         if let pos = style.layout7?.position, pos == .absolute || pos == .fixed { return false }
+        // G6 (wave 56, lane L12) — layout or paint containment makes the box a
+        // formatting-context root too (css-contain-2 §3.2 / §3.4), so its
+        // margins never meet its children's. Closes BOTH gates.
+        if style.isContained { return false }
         // G5 — bottom edge only: a definite height (or min-height, or an
         // aspect-ratio that derives one — css-sizing-4 §4.2) separates the
         // last child's bottom margin from the parent's bottom edge

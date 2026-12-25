@@ -4150,7 +4150,15 @@ public struct ComponentRenderer: View {
                 // inside the scope, so exactly one emulation ever moves a
                 // given margin (clearanceOverride's kdoc).
                 .environment(\.marginCollapseOverride,
-                             clearanceOverride(child) ?? collapsePlan?.overrides[index])
+                             clearanceOverride(child) ?? collapsePlan?.overrides[index]
+                                // Wave 56 (lane L12, U1): no plan for this
+                                // child — an EMPTY block's own two margins
+                                // still collapse with each other. Nil for
+                                // every other child.
+                                ?? EmptyBlockMargins.override(
+                                    child, parent: component,
+                                    parentProperties: resolvedProperties,
+                                    enabled: wptCaptureMode))
                 // Text inheritance (css-cascade-4): publish this
                 // element's merged inheritable declarations for the
                 // child. Always written so each level's channel is

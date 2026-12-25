@@ -3701,6 +3701,11 @@ object ComponentRenderer {
                                 (clearanceAdj.appliedBottomPx ?: 0.0).toFloat(),
                             )
                         } ?: collapsePlan?.perChild?.getOrNull(index)
+                            // Wave 56 (lane L12, U1): no plan for this child —
+                            // an EMPTY block's own two margins still collapse
+                            // with each other. Null for every other child.
+                            ?: com.styleconverter.runtime.spacing.EmptyBlockMargins
+                                .override(child, component, LocalWptCaptureMode.current)
                         // ── Wave 46 (lane Y6): the abspos STATIC-POSITION
                         // mount for a child of a `position: absolute |
                         // fixed | sticky` parent — CSS 2.1 §9.3.2 /
