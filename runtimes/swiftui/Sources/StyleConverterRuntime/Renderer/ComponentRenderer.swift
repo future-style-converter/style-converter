@@ -922,7 +922,12 @@ public struct ComponentRenderer: View {
         // clock. The pinned capture clock (spec 07 §5) pauses the
         // schedule outright — one deterministic frame at t, byte-stable
         // under ImageRenderer.
-        if hasMotion {
+        // Wave 57 (L11 U3) — a table with a caption is a wrapper block around
+        // the caption and the grid (CSS 2.1 §17.4); the inner grid has no
+        // caption, so this does not recurse twice.
+        if wptCaptureMode, let wrapper = TableCaptionWrapper.wrap(component) {
+            ComponentRenderer(component: wrapper)
+        } else if hasMotion {
             TimelineView(.animation(minimumInterval: nil,
                                     paused: animationCaptureTime != nil)) { timeline in
                 styledContent(now: timeline.date)

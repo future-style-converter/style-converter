@@ -1063,8 +1063,10 @@ object ComponentRenderer {
                 // border lies inside its width. Same instance for all others.
                 // (L14 U3) — §17.2.1: table parts without a table get one.
                 if (!tableRulesActive) folded
+                // Wave 57 (L11 U3) — §17.4: a caption stands outside the grid box.
                 else com.styleconverter.runtime.table.AnonymousTableFixup.resolve(
-                    com.styleconverter.runtime.table.CollapsedTableGeometry.withHalvedOwnBorder(folded))
+                    com.styleconverter.runtime.table.CollapsedTableGeometry.withHalvedOwnBorder(
+                        com.styleconverter.runtime.table.TableCaptionWrapper.resolve(folded)))
                     // Wave 57 (L10 U1) — a fixed table hands its definite box to its cells.
                     .let(com.styleconverter.runtime.table.FixedTableTracks::resolve)
                     // (L10 U5) — a scroller in an auto-height cell is as high as its min-height.
