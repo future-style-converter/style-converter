@@ -79,8 +79,9 @@ test('probe repair: a zoomed page that scrolls itself keeps its unzoomed boxes',
 test('probe repair: what counts as scrolling the page', () => {
   const script = (code) => scrollsThePage(`<p>scrollTo(1)</p><script>${code}</script>`);
   for (const yes of ['window.scrollTo(0,700)', 'scrollBy(0, 5)', 'window.scroll({top: 1})',
-    'document.scrollingElement.scrollTop = 9', 'document.documentElement.scrollTo(0, 1)']) assert.ok(script(yes), yes);
-  // An element's own scroller, a read, a comparison, an event name.
+    'document.scrollingElement.scrollTop = 9', 'document.documentElement.scrollTo(0, 1)',
+    'self.scrollTo(0, 9)', 'target.scrollIntoView()']) assert.ok(script(yes), yes);
+  // An element's own scroller, a read, a comparison, an event name, a declaration.
   for (const no of ['target.scrollTo(0, 5)', 'el.scrollTop = 4', 'let y = document.body.scrollTop',
-    'if (document.body.scrollTop == 3) x()', "addEventListener('scroll', f)"]) assert.ok(!script(no), no);
+    'if (document.body.scrollTop == 3) x()', "addEventListener('scroll', f)", 'function scroll() { x(); }']) assert.ok(!script(no), no);
 });

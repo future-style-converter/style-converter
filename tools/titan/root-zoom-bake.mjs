@@ -61,9 +61,15 @@ export function rootZoomFor(rootProps, childProps) {
 }
 
 /** The page itself scrolled by script: `scrollTo(…)` and its siblings on the
- *  window (named or implied), or the offset of the page's own scroller set. An
- *  element's `el.scrollTo(…)` moves that element's content only. */
-const PAGE_SCROLL = /(?:\bwindow\s*\.\s*|(?<![.\w$]\s*))scroll(?:To|By)?\s*\(|\bdocument\s*\.\s*(?:documentElement|scrollingElement|body)\s*\.\s*scroll(?:(?:Top|Left)\s*[-+]?=(?!=)|(?:To|By)?\s*\()/;
+ *  window (named or implied), the offset of the page's own scroller set, or any
+ *  `scrollIntoView(…)`. An element's `el.scrollTo(…)` moves that element's
+ *  content only, and `function scroll(…)` only declares a name.
+ *
+ *  Why a pattern of its own: the other scroll checks do not fit. post-load-extract
+ *  asks a running page, long after this bake wrote the document, and the
+ *  `scrollDriven` rule of wpt-not-applicable counts every element's scroller.
+ *  Not seen here: a jump to a `#fragment`, a focus() that scrolls, a script file. */
+const PAGE_SCROLL = /\.\s*scrollIntoView\s*\(|(?:\b(?:window|self|top|globalThis)\s*\.\s*|(?<![.\w$]\s*|\bfunction\s+))scroll(?:To|By)?\s*\(|\bdocument\s*\.\s*(?:documentElement|scrollingElement|body)\s*\.\s*scroll(?:(?:Top|Left)\s*[-+]?=(?!=)|(?:To|By)?\s*\()/;
 
 /** Does a script of this document scroll the page? Reads the inline scripts
  *  only, so a word in the text or a style never counts. */
