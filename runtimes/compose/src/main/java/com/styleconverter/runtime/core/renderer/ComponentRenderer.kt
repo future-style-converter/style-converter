@@ -4997,6 +4997,8 @@ object ComponentRenderer {
                 // and writing the state re-runs the layout block, not the
                 // composition.
                 onTextLayout = { markerLayout.value = it },
+                // Wave 57 (L9 U1): the suffix gap leads, OUTSIDE the symbol box
+                // whose fixed width would swallow it (ListMarkerSuffixGap.insideBox).
                 modifier = markerBaselineClaim(aligns)
                     // Wave 30 (lane 3, fix B6) — the painted disc/circle/
                     // square.
@@ -5012,7 +5014,8 @@ object ComponentRenderer {
                     // trim is symmetric — it re-places the glyph band at
                     // (target − natural) / 2 — so the shape and the ink it
                     // replaces stay centred on the same line box either way.
-                    .then(markerSymbolPaint)
+                    .then(com.styleconverter.runtime.lists.ListMarkerSuffixGap
+                        .insideBox(marker, markerIsString, markerSymbolPaint))
                     // Wave 29 (lane MP) — the composed-WPT line-box snap the
                     // ITEM's text run has always had. Without it the marker
                     // box keeps its FACE's natural line (measured h=34 for a
@@ -5030,9 +5033,6 @@ object ComponentRenderer {
                     // so the snap's reported height — which the Row's pitch
                     // depends on — is untouched.
                     .then(markerHalfLeadingCompensation)
-                    // Wave 55 (lane L5, U2i-android): the same string-keyed
-                    // stand-in gap as the hang (ListMarkerSuffixGap).
-                    .padding(end = com.styleconverter.runtime.lists.ListMarkerSuffixGap.gapDp(marker, markerIsString))
             )
             RenderComponent(child, markerBaselineClaim(aligns))
         }
