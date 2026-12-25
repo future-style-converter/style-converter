@@ -825,6 +825,12 @@ const TAG_ALLOWLIST = new Set([
   // that makes its `dir` force character order; a <div> loses the override
   // (css-writing-modes/direction-upright-001, the reference row).
   'bdo',
+  // wave-56 L7-U8: the ruby family. Chromium builds ruby layout (annotation
+  // above its base, at the UA `rt { font-size: 50% }`) from the real
+  // elements; <div>s carrying `display: ruby-*` stacked full-size blocks
+  // (css-text-decor/ruby-text-decoration-01). <rtc> has no carrier and no
+  // Chromium box, so it stays on UaBoxlessDisplay alone.
+  'ruby', 'rb', 'rt',
 ]);
 
 /**
@@ -844,7 +850,7 @@ const TAG_ALLOWLIST = new Set([
  * never silently drift apart.
  *
  * Deliberately EXCLUDED, each for a reason, not an oversight:
- *   - `bdi`, `rt`, `rb` — inline-level on the wire but NOT
+ *   - `bdi` — inline-level on the wire but NOT
  *     in TAG_ALLOWLIST, so they render as <div>; promoting them is a
  *     tag-MAPPING change, a different measurable.
  *   - `a`, `button`, `input`, `select`, `textarea`, `option`, `meter`,
@@ -869,6 +875,8 @@ const INLINE_ALLOWLISTED_TAGS: ReadonlySet<string> = new Set([
   'label',
   // wave-56 L7-U2: inline; its mixed runs and bare text stay in one line.
   'bdo',
+  // wave-56 L7-U8: inline-level too — a block wrapper would break the ruby.
+  'ruby', 'rb', 'rt',
 ]);
 
 /**

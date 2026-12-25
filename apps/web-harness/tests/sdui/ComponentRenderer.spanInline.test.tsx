@@ -162,14 +162,14 @@ describe('lane S — composed WPT capture renders a span as an inline box', () =
 
   it('leaves inline-level tags OUTSIDE the allowlist on the placeholder path', () => {
     // Scope guard, restated for the tags B4 did NOT take.
-    // `bdi` / `rt` are inline-level on the wire but absent from
+    // `bdi` is inline-level on the wire but absent from
     // TAG_ALLOWLIST, so mapTag demotes them to <div> — a block container,
     // where the placeholder wrapper is the right DOM. Promoting them is a
     // tag-MAPPING change, a different measurable. (`a` is NOT in this list:
     // it is a WIDGET_TAG, so wave-20 W1 already passes it through with bare
     // text — the pin below records that, so a future WIDGET_TAGS edit that
     // dropped `a` would surface here rather than silently in a capture.)
-    for (const tag of ['bdi', 'rt']) {
+    for (const tag of ['bdi']) {
       const html = renderToStaticMarkup(
         <ComponentRenderer node={makeNode(makeComp({ id: `x-${tag}`, meta: { sourceTag: tag }, text: 'X' }))} />,
       );
@@ -201,6 +201,16 @@ describe('lane S — composed WPT capture renders a span as an inline box', () =
       }))} />,
     );
     expect(html).toMatch(/^<bdo\b[^>]*>\u05d6 \u05d1 \u05d0<\/bdo>$/);
+  });
+
+  // wave-56 L7-U8 — css-text-decor/ruby-text-decoration-01, components 004-006.
+  it('ruby, rb and rt are real elements with bare text', () => {
+    for (const [tag, text] of [['rb', '\u6176'], ['rt', '\u3051\u3044'], ['ruby', 'x']]) {
+      const html = renderToStaticMarkup(
+        <ComponentRenderer node={makeNode(makeComp({ id: `r-${tag}`, meta: { sourceTag: tag }, text }))} />,
+      );
+      expect(html, tag).toMatch(new RegExp(`^<${tag}\\b[^>]*>${text}</${tag}>$`));
+    }
   });
 
   it('<a> stays on the wave-20 WIDGET_TAGS passthrough, not the B4 set', () => {
