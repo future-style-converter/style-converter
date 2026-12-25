@@ -1,0 +1,83 @@
+{
+ "U1-pre-newline": {
+  "web": [
+   "wpt__css-text__hyphens__hyphenate-character-005"
+  ],
+  "ios": [
+   "wpt__css-text__hyphens__hyphenate-character-005"
+  ],
+  "android": [
+   "wpt__css-text__hyphens__hyphenate-character-005"
+  ],
+  "wire": [
+   "wpt__css-text__hyphens__hyphenate-character-005"
+  ]
+ },
+ "U2-rtl-root": {
+  "web": [
+   "wpt__css-text__bidi__empty-span-001"
+  ],
+  "ios": [
+   "wpt__css-text__bidi__empty-span-001"
+  ],
+  "android": [
+   "wpt__css-text__bidi__empty-span-001"
+  ],
+  "wire": [
+   "wpt__css-text__bidi__empty-span-001"
+  ]
+ },
+ "U3-inline-margin": {
+  "web": [
+   "wpt__css-text__boundary-shaping__boundary-shaping-009",
+   "wpt__css-anchor-position__anchor-center-safe-rtl"
+  ],
+  "ios": [
+   "wpt__css-text__boundary-shaping__boundary-shaping-009",
+   "wpt__css-anchor-position__anchor-center-safe-rtl"
+  ],
+  "android": [
+   "wpt__css-text__boundary-shaping__boundary-shaping-009",
+   "wpt__css-anchor-position__anchor-center-safe-rtl"
+  ],
+  "wire": [
+   "wpt__css-text__boundary-shaping__boundary-shaping-009",
+   "wpt__css-anchor-position__anchor-center-safe-rtl"
+  ]
+ },
+ "U4-nested-span": {
+  "web": [
+   "wpt__selectors__dir-style-01a"
+  ],
+  "ios": [
+   "wpt__selectors__dir-style-01a"
+  ],
+  "android": [
+   "wpt__selectors__dir-style-01a"
+  ],
+  "wire": [
+   "wpt__selectors__dir-style-01a"
+  ]
+ },
+ "U5-ios-rtl-overlay": {
+  "web": [],
+  "android": [],
+  "wire": [],
+  "ios": [
+   "wpt__selectors__dir-style-02a",
+   "wpt__selectors__dir-style-01a",
+   "wpt__css-text__bidi__bidi-tab-001",
+   "wpt__css-text__hyphens__hyphenate-character-005",
+   "wpt__css-writing-modes__dynamic-offset-rtl-001",
+   "wpt__css-writing-modes__dynamic-offset-rtl-002",
+   "wpt__css-writing-modes__dynamic-offset-vrl-rtl-001",
+   "wpt__css-writing-modes__dynamic-offset-vrl-rtl-002",
+   "wpt__css-flexbox__alignment__flex-align-baseline-column-rtl-direction",
+   "wpt__css-anchor-position__anchor-position-005",
+   "wpt__css-anchor-position__anchor-center-overflow-001",
+   "wpt__css-anchor-position__anchor-center-overflow-002",
+   "wpt__css-anchor-position__anchor-center-overflow-003",
+   "wpt__css-anchor-position__anchor-center-overflow-004"
+  ]
+ }
+}

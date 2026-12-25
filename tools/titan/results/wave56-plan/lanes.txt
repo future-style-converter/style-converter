@@ -16,6 +16,20 @@ for _ln, _l in _map.items():
         for _i in _ids:
             for _x in _preds[_i]['cells']:
                 if _x['to'].startswith('P'): _claimed.setdefault(_x['cell'], _ln)
+# The plan tool wants one owner per picture. A picture several lanes can change belongs to the lane that has a prediction
+# row for it (a pass first), else to the first lane in order; every sharer is written in shared-carriers.json, and a moved
+# picture listed there is attributed by looking at all of them (decision D5).
+_own = {}
+for _ln, _l in _map.items():
+    for _ids in _l['units'].values():
+        for _i in _ids:
+            for _x in _preds[_i]['cells']:
+                _t, _pl = _x['cell'].rsplit(' ', 1); _own.setdefault((_pl, stem(_t)), _claimed.get(_x['cell'], _ln))
+for _ln, _us in _extra.items():
+    for _c in _us.values():
+        for _pl in _c:
+            for _s in _c[_pl]: _own.setdefault((_pl, _s), _ln)
+_extra = {_ln: {_u: {_pl: [_s for _s in _c[_pl] if _own[(_pl, _s)] == _ln] for _pl in _c} for _u, _c in _us.items()} for _ln, _us in _extra.items()}
 lanes = {}
 for _ln, _l in _map.items():
     _rows, _units, _watch = {}, {}, set()       # cell -> {'P': [(unit, conf, to)], 'f': [unit]}

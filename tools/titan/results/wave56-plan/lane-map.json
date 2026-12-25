@@ -188,7 +188,8 @@
    ],
    "U4-inset-round": [
     "filter-mask-color-transform#8"
-   ]
+   ],
+   "U4b-inline-block-fill": []
   }
  },
  "L10-transforms": {
@@ -299,7 +300,8 @@
    ],
    "U4-hidden-rows": [
     "selectors-ui-cascade-contain#8"
-   ]
+   ],
+   "U3b-direct-cells": []
   }
  },
  "L15-inline-runs": {

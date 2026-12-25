@@ -1,0 +1,57 @@
+{
+ "U1-heading-margin": {
+  "web": [],
+  "ios": [
+   "wpt__css-text-decor__text-decoration-inset-005",
+   "wpt__css-text-decor__text-decoration-inset-006",
+   "wpt__css-text-decor__text-decoration-inset-011",
+   "wpt__css-text-decor__text-decoration-inset-014",
+   "wpt__css-text-decor__text-decoration-subelements-002"
+  ],
+  "android": [
+   "wpt__css-text-decor__text-decoration-inset-005",
+   "wpt__css-text-decor__text-decoration-inset-006",
+   "wpt__css-text-decor__text-decoration-inset-011",
+   "wpt__css-text-decor__text-decoration-inset-014",
+   "wpt__css-text-decor__text-decoration-subelements-002"
+  ],
+  "wire": []
+ },
+ "U2-ios-fonts": {
+  "web": [],
+  "ios": [
+   "wpt__css-text-decor__text-decoration-inset-007",
+   "wpt__css-text-decor__text-decoration-inset-008",
+   "wpt__css-text-decor__text-decoration-inset-011",
+   "wpt__css-text-decor__text-decoration-dotted-001",
+   "wpt__css-text-decor__text-decoration-dotted-002",
+   "wpt__css-text-decor__line-through-vertical",
+   "wpt__css-writing-modes__bidi-plaintext-br-001"
+  ],
+  "android": [
+   "wpt__css-text-decor__text-decoration-inset-007"
+  ],
+  "wire": []
+ },
+ "U3-ios-linebox": {
+  "web": [],
+  "ios": [
+   "wpt__css-text-decor__text-decoration-dotted-001",
+   "wpt__css-text-decor__text-decoration-dotted-002",
+   "wpt__css-text__hyphens__hyphenate-character-001",
+   "wpt__css-text__hyphens__hyphenate-character-002",
+   "wpt__css-text__hyphens__hyphenate-character-003",
+   "wpt__css-text__hyphens__hyphenate-character-004",
+   "wpt__css-text__boundary-shaping__boundary-shaping-001",
+   "wpt__css-text__boundary-shaping__boundary-shaping-002",
+   "wpt__css-text__boundary-shaping__boundary-shaping-003",
+   "wpt__css-text__boundary-shaping__boundary-shaping-004",
+   "wpt__css-text__boundary-shaping__boundary-shaping-005",
+   "wpt__css-text__boundary-shaping__boundary-shaping-006",
+   "wpt__css-text__boundary-shaping__boundary-shaping-007",
+   "wpt__css-text__boundary-shaping__boundary-shaping-008"
+  ],
+  "android": [],
+  "wire": []
+ }
+}

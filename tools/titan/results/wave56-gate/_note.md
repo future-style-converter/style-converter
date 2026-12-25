@@ -155,3 +155,4 @@ Chrome (155), Kotlin 2.5.0, AGP and the Compose BOM; the tree of this run is `0f
   in this wave.
 - Watchlist of wave 55: 749 of 749 lines matched.
 - The browser no longer opens a window during a run (`0f3147d4`).
+- **Fixture net** (`gate-driver.sh wave56-open --skip-corpus`, launched 02:46 UTC after the corpus): exit 0; see the driver log summary of the run.

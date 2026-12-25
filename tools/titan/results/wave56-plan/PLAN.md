@@ -221,3 +221,12 @@ Build and check lanes; cherry-pick in lane order; full test sweep; add measured 
 | D2 | the capture carriers of 80+ units cannot all be known before the code exists | the plan pre-registers the predicted cells; after the builders finish, carriers.json adds the measured carriers as non-gating may-move rows and the plan is rebuilt before any probe. Predictions of this first build are never edited. |
 | D3 | no geometry probes | every gained, lost and moved cell gets a picture review by a second reader; a pass with a wrong picture is recorded as such. |
 | D4 | two findings change the scoring instrument (text-css2#11 second reference, filter-mask-color-transform#11 frame colour) | left out: this wave changes no scoring rule. |
+| D5 | the plan tool wants one owner per picture, but 63 pictures can be changed by two or more lanes | the lane with a prediction owns it, else the first lane in order; all sharers are in `shared-carriers.json`, and a moved shared picture is attributed by checking each of them |
+| D6 | L6 U2-top-band makes `css-transforms/backface-visibility-hidden-003` web fail (0.9508 to 0.9479) | kept under drop rule 1: the old pass was false, the page top is now cropped where Chrome crops it |
+
+## 10. After the builders
+
+- 20 lanes complete, 96 commits, no unit dropped. L9 and L14 each split one unit in two (`U4b-inline-block-fill`, `U3b-direct-cells`); L16 `U5-ios-rotated` became `U5a-static-anchor` and `U5b-ios-rotation`.
+- Measured carriers are in `carriers.json`; the plan was rebuilt with them, the predictions are unchanged.
+- `css-view-transitions/animation-name-ua-prefix` on both natives is expected to leave the count: a blank picture of a blank reference is not scored.
+- `css-cascade/scope-shadow-sharing` is expected to enter the count on all three platforms (it was not delivered before).

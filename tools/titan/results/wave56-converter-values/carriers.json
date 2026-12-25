@@ -1,0 +1,64 @@
+{
+  "U1-e-notation": {
+    "web": ["wpt__CSS2__css-e-notation-test-2"],
+    "ios": ["wpt__CSS2__css-e-notation-test-2"],
+    "android": ["wpt__CSS2__css-e-notation-test-2"],
+    "wire": ["wpt__CSS2__css-e-notation-test-2"]
+  },
+  "U2-limit-chars": {
+    "web": ["wpt__css-text__hyphens__hyphenate-limit-chars-001"],
+    "ios": ["wpt__css-text__hyphens__hyphenate-limit-chars-001"],
+    "android": ["wpt__css-text__hyphens__hyphenate-limit-chars-001"],
+    "wire": ["wpt__css-text__hyphens__hyphenate-limit-chars-001"]
+  },
+  "U3-border-width": {
+    "web": ["wpt__CSS2__cascade__inherit-computed-002", "wpt__css-text-decor__text-decoration-inset-025"],
+    "ios": ["wpt__CSS2__cascade__inherit-computed-002", "wpt__css-text-decor__text-decoration-inset-025"],
+    "android": ["wpt__CSS2__cascade__inherit-computed-002", "wpt__css-text-decor__text-decoration-inset-025"],
+    "wire": ["wpt__CSS2__cascade__inherit-computed-002", "wpt__css-text-decor__text-decoration-inset-025"]
+  },
+  "U4-clip-inherit": {
+    "web": ["wpt__css-backgrounds__background-clip-006"],
+    "ios": ["wpt__css-backgrounds__background-clip-006"],
+    "android": ["wpt__css-backgrounds__background-clip-006"],
+    "wire": []
+  },
+  "U5-background-hex": {
+    "web": ["wpt__css-backgrounds__background-334", "wpt__css-backgrounds__background-attachment-350"],
+    "ios": ["wpt__css-backgrounds__background-334", "wpt__css-backgrounds__background-attachment-350"],
+    "android": ["wpt__css-backgrounds__background-334", "wpt__css-backgrounds__background-attachment-350"],
+    "wire": ["wpt__css-backgrounds__background-334", "wpt__css-backgrounds__background-attachment-350"]
+  },
+  "U6-lch-stops": {
+    "web": [],
+    "ios": ["wpt__css-images__gradient__gradient-decreasing-hue-lch", "wpt__css-images__gradient__gradient-increasing-hue-lch", "wpt__css-images__gradient__gradient-none-interpolation", "wpt__css-images__gradient__gradient-powerless-hue-lch", "wpt__css-images__gradient__gradient-powerless-hue-oklch"],
+    "android": ["wpt__css-images__gradient__gradient-decreasing-hue-lch", "wpt__css-images__gradient__gradient-increasing-hue-lch", "wpt__css-images__gradient__gradient-none-interpolation", "wpt__css-images__gradient__gradient-powerless-hue-lch", "wpt__css-images__gradient__gradient-powerless-hue-oklch"],
+    "wire": []
+  },
+  "U7-origin": {
+    "web": [],
+    "ios": ["wpt__css-images__gradient-content-box", "wpt__css-backgrounds__background-334",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-1",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-2",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-3",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-4",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-5",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-6",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-2",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-3",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-4",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-5"],
+    "android": ["wpt__css-images__gradient-content-box", "wpt__css-backgrounds__background-334",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-1",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-2",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-3",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-4",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-5",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-6",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-2",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-3",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-4",
+      "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-5"],
+    "wire": []
+  }
+}

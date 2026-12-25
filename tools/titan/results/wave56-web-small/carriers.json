@@ -1,0 +1,72 @@
+{
+ "U1-label": {
+  "web": [
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-rl-baseline.optional",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-lr-baseline.optional",
+   "wpt__css-writing-modes__forms__radio-appearance-native-vertical-rl-baseline.optional",
+   "wpt__css-position__position-absolute-semi-replaced-stretch-other"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U2-bdo": {
+  "web": [
+   "wpt__css-writing-modes__direction-upright-001",
+   "wpt__css-cascade__all-prop-001"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U3-lang": {
+  "web": [
+   "wpt__css-text__hyphens__hyphens-auto-001",
+   "wpt__css-pseudo__first-letter-with-quote"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U4-ratio-auto": {
+  "web": [
+   "wpt__css-sizing__aspect-ratio__abspos-016",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-004",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-005",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-006",
+   "wpt__css-sizing__aspect-ratio__block-aspect-ratio-007"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U5-currentcolor": {
+  "web": [
+   "wpt__css-color__border-color-currentcolor"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U6-discard": {
+  "web": [
+   "wpt__css-overflow__line-clamp__discard__discard-multicol-001",
+   "wpt__css-overflow__line-clamp__discard__discard-multicol-002",
+   "wpt__css-overflow__line-clamp__discard__discard-multicol-003",
+   "wpt__css-overflow__line-clamp__discard__discard-multicol-004"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U8-ruby": {
+  "web": [
+   "wpt__css-text-decor__ruby-text-decoration-01",
+   "wpt__css-writing-modes__direction-upright-002"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

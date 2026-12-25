@@ -1,0 +1,59 @@
+{
+  "U1-ratio": {
+    "web": [],
+    "ios": [
+      "wpt__css-sizing__aspect-ratio__abspos-007",
+      "wpt__css-sizing__aspect-ratio__abspos-008",
+      "wpt__css-sizing__aspect-ratio__abspos-009",
+      "wpt__css-sizing__aspect-ratio__abspos-014"
+    ],
+    "android": [
+      "wpt__css-sizing__aspect-ratio__abspos-007",
+      "wpt__css-sizing__aspect-ratio__abspos-008",
+      "wpt__css-sizing__aspect-ratio__abspos-014"
+    ],
+    "wire": []
+  },
+  "U2-android-floor": {
+    "web": [],
+    "ios": [],
+    "android": [
+      "wpt__css-flexbox__abspos__flexbox-abspos-child-002"
+    ],
+    "wire": []
+  },
+  "U3-table-insets": {
+    "web": [],
+    "ios": [
+      "wpt__css-position__position-absolute-center-006",
+      "wpt__css-position__position-absolute-center-007"
+    ],
+    "android": [
+      "wpt__css-position__position-absolute-center-006",
+      "wpt__css-position__position-absolute-center-007"
+    ],
+    "wire": []
+  },
+  "U4-button-fill": {
+    "web": [],
+    "ios": [
+      "wpt__css-position__position-absolute-semi-replaced-stretch-button",
+      "wpt__css-position__position-absolute-semi-replaced-stretch-input",
+      "wpt__css-position__position-absolute-semi-replaced-stretch-other"
+    ],
+    "android": [
+      "wpt__css-position__position-absolute-semi-replaced-stretch-button",
+      "wpt__css-position__position-absolute-semi-replaced-stretch-input",
+      "wpt__css-position__position-absolute-semi-replaced-stretch-other"
+    ],
+    "wire": []
+  },
+  "U5-definite-height": {
+    "web": [],
+    "ios": [],
+    "android": [
+      "wpt__css-view-transitions__empty-render-target-capture"
+    ],
+    "wire": []
+  }
+}

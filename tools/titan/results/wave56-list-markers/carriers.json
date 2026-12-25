@@ -1,0 +1,163 @@
+{
+ "U1-cssom-setters": {
+  "web": [
+   "wpt__css-counter-styles__cssom__cssom-additive-symbols-setter",
+   "wpt__css-counter-styles__cssom__cssom-fallback-setter",
+   "wpt__css-counter-styles__cssom__cssom-name-setter",
+   "wpt__css-counter-styles__cssom__cssom-negative-setter",
+   "wpt__css-counter-styles__cssom__cssom-pad-setter",
+   "wpt__css-counter-styles__cssom__cssom-prefix-suffix-setter",
+   "wpt__css-counter-styles__cssom__cssom-range-setter"
+  ],
+  "ios": [
+   "wpt__css-counter-styles__cssom__cssom-additive-symbols-setter",
+   "wpt__css-counter-styles__cssom__cssom-fallback-setter",
+   "wpt__css-counter-styles__cssom__cssom-name-setter",
+   "wpt__css-counter-styles__cssom__cssom-negative-setter",
+   "wpt__css-counter-styles__cssom__cssom-pad-setter",
+   "wpt__css-counter-styles__cssom__cssom-prefix-suffix-setter",
+   "wpt__css-counter-styles__cssom__cssom-range-setter"
+  ],
+  "android": [
+   "wpt__css-counter-styles__cssom__cssom-additive-symbols-setter",
+   "wpt__css-counter-styles__cssom__cssom-fallback-setter",
+   "wpt__css-counter-styles__cssom__cssom-name-setter",
+   "wpt__css-counter-styles__cssom__cssom-negative-setter",
+   "wpt__css-counter-styles__cssom__cssom-pad-setter",
+   "wpt__css-counter-styles__cssom__cssom-prefix-suffix-setter",
+   "wpt__css-counter-styles__cssom__cssom-range-setter"
+  ],
+  "wire": [
+   "wpt__css-counter-styles__cssom__cssom-additive-symbols-setter",
+   "wpt__css-counter-styles__cssom__cssom-fallback-setter",
+   "wpt__css-counter-styles__cssom__cssom-name-setter",
+   "wpt__css-counter-styles__cssom__cssom-negative-setter",
+   "wpt__css-counter-styles__cssom__cssom-pad-setter",
+   "wpt__css-counter-styles__cssom__cssom-prefix-suffix-setter",
+   "wpt__css-counter-styles__cssom__cssom-range-setter"
+  ]
+ },
+ "U2-counter-spans": {
+  "web": [
+   "wpt__css-lists__counter-001",
+   "wpt__css-lists__counter-002",
+   "wpt__css-lists__counter-003",
+   "wpt__css-lists__counter-004"
+  ],
+  "ios": [
+   "wpt__css-lists__counter-001",
+   "wpt__css-lists__counter-002",
+   "wpt__css-lists__counter-003",
+   "wpt__css-lists__counter-004"
+  ],
+  "android": [
+   "wpt__css-lists__counter-001",
+   "wpt__css-lists__counter-002",
+   "wpt__css-lists__counter-003",
+   "wpt__css-lists__counter-004"
+  ],
+  "wire": [
+   "wpt__css-lists__counter-001",
+   "wpt__css-lists__counter-002",
+   "wpt__css-lists__counter-003",
+   "wpt__css-lists__counter-004"
+  ]
+ },
+ "U3-marker-none": {
+  "web": [
+   "wpt__css-anchor-position__anchor-position-multicol-011",
+   "wpt__css-cascade__scope-pseudo-element",
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+   "wpt__css-lists__counter-reset-reversed-list-item",
+   "wpt__css-lists__counter-reset-reversed-list-item-start",
+   "wpt__css-pseudo__first-letter-exclude-block-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-marker",
+   "wpt__css-pseudo__first-letter-skip-marker",
+   "wpt__css-pseudo__first-line-and-marker"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U4-string-markers": {
+  "web": [
+   "wpt__css-cascade__scope-pseudo-element",
+   "wpt__css-pseudo__first-letter-exclude-block-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-marker",
+   "wpt__css-pseudo__first-letter-skip-marker",
+   "wpt__css-pseudo__first-line-and-marker"
+  ],
+  "ios": [
+   "wpt__css-cascade__scope-pseudo-element",
+   "wpt__css-pseudo__first-letter-exclude-block-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-marker",
+   "wpt__css-pseudo__first-letter-skip-marker",
+   "wpt__css-pseudo__first-line-and-marker"
+  ],
+  "android": [
+   "wpt__css-cascade__scope-pseudo-element",
+   "wpt__css-pseudo__first-letter-exclude-block-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-marker",
+   "wpt__css-pseudo__first-letter-skip-marker",
+   "wpt__css-pseudo__first-line-and-marker"
+  ],
+  "wire": [
+   "wpt__css-cascade__scope-pseudo-element",
+   "wpt__css-pseudo__first-letter-exclude-block-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-marker",
+   "wpt__css-pseudo__first-letter-skip-marker",
+   "wpt__css-pseudo__first-line-and-marker"
+  ]
+ },
+ "U5-marker-geometry": {
+  "web": [],
+  "ios": [
+   "wpt__css-anchor-position__anchor-position-multicol-011",
+   "wpt__css-cascade__all-prop-001",
+   "wpt__css-cascade__scope-pseudo-element",
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+   "wpt__css-lists__add-inline-child-after-marker-001",
+   "wpt__css-lists__add-inline-child-after-marker-002",
+   "wpt__css-lists__change-list-style-position-001",
+   "wpt__css-lists__change-list-style-position-002",
+   "wpt__css-lists__change-list-style-position-003",
+   "wpt__css-lists__change-list-style-type-001",
+   "wpt__css-lists__counter-list-item",
+   "wpt__css-lists__counter-reset-reversed-list-item",
+   "wpt__css-lists__counter-reset-reversed-list-item-start",
+   "wpt__css-pseudo__first-letter-exclude-block-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-marker",
+   "wpt__css-pseudo__first-letter-list-item-dynamic-001",
+   "wpt__css-pseudo__first-letter-skip-marker",
+   "wpt__css-ui__appearance-auto-details-list-item"
+  ],
+  "android": [
+   "wpt__css-anchor-position__anchor-position-multicol-011",
+   "wpt__css-cascade__all-prop-001",
+   "wpt__css-cascade__scope-pseudo-element",
+   "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+   "wpt__css-lists__add-inline-child-after-marker-001",
+   "wpt__css-lists__add-inline-child-after-marker-002",
+   "wpt__css-lists__change-list-style-position-001",
+   "wpt__css-lists__change-list-style-position-002",
+   "wpt__css-lists__change-list-style-position-003",
+   "wpt__css-lists__change-list-style-type-001",
+   "wpt__css-lists__counter-list-item",
+   "wpt__css-lists__counter-reset-reversed-list-item",
+   "wpt__css-lists__counter-reset-reversed-list-item-start",
+   "wpt__css-pseudo__first-letter-exclude-block-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-child-marker",
+   "wpt__css-pseudo__first-letter-exclude-inline-marker",
+   "wpt__css-pseudo__first-letter-list-item-dynamic-001",
+   "wpt__css-pseudo__first-letter-skip-marker",
+   "wpt__css-ui__appearance-auto-details-list-item"
+  ],
+  "wire": []
+ }
+}
