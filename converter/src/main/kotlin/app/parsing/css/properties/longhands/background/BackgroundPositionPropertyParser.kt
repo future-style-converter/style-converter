@@ -7,6 +7,7 @@ import app.irmodels.properties.background.BackgroundPositionProperty.PositionVal
 import app.irmodels.properties.background.BackgroundPositionProperty.EdgeValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.shorthands.BackgroundPositionExpander
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 
 /**
@@ -73,9 +74,15 @@ object BackgroundPositionPropertyParser : PropertyParser {
         }
     }
 
-    private fun parseTwoValues(x: String, y: String): PositionValue {
-        val xVal = parseEdgeValue(x) ?: return PositionValue.Raw("$x $y")
-        val yVal = parseEdgeValue(y) ?: return PositionValue.Raw("$x $y")
+    private fun parseTwoValues(first: String, second: String): PositionValue {
+        // css-backgrounds-3 §3.6: keyword pairs may be written vertical-first, and the wire
+        // names its axes, so `top left` must leave here as x=left y=top. The natives read
+        // the two axes separately and do not know `top` as a horizontal edge.
+        val swap = BackgroundPositionExpander.isVerticalFirst(first, second)
+        val x = if (swap) second else first
+        val y = if (swap) first else second
+        val xVal = parseEdgeValue(x) ?: return PositionValue.Raw("$first $second")
+        val yVal = parseEdgeValue(y) ?: return PositionValue.Raw("$first $second")
         return PositionValue.TwoValue(xVal, yVal)
     }
 
