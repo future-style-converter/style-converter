@@ -145,8 +145,9 @@ object FloatClearance {
                 // escape the scope root entirely, so adding it literally
                 // would misplace the box. Bail instead. The anchored boxes'
                 // OWN margins stay modeled (a float's in floatBottomOuter,
-                // the cleared box's in the §8.3.1 group below).
-                if (cur !== box && cur.marginTopPx != 0.0) return null
+                // the cleared box's in the §8.3.1 group below). Wave 56 (L13
+                // U3): a margin its parent HOLDS cannot escape — see heldMargin.
+                if (cur !== box && cur.marginTopPx != 0.0 && !heldMargin(cur)) return null
                 val idx = p.children.indexOf(cur)
                 for (i in 0 until idx) {
                     val sib = p.children[i]
@@ -201,7 +202,13 @@ object FloatClearance {
             if (p.paddingTopPx != 0.0 || p.bfcRoot) break
             // A crossed ancestor with its own margin would join the group;
             // that fold is not modeled — bail rather than misplace.
-            if (p.marginTopPx != 0.0) return null
+            if (p.marginTopPx != 0.0) {
+                // Wave 56 (L13 U3) — unless the group is all zeros and p's own
+                // parent holds p's margin: max(p, 0) = p, nothing is displaced,
+                // and the chain ends at that parent's padding/BFC edge.
+                if (!heldMargin(p) || group.any { it != 0.0 }) return null
+                break
+            }
             crossed.add(p); climb = p
         }
         // Relevant floats for this clear side (BOTH clears either side).
@@ -246,6 +253,22 @@ object FloatClearance {
         }
         return FloatClearancePlan(ordered.map { it.comp.id }.toSet(), adjustments)
     }
+
+    /**
+     * Wave 56 (L13 U3) — [n]'s top margin stays INSIDE its parent: §8.3.1
+     * margins are not adjoining across a top padding band or a BFC edge, so the
+     * literal contentTop ledger is exact for it (CSS2/floats-clear/clear-after-
+     * top-margin: 80px below a 10px padding). Refused while [n] holds a float:
+     * a crossed box would pull that float along, which the ledger cannot say.
+     */
+    private fun heldMargin(n: ClearanceNode): Boolean {
+        val p = n.parent ?: return false                           // the scope root has no holder in sight
+        return (p.paddingTopPx != 0.0 || p.bfcRoot) && !holdsFloat(n)
+    }
+
+    /** Does [n]'s subtree contain a float? */
+    private fun holdsFloat(n: ClearanceNode): Boolean =
+        n.children.any { it.floatSide != FloatValue.NONE || holdsFloat(it) }
 
     /** Any box in [comp]'s subtree declaring the [type] wire at all. */
     private fun hasWire(comp: IRComponent, type: String): Boolean =

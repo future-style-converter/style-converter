@@ -1,6 +1,6 @@
 package com.styleconverter.runtime.layout
 
-// wave-56 lane L13 (U2) — FLOATED ROOTS of the composed canvas get the
+// wave-56 lane L13 (U2 / U3) — FLOATED ROOTS of the composed canvas get the
 // block container they lost. Twin of SwiftUI StyleEngine/layout/
 // RootFloatForest.swift; the web harness lets Chrome's own body do this.
 //
@@ -10,13 +10,16 @@ package com.styleconverter.runtime.layout
 // the children of ONE block container, so floats that are children of <body>
 // never reached them: css-grid/abspos/grid-abspos-staticpos-align-self-safe-001
 // drew its four `float: left` grids as a column where CSS 2.1 §9.5.1 puts them
-// in a row.
+// in a row, and CSS2/floats-clear/clear-after-top-margin stacked its green box
+// under a float that takes no block space at all.
 //
 // The rewrite gives such roots one synthetic, property-less block as parent and
-// lets the existing machinery lay it out. One shape, everything else returns
+// lets the existing machinery lay it out. Two shapes, everything else returns
 // the SAME list instance:
 //   A. a maximal run of ≥2 consecutive `float: left` roots → one float row
-//      (FloatRowPacking), wrapping at the real body width (§9.5.1 rule 7).
+//      (FloatRowPacking), wrapping at the real body width (§9.5.1 rule 7);
+//   B. a single floated root + the root after it, only when FloatClearance
+//      proves a §9.5.2 clearance plan for the pair.
 // NOT modelled: in-flow roots after a row still start BELOW the row (today's
 // geometry for a lone float), and right-floated runs stay stacked.
 
@@ -25,6 +28,7 @@ import com.styleconverter.runtime.core.types.ValueExtractors
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 
 object RootFloatForest {
 
@@ -44,6 +48,7 @@ object RootFloatForest {
         var i = 0
         while (i < roots.size) {
             val end = floatRunEnd(roots, i)                       // first index past the left-float run
+            val next = roots.getOrNull(i + 1)
             when {
                 // A — a run counts only when EVERY member's size is provable without
                 // the container; packing half of a run would misplace the other half.
@@ -53,6 +58,11 @@ object RootFloatForest {
                 }
                 // An unprovable run stays exactly as it was (stacked).
                 end - i >= 2 -> { out += roots.subList(i, end); i = end }
+                // B — one float and the root it shares the body's formatting context with.
+                next != null && sideOf(roots[i]) != null && clears(roots[i], next) -> {
+                    out += block(listOf(roots[i], next), "#clearance", null)
+                    i += 2
+                }
                 else -> { out += roots[i]; i += 1 }
             }
         }
@@ -86,6 +96,12 @@ object RootFloatForest {
             (isLength(c, "Width") && isLength(c, "Height"))
     }
 
+    /** Shape B: the pair forms a proven §9.5.2 scope and [next] brings no margin the stack must still collapse. */
+    private fun clears(float: IRComponent, next: IRComponent): Boolean =
+        sideOf(next) == null && next.role != "body-root" &&
+            BLOCK_MARGINS.none { t -> next.properties.any { it.type == t && px(it.data as? JsonObject) != 0.0 } } &&
+            FloatClearance.resolve(block(listOf(float, next), "#clearance", null)) != null
+
     /** The synthetic parent: no properties (an anonymous block box, CSS 2.1 §9.2.1.1) and no slot (a root). */
     private fun block(kids: List<IRComponent>, suffix: String, role: String?) = IRComponent(
         id = kids.first().id + suffix, name = kids.first().name + suffix,
@@ -95,6 +111,9 @@ object RootFloatForest {
     private fun keyword(c: IRComponent, type: String): String? =
         c.properties.lastOrNull { it.type == type }?.data
             ?.let { ValueExtractors.extractKeyword(it)?.uppercase()?.replace('-', '_') }
+
+    /** Plain px of a length wire, null for keywords, percentages and relative units. */
+    private fun px(o: JsonObject?): Double? = (o?.get("px") as? JsonPrimitive)?.doubleOrNull
 
     /** Is [type] declared as any length (px or a relative unit), i.e. neither keyword nor percentage? */
     private fun isLength(c: IRComponent, type: String): Boolean =
@@ -107,4 +126,5 @@ object RootFloatForest {
 
     private const val HORIZONTAL = "HORIZONTAL_TB"               // the initial writing mode
     private val SIZE_TYPES = listOf("Width", "MinWidth", "MaxWidth", "InlineSize", "MinInlineSize", "MaxInlineSize")
+    private val BLOCK_MARGINS = listOf("MarginTop", "MarginBottom", "MarginBlockStart", "MarginBlockEnd")
 }

@@ -1,6 +1,6 @@
 //
 //  RootFloatForest.swift
-//  StyleEngine/layout — wave-56 lane L13 (U2).
+//  StyleEngine/layout — wave-56 lane L13 (U2 / U3).
 //
 //  FLOATED ROOTS of the composed canvas get the block container they lost.
 //  Twin of Compose's layout/RootFloatForest.kt; the web harness lets Chrome's
@@ -13,13 +13,16 @@
 //  the children of ONE block container, so floats that are children of <body>
 //  never reached them: css-grid/abspos/grid-abspos-staticpos-align-self-safe-001
 //  drew its four `float: left` grids as a column where CSS 2.1 §9.5.1 puts them
-//  in a row.
+//  in a row, and CSS2/floats-clear/clear-after-top-margin stacked its green box
+//  under a float that takes no block space at all.
 //
 //  The rewrite gives such roots one synthetic, property-less block as parent and
-//  lets the existing machinery lay it out. One shape, every other list comes
+//  lets the existing machinery lay it out. Two shapes, every other list comes
 //  back unchanged:
 //    A. a maximal run of ≥2 consecutive `float: left` roots → one float row
-//       (FloatRowPacking), wrapping at the real body width (§9.5.1 rule 7).
+//       (FloatRowPacking), wrapping at the real body width (§9.5.1 rule 7);
+//    B. a single floated root + the root after it, only when FloatClearance
+//       proves a §9.5.2 clearance plan for the pair.
 //  NOT modelled: in-flow roots after a row still start BELOW the row (today's
 //  geometry for a lone float), and right-floated runs stay stacked.
 //
@@ -53,6 +56,10 @@ public enum RootFloatForest {
                     out.append(block(run, "#floats", floatRowRole))
                 } else { out += run }                             // unprovable: exactly as it was (stacked)
                 i = end
+            } else if i + 1 < roots.count, sideOf(roots[i]) != nil, clears(roots[i], roots[i + 1]) {
+                // B — one float and the root it shares the body's formatting context with.
+                out.append(block([roots[i], roots[i + 1]], "#clearance", nil))
+                i += 2
             } else {
                 out.append(roots[i])
                 i += 1
@@ -87,6 +94,13 @@ public enum RootFloatForest {
             || (isLength(c, "Width") && isLength(c, "Height"))
     }
 
+    /// Shape B: the pair forms a proven §9.5.2 scope and `next` brings no margin the stack must still collapse.
+    private static func clears(_ float: IRComponent, _ next: IRComponent) -> Bool {
+        sideOf(next) == nil && next.meta?.role != "body-root"
+            && !next.properties.contains(where: { blockMargins.contains($0.type) && $0.data["px"]?.doubleValue != 0 })
+            && FloatClearance.resolve(block([float, next], "#clearance", nil)) != nil
+    }
+
     /// The synthetic parent: no properties (an anonymous block box, CSS 2.1 §9.2.1.1) and no slot (a root).
     private static func block(_ kids: [IRComponent], _ suffix: String, _ role: String?) -> IRComponent {
         IRComponent(id: kids[0].id + suffix, name: kids[0].name + suffix, properties: [],
@@ -113,4 +127,5 @@ public enum RootFloatForest {
 
     private static let horizontal = "HORIZONTAL_TB"              // the initial writing mode
     private static let sizeTypes = ["Width", "MinWidth", "MaxWidth", "InlineSize", "MinInlineSize", "MaxInlineSize"]
+    private static let blockMargins: Set<String> = ["MarginTop", "MarginBottom", "MarginBlockStart", "MarginBlockEnd"]
 }
