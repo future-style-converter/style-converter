@@ -164,6 +164,10 @@ import { uaHeadingPropsForMode, usedWritingMode } from './ua-heading-axis.mjs';
 import { rowInheritedProps, ROW_LINE_HEIGHT_DROPPED_REASON } from './table-row-inherit-bake.mjs';
 // wave-56: a quoted `>` in a <meta> value must not end the tag for the scans.
 import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
+// Wave 57 (lane L3, U3): the part of a run each decorating box draws over.
+import {
+  countElements, decorationModifiers, elementRanges, ownInsetEntries, wireEntries,
+} from './decoration-ranges.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -2827,6 +2831,9 @@ export function isPureInlineMergeable(tag, attrs, innerHtml, styledTags = null) 
 //     Omitted when the run resolves to `currentColor`, which is the CSS
 //     initial value (css-text-decor-3 §2.2) — absence means "use the text
 //     colour", it is never a silent drop.
+//   * `start`/`end`, `inset`, `offset`, `thickness`, `style` (wave 57) say
+//     which part of the run ONE box decorates and how, omitted when they add
+//     nothing to the flat bag — the list is in decoration-ranges.mjs.
 //   * AUTHORITATIVE when present: `meta.decorations` is the complete set of
 //     lines for the run. The flat `text-decoration*` longhands that survive
 //     on the component are the merged bag old readers already understood
@@ -3070,7 +3077,10 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
   // collapse — partial collapses would lose declarations silently.
   const links = [];
   let ok = true;
-  const visit = (d) => {
+  // Wave 57 (L3 U3): each link's place among the fragment's open tags, and
+  // the link around it (`text-underline-offset` inherits down that chain).
+  let elementIndex = 0;
+  const visit = (d, parent) => {
     if (!ok) return;
     // 1. Tag must be a decoration-only inline wrapper (see INLINE_CHAIN_TAGS).
     if (!INLINE_CHAIN_TAGS.has(d.tag)) { ok = false; return; }
@@ -3105,7 +3115,8 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
     //    NOT a bare inline run — flattening would drop the content the
     //    test is about (CSS Generated Content L3 §3.2). Refuse.
     if (resolved.pseudo && Object.keys(resolved.pseudo).length > 0) { ok = false; return; }
-    links.push({ node: d, props: p });
+    const link = { node: d, props: p, parent, element: elementIndex++ };
+    links.push(link);
     // A wrapper the inner recursion already collapsed carries its whole
     // sub-chain's answer (`decorations` outermost-first, starting with its
     // OWN entry) plus the declarations it already folded. Splice those in
@@ -3114,11 +3125,14 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
       links[links.length - 1].preDecorations = d.decorations ?? [];
       links[links.length - 1].preExtras = d.collapsedProps ?? {};
       links[links.length - 1].prePartial = d.inlineChainCollapsed === true;
+      // Wave 57 (L3 U3): the full answer, and the open tags it already spent.
+      link.preBoxes = d.decorationBoxes ?? [];
+      elementIndex += countElements(innerMarkupOf(d.raw));
       return;
     }
-    d.children.forEach(visit);
+    d.children.forEach((c) => visit(c, link));
   };
-  node.children.forEach(visit);
+  node.children.forEach((c) => visit(c, null));
   if (!ok || links.length === 0) return null;
   // The run's single text string, in document order.
   const text = flattenInlineText(innerHtml, preserveWhitespace);
@@ -3136,17 +3150,29 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
   // Build the outermost-first entry list. `covers` records whether the
   // decorating element contains the WHOLE run — when it does not, painting
   // its line over the whole run is an approximation and must be marked.
-  const decorations = [];
+  const boxes = [];
   let partial = false;
-  const pushEntry = (contrib, covers) => {
+  // Wave 57 (L3 U3): the part of the run each element holds; null = the
+  // markup could not be followed, and a partial box still paints the whole
+  // run (the marker below then says so).
+  const ranges = elementRanges(innerHtml, text, preserveWhitespace, decodeCharacterReferences);
+  const pushEntry = (contrib, covers, link = null) => {
+    const own = link ? link.props : rootProps;
+    const range = (link && ranges?.[link.element]) || { start: 0, end: text.length };
+    const modifiers = decorationModifiers(own);
+    // The offset inherits: the nearest enclosing declaration counts.
+    for (let up = link?.parent; modifiers.offset == null && up; up = up.parent) {
+      modifiers.offset = decorationModifiers(up.props).offset;
+    }
+    modifiers.offset ??= decorationModifiers(rootProps).offset;
     for (const line of contrib.lines) {
-      const entry = { line };
+      const entry = { line, ...modifiers, ...range };
       // Omit the colour when it resolves to currentColor (the CSS initial
       // value) — absence is the documented "use the text colour" answer.
       const c = contrib.color ?? rootProps.color ?? null;
       if (c && String(c).trim().toLowerCase() !== 'currentcolor') entry.color = c;
-      decorations.push(entry);
-      if (!covers) partial = true;
+      boxes.push(entry);
+      if (!covers && !ranges) partial = true;
     }
   };
   pushEntry(rootContrib, true); // the root contains the whole run by definition
@@ -3162,13 +3188,21 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
       // already carry their colours. Re-stamping the colour here would
       // overwrite a descendant's own text-decoration-color with this
       // link's, so the entries pass through verbatim.
-      for (const e of l.preDecorations) decorations.push({ ...e });
+      // Wave 57 (L3 U3): only their ranges move, from the sub-chain's own
+      // text to this run's. That text was trimmed, so a leading space the
+      // sub-chain keeps here is stepped over.
+      const at = ranges?.[l.element];
+      const lead = at && text[at.start] === ' ' && !preserveWhitespace ? 1 : 0;
+      for (const e of l.preBoxes) {
+        boxes.push(at ? { ...e, start: at.start + lead + e.start, end: at.start + lead + e.end }
+          : { ...e, start: 0, end: text.length });
+      }
       // The sub-chain is an approximation if it already was one, or if it
-      // covers only part of THIS (larger) run.
-      if (l.prePartial || (!covers && l.preDecorations.length > 0)) partial = true;
+      // covers only part of THIS (larger) run and its place is unknown.
+      if (l.prePartial || (!covers && !ranges && l.preDecorations.length > 0)) partial = true;
       continue;
     }
-    pushEntry(decorationContribution(l.node.tag, l.props), covers);
+    pushEntry(decorationContribution(l.node.tag, l.props), covers, l);
   }
   // Fold the links' AUTHORED decoration declarations into a flat bag the
   // pre-wave-22 readers still understand. Precedence is OUTERMOST-WINS all
@@ -3181,18 +3215,12 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
   // this bag only exists so a reader that ignores the new key still paints
   // a SUBSET of the correct lines rather than nothing.
   const extraProps = {};
-  // wave-22 EX2 SKEPTIC: the outermost-wins fold DROPS a link's declaration
-  // whenever an outer box already wrote that key. For `text-decoration-line`
-  // and `text-decoration-color` that loses nothing — `_decorations` carries
-  // both per entry. But `_decorations` entries are `{line, color?}` ONLY, so
-  // a dropped STYLE / THICKNESS / INSET / OFFSET has no channel at all and
-  // vanished silently (measured on css/css-text-decor/
-  // text-decoration-style-multiple.html: three nested spans declaring
-  // `underline solid coral` / `overline dashed skyblue` / `line-through wavy
-  // green` collapsed to a flat `underline solid coral` + three colourful
-  // `_decorations` entries, with `dashed` and `wavy` — the whole subject of
-  // that test — gone and `_lossyReasons: []`). That is exactly the silent
-  // fallthrough the repo's hard rules forbid, so the drop is now LOUD.
+  // The outermost-wins fold DROPS a link's declaration whenever an outer box
+  // already wrote that key. For line, colour and, since wave 57, style,
+  // thickness, inset and offset that loses nothing: `_decorations` carries
+  // them per entry. A dropped skip / skip-ink / position has no channel at
+  // all, so that drop is LOUD (css-text-decor/text-decoration-style-multiple
+  // once lost its `dashed` and `wavy` here without a word).
   let declDropped = false;
   for (const l of links) {
     // Does THIS link establish a decoration of its own? A link that declares
@@ -3215,7 +3243,7 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
         // from the winner (an identical redeclaration loses nothing).
         const winner = (k in rootProps) ? rootProps[k] : extraProps[k];
         if (linkBearsLine && String(v) !== String(winner) &&
-            carriesUnexpressibleDecoration(k, v)) declDropped = true;
+            carriesUnexpressibleDecoration(k)) declDropped = true;
         continue;
       }
       extraProps[k] = v;
@@ -3246,46 +3274,27 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
   if (node.tag === 'h1' && !UA_H1_GUARD_PROPS.some((k) => k in rootProps)) {
     uaHeading = { ...UA_H1_PROPS };
   }
-  return { text, decorations, extraProps, uaHeading, partial, declDropped };
+  // Wave 57 (L3 U3): the wire form, read against the merged flat bag.
+  const decorations = wireEntries(boxes, text.length, decorationModifiers({ ...rootProps, ...extraProps }));
+  return { text, decorations, boxes, extraProps, uaHeading, partial, declDropped };
 }
 
-// wave-22 EX2 SKEPTIC: the css-text-decor-3 sub-properties that MODIFY an
-// established decoration (§2.3 style, §2.4 thickness, §2.5/§3 offsets and
-// skips). None of them has a slot in a `_decorations` entry (`{line, color}`),
-// so when the outermost-wins fold displaces one it is gone from the fixture
-// entirely — hence the loud marker. `text-decoration-line` / `-color` are
-// deliberately ABSENT from this set: both survive per entry, so displacing
-// them in the flat bag is the documented lossless subset, not a loss.
+// The css-text-decor sub-properties that modify an established decoration and
+// have NO slot in a `_decorations` entry: when the outermost-wins fold drops
+// one, it is gone from the fixture, hence the loud marker. Wave 57 (L3 U3):
+// style, thickness, inset and offset left this set (and the shorthand's style
+// and thickness tokens with them), because an entry now carries each of them
+// where it matters — see decoration-ranges.mjs.
 const DECORATION_MODIFIER_PROPS = new Set([
-  'text-decoration-style', 'text-decoration-thickness', 'text-decoration-inset',
-  'text-decoration-skip', 'text-decoration-skip-ink',
-  'text-underline-offset', 'text-underline-position',
+  'text-decoration-skip', 'text-decoration-skip-ink', 'text-underline-position',
 ]);
 
 /**
  * Does this displaced declaration carry decoration state `_decorations`
- * cannot express? True for the modifier longhands above, and for a
- * `text-decoration` shorthand whose token list holds a STYLE keyword
- * (css-text-decor-3 §2.3) or a css-text-decor-4 thickness token — the two
- * shorthand components with no entry field. A shorthand that is only
- * line + colour keywords is fully re-expressed by the entry list.
- *
- * Exported so the unit tests can pin the predicate.
+ * cannot express? Exported so the unit tests can pin the predicate.
  */
-export function carriesUnexpressibleDecoration(key, value) {
-  if (DECORATION_MODIFIER_PROPS.has(key)) return true;
-  if (key !== 'text-decoration' && key !== '-webkit-text-decoration') return false;
-  return splitValueTokens(value).some((t) => {
-    const lt = t.toLowerCase();
-    // Line keywords + the two no-paint keywords: expressible (or inert).
-    if (DECORATION_LINE_KEYWORDS.has(lt) || lt === 'none' || lt === 'blink') return false;
-    // Style keyword — no entry field.
-    if (DECORATION_STYLE_KEYWORDS.has(lt)) return true;
-    // Thickness slot (a length/number, `auto`, or `from-font`) — no field.
-    if (/^-?[\d.]/.test(lt) || lt === 'auto' || lt === 'from-font') return true;
-    // Anything else is the colour token, which every entry carries.
-    return false;
-  });
+export function carriesUnexpressibleDecoration(key) {
+  return DECORATION_MODIFIER_PROPS.has(key);
 }
 
 /**
@@ -4557,6 +4566,8 @@ export function extractBodyTreeNested(html, maxDepth = 5, mergeCtx = null) {
         // Fields buildComponents consumes (see buildNode). All
         // omit-when-absent so non-collapsed nodes keep their exact shape.
         node.decorations = collapsed.decorations;
+        // The same list before omissions, for an outer collapse to splice.
+        node.decorationBoxes = collapsed.boxes;
         node.collapsedProps = collapsed.extraProps;
         // Marks the node as "already proven a decoration-only inline run"
         // so an OUTER collapse one recursion level up can splice this
@@ -11787,6 +11798,11 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // does not collapse stays byte-identical.
     if (node.decorations && node.decorations.length > 0) {
       cmp._decorations = node.decorations;
+    } else if (node.ownText) {
+      // Wave 57 (L3 U3): an element that keeps its own box and declares
+      // `text-decoration-inset` — null (no key) for every other element.
+      const own = ownInsetEntries(props, decorationContribution(node.tag, props));
+      if (own) cmp._decorations = own;
     }
     // Bug 1 fix (css3-counter-styles-101): carry forward the originating
     // HTML element identity so the renderer can branch on it (e.g. wrap

@@ -1,0 +1,369 @@
+{
+    "irVersion": 2,
+    "minReaderVersion": 2,
+    "components": [
+        {
+            "id": "wpt__css-text-decor__text-decoration-inset-005__2-068",
+            "name": "wpt__css-text-decor__text-decoration-inset-005__2",
+            "properties": [
+                {
+                    "type": "Position",
+                    "data": "RELATIVE"
+                },
+                {
+                    "type": "Color",
+                    "data": {
+                        "srgb": {
+                            "r": 0,
+                            "g": 0,
+                            "b": 0
+                        },
+                        "original": "black"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "text-decoration-inset-005__1__0-069",
+            "name": "text-decoration-inset-005__1__0",
+            "properties": [
+                {
+                    "type": "Position",
+                    "data": "ABSOLUTE"
+                }
+            ],
+            "slot": {
+                "parent": "wpt__css-text-decor__text-decoration-inset-005__2-068"
+            },
+            "text": "the fox",
+            "meta": {
+                "sourceTag": "h1",
+                "runs": [
+                    {
+                        "text": "the "
+                    },
+                    {
+                        "child": "text-decoration-inset-005__1__0__0"
+                    },
+                    {
+                        "text": " fox"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "text-decoration-inset-005__1__0__0-070",
+            "name": "text-decoration-inset-005__1__0__0",
+            "properties": [
+                {
+                    "type": "TextDecorationColor",
+                    "data": {
+                        "srgb": {
+                            "r": 0,
+                            "g": 0,
+                            "b": 0
+                        },
+                        "original": "black"
+                    }
+                }
+            ],
+            "slot": {
+                "parent": "text-decoration-inset-005__1__0-069"
+            },
+            "text": "ultra- bn",
+            "meta": {
+                "sourceTag": "u",
+                "decorations": [
+                    {
+                        "line": "underline",
+                        "color": "black",
+                        "inset": "-0.25em"
+                    }
+                ],
+                "runs": [
+                    {
+                        "text": "ultra-"
+                    },
+                    {
+                        "child": "text-decoration-inset-005__1__0__0__0"
+                    },
+                    {
+                        "text": " b"
+                    },
+                    {
+                        "child": "text-decoration-inset-005__1__0__0__1"
+                    },
+                    {
+                        "text": "n"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "text-decoration-inset-005__1__0__0__0-071",
+            "name": "text-decoration-inset-005__1__0__0__0",
+            "properties": [],
+            "slot": {
+                "parent": "text-decoration-inset-005__1__0__0-070"
+            },
+            "text": "quick",
+            "meta": {
+                "sourceTag": "sup",
+                "role": "ws-after"
+            }
+        },
+        {
+            "id": "text-decoration-inset-005__1__0__0__1-072",
+            "name": "text-decoration-inset-005__1__0__0__1",
+            "properties": [],
+            "slot": {
+                "parent": "text-decoration-inset-005__1__0__0-070"
+            },
+            "text": "row",
+            "meta": {
+                "sourceTag": "sub"
+            }
+        },
+        {
+            "id": "wpt__css-text-decor__text-decoration-inset-009__2-090",
+            "name": "wpt__css-text-decor__text-decoration-inset-009__2",
+            "properties": [
+                {
+                    "type": "Position",
+                    "data": "RELATIVE"
+                },
+                {
+                    "type": "Color",
+                    "data": {
+                        "srgb": {
+                            "r": 0,
+                            "g": 0,
+                            "b": 0
+                        },
+                        "original": "black"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "text-decoration-inset-009__1__0-091",
+            "name": "text-decoration-inset-009__1__0",
+            "properties": [
+                {
+                    "type": "Position",
+                    "data": "ABSOLUTE"
+                },
+                {
+                    "type": "TextDecorationColor",
+                    "data": {
+                        "srgb": {
+                            "r": 0,
+                            "g": 0,
+                            "b": 0
+                        },
+                        "original": "black"
+                    }
+                },
+                {
+                    "type": "TextUnderlineOffset",
+                    "data": {
+                        "type": "length",
+                        "px": 10
+                    }
+                },
+                {
+                    "type": "FontSize",
+                    "data": {
+                        "px": 32,
+                        "original": {
+                            "type": "length",
+                            "px": 32
+                        }
+                    }
+                },
+                {
+                    "type": "FontWeight",
+                    "data": {
+                        "weight": 700,
+                        "original": "bold"
+                    }
+                },
+                {
+                    "type": "MarginTop",
+                    "data": {
+                        "px": 21.44
+                    }
+                },
+                {
+                    "type": "MarginBottom",
+                    "data": {
+                        "px": 21.44
+                    }
+                }
+            ],
+            "slot": {
+                "parent": "wpt__css-text-decor__text-decoration-inset-009__2-090"
+            },
+            "text": "the ultra-quick brown fox",
+            "meta": {
+                "sourceTag": "h1",
+                "decorations": [
+                    {
+                        "line": "underline",
+                        "color": "black",
+                        "start": 4,
+                        "end": 21,
+                        "inset": "0.25em",
+                        "offset": "auto"
+                    },
+                    {
+                        "line": "underline",
+                        "color": "green",
+                        "start": 10,
+                        "end": 15,
+                        "inset": "-0.5em",
+                        "offset": "10px"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "wpt__css-text-decor__text-decoration-style-multiple__0-246",
+            "name": "wpt__css-text-decor__text-decoration-style-multiple__0",
+            "properties": [
+                {
+                    "type": "Color",
+                    "data": {
+                        "srgb": {
+                            "r": 0.6666666666666666,
+                            "g": 0.6666666666666666,
+                            "b": 0.6666666666666666
+                        },
+                        "original": "#aaa"
+                    }
+                },
+                {
+                    "type": "FontSize",
+                    "data": {
+                        "px": 50,
+                        "original": {
+                            "type": "length",
+                            "px": 50
+                        }
+                    }
+                },
+                {
+                    "type": "Position",
+                    "data": "RELATIVE"
+                },
+                {
+                    "type": "Display",
+                    "data": "INLINE_BLOCK"
+                },
+                {
+                    "type": "Width",
+                    "data": {
+                        "type": "length",
+                        "px": 200
+                    }
+                },
+                {
+                    "type": "Height",
+                    "data": {
+                        "type": "length",
+                        "px": 200
+                    }
+                }
+            ]
+        },
+        {
+            "id": "text-decoration-style-multiple__0__0-247",
+            "name": "text-decoration-style-multiple__0__0",
+            "properties": [
+                {
+                    "type": "Position",
+                    "data": "ABSOLUTE"
+                }
+            ],
+            "slot": {
+                "parent": "wpt__css-text-decor__text-decoration-style-multiple__0-246"
+            },
+            "text": "AAAA",
+            "meta": {
+                "sourceTag": "span"
+            }
+        },
+        {
+            "id": "text-decoration-style-multiple__0__1-248",
+            "name": "text-decoration-style-multiple__0__1",
+            "properties": [
+                {
+                    "type": "Position",
+                    "data": "ABSOLUTE"
+                }
+            ],
+            "slot": {
+                "parent": "wpt__css-text-decor__text-decoration-style-multiple__0-246"
+            },
+            "text": "AAAA",
+            "meta": {
+                "sourceTag": "span"
+            }
+        },
+        {
+            "id": "text-decoration-style-multiple__0__2-249",
+            "name": "text-decoration-style-multiple__0__2",
+            "properties": [
+                {
+                    "type": "Position",
+                    "data": "ABSOLUTE"
+                },
+                {
+                    "type": "TextDecorationStyle",
+                    "data": "SOLID"
+                },
+                {
+                    "type": "TextDecorationColor",
+                    "data": {
+                        "srgb": {
+                            "r": 1,
+                            "g": 0.4980392156862745,
+                            "b": 0.3137254901960784
+                        },
+                        "original": "coral"
+                    }
+                },
+                {
+                    "type": "TextDecorationLine",
+                    "data": [
+                        "UNDERLINE"
+                    ]
+                }
+            ],
+            "slot": {
+                "parent": "wpt__css-text-decor__text-decoration-style-multiple__0-246"
+            },
+            "text": "AAAA",
+            "meta": {
+                "sourceTag": "span",
+                "decorations": [
+                    {
+                        "line": "underline",
+                        "color": "coral",
+                        "style": "solid"
+                    },
+                    {
+                        "line": "overline",
+                        "color": "skyblue",
+                        "style": "dashed"
+                    },
+                    {
+                        "line": "line-through",
+                        "color": "green",
+                        "style": "wavy"
+                    }
+                ]
+            }
+        }
+    ]
+}

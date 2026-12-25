@@ -347,11 +347,29 @@ public struct IRAttrs: Equatable {
 public struct IRDecoration: Equatable {
     public let line: String
     public let color: String?
+    /// Wave 57 (lane L3): the part of the component's text this box covers, in
+    /// UTF-16 offsets, end exclusive; both nil = all of it.
+    public let start: Int?
+    public let end: Int?
+    /// The box's own values as authored; nil = the component's flat ones
+    /// (`inset` has no flat form: nil = 0).
+    public let inset: String?
+    public let offset: String?
+    public let thickness: String?
+    public let style: String?
 
     // internal: constructed by the decode paths and by tests.
-    init(line: String, color: String? = nil) {
+    init(line: String, color: String? = nil, start: Int? = nil, end: Int? = nil,
+         inset: String? = nil, offset: String? = nil, thickness: String? = nil,
+         style: String? = nil) {
         self.line = line
         self.color = color
+        self.start = start
+        self.end = end
+        self.inset = inset
+        self.offset = offset
+        self.thickness = thickness
+        self.style = style
     }
 }
 

@@ -200,7 +200,17 @@ data class IRAttrs(
 @Serializable
 data class IRDecoration(
     val line: String,
-    val color: String? = null
+    val color: String? = null,
+    // Wave 57 (lane L3): the part of the component's text this box covers, in
+    // UTF-16 offsets, end exclusive; both null = all of it.
+    val start: Int? = null,
+    val end: Int? = null,
+    // The box's own values as authored; null = the component's flat ones
+    // (inset has no flat form: null = 0).
+    val inset: String? = null,
+    val offset: String? = null,
+    val thickness: String? = null,
+    val style: String? = null
 )
 
 /**

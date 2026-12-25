@@ -30,7 +30,7 @@ import { defaultMapTag, VOID_ELEMENTS } from './TagMapping';
 import { widgetDomProps } from './WidgetAttrs';
 // wave-22 lane DECOR: the wire `meta.decorations` → nested decorating-box
 // spans (per-line colours a single element cannot express).
-import { decorationHostStyle, withDecorationSpans } from './DecorationSpans';
+import { decorationHostStyle, rangedDecorationText, withDecorationSpans } from './DecorationSpans';
 // Pseudo-element span rendering, split out for file size (wave-20 W1);
 // styleFromRawDeclarations is RE-EXPORTED below so existing import sites
 // (tests, downstream tooling) keep resolving through this module.
@@ -283,6 +283,9 @@ export function NodeRenderer(
   // needs keys — identical semantics to a static JSX child list.
   let textSlot: ReactNode = null;
   let childSlot: ReactNode = null;
+  // wave-57 lane L3: this run's text with partial decorations built in; null
+  // = no such decoration, and the whole content is wrapped below.
+  let rangedText: ReactNode | null = null;
   if (hasChildren) {
     // Mixed content: text renders BEFORE the children — the pre-wave-32
     // approximation, still the default because it is what the `text`
@@ -397,9 +400,12 @@ export function NodeRenderer(
   } else {
     // Childless: the empty-content slot (skin: placeholder label;
     // default: the text itself, or nothing — an empty element).
+    // wave-57 lane L3: a decoration that covers part of the text is built
+    // into the text here; the skin receives the finished content on the ctx.
+    rangedText = rangedDecorationText(text, decorations, decorated);
     textSlot = options?.renderEmptyContent
-      ? options.renderEmptyContent(ctx)
-      : (hasText ? text : null);
+      ? options.renderEmptyContent(rangedText === null ? ctx : { ...ctx, textContent: rangedText })
+      : (rangedText ?? (hasText ? text : null));
   }
 
   // wave-22 lane DECOR — reconstruct the collapsed chain's decorating
@@ -410,7 +416,7 @@ export function NodeRenderer(
   // childless text component. `decorated` supplies the run's shared
   // decoration style + thickness (per-run, not per-entry). Identity when
   // there is no wire — every other component's DOM is byte-identical.
-  textSlot = withDecorationSpans(textSlot, decorations, decorated);
+  if (rangedText === null) textSlot = withDecorationSpans(textSlot, decorations, decorated);
 
   // Identity/capture attributes + rule class + inline styles — the exact
   // prop order the old harness renderer used (byte-parity contract).

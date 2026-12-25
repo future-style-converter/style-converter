@@ -18,7 +18,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 // Wave 48 (lane W4): the registered face's ascent ratio — the sup/sub
 // baseline shift converts px → BaselineShift through it (see spanStyle).
@@ -129,16 +128,9 @@ object InlineSpanContent {
             // is the multiplier's base.
             BaselineShift(shiftPx / (HalfLeadingBaseline.ASCENT_EM * (sizePx ?: paragraphFontSizePx)))
         }
-        // underline / line-through per css-text-decor-3 §2.1; Compose
-        // paints them in the span's text color (the ring's admission gate
-        // only let an equal decoration color through, so this is exact).
-        val decoration = when {
-            style.underline && style.lineThrough ->
-                TextDecoration.combine(listOf(TextDecoration.Underline, TextDecoration.LineThrough))
-            style.underline -> TextDecoration.Underline
-            style.lineThrough -> TextDecoration.LineThrough
-            else -> null
-        }
+        // No textDecoration: a member's lines are drawn by the paragraph's own
+        // painter, with their colour, inset and box (wave 57, lane L3 —
+        // MemberDecorationLines, InlineRunFold.Outcome.Folded.lines).
         return SpanStyle(
             // The member's own `color`, or unspecified = inherit.
             color = style.ink?.let { Color(it.r, it.g, it.b, it.a) } ?: Color.Unspecified,
@@ -149,7 +141,6 @@ object InlineSpanContent {
             // Wave 48 (lane W4): null for every shift-less span keeps the
             // pre-wave-48 SpanStyle byte-identical.
             baselineShift = baselineShift,
-            textDecoration = decoration,
             // Wave 50 (lane B9): a glyph-less member's own background band,
             // and since wave 56 (lane L19) a flat glyph-bearing member's
             // (css-backgrounds-3 §2.1) — Unspecified, hence byte-identical,

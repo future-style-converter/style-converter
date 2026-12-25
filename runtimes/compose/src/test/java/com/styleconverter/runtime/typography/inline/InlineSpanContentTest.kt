@@ -13,7 +13,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -66,16 +65,19 @@ class InlineSpanContentTest {
             base = base,
             original = "aaa bbb",
             spans = listOf(
-                InlineRunFold.Span(1, 4, 7, InlineSpanRing.Style(underline = true))
+                InlineRunFold.Span(1, 4, 7, InlineSpanRing.Style(fontWeight = 700, underline = true))
             ),
             paragraphFontSizePx = 16f,
         )!!
         assertEquals(2, out.spanStyles.size)
         // The base paragraph span survives verbatim…
         assertEquals(FontWeight(300), out.spanStyles[0].item.fontWeight)
-        // …and the member underline lands after it (added LAST = wins on
+        // …and the member's own lands after it (added LAST = wins on
         // overlap, the CSS inner-box order), at the remapped range.
-        assertEquals(TextDecoration.Underline, out.spanStyles[1].item.textDecoration)
+        assertEquals(FontWeight(700), out.spanStyles[1].item.fontWeight)
+        // Wave 57 (lane L3): its underline is no span attribute any more; the
+        // paragraph's painter draws it (InlineRunFold.Outcome.Folded.lines).
+        assertNull(out.spanStyles[1].item.textDecoration)
         assertEquals(4, out.spanStyles[1].start)
         assertEquals(7, out.spanStyles[1].end)
     }

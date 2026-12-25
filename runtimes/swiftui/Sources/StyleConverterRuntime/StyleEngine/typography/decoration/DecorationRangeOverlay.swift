@@ -1,0 +1,126 @@
+//
+//  DecorationRangeOverlay.swift
+//  StyleEngine/typography/decoration — wave 57, lane L3.
+//
+//  Draws the lines DecorationRanges placed. SwiftUI's Text does not say where
+//  its glyphs are, so the edges come from measuring the pieces of each line
+//  with the faces they are drawn in (the Compose runtime asks its layout
+//  result instead: DecorationRangePaint.kt).
+//
+
+import SwiftUI
+
+/// The advances of the drawn string, piece by piece: a folded member can have
+/// its own size, weight or slant.
+struct DecorationRunMeasurer {
+    /// Character ranges with their own face; the rest uses `base`.
+    let pieces: [(range: Range<Int>, measure: (String) -> CGFloat)]
+    let base: (String) -> CGFloat
+    private let chars: [Character]
+
+    init(drawn: String, pieces: [(range: Range<Int>, measure: (String) -> CGFloat)],
+         base: @escaping (String) -> CGFloat) {
+        self.chars = Array(drawn)
+        self.pieces = pieces
+        self.base = base
+    }
+
+    /// Characters in the drawn string.
+    var count: Int { chars.count }
+
+    /// The advance of from..<to, every part measured with its own face.
+    func width(_ from: Int, _ to: Int) -> CGFloat {
+        var total: CGFloat = 0
+        var at = from
+        while at < to {
+            // The piece this offset is in, or the plain run up to the next one.
+            let piece = pieces.first { $0.range.contains(at) }
+            let next = pieces.map(\.range.lowerBound).filter { $0 > at }.min() ?? to
+            let end = min(to, piece?.range.upperBound ?? next)
+            total += (piece?.measure ?? base)(String(chars[at..<end]))
+            at = end
+        }
+        return total
+    }
+}
+
+struct DecorationRangeOverlay: View {
+    let requests: [DecorationColorOps.DecorationLine]
+    let lines: [DecorationRanges.VisualLine]
+    let paragraph: DecorationRanges.Paragraph
+    let measurer: DecorationRunMeasurer
+    /// Offsets of the run's text → offsets of the drawn string.
+    let mapOffset: (Int) -> Int
+    /// Top of each line box in the text's own space.
+    let lineTop: (Int) -> CGFloat
+    /// Where `text-align` puts a line that is shorter than the box.
+    let alignment: Alignment
+    /// The text's own colour: `currentColor` of a box without a colour.
+    let textColor: Color
+    /// The paragraph's `text-decoration-color`, for its own line.
+    let paragraphColor: Color
+    /// SwiftUI mirrors the frames of a right-to-left box, not a Canvas.
+    @Environment(\.layoutDirection) private var direction
+
+    /// The width of a whole line, spaces at its ends included.
+    private func lineWidth(_ i: Int) -> CGFloat {
+        let end = i + 1 < lines.count ? lines[i + 1].start - 1 : measurer.count
+        return measurer.width(lines[i].start, end)
+    }
+
+    /// Left and right edge of from..<to, from the left edge of its line.
+    private func spanX(_ line: Int, _ from: Int, _ to: Int) -> (left: CGFloat, right: CGFloat) {
+        let before = measurer.width(lines[line].start, from)
+        let own = measurer.width(from, to)
+        guard direction == .rightToLeft else { return (before, before + own) }
+        // The text starts at the right edge.
+        let right = lineWidth(line) - before
+        return (right - own, right)
+    }
+
+    private func color(_ request: DecorationColorOps.DecorationLine) -> Color {
+        guard let c = request.color else { return request.extent == nil ? paragraphColor : textColor }
+        return Color(.sRGB, red: Double(c.r), green: Double(c.g), blue: Double(c.b), opacity: Double(c.a))
+    }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(Array(requests.enumerated()), id: \.offset) { _, request in
+                let bands = DecorationRanges.bands(request: request, lines: lines, paragraph: paragraph,
+                                                   rtl: direction == .rightToLeft,
+                                                   mapOffset: mapOffset, spanX: spanX)
+                ForEach(Array(bands.enumerated()), id: \.offset) { _, band in
+                    row(band, color: color(request))
+                }
+            }
+        }
+    }
+
+    private func row(_ band: DecorationRanges.Band, color: Color) -> some View {
+        let width = lineWidth(band.line)
+        // A negative inset draws outside the text and a Canvas clips, so the
+        // canvas is widened by the same amount on both sides.
+        let over = max(0, -band.left, band.left + band.width - width).rounded(.up)
+        let ops = DecorationOps.styleOps(left: band.left + over, top: 0, width: band.width,
+                                         thicknessPx: band.thickness, style: band.style)
+        return Canvas { context, _ in
+            for op in ops { context.fill(Self.path(op), with: .color(color)) }
+        }
+        .frame(width: width + over * 2, height: band.thickness)
+        // The line's own width again: centred, so the extra sticks out evenly.
+        .frame(width: width, height: band.thickness)
+        // The same placement the glyph lines get from `text-align`.
+        .frame(maxWidth: .infinity, alignment: alignment)
+        .offset(y: lineTop(band.line) + band.top)
+    }
+
+    private static func path(_ op: DecorationOps.Op) -> Path {
+        switch op {
+        case let .band(left, top, width, height):
+            return Path(CGRect(x: left, y: top, width: width, height: height))
+        case let .dot(centerX, centerY, radius):
+            let side = radius * 2
+            return Path(ellipseIn: CGRect(x: centerX - radius, y: centerY - radius, width: side, height: side))
+        }
+    }
+}

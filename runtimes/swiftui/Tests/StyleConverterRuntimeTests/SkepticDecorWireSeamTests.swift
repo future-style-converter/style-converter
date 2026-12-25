@@ -128,7 +128,12 @@ final class SkepticDecorWireSeamTests: XCTestCase {
             "\"underline\"",
             "[[\"underline\"]]",
             "[{\"color\":\"blue\"}]",
-            "[{\"line\":\"underline\",\"style\":\"wavy\"}]",
+            // `style` is a legal key since wave 57; an unknown key, half a
+            // range, a negative offset and a non-string inset are not.
+            "[{\"line\":\"underline\",\"blink\":\"wavy\"}]",
+            "[{\"line\":\"underline\",\"start\":1}]",
+            "[{\"line\":\"underline\",\"start\":-1,\"end\":2}]",
+            "[{\"line\":\"underline\",\"inset\":4}]",
             "[{\"line\":\"underline\",\"color\":123}]",
             "[{\"line\":7}]",
         ]

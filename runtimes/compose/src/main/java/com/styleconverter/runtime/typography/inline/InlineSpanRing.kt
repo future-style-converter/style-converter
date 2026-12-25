@@ -567,6 +567,9 @@ object InlineSpanRing {
         return null
     }
 
+    /** Wave 57 (lane L3): the same colour read, for MemberDecorationLines. */
+    fun inkOf(data: kotlinx.serialization.json.JsonElement): Ink? = extractInk(data)
+
     /** The wire's sRGB color shape ({"srgb":{r,g,b[,a]}}) → [Ink]. */
     private fun extractInk(data: kotlinx.serialization.json.JsonElement): Ink? {
         val srgb = (data as? JsonObject)?.get("srgb") as? JsonObject ?: return null

@@ -125,9 +125,13 @@ object IRDocumentDecoder {
     private val META_KEYS = setOf(
         "sourceTag", "role", "attrs", "decorations", "markerText", "lang", "runs"
     )
-    // The two keys ONE `meta.decorations` entry may carry (schema
+    // The keys ONE `meta.decorations` entry may carry (schema
     // ir-v2.schema.json meta.decorations.items, additionalProperties:false).
-    private val DECORATION_KEYS = setOf("line", "color")
+    private val DECORATION_KEYS = setOf(
+        "line", "color",
+        // Wave 57 (lane L3): the box's own range and modifiers.
+        "start", "end", "inset", "offset", "thickness", "style"
+    )
     // The two keys ONE `meta.runs` entry may carry, of which exactly one is
     // present (schema ir-v2.schema.json meta.runs.items — minProperties 1,
     // maxProperties 1, additionalProperties false).
@@ -517,9 +521,36 @@ object IRDocumentDecoder {
                         "component '$ownerId': meta.decorations 'color' must be an authored CSS token string"
                     }
                     p.contentOrNull
-                }
+                },
+                // Wave 57 (lane L3): schema dependentRequired — half a range
+                // names no part of the text.
+                start = decorationOffset(o, "start", ownerId),
+                end = decorationOffset(o, "end", ownerId).also {
+                    require((it == null) == (o["start"] == null)) {
+                        "component '$ownerId': meta.decorations 'start' and 'end' come together"
+                    }
+                },
+                inset = decorationToken(o, "inset", ownerId),
+                offset = decorationToken(o, "offset", ownerId),
+                thickness = decorationToken(o, "thickness", ownerId),
+                style = decorationToken(o, "style", ownerId)
             )
         }
+    }
+
+    /** A text offset of one `meta.decorations` entry (whole number, >= 0). */
+    private fun decorationOffset(o: JsonObject, key: String, ownerId: String): Int? {
+        val raw = o[key] ?: return null
+        return (raw as? JsonPrimitive)?.takeUnless { it.isString }?.contentOrNull?.toIntOrNull()
+            ?.takeIf { it >= 0 }
+            ?: throw IllegalArgumentException("component '$ownerId': meta.decorations '$key' must be a text offset")
+    }
+
+    /** An authored CSS token of one `meta.decorations` entry. */
+    private fun decorationToken(o: JsonObject, key: String, ownerId: String): String? {
+        val raw = o[key] ?: return null
+        return (raw as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
+            ?: throw IllegalArgumentException("component '$ownerId': meta.decorations '$key' must be a string")
     }
 
     /**

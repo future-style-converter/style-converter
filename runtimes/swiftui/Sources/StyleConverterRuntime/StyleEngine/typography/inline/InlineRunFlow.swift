@@ -161,6 +161,10 @@ enum InlineRunFlow {
         /// renders byte-identically to wave 45. Defaulted so every
         /// wave-44/45 construction site (tests included) compiles as-is.
         var spans: [Span] = []
+        /// Wave 57 (lane L3): the decoration lines of the members' own boxes
+        /// over `text`, outer box first (MemberDecorationLines). They replace
+        /// the line flags in the spans' styles.
+        var lines: [DecorationColorOps.DecorationLine] = []
     }
 
     /// TEXT-member tag ring: only tags whose UA stylesheet adds NO visual
@@ -346,6 +350,8 @@ enum InlineRunFlow {
         // (wire order) plus the BR / glyph counts the stacked-equivalence
         // rule below reads.
         var spans: [Span] = []
+        // Wave 57 (lane L3) — see Folded.lines.
+        var lines: [DecorationColorOps.DecorationLine] = []
         var breakMembers = 0
         var glyphMembers = 0
         for run in runs {
@@ -384,6 +390,9 @@ enum InlineRunFlow {
                 // 2</sup></i>`), flat text appends with boundary
                 // collapsing — and the span(s) record exactly what landed.
                 let start = out.count
+                // The nested members' lines; they follow the outer box's,
+                // which paints underneath (css-text-decor-3 §2.1).
+                var inner: [DecorationColorOps.DecorationLine] = []
                 // Empty-but-present runs ([] survives decode) are NOT a
                 // nested tree — the member's own text is the content
                 // (matches the Compose twin's isNullOrEmpty predicate;
@@ -392,7 +401,7 @@ enum InlineRunFlow {
                     switch flattenNestedRuns(member, outerStyle: style,
                                              outerLosses: losses,
                                              hostProperties: containerProperties,
-                                             into: &out, spans: &spans) {
+                                             into: &out, spans: &spans, lines: &inner) {
                     // A named wall — the whole fold refuses, as ever.
                     case .bail: return nil
                     // Wave 48 (lane W4): a nested glyph member rode — the
@@ -419,6 +428,8 @@ enum InlineRunFlow {
                                           style: style, statedLossTypes: losses))
                     }
                 }
+                lines += MemberDecorationLines.lines(of: member, style: style, start: start, end: out.count)
+                lines += inner
                 glyphMembers += 1
                 claimed += 1
             case .forcedBreak:
@@ -486,7 +497,7 @@ enum InlineRunFlow {
         }
         // The faithful fold (spans in wire order — see Span's contract).
         return Folded(text: out, adoptedHyphensMode: adopted,
-                      droppedEmptyMembers: dropped, spans: spans)
+                      droppedEmptyMembers: dropped, spans: spans, lines: lines)
     }
 
     /// The nested-flatten verdict (wave 48, lane W4). `noNestedGlyphs`
@@ -526,7 +537,8 @@ enum InlineRunFlow {
                                           outerLosses: [String],
                                           hostProperties: [IRProperty],
                                           into out: inout String,
-                                          spans: inout [Span]) -> Flattened {
+                                          spans: inout [Span],
+                                          lines: inout [DecorationColorOps.DecorationLine]) -> Flattened {
         // Children without a runs order is a shape the wire never emits
         // for text members — refuse with the wave-44 reason.
         guard let runs = member.meta?.runs else {
@@ -640,6 +652,7 @@ enum InlineRunFlow {
                 let a = out.count
                 if let kidText = kid.text, !kidText.isEmpty { appendCollapsed(&out, kidText) }
                 pieces.append((a, out.count, composed, outerLosses + kidLosses))
+                lines += MemberDecorationLines.lines(of: kid, style: composed, start: a, end: out.count)
                 sawNestedGlyph = true
                 claimed += 1
             }
@@ -718,7 +731,9 @@ enum InlineRunFlow {
         // The decoration / marker wires attach to the member's OWN box;
         // folding its glyphs into the parent label would drop that ink
         // (PlaceholderLabel paints the PARENT's wire over the paragraph).
-        guard member.meta?.decorations == nil, member.meta?.markerText == nil else {
+        // Wave 57 (lane L3): except a list that only adds an inset to the
+        // member's own line, which the fold carries (see Folded.lines).
+        guard MemberDecorationLines.isWholeBox(member), member.meta?.markerText == nil else {
             _ = bail("decorated-member", "member carries decoration/marker wire")
             return .refused
         }

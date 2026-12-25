@@ -135,6 +135,21 @@ export interface IRDecoration {
    * Absent/null = `currentColor` (§2.2 initial).
    */
   color?: string | null;
+  /**
+   * wave-57: the part of the component's text this box covers, in UTF-16
+   * offsets (`end` exclusive); both absent = all of it.
+   */
+  start?: number | null;
+  end?: number | null;
+  /** wave-57: `text-decoration-inset` as authored; absent = 0. */
+  inset?: string | null;
+  /**
+   * wave-57: the box's own `text-underline-offset` / `-thickness` / `-style`,
+   * as authored. Absent = the element's own declaration holds.
+   */
+  offset?: string | null;
+  thickness?: string | null;
+  style?: string | null;
 }
 
 /**

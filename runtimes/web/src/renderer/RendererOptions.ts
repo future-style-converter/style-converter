@@ -36,6 +36,13 @@ export interface RenderContext {
   styles: CSSStyles;
   /** Composition depth (0 = root of the rendered subtree). */
   depth: number;
+  /**
+   * wave-57: `component.text` with the decorating boxes that cover only part
+   * of it built in (see DecorationRanges.ts). Set for `renderEmptyContent`
+   * only, and only when such a box exists; a skin renders it INSTEAD of the
+   * plain text, or the lines are lost.
+   */
+  textContent?: ReactNode;
 }
 
 /**

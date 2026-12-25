@@ -160,7 +160,11 @@ class SkepticDecorWireSeamTest {
             """"decorations":"underline"""",
             """"decorations":[["underline"]]""",
             """"decorations":[{"color":"blue"}]""",
-            """"decorations":[{"line":"underline","style":"wavy"}]""",
+            // `style` became a legal key in wave 57 (lane L3); `blink` is none.
+            """"decorations":[{"line":"underline","blink":"yes"}]""",
+            """"decorations":[{"line":"underline","start":3}]""",
+            """"decorations":[{"line":"underline","start":-1,"end":4}]""",
+            """"decorations":[{"line":"underline","inset":10}]""",
             """"decorations":[{"line":"underline","color":123}]""",
             """"decorations":[{"line":7}]"""
         )

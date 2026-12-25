@@ -51,12 +51,13 @@
  * with the ref.
  */
 
-import { createElement } from 'react';
+import { createElement, Fragment } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { IRDecoration } from '../core/ir/IRModels';
 // No-silent-fallthrough logging (CLAUDE.md): a line keyword this policy
 // doesn't recognise is recorded via the tracker, never dropped silently.
 import { logUnhandled } from '../engine/PropertyTracker';
+import { boxModifierStyle, decoratedText, decorationBox, hasDecorationRanges } from './DecorationRanges';
 
 /**
  * The three css-text-decor-3 §2.1 keywords that paint. Byte-parallel with
@@ -122,36 +123,53 @@ export function withDecorationSpans(
   // Build inside-out: start from the content and wrap once per entry from
   // the INNERMOST entry backwards, so entry 0 ends up outermost.
   let node: ReactNode = content;
-  for (let i = decorations.length - 1; i >= 0; i--) {
-    const entry = decorations[i];
-    const line = normalizeLine(entry?.line);
-    if (line === null) {
-      // Unpaintable keyword (future §2.1 addition, `blink`, junk): no
-      // wrapper, and the drop is recorded — never a guessed line.
-      logUnhandled('TextDecorationLine', `meta.decorations line '${String(entry?.line)}'`);
-      continue;
-    }
-    const style: CSSProperties = { textDecorationLine: line };
+  for (let i = decorations.length - 1; i >= 0; i--) node = wrapEntry(decorations[i], i, node, runStyle);
+  return node;
+}
+
+/**
+ * Wave 57 (lane L3): the run's text with its decorating boxes built in, for a
+ * wire whose entries cover only part of it; null for every other wire, and the
+ * caller then wraps the whole content with [withDecorationSpans].
+ */
+export function rangedDecorationText(
+  text: string | null | undefined,
+  decorations: IRDecoration[] | null | undefined,
+  runStyle?: { textDecorationStyle?: unknown; textDecorationThickness?: unknown },
+): ReactNode | null {
+  if (typeof text !== 'string' || !hasDecorationRanges(decorations)) return null;
+  const parts = decoratedText(text, decorations as IRDecoration[],
+    (entry, i, content) => wrapEntry(entry, i, content, runStyle));
+  // A fragment, so the pieces are positional children (no keys to invent).
+  return createElement(Fragment, null, ...(parts as ReactNode[]));
+}
+
+/** One decorating box: a plain inline <span> with the entry's line. */
+function wrapEntry(
+  entry: IRDecoration,
+  i: number,
+  content: ReactNode,
+  runStyle?: { textDecorationStyle?: unknown; textDecorationThickness?: unknown },
+): ReactNode {
+  const line = normalizeLine(entry?.line);
+  if (line === null) {
+    // Unpaintable keyword (future §2.1 addition, `blink`, junk): no
+    // wrapper, and the drop is recorded — never a guessed line.
+    logUnhandled('TextDecorationLine', `meta.decorations line '${String(entry?.line)}'`);
+    return content;
+  }
+  const style: CSSProperties = {
+    textDecorationLine: line,
     // Absent colour = currentColor (§2.2 initial) — omit the declaration
     // entirely so the browser applies the initial itself.
-    if (typeof entry.color === 'string' && entry.color.length > 0) {
-      style.textDecorationColor = entry.color;
-    }
-    // Style + thickness are the RUN's, not the entry's (see the header):
-    // carry them onto each wrapper or the wrapper would draw the CSS
-    // initial `solid`/`auto` under a dotted/10px run.
-    if (runStyle?.textDecorationStyle !== undefined) {
-      style.textDecorationStyle = runStyle.textDecorationStyle as CSSProperties['textDecorationStyle'];
-    }
-    if (runStyle?.textDecorationThickness !== undefined) {
-      style.textDecorationThickness =
-        runStyle.textDecorationThickness as CSSProperties['textDecorationThickness'];
-    }
-    // A plain inline <span> — the element the source markup used, so the
-    // inline formatting context is the one the browser-ref laid out.
-    // `data-decoration` marks the synthetic box for tooling/tests exactly
-    // as `data-float-run` marks the wave-19 float wrappers.
-    node = createElement('span', { key: `decor-${i}`, 'data-decoration': line, style }, node);
-  }
-  return node;
+    ...(typeof entry.color === 'string' && entry.color.length > 0
+      ? { textDecorationColor: entry.color } : {}),
+    // Style + thickness are the RUN's unless the entry says otherwise (see
+    // the header): without them the wrapper would draw the CSS initial
+    // `solid`/`auto` under a dotted/10px run.
+    ...boxModifierStyle(entry, runStyle),
+  };
+  // A plain inline <span> — the element the source markup used, so the
+  // inline formatting context is the one the browser-ref laid out.
+  return decorationBox(line, i, style, content);
 }

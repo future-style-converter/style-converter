@@ -118,6 +118,17 @@ enum DecorationColorOps {
     struct DecorationLine: Equatable {
         let kind: LineKind
         let color: Rgba?
+        /// Wave 57 (lane L3): the decorating box's own range, inset, offset,
+        /// thickness and style; nil = the whole paragraph with its flat
+        /// values. A line WITH an extent and no `color` paints the text's own
+        /// colour, not the paragraph's `text-decoration-color`.
+        let extent: DecorationExtent?
+
+        init(kind: LineKind, color: Rgba?, extent: DecorationExtent? = nil) {
+            self.kind = kind
+            self.color = color
+            self.extent = extent
+        }
     }
 
     // NOTE: no `ColoredBand` / `ColoredOp` / `ops(bands:style:)` here.

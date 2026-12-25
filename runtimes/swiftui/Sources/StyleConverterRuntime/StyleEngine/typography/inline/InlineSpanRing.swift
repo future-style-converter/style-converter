@@ -521,6 +521,9 @@ enum InlineSpanRing {
         }
     }
 
+    /// Wave 57 (lane L3): the same colour read, for MemberDecorationLines.
+    static func ink(of data: IRValue) -> Ink? { extractInk(data) }
+
     /// The wire's sRGB color shape ({"srgb":{r,g,b[,a]}}) → Ink.
     private static func extractInk(_ data: IRValue) -> Ink? {
         guard case .object(let o) = data,

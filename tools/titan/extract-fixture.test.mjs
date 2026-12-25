@@ -3450,10 +3450,12 @@ test('B-RC4a: u-inside-h1 collapses in document order and clears inline-run-reor
   assert.equal(h1._text, 'the quick brown fox');
   assert.equal((h1._lossyReasons ?? []).includes('inline-run-reordered'), false);
   // The UA underline the extractor models no stylesheet for.
-  assert.deepEqual(h1._decorations, [{ line: 'underline', color: 'black' }]);
-  // The <u> holds only PART of the run, so painting its line over the whole
-  // run IS an approximation — LOUD marker, not a silent widening.
-  assert.ok(h1._lossyReasons.includes('inline-chain-collapsed'));
+  // Wave 57 (L3 U3): the <u> holds only "brown", and the entry now says so
+  // (with its inset). Before, the line was painted over the whole run and the
+  // component carried the 'inline-chain-collapsed' approximation marker.
+  assert.deepEqual(h1._decorations,
+    [{ line: 'underline', color: 'black', start: 10, end: 15, inset: '10px -10px' }]);
+  assert.equal(h1._lossyReasons.includes('inline-chain-collapsed'), false);
   // The link's authored decoration state folds into the flat bag.
   assert.equal(h1.properties['text-decoration-inset'], '10px -10px');
 });
@@ -3500,7 +3502,8 @@ test('B-RC4a: currentColor is expressed by OMITTING the colour key', () => {
   // colour" — it is the documented answer, never a silent drop.
   const { components } = buildComponents(
     '<body><div>a <u>b</u> c</div></body>', parseCss('u { text-decoration-style: wavy }'), 'cc');
-  assert.deepEqual(components['cc__0']._decorations, [{ line: 'underline' }]);
+  // (Wave 57: the range is there because the <u> holds only the "b".)
+  assert.deepEqual(components['cc__0']._decorations, [{ line: 'underline', start: 2, end: 3 }]);
 });
 
 // ── B-RC4a refusals: everything outside the narrow shape keeps today's form ──
@@ -3565,19 +3568,16 @@ test('B-RC4a: collapseInlineRun returns null without a resolver', () => {
   assert.equal(collapseInlineRun({ tag: 'div', children: [{}] }, '<u>x</u>', {}, null), null);
 });
 
-// ── wave-22 EX2 SKEPTIC: displaced decoration MODIFIERS must be loud ────────
+// ── displaced decoration MODIFIERS reach the entry, or are loud ─────────────
 //
 // The outermost-wins fold drops a link's declaration whenever an outer box
-// already wrote that key. `_decorations` entries are `{line, color?}` only,
-// so a dropped STYLE / THICKNESS / INSET / OFFSET has no channel at all and
-// used to vanish with `_lossyReasons: []`. Measured on the real corpus:
-// css/css-text-decor/text-decoration-style-multiple.html nests three spans
-// declaring `underline solid coral` / `overline dashed skyblue` /
-// `line-through wavy green`; the collapse kept the first shorthand and three
-// colourful entries, silently discarding `dashed` and `wavy` — the exact
-// subject of that test. The repo's hard rule forbids that silence.
+// already wrote that key. css/css-text-decor/text-decoration-style-multiple
+// nests three spans declaring `underline solid coral` / `overline dashed
+// skyblue` / `line-through wavy green`; the flat bag keeps the first. Wave 22
+// marked the loss of `dashed` and `wavy`; since wave 57 the entries carry
+// them, so nothing is lost and the marker stays for skip-ink and position.
 
-test('SKEPTIC: a displaced decoration STYLE marks inline-chain-decoration-dropped', () => {
+test('SKEPTIC: a displaced decoration STYLE is carried by its own entry', () => {
   // Mirrors text-decoration-style-multiple: every link bears its own line,
   // so every link's style keyword is live state that the fold discards.
   const css = '#r { text-decoration: underline solid coral }' +
@@ -3587,23 +3587,34 @@ test('SKEPTIC: a displaced decoration STYLE marks inline-chain-decoration-droppe
     '<body><div id="r"><span id="a"><span id="b">AAAA</span></span></div></body>',
     parseCss(css), 'sk1');
   const c = components['sk1__0'];
-  // The collapse still happens and the entry list is still complete for the
-  // two fields it HAS — this marker is about the fields it does not have.
   assert.deepEqual(c._decorations, [
-    { line: 'underline', color: 'coral' },
-    { line: 'overline', color: 'skyblue' },
-    { line: 'line-through', color: 'green' },
+    { line: 'underline', color: 'coral', style: 'solid' },
+    { line: 'overline', color: 'skyblue', style: 'dashed' },
+    { line: 'line-through', color: 'green', style: 'wavy' },
   ]);
-  assert.ok(c._lossyReasons.includes('inline-chain-decoration-dropped'));
-  assert.ok(lossyReasons.includes('inline-chain-decoration-dropped'));
+  assert.equal(c._lossy, undefined);
+  assert.equal(lossyReasons.includes('inline-chain-decoration-dropped'), false);
 });
 
-test('SKEPTIC: a displaced THICKNESS on a line-bearing link is loud', () => {
+test('SKEPTIC: a displaced SKIP-INK on a line-bearing link is loud', () => {
+  // The one kind of modifier an entry still has no slot for.
+  const css = '#r { text-decoration: underline; text-decoration-skip-ink: auto }' +
+              '#a { text-decoration: overline; text-decoration-skip-ink: none }';
+  const { components } = buildComponents(
+    '<body><div id="r"><span id="a">x</span></div></body>', parseCss(css), 'sk6');
+  assert.ok(components['sk6__0']._lossyReasons.includes('inline-chain-decoration-dropped'));
+});
+
+test('SKEPTIC: a displaced THICKNESS is carried by its own entry', () => {
   const css = '#r { text-decoration: underline; text-decoration-thickness: 10px }' +
               '#a { text-decoration: overline; text-decoration-thickness: 1px }';
   const { components } = buildComponents(
     '<body><div id="r"><span id="a">x</span></div></body>', parseCss(css), 'sk2');
-  assert.ok(components['sk2__0']._lossyReasons.includes('inline-chain-decoration-dropped'));
+  assert.deepEqual(components['sk2__0']._decorations, [
+    { line: 'underline', thickness: '10px' },
+    { line: 'overline', thickness: '1px' },
+  ]);
+  assert.equal(components['sk2__0']._lossy, undefined);
 });
 
 test('SKEPTIC: decorating-box-thickness-001 stays CLEAN — an inert modifier is no loss', () => {
@@ -3642,22 +3653,15 @@ test('SKEPTIC: an IDENTICAL redeclaration is not a loss', () => {
   assert.equal(components['sk5__0']._lossy, undefined);
 });
 
-test('SKEPTIC: carriesUnexpressibleDecoration classifies the shorthand components', () => {
-  // Style keyword and thickness token have no `_decorations` field…
-  assert.equal(carriesUnexpressibleDecoration('text-decoration', 'underline dashed red'), true);
-  assert.equal(carriesUnexpressibleDecoration('text-decoration', '3px blue overline'), true);
-  assert.equal(carriesUnexpressibleDecoration('text-decoration', 'underline from-font'), true);
-  // …line + colour do.
-  assert.equal(carriesUnexpressibleDecoration('text-decoration', 'underline overline'), false);
-  assert.equal(carriesUnexpressibleDecoration('text-decoration', 'line-through green'), false);
-  assert.equal(carriesUnexpressibleDecoration('text-decoration', 'none'), false);
-  // The modifier longhands are unexpressible by definition; line/color are not.
-  assert.equal(carriesUnexpressibleDecoration('text-decoration-style', 'wavy'), true);
-  assert.equal(carriesUnexpressibleDecoration('text-underline-offset', '2px'), true);
-  assert.equal(carriesUnexpressibleDecoration('text-decoration-line', 'underline'), false);
-  assert.equal(carriesUnexpressibleDecoration('text-decoration-color', 'red'), false);
-  // A non-decoration key is never this function's business.
-  assert.equal(carriesUnexpressibleDecoration('color', 'red'), false);
+test('SKEPTIC: carriesUnexpressibleDecoration names what an entry cannot carry', () => {
+  for (const key of ['text-decoration-skip', 'text-decoration-skip-ink', 'text-underline-position']) {
+    assert.equal(carriesUnexpressibleDecoration(key), true, key);
+  }
+  // Wave 57 (L3 U3): each of these has a slot in the entry now.
+  for (const key of ['text-decoration', 'text-decoration-style', 'text-decoration-thickness',
+    'text-decoration-inset', 'text-underline-offset', 'text-decoration-line', 'text-decoration-color', 'color']) {
+    assert.equal(carriesUnexpressibleDecoration(key), false, key);
+  }
 });
 
 // ── wave-23 BIDI BAKE: the static trigger ───────────────────────────────────

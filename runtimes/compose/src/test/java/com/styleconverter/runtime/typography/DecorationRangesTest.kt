@@ -1,0 +1,150 @@
+package com.styleconverter.runtime.typography
+
+// Wave 57 (lane L3) — lines that cover part of a paragraph. The documents are
+// the converter's output for the named WPT tests (schema/conformance/
+// fixtures/v2/decoration-ranges.json); the layouts use a 10 px advance so that
+// every x can be read off the character offsets. Twin: DecorationRangesTests.
+
+import com.styleconverter.runtime.core.ir.IRComponent
+import com.styleconverter.runtime.core.ir.IRDocumentDecoder
+import com.styleconverter.runtime.core.renderer.InlineRunPlan
+import com.styleconverter.runtime.core.renderer.SlotComposer
+import com.styleconverter.runtime.typography.DecorationColorOps.LineKind
+import com.styleconverter.runtime.typography.inline.InlineRunFold
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DecorationRangesTest {
+
+    private val golden: List<IRComponent> by lazy {
+        var dir = File(System.getProperty("user.dir")!!)
+        while (!File(dir, "schema/conformance").exists()) dir = dir.parentFile
+        SlotComposer.compose(
+            IRDocumentDecoder.decode(File(dir, "schema/conformance/fixtures/v2/decoration-ranges.json").readText()))
+    }
+
+    private fun all(c: IRComponent): List<IRComponent> = listOf(c) + c.children.orEmpty().flatMap(::all)
+    private fun byName(name: String) = golden.flatMap(::all).first { it.name == name }
+
+    /** Bands over [text] broken after the given offsets; 20 px per line, the
+     *  baseline at 15, 22 px font (automatic thickness 2). */
+    private fun place(
+        lines: List<DecorationColorOps.DecorationLine>, text: String, breaks: List<Int> = emptyList(),
+        fontPx: Float = 22f, rtl: Boolean = false,
+    ): List<DecorationRanges.StyledBand> {
+        val edges = listOf(0) + breaks + text.length
+        val visual = edges.zipWithNext().mapIndexed { i, (a, b) ->
+            val core = DecorationSkipSpaces.coreRange(text.substring(a, b))!!
+            DecorationRanges.VisualLine(a + core.first, a + core.last + 1, 15f + 20f * i)
+        }
+        return DecorationRanges.bands(
+            lines, visual,
+            DecorationRanges.Paragraph(fontPx, 10f, DecorationOps.LineStyle.SOLID, null, null,
+                TextStyleApplier::decorationThicknessPx),
+            text.length, { it },
+            { i, from, to -> (from - edges[i]) * 10f to (to - edges[i]) * 10f },
+            { rtl },
+        )
+    }
+
+    private fun wire(name: String) = DecorationWire.toDecorationLines(byName(name).decorations)!!
+
+    @Test
+    fun `inset-009 each underline has its own word, inset and offset`() {
+        val name = "text-decoration-inset-009__1__0"
+        val (black, green) = place(wire(name), byName(name)._text!!).map { it.band }
+        // `ultra-quick brown` = 4..21, trimmed by 0.25em (5.5 px) on each side.
+        assertEquals(45.5f, black.left, 0.01f)
+        assertEquals(159f, black.width, 0.01f)
+        // Automatic offset: one thickness below the baseline.
+        assertEquals(17f, black.top, 0f)
+        // `quick` = 10..15, 0.5em (11 px) wider on each side, 10 px down.
+        assertEquals(89f, green.left, 0.01f)
+        assertEquals(72f, green.width, 0.01f)
+        assertEquals(25f, green.top, 0f)
+    }
+
+    @Test
+    fun `style-multiple draws one style per line`() {
+        val name = "text-decoration-style-multiple__0__2"
+        assertEquals(
+            listOf(DecorationOps.LineStyle.SOLID, DecorationOps.LineStyle.DASHED, DecorationOps.LineStyle.WAVY),
+            place(wire(name), "AAAA").map { it.style },
+        )
+    }
+
+    private fun fold(name: String): InlineRunFold.Outcome.Folded {
+        val host = byName(name)
+        // The renderer passes the inherited list; `color: black` comes from
+        // the test's <div>, the host's parent.
+        val inherited = golden.first { host in it.children.orEmpty() }.properties.filter { it.type == "Color" }
+        val plan = InlineRunPlan.resolve(host.runs, host.children.orEmpty())!!
+        return InlineRunFold.fold(plan.entries, host.children.orEmpty(), host.properties + inherited, null)
+            as InlineRunFold.Outcome.Folded
+    }
+
+    @Test
+    fun `inset-005 one line runs under the raised and the lowered word`() {
+        val folded = fold("text-decoration-inset-005__1__0")
+        assertEquals("the ultra-quick brown fox", folded.text)
+        val line = folded.lines.single()
+        assertEquals(LineKind.UNDERLINE, line.kind)
+        val band = place(folded.lines, folded.text).single().band
+        // `ultra-quick brown` = 4..21, 0.25em wider on both sides, one level.
+        assertEquals(34.5f, band.left, 0.01f)
+        assertEquals(181f, band.width, 0.01f)
+        assertEquals(17f, band.top, 0f)
+    }
+
+    private fun line(start: Int, end: Int, inset: Float = 0f, clone: Boolean = false) =
+        DecorationColorOps.DecorationLine(LineKind.UNDERLINE, null,
+            DecorationExtent(start, end, DecorationLength(px = inset), DecorationLength(px = inset), clone = clone))
+
+    @Test
+    fun `a wrapped box is trimmed at its own two ends, or at each part when cloned`() {
+        // "aaaa bbbb cccc" broken after each word; the space at a line end is
+        // not underlined.
+        val text = "aaaa bbbb cccc"
+        val slice = place(listOf(line(0, 14, inset = 5f)), text, listOf(5, 10)).map { it.band.left to it.band.width }
+        assertEquals(listOf(5f to 35f, 0f to 40f, 0f to 35f), slice)
+        val clone = place(listOf(line(0, 14, 5f, clone = true)), text, listOf(5, 10)).map { it.band.left to it.band.width }
+        assertEquals(List(3) { 5f to 30f }, clone)
+    }
+
+    @Test
+    fun `an inset wider than the word leaves no line`() {
+        assertTrue(place(listOf(line(0, 4, inset = 20f)), "aaaa").isEmpty())
+    }
+
+    @Test
+    fun `right-to-left text starts at the right`() {
+        val x = DecorationExtent(0, 4, DecorationLength(px = 10f), DecorationLength(px = -10f))
+        val band = place(listOf(DecorationColorOps.DecorationLine(LineKind.UNDERLINE, null, x)), "aaaa", rtl = true)
+            .single().band
+        assertEquals(-10f, band.left, 0f)
+        assertEquals(40f, band.width, 0f)
+    }
+
+    @Test
+    fun `lengths parse by unit and refuse what they cannot read`() {
+        assertEquals(DecorationLength(em = -0.25f), DecorationLength.parse("-0.25em"))
+        assertEquals(DecorationLength(ch = 2f), DecorationLength.parse("2ch"))
+        assertEquals(DecorationLength.AUTO, DecorationLength.parse("from-font"))
+        assertEquals(DecorationLength.ZERO, DecorationLength.parse("0"))
+        assertNull(DecorationLength.parse("5"))
+        assertNull(DecorationLength.parse("calc(1px + 2px)"))
+    }
+
+    @Test
+    fun `offsets follow the text through a marker and added breaks`() {
+        // The marker comes first; the breaker put a line end where a space was.
+        val map = DecorationRangePaint.offsetMap("aa bb", "- aa\nbb", "- ")!!
+        assertEquals(listOf(2, 5, 7), listOf(map(0), map(3), map(5)))
+        // A transform that changes letters keeps positions only at equal length.
+        assertEquals(3, DecorationRangePaint.offsetMap("aa bb", "AA BB", "")!!(3))
+        assertNull(DecorationRangePaint.offsetMap("aß", "ASS", ""))
+    }
+}

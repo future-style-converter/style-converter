@@ -1,0 +1,100 @@
+// DecorationRanges.kt — places the lines of decorating boxes that cover only
+// part of a paragraph (wave 57, lane L3).
+//
+// TWIN of runtimes/swiftui/…/typography/decoration/DecorationRanges.swift:
+// `fragments` and the inset rule are the same there. The rows differ as they
+// always have: Compose counts from the baseline, iOS from the line-box top.
+package com.styleconverter.runtime.typography
+
+object DecorationRanges {
+
+    /** One visual line of the laid-out text. [from]..[to] (exclusive) leaves
+     *  out the white space at its two ends (css-text-decor-4 §2.7,
+     *  DecorationSkipSpaces); equal values = nothing to decorate. */
+    data class VisualLine(val from: Int, val to: Int, val baseline: Float)
+
+    /** The part of a box that lies on one visual line. [isFirst] / [isLast]
+     *  mark the fragments that hold the box's own start and end. */
+    data class Fragment(val line: Int, val from: Int, val to: Int, val isFirst: Boolean, val isLast: Boolean)
+
+    /** Values of the paragraph that a box without its own declaration uses. */
+    data class Paragraph(
+        val fontSizePx: Float,
+        val chPx: Float,
+        val style: DecorationOps.LineStyle,
+        /** Declared `text-decoration-thickness`; null = automatic. */
+        val thicknessPx: Float?,
+        /** Declared `text-underline-offset`; null = automatic. */
+        val underlineOffsetPx: Float?,
+        /** Font size → automatic thickness (TextStyleApplier's rule). */
+        val autoThickness: (Float) -> Float,
+    )
+
+    /** A band together with the style it is drawn in. */
+    data class StyledBand(val band: DecorationColorOps.ColoredBand, val style: DecorationOps.LineStyle)
+
+    /** Cut [start, end) into the parts that lie on each visual line. */
+    fun fragments(start: Int, end: Int, lines: List<VisualLine>): List<Fragment> {
+        val parts = lines.mapIndexedNotNull { i, l ->
+            val from = maxOf(start, l.from)
+            val to = minOf(end, l.to)
+            // A box that is not on this line, or only in its trimmed spaces.
+            if (from >= to) null else Fragment(i, from, to, isFirst = false, isLast = false)
+        }
+        return parts.mapIndexed { k, p -> p.copy(isFirst = k == 0, isLast = k == parts.lastIndex) }
+    }
+
+    /**
+     * Every band of every requested line, in request order.
+     *
+     * [mapOffset] takes an offset of the run's text to the laid-out string.
+     * [spanX] gives the left and right edge of `from..to` on a line, and
+     * [isRtl] says whether that line's text starts at the right, which is
+     * where the inset of the START then applies (§2.6 is flow-relative).
+     */
+    fun bands(
+        requests: List<DecorationColorOps.DecorationLine>,
+        lines: List<VisualLine>,
+        paragraph: Paragraph,
+        textLength: Int,
+        mapOffset: (Int) -> Int,
+        spanX: (line: Int, from: Int, to: Int) -> Pair<Float, Float>,
+        isRtl: (line: Int) -> Boolean,
+    ): List<StyledBand> = requests.flatMap { req ->
+        // A paragraph's own line has no extent: it covers everything.
+        val x = req.extent ?: DecorationExtent()
+        val size = x.boxFontSizePx(paragraph.fontSizePx)
+        // §2.4: `auto` follows the box's font; an absent value is the
+        // paragraph's declaration.
+        val declared = if (x.thickness == null) paragraph.thicknessPx
+            else x.thickness.takeUnless { it.isAuto }?.resolve(size, paragraph.chPx)
+        val thickness = declared ?: paragraph.autoThickness(size)
+        val offset = if (x.underlineOffset == null) paragraph.underlineOffsetPx
+            else x.underlineOffset.takeUnless { it.isAuto }?.resolve(size, paragraph.chPx)
+        // Positive raises (InlineSpanRing.shiftPx), and y grows downwards.
+        val rise = x.shift?.let {
+            com.styleconverter.runtime.typography.inline.InlineSpanRing.shiftPx(it, paragraph.fontSizePx)
+        } ?: 0f
+        val startPx = x.insetStart.resolve(size, paragraph.chPx)
+        val endPx = x.insetEnd.resolve(size, paragraph.chPx)
+        val from = x.start?.let(mapOffset) ?: 0
+        val to = x.end?.let(mapOffset) ?: textLength
+        fragments(from, to, lines).mapNotNull { f ->
+            val (left, right) = spanX(f.line, f.from, f.to)
+            // §2.6: `slice` insets the box's two ends only; `clone` every part.
+            val atStart = if (f.isFirst || x.clone) startPx else 0f
+            val atEnd = if (f.isLast || x.clone) endPx else 0f
+            val l = left + if (isRtl(f.line)) atEnd else atStart
+            val r = right - if (isRtl(f.line)) atStart else atEnd
+            // An inset larger than the text leaves no line (inset-015).
+            if (r <= l) return@mapNotNull null
+            // Whole rows, as Chrome snaps them.
+            val baseline = Math.round(lines[f.line].baseline - rise).toFloat()
+            val top = DecorationColorOps.bandTop(req.kind, baseline, size, thickness, declared != null, offset)
+            StyledBand(
+                DecorationColorOps.ColoredBand(l, top, r - l, thickness, req.color),
+                x.style ?: paragraph.style,
+            )
+        }
+    }
+}

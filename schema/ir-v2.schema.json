@@ -162,9 +162,40 @@
                     "description": "The decorating box's `text-decoration-color` as AUTHORED ('blue', '#00f', 'rgb(0,0,255)'). Absent = currentColor.",
                     "type": "string",
                     "minLength": 1
+                  },
+                  "start": {
+                    "description": "wave-57: first UTF-16 offset of the component's `text` this decorating box covers. Written together with `end`, and only when the box covers LESS than the whole text; absent = the whole text. Without it `<p>the <u>quick</u> fox</p>` underlines the sentence.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "end": {
+                    "description": "wave-57: the offset just after the last UTF-16 unit the box covers (exclusive). See `start`.",
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "inset": {
+                    "description": "wave-57: the box's css-text-decor-4 `text-decoration-inset` as AUTHORED ('10px', '10px -10px', 'auto'): how far the line's two ends move inwards, negative = outwards. Absent = 0.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "offset": {
+                    "description": "wave-57: the box's own `text-underline-offset` as AUTHORED ('10px', 'auto'); on underline entries only. `offset`/`thickness`/`style` are written on every entry of a run or on none: absent = the component's flat longhands hold for every line.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "thickness": {
+                    "description": "wave-57: the box's own `text-decoration-thickness` as AUTHORED ('auto', 'from-font', '3px'). Absent = see `offset`.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "style": {
+                    "description": "wave-57: the box's own css-text-decor-3 §2.2 `text-decoration-style`. Absent = see `offset`.",
+                    "type": "string",
+                    "enum": ["solid", "double", "dotted", "dashed", "wavy"]
                   }
                 },
                 "required": ["line"],
+                "dependentRequired": { "start": ["end"], "end": ["start"] },
                 "additionalProperties": false
               }
             },

@@ -1,0 +1,135 @@
+//
+//  DecorationRanges.swift
+//  StyleEngine/typography/decoration — wave 57, lane L3.
+//
+//  Places the lines of decorating boxes that cover only part of a paragraph.
+//
+//  TWIN of runtimes/compose/…/typography/DecorationRanges.kt: `fragments` and
+//  the inset rule are the same there. The rows differ as they always have:
+//  Compose counts from the baseline, iOS from the line-box top.
+//
+
+import CoreGraphics
+
+enum DecorationRanges {
+
+    /// One hard-broken line of the drawn string. `from`..<`to` leaves out the
+    /// white space at its two ends (css-text-decor-4 §2.7,
+    /// DecorationSkipSpaces); equal values = nothing to decorate.
+    struct VisualLine: Equatable {
+        let start: Int
+        let from: Int
+        let to: Int
+    }
+
+    /// The part of a box that lies on one visual line. `isFirst` / `isLast`
+    /// mark the fragments that hold the box's own start and end.
+    struct Fragment: Equatable {
+        let line: Int
+        let from: Int
+        let to: Int
+        var isFirst = false
+        var isLast = false
+    }
+
+    /// Values of the paragraph that a box without its own declaration uses.
+    struct Paragraph {
+        let fontSizePx: CGFloat
+        /// The render face's ascent: the baseline below the line-box top.
+        let ascentPx: CGFloat
+        let chPx: CGFloat
+        let style: DecorationOps.LineStyle
+        /// Declared `text-decoration-thickness`; nil = automatic.
+        let thicknessPx: CGFloat?
+        /// Declared `text-underline-offset`; nil = automatic.
+        let underlineOffsetPx: CGFloat?
+    }
+
+    /// One line to draw; `top` counts from the top of its line box and `left`
+    /// from the left edge of the line's text.
+    struct Band: Equatable {
+        let line: Int
+        let left: CGFloat
+        let top: CGFloat
+        let width: CGFloat
+        let thickness: CGFloat
+        let style: DecorationOps.LineStyle
+    }
+
+    /// The hard-broken lines of the drawn string, in CHARACTER offsets.
+    static func visualLines(_ drawn: String) -> [VisualLine] {
+        var out: [VisualLine] = []
+        var start = 0
+        for line in drawn.components(separatedBy: "\n") {
+            let parts = DecorationSkipSpaces.split(line)
+            let from = start + parts.lead.count
+            out.append(VisualLine(start: start, from: from, to: from + parts.core.count))
+            start += line.count + 1 // past the break itself
+        }
+        return out
+    }
+
+    /// Cut start..<end into the parts that lie on each visual line.
+    static func fragments(start: Int, end: Int, lines: [VisualLine]) -> [Fragment] {
+        var parts: [Fragment] = []
+        for (i, l) in lines.enumerated() {
+            let from = max(start, l.from)
+            let to = min(end, l.to)
+            // A box that is not on this line, or only in its trimmed spaces.
+            if from < to { parts.append(Fragment(line: i, from: from, to: to)) }
+        }
+        if !parts.isEmpty {
+            parts[0].isFirst = true
+            parts[parts.count - 1].isLast = true
+        }
+        return parts
+    }
+
+    /// Every band of one requested line.
+    ///
+    /// `mapOffset` takes an offset of the run's text to the drawn string;
+    /// `spanX` gives the left and right edge of from..<to on a line. `rtl`
+    /// says that the text starts at the right, which is where the inset of the
+    /// START then applies (§2.6 is flow-relative).
+    static func bands(request: DecorationColorOps.DecorationLine,
+                      lines: [VisualLine],
+                      paragraph: Paragraph,
+                      rtl: Bool,
+                      mapOffset: (Int) -> Int,
+                      spanX: (_ line: Int, _ from: Int, _ to: Int) -> (left: CGFloat, right: CGFloat)) -> [Band] {
+        // A paragraph's own line has no extent: it covers everything.
+        let x = request.extent ?? DecorationExtent()
+        let size = x.boxFontSizePx(paragraph: paragraph.fontSizePx)
+        func px(_ l: DecorationLength) -> CGFloat { l.resolve(fontSizePx: size, chPx: paragraph.chPx) }
+        // §2.4: `auto` follows the box's font; an absent value is the
+        // paragraph's declaration.
+        let explicit = x.thickness.map { $0.isAuto ? nil : px($0) } ?? paragraph.thicknessPx
+        let thickness = explicit ?? DecorationMetrics.autoThickness(fontSizePx: size)
+        let offset = x.underlineOffset.map { $0.isAuto ? nil : px($0) } ?? paragraph.underlineOffsetPx
+        // The box's own line box starts where its ascent fits above its
+        // baseline. Zero for a box that is neither shifted nor resized.
+        let boxAscent = paragraph.ascentPx * size / paragraph.fontSizePx
+        let rise = x.shift.map { InlineSpanRing.shiftPx($0, paragraphFontSizePx: paragraph.fontSizePx) } ?? 0
+        let drop = paragraph.ascentPx - rise - boxAscent
+        let own = DecorationMetrics.top(kind: request.kind, ascentPx: boxAscent, fontSizePx: size,
+                                        explicitThicknessPx: explicit, underlineOffsetPx: offset)
+        // Whole rows, as Chrome snaps them.
+        let top = drop == 0 ? own : (own + drop).rounded()
+        let startPx = px(x.insetStart)
+        let endPx = px(x.insetEnd)
+        let from = x.start.map(mapOffset) ?? 0
+        let to = x.end.map(mapOffset) ?? (lines.last?.to ?? 0)
+        return fragments(start: from, end: to, lines: lines).compactMap { f in
+            let edge = spanX(f.line, f.from, f.to)
+            // §2.6: `slice` insets the box's two ends only; `clone` every part.
+            let atStart = f.isFirst || x.clone ? startPx : 0
+            let atEnd = f.isLast || x.clone ? endPx : 0
+            let left = edge.left + (rtl ? atEnd : atStart)
+            let right = edge.right - (rtl ? atStart : atEnd)
+            // An inset larger than the text leaves no line (inset-015).
+            guard right > left else { return nil }
+            return Band(line: f.line, left: left, top: top, width: right - left,
+                        thickness: thickness, style: x.style ?? paragraph.style)
+        }
+    }
+}

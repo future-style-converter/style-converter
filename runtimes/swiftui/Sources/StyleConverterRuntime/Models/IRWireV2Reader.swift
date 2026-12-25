@@ -358,11 +358,14 @@ enum IRWireV2Reader {
                             throw violation("meta.decorations entries must be objects", path: decoder.codingPath)
                         }
                         // Entry envelope is closed (additionalProperties:
-                        // false) — style/thickness are deliberately NOT
-                        // per-entry (they are the run's, root-wins).
-                        let entryKeys: Set<String> = ["line", "color"]
+                        // false). Wave 57 (lane L3) added the box's own range
+                        // and modifiers.
+                        let entryKeys: Set<String> = [
+                            "line", "color", "start", "end",
+                            "inset", "offset", "thickness", "style",
+                        ]
                         for k in e.keys where !entryKeys.contains(k) {
-                            throw violation("unknown meta.decorations entry key '\(k)' (allowed: line/color)", path: decoder.codingPath)
+                            throw violation("unknown meta.decorations entry key '\(k)' (allowed: \(entryKeys.sorted().joined(separator: "/")))", path: decoder.codingPath)
                         }
                         guard let line = e["line"]?.stringValue else {
                             throw violation("meta.decorations entry missing string 'line'", path: decoder.codingPath)
@@ -377,7 +380,31 @@ enum IRWireV2Reader {
                             }
                             color = s
                         }
-                        return IRDecoration(line: line, color: color)
+                        // An authored CSS token (nil = key absent).
+                        func token(_ key: String) throws -> String? {
+                            guard let raw = e[key] else { return nil }
+                            guard let s = raw.stringValue else {
+                                throw violation("meta.decorations '\(key)' must be a string", path: decoder.codingPath)
+                            }
+                            return s
+                        }
+                        // A text offset: a whole number, not negative.
+                        func offset(_ key: String) throws -> Int? {
+                            guard let raw = e[key] else { return nil }
+                            guard let d = raw.doubleValue, d >= 0, d == d.rounded() else {
+                                throw violation("meta.decorations '\(key)' must be a text offset", path: decoder.codingPath)
+                            }
+                            return Int(d)
+                        }
+                        let start = try offset("start")
+                        let end = try offset("end")
+                        // Schema dependentRequired: half a range names nothing.
+                        guard (start == nil) == (end == nil) else {
+                            throw violation("meta.decorations 'start' and 'end' come together", path: decoder.codingPath)
+                        }
+                        return IRDecoration(line: line, color: color, start: start, end: end,
+                                            inset: try token("inset"), offset: try token("offset"),
+                                            thickness: try token("thickness"), style: try token("style"))
                     }
                 }
                 // markerText (wave-27 lane CBAKE): a plain string, so there

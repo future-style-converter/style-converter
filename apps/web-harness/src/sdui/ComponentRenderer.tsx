@@ -38,6 +38,7 @@
  * buildStyles. The engine never sees composition.
  */
 
+import type { ReactNode } from 'react';
 import type { IRProperty } from '@style-converter/web/core/ir/IRModels';
 import type { CSSStyles } from '@style-converter/web/core/renderer/StyleBuilder';
 // Forced-state validation (spec 06 §6): the URL param must be one of the
@@ -991,9 +992,11 @@ const HARNESS_OPTIONS: RendererOptions = {
   // the raw `styles` in the context is the same pre-decoration engine
   // output the pre-#41 renderer read. The explicit `color` passthrough
   // mirrors iOS/Android's `textColor` parameter (see PlaceholderContent).
-  renderEmptyContent: ({ component, styles }) => {
-    const text = component.text;
-    const hasText = typeof text === 'string' && text.length > 0;
+  renderEmptyContent: ({ component, styles, textContent }) => {
+    // wave-57 lane L3: the text with its partial underlines built in, when
+    // the core supplies it (RenderContext.textContent); else the plain text.
+    const text = textContent ?? component.text;
+    const hasText = typeof component.text === 'string' && component.text.length > 0;
     // wave-20 W1: WPT-mode widget passthrough renders REAL content — the
     // bare text node, exactly the source markup shape
     // (`<button>button</button>`, `<option>select</option>`). The
@@ -1227,8 +1230,10 @@ interface PlaceholderContentProps {
    * tag those captures show is the canvas's LabelChrome, not this span).
    *
    * See tools/titan/investigations/swarm-001/css-color__color-001.json.
+   * A node rather than a string since wave 57: decorating boxes that cover
+   * part of the text arrive as inline spans inside it.
    */
-  text?: string;
+  text?: ReactNode;
   /** Resolved CSS color of the parent element (e.g. "rgb(255,255,255)"). */
   backgroundColor?: string;
   /**

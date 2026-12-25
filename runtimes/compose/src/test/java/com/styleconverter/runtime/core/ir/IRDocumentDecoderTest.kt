@@ -180,7 +180,10 @@ class IRDocumentDecoderTest {
         // Entry not an object.
         expectError("""$head["underline"]}}]}""", "must be objects")
         // Unknown entry key (schema: additionalProperties false).
-        expectError("""$head[{"line":"underline","style":"wavy"}]}}]}""", "style")
+        // (`style` was the example until wave 57 made it a legal key).
+        expectError("""$head[{"line":"underline","blink":"wavy"}]}}]}""", "blink")
+        // Half a range.
+        expectError("""$head[{"line":"underline","start":1}]}}]}""", "end")
         // Missing / non-string `line`.
         expectError("""$head[{"color":"blue"}]}}]}""", "line")
         expectError("""$head[{"line":7}]}}]}""", "line")

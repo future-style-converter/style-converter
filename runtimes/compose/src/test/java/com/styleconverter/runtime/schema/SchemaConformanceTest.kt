@@ -216,6 +216,20 @@ class SchemaConformanceTest {
     }
 
     @Test
+    fun `v2 — a decoration entry's range and modifiers land on the runtime model`() {
+        // Wave 57 (lane L3): text-decoration-inset-009, converter output.
+        val doc = loadV2("decoration-ranges.json")
+        val (outer, inner) = doc.components
+            .first { it.name == "text-decoration-inset-009__1__0" }.decorations!!
+        assertEquals(listOf(4, 21), listOf(outer.start, outer.end))
+        assertEquals(listOf("0.25em", "auto"), listOf(outer.inset, outer.offset))
+        assertEquals(listOf("green", "-0.5em", "10px"), listOf(inner.color, inner.inset, inner.offset))
+        // Not written = the component's flat value holds.
+        assertNull(inner.thickness)
+        assertNull(inner.style)
+    }
+
+    @Test
     fun `v2 — meta_runs lands on the runtime model in document order`() {
         // Wave-32 lane R. `_text` is ONE string and the child list has ONE
         // order, so the wire could say `run + children` or `children + run`

@@ -4150,6 +4150,8 @@ object ComponentRenderer {
                             // overlay cannot happen out here). null for every
                             // span-less fold keeps the call byte-identical.
                             inlineSpans = runFold.spans.takeIf { it.isNotEmpty() },
+                            // Wave 57 (lane L3) — the members' own underlines.
+                            memberDecorations = runFold.lines,
                         )
                         // Rule 4 — children the runs list did not name still
                         // render after the paragraph, in sibling order
@@ -6743,6 +6745,9 @@ object ComponentRenderer {
         // and every span-less fold) keeps this function byte-identical to
         // wave 45.
         inlineSpans: List<com.styleconverter.runtime.typography.inline.InlineRunFold.Span>? = null,
+        // Wave 57 (lane L3) — the decoration lines of a folded host's members
+        // (InlineRunFold.Outcome.Folded.lines), painted after this box's own.
+        memberDecorations: List<com.styleconverter.runtime.typography.DecorationColorOps.DecorationLine> = emptyList(),
         // Wave 56 (R1) — the `inside` ::marker on this text's first line, or "".
         // Never passed together with [inlineAtoms] / [inlineSpans], whose
         // ranges count from the start of [rawText].
@@ -7698,7 +7703,7 @@ object ComponentRenderer {
             underline = ownedDecorations.underline,
             overline = ownedDecorations.overline,
             lineThrough = ownedDecorations.lineThrough
-        )
+        ) + memberDecorations
         val decorationModifier = if (decorationRequests.isNotEmpty()) {
             // Full decoration config: color + style + explicit thickness.
             val decorationConfig = try {
@@ -7739,9 +7744,31 @@ object ComponentRenderer {
             // null keeps the thickness-derived gap.
             val underlineOffsetPx = com.styleconverter.runtime.typography.UnderlineOffset
                 .forLabel(properties, decorationRequests)
+            // Wave 57 (lane L3) — boxes that cover part of the text, or bring
+            // their own inset, offset, thickness or style. Null (no such box)
+            // keeps the whole-paragraph pass below as it was.
+            val rangedParagraph = if (decorationRequests.none { it.extent != null }) null else
+                com.styleconverter.runtime.typography.DecorationRanges.Paragraph(
+                    fontSizePx = effectiveFontSize.value,
+                    // 0.5em is css-values-4 §6.1.1's fallback for `ch`.
+                    chPx = com.styleconverter.runtime.spacing.ChUnitMetrics
+                        .measure(styledTextStyle.fontFamily, effectiveFontSize.value) ?: (effectiveFontSize.value * 0.5f),
+                    style = decorationLineStyle,
+                    thicknessPx = explicitThicknessPx,
+                    underlineOffsetPx = com.styleconverter.runtime.typography.UnderlineOffset.declaredPx(properties),
+                    autoThickness = TextStyleApplier::decorationThicknessPx,
+                )
             Modifier.drawWithContent {
                 drawContent()
                 val layout = layoutResult.value ?: return@drawWithContent
+                if (rangedParagraph != null) {
+                    with(com.styleconverter.runtime.typography.DecorationRangePaint) {
+                        drawRanges(layout, decorationRequests, rangedParagraph,
+                            offsetMap(rawText.orEmpty(), layout.layoutInput.text.text, leadingMarker), effectiveColor,
+                            ownedDecorationColor)
+                    }
+                    return@drawWithContent
+                }
                 // Wave 47 (lane Z7) — css-text-decor-4 §2.6
                 // `text-decoration-skip-spaces` (initial `start end`):
                 // per-line ink extents come through the pure trimmer so
