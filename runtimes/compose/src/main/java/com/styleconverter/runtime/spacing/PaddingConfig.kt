@@ -36,7 +36,7 @@ data class PaddingConfig(
     val inlineEnd: LengthValue? = null,
     // Wave-47 lane Z2 — the css-writing-modes-4 §6.4 side mapping for THIS
     // component's used writing mode, stored by PaddingExtractor and null
-    // for every horizontal mode (LogicalSides.verticalOrNull's contract:
+    // for horizontal ltr (LogicalSides.forPadding's contract:
     // null keeps resolve() byte-identical to the legacy path below).
     val logicalSides: LogicalSides? = null,
 ) {
@@ -56,9 +56,8 @@ data class PaddingConfig(
         // Wave-47 lane Z2 — a stored VERTICAL mapping wins: under
         // vertical-lr `padding-block-start` is a LEFT padding
         // (css-writing-modes-4 §6.4), which the legacy lines below would
-        // transpose to top. logicalSides is null for every horizontal mode
-        // (extractor contract), so all pre-existing content takes the
-        // legacy path byte-identically.
+        // transpose to top. logicalSides is null for horizontal ltr
+        // (extractor contract), which takes the legacy path byte-identically.
         logicalSides?.let { return resolveWith(it) }
         // In LTR: inlineStart=left, inlineEnd=right. In RTL: flipped.
         val start = if (isRtl) right else left

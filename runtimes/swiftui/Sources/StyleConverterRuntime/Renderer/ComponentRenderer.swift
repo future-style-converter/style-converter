@@ -1381,7 +1381,7 @@ public struct ComponentRenderer: View {
                     // the exact band computation the content inset uses
                     // (AllBordersConfig.bandInsets), so children and
                     // borders can never disagree about the band.
-                    .padding(AllBordersConfig.bandInsets(style.borderSides))
+                    .physicalPadding(AllBordersConfig.bandInsets(style.borderSides))
                 })
             // Stage 3: the group half of the style chain wraps box AND
             // overlay — parent opacity/filter/transform/margin apply to

@@ -540,7 +540,8 @@ extension View {
         // Shared band computation (see AllBordersConfig.bandInsets) —
         // zero insets keep the modifier cost-free when no border is
         // declared, because `.padding(EdgeInsets())` is layout-identity.
-        padding(AllBordersConfig.bandInsets(config))
+        // Wave 57 (L5 U2): on the physical side the stroke is painted on.
+        physicalPadding(AllBordersConfig.bandInsets(config))
     }
 }
 
@@ -555,8 +556,10 @@ extension AllBordersConfig {
     ///     positioned-descendant ZStack from the border box down to the
     ///     PADDING box — the containing block css-position-3 §3.1
     ///     assigns to absolutely positioned boxes.
-    /// `start`→leading / `end`→trailing keeps the extractor's logical
-    /// sides mapped exactly like the content-inset path always did.
+    /// `start` is the LEFT side and `end` the RIGHT one, as the painter draws
+    /// them; `physicalPadding` keeps them there under rtl. A logical
+    /// `border-inline-*` still lands on its left-to-right side on both
+    /// (no recorded document has one under rtl).
     static func bandInsets(_ config: AllBordersConfig?) -> EdgeInsets {
         EdgeInsets(
             // Each edge contributes only when it actually paints a band

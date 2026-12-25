@@ -37,9 +37,9 @@ final class VerticalBlockStartChildTests: XCTestCase {
         XCTAssertEqual(try blue(mode("VERTICAL_LR")), CGPoint(x: 65, y: 10))
         // Cases 1-3: below the 20-px box.
         XCTAssertEqual(try blue(mode("HORIZONTAL_TB")), CGPoint(x: 55, y: 30))
-        // Case 4: rtl lines start at the bottom. Chrome's x is 65: the border
-        // band is mirrored under rtl on both natives, a separate defect.
-        XCTAssertEqual(try blue(mode("VERTICAL_LR") + "," + rtl), CGPoint(x: 55, y: 45))
+        // Case 4: rtl lines start at the bottom. Was x 55 while the border
+        // band was mirrored under rtl (wave 57, L5 U2).
+        XCTAssertEqual(try blue(mode("VERTICAL_LR") + "," + rtl), CGPoint(x: 65, y: 45))
         // Case 5: the container is rtl, the child is not.
         XCTAssertEqual(try blue(mode("VERTICAL_LR") + #",{"type":"Direction","data":"LTR"}"#, outer: rtl + ","),
                        CGPoint(x: 65, y: 10))

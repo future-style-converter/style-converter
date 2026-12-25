@@ -23,6 +23,8 @@ struct PaddingApplier: ViewModifier {
     // Wave-18 lane 2 — WPT capture flag (existing env key, additive read):
     // selects the P11 indefinite-basis→0 rule for percent sides below.
     @Environment(\.wptCaptureMode) private var wptCaptureMode
+    // Wave 57 (L5 U2) — `padding-left` is physical; `.padding` is not.
+    @Environment(\.layoutDirection) private var layoutDirection
 
     func body(content: Content) -> some View {
         // Fast path: no padding at all.
@@ -81,7 +83,7 @@ struct PaddingApplier: ViewModifier {
     }
 
     // Convert the four ResolvedLengths to an EdgeInsets. Percent sides
-    // multiply by parentWidth per CSS spec.
+    // multiply by parentWidth per CSS spec. Left stays left under rtl.
     private func edges(top: ResolvedLength, right: ResolvedLength,
                        bottom: ResolvedLength, left: ResolvedLength,
                        parentWidth: CGFloat) -> EdgeInsets {
@@ -90,7 +92,7 @@ struct PaddingApplier: ViewModifier {
             leading: pxOf(left, parentWidth: parentWidth),
             bottom: pxOf(bottom, parentWidth: parentWidth),
             trailing: pxOf(right, parentWidth: parentWidth)
-        )
+        ).physical(layoutDirection)
     }
 
     // Resolve one side to a concrete CGFloat. `.skip` collapses to 0 so
