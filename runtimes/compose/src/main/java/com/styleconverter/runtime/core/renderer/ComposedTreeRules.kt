@@ -24,7 +24,8 @@ package com.styleconverter.runtime.core.renderer
 //      The runtimes give every element a block of its own and stacked them
 //      (css-cascade/all-prop-002, two inline boxes of 50 px each).
 //  T5  An item of a wrapping column keeps the height it had in the container's
-//      width when its line turns out wider (ColumnWrapItemSize).
+//      width when its line turns out wider, and is as wide as the line when it
+//      stretches (ColumnWrapItemSize).
 //
 // Every untouched component keeps its instance: render keys and captures of
 // the rest of the corpus do not move. Twin: Renderer/ComposedTreeRules.swift.

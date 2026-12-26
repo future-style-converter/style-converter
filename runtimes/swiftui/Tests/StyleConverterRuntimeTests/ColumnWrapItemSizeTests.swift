@@ -7,9 +7,11 @@ import XCTest
 final class ColumnWrapItemSizeTests: XCTestCase {
 
     /// "width x height" the first item declares after the tree rules.
-    private func item(_ from: String = "", _ to: String = "", align: String = "START") throws -> String {
-        let changed = from.isEmpty ? doc : doc.replacingOccurrences(of: from, with: to)
-        XCTAssertTrue(from.isEmpty || changed != doc, from)
+    private func item(_ from: String = "", _ to: String = "", align: String = "START",
+                      in source: String? = nil) throws -> String {
+        let original = source ?? doc
+        let changed = from.isEmpty ? original : original.replacingOccurrences(of: from, with: to)
+        XCTAssertTrue(from.isEmpty || changed != original, from)
         let text = changed.replacingOccurrences(of: #""AlignSelf","data":"START""#, with: #""AlignSelf","data":"\#(align)""#)
         let box = try JSONDecoder().decode(IRDocument.self, from: Data(text.utf8)).components[0]
         let first = try XCTUnwrap(box.children?.first)
@@ -22,11 +24,11 @@ final class ColumnWrapItemSizeTests: XCTestCase {
 
     func testTheItemKeepsTheHeightItHadInTheContainer() throws {
         XCTAssertEqual(try item(), "200 x 200")
-        // A line of 150 has room for one float only: both fits agree, nothing to declare.
-        XCTAssertEqual(try item(#""px":200"#, #""px":150"#), "auto x auto")
+        // A line of 150 has room for one float only: both fits agree, no height to declare.
+        XCTAssertEqual(try item(#""px":200"#, #""px":150"#), "150 x auto")
         // A container as wide as the line, too.
         XCTAssertEqual(try item(#"{"type":"Width","data":{"type":"length","px":100}},{"type":"BorderRight"#,
-                                #"{"type":"Width","data":{"type":"length","px":200}},{"type":"BorderRight"#), "auto x auto")
+                                #"{"type":"Width","data":{"type":"length","px":200}},{"type":"BorderRight"#), "200 x auto")
     }
 
     func testAStretchedItemTakesTheWholeLine() throws {
@@ -37,6 +39,52 @@ final class ColumnWrapItemSizeTests: XCTestCase {
         // `auto` is the container's align-items.
         let centred = #""data":"WRAP"},{"type":"AlignItems","data":"CENTER"}"#
         XCTAssertEqual(try item(#""data":"WRAP"}"#, centred, align: "AUTO"), "200 x 200")
+    }
+
+    func testAStretchedItemDeclaresTheWidthOfItsLineAlsoWhenItsHeightDoesNotChange() throws {
+        XCTAssertEqual(try item(#""px":200"#, #""px":150"#, align: "AUTO"), "150 x auto")
+        // The line is as wide as the container, unless align-content packs the lines.
+        func packed(_ to: String) throws -> String {
+            try item(#""px":100}},{"type":"BorderRightWidth"#, #""px":300}},\#(to){"type":"BorderRightWidth"#, align: "AUTO")
+        }
+        XCTAssertEqual(try packed(""), "300 x auto")
+        XCTAssertEqual(try packed(#"{"type":"AlignContent","data":"FLEX_START"},"#), "200 x auto")
+    }
+
+    func testAContainerWithAHeightIsOneLineWhileItsItemsFitInIt() throws {
+        let end = #""px":200}}],"slot":{"parent":"c1"}}]}"#
+        let tall = doc.replacingOccurrences(
+            of: end, with: #""px":200}},{"type":"Height","data":{"type":"length","px":20}}],"slot":{"parent":"c1"}}]}"#)
+        func height(_ px: Int, _ extra: String = "", in text: String) throws -> String {
+            let to = #"{"type":"Height","data":{"type":"length","px":\#(px)}},\#(extra){"type":"BorderRightWidth"#
+            return try item(#"{"type":"BorderRightWidth"#, to, align: "AUTO", in: text)
+        }
+        XCTAssertEqual(try height(220, in: tall), "200 x 200")
+        // 200 + 20 do not fit: two lines, whose widths are not known here.
+        XCTAssertEqual(try height(219, in: tall), "auto x auto")
+        XCTAssertEqual(try height(220, #"{"type":"RowGap","data":{"px":1}},"#, in: tall), "auto x auto")
+        // The second item has no height to count with.
+        XCTAssertEqual(try height(900, in: doc), "auto x auto")
+    }
+
+    func testAnEmptyItemStretchesToo() throws {
+        let lines = doc.components(separatedBy: "\n").filter { !$0.contains(#""id":"i1__0__"#) }
+        let empty = lines.joined(separator: "\n").replacingOccurrences(
+            of: #"{"type":"AlignSelf"#, with: #"{"type":"Height","data":{"type":"length","px":16}},{"type":"AlignSelf"#)
+        XCTAssertEqual(try item(align: "AUTO", in: empty), "200 x 16")
+        XCTAssertEqual(try item(in: empty), "0 x 16")
+    }
+
+    func testAFloatWithABorderCountsWithItsBorderBox() throws {
+        func bordered(_ sizing: String, width: Int = 1) -> String {
+            let float = #"{"type":"Float","data":"LEFT"},"#
+            let bands = #"{"type":"BoxSizing","data":"\#(sizing)"},{"type":"BorderLeftWidth","data":{"px":\#(width)}},"#
+            return doc.replacingOccurrences(of: float, with: float + bands)
+        }
+        XCTAssertEqual(try item(in: bordered("BORDER_BOX")), "200 x 200")
+        // Wider than its width says.
+        XCTAssertEqual(try item(in: bordered("CONTENT_BOX")), "auto x auto")
+        XCTAssertEqual(try item(in: bordered("BORDER_BOX", width: 101)), "auto x auto")
     }
 
     func testAnUnprovenSizeIsLeftAlone() throws {

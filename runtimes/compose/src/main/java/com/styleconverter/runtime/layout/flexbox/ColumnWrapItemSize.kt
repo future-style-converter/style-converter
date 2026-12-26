@@ -6,16 +6,18 @@ package com.styleconverter.runtime.layout.flexbox
 // THE RULE. css-flexbox-1 §9.2 step 3 takes an item's main size (here its
 // height) with the item fitted into the CONTAINER. §9.4 then makes the line as
 // wide as its widest item and fits the item into the LINE (steps 7 and 11);
-// its height is not looked at again. (A stretched item takes the whole
-// line.) In a line wider than the container, two
+// its height is not looked at again. In a line wider than the container, two
 // 100px floats in a 100px container therefore stand side by side in a box
 // that keeps the 200px they needed on top of each other. The runtimes size an
-// item once, so it came out half as tall.
+// item once, so it came out half as tall. An item that stretches is as wide as
+// the line, any other as its content: SwiftUI never stretched one, Compose
+// always, and only up to the container.
 //
-// THE GATE. Only what the document proves: a container with a width and no
-// height (then there is one line, §9.3), items whose widths are declared or
-// come from equally tall left floats, and no other declaration that could size
-// a box. Only an item whose two fits differ is rewritten.
+// THE GATE. Only what the document proves: a container with a width, all items
+// in one line (it has no height, or one they fit in, §9.3), items whose widths
+// are declared or come from equally tall left floats, and no other declaration
+// that could size a box. So an item with text is left alone: its width is known
+// only after the layout.
 //
 // Twin: StyleEngine/layout/flexbox/ColumnWrapItemSize.swift.
 
@@ -30,7 +32,7 @@ import kotlin.math.min
 
 internal object ColumnWrapItemSize {
 
-    /** Declarations with no size of their own ([stretches] reads AlignSelf); any other one refuses the box. */
+    /** Declarations with no size of their own ([keepsStretch] reads AlignSelf); any other one refuses the box. */
     private val PAINT = setOf("Display", "AlignSelf", "BackgroundColor", "BackgroundImage")
 
     /** [container] with the sizes above declared on its items, or [container] itself. */
@@ -41,38 +43,53 @@ internal object ColumnWrapItemSize {
             container.properties.any { it.type in SIZING }) return container
         val available = px(container, "Width") ?: return container
         val items = children.map { Item.of(it) ?: return container }
-        val line = max(available, items.maxOfOrNull { it.fit(available) } ?: return container)
+        val heights = items.map { it.height(it.fit(available)) }
+        if (!isOneLine(container, heights)) return container
+        val widest = items.maxOfOrNull { it.fit(available) } ?: return container
+        // §9.4 step 9: only `align-content: normal | stretch` widens the line to the container.
+        val line = if (value(container, "AlignContent") in STRETCH) max(available, widest) else widest
         val sized = children.indices.map { i ->
             val item = items[i]
-            val width = when {
-                item.floats.isEmpty() -> available
-                stretches(container, children[i]) -> line
-                else -> item.fit(line)
-            }
-            if (item.height(item.fit(available)) == item.height(width)) children[i]
-            else children[i].copy(properties = children[i].properties +
-                length("Width", width) + length("Height", item.height(item.fit(available))))
+            val width = if (keepsStretch(container, children[i])) line else item.fit(line)
+            val height = heights[i]
+            val used = listOf(length("Width", width)) +
+                (if (height != null && height != item.height(width)) listOf(length("Height", height)) else emptyList())
+            if (item.width != null) children[i] else children[i].copy(properties = children[i].properties + used)
         }
         return if (sized.indices.all { sized[it] === children[it] }) container else container.copy(children = sized)
     }
 
-    /** css-align-3 §6.2: `align-self: auto` is the container's `align-items`, whose initial value stretches. */
-    private fun stretches(container: IRComponent, item: IRComponent): Boolean {
-        fun value(c: IRComponent, type: String) =
-            if (c.properties.none { it.type == type }) null else keyword(c, type) ?: "UNREAD"
-        val own = value(item, "AlignSelf")
-        val used = if (own == null || own == "AUTO") value(container, "AlignItems") ?: "NORMAL" else own
-        return used == "NORMAL" || used == "STRETCH"
+    /** §9.3: a column breaks only at a height of its own, and not while the items fit in it. */
+    private fun isOneLine(container: IRComponent, heights: List<Double?>): Boolean {
+        if (container.properties.none { it.type == "Height" }) return true
+        val room = px(container, "Height") ?: return false
+        return container.properties.none { it.type == "RowGap" } && null !in heights && heights.sumOf { it!! } <= room
     }
 
-    /** One item: a declared [width], or the widths of its [floats], all [floatHeight] tall. */
-    private class Item(val width: Double?, val floats: List<Double>, val floatHeight: Double) {
+    private val STRETCH = setOf(null, "AUTO", "NORMAL", "STRETCH")
+
+    /** The declared keyword, null when there is none. */
+    private fun value(c: IRComponent, type: String): String? =
+        if (c.properties.none { it.type == type }) null else keyword(c, type) ?: "UNREAD"
+
+    /** css-align-3 §6.2: `align-self: auto` is the container's `align-items`, whose initial value stretches. */
+    private fun keepsStretch(container: IRComponent, item: IRComponent): Boolean {
+        val own = value(item, "AlignSelf")
+        return (if (own == null || own == "AUTO") value(container, "AlignItems") else own) in STRETCH
+    }
+
+    /**
+     * One item: a declared [width], or the widths of its [floats], all [floatHeight] tall.
+     * [ownHeight] is the declared height of an item without floats.
+     */
+    private class Item(val width: Double?, val floats: List<Double>, val floatHeight: Double, val ownHeight: Double?) {
 
         /** css-sizing-3 §5.1 fit-content; a declared width stays. */
         fun fit(space: Double): Double = width ?: min(floats.sum(), max(floats.maxOrNull() ?: 0.0, space))
 
-        /** The height of the floats in rows of [space] (CSS 2.1 §9.5.1: next to each other while they fit). */
-        fun height(space: Double): Double {
+        /** The height of the floats in rows of [space] (CSS 2.1 §9.5.1: next to each other while they fit); null: not known. */
+        fun height(space: Double): Double? {
+            if (floats.isEmpty()) return ownHeight
             var rows = 0
             var left = 0.0
             for (w in floats) {
@@ -89,24 +106,40 @@ internal object ColumnWrapItemSize {
                 val declared = px(box, "Width")
                 if (declared != null) {
                     val plain = box.properties.all { it.type in PAINT || it.type == "Width" || it.type == "Height" }
-                    return if (plain) Item(declared, emptyList(), 0.0) else null
+                    return if (plain) Item(declared, emptyList(), 0.0, px(box, "Height")) else null
                 }
                 val floats = box.children.orEmpty()
-                if (floats.isEmpty() || box.properties.any { it.type !in PAINT } ||
-                    keyword(box, "Display") !in setOf(null, "BLOCK")) return null
-                if (floats.any { f ->
-                        keyword(f, "Float") != "LEFT" || f.pseudos != null ||
-                            f.properties.any { it.type !in PAINT && it.type !in setOf("Float", "Width", "Height") }
-                    }) return null
+                if (keyword(box, "Display") !in setOf(null, "BLOCK")) return null
+                // An empty box: as high as declared, and as wide as the line when it stretches.
+                if (floats.isEmpty()) return px(box, "Height")
+                    ?.takeIf { box.properties.all { it.type in PAINT || it.type == "Height" } }
+                    ?.let { Item(null, floats = emptyList(), 0.0, it) }
+                if (box.properties.any { it.type !in PAINT }) return null
+                if (!floats.all(::isPlainFloat)) return null
                 val widths = floats.map { px(it, "Width") ?: return null }
                 val heights = floats.map { px(it, "Height") ?: return null }
-                return if (heights.distinct().size == 1) Item(null, widths, heights[0]) else null
+                return if (heights.distinct().size == 1) Item(null, widths, heights[0], null) else null
+            }
+
+            /** A left float whose outer size is its `width` and `height`: no bands, or bands inside a border box. */
+            private fun isPlainFloat(f: IRComponent): Boolean {
+                val inside = keyword(f, "BoxSizing") == "BORDER_BOX" && fits(f, "Width", "Left", "Right") && fits(f, "Height", "Top", "Bottom")
+                return keyword(f, "Float") == "LEFT" && f.pseudos == null && f.properties.all { p ->
+                    p.type in PAINT || p.type in setOf("Float", "Width", "Height") ||
+                        inside && (p.type == "BoxSizing" || p.type.startsWith("Border") || p.type.startsWith("Padding"))
+                }
+            }
+
+            /** Is [size] at least the padding and the border on both [sides]? A border box is never smaller (css-sizing-3 §3.3). */
+            private fun fits(f: IRComponent, size: String, vararg sides: String): Boolean {
+                val bands = sides.flatMap { listOf("Padding$it", "Border${it}Width") }.filter { t -> f.properties.any { it.type == t } }
+                return bands.sumOf { px(f, it) ?: return false } <= (px(f, size) ?: return false)
             }
         }
     }
 
-    /** On the container: a height (more than one line), another box model, a turned block axis, limits. */
-    private val SIZING = setOf("Height", "MinHeight", "MaxHeight", "BlockSize", "MinBlockSize", "MaxBlockSize",
+    /** On the container: another box model, a turned block axis, limits. */
+    private val SIZING = setOf("MinHeight", "MaxHeight", "BlockSize", "MinBlockSize", "MaxBlockSize",
         "MinWidth", "MaxWidth", "InlineSize", "MinInlineSize", "MaxInlineSize", "BoxSizing", "AspectRatio",
         "WritingMode")
 
