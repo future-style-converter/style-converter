@@ -84,3 +84,13 @@ test('U3: a run that touches something else on its line stays as it was', () => 
   // A text whose cut white space is unknown is never glued to its neighbour.
   assert.equal(wrapBodyRuns({ components: { x__text: { properties: {}, _text: 'of' }, x__0: span } }), 0);
 });
+
+test('wave 59 direction-upright-002: the <span> of a flex container is an item, not its text', async (t) => {
+  if (!existsSync(join(CSS, 'css-writing-modes/direction-upright-002.html'))) return t.skip('corpus absent');
+  const { fixture } = await extractFixture('css/css-writing-modes/direction-upright-002.html');
+  const flex = [];
+  const visit = (map) => Object.values(map ?? {}).forEach((c) => { if (c.properties?.display === 'flex') flex.push(c); visit(c.children); });
+  visit(fixture.components);
+  assert.equal(flex.length, 10);
+  for (const c of flex) assert.deepEqual([c._text, Object.values(c.children).map((k) => [k._tag, k._text])], ['A', [['span', 'B']]]);
+});

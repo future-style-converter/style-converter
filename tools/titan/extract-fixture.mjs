@@ -3494,6 +3494,20 @@ export function decodeCharacterReferences(text) {
 const WHITESPACE_PRESERVING = new Set(['pre', 'pre-wrap', 'break-spaces']);
 
 /**
+ * Is `kid` a flex or grid container with children that would fold into its
+ * text? Each child of one is an item of its own and is blockified, a plain
+ * <span> too (css-flexbox-1 §4, css-grid-1 §6), so `A <span>B</span>` is two
+ * items and not the words "A B" (css-writing-modes/direction-upright-002).
+ */
+function holdsInlineItems(kid, mergeCtx, ancestors, pos) {
+  if (!mergeCtx?.resolveProps) return false;
+  if (!walkChildren(kid.innerHtml ?? '').some((c) =>
+    isPureInlineMergeable(c.tag, c.attrs, c.innerHtml, mergeCtx.styledTags ?? null))) return false;
+  const { display } = mergeCtx.resolveProps(kid.tag, kid.attrs, ancestors, pos).props;
+  return /^(inline[\s-]+)?(flex|grid)$/.test(String(display ?? '').trim());
+}
+
+/**
  * Shared own-text scanner behind extractOwnText (mergeCtx = null) and
  * extractOwnTextMerged (mergeCtx = { styledTags }). One walker, one
  * whitespace rule, so the two contracts can never drift. Returns
@@ -4377,7 +4391,7 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
    * that list even when the level produced ZERO components (every child
    * merged away), which is precisely the case `pos.kids` must not miss.
    */
-  function recurse(fragment, ancestors, depth, domSink = null) {
+  function recurse(fragment, ancestors, depth, domSink = null, itemsParent = false) {
     // Head-only scaffolding never becomes components (Bug 5), at any depth.
     const rawKids = walkChildren(fragment).filter((k) => !HEAD_ONLY_TAGS.has(k.tag));
     // wave-12 EXTRACTOR-INLINE: drop the pure-inline kids whose text was
@@ -4408,7 +4422,8 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
         // Depth 0: only the leading run was absorbed (into __text); inline
         // kids after the first kept sibling remain components.
         // Depth ≥ 1: the parent's merged ownText carries this kid's text.
-        else keep = depth === 0 ? seenBlock : false;
+        // A flex or grid container's children are its items (wave 59, holdsInlineItems).
+        else keep = itemsParent || (depth === 0 ? seenBlock : false);
       } // legacy path (mergeCtx null) — no merging, keep all
       // Annotate rather than copy: `domIdx` rides the walker's kid object,
       // which is private to this recursion (walkChildren allocates fresh).
@@ -4504,7 +4519,8 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
       // corresponding kids are dropped by the recursion filter above.
       // Legacy path (mergeCtx null) is byte-identical to extractOwnText.
       // wave-15: pre-family elements keep spaces/tabs/newlines verbatim.
-      const ownRes = extractOwnTextMerged(k.innerHtml, mergeCtx, preserve);
+      const itemsBox = holdsInlineItems(k, mergeCtx, ancestors, pos);
+      const ownRes = extractOwnTextMerged(k.innerHtml, itemsBox ? null : mergeCtx, preserve);
       const ownText = ownRes.text;
       // wave-34 lane R — THE RELATIONAL METADATA (`pos.kids`), for `:has()`.
       //
@@ -4536,6 +4552,7 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
           [...ancestors, childAncestor],
           depth + 1,
           kidSink,
+          itemsBox,
         );
         walkedKids = true;
       } else if (!k.innerHtml) {
@@ -4601,7 +4618,7 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
       // collapseInlineRun's banner for the full contract). `resolveProps`
       // is supplied only by buildComponents, so every legacy caller of
       // extractBodyTreeNested keeps its pre-wave-22 tree byte-for-byte.
-      const collapsed = mergeCtx?.resolveProps
+      const collapsed = mergeCtx?.resolveProps && !itemsBox
         ? collapseInlineRun(
             node, k.innerHtml,
             mergeCtx.resolveProps(k.tag, k.attrs, ancestors, pos).props,
