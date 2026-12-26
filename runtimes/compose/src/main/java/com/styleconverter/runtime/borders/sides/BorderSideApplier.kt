@@ -42,25 +42,13 @@ import com.styleconverter.runtime.core.types.ValueExtractors.LineStyle
  *                            rule below — so groove is dark-outer/light-
  *                            inner on top/left but LIGHT-outer/dark-
  *                            inner on bottom/right (ridge mirrored).
- *   - inset / outset       — Per-side band shade: inset darkens top/left
- *                            and keeps bottom/right at the declared color
+ *   - inset / outset       — Per-side band shade: inset takes the dark edge at
+ *                            top/left and the light one at bottom/right
  *                            (sunken look); outset is the mirror (raised
  *                            look). This is the canonical CSS 3D shading.
  *
- * The 3D styles use Chromium's two-tone palette (see shade()): the dark
- * band follows Blink Color::Dark()'s subtractive model, and the light band
- * is the declared color UNCHANGED unless it would not read against that
- * dark band — Blink's contrast-ratio gate (lightBandLifts) then lifts it
- * via Color::Light(). 3D painting is UA-defined, so the web reference
- * engine's own arithmetic is the cross-platform contract. The Swift twin
- * is `StyleEngine/borders/sides/BlinkBorderShade.swift` (landed in the
- * 2026-09 retro by R6's seam patch 03; `BorderSideApplier.swift`
- * `shade(_:light:)` delegates to it): the same helpers with byte-parallel
- * bodies, one shared pinned table (BorderShadeBlinkGateTest /
- * BordersTests.testLightBandLiftsBlinkGate) and the same 8-bit input rule
- * (BlinkBorderShade.pack8 — its class banner states the contract). Retro
- * P2e's "no such Swift file / lifts pure black only" wording described the
- * tree BEFORE that seam applied; round-2 F1 re-trued it (skeptics S3, S6).
+ * The two tones of the 3D styles are Chrome's: see [BlinkBorderShade], whose Swift
+ * twin has the same name and is pinned with the same table.
  */
 object BorderSideApplier {
 
@@ -628,20 +616,9 @@ object BorderSideApplier {
             shade(base, lighten = isLightBand(side, inset = !groove))
 
     /**
-     * Chromium's two-tone palette for the 3D border styles
-     * (groove/ridge/inset/outset) — Blink Color::Dark()/Color::Light()
-     * gated by box_border_painter.cc CalculateBorderStyleColor. The
-     * arithmetic lives in [BlinkBorderShade] (retro R6, audit A7#2); its iOS
-     * twin is `StyleEngine/borders/sides/BlinkBorderShade.swift`, which
-     * `BorderSideApplier.swift` `shade(_:light:)` delegates to — byte-parallel
-     * bodies, one shared pinned table, one 8-bit input rule (pack8). Retro
-     * P2e (BACKLOG queue entry (f)) had rewritten this KDoc to "a Swift
-     * `BlinkBorderShade.swift` that has never existed" — correct until R6's
-     * seam patch 03 landed that very file in the integrated tree, stale
-     * after it; round-2 F1 re-trued it (skeptics S3 defect 3, S6 defect 4).
-     * This entry point stays so every caller (the side painters above,
-     * OutlineApplier, the fidelity pins) keeps one name for "the border
-     * palette". Alpha is untouched throughout.
+     * Chrome's two tones for the 3D border styles; the rule is in
+     * [BlinkBorderShade]. This entry point stays so every caller (the side
+     * painters above, OutlineApplier, the tests) keeps one name for it.
      */
     internal fun shade(base: Color, lighten: Boolean): Color = BlinkBorderShade.shade(base, lighten)
 }

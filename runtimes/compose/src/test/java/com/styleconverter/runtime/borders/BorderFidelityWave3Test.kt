@@ -36,13 +36,15 @@ class BorderFidelityWave3Test {
     // ── 1. Chromium 3D shade palette ─────────────────────────────────────
 
     @Test
-    fun `light band is the declared color unchanged`() {
-        // Chromium keeps the declared color for the light band of any
-        // normal (max channel > 0.33) base — any blend toward white
-        // diverges from the capture. (Near-black bases take the
-        // Color::Light() lift instead — pinned in Wave4.)
-        val base = Color(239 / 255f, 100 / 255f, 50 / 255f, 0.8f)
-        assertEquals(base, BorderSideApplier.shade(base, lighten = true))
+    fun `light band is lifted by 0_33 of full scale`() {
+        // Wave 58 (L7 U5): Chrome 155 lifts the light band of every colour up to
+        // the luminance of grey 235; it kept the declared colour before.
+        // v = 0.937: multiplier min(1, 1.267)/0.937 = 1.067.
+        val light = BorderSideApplier.shade(Color(239 / 255f, 100 / 255f, 50 / 255f, 0.8f), lighten = true)
+        assertEquals(255f, light.red * 255f, 1f)
+        assertEquals(106.7f, light.green * 255f, 1f)
+        assertEquals(53.3f, light.blue * 255f, 1f)
+        assertEquals(0.8f, light.alpha, 0.01f)
     }
 
     @Test

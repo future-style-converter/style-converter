@@ -15,10 +15,8 @@ package com.styleconverter.runtime.borders
 //  2. shade() GAMUT MODEL: the wave-3 ×0.65 dark factor was a single-
 //     point fit at v = 0.937 (155/239 measured). Blink Color::Dark() is
 //     subtractive — multiplier = max(0, (v − 0.33)/v), v = max(r,g,b) —
-//     so mid-gray darkens ×0.343, not ×0.65. And when v ≤ 0.33 the dark
-//     band collapses to black, so Blink derives the LIGHT band via
-//     Color::Light() (black → kLightenedBlack rgb(84,84,84)) to keep the
-//     two-tone visible; normal bases keep light = base unchanged.
+//     so mid-gray darkens ×0.343, not ×0.65. The light band is Blink's
+//     Color::Light(); BlinkBorderShade has the whole rule.
 
 import androidx.compose.ui.graphics.Color
 import com.styleconverter.runtime.borders.sides.BorderSideApplier
@@ -127,19 +125,19 @@ class BorderFidelityWave4Test {
     }
 
     @Test
-    fun `black keeps a visible two-tone via the lightened-black band`() {
-        // v = 0 → dark multiplier 0, so the dark band is black — and the
-        // light band lifts to Blink's kLightenedBlack rgb(84,84,84) so a
-        // black groove/ridge border does not vanish into a flat line.
+    fun `black keeps a visible two-tone via two lifts`() {
+        // Black has nothing to darken: the dark band is Color::Light() =
+        // rgb(84,84,84) and the light band that colour lifted once more, 168
+        // (wave 58 L7 U5: the reference of css-values/calc-height-table-1).
         // (Alpha 0.4 is 8-bit exact — 0.4 × 255 = 102 — because sRGB
         // Color packs channels to 8 bits, like the wave-3 alpha pin.)
         val base = Color(0f, 0f, 0f, 0.4f)
         val darkBand = BorderSideApplier.shade(base, lighten = false)
         val lightBand = BorderSideApplier.shade(base, lighten = true)
-        assertEquals(0f, darkBand.red * 255f, 0.01f)     // dark band stays black
-        assertEquals(84f, lightBand.red * 255f, 0.5f)    // kLightenedBlack channel
-        assertEquals(84f, lightBand.green * 255f, 0.5f)
-        assertEquals(84f, lightBand.blue * 255f, 0.5f)
+        assertEquals(84f, darkBand.red * 255f, 0.5f)
+        assertEquals(168f, lightBand.red * 255f, 1f)
+        assertEquals(168f, lightBand.green * 255f, 1f)
+        assertEquals(168f, lightBand.blue * 255f, 1f)
         assertEquals(0.4f, lightBand.alpha, 0.001f)      // alpha untouched by the lift
         assertNotEquals(darkBand, lightBand)             // the 3D contract: two tones
     }

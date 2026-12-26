@@ -21,8 +21,8 @@ class OutlineShadeDelegationTest {
         Color(220f / 255f, 20f / 255f, 60f / 255f),      // crimson — the Borders_C14 probe
         Color(0xFFEEEEEE),                               // #eee — the currentColor stage ink
         Color(128f / 255f, 128f / 255f, 128f / 255f),    // #808080 — where the models diverged
-        Color(0f, 0f, 0f),                               // black — the kLightenedBlack lift
-        Color(0.1f, 0.1f, 0.5f),                         // dark blue — Blink's contrast gate lifts
+        Color(0f, 0f, 0f),                               // black — both edges are lifted
+        Color(0.1f, 0.1f, 0.5f),                         // dark blue — darkens and lifts
         Color(0.3f, 0.1f, 0.2f, 0.4f),                   // translucent — alpha must carry
     )
 
@@ -52,12 +52,9 @@ class OutlineShadeDelegationTest {
     }
 
     @Test
-    fun `black outline gains the lightened-black band`() {
-        // `outline: 3px groove black` used to paint two indistinguishable
-        // black bands; the border painter (and Blink) lift one to (84,84,84).
-        val light = OutlineApplier.lighten(Color.Black)
-        assertEquals(84f, light.red * 255f, 0.5f)
-        assertEquals(84f, light.green * 255f, 0.5f)
-        assertEquals(84f, light.blue * 255f, 0.5f)
+    fun `black outline gets two visible bands`() {
+        // `outline: 3px groove black` paints 84 and 168 like a border (wave 58 L7 U5).
+        assertEquals(84f, OutlineApplier.darken(Color.Black).red * 255f, 0.5f)
+        assertEquals(168f, OutlineApplier.lighten(Color.Black).red * 255f, 1f)
     }
 }

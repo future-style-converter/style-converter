@@ -280,15 +280,7 @@ object OutlineApplier {
     internal fun darken(base: Color): Color =
         com.styleconverter.runtime.borders.sides.BorderSideApplier.shade(base, lighten = false)
 
-    /**
-     * Light shade for the 3D outline styles — the declared colour, lifted by
-     * Color::Light() only when Blink's contrast gate says the dark band would
-     * not read against it (BorderSideApplier.shade(lighten = true) /
-     * lightBandLifts). Previously the outline always used the declared
-     * colour, so `outline: 3px groove black` painted two indistinguishable
-     * black bands where the border painter (and Blink) lift one to
-     * rgb(84,84,84).
-     */
+    /** Light shade for the 3D outline styles: the border palette's light edge, for the same reason. */
     internal fun lighten(base: Color): Color =
         com.styleconverter.runtime.borders.sides.BorderSideApplier.shade(base, lighten = true)
 }
