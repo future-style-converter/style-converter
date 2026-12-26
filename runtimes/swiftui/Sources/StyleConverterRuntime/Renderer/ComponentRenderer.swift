@@ -500,7 +500,8 @@ public struct ComponentRenderer: View {
                                                     calc: ctx,
                                                     inheritedFontSizePx: inheritedFs)
         // Wave 58 (L6) — flow-relative borders on the sides of the writing mode.
-        return wptCaptureMode ? FlowBorderSides.physical(resolved) : resolved
+        // Wave 59 (L5 U1): `line-height: normal` of `system-ui` is the system font's.
+        return wptCaptureMode ? FlowBorderSides.physical(SystemUiLine.apply(resolved, enabled: true)) : resolved
     }
 
     /// Wave 8 — THE style-chain input at motion runtime v1: the resolved
@@ -1015,7 +1016,11 @@ public struct ComponentRenderer: View {
         // Wave 58 (L6) — the same for a drop-down and a text field without
         // their native look.
         // Wave 58 (L7 U6): first of all, a table gets the rows and cells it lacks.
-        if wptCaptureMode, let table = TableContentsFixup.resolve(component)
+        // Wave 59 (L5 U1): the content of a vertical box, before its children are made.
+        // (U2) `text-orientation: upright` spans are part of their line.
+        if wptCaptureMode, let table = VerticalFlowContent.resolve(component, inherited: inheritedTextProperties)
+            ?? UprightSpans.resolve(component, inherited: inheritedTextProperties)
+            ?? TableContentsFixup.resolve(component)
             ?? TableCaptionWrapper.wrap(component)
             ?? CollapsedBorderConflict.resolve(component)
             // Wave 58 (L7 U4): an absolute table is no wider than its containing block.
@@ -2231,6 +2236,8 @@ public struct ComponentRenderer: View {
                     rightToLeft: WritingModeExtractor.extract(from: resolvedProperties)?.mode == .verticalRl
                 ) {
                     contentOrPlaceholder(style: style)
+                        // Wave 59: in a vertical block flow only the line fills the height, not its words.
+                        .environment(\.verticalFlowScopeZ2, false)
                 }
                 // In a wider box the first line of `vertical-rl` is at the right.
                 .modifier(VerticalRunEdgeModifier(atRight: VerticalRunEdge.standsAtRight(
@@ -5483,6 +5490,8 @@ public struct ComponentRenderer: View {
         // else the raw string. `.listMarkerSymbol` keeps the RAW `markerText`
         // (its disc / circle / square string match must not see controls).
         let painted = ListMarkerBidi.painted(markerText, itemIsRTL: itemIsRTL)
+        // Wave 59 (L5 U1): the marker of a `system-ui` list is in that font too.
+        let markerFace = wptCaptureMode && SystemUiLine.isFirstFamily(listProperties) ? SystemUiLine.faceName : nil
         if let split = InsideMarkerFirstLine.split(
             position: insidePosition ? .inside : .outside, item: child, marker: markerText,
             listProperties: listProperties) {
@@ -5543,7 +5552,7 @@ public struct ComponentRenderer: View {
                         .fixedSize(horizontal: true, vertical: true)
                         .listMarkerSymbol(type: markerType,
                                           markerText: markerText,
-                                          fontSizePx: markerFontSizePx)
+                                          fontSizePx: markerFontSizePx, faceName: markerFace)
                 }
         } else if hangsOutside {
             // Wave 52 (lane L6, T5) — `list-style-position: outside`: the
@@ -5574,7 +5583,7 @@ public struct ComponentRenderer: View {
                                       markerText: markerText,
                                       fontSizePx: markerFontSizePx,
                                       // Symbol box width: 17px hang at 16px.
-                                      hangsOutside: true)
+                                      hangsOutside: true, faceName: markerFace)
                 // Subview 1 — the item, exactly as the HStack hosts it.
                 markerItemView(child: child, isCSSFlex: isCSSFlex,
                                childAgg: childAgg, parentAgg: parentAgg)
@@ -5604,7 +5613,7 @@ public struct ComponentRenderer: View {
                                       markerText: markerText,
                                       fontSizePx: markerFontSizePx,
                                       // Symbol box width: 22px advance at 16px.
-                                      hangsOutside: false)
+                                      hangsOutside: false, faceName: markerFace)
                 markerItemView(child: child, isCSSFlex: isCSSFlex,
                                childAgg: childAgg, parentAgg: parentAgg)
             }
@@ -6650,7 +6659,7 @@ private struct PlaceholderLabel: View {
         // it via DocumentFontRegistry); nil for every face-free document, so
         // the Inter/system branches below are untouched in the normal case.
         if let declaredFace = textConfig.fontFaceName {
-            f = .custom(declaredFace, size: size)
+            f = SystemUiLine.font(name: declaredFace, size: size)
             // Weight is NOT baked: the declared file provides one concrete
             // face, so a `font-weight` on the element still has to be applied
             // by CoreText's synthesis path below — the same treatment the
@@ -6785,7 +6794,7 @@ private struct PlaceholderLabel: View {
         // registration; a stale/unresolvable name falls through to the
         // legacy branches — never a measurement the render can't share.
         if let declaredFace = config.fontFaceName,
-           let f = UIFont(name: declaredFace, size: size) {
+           let f = SystemUiLine.uiFont(name: declaredFace, size: size) {
             // Italic mirror of `font`'s declared-face arm: there
             // `interFaceName` stays nil so `.italic()` runs a symbolic-trait
             // lookup that no-ops when the family ships no italic — same

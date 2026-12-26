@@ -127,9 +127,10 @@ final class VerticalBoxLineTests: XCTestCase {
         // A horizontal paragraph keeps its flow.
         XCTAssertNil(VerticalBoxLine.rewrite(host, effective: []))
         XCTAssertNil(VerticalBoxLine.plan(host))
-        // So does an rtl one: its line starts at the bottom.
+        // An rtl one (wave 59) is a line too, its first atom at the bottom.
         let rtl = try verticalWire(#"{"type":"Direction","data":"RTL"}"#)
-        XCTAssertNil(VerticalBoxLine.rewrite(host, effective: host.properties + rtl))
+        let turned = try XCTUnwrap(VerticalBoxLine.rewrite(host, effective: host.properties + rtl))
+        XCTAssertEqual(try XCTUnwrap(VerticalBoxLine.plan(turned)).filter { $0.leftToRight == false }.count, 8)
     }
 
     func testLinesBreakAtTheLimitAndStackFromTheRight() {

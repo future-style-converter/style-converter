@@ -1078,11 +1078,17 @@ object ComponentRenderer {
         // seam further down must know whether the bucket was claimed — and
         // the decision cannot be recomputed there: the fold rewrites the
         // `_text` its own styling gate reads.
-        val pseudoTextFold = androidx.compose.runtime.remember(component) {
+        // Wave 59 (L5 U1): read out here, a CompositionLocal is not for the lambda.
+        val verticalHost = LocalInheritedProperties.current
+        val verticalContent = LocalWptCaptureMode.current
+        val pseudoTextFold = androidx.compose.runtime.remember(component, verticalHost) {
             // Wave 58 (L25 U1): a flex or grid box's own text becomes its items.
             val flexItems = com.styleconverter.runtime.layout.flexbox.FlexOwnTextItems
             @Suppress("NAME_SHADOWING")
-            val component = flexItems.withTextItems(component)
+            val component = VerticalFlowContent.resolve(
+                // (U2) `text-orientation: upright` spans are part of their line.
+                UprightSpans.resolve(flexItems.withTextItems(component), verticalHost, verticalContent),
+                verticalHost, verticalContent)
             com.styleconverter.runtime.content.PseudoTextFold.resolve(
                 // Wave 58 (L14 U6) — `overflow: auto` does not apply to a table.
                 // (L15 U7) — a painted link around a painted span is one line of text.
@@ -1395,8 +1401,10 @@ object ComponentRenderer {
         // 1. Transitions (§4): when the wave-7 bucket fold above changed a
         //    covered property's effective value, animate old → new per
         //    transition-*. Identity-preserving without transition-* props.
+        // Wave 59 (L5 U1): `line-height: normal` of `system-ui` is the system font's.
         val transitionedProperties = com.styleconverter.runtime.animations.TransitionDriver
-            .apply(dynResolution.properties, component.id)
+            .apply(com.styleconverter.runtime.typography.SystemUiLine
+                .apply(dynResolution.properties, LocalWptCaptureMode.current), component.id)
         // 2. Keyframe animations (§1–§3): overlay the interpolated wire-
         //    keyframe values for the current clock (live frame loop, or the
         //    CAPTURE_ANIMATION_TIME forced instant, §5) BEFORE extraction —
@@ -9057,6 +9065,15 @@ object ComponentRenderer {
                     // capture only, like the SwiftUI twin (VerticalUprightGate).
                     writingModeConfig, displayText,
                     emPx = effectiveFontSize.value, lineHeightPx = refLineBoxPx,
+                ) ?: com.styleconverter.runtime.typography.text.UprightLineMetrics.ofShape(
+                    // Wave 59 (L5 U1): a triangle advances by the em box of the line's font.
+                    writingModeConfig, displayText, lineHeightPx = refLineBoxPx, emBoxPx = {
+                        val systemUi = com.styleconverter.runtime.typography.SystemUiLine
+                        if (systemUi.isFirstFamily(properties))
+                            systemUi.linePx(effectiveFontSize.value.toDouble()).toFloat()
+                        else com.styleconverter.runtime.spacing.ChUnitMetrics.measure(
+                            textStyle.fontFamily, effectiveFontSize.value, inlineAxisUpright = true)
+                    },
                 )) ?: com.styleconverter.runtime.typography.text.UprightLineMetrics.of(
                     writingModeConfig,
                     emBoxPx = com.styleconverter.runtime.spacing.ChUnitMetrics.measure(

@@ -238,6 +238,8 @@ object FloatRowPacking {
             // margin edge (widths are margin-box widths).
             x += w
         }
+        // Wave 59: beside a higher float the next line starts earlier than under the row.
+        if (row > 0 && heights.any { it != heights[0] }) return FloatDrop.layout(widths, heights, availableWidth, strutPx)
         // P5 — row height = max child margin-box height in the row.
         val rowHeights = DoubleArray(row + 1)
         widths.indices.forEach { i ->

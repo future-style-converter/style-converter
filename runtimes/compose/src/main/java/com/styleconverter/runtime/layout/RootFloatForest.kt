@@ -93,6 +93,8 @@ object RootFloatForest {
                 else -> { out += roots[i]; i += 1 }
             }
         }
+        // Wave 59 (L5 U2): the root behind a float row, when it clears the row.
+        for (n in 1 until out.size) if (isFloatRow(out[n - 1])) out[n] = FloatDrop.cleared(out[n], out[n - 1].children.orEmpty())
         // Same instance when no block was made, so callers can compare by identity.
         return if (out.size == roots.size) roots else out
     }
@@ -133,6 +135,8 @@ object RootFloatForest {
         if (SIZE_TYPES.any { t -> isPercent(c, t) }) return false                // % needs the containing block
         // Under a vertical mode an auto size is a line-length question: demand both sizes.
         val vertical = (keyword(c, "WritingMode") ?: HORIZONTAL) != HORIZONTAL
+        // Wave 59 (L5 U2): lines of words, whose length is known (UprightSpans, VerticalBoxLine).
+        if (vertical && com.styleconverter.runtime.core.renderer.UprightSpans.fillsBox(c, c.properties)) return true
         return !vertical || (isLength(c, "InlineSize") && isLength(c, "BlockSize")) ||
             (isLength(c, "Width") && isLength(c, "Height"))
     }

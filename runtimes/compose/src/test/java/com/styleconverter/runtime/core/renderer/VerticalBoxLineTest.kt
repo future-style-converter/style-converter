@@ -41,10 +41,12 @@ class VerticalBoxLineTest {
     @Test
     fun `any other paragraph keeps its flow`() {
         val host = host()
-        // Horizontal; rtl (its line starts at the bottom); no inline block.
+        // Horizontal; no inline block.
         assertNull(VerticalBoxLine.rewrite(host.copy(properties = emptyList())))
-        assertNull(VerticalBoxLine.rewrite(
-            host.copy(properties = host.properties + IRProperty("Direction", JsonPrimitive("RTL")))))
+        // rtl (wave 59): a line too, its first atom at the bottom.
+        val rtl = VerticalBoxLine.plan(VerticalBoxLine.rewrite(
+            host.copy(properties = host.properties + IRProperty("Direction", JsonPrimitive("RTL"))))!!)!!
+        assertEquals(8, rtl.count { it.leftToRight == false })
         assertNull(VerticalBoxLine.rewrite(host.copy(children = null)))
         assertNull(VerticalBoxLine.plan(host))
     }
