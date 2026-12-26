@@ -42,7 +42,8 @@ class SpanFillsTest {
     }
 
     /**
-     * Seen failing with the line box as the fill (top = line top). 20px line at
+     * The geometry SpanFills.behind takes from InlineBoxFragments; that it is drawn
+     * there is shown by the picture of css-cascade/scope-visited. 20px line at
      * 16px, the first at row 16: the platform baseline is 15px down, the text is
      * moved by 1px, and the browser fills rows 16 to 36.
      */

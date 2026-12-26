@@ -98,7 +98,8 @@ object MultiColumnExtractor {
      * after its script writes both initial values out, and the one column it then
      * got cut its absolute children at the content box (WPT css-backgrounds/
      * background-attachment-local/attachment-local-positioning-5). A column height
-     * beside them counts too (css-multicol-2).
+     * counts too, also alone (css-multicol-2; Chrome 155 cuts six 20px lines in a
+     * 50px `column-height` into rows of two).
      */
     fun makesColumns(properties: List<IRProperty>): Boolean =
         properties.any { it.type == "ColumnCount" || it.type == "ColumnWidth" } &&
