@@ -5584,7 +5584,12 @@ object ComponentRenderer {
         if (!leftAuto) return null
         // §10.3.3 precondition: auto margins only absorb space when the
         // box's width is definite; with width:auto the width absorbs it.
-        val hasDefiniteWidth = properties.any { it.type == "Width" || it.type == "InlineSize" }
+        // Wave 58 (L24 U4): a height and an aspect ratio give one too
+        // (css-sizing-4 §4.2; css-sizing/aspect-ratio/auto-margins-001).
+        val hasDefiniteWidth = properties.any { it.type == "Width" || it.type == "InlineSize" } ||
+            (hasDefiniteSize(properties, widthAxis = false) &&
+                (com.styleconverter.runtime.sizing.extractAspectRatio(
+                    properties.lastOrNull { it.type == "AspectRatio" }?.data)?.ratio ?: 0.0) > 0.0)
         if (!hasDefiniteWidth) return null
         return if (rightAuto) Alignment.TopCenter else Alignment.TopEnd
     }
