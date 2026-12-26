@@ -32,6 +32,7 @@ package com.styleconverter.runtime.sizing
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
+import com.styleconverter.runtime.columns.MultiColumnExtractor
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 
@@ -51,7 +52,7 @@ internal object ZeroHeightOverflow {
         // clips needs the rule: its content may be moved into sight (U9).
         val overflow = listOf("OverflowX", "OverflowY").map { keyword(properties, it) ?: "VISIBLE" }
         if (overflow.any { it !in setOf("VISIBLE", "CLIP", "HIDDEN") }) return false
-        if (properties.any { it.type == "ColumnCount" || it.type == "ColumnWidth" }) return false
+        if (MultiColumnExtractor.makesColumns(properties)) return false
         val horizontal = keyword(properties, "WritingMode") in setOf(null, "HORIZONTAL_TB")
         // Text only: its lines have their own height. A vertical run is left
         // alone, because its line length is measured against the height.
@@ -72,7 +73,7 @@ internal object ZeroHeightOverflow {
                     listOf("Left", "Top").all { side -> px(c.properties, side) != null }
             } == true
         // Half a px is rounding, not overflow.
-        return (ContentHeightFloor.of(properties, component.children!!) ?: 0.0) > height + 0.5
+        return (ContentHeightFloor.withMargins(properties, component.children!!) ?: 0.0) > height + 0.5
     }
 
     /** The content's constraints: no height limit. */

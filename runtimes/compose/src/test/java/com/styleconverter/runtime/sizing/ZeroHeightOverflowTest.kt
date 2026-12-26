@@ -10,6 +10,7 @@ package com.styleconverter.runtime.sizing
 // reports a 0px child; with the renderer call removed the seam test fails.
 
 import androidx.compose.ui.unit.Constraints
+import com.styleconverter.runtime.CorpusTree
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
 import com.styleconverter.runtime.core.ir.IRProperty
@@ -109,6 +110,23 @@ class ZeroHeightOverflowTest {
         val bottom = IRComponent(id = "b", name = "b", properties = listOf(
             prop("Position", "\"ABSOLUTE\""), prop("Bottom", """{"px":0}""")))
         assertFalse(applies(bordered.properties, bordered.copy(children = bordered.children!! + bottom)))
+    }
+
+    /** Wave 58 (L40 U2): css-lists/change-list-style-type-002, `<li><div><p>text` with
+     *  16px above and below the <p>, all three boxes 20px high. Must fail with `of` in place of `withMargins`. */
+    @Test
+    fun `a margin does not take the height of the box it stands on`() {
+        val item = CorpusTree.parents("css-lists", "change-list-style-type-002") {
+            it.children!!.singleOrNull()?.children?.size == 1 }.single()
+        val div = item.children!!.single()
+        assertTrue(applies(div.properties, div))
+        // 20px of text and no margin fit in 20px.
+        val flat = div.copy(children = div.children!!.map { p ->
+            p.copy(properties = p.properties.filterNot { it.type.startsWith("Margin") }) })
+        assertFalse(applies(flat.properties, flat))
+        // Neighbours share the larger margin, floats and rows have none.
+        val two = div.children!! + div.children!!
+        assertEquals(48.0, ContentHeightFloor.marginsPx(two), 0.0)
     }
 
     /** Wave 58 (L2 U9). Must fail when CLIP and HIDDEN are refused. */

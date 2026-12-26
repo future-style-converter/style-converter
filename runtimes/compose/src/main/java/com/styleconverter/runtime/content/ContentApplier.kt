@@ -329,12 +329,13 @@ object ContentApplier {
                 // `toPx()` THROWS on a non-Sp TextUnit, so both conversions
                 // are isSp-guarded — the same guard the marker site carries.
                 translationY = if (ml == null || ml.lineCount <= 0) 0f
-                else com.styleconverter.runtime.typography.HalfLeadingBaseline.deltaY(
+                else com.styleconverter.runtime.typography.SystemFaceLine.deltaY(
+                    ml,
                     fontSizePx = if (effectiveStyle.fontSize.isSp) effectiveStyle.fontSize.toPx()
                     else com.styleconverter.runtime.lists.ListMarkerLineBox.DEFAULT_FONT_SIZE_SP,
                     lineHeightPx = if (effectiveStyle.lineHeight.isSp)
                         effectiveStyle.lineHeight.toPx() else 0f,
-                    platformBaselineFromLineTopPx = ml.getLineBaseline(0) - ml.getLineTop(0)
+                    centred = false,
                 )
             }
         } else Modifier

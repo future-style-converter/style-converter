@@ -747,7 +747,10 @@ object TextStyleApplier {
             Shadow(
                 color = color,
                 offset = Offset(offsetX, offsetY),
-                blurRadius = blurRadius
+                // Android turns the radius of a text shadow into a deviation of
+                // 0.577 r + 0.5; css-text-decor-4 §5.2 means r / 2, as box-shadow
+                // does: the 2px blur of WPT css-color/currentcolor-003 was 1.65px.
+                blurRadius = com.styleconverter.runtime.effects.shadow.ShadowApplier.blurMaskRadius(blurRadius)
             )
         } catch (e: Exception) {
             null

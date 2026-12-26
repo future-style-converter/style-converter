@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import com.styleconverter.runtime.CorpusTree
 import com.styleconverter.runtime.StyleApplier
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
 import com.styleconverter.runtime.core.ir.IRProperty
@@ -47,6 +48,18 @@ class PaintContainmentClipTest {
     fun `no paint containment, no clip`() {
         assertNull(clip(listOf(IRProperty("Contain", JsonArray(listOf(JsonPrimitive("SIZE"), JsonPrimitive("LAYOUT")))))))
         assertNull(clip(emptyList()))
+    }
+
+    /** Wave 58 (L40). Fails when only paint containment cuts: clip() is null. */
+    @Test
+    fun `content does not show between the lines of a double border`() {
+        val box = CorpusTree.parents("css-backgrounds", "background-attachment-local__attachment-local-clipping-color-6").first()
+        assertEquals(Rect(10f, 10f, 290f, 290f), clip(box.properties, Size(300f, 300f)))
+        // The border hides it, or nothing is clipped.
+        fun with(type: String, word: String) = box.properties.map {
+            if (it.type.startsWith(type) && it.type.endsWith(if (type == "Border") "Style" else "")) it.copy(data = JsonPrimitive(word)) else it }
+        assertNull(clip(with("Border", "SOLID"), Size(300f, 300f)))
+        assertNull(clip(with("Overflow", "VISIBLE"), Size(300f, 300f)))
     }
 
     private companion object {

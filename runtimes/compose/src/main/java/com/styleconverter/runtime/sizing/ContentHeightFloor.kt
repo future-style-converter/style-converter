@@ -9,6 +9,7 @@ package com.styleconverter.runtime.sizing
 // the answer of something in there, or that it is not known; the box then keeps
 // its limit.
 
+import com.styleconverter.runtime.columns.MultiColumnExtractor
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.LengthValue
@@ -31,9 +32,33 @@ internal object ContentHeightFloor {
     fun of(parent: List<IRProperty>, children: List<IRComponent>): Double? {
         val floors = children.map { outer(it) ?: return null }
         // Only blocks below each other add up; a row is as high as its tallest item.
-        val stacked = keyword(parent, "Display") in BLOCK_FLOW && children.all { outOfFlow(it) ||
+        return if (stacks(parent, children)) floors.sum() else floors.maxOrNull() ?: 0.0
+    }
+
+    private fun stacks(parent: List<IRProperty>, children: List<IRComponent>): Boolean =
+        keyword(parent, "Display") in BLOCK_FLOW && children.all { outOfFlow(it) ||
             (keyword(it.properties, "Float") in setOf(null, "NONE") && keyword(it.properties, "Display") in IN_COLUMN) }
-        return if (stacked) floors.sum() else floors.maxOrNull() ?: 0.0
+
+    /**
+     * [of] with the positive margins of [children] added: the room the block
+     * layout needs. A margin takes its px from the limit first and the box gets
+     * what is left: 20px of text with 16px above and below had no height in a
+     * 20px box (WPT css-lists/change-list-style-type-002: the word of item 5 was
+     * gone). CSS shortens no box by a margin. Too large when an edge margin
+     * collapses out of the box; lifting the limit then changes nothing.
+     */
+    fun withMargins(parent: List<IRProperty>, children: List<IRComponent>): Double? {
+        val floor = of(parent, children) ?: return null
+        return if (stacks(parent, children)) floor + marginsPx(children.filterNot(::outOfFlow)) else floor
+    }
+
+    /** The positive px margins of [stack], a column of boxes; two neighbours share the larger one. */
+    fun marginsPx(stack: List<IRComponent>): Double {
+        val shown = stack.filter { keyword(it.properties, "Display") != "NONE" }
+        if (shown.isEmpty()) return 0.0
+        fun margin(c: IRComponent, type: String) = maxOf(0.0, px(c.properties, type) ?: 0.0)
+        return margin(shown.first(), "MarginTop") + margin(shown.last(), "MarginBottom") +
+            shown.zipWithNext { a, b -> maxOf(margin(a, "MarginBottom"), margin(b, "MarginTop")) }.sum()
     }
 
     private fun outer(c: IRComponent): Double? {
@@ -43,7 +68,7 @@ internal object ContentHeightFloor {
         if (outOfFlow(c)) return if (declares(p, "Bottom") && !declares(p, "Top")) null else 0.0
         if (keyword(p, "WritingMode") !in HORIZONTAL) return null
         // Columns are cut at the limit they get.
-        if (p.any { it.type == "ColumnCount" || it.type == "ColumnWidth" }) return null
+        if (MultiColumnExtractor.makesColumns(p)) return null
         if (keyword(p, "ColumnSpan") !in setOf(null, "NONE")) return null
         // Any size but px and `auto` may be relative to the limit.
         for (type in listOf("Height", "MinHeight", "MaxHeight")) if (declares(p, type) && px(p, type) == null) return null

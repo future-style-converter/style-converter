@@ -27,6 +27,13 @@ class ScrollBoxContentTest {
         assertFalse(ScrollBoxContent.applies(percent.properties, percent, insideMulticol = false))
     }
 
+    /** Seen failing without the margins in the sum: the 100px box was measured at 0px. */
+    @Test
+    fun `anchor-scroll-chained-fallback keeps the box between its two 250px margins`() {
+        val box = CorpusTree.parents("css-anchor-position", "anchor-scroll-chained-fallback") { it.word("OverflowY") == "SCROLL" }.single()
+        assertTrue(ScrollBoxContent.applies(box.properties, box, insideMulticol = false))
+    }
+
     @Test
     fun `overflow clip makes no scroll container`() {
         for (box in CorpusTree.parents("css-overflow", "clip-002"))

@@ -1526,7 +1526,7 @@ object ComponentRenderer {
         // axes turned (VerticalFlexAxes); the same list for everything else.
         val flowProperties = if (LocalWptCaptureMode.current)
             // (Declared: the table layout still has to read the border the box lost.)
-            com.styleconverter.runtime.layout.flexbox.VerticalFlexAxes.turned(component, declaredProperties)
+            com.styleconverter.runtime.layout.flexbox.VerticalFlexAxes.flowList(component, declaredProperties)
         else effectiveProperties
 
         // Style-engine layout hook — LIVE, not the no-op short-circuit this
@@ -5076,12 +5076,12 @@ object ComponentRenderer {
                 // browser default size / to "no CSS box", both of which the
                 // helper already treats as nothing-to-correct.
                 translationY = if (ml == null || ml.lineCount <= 0) 0f
-                else com.styleconverter.runtime.typography.HalfLeadingBaseline.deltaY(
+                else com.styleconverter.runtime.typography.SystemFaceLine.deltaY(
+                    ml,
                     fontSizePx = if (markerStyle.fontSize.isSp) markerStyle.fontSize.toPx()
                         else ListMarkerLineBox.DEFAULT_FONT_SIZE_SP,
                     lineHeightPx = if (markerStyle.lineHeight.isSp)
                         markerStyle.lineHeight.toPx() else 0f,
-                    platformBaselineFromLineTopPx = ml.getLineBaseline(0) - ml.getLineTop(0)
                 )
             }
         } else Modifier
@@ -8888,16 +8888,15 @@ object ComponentRenderer {
                     // integral px out of StaticLayout, so the delta below is
                     // a whole pixel and the translation never resamples the
                     // glyph raster.
-                    val platformBaseline =
-                        layout.getLineBaseline(0) - layout.getLineTop(0)
-                    dy = com.styleconverter.runtime.typography.HalfLeadingBaseline.deltaY(
+                    // (SystemFaceLine reads it, and the box of a fallback face.)
+                    dy = com.styleconverter.runtime.typography.SystemFaceLine.deltaY(
+                        layout,
                         // `refLineBoxPx` is already density-converted above;
                         // the font size is converted here (the layer block is
                         // a Density scope). `isSp` guards the same throw the
                         // refLineBoxPx conversion guards against.
                         fontSizePx = if (effectiveFontSize.isSp) effectiveFontSize.toPx() else 0f,
                         lineHeightPx = refLineBoxPx,
-                        platformBaselineFromLineTopPx = platformBaseline
                     )
                 }
             }
@@ -9027,6 +9026,10 @@ object ComponentRenderer {
             return
         }
 
+        // Wave 58 (L40): backgrounds stand on the baseline, not on the line box.
+        val spanFills = com.styleconverter.runtime.typography.inline.SpanFills
+        val (unfilledText, fills) = if (!spanFills.applies(wptComposedActive, refLineBoxPx, properties)) spanOverlaidText to emptyList()
+            else spanFills.take(spanOverlaidText, effectiveFontSize.value)
         Text(
             // scriptedText = runAnnotated(the run string) = small caps +
             // word-spacing spans (identity when word-spacing is
@@ -9038,7 +9041,7 @@ object ComponentRenderer {
             // the fold seam passed inlineAtoms (see the mount block above).
             // Wave 47 (lane Z6): spanOverlaidText === atomAnnotatedText
             // unless the fold seam passed inlineSpans (styled-span mount).
-            text = spanOverlaidText,
+            text = unfilledText,
             // Wave 45 (lane X2): the atom rings' InlineTextContent map —
             // material3 Text's own default (empty map) for every other call.
             inlineContent = atomInlineContent ?: emptyMap(),
@@ -9082,7 +9085,8 @@ object ComponentRenderer {
                 // Wave 46 (lane Y5): the per-line re-pitch sits between the
                 // whole-run graphicsLayer and the per-line painters (see
                 // linePitchRepitch's banner for why exactly here).
-                .then(linePitchRepitch).then(emphasisModifier).then(decorationModifier)
+                .then(linePitchRepitch).then(spanFills.behind(fills, layoutResult))
+                .then(emphasisModifier).then(decorationModifier)
                 .then(fragments?.behind(layoutResult) ?: Modifier).then(outlineModifier)
         )
     }
@@ -9319,12 +9323,6 @@ object ComponentRenderer {
                         else -> DisplayType.BLOCK
                     }
                 }
-                // Check for multi-column layout (column-count or column-width)
-                "ColumnCount", "ColumnWidth" -> {
-                    if (displayType == DisplayType.BLOCK) {
-                        displayType = DisplayType.MULTI_COLUMN
-                    }
-                }
                 "FlexDirection" -> {
                     val keyword = ValueExtractors.extractKeyword(prop.data)?.uppercase()
                     // AXIS fold only: *_REVERSE picks the same Row/Column
@@ -9407,10 +9405,10 @@ object ComponentRenderer {
         // css-multicol-1 §2: `column-count`/`column-width` turn a BLOCK
         // container into a multi-column one — the two declarations are not
         // in competition, `display: block` is the multicol container's OWN
-        // display. The loop above, however, is order-sensitive: the
-        // ColumnCount arm only promotes `if (displayType == BLOCK)`, and a
-        // LATER `Display: BLOCK` arm then writes BLOCK straight back over
-        // the promotion. The extractor's wire order is the emitter's, not
+        // display. The loop above, however, was order-sensitive: its
+        // ColumnCount arm only promoted `if (displayType == BLOCK)`, and a
+        // LATER `Display: BLOCK` arm then wrote BLOCK straight back over
+        // the promotion (the arm is gone since wave 58). The extractor's wire order is the emitter's, not
         // the author's, so whether a container reached the multicol layout
         // at all depended on which key post-load-extract happened to write
         // first. Measured over the whole frozen wave34-final gate: exactly
@@ -9421,9 +9419,7 @@ object ComponentRenderer {
         // GREEN). Re-asserting the promotion here makes the decision depend
         // on the DECLARATIONS rather than their order, and touches nothing
         // else in the corpus.
-        if (displayType == DisplayType.BLOCK &&
-            properties.any { it.type == "ColumnCount" || it.type == "ColumnWidth" }
-        ) {
+        if (displayType == DisplayType.BLOCK && MultiColumnExtractor.makesColumns(properties)) {
             displayType = DisplayType.MULTI_COLUMN
         }
 

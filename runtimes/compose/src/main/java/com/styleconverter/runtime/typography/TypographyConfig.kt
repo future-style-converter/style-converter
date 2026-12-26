@@ -174,12 +174,13 @@ data class TextShadowConfig(
     val color: Color = Color.Black
 ) {
     /**
-     * Convert to Compose Shadow.
+     * Convert to Compose Shadow. The radius is converted as in
+     * TextStyleApplier.extractTextShadow.
      */
     fun toShadow(): Shadow = Shadow(
         color = color,
         offset = Offset(offsetX.value, offsetY.value),
-        blurRadius = blurRadius.value
+        blurRadius = com.styleconverter.runtime.effects.shadow.ShadowApplier.blurMaskRadius(blurRadius.value)
     )
 }
 

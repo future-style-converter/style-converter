@@ -2,8 +2,10 @@ package com.styleconverter.runtime.columns
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.CorpusTree
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.renderer.ComponentRenderer
 import java.io.File
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -49,5 +51,21 @@ class MultiColumnDeclaredValuesTest {
         assertNull(config(listOf(blue)).ruleWidth)
         // Neither: the layout paints the initial text colour, black.
         assertNull(config(emptyList()).ruleColor)
+    }
+
+    /**
+     * Wave 58 (L40): the box of attachment-local-positioning-5 with the two
+     * declarations a read-back writes. Seen failing with "is it declared" as the
+     * question: the box became one column, which cut its absolute child.
+     */
+    @Test
+    fun `D4 the initial values make no columns`() {
+        val box = CorpusTree.parents("css-backgrounds", "background-attachment-local__attachment-local-positioning-5").first()
+        val auto = listOf(property("ColumnCount", "\"auto\""), property("ColumnWidth", "\"auto\""))
+        fun type(more: List<IRProperty>) = ComponentRenderer.extractDisplayConfig(box.properties + more).type
+        assertEquals(ComponentRenderer.DisplayType.BLOCK, type(auto))
+        assertEquals(ComponentRenderer.DisplayType.MULTI_COLUMN, type(listOf(auto[0], property("ColumnWidth", """{"px":50}"""))))
+        assertEquals(ComponentRenderer.DisplayType.MULTI_COLUMN, type(listOf(property("ColumnCount", "2.0"), auto[1])))
+        assertEquals(ComponentRenderer.DisplayType.MULTI_COLUMN, type(auto + property("ColumnHeight", """{"px":50}""")))
     }
 }
