@@ -169,6 +169,9 @@ struct TextConfig {
     // Wave 57 (L4 U6) — css-text-4 §6.4 `hyphenate-limit-chars`, for the
     // same pre-break: which dictionary points the author allows. nil = all.
     var hyphenationLimits: HyphenationLimits? = nil
+    // Wave 58 (L27) — `text-align: justify` and `hanging-punctuation`, for the
+    // same pre-break: the label knows its lines, SwiftUI has neither. nil = off.
+    var hanging: HangingPunctuation? = nil
     // Lane IOS wave 5 (finding 4) — `text-decoration-line: overline`
     // (css-text-decor-3 §2.1). SwiftUI Text has no overline API, so
     // PlaceholderLabel overlays one Rectangle per rendered line at the
@@ -564,6 +567,9 @@ enum StyleBuilder {
                 .compactMap { DocumentFontRegistry.shared.resolvedName(for: $0) }
                 .first
         }
+
+        // Wave 58 (L27) — see TextConfig.
+        s.text.hanging = HangingPunctuation.extract(from: properties)
 
         // Compatibility bridge — ComponentRenderer reads `text.color`
         // and `backgroundColor` directly (PlaceholderLabel uses the

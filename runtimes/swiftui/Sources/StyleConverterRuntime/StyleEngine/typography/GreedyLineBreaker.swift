@@ -244,6 +244,13 @@ enum GreedyLineBreaker {
         return Clamp(lines: n)
     }
 
+    /// Wave 58 (L27): the part of a line that has to fit, without what hangs at
+    /// its end (css-text-3 §4.1.3 spaces, §8.3 punctuation).
+    static func fitting(_ line: String, _ hanging: HangingPunctuation?) -> String {
+        let words = HangingSpaces.fitting(line)
+        return hanging?.fitting(words) ?? words
+    }
+
     // MARK: - Algorithm core (pure, measurer-injected)
 
     /// Break `text` into greedy lines at `maxWidth`: words accumulate
@@ -296,11 +303,18 @@ enum GreedyLineBreaker {
                       measure: (String) -> CGFloat,
                       hyphenate: ((String) -> [Int])? = nil,
                       hyphenChar: String = AutoHyphenation.defaultHyphenCharacter,
-                      clamp: Clamp? = nil) -> [String] {
+                      clamp: Clamp? = nil,
+                      hanging: HangingPunctuation? = nil) -> [String] {
+        // Wave 58: what hangs at a line end does not have to fit.
+        func fit(_ line: String) -> CGFloat { measure(fitting(line, hanging)) }
         // The fold proper (below), then the wave-52 clamp trim over it —
         // identity when no clamp rides, byte-for-byte the wave-41 result.
-        let folded = fold(text: text, maxWidth: maxWidth, measure: measure,
+        let body = hanging?.splitLast(text) ?? (text: text, mark: "")
+        var folded = fold(text: body.text, maxWidth: maxWidth, measure: fit,
                           hyphenate: hyphenate, hyphenChar: hyphenChar)
+        folded[folded.count - 1] += body.mark
+        // Hanging spaces that stick out are not drawn: TextKit would wrap there.
+        folded = folded.map { measure($0) > maxWidth ? HangingSpaces.drawn($0) : $0 }
         guard let clamp else { return folded }
         // `text` rides along so the clamp sees line N's soft hyphens.
         return clampLines(folded, clamp: clamp, maxWidth: maxWidth, measure: measure,
@@ -320,7 +334,7 @@ enum GreedyLineBreaker {
             // empty visual line, preserved for count stability), then
             // decompose each into its display text + explicit ops.
             let words = para.split(separator: " ")
-                .map { WordBreakOpportunities.analyze(String($0)) }
+                .map { IdeographBreaks.adding(to: WordBreakOpportunities.analyze(String($0))) }
             guard !words.isEmpty else { out.append(""); continue }
             // Greedy fold. `line` is the committed-so-far content of the
             // current line. The first word always opens a line; an

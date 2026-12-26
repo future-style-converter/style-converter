@@ -2842,6 +2842,8 @@ public struct ComponentRenderer: View {
             // Content-derived basis (text measurement) is not statically
             // knowable — bail to the dynamic path.
             guard let basis = basisPx ?? pct ?? explicit else { return nil }
+            // Wave 58 (L27): nor is a calc-size() minimum (CalcSizeMinLayout).
+            guard (column ? cs.minHeightCalc : cs.minWidthCalc) == nil else { return nil }
             // The web harness's 50×30 min floor applies per axis when
             // the child declares nothing there (StyleBuilder.minFloor)
             // — it clamps flexed sizes in the browser too (a browser
@@ -2850,8 +2852,6 @@ public struct ComponentRenderer: View {
             // Wave 52 (lane L10): the percent arm is new, so it takes the
             // paint chain's own rule — no harness floor in WPT capture
             // (StyleBuilder drops it there); the px / explicit arms keep
-            // Wave 58 (L27): nor is a calc-size() minimum (CalcSizeMinLayout).
-            guard (column ? cs.minHeightCalc : cs.minWidthCalc) == nil else { return nil }
             // their pre-wave-52 floor byte-identically.
             let minMain = (pct != nil && wptCaptureMode) ? 0
                 : ((column ? floor.height : floor.width) ?? 0)
@@ -3906,6 +3906,11 @@ public struct ComponentRenderer: View {
                     var cfg = style.text
                     if let adopted = flow.adoptedHyphensMode {
                         cfg.hyphensMode = adopted
+                    }
+                    // Wave 58 (L27): `last` may stand on the member that ends the text.
+                    if component.meta?.runs?.last?.child != nil {
+                        cfg.hanging = HangingPunctuation.extract(
+                            host: resolvedProperties, lastMember: component.children?.last)
                     }
                     return cfg
                 }()
@@ -5593,6 +5598,8 @@ private struct PlaceholderLabel: View {
                     + "\(hyphenLocaleTag ?? "<no lang>"); falls back to the "
                     + "explicit opportunities `manual` allows")
         }
+        // Wave 58 (L27): the advance of a mark that hangs before the first line.
+        var hangingLead: CGFloat = 0
         let broken: (text: String, preBroken: Bool, overlong: Bool, reWraps: Bool) = {
             // Wave 57 (L4 U1): a min-content box takes its width FROM the
             // lines, so the containing block plays no part. `overlong` keeps
@@ -5669,7 +5676,22 @@ private struct PlaceholderLabel: View {
                 // (SwiftUI's default truncation mode is `.tail` anyway,
                 // so TypographyApplier's TruncationMod needs no change).
                 // nil = every pre-wave-52 run, byte-identical.
-                clamp: blockEllipsisClamp)
+                clamp: blockEllipsisClamp,
+                hanging: textConfig.hanging)
+            if let hanging = textConfig.hanging {
+                let mark = hanging.leading(transformedText)
+                // One line only: the text moves as a whole.
+                if lines.count == 1, !mark.isEmpty { hangingLead = measure(mark) }
+                else if !mark.isEmpty {
+                    _ = PropertyTracker.logOnce(
+                        key: "hanging-punctuation:first:multi-line",
+                        message: "hanging-punctuation: first — not drawn for a text of several lines")
+                }
+            }
+            // What hangs is outside the box, and TextKit must not wrap it.
+            if HangingPunctuation.hangs(lines, textConfig.hanging, width: avail, measure: measure) {
+                return (lines.joined(separator: "\n"), true, true, false)
+            }
             // Hard newlines force TextKit to OUR break positions — its
             // push-out strategy only relocates SOFT breaks, and every
             // pre-broken line fits `avail` by construction EXCEPT the
@@ -5726,7 +5748,10 @@ private struct PlaceholderLabel: View {
         // multi-line content (e.g. a full-sentence `<p>`) is never clipped.
         // (Reads the DISPLAY string so a greedily pre-broken run — which
         // contains \n — always counts as multi-line, same as before.)
+        // Wave 58: ideographs wrap without a space; the pre-break counts their
+        // lines, but preserved white space keeps it out.
         let singleLineText = !displayText.contains { $0.isWhitespace }
+            && !(textConfig.preservesSpaces && IdeographBreaks.present(in: displayText))
         // Wave 21 (lane TEXTDECOR, B-RC7) — unbreakable runs must NOT
         // emergency-wrap in WPT capture. CSS gives a run with no
         // soft-wrap opportunity (UAX #14 approximation:
@@ -6112,7 +6137,7 @@ private struct PlaceholderLabel: View {
             // leading model (web inkTop = 8 + (L − natural)/2, pixel-
             // verified). Exactly 0 for every L ≥ natural render —
             // byte-stable for the whole non-sub-natural corpus.
-            .offset(y: subNaturalShift)
+            .offset(x: -hangingLead, y: subNaturalShift)
             // CSS `text-indent` — push the text right by the indent
             // amount. SwiftUI lacks a first-line-only API, so we use
             // leading padding which inherits to wrapped lines too. For
