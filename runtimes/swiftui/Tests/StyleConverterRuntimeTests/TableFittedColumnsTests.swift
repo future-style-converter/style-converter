@@ -36,6 +36,24 @@ final class TableFittedColumnsTests: XCTestCase {
         XCTAssertEqual(TableFittedColumns.widths(columns, room: 400, width: 400), [100, 300])
     }
 
+    /// `<tr><td>One<td>Two words<td>Three little words</tr><tr><td colspan=3>a long sentence</tr>` on a page of 340 px.
+    func testACellOverAllColumnsWidensThemByTheirContent() {
+        func cell(_ row: Int, _ col: Int, _ span: Int = 1) -> TableSpanGrid.Cell {
+            .init(component: box("td"), row: row, col: col, rowSpan: 1, colSpan: span, fixedWidth: false)
+        }
+        let grid = TableSpanGrid.Grid(cells: [cell(0, 0), cell(0, 1), cell(0, 2), cell(1, 0, 3)], rows: 2, cols: 3)
+        let wants = [Want(least: 40, line: 40), Want(least: 50, line: 80), Want(least: 50, line: 130), Want(least: 70, line: 1000)]
+        let columns = TableFittedColumns.columns(grid, cells: wants, spacing: 0)
+        for (column, chrome) in zip(columns, [160.0, 320, 520]) { XCTAssertEqual(column.line, chrome, accuracy: 0.01) }
+        XCTAssertEqual(columns.map(\.least), [40, 50, 50])
+        // No column falls below its own text, as the third did with equal shares.
+        for (px, want) in zip(TableFittedColumns.widths(columns, room: 340, width: nil), wants) { XCTAssertGreaterThanOrEqual(px, want.line) }
+        // The one-line widths of a table that fits go by the same shares.
+        for (px, chrome) in zip(TableSpanGrid.columnWidths(grid, natural: wants.map(\.line), spacing: 0), [160.0, 320, 520]) {
+            XCTAssertEqual(px, chrome, accuracy: 0.01)
+        }
+    }
+
     // MARK: - Documents
 
     private func length(_ px: Double) -> IRValue { .object(["type": .string("length"), "px": .double(px)]) }

@@ -166,8 +166,8 @@ enum TableSpanGrid {
     /// CSS 2.1 §17.5.2.2 with room to spare: each column takes the max-content
     /// width of its one-column cells (`natural`, per cell), a spanning cell
     /// widens the columns it covers, and what a declared table width leaves over
-    /// goes to the columns without a width. Shares are equal; browsers weigh them
-    /// by content, which no test of this corpus shows.
+    /// goes to the columns without a width. Shares go by content, as in browsers
+    /// (css-tables-3 §3.9.3).
     static func columnWidths(_ grid: Grid, natural: [Double], spacing: Double) -> [Double] {
         var w = [Double](repeating: 0, count: grid.cols)
         var fixed = [Bool](repeating: false, count: grid.cols)
@@ -176,7 +176,8 @@ enum TableSpanGrid {
             guard lack > 0 else { return }
             let free = cols.filter { !fixed[$0] }
             let open = free.isEmpty ? Array(cols) : free
-            for c in open { w[c] += lack / Double(open.count) }
+            let sum = open.reduce(0) { $0 + w[$1] }
+            for c in open { w[c] += sum > 0 ? lack * w[c] / sum : lack / Double(open.count) }
         }
         let order = grid.cells.indices.sorted {                                  // §17.5.2.2: narrow spans first
             (grid.cells[$0].colSpan, $0) < (grid.cells[$1].colSpan, $1)
