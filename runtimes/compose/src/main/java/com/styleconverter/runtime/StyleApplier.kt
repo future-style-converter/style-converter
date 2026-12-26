@@ -1173,6 +1173,8 @@ object StyleApplier {
             // Border radius
             "BorderTopLeftRadius", "BorderTopRightRadius", "BorderBottomLeftRadius", "BorderBottomRightRadius",
             "BorderStartStartRadius", "BorderStartEndRadius", "BorderEndStartRadius", "BorderEndEndRadius",
+            "CornerTopLeftShape", "CornerTopRightShape", "CornerBottomLeftShape", "CornerBottomRightShape",
+            "CornerStartStartShape", "CornerStartEndShape", "CornerEndStartShape", "CornerEndEndShape",
             // Outline
             "OutlineWidth", "OutlineStyle", "OutlineColor", "OutlineOffset",
             // Effects

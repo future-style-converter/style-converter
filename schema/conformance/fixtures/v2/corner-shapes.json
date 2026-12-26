@@ -1,0 +1,178 @@
+{
+  "irVersion": 2,
+  "minReaderVersion": 2,
+  "components": [
+    {
+      "id": "scoop-001",
+      "name": "Scoop",
+      "properties": [
+        {
+          "type": "Width",
+          "data": {
+            "type": "length",
+            "px": 300.0
+          }
+        },
+        {
+          "type": "Height",
+          "data": {
+            "type": "length",
+            "px": 300.0
+          }
+        },
+        {
+          "type": "BorderTopLeftRadius",
+          "data": {
+            "px": 150.0
+          }
+        },
+        {
+          "type": "CornerTopLeftShape",
+          "data": "SCOOP"
+        },
+        {
+          "type": "BorderTopRightRadius",
+          "data": {
+            "px": 150.0
+          }
+        },
+        {
+          "type": "CornerTopRightShape",
+          "data": "SCOOP"
+        },
+        {
+          "type": "BorderBottomRightRadius",
+          "data": {
+            "px": 150.0
+          }
+        },
+        {
+          "type": "CornerBottomRightShape",
+          "data": "SCOOP"
+        },
+        {
+          "type": "BorderBottomLeftRadius",
+          "data": {
+            "px": 150.0
+          }
+        },
+        {
+          "type": "CornerBottomLeftShape",
+          "data": "SCOOP"
+        }
+      ]
+    },
+    {
+      "id": "mixed-002",
+      "name": "Mixed",
+      "properties": [
+        {
+          "type": "Width",
+          "data": {
+            "type": "length",
+            "px": 300.0
+          }
+        },
+        {
+          "type": "Height",
+          "data": {
+            "type": "length",
+            "px": 200.0
+          }
+        },
+        {
+          "type": "BorderTopLeftRadius",
+          "data": {
+            "px": 40.0
+          }
+        },
+        {
+          "type": "BorderTopRightRadius",
+          "data": {
+            "px": 40.0
+          }
+        },
+        {
+          "type": "BorderBottomRightRadius",
+          "data": {
+            "px": 40.0
+          }
+        },
+        {
+          "type": "BorderBottomLeftRadius",
+          "data": {
+            "px": 40.0
+          }
+        },
+        {
+          "type": "CornerTopLeftShape",
+          "data": "NOTCH"
+        },
+        {
+          "type": "CornerTopRightShape",
+          "data": -1.5
+        },
+        {
+          "type": "CornerBottomRightShape",
+          "data": "SQUARE"
+        },
+        {
+          "type": "CornerBottomLeftShape",
+          "data": "BEVEL"
+        }
+      ]
+    },
+    {
+      "id": "logical-003",
+      "name": "Logical",
+      "properties": [
+        {
+          "type": "Width",
+          "data": {
+            "type": "length",
+            "px": 300.0
+          }
+        },
+        {
+          "type": "Height",
+          "data": {
+            "type": "length",
+            "px": 200.0
+          }
+        },
+        {
+          "type": "BorderTopLeftRadius",
+          "data": {
+            "px": 40.0
+          }
+        },
+        {
+          "type": "BorderTopRightRadius",
+          "data": {
+            "px": 40.0
+          }
+        },
+        {
+          "type": "BorderBottomRightRadius",
+          "data": {
+            "px": 40.0
+          }
+        },
+        {
+          "type": "BorderBottomLeftRadius",
+          "data": {
+            "px": 40.0
+          }
+        },
+        {
+          "type": "CornerStartStartShape",
+          "data": "SQUIRCLE"
+        },
+        {
+          "type": "CornerEndEndShape",
+          "data": 0.5
+        }
+      ]
+    }
+  ]
+}

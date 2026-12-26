@@ -53,6 +53,8 @@ object BackdropPainter {
         // The element's own `opacity` (see BackdropModifier.elementAlpha).
         // Defaulted so the parameter is additive for any other caller.
         alpha: Float = 1f,
+        // The border box's outline when its corners have css-borders-4 shapes; replaces [radii].
+        shapedBox: Path? = null,
     ) = with(scope) {
         // Border box in px, margin bands already removed by the caller.
         val boxW = box.width
@@ -88,7 +90,7 @@ object BackdropPainter {
         // The filtered patch is clipped to the border box (filter-effects-2 §2)
         // — including its rounded corners. clipPath/clipRect both restore on
         // exit, so nothing leaks into the element's own paint that follows.
-        val clip = radii?.takeIf { !it.isSquare }
+        val clip = shapedBox ?: radii?.takeIf { !it.isSquare }
             ?.let { borderBoxPath(it, originX, originY, boxW, boxH) }
         if (clip != null) {
             clipPath(clip) { drawPatch(this, backdrop, sample, chain, alpha, originX, originY) }

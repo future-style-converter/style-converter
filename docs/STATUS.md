@@ -34,8 +34,8 @@ the full history lives in git history.
 
 | claim | number | source of truth |
 |---|---|---|
-| Registration coverage — triplet exists + claims the IR type (a string-presence facade; not native rendering) | **568 / 568 per platform** (Android 568 / 568 · iOS 568 / 568 · Web 568 / 568) | `node tools/visual/coverage-audit.mjs` (`registered:`) → `tools/visual/COVERAGE.md` |
-| Real-applier floor — a dedicated `<Name>Applier` file exists (under-counts grouped appliers) | **Android 16 / 568 · iOS 70 / 568 · Web 518 / 568** | `coverage-audit.mjs` (`real:` line) |
+| Registration coverage — triplet exists + claims the IR type (a string-presence facade; not native rendering) | **575 / 575 per platform** (Android 575 / 575 · iOS 575 / 575 · Web 575 / 575) | `node tools/visual/coverage-audit.mjs` (`registered:`) → `tools/visual/COVERAGE.md` |
+| Real-applier floor — a dedicated `<Name>Applier` file exists (under-counts grouped appliers) | **Android 16 / 575 · iOS 70 / 575 · Web 517 / 575** | `coverage-audit.mjs` (`real:` line) |
 | Verified rendering coverage — SSIM ≥ 0.95, every variant, every platform pair | **91 / 550 (~17%)** | converged audit campaign, round 40 (below) |
 
 "Registered" is only a string-presence facade — a triplet exists and

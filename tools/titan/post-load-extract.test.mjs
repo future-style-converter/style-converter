@@ -88,6 +88,9 @@ test('post-load: POST_LOAD_COMPUTED_PROPERTIES is the exact deliberate set', () 
     // sees the pre-mutation value, so the corners were painted wrong.
     'border-top-left-radius', 'border-top-right-radius',
     'border-bottom-right-radius', 'border-bottom-left-radius',
+    // wave-58 L21: their shapes (filter-effects/backdrop-filter-corner-shape-change).
+    'corner-top-left-shape', 'corner-top-right-shape',
+    'corner-bottom-right-shape', 'corner-bottom-left-shape',
     // wave-40 T1: the ancestor property that decides whether a 3D subtree
     // flattens. `transform` alone is not enough — css-transforms/
     // backface-visibility-hidden-animated-001/-002 baked the animated
@@ -112,7 +115,10 @@ test('post-load: WRITE_RULES delete-not-write defaults are pinned', () => {
   assert.deepEqual(Object.keys(WRITE_RULES).sort(),
     ['align-self', 'border-bottom-left-radius', 'border-bottom-right-radius',
      'border-top-left-radius', 'border-top-right-radius',
-     'bottom', 'color', 'height', 'left', 'list-style-position',
+     'bottom', 'color',
+     'corner-bottom-left-shape', 'corner-bottom-right-shape',
+     'corner-top-left-shape', 'corner-top-right-shape',
+     'height', 'left', 'list-style-position',
      'list-style-type', 'right', 'top', 'transform', 'transform-style',
      'width', 'z-index']);
   assert.equal(WRITE_RULES.top.deleteWhen, 'auto');
@@ -820,6 +826,12 @@ test('post-load: SHORTHAND_CONFLICTS covers every family the overlay writes', ()
     // surviving `border-radius: 75px` would outrank the baked 150px corners.
     'border-radius',
     'border-right', 'border-style', 'border-top', 'border-width',
+    // wave-58 L21: every spelling of a corner's shape but the four baked ones.
+    'corner-block-end-shape', 'corner-block-start-shape', 'corner-bottom-shape',
+    'corner-end-end-shape', 'corner-end-start-shape',
+    'corner-inline-end-shape', 'corner-inline-start-shape', 'corner-left-shape',
+    'corner-right-shape', 'corner-shape',
+    'corner-start-end-shape', 'corner-start-start-shape', 'corner-top-shape',
     // wave-24 B-RC4: `list-style` expands to the two longhands the overlay
     // now bakes (plus the image leg it documents as dropped).
     'inset', 'list-style', 'margin', 'overflow', 'padding',
@@ -1229,6 +1241,21 @@ test('post-load bd-rc4: a script-rounded corner lands, square corners do not', (
                    'border-bottom-right-radius', 'border-bottom-left-radius']) {
     assert.equal(plain.properties[c], undefined, `${c} must not be written at its initial`);
   }
+});
+
+test('post-load w58 L21: a script-set corner shape lands, round corners write nothing', () => {
+  // filter-effects/backdrop-filter-corner-shape-change: `style.cornerShape = 'scoop'` after load,
+  // read back by Chromium 155 as a superellipse.
+  const corners = ['corner-top-left-shape', 'corner-top-right-shape',
+                   'corner-bottom-right-shape', 'corner-bottom-left-shape'];
+  const bag = (v) => Object.fromEntries(corners.map((c) => [c, v]));
+  const target = { properties: { 'border-radius': '150px', 'corner-shape': 'bevel' } };
+  overlayComputedOnComponent(target, bag('superellipse(-1)'));
+  assert.deepEqual(target.properties, bag('superellipse(-1)'));   // the stale shorthand is gone
+  // The initial value writes nothing, and removes a shape a script has since undone.
+  const plain = { properties: { 'corner-top-left-shape': 'notch' } };
+  overlayComputedOnComponent(plain, bag('superellipse(1)'));
+  assert.deepEqual(plain.properties, {});
 });
 
 test('post-load bd-rc4: a script that SQUARES a rounded corner deletes the stale key', () => {

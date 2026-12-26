@@ -43,8 +43,14 @@ data class BorderRadiusConfig(
     val topStartFraction: Pair<Float?, Float?> = null to null,
     val topEndFraction: Pair<Float?, Float?> = null to null,
     val bottomEndFraction: Pair<Float?, Float?> = null to null,
-    val bottomStartFraction: Pair<Float?, Float?> = null to null
+    val bottomStartFraction: Pair<Float?, Float?> = null to null,
+    // css-borders-4 `corner-*-shape`: how each of those corners is bent.
+    val shapes: CornerShapes = CornerShapes()
 ) {
+    /** Some corner is not a quarter ellipse, so no rounded rectangle can draw the box. */
+    val isShaped: Boolean
+        get() = hasRadius && !shapes.isRound
+
     /** True when any corner carries a paint-time percentage axis. */
     val hasFraction: Boolean
         get() = listOf(topStartFraction, topEndFraction, bottomEndFraction, bottomStartFraction)

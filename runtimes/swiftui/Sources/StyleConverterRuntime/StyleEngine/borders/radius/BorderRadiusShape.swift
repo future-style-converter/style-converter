@@ -43,6 +43,10 @@ struct BorderRadiusShape: InsettableShape {
     //   2. An elliptical arc into the corner using an axis-scaled
     //      GraphicsContext so we can reuse `addArc(center:radius:...)`.
     func path(in rect: CGRect) -> Path {
+        // css-borders-4 corner shapes: no quarter ellipses, an outline of its own.
+        if radius.isShaped {
+            return CornerShapeOutline.path(radius, box: rect, inset: inset)
+        }
         // Apply the stroke-inset so `.strokeBorder(lineWidth: w)` draws
         // fully inside the element instead of straddling the perimeter.
         let rect = rect.insetBy(dx: inset, dy: inset)

@@ -60,7 +60,7 @@ JSON input → CSS reader (:converter) → typed IR → runtime style engines
 converter/                       # Gradle :converter — the Kotlin CSS reader
 └── src/main/kotlin/app/
     ├── irmodels/                # typed IR: IRDocument, ValueTypes, one file per property
-    │   └── properties/          # 560-property catalogue, 33 categories
+    │   └── properties/          # 575-property catalogue, 33 categories
     └── parsing/css/
         └── properties/
             ├── longhands/       # per-property parsers + PropertyParserRegistry
@@ -335,8 +335,8 @@ local-only for now.
 
 Three different numbers, all true — do not conflate them:
 
-- **Registration coverage: 560 / 560 per platform** (Android 560 / 560,
-  iOS 560 / 560, Web 560 / 560). Every property in the 560-property IR
+- **Registration coverage: 575 / 575 per platform** (Android 575 / 575,
+  iOS 575 / 575, Web 575 / 575). Every property in the 575-property IR
   catalogue (33 categories) has a registered Config/Extractor/Applier
   triplet on all three platforms — `node tools/visual/coverage-audit.mjs`
   is the source of truth (`tools/visual/COVERAGE.md`). But "registered" is
@@ -344,7 +344,7 @@ Three different numbers, all true — do not conflate them:
   type — it does NOT mean a dedicated applier renders the property natively.
   Some registered appliers are intentional no-op + TODO where no mobile
   analogue exists (speech/, regions/, print/, …).
-- **Real-applier floor: Android 16 / 560 · iOS 70 / 560 · Web 518 / 560**.
+- **Real-applier floor: Android 16 / 560 · iOS 70 / 560 · Web 517 / 575**.
   The stricter per-property bar — a dedicated `<Name>Applier.<ext>` file
   exists — is far lower on mobile (`coverage-audit.mjs` prints it as the
   `real:` line, alongside `registered:`). Caveat: `real` under-counts

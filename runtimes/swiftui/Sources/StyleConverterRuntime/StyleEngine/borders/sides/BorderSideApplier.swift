@@ -99,6 +99,12 @@ struct BorderSideApplier: ViewModifier {
         // nothing). Routing is mirrored by paintsAlongRoundedShape below.
         if cfg.isUniform, let w = cfg.top.width, w > 0, cfg.top.style == .solid {
             let colour = cfg.top.color ?? inheritedColor
+            if let r = radius, r.isShaped {
+                // A corner shape's inner edge is not a stroke's width away
+                // from its outline (wave 58).
+                let band = CornerShapeBand(radius: r, from: 0, to: w)
+                return AnyView(content.overlay(band.fill(colour, style: FillStyle(eoFill: true))))
+            }
             return AnyView(
                 content.overlay(
                     BorderRadiusShape(radius: radius ?? BorderRadiusConfig())

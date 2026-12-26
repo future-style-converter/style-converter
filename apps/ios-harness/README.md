@@ -25,7 +25,7 @@ Use this directory's scripts only when you want iOS in isolation:
 ## Scope
 
 The rendering surface is the `StyleConverterRuntime` package, not this
-app — all 560 IR properties have registered Config/Extractor/Applier
+app — all 575 IR properties have registered Config/Extractor/Applier
 triplets there (verified rendering coverage is far lower; see the repo-root
 `CLAUDE.md` "Honest status"). To add or fix properties, work in
 [`../../runtimes/swiftui/Sources/StyleConverterRuntime/`](../../runtimes/swiftui/Sources/StyleConverterRuntime/)

@@ -79,7 +79,7 @@ enum PropertyRegistry {
         // Phase 5 — border family. Sides (physical + logical widths, colours,
         // styles + the three shorthand longhands), all eight radius corners,
         // outline quartet, border-image quintet, BoxShadow, and the keyword-
-        // only miscellanies (BoxDecorationBreak, CornerShape, BorderBoundary).
+        // only miscellanies (BoxDecorationBreak, BorderBoundary).
         // See runtimes/swiftui/.../StyleEngine/borders/ and effects/shadow/.
         // Sides — shorthand longhands + 4 physical × 3 + 4 logical × 3 = 27.
         // A6#9: `BorderColor` is NOT listed — no `BorderColorProperty.kt`
@@ -101,6 +101,11 @@ enum PropertyRegistry {
         "BorderBottomRightRadius", "BorderBottomLeftRadius",
         "BorderStartStartRadius", "BorderStartEndRadius",
         "BorderEndEndRadius",   "BorderEndStartRadius",
+        // Corner shapes — 4 physical + 4 logical = 8 (css-borders-4).
+        "CornerTopLeftShape", "CornerTopRightShape",
+        "CornerBottomRightShape", "CornerBottomLeftShape",
+        "CornerStartStartShape", "CornerStartEndShape",
+        "CornerEndEndShape", "CornerEndStartShape",
         // Outline — 4.
         "OutlineWidth", "OutlineStyle", "OutlineColor", "OutlineOffset",
         // Border-image — 5.
@@ -108,8 +113,8 @@ enum PropertyRegistry {
         "BorderImageOutset", "BorderImageRepeat",
         // BoxShadow — 1 (lives under effects/shadow/).
         "BoxShadow",
-        // Miscellaneous keyword-only — 3.
-        "BoxDecorationBreak", "CornerShape", "BorderBoundary",
+        // Miscellaneous keyword-only — 2.
+        "BoxDecorationBreak", "BorderBoundary",
         // Phase 6 — typography. Every rendering-capable triplet under
         // StyleEngine/typography/{font,font-variant,line,spacing,
         // decoration,wrapping,writing,other} is listed explicitly; the

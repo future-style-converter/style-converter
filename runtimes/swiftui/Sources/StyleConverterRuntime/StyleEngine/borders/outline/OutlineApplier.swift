@@ -49,6 +49,13 @@ struct OutlineApplier: ViewModifier {
         // ink the browser-ref resolves currentcolor to on the white page.
         let colour = cfg.color ?? BorderSideApplier.fallbackInk(
             currentColor: currentColor, wptCaptureMode: wptCaptureMode)
+        if let r = radius, r.isShaped, cfg.style == .solid {
+            // Wave 58: around css-borders-4 corner shapes the ring lies
+            // between two edges of the element's own outline.
+            let band = CornerShapeBand(radius: r, from: -cfg.offset - cfg.width, to: -cfg.offset)
+            return AnyView(content.overlay(
+                band.fill(colour, style: FillStyle(eoFill: true)).allowsHitTesting(false)))
+        }
         // Scale up the original radius by the outer distance so the
         // outline curve stays parallel to the element's rounded corners.
         let outlineRadius = grownRadius(radius, by: outer)

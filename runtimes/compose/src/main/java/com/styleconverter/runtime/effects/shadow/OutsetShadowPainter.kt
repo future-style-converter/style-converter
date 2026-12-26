@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 // Per-corner (elliptical) radii for the shadow perimeter and the knockout box.
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 // ClipOp.Difference — the §6.1.1 knockout of the border box.
@@ -30,9 +31,12 @@ import androidx.compose.ui.unit.Dp
 // The resolved position offset rides in as a value — see the positionOffset
 // param KDoc on ShadowApplier.applyFullShadow.
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.LayoutDirection
 // The resolved margin bands ride in as a value too (retro round-2 F1) — see
 // the marginInsets param KDoc on paint and ShadowGeometry's class KDoc.
 import com.styleconverter.runtime.spacing.MarginInsets
+// The perimeter of a box with css-borders-4 corner shapes.
+import com.styleconverter.runtime.borders.radius.CornerShapeOutline
 
 /**
  * Paints every OUTSET `box-shadow` layer of one element, behind its content
@@ -162,7 +166,11 @@ internal object OutsetShadowPainter {
             // paint below; the clip is anti-aliased like the box's own edge
             // (Canvas.clipOutPath on the HWUI Skia pipeline), which is also
             // how Blink paints the rounded hole.
-            val borderBox = Path().apply { addRoundRect(perimeter(box, grow = 0f)) }
+            // css-borders-4: a shaped corner carries its shape into the shadow and the hole.
+            fun outline(spread: Float, at: Offset): Path = CornerShapeOutline.path(
+                radiusConfig, box.translate(at), -spread, this, layoutDirection == LayoutDirection.Ltr)
+            val borderBox = if (radiusConfig.isShaped) outline(0f, Offset.Zero)
+            else Path().apply { addRoundRect(perimeter(box, grow = 0f)) }
             clipPath(borderBox, ClipOp.Difference) {
                 // CSS spec: "Shadows are rendered in back-to-front order: the
                 // FIRST shadow in the list is on top of the stack." We iterate
@@ -233,7 +241,8 @@ internal object OutsetShadowPainter {
                         )
                         // Path-based draw so per-corner (and elliptical) radii
                         // render exactly; Skia clamps overlapping radii for us.
-                        val path = Path().apply { addRoundRect(shadowShape) }
+                        val path = if (radiusConfig.isShaped) outline(spread, Offset(offsetX, offsetY))
+                        else Path().apply { addRoundRect(shadowShape) }
                         canvas.nativeCanvas.drawPath(path.asAndroidPath(), nativePaint)
                     }
                 }

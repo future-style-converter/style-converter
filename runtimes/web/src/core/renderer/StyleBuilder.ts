@@ -457,7 +457,7 @@ function applyProperty(styles: CSSStyles, prop: IRProperty): void {
     // ==================== Borders ====================
     // Migrated to engine/borders/* in Phase 5 — all Border*Width/Style/Color,
     // every BorderRadius variant, BorderImage*, Outline*, BoxShadow,
-    // BoxDecorationBreak, CornerShape, BorderBoundary flow through
+    // BoxDecorationBreak, Corner*Shape, BorderBoundary flow through
     // applyBordersPhase5 above.  The legacy `BorderRadius` shorthand
     // (as opposed to the per-corner longhands) is expanded by the Kotlin
     // CSS parser before it reaches us, so no case here is needed.
