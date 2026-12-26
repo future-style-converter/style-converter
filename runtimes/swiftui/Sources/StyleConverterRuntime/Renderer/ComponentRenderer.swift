@@ -45,6 +45,8 @@ public struct ComponentRenderer: View {
     // components, children of fit-content parents). See
     // ContainingBlock.swift for the full rationale.
     @Environment(\.containingBlockWidth) private var containingBlockWidth
+    /// Wave 58 (L3 U1): where an outer multicol's column edges cut this box.
+    @Environment(\.multicolNestedCuts) private var multicolNestedCuts
 
     // Wave 9 — the HEIGHT twin of the channel above (CSS 2.1 §10.5):
     // parents with a statically-definite height publish a basis here so
@@ -4658,6 +4660,9 @@ public struct ComponentRenderer: View {
                             from: resolvedProperties)?.mode
                         return m == .verticalRl || m == .sidewaysRl
                     }())
+                // Wave 58 (L3 U1): cut by an outer edge without a plan — logged.
+                let _ = MulticolNestedRows.noteCutWithoutPlan(
+                    cuts: multicolNestedCuts[component.id], hasPlan: fragPlan != nil)
                 Group {
                     if let plan = fragPlan {
                         // Fragment pass — F clipped+translated clones of
@@ -4666,7 +4671,17 @@ public struct ComponentRenderer: View {
                         // Wave 47 (lane Z2): a VERTICAL plan's column
                         // boxes stack vertically instead — the VStack
                         // consumer (multicolVerticalFragmentColumn).
-                        if plan.vertical {
+                        // Wave 58 (L3 U1): cut by an outer column edge, the
+                        // columns come in rows (MulticolNestedRows).
+                        if let rows = MulticolNestedRows.rows(
+                            cuts: multicolNestedCuts[component.id], plan: plan, child: child,
+                            columnCount: multicolBox(style: style)?.used.count) {
+                            MulticolRowWindows(rows: rows, columnWidthPx: plan.columnWidthPx,
+                                               gapPx: plan.gapPx) {
+                                ComponentHost(component: child)
+                                    .environment(\.containingBlockWidth, plan.columnWidthPx)
+                            }
+                        } else if plan.vertical {
                             multicolVerticalFragmentColumn(child: child, plan: plan)
                         } else {
                             multicolFragmentRow(child: child, plan: plan)
@@ -5173,6 +5188,9 @@ public struct ComponentRenderer: View {
                     // percent widths resolve against W, consistent
                     // with the wave-9 wptChildFillWidth column basis.
                     .environment(\.containingBlockWidth, plan.columnWidthPx)
+                    // Wave 58 (L3 U1): a multicol container further down
+                    // learns where these column edges cut it.
+                    .environment(\.multicolNestedCuts, MulticolNestedRows.cuts(in: child, plan: plan))
                     // Block-axis slice shift (−i·H) — see the modifier-
                     // order argument in the doc comment above.
                     .offset(y: frag.translate.height)
