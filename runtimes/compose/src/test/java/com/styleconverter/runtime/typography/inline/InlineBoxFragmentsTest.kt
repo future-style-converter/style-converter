@@ -56,7 +56,7 @@ class InlineBoxFragmentsTest {
     @Test
     fun `the renderer drops the box's paint and hands it to the text`() {
         val source = File("src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt").readText()
-        assertTrue("InlineBoxFragments.withoutOwnPaint(effectiveProperties)" in source)
+        assertTrue("InlineBoxFragments.withoutOwnPaint(transformable)" in source)
         assertTrue("fragments = InlineBoxFragments.of(component" in source)
         assertTrue("fragments?.behind(layoutResult)" in source)
     }

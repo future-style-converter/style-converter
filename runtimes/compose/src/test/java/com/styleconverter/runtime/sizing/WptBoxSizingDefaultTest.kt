@@ -171,6 +171,8 @@ class WptBoxSizingDefaultTest {
                 "applyProperties must receive $argument — got: $applyArgs",
                 applyArgs!!.contains(argument))
         }
-        assertTrue(rendererSource.contains("withoutOwnPaint(effectiveProperties)"))
+        // Wave 58 (L32): and less the transform of a box that takes none.
+        assertTrue(rendererSource.contains("InlineNotTransformable.strip(component, effectiveProperties)"))
+        assertTrue(rendererSource.contains("withoutOwnPaint(transformable)"))
     }
 }

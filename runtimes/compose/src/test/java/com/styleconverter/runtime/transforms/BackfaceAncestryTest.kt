@@ -79,7 +79,7 @@ class BackfaceAncestryTest {
         val src = File("src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt")
             .readText().replace(Regex("\\s+"), " ")
         assertTrue("not read", src.contains("com.styleconverter.runtime.transforms.BackfaceAncestry.Local.current else"))
-        assertTrue("not applied", src.contains("lineClampCapPx, backfaceAncestry, )"))
+        assertTrue("not applied", src.contains("lineClampCapPx, backfaceAncestry, perspectiveLink, )"))
         assertTrue("not published", src.contains("BackfaceAncestry.Local provides"))
     }
 
