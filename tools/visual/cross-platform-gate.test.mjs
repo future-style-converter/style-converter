@@ -261,8 +261,11 @@ test('the committed ledger parses and every entry is well-formed', () => {
   // as trustworthy as its last refresh. The seed's block (0.95 / 0.0 / 20.0)
   // was still round numbers rather than a measurement (finding A12#1); the
   // re-added lines carry the gate's real ones.
-  assert.equal(led.expectations.length, 10,
-    '4 visual-test + 4 composition-test + 2 filter-sepia-amounts — wave 51 PR 3 (label chrome) deleted the ' +
+  // Wave 59 DELETED the last 4 visual-test lines (Neumorphic_Light and Edge_InsetRoundShadow, two pairs each) and both
+  // Sepia_Translucent lines, reported STALE by the device gate (exit 5): iOS casts each outer shadow from the box alone and draws sepia()
+  // on translucent content now, Android round inset shadows. Measured on captures, and the baselines were refreshed.
+  assert.equal(led.expectations.length, 4,
+    '4 composition-test (backdrop filters) — wave 59 deleted 4 visual-test + 2 filter-sepia-amounts; wave 51 PR 3 (label chrome) deleted the ' +
     '2 Edge_GradientWithRadius lines (Android-web, iOS-web) the refresh measure run reported STALE ' +
     '(0.9995/0.9996: their reason was the web label painted past the box, and the label is capture-frame ' +
     'chrome now); wave 50 deleted the 17 lines the ' +

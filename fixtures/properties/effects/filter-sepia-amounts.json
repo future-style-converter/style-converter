@@ -139,10 +139,7 @@
         "box": [
           120,
           40
-        ],
-        "waive": {
-          "iOS": "ledgered 2026-08-28: iOS composites the sepia layer src-over, which is exact for opaque content and wrong for translucent (coverage A comes out A*a+(1-A*a)*A). The additive alternative was tried and reverted because it stops SwiftUI Text being filtered at all. iOS renders (95,117,129) vs the spec's (90,92,95). See cross-platform-expectations.json Sepia_Translucent and FilterApplier.swift's sepia comment."
-        }
+        ]
       }
     },
     "Sepia_OverClamp": {

@@ -1,0 +1,12 @@
+{
+ "prev": "tools/titan/results/corpus-v6-24.json",
+ "snapshot": "corpus-v6.25",
+ "run": "wave59-final",
+ "base": "wave58-final",
+ "exp": "tools/titan/results/wave59-plan/expectations.json",
+ "gate": "tools/titan/results/wave59-gate",
+ "date": "2026-12-26",
+ "devSha": "334b8dd7+wave59 (code of da0853230)",
+ "against": "wave58-final (no opening run: between a8848b0e, the code that run measured last, and dev 334b8dd7, where this wave starts, only docs, records, tests and two tool scripts that change no document differ)",
+ "reproduceAdjudicate": "node tools/titan/adjudicate.mjs tools/titan/results/wave59-gate/score-final.json --exp tools/titan/results/wave59-plan/expectations.json"
+}

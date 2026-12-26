@@ -37,8 +37,9 @@ class AbsposPaddingOriginTest {
 
     @Test
     fun `a static box with a transform is a containing block too`() {
-        // Two nested boxes, `padding: 5px 6px 7px 8px`, two absolute children each.
-        assertEquals(List(4) { DpOffset((-8).dp, (-5).dp) },
+        // Two nested boxes, `padding: 5px 6px 7px 8px`, two absolute children each. Since wave 59 the page reader gives
+        // them `bottom` instead of `top` (their place in the cut containing block), so they move down by the bottom padding.
+        assertEquals(List(4) { DpOffset((-8).dp, 7.dp) },
             shifts("css-anchor-position", "anchor-position-multicol-004") { it.has("Transform") })
     }
 
