@@ -614,6 +614,29 @@ export async function staticPathsForHtml(html, testAbs) {
 // bounding rect (cross-check + stability input), and the element scroll
 // offsets (scroll guard input).
 function inPageWalker(params) {
+  // wave 58: the used margin under a box. With `height: auto` the margin of the last child comes out of the box
+  // (CSS 2.2 §8.3.1); the height is about to be written as a number, which would hold that margin inside.
+  const autoHeight = (box) => {
+    try { return String(box.computedStyleMap().get('height')) === 'auto'; } catch { return false; } // the page may have replaced it
+  };
+  const bottomMargin = (box, cs) => {
+    const own = parseFloat(cs.marginBottom) || 0;
+    if (cs.display !== 'block' || cs.overflowY !== 'visible' || cs.position === 'absolute' || cs.position === 'fixed' || cs.float !== 'none'
+      || parseFloat(cs.paddingBottom) || parseFloat(cs.borderBottomWidth) || parseFloat(cs.minHeight) || cs.writingMode !== 'horizontal-tb'
+      || cs.columnCount !== 'auto' || cs.columnWidth !== 'auto' || !box.clientHeight || !autoHeight(box)) return own;
+    for (let n = box.lastChild; n; n = n.previousSibling) {
+      if (n.nodeType === 3 && n.data.trim()) return own;                    // the last line is text
+      if (n.nodeType !== 1) continue;
+      const ns = getComputedStyle(n);
+      if (ns.display === 'none' || ns.position === 'absolute' || ns.position === 'fixed' || ns.float !== 'none') continue;
+      if (/^(inline|contents|ruby|table-)/.test(ns.display)) return own;
+      // A flex or grid item, a column box and the like keep the margin in: it came out only when both boxes end together.
+      if (Math.abs(box.getBoundingClientRect().bottom - n.getBoundingClientRect().bottom) > 0.1) return own;
+      const inner = bottomMargin(n, ns);
+      return own >= 0 && inner >= 0 ? Math.max(own, inner) : own;           // negative margins add: not seen in the corpus
+    }
+    return own;
+  };
   const { headOnly, inlineMerge, styledTags, maxDepth, propNames } = params;
   const records = [];
   const walk = (parent, prefix, depth) => {
@@ -643,6 +666,8 @@ function inPageWalker(params) {
       const cs = getComputedStyle(el);
       const styles = {};
       for (const name of propNames) styles[name] = cs.getPropertyValue(name);
+      const under = bottomMargin(el, cs);
+      if (under > (parseFloat(cs.marginBottom) || 0)) styles['margin-bottom'] = `${under}px`;
       // Rect cross-check: rounded to 2 dp so the stability comparison isn't
       // defeated by float formatting while still catching any real movement.
       const r = el.getBoundingClientRect();
