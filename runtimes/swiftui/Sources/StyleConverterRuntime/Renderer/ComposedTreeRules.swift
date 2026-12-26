@@ -26,6 +26,8 @@
 //      adds nothing to its line, so they stand in its place (CSS 2.1 §9.2.2).
 //      The runtimes give every element a block of its own and stacked them
 //      (css-cascade/all-prop-002, two inline boxes of 50 px each).
+//  T5  An item of a wrapping column keeps the height it had in the container's
+//      width when its line turns out wider (ColumnWrapItemSize).
 //
 //  Twin: core/renderer/ComposedTreeRules.kt on Compose, same rules.
 //
@@ -56,7 +58,8 @@ enum ComposedTreeRules {
         let kidsAreItems = contents ? isItem : itemContainers.contains(display(out) ?? "")
         let walked = children.map { walk($0, isItem: kidsAreItems) }
         let opens = !kidsAreItems && out.meta?.runs == nil
-        return withSharedRow(out.withChildren(opens ? walked.flatMap(opened) : walked))               // T4, T3
+        let joined = out.withChildren(opens ? walked.flatMap(opened) : walked)                        // T4
+        return withSharedRow(ColumnWrapItemSize.resolved(joined))                                     // T5, T3
     }
 
     /// The inline-blocks of a bare inline box, or the box itself.
