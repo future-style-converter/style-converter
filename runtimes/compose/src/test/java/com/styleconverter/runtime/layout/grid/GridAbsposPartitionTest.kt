@@ -234,16 +234,18 @@ class GridAbsposPartitionTest {
     }
 
     @Test
-    fun `K3a last baseline resolves to its safe self-end fallback on both wires`() {
+    fun `K3a last baseline resolves to its self-end fallback on both wires`() {
         // Pre-wave-52 wire (verbatim rawValue of rtl-last-baseline-002) …
         val (_, generic) = specs(
             abspos(),
             prop("Generic", """{"propertyName":"align-self","rawValue":"last baseline","_unmapped":true}""")
         )
-        assertEquals(Spec(Base.END, safe = true), generic)
+        // Wave 58: this pin said `safe`. Chrome lets a mark that does not fit pass
+        // the start edge (vertWM-last-baseline-001), as its reference does.
+        assertEquals(Spec(Base.END, safe = false), generic)
         // … and the post-T3 typed wire (converter pin P3f).
         val (_, typed) = specs(abspos(), prop("AlignSelf", "\"LAST_BASELINE\""))
-        assertEquals(Spec(Base.END, safe = true), typed)
+        assertEquals(Spec(Base.END, safe = false), typed)
     }
 
     @Test
