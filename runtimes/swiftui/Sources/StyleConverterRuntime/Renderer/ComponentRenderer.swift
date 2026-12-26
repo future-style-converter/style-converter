@@ -5656,6 +5656,8 @@ public struct ComponentRenderer: View {
 /// child). Absent rawText → existing placeholder behaviour (component
 /// name with underscores → spaces), preserving the 327-pair baseline.
 private struct PlaceholderLabel: View {
+    /// The reader's text size (ExactFontSize).
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let name: String
     var rawText: String? = nil
     // Wave 56 (R1) — the `inside` ::marker on this text's first line, or "".
@@ -6289,14 +6291,15 @@ private struct PlaceholderLabel: View {
                 naturalHeight: LineBoxMetrics.contentHeight(
                     fontSizePx: textConfig.fontSize ?? 16, design: textConfig.fontDesign,
                     faceName: textConfig.fontFaceName))
-        // Wave 59 (L7) — the row of the first line in a pinned box of plain lines;
-        // the other placements above count their own rows.
+        // Wave 59 (L7) — the row of the first line in a pinned box; the other
+        // placements above count their own rows.
         let baselineTarget: CGFloat? = pinnedBoxHeight == nil || !horizontalWritingMode
-            || verticalUprightStack != nil || tightLines != nil || !lineGrowth.isEmpty
+            || verticalUprightStack != nil || tightLines != nil
             ? nil
             : usedLineHeight.map {
                 LineBaseline.target(
                     fontSizePx: textConfig.fontSize ?? 16, lineHeightPx: $0,
+                    growth: lineGrowth.first,
                     face: .of(name: textConfig.fontFaceName, design: textConfig.fontDesign))
             }
         // SwiftUI's `.foregroundStyle` accepts ANY ShapeStyle including
@@ -6604,7 +6607,7 @@ private struct PlaceholderLabel: View {
         // it via DocumentFontRegistry); nil for every face-free document, so
         // the Inter/system branches below are untouched in the normal case.
         if let declaredFace = textConfig.fontFaceName {
-            f = .custom(declaredFace, size: size)
+            f = .css(declaredFace, size: size, textSize: dynamicTypeSize)
             // Weight is NOT baked: the declared file provides one concrete
             // face, so a `font-weight` on the element still has to be applied
             // by CoreText's synthesis path below — the same treatment the
@@ -6623,13 +6626,13 @@ private struct PlaceholderLabel: View {
             if let n = textConfig.fontWeightNumeric,
                let face = FontFaceMatcher.faceName(family: "Inter",
                                                    desiredWeight: n) {
-                f = .custom(face, size: size)
+                f = .css(face, size: size, textSize: dynamicTypeSize)
                 weightBaked = true
                 interFaceName = face
             } else {
                 // No numeric weight / family not registered (unit-test
                 // bundle) → the legacy Regular + `.weight()` path.
-                f = .custom("Inter", size: size)
+                f = .css("Inter", size: size, textSize: dynamicTypeSize)
                 interFaceName = "Inter"
             }
         } else {

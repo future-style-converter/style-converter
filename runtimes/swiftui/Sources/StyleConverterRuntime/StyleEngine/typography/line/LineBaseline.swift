@@ -1,6 +1,6 @@
 //
 //  LineBaseline.swift
-//  StyleEngine/typography/line — wave 59 (lane L7, U5).
+//  StyleEngine/typography/line — wave 59 (lane L7, U6).
 //
 //  Where the baseline stands in a line box, CSS 2.1 §10.8.1. Chromium rounds the
 //  ascent and descent of the face one by one and floors the ascent with half of the
@@ -17,9 +17,12 @@ import SwiftUI
 
 enum LineBaseline {
 
-    /// Chromium's baseline from the top of a line box of `lineHeight` px.
-    static func target(fontSizePx: CGFloat, lineHeightPx: CGFloat, face: ShiftedSpanLineGrowth.Face) -> CGFloat {
-        ShiftedSpanLineGrowth.box(size: fontSizePx, lineHeight: lineHeightPx, face: face).up
+    /// Chromium's baseline from the top of a line box of `lineHeight` px, which a
+    /// raised member makes taller by `growth`. That part keeps its fraction, as in Chromium:
+    /// the place of the whole line on the page decides the row.
+    static func target(fontSizePx: CGFloat, lineHeightPx: CGFloat, growth: ShiftedSpanLineGrowth.Edge? = nil,
+                       face: ShiftedSpanLineGrowth.Face) -> CGFloat {
+        ShiftedSpanLineGrowth.box(size: fontSizePx, lineHeight: lineHeightPx, face: face).up + (growth?.top ?? 0)
     }
 
     /// How far down text moves whose first baseline SwiftUI has at `measured`: 0 when
