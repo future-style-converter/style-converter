@@ -2,6 +2,7 @@ package com.styleconverter.runtime.table
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
+import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.SlotComposer
 import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.effects.shadow.ShadowExtractor
@@ -14,6 +15,7 @@ import com.styleconverter.runtime.table.TableCellLayers.Part.LINES
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -70,6 +72,13 @@ class CollapsedTableBandsTest {
         {"id":"wpt__css2__borders__border-conflict-style-107__4-065","name":"wpt__CSS2__borders__border-conflict-style-107__4","properties":[{"type":"BorderCollapse","data":"COLLAPSE"},{"type":"Float","data":"LEFT"}],"meta":{"sourceTag":"table","role":"ws-after"}},
         {"id":"borders__border-conflict-style-107__4__0-066","name":"borders__border-conflict-style-107__4__0","properties":[{"type":"BorderTopWidth","data":{"px":25}},{"type":"BorderRightWidth","data":{"px":25}},{"type":"BorderBottomWidth","data":{"px":25}},{"type":"BorderLeftWidth","data":{"px":25}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}},{"type":"BorderRightColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}},{"type":"BorderBottomColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}},{"type":"BorderLeftColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}}],"slot":{"parent":"wpt__css2__borders__border-conflict-style-107__4-065"},"meta":{"sourceTag":"colgroup","role":"ws-after"}},
         {"id":"borders__border-conflict-style-107__4__1-067","name":"borders__border-conflict-style-107__4__1","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":25}},{"type":"BorderRightWidth","data":{"px":25}},{"type":"BorderBottomWidth","data":{"px":25}},{"type":"BorderLeftWidth","data":{"px":25}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"wpt__css2__borders__border-conflict-style-107__4-065"},"meta":{"sourceTag":"td"}}
+    """
+
+    /** css-tables/absolute-tables-008.tentative — a table wider than its containing block. */
+    private val absolute = """
+        {"id":"wpt__css-tables__absolute-tables-008.tentative__1-009","name":"wpt__css-tables__absolute-tables-008.tentative__1","properties":[{"type":"Position","data":"RELATIVE"},{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":100}},{"type":"MarginLeft","data":{"px":100}}]},
+        {"id":"absolute-tables-008.tentative__1__0-010","name":"absolute-tables-008.tentative__1__0","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"Height","data":{"type":"length","px":100}},{"type":"Position","data":"ABSOLUTE"},{"type":"BorderSpacing","data":{"type":"single","px":0}},{"type":"Color","data":{"srgb":{"r":0,"g":0,"b":0,"a":0},"original":"transparent"}},{"type":"Left","data":{"px":-100}}],"slot":{"parent":"wpt__css-tables__absolute-tables-008.tentative__1-009"},"meta":{"sourceTag":"table"}},
+        {"id":"absolute-tables-008.tentative__1__0__0-011","name":"absolute-tables-008.tentative__1__0__0","properties":[{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":1}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":1}}],"slot":{"parent":"absolute-tables-008.tentative__1__0-010"},"text":"X X X X X X X X X","meta":{"sourceTag":"td"}}
     """
 
     /**
@@ -146,6 +155,19 @@ class CollapsedTableBandsTest {
     fun `floated tables of known size share a row`() {
         val row = RootFloatForest.rewrite(roots(floated)).single()
         assertEquals(List(4) { 50f to 50f }, row.children!!.map { px(it, "Width") to px(it, "Height") })
+    }
+
+    @Test
+    fun `an absolute table is no wider than its containing block`() {
+        val container = roots(absolute).single()
+        assertEquals(100f, px(AbsposTableLimit.resolve(container, 16.0).children!!.single(), "MaxWidth"))
+        // A word that may be wider than the limit: min-content wins, no limit is written.
+        val long = roots(absolute.replace("X X X", "XXXXXXXXXXX")).single()
+        assertSame(long, AbsposTableLimit.resolve(long, 16.0))
+        // 300 px letters from an ancestor, or a font on the way down: not judged.
+        assertSame(container, AbsposTableLimit.resolve(container, 300.0))
+        val sized = container.copy(properties = container.properties + IRProperty("FontSize", JsonPrimitive(300)))
+        assertSame(sized, AbsposTableLimit.resolve(sized, 16.0))
     }
 
     @Test

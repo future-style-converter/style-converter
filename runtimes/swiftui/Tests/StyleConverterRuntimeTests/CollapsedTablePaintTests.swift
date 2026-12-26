@@ -52,6 +52,13 @@ final class CollapsedTablePaintTests: XCTestCase {
         {"id":"borders__border-conflict-style-107__4__1-067","name":"borders__border-conflict-style-107__4__1","properties":[{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":25}},{"type":"BorderRightWidth","data":{"px":25}},{"type":"BorderBottomWidth","data":{"px":25}},{"type":"BorderLeftWidth","data":{"px":25}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"wpt__css2__borders__border-conflict-style-107__4-065"},"meta":{"sourceTag":"td"}}
     """#
 
+    /// css-tables/absolute-tables-008.tentative — a table wider than its containing block.
+    private let absolute = #"""
+        {"id":"wpt__css-tables__absolute-tables-008.tentative__1-009","name":"wpt__css-tables__absolute-tables-008.tentative__1","properties":[{"type":"Position","data":"RELATIVE"},{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":100}},{"type":"MarginLeft","data":{"px":100}}]},
+        {"id":"absolute-tables-008.tentative__1__0-010","name":"absolute-tables-008.tentative__1__0","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"Height","data":{"type":"length","px":100}},{"type":"Position","data":"ABSOLUTE"},{"type":"BorderSpacing","data":{"type":"single","px":0}},{"type":"Color","data":{"srgb":{"r":0,"g":0,"b":0,"a":0},"original":"transparent"}},{"type":"Left","data":{"px":-100}}],"slot":{"parent":"wpt__css-tables__absolute-tables-008.tentative__1-009"},"meta":{"sourceTag":"table"}},
+        {"id":"absolute-tables-008.tentative__1__0__0-011","name":"absolute-tables-008.tentative__1__0__0","properties":[{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":1}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":1}}],"slot":{"parent":"absolute-tables-008.tentative__1__0-010"},"text":"X X X X X X X X X","meta":{"sourceTag":"td"}}
+    """#
+
     /// A 2 x 2 table (made for this test; no corpus page has a band that wins): every cell
     /// has 2 px of black, and each kind of band is wider or equally wide somewhere.
     private let bands = #"""
@@ -124,6 +131,15 @@ final class CollapsedTablePaintTests: XCTestCase {
         ])
     }
 
+    /// Letters too large for the limit, from an ancestor or from the containing block: not judged.
+    func testALargerFontLeavesTheAbsoluteTableAlone() throws {
+        let box = try XCTUnwrap(try roots(absolute).first)
+        XCTAssertNotNil(AbsposTableLimit.resolve(box, em: 16))
+        XCTAssertNil(AbsposTableLimit.resolve(box, em: 300))
+        let font = IRProperty(type: "FontSize", data: .double(300))
+        XCTAssertNil(AbsposTableLimit.resolve(box.with(properties: box.properties + [font], children: box.children), em: 16))
+    }
+
     func testFloatedTablesOfKnownSizeShareARow() throws {
         let rows = RootFloatForest.rewrite(try roots(floated))
         XCTAssertEqual(rows.count, 1)
@@ -135,4 +151,11 @@ final class CollapsedTablePaintTests: XCTestCase {
         XCTAssertEqual(sizes, [[50, 50], [50, 50], [50, 50], [50, 50]])
     }
 
+    @MainActor func testAnAbsoluteTableIsNoWiderThanItsContainingBlock() throws {
+        VerticalDocRaster.inter(true); defer { VerticalDocRaster.inter(false) }
+        // Stage and margin put the 100 px block at x = 100, the table at x = 0.
+        let box = try VerticalDocRaster.box(absolute, VerticalDocRaster.isGreen)
+        XCTAssertEqual(box.width, 100, "\(box)")
+        XCTAssertEqual(box.height, 100, "\(box)")
+    }
 }

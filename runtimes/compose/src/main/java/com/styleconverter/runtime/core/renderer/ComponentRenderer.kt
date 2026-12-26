@@ -1051,8 +1051,10 @@ object ComponentRenderer {
         // Wave 56 (L14) — read outside the remember below: a CompositionLocal
         // read is a composable call and its lambda is not.
         val tableRulesActive = LocalWptCaptureMode.current
+        val tableEm = (com.styleconverter.runtime.core.variables.DynamicValueResolver
+            .fontSizePxOf(LocalInheritedProperties.current) ?: 16f).toDouble()
         @Suppress("NAME_SHADOWING")
-        val component = androidx.compose.runtime.remember(pseudoTextFold, tableRulesActive) {
+        val component = androidx.compose.runtime.remember(pseudoTextFold, tableRulesActive, tableEm) {
             // ── Wave-49 lane A2: the ordinary-element generated-BOX seam ──
             // CSS 2.1 §12.1 / css-pseudo-4 §4.1 ("Generated Content
             // Pseudo-elements: ::before and ::after", a TREE-ABIDING
@@ -1095,6 +1097,8 @@ object ComponentRenderer {
                     .let(com.styleconverter.runtime.table.CellScrollerHeight::resolve)
                     // (L10 U6) — cells of one line under a calc() height.
                     .let(com.styleconverter.runtime.table.CalcHeightCells::resolve)
+                    // Wave 58 (L7 U4) — an absolute table is no wider than its containing block.
+                    .let { com.styleconverter.runtime.table.AbsposTableLimit.resolve(it, tableEm) }
             }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)
