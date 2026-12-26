@@ -161,6 +161,7 @@ import { obeyedInsets } from './used-inset-side.mjs';
 import { unscrollPage } from './scroll-bake.mjs';           // wave 58: scrolled boxes
 import { inPageFloatsWrap } from './scroll-bake-page.mjs';
 import { lowerTopLayer, prepareTopLayerPage, settleTopLayerPage, stampFrame } from './top-layer-bake.mjs'; // wave 58: dialogs, popovers
+import { flattenDepth } from './depth-flatten.mjs';
 import { authorStyleUrls } from './live-style-urls.mjs';
 import { layCaret } from './line-caret-bake.mjs';            // wave 58: a bar or underscore caret
 import { gradientToKeep, keepsPicture } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
@@ -1057,6 +1058,7 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
   // 1. Serialize the settled post-script DOM (canvas frame + scripts out),
   //    then normalize foreign void closers for the regex parser (see
   //    stripForeignVoidClosers — the createElementNS family's round-trip).
+  await flattenDepth(page);                                  // wave 58: boxes moved in depth, as flat ones
   const syntheticHtml = authorStyleUrls(await serializeLivePage(page), testAbs);
   // 2. Re-run the FULL static extraction on the serialized document —
   //    extractFixture's htmlOverride swaps only the input source; stylesheet
