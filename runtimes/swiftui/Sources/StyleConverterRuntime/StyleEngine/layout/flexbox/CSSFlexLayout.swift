@@ -220,7 +220,7 @@ enum CSSFlexMath {
         switch align {
         case .center:        return (lineCross - itemCross) / 2
         case .end, .selfEnd: return lineCross - itemCross
-        default:             return 0  // start / stretch / baseline → cross-start
+        default:             return 0  // start / stretch; baseline adds CSSFlexBaseline.shifts
         }
     }
 
@@ -289,7 +289,7 @@ struct CSSFlexLayout: Layout {
         -> (sizes: [CGFloat], offsets: [CGFloat],
             cross: [CGFloat], lineCross: CGFloat,
             aligns: [AlignmentKeyword], stretch: [Bool],
-            totalMain: CGFloat) {
+            totalMain: CGFloat, baselineShift: [CGFloat]) {
         // Proposal split into axes (nil = unspecified probe).
         let pMain: CGFloat? = axis == .horizontal ? proposal.width : proposal.height
         let pCross: CGFloat? = axis == .horizontal ? proposal.height : proposal.width
@@ -371,20 +371,24 @@ struct CSSFlexLayout: Layout {
         // Cross-axis: measure each item at its flexed main size so text
         // re-wraps (shrunken items grow taller, like CSS).
         var crossSizes: [CGFloat] = []
+        var baselines: [CGFloat?] = []
         for (i, sub) in subviews.enumerated() {
             let p = axis == .horizontal
                 ? ProposedViewSize(width: sizes[i], height: nil)
                 : ProposedViewSize(width: nil, height: sizes[i])
             crossSizes.append(mc(sub.sizeThatFits(p)).cross)
+            baselines.append(CSSFlexBaseline.baseline(of: sub, align: aligns[i], axis: axis, proposal: p))
         }
+        // Wave 58: `align-items: baseline` moves items down (§8.3).
+        let shifts = CSSFlexBaseline.shifts(baselines)
         // Line cross size: the definite container cross when declared,
         // else the tallest/widest item (single-line container = one line
         // whose cross size is the max hypothetical cross, §9.4).
         let lineCross: CGFloat = {
             if definiteCross, let c = pCross, c.isFinite { return c }
-            return crossSizes.max() ?? 0
+            return CSSFlexBaseline.lineCross(crossSizes, shifts: shifts)
         }()
-        return (sizes, offsets, crossSizes, lineCross, aligns, stretchable, totalMain)
+        return (sizes, offsets, crossSizes, lineCross, aligns, stretchable, totalMain, shifts)
     }
 
     func sizeThatFits(proposal: ProposedViewSize,
@@ -414,7 +418,7 @@ struct CSSFlexLayout: Layout {
             let itemCross = p.stretch[i] ? p.lineCross : p.cross[i]
             let cross = CSSFlexMath.crossOffset(itemCross: itemCross,
                                                 lineCross: p.lineCross,
-                                                align: p.aligns[i])
+                                                align: p.aligns[i]) + p.baselineShift[i]
             let origin = axis == .horizontal
                 ? CGPoint(x: bounds.minX + main, y: bounds.minY + cross)
                 : CGPoint(x: bounds.minX + cross, y: bounds.minY + main)
