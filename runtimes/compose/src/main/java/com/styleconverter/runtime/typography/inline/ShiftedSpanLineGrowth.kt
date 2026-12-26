@@ -85,6 +85,11 @@ object ShiftedSpanLineGrowth {
         var top = 0f
         var bottom = 0f
         for (style in styles) {
+            // An empty box on the baseline: all of it is above (LineStrut).
+            if (style.strutPx != null) {
+                top = maxOf(top, style.strutPx - strutUp)
+                continue
+            }
             // The member's used size, the same rule InlineSpanContent paints with.
             val size = style.fontSizePx ?: ((style.fontSizeEm ?: 1f) * fontSizePx)
             // The member's own line-height, by the inheritance rule above.
@@ -138,6 +143,10 @@ object ShiftedSpanLineGrowth {
             else Math.round((inkEnd + inkStart) / 2f).toFloat()
     }
 
+    /** Any other member has the line box of the host (scope, header). */
+    private fun canGrow(style: InlineSpanRing.Style): Boolean =
+        style.shift != null || style.fontSizePx != null || style.fontSizeEm != null || style.strutPx != null
+
     /**
      * The fold's shifted or resized members mapped into the final string, or an empty
      * list when there is none. An unalignable rewrite also answers empty —
@@ -145,8 +154,7 @@ object ShiftedSpanLineGrowth {
      * so nothing is raised and nothing grows.
      */
     fun ranges(original: String, final: String, spans: List<InlineRunFold.Span>): List<Range> {
-        // Any other member has the line box of the host and never grows a line (scope, header).
-        val shifted = spans.filter { it.style.shift != null || it.style.fontSizePx != null || it.style.fontSizeEm != null }
+        val shifted = spans.filter { canGrow(it.style) }
         if (shifted.isEmpty()) return emptyList()
         // Spans index the folded text; text-transform and line breaking may
         // have changed it, so their ends go through the ring's own index map.
@@ -188,11 +196,13 @@ object ShiftedSpanLineGrowth {
         if (ranges.isEmpty() || n == 0) return null
         // A merely bigger word (wave 58, L11 U8) only on a line of its own: under another line its ink starts within
         // that line's descenders, and [cut] left its uppermost row there (block-ellipsis-005). The line stays 20 px high then, as before.
-        if (n > 1 && ranges.all { it.style.shift == null }) return null
+        if (n > 1 && ranges.all { it.style.shift == null && it.style.strutPx == null }) return null
         val shifted = List(n) { i ->
             // A member split over two lines grows both (each has a fragment).
             ranges.filter { it.start < lineEnds[i] && it.end > lineStarts[i] }.map { it.style }
         }
+        // A strut has no ink that could need another cut.
+        val inked = shifted.map { line -> line.filter { it.strutPx == null } }
         val edges = shifted.map { edge(it, fontSizePx, lineHeightPx, lineHeightScales) }
         // Shifted members that all fit inside the strut change nothing either.
         if (edges.all { it == NONE }) return null
@@ -204,7 +214,7 @@ object ShiftedSpanLineGrowth {
         val strutUp = box(fontSizePx, lineHeightPx).first
         // Where each line's band ends and the next begins.
         val cuts = List(n - 1) { i ->
-            cut(lineBottomsPx[i], shifted[i], shifted[i + 1], baselinesPx[i], baselinesPx[i + 1], fontSizePx)
+            cut(lineBottomsPx[i], inked[i], inked[i + 1], baselinesPx[i], baselinesPx[i + 1], fontSizePx)
         }
         // Kept fractional: rounding per line would add up over the lines.
         var boxTop = 0f

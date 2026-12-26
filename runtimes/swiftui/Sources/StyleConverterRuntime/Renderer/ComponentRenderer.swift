@@ -6904,6 +6904,7 @@ private struct PlaceholderLabel: View {
         for (range, style) in pieces {
             let piece = String(chars[range])
             var t = stretchedText(piece, from: range.lowerBound, gaps: gaps)
+            if let strut = style?.strut { t = LineStrut.text(strut) }
             if let style {
                 // Wave 52 (lane L9, F2) — a GLYPH-LESS member's own band
                 // (css-backgrounds-3 §2.1: the inline box's background over

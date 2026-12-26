@@ -85,6 +85,11 @@ enum ShiftedSpanLineGrowth {
         // 0 = nothing sticks out; members can only make the line taller.
         var out = Edge()
         for style in styles {
+            // An empty box on the baseline: all of it is above (LineStrut).
+            if let strut = style.strut {
+                out.top = max(out.top, CGFloat(strut.heightPx) - strutBox.up)
+                continue
+            }
             // The member's used size, the rule segmentConfig paints with.
             let size = style.fontSizePx ?? (style.fontSizeEm ?? 1) * fontSizePx
             // Its own line-height, by the inheritance rule above.
@@ -101,7 +106,7 @@ enum ShiftedSpanLineGrowth {
 
     /// Any other member has the line box of the host (scope, header).
     private static func canGrow(_ style: InlineSpanRing.Style) -> Bool {
-        style.shift != nil || style.fontSizePx != nil || style.fontSizeEm != nil
+        style.shift != nil || style.fontSizePx != nil || style.fontSizeEm != nil || style.strut != nil
     }
 
     /// One Edge per hard line of `displayText`, or [] when nothing grows (no

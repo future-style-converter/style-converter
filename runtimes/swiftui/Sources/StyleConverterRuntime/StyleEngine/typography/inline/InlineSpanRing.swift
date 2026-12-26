@@ -123,6 +123,9 @@ enum InlineSpanRing {
         /// writes them as pieces of the line.
         var lead: [MemberSideSpace.Spacer] = []
         var trail: [MemberSideSpace.Spacer] = []
+        /// Wave 59: an empty inline-block that stands here on the baseline
+        /// (LineStrut); it paints nothing and makes the line taller.
+        var strut: LineStrut.Size? = nil
 
         /// True when no attribute differs from plain inherited text.
         var isPlain: Bool { self == Style() }

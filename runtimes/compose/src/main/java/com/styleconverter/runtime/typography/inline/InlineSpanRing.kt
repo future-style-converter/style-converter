@@ -137,6 +137,9 @@ object InlineSpanRing {
          *  express per-range. Null for every pre-wave-50 shape, so [PLAIN]
          *  comparisons are untouched by construction. */
         val background: Ink? = null,
+        /** Wave 59: the height of an empty inline-block that stands here on the
+         *  baseline ([LineStrut]); it paints nothing and makes the line taller. */
+        val strutPx: Float? = null,
     ) {
         /** True when no attribute differs from plain inherited text. */
         val isPlain: Boolean get() = this == PLAIN
