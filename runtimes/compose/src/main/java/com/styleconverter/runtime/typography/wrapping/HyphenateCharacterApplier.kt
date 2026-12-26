@@ -23,9 +23,10 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * THE WALL, logged. A `hyphens: auto` run with a language tag is Minikin's
  * ([AutoHyphenation]): the pipeline does not fire for its taken opportunities,
- * and Minikin paints its own hyphen there whatever the author asked for
- * (WPT css-text/hyphens/hyphenate-character-002 on Android). That run gets one
- * PropertyTracker breadcrumb instead of a silent degradation.
+ * and Minikin paints its own hyphen there whatever the author asked for. In
+ * composed WPT capture [DictionaryCuts] breaks such a run itself (wave 58, WPT
+ * css-text/hyphens/hyphenate-character-002); any other gets one PropertyTracker
+ * breadcrumb instead of a silent degradation.
  */
 object HyphenateCharacterApplier {
 

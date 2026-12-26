@@ -161,6 +161,11 @@ object ListMarkerTextStyle {
             // Inherited: yes (css-text-3 §8.2), and it changes the
             // marker's advance width, so it belongs to the glyph run.
             letterSpacing = inherited.letterSpacing,
+            // css-lists-3 §2.2, the browser's own `::marker` rule: `font-variant-numeric:
+            // tabular-nums`. Every digit is as wide as the others, so a `1.` marker
+            // is not 2 to 4px narrower than a `2.` one (css-lists/counter-list-item).
+            // It replaces what the item inherits, as a rule on the marker does.
+            fontFeatureSettings = TABULAR_NUMS,
             // DELIBERATELY ABSENT: textAlign, textIndent, lineBreak —
             // paragraph-level, already applied by the item itself. See
             // the "Why NARROWED" note above.
@@ -193,4 +198,7 @@ object ListMarkerTextStyle {
             lineHeightStyle = inherited.lineHeightStyle,
             textMotion = inherited.textMotion,
         )
+
+    /** The OpenType feature behind `tabular-nums` (css-fonts-4 §6.7). */
+    const val TABULAR_NUMS = "\"tnum\" 1"
 }

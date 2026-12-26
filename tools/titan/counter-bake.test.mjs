@@ -464,6 +464,45 @@ test('U6: descriptor-suffix: an author style counts through zero', () => {
   assert.deepEqual(contents(components), ['"-2"', '"-1"', '"0"', '"1"', '"2"']);
 });
 
+// Wave 58, lane L15 U1 — "counters without boxes" (css-lists-3 §4.6).
+test('a display:contents parent is no box: its children are siblings of what follows (1, 2, 3)', () => {
+  // counter-order-display-contents: three `<div style="display: contents">`, each round one `.counted`.
+  const row = () => cmp({ display: 'contents' }, { children: { c: cmp({ 'counter-increment': 'section' }, { _pseudo: before('"C=" counter(section) " "') }) } });
+  const components = { a: row(), b: row(), c: row() };
+  bakeCounters({ components });
+  assert.deepEqual(contents(components), ['"C=" "1" " "', '"C=" "2" " "', '"C=" "3" " "']);
+  // The same through ordinary parents starts again in each (measured in Chrome).
+  const plain = () => cmp({}, { children: { c: cmp({ 'counter-increment': 'x' }, { _pseudo: before('counter(x)') }) } });
+  const two = { a: plain(), b: plain() };
+  bakeCounters({ components: two });
+  assert.deepEqual(contents(two), ['"1"', '"1"']);
+});
+
+test('counter properties of a display:contents element do nothing (7, not 667)', () => {
+  // counter-reset-increment-set-display-contents, whole.
+  const components = { d: cmp({}, { children: {
+    a: cmp({ 'counter-reset': 'x 6' }),
+    b: cmp({ display: 'contents', 'counter-reset': 'x 666', 'counter-increment': 'x' }),
+    c: cmp({ display: 'contents', 'counter-set': 'x 666' }),
+    d: cmp({ 'counter-increment': 'x' }, { _pseudo: before('counter(x)') }),
+  } }) };
+  bakeCounters({ components });
+  assert.deepEqual(contents(components), ['"7"']);
+});
+
+test('a counter ::before makes reaches the children and ::after, not the next sibling (1, 1, 0)', () => {
+  // Measured in headless Chrome; no corpus carrier.
+  const components = {
+    k: cmp({}, {
+      _pseudo: { before: { properties: { 'counter-increment': 'x', content: '"B"' } }, after: { properties: { content: 'counter(x)' } } },
+      children: { u: cmp({}, { _pseudo: before('counter(x)') }) },
+    }),
+    s: cmp({}, { _pseudo: before('counter(x)') }),
+  };
+  bakeCounters({ components });
+  assert.deepEqual(contents(components).filter((c) => c !== '"B"').sort(), ['"0"', '"1"', '"1"']);
+});
+
 // Wave 53 fix pass (S1 S2 = L1 skeptic D4): the step-4 attribution key of a
 // PSEUDO setter (`"<index>::<pseudo>"`). No WPT reference exercises it, so the
 // expectation is the css-lists-3 §4.4.2 arithmetic, written out below.

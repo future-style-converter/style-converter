@@ -142,4 +142,18 @@ class ComposedLinePitchTest {
             p + it * 32f + plan.bands[it].deltaYPx
         })
     }
+
+    @Test
+    fun linesTallerThanADefiniteHeightStayAtTheTop() {
+        // Wave 58 (L15 U6) — css-view-transitions/animating-new-content: a 50 × 50 box
+        // holds five 20 px lines, so Compose places a 50 px block in the 100 px box.
+        val top = ComposedLinePitch.firstLineTopPx(targetPx = 100, placedHeightPx = 50, maxHeightPx = 50)
+        assertEquals(0, top)
+        assertNull(ComposedLinePitch.plan(20f, tops(5, 20f), bottoms(5, 20f), top))
+        // With the renderer's own offset (25) every line moved 25 px up.
+        assertEquals(-25f, ComposedLinePitch.plan(20f, tops(5, 20f), bottoms(5, 20f), 25)!!.bands[0].deltaYPx, 0f)
+        // Room for the whole box: the centring trim, as before.
+        assertEquals(placement(10, 31.25f), ComposedLinePitch.firstLineTopPx(313, 320, Int.MAX_VALUE))
+        assertEquals(placement(10, 31.25f), ComposedLinePitch.firstLineTopPx(313, 320, 330))
+    }
 }

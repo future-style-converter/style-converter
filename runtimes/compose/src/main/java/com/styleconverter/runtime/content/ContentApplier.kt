@@ -262,13 +262,16 @@ object ContentApplier {
         // CompositionLocal.current is a composable read (Compose forbids
         // composable calls inside try blocks). Null when no ancestor
         // styles font-size → the extractor's honest 16sp browser default.
+        val elementProperties = com.styleconverter.runtime.core.renderer.ComponentRenderer
+            .LocalInheritedProperties.current
         val inheritedFontSizeSp = com.styleconverter.runtime.core.variables.DynamicValueResolver
-            .fontSizePxOf(
-                com.styleconverter.runtime.core.renderer.ComponentRenderer
-                    .LocalInheritedProperties.current
-            )
+            .fontSizePxOf(elementProperties)
+        // Wave 58 (L15 U9): the element's own text properties reach its generated text.
+        val textProperties = PseudoTextMetrics.withInherited(
+            config.properties, elementProperties,
+            com.styleconverter.runtime.core.renderer.LocalWptCaptureMode.current)
         val textStyle = try {
-            TextStyleApplier.extractTextStyle(config.properties, inheritedFontSizeSp)
+            TextStyleApplier.extractTextStyle(textProperties, inheritedFontSizeSp)
         } catch (e: Exception) {
             TextStyle.Default
         }
@@ -289,7 +292,7 @@ object ContentApplier {
             // css-fonts-4 §4.3: a DECLARED `normal` keeps the face's own
             // metrics — same three-state input the marker resolution takes.
             declaredNormal = com.styleconverter.runtime.typography
-                .LineHeightNormal.isDeclaredNormal(config.properties),
+                .LineHeightNormal.isDeclaredNormal(textProperties),
             wptCapture = wptCapture,
             composedWpt = composedWpt
         )

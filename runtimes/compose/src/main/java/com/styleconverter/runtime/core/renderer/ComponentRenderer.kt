@@ -1082,8 +1082,10 @@ object ComponentRenderer {
             val component = flexItems.withTextItems(component)
             com.styleconverter.runtime.content.PseudoTextFold.resolve(
                 // Wave 58 (L14 U6) — `overflow: auto` does not apply to a table.
-                flexItems.blockified(
-                    com.styleconverter.runtime.table.TableOverflow.resolve(ContentsUnboxing.resolve(component)))
+                // (L15 U7) — a painted link around a painted span is one line of text.
+                flexItems.blockified(com.styleconverter.runtime.table.TableOverflow.resolve(
+                    com.styleconverter.runtime.typography.inline.PaintedInlineHost.asMember(
+                        ContentsUnboxing.resolve(component))))
             )
         }
         // Wave 56 (L14) — read outside the remember below: a CompositionLocal
@@ -4921,6 +4923,12 @@ object ComponentRenderer {
             RenderComponent(child)
             return
         }
+        // Wave 58 (L15 U3) — text, then blocks: the marker is on the text's line only.
+        com.styleconverter.runtime.lists.InsideMarkerFirstLine
+            .split(listConfig?.listStylePosition, child, marker, parentListPairs)?.let {
+                RenderComponent(it)
+                return
+            }
         // Wave 56 (R1) — an `inside` marker in front of a block box stands on a
         // line of its own INSIDE the item (ListMarkerLinePlacement rule 2), so
         // the item paints it, as its first line box (RenderOwnListMarker).
@@ -4963,6 +4971,12 @@ object ComponentRenderer {
         // faces' real metrics rule the line.
         val markerRefLineBoxPx = if (markerStyle.lineHeight != TextUnit.Unspecified)
             with(markerSnapDensity) { markerStyle.lineHeight.toPx() } else 0f
+        // Wave 58 (L15 U11) — an `inside` counter marker is the first word of the text.
+        val inText = com.styleconverter.runtime.lists.InsideMarkerText
+        inText.join(listConfig, child, parentListPairs)?.let { joined ->
+            inText.OnRowGrid(child.id, markerRefLineBoxPx, markerRowPitch) { RenderComponent(joined) }
+            return
+        }
         // Wave 47 (lane Z5) — is the marker row on ONE snapped line grid?
         // True exactly when the marker snap below is ACTIVE (composed WPT
         // + a resolvable CSS box), which is also when the item's own run
@@ -8127,7 +8141,22 @@ object ComponentRenderer {
         }
         // Identity instance when the pipeline declined — the downstream
         // AnnotatedString is then built from the very same string as before.
-        val scriptedText = runAnnotated(preBroken.text)
+        // Wave 58 (L15 U5): the line feeds of a broken run stop Android's own justification.
+        val pxToSp = androidx.compose.ui.platform.LocalDensity.current
+        val justifyBroken = preBroken.fired && effectiveTextAlign == TextAlign.Justify &&
+            wordSpacingSp == null && '\n' !in displayText
+        val scriptedText = runAnnotated(preBroken.text).let { run ->
+            if (!justifyBroken) return@let run
+            val justify = com.styleconverter.runtime.typography.wrapping.BrokenRunJustify
+            justify.apply(run, justify.spaceGrowth(
+                preBroken.text.split('\n'), wrapWidthPx.toFloat(),
+                clamped = com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.cap(properties) != null &&
+                    preBroken.text.endsWith(com.styleconverter.runtime.typography.wrapping.GreedyLineBreaker.BLOCK_ELLIPSIS_MARKER),
+                lineAdvance)) { extraPx ->
+                TextStyleApplier.resolveWordSpacingSpanSp(
+                    with(pxToSp) { extraPx.toSp().value }, styledTextStyle.letterSpacing, effectiveFontSize.value)
+            }
+        }
 
         // ── Wave 45 (lane X2) — the inline-fold ATOM RING mount ─────────
         // A folded runs host with painted empty members carries one U+FFFC
@@ -8534,7 +8563,11 @@ object ComponentRenderer {
         // (block-ellipsis-032, second box).
         val alignedInCh = LocalWptComposedMode.current && properties.any { it.type == "TextAlign" } &&
             com.styleconverter.runtime.typography.inline.ClampReads.chWidth(properties.lastOrNull { it.type == "Width" }?.data) != null
-        val textModifier = if (placeholderFillsParentWidth(properties) || alignedInCh) {
+        // Wave 58 (L15 U5): a run that wrapped is as wide as its box; one that carries
+        // its own breaks hugs its widest line, so `right` had nothing to align in.
+        val alignsBrokenRun = preBroken.fired && com.styleconverter.runtime.typography.wrapping
+            .PreBreakPipeline.alignsAwayFromStart(effectiveTextAlign)
+        val textModifier = if (placeholderFillsParentWidth(properties) || alignedInCh || alignsBrokenRun) {
             Modifier.fillMaxWidth().padding(placeholderPad).then(breakWordShim)
         } else {
             Modifier.padding(placeholderPad).then(breakWordShim)
@@ -8622,7 +8655,10 @@ object ComponentRenderer {
                             lineBoxPx = refLineBoxPx,
                             lineTopsPx = FloatArray(lines) { settled.getLineTop(it) },
                             lineBottomsPx = FloatArray(lines) { settled.getLineBottom(it) },
-                            placementYPx = placementY
+                            // Wave 58 (L15 U6): not `placementY` when a definite
+                            // height is shorter than the lines.
+                            placementYPx = com.styleconverter.runtime.typography.ComposedLinePitch
+                                .firstLineTopPx(target, placeable.height, constraints.maxHeight)
                         )
                         if (linePitchPlan.value != plan) linePitchPlan.value = plan
                         layout(placeable.width, target) {

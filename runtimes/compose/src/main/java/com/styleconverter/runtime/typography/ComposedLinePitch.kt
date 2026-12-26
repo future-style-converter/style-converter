@@ -53,6 +53,20 @@ import kotlin.math.ceil
  */
 object ComposedLinePitch {
 
+    /**
+     * Wave 58 (lane L15, U6) — where the first line is painted inside the CSS box of
+     * [targetPx]: the `placementYPx` that [plan] measures its moves from.
+     *
+     * The renderer centres the block of lines in that box. But a definite height
+     * shorter than the lines (WPT css-view-transitions/animating-new-content: five
+     * 20 px lines, [maxHeightPx] 50) also makes Compose cut the block's own height,
+     * [placedHeightPx], to 50 and take back half of what the box reports over the
+     * maximum: the two cancel out. Counting only the first sent every line 25 px up.
+     */
+    fun firstLineTopPx(targetPx: Int, placedHeightPx: Int, maxHeightPx: Int): Int =
+        (targetPx - placedHeightPx) / 2 - (targetPx - maxHeightPx).coerceAtLeast(0) / 2
+
+
     /** One line's draw instruction: clip the run to [clipTopPx, clipBottomPx)
      *  in the Text's own coordinates, then paint it translated by [deltaYPx]
      *  (positive = down). The first band opens upward and the last downward
