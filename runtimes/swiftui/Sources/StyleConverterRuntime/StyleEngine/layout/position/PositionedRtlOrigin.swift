@@ -41,6 +41,10 @@ enum PositionedRtlOrigin: Equatable {
     /// answer (inset-inline-start under RTL measures from the right edge),
     /// and an all-auto box keeps its direction-relative static position.
     case directionRelative
+    /// Wave 58 (L44): logical insets only, on a box that declares `direction`.
+    /// css-logical-1 §4.3 maps them by the box's own direction, which need not
+    /// be the container's. Read for relative boxes (RelativeOffsetPlacement).
+    case ownDirection(isRTL: Bool)
     /// More than one inline inset, at least one physical: CSS 2.1 §10.3.7
     /// drops `left` under RTL. Not modelled — today's placement stays, with a
     /// breadcrumb. The Compose twin declines `left` + `right` too.
@@ -63,7 +67,10 @@ enum PositionedRtlOrigin: Equatable {
         let declaredLeft = isDeclared("Left", properties)
         let declaredRight = isDeclared("Right", properties)
         switch (declaredLeft, declaredRight) {
-        case (false, false): return .directionRelative
+        case (false, false):
+            let own = ValueExtractors.normalize(ValueExtractors.extractKeyword(
+                properties.last(where: { $0.type == "Direction" })?.data))
+            return logical && !own.isEmpty ? .ownDirection(isRTL: own == "RTL") : .directionRelative
         case (true, true):   return .bothInsets
         case (true, false) where logical, (false, true) where logical: return .bothInsets
         case (true, false):  return px?.left != nil ? .physical : .notPx
@@ -81,7 +88,7 @@ enum PositionedRtlOrigin: Equatable {
     /// What a declined shape records when it meets an RTL container.
     var breadcrumb: String? {
         switch self {
-        case .physical, .directionRelative: return nil
+        case .physical, .directionRelative, .ownDirection: return nil
         case .bothInsets: return "[PositionedRtlOrigin] two inline insets under direction:rtl — §10.3.7 over-constraint not modelled"
         case .notPx:      return "[PositionedRtlOrigin] non-px left/right under direction:rtl — placed from the mirrored edge"
         }
