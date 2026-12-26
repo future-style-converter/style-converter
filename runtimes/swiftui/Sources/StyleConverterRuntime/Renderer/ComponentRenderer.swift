@@ -863,7 +863,10 @@ public struct ComponentRenderer: View {
     /// (trees/block-flow B_RelativeAnchor: the red top:10/left:20 box
     /// showed only a sliver below the orange in-flow sibling).
     private var outOfFlowChildren: [IRComponent] {
-        (component.children ?? []).filter { Self.isOutOfFlow($0) }
+        let absolute = (component.children ?? []).filter { Self.isOutOfFlow($0) }
+        // Wave 58 (L4): one at its static place between column breaks is a piece of the plan.
+        guard !absolute.isEmpty, let pieces = multicolBoxTree?.absolute, !pieces.isEmpty else { return absolute }
+        return absolute.filter { !pieces.contains($0.id) }
     }
 
     /// Wave 5 — NEGATIVE z-index positioned children (CSS 2.1 Appendix E
@@ -1385,7 +1388,8 @@ public struct ComponentRenderer: View {
             let decoratedBox = AnyView(
                 flowContainer(style: style)
                     // Wave 56 (L17): column rules, behind the content.
-                    .modifier(MulticolRuleLayer(rules: multicolBox(style: style)?.rules(gapDecorationsConfig?.column),
+                    .modifier(MulticolRuleLayer(rules: multicolBoxTree != nil ? nil   // The plan draws its own.
+                                                    : multicolBox(style: style)?.rules(gapDecorationsConfig?.column),
                                                 inheritedColor: style.text.color ?? .primary))
                     // Wave 46 (lane Y1) — the BLOCK-LEVEL line-clamp cap
                     // (css-overflow-4 §5: `line-clamp: <n>` keeps the
@@ -1625,7 +1629,17 @@ public struct ComponentRenderer: View {
         }()
         // Phase 7 step 2: route flex containers through the wrap
         // FlowLayout when `flex-wrap: wrap|wrap-reverse` is set.
-        if let kind = gridKind {
+        if let flow = multicolBoxFlow(style: style) {
+            // Wave 58 (L4): boxes known to the pixel, drawn by a fragmentation plan.
+            flow
+                .environment(\.gridStretchHeight, nil)
+                .environment(\.flexStretchWidth, nil)
+                .environment(\.wptBlockFlowFillWidth, nil)
+                .environment(\.marginCollapseOverride, nil)
+                .environment(\.containingBlockWidth, flow.size.width)
+                .environment(\.containingBlockHeight, nil)
+                .environment(\.inheritedTextProperties, InheritedText.inheritable(from: resolvedProperties))
+        } else if let kind = gridKind {
             // Grid path — LazyVGrid / LazyHGrid / iOS 16 Grid.
             gridContainer(kind: kind, style: style, gap: gap)
         } else if let layoutAgg = style.layout7,
@@ -3196,6 +3210,24 @@ public struct ComponentRenderer: View {
         // Not `resolvedProperties`: that list reads `inFlowChildren`, which reads
         // this. Own declarations last, so they win over the inherited ones.
         return MulticolRunStrip.resolve(component, properties: inheritedTextProperties + component.properties)
+    }
+
+    /// Wave 58 (L4) — this container's boxes when MulticolBoxFlow can plan them; WPT capture only.
+    private var multicolBoxTree: MulticolBoxTree? {
+        // The plan needs the width before layout: declared, or handed down by the parent.
+        guard wptCaptureMode, component.children?.isEmpty == false,
+              wptBlockFlowFillWidth != nil || component.properties.contains(where: { $0.type == "Width" })
+        else { return nil }
+        return MulticolBoxTree.of(component, inherited: inheritedTextProperties) {
+            PropertyTracker.logOnce(key: "multicol-box-flow-" + $0, message: "multicol: no box plan, " + $0)
+        }
+    }
+
+    private func multicolBoxFlow(style: ComponentStyle) -> MulticolBoxFlowView? {
+        guard let tree = multicolBoxTree,
+              let width = flexContentSize(style: style, vertical: false) ?? containingBlockWidth else { return nil }
+        return MulticolBoxFlowView(tree: tree, widthPx: Double(width), rule: gapDecorationsConfig?.column,
+                                   ruleColor: style.text.color ?? .primary)
     }
 
     /// Wave 56 (L17) — this multicol container's used box, WPT capture only.
