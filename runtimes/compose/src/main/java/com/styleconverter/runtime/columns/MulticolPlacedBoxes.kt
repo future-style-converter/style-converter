@@ -18,8 +18,11 @@ import kotlin.math.ceil
  * `slice`: the box is painted as if whole and cut). The strip has an axis, not a
  * direction, so vertical columns are the same thing turned.
  *
- * [MulticolPlacedReader] makes the strip from the document (and refuses what is
- * not known to the pixel), this file cuts it, [MulticolPlacedLayout] draws it.
+ * [MulticolPlacedReader] makes the strip from the document and refuses shapes it
+ * does not know, this file cuts it, [MulticolPlacedLayout] draws it. Not as Chrome
+ * has it: an inset from the start of a border or padding whose box a column edge
+ * cuts (Chrome counts from the border edge there), and the height of balanced
+ * columns after a spanner inside the containing block (Chrome counts the box in).
  * Plain in-flow boxes stay with [MulticolBoxFlow]. SwiftUI twin:
  * MulticolPlacedBoxes.swift, same test rows.
  */
@@ -140,7 +143,8 @@ internal object MulticolPlacedBoxes {
         val deepest = (strip.flow + strip.above).maxOfOrNull { it.end } ?: 0.0
         (strip.spanners.map { it.at } + strip.lengthPx).forEachIndexed { index, end ->
             val isLast = index == strip.spanners.size
-            if (end - from > EPS || (isLast && index == 0)) {
+            // Without content in flow there are columns only when a box hangs in them.
+            if (end - from > EPS || (isLast && (index == 0 || deepest > end + EPS))) {
                 val left = strip.roomPx - at
                 if (left <= EPS) throw Refused("no room for columns")
                 val balance = !(isLast && strip.fillAuto)

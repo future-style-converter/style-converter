@@ -15,8 +15,11 @@
 //  (§5.4 `slice`: the box is painted as if whole and cut). The strip has an
 //  axis, not a direction, so vertical columns are the same thing turned.
 //
-//  MulticolPlacedReader makes the strip from the document (and refuses what is
-//  not known to the pixel), this file cuts it, MulticolPlacedView draws it.
+//  MulticolPlacedReader makes the strip from the document and refuses shapes it
+//  does not know, this file cuts it, MulticolPlacedView draws it. Not as Chrome
+//  has it: an inset from the start of a border or padding whose box a column edge
+//  cuts (Chrome counts from the border edge there), and the height of balanced
+//  columns after a spanner inside the containing block (Chrome counts the box in).
 //  Plain in-flow boxes stay with MulticolBoxFlow. Compose twin:
 //  MulticolPlacedBoxes.kt, same test rows.
 //
@@ -136,7 +139,8 @@ enum MulticolPlacedBoxes {
         let deepest = (strip.flow + strip.above).map(\.end).max() ?? 0
         for (index, end) in (strip.spanners.map(\.at) + [strip.lengthPx]).enumerated() {
             let isLast = index == strip.spanners.count
-            if end - from > eps || (isLast && index == 0) {
+            // Without content in flow there are columns only when a box hangs in them.
+            if end - from > eps || (isLast && (index == 0 || deepest > end + eps)) {
                 let left = strip.roomPx - at
                 if left <= eps { throw Refused(reason: "no room for columns") }
                 let balance = !(isLast && strip.fillAuto)
