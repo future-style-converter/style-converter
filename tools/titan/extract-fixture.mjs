@@ -4667,7 +4667,7 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
         pos.isEmpty = false;
       }
       // wave-58: which words of the folded text were bold or slanted (phrase-styles.mjs).
-      if (node.children.length === 0 && (node.inlineMerged || collapsed)) {
+      if (node.children.every((c) => c.tag === 'br') && (node.inlineMerged || collapsed)) {
         node.textStyles = phraseStyles(k.innerHtml, node.ownText, preserve, decodeCharacterReferences) ?? undefined;
       }
       out.push(node);
