@@ -1740,6 +1740,16 @@ public struct ComponentRenderer: View {
                 // The column is the containing block, not a box further out with a `max-height`.
                 .environment(\.verticalWrapLimit, nil)
                 .environment(\.inheritedTextProperties, InheritedText.inheritable(from: resolvedProperties))
+        } else if let plan = multicolPlaced {
+            // Wave 59 (L1): absolute boxes cut with their containing block; the pieces are plain px boxes.
+            MulticolPlacedView(plan: plan)
+                .environment(\.gridStretchHeight, nil)
+                .environment(\.flexStretchWidth, nil)
+                .environment(\.wptBlockFlowFillWidth, nil)
+                .environment(\.marginCollapseOverride, nil)
+                .environment(\.containingBlockWidth, plan.width)
+                .environment(\.containingBlockHeight, nil)
+                .environment(\.verticalWrapLimit, nil)
         } else if let kind = gridKind {
             // Grid path — LazyVGrid / LazyHGrid / iOS 16 Grid.
             gridContainer(kind: kind, style: style, gap: gap)
@@ -3370,6 +3380,15 @@ public struct ComponentRenderer: View {
         else { return nil }
         return MulticolBoxTree.of(component, inherited: inheritedTextProperties) {
             PropertyTracker.logOnce(key: "multicol-box-flow-" + $0, message: "multicol: no box plan, " + $0)
+        }
+    }
+
+    /// Wave 59 (L1) — this container's columns when they hold absolute boxes that are cut with a box in them;
+    /// WPT capture only. A container that an outer column edge cuts keeps its rows of columns.
+    private var multicolPlaced: MulticolPlacedBoxes.Plan? {
+        guard wptCaptureMode, multicolNestedCuts[component.id] == nil else { return nil }
+        return MulticolPlacedBoxes.plan(component, inherited: inheritedTextProperties) {
+            PropertyTracker.logOnce(key: "multicol-placed-" + $0, message: "multicol: no plan for absolute boxes, " + $0)
         }
     }
 
