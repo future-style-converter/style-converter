@@ -23,7 +23,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
@@ -107,10 +109,13 @@ object UAWidgets {
             // see the constant's ref probe in UAWidgetsGeometry.
             is UAWidgetOp.StrokeCircle ->
                 drawCircle(argb(op.color), op.r, Offset(op.cx, op.cy), style = Stroke(UAWidgetsGeometry.RING_SW))
-            // Check mark / resize grip / menulist chevron arms — round
-            // caps soften the joints the same way Chromium's vectors do.
-            is UAWidgetOp.Line ->
-                drawLine(argb(op.color), Offset(op.x1, op.y1), Offset(op.x2, op.y2), op.sw, StrokeCap.Round)
+            // Check mark and drop-down arrow: one path, square ends, mitred.
+            is UAWidgetOp.Polyline -> {
+                val path = Path().apply {
+                    moveTo(op.x1, op.y1); lineTo(op.x2, op.y2); lineTo(op.x3, op.y3)
+                }
+                drawPath(path, argb(op.color), style = Stroke(op.sw, cap = StrokeCap.Butt, join = StrokeJoin.Miter))
+            }
             // Label — see drawLabel for the baseline + pinned-advance
             // contract (A-RC2/A-RC4).
             is UAWidgetOp.Label -> drawLabel(op, measurer)

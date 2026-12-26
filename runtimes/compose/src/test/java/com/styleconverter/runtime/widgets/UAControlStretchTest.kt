@@ -59,21 +59,21 @@ class UAControlStretchTest {
             "fillRect 6 7 132 80 #FF000000",
         ), pins(page("input", """{"type":"color"}""", 150, null), 150))
         assertEquals(listOf(
-            "fillRect 0 0 344 94 #FFFFFFFF",
-            "strokeRect 0.5 0.5 343 93 #FF767676",
+            "fillRRect 0 0 344 94 2 #FFFFFFFF",
+            "strokeRRect 0.5 0.5 343 93 2 #FF767676",
             "label 'text' 4 52 13.33 ua #FF000000",
         ), pins(page("input", """{"type":"text","value":"text"}""", 350, null), 350))
         assertEquals(listOf(
-            "fillRect 0 0 344 94 #FFFFFFFF",
-            "strokeRect 0.5 0.5 343 93 #FF767676",
+            "fillRRect 0 0 344 94 2 #FFFFFFFF",
+            "strokeRRect 0.5 0.5 343 93 2 #FF767676",
             "fillCircle 6.33 47.25 1.75 #FF000000",
             "fillCircle 11 47.25 1.75 #FF000000",
             "fillCircle 15.67 47.25 1.75 #FF000000",
             "fillCircle 20.33 47.25 1.75 #FF000000",
         ), pins(page("input", """{"type":"password","value":"pass"}""", 350, null), 350))
         assertEquals(listOf(
-            "fillRect 0 0 344 94 #FFFFFFFF",
-            "strokeRect 0.5 0.5 343 93 #FF767676",
+            "fillRRect 0 0 344 94 2 #FFFFFFFF",
+            "strokeRRect 0.5 0.5 343 93 2 #FF767676",
             "label 'dd' 4 51 13.33 mono #FF000000",
             "label '/' 21 51 13.33 mono #FF000000",
             "label 'mm' 30 51 13.33 mono #FF000000",
@@ -100,11 +100,19 @@ class UAControlStretchTest {
             "fillCircle 172 47 8 #FF0075FF",
         ), pins(page("input", """{"type":"range"}""", 350, null), 350))
         assertEquals(listOf(
-            "fillRect 0 0 344 94 #FFFFFFFF",
-            "strokeRect 0.5 0.5 343 93 #FF767676",
+            "fillRRect 0 0 344 94 2 #FFFFFFFF",
+            "strokeRRect 0.5 0.5 343 93 2 #FF767676",
             "label 'textarea' 3 15 13.33 mono #FF000000",
-            "line 334.5 90.5 340.5 84.5 1 #FF767676",
-            "line 338.5 90.5 340.5 88.5 1 #FF767676",
+            "fillRect 334 90 1 1 #FF666666",
+            "fillRect 335 89 1 1 #FF666666",
+            "fillRect 336 88 1 1 #FF666666",
+            "fillRect 337 87 1 1 #FF666666",
+            "fillRect 338 86 1 1 #FF666666",
+            "fillRect 339 85 1 1 #FF666666",
+            "fillRect 340 84 1 1 #FF666666",
+            "fillRect 338 90 1 1 #FF666666",
+            "fillRect 339 89 1 1 #FF666666",
+            "fillRect 340 88 1 1 #FF666666",
         ), pins(page("textarea", null, 350, "textarea"), 350))
         assertEquals(listOf(
             "fillRRect 0 23.5 344 47 23.5 #FFEFEFEF",
@@ -122,8 +130,7 @@ class UAControlStretchTest {
             "fillRRect 0 0 144 94 2 #FFFFFFFF",
             "strokeRRect 0.5 0.5 143 93 2 #FF767676",
             "label 'select' 5 52 13.33 ua #FF000000",
-            "line 133.4 45.4 137 49 2 #FF000000",
-            "line 137 49 140.6 45.4 2 #FF000000",
+            "polyline 133 45 137 49 141 45 2 #FF000000",
         ), pins(page("select", null, 150, null, option = "select"), 150))
     }
 

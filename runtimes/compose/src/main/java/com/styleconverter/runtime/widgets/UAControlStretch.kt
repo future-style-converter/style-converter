@@ -10,9 +10,9 @@ package com.styleconverter.runtime.widgets
 // (css-position/position-absolute-semi-replaced-stretch-input and -other).
 //
 // All numbers were measured on the Chromium reference of those two pages: a
-// 144×94 box for the narrow controls, a 344×94 box for the wide ones. The
-// natural-size plans in UAWidgetsGeometry keep their own pins. Twin:
-// UAControlStretch.swift, same numbers.
+// 144×94 box for the narrow controls, a 344×94 box for the wide ones. Since
+// wave 58 the natural size uses the same plans, re-measured on Chromium at one
+// and at eight dots per pixel. Twin: UAControlStretch.swift, same numbers.
 
 import com.styleconverter.runtime.widgets.UAWidgetsGeometry as G
 import kotlin.math.floor
@@ -26,6 +26,8 @@ object UAControlStretch {
     /** The meter's own, lighter edge and its optimum colour at this size. */
     private const val METER_EDGE = 0xFFCBCBCBL
     private const val METER_VALUE = 0xFF107C10L
+    /** The resize grip's grey. */
+    private const val GRIP = 0xFF666666L
     /** The calendar glyph's grey frame. */
     private const val ICON_EDGE = 0xFF808080L
 
@@ -54,10 +56,10 @@ object UAControlStretch {
         }
     }
 
-    /** White box with a 1px border: text field, date field, text area. */
+    /** White box with a 1px rounded border: text, date, text area, drop-down. */
     private fun field(w: Float, h: Float) = listOf(
-        UAWidgetOp.FillRect(0f, 0f, w, h, G.WHITE),
-        UAWidgetOp.StrokeRect(0.5f, 0.5f, w - 1, h - 1, G.BORDER),
+        UAWidgetOp.FillRRect(0f, 0f, w, h, G.RADIUS, G.WHITE),
+        UAWidgetOp.StrokeRRect(0.5f, 0.5f, w - 1, h - 1, G.RADIUS, G.BORDER),
     )
 
     /**
@@ -119,19 +121,16 @@ object UAControlStretch {
     )
 
     /** A file input does not stretch its parts: the natural button stays in
-     *  the top left corner, with the status text 4px after it. */
-    private fun file(spec: G.Spec, measure: (String) -> Float): List<UAWidgetOp> {
-        val buttonW = measure(G.FILE_BUTTON) + 2 * G.BUTTON_PAD_X
-        return G.plan(spec, measure).dropLast(1) + UAWidgetOp.Label(
-            G.FILE_STATUS, buttonW + 4, G.LABEL_BASELINE_Y, G.FONT, false, G.BLACK)
-    }
+     *  the top left corner with the status text after it. */
+    private fun file(spec: G.Spec, measure: (String) -> Float): List<UAWidgetOp> = G.plan(spec, measure)
 
     /** The track spans the width and stays 8px high in the vertical middle. */
     private fun range(spec: G.Spec, w: Float, h: Float): List<UAWidgetOp> {
         val y = floor((h - G.TRACK_H) / 2)
         val track = w - 2 * G.TRACK_X
-        // The thumb's centre travels between the two track ends, a radius in.
-        val cx = G.TRACK_X + G.THUMB_R + (spec.fraction ?: 0.5f) * (track - 2 * G.THUMB_R)
+        // The thumb travels between the two track ends and sits on whole pixels.
+        val left = G.TRACK_X + (spec.fraction ?: 0.5f) * (track - 2 * G.THUMB_R)
+        val cx = floor(left + 0.5f) + G.THUMB_R
         return listOf(
             UAWidgetOp.FillRRect(G.TRACK_X, y, track, G.TRACK_H, G.BAR_R, G.CHROME),
             UAWidgetOp.FillRRect(G.TRACK_X, y, cx - G.TRACK_X, G.TRACK_H, G.BAR_R, spec.accent),
@@ -140,21 +139,32 @@ object UAControlStretch {
         )
     }
 
-    /** White slab, centred line, and the arrow in the vertical middle. */
-    private fun menulist(spec: G.Spec, w: Float, h: Float, baseline: Float) = listOf(
-        UAWidgetOp.FillRRect(0f, 0f, w, h, G.RADIUS, G.WHITE),
-        UAWidgetOp.StrokeRRect(0.5f, 0.5f, w - 1, h - 1, G.RADIUS, G.BORDER),
-        UAWidgetOp.Label(spec.label, G.MENU_LABEL_X, baseline, G.FONT, false, G.BLACK),
-        UAWidgetOp.Line(w - 10.6f, h / 2 - 1.6f, w - 7, h / 2 + 2, 2f, G.BLACK),
-        UAWidgetOp.Line(w - 7, h / 2 + 2, w - 3.4f, h / 2 - 1.6f, 2f, G.BLACK),
-    )
+    /** White slab, centred line, and the arrow: a 2px stroke 8px wide and 4px
+     *  high that ends 3px from the right edge, in the vertical middle. */
+    private fun menulist(spec: G.Spec, w: Float, h: Float, baseline: Float): List<UAWidgetOp> {
+        val mid = floor(h / 2)
+        return field(w, h) + listOf(
+            UAWidgetOp.Label(spec.label, G.MENU_LABEL_X, baseline, G.FONT, false, G.BLACK),
+            UAWidgetOp.Polyline(w - 11, mid - 2, w - 7, mid + 2, w - 3, mid - 2, 2f, G.BLACK),
+        )
+    }
 
     /** The text starts in the top left corner, the grip sits bottom right. */
-    private fun textarea(spec: G.Spec, w: Float, h: Float) = field(w, h) + listOf(
-        UAWidgetOp.Label(spec.label, 3f, G.AREA_BASELINE_Y, G.FONT, true, G.BLACK),
-        UAWidgetOp.Line(w - 9.5f, h - 3.5f, w - 3.5f, h - 9.5f, 1f, G.BORDER),
-        UAWidgetOp.Line(w - 5.5f, h - 3.5f, w - 3.5f, h - 5.5f, 1f, G.BORDER),
-    )
+    private fun textarea(spec: G.Spec, w: Float, h: Float) = field(w, h) +
+        UAWidgetOp.Label(spec.label, 3f, G.AREA_BASELINE_Y, G.FONT, true, G.BLACK) + grip(w - 1, h - 1)
+
+    /**
+     * The `resize` grip in the bottom right corner of a box whose inner edges
+     * (inside the border) are [right] and [bottom]: two diagonals of seven and
+     * three whole pixels, as Chromium draws them. Also used for a plain box
+     * with `resize` (UAResizeGrip).
+     */
+    fun grip(right: Float, bottom: Float): List<UAWidgetOp> =
+        listOf(7, 3).flatMap { n ->
+            (0 until n).map { i ->
+                UAWidgetOp.FillRect(right - n - 2 + i, bottom - 3 - i, 1f, 1f, GRIP)
+            }
+        }
 
     /** A bar half as high as its box, in the vertical middle. */
     private fun progress(spec: G.Spec, w: Float, h: Float): List<UAWidgetOp> {

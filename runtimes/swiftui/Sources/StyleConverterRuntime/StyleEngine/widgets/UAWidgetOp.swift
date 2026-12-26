@@ -22,13 +22,11 @@ enum UAWidgetOp: Equatable {
     case strokeRRect(x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat, r: CGFloat, color: UInt32)
     case fillCircle(cx: CGFloat, cy: CGFloat, r: CGFloat, color: UInt32)
     case strokeCircle(cx: CGFloat, cy: CGFloat, r: CGFloat, color: UInt32)
-    /// Stroked segment — checkbox check mark, textarea resize grip and
-    /// (fix 4) the menulist chevron arms. The ref's menulist arrow is a
-    /// STROKED chevron, not a filled triangle (white-black-ink ref rows
-    /// y138-143 show two ~2px arms with a WHITE gap between them at
-    /// y138-141 — a filled triangle would be solid across); the old
-    /// fillTriangle op painted that solid wedge and is retired.
-    case line(x1: CGFloat, y1: CGFloat, x2: CGFloat, y2: CGFloat, sw: CGFloat, color: UInt32)
+    /// Two joined strokes with square ends and a mitred corner — the check
+    /// mark and the drop-down arrow, which Chromium strokes as one path
+    /// (wave 58; two round-capped lines were a pixel too long at each end).
+    case polyline(x1: CGFloat, y1: CGFloat, x2: CGFloat, y2: CGFloat,
+                  x3: CGFloat, y3: CGFloat, sw: CGFloat, color: UInt32)
     /// Text run anchored at (`x`, `baseline`) — x is the left edge of the
     /// advance box, `baseline` the ALPHABETIC baseline measured down from
     /// the widget box top. A-RC2/A-RC4 (wave 22) moved this off the old
@@ -70,8 +68,9 @@ enum UAWidgetOp: Equatable {
             return "fillCircle \(Self.f(cx)) \(Self.f(cy)) \(Self.f(r)) \(Self.c(color))"
         case let .strokeCircle(cx, cy, r, color):
             return "strokeCircle \(Self.f(cx)) \(Self.f(cy)) \(Self.f(r)) \(Self.c(color))"
-        case let .line(x1, y1, x2, y2, sw, color):
-            return "line \(Self.f(x1)) \(Self.f(y1)) \(Self.f(x2)) \(Self.f(y2)) \(Self.f(sw)) \(Self.c(color))"
+        case let .polyline(x1, y1, x2, y2, x3, y3, sw, color):
+            let points = [x1, y1, x2, y2, x3, y3, sw].map(Self.f).joined(separator: " ")
+            return "polyline \(points) \(Self.c(color))"
         case let .label(text, x, baseline, size, mono, color):
             // Byte-parallel with the Kotlin twin: the face token is the
             // literal "mono"/"ua" so a face drift shows up in the pin.
