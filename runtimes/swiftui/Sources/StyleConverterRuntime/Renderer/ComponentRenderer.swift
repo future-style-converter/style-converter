@@ -57,6 +57,8 @@ public struct ComponentRenderer: View {
     @Environment(\.relativeInsetBasis) private var relativeInsetBasis
     // Wave 57 (L5 U6): where the parent makes a vertical line wrap.
     @Environment(\.verticalWrapLimit) private var verticalWrapLimit
+    /// Wave 58 (L5 U1): the nearest scroll container's height (VerticalLineLimit).
+    @Environment(\.verticalScrollerLimit) private var verticalScrollerLimit
     // Wave 47 (lane Z2) — true only inside a MODELED vertical flow (the
     // block-flow seam's content / a vertical multicol fragment column);
     // gates the vertical fill folds in the style closure so every frozen
@@ -949,8 +951,11 @@ public struct ComponentRenderer: View {
         // caption, so this does not recurse twice.
         // (L11 U6) — a collapsing table with spans gets its winning borders
         // (§17.6.2.1); the result is a separated table, so this stops there too.
+        // Wave 58 (L5 U1) — words and inline blocks of a vertical paragraph
+        // become its children, for VerticalBoxLineLayout below.
         if wptCaptureMode, let table = TableCaptionWrapper.wrap(component)
-            ?? CollapsedBorderConflict.resolve(component) {
+            ?? CollapsedBorderConflict.resolve(component)
+            ?? VerticalBoxLine.rewrite(component, effective: resolvedProperties) {
             ComponentRenderer(component: table)
         } else if hasMotion {
             TimelineView(.animation(minimumInterval: nil,
@@ -2071,6 +2076,22 @@ public struct ComponentRenderer: View {
                         CGPoint(x: VerticalFlowStart.origin(box.width, size.width, atEnd: corner.right),
                                 y: VerticalFlowStart.origin(box.height, size.height, atEnd: corner.bottom))
                     }))
+            } else if let atoms = wptCaptureMode ? VerticalBoxLine.plan(component) : nil {
+                // Wave 58 (L5 U1) — a vertical line made of words and inline
+                // blocks, wrapped at the available inline size (§7.3.1).
+                VerticalBoxLineLayout(
+                    atoms: atoms,
+                    limitPx: VerticalUprightGate.budgetPx(
+                        style: style, parentLimitPx: verticalWrapLimit ?? verticalScrollerLimit,
+                        viewport: styleViewport, wptCaptureMode: wptCaptureMode),
+                    rightToLeft: WritingModeExtractor.extract(from: resolvedProperties)?.mode == .verticalRl
+                ) {
+                    contentOrPlaceholder(style: style)
+                }
+                // In a wider box the first line of `vertical-rl` is at the right.
+                .modifier(VerticalRunEdgeModifier(atRight: VerticalRunEdge.standsAtRight(
+                    mode: WritingModeExtractor.extract(from: resolvedProperties)?.mode ?? .horizontalTb,
+                    properties: component.properties)))
             } else if let line = wptCaptureMode
                         ? VerticalInlineLine.of(component, effective: resolvedProperties) : nil {
                 // Wave 57 (L6 U2) — a check box / radio and its label on one
@@ -4611,7 +4632,9 @@ public struct ComponentRenderer: View {
                 // container (css-multicol-1 §6.1) — `spansColumns`.
                 .environment(\.wptBlockFlowFillWidth,
                              // Wave 56 (L16 U3): that child hugs its content.
-                             verticalBlockStartCorner != nil ? nil : Self.wptChildFillWidth(
+                             // Wave 58 (L5 U2): so do the words of a vertical line.
+                             verticalBlockStartCorner != nil || VerticalBoxLine.plan(component) != nil
+                             ? nil : Self.wptChildFillWidth(
                                 parentDisplay: style.layout.display,
                                 wptCaptureMode: wptCaptureMode,
                                 // Wave 56 (L13 U2) — a member of the body's
@@ -4655,6 +4678,10 @@ public struct ComponentRenderer: View {
                     component, width: childCB, height: childCBH, inherited: relativeInsetBasis))
                 // Wave 57 (L5 U6): the same for a parent with a `max-height`.
                 .environment(\.verticalWrapLimit, VerticalWrapLimit.of(style))
+                // Wave 58 (L5 U1): and the nearest scroll container's (§7.3.1).
+                .environment(\.verticalScrollerLimit, VerticalLineLimit.forChildren(
+                    own: VerticalWrapLimit.of(style), properties: component.properties,
+                    inherited: verticalScrollerLimit))
                 // Margin collapse (lane IOS-COLLAPSE, §8.3.1): the used
                 // vertical margins for THIS child, or nil when no plan
                 // applies. ALWAYS written so a grandparent's override
