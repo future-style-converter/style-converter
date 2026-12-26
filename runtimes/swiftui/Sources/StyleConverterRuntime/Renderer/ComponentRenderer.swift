@@ -5598,7 +5598,9 @@ private struct PlaceholderLabel: View {
                     + "\(hyphenLocaleTag ?? "<no lang>"); falls back to the "
                     + "explicit opportunities `manual` allows")
         }
-        // Wave 58 (L27): the advance of a mark that hangs before the first line.
+        // Wave 58 (L27): the extra advance of the spaces of justified lines
+        // (JustifiedLines), and of a mark that hangs before the first line.
+        var justifiedGaps: [Int: CGFloat] = [:]
         var hangingLead: CGFloat = 0
         let broken: (text: String, preBroken: Bool, overlong: Bool, reWraps: Bool) = {
             // Wave 57 (L4 U1): a min-content box takes its width FROM the
@@ -5678,6 +5680,20 @@ private struct PlaceholderLabel: View {
                 // nil = every pre-wave-52 run, byte-identical.
                 clamp: blockEllipsisClamp,
                 hanging: textConfig.hanging)
+            if let justified = textConfig.justified {
+                // Each paragraph on its own and unclamped, for its last line.
+                let counts = (limited ?? transformedText).components(separatedBy: "\n").map { paragraph in
+                    GreedyLineBreaker.lines(
+                        text: paragraph, maxWidth: avail, measure: measure,
+                        hyphenate: limited != nil ? nil : hyphenLocale.map { loc in
+                            { word in AutoHyphenation.breakOffsets(in: word, locale: loc) }
+                        },
+                        hyphenChar: textConfig.hyphenateCharacter ?? AutoHyphenation.defaultHyphenCharacter,
+                        hanging: textConfig.hanging).count
+                }
+                justifiedGaps = justified.gaps(lines: lines, paragraphLines: counts,
+                                               maxWidth: avail, measure: measure)
+            }
             if let hanging = textConfig.hanging {
                 let mark = hanging.leading(transformedText)
                 // One line only: the text moves as a whole.
@@ -5923,7 +5939,7 @@ private struct PlaceholderLabel: View {
         // ride (every pre-wave-47 caller). The outer `.font(font)` still
         // paints every un-styled segment; a styled segment's own
         // `.font(...)` wins for its range (nearest-modifier rule).
-        let textView = styledSpanText(displayText)
+        let textView = styledSpanText(displayText, gaps: justifiedGaps)
             .font(font)
         // Wave 57 (L4 U6) — known lines closer together than the face is tall.
         // Spans, decorations and clamps address the run as one text: they stay.
@@ -6062,8 +6078,9 @@ private struct PlaceholderLabel: View {
             // the wptUnbreakableRun declaration above for the contract.
             // Wave 37 (lane W7): OR in the overlong-word gate — same
             // contract, per-WORD instead of per-run.
+            // Wave 58: OR a justified run, whose lines are exactly full.
             .fixedSize(horizontal: textConfig.noWrap || wptUnbreakableRun
-                        || wptOverlongPreBrokenRun,
+                        || wptOverlongPreBrokenRun || !justifiedGaps.isEmpty,
                        vertical: true)
             // Fidelity wave 3 — first/last half-leading (CSS 2.1
             // §10.8.1): browsers centre each line's glyphs inside a
@@ -6453,9 +6470,9 @@ private struct PlaceholderLabel: View {
     /// downstream stage — line limit, pinned line boxes, the decoration
     /// overlay — is untouched. Identity (`wordSpacedText(s)` verbatim)
     /// whenever no spans ride, which is every pre-wave-47 caller.
-    private func styledSpanText(_ s: String) -> Text {
+    private func styledSpanText(_ s: String, gaps: [Int: CGFloat] = [:]) -> Text {
         // No spans (the overwhelming common case) → the frozen build.
-        guard let spans = inlineSpans, !spans.isEmpty else { return wordSpacedText(s) }
+        guard let spans = inlineSpans, !spans.isEmpty else { return stretchedText(s, from: 0, gaps: gaps) }
         // The fold's coordinate space is `rawText` (the merged string);
         // map its offsets through this label's own string surgery (shy
         // strip + greedy pre-break — InlineSpanRing.alignment's op set).
@@ -6467,7 +6484,7 @@ private struct PlaceholderLabel: View {
                 key: "inline-span:align-failed",
                 message: "styled-span overlay: alignment failed — rendering "
                     + "the fold un-styled (glyphs exact, member styles dropped)")
-            return wordSpacedText(s)
+            return stretchedText(s, from: 0, gaps: gaps)
         }
         // HONEST LIMITATION, logged once (repo no-silent-fallthrough):
         // the greedy pre-break measured this paragraph with the HOST
@@ -6510,7 +6527,7 @@ private struct PlaceholderLabel: View {
         var result = Text(verbatim: "")
         for (range, style) in pieces {
             let piece = String(chars[range])
-            var t = wordSpacedText(piece)
+            var t = stretchedText(piece, from: range.lowerBound, gaps: gaps)
             if let style {
                 // Wave 52 (lane L9, F2) — a GLYPH-LESS member's own band
                 // (css-backgrounds-3 §2.1: the inline box's background over
@@ -6573,6 +6590,23 @@ private struct PlaceholderLabel: View {
             result = result + t
         }
         return result
+    }
+
+    /// Wave 58 (L27) — `wordSpacedText`, with the spaces of justified lines
+    /// widened. `gaps` counts characters of the whole display string, in which
+    /// `piece` starts at `start`; without gaps this IS `wordSpacedText`.
+    private func stretchedText(_ piece: String, from start: Int, gaps: [Int: CGFloat]) -> Text {
+        guard !gaps.isEmpty else { return wordSpacedText(piece) }
+        var result = Text(verbatim: "")
+        var run = ""
+        for (i, c) in piece.enumerated() {
+            guard let gap = gaps[start + i] else { run.append(c); continue }
+            // On the character itself: it wins over the box-level tracking.
+            let own = (textConfig.letterSpacing ?? 0) + (textConfig.wordSpacingPx ?? 0)
+            result = result + wordSpacedText(run) + Text(verbatim: String(c)).tracking(gap + own)
+            run = ""
+        }
+        return result + wordSpacedText(run)
     }
 
     /// The TextConfig copy a styled segment's face is built from: the

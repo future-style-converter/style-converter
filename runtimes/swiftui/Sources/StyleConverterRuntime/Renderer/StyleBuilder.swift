@@ -171,6 +171,7 @@ struct TextConfig {
     var hyphenationLimits: HyphenationLimits? = nil
     // Wave 58 (L27) — `text-align: justify` and `hanging-punctuation`, for the
     // same pre-break: the label knows its lines, SwiftUI has neither. nil = off.
+    var justified: JustifiedLines? = nil
     var hanging: HangingPunctuation? = nil
     // Lane IOS wave 5 (finding 4) — `text-decoration-line: overline`
     // (css-text-decor-3 §2.1). SwiftUI Text has no overline API, so
@@ -569,6 +570,7 @@ enum StyleBuilder {
         }
 
         // Wave 58 (L27) — see TextConfig.
+        s.text.justified = JustifiedLines.extract(from: properties)
         s.text.hanging = HangingPunctuation.extract(from: properties)
 
         // Compatibility bridge — ComponentRenderer reads `text.color`
