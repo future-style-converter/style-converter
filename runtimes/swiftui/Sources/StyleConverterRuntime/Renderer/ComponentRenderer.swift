@@ -1827,6 +1827,11 @@ public struct ComponentRenderer: View {
                 // Wave 57 (L11 U6) — HTML §4.9.11: a table with spans goes on
                 // real tracks; the row boxes have no paint of their own.
                 spannedTable(grid)
+            } else if wptCaptureMode, let grid = VerticalTableGrid.of(component, properties: resolvedProperties) {
+                // Wave 58 (L6) — a vertical table: shared row and column sizes,
+                // collapsed borders as grid lines. What VerticalTableGrid does
+                // not model goes on to the row-by-row plan below.
+                verticalTable(grid)
             } else if let track = tableTrackPlan() {
                 // Wave-34 lane T (T1) — CSS 2.1 §17.6.1 separated-borders
                 // TRACK placement, composed-WPT capture ONLY (the gate
@@ -3278,12 +3283,27 @@ public struct ComponentRenderer: View {
     private func spannedTable(_ grid: TableSpanGrid.Grid) -> some View {
         let spacing = TableSeparatedTracks.usedSpacing(
             properties: resolvedProperties, sourceTag: component.meta?.sourceTag) ?? .zero
-        return TableSpanLayout(grid: grid, spacing: spacing) {
+        return asTableCells(TableSpanLayout(grid: grid, spacing: spacing) {
             ForEach(grid.cells.indices, id: \.self) { TableCellBox(cell: grid.cells[$0].component) }
             ForEach(grid.cells.indices, id: \.self) {
                 ComponentHost(component: TableSpanGrid.contentLayer(grid.cells[$0].component))
             }
-        }
+        })
+    }
+
+    /// Wave 58 (L6): this vertical table on shared tracks (VerticalTableLayout).
+    private func verticalTable(_ grid: VerticalTableGrid.Grid) -> some View {
+        let spacing = TableSeparatedTracks.usedSpacing(
+            properties: resolvedProperties, sourceTag: component.meta?.sourceTag) ?? .zero
+        let used = component.with(properties: resolvedProperties, children: component.children)
+        return asTableCells(VerticalTable(picture: VerticalTablePicture(grid, table: used), spacing: spacing))
+            // The rows are skipped; a table inside a cell sets its own.
+            .environment(\.verticalTableFlow, nil)
+    }
+
+    /// What the cells of a table laid out without its row boxes still need.
+    private func asTableCells<Cells: View>(_ cells: Cells) -> some View {
+        cells
         // A cell's containing block is the cell area, not this table's: no
         // stretch, fill or margin plan of an outer container may reach it.
         .environment(\.gridStretchHeight, nil)
@@ -3412,6 +3432,10 @@ public struct ComponentRenderer: View {
         if let table = verticalTableFlow,
            TableBoxTree.roleOf(properties, sourceTag: component.meta?.sourceTag) == .row {
             return table.rowBox(properties)
+        }
+        // Wave 58 (L6): VerticalTableLines draws a collapsing vertical table's border.
+        if VerticalTableGrid.of(component, properties: properties)?.collapsed == true {
+            return VerticalTableLines.withoutBorder(properties)
         }
         return VerticalFlexAxes.turned(component, properties)
     }

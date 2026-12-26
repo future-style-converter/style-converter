@@ -196,7 +196,7 @@ enum TableSpanGrid {
     }
 
     /// `transparent`, in the converter's own shape.
-    private static let transparent: IRValue = .object([
+    static let transparent: IRValue = .object([
         "srgb": .object(["r": .double(0), "g": .double(0), "b": .double(0), "a": .double(0)]),
         "original": .string("transparent"),
     ])

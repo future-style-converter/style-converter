@@ -26,7 +26,7 @@ object TableSpanLayout {
         "CSS 2.1 §17.5.2 column widths — this cell has no intrinsic channel; it counts as an equal share"
 
     /** The background and the borders of [cell], for a box in the cell's final size. */
-    private fun paint(cell: IRComponent): Modifier = BordersFacade.apply(
+    internal fun paint(cell: IRComponent): Modifier = BordersFacade.apply(
         TableRowBoxes.paint(cell),                                              // the same colour rule as a row's
         BordersFacade.extractConfig(cell.properties.map { it.type to it.data }, wptCaptureMode = true),
     )
