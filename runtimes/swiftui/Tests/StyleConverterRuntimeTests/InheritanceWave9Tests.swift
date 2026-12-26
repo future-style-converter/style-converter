@@ -61,7 +61,9 @@ final class InheritanceWave9Tests: XCTestCase {
                   "CaptionSide", "BorderCollapse", "BorderSpacing", "EmptyCells",
                   "Orphans", "Widows",
                   // Wave 56: the two vertical-text properties inherit.
-                  "WritingMode", "TextOrientation"] {
+                  "WritingMode", "TextOrientation",
+                  // Wave 59: css-text-4 §5.
+                  "TextWrap"] {
             XCTAssertTrue(InheritedText.inheritedTypes.contains(t),
                           "\(t) must inherit (wave 9)")
         }

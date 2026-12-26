@@ -121,11 +121,12 @@ enum CollapsedBorderConflict {
     static func resolve(_ source: IRComponent) -> IRComponent? {
         let collapse = source.properties.last(where: { $0.type == "BorderCollapse" })?.data
         guard ValueExtractors.normalize(ValueExtractors.extractKeyword(collapse)) == "COLLAPSE" else { return nil }  // cheap
-        let table = CollapsedTableBands.withRows(source)
+        let table = TableRowStyles.onCells(CollapsedTableBands.withRows(source))
         guard let grid = TableSpanGrid.slots(table, accepts: isBorderBand) else { return nil }
-        // One border everywhere and no span: the overlap draws that already.
+        // One border everywhere and no span: the overlap draws that already, unless the
+        // columns have to be found (wave 59).
         let spans = grid.cells.contains { $0.rowSpan > 1 || $0.colSpan > 1 }
-        if !spans, CollapsedTableGeometry.overlap(properties: table.properties, sourceTag: table.meta?.sourceTag,
+        if !spans, !TableSharedColumns.fromText(table, grid), CollapsedTableGeometry.overlap(properties: table.properties, sourceTag: table.meta?.sourceTag,
                                                   children: table.children) != nil { return nil }
         // A baked `0px none` is no frame.
         let framed = Side.allCases.contains { side in edge(table, side).map { $0.px > 0 && $0.style != "NONE" } ?? false }

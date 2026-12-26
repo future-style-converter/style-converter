@@ -1944,10 +1944,10 @@ public struct ComponentRenderer: View {
             // single-child family keeps the vertical stack below, where
             // the wave-9 column fill basis and the wave-10 fragmentation
             // pass already own its parity (byte-identical under the gate).
-            if wptCaptureMode, let grid = TableSpanGrid.of(component) {
+            if wptCaptureMode, let table = columnTable(style: style) {
                 // Wave 57 (L11 U6) — HTML §4.9.11: a table with spans goes on
                 // real tracks; the row boxes have no paint of their own.
-                spannedTable(grid)
+                spannedTable(table.grid, widths: table.widths)
             } else if wptCaptureMode, let grid = VerticalTableGrid.of(component, properties: resolvedProperties) {
                 // Wave 58 (L6) — a vertical table: shared row and column sizes,
                 // collapsed borders as grid lines. What VerticalTableGrid does
@@ -3483,11 +3483,11 @@ public struct ComponentRenderer: View {
     /// Wave 57 (L11 U6): this table's cells on spanning tracks — every cell box
     /// first, then every content above it. The cells skip the child loop, so they
     /// get here what the row would have passed on.
-    private func spannedTable(_ grid: TableSpanGrid.Grid) -> some View {
+    private func spannedTable(_ grid: TableSpanGrid.Grid, widths: [Double]?) -> some View {
         let spacing = TableSeparatedTracks.usedSpacing(
             properties: resolvedProperties, sourceTag: component.meta?.sourceTag) ?? .zero
         let layers = TableCellLayers.order(grid)
-        return asTableCells(TableSpanLayout(grid: grid, spacing: spacing, layers: layers) {
+        return asTableCells(TableSpanLayout(grid: grid, spacing: spacing, layers: layers, widths: widths) {
             ForEach(layers.indices, id: \.self) { n in
                 switch layers[n] {
                 case .box(let i): TableCellBox(cell: grid.cells[i].component, borders: !grid.resolved)
@@ -3496,6 +3496,20 @@ public struct ComponentRenderer: View {
                 }
             }
         })
+    }
+
+    /// Wave 59 (L9): this table on shared columns, with their used widths where the
+    /// cells do not simply fit (TableColumnPlan), or nil for every other box.
+    private func columnTable(style: ComponentStyle) -> (grid: TableSpanGrid.Grid, widths: [Double]?)? {
+        let spacing = TableSeparatedTracks.usedSpacing(
+            properties: resolvedProperties, sourceTag: component.meta?.sourceTag) ?? .zero
+        return TableColumnPlan.of(component, properties: resolvedProperties, style: style,
+                                  spacing: spacing.horizontalPx) { text, spans, properties, lang in
+            let config = StyleBuilder.build(from: properties).text
+            return PlaceholderLabel(name: "", rawText: text, color: nil, textConfig: config, backgroundColor: nil,
+                                    wptCaptureMode: wptCaptureMode, lang: lang,
+                                    inlineSpans: spans, horizontalWritingMode: true).extents()
+        }
     }
 
     /// Wave 58 (L6): this vertical table on shared tracks (VerticalTableLayout).
@@ -6706,6 +6720,26 @@ private struct PlaceholderLabel: View {
             hyphenate: locale.map { loc in { AutoHyphenation.breakOffsets(in: $0, locale: loc) } },
             hyphenChar: textConfig.hyphenateCharacter ?? AutoHyphenation.defaultHyphenCharacter,
             clamp: clamp, hanging: textConfig.hanging, keepAll: textConfig.keepAll)
+    }
+
+    /// Wave 59 (L9) — the least and the one-line width of this label's text
+    /// (TableCellExtents), or nil for a run whose spaces are kept.
+    func extents() -> TableFittedColumns.Want? {
+        guard textConfig.noWrap || !textConfig.preservesSpaces else { return nil }
+        let cased = TextTransformApplier.renderString(
+            rawText ?? name, textCase: textConfig.textCase, capitalize: textConfig.capitalizeWords)
+        let shown = SoftHyphenPolicy.displayString(cased, mode: textConfig.hyphensMode)
+        let faces = FaceMarks(text: shown, original: rawText, spans: inlineSpans)
+        let measure = lineMeasurer(faces)
+        let marked = faces?.text ?? shown
+        let widest = { (pieces: [String]) in Double(pieces.map(measure).max() ?? 0) }
+        let line = widest(marked.components(separatedBy: "\n")) + Double(textConfig.textIndentPx ?? 0)
+        guard !textConfig.noWrap else { return .init(least: line, line: line) }
+        let hyphen = textConfig.hyphenateCharacter ?? AutoHyphenation.defaultHyphenCharacter
+        // Without a model of its breaks the words between spaces are the pieces.
+        let least = MinContentText.lines(text: marked, hyphenChar: hyphen, measure: measure)
+            ?? marked.split(whereSeparator: \.isWhitespace).map(String.init)
+        return .init(least: min(widest(least), line), line: line)
     }
 
     /// The same build over any config: a folded member's segment has its own
