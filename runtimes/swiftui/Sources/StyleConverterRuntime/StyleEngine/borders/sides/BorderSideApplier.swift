@@ -225,54 +225,19 @@ struct BorderSideApplier: ViewModifier {
         return StrokeStyle(lineWidth: w, dash: dash)
     }
 
-    // Dash intervals [on, off] in points for CSS `border-style: dashed`.
-    // Dashed painting is UA-defined (css-backgrounds-3 §3.2 only says
-    // "square-ended dashes"), so Chromium's painter is the cross-platform
-    // reference, and its on:off rhythm is width-dependent:
-    //   - Thick (w >= 3px): at the dashed fixture's w=5 Chromium paints
-    //     ≈10px on / 5px off (~11 dashes on a 160px edge) — a 2w:1w
-    //     rhythm. A fixed 6w:4w made native dashes 3x too long there.
-    //   - Thin (w < 3px): the 6w:4w tuning was measured against Chromium
-    //     at w=2 (12px on / 8px off ≈ 9 dashes on a 218px edge).
-    // The NOMINAL rhythm every dashed edge starts from — the per-edge
-    // fit below preserves this on:off ratio. `static` internal so
-    // XCTest (@testable) can pin the interval choice; the Android
-    // applier mirrors this rule (BorderSideApplier.kt).
-    // `zoom` (wave 57) is the CSS zoom the drawing is magnified by: the
-    // threshold is one of the USED width, so a 2px border under zoom 5 is a
-    // thick one (filter-effects/backdrop-filter-clip-radius-zoom). A zoom
-    // below 1 keeps the plain reading: the thin rhythm is itself too long
-    // (Chrome 155, the browser of the reference pictures, paints 6px on / 4px
-    // off at w=2), so no box is moved onto it.
+    // Nominal dash intervals [on, off] in points for CSS `border-style: dashed`
+    // — Chrome's rhythm, see BlinkDashRhythm.nominal. `static` internal so
+    // XCTest (@testable) can pin it; the Android applier mirrors it.
+    // `zoom` (wave 57) is the CSS zoom the drawing is magnified by.
     static func dashedIntervals(width w: CGFloat, zoom: CGFloat = 1) -> [CGFloat] {
-        w * max(1, zoom) >= 3 ? [w * 2, w] : [w * 6, w * 4]
+        BlinkDashRhythm.nominal(width: w, zoom: zoom)
     }
 
-    // Fit the nominal dashed rhythm to one edge of length `len` so the
-    // edge starts AND ends on a full dash. Chromium adjusts the
-    // dash/gap pair per edge so an integer number of dashes spans it
-    // exactly; painting the fixed nominal rhythm truncated the final
-    // dash mid-way at three of the four corners (the pattern phase
-    // never reset). n = max(1, round-half-up((len + gap) / (dash +
-    // gap))) full dashes — the numerator adds back the one trailing gap
-    // the last dash does not need — then both intervals scale by the
-    // single factor len / (n·dash + (n-1)·gap) so n dashes + (n-1) gaps
-    // == len exactly. floor(x+0.5) rounding matches the Android helper
-    // (kotlin.math.round is ties-to-even and disagreed on exact halves).
+    // The nominal rhythm fitted to one side of length `len`, so the side starts
+    // AND ends on a dash — see BlinkDashRhythm.fitted.
     static func fittedDashIntervals(length len: CGFloat, width w: CGFloat,
                                     zoom: CGFloat = 1) -> [CGFloat] {
-        // Nominal rhythm for this width — the ratio the fit preserves.
-        let nominal = dashedIntervals(width: w, zoom: zoom)
-        let dash = nominal[0]
-        let gap = nominal[1]
-        // Degenerate edge — nothing to fit against; keep the nominal.
-        guard len > 0 else { return nominal }
-        // Integer dash count closest to the nominal rhythm (min 1: an
-        // edge shorter than one dash paints one full dash, i.e. solid).
-        let n = max(1, Int(((len + gap) / (dash + gap) + 0.5).rounded(.down)))
-        // One shared stretch/shrink factor keeps the on:off proportion.
-        let scale = len / (CGFloat(n) * dash + CGFloat(n - 1) * gap)
-        return [dash * scale, gap * scale]
+        BlinkDashRhythm.fitted(length: len, width: w, zoom: zoom)
     }
 
     // Number of dots Chromium fits on a dotted edge of length `len` with
