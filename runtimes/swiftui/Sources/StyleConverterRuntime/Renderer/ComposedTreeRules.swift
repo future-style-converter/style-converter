@@ -14,7 +14,9 @@
 //      (css-display display-contents-oof-001/-002: a red box at the top right.)
 //  T2  A flex or grid item is block-level: an `inline` item becomes a `block`
 //      (css-display-3 §2.7), also when it sits in a `contents` wrapper. Only
-//      an item with children is rewritten; a leaf draws the same either way.
+//      an item with children or a transform is rewritten (an inline box is
+//      not transformable, by tag or by declaration: InlineNotTransformable);
+//      any other leaf draws the same either way.
 //      (display-contents-flex-001: "0" stood beside its "S", not under it.)
 //  T3  Two or more cells directly in a table share one anonymous row
 //      (CSS 2.1 §17.2.1 rule 2), also when their rows are `contents`.
@@ -48,6 +50,7 @@ enum ComposedTreeRules {
             let block = IRProperty(type: "Display", data: .string("BLOCK"))
             out = out.withProperties(out.properties.map { $0.type == "Display" ? block : $0 })
         }
+        if isItem { out = InlineNotTransformable.blockifiedItem(out) }
         guard let children = out.children else { return out }
         // A contents wrapper hands its own role on: its children are the items.
         let kidsAreItems = contents ? isItem : itemContainers.contains(display(out) ?? "")

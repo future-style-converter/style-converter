@@ -64,6 +64,38 @@ final class InlineNotTransformableTests: XCTestCase {
         XCTAssertFalse(kept(try spanWith("Display", "\"INLINE\"")).contains("Transform"))
     }
 
+    /// The review's row: "Menu" and a turned `<span>` in a `display: parent` box.
+    private func chevron(_ parent: String, _ doc: String = InlineNotTransformableTests.row) throws -> [String] {
+        let page = doc.replacingOccurrences(of: "\"FLEX\"", with: "\"\(parent)\"")
+        return kept(try XCTUnwrap(try root(page).children?.last))
+    }
+
+    /// Fails without InlineNotTransformable.blockifiedItem.
+    func testAFlexOrGridItemIsABlockBoxSoItsTransformStays() throws {
+        for parent in ["FLEX", "INLINE_FLEX", "GRID", "INLINE_GRID"] {
+            XCTAssertTrue(try chevron(parent).contains("Transform"), parent)
+        }
+        // The author's `inline` is blockified too.
+        let head = #"{"type":"Transform""#
+        let declared = Self.row.replacingOccurrences(of: head, with: #"{"type":"Display","data":"INLINE"},"# + head)
+        XCTAssertNotEqual(declared, Self.row)
+        XCTAssertTrue(try chevron("FLEX", declared).contains("Transform"))
+        // In a block box the span is inline.
+        XCTAssertFalse(try chevron("BLOCK").contains("Transform"))
+    }
+
+    func testAnItemThatTurnsOnlyInAStateIsABlockBoxAsWell() throws {
+        let turn = #"{"type":"Transform","data":{"type":"functions","list":[{"fn":"rotate","a":{"deg":180}}]}}"#
+        let state = #""properties":[],"selectors":[{"condition":"hover","properties":["# + turn + "]}]"
+        let doc = Self.row.replacingOccurrences(of: #""properties":["# + turn + "]", with: state)
+        XCTAssertNotEqual(doc, Self.row)
+        let item = try XCTUnwrap(try root(doc).children?.last)
+        // The renderer hands over the declarations with the matching state's added.
+        XCTAssertTrue(kept(item, try XCTUnwrap(item.selectors?.first).properties).contains("Transform"))
+    }
+
+    private static let row = #"{"irVersion":2,"minReaderVersion":2,"components":[{"id":"row","name":"row","properties":[{"type":"Display","data":"FLEX"}],"meta":{"sourceTag":"div"}},{"id":"menu","name":"menu","properties":[],"slot":{"parent":"row"},"text":"Menu","meta":{"sourceTag":"div"}},{"id":"chevron","name":"chevron","properties":[{"type":"Transform","data":{"type":"functions","list":[{"fn":"rotate","a":{"deg":180}}]}}],"slot":{"parent":"row"},"text":"v","meta":{"sourceTag":"span"}}]}"#
+
     /// Start of the span's property list in `doc`.
     private static let spanHead = #""name":"css-transforms-3d-on-anonymous-block-001__2__0","properties":["#
 
