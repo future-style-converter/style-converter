@@ -14,8 +14,12 @@
 // members share (the body's, baked onto each of them) moves to the block: the
 // native runtimes join only members that say nothing different.
 //
+// An inline-block, inline-flex or inline-grid box beside a text is a member too
+// (wave 59, css-display/display-contents-before-after-003: `P<div>…</div>S`).
+// It is one piece whatever it holds (CSS 2.1 §9.2.2), so it moves in unread.
+//
 // A run that touches an inline-level neighbour this module does not model (an
-// image, an inline-block, a line break, a positioned box) stays as it was: the
+// image, a line break, a positioned box) stays as it was: the
 // new block would end the line the neighbour still stands on.
 
 import { INHERITED, INLINE_TAGS, displayOf, fillHost, piecesOf, tidy } from './inline-pieces.mjs';
@@ -27,8 +31,24 @@ const TEXT_ONLY = new Set(['properties', '_text', '_lossy', '_lossyReasons', '_l
 /** Resetting only these changes no glyph, only its spacing against the next. */
 const KERNING = new Set(['font-kerning', 'font-feature-settings']);
 
+/** A box that stands on the line as one piece. */
+const isAtomic = (c) => /^inline-(block|flex|grid)$/.test(displayOf(c) ?? '') && !c._role?.startsWith('body')
+  && !/absolute|fixed/.test(c.properties.position ?? '') && (c.properties.float ?? 'none') === 'none';
+
+/** The box with its own text spelled out, when all it holds is generated text
+ *  without a box (`display: contents`): that text is one anonymous item
+ *  (css-flexbox-1 §4), and the native runtimes read it only as a text. */
+function spelledOut(c) {
+  const parts = ['before', 'after'].map((k) => c._pseudo?.[k]).filter(Boolean);
+  const bare = (p) => p._text && Object.keys(p.properties ?? {}).every((k) => k === 'content' || k === 'display') && p.properties.display === 'contents';
+  if (c._text || c.children || !parts.length || parts.length !== Object.keys(c._pseudo).length || !parts.every(bare)) return c;
+  const { _pseudo, ...rest } = c;
+  return { ...rest, _text: parts.map((p) => p._text).join('') };
+}
+
 /** The pieces of one body child, or null when it is not part of a line. */
 function memberPieces(id, c, allowReset) {
+  if (isAtomic(c)) return [{ id, child: spelledOut(c) }, ...(c._role === 'ws-after' ? [{ text: ' ', bag: {} }] : [])];
   if (!TEXT_KEY.test(id)) return piecesOf(id, c, {}, allowReset);
   const edges = textEdges(c);
   if (!edges || !c._text?.trim() || Object.keys(c).some((k) => !TEXT_ONLY.has(k))) return null;
@@ -95,7 +115,9 @@ export function wrapBodyRuns(fixture) {
     // right already.
     const joinable = raw.filter((p) => p.text?.trim() || inked(p.child)).length > 1;
     const sameLang = members.every(([, c]) => c._lang === members[0][1]._lang);
-    if (joinable && sameLang && !sharesLine(all[i - 1]?.[1]) && !sharesLine(all[end]?.[1])) {
+    // Boxes alone already share a row on every runtime.
+    const hasText = !members.some(([, c]) => isAtomic(c)) || raw.some((p) => p.text?.trim());
+    if (joinable && hasText && sameLang && !sharesLine(all[i - 1]?.[1]) && !sharesLine(all[end]?.[1])) {
       // `__line` cannot collide: the walk's own ids end in digits or `text`.
       const id = `${members[0][0]}__line`;
       const { shared, pieces } = liftShared(tidy(raw));

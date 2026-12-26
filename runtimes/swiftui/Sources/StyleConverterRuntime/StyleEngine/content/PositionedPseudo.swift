@@ -85,6 +85,20 @@ enum PositionedPseudo {
                     variables: c.variables)
     }
 
+    /// `inset: 0 10px` as the four sides, in the shorthand's own order (CSS 2.1 §8.3 fill-in
+    /// rule); nil when one of them is not in px (css-anchor-position/anchor-fixed-pos-descendant).
+    static func insets(_ value: String) -> [IRProperty]? {
+        let parts = value.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        guard (1...4).contains(parts.count) else { return nil }
+        let top = parts[0]
+        let right = parts.count > 1 ? parts[1] : top
+        let bottom = parts.count > 2 ? parts[2] : top
+        let left = parts.count > 3 ? parts[3] : right
+        let typed = [inset("top", top), inset("right", right), inset("bottom", bottom), inset("left", left)]
+        let sides = typed.compactMap { $0 }
+        return sides.count == 4 ? sides : nil
+    }
+
     /// `top: 10px` as the wire's `{"px": 10}`; nil for any other unit.
     static func inset(_ name: String, _ value: String) -> IRProperty? {
         let text = value.trimmingCharacters(in: .whitespaces).lowercased()

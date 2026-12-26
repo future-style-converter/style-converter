@@ -23,6 +23,8 @@ package com.styleconverter.runtime.core.renderer
 //      adds nothing to its line, so they stand in its place (CSS 2.1 §9.2.2).
 //      The runtimes give every element a block of its own and stacked them
 //      (css-cascade/all-prop-002, two inline boxes of 50 px each).
+//  T5  An item of a wrapping column keeps the height it had in the container's
+//      width when its line turns out wider (ColumnWrapItemSize).
 //
 // Every untouched component keeps its instance: render keys and captures of
 // the rest of the corpus do not move. Twin: Renderer/ComposedTreeRules.swift.
@@ -30,6 +32,7 @@ package com.styleconverter.runtime.core.renderer
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.layout.flexbox.ColumnWrapItemSize
 import com.styleconverter.runtime.table.TableBodyForest
 import com.styleconverter.runtime.table.TableBoxTree
 import com.styleconverter.runtime.transforms.InlineNotTransformable
@@ -63,7 +66,7 @@ object ComposedTreeRules {
             walk(child, kidsAreItems).let { if (kidsAreItems || out.runs != null) listOf(it) else opened(it) }     // T4
         }
         if (walked.size != children.size || walked.indices.any { walked[it] !== children[it] }) out = out.copy(children = walked)
-        return withSharedRow(out)                                                              // T3
+        return withSharedRow(ColumnWrapItemSize.resolved(out))                                 // T3, T5
     }
 
     /** The inline-blocks of a bare inline box, or the box itself. */

@@ -164,6 +164,11 @@ object PseudoGeneratedBox {
                     properties += PositionedPseudo.inset(prop, value)
                         ?: return refuse(role, prop, "not an absolute px length")
                 }
+                "inset" -> {
+                    if (position == null) return refuse(role, prop, "on a box in flow")
+                    properties += PositionedPseudo.insets(value)
+                        ?: return refuse(role, prop, "not one to four absolute px lengths")
+                }
                 // The names an anchor layout reads; its result is the insets.
                 "anchor-name", "position-anchor" ->
                     if (position == null) return refuse(role, prop, "beyond the generated-box bridge")

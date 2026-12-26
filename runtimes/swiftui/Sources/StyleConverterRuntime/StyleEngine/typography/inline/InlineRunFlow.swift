@@ -409,7 +409,8 @@ enum InlineRunFlow {
             // hyphens adoption) — refusals are logged inside.
             // Wave 58 (L10): a chain of wrappers is its innermost box with
             // every wrapper's declarations (MemberChain).
-            var member = children[index]
+            // Wave 59 (L6): a box around one word is that word (WordBox).
+            var member = WordBox.asSpan(children[index]) ?? children[index]
             switch MemberChain.unwrap(member) {
             case .same: break
             case .merged(let inner): member = inner

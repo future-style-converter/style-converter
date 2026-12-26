@@ -205,7 +205,10 @@ const WPT_IMAGE_ROUTE = '/wpt-image/';
  */
 function wptImageSrc(component: { meta?: { attrs?: Record<string, unknown> | null } | null }): string | undefined {
   const raw = component.meta?.attrs?.src;
-  if (typeof raw !== 'string' || raw.length === 0) return undefined;
+  // `<img src="">` asks for a picture and gets none (wave 59, css-break/block-max-height-004): the browser shows its
+  // broken-image icon. React drops an empty `src`, so it gets one that never loads. Without `src` there is no icon.
+  if (raw === '') return 'data:,';
+  if (typeof raw !== 'string') return undefined;
   if (/^(?:data:|https?:|\/\/)/i.test(raw)) return raw;
   return WPT_IMAGE_ROUTE + raw.split('/').map(encodeURIComponent).join('/');
 }
@@ -1122,6 +1125,10 @@ const HARNESS_OPTIONS: RendererOptions = {
   planChildRuns: (children, ctx) => {
     // P8 — WPT capture only; every other flow keeps the pure default.
     if (!WPT_MODE) return null;
+    // Wave 59 L6 — top-level containers only: it is the root frame whose width is
+    // not the page's. A nested one has its real width, and its floats must wrap in
+    // it: css-flexbox/align-self-016 measures an item by floats stacked at 100px.
+    if (ctx.depth > 0) return null;
     // Block flow only — flex/grid children are items, not floats
     // (css-flexbox-1 §3 / css-grid-1 §6: float has no effect on them).
     const d = ctx.styles.display;

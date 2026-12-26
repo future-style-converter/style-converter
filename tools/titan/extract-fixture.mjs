@@ -91,6 +91,7 @@ import { LATIN1_CHARACTER_REFS } from './html-latin1-entities.mjs';
 import { calcLengthPx } from './mq-calc.mjs';
 // Stray end tags and unclosed text-only phrase elements, shared by the walker and the text scanners.
 import { adoptsUnclosedText, endTagIsTheChilds, skipStrayEndTag } from './unclosed-tags.mjs';
+import { closeDetails, noteDetails } from './closed-details.mjs';   // wave 59 (L6)
 // wave-25 THE ATTR BAKE (the fourth bake): css-values-5 §7 attr() reads the
 // element's OWN attributes, which this extractor already parses — so the
 // substitution is statically resolvable HERE and nowhere downstream. Static
@@ -3494,6 +3495,20 @@ export function decodeCharacterReferences(text) {
 const WHITESPACE_PRESERVING = new Set(['pre', 'pre-wrap', 'break-spaces']);
 
 /**
+ * Is `kid` a flex or grid container with children that would fold into its
+ * text? Each child of one is an item of its own and is blockified, a plain
+ * <span> too (css-flexbox-1 §4, css-grid-1 §6), so `A <span>B</span>` is two
+ * items and not the words "A B" (css-writing-modes/direction-upright-002).
+ */
+function holdsInlineItems(kid, mergeCtx, ancestors, pos) {
+  if (!mergeCtx?.resolveProps) return false;
+  if (!walkChildren(kid.innerHtml ?? '').some((c) =>
+    isPureInlineMergeable(c.tag, c.attrs, c.innerHtml, mergeCtx.styledTags ?? null))) return false;
+  const { display } = mergeCtx.resolveProps(kid.tag, kid.attrs, ancestors, pos).props;
+  return /^(inline[\s-]+)?(flex|grid)$/.test(String(display ?? '').trim());
+}
+
+/**
  * Shared own-text scanner behind extractOwnText (mergeCtx = null) and
  * extractOwnTextMerged (mergeCtx = { styledTags }). One walker, one
  * whitespace rule, so the two contracts can never drift. Returns
@@ -4377,7 +4392,7 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
    * that list even when the level produced ZERO components (every child
    * merged away), which is precisely the case `pos.kids` must not miss.
    */
-  function recurse(fragment, ancestors, depth, domSink = null) {
+  function recurse(fragment, ancestors, depth, domSink = null, itemsParent = false) {
     // Head-only scaffolding never becomes components (Bug 5), at any depth.
     const rawKids = walkChildren(fragment).filter((k) => !HEAD_ONLY_TAGS.has(k.tag));
     // wave-12 EXTRACTOR-INLINE: drop the pure-inline kids whose text was
@@ -4408,7 +4423,8 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
         // Depth 0: only the leading run was absorbed (into __text); inline
         // kids after the first kept sibling remain components.
         // Depth ≥ 1: the parent's merged ownText carries this kid's text.
-        else keep = depth === 0 ? seenBlock : false;
+        // A flex or grid container's children are its items (wave 59, holdsInlineItems).
+        else keep = itemsParent || (depth === 0 ? seenBlock : false);
       } // legacy path (mergeCtx null) — no merging, keep all
       // Annotate rather than copy: `domIdx` rides the walker's kid object,
       // which is private to this recursion (walkChildren allocates fresh).
@@ -4504,7 +4520,8 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
       // corresponding kids are dropped by the recursion filter above.
       // Legacy path (mergeCtx null) is byte-identical to extractOwnText.
       // wave-15: pre-family elements keep spaces/tabs/newlines verbatim.
-      const ownRes = extractOwnTextMerged(k.innerHtml, mergeCtx, preserve);
+      const itemsBox = holdsInlineItems(k, mergeCtx, ancestors, pos);
+      const ownRes = extractOwnTextMerged(k.innerHtml, itemsBox ? null : mergeCtx, preserve);
       const ownText = ownRes.text;
       // wave-34 lane R — THE RELATIONAL METADATA (`pos.kids`), for `:has()`.
       //
@@ -4536,6 +4553,7 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
           [...ancestors, childAncestor],
           depth + 1,
           kidSink,
+          itemsBox,
         );
         walkedKids = true;
       } else if (!k.innerHtml) {
@@ -4601,7 +4619,7 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
       // collapseInlineRun's banner for the full contract). `resolveProps`
       // is supplied only by buildComponents, so every legacy caller of
       // extractBodyTreeNested keeps its pre-wave-22 tree byte-for-byte.
-      const collapsed = mergeCtx?.resolveProps
+      const collapsed = mergeCtx?.resolveProps && !itemsBox
         ? collapseInlineRun(
             node, k.innerHtml,
             mergeCtx.resolveProps(k.tag, k.attrs, ancestors, pos).props,
@@ -4649,7 +4667,7 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
         pos.isEmpty = false;
       }
       // wave-58: which words of the folded text were bold or slanted (phrase-styles.mjs).
-      if (node.children.length === 0 && (node.inlineMerged || collapsed)) {
+      if (node.children.every((c) => c.tag === 'br') && (node.inlineMerged || collapsed)) {
         node.textStyles = phraseStyles(k.innerHtml, node.ownText, preserve, decodeCharacterReferences) ?? undefined;
       }
       out.push(node);
@@ -5429,8 +5447,9 @@ export function replacedSrcFor(tag, attrs) {
   if (typeof raw !== 'string') return null;   // absent attribute ⇒ absent wire key
   const v = raw.trim();
   // A bare `src=""` names the document itself (HTML §4.8.4.1) — never an
-  // image. Omit-when-empty, same rule as every other renderer-hint field.
-  return v ? { src: v } : null;
+  // image. An <img> still says that it asked for one (wave 59): the browser
+  // draws its broken-image icon there, and nothing for an <img> without `src`.
+  return v || tag === 'img' ? { src: v } : null;
 }
 
 /** Image formats the replaced-source lane will deliver, as a CLOSED table —
@@ -8823,7 +8842,7 @@ export async function inlineFixtureAssets(fixture, baseDir) {
     // harness then falls back to its documented placeholder instead of
     // painting a broken-image glyph.
     let unresolvedSrcHere = 0;
-    if (cmp._attrs && typeof cmp._attrs.src === 'string') {
+    if (cmp._attrs?.src) {
       const resolved = await resolveReplacedSrc(cmp._attrs.src, baseDir);
       if (resolved === null) {
         delete cmp._attrs.src;
@@ -11926,6 +11945,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     const tableDupText = isDuplicatedTableText(node);
     if (node.ownText && !tableDupText) cmp._text = node.ownText;
     noteTextStyles(node, cmp);
+    noteDetails(cmp, node.tag, node.attrs);
     passTextEdges(node, cmp);
     // wave-22 EX2 B-RC4a: the merged decoration list for a collapsed
     // inline chain — `_decorations` on the fixture wire, forwarded by the
@@ -12490,6 +12510,7 @@ async function main() {
         // result is byte-identical. The AUTHORED source is passed (not any
         // post-load rewrite) because the dynamic-counter gate is about what
         // the test SAYS, and a `<script>` is exactly what post-load ran.
+        const detailsClosed = closeDetails(result.fixture.components); // wave 59 (L6)
         const counterOutcome = counterBake.bakeCounterStyles(
           // A flattened page has no script and no shadow tree left: its own
           // source is the honest answer to both dynamic gates (wave-56 L2).
@@ -12508,7 +12529,8 @@ async function main() {
         const breaksHoisted = hoistClearingBreaks(result.fixture.components); // wave 58 (L17): clearing-break.mjs
         const floatsPlaced = placeWrappedFloats(result.fixture.components);   // wave 58 (L17): settled-float-rows.mjs
         const inlineOnly = markInlineOnlyParents(result.fixture.components);
-        const joinNote = (displaysInherited ? ` [all: inherit displays: ${displaysInherited}]` : '')
+        const joinNote = (detailsClosed ? ` [closed details: ${detailsClosed}]` : '')
+          + (displaysInherited ? ` [all: inherit displays: ${displaysInherited}]` : '')
           + (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
           + (contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '')
           + (spacesKept ? ` [spaces beside generated text kept: ${spacesKept}]` : '')

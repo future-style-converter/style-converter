@@ -45,6 +45,18 @@ final class PositionedPseudoTests: XCTestCase {
         XCTAssertNil(try claim(inFlow + #","display":"block""#))
     }
 
+    /// Wave 59: the pink strip of anchor-fixed-pos-descendant. SEEN FAILING without the `inset` case.
+    func testTheInsetShorthandIsFourSides() throws {
+        let strip = ##""content":"\"\"","position":"absolute","inset":"0","anchor-name":"--anchor","width":"10px","background-color":"pink""##
+        let props = try XCTUnwrap(claim(strip)).properties
+        let zero = LayoutExtractor.extract(from: props)?.inset
+        XCTAssertEqual([zero?.top, zero?.right, zero?.bottom, zero?.left], [0, 0, 0, 0])
+        let four = LayoutExtractor.extract(from: try XCTUnwrap(PositionedPseudo.insets("1px 2px 3px")))?.inset
+        XCTAssertEqual([four?.top, four?.right, four?.bottom, four?.left], [1, 2, 3, 2])
+        XCTAssertNil(PositionedPseudo.insets("0 auto"))
+        XCTAssertNil(PositionedPseudo.insets("0 0 0 0 0"))
+    }
+
     func testTheBoxIsAChildOfItsHostBeforeAnythingIsRendered() throws {
         let tree = PositionedPseudo.mounted(
             try root(chain, extra: ##","after":{"properties":{"background-color":"#99cf99"}}"##))

@@ -57,3 +57,22 @@ test('ranges of a text that a later pass replaced are given up, not misplaced', 
   assert.equal(settleTextStyles(components), 1);
   assert.equal('_textStyles' in components.a, false);
 });
+
+// Wave 59 (phrase-runs.mjs). SEEN FAILING without the split: the words stayed upright, `_runs` had one text before the <br>.
+test('css-text-decor/text-decoration-skip-spaces-001: slanted words before a <br> are an <em> in the line', () => {
+  const p = first(`<p>
+    Test passes if there is an blue underline below orange letters A through F below, <em>but no further</em>.<br>
+    (Note: a small orange line to the left of A and the right of “F” is OK.)</p>`);
+  const order = p._runs.map((r) => r.text ?? `<${p.children[r.child]._tag}>${p.children[r.child]._text ?? ''}`);
+  assert.deepEqual(order, ['Test passes if there is an blue underline below orange letters A through F below, ',
+    '<em>but no further', '.', '<br>', ' (Note: a small orange line to the left of A and the right of “F” is OK.)']);
+  // The native runtimes join the line only when the children stand in the order of its pieces.
+  assert.deepEqual(Object.keys(p.children), p._runs.flatMap((r) => r.child ?? []));
+  assert.equal(p._textStyles, undefined);
+});
+
+test('bold words before a <br> stay in the text: the native runtimes do not join a <strong>', () => {
+  const p = first('<p>there is <strong>no red</strong>.<br>None.</p>');
+  assert.equal(p._runs.length, 3);
+  assert.equal(p._textStyles, undefined);
+});

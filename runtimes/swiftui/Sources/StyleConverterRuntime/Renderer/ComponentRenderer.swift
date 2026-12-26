@@ -5145,6 +5145,12 @@ public struct ComponentRenderer: View {
                     width: style.size.width, properties: resolvedProperties,
                     wptCaptureMode: wptCaptureMode)
             )
+            // Wave 59 (L6): the triangle of a <summary>.
+            .modifier(DisclosureTriangleModifier(
+                marker: ListItemMarkerGate.ownMarkerText(resolvedProperties),
+                prefix: ownMarkerPrefix, fontSizePx: style.text.fontSize ?? 16,
+                color: style.text.color ?? WPTCanvas.captureTextInk(
+                    wptCaptureMode: wptCaptureMode, defaultInk: InheritedText.defaultTextColor)))
             // Wave 56 (L16 U5b): sideways glyphs — turn the finished label.
             .modifier(VerticalRotatedRunModifier(run: rotatedRun))
         }

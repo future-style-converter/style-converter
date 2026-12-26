@@ -8,6 +8,7 @@
 // follow each other and never overlap; `bolder` counts from the component's own weight (css-fonts-4 §2.2.1).
 
 import { elementRanges } from './decoration-ranges.mjs';
+import { splitStyledRuns } from './phrase-runs.mjs';
 
 // HTML Living Standard §15.3.4: strong, b { font-weight: bolder } — em, i, cite, dfn, var { font-style: italic }.
 const BOLDER = new Set(['strong', 'b']);
@@ -23,6 +24,8 @@ export function phraseStyles(source, text, preserveWhitespace, decode) {
     before = html;
     html = html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
   }
+  // A <br> is no part of the text and has no end tag to wait for (wave 59; the caller lets no other element in).
+  html = html.replace(/<br\b[^>]*>/gi, '');
   const tags = [...html.matchAll(/<!--[\s\S]*?-->|<([a-zA-Z][\w-]*)[^>]*>/g)]
     .filter((m) => m[1]).map((m) => m[1].toLowerCase());
   if (!tags.some((t) => BOLDER.has(t) || ITALIC.has(t))) return null;
@@ -52,10 +55,11 @@ export function noteTextStyles(node, cmp) {
  *  generated prefix); its ranges would then point at other words, so they go. Returns how many were given up. */
 export function settleTextStyles(components) {
   let lost = 0;
-  for (const cmp of Object.values(components ?? {})) {
+  for (const [id, cmp] of Object.entries(components ?? {})) {
     const noted = cmp._textStyles;
     if (noted && !Array.isArray(noted)) {
-      if (noted.of === cmp._text) cmp._textStyles = noted.ranges;
+      if (noted.of === cmp._text && !cmp._runs) cmp._textStyles = noted.ranges;
+      else if (noted.of === cmp._text && splitStyledRuns(id, cmp, noted.ranges)) delete cmp._textStyles;
       else { delete cmp._textStyles; lost++; }
     }
     lost += settleTextStyles(cmp.children);

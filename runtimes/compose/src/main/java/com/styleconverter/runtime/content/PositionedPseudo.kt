@@ -70,6 +70,18 @@ internal object PositionedPseudo {
         return folded.copy(pseudos = JsonObject(pseudos - roles.toSet()).takeIf { it.isNotEmpty() })
     }
 
+    /** `inset: 0 10px` as the four sides, in the shorthand's own order (CSS 2.1 §8.3 fill-in rule);
+     *  null when one of them is not in px (css-anchor-position/anchor-fixed-pos-descendant). */
+    fun insets(value: String): List<IRProperty>? {
+        val parts = value.trim().split(Regex("\\s+"))
+        if (parts.size !in 1..4) return null
+        val top = parts[0]
+        val right = parts.getOrElse(1) { top }
+        val sides = listOf("top" to top, "right" to right,
+            "bottom" to parts.getOrElse(2) { top }, "left" to parts.getOrElse(3) { right })
+        return sides.map { (name, side) -> inset(name, side) ?: return null }
+    }
+
     /** `top: 10px` as the wire's `{"px": 10}`; null for any other unit. */
     fun inset(name: String, value: String): IRProperty? {
         val text = value.trim().lowercase()
