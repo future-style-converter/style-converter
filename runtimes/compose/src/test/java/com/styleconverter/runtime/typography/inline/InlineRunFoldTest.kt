@@ -301,18 +301,19 @@ class InlineRunFoldTest {
     }
 
     @Test
-    fun `hyphens-out-of-flow-001 as a mark member - a UA-painted tag keeps the tag wall`() {
+    fun `hyphens-out-of-flow-001 as a mark member - a UA-painted tag is not dropped`() {
         // D3: the F2 arm is gated on InlineRunFold's no-UA-styling TEXT
         // ring. `<mark>`'s UA yellow background (HTML rendering §15.3.4)
         // never rides the wire, so a transparent abspos <mark> still
-        // paints a box: the fold keeps the wall instead of dropping it
-        // (red if the arm's TEXT_MEMBER_TAGS test is removed, x4).
+        // paints a box: the fold refuses it instead of dropping it
+        // (red if the arm's TEXT_MEMBER_TAGS test is removed, x4). Since
+        // wave 59 a `<mark>` in flow folds, so the position is the reason.
         val doc = OUT_OF_FLOW_001_HOST3.replace(
             "\"meta\":{\"sourceTag\":\"span\"}", "\"meta\":{\"sourceTag\":\"mark\"}")
         // The member's tag is the ONLY byte that changed.
         assertTrue(doc != OUT_OF_FLOW_001_HOST3)
         val outcome = foldOf(root(doc, 0))
-        assertEquals("member-tag:mark", (outcome as InlineRunFold.Outcome.Bailed).reason)
+        assertEquals("member-prop:Position", (outcome as InlineRunFold.Outcome.Bailed).reason)
     }
 
     @Test
@@ -612,7 +613,10 @@ class InlineRunFoldTest {
         val folded = outcome as InlineRunFold.Outcome.Folded
         // Four forced-break lines; every collapsible space around a break
         // falls (css-text-3 §4.1.2) — the exact lines Chromium paints.
-        assertEquals("Line 1\nLine 2\nLine 3\nLine 4", folded.text)
+        // Wave 59: with the strips of the side borders, on the lines of the letters they touch.
+        val strip = InlineAtomRing.MARKER
+        val wj = MemberSideSpace.JOINER
+        assertEquals("Line 1\nLine 2\n$strip${wj}Line 3\nLine 4$wj$strip$wj", folded.text)
         // ONE styled member: the span, covering its flattened subtree.
         assertEquals(1, folded.spans.size)
         val span = folded.spans[0]
@@ -627,10 +631,11 @@ class InlineRunFoldTest {
         assertTrue(span.style.italic)
         assertEquals(1.5f, span.style.fontSizeEm!!, 1e-6f)
         assertEquals(null, span.style.fontSizePx)
-        // The 2px solid blue border box is the ring's STATED LOSS —
-        // reported, so the seam logs it (never silent).
-        assertEquals(1, span.statedLossTypes.size)
-        assertTrue(span.statedLossTypes[0].startsWith("border-box-ink("))
+        // Wave 59: the 2px solid blue border is painted by the member's box.
+        assertTrue(span.statedLossTypes.isEmpty())
+        val box = folded.boxes.single()
+        assertEquals(span.start to span.end, box.start to box.end)
+        assertEquals(2f to 2f, box.leadPx to box.trailPx)
     }
 
     @Test

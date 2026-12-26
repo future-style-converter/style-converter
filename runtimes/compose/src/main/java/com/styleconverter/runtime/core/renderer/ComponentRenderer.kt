@@ -4566,6 +4566,7 @@ object ComponentRenderer {
                             inlineSpans = runFold.spans.takeIf { it.isNotEmpty() },
                             // Wave 57 (lane L3) — the members' own underlines.
                             memberDecorations = runFold.lines,
+                            memberBoxes = runFold.boxes,
                         )
                         // Rule 4 — children the runs list did not name still
                         // render after the paragraph, in sibling order
@@ -7378,6 +7379,8 @@ object ComponentRenderer {
         leadingMarker: String = "",
         // Wave 58 (L14 U5) — this inline box's own background, line by line.
         fragments: InlineBoxFragments? = null,
+        // Wave 59 (lane L3): the boxes of a folded host's members (Folded.boxes).
+        memberBoxes: List<com.styleconverter.runtime.typography.inline.MemberBox> = emptyList(),
     ) {
         // When rawText is supplied (the IR's `_text` channel), it wins
         // over the synthesised "Component Name" placeholder. For legacy
@@ -9095,6 +9098,9 @@ object ComponentRenderer {
             // compensation: its glyph run is rotated ±90° and the corpus's
             // vertical fixtures are neither centered nor sub-natural.)
             modifier = textModifier.then(composedLineBoxSnap).then(glyphPlacementCompensation)
+                // Outside the re-pitch: a box may reach over its line.
+                .then(com.styleconverter.runtime.typography.inline.MemberBoxPaint.behind(
+                    memberBoxes, rawText.orEmpty(), effectiveFontSize.value, effectiveColor, layoutResult, linePitchPlan))
                 // Wave 46 (lane Y5): the per-line re-pitch sits between the
                 // whole-run graphicsLayer and the per-line painters (see
                 // linePitchRepitch's banner for why exactly here).

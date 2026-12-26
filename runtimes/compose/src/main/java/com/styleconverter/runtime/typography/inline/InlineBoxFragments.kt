@@ -108,8 +108,11 @@ class InlineBoxFragments internal constructor(
         }
 
         /** Rounded ascent plus rounded descent, 121 px for a 100 px font. */
-        internal fun contentHeight(fontPx: Float): Float =
-            rounded(HalfLeadingBaseline.ASCENT_EM * fontPx) + rounded(HalfLeadingBaseline.DESCENT_EM * fontPx)
+        internal fun contentHeight(fontPx: Float): Float = contentArea(fontPx).let { it.first + it.second }
+
+        /** Ascent and descent of the bundled face, each in whole px. */
+        internal fun contentArea(fontPx: Float): Pair<Float, Float> =
+            rounded(HalfLeadingBaseline.ASCENT_EM * fontPx) to rounded(HalfLeadingBaseline.DESCENT_EM * fontPx)
 
         private fun rounded(v: Float): Float = floor(v + 0.5f)
     }

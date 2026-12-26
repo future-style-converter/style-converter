@@ -28,6 +28,9 @@ class MemberChainTest {
 
     private val mark = InlineAtomRing.MARKER
 
+    /** Keeps a strip on the line of the letters it touches. */
+    private val wj = MemberSideSpace.JOINER
+
     @Test
     fun `wrappers hand super down to the letter`() {
         val f = folded(WRAPPED_SUPER_006)
@@ -42,7 +45,7 @@ class MemberChainTest {
     @Test
     fun `wrappers add their padding and margin up`() {
         val f = folded(WRAPPED_SPACE_007)
-        assertEquals("of${mark}f${mark}ice", f.text)
+        assertEquals("of$wj$mark${wj}f$wj$mark${wj}ice", f.text)
         assertEquals(listOf(10f, 10f), f.atoms.map { it.spec.left.widthPx })
     }
 
