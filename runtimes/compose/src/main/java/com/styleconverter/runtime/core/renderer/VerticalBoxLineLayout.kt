@@ -16,7 +16,7 @@ import kotlin.math.max
 
 /**
  * Greedy lines (CSS 2.1 §9.4.2). A line may break at white space and on
- * either side of an inline block; white space at a line end takes no room.
+ * either side of an inline block, and at a soft hyphen; white space at a line end takes no room.
  * [rightToLeft]: the first line is the rightmost (`vertical-rl`).
  */
 internal fun VerticalBoxLine.place(
@@ -30,13 +30,20 @@ internal fun VerticalBoxLine.place(
     var wrapped = false
     for (i in atoms.indices) {
         if (i >= heights.size) break
+        // Placed when the line breaks after it, below; else not shown.
+        if (atoms[i].hyphen) continue
         val started = lines.last().isNotEmpty()
         var gap = if (started && atoms[i].spaceBefore) space else 0.0
-        val breakable = atoms[i].spaceBefore || atoms[i].box || (i > 0 && atoms[i - 1].box)
+        val breakable = atoms[i].spaceBefore || atoms[i].softBefore || atoms[i].box || (i > 0 && atoms[i - 1].box)
         // Half a pixel of slack: each atom was measured to a whole pixel.
-        val over = breakable && limit != null && cursor + gap + heights[i] > limit + 0.5
+        val over = breakable && limit != null && cursor + gap + need(atoms, heights, i) > limit + 0.5
         wrapped = wrapped || (started && over)
         if (started && (over || atoms[i].breakBefore)) {
+            if (atoms[i].softBefore) {
+                tops[i - 1] = cursor
+                longest = max(longest, cursor + heights[i - 1])
+                lines.last() += i - 1
+            }
             lines += ArrayList<Int>()
             cursor = 0.0
             gap = 0.0
@@ -63,7 +70,21 @@ internal fun VerticalBoxLine.place(
     // A paragraph that had to wrap fills the available length (fit-content,
     // css-sizing-3 §5.1); forced breaks alone leave it as long as its lines.
     val height = if (wrapped) max(longest, limit ?: 0.0) else longest
-    return VerticalBoxLine.Placement(x.toList(), y.toList(), whole(width), whole(height))
+    val hidden = atoms.indices.filter { atoms[it].hyphen && lines.none { line -> it in line } }.toSet()
+    return VerticalBoxLine.Placement(x.toList(), y.toList(), whole(width), whole(height), hidden)
+}
+
+/** The room atom [i] needs on a line: a piece of a word cut at soft hyphens
+ *  must fit with its hyphen, or the rest of the word must fit without one. */
+private fun need(atoms: List<VerticalBoxLine.Atom>, heights: List<Double>, i: Int): Double {
+    if (atoms.getOrNull(i + 1)?.hyphen != true) return heights[i]
+    var rest = heights[i]
+    var next = i + 2
+    while (next < atoms.size && atoms[next].softBefore) {
+        rest += heights[next]
+        next += 2
+    }
+    return minOf(rest, heights[i] + heights[i + 1])
 }
 
 /** Nearest pixel, halves up (Swift's `rounded()` agrees for positives). */
@@ -74,23 +95,22 @@ private fun whole(v: Double): Int = floor(v + 0.5).toInt()
 internal fun VerticalBoxLineLayout(
     atoms: List<VerticalBoxLine.Atom>,
     rightToLeft: Boolean,
-    /** The box declares its own height or max-height: that is its lines' limit. */
-    ownSized: Boolean,
+    /** The box's own content height or max-height in CSS px, which comes first. */
+    ownLimitPx: Double?,
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
-    val counts = ownSized || VerticalLineLimit.LocalScope.current.own.counts
-    // The initial containing block's height, in CSS px.
-    val pagePx = LocalComposedViewport.current?.heightPx?.toDouble()
-    VerticalBoxLineMeasure(atoms, rightToLeft, counts, pagePx, modifier, content)
+    // §7.3.1: own size, the containing block, the nearest scroller, the page.
+    val limitPx = ownLimitPx ?: VerticalLineLimit.LocalScope.current.own.px
+        ?: LocalComposedViewport.current?.heightPx?.toDouble()
+    VerticalBoxLineMeasure(atoms, rightToLeft, limitPx, modifier, content)
 }
 
 @Composable
 private fun VerticalBoxLineMeasure(
     atoms: List<VerticalBoxLine.Atom>,
     rightToLeft: Boolean,
-    counts: Boolean,
-    pagePx: Double?,
+    limit: Double?,
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) = Layout(content = content, modifier = modifier) { measurables, constraints ->
@@ -100,9 +120,7 @@ private fun VerticalBoxLineMeasure(
     val n = atoms.size
     // One space = "n n" minus "nn", measured by the text machinery itself.
     val space = if (placed.size >= n + 2) max(0, placed[n].height - placed[n + 1].height) / density else 0.0
-    // The available inline size (§7.3.1): the height this box may take when
-    // it comes from the containing block or a scroller, else the page's.
-    val limit = if (counts && constraints.hasBoundedHeight) constraints.maxHeight / density else pagePx
+    // (The height constraint is not the available inline size: VerticalLineLimit.)
     val at = VerticalBoxLine.place(
         atoms, placed.take(n).map { it.width / density }, placed.take(n).map { it.height / density },
         space, limit, rightToLeft)
@@ -111,7 +129,8 @@ private fun VerticalBoxLineMeasure(
         constraints.constrainHeight((at.height * density).toInt()),
     ) {
         placed.forEachIndexed { i, p ->
-            // The probes are hidden; they rest at the origin.
+            // The probes are hidden; they rest at the origin. An unused hyphen is not placed.
+            if (i in at.hidden) return@forEachIndexed
             if (i < n) p.place((at.x[i] * density).toInt(), (at.y[i] * density).toInt()) else p.place(0, 0)
         }
     }

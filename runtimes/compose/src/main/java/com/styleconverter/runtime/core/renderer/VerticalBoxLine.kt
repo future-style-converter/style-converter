@@ -28,6 +28,8 @@ import com.styleconverter.runtime.typography.text.GlyphOrientation
 import com.styleconverter.runtime.typography.text.TextExtractor
 import com.styleconverter.runtime.typography.text.VerticalTextFlow
 import com.styleconverter.runtime.typography.text.WritingModeValue
+import com.styleconverter.runtime.typography.wrapping.SoftHyphenPolicy
+import com.styleconverter.runtime.typography.wrapping.WordBreakOpportunities
 import kotlinx.serialization.json.JsonPrimitive
 
 internal object VerticalBoxLine {
@@ -38,24 +40,37 @@ internal object VerticalBoxLine {
     /** Id suffix of the probes; the first one also carries the atom codes. */
     const val PROBE_MARK = "#vline-probe"
 
+    private const val SOFT_HYPHEN = SoftHyphenPolicy.SOFT_HYPHEN
+
+    /** What a word broken at a soft hyphen shows (css-text-4 §5.3, `auto`). */
+    private const val HYPHEN = WordBreakOpportunities.DEFAULT_HYPHEN_CHARACTER
+
     /** One thing on the line: a word or an inline block. [spaceBefore]:
      *  collapsed white space stands before it. [breakBefore]: a forced line
-     *  break (`<br>`) does. */
+     *  break (`<br>`) does. [softBefore]: a soft hyphen does, so the word may
+     *  break there; the [hyphen] atom before it then shows (css-text-3 §5.3). */
     data class Atom(
         val box: Boolean = false,
         val spaceBefore: Boolean = false,
         val breakBefore: Boolean = false,
+        val softBefore: Boolean = false,
+        val hyphen: Boolean = false,
         val text: String? = null,
         val childKey: String? = null,
     )
 
-    /** Where each atom goes, and how big the lines are together (CSS px). */
-    data class Placement(val x: List<Int>, val y: List<Int>, val width: Int, val height: Int)
+    /** Where each atom goes, and how big the lines are together (CSS px).
+     *  [hidden]: hyphens at which no line broke. */
+    data class Placement(
+        val x: List<Int>, val y: List<Int>, val width: Int, val height: Int,
+        val hidden: Set<Int> = emptySet(),
+    )
 
     /** Declarations this line does not model; a container with one is refused. */
     private val REFUSED = setOf(
         "WhiteSpace", "WhiteSpaceCollapse", "TextWrap", "TextWrapMode", "LetterSpacing",
         "WordSpacing", "TextIndent", "TextCombineUpright", "ColumnCount", "ColumnWidth",
+        "HyphenateCharacter",
     )
 
     /**
@@ -68,6 +83,14 @@ internal object VerticalBoxLine {
         val out = ArrayList<Atom>()
         var space = false
         var forced = false
+        // One word, cut at its soft hyphens; each cut carries the hyphen it may show.
+        fun add(word: String) {
+            word.split(SOFT_HYPHEN).filter { it.isNotEmpty() }.forEachIndexed { n, piece ->
+                if (n > 0) out += Atom(hyphen = true, text = HYPHEN)
+                out += if (n > 0) Atom(softBefore = true, text = piece)
+                else Atom(spaceBefore = space, breakBefore = forced, text = piece)
+            }
+        }
         for (run in runs) {
             val key = run.child
             if (key != null && key in breaks) {
@@ -87,14 +110,14 @@ internal object VerticalBoxLine {
                 val blank = ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\u000C'
                 if (!blank) { word.append(ch); continue }
                 if (word.isNotEmpty()) {
-                    out += Atom(spaceBefore = space, breakBefore = forced, text = word.toString())
+                    add(word.toString())
                     word.clear()
                     forced = false
                 }
                 space = out.isNotEmpty() && !forced
             }
             if (word.isNotEmpty()) {
-                out += Atom(spaceBefore = space, breakBefore = forced, text = word.toString())
+                add(word.toString())
                 space = false
                 forced = false
             }
@@ -110,10 +133,17 @@ internal object VerticalBoxLine {
     /** [component] (with its merged properties) with its inline content as
      *  children, or null when it is not a covered line. */
     fun rewrite(component: IRComponent): IRComponent? {
-        val runs = component.runs.orEmpty()
         val children = component.children.orEmpty()
         val effective = component.properties
-        if (runs.isEmpty() || component._text.isNullOrEmpty() || children.isEmpty()) return null
+        val text = component._text
+        if (text.isNullOrEmpty()) return null
+        val soft = text.indexOf(SOFT_HYPHEN) >= 0
+        // A paragraph of text alone is a line here only for its soft hyphens:
+        // the turned label measures its text without them.
+        val runs = if (children.isEmpty() && soft) listOf(IRRun(text = text)) else component.runs.orEmpty()
+        if (runs.isEmpty() || (children.isEmpty() && !soft)) return null
+        // `hyphens: none` makes them no break opportunities (css-text-3 §5.3).
+        if (soft && SoftHyphenPolicy.suppresses(keyword("Hyphens", effective))) return null
         if (component.pseudos != null || !component.decorations.isNullOrEmpty()) return null
         // A list item's marker is not on this line yet.
         if (component._tag?.lowercase() == "li") return null
@@ -155,8 +185,10 @@ internal object VerticalBoxLine {
             .writingMode == WritingModeValue.VERTICAL_RL
 
     /** One letter per atom: word or box, upper case after white space, `v`/`x`
-     *  after a forced break. */
+     *  after a forced break, `s` after a soft hyphen, `h` for its hyphen. */
     private fun code(atom: Atom): String = when {
+        atom.hyphen -> "h"
+        atom.softBefore -> "s"
         atom.breakBefore -> if (atom.box) "x" else "v"
         atom.box -> if (atom.spaceBefore) "B" else "b"
         else -> if (atom.spaceBefore) "W" else "w"
@@ -193,7 +225,7 @@ internal object VerticalBoxLine {
         if (codes.length != children.size - 2) return null
         return codes.map {
             Atom(box = it == 'b' || it == 'B' || it == 'x', spaceBefore = it == 'B' || it == 'W',
-                breakBefore = it == 'v' || it == 'x')
+                breakBefore = it == 'v' || it == 'x', softBefore = it == 's', hyphen = it == 'h')
         }
     }
 }

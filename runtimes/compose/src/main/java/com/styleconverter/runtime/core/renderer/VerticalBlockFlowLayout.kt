@@ -81,6 +81,8 @@ internal fun VerticalBlockFlowLayout(
     blockRtl: Boolean,
     // The container's own style chain (size, background, margins…).
     modifier: Modifier = Modifier,
+    // Wave 58 (L5 U7): `sideways-lr` lines run upwards, from the bottom edge.
+    fromBottom: Boolean = false,
     content: @Composable () -> Unit
 ) {
     Layout(content = content, modifier = modifier) { measurables, constraints ->
@@ -114,7 +116,7 @@ internal fun VerticalBlockFlowLayout(
         layout(layoutW, layoutH) {
             // Every child at its block-axis slot, inline origin 0 (in-flow
             // block boxes share the container's inline start edge).
-            placeables.forEachIndexed { i, p -> p.place(xs[i], 0) }
+            placeables.forEachIndexed { i, p -> p.place(xs[i], if (fromBottom) layoutH - p.height else 0) }
         }
     }
 }

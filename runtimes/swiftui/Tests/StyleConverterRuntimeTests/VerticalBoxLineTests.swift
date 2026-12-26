@@ -14,8 +14,7 @@ final class VerticalBoxLineTests: XCTestCase {
     override func tearDown() { VerticalDocRaster.inter(false); super.tearDown() }
 
     /// Chrome: the green box heads the second line, at the left, one ch
-    /// (12 px, the padding) down. The red box is not asserted: it is
-    /// `top: 1ch`, an inset this runtime still reads as auto, so it shows.
+    /// (12 px, the padding) down, and covers the red box at `top: 1ch`.
     @MainActor
     func testGreenBoxHeadsTheSecondLine() throws {
         for wire in [Self.size001, Self.size012] {
@@ -24,7 +23,54 @@ final class VerticalBoxLineTests: XCTestCase {
             XCTAssertEqual(green.minY, 12, accuracy: 1)
             // One monospace digit: 12 px in Chrome, 14 as this runtime draws it.
             XCTAssertEqual(green.height, 13, accuracy: 2)
+            // The red box: an inset in `ch` (wave 58, U3), so it lies underneath.
+            XCTAssertEqual(try VerticalDocRaster.box(wire) { $0 > 200 && $1 < 60 && $2 < 60 }, .zero)
         }
+    }
+
+    /// css-text/hyphens/hyphens-vertical-001, first box: "hyphen&shy;ation"
+    /// breaks at the soft hyphen, and a hyphen shows there (css-text-3 §5.3).
+    func testAWordBreaksAtItsSoftHyphen() throws {
+        let doc = try JSONDecoder().decode(IRDocument.self, from: Data(
+            #"{"irVersion":2,"minReaderVersion":2,"components":[\#(Self.hyphensSoft)]}"#.utf8))
+        let host = try XCTUnwrap(doc.components.first)
+        let line = try XCTUnwrap(VerticalBoxLine.rewrite(host, effective: host.properties))
+        XCTAssertEqual(line.children?.prefix(3).map(\.text), ["hyphen", "\u{2010}", "ation"])
+        let atoms = try XCTUnwrap(VerticalBoxLine.plan(line))
+        let sizes = [58, 10, 48].map { CGSize(width: 19, height: $0) }
+        // 86 px hold "hyphen" and its hyphen, not the whole word (106 px).
+        let broken = VerticalBoxLine.place(atoms, sizes: sizes, space: 10, limit: 86, rightToLeft: true)
+        XCTAssertEqual(broken.origins[1], CGPoint(x: 19, y: 58))
+        XCTAssertEqual(broken.origins[2], CGPoint(x: 0, y: 0))
+        XCTAssertTrue(broken.hidden.isEmpty)
+        // Room for the word: one line, no hyphen.
+        let whole = VerticalBoxLine.place(atoms, sizes: sizes, space: 10, limit: 110, rightToLeft: true)
+        XCTAssertEqual(whole.origins[2], CGPoint(x: 0, y: 58))
+        XCTAssertEqual(whole.hidden, [1])
+        // A second piece that would fit alone, but not with its hyphen, goes down.
+        let three = VerticalBoxLine.atoms([IRRun(text: "a\u{00AD}b\u{00AD}c")])
+        let pieces = [20, 10, 20, 10, 20].map { CGSize(width: 19, height: $0) }
+        let at = VerticalBoxLine.place(three, sizes: pieces, space: 10, limit: 45, rightToLeft: false)
+        XCTAssertEqual(at.origins[2], CGPoint(x: 19, y: 0))
+        XCTAssertEqual(at.origins[4], CGPoint(x: 19, y: 20))
+        // `hyphens: none`: no break opportunity.
+        let none = host.properties.filter { $0.type != "Hyphens" }
+            + (try verticalWire(#"{"type":"Hyphens","data":"NONE"}"#))
+        XCTAssertNil(VerticalBoxLine.rewrite(host, effective: none))
+    }
+
+    /// §7.3.1: the paragraph's own `max-height` comes before every other limit
+    /// (001 with the limit moved from the parent to the paragraph).
+    @MainActor
+    func testTheOwnMaxHeightLimitsTheLines() throws {
+        let free = Self.size001.replacingOccurrences(of: #""MaxHeight""#, with: #""MinHeight""#)
+        let own = free.replacingOccurrences(
+            of: #"[{"type":"WritingMode","data":"VERTICAL_RL"}]"#,
+            with: #"[{"type":"WritingMode","data":"VERTICAL_RL"},{"type":"MaxHeight","data":{"type":"length","px":96}}]"#)
+        XCTAssertNotEqual(own, free)
+        // No limit but the page's: one line, the green box is its fifth word.
+        XCTAssertGreaterThan(try VerticalDocRaster.box(free, VerticalDocRaster.isGreen).minY, 80)
+        XCTAssertEqual(try VerticalDocRaster.box(own, VerticalDocRaster.isGreen).minY, 12, accuracy: 1)
     }
 
     /// §7.3.1: the height of a scroller counts through an auto-height box
@@ -144,6 +190,10 @@ final class VerticalBoxLineTests: XCTestCase {
         {"id":"available-size-004__1__1-363","name":"available-size-004__1__1","properties":[{"type":"PaddingBottom","data":{"original":{"v":2,"u":"CH"}}}],"slot":{"parent":"wpt__css-writing-modes__available-size-004__1-361"}},
         {"id":"available-size-004__1__1__0-364","name":"available-size-004__1__1__0","properties":[{"type":"PaddingBottom","data":{"original":{"v":2,"u":"CH"}}},{"type":"WritingMode","data":"VERTICAL_RL"}],"slot":{"parent":"available-size-004__1__1-363"},"text":"0 0 0 0 0 0 0","meta":{"runs":[{"text":"0 0 0 0 "},{"child":"available-size-004__1__1__0__0"},{"text":" 0 0 0"}]}},
         {"id":"available-size-004__1__1__0__0-365","name":"available-size-004__1__1__0__0","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":1},"original":"white"}},{"type":"Display","data":"INLINE_BLOCK"}],"slot":{"parent":"available-size-004__1__1__0-364"},"text":"0","meta":{"sourceTag":"span"}}
+        """#
+    /// css-text/hyphens/hyphens-vertical-001, the first box.
+    private static let hyphensSoft = #"""
+        {"id":"wpt__css-text__hyphens__hyphens-vertical-001__1-385","name":"wpt__css-text__hyphens__hyphens-vertical-001__1","properties":[{"type":"FontSize","data":{"px":16,"original":{"type":"length","px":16}}},{"type":"FontFamily","data":["monospace"]},{"type":"LineHeight","data":{"multiplier":1.2,"original":"normal"}},{"type":"WritingMode","data":"VERTICAL_RL"},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderRightColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"MarginTop","data":{"px":10}},{"type":"MarginRight","data":{"px":10}},{"type":"MarginBottom","data":{"px":10}},{"type":"MarginLeft","data":{"px":10}},{"type":"PaddingTop","data":{"px":2}},{"type":"PaddingRight","data":{"px":2}},{"type":"PaddingBottom","data":{"px":2}},{"type":"PaddingLeft","data":{"px":2}},{"type":"Hyphens","data":"MANUAL"},{"type":"Width","data":{"type":"length","original":{"v":3,"u":"EM"}}},{"type":"Height","data":{"type":"length","original":{"v":9,"u":"CH"}}}],"text":"hyphen\u00adation","meta":{"role":"ws-after"}}
         """#
     /// css-text/hyphens/hyphens-vertical-001, the second box and its `<br>`.
     private static let hyphensBr = #"""

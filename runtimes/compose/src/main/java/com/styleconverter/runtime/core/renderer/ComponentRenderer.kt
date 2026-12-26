@@ -2323,7 +2323,8 @@ object ComponentRenderer {
         val listDepth = com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth.current +
             (if (com.styleconverter.runtime.spacing.UaBlockEdgeContext.isList(component)) 1 else 0)
         // Wave 58 (L5 U1) — §7.3.1: which height limits count for vertical lines.
-        val lineLimitScope = VerticalLineLimit.publish(component.properties, VerticalLineLimit.LocalScope.current)
+        val lineLimitScope = VerticalLineLimit.publish(
+            effectiveProperties, VerticalLineLimit.LocalScope.current, LocalWptCaptureMode.current)
         val inheritanceWrappedContent: @Composable () -> Unit = {
             CompositionLocalProvider(
                 VerticalLineLimit.LocalScope provides lineLimitScope,
@@ -3201,28 +3202,34 @@ object ComponentRenderer {
                 // together margin-collapse aside) when real children exist;
                 // keep the Box for leaf/placeholder rendering where
                 // contentAlignment still matters.
-                if (!component.children.isNullOrEmpty()) {
-                    // Wave 58 (L5 U1) — a vertical line made of words and
-                    // inline blocks, wrapped at the available inline size.
-                    // Only where the height constraint is the CSS limit
-                    // (VerticalLineLimit.usable); else the old flow below.
-                    val boxLine =
-                        if (LocalWptCaptureMode.current && VerticalLineLimit.usable(
-                                component.properties, VerticalLineLimit.LocalScope.current.own)
-                        ) VerticalBoxLine.rewrite(component) else null
-                    if (boxLine != null) {
-                        VerticalBoxLineLayout(
-                            VerticalBoxLine.plan(boxLine).orEmpty(),
-                            rightToLeft = VerticalBoxLine.startsAtRight(component),
-                            ownSized = VerticalLineLimit.declaresLength(component.properties, "Height") ||
-                                VerticalLineLimit.declaresLength(component.properties, "MaxHeight"),
-                            // In a wider box the first line of `vertical-rl` is at the right.
-                            modifier = modifier.then(VerticalBoxLine.edge(component)),
-                        ) {
-                            RenderContent(boxLine, textColor, displayConfig)
-                        }
-                        return
+                // Wave 58 (L5 U1) — a vertical line made of words and
+                // inline blocks, wrapped at the available inline size.
+                val boxLine =
+                    if (LocalWptCaptureMode.current) VerticalBoxLine.rewrite(component) else null
+                if (boxLine != null) {
+                    VerticalBoxLineLayout(
+                        VerticalBoxLine.plan(boxLine).orEmpty(),
+                        rightToLeft = VerticalBoxLine.startsAtRight(component),
+                        ownLimitPx = VerticalLineLimit.contentLimitPx(component.properties),
+                        // In a wider box the first line of `vertical-rl` is at the right.
+                        modifier = modifier.then(VerticalBoxLine.edge(component)),
+                    ) {
+                        RenderContent(boxLine, textColor, displayConfig)
                     }
+                    return
+                }
+                // Wave 58 (L5 U7) — text beside block children of a vertical box.
+                val textFlow =
+                    if (LocalWptCaptureMode.current) VerticalTextAmongBlocks.of(component) else null
+                if (textFlow != null) {
+                    VerticalBlockFlowLayout(textFlow.blockRtl, modifier, textFlow.fromBottom) {
+                        CompositionLocalProvider(LocalVerticalFlowScope provides true) {
+                            RenderContent(textFlow.component, textColor, displayConfig)
+                        }
+                    }
+                    return
+                }
+                if (!component.children.isNullOrEmpty()) {
                     // Wave 57 (L6 U2) — a check box / radio and its label on
                     // one vertical line (VerticalInlineLine owns the shape).
                     val controlLine =
@@ -5481,6 +5488,9 @@ object ComponentRenderer {
         // `calc()`/`var()`/`%` START inset (see anchorGate's kdoc — a raw
         // `left: calc(10px + 5px)` reads as absent here and as +15dp there,
         // which would compose anchor and offset from opposite edges).
+        // Wave 58 (L5 U4): with its `ch`/`ex` insets in pixels.
+        val child = com.styleconverter.runtime.core.variables.GlyphLengthWire
+            .withReadableInsets(child, LocalInheritedProperties.current)
         val positionConfig = com.styleconverter.runtime.layout.position.PositionedAncestorAnchor
             .anchorGate(child.properties.map { it.type to it.data })
         // Wave 57 (L3 U2): an auto-width TEXT box is no wider than this slot,

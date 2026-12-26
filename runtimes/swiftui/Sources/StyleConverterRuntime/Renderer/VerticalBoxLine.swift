@@ -36,6 +36,10 @@ enum VerticalBoxLine {
         var spaceBefore = false
         /// A forced line break (`<br>`) stands before it.
         var breakBefore = false
+        /// A soft hyphen stands before it: the word may break here, and the
+        /// `hyphen` atom before it then shows (css-text-3 §5.3).
+        var softBefore = false
+        var hyphen = false
         var text: String?
         var childKey: String?
     }
@@ -44,13 +48,19 @@ enum VerticalBoxLine {
     struct Placement: Equatable {
         var origins: [CGPoint] = []
         var size: CGSize = .zero
+        /// Hyphens at which no line broke.
+        var hidden: Set<Int> = []
     }
 
     /// Declarations this line does not model; a container with one is refused.
     private static let refused: Set<String> = [
         "WhiteSpace", "WhiteSpaceCollapse", "TextWrap", "TextWrapMode", "LetterSpacing",
         "WordSpacing", "TextIndent", "TextCombineUpright", "ColumnCount", "ColumnWidth",
+        "HyphenateCharacter",
     ]
+
+    /// What a word broken at a soft hyphen shows (css-text-4 §5.3, `auto`).
+    private static let hyphenText = AutoHyphenation.defaultHyphenCharacter
 
     /// The runs as atoms. White space collapses and is dropped at the ends of
     /// the paragraph and around a forced break (css-text-3 §4.1.2). `breaks`
@@ -60,6 +70,17 @@ enum VerticalBoxLine {
         var out: [Atom] = []
         var space = false
         var forced = false
+        // One word, cut at its soft hyphens; each cut carries the hyphen it may show.
+        func add(_ word: String) {
+            for (n, piece) in word.split(separator: SoftHyphenPolicy.softHyphen).enumerated() {
+                if n > 0 {
+                    out.append(Atom(hyphen: true, text: hyphenText))
+                    out.append(Atom(softBefore: true, text: String(piece)))
+                } else {
+                    out.append(Atom(spaceBefore: space, breakBefore: forced, text: String(piece)))
+                }
+            }
+        }
         for run in runs {
             if let key = run.child, breaks.contains(key) {
                 if forced || out.isEmpty { return [] }
@@ -78,14 +99,14 @@ enum VerticalBoxLine {
                 let blank = ch == " " || ch == "\t" || ch == "\n" || ch == "\r" || ch == "\u{0C}"
                 if !blank { word.append(ch); continue }
                 if !word.isEmpty {
-                    out.append(Atom(spaceBefore: space, breakBefore: forced, text: word))
+                    add(word)
                     word = ""
                     forced = false
                 }
                 space = !out.isEmpty && !forced
             }
             if !word.isEmpty {
-                out.append(Atom(spaceBefore: space, breakBefore: forced, text: word))
+                add(word)
                 space = false
                 forced = false
             }
@@ -101,8 +122,15 @@ enum VerticalBoxLine {
     /// `component` with its inline content as children, or nil when it is not
     /// a covered line. `effective` = its merged properties.
     static func rewrite(_ component: IRComponent, effective: [IRProperty]) -> IRComponent? {
-        guard let runs = component.meta?.runs, !runs.isEmpty, component.text?.isEmpty == false,
-              let children = component.children, !children.isEmpty, component.pseudos == nil,
+        guard let text = component.text, !text.isEmpty else { return nil }
+        let children = component.children ?? []
+        let soft = text.contains(SoftHyphenPolicy.softHyphen)
+        // A paragraph of text alone is a line here only for its soft hyphens:
+        // the turned label breaks it at a letter of its own choice.
+        let runs = children.isEmpty && soft ? [IRRun(text: text)] : component.meta?.runs ?? []
+        guard !runs.isEmpty, soft || !children.isEmpty, component.pseudos == nil,
+              // `hyphens: none` makes them no break opportunities (css-text-3 §5.3).
+              !soft || !SoftHyphenPolicy.suppresses(keyword("Hyphens", effective)),
               component.meta?.decorations?.isEmpty != false,
               // A list item's marker is not on this line yet.
               component.meta?.sourceTag?.lowercased() != "li",
@@ -148,8 +176,10 @@ enum VerticalBoxLine {
     }
 
     /// One letter per atom: word or box, upper case after white space, `v`/`x`
-    /// after a forced break.
+    /// after a forced break, `s` after a soft hyphen, `h` for its hyphen.
     private static func code(_ atom: Atom) -> String {
+        if atom.hyphen { return "h" }
+        if atom.softBefore { return "s" }
         if atom.breakBefore { return atom.box ? "x" : "v" }
         if atom.box { return atom.spaceBefore ? "B" : "b" }
         return atom.spaceBefore ? "W" : "w"
@@ -181,7 +211,7 @@ enum VerticalBoxLine {
         guard codes.count == children.count - 2 else { return nil }
         return codes.map {
             Atom(box: $0 == "b" || $0 == "B" || $0 == "x", spaceBefore: $0 == "B" || $0 == "W",
-                 breakBefore: $0 == "v" || $0 == "x")
+                 breakBefore: $0 == "v" || $0 == "x", softBefore: $0 == "s", hyphen: $0 == "h")
         }
     }
 }
