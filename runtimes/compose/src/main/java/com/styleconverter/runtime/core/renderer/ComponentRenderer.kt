@@ -484,7 +484,11 @@ object ComponentRenderer {
         val textAt = if (component._text.isNullOrEmpty()) emptySet()
             else com.styleconverter.runtime.spacing.TextAmongBlocks.takeIf { uaBlockMargins }
                 ?.breaks(component) ?: return CollapsePlanResult(null, null)
-        if (extractPositionType(component.properties) == PositionType.RELATIVE) {
+        // Wave 58 (L24 U8): except a relative box that stacks like any block.
+        if (extractPositionType(component.properties) == PositionType.RELATIVE &&
+            com.styleconverter.runtime.layout.position.PositionedBoxStack.mode(component, clearanceCovers = false) !=
+            com.styleconverter.runtime.layout.position.PositionedBoxStack.Mode.FLOW
+        ) {
             return CollapsePlanResult(null, null)
         }
         val tag = component._tag?.lowercase()
@@ -1864,6 +1868,12 @@ object ComponentRenderer {
             // Wave 57 (L7): the same for a box whose overflow is sliced into columns.
             .then(if (component.id in com.styleconverter.runtime.columns.LocalMulticolOverflowingBoxes.current)
                 Modifier.openHeightOverflow() else Modifier)
+            // Wave 58 (L24 U9): and for a scroll container, whose clip cuts it.
+            .then(if (LocalWptCaptureMode.current && com.styleconverter.runtime.sizing.ScrollBoxContent.applies(
+                    effectiveProperties, component,
+                    insideMulticol = com.styleconverter.runtime.layout.position.CanvasRootHoist
+                        .LocalPositionedAncestorAtMulticol.current != null)
+            ) Modifier.openHeightOverflow() else Modifier)
 
         val displayConfig = try {
             extractDisplayConfig(flowProperties)
@@ -1915,11 +1925,7 @@ object ComponentRenderer {
             //     child array, which is why the guard is Compose-only and the
             //     iOS half of lane N2 needs no change.
             val uaTable = tableRole == com.styleconverter.runtime.table.TableBoxTree.Role.TABLE
-            if (uaTable && cfg.type == DisplayType.BLOCK &&
-                effectiveProperties.none { it.type == "Display" } &&
-                com.styleconverter.runtime.table.TableBoxTree.consumableRowList(
-                    component.children, useUaTagDefaults = true
-                )
+            if (uaTable && com.styleconverter.runtime.table.UaTableFold.folds(cfg.type, effectiveProperties, component)
             ) cfg.copy(type = DisplayType.TABLE) else cfg
         }
 
@@ -3895,8 +3901,17 @@ object ComponentRenderer {
                         com.styleconverter.runtime.transforms.BackfaceAncestry.Local.current,
                     )) &&
                     component.children.any { isOutOfFlowChild(it.properties) }
+            // Wave 58 (L24 U8): the in-flow children of a relative block, or of a
+            // static one that a transform makes a containing block, stack.
+            val stack = if (displayConfig?.type == DisplayType.BLOCK)
+                com.styleconverter.runtime.layout.position.PositionedBoxStack.mode(
+                    component,
+                    clearanceCovers = com.styleconverter.runtime.layout.LocalFloatClearancePlan.current
+                        ?.scopeIds?.contains(component.id) == true)
+            else com.styleconverter.runtime.layout.position.PositionedBoxStack.Mode.OVERLAY
             val isPositionedContainer =
-                extractPositionType(component.properties) == PositionType.RELATIVE ||
+                (extractPositionType(component.properties) == PositionType.RELATIVE &&
+                    stack != com.styleconverter.runtime.layout.position.PositionedBoxStack.Mode.FLOW) ||
                     transformCbHostsOutOfFlowChild
 
             if (isPositionedContainer) {
@@ -3975,9 +3990,21 @@ object ComponentRenderer {
                     }
                     // Wave 57: over the backdrop, under the children.
                     if (textInPositionedBox) leadingText()
+                    // Wave 58 (L24 U8): one column holds them all, under the
+                    // absolute children, which are drawn above it anyway.
+                    val stacked = stack == com.styleconverter.runtime.layout.position
+                        .PositionedBoxStack.Mode.COLUMN_AND_OVERLAY
+                    if (stacked) {
+                        val column = com.styleconverter.runtime.layout.position.PositionedBoxStack.column(component)
+                        Column(com.styleconverter.runtime.layout.position.PositionedBoxStack.columnModifier(column)) {
+                            RenderContent(column, textColor, displayConfig)
+                        }
+                    }
                     component.children.forEachIndexed { index, child ->
                         val childPosition = extractPositionType(child.properties)
-                        if (childPosition == PositionType.ABSOLUTE || childPosition == PositionType.FIXED) {
+                        if (stacked && com.styleconverter.runtime.layout.position.PositionedBoxStack.isInFlow(child)) {
+                            // Drawn by the column above.
+                        } else if (childPosition == PositionType.ABSOLUTE || childPosition == PositionType.FIXED) {
                             // Render absolutely positioned child with offset
                             RenderAbsoluteChild(child, verticalFlowStart, outOfFlowIsFlat, component.properties)
                         } else if (isListParent && child._tag?.lowercase() == "li" && liKeepsItsMarker(child)) {
@@ -4121,6 +4148,14 @@ object ComponentRenderer {
                                     composedCapture = LocalWptComposedMode.current,
                                     parentRtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
                                 )
+                        // Wave 58 (L24 U7): insets count from the padding edge.
+                        val paddingOrigin: Modifier =
+                            if (com.styleconverter.runtime.layout.position.PositionedParentFlowSlot
+                                    .applies(child.properties, component.properties)
+                            ) com.styleconverter.runtime.layout.position.AbsposPaddingOrigin.modifier(
+                                component.properties, child.properties,
+                                parentRtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
+                            else Modifier
                         // The child's style chain, with the margin override
                         // when one applies (§8.3.1 plan or §9.5.2 clearance —
                         // both ride the same LocalCollapsedMargin channel).
@@ -4134,10 +4169,10 @@ object ComponentRenderer {
                                     com.styleconverter.runtime.spacing.BlockMarginCollapse
                                         .LocalCollapsedMargin provides collapsed
                                 ) {
-                                    RenderComponent(child, outOfFlowSlotMount)
+                                    RenderComponent(child, paddingOrigin.then(outOfFlowSlotMount))
                                 }
                             } else {
-                                RenderComponent(child, outOfFlowSlotMount)
+                                RenderComponent(child, paddingOrigin.then(outOfFlowSlotMount))
                             }
                         }
                         // Lane W5 — floats are OUT OF FLOW (CSS 2.1 §9.5): a
@@ -5754,10 +5789,12 @@ object ComponentRenderer {
         if (!leftAuto) return null
         // §10.3.3 precondition: auto margins only absorb space when the
         // box's width is definite; with width:auto the width absorbs it.
-        // Wave 58 (L2 U7): so is one that an aspect ratio makes of a px height.
+        // Wave 58 (L24 U4): a height and an aspect ratio give one too
+        // (css-sizing-4 §4.2; css-sizing/aspect-ratio/auto-margins-001).
         val hasDefiniteWidth = properties.any { it.type == "Width" || it.type == "InlineSize" } ||
-            (properties.any { it.type == "AspectRatio" && (it.data as? JsonObject)?.get("normalizedRatio") != null } &&
-                com.styleconverter.runtime.sizing.ContentHeightFloor.px(properties, "Height") != null)
+            (hasDefiniteSize(properties, widthAxis = false) &&
+                (com.styleconverter.runtime.sizing.extractAspectRatio(
+                    properties.lastOrNull { it.type == "AspectRatio" }?.data)?.ratio ?: 0.0) > 0.0)
         if (!hasDefiniteWidth) return null
         return if (rightAuto) Alignment.TopCenter else Alignment.TopEnd
     }
@@ -5969,6 +6006,14 @@ object ComponentRenderer {
         else com.styleconverter.runtime.layout.flexbox.OutOfFlowInLine
             .places(component.properties, sortByOrder(component.children.orEmpty()), rowAxis)
 
+    /** Wave 58 (L24 U1): tells [child] that its flex line places it (AbsposAlignItemsFallback.owner). */
+    @Composable
+    private fun PlacedByFlexLoop(child: IRComponent, placed: Boolean, content: @Composable () -> Unit) {
+        val local = com.styleconverter.runtime.layout.position.CanvasRootHoist.LocalStaticPositionOwner
+        val owner = com.styleconverter.runtime.layout.flexbox.AbsposAlignItemsFallback.owner(child, placed, local.current)
+        if (owner === local.current) content() else CompositionLocalProvider(local provides owner, content = content)
+    }
+
     /**
      * Render content in Row scope with AlignSelf, FlexGrow, and Order support.
      *
@@ -6109,8 +6154,8 @@ object ComponentRenderer {
                 // WPT-capture-gated: the dark-stage 327 corpus keeps the
                 // wave-18 machinery below byte-identically.
                 val absposStatic = if (childIsOutOfFlow && wptMode)
-                    com.styleconverter.runtime.layout.flexbox.AbsposStaticPosition
-                        .resolveStatic(component.properties, child.properties) else null
+                    com.styleconverter.runtime.layout.flexbox.AbsposAlignItemsFallback
+                        .resolve(component.properties, child.properties) else null
                 // Definite container CONTENT extents (px) — the internal
                 // placement basis; null (auto/percent) keeps the wave-18
                 // fits-fallback (align modifier + overflow-only shift).
@@ -6316,7 +6361,10 @@ object ComponentRenderer {
                 }
 
                 Box(modifier = childModifier) {
-                    RenderComponent(child, itemModifier)
+                    // Wave 58 (L24 U1): this loop places the box by its size.
+                    PlacedByFlexLoop(child, absposStatic != null) {
+                        RenderComponent(child, itemModifier)
+                    }
                 }
             }
             }
@@ -6430,8 +6478,8 @@ object ComponentRenderer {
                 // resolve: physical (x,y) claims from the RAW wire, WPT
                 // gated (dark-stage keeps the wave-18 machinery below).
                 val absposStatic = if (childIsOutOfFlow && wptMode)
-                    com.styleconverter.runtime.layout.flexbox.AbsposStaticPosition
-                        .resolveStatic(component.properties, child.properties) else null
+                    com.styleconverter.runtime.layout.flexbox.AbsposAlignItemsFallback
+                        .resolve(component.properties, child.properties) else null
                 // Definite container CONTENT extents (same read as the row
                 // loop) — null keeps the wave-18 fits-fallback per axis.
                 val absposCbW = if (absposStatic != null)
@@ -6598,7 +6646,10 @@ object ComponentRenderer {
                 }
 
                 Box(modifier = childModifier) {
-                    RenderComponent(child, itemModifier)
+                    // Wave 58 (L24 U1): this loop places the box by its size.
+                    PlacedByFlexLoop(child, absposStatic != null) {
+                        RenderComponent(child, itemModifier)
+                    }
                 }
             }
             }

@@ -28,11 +28,19 @@ internal object OutOfFlowInLine {
     /**
      * One place per child of [sorted] (flex order), or null when the line needs
      * no help: only items, or only out-of-flow boxes (the mount for those is
-     * pinned as it is, see OutOfFlowOnlyBox).
+     * pinned as it is, see OutOfFlowOnlyBox). Wave 58 (L24 U1): except ONE such
+     * box that justify-content places. The arrangement knows only the reported
+     * size, cut to the line, so a box longer than the line never moved out over
+     * the start edge (flex-abspos-staticpos-margin-002, -fallback-justify-
+     * content-001).
      */
     fun places(container: List<IRProperty>, sorted: List<IRComponent>, rowAxis: Boolean): List<Place>? {
         val out = sorted.map { isOutOfFlow(it.properties) }
-        if (out.none { it } || out.all { it }) return null
+        if (out.none { it }) return null
+        if (out.all { it }) return listOf(Place.SOLE_ITEM).takeIf {
+            sorted.size == 1 && AbsposStaticPosition.typedJustifyDeclared(container) &&
+                arrangementPlaces(container, sorted[0].properties, rowAxis)
+        }
         return sorted.mapIndexed { i, child ->
             when {
                 !out[i] -> Place.ITEM

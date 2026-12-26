@@ -20,6 +20,7 @@ import kotlin.math.max
  *    graphicsLayer camera rendered `perspective(500px) rotateY(30deg)`
  *    as a flat rectangle; web/iOS draw the trapezoid);
  *  - `matrix3d()` (A11#6: silently dropped by the matrix route);
+ *  - a 2D `matrix()` (wave 58: its decomposition moved the box last);
  *  - a diagonal-axis `rotate3d()` / `rotate: x y z <angle>` (A11#6/#11:
  *    the largest-axis heuristic);
  *  - an X rotation meeting a Y rotation (the sin·sin shear
@@ -137,6 +138,11 @@ object TransformMatrixComposer {
         val fns = config.functions
         val diagonal = config.rotate3d != null || fns.any { it is TransformFunction.Rotate3d }
         val matrix3d = fns.any { it is TransformFunction.Matrix3d }
+        // Wave 58 (L24 U2): a 2D matrix() too. It was taken apart into scale,
+        // turn, skew and a translation that came LAST, inside the turned and
+        // scaled frame; e and f come first (css-transforms-1 §7.1).
+        // 3d-transform-outgoing stood 40px too far left.
+        val matrix2d = fns.any { it is TransformFunction.Matrix }
         val (rx, ry) = rotationSums(config)
         val twoAxis = OrthographicFlatten.shearResidual(rx, ry) != 0f   // X meets Y → shear no scale pair carries
         val anyRotation3D = rx != 0f || ry != 0f || diagonal
@@ -149,7 +155,7 @@ object TransformMatrixComposer {
         // orthographic wave-49 route.
         val projective = perspectiveInEffect(config) && anyRotation3D
         val skew3D = config.hasSkew && (anyRotation3D || matrix3d)     // the skew route's cos·scaleZ approximations
-        return matrix3d || diagonal || twoAxis || projective || skew3D || (scaleZ && anyRotation3D)
+        return matrix2d || matrix3d || diagonal || twoAxis || projective || skew3D || (scaleZ && anyRotation3D)
     }
 
     /**
