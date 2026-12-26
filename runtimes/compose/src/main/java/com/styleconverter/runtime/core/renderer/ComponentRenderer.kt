@@ -3001,6 +3001,10 @@ object ComponentRenderer {
                     com.styleconverter.runtime.columns.MulticolCaptureContent.of(component, multicolCapture)
                 }
                 val multicolComponent = multicolContent.component
+                // Wave 58 (L3 U1): columns inside these columns get no nested rows here yet — said once.
+                androidx.compose.runtime.remember(component) {
+                    com.styleconverter.runtime.columns.MulticolNestedNote.note(component)
+                }
                 MultiColumnApplier.MultiColumnLayout(
                     config = com.styleconverter.runtime.columns.MulticolCaptureContent
                         .withNormalGap(columnConfig, component, multicolCapture),
