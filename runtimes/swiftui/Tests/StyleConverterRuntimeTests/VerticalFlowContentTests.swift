@@ -97,6 +97,16 @@ final class VerticalFlowContentTests: XCTestCase {
         InstalledNamedFonts.apply(to: &text, properties: font, enabled: true)
         XCTAssertEqual(text.fontFaceName, SystemUiLine.faceName)
         XCTAssertEqual(SystemUiLine.uiFont(name: SystemUiLine.faceName, size: 16), UIFont.systemFont(ofSize: 16))
+        // `-apple-system` is WebKit's name; Chromium (155, measured) passes it by.
+        func first(_ names: String...) -> Bool {
+            SystemUiLine.isFirstFamily([IRProperty(type: "FontFamily", data: .array(names.map { .string($0) }))])
+        }
+        XCTAssertNil(InstalledNamedFonts.faceName(walk: ["-apple-system", "serif"], weight: nil))
+        XCTAssertFalse(first("-apple-system", "serif"))
+        XCTAssertFalse(first("-apple-system"))
+        XCTAssertEqual(InstalledNamedFonts.faceName(walk: ["-apple-system", "BlinkMacSystemFont"], weight: nil),
+                       SystemUiLine.faceName)
+        XCTAssertTrue(first("-apple-system", "BlinkMacSystemFont", "sans-serif"))
         VerticalDocRaster.inter(true)
         defer { VerticalDocRaster.inter(false) }
         XCTAssertNil(InstalledNamedFonts.faceName(walk: ["Inter", "system-ui"], weight: nil))

@@ -12,12 +12,15 @@ import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.typography.SystemUiLine
 import com.styleconverter.runtime.typography.text.TextExtractor
 import com.styleconverter.runtime.typography.text.UprightLineMetrics
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.double
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VerticalFlowContentTest {
@@ -108,6 +111,12 @@ class VerticalFlowContentTest {
         // Another first family keeps its own metrics.
         val inter = font.map { if (it.type == "FontFamily") IRProperty("FontFamily", JsonPrimitive("Inter")) else it }
         assertSame(inter, SystemUiLine.apply(inter, enabled = true))
+        // `-apple-system` is WebKit's name; Chromium (155, measured) passes it by.
+        fun first(vararg names: String) = SystemUiLine.isFirstFamily(
+            listOf(IRProperty("FontFamily", JsonArray(names.map(::JsonPrimitive)))))
+        assertFalse(first("-apple-system", "serif"))
+        assertFalse(first("-apple-system"))
+        assertTrue(first("-apple-system", "BlinkMacSystemFont", "sans-serif"))
         // The triangle is upright, 18 long and 18 wide.
         val axis = TextExtractor.extractWritingModeConfig(font.map { it.type to it.data })
         assertEquals(UprightLineMetrics(18, 18),

@@ -26,8 +26,12 @@ enum SystemUiLine {
     private static let ascentEm = 0.967
     private static let descentEm = 0.211
 
-    /// The names that mean the system font on the reference machine.
-    static let names: Set<String> = ["system-ui", "-apple-system", "blinkmacsystemfont"]
+    /// The names that mean the system font in the reference browser.
+    static let names: Set<String> = ["system-ui", "blinkmacsystemfont"]
+
+    /// WebKit's own name for it. Chromium finds no font of that name and takes
+    /// the next one in the list (css-fonts-4 §5.2), so it counts for nothing.
+    private static let webkitName = "-apple-system"
 
     /// Stands for the system font where a style names its face: the font has no
     /// PostScript name that `UIFont(name:size:)` accepts.
@@ -47,8 +51,9 @@ enum SystemUiLine {
     /// line its line: every machine has a system font, so nothing falls through.
     static func isFirstFamily(_ properties: [IRProperty]) -> Bool {
         let list = properties.last { $0.type == "FontFamily" }?.data.arrayValue
-        guard let first = list?.first?.stringValue else { return false }
-        return names.contains(first.lowercased())
+        let families = (list ?? []).compactMap { $0.stringValue?.lowercased() }
+        guard let first = families.first(where: { $0 != webkitName }) else { return false }
+        return names.contains(first)
     }
 
     /// The length of ascent and descent together, in whole pixels: the `normal`
