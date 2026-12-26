@@ -42,6 +42,8 @@ internal class MulticolBoxFrame(private val start: At, private val x: Double, pr
         val length = along(end)
         val outer = pass.inAbsolute
         pass.inAbsolute = true
+        // Like a float, such a box does not stretch the boxes around it.
+        val around = HashMap(pass.stretched)
         for (w in waiting) {
             val insets = w.box.insets ?: Insets()
             val px = insets.top ?: insets.bottom?.let { length - it - w.box.blockSize } ?: along(w.at)
@@ -51,12 +53,16 @@ internal class MulticolBoxFrame(private val start: At, private val x: Double, pr
             val isHung = from.y < 0 && counts && MulticolBoxGate.bordered(w.box)
             if (isHung || (from.y < 0 || (insets.top ?: 0.0) < 0) && holdsWhole(w.box))
                 throw Refused("an uncuttable box above the columns")
+            // Behind a box that runs out of its column a browser moves it to a place of its own.
+            if (w.box.avoid && insets.top == null && insets.bottom == null && from.column != w.at.column)
+                throw Refused("an absolute box that avoids breaks, behind a box taller than its column")
             val atEnd = from.y >= room.bottom(from.column) - EPS
             // A percentage counts from the containing block, not from the parent.
             val used = if (w.box.widthIsPercent && w.box.width != null)
                 w.box.copy(width = w.box.width * width / 100, widthIsPercent = false) else w.box
             pass.place(used, from, insets.left?.let { x + it } ?: w.x, used.usedWidth(0.0), room, out,
                 if (atEnd) Hold.CUT else w.hold)
+            pass.stretched = HashMap(around)
         }
         pass.inAbsolute = outer
     }

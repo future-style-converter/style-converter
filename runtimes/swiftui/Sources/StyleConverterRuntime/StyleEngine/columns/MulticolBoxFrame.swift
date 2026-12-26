@@ -44,6 +44,8 @@ extension MulticolBoxPass {
         let length = along(end)
         let outer = inAbsolute
         inAbsolute = true
+        // Like a float, such a box does not stretch the boxes around it.
+        let around = stretched
         defer { inAbsolute = outer }
         for (box, at, x, hold) in frame.waiting {
             let insets = box.insets ?? .init()
@@ -60,6 +62,11 @@ extension MulticolBoxPass {
             if isHung || (isAbove && Self.holdsWhole(box)) {
                 throw Refused(reason: "an uncuttable box above the columns")
             }
+            // Behind a box that runs out of its column a browser moves it to a place of its own.
+            let isStatic = insets.top == nil && insets.bottom == nil
+            if box.avoid && isStatic && start.column != at.column {
+                throw Refused(reason: "an absolute box that avoids breaks, behind a box taller than its column")
+            }
             let atEnd = start.y >= room.bottom(start.column) - MulticolBoxFlow.eps
             var used = box
             if box.widthIsPercent, let share = box.width {
@@ -68,6 +75,7 @@ extension MulticolBoxPass {
             }
             _ = try place(used, start,
                           insets.left.map { frame.x + $0 } ?? x, used.usedWidth(0), room, &out, hold: atEnd ? .cut : hold)
+            stretched = around
         }
     }
 

@@ -59,7 +59,7 @@ internal class MulticolBoxPass(private val columnWidthPx: Double, private val he
      * The bottom of an uncuttable box that is taller than its column: the
      * boxes around it are not cut above that (Chrome's rule).
      */
-    private var stretched = HashMap<Int, Double>()
+    var stretched = HashMap<Int, Double>()
 
     val tallestPx: Double get() = runs.values.maxOrNull() ?: 0.0
     fun runsFrom(column: Int): List<Double> = (column until columnsUsed).map { runs[it] ?: 0.0 }

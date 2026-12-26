@@ -50,7 +50,7 @@ struct MulticolBoxPass {
     private(set) var borderFills = false
     /// The bottom of an uncuttable box that is taller than its column: the
     /// boxes around it are not cut above that (Chrome's rule).
-    private var stretched: [Int: Double] = [:]
+    var stretched: [Int: Double] = [:]
 
     init(columnWidthPx: Double, heightOf: @escaping (Int) -> Double) {
         self.columnWidthPx = columnWidthPx
