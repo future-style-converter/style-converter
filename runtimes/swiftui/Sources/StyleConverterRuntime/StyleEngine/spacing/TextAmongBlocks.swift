@@ -96,7 +96,7 @@ enum TextAmongBlocks {
     }
 
     /// Does `white-space` keep spaces as they are written?
-    private static func preservesSpaces(_ properties: [IRProperty]) -> Bool {
+    static func preservesSpaces(_ properties: [IRProperty]) -> Bool {
         properties.contains { p in
             guard p.type == "WhiteSpace" || p.type == "WhiteSpaceCollapse",
                   let keyword = ValueExtractors.extractKeyword(p.data) else { return false }
@@ -110,7 +110,7 @@ enum TextAmongBlocks {
     }
 
     /// A block-level box that takes part in the flow (CSS 2.1 9.2.1, 9.3.1, 9.5).
-    private static func isInFlowBlock(_ c: IRComponent) -> Bool {
+    static func isInFlowBlock(_ c: IRComponent) -> Bool {
         if let tag = c.meta?.sourceTag?.lowercased(), !blockTags.contains(tag) { return false }
         if let d = MarginCollapse.rawDisplayKeyword(c), !blockDisplays.contains(d) { return false }
         return !NestedHoistChain.hasNoFlowBox(c)

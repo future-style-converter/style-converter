@@ -3073,6 +3073,17 @@ object ComponentRenderer {
                     }
                     return
                 }
+                // Wave 58 (L5 U7) — text beside block children of a vertical box.
+                val textFlow =
+                    if (LocalWptCaptureMode.current) VerticalTextAmongBlocks.of(component) else null
+                if (textFlow != null) {
+                    VerticalBlockFlowLayout(textFlow.blockRtl, modifier, textFlow.fromBottom) {
+                        CompositionLocalProvider(LocalVerticalFlowScope provides true) {
+                            RenderContent(textFlow.component, textColor, displayConfig)
+                        }
+                    }
+                    return
+                }
                 if (!component.children.isNullOrEmpty()) {
                     // Wave 57 (L6 U2) — a check box / radio and its label on
                     // one vertical line (VerticalInlineLine owns the shape).

@@ -952,6 +952,10 @@ public struct ComponentRenderer: View {
             ?? CollapsedBorderConflict.resolve(component)
             ?? VerticalBoxLine.rewrite(component, effective: resolvedProperties) {
             ComponentRenderer(component: table)
+        } else if wptCaptureMode,
+                  let flow = VerticalTextAmongBlocks.rewrite(component, effective: resolvedProperties) {
+            // Wave 58 (L5 U7) — text beside block children of a vertical box.
+            ComponentRenderer(component: flow)
         } else if hasMotion {
             TimelineView(.animation(minimumInterval: nil,
                                     paused: animationCaptureTime != nil)) { timeline in
@@ -2104,7 +2108,12 @@ public struct ComponentRenderer: View {
                 // verticalBlockFlowZ2, which also logs the one modeled
                 // gap (horizontal-axis §8.3.1 collapse) once. The Compose
                 // twin is ComponentRenderer.kt's Z2 seam.
-                VerticalBlockFlow(blockRtl: verticalBlockRtl) {
+                VerticalBlockFlow(blockRtl: verticalBlockRtl,
+                                  // Wave 58 (L5 U7): only a flow made there starts at the bottom.
+                                  fromBottom: VerticalTextAmongBlocks.isRewritten(component)
+                                    && WritingModeExtractor.extract(from: resolvedProperties)?.mode == .sidewaysLr,
+                                  // Also the fill of a vertical parent (above).
+                                  hasOwnHeight: style.size.height != nil || style.size.minHeight != nil) {
                     // Same content pass as every container — the sorted
                     // in-flow children become the layout's subviews in
                     // order (abspos children ride the overlay, not this).
@@ -5050,6 +5059,8 @@ public struct ComponentRenderer: View {
               wm.isVertical else { return nil }
         // A text run's vertical flow belongs to VerticalTextFlowLayout.
         guard component.text?.isEmpty != false else { return nil }
+        // Wave 58 (L5 U7): every child of such a container is a checked block.
+        if VerticalTextAmongBlocks.isRewritten(component) { return wm.mode == .verticalRl || wm.mode == .sidewaysRl }
         // Nothing to stack without in-flow children (an abspos-only
         // container keeps the frozen VStack, whose static-position
         // machinery already models vertical modes — the grid
