@@ -158,7 +158,10 @@ import { adoptLiveBags } from './post-load-live-bags.mjs';
 // wave 58: the same rule for a plain button; and which inset an over-constrained box obeys.
 import { bareButtonSuppression, readBareButton } from './bare-button-bake.mjs';
 import { obeyedInsets } from './used-inset-side.mjs';
-import { gradientToKeep } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
+import { unscrollPage } from './scroll-bake.mjs';           // wave 58: scrolled boxes
+import { inPageFloatsWrap } from './scroll-bake-page.mjs';
+import { authorStyleUrls } from './live-style-urls.mjs';
+import { gradientToKeep, keepsPicture } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -1027,7 +1030,7 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
   // 1. Serialize the settled post-script DOM (canvas frame + scripts out),
   //    then normalize foreign void closers for the regex parser (see
   //    stripForeignVoidClosers — the createElementNS family's round-trip).
-  const syntheticHtml = await serializeLivePage(page);
+  const syntheticHtml = authorStyleUrls(await serializeLivePage(page), testAbs);
   // 2. Re-run the FULL static extraction on the serialized document —
   //    extractFixture's htmlOverride swaps only the input source; stylesheet
   //    resolution / ref lookup / asset inlining all run against testAbs's
@@ -1272,7 +1275,7 @@ async function rePseudoFromLivePage(page, fixture, testRel, html, testAbs) {
   // Serialize the settled DOM with the SAME serializer the structure path
   // uses (canvas frame + scripts stripped, foreign namespaces marked), then
   // the same void-closer normalization for the regex-based static parser.
-  const syntheticHtml = await serializeLivePage(page);
+  const syntheticHtml = authorStyleUrls(await serializeLivePage(page), testAbs);
   // Re-run the FULL static extraction on the post-load document. Its
   // `_pseudo` bags and declared properties are consumed; the computed overlay
   // then overwrites the properties it reads.
@@ -1482,7 +1485,8 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
     // Shorthand strip — see the SHORTHAND_CONFLICTS doc for the loss note.
     // Read first: a shorthand that is one gradient lives on as its longhand.
     const gradient = gradientToKeep(props, styles['background-image']);
-    for (const sh of SHORTHAND_CONFLICTS) delete props[sh];
+    const picture = keepsPicture(props, styles['background-image']);
+    for (const sh of SHORTHAND_CONFLICTS) if (!(picture && sh === 'background')) delete props[sh];
     if (gradient) props['background-image'] = gradient;
   }
   // Enumerated overlay with delete-not-write defaults.
@@ -1788,6 +1792,11 @@ async function postLoadAugmentOnce(fixture, testRel) {
       s.id = id;                                 // …but identifiable later
       s.textContent = css;                       // the shared frame contract
       document.head.appendChild(s);              // head, like addStyleTag did
+      // wave 58: this sheet moves text after the page's own script has scrolled, and scroll anchoring would then
+      // correct the offset the script set. A constructed sheet is no part of the serialised page.
+      const still = new CSSStyleSheet();
+      still.replaceSync('* { overflow-anchor: none }');
+      document.adoptedStyleSheets.push(still);
     }, {
       id: CANVAS_FRAME_STYLE_ID,
       // wave-25 round 3: the SHARED factory, not a copy. Identical bytes to
@@ -1837,9 +1846,19 @@ async function postLoadAugmentOnce(fixture, testRel) {
     }
     // Scroll guard: any element-level or document-level offset means the
     // visual state depends on scroll positions the IR cannot carry.
-    if (snap2.docScrollTop !== 0 || snap2.docScrollLeft !== 0 ||
-        snap2.records.some((r) => r.scrollTop !== 0 || r.scrollLeft !== 0)) {
-      return { status: 'bailed', reason: 'scroll-offset-undeliverable' };
+    if (snap2.docScrollTop !== 0 || snap2.docScrollLeft !== 0) {
+      return { status: 'bailed', reason: 'scroll-offset-undeliverable (the document)' };
+    }
+    // wave 58: what the wire has no word for is said in plain boxes instead, and the page is read again as a whole. A
+    // pass that refuses leaves the old outcome; the page is thrown away with it.
+    const scrolled = snap2.records.some((r) => r.scrollTop !== 0 || r.scrollLeft !== 0)
+      || (anchorInsetMismatch(snap2.records) && await page.evaluate(inPageFloatsWrap));
+    if (scrolled) {
+      const refused = await unscrollPage(page);
+      if (refused) return { status: 'bailed', reason: `scroll-offset-undeliverable (${refused})` };
+      const outcome = await structureExtractFromLivePage(page, fixture, testRel, testAbs, fixtureStem(testRel));
+      // `rewritten`: a later pass that opens the authored page again would find other elements there.
+      return { ...outcome, rewritten: outcome.status === 'extracted' };
     }
     // wave-29 anchor guard: the resolved insets we are about to bake must
     // BE the anchored offsets. Checked before the mapping cross-check

@@ -12346,8 +12346,8 @@ async function main() {
         const tree = shadow ? await shadow.shadowFlattenFixture(result.fixture, rel) : null;
         // wave-57 L1: a page whose first letters or lines are written as elements is delivered whole, like a flat tree.
         const piece = firstFragment && !tree ? await firstFragment.firstFragmentFixture(result.fixture, rel) : null;
-        const flat = tree ?? piece;
-        const flattened = flat?.status === 'flattened' || flat?.status === 'baked';
+        let flat = tree ?? piece;
+        let flattened = flat?.status === 'flattened' || flat?.status === 'baked';
         if (tree) postLoadNote = ` [shadow: ${tree.status}${tree.reason ? ` — ${tree.reason}` : ''}]`;
         if (piece) postLoadNote = ` [first-fragment: ${piece.status}${piece.reason ? ` — ${piece.reason}` : ''}]`;
         // wave-30 A3: activation now has TWO routes — the bucketer's
@@ -12363,6 +12363,7 @@ async function main() {
           // N generated-content bags that the class/attribute mutation moved
           // and that would otherwise have shipped at their pre-mutation
           // value inside a fixture stamped "delivered".
+          if (outcome.rewritten) { flat = outcome; flattened = true; } // wave 58: scrolled boxes (scroll-bake.mjs)
           postLoadNote += ` [post-load: ${outcome.status}${outcome.structure ? '+structure' : ''}` +
             `${outcome.pseudoRederived ? `+pseudo(${outcome.pseudoRederived})` : ''}` +
             `${outcome.bagsNote ? `+${outcome.bagsNote}` : ''}` + // wave 58

@@ -1099,17 +1099,8 @@ test('proving: changing-height → fixed box 300px, bottom-anchored child at 250
 // the stamp — the wave-15 exclusion stays for undelivered tests.
 // wave-20: containing-block-change-button LEFT this list — its appendChild
 // drift is now the structure-extraction TRIGGER, see the wave-20 proving pin
-// below. Scrollframe stays: its bail (scrollTop=400) fires BEFORE the
-// mapping cross-check, so the structure path never engages for it.
-for (const stem of ['containing-block-change-scrollframe']) {
-  const p = join(FIXTURES, `${stem}.json`);
-  test(`proving: ${stem} stays static (bailed, no stamp)`, { skip: !existsSync(p) }, () => {
-    // scrollframe: scrollTop=400 (scroll-offset bail) — undeliverable.
-    const fx = JSON.parse(readFileSync(p, 'utf8'));
-    assert.equal(fx._wpt.postLoadExtracted, undefined);
-    assert.equal(fx._wpt.structureExtracted, undefined); // wave-20 stamp too
-  });
-}
+// below. wave 58: scrollframe left it too, its scrolled box is delivered as a
+// moved one (scroll-bake.test.mjs).
 
 // wave-20 proving pin: the former element-mapping bail case is now the
 // structure-delivery case. Skip-guarded on the wave-20 stamp (fixtures/wpt
