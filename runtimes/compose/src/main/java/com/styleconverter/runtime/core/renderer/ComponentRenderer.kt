@@ -3800,7 +3800,10 @@ object ComponentRenderer {
                 extractPositionType(component.properties) == PositionType.RELATIVE ||
                     transformCbHostsOutOfFlowChild
 
-            if (isPositionedContainer) {
+            // Wave 58 (L33 U1): a relative box with a clearance plan has only
+            // block children (FloatClearanceModel), so they stack below.
+            if (isPositionedContainer && com.styleconverter.runtime.layout.LocalFloatClearancePlan
+                    .current?.scopeIds?.contains(component.id) != true) {
                 // CSS 2.1 §9.9.1 / Appendix E: a child with NEGATIVE z-index
                 // paints BEHIND its stacking context's background. Compose
                 // draws the parent's background modifier before any child,
@@ -4055,6 +4058,9 @@ object ComponentRenderer {
                             com.styleconverter.runtime.layout.ClearanceZeroFlow {
                                 blockChildBody()
                             }
+                        } else if (clearanceAdj != null && clearanceAdj.shiftRightPx != 0.0) {
+                            // Wave 58: a formatting context beside a left float.
+                            Box(Modifier.offset(x = clearanceAdj.shiftRightPx.dp)) { blockChildBody() }
                         } else {
                             blockChildBody()
                         }

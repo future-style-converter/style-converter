@@ -49,11 +49,16 @@ struct ClearanceZeroFlow: ViewModifier {
     /// Whether this child is a plan-marked float (id-keyed lookup at the
     /// call site). False = identity — the frozen composition shape.
     let active: Bool
+    /// Wave 58: px to the right for a formatting context beside a left float
+    /// (§9.5). A paint shift is enough: the box keeps its own width and slot.
+    var shiftRight: CGFloat = 0
 
     func body(content: Content) -> some View {
         if active {
             // Zero stacked height, ink anchored at the slot's top-left.
             content.frame(height: 0, alignment: .topLeading)
+        } else if shiftRight != 0 {
+            content.offset(x: shiftRight)
         } else {
             // Identity branch: the pre-wave-42 view tree byte-for-byte.
             content

@@ -175,18 +175,21 @@ class FloatClearanceTest {
     // ── No-clearance and bail pins (the identity guarantees) ──
 
     @Test
-    fun `hypothetical past the float - no clearance, identity`() {
+    fun `hypothetical past the float - no clearance, the float still leaves the flow`() {
         // outer(padding-top:1) > [f(left 100x50), E(clear:left, mt:25) >
         //   [child(mt:150)]]. The padding band blocks the ascent (no
         //   pull); the collapsed group {25,150}=150 is past the float
-        //   bottom 51 → §9.5.2 introduces NO clearance → null (the
-        //   clear-on-parent-with-margins-no-clearance discriminator).
+        //   bottom 51 → §9.5.2 introduces NO clearance. Wave 58:
+        //   the float takes no room and the group stands on E.
         val root = comp("outer", listOf(px("PaddingTop", 1.0)), listOf(
             comp("f", listOf(kw("Float", "LEFT"), len("Width", 100.0), len("Height", 50.0))),
             comp("e", listOf(kw("Clear", "LEFT"), px("MarginTop", 25.0)), listOf(
                 comp("child", listOf(px("MarginTop", 150.0))))),
         ))
-        assertNull(FloatClearance.resolve(root))
+        val plan = FloatClearance.resolve(root)
+        assertEquals(true, plan?.adjustments?.get("f")?.zeroFlowHeight)
+        assertEquals(150.0, plan?.adjustments?.get("e")?.appliedTopPx)
+        assertEquals(0.0, plan?.adjustments?.get("child")?.appliedTopPx)
     }
 
     @Test
@@ -195,11 +198,17 @@ class FloatClearanceTest {
         // Two clear boxes need sequential clearance state → null.
         assertNull(FloatClearance.resolve(comp("r", emptyList(), listOf(
             f, comp("e1", listOf(kw("Clear", "LEFT"))), comp("e2", listOf(kw("Clear", "LEFT")))))))
-        // A float INSIDE the cleared subtree (adjoining-float-nested-
-        // forced-clearance's inner 10px float) → null.
+        // A float inside ANOTHER formatting context is that one's (§9.4.1) → null.
+        // Its height counts there (§10.6.7), so it must not leave the flow.
         assertNull(FloatClearance.resolve(comp("r", emptyList(), listOf(
-            f, comp("e", listOf(kw("Clear", "BOTH")), listOf(
-                comp("f2", listOf(kw("Float", "LEFT"), len("Height", 10.0)))))))))
+            f, comp("e", listOf(kw("Clear", "LEFT"), px("PaddingTop", 5.0)), listOf(
+                comp("w", listOf(kw("OverflowX", "HIDDEN")), listOf(
+                    comp("f2", listOf(kw("Float", "RIGHT"), len("Height", 30.0)))))))))))
+        // A float AFTER the cleared box, outside it, → null. (Wave 58: one
+        // INSIDE it is modeled, see FloatClearanceChainWireTest.)
+        assertNull(FloatClearance.resolve(comp("r", emptyList(), listOf(
+            f, comp("e", listOf(kw("Clear", "BOTH"))),
+            comp("f2", listOf(kw("Float", "LEFT"), len("Height", 10.0)))))))
         // ≥2 consecutive same-side floats are the wave-19 RUN shape → null.
         assertNull(FloatClearance.resolve(comp("r", emptyList(), listOf(
             f, comp("f2", listOf(kw("Float", "LEFT"), len("Height", 50.0))),
@@ -212,9 +221,9 @@ class FloatClearanceTest {
         assertNull(FloatClearance.resolve(comp("r", emptyList(), listOf(
             f, comp("e", listOf(kw("Clear", "LEFT")))), text = "x")))
         // A positioned box in scope leaves the block-flow model → null
-        // (clear-on-parent-with-margins-no-clearance's relative outer).
-        assertNull(FloatClearance.resolve(comp("r", listOf(kw("Position", "RELATIVE")), listOf(
-            f, comp("e", listOf(kw("Clear", "LEFT")))))))
+        // (wave 58: below the scope root; the root itself may be positioned).
+        assertNull(FloatClearance.resolve(comp("r", emptyList(), listOf(
+            f, comp("e", listOf(kw("Clear", "LEFT"), kw("Position", "RELATIVE")))))))
         // Mid-tree non-BFC attach (slot parent, no overflow) → null: the
         // scope could miss same-BFC floats above it.
         assertNull(FloatClearance.resolve(comp("r", emptyList(), listOf(

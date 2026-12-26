@@ -58,6 +58,13 @@ internal class ClearanceNode(
 ) {
     // Children in wire order (the order both natives render block children).
     val children = mutableListOf<ClearanceNode>()
+
+    // Top border in px — the SCOPE ROOT's only (wave 58), 0 elsewhere. It
+    // separates margins exactly like a top padding (§8.3.1).
+    var borderTopPx: Double = 0.0
+
+    // What stands between this box's border edge and its content's top.
+    val edgeTopPx: Double get() = borderTopPx + paddingTopPx
 }
 
 internal object FloatClearanceModel {
@@ -89,9 +96,11 @@ internal object FloatClearanceModel {
         for ((type, data) in pairs) {
             when {
                 // Any border could add block-start bands the position math
-                // would have to model — none of the in-scope fixtures
-                // carry borders, so presence bails (conservative).
-                type.startsWith("Border") -> return null
+                // would have to model, so presence bails (conservative).
+                // Wave 58 (L33 U1): the scope ROOT's borders are read below —
+                // its top band is one number, the others move nothing in the
+                // block axis.
+                type.startsWith("Border") -> if (parent != null) return null
                 // Unmodeled block-size pins / ratios (only Height is read).
                 type in UNMODELED_SIZE_TYPES -> return null
                 // Vertical writing modes / rtl direction re-map the block
@@ -109,8 +118,13 @@ internal object FloatClearanceModel {
                 // Any positioning scheme but static: positioned containers
                 // take the overlay branch, and even `relative` children can
                 // paint away from their flow slot (CSS 2.1 §9.4.3).
-                type == "Position" ->
-                    if (keywordOf(data) != "STATIC") return null
+                // Wave 58 (L33 U1): on the scope ROOT neither matters — relative
+                // only shifts the finished box, and an absolute or fixed box
+                // lays its content out like any other (§9.4.1, `bfc` below).
+                type == "Position" -> {
+                    val position = keywordOf(data)
+                    if (position != "STATIC" && !(parent == null && position in ROOT_POSITIONS)) return null
+                }
                 // Display: only plain block flow (and flow-root, which is
                 // block flow + BFC, read again below) is modeled.
                 type == "Display" ->
@@ -154,14 +168,38 @@ internal object FloatClearanceModel {
             .extractOverflowConfig(pairs)
         val bfc = overflow.overflowX != com.styleconverter.runtime.scrolling.OverflowBehavior.VISIBLE ||
             overflow.overflowY != com.styleconverter.runtime.scrolling.OverflowBehavior.VISIBLE ||
-            pairs.any { it.first == "Display" && keywordOf(it.second) == "FLOW_ROOT" }
+            pairs.any { it.first == "Display" && keywordOf(it.second) == "FLOW_ROOT" } ||
+            // Out-of-flow boxes are formatting contexts (CSS 2.1 §9.4.1).
+            pairs.any { it.first == "Position" && keywordOf(it.second) in OUT_OF_FLOW }
         // Assemble this node, then project children depth-first; ANY child
         // bail aborts the whole scope (strict contract).
         val node = ClearanceNode(comp, parent, side, fc.clear, mt, mb, pt, pb, height, bfc)
+        if (parent == null) node.borderTopPx = rootBorderTopPx(pairs) ?: return null
         for (child in comp.children.orEmpty()) {
             node.children.add(project(child, node) ?: return null)
         }
         return node
+    }
+
+    /**
+     * The scope root's used top border width: 0 without a visible style, null
+     * for a border wire this reader does not know (logical sides, images,
+     * collapsed table borders, a style without a px width).
+     */
+    private fun rootBorderTopPx(pairs: List<Pair<String, JsonElement>>): Double? {
+        var width: Double? = null
+        var style: String? = null
+        for ((type, data) in pairs) {
+            if (!type.startsWith("Border")) continue
+            when {
+                type == "BorderTopWidth" ->
+                    width = ((data as? JsonObject)?.get("px") as? JsonPrimitive)?.doubleOrNull ?: return null
+                type == "BorderTopStyle" -> style = keywordOf(data)
+                PHYSICAL_BORDERS.none { type.startsWith(it) } -> return null
+            }
+        }
+        if (style == null || style == "NONE" || style == "HIDDEN") return 0.0
+        return width
     }
 
     /** IR keyword, SHOUTY-normalized like every keyword read in this engine. */
@@ -202,4 +240,12 @@ internal object FloatClearanceModel {
 
     // Display keywords whose boxes stay in the modeled plain block flow.
     private val ALLOWED_DISPLAY = setOf("BLOCK", "FLOW_ROOT")
+
+    // Positions a scope root may have besides static, and those among them
+    // that establish a block formatting context.
+    private val ROOT_POSITIONS = setOf("RELATIVE", "ABSOLUTE", "FIXED")
+    private val OUT_OF_FLOW = setOf("ABSOLUTE", "FIXED")
+
+    // Border wires that add nothing above the content, plus the top one.
+    private val PHYSICAL_BORDERS = listOf("BorderTop", "BorderRight", "BorderBottom", "BorderLeft")
 }

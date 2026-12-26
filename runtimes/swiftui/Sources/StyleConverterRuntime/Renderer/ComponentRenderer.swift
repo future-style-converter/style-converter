@@ -4533,7 +4533,8 @@ public struct ComponentRenderer: View {
                 // corpus keeps its exact view tree (nil plan everywhere
                 // outside an active §9.5.2 scope).
                 .modifier(ClearanceZeroFlow(
-                    active: clearancePlan?.adjustments[child.id]?.zeroFlowHeight == true))
+                    active: clearancePlan?.adjustments[child.id]?.zeroFlowHeight == true,
+                    shiftRight: CGFloat(clearancePlan?.adjustments[child.id]?.shiftRightPx ?? 0)))
                 // Grid + flex size injection (css-align-3 §9 stretch and
                 // css-flexbox-1 §9.7 flexed main sizes) — the values are
                 // ALWAYS written (nil when nothing to inject) so the

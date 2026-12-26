@@ -43,6 +43,8 @@ enum FloatClearance {
         var appliedTopPx: Double? = nil
         /// The applied bottom margin riding the same override channel.
         var appliedBottomPx: Double? = nil
+        /// Wave 58: a formatting context pushed right by the floats beside it.
+        var shiftRightPx: Double = 0
     }
 
     /// A whole scope's resolution, id-keyed (order-independent).
@@ -78,11 +80,19 @@ enum FloatClearance {
         // Nothing to do without both; MULTIPLE clear boxes would need
         // sequential clearance state (`<br clear>` ladders) — bail.
         guard !floats.isEmpty, clears.count == 1, let cleared = clears.first else { return nil }
-        // Every float must PRECEDE the cleared box in document order
-        // (a float inside/after it — adjoining-float-nested-forced-
-        // clearance's inner 10px float — is different geometry).
+        // Every float must PRECEDE the cleared box in document order or stand
+        // INSIDE it. An inner float (wave 58, adjoining-float-nested-forced-
+        // clearance) leaves the flow too, but it is placed after the clearance
+        // and so never moves the clear line. One AFTER the box still bails.
         guard let clearedAt = ordered.firstIndex(where: { $0 === cleared }) else { return nil }
-        for f in floats where ordered.firstIndex(where: { $0 === f })! > clearedAt { return nil }
+        let inner = floats.filter { within($0, cleared) }
+        let before = floats.filter { !within($0, cleared) }
+        for f in before where ordered.firstIndex(where: { $0 === f })! > clearedAt { return nil }
+        // Wave 58: a float below another formatting context belongs to that one.
+        for f in floats {
+            var p = f.parent
+            while let q = p, q !== tree { if q.bfcRoot { return nil }; p = q.parent }
+        }
         // ≥2 consecutive same-side float siblings are the wave-19 RUN
         // shape — FloatRowPacking owns those (double placement otherwise).
         for n in ordered {
@@ -110,8 +120,15 @@ enum FloatClearance {
         }) { return nil }
         // At most ONE float per side: same-side pairs stack per §9.5.1
         // rules 2/3 — geometry this ledger does not model.
-        if floats.filter({ $0.floatSide == "LEFT" }).count > 1 { return nil }
-        if floats.filter({ $0.floatSide == "RIGHT" }).count > 1 { return nil }
+        for side in ["LEFT", "RIGHT"] {
+            if before.filter({ $0.floatSide == side }).count > 1 { return nil }
+            if inner.filter({ $0.floatSide == side }).count > 1 { return nil }
+        }
+        // The cleared box's §8.3.1 top-margin GROUP: its own margin plus
+        // the first-in-flow-descendant chain while nothing separates the
+        // margins (no top padding, no BFC root).
+        guard let group = FloatClearanceChain.descend(cleared) else { return nil }
+        let absorbed = group.absorbed
         // FLOW DISCIPLINE — every box on a float's or the cleared box's
         // ancestor chain must be the first real in-flow content of its
         // parent (preceding siblings float or zero-outer): that pins
@@ -119,7 +136,10 @@ enum FloatClearance {
         // arithmetic this lane implements.
         for box in floats + [cleared] {
             var cur = box
-            while let p = cur.parent {
+            // An inner float's chain ends at the cleared box, which has its own
+            // turn; a wrapper whose margin the group took stands at 0.
+            while let p = cur.parent, !(cur === cleared && box !== cleared) {
+                let taken = absorbed.contains { $0 === cur }
                 // An INTERMEDIATE wrapper (strictly between an anchored box
                 // and the scope root) carrying a block-start margin is NOT
                 // modelable by the literal contentTop ledger below: by the
@@ -130,10 +150,13 @@ enum FloatClearance {
                 // OWN margins stay modeled (a float's in bottomOuter, the
                 // cleared box's in the §8.3.1 group below). Wave 56 (L13 U3):
                 // a margin its parent HOLDS cannot escape — see heldMargin.
-                if cur !== box && cur.marginTopPx != 0 && !heldMargin(cur) { return nil }
+                if cur !== box && cur.marginTopPx != 0 && !taken && !heldMargin(cur, cleared) { return nil }
                 guard let idx = p.children.firstIndex(where: { $0 === cur }) else { return nil }
                 for i in 0..<idx where p.children[i].floatSide == nil && !zeroOuter(p.children[i]) {
-                    return nil
+                    // Wave 58: a self-collapsing box the group took is 0 tall too.
+                    let sibling = p.children[i]
+                    if !(FloatClearanceChain.selfCollapsing(sibling)
+                         && absorbed.contains { $0 === sibling }) { return nil }
                 }
                 cur = p
             }
@@ -141,9 +164,9 @@ enum FloatClearance {
         // Absolute content-top positions (scope-root coordinates): with
         // the flow discipline, a box's border top is its parent's
         // content top plus its own literal margin-top; content top adds
-        // the block-start padding (borders bailed in the projection).
+        // the block-start padding (plus the root's own top border).
         func contentTop(_ n: ClearanceNode) -> Double {
-            guard let p = n.parent else { return n.paddingTopPx } // root border top = 0
+            guard let p = n.parent else { return n.edgeTopPx } // root border edge = 0
             return contentTop(p) + n.marginTopPx + n.paddingTopPx
         }
         // Float ledger: bottom OUTER edge = content top + own margin-top
@@ -151,47 +174,34 @@ enum FloatClearance {
         func bottomOuter(_ f: ClearanceNode) -> Double {
             contentTop(f.parent!) + f.marginTopPx + f.heightPx! + f.marginBottomPx
         }
-        // The cleared box's §8.3.1 top-margin GROUP: its own margin plus
-        // the first-in-flow-descendant chain while nothing separates the
-        // margins (no top padding, no BFC root; a zero-outer first child
-        // with later siblings would need the transitive self-collapsing
-        // fold this lane doesn't implement — bail).
-        var group: [Double] = [cleared.marginTopPx]
-        var absorbed: [ClearanceNode] = []
-        var cur = cleared
-        while !cur.bfcRoot, cur.paddingTopPx == 0, let c = cur.children.first {
-            if zeroOuter(c) && cur.children.count > 1 { return nil }
-            group.append(c.marginTopPx); absorbed.append(c); cur = c
-        }
-        // §8.3.1 collapsed value: max positive plus min negative.
-        let collapsedGroup = (group.filter { $0 > 0 }.max() ?? 0) +
-            (group.filter { $0 < 0 }.min() ?? 0)
         // ASCENT — which ancestor top edges would the group collapse
         // through with clear:none? Blocked by top padding, a BFC root,
         // or preceding real in-flow content; a crossed ancestor is
         // DISPLACED in the hypothetical, pulling its floats with it.
         var crossed: [ClearanceNode] = []
+        // Wave 58: the ancestor whose OWN margin joins the group, if any. Its
+        // parent holds it, so the group stops there.
+        var joined: ClearanceNode? = nil
         var climb = cleared
         while let p = climb.parent {
             guard let idx = p.children.firstIndex(where: { $0 === climb }) else { return nil }
             // First-in-flow modulo floats/zero-outer (§8.3.1 adjoining).
             if (0..<idx).contains(where: { p.children[$0].floatSide == nil && !zeroOuter(p.children[$0]) }) { break }
             // Blockers: padding band or BFC edge stops the chain.
-            if p.paddingTopPx != 0 || p.bfcRoot { break }
-            // A crossed ancestor's own margin would join the group; that
-            // fold is not modeled — bail rather than misplace.
+            if p.edgeTopPx != 0 || p.bfcRoot { break }
+            // A crossed ancestor's own margin joins the group. Modeled when
+            // p's own parent holds the result and p holds no float the
+            // displacement would pull along; else bail rather than misplace.
             if p.marginTopPx != 0 {
-                // Wave 56 (L13 U3) — unless the group is all zeros and p's own
-                // parent holds p's margin: max(p, 0) = p, nothing is displaced,
-                // and the chain ends at that parent's padding/BFC edge.
-                if !heldMargin(p) || group.contains(where: { $0 != 0 }) { return nil }
+                if !heldMargin(p, cleared) { return nil }
+                joined = p
                 break
             }
             crossed.append(p); climb = p
         }
         // Relevant floats for this clear side (BOTH clears either side).
         let clearsLeft = cleared.clear == "LEFT" || cleared.clear == "INLINE_START"
-        let relevant = floats.filter {
+        let relevant = before.filter {
             cleared.clear == "BOTH" || clearsLeft == ($0.floatSide == "LEFT")
         }
         guard !relevant.isEmpty else { return nil }
@@ -200,7 +210,8 @@ enum FloatClearance {
         // Hypothetical top border edge (clear:none, §8.3.1 collapsing).
         guard let clearedParent = cleared.parent else { return nil }
         let anchor = contentTop(clearedParent)
-        let hypothetical = anchor + collapsedGroup
+        let total = FloatClearanceChain.collapse(group.margins + (joined.map { [$0.marginTopPx] } ?? []))
+        let clearedHypothetical = (joined?.parent.map { contentTop($0) } ?? anchor) + total
         // Forced case: a relevant float inside a crossed (displaced)
         // ancestor moves WITH the margin — it can never be passed.
         let pulled = relevant.contains { f in
@@ -213,27 +224,57 @@ enum FloatClearance {
             }
             return false
         }
-        // No clearance → identity (clear-on-parent-with-margins-no-
-        // clearance keeps its frozen rendering byte-for-byte).
-        if !pulled && hypothetical >= clearLine { return nil }
-        // Applied top margin: places the top border edge exactly on the
-        // clear line. A negative applied margin would need offset
-        // plumbing this lane does not add — bail.
-        let appliedTop = clearLine - anchor
-        if appliedTop < 0 { return nil }
-        // Absorbed members must carry no unmodeled bottom margins, and
-        // the cleared box's pass-through bottom must stay non-negative.
-        if absorbed.contains(where: { $0.marginBottomPx != 0 }) { return nil }
+        let clearance = pulled || clearedHypothetical < clearLine
+        let clearedTop = clearance ? clearLine : clearedHypothetical
+        // The cleared box's pass-through bottom must stay non-negative.
         if cleared.marginBottomPx < 0 { return nil }
         // Emit: floats zero-flow (out of flow), the cleared box gets the
         // clearance-adjusted margin, absorbed chain members get 0.
         var adjustments: [String: Adjustment] = [:]
-        for f in floats { adjustments[f.comp.id] = Adjustment(zeroFlowHeight: true) }
-        adjustments[cleared.comp.id] =
-            Adjustment(appliedTopPx: appliedTop, appliedBottomPx: cleared.marginBottomPx)
-        for a in absorbed {
-            adjustments[a.comp.id] = Adjustment(appliedTopPx: 0, appliedBottomPx: 0)
+        if clearance {
+            // Applied top margin: places the top border edge exactly on the
+            // clear line. A negative applied margin would need offset
+            // plumbing this lane does not add — bail.
+            let appliedTop = clearLine - anchor
+            if appliedTop < 0 { return nil }
+            adjustments[cleared.comp.id] =
+                Adjustment(appliedTopPx: appliedTop, appliedBottomPx: cleared.marginBottomPx)
+            for a in absorbed {
+                adjustments[a.comp.id] = Adjustment(appliedTopPx: 0, appliedBottomPx: 0)
+            }
+        } else {
+            // Wave 58 (clear-on-parent-with-margins-no-clearance): the margins
+            // alone carry the box past the floats.
+            guard let lone = FloatClearanceChain.withoutClearance(
+                ordered, cleared: cleared, group: group,
+                reached: crossed + (joined.map { [$0] } ?? []), total: total) else { return nil }
+            adjustments = lone
         }
+        // §9.5: a formatting context at the end of the chain keeps clear of the
+        // floats that are left. Boxes of the group stand at `clearedTop`.
+        var placed = before.map { (node: $0, top: bottomOuter($0) - $0.heightPx! - $0.marginBottomPx) }
+        let mustEnclose = tree.bfcRoot && tree.heightPx == nil
+        for f in inner where group.last.bfcRoot || mustEnclose {
+            // Only a float straight on the group's line has a proven top.
+            guard f.marginTopPx == 0, f.marginBottomPx == 0, let p = f.parent,
+                  p === cleared || absorbed.contains(where: { $0 === p }) else { return nil }
+            placed.append((node: f, top: clearedTop + p.paddingTopPx))
+        }
+        guard let shift = FloatClearanceChain.avoid(group.last, top: clearedTop, floats: placed) else { return nil }
+        if shift.down != 0 || shift.right != 0 {
+            let id = group.last.comp.id
+            var moved = adjustments[id] ?? Adjustment()
+            moved.appliedTopPx = (moved.appliedTopPx ?? 0) + shift.down
+            moved.shiftRightPx = shift.right
+            adjustments[id] = moved
+        }
+        // §10.6.7: an auto-height formatting context is as tall as its floats. The
+        // stack is not, once they leave it, so what follows must reach that far.
+        if mustEnclose {
+            let flowBottom = clearedTop + shift.down + (group.last.heightPx ?? 0)
+            if placed.contains(where: { $0.top + $0.node.heightPx! + $0.node.marginBottomPx > flowBottom }) { return nil }
+        }
+        for f in floats { adjustments[f.comp.id] = Adjustment(zeroFlowHeight: true) }
         return Plan(scopeIds: Set(ordered.map { $0.comp.id }), adjustments: adjustments)
     }
 
@@ -242,15 +283,22 @@ enum FloatClearance {
     /// the literal contentTop ledger is exact for it (CSS2/floats-clear/clear-
     /// after-top-margin: 80px below a 10px padding). Refused while `n` holds a
     /// float: a crossed box would pull that float along, which the ledger
-    /// cannot say.
-    private static func heldMargin(_ n: ClearanceNode) -> Bool {
+    /// cannot say. Floats inside `cleared` do not count: they follow it.
+    private static func heldMargin(_ n: ClearanceNode, _ cleared: ClearanceNode) -> Bool {
         guard let p = n.parent else { return false }               // the scope root has no holder in sight
-        return (p.paddingTopPx != 0 || p.bfcRoot) && !holdsFloat(n)
+        return (p.edgeTopPx != 0 || p.bfcRoot) && !holdsFloat(n, cleared)
     }
 
-    /// Does `n`'s subtree contain a float?
-    private static func holdsFloat(_ n: ClearanceNode) -> Bool {
-        n.children.contains { $0.floatSide != nil || holdsFloat($0) }
+    /// Does `n`'s subtree, `cleared`'s left out, contain a float?
+    private static func holdsFloat(_ n: ClearanceNode, _ cleared: ClearanceNode) -> Bool {
+        n !== cleared && n.children.contains { $0.floatSide != nil || holdsFloat($0, cleared) }
+    }
+
+    /// Is `n` somewhere below `box`?
+    private static func within(_ n: ClearanceNode, _ box: ClearanceNode) -> Bool {
+        var cur = n.parent
+        while let c = cur { if c === box { return true }; cur = c.parent }
+        return false
     }
 
     /// Any box in `comp`'s subtree declaring the `type` wire at all.

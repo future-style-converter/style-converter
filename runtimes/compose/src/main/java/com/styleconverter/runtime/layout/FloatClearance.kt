@@ -44,6 +44,8 @@ data class ClearanceAdjustment(
     // The applied bottom margin riding the same override channel (the
     // declared value passes through unchanged — §9.5.2 only touches top).
     val appliedBottomPx: Double? = null,
+    // Wave 58: a formatting context pushed right by the floats beside it.
+    val shiftRightPx: Double = 0.0,
 )
 
 /** A whole scope's resolution, id-keyed (order-independent on purpose). */
@@ -87,12 +89,15 @@ object FloatClearance {
         // css-writing-modes abs-pos-border-offset-*) — out of scope.
         if (floats.isEmpty() || clears.size != 1) return null
         val cleared = clears.single()
-        // Every float must PRECEDE the cleared box in document order (and
-        // so cannot be its descendant): §9.5.2 clears PAST floats, and a
-        // float inside/after the cleared box (adjoining-float-nested-
-        // forced-clearance's inner 10px float) is different geometry.
+        // Every float must PRECEDE the cleared box in document order or stand
+        // INSIDE it. An inner float (wave 58, adjoining-float-nested-forced-
+        // clearance) leaves the flow too, but it is placed after the clearance
+        // and so never moves the clear line. One AFTER the box still bails.
         val clearedAt = ordered.indexOf(cleared)
-        if (floats.any { ordered.indexOf(it) > clearedAt }) return null
+        val (inner, before) = floats.partition { within(it, cleared) }
+        if (before.any { ordered.indexOf(it) > clearedAt }) return null
+        // Wave 58: a float below another formatting context belongs to that one.
+        if (floats.any { f -> generateSequence(f.parent) { it.parent }.any { it !== tree && it.bfcRoot } }) return null
         // ≥2 consecutive same-side float siblings are the wave-19 RUN
         // shape — FloatRowPacking owns those; both models firing on one
         // container would place the floats twice.
@@ -125,8 +130,15 @@ object FloatClearance {
         // §9.5.1 rules 2/3 (beside or below each other), geometry this
         // ledger does not model — opposite sides coexist at the top
         // (clear-on-child-with-margins-2's left/right pair).
-        if (floats.count { it.floatSide == FloatValue.LEFT } > 1) return null
-        if (floats.count { it.floatSide == FloatValue.RIGHT } > 1) return null
+        for (side in listOf(FloatValue.LEFT, FloatValue.RIGHT)) {
+            if (before.count { it.floatSide == side } > 1) return null
+            if (inner.count { it.floatSide == side } > 1) return null
+        }
+        // The cleared box's §8.3.1 top-margin GROUP: its own margin-top
+        // plus the first-in-flow-descendant chain while nothing separates
+        // the margins (no top padding, no BFC root).
+        val group = FloatClearanceChain.descend(cleared) ?: return null
+        val absorbed: List<ClearanceNode> = group.absorbed
         // FLOW DISCIPLINE — every box on a float's or the cleared box's
         // ancestor chain must be the first real in-flow content of its
         // parent (preceding siblings float or zero-outer): that pins every
@@ -137,6 +149,10 @@ object FloatClearance {
             var cur: ClearanceNode = box
             while (true) {
                 val p = cur.parent ?: break
+                // An inner float's chain ends at the cleared box, which has its
+                // own turn; a wrapper whose margin the group took stands at 0.
+                if (cur === cleared && box !== cleared) break
+                val taken = cur in absorbed
                 // An INTERMEDIATE wrapper (strictly between an anchored box
                 // and the scope root) carrying a block-start margin is NOT
                 // modelable by the literal contentTop ledger below: by the
@@ -147,11 +163,14 @@ object FloatClearance {
                 // OWN margins stay modeled (a float's in floatBottomOuter,
                 // the cleared box's in the §8.3.1 group below). Wave 56 (L13
                 // U3): a margin its parent HOLDS cannot escape — see heldMargin.
-                if (cur !== box && cur.marginTopPx != 0.0 && !heldMargin(cur)) return null
+                if (cur !== box && cur.marginTopPx != 0.0 && !taken && !heldMargin(cur, cleared)) return null
                 val idx = p.children.indexOf(cur)
                 for (i in 0 until idx) {
                     val sib = p.children[i]
-                    if (sib.floatSide == FloatValue.NONE && !zeroOuter(sib)) return null
+                    // Wave 58: a self-collapsing box the group took is 0 tall too.
+                    if (sib.floatSide == FloatValue.NONE && !zeroOuter(sib) &&
+                        !(FloatClearanceChain.selfCollapsing(sib) && sib in absorbed)
+                    ) return null
                 }
                 cur = p
             }
@@ -159,9 +178,9 @@ object FloatClearance {
         // Absolute content-top positions (scope-root coordinates): with
         // the flow discipline above, a box's border top is its parent's
         // content top plus its own (literal) margin-top, and content top
-        // adds the block-start padding (borders bailed in the projection).
+        // adds the block-start padding (plus the root's own top border).
         fun contentTop(n: ClearanceNode): Double {
-            val p = n.parent ?: return n.paddingTopPx // root border top = 0
+            val p = n.parent ?: return n.edgeTopPx // root border edge = 0
             return contentTop(p) + n.marginTopPx + n.paddingTopPx
         }
         // Float ledger: top = parent's content top + own margin-top;
@@ -169,28 +188,15 @@ object FloatClearance {
         // past the bottom *outer* edge, i.e. the margin edge).
         fun floatBottomOuter(f: ClearanceNode): Double =
             contentTop(f.parent!!) + f.marginTopPx + f.heightPx!! + f.marginBottomPx
-        // The cleared box's §8.3.1 top-margin GROUP: its own margin-top
-        // plus the first-in-flow-descendant chain while nothing separates
-        // the margins (no top padding, no BFC root, single-child shape —
-        // a zero-outer first child with later siblings would need the
-        // transitive self-collapsing fold this lane doesn't implement).
-        val group = mutableListOf(cleared.marginTopPx)
-        val absorbed = mutableListOf<ClearanceNode>()
-        var cur = cleared
-        while (!cur.bfcRoot && cur.paddingTopPx == 0.0 && cur.children.isNotEmpty()) {
-            val c = cur.children.first()
-            if (zeroOuter(c) && cur.children.size > 1) return null
-            group.add(c.marginTopPx); absorbed.add(c); cur = c
-        }
-        // §8.3.1 collapsed value: max of positives plus min of negatives.
-        val collapsedGroup = (group.filter { it > 0 }.maxOrNull() ?: 0.0) +
-            (group.filter { it < 0 }.minOrNull() ?: 0.0)
         // ASCENT — which ancestor top edges would the group collapse
         // through with clear:none? Crossing is blocked by top padding, by
         // a BFC root, or by preceding real in-flow content; a crossed
         // ancestor is DISPLACED by the margin in the hypothetical, pulling
         // every float inside it down with it (the forced-clearance case).
-        val crossed = mutableSetOf<ClearanceNode>()
+        val crossed = mutableListOf<ClearanceNode>()
+        // Wave 58: the ancestor whose OWN margin joins the group, if any. Its
+        // parent holds it, so the group stops there.
+        var joined: ClearanceNode? = null
         var climb: ClearanceNode = cleared
         while (true) {
             val p = climb.parent ?: break
@@ -199,20 +205,19 @@ object FloatClearance {
             val idx = p.children.indexOf(climb)
             if ((0 until idx).any { p.children[it].floatSide == FloatValue.NONE && !zeroOuter(p.children[it]) }) break
             // Blockers: padding band or BFC edge stops the chain (§8.3.1).
-            if (p.paddingTopPx != 0.0 || p.bfcRoot) break
-            // A crossed ancestor with its own margin would join the group;
-            // that fold is not modeled — bail rather than misplace.
+            if (p.edgeTopPx != 0.0 || p.bfcRoot) break
+            // A crossed ancestor's own margin joins the group. Modeled when
+            // p's own parent holds the result and p holds no float the
+            // displacement would pull along; else bail rather than misplace.
             if (p.marginTopPx != 0.0) {
-                // Wave 56 (L13 U3) — unless the group is all zeros and p's own
-                // parent holds p's margin: max(p, 0) = p, nothing is displaced,
-                // and the chain ends at that parent's padding/BFC edge.
-                if (!heldMargin(p) || group.any { it != 0.0 }) return null
+                if (!heldMargin(p, cleared)) return null
+                joined = p
                 break
             }
             crossed.add(p); climb = p
         }
         // Relevant floats for this clear side (BOTH clears either side).
-        val relevant = floats.filter {
+        val relevant = before.filter {
             cleared.clear == ClearValue.BOTH ||
                 (cleared.clear == ClearValue.LEFT || cleared.clear == ClearValue.INLINE_START) == (it.floatSide == FloatValue.LEFT)
         }
@@ -222,35 +227,67 @@ object FloatClearance {
         // Hypothetical top border edge (clear:none, §8.3.1 collapsing):
         // the group anchors at the cleared box's flow slot.
         val anchor = contentTop(cleared.parent ?: return null)
-        val hypothetical = anchor + collapsedGroup
+        val total = FloatClearanceChain.collapse(group.margins + listOfNotNull(joined?.marginTopPx))
+        val clearedHypothetical = (joined?.parent?.let { contentTop(it) } ?: anchor) + total
         // Forced case: a relevant float inside a crossed (displaced)
         // ancestor moves WITH the margin — it can never be passed.
         val pulled = relevant.any { f ->
             generateSequence(f.parent) { it.parent }.any { it in crossed }
         }
-        // No clearance → identity (clear-on-parent-with-margins-no-
-        // clearance keeps its frozen rendering byte-for-byte).
-        if (!pulled && hypothetical >= clearLine) return null
-        // Applied top margin: places the top border edge exactly on the
-        // clear line (greater-of rule under a triggered clearance). A
-        // negative applied margin would need offset plumbing — bail.
-        val appliedTop = clearLine - anchor
-        if (appliedTop < 0.0) return null
-        // Absorbed descendants must carry no unmodeled bottom margins
-        // (their tops are absorbed; §8.3.1 bottom folds are out of scope).
-        if (absorbed.any { it.marginBottomPx != 0.0 }) return null
+        val clearance = pulled || clearedHypothetical < clearLine
+        val clearedTop = if (clearance) clearLine else clearedHypothetical
         // The cleared box's bottom margin passes through unchanged, but
         // rides the same override channel — negative would leave scope.
         if (cleared.marginBottomPx < 0.0) return null
         // Emit: every float zero-flows (out of flow), the cleared box gets
         // the clearance-adjusted margin, absorbed chain members get 0.
-        val adjustments = mutableMapOf<String, ClearanceAdjustment>()
-        floats.forEach { adjustments[it.comp.id] = ClearanceAdjustment(zeroFlowHeight = true) }
-        adjustments[cleared.comp.id] =
-            ClearanceAdjustment(appliedTopPx = appliedTop, appliedBottomPx = cleared.marginBottomPx)
-        absorbed.forEach {
-            adjustments[it.comp.id] = ClearanceAdjustment(appliedTopPx = 0.0, appliedBottomPx = 0.0)
+        val adjustments: MutableMap<String, ClearanceAdjustment>
+        if (clearance) {
+            // Applied top margin: places the top border edge exactly on the
+            // clear line (greater-of rule under a triggered clearance). A
+            // negative applied margin would need offset plumbing — bail.
+            val appliedTop = clearLine - anchor
+            if (appliedTop < 0.0) return null
+            adjustments = mutableMapOf()
+            adjustments[cleared.comp.id] =
+                ClearanceAdjustment(appliedTopPx = appliedTop, appliedBottomPx = cleared.marginBottomPx)
+            absorbed.forEach {
+                adjustments[it.comp.id] = ClearanceAdjustment(appliedTopPx = 0.0, appliedBottomPx = 0.0)
+            }
+        } else {
+            // Wave 58 (clear-on-parent-with-margins-no-clearance): the margins
+            // alone carry the box past the floats.
+            adjustments = FloatClearanceChain.withoutClearance(
+                ordered, cleared, group, crossed + listOfNotNull(joined), total) ?: return null
         }
+        // §9.5: a formatting context at the end of the chain keeps clear of the
+        // floats that are left. Boxes of the group stand at `clearedTop`.
+        val placed = before.map {
+            FloatClearanceChain.Placed(it, floatBottomOuter(it) - it.heightPx!! - it.marginBottomPx)
+        }.toMutableList()
+        val mustEnclose = tree.bfcRoot && tree.heightPx == null
+        if (group.last.bfcRoot || mustEnclose) for (f in inner) {
+            // Only a float straight on the group's line has a proven top.
+            val p = f.parent ?: return null
+            if (f.marginTopPx != 0.0 || f.marginBottomPx != 0.0) return null
+            if (p !== cleared && p !in absorbed) return null
+            placed.add(FloatClearanceChain.Placed(f, clearedTop + p.paddingTopPx))
+        }
+        val shift = FloatClearanceChain.avoid(group.last, clearedTop, placed) ?: return null
+        if (shift.down != 0.0 || shift.right != 0.0) {
+            val id = group.last.comp.id
+            adjustments[id]?.let {
+                adjustments[id] = it.copy(
+                    appliedTopPx = (it.appliedTopPx ?: 0.0) + shift.down, shiftRightPx = shift.right)
+            }
+        }
+        // §10.6.7: an auto-height formatting context is as tall as its floats. The
+        // stack is not, once they leave it, so what follows must reach that far.
+        if (mustEnclose) {
+            val flowBottom = clearedTop + shift.down + (group.last.heightPx ?: 0.0)
+            if (placed.any { it.bottom + it.node.marginBottomPx > flowBottom }) return null
+        }
+        floats.forEach { adjustments[it.comp.id] = ClearanceAdjustment(zeroFlowHeight = true) }
         return FloatClearancePlan(ordered.map { it.comp.id }.toSet(), adjustments)
     }
 
@@ -260,15 +297,20 @@ object FloatClearance {
      * literal contentTop ledger is exact for it (CSS2/floats-clear/clear-after-
      * top-margin: 80px below a 10px padding). Refused while [n] holds a float:
      * a crossed box would pull that float along, which the ledger cannot say.
+     * Floats inside [cleared] do not count: they follow it.
      */
-    private fun heldMargin(n: ClearanceNode): Boolean {
+    private fun heldMargin(n: ClearanceNode, cleared: ClearanceNode): Boolean {
         val p = n.parent ?: return false                           // the scope root has no holder in sight
-        return (p.paddingTopPx != 0.0 || p.bfcRoot) && !holdsFloat(n)
+        return (p.edgeTopPx != 0.0 || p.bfcRoot) && !holdsFloat(n, cleared)
     }
 
-    /** Does [n]'s subtree contain a float? */
-    private fun holdsFloat(n: ClearanceNode): Boolean =
-        n.children.any { it.floatSide != FloatValue.NONE || holdsFloat(it) }
+    /** Does [n]'s subtree, [cleared]'s left out, contain a float? */
+    private fun holdsFloat(n: ClearanceNode, cleared: ClearanceNode): Boolean =
+        n !== cleared && n.children.any { it.floatSide != FloatValue.NONE || holdsFloat(it, cleared) }
+
+    /** Is [n] somewhere below [box]? */
+    private fun within(n: ClearanceNode, box: ClearanceNode): Boolean =
+        generateSequence(n.parent) { it.parent }.any { it === box }
 
     /** Any box in [comp]'s subtree declaring the [type] wire at all. */
     private fun hasWire(comp: IRComponent, type: String): Boolean =
