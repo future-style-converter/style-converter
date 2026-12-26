@@ -16,7 +16,7 @@
 //      the whole baseline corpus is byte-untouched.
 //    • .gapDecorations(config:mainHorizontal:) — attached to the flex
 //      container; resolves the anchors, calls the pure segment builder,
-//      and overlays the painter. It then RESETS the preference so a
+//      and lays the painter behind the items. It then RESETS the preference so a
 //      nested decorated container can never see its ancestor's items.
 //
 //  The INK half — the segment-list → pixels painter and its stroke
@@ -73,7 +73,7 @@ extension View {
     }
 }
 
-/// Resolves the child anchors and overlays the painter.
+/// Resolves the child anchors and draws the painter behind the items.
 struct GapDecorationsOverlay: ViewModifier {
     /// The container's resolved gap-decorations state.
     let config: GapDecorationsConfig
@@ -82,9 +82,12 @@ struct GapDecorationsOverlay: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            // overlayPreferenceValue sees exactly the preferences raised
-            // by `content` — i.e. this container's own children.
-            .overlayPreferenceValue(GapItemFramesKey.self) { anchors in
+            // backgroundPreferenceValue sees exactly the preferences raised
+            // by `content` — i.e. this container's own children. BEHIND them
+            // since wave 58: css-gaps-1 §5 paints gap decorations like column
+            // rules, just above the container's border and below its items
+            // (the Compose painter draws them before drawContent() too).
+            .backgroundPreferenceValue(GapItemFramesKey.self) { anchors in
                 GeometryReader { proxy in
                     // proxy's space IS the container's content box: the
                     // outer style chain applies padding/border further
