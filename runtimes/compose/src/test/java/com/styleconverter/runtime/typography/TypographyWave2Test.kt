@@ -106,7 +106,8 @@ class TypographyWave2Test {
         assertNotNull(shadow)
         assertEquals(2f, shadow!!.offset.x)
         assertEquals(2f, shadow.offset.y)
-        assertEquals(4f, shadow.blurRadius)
+        // 4px of blur is a deviation of 2px; Android makes it from this radius.
+        assertEquals(1.5f / 0.57735f, shadow.blurRadius, 1e-3f)
     }
 
     // ---- text-emphasis IR shapes (Typography_C16 0.842 / C17 0.898) ----

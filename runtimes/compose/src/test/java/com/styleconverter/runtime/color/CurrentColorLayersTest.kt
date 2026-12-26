@@ -29,4 +29,12 @@ class CurrentColorLayersTest {
         val green = Color(0f, 0.5019607843137255f, 0f)
         assertEquals(green, TextStyleApplier.extractTextStyle(list).shadow?.color)
     }
+
+    /** Fails with the CSS radius (2px) handed to the platform as it is. */
+    @Test fun `the blur of the words has half its radius as deviation`() {
+        val span = Docs.root(Docs.currentColor003).children!!.single()
+        val radius = TextStyleApplier.extractTextStyle(VerticalFlexAxes.flowList(span, span.properties)).shadow!!.blurRadius
+        // Skia: SkBlurMask::ConvertRadiusToSigma.
+        assertEquals(1f, 0.57735f * radius + 0.5f, 1e-3f)
+    }
 }
