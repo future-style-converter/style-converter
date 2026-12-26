@@ -647,7 +647,8 @@ object ClipPathExtractor {
      */
     private fun extractPath(json: JsonObject): ClipShape.Path? {
         val d = json["d"]?.jsonPrimitive?.content ?: return null
-        return ClipShape.Path(d)
+        // css-shapes-1 §3.1: `nonzero` unless the fill rule says otherwise.
+        return ClipShape.Path(d, evenOdd = json["rule"]?.jsonPrimitive?.content == "evenodd")
     }
 
     /**

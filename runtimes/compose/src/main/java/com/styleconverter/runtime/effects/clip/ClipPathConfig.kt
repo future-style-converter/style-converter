@@ -289,7 +289,9 @@ sealed interface ClipShape {
      * @param svgPath SVG path data string
      */
     data class Path(
-        val svgPath: String
+        val svgPath: String,
+        /** `path(evenodd, …)`: a hole where the outline runs around a point twice. */
+        val evenOdd: Boolean = false,
     ) : ClipShape
 }
 
