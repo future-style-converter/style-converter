@@ -1035,6 +1035,9 @@ public struct ComponentRenderer: View {
                   let flow = VerticalTextAmongBlocks.rewrite(component, effective: resolvedProperties) {
             // Wave 58 (L5 U7) — text beside block children of a vertical box.
             ComponentRenderer(component: flow)
+        } else if wptCaptureMode, let floats = FloatLooseText.rewrite(component, effective: resolvedProperties) {
+            // Wave 59 (L9) — the box's own text behind its floats stands in blocks of its own.
+            ComponentRenderer(component: floats)
         } else if hasMotion {
             TimelineView(.animation(minimumInterval: nil,
                                     paused: animationCaptureTime != nil)) { timeline in
