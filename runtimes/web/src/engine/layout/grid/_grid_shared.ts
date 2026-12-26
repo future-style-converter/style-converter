@@ -24,7 +24,9 @@ export function trackSize(data: unknown): string | undefined {
   const o = data as Record<string, unknown>;                                      // narrowed object access
   if (typeof o.fr === 'number') return `${o.fr}fr`;                               // fractional track
   if (typeof o.px === 'number') return `${o.px}px`;                               // absolute track
-  if (typeof o.repeat === 'number' && Array.isArray(o.tracks)) {                  // repeat() function
+  // The count is a number, or the string 'auto-fill' / 'auto-fit' (css-grid-1 §7.2.3).
+  if ((typeof o.repeat === 'number' || o.repeat === 'auto-fill' || o.repeat === 'auto-fit')
+      && Array.isArray(o.tracks)) {                                               // repeat() function
     const inner = (o.tracks as unknown[]).map(trackSize).filter(Boolean).join(' ');
     return inner ? `repeat(${o.repeat}, ${inner})` : undefined;                   // drop empty repeats
   }
