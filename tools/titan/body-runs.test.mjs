@@ -73,8 +73,10 @@ test('U3: a run that touches something else on its line stays as it was', () => 
     x__body: { properties: body, _role: 'body-root' }, x__text: text('of'), x__0: span, ...rest } });
   assert.equal(wraps({}), 1);
   assert.equal(wraps({ x__1: { properties: {}, _text: 'block' } }), 1);
-  // An inline-block, an image, a line break, a float: the line goes on.
-  assert.equal(wraps({ x__1: { properties: { display: 'inline-block' } } }), 0);
+  // An inline-block is a member since wave 59, unless it is positioned.
+  assert.equal(wraps({ x__1: { properties: { display: 'inline-block' } } }), 1);
+  assert.equal(wraps({ x__1: { properties: { display: 'inline-block', position: 'fixed' } } }), 0);
+  // An image, a line break, a float: the line goes on.
   assert.equal(wraps({ x__1: { properties: {}, _tag: 'img' } }), 0);
   assert.equal(wraps({ x__1: { properties: {}, _tag: 'br', _role: 'line-break' } }), 0);
   assert.equal(wraps({ x__1: { properties: { float: 'left' } } }), 0);
@@ -83,6 +85,23 @@ test('U3: a run that touches something else on its line stays as it was', () => 
   assert.equal(wraps({}, { 'writing-mode': 'vertical-rl' }), 0);
   // A text whose cut white space is unknown is never glued to its neighbour.
   assert.equal(wrapBodyRuns({ components: { x__text: { properties: {}, _text: 'of' }, x__0: span } }), 0);
+});
+
+test('wave 59 display-contents-before-after-003: P, an inline-flex box and S are one line', async (t) => {
+  const p = await page(t, 'css-display/display-contents-before-after-003.html');
+  if (!p) return;
+  const [, line] = p.list.at(-1);
+  const box = 'display-contents-before-after-003__1';
+  assert.equal(p.list.length, 2);
+  assert.deepEqual(line._runs, [{ text: 'P' }, { child: box }, { text: 'S' }]);
+  // The two texts without a box are the box's one item, spelled out for the natives.
+  assert.equal(line.children[box]._text, 'AS');
+  assert.equal(line.children[box]._pseudo, undefined);
+});
+
+test('wave 59: boxes without a text beside them stay separate components', () => {
+  const box = () => ({ properties: { display: 'inline-block' }, _text: 'a' });
+  assert.equal(wrapBodyRuns({ components: { x__0: box(), x__1: box() } }), 0);
 });
 
 test('wave 59 direction-upright-002: the <span> of a flex container is an item, not its text', async (t) => {

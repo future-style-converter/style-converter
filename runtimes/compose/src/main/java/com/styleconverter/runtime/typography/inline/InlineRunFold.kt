@@ -419,8 +419,10 @@ object InlineRunFold {
             is InlineRunPlan.Entry.Child -> {
                 // resolve() only emits valid indices; guard anyway so a
                 // future caller cannot make this throw.
-                val listed = children.getOrNull(entry.index)
+                val member = children.getOrNull(entry.index)
                     ?: return Outcome.Bailed("member-index-out-of-range")
+                // Wave 59 (L6): a box around one word is that word (WordBox).
+                val listed = WordBox.asSpan(member) ?: member
                 // Wave 58 (L10): a chain of wrappers is its innermost box
                 // with every wrapper's declarations (MemberChain).
                 val child = when (val chain = MemberChain.unwrap(listed)) {
