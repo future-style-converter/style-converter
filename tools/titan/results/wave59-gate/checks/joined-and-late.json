@@ -1,0 +1,552 @@
+{
+ "_note": "Wave 59: the checks of the joined code and the late repairs, as the checkers and the fixers returned them. Fable 5.2 checked, Opus 5.6 repaired. Paths that began with <scratch> are gone.",
+ "1-check-of-the-joined-code": [
+  {
+   "part": "check-j2: text and page reader repairs (L3 x4, L5 x3, L6 x6, L7 x2) and the hand merge (0148f8b88 + merge commits). Tree <scratch>/w59/trees/check-j2 (wave59/check-j2 at 4e60a170e), left clean. No queued heavy job was used: no Kotlin or Swift build, no native picture. Executed: hidden Chrome 155 (puppeteer), Apple's hyphenation dictionary through a small swift script, node tests, own node scripts over the 1435 documents of wave58-final. Scratch: <scratch>/w59/tmp/j2/",
+   "verdicts": [
+    {
+     "what": "L7 fix-1 (70a64e12b) rest of a cut word looked up again only when no point is left (iOS)",
+     "verdict": "DEFECT",
+     "evidence": "EXECUTED. 317 words (55 common + 262 from /usr/share/dict/words) in a 4.5ch and a 7.5ch monospace box with hyphens:auto in hidden Chrome 155 = 634 cases. The same words through Apple's dictionary (CFStringGetHyphenationLocationBeforeIndex, the walk of AutoHyphenation.breakOffsets) and three rules re-implemented in 20 lines of swift (greediest fitting head, first point when none fits, as GreedyLineBreaker.open/split): rule of the repair 46 cases unlike Chrome, rule of the lane before the repair 50, 'look the rest up every time' 0 of 634. The repair cures the named words (international in/ter/na/tion/al, extraordinary ex/tra/or/di/nary, both equal to Chrome) but the rule it keeps is not Chrome's: Chrome im/ple/men/tation, com/mu/nica/tion, re/spon/sibil/ity, rep/re/sen/tative, sig/nif/icant, ap/pli/cation, con/sidered; the repair gives im/ple/men/ta/tion, com/mu/ni/ca/tion, re/spon/si/bil/ity, rep/re/sen/ta/tive, sig/nif/i/cant, ap/pli/ca/tion, con/sid/ered. Not executed: the runtime itself (my swift is a model of it; it reproduces the unit test's expected lines for international and implementation). See mustFix."
+    },
+    {
+     "what": "L7 fix-2 (c807634c4) two comments",
+     "verdict": "NOT-CHECKED",
+     "evidence": "Diff read only. I did not verify that DocumentFontTypefaces.ascentEm is null for system and fallback faces, nor that the Kotlin harness has rootStackMargin."
+    },
+    {
+     "what": "L3 fix-1 (c394f2988) strip as tracking, not kern (iOS), and its use by LineStrut",
+     "verdict": "NOT-CHECKED",
+     "evidence": "READ, not built or drawn. MemberSideSpace.text(_ widthPx: CGFloat) has three call sites: ComponentRenderer.swift 7139 and 7141 (member strips) and LineStrut.text (LineStrut.swift:80, changed in 0148f8b88 to pass CGFloat(size.widthPx)); signatures agree. The strut therefore changes with the repair too: in a letter-spaced line it was as wide as the letter-spacing, now its own width, which is what CSS asks of an empty inline-block. The test testAStripKeepsItsWidthInALetterSpacedLine measures real SwiftUI text for spacing 0, 3 and -1 and can fail. It has no case for a strut (strip + baselineOffset) in a spaced line. The comment sentence 'The innermost tracking wins' rests on that test only."
+    },
+    {
+     "what": "L3 fix-2 (dc877a363) MemberLineRows: box on the row of its letters (iOS)",
+     "verdict": "NOT-CHECKED",
+     "evidence": "READ, not built or drawn. baselines() adds per line max(up)+max(down) of the faces on that line plus spacing; the paragraph's face counts only when a letter of the line has it; a strut reaches up by its height. memberRows takes `lines[i+1].start - 1` as the end of a line, so it assumes exactly one break character between two visual lines of the drawn string. No counter-example drawn."
+    },
+    {
+     "what": "L3 fix-3 (5d970a276) mono-pin also for code/kbd/samp/tt tags: which corpus documents change",
+     "verdict": "HOLDS",
+     "evidence": "EXECUTED. Own script over all 1435 per-test-ir documents of wave58-final with the tree's documentNamesMonospace, against the same function with the tags hidden: 0 documents change. Only one document has such a tag at all (css-text/hyphens/hyphens-auto-control, 3 components) and it already names monospace. mono-pin.test.mjs passes (part of 30 pass, 0 fail). Swift half (takesRegularFace, weight 500 takes the regular face) read only."
+    },
+    {
+     "what": "L3 fix-4 (8847ca9b4) FontSizeOrigin (both natives) and the table in its comment",
+     "verdict": "HOLDS",
+     "evidence": "EXECUTED for the comment: hidden Chrome 155, <code> in a paragraph: 1.5em 19.5px, 150% 19.5px, h2 19.5px, 24px 24px, 1.5rem 24px, 1.5em and h2 in a 16px div 24px, 24px div > p > code 24px, 1.5em div > p > code 19.5px, p 1.5em > span 20px > code 20px, p 24px > span .5em > code 12px. Every row of the comment is true. READ for the code: both twins' isAbsolute and resolved give the same answer for the same input (Kotlin keeps the written text of a relative size, Swift drops it; neither then counts as absolute). Swift's resolveFontSizeWire returns nil when px is present, so an absolute size and an inherited resolved one keep their shape. Not built, not drawn. Cases outside the comment: see shouldKnow."
+    },
+    {
+     "what": "FontSizeOrigin against L7's exact font size (ExactFontSize.swift)",
+     "verdict": "NOT-CHECKED",
+     "evidence": "Only seen that the file exists and that the Swift font-size resolver leaves a value with px untouched. Whether any reader of FontSize on iOS trips over the new `original:{type:length,px}` beside px was not traced and not run."
+    },
+    {
+     "what": "L6 fix-1 (3666b9268) nested closed <details>",
+     "verdict": "HOLDS",
+     "evidence": "EXECUTED. Own script with copies made as buildNode makes them (`{ id, ...cmp }`): closed details in a div, closed details inside an open one, a details whose only summary is a grandchild, a summary with the author's list-style:none. closeDetails returned 4; hidden content gone in all, the open one kept its content, the grandchild summary was not taken ('Details' written), list-style:none kept with only display added. The symbol does not reach JSON. closed-details.test.mjs passes."
+    },
+    {
+     "what": "L6 fix-2 (dc78c6687) baked rtl summary is no list item",
+     "verdict": "NOT-CHECKED",
+     "evidence": "Code read (closeOne stamps marker-not-baked when the box or the summary carries baked-bidi-visual-order) and its node test passes. The Android picture the report named was not drawn."
+    },
+    {
+     "what": "L6 fix-3 (690dff1ba) an inline box with an effect keeps its Arabic letters",
+     "verdict": "HOLDS",
+     "evidence": "EXECUTED. With POST_LOAD_E2E=1 both Chromium tests of bidi-joined-runs.test.mjs pass (9 of 9), including the two corpus carriers boundary-shaping-009 and -010, which still join. Own 22 inline boxes in hidden Chrome 155 through the tree's inlineExtras: plain span, b, i, em, sup, dir=rtl, a class with colour, font shorthand give [] (may join); visibility, opacity, background, text-shadow, underline, <a>, <u>, small-caps, font-feature-settings, font-kerning, font-stretch, -webkit-text-fill-color, white-space:nowrap give a non-empty list (no joining). No false join found."
+    },
+    {
+     "what": "L6 fix-4 (9acd18425) and fix-5 (aa83a43e5)",
+     "verdict": "NOT-CHECKED",
+     "evidence": "Commit summaries read only."
+    },
+    {
+     "what": "L6 fix-6 (6bcef423e) FlexOwnTextItems.swift against the other rules of ComposedTreeRules",
+     "verdict": "NOT-CHECKED",
+     "evidence": "READ, not built or drawn. T6 runs after T1/T2 and before the children are walked; it only fires on FLEX/INLINE_FLEX/GRID/INLINE_GRID, where kidsAreItems is true, so T4 (`opens = !kidsAreItems && runs == nil`) cannot open anything because T6 cleared the runs. The new items have no properties and no children, so T2 and blockifiedItem leave them alone. A box with selectors or media is skipped (`fixed`), with no log. Twin difference is stated in both headers (Compose also rewrites a leading-only text). The picture 'A B C D' was not redrawn by me."
+    },
+    {
+     "what": "L5 fix-1, fix-2, fix-3 (97c41e9b6, c87be102d, d2c6b0a48)",
+     "verdict": "NOT-CHECKED",
+     "evidence": "Commit summaries read only; no code read, nothing run."
+    },
+    {
+     "what": "0148f8b88: the bold rule that lives only in PhraseMember",
+     "verdict": "HOLDS",
+     "evidence": "REASONING on exact lines. InlineSpanRing.admit has four call sites in main code and each gets its list from PhraseMember.declared first: InlineRunFold.kt 523 -> 536 and 786 -> 787; InlineRunFlow.swift 830 -> 847 and 687 -> 688. No other bold rule for b/strong is left in typography/inline on either platform (grep). Both twins count `bolder` from the last FontWeight of the host list. Not built."
+    },
+    {
+     "what": "0148f8b88: one strip for empty boxes (Kotlin MemberSideSpace.atom, Swift LineStrut.text)",
+     "verdict": "HOLDS",
+     "evidence": "REASONING. MemberSideSpace.atom(widthPx: Float) (MemberSideSpace.kt:125) is called with strut.widthPx, a Float (LineStrut.kt:25), at InlineRunFold.kt:480; no `Spacer` type is left in main or test code (grep). Swift: see L3 fix-1. Not compiled by me."
+    },
+    {
+     "what": "Merge 70f8e69f0: extract-fixture.mjs `recurse` parameters",
+     "verdict": "HOLDS",
+     "evidence": "REASONING. Signature recurse(fragment, ancestors, depth, domSink = null, itemsParent = false, levelCtx = mergeCtx). Three call sites: 4561 (kidSink, itemsBox; ctx defaults, as on L9's side before the merge), 4686 (null, itemsBox, ctx: both lanes' arguments in the right places), 4750 (top level). At 4686 node.inlineMerged is true, which needs a merge context at 4534, so itemsBox is false there. No positional mix-up."
+    },
+    {
+     "what": "The other merge commits (git show --cc), test changes of 0148f8b88 (PowerlessHueLabel, InlineSpanRing tests), builds and suites on wave59/join",
+     "verdict": "NOT-CHECKED",
+     "evidence": "Only 70f8e69f0's extract-fixture hunk and 0148f8b88 were read. No Gradle or Xcode run from me."
+    }
+   ],
+   "mustFix": [
+    {
+     "defect": "False claim in code, and a rule that is not Chrome's. WordBreakOpportunities.tail says the rest of a cut word keeps the whole word's points because '`implementation` breaks before `tion`, its rest `tation` looked up as a word does not (css-text-3 5.3 hyphenates words)', and the test testARestWithoutAPointIsLookedUp, under the comment 'The lines are Chrome's, 4.5ch and 7.5ch', asserts implementation -> im/ple/men/ta/tion at 4.5ch. Chrome 155 draws im/ple/men/tation: it looks the rest up every time. Over 634 cases the repaired rule differs from Chrome in 46, 'look the rest up every time' in 0. Classified must-fix as a false claim; whether the iOS picture is worse than before the wave I did not draw (the L7 report says the pre-wave pictures of five of these words had other faults).",
+     "repro": "EXECUTED: <scratch>/w59/tmp/j2/chrome.mjs (copy into the tree, fix the two paths, `node`): hidden Chrome 155, <html lang=en>, div{width:4.5ch or 7.5ch; font:16px monospace; hyphens:auto}, lines read from per-letter client rects -> chrome.json. Then `./hy` in the same folder (hy.swift: Apple's dictionary + the three rules): prints 'cases 634; unlike Chrome: fix 46, lane-before-fix 50, always-relookup 0' and the differing words. Chrome lines for the test's own word: '4.5ch implementation im/ple/men/tation'.",
+     "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/wrapping/WordBreakOpportunities.swift tail(_:splitAt:suffix:) and its comment; GreedyLineBreaker.swift split (comment 'The rest of a cut word comes here only when no point is left on it'); Tests/StyleConverterRuntimeTests/WordBreakOpportunitiesTests.swift testARestWithoutAPointIsLookedUp"
+    }
+   ],
+   "shouldKnow": [
+    "Nothing native was built or drawn in this check, so no repair in Kotlin or Swift is confirmed by a picture or a test run from me. L5 (3 repairs), L6 fix-4 and fix-5, L7 fix-2 and most merge commits were not checked at all.",
+    "FontSizeOrigin, measured in hidden Chrome 155 against what the code does by reading: (a) `font-size: 1.5rlh` is relative in Chrome (code 21.94px in 27px), but RLH is not in the FONT_RELATIVE set, so both twins take it as absolute; (b) calc(16px + 8px) and calc(1em + 8px) are absolute in Chrome (24px), the code counts calc as relative (the header says so); (c) `large` gives 16px in an 18px line (Chrome's keyword table), 13/16 would give 14.6px (the header says keywords are not covered). (d) 5vw is absolute in Chrome (40px); on iOS such a size goes through another resolver lane and I did not trace which shape comes out.",
+    "FontSizeOrigin, grandparent case: Chrome gives 24px for <div style=font-size:24px><p><code>. This is right in the runtimes only if the host list handed to the fold holds the inherited FontSize. Swift passes resolvedProperties (built from the merged list); Kotlin passes component.properties at ComponentRenderer.kt:4528 and I did not establish that this is the merged list. Worth one Android picture.",
+    "The Chromium test of L6 fix-3 ('what an inline box does beyond colour, font and place') is skipped unless POST_LOAD_E2E=1; in the plain tooling run it cannot fail. It passes when switched on.",
+    "L6 fix-3 also stops joining for a span with a lang attribute (inlineExtras returns ['-webkit-locale']) and for every link or underlined span. No corpus page of boundary-shaping has a span with lang (grep), and the two carriers 009 and 010 still join.",
+    "mono-pin: the tag rule looks at every component with a code/kbd/samp/tt tag, not only at boxed members in a sentence. On the corpus this changes no document (0 of 1435).",
+    "Nested bold: PhraseMember.declared for a member inside a member counts `bolder` from `hostProperties + member.properties`, where member.properties is the outer member's raw list. A <b> inside a <b> in a font-weight:300 line gets 400 where CSS gives 700 (bolder of the outer's 400). Reasoning only, same on both twins, not in the corpus as far as the L3 census says.",
+    "Swift applies the monospace size step only when the member has no px size of its own (InlineSpanRing.swift:413); the Kotlin twin computes monoStep at InlineSpanRing.kt:264 and I did not read where it is applied. Chrome: <code style=font-size:20px> in a 1.5em line is 20px, <code style=font-size:1em> is 19.5px.",
+    "FlexOwnTextItems.swift skips a box with selectors or media buckets without a log, and a display:contents box with text between its children inside a flex box is still not split (its Display is not an item container). Both by reading.",
+    "extract-fixture.mjs: the call at line 4561 does not hand levelCtx on, so below a level that keeps its phrases the deeper levels merge with the ordinary context again. This is how L9 wrote it, not a fault of the merge."
+   ]
+  },
+  {
+   "part": "check-j1: repairs of L1 (2), L2 (3), L4 (8), L8 (3), L9 (5) on wave59/join (4e60a170e). Tree <scratch>/w59/trees/check-j1, clean. Evidence in <scratch>/w59/check-j1-x",
+   "verdicts": [
+    {
+     "what": "L1 fix-1 (afec11925): an absolute box that reaches past a spanner is refused",
+     "verdict": "HOLDS",
+     "evidence": "By reading MulticolPlacedRuns.check and MulticolPlacedBoxes.rows in both twins: the report's D1 (box 20..120, spanner at 0) is refused as 'past a spanner'; a box in an empty balanced last run is refused as 'a box past balanced columns'. Index ranges cannot go out of bounds. Tests N4 and P7 use real corpus documents and pin the refusal reason and the pieces, so they can fail. Not executed: the planner needs the document model, so no random comparison with Chrome was run."
+    },
+    {
+     "what": "L1 fix-2 (3d9b15864): a box without columns never cuts its content",
+     "verdict": "HOLDS",
+     "evidence": "By reading: Strip.breaks is false for a box without column-count, pieces() returns one whole piece, the border check is skipped. Computed for the report's S1 (vertical-rl, 130 in 100): x = 100 - 0 - 130 = -30, one piece, as Chrome. Executed on the Mac replay: anchor-position-multicol-008 goes 10504 -> 504 pixels unlike the reference."
+    },
+    {
+     "what": "L1 and L2 order in the renderers: which container reaches which path",
+     "verdict": "HOLDS",
+     "evidence": "Same order on both natives (ComponentRenderer.swift 1763-1790, ComponentRenderer.kt 2576-2602): 1) L2's box plan (MulticolBoxFlow), 2) L1's planner for absolute boxes, 3) L2's grid rows. Executed: Mac replay of 20 carriers with documents made by the joined code (mac2/). The box plan refuses 002 and 004 (Transform), name-multicol-003/004, 012 and block-end-aligned-abspos-nested (Top), grid-001 and balance-grid-container (GridTemplateColumns) and the vertical containers ('not left to right'); the first three groups and the vertical ones then get L1's planner, which logged no refusal. 007 and 013-016 show no refusal from either planner. balance-grid-container reaches the grid rows. A container whose grid item holds an absolute box deeper down is tried by L1's planner before the grid rows; MulticolGridRows.of only refuses an item that itself has Position."
+    },
+    {
+     "what": "Merge of L1 and L2 on the column carriers (iOS)",
+     "verdict": "HOLDS",
+     "evidence": "Executed (mac2.log, pixels unlike the reference, wave58 -> join): 002 19755->535, 007 4453->504, 008 and 012 10504->504, 013/014 8804->504, 015/016 8404->504, 017 15604->504, colspan-003 8024->504, grid-001 12545->985, name-multicol-003 1035->535, balance-grid-container 7560->6050, block-end-aligned-abspos-with-overflow 5661->661, block-in-inline-000 6504->504, block-max-height-004 3022->332; four unchanged; none worse. I opened the first 12 rows of the sheet: no red after, except 004 (3454->1554), which draws no rectangle, the same number as in the L1 note. Android was not drawn."
+    },
+    {
+     "what": "L2 fix-1 (76e254a1f): absolute boxes, borders and forced breaks in columns",
+     "verdict": "DEFECT",
+     "evidence": "Executed. The Swift planner files compiled alone with the test file's row reader (l2/run). All nine rows of the report are now Chrome's or refused. On 7,500 new random pages measured in hidden Chrome 155 (at most one float per page): 3087 accepted, 46 differ; the code before the repair: 2981 accepted, 69 differ. Per page, before -> after: 31 wrong->right, 12 wrong->refused, 149 refused->right, 49 right->refused, 2 right->wrong, 18 refused->wrong. The new wrong pages are a forced break inside a float and an absolute box that is uncuttable; see mustFix."
+    },
+    {
+     "what": "L2 fix-2 (91c54dbeb): shapes that differ from Chrome are refused",
+     "verdict": "HOLDS",
+     "evidence": "Executed: the report's float-in-bordered-box row is refused ('borders out of flow in balanced columns') and the float-with-uncuttable-box row too ('a float before content that runs out of its box'). Test B5 pins six refused rows. The gate does not refuse a forced break inside a float (mustFix 1)."
+    },
+    {
+     "what": "L2 fix-3 (b77d1da1f): header of MulticolGridRows and wave labels",
+     "verdict": "HOLDS",
+     "evidence": "By reading: the header now names both limits (a row wider than its fr share, a row taller than the balanced column). Comment only. One comment left in MulticolGridRows.swift slots(): 'Whole boxes in balanced columns are never refused' was not checked against the widened gate."
+    },
+    {
+     "what": "L8 fix-1 (0fbd5d4ce): auto margins share only real free space",
+     "verdict": "NOT-CHECKED",
+     "evidence": "Read only, not drawn. iOS: FlexAutoMargins.mainOffsets returns nil when the minimum is not larger than the content, so a small min-width does not shrink the box. Both twins of FlexAutoMarginHug have the same conditions. Not settled: a floated flex box with an auto margin whose items are wider than the container (Chrome keeps the float at the container width and shrinks the items; whether the written 'width: fit-content' does the same on both natives was not drawn). Android: BlockFillMaxWidth now narrows every block-fill box with a max-width, not only flex lines; no Android picture was drawn by me."
+    },
+    {
+     "what": "L8 fix-2 (3da873348): auto-fill grid in a fit-content box with a px min-width",
+     "verdict": "HOLDS",
+     "evidence": "By reading both twins, computed: min-width 200, tracks 50 -> fills, width 200, 4 repetitions (Chrome: 4 columns, 200 px). min-width 100% -> left alone, old picture (the note says so). min-width 200 with a 150 track -> 1 repetition in 200 px, as a block grid of definite width. Kotlin and Swift use the same expressions for fills, room and times."
+    },
+    {
+     "what": "L8 fix-3 (e3a0089cd): pin of ColumnText and comment about Compose",
+     "verdict": "HOLDS",
+     "evidence": "By reading: a source pin on the call text in ComponentRenderer.kt (fails when the call goes), and the comment now says an empty bordered item can still be narrow on Android, which is what the earlier check saw."
+    },
+    {
+     "what": "L9 fix-1 (de881f508): loose text behind floats stands below them",
+     "verdict": "HOLDS",
+     "evidence": "By reading both twins, traced: float, float, text -> [float, float, block]; float, text, float -> [float, float, block]; text, float, text -> [float, one block]. The same branch conditions in Swift and Kotlin, both in capture mode only. Only the box's own text and inline children move into the new blocks; floats, blocks and absolute boxes stay children of the box. No conflict with L8's rule, which only adds a Width property. Not drawn."
+    },
+    {
+     "what": "L9 fix-2 (dd2b2aec0): Android clamps between colour functions of a backdrop-filter",
+     "verdict": "HOLDS",
+     "evidence": "By reading and by hand: brightness(.5) contrast(2) hue-rotate(180deg) on #e74c3c gives (115,38,30) -> (103,0,0) -> (0,44,44), which is the test's Chrome value (0,45,45) within its tolerance of 2. clampsBetween is true when any op but the last is a colour matrix; inverts alone and single functions stay with the platform. The test pins takes() and the per-step result. A plate that software cannot read still falls back to the unclamped platform chain (logged)."
+    },
+    {
+     "what": "L9 fix-3 (3cb95bfb4): a cell over several columns widens them by content",
+     "verdict": "HOLDS",
+     "evidence": "Executed: columns() and widths() ported to Python line by line and compared with hidden Chrome on 200 random tables (2-3 columns, one cell over 2 or all columns, rooms 200 to 1500 px): 0 tables differ by more than 1 px. Kotlin twin read: same rule, same order (narrow spans first, stable)."
+    },
+    {
+     "what": "L9 fix-4 (0ba1c973d): iOS table with a cell of unknown width",
+     "verdict": "NOT-CHECKED",
+     "evidence": "Read only: TableSharedColumns now asks TableCellExtents.measurable for every cell, so a table with an unknown cell keeps the row-by-row layout, as the comment says. Nested tables, controls and loaded images get a width. Not drawn; the nested-table page of the report was not repeated."
+    },
+    {
+     "what": "L9 fix-5 (d47536da7): body text-indent is not copied",
+     "verdict": "DEFECT",
+     "evidence": "Executed. node --test tools/titan/root-text-flow.test.mjs: 4 pass. Hidden Chrome on the report's page (body text-indent 30px, margin 8): 'First loose text' x=38, the div x=38, 'Second loose text' x=8, the paragraph x=38. After the repair none of the four is indented: that is the picture from before the wave, not Chrome's. The comment and the test say otherwise; see mustFix 2."
+    },
+    {
+     "what": "L4 fix-1 (231e5f1e6): picture of a scaled or turned backdrop root",
+     "verdict": "NOT-CHECKED",
+     "evidence": "Read only. BackdropRootPlace computed by hand for scale(2): the picture is the canvas seen in the root's own space at scale 2, and a point p lands at (p + origin) * scale, consistent with the plate's scale and origin. No scene drawn; the earlier check's scenes were lost."
+    },
+    {
+     "what": "L4 fix-2 (4816a4cfc): Android backdrop root by opacity",
+     "verdict": "HOLDS",
+     "evidence": "By reading: a fading root gets its mark from ColorApplier inside the opacity group and not from EffectsFacade. The other applyColors call (self-paint branch, StyleApplier.kt 830) cannot be reached with opacity below 1 (BorderRadiusApplier.selfPaintsWithoutClip returns false at line 160), so no fading root is left without a picture. The test checks the order of the modifier chain. Not drawn on a device."
+    },
+    {
+     "what": "L4 fix-3 (716580cfd): nested 3D space order on iOS",
+     "verdict": "HOLDS",
+     "evidence": "By reading: before() orders members by their path of indices from the box that opened the space; a parent's path is a prefix of its child's, and a later sibling has a larger first index, so the order is parent, its children, next sibling. Not drawn."
+    },
+    {
+     "what": "L4 fix-4 (2622ad93b): only edges along the line make a line",
+     "verdict": "HOLDS",
+     "evidence": "Executed in hidden Chrome, parent height with line-height 20: padding-left 20, margin-left 20, margin-right -5px 20, border-left 20, padding 30px 20; padding-top/bottom only 0, border-top only 0, margin-left 0 and auto 0, margin-top only 0. The rule in both twins (edges left+right > 0, or a non-zero left/right margin) gives the same answers."
+    },
+    {
+     "what": "L4 fix-5 (55a3c9e80): absolute child of an empty inline box that does not hold it",
+     "verdict": "HOLDS",
+     "evidence": "Executed in hidden Chrome: the absolute child of a non-positioned span with padding 30px stands at (0,0) of the block, and with top/bottom padding only at the block's corner too. By reading, both twins put such a child before the rewritten box in the wrapper (line start), or keep it in the 0x0 block. Twin detail: Kotlin sets slot = null on the inner box, Swift keeps it."
+    },
+    {
+     "what": "L4 fix-6 (0d454ec25): opacity below 1 with a transform is drawn (Android)",
+     "verdict": "NOT-CHECKED",
+     "evidence": "Read only: saveLayerAlpha now gets bounds of ±100000 px in place of null, for every element with opacity or isolation, not only transformed ones. The source-pin test can fail. No Android picture was drawn by me, so the effect on all other opacity pictures is unverified."
+    },
+    {
+     "what": "L4 fix-7 (b5c5b4539) and fix-8 (b5c5e4b90): tests",
+     "verdict": "HOLDS",
+     "evidence": "By reading: fix-7 pins five call sites as source text with comments stripped; each fails when its call is removed. Its claim that the Swift twins have tests that draw is true for BackdropPlaceTests, Space3DTests and ParentPerspectiveTests (they use a renderer). fix-8 moves two pins from 0 to -0.25 with the reason stated. Neither suite was run by me."
+    }
+   ],
+   "mustFix": [
+    {
+     "defect": "A forced break on the first box inside a float moves the whole float to the next column. Chrome leaves the float where it is. The repair's break lifting (lifted()) stops only at an uncuttable box, not at a float. The code before the repair laid the first row below out right; before the wave floats had no plan at all. The file header lists two ways a plan can still differ from Chrome and this is neither, so the header's claim is false for this shape. Same code in the Kotlin twin (MulticolBoxFlow.kt lines 94-101, read, not run).",
+     "repro": "Executed: planner files compiled alone (check-j1-x/l2/run) against hidden Chrome 155 (gen.mjs). Row `90 3 0 40 - - 0 auto | (45 float wp:100 (5 break))` (3 columns 40px high, a float 45px, width 100%, holding a 5px box with break-before:column): Chrome float 0,0,30,40 + 30,0,30,5; planner 30,0,30,40 + 60,0,30,5; code before the repair: as Chrome. Row `120 4 0 100 - - 0 auto | (50 float wp:100 (80 t5 break))`: Chrome float at 0,0, planner at 30,0; refused before the repair. Balanced: `120 4 0 - - - 0 balance | (30 float wp:100 (130 break)) (30)`: Chrome columns 32.5px, planner 43.34px. That the document reader lets this shape through is by reading MulticolBoxTree.swift lines 273 and 279-282 (no refusal of break-before inside a float).",
+     "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/MulticolBoxFlow.swift lifted() (lines 90-99) and header lines 17-25; MulticolBoxGate.swift walk (no refusal); runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MulticolBoxFlow.kt lines 94-101"
+    },
+    {
+     "defect": "False comment, and a test that pins it. The comment says text-indent on the body 'indents the FIRST line of the body' and that a copy 'would indent every text'. In Chrome the indent is inherited: the first loose text, the div and the paragraph are all indented, only loose text behind a block is not. After the repair none is indented. That is the picture from before the wave (not worse), but the new test pins 'no indent' for the div and the paragraph as if it were right.",
+     "repro": "Executed: check-j1-x/ind.mjs in hidden Chrome, page `body{text-indent:30px;width:220px;margin:8px}` with 'First loose text.<div>A div.</div>Second loose text.<p>A paragraph.</p>': x = 38, 38, 8, 38. The test 'text-indent of the body is not copied' asserts [undefined, undefined, undefined, undefined, '10px'] and passes.",
+     "where": "tools/titan/root-text-flow.mjs lines 9-10 (comment); tools/titan/root-text-flow.test.mjs last test; tools/titan/extract-fixture.test.mjs comment near line 4617"
+    }
+   ],
+   "shouldKnow": [
+    "L2 planner, what is left after the repair (executed, 7,500 random pages, at most one float each): 46 of 3087 accepted pages differ from Chrome. Three kinds: the forced break in a float (mustFix 1); an absolute box under a containing block whose top border a column cuts (stated in the header); and an absolute box that is itself uncuttable or avoids breaks.",
+    "L2, absolute uncuttable box, executed: `60 3 0 75 - - 0 auto | (120 (60 whole) (auto rel (45 whole wp:50 abs:10:10:-)) (120 whole)) (45 b10 avoid float wp:100)`: Chrome parent pieces 75 + 45 and the float at 40,0; planner 115 + 5 and the float at 20,5. The absolute box stretches its ancestor's piece and that changes the flow behind it. Reachable for an absolute <img> or a box with contain. Refused before the repair.",
+    "L2, absolute box with break-inside:avoid at its static place, executed: `150 4 10 60 - - 0 auto | (80 whole) (45 rel (80 whole (20 whole) (50)) (60 rel (5) (25) (80 t5 wp:50 abs:0:-:-)) (45 t10 avoid wp:100 abs:-:-:-))`: Chrome 120,0,30,55; planner 120,20,30,40 + 160,0,30,15. Right before the repair.",
+    "The L2 repair note says that apart from the border-edge limit about 1 planned page in 8000 differs. Its generator never put a forced break in a float; on my pages the rate is higher (see above).",
+    "L2 cost of the repair on my pages: 49 pages that were right now have no plan (old path).",
+    "My first Mac replay used the wave58 documents: six L1 carriers (007, 013-017) were then refused by L1's planner ('PositionArea') and did not change. This is no defect: they need the documents of the new page reader. Anyone replaying L1 carriers must pass the new per-test-ir folder.",
+    "anchor-position-multicol-004 on iOS still draws no rectangle after the wave (3454 -> 1554 px unlike the reference, less than before). Same number as in the L1 note.",
+    "L1 twin differences by reading, older than the repairs: Swift takes writing-mode and font-size also from inherited properties (isAbsoluteVerticalBlock, strip), Kotlin only from the box's own.",
+    "L9 fix-1 twin difference by reading: Swift treats only space, tab, newline, form feed as a gap (isGap), Kotlin uses isBlank, which also counts U+00A0. Text of only &nbsp; behind floats gets a block of its own on iOS and not on Android.",
+    "L9 fix-1: with text, a float, then more text, the text now stands below the float on both natives; before the wave it stood above. Chrome has both at the top side by side. The header says the runtime has no lines beside a float.",
+    "L9 fix-1 tests call the rewrite function directly; nothing pins the two call sites in the renderers.",
+    "Not drawn by me on any device or replay: L8 fix-1, L9 fix-1, fix-2 and fix-4, all L4 repairs. Android was not drawn at all. Two repairs change many Android pictures in principle: BlockFillMaxWidth (every block with max-width) and the layer bounds of every element with opacity or isolation. A full Android drawing of the join should be read for these two.",
+    "No unit suite (Gradle, Xcode) was run by me. Run: one node test, two Mac replays of 20 pictures, small Swift compiles of the pure planner files, and hidden Chrome probes.",
+    "Evidence files: <scratch>/w59/check-j1-x/l2 (gen.mjs, r3.txt, o3.txt, o3-lane.txt, bads.txt, trans.py), <scratch>/w59/check-j1-x/tab.mjs and tab.json, ind.mjs, eib.mjs, mac2.log, mac2/sheet.png. The scratchpad is wiped after a few days."
+   ]
+  }
+ ],
+ "2-late-repairs-and-first-drawing": [
+  {
+   "fixed": [
+    "1 (d33f046f5) Column planner, both twins. Chrome 155 ignores a forced break on a float or an absolute box, or on the first box inside one: neither moves. Only stopping the lifting at the float was not enough, because the inner box still moved, so such a break is now dropped. The planner now agrees with Chrome on the check's three rows. The absolute uncuttable box is fixed, not refused: it no longer stretches the pieces of the boxes around it. One shape is refused, but in placeWaiting (MulticolBoxFrame), not in the gate: an absolute box at its static place that avoids breaks, behind a box taller than its column. Added 7 rows with Chrome's numbers and 1 refused row to both twins' row tests; the old Swift planner gets all 7 wrong.",
+    "1, random pages (Swift planner compiled alone, against Chrome). The checker's 6371 rows: 46 of 3087 plans differed before, 15 of 3106 now. 4309 new pages with more floats and breaks: 263 of 2362 before, 9 of 2489 now. The rows left that I looked at are the two kinds in the header: 1/64 px in balanced heights, and insets counted from a border's outer edge. The header now says a border above or below and gives these counts.",
+    "1, corpus census over the 182 containers of wave58-final: 50 have a plan after the change on both Swift and Kotlin, the same containers on both. For those 50 the old and new Swift planner give byte-identical plans. The temporary census tests are deleted.",
+    "2 (4277c4cf4) Hyphens, iOS, comments and test caption only. They now say that Chrome looks every rest up again and gives im/ple/men/tation, that 46 of the 634 cases differ, and that the rule stays because of the reference of hyphenate-character-002. That reference writes the lines with <br>, not with soft hyphens as the task said, so the comment says 'writes the lines'.",
+    "3 (a676716f4) Body text-indent: behaviour kept, comments and test caption corrected (none is indented; Chrome indents three of the four). Chrome's rule was ruled out by reading the code: TextIndentApplier.swift and the leading padding in ComponentRenderer.swift move every line of a text.",
+    "4 (988d02b1c) FontSizeOrigin, both twins: RLH added to the relative units, one test per twin. RCAP, RCH, REX and RIC are not needed: the converter's LengthParser does not read them, so they never reach the wire.",
+    "5 (16720bb0b) FloatLooseText.kt: uses TextAmongBlocks.isGap (now visible outside its object) in place of isBlank at all three places, so a text of only U+00A0 behind floats gets its own block. One new Kotlin test."
+   ],
+   "notDone": [
+    "No picture was drawn (mac.sh, droid.sh, webprobe.sh). For item 1 the evidence is the 50 unchanged corpus plans; items 4 and 5 have unit tests only, and I did not search the corpus for pages they could change.",
+    "Item 3: Chrome's rule was not tried on web or Android, because iOS alone rules it out.",
+    "Item 1: the planner still differs from Chrome for an absolute box in a containing block with a border above or below, beside cut content, and by 1/64 px in some balanced heights. Both are in the header and neither is refused.",
+    "Not seen to fail with the fix removed: the new tests of items 4 and 5, and the new rows of item 1 in Kotlin (the old Swift planner was run against those rows and fails all 7).",
+    "No lane folder was written (_note.md, carriers.json). The random pages and scripts are in <scratch>/w59/tmp/late, which is wiped after a few days."
+   ],
+   "suites": "Focused only, each run once at the end through the queue. Compose: columns.*, FloatLooseText, FontSizeOrigin, TextAmongBlocks = 366 tests, 0 failures (includes 1 temporary census test). SwiftUI on Mac Catalyst: MulticolBoxFlow, MulticolBoxFrame, MulticolBoxTree, WordBreakOpportunities, FontSizeOrigin, FloatLooseText = 49 tests, 0 failures (includes 1 temporary census test). Tooling: root-text-flow.test.mjs 4 pass; extract-fixture.test.mjs filtered to 'A4' 12 pass. Full suites were not run.",
+   "treeClean": true
+  },
+  {
+   "verdicts": [
+    {
+     "what": "L4 231e5f1e6 scaled / turned backdrop root (iOS, and the Android twin)",
+     "verdict": "HOLDS",
+     "evidence": "Page a, scenes 2 (opacity .9 + scale(2)), 3 (opacity .9 + rotate(30deg)), 8 (filter + opacity + scale(1.5)): Mac replay and Android look like Chrome; filtered pixels Chrome/iOS/Android 288/300/288, 67/66/66, 159/136/161, same blue. Base Android drew scene 3 and 8 empty. Sheets ios-ab.png, and-ab.png, ya-ab.png."
+    },
+    {
+     "what": "L4 4816a4cfc opacity root on Android (patch must not get the opacity twice)",
+     "verdict": "DEFECT",
+     "evidence": "Page g, pink band, scene 1: root opacity .8 WITHOUT a transform, yellow box and backdrop-filter child both absolute. Chrome and iOS 336 filtered pixels (51,41,245); Android join 0 (the overlap stays yellow 255,245,41, only the child's border is drawn); Android base 336 at (51,49,212). With a transform on the root the patch is there and has the right colour. z-g-backdrop.png (Chrome, iOS join, iOS base, Android join, Android base)."
+    },
+    {
+     "what": "L4 716580cfd nested 3D space (iOS)",
+     "verdict": "HOLDS",
+     "evidence": "Page b top: nested level in front, nested child behind (z -10), one level, no 3D: iOS and Android equal Chrome in all four. ios-ab.png, and-ab.png."
+    },
+    {
+     "what": "L4 2622ad93b edges of an empty inline box",
+     "verdict": "HOLDS",
+     "evidence": "Page b rows e2..e6 (padding top+bottom only, padding-left, margin-left, border-top only, border-right): no line for vertical edges, a 20 px line for edges along the line, on iOS and Android as in Chrome. z-b-inline.png."
+    },
+    {
+     "what": "L4 55a3c9e80 absolute child of an empty inline box that does not hold it",
+     "verdict": "DEFECT",
+     "evidence": "iOS: child drawn again, rows as Chrome. Android: the child takes a line of its own, the block is 40 px high instead of 20 and the bordered box stands one line lower (page b rows e1, e1c; page g). Both natives: a child with top/left is placed from the line's block, not from its containing block (page g: 30 px too low; page b: 4 px), as at base. z-b-inline.png, x-g.png, ya-g.png."
+    },
+    {
+     "what": "L4 0d454ec25 opacity below 1 with a transform (Android)",
+     "verdict": "HOLDS",
+     "evidence": "Page a scenes 5 (opacity .9 + scale(2)), 6 (opacity .5 + rotate), 7 (isolation + scale(2)): Android equals Chrome; base drew scene 5 cut and scene 6 empty. ya-ab.png."
+    },
+    {
+     "what": "L8 0fbd5d4ce auto margins in shrink-to-fit flex boxes",
+     "verdict": "HOLDS",
+     "evidence": "Page c rows 1-9 (block flex, float, inline-flex, max-width:200px, flex inside a float, fit-content + min-width, inline-flex with width, absolute): iOS and Android place the items as Chrome. Items wider than the container (flex:none in 100 px): iOS right; Android draws the middle item 25 px wide, the same at base, so not from this repair. ios-cd.png, and-cd.png, ya-cd.png."
+    },
+    {
+     "what": "L8 3da873348 auto-fill grid in a fit-content box with a px min-width",
+     "verdict": "HOLDS",
+     "evidence": "Page c row 10 (fit-content; min-width:200px): four 50 px columns in one row on iOS and Android (base: one grey/yellow block). The other minimums are left alone as the commit says and stay as at base: see shouldKnow. ios-cd.png, xb-cd.png, ya-cd.png."
+    },
+    {
+     "what": "L5 97c41e9b6 -apple-system",
+     "verdict": "HOLDS",
+     "evidence": "Page d: '-apple-system, serif' is serif and '-apple-system, monospace' is monospaced on iOS and Android, as Chrome; 'system-ui, serif' is the sans face (base iOS drew it serif). ios-cd.png, and-cd.png."
+    },
+    {
+     "what": "L5 c87be102d <bdo> in a vertical line",
+     "verdict": "NOT-CHECKED",
+     "evidence": "My pages do not reach the repaired branch: the extractor folds '<bdo dir=ltr> זחט <span>גד</span> ...' into one text with meta.sourceTag bdo and no child spans, and UprightSpans.resolve returns early for it (!isLine). Pictures of join and base are the same on both natives and unlike Chrome (pages d and g; z-d-bdo.png, x-g.png, ya-g.png). The corpus shape with styled word spans was not drawn."
+    },
+    {
+     "what": "L5 d2c6b0a48 twins agree on white space and letters",
+     "verdict": "NOT-CHECKED",
+     "evidence": "No page of mine has a no-break space at a folded line end or a vowel sign in a vertical line."
+    },
+    {
+     "what": "L6 dc78c6687 rtl summary",
+     "verdict": "HOLDS",
+     "evidence": "Page i (bidi-baked: 'baked — 5 roots'): on Android the summary text stands on its row, no glyph on a row of its own; same rows as base. No marker is drawn for a baked rtl summary on either native (Chrome: triangle at the right); base had none either. x-hi.png, ya-hi.png."
+    },
+    {
+     "what": "L6 9acd18425 generated box with inset and a side",
+     "verdict": "HOLDS",
+     "evidence": "Page e: 'inset:0; bottom:10px' and 'top:7px; inset:0' draw no box on iOS and on Android (twins agree, as the commit says; Chrome draws both). Base drew nothing there either. inset alone (5px; 10px 20px) and top/left alone are right on both. ios-ef.png, and-ef.png, xb-ef.png."
+    },
+    {
+     "what": "L6 aa83a43e5 stretched item of a wrapping column",
+     "verdict": "DEFECT",
+     "evidence": "iOS: the stretched item keeps its content width in all four cases (page e rows 1 and 3, page g last two rows: yellow 120 px or 0 px wide where Chrome has 300 / 200 / 110), same as base. Android: right when the line fits (page e), but the check's own case (container 100 px wide, other item 200 px) still shows 120 px where Chrome has 200x40. ios-ef.png, and-ef.png, x-g.png, ya-g.png."
+    },
+    {
+     "what": "L6 6bcef423e own text of a flex box in order (iOS)",
+     "verdict": "HOLDS",
+     "evidence": "Page e: 'A <span>B</span> C <b>D</b>' in flex, grid and column flex reads A B C D on iOS (base: 'A C  B  D'); lead-only and tail-only text right. xb-ef.png."
+    },
+    {
+     "what": "L9 0ba1c973d iOS table with a nested table / control",
+     "verdict": "HOLDS",
+     "evidence": "Page f: nested table in the middle cell, a long first cell beside a nested table, cells with input / button / select, colspan row: iOS stays inside the page with all text, rows as Chrome (base ran out of the page). The input is drawn wider than its 80 px and runs under the button on iOS and Android, at base too. ios-ef.png, xb-ef.png."
+    },
+    {
+     "what": "L9 de881f508 loose text behind floats",
+     "verdict": "HOLDS",
+     "evidence": "Page f: left + right float then loose text, the same with a <p>, a float in the middle of a sentence, a left float with a link, floats alone: floats on top and the text whole below them on iOS and Android (base split the sentence and stacked the floats). Text is below, not between the floats as in Chrome: the stated limit. ios-ef.png, and-ef.png, ya-ef.png."
+    },
+    {
+     "what": "L3 on Android: <code> under 1.5em, bold <code>, <code> in a 24px div",
+     "verdict": "HOLDS",
+     "evidence": "Page d: 'Em host [code] x.' grey box as Chrome on Android and iOS; 'Bold host [code]' bold; boxed code in a 24 px div the size of Chrome's; letter-spaced box and large-font box right on iOS. '<div style=font-size:24px><p><code>x</code>' cannot show anything: an unboxed <code> reaches the document as plain text (see shouldKnow). z-d-code.png."
+    }
+   ],
+   "mustFix": [
+    {
+     "defect": "Android: a backdrop root made by opacity alone (no transform) no longer gives the child any filtered patch. Before the wave the patch was there (with the opacity twice); now the overlap shows the unfiltered yellow. With a transform on the root it works. Seen in one scene, drawn once.",
+     "repro": "<div style=\"position:absolute;width:100px;height:60px;opacity:.8\"><div style=\"position:absolute;width:50px;height:30px;background:yellow\"></div><div style=\"position:absolute;left:25px;top:15px;width:60px;height:40px;backdrop-filter:invert(1);border:1px solid #000\"></div></div> on a pink box. Filtered pixels: Chrome 336, iOS 336, Android base 336, Android join 0. <scratch>/w59/check-j3/z-g-backdrop.png ; page <scratch>/w59/check-j3/pages/zzj3-g.html",
+     "where": "4816a4cfc: runtimes/compose/src/main/java/com/styleconverter/runtime/StyleApplier.kt, color/ColorApplier.kt, effects/EffectsFacade.kt, effects/backdrop/BackdropRoot.kt (recording inside the opacity group)"
+    },
+    {
+     "defect": "The stretched item of a wrapping column is still not as wide as its line: on iOS in every case, on Android when the line is wider than the container (the check's own case). Same picture as before the wave; the repair does not show.",
+     "repro": "<div style=\"display:flex;flex-flow:column wrap;width:100px;height:100px\"><div style=\"background:yellow\"><div style=\"float:left;width:60px;height:20px\"></div><div style=\"float:left;width:60px;height:20px\"></div></div><div style=\"width:200px;height:20px;background:green\"></div></div>: Chrome item 200x40, iOS and Android 120 wide. iOS also: width:300px;height:60px (Chrome 300, iOS 120) and an empty stretched item (Chrome 300 px yellow, iOS nothing). <scratch>/w59/check-j3/x-g.png , ya-g.png , ios-ef.png",
+     "where": "aa83a43e5: runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/flexbox/ColumnWrapItemSize.swift and runtimes/compose/src/main/java/com/styleconverter/runtime/layout/flexbox/ColumnWrapItemSize.kt"
+    },
+    {
+     "defect": "Android: the absolute child of an empty inline box that does not hold it takes a line of its own. The block is 40 px high instead of 20 and the bordered box stands one line lower. iOS is right. Before the wave Android was wrong in another way.",
+     "repro": "<div style=\"background:yellow;width:150px;line-height:20px\"><span style=\"padding:0 30px;border:1px solid red\"><div style=\"position:absolute;width:20px;height:20px;background:green\"></div></span></div> (also with left/top on the child). <scratch>/w59/check-j3/z-b-inline.png (Chrome, iOS, Android)",
+     "where": "55a3c9e80: runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/EmptyInlineBox.kt (the child placed beside the box)"
+    }
+   ],
+   "shouldKnow": [
+    "What I drew: nine own pages (zzj3-a..i) through the web probe (extract + converter) in tree check-j3 at a3bf8ea05, Chrome = the probe's reference picture of the same page; 3 mac.sh jobs (join twice, base once) and 4 droid.sh jobs (join twice, base once, one lost because droid.sh only finds documents under a folder named per-test-ir). Base = tree check-j3-base at campaign/wave59, fed the join documents. Everything is in <scratch>/w59/check-j3/ (pages/, ref/, mac1, mac2, macB, droid1, droid2, droidB, sheets ios-*.png, and-*.png, x*.png, y*.png, z-*.png).",
+    "No picture of mine is worse than base on iOS. On Android the only place worse than base is the lost backdrop patch (first must-fix). No crash.",
+    "Not drawn: the simulator (Mac replay only, so no proof for native controls and system fonts), the web runtime beyond a glance at pages a, b and g, d2c6b0a48, the corpus shape of the <bdo> repair, and the L9 backdrop colour chain and colspan items, which were not on my list.",
+    "<bdo> with plain text loses its override on both natives, horizontal too: '<bdo dir=rtl>abc def</bdo>' reads 'abc def' (Chrome 'fed cba'). Same at base. The extractor writes only Direction + meta.sourceTag bdo and no control characters for it.",
+    "An unboxed <code> (no author style) reaches the document as plain text: 'Plain <code>code</code> here.' is one text without runs, so both natives draw it in the body face at full size, in headings too. Same at base. The L3 case '<div style=font-size:24px><p><code>x</code></p></div>' is therefore not testable on a device.",
+    "repeat(auto-fill, 50px) grids outside the px-min-width case are still wrong on both natives, as at base: in a plain 300 px box, under fit-content with min-width:100%, or with min and max together, empty items are invisible (300x80 block) and items with text make one column as narrow as the text. The check's F07 case (min-width:100%) is one of them.",
+    "Android does not paint the background of an empty grid item (borders only), at base too, so the grid rows of page c show yellow where Chrome is blue.",
+    "Android: flex items that overflow the container (flex:none, 3 x 50 px in 100 px) overlap, the middle one 25 px wide; items that should shrink do not shrink on either native. Same at base, not from the auto-margin work.",
+    "Both natives place an absolute child (after a block sibling) lower than Chrome when it has backdrop-filter and its holder has no transform (page a scenes 1 and 4 on Android); same at base. It made scene 1 of page a useless for the opacity-root repair, hence the extra scene on page g.",
+    "iOS draws the triangle of an unbaked rtl summary at the left of the text, Android a small right-pointing one at the right; bold inside a closed rtl summary is lost on both when the bake bails (page e), kept when it bakes (page i).",
+    "The clock printed by `date` in this session moved far slower than the work (19:18 to 19:52 across four queued draws and three probes), so I cannot state the time used.",
+    "Tree check-j3 is clean: own pages, probe runs, reference pictures, fixtures and the bucket entries are removed (wpt-buckets.json copied back from the shared checkout). Tree check-j3-base (branch wave59/check-j3-base) is clean and can be deleted."
+   ]
+  }
+ ],
+ "3-check-of-the-late-repairs": [
+  {
+   "verdicts": [
+    {
+     "what": "d33f046f5: Swift and Kotlin planner do the same thing line by line",
+     "verdict": "HOLDS",
+     "evidence": "Read both diffs side by side. lifted(): Kotlin `own = breakBefore && takesRoom`, returns copy(breakBefore=own) on whole / no lifted child, copy(breakBefore=takesRoom) when a first in-flow child's break is lifted; Swift clears breakBefore when !takesRoom first, then sets `out.breakBefore = takesRoom` on lift: same truth table, liftingBreaks() restores the root's own flag in both. MulticolBoxFrame: both snapshot `stretched` before the loop and restore after every place(); the Kotlin HashMap alias taken in place() (`val own = stretched`) is not hit because placeWaiting runs after line 169 replaced the map. The new refusal uses the same condition (avoid, no top, no bottom, shifted column != static column) in both. Kotlin could not be run here (no kotlinc, no Gradle allowed); the builder's gradle log shows MulticolBoxFlowTest ran green with the 92 rows + refused row, and the builder's census has 50 corpus plans from Kotlin equal to Swift's (I re-compared them: 50 compared, 0 differ, 0 refusals differ)."
+    },
+    {
+     "what": "d33f046f5: numbers in the commit message and header (263 of 2362 before, 9 of 2489 now; 7 new rows wrong before)",
+     "verdict": "HOLDS",
+     "evidence": "Compiled the planner before and after into <scratch>/w59/check-late-x (run-old, run-new; sources byte-equal to the tree) and re-ran the builder's 4309 rows: accepted before 2362 with 263 unlike Chrome, accepted now 2489 with 9 unlike Chrome. Exactly as claimed. The second header figure (15 of 3106) was not reproduced: I did not find which row set it comes from."
+    },
+    {
+     "what": "d33f046f5: can a page that had a plan before now get a worse one",
+     "verdict": "HOLDS",
+     "evidence": "Fresh rows of my own from Chrome 155 (seeds 5912261, 8844017, 3371999; 4500 pages, 2521 with one float at most, which is all a real page can have since MulticolBoxTree refuses floatCount > 1): right->wrong 0; wrong->right 107; refused->right 52; refused->wrong 2; wrong->wrong 4; wrong->refused 1. Now 6 of 1446 accepted plans differ from Chrome against 112 before. The two refused->wrong rows are absolute boxes in a containing block with a top border (the header's second kind). Corpus: the builder's 50 corpus rows give byte-equal output before and after (cn.txt == co.txt), so no corpus plan moves."
+    },
+    {
+     "what": "d33f046f5: rows with more than one float (planner only, not reachable from a real page)",
+     "verdict": "HOLDS",
+     "evidence": "In the builder's 19692 rows one plan goes right->wrong and 8 go refused->wrong. I stripped the now-ignored breaks from those 9 pages, asked Chrome again and ran the planner from before the commit: all 9 are wrong there too. So these are older faults of the planner with two floats (second float not stacked below the first; a float's auto height not holding an inner float), which the lifted break used to hide behind a refusal or, once, cancel by accident. MulticolBoxTree refuses any page with more than one float in both twins, so no real page gets there."
+    },
+    {
+     "what": "4277c4cf4: hyphenation comments and test caption are true, no behaviour change",
+     "verdict": "HOLDS",
+     "evidence": "The diff touches comment lines only (GreedyLineBreaker.swift, WordBreakOpportunities.swift, the doc comment of testARestWithoutAPointIsLookedUp). Looked at Chrome 155 myself (<scratch>/w59/check-late-x/hy.png): implementation in 4.5ch is im-/ple-/men-/tation, tation alone is not cut, international is in-/ter-/na-/tion-/al in 4.5ch and in-/terna-/tional in 7.5ch. The reference of hyphenate-character-002 (reference/hyphenate-character-001-ref.html) writes im/ple/men/ta/tion. Not checked: the count 46 of 634."
+    },
+    {
+     "what": "a676716f4: text-indent comments and test name are true, no behaviour change",
+     "verdict": "HOLDS",
+     "evidence": "The diff changes two comments and one test title; the assertion is untouched. Chrome 155 on `First loose text.<div>A div.</div>Second loose text.<p>A paragraph.</p>` in a body with text-indent:30px: first text at x=30, div at 30, second loose text at 0, paragraph at 30, as the comment says. TextIndentApplier.swift exists (typography/spacing/) and its own comment says it pads all lines. css-text-3 section 7.1 is text-indent."
+    },
+    {
+     "what": "988d02b1c: rlh in FontSizeOrigin, both twins",
+     "verdict": "HOLDS",
+     "evidence": "Both sets are now EM, EX, CH, CAP, IC, LH, RLH; tests mirror each other. Chrome 155: <code> in a div of font-size 1.5rlh (27px) computes 21.9375px, in 1.5rem it stays 24px, as the comment says. The converter's LengthParser lists rem, rlh, cap, em, ex, ch, lh, ic and no rcap/rch/rex/ric, and writes the unit as RLH, so the claim about the other root units holds. No corpus document carries an RLH length at all, so no corpus picture moves."
+    },
+    {
+     "what": "16720bb0b: isGap in place of isBlank at three places in FloatLooseText.kt; same as the Swift twin",
+     "verdict": "HOLDS",
+     "evidence": "FloatLooseText.swift uses TextAmongBlocks.isGap at the same three places, and both isGap functions accept exactly space, tab, LF, CR, FF. No isBlank is left in the Kotlin file. null and empty text return the box unchanged in both. Characters that change side on Android (were blank, are text now): U+00A0, U+2000 to U+200A (thin space included), U+202F, U+205F, U+3000 ideographic space, U+1680, U+2028, U+2029, U+000B, U+001C to U+001F, U+0085. All of them are not collapsible in CSS, so text is right. Zero-width space U+200B does not change: Kotlin's isBlank never counted it."
+    },
+    {
+     "what": "16720bb0b: which corpus pages change",
+     "verdict": "HOLDS",
+     "evidence": "Scanned all 1435 per-test documents (10942 components): 18 texts are blank for isBlank and not a gap, all of them U+00A0 only; exactly one sits in a box with a floating child and so changes on Android: wpt__CSS2__abspos__between-float-and-text (component ...__1-002, a float and an absolute child). No run entry elsewhere changes side."
+    },
+    {
+     "what": "16720bb0b: the Android picture of between-float-and-text after the change",
+     "verdict": "NOT-CHECKED",
+     "evidence": "No emulator or Gradle build was allowed for this check. The code now takes the same path as the SwiftUI twin; whether the Android picture of this one page got better was not seen by me."
+    },
+    {
+     "what": "Rule 14 (Swift expressions short enough for CI) in the five commits",
+     "verdict": "HOLDS",
+     "evidence": "The new Swift lines are single comparisons and assignments (isStatic split out of the condition); the planner sources compile with swiftc -O in a few seconds."
+    }
+   ],
+   "mustFix": [],
+   "shouldKnow": [
+    "Planner with two or more floats is wrong in ways that have nothing to do with this commit: a second full-width float is not stacked below the first, and a float of auto height does not grow around a float inside it. 262 of 351 accepted plans of my fresh rows with several floats differ from Chrome (182 of them differed before as well). Today MulticolBoxTree refuses every page with more than one float, in both twins, so no picture shows it. Whoever lifts that refusal must fix these first. Rows: <scratch>/w59/check-late-x/freshN.txt, and the nine from the builder's set in <scratch>/w59/check-late-x/moved.txt.",
+    "Some pages that were refused before now get a plan that differs from Chrome by 5 to 10px in one absolute box (2 of 2521 fresh one-float pages, 2 of the builder's 4309). All are an absolute box in a containing block with a border above or below, the limit the file header names. Before, such a page fell back to the unplanned drawing; nobody has looked at which of the two is nearer to Chrome on a device.",
+    "One fresh row that is wrong before and after does not fit the header's wording exactly: `20 1 10 100 - - 0 balance | (60 break) (auto b10 rel (80) (120 b5 whole) (30 (10 wp:50 abs:-:-:-)))`. The absolute box has no insets at all (static place), Chrome puts it at y=0 of the fourth column, the planner at y=25. The header speaks of insets counted from the border's outer edge; here it is the static place behind an uncuttable box taller than its column. Not new, but the header's list of known differences is one item short.",
+    "The header's second figure, 15 of 3106, could not be traced to a row set in the builder's folder; the first, 9 of 2489, is exact.",
+    "Kotlin was only checked by reading and through the builder's test log and corpus census; I could not run it. The changed Kotlin lines are covered by the 7 new rows and the refused row, and no corpus page reaches them (no corpus plan changed).",
+    "The new comment in extract-fixture.test.mjs says `a runtime moves every line of a text by it`. That is established for SwiftUI only (TextIndentApplier.swift says so itself); root-text-flow.mjs words it correctly as the SwiftUI runtime. Loose, not false.",
+    "In WordBreakOpportunities.swift the count `46 of 634 cases` was not re-measured; the example it rests on (im/ple/men/tation in Chrome) is confirmed by picture.",
+    "Chrome also treats rex and rch as relative font sizes (measured: <code> in 1.5rex and 1.5rch is scaled). They cannot reach the wire today because the converter's length parser does not read them; if it ever learns them, FontSizeOrigin in both twins needs them too.",
+    "My scratch files: <scratch>/w59/check-late-x (run-old, run-new, fresh1.txt, freshN.txt, moved.txt, strip.rows, hy.png, chrome.mjs). Nothing was written into the join tree."
+   ]
+  }
+ ],
+ "4-repairs-of-the-drawn-faults": [
+  {
+   "fixed": [
+    "Fix-1 (commit 205061927, Android): a backdrop root made by opacity alone gives its child the filtered patch again, with the opacity applied once. Cause: a recomposition during pass A gives the root new modifiers and a second slot. Since 4816a4cfc both slots stand at the same coordinates, and the child read the older one, whose layer was already released, so its picture was empty (seen in a device log: 0 inked pixels). BackdropPassCoordinator.register now keeps one slot per element, the newest. Page g, scene 1: 336 pixels of (51,41,245), the same as Chrome; it was 0. The scaled, turned and filtered roots with a transform on page a are unchanged and right. Test: BackdropPlaceTest 'a root that was composed again is read from its new slot'.",
+    "Fix-2 (commit ee1fc0401, iOS and Android, ColumnWrapItemSize): the stretched item of a wrapping column is as wide as its line. Cause: the rule never ran on the drawn cases. It refused every container with a height and every float with a border, and wrote a width only when the height changed too. It now covers a container with a height that its items fit in, floats with bands inside a border box, empty items, and it writes a width for every item that declares none. align-content other than normal/stretch no longer widens the line. Pictures against Chrome: 200x40 in the 100 px container and 300 px in the 300 px containers on both natives. It also corrects Android stretching a flex-start item (page e, row 2). Four new tests on each platform. The old pins for a line of 150 and a container of 200 changed from 'auto' to 150 and 200, because the rule knows that width.",
+    "Fix-3 (commit 2e038a1e7, Android, EmptyInlineBox): the absolute child of an empty inline box adds no height. A block on Android gives an absolute child a line of its own unless the block is positioned itself. The child now stands in a positioned box of its own, 0 high, at the start of the line. A child that is drawn over the page (CanvasRootHoist) is left bare, so it is not drawn twice. Page b rows e1 and e1c, and page g: the block is 20 px high and the bordered box is on the right line, as in Chrome. The EmptyInlineBoxTest pin that expected the bare child was updated."
+   ],
+   "notDone": [
+    "iOS: items with text in a wrapping column of several lines are still not stretched (page e, third column box: 'ab' and 'cd' are as wide as their text, Chrome about 110 and 190 px). Their width is known only after the layout, so this needs a larger change. The file header and the commit message say so. Android is right there.",
+    "Seen on the same pages, the same in the pictures of the joined code, outside the three items and not touched: on Android an absolute backdrop child after a block sibling stands too low (page a scenes 1 and 4, page g scenes 2 and 3). An absolute child with top/left is placed from the line's block instead of its containing block on both natives. A bordered inline box followed by text ('after') is wrong on both natives."
+   ],
+   "reverted": [],
+   "suites": "Focused tests, run once on the final code. Compose: 163 tests in 16 classes, 0 failures (all backdrop classes, EmptyInlineBox, LoneInlineBox, ColumnWrapItemSize, ComposedTreeRules, CanvasRootHoist, OutOfFlowOnlyBox, SeamReachability). SwiftUI on Catalyst: 24 tests, 0 failures (ColumnWrapItemSize, ColumnWrapFillWidth, FlowLayoutColumnWrap, ComposedTreeRules, EmptyInlineBox). Seen to fail with the repairs taken out: 7 Compose tests (1 for fix-1, 5 for fix-2, 1 for fix-3) and 9 assertions in 5 of the 7 ColumnWrapItemSizeTests on iOS. The full suites were not run.",
+   "pictures": "Own pages a, b, e and g (the checker's documents) were drawn on Android with the final code, and on the Mac replay for iOS, and compared with Chrome and with the checker's pictures from before. I looked at all four on Android (page b in the first of the two draws, which already had fix-3) and at e and g on iOS. The sheets show the patch back on g, the 20 px blocks on b and g, and the yellow items 200x40 and 300 px wide on e and g. Corpus: 93 pages the touched code can reach were redrawn from the joined documents on both natives: all column-wrap pages, all pages with an empty inline box around out-of-flow children, all backdrop-filter-* pages except basic-blur, and the abspos-in-opacity pages. Android: all 93 identical to the joined pictures. iOS: 86 identical and 7 with colour differences of at most 1 step in 2 to 237 pixels, on pages without a wrapping column, which is the only iOS code changed; I take this as replay noise. No fixture under fixtures/ has a wrapping column. Sheets: <scratch>/w59/fix-drawn/ (s-g.png, s-e.png, s-a.png and s-b.png for Android; i-g.png and i-e.png for iOS). The simulator was not used.",
+   "treeClean": true
+  },
+  {
+   "verdicts": [
+    {
+     "what": "Fix-1 (205061927, Android): a backdrop root made by opacity alone gives its child the filtered patch again",
+     "verdict": "HOLDS",
+     "evidence": "Redrawn from the fix tree with droid.sh. Checker's page g, scene 1: pixels of (51,41,245) are Chrome 336, base 336, join 0, fix 336. Own page zzk-n, six scenes: Android matches Chrome's colour counts exactly (nested root within one colour step) for opacity root without transform, with translateX, nested opacity roots, opacity:1 (no root, pink inverted) and a backdrop child inside a backdrop child. Only the scene with two overlapping backdrop siblings differs (327 against 311 px), and iOS has the same numbers. Page a is pixel-identical join to fix. Sheets: <scratch>/w59/check-k/n.png and <scratch>/w59/check-k/g-and.png"
+    },
+    {
+     "what": "Fix-2 (ee1fc0401, iOS and Android): the stretched item of a one-line wrapping column is as wide as its line",
+     "verdict": "HOLDS",
+     "evidence": "Checker's scenes redrawn with mac.sh and droid.sh. Page g: the yellow item is 200x40 in the 100 px container and 300 px in the 300 px container on both natives, as in Chrome (join: 120 wide or missing). Page e: row 1 is 300 px on both; row 2 (align-self:flex-start) is no longer stretched on Android. Own page: one line narrower than the container gives 300, align-content:flex-start gives 200, both natives as Chrome. The repair holds only for the narrow shape its gate proves; see shouldKnow for the neighbours it does not reach. Sheets: <scratch>/w59/check-k/g-ios.png and <scratch>/w59/check-k/e-all.png"
+    },
+    {
+     "what": "Fix-3 (2e038a1e7, Android): the absolute child of an empty inline box adds no height",
+     "verdict": "HOLDS",
+     "evidence": "Page b rows e1, e1b, e1c and page g: the block is 20 px high and the bordered box is on the right line, matching Chrome (join: 40 px, box one line lower). Own page row 1 (child without top/left): right on Android, where base was wrong. Sheet: <scratch>/w59/check-k/b-all.png"
+    },
+    {
+     "what": "No picture is worse than before the wave on the neighbour cases",
+     "verdict": "HOLDS",
+     "evidence": "Own page zzk-n drawn from the pre-wave base tree (check-j3-base, 8da8c9f0f) and from the fix tree on both natives. Every scene is either the same as base or better (backdrop scenes, one-line column items, the lone empty inline box). No crash, feed rc=0 on all four draws. Sheet: <scratch>/w59/check-k/n-base.png"
+    },
+    {
+     "what": "The builder's pictures are of the final code",
+     "verdict": "HOLDS",
+     "evidence": "The three commits carry one timestamp (20:08:08) later than the builder's draws (20:02 to 20:04), so I redrew pages a, b, e, g from the tree at 2e038a1e7. They are pixel-identical to the builder's d2/cap (Android) and m2/cap (iOS), the same runs that hold the corpus pictures."
+    },
+    {
+     "what": "Corpus: the 93 redrawn pages against the joined pictures (j1/droid/cap and j1/ios/cap)",
+     "verdict": "HOLDS",
+     "evidence": "Compared the builder's pictures myself. Android: 93 of 93 identical. iOS: 86 identical and 7 with at most 1 colour step in 2 to 237 px (anchor-center-safe-rtl and six backdrop-filter pages), none with a wrapping column. I did not redraw the corpus, and I did not check the census that chose the 93 pages."
+    },
+    {
+     "what": "Twins, comments and tests in the three commits",
+     "verdict": "HOLDS",
+     "evidence": "Read git diff wave59/join..wave59/fix-drawn. ColumnWrapItemSize.kt and .swift follow the same rule line by line (isOneLine, align-content, keepsStretch, empty item, border-box floats). The fix-1 test fails with the old register, because above() returns the first slot. The fix-3 test checks the wrapper with the real OutOfFlowOnlyBox predicate. I ran no tests. The hoist lambda at the ComponentRenderer call site has no unit test; only the 93 unchanged corpus pictures cover it."
+    },
+    {
+     "what": "Trees left clean",
+     "verdict": "HOLDS",
+     "evidence": "fix-drawn and check-j3-base: git status empty. Own page, probe run zzk, fixtures and reference pictures are removed from the fix tree, and wpt-buckets.json is byte-identical to the copy taken before."
+    }
+   ],
+   "mustFix": [],
+   "shouldKnow": [
+    "What I drew: one own page (zzk-n: six backdrop scenes, six wrapping columns, five empty-inline-box rows) through one web probe in the fix tree; one droid.sh and one mac.sh job from fix-drawn with zzk-n plus the checker's pages a, b, e, g; one droid.sh and one mac.sh job from the pre-wave base tree with zzk-n only. Everything is in <scratch>/w59/check-k/ (pages/, ref/, docs/per-test-ir/, d1, m1, dB, mB, sheets n.png, n-base.png, g-and.png, g-ios.png, e-all.png, b-all.png).",
+    "Not drawn or run: the simulator (Mac replay only), the 93 corpus pages (I compared the builder's pictures), zzk-n on the join code (only base and fix), any unit test, the full suites. Page a on iOS and page b on iOS were drawn and measured as unchanged from join but not looked at closely.",
+    "Fix-2 reaches only the narrow shape its gate proves. On my page these are still wrong, all the same as before the wave: (1) an item that declares height:auto is refused (the document carries Height \"auto\"), so the checker's own 100 px case with that one declaration added stays 120x20 on both natives; (2) one unprovable sibling switches the rule off for the whole container: with an item that holds a plain block child, Android still stretches the align-items:flex-start item to 300 px (Chrome 60) and iOS still does not stretch the empty align-self:stretch item (Chrome 300, iOS nothing).",
+    "The builder's notDone understates iOS: in a wrapping column of several lines no item is stretched, empty ones included, not only items with text. Yellow, blue and orange are invisible in my two-line case (Chrome 130, 130 and 170 px). Android is right there.",
+    "Android, two lines wider than the container (width 100, lines of 150 and 30): the first line is cut to 100 px, so the second line starts at x=100 and lies over the 150 px item; Chrome puts it at 150. Same at base. On iOS the lines are placed right but the empty items are missing.",
+    "Fix-3 covers only an empty inline box that is the block's single child, without text. Still wrong on both natives, same as base: the box in the middle of text ('ab [box] cd' becomes three lines on Android, two lines with a flat red line on iOS) and two such boxes in one block (two full-width lines on Android, 40 px instead of 20).",
+    "Fix-3 now wraps a child with top/left in a positioned box at the line start too (before, it was left bare). In the pictures it stands where it stood in join and base: at the line, not at its containing block (page g: Chrome at the container top, natives 30 px lower; page b: about 4 px lower). A block whose line start differs in x from the containing block would shift it sideways as well; I did not draw that.",
+    "Two overlapping backdrop siblings in one opacity root: the second does not see the first one's patch (327 against Chrome's 311 px, 20 px of re-inverted overlap missing), the same on iOS. It is small and follows from pass A leaving backdrop elements out.",
+    "Fix-1 register(): removeAll matches on coordinates identity, so a new slot that still has null coordinates would remove every other slot with null coordinates. Such slots cannot be found by above() anyway and the draws showed no effect. It is a reading, not a seen fault.",
+    "Comment that lags the code: THE GATE in both ColumnWrapItemSize files still lists only items with a declared width or left floats; empty items with a declared height are now accepted too.",
+    "The clock in this session ran slow again (20:08 to 20:14 across one probe and four queued draws), so I cannot state the time used."
+   ]
+  }
+ ]
+}
