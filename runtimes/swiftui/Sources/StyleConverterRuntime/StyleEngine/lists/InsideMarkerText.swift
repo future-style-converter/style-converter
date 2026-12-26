@@ -46,7 +46,7 @@ enum InsideMarkerText {
         // ideographs must be broken between them, which GreedyLineBreaker cannot do yet:
         // the text wrapped under a box one line high.
         if marker.hasSuffix("\u{3001}") { return nil }
-        // The marker is a box that isolates its direction (css-lists-3 §2.2); one string
+        // The marker is a box that isolates its direction (css-lists-3 §3.1.1); one string
         // cannot, and `١. ١` would change places.
         if (marker + text).unicodeScalars.contains(where: isRightToLeft) { return nil }
         // `::marker` digits have equal width (§2.2, ListMarkerDigits); text digits do not.

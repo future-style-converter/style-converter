@@ -114,7 +114,7 @@ struct BorderSideApplier: ViewModifier {
         // from the outer one, where css-backgrounds-3 §4.2 wants the oval of the two
         // smaller radii (wave 58, L28).
         if cfg.isUniform, let w = cfg.top.width, w > 0, cfg.top.style == .solid,
-           radius?.hasOvalCorner != true {
+           radius?.hasOvalCorner != true || radius?.isShaped == true {
             let colour = cfg.top.color ?? inheritedColor
             if let r = radius, r.isShaped {
                 // A corner shape's inner edge is not a stroke's width away
@@ -166,9 +166,11 @@ struct BorderSideApplier: ViewModifier {
 
         // Wave 58 (L28): a rounded border, or one whose sides differ, is painted as a
         // ring that follows the radius, with mitred corners.
-        if BorderRingPlan.handles(cfg, rounded: radius?.hasAny == true, ink: inheritedColor) {
-            return AnyView(content.overlay(BorderRingView(
-                edges: BorderRingPlan.edges(cfg, ink: inheritedColor), radius: radius)))
+        // It knows quarter ellipses only: a shaped corner stays off it.
+        if radius?.isShaped != true,
+           BorderRingPlan.handles(cfg, rounded: radius?.hasAny == true, ink: inheritedColor) {
+            let edges = BorderRingPlan.edges(cfg, ink: inheritedColor)
+            return attach(BorderRingView(edges: edges, radius: radius), to: content)
         }
 
         // General path — Canvas draws each side independently. Covers
@@ -205,7 +207,7 @@ struct BorderSideApplier: ViewModifier {
         // Fast path B's exact predicate (explicit width, declared solid).
         if cfg.isUniform, let w = cfg.top.width, w > 0, cfg.top.style == .solid { return true }
         // The ring painter follows the radii (wave 58, L28).
-        if radius?.hasAny == true, BorderRingPlan.handles(cfg, rounded: true) { return true }
+        if radius?.hasAny == true, radius?.isShaped != true, BorderRingPlan.handles(cfg, rounded: true) { return true }
         // Fast path C's exact predicate (declared dashed/dotted + radius).
         return usesRoundedDashPerimeter(cfg: cfg, radius: radius)
     }

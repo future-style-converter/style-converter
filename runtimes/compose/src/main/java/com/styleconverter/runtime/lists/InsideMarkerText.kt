@@ -45,7 +45,7 @@ object InsideMarkerText {
         // `、` has no space after it, so its row has no gap to get wrong. A joined run of
         // ideographs must be broken between them, which the iOS line breaker cannot do yet.
         if (ListMarkerSuffixGap.gapDp(marker) != ListMarkerRow.gapDp) return null
-        // The marker is a box that isolates its direction (css-lists-3 §2.2); one string
+        // The marker is a box that isolates its direction (css-lists-3 §3.1.1); one string
         // cannot, and `١. ١` would change places.
         if ((marker + text).codePoints().anyMatch(::isRightToLeft)) return null
         // `::marker` digits have equal width (§2.2, ListMarkerTextStyle); text digits do not.

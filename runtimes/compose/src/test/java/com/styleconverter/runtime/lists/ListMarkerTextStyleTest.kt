@@ -48,7 +48,7 @@ class ListMarkerTextStyleTest {
 
     @Test
     fun `marker digits have equal width whatever the item asked for`() {
-        // Wave 58 (L15 U2) — css-lists-3 §2.2 `::marker { font-variant-numeric: tabular-nums }`:
+        // Wave 58 (L15 U2) — css-lists-3 §3.1.1 `::marker { font-variant-numeric: tabular-nums }`:
         // `31.` in css-lists/counter-list-item hung 2 to 4 px short of `30.`.
         assertEquals("\"tnum\" 1", ListMarkerTextStyle.forItem(itemStyle).fontFeatureSettings)
         assertEquals("\"tnum\" 1", ListMarkerTextStyle

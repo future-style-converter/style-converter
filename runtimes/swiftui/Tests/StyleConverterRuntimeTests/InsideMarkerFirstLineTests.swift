@@ -2,7 +2,7 @@
 //  InsideMarkerFirstLineTests.swift
 //  Wave 58 (lane L15, U3 and U2) — an `inside` marker belongs to the item's first
 //  line only (css-lists-3 §3.5, CSS 2.1 §9.2.1.1), and marker digits have equal
-//  width (css-lists-3 §2.2). Twin of InsideMarkerFirstLineTest.kt, plus the pictures.
+//  width (css-lists-3 §3.1.1). Twin of InsideMarkerFirstLineTest.kt, plus the pictures.
 //
 //  Real wire: css-lists/change-list-style-position-001 of wave57-final, its list
 //  alone, names shortened and the declarations with no effect left out; and the

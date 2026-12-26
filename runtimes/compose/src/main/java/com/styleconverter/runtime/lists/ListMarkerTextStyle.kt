@@ -161,7 +161,7 @@ object ListMarkerTextStyle {
             // Inherited: yes (css-text-3 §8.2), and it changes the
             // marker's advance width, so it belongs to the glyph run.
             letterSpacing = inherited.letterSpacing,
-            // css-lists-3 §2.2, the browser's own `::marker` rule: `font-variant-numeric:
+            // css-lists-3 §3.1.1, the browser's own `::marker` rule: `font-variant-numeric:
             // tabular-nums`. Every digit is as wide as the others, so a `1.` marker
             // is not 2 to 4px narrower than a `2.` one (css-lists/counter-list-item).
             // It replaces what the item inherits, as a rule on the marker does.

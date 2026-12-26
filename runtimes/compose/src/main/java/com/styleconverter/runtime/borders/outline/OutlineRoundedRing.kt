@@ -7,7 +7,7 @@ package com.styleconverter.runtime.borders.outline
 // box grown by the offset and that one grown by the outline width.
 // OutlineApplier drew a square ring, so the white square of the ring's hole
 // showed inside the round box (WPT css-masking/clip-path-marginBox-1c, -1d).
-// The corner curves grow by the css-backgrounds-3 §7.1.1 spread rule, which
+// The corner curves grow by the css-backgrounds-3 §6.1.1 spread rule, which
 // ClipReferenceBox already has for the margin box.
 
 import androidx.compose.ui.geometry.CornerRadius

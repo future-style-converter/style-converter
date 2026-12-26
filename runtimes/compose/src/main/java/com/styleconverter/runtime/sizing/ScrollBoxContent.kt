@@ -10,8 +10,8 @@ package com.styleconverter.runtime.sizing
 // scroller) was drawn 150px high, with its bottom border inside the frame.
 // What stands past the edge is cut by the clip of the box, as before.
 //
-// ZeroHeightOverflow is the same rule for boxes that do not clip. `overflow:
-// clip` makes no scroll container and is not claimed here.
+// ZeroHeightOverflow is the same rule for boxes that do not scroll; a `hidden`
+// box can meet both, and the second then changes nothing. `overflow: clip` makes no scroll container and is not claimed here.
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty

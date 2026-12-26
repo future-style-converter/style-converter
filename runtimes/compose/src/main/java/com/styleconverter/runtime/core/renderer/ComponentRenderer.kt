@@ -8154,8 +8154,9 @@ object ComponentRenderer {
         val scriptedText = runAnnotated(preBroken.text).let { run ->
             if (!justifyBroken) return@let run
             val justify = com.styleconverter.runtime.typography.wrapping.BrokenRunJustify
+            // Measured with the face marks, as the breaks were: a bold word is wider.
             justify.apply(run, justify.spaceGrowth(
-                preBroken.text.split('\n'), wrapWidthPx.toFloat(),
+                folded.text.split('\n'), wrapWidthPx.toFloat(),
                 clamped = com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.cap(properties) != null &&
                     preBroken.text.endsWith(com.styleconverter.runtime.typography.wrapping.GreedyLineBreaker.BLOCK_ELLIPSIS_MARKER),
                 lineAdvance)) { extraPx ->
