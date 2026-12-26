@@ -1825,6 +1825,12 @@ object ComponentRenderer {
             // Wave 57 (L7): the same for a box whose overflow is sliced into columns.
             .then(if (component.id in com.styleconverter.runtime.columns.LocalMulticolOverflowingBoxes.current)
                 Modifier.openHeightOverflow() else Modifier)
+            // Wave 58 (L24 U9): and for a scroll container, whose clip cuts it.
+            .then(if (LocalWptCaptureMode.current && com.styleconverter.runtime.sizing.ScrollBoxContent.applies(
+                    effectiveProperties, component,
+                    insideMulticol = com.styleconverter.runtime.layout.position.CanvasRootHoist
+                        .LocalPositionedAncestorAtMulticol.current != null)
+            ) Modifier.openHeightOverflow() else Modifier)
 
         val displayConfig = try {
             extractDisplayConfig(flowProperties)
