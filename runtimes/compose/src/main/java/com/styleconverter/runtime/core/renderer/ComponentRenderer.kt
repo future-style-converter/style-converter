@@ -7729,7 +7729,11 @@ object ComponentRenderer {
             { word -> com.styleconverter.runtime.typography.wrapping.MinikinDictionary.points(word, autoHyphenLang!!.trim()) },
             lineAdvance
         ) else null
-        val ownLines = minContentLines ?: dictionaryLines
+        // Wave 58 (L25 U10): the marker on the last line `continue: discard` keeps.
+        val discardLines = if (wptComposedWrap && wrapConfig.softWrap && inlineAtoms.isNullOrEmpty())
+            com.styleconverter.runtime.columns.MulticolDiscardEllipsis
+                .lines(properties, displayText, wrapWidthPx.toFloat(), lineAdvance) else null
+        val ownLines = minContentLines ?: dictionaryLines ?: discardLines
         val preBroken = if (ownLines != null) {
             com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.Result(ownLines.joinToString("\n"), true)
         } else com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.preBreak(
