@@ -2381,14 +2381,13 @@ object ComponentRenderer {
                 inheritanceWrappedContent
             }
 
-        // Wave 57 (L5 U5): a box that turns an rtl ancestor back to ltr has to
-        // say so, or its children are still laid out from the right
-        // (css-writing-modes/abs-pos-border-offset-001: ltr boxes in an rtl
-        // one). Containers in WPT capture only; a text leaf carries its
-        // direction in its own style.
-        val turnsBackToLtr = direction == TextStyleApplier.DirectionMode.LTR &&
-            LocalWptCaptureMode.current && !component.children.isNullOrEmpty() &&
-            LocalLayoutDirection.current == LayoutDirection.Rtl
+        // Wave 57 (L5 U5), wave 58 (L24 U5): the rule and its reasons are there.
+        val turnsBackToLtr = com.styleconverter.runtime.typography.LtrInsideRtl.turnsBack(
+            component,
+            isLtr = direction == TextStyleApplier.DirectionMode.LTR,
+            ambientRtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
+            wptCapture = LocalWptCaptureMode.current,
+        )
         if (direction == TextStyleApplier.DirectionMode.RTL || turnsBackToLtr) {
             CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
                 selfAlignedContent()
