@@ -246,8 +246,11 @@ it that still hold are under
    `tools/titan/corpus-run-of-record.txt`, the new ledger dates, docs
    (`CLAUDE.md`, `README.md`, `docs/STATUS.md`), tests (three Compose test
    files, one Swift test file, two tool tests) and a change in
-   `tools/titan/dropped-properties.mjs`, which only reads a finished run. All of
-   this falls under the skip rule below.
+   `tools/titan/dropped-properties.mjs`, which only reads a finished run. A last
+   commit changes `tools/titan/phrase-styles.mjs`, a helper of the extractor: it
+   repeats the removal of style and script elements until nothing changes. On all
+   47235 WPT pages the second pass removes nothing, so no document changes. All
+   of this falls under the skip rule below.
    Skip the run when only docs, tests, gate records and tools that take no part
    in a capture, an extraction or a score differ, and name the files in
    `tools/titan/results/wave59-gate/_note.md`. Wave 58 skipped its opening run

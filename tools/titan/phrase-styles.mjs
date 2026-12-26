@@ -17,7 +17,12 @@ const ITALIC = new Set(['em', 'i', 'cite', 'dfn', 'var']);
  *  fold to `text` (then the words stay plain, as before: a range in the wrong place would be worse). */
 export function phraseStyles(source, text, preserveWhitespace, decode) {
   // An unclosed <p> also holds the <style> behind it; that is no part of the sentence.
-  const html = String(source).replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+  // Again until nothing changes: a removal can join two halves into a new element (code scanning, js/incomplete-multi-character-sanitization).
+  let html = String(source);
+  for (let before = null; before !== html;) {
+    before = html;
+    html = html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+  }
   const tags = [...html.matchAll(/<!--[\s\S]*?-->|<([a-zA-Z][\w-]*)[^>]*>/g)]
     .filter((m) => m[1]).map((m) => m[1].toLowerCase());
   if (!tags.some((t) => BOLDER.has(t) || ITALIC.has(t))) return null;

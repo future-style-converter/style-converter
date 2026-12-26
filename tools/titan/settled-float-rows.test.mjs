@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { placeWrappedFloats } from './settled-float-rows.mjs';
 
-const edges = (name, v) => Object.fromEntries(['top', 'right', 'bottom', 'left'].map((s) => [name.replace('*', s), v]));
+const edges = (name, v) => Object.fromEntries(['top', 'right', 'bottom', 'left'].map((s) => [name.replaceAll('*', s), v]));
 const float = (over = {}) => ({ properties: { float: 'left', position: 'relative', top: '0px', left: '0px', width: '80px', height: '80px',
   'box-sizing': 'content-box', ...edges('margin-*', '6px'), ...edges('padding-*', '0px'), ...edges('border-*-width', '3px'), ...over } });
 const block = (floats, over = {}) => ({ properties: { clear: 'both', display: 'block', position: 'static', width: '358px', height: '0px', ...over },
