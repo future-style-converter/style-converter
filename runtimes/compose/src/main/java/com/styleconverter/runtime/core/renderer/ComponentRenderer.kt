@@ -8320,7 +8320,10 @@ object ComponentRenderer {
                             lineBoxPx = refLineBoxPx,
                             lineTopsPx = FloatArray(lines) { settled.getLineTop(it) },
                             lineBottomsPx = FloatArray(lines) { settled.getLineBottom(it) },
-                            placementYPx = placementY
+                            // Wave 58 (L15 U6): not `placementY` when a definite
+                            // height is shorter than the lines.
+                            placementYPx = com.styleconverter.runtime.typography.ComposedLinePitch
+                                .firstLineTopPx(target, placeable.height, constraints.maxHeight)
                         )
                         if (linePitchPlan.value != plan) linePitchPlan.value = plan
                         layout(placeable.width, target) {
