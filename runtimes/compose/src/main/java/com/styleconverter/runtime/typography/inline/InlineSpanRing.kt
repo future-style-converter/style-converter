@@ -409,7 +409,7 @@ object InlineSpanRing {
                     return Admission.Refused("member-prop:UnicodeBidi")
                 }
             }
-            in MemberSideSpace.OWNED_TYPES, in MemberBox.RADIUS_TYPES -> {
+            in MemberSideSpace.OWNED_TYPES, in MemberBox.RADIUS_TYPES, "BackdropFilter" -> {
                 if (!foldOwned) return Admission.Refused("member-prop:${prop.type}")
             }
             // Everything else is outside the ring — the fold bails with

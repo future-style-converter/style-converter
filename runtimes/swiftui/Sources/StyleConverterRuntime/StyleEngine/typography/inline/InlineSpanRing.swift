@@ -397,7 +397,7 @@ enum InlineSpanRing {
                 if borderColorTypes.contains(prop.type) { continue }
                 // Wave 58 (L10): side space, read by the fold's member arm.
                 if foldOwned, MemberSideSpace.ownedTypes.contains(prop.type)
-                    || MemberBox.radiusTypes.contains(prop.type) { continue }
+                    || MemberBox.radiusTypes.contains(prop.type) || prop.type == "BackdropFilter" { continue }
                 // Everything else is outside the ring — named refusal.
                 return .refused("member-prop:\(prop.type)")
             }

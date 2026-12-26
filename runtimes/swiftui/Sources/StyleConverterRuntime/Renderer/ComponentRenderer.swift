@@ -6399,6 +6399,7 @@ private struct PlaceholderLabel: View {
                     memberBoxLayer(displayText: displayText, lineSpacing: leading.spacing, lineGrowth: lineGrowth)
                 }
             }
+            .modifier(HiddenFromBackdrop(isActive: fragments?.backdrop != nil || memberBoxes.contains { $0.backdrop != nil }))
             .multilineTextAlignment(textConfig.textAlign)
             // No hard line cap — let the text wrap to fit the available
             // width and rely on the parent box's height to clip overflow.

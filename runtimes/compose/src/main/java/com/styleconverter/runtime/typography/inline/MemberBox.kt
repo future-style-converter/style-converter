@@ -14,6 +14,7 @@ import com.styleconverter.runtime.borders.sides.BorderSideConfig
 import com.styleconverter.runtime.borders.sides.BorderSideExtractor
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.effects.backdrop.BackdropChain
 
 /**
  * One member's box over [start] until [end] of the merged text (its glyphs).
@@ -41,6 +42,8 @@ data class MemberBox(
     val style: InlineSpanRing.Style,
     /** `box-decoration-break: clone`: every piece has all four sides. Not drawn yet, and said so. */
     val clones: Boolean = false,
+    /** `backdrop-filter`, see [InlineBackdrop]. */
+    val backdrop: BackdropChain? = null,
 ) {
     /** The part of the box on one line, before it is placed: glyph edges and baseline. */
     data class Fragment(val left: Float, val right: Float, val baseline: Float, val isFirst: Boolean, val isLast: Boolean)
@@ -97,13 +100,15 @@ data class MemberBox(
             val background = style.background?.takeIf { it.a > 0f }?.let { Color(it.r, it.g, it.b, it.a) }
             val pads = listOf("Top", "Right", "Bottom", "Left").map(::pad)
             val spaced = pads.any { it > 0f } || sides.hasBorders || radius.hasRadius
-            if (!visible && (background == null || !spaced)) return null
+            val backdrop = InlineBackdrop.chain(read)
+            if (!visible && backdrop == null && (background == null || !spaced)) return null
             return MemberBox(
                 start = 0, end = 0,
                 leadPx = sidePx(sides.start) + pads[3], trailPx = sidePx(sides.end) + pads[1],
                 padTopPx = pads[0], padBottomPx = pads[2],
                 borders = sides, background = background, radius = radius, style = style,
                 clones = ClampReads.keywordOf(read, "BoxDecorationBreak") == "clone",
+                backdrop = backdrop,
             )
         }
     }

@@ -29,6 +29,8 @@ struct MemberBox: Equatable {
     var style: InlineSpanRing.Style
     /// `box-decoration-break: clone`: every piece has all four sides. Not drawn yet, and said so.
     var clones = false
+    /// `backdrop-filter`, see `InlineBackdrop`.
+    var backdrop: BackdropPlan?
 
     /// The part of the box on one line, before it is placed: glyph edges and baseline.
     struct Fragment: Equatable {
@@ -106,11 +108,13 @@ struct MemberBox: Equatable {
         let top = pad("Top"), right = pad("Right"), bottom = pad("Bottom"), left = pad("Left")
         let padded = top > 0 || right > 0 || bottom > 0 || left > 0
         let spaced = padded || borders.hasAny || radius.hasAny
-        guard visible || (background != nil && spaced) else { return nil }
+        let backdrop = InlineBackdrop.plan(of: read)
+        guard visible || backdrop != nil || (background != nil && spaced) else { return nil }
         return MemberBox(
             leadPx: sidePx(borders.start) + left, trailPx: sidePx(borders.end) + right,
             padTopPx: top, padBottomPx: bottom,
             borders: borders, background: background, radius: radius, style: style,
-            clones: ClampReads.keyword(read, "BoxDecorationBreak") == "clone")
+            clones: ClampReads.keyword(read, "BoxDecorationBreak") == "clone",
+            backdrop: backdrop)
     }
 }

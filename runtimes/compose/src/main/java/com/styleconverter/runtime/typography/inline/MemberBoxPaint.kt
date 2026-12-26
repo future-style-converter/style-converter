@@ -34,7 +34,15 @@ internal object MemberBoxPaint {
         layout: State<TextLayoutResult?>, pitch: State<ComposedLinePitch.Plan?>,
     ): Modifier {
         if (boxes.isEmpty()) return Modifier
-        return Modifier.drawBehind {
+        val filtered = boxes.filter { it.backdrop != null }
+        // The filtered backdrop is the lowest of what a box paints.
+        val backdrops = if (filtered.isEmpty()) Modifier else InlineBackdrop.behind {
+            placed(filtered, runText, fontPx, layout, pitch).mapNotNull { (box, pieces, height) ->
+                InlineBackdrop.around(pieces.map { Triple(it.left * density, it.top * density, it.width * density) }, height * density)
+                    ?.let { InlineBackdrop.Patch(box.backdrop!!, box.radius, it) }
+            }
+        }
+        return backdrops.drawBehind {
             for ((box, pieces, height) in placed(boxes, runText, fontPx, layout, pitch)) {
                 val ink = box.style.ink?.let { Color(it.r, it.g, it.b, it.a) } ?: currentColor
                 val uncut = Size(pieces.last().run { cut + width } * density, height * density)

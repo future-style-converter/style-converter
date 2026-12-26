@@ -39,6 +39,11 @@ struct MemberBoxLayer: View {
             key: "BoxDecorationBreak:clone", message: "box-decoration-break: clone over several lines is drawn as slice")
         let uncut = pieces.last.map { $0.cut + $0.width } ?? 0
         let height = box.heightPx(ascent: ascent, descent: descent)
+        // The filtered backdrop is the lowest of what a box paints.
+        if let plan = box.backdrop,
+           let around = InlineBackdrop.around(pieces.map { ($0.left, $0.top, $0.width) }, height: height) {
+            InlineBackdrop(plan: plan, radius: box.radius, around: around)
+        }
         ForEach(Array(pieces.enumerated()), id: \.offset) { _, piece in
             painted(box)
                 .frame(width: uncut, height: height)
