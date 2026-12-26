@@ -4,7 +4,7 @@
   "generatedFrom": {
     "trackerRef": "1e0234f6^",
     "trackerPath": "docs/reports/TIER1_VARIANT_DEPTH.md",
-    "devSha": "3b474e44f2f620563910b16c9bd290981e5a915e"
+    "devSha": "7fb71e8b3ca64408ad8baa4de1f2b20a20f94062"
   },
   "honestyCaveats": [
     "verified means the CONVERGED AUDIT CAMPAIGN measured SSIM >= 0.95 on every variant — it is NOT re-runnable from committed artifacts today: fixtures/properties/** has ZERO committed baselines (only fixtures/visual-test.json is baselined). Recommitting per-property baselines is part of the campaign.",
@@ -14,23 +14,23 @@
     "blocked-capability mixes HARNESS blocks (animation state, scroll, interaction pseudo-classes) with RUNTIME blocks (svg subtree, table/list markup consumers) — the per-row tracker notes distinguish them; wave planning must read the notes."
   ],
   "summary": {
-    "total": 550,
+    "total": 575,
     "byBucket": {
-      "blocked-capability": 358,
+      "blocked-capability": 383,
       "verified": 91,
       "failing-real-divergence": 3,
       "exhausted": 27,
       "wontfix-no-analogue": 71
     },
     "fixtures": {
-      "exact": 212,
+      "exact": 211,
       "crossCategory": 5,
-      "none": 333
+      "none": 359
     },
     "fixtureByBucket": {
       "blocked-capability": {
-        "withFixture": 113,
-        "withoutFixture": 245
+        "withFixture": 112,
+        "withoutFixture": 271
       },
       "exhausted": {
         "withFixture": 10,
@@ -50,11 +50,38 @@
       }
     },
     "realApplier": {
-      "android": 18,
-      "ios": 73,
-      "web": 508
+      "android": 16,
+      "ios": 70,
+      "web": 517
     },
-    "untrackedProperties": []
+    "untrackedProperties": [
+      "borders/CornerBottomLeftShape",
+      "borders/CornerBottomRightShape",
+      "borders/CornerEndEndShape",
+      "borders/CornerEndStartShape",
+      "borders/CornerStartEndShape",
+      "borders/CornerStartStartShape",
+      "borders/CornerTopLeftShape",
+      "borders/CornerTopRightShape",
+      "columns/ColumnHeight",
+      "columns/ColumnRuleBreak",
+      "columns/ColumnRuleInset",
+      "columns/ColumnRuleInsetCapEnd",
+      "columns/ColumnRuleInsetCapStart",
+      "columns/ColumnRuleInsetJunctionEnd",
+      "columns/ColumnRuleInsetJunctionStart",
+      "columns/ColumnWrap",
+      "columns/RowRuleBreak",
+      "columns/RowRuleColor",
+      "columns/RowRuleInset",
+      "columns/RowRuleInsetCapEnd",
+      "columns/RowRuleInsetCapStart",
+      "columns/RowRuleInsetJunctionEnd",
+      "columns/RowRuleInsetJunctionStart",
+      "columns/RowRuleStyle",
+      "columns/RowRuleWidth",
+      "columns/RuleOverlap"
+    ]
   },
   "properties": [
     {
@@ -450,7 +477,7 @@
         "notes": "View-timeline context absent; same root cause as TransitionDuration round 21"
       },
       "realApplier": {
-        "android": true,
+        "android": false,
         "ios": false,
         "web": true
       },
@@ -591,7 +618,7 @@
       },
       "realApplier": {
         "android": false,
-        "ios": true,
+        "ios": false,
         "web": true
       },
       "fixture": "none",
@@ -1718,24 +1745,116 @@
       "fixturePath": "fixtures/properties/borders/box-shadow.json"
     },
     {
-      "name": "CornerShape",
+      "name": "CornerBottomLeftShape",
       "category": "borders",
-      "kebab": "corner-shape",
+      "kebab": "corner-bottom-left-shape",
       "bucket": "blocked-capability",
-      "tracker": {
-        "status": "blocked-platform",
-        "targetVariants": 6,
-        "actualVariants": 1,
-        "minSsim": 0.97,
-        "notes": "Needs border-radius to interpolate corner shape; default 0 radius means no shape change"
-      },
+      "tracker": null,
       "realApplier": {
         "android": false,
         "ios": false,
-        "web": true
+        "web": false
       },
-      "fixture": "exact",
-      "fixturePath": "fixtures/properties/borders/corner-shape.json"
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "CornerBottomRightShape",
+      "category": "borders",
+      "kebab": "corner-bottom-right-shape",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "CornerEndEndShape",
+      "category": "borders",
+      "kebab": "corner-end-end-shape",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "CornerEndStartShape",
+      "category": "borders",
+      "kebab": "corner-end-start-shape",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "CornerStartEndShape",
+      "category": "borders",
+      "kebab": "corner-start-end-shape",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "CornerStartStartShape",
+      "category": "borders",
+      "kebab": "corner-start-start-shape",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "CornerTopLeftShape",
+      "category": "borders",
+      "kebab": "corner-top-left-shape",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "CornerTopRightShape",
+      "category": "borders",
+      "kebab": "corner-top-right-shape",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
+      },
+      "fixture": "none",
+      "fixturePath": null
     },
     {
       "name": "OutlineColor",
@@ -1990,7 +2109,7 @@
         "notes": "parser branches enumerated, all variants ≥ 0.95"
       },
       "realApplier": {
-        "android": false,
+        "android": true,
         "ios": true,
         "web": true
       },
@@ -2058,6 +2177,34 @@
       "fixturePath": null
     },
     {
+      "name": "ColumnHeight",
+      "category": "columns",
+      "kebab": "column-height",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": true
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "ColumnRuleBreak",
+      "category": "columns",
+      "kebab": "column-rule-break",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": true
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
       "name": "ColumnRuleColor",
       "category": "columns",
       "kebab": "column-rule-color",
@@ -2073,6 +2220,76 @@
         "android": false,
         "ios": false,
         "web": true
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "ColumnRuleInset",
+      "category": "columns",
+      "kebab": "column-rule-inset",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": true
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "ColumnRuleInsetCapEnd",
+      "category": "columns",
+      "kebab": "column-rule-inset-cap-end",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "ColumnRuleInsetCapStart",
+      "category": "columns",
+      "kebab": "column-rule-inset-cap-start",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "ColumnRuleInsetJunctionEnd",
+      "category": "columns",
+      "kebab": "column-rule-inset-junction-end",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "ColumnRuleInsetJunctionStart",
+      "category": "columns",
+      "kebab": "column-rule-inset-junction-start",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
       },
       "fixture": "none",
       "fixturePath": null
@@ -2158,6 +2375,160 @@
       "fixturePath": null
     },
     {
+      "name": "ColumnWrap",
+      "category": "columns",
+      "kebab": "column-wrap",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": true
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "RowRuleBreak",
+      "category": "columns",
+      "kebab": "row-rule-break",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": true
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "RowRuleColor",
+      "category": "columns",
+      "kebab": "row-rule-color",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": true
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "RowRuleInset",
+      "category": "columns",
+      "kebab": "row-rule-inset",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": true
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "RowRuleInsetCapEnd",
+      "category": "columns",
+      "kebab": "row-rule-inset-cap-end",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "RowRuleInsetCapStart",
+      "category": "columns",
+      "kebab": "row-rule-inset-cap-start",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "RowRuleInsetJunctionEnd",
+      "category": "columns",
+      "kebab": "row-rule-inset-junction-end",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "RowRuleInsetJunctionStart",
+      "category": "columns",
+      "kebab": "row-rule-inset-junction-start",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": false
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "RowRuleStyle",
+      "category": "columns",
+      "kebab": "row-rule-style",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": true
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "RowRuleWidth",
+      "category": "columns",
+      "kebab": "row-rule-width",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": true
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
+      "name": "RuleOverlap",
+      "category": "columns",
+      "kebab": "rule-overlap",
+      "bucket": "blocked-capability",
+      "tracker": null,
+      "realApplier": {
+        "android": false,
+        "ios": false,
+        "web": true
+      },
+      "fixture": "none",
+      "fixturePath": null
+    },
+    {
       "name": "Container",
       "category": "container",
       "kebab": "container",
@@ -2171,7 +2542,7 @@
       },
       "realApplier": {
         "android": false,
-        "ios": true,
+        "ios": false,
         "web": true
       },
       "fixture": "none",
@@ -2231,7 +2602,7 @@
       },
       "realApplier": {
         "android": true,
-        "ios": true,
+        "ios": false,
         "web": true
       },
       "fixture": "none",
@@ -5590,8 +5961,8 @@
         "notes": "Quality hint / paged / printer / form-control state — no visible effect on isolated box"
       },
       "realApplier": {
-        "android": false,
-        "ios": false,
+        "android": true,
+        "ios": true,
         "web": true
       },
       "fixture": "none",
@@ -6530,8 +6901,8 @@
         "notes": "No visual effect without scrollable parent — same systemic root cause as no-visual-effect categories (round 27)."
       },
       "realApplier": {
-        "android": true,
-        "ios": true,
+        "android": false,
+        "ios": false,
         "web": true
       },
       "fixture": "cross-category",
@@ -6850,7 +7221,7 @@
         "notes": "Gap/RowGap/ColumnGap require ≥2 children to manifest — fixture has no children"
       },
       "realApplier": {
-        "android": true,
+        "android": false,
         "ios": true,
         "web": true
       },
@@ -7050,7 +7421,7 @@
         "notes": "target recomputed: actual 7 ≥ real parser-extractable keyword count 7"
       },
       "realApplier": {
-        "android": true,
+        "android": false,
         "ios": true,
         "web": true
       },
@@ -9650,7 +10021,7 @@
         "notes": "Hyphenation rules never trigger on short non-wrapping text — no rendering effect."
       },
       "realApplier": {
-        "android": false,
+        "android": true,
         "ios": true,
         "web": true
       },
@@ -10410,7 +10781,7 @@
         "notes": "fixture has 8/9 extractable variants — remaining parser branches need synthesis (functions/calc/url) or aren't spec-required CSS values"
       },
       "realApplier": {
-        "android": true,
+        "android": false,
         "ios": false,
         "web": true
       },

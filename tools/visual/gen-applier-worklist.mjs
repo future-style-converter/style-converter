@@ -18,7 +18,7 @@
 //      exists under the platform engine root (same rule as coverage-audit;
 //      under-counts grouped appliers by design — it is a floor, not truth).
 //   4. Per-property fixture presence under fixtures/properties/ via the
-//      PascalCase→kebab rule (verified round-trip clean over all 550 names;
+//      PascalCase→kebab rule (verified round-trip clean over all 575 names;
 //      ZIndex→z-index is the only consecutive-capitals case) + the 5 known
 //      cross-category placements.
 //   5. The wont-fix taxonomy: whole categories whose appliers are intentional
@@ -111,8 +111,8 @@ const catalogue = walk(IR_ROOT)
     category: relative(IR_ROOT, f).split('/')[0],
     name: basename(f).replace(/Property\.kt$/, ''),
   }));
-if (catalogue.length !== 550) {
-  console.error(`FATAL: catalogue enumerates ${catalogue.length} properties, expected 550 — enumeration rules drifted vs coverage-audit.mjs`);
+if (catalogue.length !== 575) {
+  console.error(`FATAL: catalogue enumerates ${catalogue.length} properties, expected 575 — enumeration rules drifted vs coverage-audit.mjs`);
   process.exit(1);
 }
 
