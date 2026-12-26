@@ -925,13 +925,27 @@ public struct ComponentRenderer: View {
         } else if wptCaptureMode, let boxed = FieldsetBox.resolve(component, hasBox: hasOwnBox) {
             ComponentRenderer(component: boxed)
         } else if wptCaptureMode, let cut = ClampCut.resolve(component, inherited: inheritedTextProperties,
-                                                             containingWidth: containingBlockWidth) {
+                                                             containingWidth: lineRoom) {
             // Wave 58 (L11 U4) — css-overflow-4 §5: "…" behind line N of a clamped
             // element and nothing after it, where the document proves the lines.
             ComponentRenderer(component: cut)
+        } else if wptCaptureMode, let lone = LoneInlineBox.resolve(component, inherited: inheritedTextProperties,
+                                                                   containingWidth: lineRoom) {
+            // Wave 58 (L11 U5) — CSS 2.1 §10.8.1: a lone inline element is painted
+            // around its font, not its line.
+            ComponentRenderer(component: lone)
         } else {
             motionBody
         }
+    }
+
+    /// Wave 58 (L11 U4) — the width an auto-width element of this component's place fills: nobody publishes it to a root,
+    /// which stands in the host's containing block (the fallback of `resolvedProperties(now:)`). Unknown elsewhere.
+    private var lineRoom: CGFloat? {
+        if let containingBlockWidth { return containingBlockWidth }
+        guard component.slot?.parent == nil else { return nil }
+        let viewport = styleViewport?.width ?? 390
+        return CGFloat(styleViewport?.rootContainingBlock ?? (viewport - 32))
     }
 
     /// The renderer proper (the whole body before wave 57).

@@ -1100,6 +1100,8 @@ object ComponentRenderer {
                     .let(com.styleconverter.runtime.table.CalcHeightCells::resolve)
                     // Wave 58 (L11 U4) — css-overflow-4 §5: "…" behind line N of a clamped element, nothing after it.
                     .let { com.styleconverter.runtime.typography.inline.ClampCut.resolve(it, lineInherited, lineWidthPx) }
+                    // (L11 U5) — CSS 2.1 §10.6.1: a lone inline element is painted around its font, not its line.
+                    .let { com.styleconverter.runtime.typography.inline.LoneInlineBox.resolve(it, lineInherited, lineWidthPx) }
             }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)
