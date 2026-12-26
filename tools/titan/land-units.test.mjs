@@ -27,7 +27,9 @@ const TABLES = process.env.LAND_UNITS_TABLES || path.join(FIX, 'wave55.landing.t
 const GOLDENS = JSON.parse(fs.readFileSync(path.join(FIX, 'goldens.json'), 'utf8'));
 const W55PLAN = path.join(TITAN_DIR, 'results', 'wave55-plan');
 const FROZEN = path.join(REPO_ROOT, GOLDENS.frozenEngine.path);
-const GIT_ENV = { ...process.env, GIT_OPTIONAL_LOCKS: '0', LC_ALL: 'C' };
+// core.abbrev: the goldens hold 8-digit commit ids, and git prints 9 once the store is big enough (wave 58).
+const GIT_ENV = { ...process.env, GIT_OPTIONAL_LOCKS: '0', LC_ALL: 'C',
+  GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'core.abbrev', GIT_CONFIG_VALUE_0: '8' };
 
 // A scratch dir outside this repo (asserted: the git tools must never act inside it). Every one is removed when the file's
 // tests end (the two local-history replays alone hold ~300 MB of checkout); LAND_UNITS_KEEP=1 keeps them for debugging.

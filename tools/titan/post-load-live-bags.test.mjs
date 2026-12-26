@@ -26,7 +26,8 @@ test('bags: an animation a script started is not added on top of the value it re
 
 const DECOR = 'css/css-text-decor/text-decoration';
 for (const [name, key, value] of [
-  ['color-recalc', 'text-decoration-color', 'green'],
+  // `green`, in the computed form: the decoration overlay writes the colour last.
+  ['color-recalc', 'text-decoration-color', 'rgb(0, 128, 0)'],
   ['line-recalc', 'text-decoration-line', 'overline'],
   ['style-recalc', 'text-decoration-style', 'dashed'],
 ]) {
