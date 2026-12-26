@@ -756,7 +756,7 @@ object StyleApplier {
             // Outline unchanged — it draws OUTSIDE the box and never rode
             // the radius clip (BordersFacade applies it after the sides).
             result = com.styleconverter.runtime.borders.outline.OutlineApplier
-                .applyOutline(result, paint.borders.outline)
+                .applyOutline(result, paint.borders.outline, paint.borders.radius)
             // Colors with the solid fill suppressed (applySelfPaint is its
             // single owner in this mode); opacity/layers logic unchanged.
             result = ColorApplier.applyColors(result, paint.colors.copy(backgroundColor = null))

@@ -88,16 +88,15 @@ object BordersFacade {
      * @return Modified modifier with borders and radius applied.
      */
     fun apply(modifier: Modifier, config: BordersConfig, sidesBehindContent: Boolean = false): Modifier {
-        var result = modifier
+        // The outline stands outside the box, so it goes OUTER of the radius clip
+        // (wave 58, L25 U8): inner of it, the clip cut the ring away.
+        var result = OutlineApplier.applyOutline(modifier, config.outline, config.radius)
 
         // Apply radius first (clip)
         result = BorderRadiusApplier.applyRadius(result, config.radius)
 
         // Then apply borders (unless the caller paints them behind content)
         if (!sidesBehindContent) result = BorderSideApplier.applyBorders(result, config.sides)
-
-        // Apply outline (drawn outside the element)
-        result = OutlineApplier.applyOutline(result, config.outline)
 
         return result
     }

@@ -59,8 +59,16 @@ object OutlineApplier {
      * because SwiftUI chains wrap the other way. TODO (both natives,
      * lane-3): an ANCESTOR scroll/clip container SHOULD clip a
      * descendant's outline ink — that propagation isn't wired yet.
+     *
+     * @param radius the box's border radius: the ring follows it (wave 58,
+     *   OutlineRoundedRing). NONE keeps the square ring.
      */
-    fun applyOutline(modifier: Modifier, config: OutlineConfig): Modifier {
+    fun applyOutline(
+        modifier: Modifier,
+        config: OutlineConfig,
+        radius: com.styleconverter.runtime.borders.radius.BorderRadiusConfig =
+            com.styleconverter.runtime.borders.radius.BorderRadiusConfig.NONE,
+    ): Modifier {
         if (!config.hasOutline) return modifier
 
         return modifier.drawWithContent {
@@ -68,7 +76,9 @@ object OutlineApplier {
             // painting order puts the outline above all of it.
             drawContent()
 
-            when (config.style) {
+            if (radius.hasRadius && OutlineRoundedRing.paints(config.style)) {
+                with(OutlineRoundedRing) { drawRoundedRing(config, radius) }
+            } else when (config.style) {
                 // 3D styles need per-side shading → four-trapezoid painter.
                 OutlineStyle.RIDGE -> drawShadedRing(config, groove = false)
                 OutlineStyle.GROOVE -> drawShadedRing(config, groove = true)

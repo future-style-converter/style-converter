@@ -240,7 +240,7 @@ object ClipReferenceBox {
      * then css-backgrounds-3 §4.5's overlap rule scales ALL radii by the
      * smallest `side / (sum of the two adjacent radii)` ratio below 1.
      */
-    private fun borderRadii(cfg: BorderRadiusConfig, box: Rect, density: Density): Array<CornerRadius> {
+    internal fun borderRadii(cfg: BorderRadiusConfig, box: Rect, density: Density): Array<CornerRadius> {
         fun axis(dp: Dp, fraction: Float?, extent: Float): Float =
             fraction?.let { extent * it } ?: with(density) { dp.toPx() }
         fun corner(pair: Pair<Dp, Dp>, fr: Pair<Float?, Float?>) =
