@@ -278,7 +278,9 @@ enum UAWidgetsResolve {
     ///    the table's lead instead of being added twice.
     /// Twin: Kotlin UAWidgetsResolve.blockLead(component).
     static func blockLead(component: IRComponent,
-                          properties: [IRProperty]) -> UAWidgetBlockLine.Lead? {
+                          properties: [IRProperty],
+                          // Set by UADeclaredControlLead only, which puts the lead outside the box.
+                          heightIsNatural: Bool = false) -> UAWidgetBlockLine.Lead? {
         UAWidgetBlockLine.leadFor(
             tag: component.meta?.sourceTag?.lowercased(),
             typeAttr: component.meta?.attrs?.type,
@@ -286,10 +288,11 @@ enum UAWidgetsResolve {
             // Any Height declaration counts — auto/percentage/calc pin the
             // box just as firmly as a px value once the renderer honours
             // them, and this gate is deliberately the conservative one.
-            hasWireHeight: properties.contains { $0.type == "Height" },
+            hasWireHeight: !heightIsNatural && properties.contains { $0.type == "Height" },
             wireMarginTopPx: wireMarginPx(properties, "MarginTop"),
             wireMarginBottomPx: wireMarginPx(properties, "MarginBottom"),
-            horizontalWritingMode: isHorizontalWritingMode(properties))
+            horizontalWritingMode: isHorizontalWritingMode(properties),
+            hasWireMarginLeft: properties.contains { $0.type == "MarginLeft" || $0.type == "MarginInlineStart" })
     }
 
     /// True when this element's block axis is the y axis — the only case the

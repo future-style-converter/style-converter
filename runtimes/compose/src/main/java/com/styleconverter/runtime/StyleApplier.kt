@@ -340,9 +340,12 @@ object StyleApplier {
         // The renderer's census answer replaces the extractor's uniform one
         // when it has one; every other call site keeps the extractor's
         // config object byte-identically (no copy, no allocation).
-        val config = if (lineClampCapPx == null) extracted else extracted.copy(
+        val capped = if (lineClampCapPx == null) extracted else extracted.copy(
             overflow = extracted.overflow.copy(lineClampCapPx = lineClampCapPx),
         )
+        // Wave 58 (L29 U7) — the browser's grip on a resizable box.
+        val config = if (!wptCaptureMode || !com.styleconverter.runtime.widgets.UAResizeGrip.isShown(properties)) capped
+            else capped.copy(overflow = capped.overflow.copy(resizeGrip = true))
 
         // Apply in correct order. Wave-43 lane V3: the WPT flag and the
         // declared-`normal` discriminator ride into the spacing context so
@@ -801,6 +804,11 @@ object StyleApplier {
             result = ColorApplier.applyColors(result, paint.colors, paint.borders.radius,
                 cutImages = config.overflow.shouldClip)
             if (!config.overflow.shouldClip) result = BordersFacade.applySidesBehindContent(result, paint.borders)
+        }
+
+        // 6.9. The resize grip lies over the content and does not scroll with it.
+        if (config.overflow.resizeGrip) {
+            result = com.styleconverter.runtime.widgets.UAResizeGrip.draw(result, paint.borders.sides)
         }
 
         // 7. Overflow (clipping and scrolling)

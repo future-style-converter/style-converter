@@ -41,8 +41,7 @@ class UAWidgetsGeometryTest {
         assertEquals(
             listOf(
                 "fillRRect 0 0 13 13 2 #FF0075FF",
-                "line 3.25 6.75 5.25 8.75 1.6 #FFFFFFFF",
-                "line 5.25 8.75 9.75 4.25 1.6 #FFFFFFFF",
+                "polyline 2.6 6.5 5.2 9.1 10.4 2.6 2 #FFFFFFFF",
             ),
             pins(Spec(Kind.CHECKBOX, checked = true))
         )
@@ -74,8 +73,8 @@ class UAWidgetsGeometryTest {
         assertEquals(
             listOf(
                 "fillCircle 6.5 6.5 6.5 #FF0075FF",
-                "fillCircle 6.5 6.5 4.75 #FFFFFFFF",
-                "fillCircle 6.5 6.5 3 #FF0075FF",
+                "fillCircle 6.5 6.5 5.5 #FFFFFFFF",
+                "fillCircle 6.5 6.5 3.9 #FF0075FF",
             ),
             pins(Spec(Kind.RADIO, checked = true))
         )
@@ -105,8 +104,8 @@ class UAWidgetsGeometryTest {
         // 153x21 white + hairline + left-aligned value (ref x87..239).
         assertEquals(
             listOf(
-                "fillRect 0 0 153 21 #FFFFFFFF",
-                "strokeRect 0.5 0.5 152 20 #FF767676",
+                "fillRRect 0 0 153 21 2 #FFFFFFFF",
+                "strokeRRect 0.5 0.5 152 20 2 #FF767676",
                 "label 'input-text' 4 15 13.33 ua #FF000000",
             ),
             pins(Spec(Kind.TEXTFIELD, label = "input-text"))
@@ -116,15 +115,22 @@ class UAWidgetsGeometryTest {
     @Test
     fun textarea_areaWithResizeGrip() {
         // 183x36 (the wave-22 ref-probed W3 atom box) white + border +
-        // MONOSPACE content on baseline 15 + the re-fitted grip
-        // diagonals (ref long arm 190.5,71.5 → 196.5,65.5).
+        // MONOSPACE content on baseline 15 + the grip's ten pixels.
         assertEquals(
             listOf(
-                "fillRect 0 0 183 36 #FFFFFFFF",
-                "strokeRect 0.5 0.5 182 35 #FF767676",
+                "fillRRect 0 0 183 36 2 #FFFFFFFF",
+                "strokeRRect 0.5 0.5 182 35 2 #FF767676",
                 "label 'textarea' 3 15 13.33 mono #FF000000",
-                "line 174.5 33.5 180.5 27.5 1 #FF767676",
-                "line 178.5 33.5 180.5 31.5 1 #FF767676",
+                "fillRect 173 32 1 1 #FF666666",
+                "fillRect 174 31 1 1 #FF666666",
+                "fillRect 175 30 1 1 #FF666666",
+                "fillRect 176 29 1 1 #FF666666",
+                "fillRect 177 28 1 1 #FF666666",
+                "fillRect 178 27 1 1 #FF666666",
+                "fillRect 179 26 1 1 #FF666666",
+                "fillRect 177 32 1 1 #FF666666",
+                "fillRect 178 31 1 1 #FF666666",
+                "fillRect 179 30 1 1 #FF666666",
             ),
             pins(Spec(Kind.TEXTAREA, label = "textarea"))
         )
@@ -134,18 +140,16 @@ class UAWidgetsGeometryTest {
 
     @Test
     fun range_defaultValueParksThumbMidTravel() {
-        // A-RC3 — 129x21 atom box (W3 table) now carrying the UA 2px
-        // margins, so the track ink sits at (x1,y6) inside it: with the
-        // box at abs x18 the ink lands abs x19..146 × y134..142, exactly
-        // the ref bands. f=0.5 → thumb cx = 1 + 8 + 0.5×111 = 64.5, i.e.
-        // abs 82.5 — the ref thumb's measured centre. Accent fill left of
-        // the thumb paints OVER the stroke (no gray edge under the blue).
+        // A-RC3 — 129x21 atom box (W3 table) carrying the UA 2px margins, so
+        // the track ink sits at (x1,y6) inside it. f=0.5 → thumb left = 1 +
+        // 0.5×111 = 56.5, on a whole pixel 57 → centre 65. The half-transparent
+        // edge paints OVER the accent fill (wave 58).
         assertEquals(
             listOf(
                 "fillRRect 1 6 127 8 4 #FFEFEFEF",
-                "strokeRRect 1.5 6.5 126 7 4 #FFB2B2B2",
-                "fillRRect 1 6 63.5 8 4 #FF0075FF",
-                "fillCircle 64.5 10 8 #FF0075FF",
+                "fillRRect 1 6 64 8 4 #FF0075FF",
+                "strokeRRect 1.5 6.5 126 7 4 #80767676",
+                "fillCircle 65 10 8 #FF0075FF",
             ),
             pins(Spec(Kind.RANGE, fraction = 0.5f))
         )
@@ -154,14 +158,14 @@ class UAWidgetsGeometryTest {
 
     @Test
     fun progress_halfValue_and_indeterminate() {
-        // 160x16 gauge box; 8px bar ink centered (y4) + the fix-4
-        // #B2B2B2 hairline (ref edge rows y159/y166); value=0.5 → 80px
-        // accent chunk covering the stroke on the value side.
+        // 160x16 gauge box; 8px bar ink centered (y4); value=0.5 → 80px
+        // of accent with a square end, the half-transparent edge over it.
         assertEquals(
             listOf(
                 "fillRRect 0 4 160 8 4 #FFEFEFEF",
-                "strokeRRect 0.5 4.5 159 7 4 #FFB2B2B2",
-                "fillRRect 0 4 80 8 4 #FF0075FF",
+                "fillRRect 0 4 8 8 4 #FF0075FF",
+                "fillRect 4 4 76 8 #FF0075FF",
+                "strokeRRect 0.5 4.5 159 7 4 #80767676",
             ),
             pins(Spec(Kind.PROGRESS, fraction = 0.5f))
         )
@@ -169,7 +173,7 @@ class UAWidgetsGeometryTest {
         assertEquals(
             listOf(
                 "fillRRect 0 4 160 8 4 #FFEFEFEF",
-                "strokeRRect 0.5 4.5 159 7 4 #FFB2B2B2",
+                "strokeRRect 0.5 4.5 159 7 4 #80767676",
             ),
             pins(Spec(Kind.PROGRESS, fraction = null))
         )
@@ -178,13 +182,13 @@ class UAWidgetsGeometryTest {
     @Test
     fun meter_greenFill_notAccent() {
         // Meter is not accent-driven (css-ui-4 §7.1) — optimum green in
-        // the 80x16 gauge box (Blink 5em meter) + the fix-4 hairline
-        // (the progress twin's ref probe; meter is off-canvas there).
+        // the 80x16 gauge box (Blink 5em meter), 1px inside its lighter edge.
         assertEquals(
             listOf(
                 "fillRRect 0 4 80 8 4 #FFEFEFEF",
-                "strokeRRect 0.5 4.5 79 7 4 #FFB2B2B2",
-                "fillRRect 0 4 40 8 4 #FF00AA00",
+                "fillRRect 1 5 6 6 3 #FF107C10",
+                "fillRect 4 5 36 6 #FF107C10",
+                "strokeRRect 0.5 4.5 79 7 4 #FFCBCBCB",
             ),
             pins(Spec(Kind.METER, fraction = 0.5f, accent = 0xFFFF0000L))
         )
@@ -194,14 +198,14 @@ class UAWidgetsGeometryTest {
 
     @Test
     fun colorInput_chromeFrameWithBlackSwatch() {
-        // 50x27 (the W3 atom box) chrome + border + black swatch. fix 4:
-        // per-axis insets 5.5/6.5 → the ref's 39x14 swatch band
-        // (x209.5..248.5 × y131.5..145.5), not the old 4px/42x19.
+        // 50x27 (the W3 atom box) chrome frame + black 38x13 swatch with its
+        // own 1px edge (wave 58).
         assertEquals(
             listOf(
-                "fillRect 0 0 50 27 #FFEFEFEF",
-                "strokeRect 0.5 0.5 49 26 #FF767676",
-                "fillRect 5.5 6.5 39 14 #FF000000",
+                "fillRRect 0 0 50 27 2 #FFEFEFEF",
+                "strokeRRect 0.5 0.5 49 26 2 #FF767676",
+                "fillRect 5 6 40 15 #FF767676",
+                "fillRect 6 7 38 13 #FF000000",
             ),
             pins(Spec(Kind.COLOR))
         )
@@ -209,25 +213,23 @@ class UAWidgetsGeometryTest {
 
     @Test
     fun menulist_whiteSlabLabelAndArrow() {
-        // "select" (6×7=42 fake) + 5 left inset + 17.42 trailing band =
-        // 64.42 wide. A-RC4: the slab IS the 19px box (ref borders
-        // y132..150) and the arrow is a STROKED CHEVRON — two 1.8px arms
-        // from (w−12.5, 7)/(w−6.5, 7) to the apex (w−9.5, 12), matching
-        // the ref's chevron band y138..144 with white between the arms
-        // (a filled triangle would be solid across).
+        // ceil("select" = 42 fake) + 5 inset + 13 arrow band = 60; the arrow
+        // is one mitred 2px stroke that ends 3px from the edge (wave 58).
         assertEquals(
             listOf(
-                "fillRRect 0 0 64.42 19 2 #FFFFFFFF",
-                "strokeRRect 0.5 0.5 63.42 18 2 #FF767676",
+                "fillRRect 0 0 60 19 2 #FFFFFFFF",
+                "strokeRRect 0.5 0.5 59 18 2 #FF767676",
                 "label 'select' 5 14 13.33 ua #FF000000",
-                "line 51.92 7 54.92 12 1.8 #FF000000",
-                "line 54.92 12 57.92 7 1.8 #FF000000",
+                "polyline 49 7 53 11 57 7 2 #FF000000",
             ),
             pins(Spec(Kind.MENULIST, label = "select"))
         )
         // The intrinsic box matches the slab (cross-lane: W3's SELECT
         // AtomSpec pins the same 19px height).
-        assertEquals(64.42f to 19f, UAWidgetsGeometry.intrinsicSize(Spec(Kind.MENULIST, label = "select"), measure))
+        assertEquals(60f to 19f, UAWidgetsGeometry.intrinsicSize(Spec(Kind.MENULIST, label = "select"), measure))
+        // The box is as wide as the widest option, not the shown one.
+        val wide = Spec(Kind.MENULIST, label = "one", options = listOf("one", "longer"))
+        assertEquals(60f, UAWidgetsGeometry.intrinsicSize(wide, measure).first)
     }
 
     @Test
@@ -238,8 +240,8 @@ class UAWidgetsGeometryTest {
         val spec = Spec(Kind.LISTBOX, options = listOf("aa", "bbbb", "c", "dd", "eee"))
         assertEquals(
             listOf(
-                "fillRect 0 0 34 70 #FFFFFFFF",
-                "strokeRect 0.5 0.5 33 69 #FF767676",
+                "fillRRect 0 0 34 70 2 #FFFFFFFF",
+                "strokeRRect 0.5 0.5 33 69 1.5 #FF767676",
                 "label 'aa' 3 13 13.33 ua #FF000000",
                 "label 'bbbb' 3 30 13.33 ua #FF000000",
                 "label 'c' 3 47 13.33 ua #FF000000",
@@ -254,13 +256,13 @@ class UAWidgetsGeometryTest {
     @Test
     fun fileInput_chooseFileButtonPlusStatus() {
         // "Choose File" (11×7=77 fake) + 16 chrome band = 93 button;
-        // status text one FILE_GAP later at 99.
+        // status text one FILE_GAP later at 97.
         assertEquals(
             listOf(
                 "fillRRect 0 0 93 21 2 #FFEFEFEF",
                 "strokeRRect 0.5 0.5 92 20 2 #FF767676",
                 "label 'Choose File' 8 15 13.33 ua #FF000000",
-                "label 'No file chosen' 99 15 13.33 ua #FF000000",
+                "label 'No file chosen' 97 15 13.33 ua #FF000000",
             ),
             pins(Spec(Kind.FILE))
         )
@@ -268,9 +270,24 @@ class UAWidgetsGeometryTest {
 
     @Test
     fun imageAndHiddenInputs() {
-        // image: alt text only (ref shows "def"); hidden: nothing at all.
-        assertEquals(listOf("label 'def' 0 13 13.33 ua #FF000000"), pins(Spec(Kind.IMAGE, label = "def")))
+        // image: the broken-image icon, then the alt text (wave 58); hidden:
+        // nothing at all.
+        val image = pins(Spec(Kind.IMAGE, label = "def"))
+        assertEquals("fillRect 0 0 11 1 #FF949494", image.first())       // the frame's top edge
+        assertEquals("label 'def' 16 12 13.33 ua #FF000000", image.last())
         assertEquals(emptyList<String>(), pins(Spec(Kind.HIDDEN)))
         assertEquals(0f to 0f, UAWidgetsGeometry.intrinsicSize(Spec(Kind.HIDDEN), measure))
+    }
+
+    /** The references of wave 58 in whole pixels: css-ui/appearance-auto-001 has
+     *  the select at x 258..310 (53 wide) and the file input of
+     *  appearance-auto-input-non-widget-001 is 253 wide whatever it says. */
+    @Test
+    fun `natural sizes with the real control font are Chromium's`() {
+        val real: (String) -> Float = { UAControlFontMetrics.advance(it, UAWidgetsGeometry.FONT) }
+        fun size(spec: Spec) = UAWidgetsGeometry.intrinsicSize(spec, real)
+        assertEquals(53f to 19f, size(Spec(Kind.MENULIST, label = "select", options = listOf("select"))))
+        assertEquals(93f to 19f, size(Spec(Kind.MENULIST, label = "i", options = listOf("i", "a longer one"))))
+        assertEquals(253f to 21f, size(Spec(Kind.FILE)))
     }
 }

@@ -184,20 +184,32 @@ class UAWidgetBlockLineTest {
     }
 
     @Test
-    fun nonWidgetInputTypesAreVetoedRatherThanFoldedToTextField() {
-        // UAWidgetIntrinsics.kind maps these to TEXT_FIELD (the HTML
-        // invalid-type default), whose 21px control box does not describe
-        // them at all — appearance-auto-input-non-widget-001's assertion.
-        listOf("hidden", "image", "file").forEach { t ->
-            assertNull(
-                t,
-                UAWidgetBlockLine.leadFor(
-                    tag = "input", typeAttr = t, multiple = false,
-                    hasWireHeight = false, wireMarginTopPx = 0.0, wireMarginBottomPx = 0.0,
-                )
-            )
-        }
+    fun aHiddenInputIsVetoedRatherThanFoldedToTextField() {
+        // UAWidgetIntrinsics.kind maps it to TEXT_FIELD (the HTML
+        // invalid-type default), but it has no box at all.
+        assertNull(loneInput("hidden"))
+        // Wave 58: the image and file inputs have line boxes of their own
+        // (measured: a 16px icon 4px down a 20px line, a file row of 22).
+        assertEquals(UAWidgetBlockLine.Lead(4.0, 0.0), loneInput("image"))
+        assertEquals(UAWidgetBlockLine.Lead(1.0, 0.0), loneInput("file"))
     }
+
+    @Test
+    fun aLoneControlKeepsItsStartMargin() {
+        // Blink html.css: range `margin: 2px`, checkbox `3px 3px 3px 4px`,
+        // radio `3px 3px 0 5px`. Measured in Chrome at x + 2, + 4 and + 5.
+        assertEquals(2.0, loneInput("range")!!.startPx, 0.0)
+        assertEquals(4.0, loneInput("checkbox")!!.startPx, 0.0)
+        assertEquals(5.0, loneInput("radio")!!.startPx, 0.0)
+        assertEquals(0.0, loneInput("text")!!.startPx, 0.0)
+        // A margin-left on the wire replaces the browser's.
+        assertEquals(0.0, loneInput("radio", marginLeft = true)!!.startPx, 0.0)
+    }
+
+    private fun loneInput(type: String, marginLeft: Boolean = false) = UAWidgetBlockLine.leadFor(
+        tag = "input", typeAttr = type, multiple = false, hasWireHeight = false,
+        wireMarginTopPx = 0.0, wireMarginBottomPx = 0.0, hasWireMarginLeft = marginLeft,
+    )
 
     @Test
     fun anchorsAndUnknownTagsGetNoLead() {

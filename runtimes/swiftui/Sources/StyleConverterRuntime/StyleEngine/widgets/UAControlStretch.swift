@@ -12,8 +12,9 @@
 //  (css-position/position-absolute-semi-replaced-stretch-input and -other).
 //
 //  All numbers were measured on the Chromium reference of those two pages: a
-//  144×94 box for the narrow controls, a 344×94 box for the wide ones. The
-//  natural-size plans in UAWidgetsGeometry keep their own pins.
+//  144×94 box for the narrow controls, a 344×94 box for the wide ones. Since
+//  wave 58 the natural size uses the same plans, re-measured on Chromium at
+//  one and at eight dots per pixel.
 //
 
 import CoreGraphics
@@ -29,6 +30,8 @@ enum UAControlStretch {
     /// The meter's own, lighter edge and its optimum colour at this size.
     private static let METER_EDGE: UInt32 = 0xFFCBCBCB
     private static let METER_VALUE: UInt32 = 0xFF107C10
+    /// The resize grip's grey.
+    private static let GRIP: UInt32 = 0xFF666666
     /// The calendar glyph's grey frame.
     private static let ICON_EDGE: UInt32 = 0xFF808080
 
@@ -62,10 +65,10 @@ enum UAControlStretch {
         }
     }
 
-    /// White box with a 1px border: text field, date field, text area.
+    /// White box with a 1px rounded border: text, date, text area, drop-down.
     private static func field(_ w: CGFloat, _ h: CGFloat) -> Ops {
-        [.fillRect(x: 0, y: 0, w: w, h: h, color: G.WHITE),
-         .strokeRect(x: 0.5, y: 0.5, w: w - 1, h: h - 1, color: G.BORDER)]
+        [.fillRRect(x: 0, y: 0, w: w, h: h, r: G.RADIUS, color: G.WHITE),
+         .strokeRRect(x: 0.5, y: 0.5, w: w - 1, h: h - 1, r: G.RADIUS, color: G.BORDER)]
     }
 
     /// One black 13.33px run in the control face, or the monospace one.
@@ -144,11 +147,9 @@ enum UAControlStretch {
     }
 
     /// A file input does not stretch its parts: the natural button stays in
-    /// the top left corner, with the status text 4px after it.
+    /// the top left corner with the status text after it.
     private static func file(_ spec: UAWidgetsGeometry.Spec, _ measure: (String) -> CGFloat) -> Ops {
-        let buttonW = measure(G.FILE_BUTTON) + 2 * G.BUTTON_PAD_X
-        let button = G.plan(spec: spec, measure: measure).dropLast(1)
-        return button + [text(G.FILE_STATUS, buttonW + 4, G.LABEL_BASELINE_Y)]
+        G.plan(spec: spec, measure: measure)
     }
 
     /// The track spans the width and stays 8px high in the vertical middle.
@@ -156,9 +157,9 @@ enum UAControlStretch {
         let y = floor((h - G.TRACK_H) / 2)
         let x = G.TRACK_X, th = G.TRACK_H, r = G.BAR_R
         let track = w - 2 * x
-        // The thumb's centre travels between the two track ends, a radius in.
+        // The thumb travels between the two track ends and sits on whole pixels.
         let travel = (spec.fraction ?? 0.5) * (track - 2 * G.THUMB_R)
-        let cx = x + G.THUMB_R + travel
+        let cx = floor(x + travel + 0.5) + G.THUMB_R
         return [
             .fillRRect(x: x, y: y, w: track, h: th, r: r, color: G.CHROME),
             .fillRRect(x: x, y: y, w: cx - x, h: th, r: r, color: spec.accent),
@@ -167,26 +168,37 @@ enum UAControlStretch {
         ]
     }
 
-    /// White slab, centred line, and the arrow in the vertical middle.
+    /// White slab, centred line, and the arrow: a 2px stroke 8px wide and 4px
+    /// high that ends 3px from the right edge, in the vertical middle.
     private static func menulist(_ spec: UAWidgetsGeometry.Spec, _ w: CGFloat, _ h: CGFloat,
                                  _ baseline: CGFloat) -> Ops {
-        let top = h / 2 - 1.6, tip = h / 2 + 2
-        return [
-            .fillRRect(x: 0, y: 0, w: w, h: h, r: G.RADIUS, color: G.WHITE),
-            .strokeRRect(x: 0.5, y: 0.5, w: w - 1, h: h - 1, r: G.RADIUS, color: G.BORDER),
-            text(spec.label, G.MENU_LABEL_X, baseline),
-            .line(x1: w - 10.6, y1: top, x2: w - 7, y2: tip, sw: 2, color: G.BLACK),
-            .line(x1: w - 7, y1: tip, x2: w - 3.4, y2: top, sw: 2, color: G.BLACK),
-        ]
+        let mid = floor(h / 2)
+        var ops = field(w, h)
+        ops.append(text(spec.label, G.MENU_LABEL_X, baseline))
+        ops.append(.polyline(x1: w - 11, y1: mid - 2, x2: w - 7, y2: mid + 2,
+                             x3: w - 3, y3: mid - 2, sw: 2, color: G.BLACK))
+        return ops
     }
 
     /// The text starts in the top left corner, the grip sits bottom right.
     private static func textarea(_ spec: UAWidgetsGeometry.Spec, _ w: CGFloat, _ h: CGFloat) -> Ops {
         var ops = field(w, h)
         ops.append(text(spec.label, 3, G.AREA_BASELINE_Y, mono: true))
-        let right = w - 3.5, bottom = h - 3.5                    // the grip's corner
-        ops.append(.line(x1: right - 6, y1: bottom, x2: right, y2: bottom - 6, sw: 1, color: G.BORDER))
-        ops.append(.line(x1: right - 2, y1: bottom, x2: right, y2: bottom - 2, sw: 1, color: G.BORDER))
+        return ops + grip(right: w - 1, bottom: h - 1)
+    }
+
+    /// The `resize` grip in the bottom right corner of a box whose inner edges
+    /// (inside the border) are `right` and `bottom`: two diagonals of seven and
+    /// three whole pixels, as Chromium draws them. Also used for a plain box
+    /// with `resize` (UAResizeGrip).
+    static func grip(right: CGFloat, bottom: CGFloat) -> [UAWidgetOp] {
+        var ops: Ops = []
+        for n in [7, 3] {
+            for i in 0..<n {
+                let x = right - CGFloat(n + 2 - i)
+                ops.append(.fillRect(x: x, y: bottom - CGFloat(3 + i), w: 1, h: 1, color: GRIP))
+            }
+        }
         return ops
     }
 

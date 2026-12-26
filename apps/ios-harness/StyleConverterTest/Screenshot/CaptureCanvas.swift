@@ -388,10 +388,11 @@ struct ComposedCaptureCanvas: View {
         // runtime's float rules (CSS 2.1 §9.5) reach them (RootFloatForest).
         // wave-57 L10 U4: a one-item grid's used row and column (GridSoleItem).
         // wave-58 L1: what only the tree can say about a lifted box (PagePlacement).
+        // wave-58 L29 U4: form controls next to each other share a line (RootControlLine).
         FixedHoist.split(roots: UABlockMargin.withCanvasOwnedBodyMargin(
-            GridSoleItem.rewrite(RootFloatForest.rewrite(TableBodyForest.rewrite(
+            RootControlLine.rewrite(GridSoleItem.rewrite(RootFloatForest.rewrite(TableBodyForest.rewrite(
                 RootBackgroundPropagation.withCanvasOwnedRootBackground(
-                    PagePlacement.rewrite(document.components), rootImagePlan)))),
+                    PagePlacement.rewrite(document.components), rootImagePlan))))),
             UABlockMargin.canvasBodyMargin(document.components))
             .map(UABlockMargin.withUaBlockMarginOnHoistedRoot))
     }

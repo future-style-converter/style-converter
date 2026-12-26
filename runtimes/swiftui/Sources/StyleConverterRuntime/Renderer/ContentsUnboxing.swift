@@ -197,7 +197,8 @@ enum ContentsUnboxing {
                     ? unboxChildren(component.children) : component.children,
                 slot: component.slot,
                 text: component.text, pseudos: component.pseudos,
-                meta: component.meta, variables: component.variables)
+                // Wave 58 (L29 U5) — a control without a box is only its text.
+                meta: UAButtonBox.metaWithoutBox(component), variables: component.variables)
         }
         // Children-only rewrite (withChildren copies every other field).
         guard hasContentsChild else { return component }

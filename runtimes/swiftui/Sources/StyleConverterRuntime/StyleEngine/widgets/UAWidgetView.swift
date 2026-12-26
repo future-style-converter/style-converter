@@ -45,9 +45,11 @@ struct UAWidgetView: View {
     /// plan measures with. Guaranteed present on every iOS build, unlike
     /// the harness' bundled Inter, which the ref only applies to PROSE.
     private static let CONTROL_FACE = "Helvetica"
-    /// The UA monospace face for textarea content: Courier is iOS' 0.6em
-    /// advance face, matching the ref's 8.0px/char at 13.3333px.
-    private static let MONO_FACE = "Courier"
+    /// The UA monospace face, for textarea content and date fields. Menlo is what
+    /// Chrome's `monospace` is on a Mac (wave 58: it was Courier, whose strokes
+    /// are thinner and whose r, i and l stand on slabs) and is on every iPhone.
+    /// Its advance is 0.6em, as the pinned grid has it.
+    private static let MONO_FACE = "Menlo-Regular"
 
     /// The plan's label width probe: the PURE Arial-metric table. No
     /// device face participates in box sizing any more (A-RC2), so the
@@ -75,7 +77,7 @@ struct UAWidgetView: View {
     }
 
     /// One-op executor — GraphicsContext calls only, no decisions.
-    private static func draw(_ op: UAWidgetOp, in ctx: inout GraphicsContext) {
+    static func draw(_ op: UAWidgetOp, in ctx: inout GraphicsContext) {
         switch op {
         // Plain fill — field interiors, color swatch, chrome slabs.
         case let .fillRect(x, y, w, h, c):
@@ -95,13 +97,13 @@ struct UAWidgetView: View {
         // the constant's ref probe in UAWidgetsGeometry.
         case let .strokeCircle(cx, cy, r, c):
             ctx.stroke(Path(ellipseIn: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r)), with: .color(color(c)), lineWidth: UAWidgetsGeometry.RING_SW)
-        // Check mark / resize grip / menulist chevron arms — round caps
-        // soften the joints the same way Chromium's vectors do.
-        case let .line(x1, y1, x2, y2, sw, c):
+        // Check mark and drop-down arrow: one path, square ends, mitred.
+        case let .polyline(x1, y1, x2, y2, x3, y3, sw, c):
             var p = Path()
             p.move(to: CGPoint(x: x1, y: y1))
             p.addLine(to: CGPoint(x: x2, y: y2))
-            ctx.stroke(p, with: .color(color(c)), style: StrokeStyle(lineWidth: sw, lineCap: .round))
+            p.addLine(to: CGPoint(x: x3, y: y3))
+            ctx.stroke(p, with: .color(color(c)), style: StrokeStyle(lineWidth: sw, lineCap: .butt, lineJoin: .miter))
         // Label — see drawLabel for the baseline + pinned-advance
         // contract (A-RC2/A-RC4).
         case let .label(text, x, baseline, size, mono, c):

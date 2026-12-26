@@ -923,6 +923,18 @@ object ComponentRenderer {
                 RenderComponent(fieldset, itemModifier)
                 return
             }
+            // Wave 58 (L29 U2) — the line space around a control with a baked size.
+            val lead = androidx.compose.runtime.remember(component) {
+                com.styleconverter.runtime.widgets.UADeclaredControlLead.of(component)
+            }
+            if (lead != null && !com.styleconverter.runtime.layout.LocalInlineAtomRunMember.current) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.styleconverter.runtime.layout.LocalInlineAtomRunMember provides true) {
+                    RenderComponent(component, itemModifier.padding(
+                        start = lead.startPx.dp, top = lead.topPx.dp, bottom = lead.bottomPx.dp))
+                }
+                return
+            }
         }
         // Wave 58 (L9 U5) — a box that is a list item by its own `display` hangs
         // its outside marker before its border edge (OwnOutsideMarker).
@@ -1133,6 +1145,10 @@ object ComponentRenderer {
                     .let { com.styleconverter.runtime.typography.inline.ClampCut.resolve(it, lineInherited, lineWidthPx) }
                     // (L11 U5) — CSS 2.1 §10.6.1: a lone inline element is painted around its font, not its line.
                     .let { com.styleconverter.runtime.typography.inline.LoneInlineBox.resolve(it, lineInherited, lineWidthPx) }
+                    // Wave 58 (L29 U3) — a text run and the checkbox after it.
+                    .let(com.styleconverter.runtime.layout.TextControlLine::resolve)
+                    // Wave 58 (L29 U5) — the native look, or the box the author styled.
+                    .let(com.styleconverter.runtime.widgets.UAButtonBox::resolve)
             }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)
@@ -3649,7 +3665,7 @@ object ComponentRenderer {
                     // modifier chain already painted on the box) keeps its
                     // geometry, while the block advance grows to the line
                     // box height. CSS px == dp at the capture density.
-                    Box(Modifier.padding(top = lead.topPx.dp, bottom = lead.bottomPx.dp)) {
+                    Box(Modifier.padding(start = lead.startPx.dp, top = lead.topPx.dp, bottom = lead.bottomPx.dp)) {
                         com.styleconverter.runtime.widgets.UAWidgets.Render(spec)
                     }
                 }

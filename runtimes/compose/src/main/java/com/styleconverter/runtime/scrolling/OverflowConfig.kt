@@ -42,7 +42,10 @@ data class OverflowConfig(
      * measurement already sits at/under this cap (see LineClampCap's
      * SLACK_PX note).
      */
-    val lineClampCapPx: Float? = null
+    val lineClampCapPx: Float? = null,
+    /** Wave 58 (L29 U7) — a resizable scroll container of the WPT capture,
+     *  which shows the browser's resize grip ([StyleApplier] draws it). */
+    val resizeGrip: Boolean = false,
 ) {
     val hasOverflow: Boolean
         get() = overflowX != OverflowBehavior.VISIBLE || overflowY != OverflowBehavior.VISIBLE

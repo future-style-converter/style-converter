@@ -81,6 +81,8 @@ enum UAWidgetIntrinsics {
         case select, listbox
         // <meter> / <progress> gauge bars.
         case meter, progress
+        // <input type=image> without a picture, and <input type=file>.
+        case image, file
     }
 
     /// One atom's placement inputs (P18): fixed intrinsic sizes when the
@@ -131,6 +133,8 @@ enum UAWidgetIntrinsics {
             case "checkbox": return .checkbox
             case "radio": return .radio
             case "color": return .color
+            case "image": return .image
+            case "file": return .file
             // text/search/… and every unknown type → the text field
             // (HTML §4.10.5's invalid-value default).
             default: return .textField
@@ -229,6 +233,11 @@ enum UAWidgetIntrinsics {
         // would have pushed this row — the ONE band both natives already
         // matched at wave 21 — 1.5px late.
         case .progress: return AtomSpec(fixedWpx: 160.0, fixedHpx: 16.0, descentPx: 3.0)
+        // Wave 58, measured on Chromium: the broken-image icon (16px, bottom
+        // at the text's descent) with its alternative text; the file input's
+        // fixed 253px box on the button's baseline.
+        case .image: return AtomSpec(fixedWpx: nil, fixedHpx: 16.0, descentPx: 4.0)
+        case .file: return AtomSpec(fixedWpx: 253.0, fixedHpx: 21.0, descentPx: 6.0)
         }
     }
 }

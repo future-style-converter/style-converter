@@ -147,7 +147,7 @@ final class InlineAtomFlowTests: XCTestCase {
             Atom(13.0, 13.0, 3.0, 4.5, 3.0),                //  9 checkbox
             Atom(13.0, 13.0, 3.0, 4.5, 3.0),                // 10 radio
             Atom(50.0, 27.0, 9.0),                          // 11 color
-            Atom(ctrl("select") + 5.0 + 17.42, 19.0, 8.0),  // 12 select
+            Atom(53.0, 19.0, 8.0),                          // 12 select (Chrome: a whole 53, wave 58)
             Atom(ctrl("select-multiple") + 6.0, 70.0, 7.0), // 13 select-multiple
             Atom(80.0, 16.0, 3.0),                          // 14 meter
             Atom(160.0, 16.0, 3.0),                         // 15 progress
@@ -237,13 +237,13 @@ final class InlineAtomFlowTests: XCTestCase {
         XCTAssertEqual(167.0, p.x[10], accuracy: 1e-6)      // radio   (abs 183 = ref)
         XCTAssertEqual(187.5, p.x[11], accuracy: 1e-3)      // color   (abs 203.5, ref 204)
         XCTAssertEqual(242.0, p.x[12], accuracy: 1e-6)      // select  (abs 258 = ref)
-        XCTAssertEqual(303.7506, p.x[13], accuracy: 1e-3)   // listbox (abs 319.75, ref 320)
-        // Meter still fits row 3 (ends 479.47 ≤ 500) — the ref clips it
+        XCTAssertEqual(299.5, p.x[13], accuracy: 1e-3)      // listbox (abs 315.5, ref 316)
+        // Meter still fits row 3 (ends 475.21 ≤ 500) — the ref clips it
         // past the 390px viewport but it shares the row.
-        XCTAssertEqual(399.4653, p.x[14], accuracy: 1e-3)
+        XCTAssertEqual(395.2147, p.x[14], accuracy: 1e-3)
         // Flow extent: widest row (row 3); total height = row-4 top 136
         // + the strut line (16 ascent + 4 descent) = 156.
-        XCTAssertEqual(479.4653, p.width, accuracy: 1e-3)
+        XCTAssertEqual(475.2147, p.width, accuracy: 1e-3)
         XCTAssertEqual(156.0, p.height, accuracy: 1e-6)
     }
 

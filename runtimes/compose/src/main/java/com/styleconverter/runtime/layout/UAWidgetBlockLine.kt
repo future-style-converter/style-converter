@@ -70,11 +70,24 @@ object UAWidgetBlockLine {
     /**
      * The extra space this lane inserts around a block-context widget
      * replica, in CSS px: [topPx] above the painted border box, [bottomPx]
-     * below it. The renderer adds both INSIDE the widget component's box,
+     * below it, [startPx] before it. The renderer adds both INSIDE the widget component's box,
      * so the block advance becomes wireMarginTop + top + H + bottom +
      * wireMarginBottom = the line box height.
      */
-    data class Lead(val topPx: Double, val bottomPx: Double)
+    data class Lead(val topPx: Double, val bottomPx: Double, val startPx: Double = 0.0)
+
+    /**
+     * The UA `margin-left` of a lone control (Blink html.css: `margin: 2px`
+     * on a range, `3px 3px 3px 4px` on a checkbox, `3px 3px 0 5px` on a
+     * radio). Wave 58: the lead had only the block half of these margins, so
+     * the three stood at the line's very edge.
+     */
+    private fun startMarginPx(kind: UAWidgetIntrinsics.Kind): Double = when (kind) {
+        UAWidgetIntrinsics.Kind.RANGE -> 2.0
+        UAWidgetIntrinsics.Kind.CHECKBOX -> 4.0
+        UAWidgetIntrinsics.Kind.RADIO -> 5.0
+        else -> 0.0
+    }
 
     /**
      * (lineHeightPx, topLeadPx) for a lone block-context widget, or null
@@ -115,6 +128,10 @@ object UAWidgetBlockLine {
         // against row top 346; progress box 369 against row top 366.
         UAWidgetIntrinsics.Kind.METER -> 20.0 to 3.0
         UAWidgetIntrinsics.Kind.PROGRESS -> 20.0 to 3.0
+        // Wave 58, measured: a 16px icon whose bottom is the text's descent,
+        // and the file input's button on the shared baseline.
+        UAWidgetIntrinsics.Kind.IMAGE -> 20.0 to 4.0
+        UAWidgetIntrinsics.Kind.FILE -> 22.0 to 1.0
     }
 
     /**
@@ -157,6 +174,8 @@ object UAWidgetBlockLine {
         wireMarginTopPx: Double,
         wireMarginBottomPx: Double,
         horizontalWritingMode: Boolean = true,
+        // Is a `margin-left` on the wire? It then replaces the UA one.
+        hasWireMarginLeft: Boolean = false,
     ): Lead? {
         // Conservative gate — a wire-pinned box owns its own geometry.
         if (hasWireHeight) return null
@@ -177,15 +196,10 @@ object UAWidgetBlockLine {
         // their own line-box lead is REPORTED as unsolved, not guessed at
         // with a horizontal number.
         if (!horizontalWritingMode) return null
-        // The three input types whose "widget" is deliberately none
-        // (appearance-auto-input-non-widget-001): they paint special
-        // content, not a UA control box, so the control line box does not
-        // describe them. UAWidgetIntrinsics.kind folds them into
-        // TEXT_FIELD (the HTML invalid-type default), which would be the
+        // A hidden input has no box at all. UAWidgetIntrinsics.kind folds it
+        // into TEXT_FIELD (the HTML invalid-type default), which would be the
         // wrong 21px box here — veto explicitly instead of inheriting it.
-        when (typeAttr?.lowercase()) {
-            "hidden", "image", "file" -> return null
-        }
+        if (typeAttr?.lowercase() == "hidden") return null
         // Identity → kind → the ref-probed line box for that kind.
         val kind = UAWidgetIntrinsics.kind(tag, typeAttr, multiple)
         val (lineHeightPx, topLeadPx) = lineBox(kind) ?: return null
@@ -204,6 +218,7 @@ object UAWidgetBlockLine {
             .coerceAtLeast(0.0)
         // A zero lead is a no-op for the renderer — report it as null so
         // the frozen composition stays byte-identical on those rows.
-        return if (top == 0.0 && bottom == 0.0) null else Lead(top, bottom)
+        val start = if (hasWireMarginLeft) 0.0 else startMarginPx(kind)
+        return if (top == 0.0 && bottom == 0.0 && start == 0.0) null else Lead(top, bottom, start)
     }
 }

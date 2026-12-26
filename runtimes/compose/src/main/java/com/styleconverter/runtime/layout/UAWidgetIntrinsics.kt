@@ -83,6 +83,8 @@ object UAWidgetIntrinsics {
         SELECT, LISTBOX,
         // <meter> / <progress> gauge bars.
         METER, PROGRESS,
+        // <input type=image> without a picture, and <input type=file>.
+        IMAGE, FILE,
     }
 
     /**
@@ -124,6 +126,8 @@ object UAWidgetIntrinsics {
             "checkbox" -> Kind.CHECKBOX
             "radio" -> Kind.RADIO
             "color" -> Kind.COLOR
+            "image" -> Kind.IMAGE
+            "file" -> Kind.FILE
             // text/search/… and every unknown type → the text field
             // (HTML §4.10.5's invalid-value default).
             else -> Kind.TEXT_FIELD
@@ -219,5 +223,10 @@ object UAWidgetIntrinsics {
         // would have pushed this row — the ONE band both natives already
         // matched at wave 21 — 1.5px late.
         Kind.PROGRESS -> AtomSpec(160.0, 16.0, 3.0)
+        // Wave 58, measured on Chromium: the broken-image icon (16px, bottom
+        // at the text's descent) with its alternative text; the file input's
+        // fixed 253px box on the button's baseline.
+        Kind.IMAGE -> AtomSpec(null, 16.0, 4.0)
+        Kind.FILE -> AtomSpec(253.0, 21.0, 6.0)
     }
 }

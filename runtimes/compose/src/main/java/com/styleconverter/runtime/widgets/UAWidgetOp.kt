@@ -30,14 +30,13 @@ sealed class UAWidgetOp(val pin: String) {
     /** Stroked circle (1px) — the unchecked radio's #767676 ring. */
     class StrokeCircle(val cx: Float, val cy: Float, val r: Float, val color: Long) :
         UAWidgetOp("strokeCircle ${f(cx)} ${f(cy)} ${f(r)} ${c(color)}")
-    /** Stroked segment — checkbox check mark, textarea resize grip and
-     *  (fix 4) the menulist chevron arms. The ref's menulist arrow is a
-     *  STROKED chevron, not a filled triangle (white-black-ink ref rows
-     *  y138-143 show two ~2px arms with a WHITE gap between them at
-     *  y138-141 — a filled triangle would be solid across); the old
-     *  FillTriangle op painted that solid wedge and is retired. */
-    class Line(val x1: Float, val y1: Float, val x2: Float, val y2: Float, val sw: Float, val color: Long) :
-        UAWidgetOp("line ${f(x1)} ${f(y1)} ${f(x2)} ${f(y2)} ${f(sw)} ${c(color)}")
+    /** Two joined strokes with square ends and a mitred corner — the check
+     *  mark and the drop-down arrow, which Chromium strokes as one path
+     *  (wave 58; two round-capped lines were a pixel too long at each end). */
+    class Polyline(
+        val x1: Float, val y1: Float, val x2: Float, val y2: Float,
+        val x3: Float, val y3: Float, val sw: Float, val color: Long,
+    ) : UAWidgetOp("polyline ${f(x1)} ${f(y1)} ${f(x2)} ${f(y2)} ${f(x3)} ${f(y3)} ${f(sw)} ${c(color)}")
     /** Text run anchored at ([x], [baseline]) — x is the left edge of the
      *  advance box, [baseline] the ALPHABETIC baseline measured down from
      *  the widget box top. A-RC2/A-RC4 (wave 22) moved this off the old
