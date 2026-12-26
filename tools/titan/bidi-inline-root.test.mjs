@@ -2,15 +2,15 @@
 // inline element directly under <body> hosts its own bake.
 //
 // The walks are Chromium's own, recorded by the bake's in-page walker on
-// css-text/bidi/empty-span-001 (the target) and css-cascade/all-prop-001 (the
-// control that must keep declining: it passes on all three platforms today),
-// vendored whole: fixtures/bidi-walks/. No browser runs here.
+// css-text/bidi/empty-span-001 (the target) and css-cascade/all-prop-001 (an
+// override, not an isolate: baked since wave 58 because it is alone in its
+// paragraph), vendored whole: fixtures/bidi-walks/. No browser runs here.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { planBidiBake, groupCharRuns, RUN_ADJACENCY_EPS } from './bidi-bake.mjs';
-import { isInlineBakeRoot } from './bidi-inline-root.mjs';
+import { planBidiBake, applyBidiBakePlan, groupCharRuns, RUN_ADJACENCY_EPS } from './bidi-bake.mjs';
+import { isInlineBakeRoot, isAloneInParagraph } from './bidi-inline-root.mjs';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`./fixtures/bidi-walks/${name}.walk.json`, import.meta.url), 'utf8'));
 const spans = read('bidi__empty-span-001');
@@ -74,11 +74,57 @@ test('U2: a right-to-left run of Latin letters is not split — the override gua
   assert.match(planBidiBake(latin).bail, /direction-ambiguous run "a;" at 1/);
 });
 
-test('U2: all-prop-001 (unicode-bidi: bidi-override) still declines', () => {
-  const div = allProp.elements.find((e) => e.path.join('.') === '1');
+test('U2: an override with text beside it (unicode-bidi: bidi-override) still declines', () => {
+  const beside = structuredClone(allProp);
+  const div = beside.elements.find((e) => e.path.join('.') === '1');
   assert.equal(div.inlineRoot.unicodeBidi, 'bidi-override');
+  div.inlineRoot.alone = false;
   assert.equal(isRoot(div), false);
-  assert.match(planBidiBake(allProp).bail, /no block-level bake root for <div>/);
+  assert.match(planBidiBake(beside).bail, /no block-level bake root for <div>/);
+});
+
+test('wave 58: all-prop-001 — an override alone in its paragraph is baked, digits in order', () => {
+  const { bail, plan } = planBidiBake(allProp);
+  assert.equal(bail, null);
+  // The fixture as the static pass leaves it (all-prop-001's own declarations).
+  const reset = { width: '0.5em', margin: '10em', display: 'list-item', all: 'initial' };
+  const fixture = { components: { 'all-prop-001__1': {
+    properties: { direction: 'rtl', 'unicode-bidi': 'bidi-override', ...reset }, _text: '321',
+    children: { 'all-prop-001__1__0': { properties: { ...reset, direction: 'rtl' }, _text: '987 654' } } } } };
+  applyBidiBakePlan(fixture, 'all-prop-001', plan);
+  const div = fixture.components['all-prop-001__1'];
+  const box = div.children['all-prop-001__1__0'];
+  // Every digit once, at the place Chromium painted it, left to right.
+  const glyphs = [[div, 0], [box, parseFloat(box.properties.left)]].flatMap(([c, x]) =>
+    Object.values(c.children).filter((k) => k._text).map((k) => [parseFloat(k.properties.left) + x, k._text]));
+  assert.equal(glyphs.sort((a, b) => a[0] - b[0]).map((g) => g[1]).join(''), '123456789');
+  // `all` resets what stands before it, so the baked size must stand after it.
+  for (const c of [div, box]) {
+    const keys = Object.keys(c.properties);
+    assert.ok(keys.indexOf('width') > keys.indexOf('all'), keys.join());
+    assert.equal('margin' in c.properties, false);
+  }
+  assert.deepEqual([div.properties.width, div.properties.display], ['80px', 'inline-block']);
+  // 18 px of Times stand 2 px below the top of the 20 px line.
+  assert.equal(div.properties.top, '2px');
+});
+
+test('wave 58: isAloneInParagraph — blocks and nothing else beside it', () => {
+  const text = (nodeValue) => ({ nodeType: 3, nodeValue });
+  const box = (display, more = {}) => ({ nodeType: 1, cs: { display, float: 'none', position: 'static', ...more } });
+  const alone = (before, after) => {
+    const nodes = [...before, { nodeType: 1 }, ...after];
+    nodes.forEach((n, i) => { n.previousSibling = nodes[i - 1] ?? null; n.nextSibling = nodes[i + 1] ?? null; });
+    return isAloneInParagraph(nodes[before.length]);
+  };
+  globalThis.getComputedStyle = (n) => n.cs;
+  try {
+    assert.equal(alone([box('block'), text('\n\n  ')], [text('\n'), box('none'), { nodeType: 8 }]), true);   // all-prop-001
+    assert.equal(alone([text('before ')], []), false);
+    assert.equal(alone([], [box('inline')]), false);                             // a <br> or a second inline
+    assert.equal(alone([box('block', { float: 'left' })], []), false);           // the line runs on beside a float
+    assert.equal(alone([box('block', { position: 'absolute' })], []), false);
+  } finally { delete globalThis.getComputedStyle; }
 });
 
 test('U2: what cannot stand as one atom is refused', () => {

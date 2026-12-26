@@ -148,7 +148,7 @@ import { collectMarkerFacts, planMarker, MARKER_STAMPS } from './bidi-marker-bak
 // root-owned run escapes the item's opacity / transform / clip / visibility…).
 import { markerPaintLoss } from './bidi-marker-paint.mjs';
 // Wave-56 L5 U2: an isolated inline right under <body> can host its own bake.
-import { isInlineBakeRoot, inlineRootProperties } from './bidi-inline-root.mjs';
+import { isInlineBakeRoot, inlineRootProperties, isAloneInParagraph, offsetInLine, dropWhatAllResets } from './bidi-inline-root.mjs';
 // Wave-56 L5 U2: an RTL run without any letter leaves glyph by glyph.
 import { splitWeakRtlRun } from './bidi-weak-rtl-run.mjs';
 // Wave-57 L2 U2: the hyphen drawn at a used soft hyphen, and its joined letters.
@@ -467,7 +467,8 @@ export function selectBakeRoots(elements) {
       // affected element with no text of its own is simply passed over.
       if (!el.texts?.length) continue;
       // Wave-56 L5 U2: unless the top-level inline is an isolate, which is
-      // laid out alone by definition and can stand as an atom.
+      // laid out alone by definition and can stand as an atom (wave 58: or is
+      // the only inline content there).
       const top = byKey.get(String(el.path[0]));
       if (isInlineBakeRoot(top, RUN_ADJACENCY_EPS)) { chosen.set(top.path.join('.'), top); continue; }
       return { roots: [], reason: `no block-level bake root for <${el.tag}> at ${el.path.join('.')}` };
@@ -743,7 +744,7 @@ export function runProperties(run, style, origin) {
 //     element (so a merged `<b>`'s characters are attributed to the component
 //     that absorbed them), with per-CODE-POINT client rects and the text
 //     node's own font/colour.
-function inPageBidiWalker(params) {
+function inPageBidiWalker(params, { isAloneInParagraph, offsetInLine }) {
   const { headOnly, inlineMerge, styledTags, maxDepth, rtlRanges, authorUnicodeBidi } = params;
   const elements = [];
   let bodyTextIsBidi = false;   // bidi text with no element to anchor it
@@ -861,6 +862,8 @@ function inPageBidiWalker(params) {
         // directly under <body>, the one place with no block to climb to.
         ...(depth === 0 && cs.display === 'inline' ? { inlineRoot: {
           unicodeBidi: cs.unicodeBidi,
+          // Wave 58: no text around it to reorder with, and where its line puts it.
+          ...(isAloneInParagraph(el) ? { alone: true, offsetInLine: offsetInLine(el) } : {}),
           edges: ['margin', 'padding', 'border'].flatMap((p) => ['Top', 'Right', 'Bottom', 'Left']
             .map((s) => parseFloat(cs[p + s + (p === 'border' ? 'Width' : '')]) || 0)),
         } } : {}),
@@ -1120,6 +1123,7 @@ export function applyBidiBakePlan(fixture, stem, plan) {
     if ('padding' in props) {
       for (const k of Object.keys(cmp.properties ?? {})) if (k.startsWith('padding-')) delete cmp.properties[k];
     }
+    dropWhatAllResets(cmp.properties);
     Object.assign(cmp.properties ??= {}, props);
     delete cmp._text;
     cmp._lossy = true;
@@ -1132,6 +1136,7 @@ export function applyBidiBakePlan(fixture, stem, plan) {
     if (!cmp) throw new Error(`bidi-bake: no component at ${path.join('.')}`);
     // Wave-56 L5 U3: the margin longhands go before `margin: 0` arrives.
     dropMarginSides(cmp.properties, props);
+    dropWhatAllResets(cmp.properties);
     Object.assign(cmp.properties ??= {}, props);
     delete cmp._text;
     // Unit M′: a modelled / mismatched / declined marker is stamped LOUDLY.
@@ -1263,7 +1268,7 @@ export async function bidiBakeFixture(fixture, testRel) {
       maxDepth: BODY_WALK_MAX_DEPTH,
       rtlRanges: RTL_CODEPOINT_RANGES,
       authorUnicodeBidi: AUTHOR_UNICODE_BIDI_VALUES,
-    });
+    }, await page.evaluateHandle(`({ isAloneInParagraph: ${isAloneInParagraph}, offsetInLine: ${offsetInLine} })`));   // a page function: the walker cannot import
     await measureHyphens(page, walk, groupCharRuns);   // wave-57 L2 U2, a no-op without a soft hyphen
     // Element-mapping cross-check: the browser walk must agree with the
     // static walk path-for-path and tag-for-tag, or every baked rect would
