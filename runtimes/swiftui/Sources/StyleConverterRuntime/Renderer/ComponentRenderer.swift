@@ -2496,6 +2496,9 @@ public struct ComponentRenderer: View {
                         containerProperties: resolvedProperties,
                         childProperties: child.properties,
                         containerH: flexContentSize(style: style, vertical: true))))
+                // Wave 58 (L30, 58.26): the same for a grid child of unknown size.
+                .modifier(AbsposGridMeasuredAlign(plan: AbsposGridMeasured.plan(
+                    parentStyle: style, containerProperties: resolvedProperties, childProperties: child.properties)))
                 // The static-position offset — applied on the HOST so
                 // the child's own PositionApplier (which only runs for
                 // explicit insets, gated off above) never composes
