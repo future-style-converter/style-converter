@@ -139,7 +139,8 @@ internal class ClampCut private constructor(
     }
 
     /** [c] up to the end of line N, then the marker. */
-    private fun rebuilt(c: IRComponent, at: End, depth: Int): IRComponent {
+    private fun rebuilt(c: IRComponent, at: End, depth: Int, above: Boolean): IRComponent {
+        val rtl = ClampReads.keywordOf(c.properties, "Direction")?.let { it == "rtl" } ?: above
         val pieces = ClampReads.piecesOf(c)
         val stop = if (depth < at.path.size) at.path[depth] else at.entry
         val texts = ArrayList<IRRun>()
@@ -154,10 +155,10 @@ internal class ClampCut private constructor(
             val s = (p as? InlineRunPlan.Entry.Text)?.text
             when {
                 i > stop -> return@forEachIndexed
-                i == stop && depth < at.path.size -> add(rebuilt(kid!!, at, depth + 1))
+                i == stop && depth < at.path.size -> add(rebuilt(kid!!, at, depth + 1, rtl))
                 i == stop && at.keep < 0 -> return@forEachIndexed
                 s != null -> add(if (i == stop) s.take(at.keep) else s)
-                else -> add(unbroken(if (i == stop && kid!!._text != null) head(kid, at.keep, c) else kid!!))
+                else -> add(unbroken(if (i == stop && kid!!._text != null) head(kid, at.keep, rtl) else kid!!))
             }
         }
         if (depth == at.path.size) {
@@ -178,16 +179,21 @@ internal class ClampCut private constructor(
     }
 
     /** The first [keep] characters of an inline element. */
-    private fun head(kid: IRComponent, keep: Int, host: IRComponent): IRComponent {
+    private fun head(kid: IRComponent, keep: Int, rtl: Boolean): IRComponent {
         // (L43) A box that goes on behind the clamp has no end edge on this line.
         if (kid.children.isNullOrEmpty()) {
             val text = kid._text!!
-            return ClampSlice.open(kid.copy(_text = text.take(keep)), kid, host, text.drop(keep), breaks = false)
+            return ClampSlice.open(kid.copy(_text = text.take(keep)), kid, rtl, text.drop(keep), breaks = false)
         }
         // It holds breaks: line N must end in front of the first one, for a break inside an element does not fold.
-        val first = (ClampReads.piecesOf(kid).first() as? InlineRunPlan.Entry.Text)?.text
+        val pieces = ClampReads.piecesOf(kid)
+        val first = (pieces.first() as? InlineRunPlan.Entry.Text)?.text
         if (first == null || keep > first.length) throw ClampRefused("a break inside an inline element")
-        return ClampSlice.open(kid.copy(_text = first.take(keep), children = null, runs = null), kid, host, "", breaks = true)
+        // Behind the break: another one, or text. With neither, the end tag closes the box in front of the break.
+        val behind = pieces.drop(2)
+        val rest = behind.joinToString("") { (it as? InlineRunPlan.Entry.Text)?.text.orEmpty() }
+        return ClampSlice.open(kid.copy(_text = first.take(keep), children = null, runs = null), kid, rtl, rest,
+            breaks = behind.any { it is InlineRunPlan.Entry.Child })
     }
 
     /**
@@ -241,7 +247,7 @@ internal class ClampCut private constructor(
                 cut.walk(component, Context(font, room, ClampReads.keywordOf(own, "WhiteSpace") ?: "normal", mono), emptyList())
                 val at = cut.end
                 if (at == null || !cut.more) return component                   // nothing behind line N: no marker
-                cut.rebuilt(component, at, 0)
+                cut.rebuilt(component, at, 0, ClampReads.keywordOf(own, "Direction") == "rtl")
             } catch (r: ClampRefused) {
                 runCatching { android.util.Log.i("ClampCut", "${component.name}: ${r.message} — height cap only") }
                 component

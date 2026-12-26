@@ -36,15 +36,32 @@ class ClampSliceTest {
 
     @Test fun `a box that ends on the line keeps its end edge`() {
         // Only spaces behind the cut: they hang, the box ends here.
-        assertEquals(types(whole), types(ClampSlice.open(whole, whole, whole, "  ", breaks = false)))
+        assertEquals(types(whole), types(ClampSlice.open(whole, whole, false, "  ", breaks = false)))
         // A character behind the cut: the box goes on.
-        assertFalse("BorderRightStyle" in types(ClampSlice.open(whole, whole, whole, " Line 4", breaks = false)))
+        assertFalse("BorderRightStyle" in types(ClampSlice.open(whole, whole, false, " Line 4", breaks = false)))
     }
 
     @Test fun `clone and right-to-left keep the edge`() {
         val cloned = whole.copy(properties = whole.properties + IRProperty("BoxDecorationBreak", JsonPrimitive("clone")))
-        assertEquals(types(cloned), types(ClampSlice.open(cloned, cloned, cloned, "x", breaks = false)))
+        assertEquals(types(cloned), types(ClampSlice.open(cloned, cloned, false, "x", breaks = false)))
         val rtl = whole.copy(properties = whole.properties + IRProperty("Direction", JsonPrimitive("rtl")))
-        assertEquals(types(rtl), types(ClampSlice.open(rtl, rtl, rtl, "x", breaks = false)))
+        assertEquals(types(rtl), types(ClampSlice.open(rtl, rtl, false, "x", breaks = false)))
+    }
+
+    @Test fun `a break as the last thing closes the box`() {
+        // The end tag stands in front of the cut: Chrome 155 draws all four sides.
+        val doc = Docs.blockEllipsis004.replace(""""text":"Line 3 Line 4"""", """"text":"Line 3"""")
+            .replace(""",{"text":" Line 4"}]""", "]")
+            .replace("""{"child":"n3"}]""", """{"child":"n3"},{"text":"Line 4"}]""")
+        val cut = span(ClampCut.resolve(Docs.root(doc), emptyList(), 358f))
+        assertEquals("Line 3", cut._text)
+        assertTrue("BorderRightStyle" in types(cut))
+    }
+
+    @Test fun `an inherited right-to-left keeps the right edge`() {
+        // The direction of an ancestor counts like a declared one: the broken edge is not the right one.
+        val cut = span(ClampCut.resolve(root, listOf(IRProperty("Direction", JsonPrimitive("rtl"))), 358f))
+        assertEquals("Line 3", cut._text)
+        assertTrue("BorderRightStyle" in types(cut))
     }
 }

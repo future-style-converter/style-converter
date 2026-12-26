@@ -40,10 +40,10 @@ final class ClampSliceTests: XCTestCase {
     func testABoxThatEndsOnTheLineKeepsItsEndEdge() throws {
         let whole = try spans().whole
         // Only spaces behind the cut: they hang, the box ends here.
-        let closed = ClampSlice.open(whole, kid: whole, host: whole, rest: "  ", breaks: false)
+        let closed = ClampSlice.open(whole, kid: whole, rtl: false, rest: "  ", breaks: false)
         XCTAssertEqual(types(closed), types(whole))
         // A character behind the cut: the box goes on.
-        let opened = ClampSlice.open(whole, kid: whole, host: whole, rest: " Line 4", breaks: false)
+        let opened = ClampSlice.open(whole, kid: whole, rtl: false, rest: " Line 4", breaks: false)
         XCTAssertFalse(types(opened).contains("BorderRightStyle"))
     }
 
@@ -51,8 +51,29 @@ final class ClampSliceTests: XCTestCase {
         let whole = try spans().whole
         let clone = IRProperty(type: "BoxDecorationBreak", data: .string("clone"))
         let cloned = whole.withProperties(whole.properties + [clone])
-        XCTAssertEqual(types(ClampSlice.open(cloned, kid: cloned, host: cloned, rest: "x", breaks: false)), types(cloned))
+        XCTAssertEqual(types(ClampSlice.open(cloned, kid: cloned, rtl: false, rest: "x", breaks: false)), types(cloned))
         let rtl = whole.withProperties(whole.properties + [IRProperty(type: "Direction", data: .string("rtl"))])
-        XCTAssertEqual(types(ClampSlice.open(rtl, kid: rtl, host: rtl, rest: "x", breaks: false)), types(rtl))
+        XCTAssertEqual(types(ClampSlice.open(rtl, kid: rtl, rtl: false, rest: "x", breaks: false)), types(rtl))
+    }
+
+    /// A break as the last thing in the box: the end tag stands in front of the cut (Chrome 155 draws all four sides).
+    func testABreakAsTheLastThingClosesTheBox() throws {
+        let doc = Docs.blockEllipsis004
+            .replacingOccurrences(of: #""text":"Line 3 Line 4""#, with: #""text":"Line 3""#)
+            .replacingOccurrences(of: #",{"text":" Line 4"}]"#, with: "]")
+            .replacingOccurrences(of: #"{"child":"n3"}]"#, with: #"{"child":"n3"},{"text":"Line 4"}]"#)
+        let done = try XCTUnwrap(ClampCut.resolve(try Docs.root(doc), inherited: [], containingWidth: 358))
+        let cut = try XCTUnwrap((done.children ?? []).first { $0.meta?.sourceTag == "span" })
+        XCTAssertEqual(cut.text, "Line 3")
+        XCTAssertTrue(types(cut).contains("BorderRightStyle"))
+    }
+
+    /// The direction of an ancestor counts like a declared one: the broken edge is not the right one.
+    func testAnInheritedRightToLeftKeepsTheRightEdge() throws {
+        let rtl = [IRProperty(type: "Direction", data: .string("rtl"))]
+        let done = try XCTUnwrap(ClampCut.resolve(try Docs.root(Docs.blockEllipsis004), inherited: rtl, containingWidth: 358))
+        let cut = try XCTUnwrap((done.children ?? []).first { $0.meta?.sourceTag == "span" })
+        XCTAssertEqual(cut.text, "Line 3")
+        XCTAssertTrue(types(cut).contains("BorderRightStyle"))
     }
 }
