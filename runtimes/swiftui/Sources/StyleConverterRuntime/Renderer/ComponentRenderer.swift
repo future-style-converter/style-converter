@@ -1164,6 +1164,9 @@ public struct ComponentRenderer: View {
                     if autoMargin.clearsBottomMargin { s.spacing.margin?.bottom = .exact(px: 0) }
                 }
             }
+            // Wave 58 (L30 U1) — a ratio box with padding, or with content larger
+            // than its ratio size (css-sizing-4 §4), before any stretch below.
+            s.size = RatioUsedSize.filling(s, component: component)
             if let h = gridStretchHeight, s.size.height == nil {
                 // The injected row height is a border-box FRAME extent
                 // from the parent's stretch plan (css-align-3 §9 sizes
