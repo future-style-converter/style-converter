@@ -2561,6 +2561,20 @@ object ComponentRenderer {
                 positioned = { RenderContent(component.copy(children = boxFlow.positioned), textColor, displayConfig) })
             return
         }
+        // Wave 59 (L1): absolute boxes in columns, cut with their containing block.
+        val placedPlan = com.styleconverter.runtime.columns.MulticolPlacedLayout
+            .rememberPlan(component, LocalWptCaptureMode.current)
+        if (placedPlan != null) {
+            val overlays = component.children.orEmpty().filter {
+                com.styleconverter.runtime.columns.MulticolPlacedValues(it.properties).isAbsolute
+            }
+            com.styleconverter.runtime.columns.MulticolPlacedLayout.Render(
+                placedPlan, modifier, render = { RenderComponent(it) },
+                positioned = if (overlays.isEmpty()) null else {
+                    { RenderContent(component.copy(children = overlays), textColor, displayConfig) }
+                })
+            return
+        }
         // Empty-container demotion — mirrors the web harness rule in
         // apps/web-harness/src/sdui/ComponentRenderer.tsx ("Render children
         // or placeholder" block): a grid/flex container with ZERO children
