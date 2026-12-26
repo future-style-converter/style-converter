@@ -104,8 +104,11 @@ enum GapDecorationLines {
 
     /// One-shot convenience: rects → lines.
     static func lines(from items: [CGRect], mainHorizontal: Bool) -> [GapLine] {
+        // In cross order, as the Compose twin: a wrapping column-reverse box
+        // hands its last column over first (wave 58 L30 U4).
         toLines(groupIntoLines(items: items, mainHorizontal: mainHorizontal),
                 mainHorizontal: mainHorizontal)
+            .sorted { $0.crossStart < $1.crossStart }
     }
 
     /// The cross-axis gap band between each pair of adjacent lines — the

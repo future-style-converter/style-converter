@@ -111,6 +111,18 @@ object FlexWrapLines {
     }
 
     /**
+     * Wave 58 (L30 U4) — a main position counted from the END edge, for
+     * `flex-direction: *-reverse` (css-flexbox-1 §5.1). Twin: FlexWrapPlan.mirrored.
+     */
+    fun mirrored(container: Int, start: Int, size: Int): Int = container - start - size
+
+    /** Does [properties] declare `flex-direction: column-reverse`? */
+    fun isColumnReverse(properties: List<com.styleconverter.runtime.core.ir.IRProperty>): Boolean =
+        com.styleconverter.runtime.core.types.ValueExtractors
+            .extractKeyword(properties.lastOrNull { it.type == "FlexDirection" }?.data)
+            ?.uppercase()?.replace('-', '_') == "COLUMN_REVERSE"
+
+    /**
      * Wave 47 (lane Z7) — the §9.6 POSITIONING keywords stretchLines'
      * gate deliberately excludes: css-align-3 §5.1 says every keyword
      * except `normal`/`stretch` leaves the leftover cross space FREE and

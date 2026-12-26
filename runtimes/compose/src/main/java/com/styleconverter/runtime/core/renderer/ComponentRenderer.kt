@@ -2737,7 +2737,10 @@ object ComponentRenderer {
                             // into STRETCH) — same gate as the row twin.
                             alignContentStretches =
                                 displayConfig.alignContent == AlignContent.STRETCH,
-                            crossDistribution = colCrossDistribution
+                            crossDistribution = colCrossDistribution,
+                            // Wave 58 (L30 U4): the raw keyword; displayConfig folds it to COLUMN.
+                            reverse = com.styleconverter.runtime.layout.flexbox.FlexWrapLines
+                                .isColumnReverse(component.properties)
                         ) {
                             // One measurable per flex item, index-aligned
                             // with the plan — identical child emission to

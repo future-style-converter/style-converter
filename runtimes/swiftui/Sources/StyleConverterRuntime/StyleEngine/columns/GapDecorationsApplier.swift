@@ -61,12 +61,13 @@ extension View {
     }
 
     /// Paint this flex container's gap decorations. Nil / inactive config
-    /// returns the container unchanged.
+    /// returns the container unchanged. `reversed`: the items are placed from
+    /// the end edge (a wrapping column-reverse container, wave 58 L30 U4).
     @ViewBuilder
     func gapDecorations(_ config: GapDecorationsConfig?,
-                        mainHorizontal: Bool) -> some View {
+                        mainHorizontal: Bool, reversed: Bool = false) -> some View {
         if let cfg = config, cfg.isActive {
-            modifier(GapDecorationsOverlay(config: cfg, mainHorizontal: mainHorizontal))
+            modifier(GapDecorationsOverlay(config: cfg, mainHorizontal: mainHorizontal, reversed: reversed))
         } else {
             self
         }
@@ -79,6 +80,8 @@ struct GapDecorationsOverlay: ViewModifier {
     let config: GapDecorationsConfig
     /// True for flex-direction row/row-reverse.
     let mainHorizontal: Bool
+    /// The line grouping reads items forwards along the main axis.
+    let reversed: Bool
 
     func body(content: Content) -> some View {
         content
@@ -90,7 +93,8 @@ struct GapDecorationsOverlay: ViewModifier {
                     // outer style chain applies padding/border further
                     // out, so (0,0) here is the CSS content origin —
                     // the space every ref coordinate is quoted in.
-                    let frames = anchors.keys.sorted().map { proxy[anchors[$0]!] }
+                    let inOrder = anchors.keys.sorted().map { proxy[anchors[$0]!] }
+                    let frames = reversed ? inOrder.reversed() : inOrder
                     GapDecorationsPainter(
                         segments: GapDecorationSegments.build(
                             items: frames,

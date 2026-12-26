@@ -1677,7 +1677,9 @@ public struct ComponentRenderer: View {
                     ? style.size.height != nil
                     : style.size.width != nil,
                 // Wave 48: transpose every step onto the column axis.
-                vertical: verticalWrap
+                vertical: verticalWrap,
+                // Wave 58 (L30 U4): column-reverse mirrors each column.
+                reverse: verticalWrap && layoutAgg.flexDirection == .columnReverse
             ) {
                 contentOrPlaceholder(style: style)
             }
@@ -1689,7 +1691,8 @@ public struct ComponentRenderer: View {
             // the committed corpus.
             .gapDecorations(gapDecorationsConfig,
                             mainHorizontal: !(layoutAgg.flexDirection == .column
-                                                || layoutAgg.flexDirection == .columnReverse))
+                                                || layoutAgg.flexDirection == .columnReverse),
+                            reversed: verticalWrap && layoutAgg.flexDirection == .columnReverse)
         } else {
         switch style.layout.display {
         case .flexRow:
