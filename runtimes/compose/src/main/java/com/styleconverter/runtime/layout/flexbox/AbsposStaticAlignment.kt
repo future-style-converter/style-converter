@@ -142,7 +142,7 @@ object AbsposStaticAlignment {
      * table. self-start/self-end fold to start/end — no writing-mode
      * divergence in the runtime's LTR horizontal-tb normalization.
      */
-    private fun baseOf(kw: String?): Base? = when (kw?.uppercase()) {
+    internal fun baseOf(kw: String?): Base? = when (kw?.uppercase()) {
         // css-align-3 §4.2 start-family keywords. `left` joins for the
         // wave-19 justify-content reader (AbsposStaticPosition) —
         // css-align-3 §5.4: left/right are justify-axis-only and fold to

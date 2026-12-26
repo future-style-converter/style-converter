@@ -5795,6 +5795,14 @@ object ComponentRenderer {
         else com.styleconverter.runtime.layout.flexbox.OutOfFlowInLine
             .places(component.properties, sortByOrder(component.children.orEmpty()), rowAxis)
 
+    /** Wave 58 (L24 U1): tells [child] that its flex line places it (AbsposAlignItemsFallback.owner). */
+    @Composable
+    private fun PlacedByFlexLoop(child: IRComponent, placed: Boolean, content: @Composable () -> Unit) {
+        val local = com.styleconverter.runtime.layout.position.CanvasRootHoist.LocalStaticPositionOwner
+        val owner = com.styleconverter.runtime.layout.flexbox.AbsposAlignItemsFallback.owner(child, placed, local.current)
+        if (owner === local.current) content() else CompositionLocalProvider(local provides owner, content = content)
+    }
+
     /**
      * Render content in Row scope with AlignSelf, FlexGrow, and Order support.
      *
@@ -5935,8 +5943,8 @@ object ComponentRenderer {
                 // WPT-capture-gated: the dark-stage 327 corpus keeps the
                 // wave-18 machinery below byte-identically.
                 val absposStatic = if (childIsOutOfFlow && wptMode)
-                    com.styleconverter.runtime.layout.flexbox.AbsposStaticPosition
-                        .resolveStatic(component.properties, child.properties) else null
+                    com.styleconverter.runtime.layout.flexbox.AbsposAlignItemsFallback
+                        .resolve(component.properties, child.properties) else null
                 // Definite container CONTENT extents (px) — the internal
                 // placement basis; null (auto/percent) keeps the wave-18
                 // fits-fallback (align modifier + overflow-only shift).
@@ -6142,7 +6150,10 @@ object ComponentRenderer {
                 }
 
                 Box(modifier = childModifier) {
-                    RenderComponent(child, itemModifier)
+                    // Wave 58 (L24 U1): this loop places the box by its size.
+                    PlacedByFlexLoop(child, absposStatic != null) {
+                        RenderComponent(child, itemModifier)
+                    }
                 }
             }
             }
@@ -6256,8 +6267,8 @@ object ComponentRenderer {
                 // resolve: physical (x,y) claims from the RAW wire, WPT
                 // gated (dark-stage keeps the wave-18 machinery below).
                 val absposStatic = if (childIsOutOfFlow && wptMode)
-                    com.styleconverter.runtime.layout.flexbox.AbsposStaticPosition
-                        .resolveStatic(component.properties, child.properties) else null
+                    com.styleconverter.runtime.layout.flexbox.AbsposAlignItemsFallback
+                        .resolve(component.properties, child.properties) else null
                 // Definite container CONTENT extents (same read as the row
                 // loop) — null keeps the wave-18 fits-fallback per axis.
                 val absposCbW = if (absposStatic != null)
@@ -6424,7 +6435,10 @@ object ComponentRenderer {
                 }
 
                 Box(modifier = childModifier) {
-                    RenderComponent(child, itemModifier)
+                    // Wave 58 (L24 U1): this loop places the box by its size.
+                    PlacedByFlexLoop(child, absposStatic != null) {
+                        RenderComponent(child, itemModifier)
+                    }
                 }
             }
             }
