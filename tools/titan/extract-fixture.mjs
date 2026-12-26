@@ -2036,7 +2036,16 @@ function walkChildren(html, opts = {}) {
 // (tools/titan/results/wave53-plan/nested-list-extractor.census.mjs, all 1435
 // corpus tests) found 0 carriers of that shape; `dt`/`dd` likewise keep the
 // first-match (0 carriers).
-const IMPLIED_CLOSE_SCOPE = { li: ['ol', 'ul', 'menu', 'dir'] };
+//
+// wave 58 (L17): the parts of a table end only inside their own table — an
+// inner `<table>` opens a new stack context (§13.2.6.4.9 "in table"; every
+// `have an element in table scope` stops at `table`). Without it the inner
+// `<tr>` of css-tables/absolute-tables-006 ended the outer cell.
+const TABLE_PART_SCOPE = ['table'];
+const IMPLIED_CLOSE_SCOPE = {
+  li: ['ol', 'ul', 'menu', 'dir'],
+  thead: TABLE_PART_SCOPE, tbody: TABLE_PART_SCOPE, tr: TABLE_PART_SCOPE, td: TABLE_PART_SCOPE, th: TABLE_PART_SCOPE,
+};
 
 /** The index of the first auto-close trigger opener for a `tagName` element
  *  whose open tag ends at `from - 1`, skipping triggers nested inside a scope
@@ -2045,7 +2054,7 @@ const IMPLIED_CLOSE_SCOPE = { li: ['ol', 'ul', 'menu', 'dir'] };
  *  trigger positions (the wave-50 B4 agreement). Exported for the pins in
  *  tools/titan/extract-fixture-implied-close.test.mjs. */
 export function findImpliedClose(html, from, tagName, triggers) {
-  // The boundary tags for this element (none for every tag but `li`).
+  // The boundary tags for this element (none for most).
   const boundary = IMPLIED_CLOSE_SCOPE[tagName] ?? [];
   // One combined opener/closer regex over triggers ∪ boundaries, walked once.
   const names = [...new Set([...triggers, ...boundary])];
