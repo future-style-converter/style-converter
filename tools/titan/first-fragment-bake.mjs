@@ -25,6 +25,7 @@ import { fixtureStem } from './safe-name.mjs';
 import { measureFirstLines, holdTransitions, writeFirstLines } from './first-fragment-line.mjs';
 import { writeInlineItems } from './first-fragment-marker.mjs';
 import { writeCapitals, writeFirstLetters, completeFirstLetters } from './first-fragment-letter.mjs';
+import { writeSelectionInk } from './selection-ink-bake.mjs';
 import { installFirstFragment, materialisePseudos } from './first-fragment-page.mjs';
 
 // Same corpus root (and test override) as the sibling extraction modules.
@@ -145,9 +146,15 @@ export async function rewrite(page, testAbs, options) {
     window.__ff.still.remove();
     for (const m of window.__ff.markers ?? []) { const line = m.parentElement; m.replaceWith(...m.childNodes); line.normalize(); }
   });
+  // Wave 58: selected text in its ::selection colour. Judged against the page as it stands, not against `original`: the
+  // rewriting above has its own tolerance.
+  const lit = await picture(page);
+  const selected = await page.evaluate(writeSelectionInk);
+  if (selected.reason) return { reason: selected.reason, used };
+  if (selected.inked && differingPixels(lit, await picture(page), true)) return { reason: 'selection-differs', used };
   const grown = await page.evaluate(completeFirstLetters);
   const count = (n, what) => (n ? [`${n} ${what}`] : []);
-  return { page, note: [...count(letters.length, 'letters'), ...count(grown, 'completed'), ...count(lines, 'lines'), ...count(items, 'list items')].join(', ') };
+  return { page, note: [...count(letters.length, 'letters'), ...count(grown, 'completed'), ...count(lines, 'lines'), ...count(items, 'list items'), ...count(selected.inked, 'selected')].join(', ') };
 }
 
 /** The ways a page may be written, the one the native runtimes read best first. */
