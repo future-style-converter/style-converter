@@ -73,7 +73,9 @@ internal object MulticolPlacedBoxes {
          * Borders and paddings around content, (start, end): a column edge in one is
          * refused, because a browser does not cut there but moves things.
          */
-        val bands: List<Pair<Double, Double>>
+        val bands: List<Pair<Double, Double>>,
+        /** False for a box without columns: nothing is cut, content that is too long sticks out. */
+        val breaks: Boolean = true
     ) {
         val columnPx: Double get() = (linePx - (count - 1) * gapPx) / count
     }
@@ -117,7 +119,7 @@ internal object MulticolPlacedBoxes {
 
     fun cut(strip: Strip): Plan {
         val rows = rows(strip)
-        strip.bands.forEach { check(it, rows) }
+        if (strip.breaks) strip.bands.forEach { check(it, rows) }
         val pieces = ArrayList<Piece>()
         strip.flow.forEach { pieces += pieces(it, rows, strip) }
         var before = 0.0
@@ -173,6 +175,9 @@ internal object MulticolPlacedBoxes {
     }
 
     private fun pieces(box: Placed, rows: List<Row>, strip: Strip): List<Piece> {
+        val full = box.end - box.start
+        if (!strip.breaks) return listOf(piece(box.component, strip, block = box.start, line = box.line, shown = full,
+            offset = 0.0, full = full, width = box.width))
         val out = ArrayList<Piece>()
         for (row in rows) {
             var column = 0
@@ -185,7 +190,7 @@ internal object MulticolPlacedBoxes {
                 if (end - start > EPS) {
                     out += piece(box.component, strip, block = row.at + start - top,
                         line = column * (strip.columnPx + strip.gapPx) + box.line, shown = end - start,
-                        offset = start - box.start, full = box.end - box.start, width = box.width)
+                        offset = start - box.start, full = full, width = box.width)
                 }
                 if (++column > MAX_COLUMNS) throw Refused("more than $MAX_COLUMNS columns")
             }

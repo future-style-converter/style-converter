@@ -65,6 +65,8 @@ enum MulticolPlacedBoxes {
         /// The content box of the container on the two axes.
         var roomPx: Double, linePx: Double
         var count: Int, gapPx: Double, fillAuto: Bool
+        /// False for a box without columns: nothing is cut, content that is too long sticks out.
+        var breaks = true
         /// How long the in-flow content is.
         var lengthPx = 0.0
         /// In paint order (CSS 2.1 Appendix E): boxes in flow, then positioned ones.
@@ -117,7 +119,7 @@ enum MulticolPlacedBoxes {
 
     static func cut(_ strip: Strip) throws -> Plan {
         let rows = try rows(strip)
-        for band in strip.bands { try check(band, rows) }
+        if strip.breaks { for band in strip.bands { try check(band, rows) } }
         var pieces: [Piece] = []
         for box in strip.flow { pieces += try self.pieces(of: box, rows, strip) }
         for (box, at) in zip(strip.spanners, spannerPlaces(strip, rows)) {
@@ -178,6 +180,11 @@ enum MulticolPlacedBoxes {
     }
 
     private static func pieces(of box: Placed, _ rows: [Row], _ strip: Strip) throws -> [Piece] {
+        let full = box.end - box.start
+        guard strip.breaks else {
+            return [piece(box.component, strip, block: box.start, line: box.line, shown: full,
+                          offset: 0, full: full, width: box.width)]
+        }
         var out: [Piece] = []
         for row in rows {
             var column = 0
@@ -189,7 +196,7 @@ enum MulticolPlacedBoxes {
                 if end - start > eps {
                     let line = Double(column) * (strip.columnPx + strip.gapPx) + box.line
                     out.append(piece(box.component, strip, block: row.at + start - top, line: line, shown: end - start,
-                                     offset: start - box.start, full: box.end - box.start, width: box.width))
+                                     offset: start - box.start, full: full, width: box.width))
                 }
                 column += 1
                 if column > maxColumns { throw Refused(reason: "more than \(maxColumns) columns") }

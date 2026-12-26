@@ -240,7 +240,7 @@ internal class MulticolPlacedReader private constructor(private val axes: Axes) 
             // `normal` is 1em in a multicol container (css-align-3 §8).
             val gap = v.px("ColumnGap") ?: v.px("FontSize") ?: DEFAULT_FONT_PX
             val empty = Strip(axes, room, line, count.roundToInt(), gap, single || v.word("ColumnFill") == "AUTO",
-                0.0, emptyList(), emptyList(), emptyList(), emptyList())
+                0.0, emptyList(), emptyList(), emptyList(), emptyList(), breaks = !single)
             val reader = MulticolPlacedReader(axes)
             val flow = ArrayList<Placed>()
             val above = ArrayList<Placed>()

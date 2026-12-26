@@ -148,6 +148,17 @@ class MulticolPlacedBoxesTest {
         assertEquals(0, bare(plan))
     }
 
+    @Test
+    fun `P6 a box without columns never cuts its content`() {
+        // The 30px box of 008 with a child of 130px: it sticks out of its 80px parent in one piece.
+        val child = """,{"id":"long","name":"long","properties":[{"type":"Width","data":{"type":"length","px":130}},""" +
+            """{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0,"b":1}}}],"slot":{"parent":"t__1__0__2__0"}}]}"""
+        val long = LIFTED008.substringBeforeLast("]}") + child
+        assertEquals(listOf("-50,0 130x100 from 0,0"), pieces(plan(long, "t__1__0__2"), "long"))
+        val leftToRight = long.replace("VERTICAL_RL", "VERTICAL_LR")
+        assertEquals(listOf("0,0 130x100 from 0,0"), pieces(plan(leftToRight, "t__1__0__2"), "long"))
+    }
+
     private companion object {
         /** css-anchor-position/anchor-position-multicol-012 */
         const val M012 = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"t__1","name":"t__1","properties":[{"type":"ColumnCount","data":2},{"type":"ColumnFill","data":"AUTO"},{"type":"ColumnGap","data":{"type":"length","px":0}},{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":100}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":0}}}]},{"id":"t__1__0","name":"t__1__0","properties":[{"type":"Position","data":"RELATIVE"},{"type":"Width","data":{"type":"length","px":50}},{"type":"Height","data":{"type":"length","px":20}}],"slot":{"parent":"t__1"}},{"id":"t__1__0__0","name":"t__1__0__0","properties":[{"type":"Position","data":"RELATIVE"},{"type":"Width","data":{"type":"length","px":50}},{"type":"Height","data":{"type":"length","px":20}}],"slot":{"parent":"t__1__0"}},{"id":"t__1__0__0__0","name":"t__1__0__0__0","properties":[{"type":"AnchorName","data":{"type":"single","name":"--a1"}},{"type":"MarginLeft","data":{"px":10}},{"type":"Height","data":{"type":"length","px":20}},{"type":"Width","data":{"type":"length","px":40}}],"slot":{"parent":"t__1__0__0"}},{"id":"t__1__0__0__1","name":"t__1__0__0__1","properties":[{"type":"AnchorName","data":{"type":"single","name":"--a1"}},{"type":"Position","data":"ABSOLUTE"},{"type":"Left","data":{"px":0}},{"type":"Top","data":{"px":30}},{"type":"Height","data":{"type":"length","px":170}},{"type":"Width","data":{"type":"length","px":50}}],"slot":{"parent":"t__1__0__0"}},{"id":"t__1__0__1","name":"t__1__0__1","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"Left","data":{"px":0}},{"type":"Top","data":{"px":30}},{"type":"Width","data":{"type":"length","px":50}},{"type":"Height","data":{"type":"length","px":200}},{"type":"MarginTop","data":{"px":-30}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.502,"b":0}}}],"slot":{"parent":"t__1__0"}}]}"""

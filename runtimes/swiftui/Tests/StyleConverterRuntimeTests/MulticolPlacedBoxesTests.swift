@@ -191,4 +191,17 @@ final class MulticolPlacedBoxesTests: XCTestCase {
         XCTAssertEqual(pieces(plan, "t__1__0__5"), ["0,50 60x10 from -30,0", "50,70 30x10 from 0,0"])
         XCTAssertEqual(try bare(plan), 0)
     }
+
+    func testP6ABoxWithoutColumnsNeverCutsItsContent() throws {
+        // The 30px box of 008 with a child of 130px: it sticks out of its 80px parent in one piece.
+        let child = ",{\"id\":\"long\",\"name\":\"long\",\"properties\":["
+            + "{\"type\":\"Width\",\"data\":{\"type\":\"length\",\"px\":130}},"
+            + "{\"type\":\"BackgroundColor\",\"data\":{\"srgb\":{\"r\":0,\"g\":0,\"b\":1}}}],"
+            + "\"slot\":{\"parent\":\"t__1__0__2__0\"}}]}"
+        let rightToLeft = try XCTUnwrap(Self.lifted008.range(of: "]}", options: .backwards))
+        let long = Self.lifted008.replacingCharacters(in: rightToLeft, with: child)
+        XCTAssertEqual(pieces(try plan(long, "t__1__0__2"), "long"), ["-50,0 130x100 from 0,0"])
+        let leftToRight = long.replacingOccurrences(of: "VERTICAL_RL", with: "VERTICAL_LR")
+        XCTAssertEqual(pieces(try plan(leftToRight, "t__1__0__2"), "long"), ["0,0 130x100 from 0,0"])
+    }
 }

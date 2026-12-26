@@ -98,7 +98,8 @@ struct MulticolPlacedReader {
         // `normal` is 1em in a multicol container (css-align-3 §8).
         let em = try v.px("FontSize") ?? outer.px("FontSize") ?? defaultFontPx
         var strip = MulticolPlacedBoxes.Strip(axes: axes, roomPx: room, linePx: line, count: Int(count.rounded()),
-                                              gapPx: try v.px("ColumnGap") ?? em, fillAuto: single || v.word("ColumnFill") == "AUTO")
+                                              gapPx: try v.px("ColumnGap") ?? em, fillAuto: single || v.word("ColumnFill") == "AUTO",
+                                              breaks: !single)
         var reader = MulticolPlacedReader(axes: axes)
         // An absolute child of the container is not in its columns: the overlay path draws it.
         for child in container.children ?? [] {
