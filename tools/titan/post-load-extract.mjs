@@ -124,6 +124,8 @@ import { readSource } from './read-source.mjs';
 import { documentTexts, textMismatch } from './post-load-own-text.mjs';
 // wave 56: text a script put under <html>, beside the body.
 import { HTML_TEXT_PROPERTIES, inPageHtmlText, insertHtmlText } from './post-load-html-text.mjs';
+// wave 58: the text decoration a script changed, and one way of changing a class the bucketer does not know.
+import { DECORATION_PROPERTIES, assignsClassList, overlayDecoration } from './post-load-decoration.mjs';
 // The browser-ref capture's rendering contract: same launch flags, same
 // 358-wide unpadded white canvas, same Inter face embed + line-height pin —
 // computed geometry must be measured under the environment the ref PNGs
@@ -310,7 +312,7 @@ export const POST_LOAD_COMPUTED_PROPERTIES = [
 // What the walker reads per element: the overlay's own list, plus the computed
 // background image, which overlayComputedOnComponent only consults when it has
 // to delete a gradient shorthand (gradient-shorthand-keep.mjs).
-const WALKED_PROPERTIES = [...POST_LOAD_COMPUTED_PROPERTIES, 'background-image'];
+const WALKED_PROPERTIES = [...POST_LOAD_COMPUTED_PROPERTIES, 'background-image', ...DECORATION_PROPERTIES];
 
 // Per-property write rules for the merge. Default (not listed) = write the
 // computed value unconditionally. The listed exceptions encode "the computed
@@ -868,7 +870,9 @@ export function shouldPostLoadExtract(naTags, unsupportedRules = 0) {
  *  (extract-fixture's `result.unsupportedRules`); omitting it degrades this
  *  to exactly the wave-16 wall-tag rule. */
 export async function shouldPostLoadExtractFor(testRel, unsupportedRules = 0) {
-  return shouldPostLoadExtract((await notApplicableIndex())[testRel], unsupportedRules);
+  if (shouldPostLoadExtract((await notApplicableIndex())[testRel], unsupportedRules)) return true;
+  // wave 58: a script the bucketer's rule does not recognise (assignsClassList says which).
+  return assignsClassList(await readSource(join(WPT_DIR, testRel)).catch(() => ''));
 }
 
 // The id stamped on the injected canvas-frame <style> so the serializer can
@@ -1553,6 +1557,7 @@ export function mergePostLoadIntoFixture(fixture, stem, records, opts = {}) {
     // introduce route (introducesOverParent); nothing else reads them.
     overlayComputedOnComponent(cmp, rec.styles,
       { parentStyles: parentStylesOf(rec), tag: rec.tag, field: rec.field, bareField: opts.bareField });
+    overlayDecoration(cmp, rec.styles, rec.tag);
     applyPlaceholderInk(cmp, rec.field, opts.bareField);
     // wave-57: insets of a generated box that only an anchor layout resolves.
     bakePseudoPlaces(cmp, rec.pseudoPlaces);
