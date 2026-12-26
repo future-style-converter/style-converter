@@ -81,6 +81,22 @@ object InlineSpanContent {
         }
     }
 
+    /**
+     * Wave 58: a line for the pre-break's measurer, every piece in its own face ([build] makes
+     * the paragraph's string of a piece, as the label does).
+     */
+    fun faced(
+        pieces: List<com.styleconverter.runtime.typography.wrapping.FaceMarks.Piece>,
+        paragraphFontSizePx: Float,
+        build: (String) -> AnnotatedString,
+    ): AnnotatedString = buildAnnotatedString {
+        for (piece in pieces) {
+            val start = length
+            append(build(piece.text))
+            piece.face?.let { addStyle(spanStyle(it, paragraphFontSizePx), start, length) }
+        }
+    }
+
     /** One member [InlineSpanRing.Style] → the Compose SpanStyle the
      *  range renders with. Unset fields stay null/unspecified so the
      *  paragraph's own style shows through — the CSS inheritance model. */

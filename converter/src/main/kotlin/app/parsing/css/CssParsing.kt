@@ -213,7 +213,15 @@ fun JsonInputToCssComponents(doc: JsonObject): CssComponents {
             else el.jsonArray
         }
 
+        // wave-58: optional `_textStyles` (tools/titan/phrase-styles.mjs), as opaque
+        // as `_runs`; JSON null ≡ absent.
+        val textStyles = obj["_textStyles"]?.let { el ->
+            if (el is kotlinx.serialization.json.JsonNull) null
+            else el.jsonArray
+        }
+
         return CssComponent(
+            textStyles = textStyles,
             properties = props,
             selectors = selectors,
             media = media,
@@ -486,6 +494,8 @@ fun cssParsing(doc: JsonObject): IRDocument {
             // children; the v1 serializer ignores it, so v1 output bytes
             // are untouched (same rule as tag/pseudos/attrs/decorations).
             runs = component.runs,
+            // wave-58: the same for `_textStyles` (meta.textStyles).
+            textStyles = component.textStyles,
             // Forward the custom-property definitions (IR v2 `variables`
             // key). Stays null on fixtures without --* declarations; the
             // legacy v1 serializer ignores it either way, so v1 output

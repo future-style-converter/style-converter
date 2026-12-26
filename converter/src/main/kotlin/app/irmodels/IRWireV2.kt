@@ -258,7 +258,7 @@ object IRComponentV2Serializer : KSerializer<IRComponent> {
             // when no member has a value so hint-free fixtures stay lean.
             if (value.tag != null || value.role != null || value.attrs != null ||
                 value.decorations != null || value.markerText != null ||
-                value.lang != null || value.runs != null
+                value.lang != null || value.runs != null || value.textStyles != null
             ) {
                 put("meta", buildJsonObject {
                     // sourceTag: v2 home of the extractor's `_tag` hint.
@@ -294,6 +294,8 @@ object IRComponentV2Serializer : KSerializer<IRComponent> {
                     // owns the split points and the child ids; spec 05
                     // additive meta-key rule, the meta.attrs precedent).
                     value.runs?.let { put("runs", it) }
+                    // textStyles (wave-58): v2 home of `_textStyles`, verbatim.
+                    value.textStyles?.let { put("textStyles", it) }
                 })
             }
         })
@@ -358,6 +360,10 @@ object IRComponentV2Serializer : KSerializer<IRComponent> {
             // absent, any array comes back byte-verbatim (the runtimes,
             // not this codec, resolve `child` ids against the flat list).
             runs = meta?.get("runs")?.let { el ->
+                if (el is JsonNull) null else el.jsonArray
+            },
+            // textStyles (wave-58): opaque, like runs.
+            textStyles = meta?.get("textStyles")?.let { el ->
                 if (el is JsonNull) null else el.jsonArray
             },
             pseudos = obj["pseudos"]?.jsonObject,

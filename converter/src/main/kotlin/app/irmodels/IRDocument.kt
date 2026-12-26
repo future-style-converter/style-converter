@@ -212,6 +212,10 @@ data class IRComponent(
     // it so deprecated `--emit-ir v1` bytes stay frozen. Child ids are NOT
     // resolved here — see schema/spec/04-metadata-fields.md.
     val runs: JsonArray? = null,
+    // wave-58: which ranges of `text` are bolder or italic, because the inline
+    // elements that said so were folded into it ({start, end, fontWeight?,
+    // fontStyle?}). Opaque; v2 wire `meta.textStyles`, not on the v1 wire.
+    val textStyles: JsonArray? = null,
     // Generated-content payload from the extractor's `_pseudo` input
     // ({before?, after?, marker?} component-shaped slots). Carried as an
     // opaque JsonObject — pseudo nodes have no independent lifecycle and

@@ -463,13 +463,16 @@ public struct IRMeta: Equatable {
     /// v1 documents and for every component whose text does not glue across
     /// a child. See `IRRun` and schema/spec/03-children.md §4.1.
     public let runs: [IRRun]?
+    /// Wave 58 — the bold / slanted ranges of `text` (IRTextStyle.swift).
+    public let textStyles: [IRTextStyle]?
 
     // internal: constructed by the decode paths and by tests. The attrs /
     // decorations / markerText / lang / runs defaults keep every earlier
     // construction site compiling.
     init(sourceTag: String? = nil, role: String? = nil, attrs: IRAttrs? = nil,
          decorations: [IRDecoration]? = nil, markerText: String? = nil,
-         lang: String? = nil, runs: [IRRun]? = nil) {
+         lang: String? = nil, runs: [IRRun]? = nil,
+         textStyles: [IRTextStyle]? = nil) {
         self.sourceTag = sourceTag
         self.role = role
         self.attrs = attrs
@@ -477,6 +480,7 @@ public struct IRMeta: Equatable {
         self.markerText = markerText
         self.lang = lang
         self.runs = runs
+        self.textStyles = textStyles
     }
 }
 
@@ -656,7 +660,9 @@ public struct IRComponent: Decodable {
                                   return IRRun(child: k)
                               }
                               return nil
-                          })
+                          },
+                          // Wave 58: a malformed list is dropped whole here.
+                          textStyles: rawMeta.textStyles.flatMap { try? IRTextStyle.list(from: $0) })
         } else {
             let tag = try c.decodeIfPresent(String.self, forKey: ._tag)
             let role = try c.decodeIfPresent(String.self, forKey: ._role)
@@ -699,6 +705,8 @@ public struct IRComponent: Decodable {
         // opaque IRValue — the STRICT reader owns the shape errors; this
         // path only coerces what it recognises.
         let runs: IRValue?
+        // Wave 58: the bold / slanted ranges of the text.
+        let textStyles: IRValue?
     }
 }
 

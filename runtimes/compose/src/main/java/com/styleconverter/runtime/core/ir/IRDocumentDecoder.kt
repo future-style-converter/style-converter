@@ -123,7 +123,9 @@ object IRDocumentDecoder {
     // language, already resolved by the producer (contract in
     // [IRComponent.lang] + schema/spec/04-metadata-fields.md).
     private val META_KEYS = setOf(
-        "sourceTag", "role", "attrs", "decorations", "markerText", "lang", "runs"
+        "sourceTag", "role", "attrs", "decorations", "markerText", "lang", "runs",
+        // Wave 58: the bold and the slanted words of the text.
+        "textStyles"
     )
     // The keys ONE `meta.decorations` entry may carry (schema
     // ir-v2.schema.json meta.decorations.items, additionalProperties:false).
@@ -389,6 +391,7 @@ object IRDocumentDecoder {
             // meta.runs → runs (wave-32 ordered inline content, the same
             // additive meta channel as attrs/decorations/markerText).
             runs = decodeRuns(meta?.get("runs"), id),
+            textStyles = IRTextStyle.decode(meta?.get("textStyles"), id),
             slot = slot,
             // pseudos: opaque component-shaped payload forwarded verbatim —
             // generated content never flattens (design §4.2).

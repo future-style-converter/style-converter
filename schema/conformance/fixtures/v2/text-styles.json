@@ -1,0 +1,101 @@
+{
+    "irVersion": 2,
+    "minReaderVersion": 2,
+    "components": [
+        {
+            "id": "wpt__css-contain__contain-animation-001__0-001",
+            "name": "wpt__css-contain__contain-animation-001__0",
+            "properties": [],
+            "text": "Test passes if there is a filled green square and no red.",
+            "meta": {
+                "sourceTag": "p",
+                "role": "ws-after",
+                "textStyles": [
+                    {
+                        "start": 50,
+                        "end": 56,
+                        "fontWeight": "bolder"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "wpt__css-text-decor__text-decoration-subelements-003__0-063",
+            "name": "wpt__css-text-decor__text-decoration-subelements-003__0",
+            "properties": [
+                {
+                    "type": "MarginTop",
+                    "data": {
+                        "px": 0.0
+                    }
+                },
+                {
+                    "type": "MarginRight",
+                    "data": {
+                        "px": 0.0
+                    }
+                },
+                {
+                    "type": "MarginBottom",
+                    "data": {
+                        "px": 0.0
+                    }
+                },
+                {
+                    "type": "MarginLeft",
+                    "data": {
+                        "px": 0.0
+                    }
+                },
+                {
+                    "type": "PaddingTop",
+                    "data": {
+                        "original": {
+                            "v": 1.0,
+                            "u": "EM"
+                        }
+                    }
+                },
+                {
+                    "type": "PaddingRight",
+                    "data": {
+                        "original": {
+                            "v": 1.0,
+                            "u": "EM"
+                        }
+                    }
+                },
+                {
+                    "type": "PaddingBottom",
+                    "data": {
+                        "original": {
+                            "v": 1.0,
+                            "u": "EM"
+                        }
+                    }
+                },
+                {
+                    "type": "PaddingLeft",
+                    "data": {
+                        "original": {
+                            "v": 1.0,
+                            "u": "EM"
+                        }
+                    }
+                }
+            ],
+            "text": "Test passes if all the text below has a continuous blue underline, and the raised word “underlined” has an extra green underline.",
+            "meta": {
+                "sourceTag": "p",
+                "role": "ws-after",
+                "textStyles": [
+                    {
+                        "start": 107,
+                        "end": 112,
+                        "fontStyle": "italic"
+                    }
+                ]
+            }
+        }
+    ]
+}

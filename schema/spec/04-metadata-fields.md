@@ -200,6 +200,26 @@ describes a scaling of nothing. `src` closes that.
   sees no `src` must fall back to its own policy — a placeholder, alt
   text, an empty box — never to a fabricated path.
 
+## `meta.textStyles` — bold and slanted words (wave 58)
+
+A `<strong>` or `<em>` without attributes and without a rule of its own is
+folded into the text around it: `there is <strong>no red</strong>` is one
+`text`. `meta.textStyles` keeps what the browser's own style sheet gives such
+words: `[{start, end, fontWeight?, fontStyle?}, …]`.
+
+- `start` / `end` — UTF-16 offsets into `text`, `end` exclusive. Entries are in
+  text order and never overlap; nested elements give neighbouring entries.
+- `fontWeight` is always `"bolder"`: strong, b (HTML §15.3.4). It counts from
+  the component's own weight (css-fonts-4 §2.2.1), so 400 becomes 700 and a
+  bold heading's 700 becomes 900.
+- `fontStyle` is always `"italic"`: em, i, cite, dfn, var.
+
+An element with a colour, a size or any other declaration is a child of its own
+or a `meta.runs` entry, never listed here. A reader that puts a prefix in front
+of `text` (a list marker, a generated `::before`) moves the offsets along or
+drops the list. A reader that ignores the key draws the right words, upright
+and regular.
+
 ## `meta.decorations` — why the colour token is NOT normalized
 
 `meta.decorations` is `[{line, color?, start?, end?, inset?, offset?,

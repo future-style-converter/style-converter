@@ -73,7 +73,7 @@ enum FieldsetBox {
     private static func plain(_ c: IRComponent, _ props: [IRProperty]) -> IRComponent {
         let meta = IRMeta(sourceTag: "div", role: c.meta?.role, attrs: c.meta?.attrs,
                           decorations: c.meta?.decorations, markerText: c.meta?.markerText,
-                          lang: c.meta?.lang, runs: c.meta?.runs)
+                          lang: c.meta?.lang, runs: c.meta?.runs, textStyles: c.meta?.textStyles)
         return IRComponent(id: c.id, name: c.name, properties: props, selectors: nil, media: nil,
                            children: c.children, slot: c.slot, text: c.text, pseudos: c.pseudos,
                            meta: meta, variables: c.variables)

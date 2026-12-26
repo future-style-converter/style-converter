@@ -53,11 +53,12 @@
 
 import { createElement, Fragment } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import type { IRDecoration } from '../core/ir/IRModels';
+import type { IRDecoration, IRTextStyle } from '../core/ir/IRModels';
 // No-silent-fallthrough logging (CLAUDE.md): a line keyword this policy
 // doesn't recognise is recorded via the tracker, never dropped silently.
 import { logUnhandled } from '../engine/PropertyTracker';
 import { boxModifierStyle, decoratedText, decorationBox, hasDecorationRanges } from './DecorationRanges';
+import { styledText } from './TextStyles';
 
 /**
  * The three css-text-decor-3 §2.1 keywords that paint. Byte-parallel with
@@ -131,15 +132,21 @@ export function withDecorationSpans(
  * Wave 57 (lane L3): the run's text with its decorating boxes built in, for a
  * wire whose entries cover only part of it; null for every other wire, and the
  * caller then wraps the whole content with [withDecorationSpans].
+ * Wave 58: also for a text with bold or slanted words (`meta.textStyles`),
+ * which have to end up inside those boxes.
  */
 export function rangedDecorationText(
   text: string | null | undefined,
   decorations: IRDecoration[] | null | undefined,
   runStyle?: { textDecorationStyle?: unknown; textDecorationThickness?: unknown },
+  textStyles?: IRTextStyle[] | null,
 ): ReactNode | null {
-  if (typeof text !== 'string' || !hasDecorationRanges(decorations)) return null;
-  const parts = decoratedText(text, decorations as IRDecoration[],
-    (entry, i, content) => wrapEntry(entry, i, content, runStyle));
+  if (typeof text !== 'string') return null;
+  const styled = Array.isArray(textStyles) && textStyles.length > 0;
+  if (!styled && !hasDecorationRanges(decorations)) return null;
+  const parts = decoratedText(text, decorations ?? [],
+    (entry, i, content) => wrapEntry(entry, i, content, runStyle),
+    styled ? (from, to) => styledText(text, textStyles, from, to) : undefined);
   // A fragment, so the pieces are positional children (no keys to invent).
   return createElement(Fragment, null, ...(parts as ReactNode[]));
 }

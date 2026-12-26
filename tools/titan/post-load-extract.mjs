@@ -168,6 +168,7 @@ import { lowerTopLayer, prepareTopLayerPage, settleTopLayerPage, stampFrame } fr
 import { flattenDepth } from './depth-flatten.mjs';
 import { authorStyleUrls } from './live-style-urls.mjs';
 import { layCaret } from './line-caret-bake.mjs';            // wave 58: a bar or underscore caret
+import { readLinkInk } from './ink-colours.mjs'; // wave 58: the colours a visited link is painted in
 import { dropAnchorAlignment, placeAnchoredBoxes } from './anchor-painted-places.mjs'; // wave 58 (L17)
 import { gradientToKeep, keepsPicture } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
 
@@ -461,7 +462,8 @@ export function introducesOverParent(rule, name, cmp, value, opts = {}) {
   if (typeof parent !== 'string' || parent === '') return false;
   // UA-coloured elements: their difference is UA ink, not a declaration.
   const tag = String(opts.tag ?? cmp?._tag ?? '').toLowerCase();
-  if (UA_COLOURED_TAGS.has(tag)) return false;
+  // wave-58: a link of the live walk is the exception: its record holds the colour the page paints.
+  if (UA_COLOURED_TAGS.has(tag) && !(tag === 'a' && opts.link)) return false;
   // Inherited + equal ⇒ nothing cascaded onto the child; different ⇒ it did.
   return value !== parent;
 }
@@ -770,8 +772,12 @@ function inPageWalker(params) {
       const place = cbs && cbs.position !== 'static' && !/grid/.test(cbs.display) ? {
         left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight,
         cbWidth: cb.clientWidth, cbHeight: cb.clientHeight } : null;
+      // wave-58: inside a link, and does the link lead to this very page (ink-colours.mjs)?
+      const link = el.closest(':any-link');
+      if (link) (window.__linkEls ??= {})[path.join('.')] = el;
       records.push({
         path, tag, styles, pseudoPlaces, place,
+        ...(link ? { link: link.href === location.href ? 'self' : 'other' } : {}),
         rect: { x: +r.x.toFixed(2), y: +r.y.toFixed(2),
                 width: +r.width.toFixed(2), height: +r.height.toFixed(2) },
         // Scroll guard inputs — the IR has no scroll-offset model.
@@ -1134,6 +1140,7 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
   }
   // 5. Adopt the post-script tree, then bake the post-script state onto it —
   //    both structure AND state are now from the same settled live page.
+  await readLinkInk(page, snap3.records);
   adoptReExtractedFixture(fixture, reResult.fixture);
   await readAreaPlaces(page, snap3.records);
   const overlaid = mergePostLoadIntoFixture(fixture, stem, snap3.records,
@@ -1656,7 +1663,7 @@ export function mergePostLoadIntoFixture(fixture, stem, records, opts = {}) {
     // wave-52 lane L11: the parent snapshot + DOM tag feed the colour
     // introduce route (introducesOverParent); nothing else reads them.
     overlayComputedOnComponent(cmp, rec.styles,
-      { parentStyles: parentStylesOf(rec), tag: rec.tag, field: rec.field, bareField: opts.bareField,
+      { parentStyles: parentStylesOf(rec), tag: rec.tag, link: rec.link, field: rec.field, bareField: opts.bareField,
         place: rec.place, bareButton: rec.tag === 'button' ? opts.bareButton : null });
     overlayDecoration(cmp, rec.styles, rec.tag);
     applyPlaceholderInk(cmp, rec.field, opts.bareField);
@@ -2005,6 +2012,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
     // subdir-encoded fixtureStem() the fixture's ids were built from.
     const stem = fixtureStem(testRel);
     await readAreaPlaces(page, snap2.records);
+    await readLinkInk(page, snap2.records);
     const overlaid = mergePostLoadIntoFixture(fixture, stem, snap2.records,
       { bodyStyles: snap2.bodyStyles, bareField: await readBareField(page, snap2.records),
         bareButton: await readBareButton(page, snap2.records) });

@@ -3794,7 +3794,10 @@ object ComponentRenderer {
                         // list too — the mixed-content sibling of the leaf site
                         // below. Null for every non-collapsed component.
                         decorations = com.styleconverter.runtime.typography.DecorationWire
-                            .toDecorationLines(component.decorations)
+                            .toDecorationLines(component.decorations),
+                        // Wave 58 — the bold / slanted words of the sentence.
+                        inlineSpans = com.styleconverter.runtime.typography.inline.PhraseStyles
+                            .spans(component.textStyles, parentText, component.properties)
                     )
                 }
             }
@@ -4503,6 +4506,10 @@ object ComponentRenderer {
                 // Wave 56 (R1) — a list item's own `inside` marker shares the line.
                 leadingMarker = ownMarkerPrefix(component),
                 fragments = InlineBoxFragments.of(component, LocalWptCaptureMode.current),
+                // Wave 58 — the bold / slanted words of the sentence.
+                inlineSpans = com.styleconverter.runtime.typography.inline.PhraseStyles.spans(
+                    component.textStyles, component._text, component.properties,
+                    shifted = ownMarkerPrefix(component).isNotEmpty()),
                 // Wave 22 (lane DECOR): the LEAF site — where a collapsed
                 // inline run lands (the extractor flattens the chain to one
                 // childless text component). `meta.decorations` reaches the
@@ -7818,9 +7825,16 @@ object ComponentRenderer {
         // never disagree. getLineWidth(0) is the raw float advance —
         // TextLayoutResult.size.width would be the ceil'd integer box
         // and could shift a break by a pixel.
+        // Wave 58: a word with a face of its own (bold, a member's size) is
+        // measured in it — FaceMarks. Not under a dictionary, which reads letters.
+        val faces = if (dictionaryHyphenation) null else
+            com.styleconverter.runtime.typography.wrapping.FaceMarks.of(displayText, rawText, inlineSpans)
+        val foldedText = faces?.text ?: displayText
         val lineAdvance: (String) -> Float = { candidate ->
             textMeasurer.measure(
-                text = runAnnotated(candidate),
+                text = if (faces == null) runAnnotated(candidate) else
+                    com.styleconverter.runtime.typography.inline.InlineSpanContent.faced(
+                        faces.pieces(candidate), effectiveFontSize.value, runAnnotated),
                 style = styledTextStyle,
                 softWrap = false,
                 maxLines = 1
@@ -7837,7 +7851,7 @@ object ComponentRenderer {
                 it != TextStyleApplier.WhiteSpaceMode.PRE_WRAP && it != TextStyleApplier.WhiteSpaceMode.BREAK_SPACES
             }
         ) com.styleconverter.runtime.typography.wrapping.MinContentText.lines(
-            displayText,
+            foldedText,
             com.styleconverter.runtime.typography.wrapping.HyphenateCharacterApplier.preBreakString(
                 com.styleconverter.runtime.typography.wrapping.HyphenateCharacterExtractor.extract(properties), false),
             lineAdvance
@@ -7870,10 +7884,10 @@ object ComponentRenderer {
             lineAdvance
         ) else null
         val ownLines = minContentLines ?: dictionaryLines ?: roundedLines
-        val preBroken = if (ownLines != null) {
+        val folded = if (ownLines != null) {
             com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.Result(ownLines.joinToString("\n"), true)
         } else com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.preBreak(
-            text = displayText,
+            text = foldedText,
             wrapWidthPx = wrapWidthPx.toFloat(),
             enabled = wptComposedWrap,
             softWrapAllowed = wrapConfig.softWrap,
@@ -7917,10 +7931,13 @@ object ComponentRenderer {
             // literal hyphen, which Minikin never does. Only for runs the fold
             // measures exactly (HardHyphenCuts.eligible names the exclusions).
             hardHyphenBreaks = com.styleconverter.runtime.typography.wrapping.HardHyphenCuts.eligible(
-                hasAtoms = !inlineAtoms.isNullOrEmpty(), spans = inlineSpans,
+                hasAtoms = !inlineAtoms.isNullOrEmpty(), spans = inlineSpans.takeIf { faces == null },
                 justified = effectiveTextAlign == TextAlign.Justify),
             measure = lineAdvance
         )
+        // Rule B fired on marked text: put the letters back.
+        val preBroken = if (faces == null) folded else folded.copy(
+            text = com.styleconverter.runtime.typography.wrapping.FaceMarks.unmark(folded.text))
         // Rule B fired ⇒ the hard newlines are OUR line breaks and Minikin
         // must not add any (softWrap off is the only switch that stops the
         // emergency break); otherwise this is `effectiveSoftWrap` verbatim.
@@ -7929,7 +7946,7 @@ object ComponentRenderer {
         val lostToRounding = wptComposedWrap && effectiveSoftWrap && !preBroken.fired &&
             inlineAtoms.isNullOrEmpty() &&
             com.styleconverter.runtime.typography.wrapping.RoundedWidthLine.fits(
-                properties, preBroken.text, wrapWidthPx,
+                properties, folded.text, wrapWidthPx,
                 androidx.compose.ui.platform.LocalDensity.current.density, lineAdvance)
         val ruleBSoftWrap = effectiveSoftWrap && !preBroken.fired && !lostToRounding
         // Rewriting the run's string is exactly the kind of thing that must

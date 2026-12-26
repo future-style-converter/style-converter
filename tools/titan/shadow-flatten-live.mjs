@@ -7,17 +7,12 @@
 
 import { CANVAS_FRAME_STYLE_ID } from './post-load-extract.mjs';
 import { canvasFrameCss } from './capture-browser-ref.mjs';
+import { VISITED_PROPS } from './ink-colours.mjs'; // one list for both readers of painted link colours
 
 // How long a page may keep its `reftest-wait` class. The view-transition bake
 // waits as long (VT_SETTLE_TIMEOUT_MS); a page that needs the WPT server's
 // /common/reftest-wait.js never clears it over file:// and is refused.
 export const REFTEST_WAIT_TIMEOUT_MS = 4000;
-
-// The properties :visited may change (selectors-4 §3.6.2: colours only).
-export const VISITED_PROPS = [
-  'color', 'background-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
-  'outline-color', 'column-rule-color', 'text-decoration-color',
-];
 
 /** Add the capture pipeline's canvas frame, wait until the test says it is
  *  finished, then for fonts + two frames — the settle contract of
