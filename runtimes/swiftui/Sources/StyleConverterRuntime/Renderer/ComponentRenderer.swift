@@ -951,6 +951,8 @@ public struct ComponentRenderer: View {
             TimelineView(.animation(minimumInterval: nil,
                                     paused: animationCaptureTime != nil)) { timeline in
                 styledContent(now: timeline.date)
+                    // Wave 58 (L32 U2): the parent's perspective, and this element's for its children.
+                    .modifier(ParentPerspectiveScope(properties: displayProperties(now: timeline.date), id: component.id))
             }
             // Transition flip tracking (spec 07 §4): seed the pre-flip
             // state at mount, snapshot the old effective list per flip.
@@ -963,6 +965,8 @@ public struct ComponentRenderer: View {
             .onChange(of: componentState) { beginTransition(to: $0) }
         } else {
             styledContent(now: nil)
+                // Wave 58 (L32 U2): the parent's perspective, and this element's for its children.
+                .modifier(ParentPerspectiveScope(properties: displayProperties(now: nil), id: component.id))
         }
     }
 
