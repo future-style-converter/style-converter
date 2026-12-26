@@ -29,18 +29,21 @@ internal object SystemFaceLine {
      */
     fun deltaY(layout: TextLayoutResult, fontSizePx: Float, lineHeightPx: Float, centred: Boolean = true): Float {
         val family = layout.layoutInput.style.fontFamily
+        val mono = MonospaceFace.isFirst(family)
         return deltaY(
             // Another first font has other metrics than HalfLeadingBaseline assumes.
-            if (family == null || family == InterFontFamily) layout.layoutInput.text.text else "",
+            if (family == null || family == InterFontFamily || mono) layout.layoutInput.text.text else "",
             fontSizePx, lineHeightPx, List(layout.lineCount) { layout.getLineBaseline(it) - layout.getLineTop(it) },
-            if (centred) layout.size.height else null)
+            if (centred) layout.size.height else null, mono)
     }
 
     /**
      * [baselines]: of every line, from the top of that line. [heightPx]: of the
      * text that is centred in its line boxes, null when it starts at their top.
+     * [mono]: the first font is the monospaced one (wave 59 lane L3: WPT css-text/
+     * hanging-punctuation/hanging-punctuation-block-bound-001, 5 px too low at 60 px).
      */
-    fun deltaY(text: String, fontSizePx: Float, lineHeightPx: Float, baselines: List<Float>, heightPx: Int?): Float {
+    fun deltaY(text: String, fontSizePx: Float, lineHeightPx: Float, baselines: List<Float>, heightPx: Int?, mono: Boolean = false): Float {
         val first = baselines.firstOrNull() ?: return 0f
         val plain = HalfLeadingBaseline.deltaY(fontSizePx, lineHeightPx, first)
         if (first <= 0f || !needsSystemFace(text)) return plain
@@ -48,7 +51,9 @@ internal object SystemFaceLine {
         // One translation moves all lines. It fits none but the first when the others
         // have another baseline, or are further apart than their CSS boxes.
         if (baselines.any { abs(it - first) >= 1f } || (baselines.size > 1 && up != 0)) return plain
-        val step = (HalfLeadingBaseline.refBaselineFromLineTopPx(fontSizePx, lineHeightPx) ?: return 0f) - (first + up)
+        val ref = if (mono) MonospaceFace.baselineFromLineTopPx(fontSizePx, lineHeightPx)
+            else HalfLeadingBaseline.refBaselineFromLineTopPx(fontSizePx, lineHeightPx)
+        val step = (ref ?: return 0f) - (first + up)
         // No face differs from Inter by half the font size.
         return if (abs(step) < fontSizePx / 2f) step else 0f
     }

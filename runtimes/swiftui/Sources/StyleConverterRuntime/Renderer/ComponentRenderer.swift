@@ -4252,6 +4252,7 @@ public struct ComponentRenderer: View {
                     inlineSpans: flow.spans.isEmpty ? nil : flow.spans,
                     // Wave 57 (lane L3) — the members' own underlines.
                     memberDecorations: flow.lines,
+                    memberBoxes: flow.boxes,
                     // Wave 57 (lane L3) — the lines of the boxes around this one.
                     receivedDecorations: receivedDecorations + DecorationPropagation.uaLine(component),
                     // Wave 52 (lane L9, F4) — the drawn-marker clamp the pre-break
@@ -5824,6 +5825,8 @@ private struct PlaceholderLabel: View {
     // Wave 57 (lane L3) — the decoration lines of a folded host's members
     // (InlineRunFlow.Folded.lines), painted after this label's own.
     var memberDecorations: [DecorationColorOps.DecorationLine] = []
+    /// Wave 59 (lane L3) — the boxes of a folded host's members (Folded.boxes).
+    var memberBoxes: [MemberBox] = []
 
     // Wave 57 (lane L3) — the lines ancestors draw under this text
     // (DecorationPropagation), painted before its own.
@@ -6469,6 +6472,12 @@ private struct PlaceholderLabel: View {
                         font: measurementUIFont, letterSpacingPx: textConfig.letterSpacing,
                         wordSpacingPx: textConfig.wordSpacingPx, scriptFallback: wptCaptureMode))
             }
+            .background(alignment: .topLeading) {
+                if !memberBoxes.isEmpty {
+                    memberBoxLayer(displayText: displayText, lineSpacing: leading.spacing, lineGrowth: lineGrowth)
+                }
+            }
+            .modifier(HiddenFromBackdrop(isActive: fragments?.backdrop != nil || memberBoxes.contains { $0.backdrop != nil }))
             .multilineTextAlignment(textConfig.textAlign)
             // No hard line cap — let the text wrap to fit the available
             // width and rely on the parent box's height to clip overflow.
@@ -6752,6 +6761,7 @@ private struct PlaceholderLabel: View {
         return { marked in
             var total: CGFloat = 0
             for piece in faces.pieces(marked) {
+                total += piece.extra
                 guard let face = piece.face else { total += base(piece.text); continue }
                 total += measure(measurementFont(for: segmentConfig(for: face)))(piece.text)
             }
@@ -7018,7 +7028,7 @@ private struct PlaceholderLabel: View {
                 // config copy — em resolves against the paragraph size
                 // (css-values-4 §6.1.1: the fold host is the parent).
                 if style.fontSizePx != nil || style.fontSizeEm != nil
-                    || style.fontWeight != nil || style.italic {
+                    || style.fontWeight != nil || style.italic || style.mono {
                     t = t.font(labelFont(for: segmentConfig(for: style)))
                 }
                 // No underline here: a member's lines are drawn by the label's
@@ -7043,9 +7053,9 @@ private struct PlaceholderLabel: View {
                 }
             }
             // Wave 58 (L10): the member's side strips, in line order.
-            for strip in style?.lead ?? [] { result = result + MemberSideSpace.text(strip) }
+            if let lead = style?.leadPx, lead > 0 { result = result + MemberSideSpace.text(lead) }
             result = result + t
-            for strip in style?.trail ?? [] { result = result + MemberSideSpace.text(strip) }
+            if let trail = style?.trailPx, trail > 0 { result = result + MemberSideSpace.text(trail) }
         }
         return result
     }
@@ -7089,6 +7099,11 @@ private struct PlaceholderLabel: View {
         // Member italic composes onto the picked face (synthetic oblique
         // for Inter — labelFont's wave-6 branch).
         if style.italic { cfg.fontItalic = true }
+        // Wave 59: a `<code>` leaves the paragraph's face for the monospaced one.
+        if style.mono {
+            cfg.fontDesign = .monospaced
+            cfg.fontFaceName = DocumentFontRegistry.shared.resolvedName(for: "monospace")
+        }
         return cfg
     }
 
@@ -7355,7 +7370,7 @@ private struct PlaceholderLabel: View {
     }
 
     private static func hasOwnFace(_ style: InlineSpanRing.Style) -> Bool {
-        style.fontSizePx != nil || style.fontSizeEm != nil || style.fontWeight != nil
+        style.fontSizePx != nil || style.fontSizeEm != nil || style.fontWeight != nil || style.mono
     }
 
     /// The overlay for those lines: this label's fonts and rows handed to
@@ -7373,18 +7388,7 @@ private struct PlaceholderLabel: View {
             message: "text-decoration: text rewritten — a partial line covers the whole text")
         // The faces below still need some offset; cut at the text's end.
         let mapOffset = map ?? { min($0, displayText.count) }
-        let measure = { (font: UIFont) in
-            GreedyLineBreaker.measurer(font: font, letterSpacingPx: textConfig.letterSpacing,
-                                       wordSpacingPx: textConfig.wordSpacingPx,
-                                       scriptFallback: wptCaptureMode)
-        }
-        let pieces = (inlineSpans ?? []).compactMap { span -> (range: Range<Int>, measure: (String) -> CGFloat)? in
-            let a = mapOffset(span.start)
-            let b = mapOffset(span.end)
-            guard Self.hasOwnFace(span.style), a < b else { return nil }
-            return (a..<b, measure(measurementFont(for: segmentConfig(for: span.style))))
-        }
-        let baseMeasure = measure(base)
+        let measurer = runMeasurer(displayText: displayText, mapOffset: mapOffset)
         // `text-decoration-skip-ink` (wave 57): the lowered words stay free.
         let lowered = textConfig.decorationSkipsInk ? DecorationInkSkip.words(
             spans: inlineSpans ?? [], original: original, drawn: displayText, fontSizePx: size) : []
@@ -7405,7 +7409,7 @@ private struct PlaceholderLabel: View {
             requests: map == nil ? DecorationRanges.wholeText(decorationRequests) : decorationRequests,
             lines: DecorationRanges.visualLines(displayText),
             paragraph: DecorationRanges.Paragraph(
-                fontSizePx: size, ascentPx: base.ascender, chPx: baseMeasure("0"),
+                fontSizePx: size, ascentPx: base.ascender, chPx: measurer.base("0"),
                 style: ownedDecorationStyle,
                 thicknessPx: textConfig.decorationThicknessPx,
                 underlineOffsetPx: DecorationMetrics.rangedUnderlineOffset(
@@ -7413,7 +7417,7 @@ private struct PlaceholderLabel: View {
                 members: DecorationMembers.of(original: original, drawn: displayText, spans: inlineSpans ?? [],
                                               fontSizePx: size),
                 underEmBox: textConfig.underlineUnderEmBox),
-            measurer: DecorationRunMeasurer(drawn: displayText, pieces: pieces, base: baseMeasure),
+            measurer: measurer,
             lowered: lowered,
             inkFont: inkFont,
             mapOffset: mapOffset,
@@ -7421,6 +7425,55 @@ private struct PlaceholderLabel: View {
             alignment: decorationRowAlignment,
             textColor: resolvedColor,
             paragraphColor: textConfig.decorationColor ?? decorationCurrentColor)
+    }
+
+    /// The advances of the drawn text, every member in its own face, with the
+    /// strips beside the members.
+    private func runMeasurer(displayText: String, mapOffset: (Int) -> Int) -> DecorationRunMeasurer {
+        let measure = { (font: UIFont) in
+            GreedyLineBreaker.measurer(font: font, letterSpacingPx: textConfig.letterSpacing,
+                                       wordSpacingPx: textConfig.wordSpacingPx,
+                                       scriptFallback: wptCaptureMode)
+        }
+        let spans = inlineSpans ?? []
+        let pieces = spans.compactMap { span -> (range: Range<Int>, measure: (String) -> CGFloat)? in
+            let a = mapOffset(span.start)
+            let b = mapOffset(span.end)
+            guard Self.hasOwnFace(span.style), a < b else { return nil }
+            return (a..<b, measure(measurementFont(for: segmentConfig(for: span.style))))
+        }
+        return DecorationRunMeasurer(
+            drawn: displayText, pieces: pieces,
+            strips: DecorationRunMeasurer.strips(of: spans, mapOffset: mapOffset),
+            base: measure(measurementUIFont))
+    }
+
+    /// Wave 59 (lane L3) — the members' boxes, on the rows the decoration pass uses.
+    @ViewBuilder
+    private func memberBoxLayer(displayText: String, lineSpacing: CGFloat,
+                                lineGrowth: [ShiftedSpanLineGrowth.Edge]) -> some View {
+        if let map = DecorationRanges.offsetMap(original: rawText ?? displayText, drawn: displayText) {
+            let base = measurementUIFont
+            let advance = base.lineHeight + lineSpacing
+            let size = textConfig.fontSize ?? 16
+            MemberBoxLayer(
+                boxes: memberBoxes, lines: DecorationRanges.visualLines(displayText),
+                measurer: runMeasurer(displayText: displayText, mapOffset: map), mapOffset: map,
+                baseline: { line in
+                    let top = CGFloat(line) * advance + ShiftedSpanLineGrowth.baselineDrop(lineGrowth, line: line)
+                    return top + base.ascender
+                },
+                font: { measurementFont(for: segmentConfig(for: $0)) },
+                raise: { style in
+                    guard let shift = style.shift else { return 0 }
+                    return InlineSpanRing.shiftPx(shift, paragraphFontSizePx: size)
+                },
+                alignment: decorationRowAlignment, textColor: resolvedColor)
+        } else {
+            let _ = PropertyTracker.logOnce(
+                key: "inline-box:align-failed",
+                message: "inline box: text rewritten — the members' boxes are not drawn")
+        }
     }
 
     /// The overlay-row alignment mirroring CSS text-align — the same

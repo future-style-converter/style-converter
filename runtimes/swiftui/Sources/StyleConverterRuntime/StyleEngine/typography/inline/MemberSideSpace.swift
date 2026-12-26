@@ -7,27 +7,20 @@ import SwiftUI
 /// MemberSideSpace — what a glyph member's margin, border and padding do on
 /// a line (CSS 2.1 §8.3, §8.4, §8.5 and §10.6.1 for inline boxes):
 ///   - left and right margin, border and padding push the neighbours away:
-///     each becomes a `Spacer` before or after the member's glyphs;
+///     they become a strip before and one after the member's glyphs;
 ///   - top and bottom margins do nothing on a non-replaced inline box;
 ///   - top and bottom padding never moves a line; it only widens what a
-///     background or border paints, so it is admitted on a box that paints
-///     neither and refused (named) on one that does.
+///     background or border paints, and `MemberBox` paints that.
 /// Twin: MemberSideSpace.kt. Pinned by MemberBoxFoldTests.
 enum MemberSideSpace {
 
-    /// One strip beside the glyphs: `widthPx` wide, painted `ink` or, when
-    /// nil, transparent (margins; padding without a background).
-    struct Spacer: Equatable {
-        let widthPx: Double
-        let ink: InlineSpanRing.Ink?
-    }
-
-    /// The strips in line order: `lead` before the glyphs, `trail` after.
+    /// The strips: `leadPx` wide before the glyphs, `trailPx` after them.
+    /// Transparent: what is seen there is painted by `MemberBox`.
     struct Space: Equatable {
-        var lead: [Spacer] = []
-        var trail: [Spacer] = []
+        var leadPx: CGFloat = 0
+        var trailPx: CGFloat = 0
         /// True when the member adds no space at all.
-        var isEmpty: Bool { lead.isEmpty && trail.isEmpty }
+        var isEmpty: Bool { leadPx <= 0 && trailPx <= 0 }
     }
 
     /// The verdict: the strips, or a named refusal for the fold's log.
@@ -60,106 +53,60 @@ enum MemberSideSpace {
         properties.contains { ownedTypes.contains($0.type) && !InertInitialValue.holds($0) }
     }
 
-    /// An exact, non-negative px length, or nil (%, em, calc, negative: a
-    /// strip cannot be drawn for those, so the fold refuses).
-    private static func px(_ prop: IRProperty) -> Double? {
-        guard case .exact(let value) = extractLength(prop.data), value >= 0 else { return nil }
-        return value
+    /// A non-negative length in px, `em` of the member's own size `fontPx`
+    /// included; nil for anything else (%, calc, negative: a strip cannot be
+    /// drawn for those, so the fold refuses).
+    static func px(_ prop: IRProperty, fontPx: CGFloat) -> CGFloat? {
+        var value: CGFloat?
+        switch extractLength(prop.data) {
+        case .exact(let px): value = CGFloat(px)
+        case .relative(let em, let unit, _): value = unit == .em ? CGFloat(em) * fontPx : nil
+        default: value = nil
+        }
+        guard let read = value, read >= 0 else { return nil }
+        return read
     }
 
-    /// The first non-inert declaration of `type`, or nil.
-    private static func declared(_ props: [IRProperty], _ type: String) -> IRProperty? {
-        props.first { $0.type == type && !InertInitialValue.holds($0) }
-    }
-
-    /// One side's border strip, or nil when the side has no painting style.
-    /// The fold already let a bordered member through with the ring as a
-    /// stated loss, so nothing here refuses: a width this file cannot read
-    /// gives no strip, a colour it cannot read a transparent one.
-    private static func border(_ props: [IRProperty], _ side: String) -> Spacer? {
-        // css-backgrounds-3 §3.2: without a style the side has no width.
-        guard let style = declared(props, "Border\(side)Style") else { return nil }
+    /// The used width of one side's border (css-backgrounds-3 §3.2, §3.3): 0
+    /// without a style, `medium` = 3px without a width. An unreadable width
+    /// gives no strip; the ring let the border through as a stated loss.
+    private static func border(_ props: [IRProperty], _ side: String) -> CGFloat {
+        guard let style = props.first(where: { $0.type == "Border\(side)Style" }) else { return 0 }
         let keyword = ValueExtractors.extractKeyword(style.data)?.uppercased()
-        if keyword == nil || keyword == "HIDDEN" { return nil }
-        // §3.3: the initial width is `medium`, 3px in every browser.
-        var width = 3.0
-        if let widthProp = props.first(where: { $0.type == "Border\(side)Width" }) {
-            guard let read = px(widthProp) else { return nil }
-            width = read
-        }
-        // §3.1: the colour, else the member's own text colour.
-        let color = props.first { $0.type == "Border\(side)Color" } ?? props.first { $0.type == "Color" }
-        var ink: InlineSpanRing.Ink? = nil
-        if let color { ink = InlineSpanRing.ink(of: color.data) }
-        if let read = ink, read.a <= 0 { ink = nil }
-        return Spacer(widthPx: width, ink: ink)
+        if keyword == nil || keyword == "HIDDEN" || keyword == "NONE" { return 0 }
+        guard let width = props.first(where: { $0.type == "Border\(side)Width" }) else { return 3 }
+        return ValueExtractors.extractPx(width.data) ?? 0
     }
 
-    /// Join neighbouring transparent strips into one.
-    private static func joined(_ strips: [Spacer?]) -> [Spacer] {
-        var out: [Spacer] = []
-        for case let strip? in strips where strip.widthPx > 0 {
-            if let last = out.last, last.ink == nil, strip.ink == nil {
-                out[out.count - 1] = Spacer(widthPx: last.widthPx + strip.widthPx, ink: nil)
-            } else {
-                out.append(strip)
-            }
-        }
-        return out
-    }
-
-    /// The strips of one member. `properties` is the member's list (a chain
-    /// of wrappers already merged), `hostProperties` the line's own.
-    static func of(_ properties: [IRProperty], hostProperties: [IRProperty], borders: Bool = true) -> Result {
-        let read = properties.filter { !InertInitialValue.holds($0) }
-        // Sum each kind per side; a wrapper chain may repeat a type.
-        var marginLeft = 0.0, marginRight = 0.0
-        var paddingLeft = 0.0, paddingRight = 0.0
-        var paintOnly: String? = nil
-        for prop in read {
-            if inertTypes.contains(prop.type) { continue }
-            if !sideTypes.contains(prop.type), !paintOnlyTypes.contains(prop.type) { continue }
-            guard let value = px(prop) else { return .refused("member-prop:\(prop.type)-unresolved") }
+    /// The strips of one member. `properties` is the member's list (a chain of
+    /// wrappers already merged), `hostProperties` the line's own, `fontPx` the
+    /// member's font size.
+    static func of(_ properties: [IRProperty], hostProperties: [IRProperty], fontPx: CGFloat) -> Result {
+        let declared = properties.filter { !InertInitialValue.holds($0) }
+        // Sum each side; a wrapper chain may repeat a type.
+        var lead: CGFloat = 0
+        var trail: CGFloat = 0
+        var painted = false
+        for prop in declared where sideTypes.contains(prop.type) || paintOnlyTypes.contains(prop.type) {
+            guard let value = px(prop, fontPx: fontPx) else { return .refused("member-prop:\(prop.type)-unresolved") }
             switch prop.type {
-            case "MarginLeft": marginLeft += value
-            case "MarginRight": marginRight += value
-            case "PaddingLeft": paddingLeft += value
-            case "PaddingRight": paddingRight += value
-            default: if value > 0 { paintOnly = prop.type }
+            case "MarginLeft", "PaddingLeft": lead += value
+            case "MarginRight", "PaddingRight": trail += value
+            default: if value > 0 { painted = true }
             }
         }
-        // What the box paints behind its glyphs, if anything.
-        var background: InlineSpanRing.Ink? = nil
-        if let declared = read.first(where: { $0.type == "BackgroundColor" }) {
-            background = InlineSpanRing.ink(of: declared.data)
-        }
-        if let ink = background, ink.a <= 0 { background = nil }
-        let paintsBox = read.contains { prop in
-            if prop.type == "BackgroundColor" || prop.type == "BackgroundImage" { return true }
-            return prop.type.hasPrefix("Border") && prop.type.hasSuffix("Style")
-        }
-        // Top/bottom padding on a painting box grows the painted area, which
-        // no strip beside the glyphs can show.
-        if let paintOnly, paintsBox { return .refused("member-prop:\(paintOnly)-painted") }
-        // `borders` false: the caller keeps the border a stated loss. So does
-        // a right-to-left line, where strips are refused below: a bordered
-        // member folded there before wave 58 and must not start refusing.
-        let strips = borders && !isRightToLeft(hostProperties)
-        let borderLeft = strips ? border(read, "Left") : nil
-        let borderRight = strips ? border(read, "Right") : nil
-        // Outside in on the left, inside out on the right (CSS 2.1 §8.1).
-        let leadStrips: [Spacer?] = [
-            Spacer(widthPx: marginLeft, ink: nil), borderLeft, Spacer(widthPx: paddingLeft, ink: background),
-        ]
-        let trailStrips: [Spacer?] = [
-            Spacer(widthPx: paddingRight, ink: background), borderRight, Spacer(widthPx: marginRight, ink: nil),
-        ]
-        let space = Space(lead: joined(leadStrips), trail: joined(trailStrips))
         // In a right-to-left line the left side follows the glyphs; the fold
-        // writes strips in string order and does not model that. Only margin
-        // and padding get here (the border strips were left out above).
-        if !space.isEmpty, isRightToLeft(hostProperties) { return .refused("member-spacing-rtl") }
-        return .admitted(space)
+        // writes strips in string order and does not model that. A border alone
+        // folded there before wave 58 as a stated loss and still does.
+        if isRightToLeft(hostProperties) {
+            let paints = declared.contains { prop in
+                if prop.type == "BackgroundColor" || prop.type == "BackgroundImage" { return true }
+                return prop.type.hasPrefix("Border") && prop.type.hasSuffix("Style")
+            }
+            if lead > 0 || trail > 0 || (painted && paints) { return .refused("member-spacing-rtl") }
+            return .admitted(Space())
+        }
+        return .admitted(Space(leadPx: lead + border(declared, "Left"), trailPx: trail + border(declared, "Right")))
     }
 
     /// The line's own `direction: rtl` (css-writing-modes-4 §2.1).
@@ -169,16 +116,17 @@ enum MemberSideSpace {
         }
     }
 
-    /// The strip as a piece of the line's `Text`: a no-break space set so
-    /// small that its own advance is nothing, kerned out to the strip's
-    /// width (NSAttributedString.Key.kern adds to the glyph's advance) and
-    /// backed by the strip's ink. U+00A0 gives no break opportunity (UAX 14
-    /// class GL), so the member cannot leave its neighbours.
-    static func text(_ strip: Spacer) -> Text {
-        var run = AttributedString("\u{00A0}")
-        // 0.01pt: the space's own advance is below a hundredth of a pixel.
+    /// A strip as a piece of the line's `Text`: a non-breaking hyphen set so
+    /// small that it has neither ink nor an advance, kerned out to the strip's
+    /// width (NSAttributedString.Key.kern adds to the glyph's advance). U+2011
+    /// gives no break opportunity (UAX 14 class GL), so the member cannot leave
+    /// its neighbours. A no-break space would do the same, but at a line's end
+    /// TextKit leaves white space out when it centres the line.
+    static func text(_ widthPx: CGFloat) -> Text {
+        var run = AttributedString("\u{2011}")
+        // 0.01pt: the glyph's own advance is below a hundredth of a pixel.
         run.font = Font.system(size: 0.01)
-        run.kern = CGFloat(strip.widthPx)
-        return Text(TypographyApplier.bandedRun(run, band: strip.ink))
+        run.kern = widthPx
+        return Text(run)
     }
 }

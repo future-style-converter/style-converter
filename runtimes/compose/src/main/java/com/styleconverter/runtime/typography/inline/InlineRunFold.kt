@@ -167,6 +167,9 @@ object InlineRunFold {
              *  boxes over [text], outer box first (MemberDecorationLines).
              *  They replace the line flags in [spans]' styles. */
             val lines: List<com.styleconverter.runtime.typography.DecorationColorOps.DecorationLine> = emptyList(),
+            /** Wave 59 (lane L3): the boxes the members paint around their
+             *  glyphs, wire order (MemberBoxPaint draws them). */
+            val boxes: List<MemberBox> = emptyList(),
         ) : Outcome
 
         /** Unsupported shape — caller keeps the stacked fallback and logs. */
@@ -253,7 +256,7 @@ object InlineRunFold {
     private fun endsWithCollapsibleSpace(sb: StringBuilder): Boolean {
         // Walk back over markers (zero-glyph boxes) to the last real char.
         var i = sb.length - 1
-        while (i >= 0 && sb[i] == InlineAtomRing.MARKER) i--
+        while (i >= 0 && (sb[i] == InlineAtomRing.MARKER || sb[i] == MemberSideSpace.JOINER)) i--
         return i >= 0 && (sb[i] == ' ' || sb[i] == '\n')
     }
 
@@ -317,25 +320,6 @@ object InlineRunFold {
         // fallback puts the two lines on one line instead.
         hostIsRow: Boolean = false,
     ): Outcome {
-        // Wave 58 (L10): border strips and member lines cannot share a line
-        // (see the check after the walk). Such a line folded before, with the
-        // border as a stated loss, and still does: the second pass leaves the
-        // border strips out.
-        val first = foldPass(entries, children, hostProperties, hostEffectiveLang, hostIsRow, borderStrips = true)
-        if (first != Outcome.Bailed("member-spacing-with-lines")) return first
-        return foldPass(entries, children, hostProperties, hostEffectiveLang, hostIsRow, borderStrips = false)
-    }
-
-    /** One walk of [fold]; [borderStrips] false keeps a member's side
-     *  borders the stated loss they were before wave 58. */
-    private fun foldPass(
-        entries: List<InlineRunPlan.Entry>,
-        children: List<IRComponent>,
-        hostProperties: List<IRProperty>,
-        hostEffectiveLang: String?,
-        hostIsRow: Boolean,
-        borderStrips: Boolean,
-    ): Outcome {
         // Host gate 1 — text-transform rewrites the string downstream
         // (PlaceholderContent applies it to the WHOLE merged text); a
         // length-changing transform would move member boundaries, and no
@@ -373,8 +357,9 @@ object InlineRunFold {
         val lines = mutableListOf<com.styleconverter.runtime.typography.DecorationColorOps.DecorationLine>()
         var breakMembers = 0
         var glyphMembers = 0
-        // Wave 58 (L10): members with side strips, and with `unicode-bidi`.
-        var spacedMembers = 0
+        // Wave 59 (lane L3) — see Folded.boxes.
+        val boxes = mutableListOf<MemberBox>()
+        // Wave 58 (L10): members with `unicode-bidi`.
         var isolatedMembers = 0
         // The css-text-3 §5.3 adoption walk, shared by the EMPTY and the
         // glyph member arms (a lambda so `adopted` threads through both).
@@ -413,6 +398,9 @@ object InlineRunFold {
                 if (entry.text.indexOf(InlineAtomRing.MARKER) >= 0) {
                     return Outcome.Bailed("contains-object-replacement")
                 }
+                // Wave 59: between two ideographs a line may break behind a box.
+                if (sb.length > 3 && sb.last() == MemberSideSpace.JOINER && MemberSideSpace.breaksAnywhere(sb[sb.length - 4]) &&
+                    entry.text.firstOrNull()?.let(MemberSideSpace::breaksAnywhere) == true) sb.deleteCharAt(sb.length - 1)
                 appendCollapsed(sb, entry.text)
             }
             // A referenced child — classify against the member gate.
@@ -523,6 +511,8 @@ object InlineRunFold {
                     // The styled tag ring (the wave-44 no-UA-ink trio plus
                     // `u`, whose UA underline the span models).
                     if (tag !in InlineSpanRing.STYLED_MEMBER_TAGS) return Outcome.Bailed("member-tag:$tag")
+                    // Wave 59 (lane L3): with what the browser's sheet declares for it.
+                    val declared = PhraseMember.declared(tag, child.properties, hostProperties)
                     // Property admission through the span ring — PLAIN
                     // members (Hyphens / paint-inert colors only) pass
                     // with no attribution, exactly the wave-44 gate.
@@ -535,34 +525,36 @@ object InlineRunFold {
                     // glyphs live in nodes this test cannot see.
                     val glyphless = !hasNested && text != null && text.isNotEmpty() && text.isBlank()
                     val admission =
-                        InlineSpanRing.admit(tag, child.properties, hostProperties, glyphless, foldOwned = true)
+                        InlineSpanRing.admit(tag, declared, hostProperties, glyphless, foldOwned = true)
                     if (admission is InlineSpanRing.Admission.Refused) {
                         return Outcome.Bailed(admission.reason)
                     }
-                    val admitted = admission as InlineSpanRing.Admission.Admitted
-                    // Wave 58 (L10): the member's side margin, border and
-                    // padding ride as transparent or painted strips, each one
-                    // atom before or after its glyphs (MemberSideSpace).
-                    // Strips stand before and after a member as a whole. A
-                    // member with pieces of its own (the SwiftUI twin writes
-                    // strips per piece) keeps what it had: margin or padding
-                    // refuses, a border stays the ring's stated loss.
-                    val space = if (hasNested) {
-                        if (MemberSideSpace.declares(child.properties)) return Outcome.Bailed("member-spacing-nested")
-                        MemberSideSpace.NONE
-                    } else when (val side = MemberSideSpace.of(child.properties, hostProperties, borderStrips)) {
+                    var admitted = admission as InlineSpanRing.Admission.Admitted
+                    // The member's own size, the base of its `em` lengths.
+                    val memberPx = admitted.style.fontSizePx ?: ((admitted.style.fontSizeEm ?: 1f) * (ClampReads.fontPx(hostProperties, 16f) ?: 16f))
+                    // Wave 58 (L10): the member's side margin, border and padding
+                    // ride as transparent strips, each one atom before or after
+                    // its glyphs (MemberSideSpace).
+                    val space = when (val side = MemberSideSpace.of(declared, hostProperties, memberPx)) {
                         is MemberSideSpace.Result.Refused -> return Outcome.Bailed(side.reason)
                         is MemberSideSpace.Result.Admitted -> side.space
                     }
-                    if (!space.isEmpty) spacedMembers++
+                    // Wave 59 (lane L3): its background and border around the
+                    // glyphs and the strips. The range then paints neither.
+                    val box = if (MemberSideSpace.isRightToLeft(hostProperties)) null
+                        else MemberBox.of(declared, admitted.style, memberPx)
+                    if (box != null) admitted = admitted.copy(
+                        style = admitted.style.copy(background = null),
+                        statedLossTypes = admitted.statedLossTypes.filterNot { it.startsWith(InlineSpanRing.BORDER_LOSS) })
                     // `unicode-bidi` on the member: see the check after the walk.
                     if (child.properties.any { it.type == "UnicodeBidi" && MemberBidi.opensLevel(it.data) }) isolatedMembers++
                     // An isolated member is shaped apart from its neighbours.
                     val isolated = child.properties.any { it.type == "UnicodeBidi" && MemberBidi.isolates(it.data) }
                     if (isolated) sb.append(MemberBidi.BREAK)
-                    for (strip in space.lead) {
-                        sb.append(InlineAtomRing.MARKER)
-                        atoms += Atom(entry.index, MemberSideSpace.atom(strip))
+                    if (space.leadPx > 0f) {
+                        if (MemberSideSpace.joinsBefore(sb)) sb.append(MemberSideSpace.JOINER)
+                        sb.append(InlineAtomRing.MARKER).append(MemberSideSpace.JOINER)
+                        atoms += Atom(entry.index, MemberSideSpace.atom(space.leadPx))
                     }
                     // Hyphens contribution (class banner's adoption rules).
                     adoptMemberHyphens(child)?.let { return Outcome.Bailed(it) }
@@ -603,11 +595,12 @@ object InlineRunFold {
                             spans += Span(entry.index, start, sb.length, admitted.style, admitted.statedLossTypes)
                         }
                     }
-                    lines += MemberDecorationLines.of(child, admitted.style, start, sb.length) + inner
+                    lines += MemberDecorationLines.of(child.copy(properties = declared), admitted.style, start, sb.length) + inner
+                    if (box != null) boxes += box.copy(start = start, end = sb.length)
                     if (isolated) sb.append(MemberBidi.BREAK)
-                    for (strip in space.trail) {
-                        sb.append(InlineAtomRing.MARKER)
-                        atoms += Atom(entry.index, MemberSideSpace.atom(strip))
+                    if (space.trailPx > 0f) {
+                        sb.append(MemberSideSpace.JOINER).append(InlineAtomRing.MARKER).append(MemberSideSpace.JOINER)
+                        atoms += Atom(entry.index, MemberSideSpace.atom(space.trailPx))
                     }
                     glyphMembers++
                 }
@@ -634,10 +627,6 @@ object InlineRunFold {
         if (breakMembers > 0 && glyphMembers == 0 && !hostIsRow) {
             return Outcome.Bailed("br-stacked-equivalent")
         }
-        // Wave 58 (L10): a member's line is drawn from measured glyph
-        // ranges; the SwiftUI twin's strips are not in that measure, so a
-        // line that has both strips and member lines stays stacked on both.
-        if (spacedMembers > 0 && lines.isNotEmpty()) return Outcome.Bailed("member-spacing-with-lines")
         // Wave 58 (L10): `unicode-bidi` only reorders or isolates when the
         // line has right-to-left content (UAX 9 X1-X8: with every level
         // even nothing moves). Any such content keeps the refusal.
@@ -668,7 +657,7 @@ object InlineRunFold {
         // The faithful fold (atoms in marker order — see Atom's contract;
         // spans in wire order — see Span's contract).
         return Outcome.Folded(merged, properties, adopted != null, dropped, atoms, spans,
-            droppedOutOfFlowMembers = droppedOutOfFlow, lines = lines)
+            droppedOutOfFlowMembers = droppedOutOfFlow, lines = lines, boxes = boxes)
     }
 
     /** The nested-flatten verdict (wave 48, lane W4). [NoNestedGlyphs]
@@ -786,7 +775,8 @@ object InlineRunFold {
             // Admission through the ring. The effective-ink chain for the
             // TextDecorationColor gate is nested → OUTER member → host,
             // so the outer's list is consulted before the host's.
-            val kidAdmission = InlineSpanRing.admit(kidTag, kid.properties, member.properties + hostProperties)
+            val declared = PhraseMember.declared(kidTag, kid.properties, hostProperties + member.properties)
+            val kidAdmission = InlineSpanRing.admit(kidTag, declared, member.properties + hostProperties)
             if (kidAdmission is InlineSpanRing.Admission.Refused) {
                 return Flattened.Bail(kidAdmission.reason)
             }
@@ -803,7 +793,7 @@ object InlineRunFold {
             val a = sb.length
             if (kidText != null) appendCollapsed(sb, kidText)
             pieces += Piece(a, sb.length, composed, outer.statedLossTypes + kidAdmitted.statedLossTypes)
-            lines += MemberDecorationLines.of(kid, composed, a, sb.length)
+            lines += MemberDecorationLines.of(kid.copy(properties = declared), composed, a, sb.length)
             sawNestedGlyph = true
             claimed++
         }

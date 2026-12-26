@@ -158,6 +158,25 @@ class ShiftedSpanLineGrowthTest {
     }
 
     @Test
+    fun `block-ellipsis-005 - a bigger word under another line grows it unless their letters touch`() {
+        // Wave 59 (lane L3): "Line 1 / Line 2 / Line 3" with a 24 px third line, all baselines 14 rows down.
+        val big = InlineSpanRing.Style(fontSizePx = 24f)
+        fun layout(second: String): ShiftedSpanLineGrowth.Layout? {
+            val lines = listOf("Line 1", second, "Line 3")
+            val final = lines.joinToString("\n")
+            return ShiftedSpanLineGrowth.layout(
+                listOf(ShiftedSpanLineGrowth.Range(14, 20, big)), 16f, 20f, true,
+                intArrayOf(0, 7, 14), intArrayOf(6, 13, final.length),
+                floatArrayOf(0f, 20f, 40f), floatArrayOf(20f, 40f, 60f), floatArrayOf(14f, 34f, 54f), 60,
+                lineDescends = BooleanArray(3) { ShiftedSpanLineGrowth.descends(lines[it]) })
+        }
+        // 20 + 20 + 30, as Chrome lays it out; no digit or "Line" hangs below its baseline.
+        assertEquals(70, layout("Line 2")!!.heightPx)
+        // The "g" would reach the rows of the big letters: the lines keep their height.
+        assertNull(layout("Ling 2"))
+    }
+
+    @Test
     fun `nothing grows without a shifted or resized member or without a line box`() {
         // Every span on the line and of the host's size: no range, hence the caller's untouched path.
         val flat = folded.spans.map {

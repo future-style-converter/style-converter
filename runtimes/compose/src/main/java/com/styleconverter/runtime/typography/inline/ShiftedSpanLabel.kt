@@ -62,6 +62,9 @@ object ShiftedSpanLabel {
             // Measured, not modelled: see ShiftedSpanLineGrowth.layout.
             baselinesPx = FloatArray(n) { settled.getLineBaseline(it) },
             naturalHeightPx = naturalHeightPx,
+            lineDescends = settled.layoutInput.text.text.let { text ->
+                BooleanArray(n) { ShiftedSpanLineGrowth.descends(text.subSequence(settled.getLineStart(it), minOf(settled.getLineEnd(it), text.length))) }
+            },
         )
     }
 }

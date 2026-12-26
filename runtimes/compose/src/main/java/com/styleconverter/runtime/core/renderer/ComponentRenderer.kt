@@ -4605,6 +4605,7 @@ object ComponentRenderer {
                             inlineSpans = runFold.spans.takeIf { it.isNotEmpty() },
                             // Wave 57 (lane L3) — the members' own underlines.
                             memberDecorations = runFold.lines,
+                            memberBoxes = runFold.boxes,
                         )
                         // Rule 4 — children the runs list did not name still
                         // render after the paragraph, in sibling order
@@ -7436,6 +7437,8 @@ object ComponentRenderer {
         leadingMarker: String = "",
         // Wave 58 (L14 U5) — this inline box's own background, line by line.
         fragments: InlineBoxFragments? = null,
+        // Wave 59 (lane L3): the boxes of a folded host's members (Folded.boxes).
+        memberBoxes: List<com.styleconverter.runtime.typography.inline.MemberBox> = emptyList(),
     ) {
         // When rawText is supplied (the IR's `_text` channel), it wins
         // over the synthesised "Component Name" placeholder. For legacy
@@ -8136,17 +8139,20 @@ object ComponentRenderer {
         ) else null
         // Wave 58 (L27): lines that a hanging mark makes longer than the box, which
         // Minikin would break (HangingPunctuation). Null when nothing hangs.
-        val hanging = if (wptComposedWrap && inlineAtoms.isNullOrEmpty())
+        val strips = com.styleconverter.runtime.typography.wrapping.StripMarks.of(
+            inlineAtoms, displayText, androidx.compose.ui.platform.LocalDensity.current.density)
+        val hanging = if (wptComposedWrap && strips != null)
             com.styleconverter.runtime.typography.wrapping.HangingPunctuation.extract(properties) else null
         val hangingLines = if (hanging != null && wrapConfig.softWrap && !wrapConfig.allowMidWordBreak &&
             !dictionaryHyphenation && TextStyleApplier.extractWhiteSpace(properties).let {
                 it != TextStyleApplier.WhiteSpaceMode.PRE_WRAP && it != TextStyleApplier.WhiteSpaceMode.BREAK_SPACES
             }
         ) hanging.lines(
-            displayText, wrapWidthPx.toFloat(),
+            strips!!.mark(displayText), wrapWidthPx.toFloat(),
             com.styleconverter.runtime.typography.wrapping.HyphenateCharacterApplier.preBreakString(
                 com.styleconverter.runtime.typography.wrapping.HyphenateCharacterExtractor.extract(properties), false),
-            lineAdvance, keepAll = wrapConfig.wordBreak == TextStyleApplier.WordBreakMode.KEEP_ALL) else null
+            strips.measuring(lineAdvance), keepAll = wrapConfig.wordBreak == TextStyleApplier.WordBreakMode.KEEP_ALL)
+            ?.map(strips::unmark) else null
         val hangingLeadPx = hanging?.leading(displayText)?.takeIf { it.isNotEmpty() }?.let(lineAdvance) ?: 0f
         // Wave 58 (L11 U6): a line that only the box's whole-pixel width made too long.
         val roundedLines = if (wptComposedWrap && effectiveSoftWrap && !wrapConfig.allowMidWordBreak &&
@@ -9164,6 +9170,9 @@ object ComponentRenderer {
             // Wave 59 (L8 U3): a generated table cell's text is a column, not a rounded-up box.
             modifier = com.styleconverter.runtime.table.ColumnText.modifier(name, unfilledText, paintedTextStyle)
                 .then(textModifier).then(composedLineBoxSnap).then(glyphPlacementCompensation)
+                // Outside the re-pitch: a box may reach over its line.
+                .then(com.styleconverter.runtime.typography.inline.MemberBoxPaint.behind(
+                    memberBoxes, rawText.orEmpty(), effectiveFontSize.value, effectiveColor, layoutResult, linePitchPlan))
                 // Wave 46 (lane Y5): the per-line re-pitch sits between the
                 // whole-run graphicsLayer and the per-line painters (see
                 // linePitchRepitch's banner for why exactly here).

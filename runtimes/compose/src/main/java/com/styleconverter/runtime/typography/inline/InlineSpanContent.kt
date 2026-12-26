@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.unit.sp
 // Wave 48 (lane W4): the registered face's ascent ratio — the sup/sub
 // baseline shift converts px → BaselineShift through it (see spanStyle).
+import com.styleconverter.runtime.typography.CssFontFamilyResolver
 import com.styleconverter.runtime.typography.HalfLeadingBaseline
 
 /**
@@ -153,6 +154,8 @@ object InlineSpanContent {
             fontSize = sizePx?.sp ?: androidx.compose.ui.unit.TextUnit.Unspecified,
             fontWeight = style.fontWeight?.let { FontWeight(it) },
             fontStyle = if (style.italic) FontStyle.Italic else null,
+            // Wave 59: a `<code>` leaves the paragraph's face for the monospaced one.
+            fontFamily = if (style.mono) CssFontFamilyResolver.resolveEntry("monospace") else null,
             // Wave 48 (lane W4): null for every shift-less span keeps the
             // pre-wave-48 SpanStyle byte-identical.
             baselineShift = baselineShift,

@@ -20,6 +20,8 @@ import SwiftUI
 struct InlineBoxFragments: Equatable {
     let color: Color
     let radius: BorderRadiusConfig
+    /// Seen only beside the pieces, where `color` does not hide it (`InlineBackdrop`).
+    var backdrop: BackdropPlan?
 
     /// One line's piece; `cut` is where it starts in the uncut box.
     struct Piece: Equatable {
@@ -45,15 +47,15 @@ struct InlineBoxFragments: Equatable {
               InlineTagShrinkToFit.isInlineLevel(component),
               !properties.contains(where: { otherPaint.contains($0.type) }),
               let radius = style.borderRadius, radius.hasAny,
-              // An opaque background hides all a backdrop filter would change.
               let color = style.backgroundColor, UIColor(color).cgColor.alpha == 1,
               // A border or padding widens the first and the last piece.
               style.borderSides?.hasAny != true else { return nil }
         guard StyleBuilder.backgroundBoxInsets(style, contentBox: true) == EdgeInsets() else { return nil }
         style.color?.background = nil
         style.borderRadius = nil
+        let backdrop = InlineBackdrop.shown(BackdropPlan.plan(from: style.filter?.backdrop ?? []))
         style.filter?.backdrop = []
-        return InlineBoxFragments(color: color, radius: radius)
+        return InlineBoxFragments(color: color, radius: radius, backdrop: backdrop)
     }
 
     /// One piece per line of `widths`, `advance` apart, inside a text `box` wide.
@@ -80,9 +82,12 @@ struct InlineBoxFragments: Equatable {
         let height = font.ascender.rounded() + (-font.descender).rounded()
         let advance = lineHeight ?? (font.lineHeight + lineSpacing)
         let firstTop = lineHeight.map { ($0 - font.lineHeight) / 2 } ?? 0
+        let pieces = { (box: CGFloat) in
+            Self.pieces(widths: widths, box: box, align: align,
+                        firstTop: firstTop, advance: advance, ascent: font.ascender)
+        }
         return Canvas { context, size in
-            let pieces = Self.pieces(widths: widths, box: size.width, align: align,
-                                     firstTop: firstTop, advance: advance, ascent: font.ascender)
+            let pieces = pieces(size.width)
             let uncut = CGRect(x: 0, y: 0, width: widths.reduce(0, +), height: height)
             let shape = BorderRadiusShape(radius: radius).path(in: uncut)
             for piece in pieces {
@@ -90,6 +95,16 @@ struct InlineBoxFragments: Equatable {
                 line.clip(to: Path(CGRect(x: piece.left, y: piece.top, width: piece.width, height: height)))
                 line.translateBy(x: piece.left - piece.cut, y: piece.top)
                 line.fill(shape, with: .color(color))
+            }
+        }
+        .background {
+            if let backdrop {
+                GeometryReader { geo in
+                    if let around = InlineBackdrop.around(
+                        pieces(geo.size.width).map { ($0.left, $0.top, $0.width) }, height: height) {
+                        InlineBackdrop(plan: backdrop, radius: radius, around: around)
+                    }
+                }
             }
         }
     }

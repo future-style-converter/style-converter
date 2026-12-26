@@ -165,6 +165,9 @@ enum InlineRunFlow {
         /// over `text`, outer box first (MemberDecorationLines). They replace
         /// the line flags in the spans' styles.
         var lines: [DecorationColorOps.DecorationLine] = []
+        /// Wave 59 (lane L3): the boxes the members paint around their glyphs,
+        /// wire order (`MemberBoxLayer` draws them).
+        var boxes: [MemberBox] = []
     }
 
     /// TEXT-member tag ring: only tags whose UA stylesheet adds NO visual
@@ -222,7 +225,7 @@ enum InlineRunFlow {
         /// A glyph member — flat text or a {text, <br>} subtree the walk
         /// flattens — carrying its wave-47 span attribution (a PLAIN
         /// style + no losses is the wave-44 text member exactly).
-        case glyphs(InlineSpanRing.Style, statedLossTypes: [String])
+        case glyphs(InlineSpanRing.Style, statedLossTypes: [String], box: MemberBox?)
         /// Wave 47 (lane Z6): a `<br>` member — one forced '\n'.
         case forcedBreak
         /// An admitted EMPTY member — no glyphs, counted and reported.
@@ -298,32 +301,6 @@ enum InlineRunFlow {
                      // host's content side by side (the `.inline` HStack). The
                      // break-only refusal below rests on a STACKED fallback.
                      hostIsRow: Bool = false) -> Folded? {
-        // Wave 58 (L10): border strips and member lines cannot share a line
-        // (see the check after the walk). Such a line folded before, with the
-        // border as a stated loss, and still does: the second pass leaves the
-        // border strips out.
-        var clash = false
-        let first = foldPass(runs: runs, children: children, totalChildCount: totalChildCount,
-                             containerProperties: containerProperties, containerLang: containerLang,
-                             hostIsRow: hostIsRow, borderStrips: true, stripsBesideLines: &clash)
-        if !clash { return first }
-        return foldPass(runs: runs, children: children, totalChildCount: totalChildCount,
-                        containerProperties: containerProperties, containerLang: containerLang,
-                        hostIsRow: hostIsRow, borderStrips: false, stripsBesideLines: &clash)
-    }
-
-    /// One walk of `fold`; `borderStrips` false keeps a member's side borders
-    /// the stated loss they were before wave 58. `stripsBesideLines` is set
-    /// when the walk refused for strips beside member lines.
-    private static func foldPass(runs: [IRRun]?,
-                                 children: [IRComponent],
-                                 totalChildCount: Int,
-                                 containerProperties: [IRProperty],
-                                 containerLang: String?,
-                                 hostIsRow: Bool,
-                                 borderStrips: Bool,
-                                 stripsBesideLines: inout Bool) -> Folded? {
-        stripsBesideLines = false
         // Absent / childless is the overwhelming common case (every
         // non-runs component) — silent nil, mirroring InlineRunPlan.
         guard let runs, !runs.isEmpty, !children.isEmpty else { return nil }
@@ -381,7 +358,8 @@ enum InlineRunFlow {
         var breakMembers = 0
         var glyphMembers = 0
         // Wave 58 (L10): see the two checks after the walk.
-        var spacedMembers = 0
+        // Wave 59 (lane L3): see Folded.boxes.
+        var boxes: [MemberBox] = []
         var isolatedMembers = 0
         for run in runs {
             // A text entry: zero-length contributes no glyphs and no box.
@@ -419,12 +397,10 @@ enum InlineRunFlow {
             switch classify(member, hostHyphens: hostHyphens,
                             containerLang: containerLang,
                             containerProperties: containerProperties,
-                            borderStrips: borderStrips,
                             adopted: &adopted) {
-            case .glyphs(let style, let losses):
-                // Wave 58 (L10): members with side strips, and with a
-                // `unicode-bidi` that opens a level (checked after the walk).
-                if !style.lead.isEmpty || !style.trail.isEmpty { spacedMembers += 1 }
+            case .glyphs(let style, let losses, let box):
+                // Wave 58 (L10): members with a `unicode-bidi` that opens a
+                // level (checked after the walk).
                 if member.properties.contains(where: { $0.type == "UnicodeBidi" && MemberBidi.opensLevel($0.data) }) {
                     isolatedMembers += 1
                 }
@@ -475,8 +451,13 @@ enum InlineRunFlow {
                                           style: style, statedLossTypes: losses))
                     }
                 }
-                lines += MemberDecorationLines.lines(of: member, style: style, start: start, end: out.count)
+                lines += MemberDecorationLines.lines(of: PhraseMember.dressed(member, host: containerProperties), style: style, start: start, end: out.count)
                 lines += inner
+                if var box {
+                    box.start = start
+                    box.end = out.count
+                    boxes.append(box)
+                }
                 if isolated { out.append(MemberBidi.BREAK) }
                 glyphMembers += 1
                 claimed += 1
@@ -520,13 +501,6 @@ enum InlineRunFlow {
             return bail("br-stacked-equivalent",
                         "text-and-br-only host — the stacked fallback already " +
                         "renders the forced-break line structure")
-        }
-        // Wave 58 (L10): a member's line is drawn from measured glyph ranges
-        // and the strips are not in that measure, so a line that has both
-        // strips and member lines stays stacked.
-        if spacedMembers > 0, !lines.isEmpty {
-            stripsBesideLines = true
-            return bail("member-spacing-with-lines", "side space beside member lines")
         }
         // Wave 58 (L10), SwiftUI only: a member RAISED by a declared length
         // needs a taller line (CSS 2.1 §10.8.1). The label grows a line only
@@ -572,7 +546,7 @@ enum InlineRunFlow {
         }
         // The faithful fold (spans in wire order — see Span's contract).
         return Folded(text: out, adoptedHyphensMode: adopted,
-                      droppedEmptyMembers: dropped, spans: spans, lines: lines)
+                      droppedEmptyMembers: dropped, spans: spans, lines: lines, boxes: boxes)
     }
 
     /// The nested-flatten verdict (wave 48, lane W4). `noNestedGlyphs`
@@ -634,6 +608,12 @@ enum InlineRunFlow {
         // attribution non-uniform (see `Flattened`'s banner).
         var pieces: [(start: Int, end: Int, style: InlineSpanRing.Style, losses: [String])] = []
         var sawNestedGlyph = false
+        // The strips stand beside the member as a whole: before its first
+        // piece and after its last one (put back at the emission below).
+        let sides = (lead: outerStyle.leadPx, trail: outerStyle.trailPx)
+        var outerStyle = outerStyle
+        outerStyle.leadPx = 0
+        outerStyle.trailPx = 0
         // Strictly-increasing claim walk — a duplicate or out-of-order
         // ref cannot be one forward paragraph (InlineRunPlan's proof).
         var last = -1
@@ -709,7 +689,8 @@ enum InlineRunFlow {
             // Admission through the ring. The effective-ink chain for the
             // TextDecorationColor gate is nested → OUTER member → host,
             // so the outer's list is consulted before the host's.
-            switch InlineSpanRing.admit(tag: kidTag, properties: kid.properties,
+            let kidProperties = PhraseMember.declared(kidTag, own: kid.properties, host: hostProperties + member.properties)
+            switch InlineSpanRing.admit(tag: kidTag, properties: kidProperties,
                                         hostProperties: member.properties + hostProperties) {
             case .refused(let reason):
                 _ = bail("member-prop", reason)
@@ -727,7 +708,7 @@ enum InlineRunFlow {
                 let a = out.count
                 if let kidText = kid.text, !kidText.isEmpty { appendCollapsed(&out, kidText) }
                 pieces.append((a, out.count, composed, outerLosses + kidLosses))
-                lines += MemberDecorationLines.lines(of: kid, style: composed, start: a, end: out.count)
+                lines += MemberDecorationLines.lines(of: PhraseMember.dressed(kid, host: hostProperties), style: composed, start: a, end: out.count)
                 sawNestedGlyph = true
                 claimed += 1
             }
@@ -742,7 +723,12 @@ enum InlineRunFlow {
         guard sawNestedGlyph else { return .noNestedGlyphs }
         // Per-piece emission — one span per attributed piece, in string
         // order (plain, loss-less pieces emit nothing, the wave-44 rule).
-        for piece in pieces where piece.start < piece.end {
+        pieces.removeAll { $0.start >= $0.end }
+        if !pieces.isEmpty {
+            pieces[0].style.leadPx = sides.lead
+            pieces[pieces.count - 1].style.trailPx = sides.trail
+        }
+        for piece in pieces {
             if !piece.style.isPlain || !piece.losses.isEmpty {
                 spans.append(Span(start: piece.start, end: piece.end,
                                   style: piece.style, statedLossTypes: piece.losses))
@@ -759,7 +745,6 @@ enum InlineRunFlow {
                                  hostHyphens: String?,
                                  containerLang: String?,
                                  containerProperties: [IRProperty],
-                                 borderStrips: Bool,
                                  adopted: inout String?) -> MemberOutcome {
         // ── Wave 47 (lane Z6) — the BR RING ─────────────────────────────
         // `<br>` is a FORCED line break (HTML §4.5.27), i.e. '\n' in the
@@ -845,6 +830,8 @@ enum InlineRunFlow {
                 _ = bail("member-tag", "unsupported member tag '\(tag)'")
                 return .refused
             }
+            // Wave 59 (lane L3): with what the browser's sheet declares for it.
+            let declared = PhraseMember.declared(tag, own: member.properties, host: containerProperties)
             // Property admission through the span ring — PLAIN members
             // (Hyphens / paint-inert colors only) pass with no
             // attribution, exactly the wave-44 gate. The container's
@@ -861,41 +848,40 @@ enum InlineRunFlow {
             // `!hasNested && text.isNotEmpty() && text.isBlank()`.
             let glyphless = !hasNested && !(text ?? "").isEmpty
                 && (text ?? "").allSatisfy { $0.isWhitespace }
-            switch InlineSpanRing.admit(tag: tag, properties: member.properties,
+            switch InlineSpanRing.admit(tag: tag, properties: declared,
                                         hostProperties: containerProperties,
                                         glyphless: glyphless, foldOwned: true) {
             case .refused(let reason):
                 _ = bail("member-prop", reason)
                 return .refused
-            case .admitted(var style, let losses):
+            case .admitted(var style, var losses):
+                // The member's own size, the base of its `em` lengths.
+                let hostPx = ClampReads.fontPx(containerProperties, parent: 16) ?? 16
+                let memberPx = style.fontSizePx ?? ((style.fontSizeEm ?? 1) * hostPx)
                 // Wave 58 (L10): the member's side margin, border and padding
                 // ride as strips before and after its glyphs (MemberSideSpace).
-                // Strips stand before and after a member as a whole. A member
-                // with pieces of its own would repeat them on every piece, so
-                // it keeps what it had: margin or padding refuses, a border
-                // stays the ring's stated loss.
-                if hasNested {
-                    if MemberSideSpace.declares(member.properties) {
-                        _ = bail("member-spacing-nested", "side space on a member with pieces")
-                        return .refused
-                    }
-                } else {
-                    switch MemberSideSpace.of(member.properties, hostProperties: containerProperties,
-                                              borders: borderStrips) {
-                    case .refused(let reason):
-                        _ = bail("member-prop", reason)
-                        return .refused
-                    case .admitted(let space):
-                        style.lead = space.lead
-                        style.trail = space.trail
-                    }
+                switch MemberSideSpace.of(declared, hostProperties: containerProperties, fontPx: memberPx) {
+                case .refused(let reason):
+                    _ = bail("member-prop", reason)
+                    return .refused
+                case .admitted(let space):
+                    style.leadPx = space.leadPx
+                    style.trailPx = space.trailPx
+                }
+                // Wave 59 (lane L3): its background and border around the
+                // glyphs and the strips. The range then paints neither.
+                let box = MemberSideSpace.isRightToLeft(containerProperties) ? nil
+                    : MemberBox.of(declared, style: style, fontPx: memberPx)
+                if box != nil {
+                    style.background = nil
+                    losses.removeAll { $0.hasPrefix(InlineSpanRing.borderLoss) }
                 }
                 // Hyphens contribution (shared with the empty arm below)
                 // — a conflict refuses before anything is appended.
                 guard adoptHyphens(member, hostHyphens: hostHyphens,
                                    containerLang: containerLang,
                                    adopted: &adopted) else { return .refused }
-                return .glyphs(style, statedLossTypes: losses)
+                return .glyphs(style, statedLossTypes: losses, box: box)
             }
         }
         // The EMPTY arm's Hyphens contribution (banner's adoption rules).

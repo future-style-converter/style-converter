@@ -12,6 +12,7 @@ package com.styleconverter.runtime.typography.inline
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.ir.IRRun
 import com.styleconverter.runtime.core.renderer.InlineRunPlan
 import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.layout.position.InlineTagShrinkToFit
@@ -79,14 +80,15 @@ internal object LoneInlineBox {
         if (c.properties.any { it.type in ClampReads.UNCOUNTED && !ClampReads.inert(it) } || LineHeightNormal.isDeclaredNormal(style)) return null
         val font = ClampReads.fontPx(c.properties, ClampReads.fontPx(inherited, 0f)?.takeIf { it > 0f }
             ?: MonospaceUAFontSize.resolveSp(style) ?: 16f) ?: return null
+        val (area, cell) = face.measure(style, font) ?: return null
+        val sides = ClampReads.inlineBands(c.properties) ?: return null
+        if (text.length * cell + sides > widthPx) return paragraph(c, inherited)
         val root = LineBoxRootMetrics(font, font, null, null, null)
         val line = LineBoxChildMetrics.lineBoxPx(style, font, root) ?: return null
         // The parent's own text style is on every line too (the strut): a higher one would decide the line.
         val strutFont = ClampReads.fontPx(inherited, 16f) ?: return null
         val strut = LineBoxChildMetrics.lineBoxPx(inherited, strutFont, root.copy(fontSizePx = strutFont)) ?: return null
-        val (area, cell) = face.measure(style, font) ?: return null
-        val sides = ClampReads.inlineBands(c.properties) ?: return null
-        if (line < strut || text.length * cell + sides > widthPx) return null
+        if (line < strut) return null
         fun edge(side: String): Float? = listOf("Padding$side", "Border${side}Width").map { type ->
             val d = c.properties.lastOrNull { it.type == type }?.data ?: return@map 0f
             ValueExtractors.extractDp(d)?.value ?: return null
@@ -95,7 +97,8 @@ internal object LoneInlineBox {
         val half = floor((line - area) / 2f)
         val above = half - (edge("Top") ?: return null)
         val below = line - area - half - (edge("Bottom") ?: return null)
-        if (above < 0f || below < 0f || (above == 0f && below == 0f)) return null          // reaches over its line, or fills it
+        if (above < 0f || below < 0f) return paragraph(c, inherited)
+        if (above == 0f && below == 0f) return null                                        // fills its line
         fun px(type: String, v: Float) = IRProperty(type, buildJsonObject { put("px", JsonPrimitive(v)) })
         val drop = setOf("LineHeight", "MarginTop", "MarginBottom", "MarginBlockStart", "MarginBlockEnd")
         val inner = c.copy(properties = c.properties.filterNot { it.type in drop } + px("LineHeight", area))
@@ -103,6 +106,21 @@ internal object LoneInlineBox {
             id = c.id, name = c.name, slot = c.slot, children = listOf(inner.copy(slot = null)),
             properties = listOf(IRProperty("Display", JsonPrimitive("BLOCK")), px("PaddingTop", above), px("PaddingBottom", below)),
         )
+    }
+
+    /**
+     * Wave 59 (lane L3): a box that needs several lines, or reaches over its one line, cannot be a block: it
+     * becomes the one member of an anonymous paragraph (§9.2.1.1) and MemberBox paints it, line by line
+     * (css-text/hanging-punctuation/hanging-punctuation-inline-bound-001 was one solid block behind four lines).
+     */
+    private fun paragraph(c: IRComponent, inherited: List<IRProperty>): IRComponent? {
+        if (c.properties.none { it.type.startsWith("Padding") || it.type.startsWith("Border") && it.type.endsWith("Style") }) return null
+        val block = IRComponent(
+            id = c.id + "-line", name = c.name + "-line", slot = c.slot, lang = c.lang, children = listOf(c.copy(slot = null)),
+            runs = listOf(IRRun(child = c.name)), properties = listOf(IRProperty("Display", JsonPrimitive("BLOCK"))),
+        )
+        val folded = InlineRunFold.fold(listOf(InlineRunPlan.Entry.Child(0)), block.children!!, merged(inherited, block.properties), c.lang)
+        return block.takeIf { (folded as? InlineRunFold.Outcome.Folded)?.boxes?.isNotEmpty() == true }
     }
 
     /** What an element with [own] declarations hands down or uses. */

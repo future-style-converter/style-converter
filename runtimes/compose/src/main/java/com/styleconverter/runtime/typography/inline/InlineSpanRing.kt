@@ -137,6 +137,9 @@ object InlineSpanRing {
          *  express per-range. Null for every pre-wave-50 shape, so [PLAIN]
          *  comparisons are untouched by construction. */
         val background: Ink? = null,
+        /** Wave 59 (lane L3): the member is drawn in the monospaced face
+         *  (a `<code>`: PhraseMember). */
+        val mono: Boolean = false,
     ) {
         /** True when no attribute differs from plain inherited text. */
         val isPlain: Boolean get() = this == PLAIN
@@ -166,6 +169,9 @@ object InlineSpanRing {
         "BorderTopColor", "BorderRightColor", "BorderBottomColor", "BorderLeftColor",
     )
 
+    /** Name of the stated loss of a border no MemberBox paints. */
+    const val BORDER_LOSS = "border-box-ink"
+
     /** Wave 48 (lane W4) — the UA-ITALIC family (HTML rendering §15.3.4:
      *  `cite, dfn, em, i, var { font-style: italic }`). Their one UA rule
      *  is a slant the span expresses exactly, so the whole family joins
@@ -184,7 +190,7 @@ object InlineSpanRing {
      *  Wave 57 (L4 U4): `a` — nothing to seed, because a link's UA colour and
      *  underline depend on `href` and `:visited`, which only the producer
      *  sees; it writes them on the wire as ordinary declarations. */
-    val STYLED_MEMBER_TAGS = setOf("span", "time", "data", "u", "a") + UA_ITALIC_TAGS + UA_SHIFT_TAGS
+    val STYLED_MEMBER_TAGS = setOf("span", "time", "data", "u", "a") + UA_ITALIC_TAGS + UA_SHIFT_TAGS + PhraseMember.TAGS
 
     /**
      * Admit one glyph-bearing member's property bag, or refuse with the
@@ -250,7 +256,14 @@ object InlineSpanRing {
         // of its own, and owns the decoration colour beside it (ErrorMarkerLine).
         val errorMarker = ErrorMarkerLine.of(properties)
         val read = properties.filterNot { InertInitialValue.holds(it) || (errorMarker != null && ErrorMarkerLine.owns(it)) }
+        // Wave 59: `font-family` of a phrase tag, and the size step it brings.
+        var mono = false
+        val monoStep = if (PhraseMember.isMono(tag)) PhraseMember.sizeFactor(read.lastOrNull { it.type == "FontFamily" }, hostProperties) else 1f
         for (prop in read) when (prop.type) {
+            "FontFamily" -> {
+                if (!PhraseMember.isMono(tag) || !PhraseMember.namesMono(prop)) return Admission.Refused("member-prop:FontFamily")
+                mono = true
+            }
             // Paragraph policy — the fold's adoption walk owns it.
             "Hyphens" -> {}
             // The member's own text ink (css-color-4 §3.2).
@@ -396,7 +409,7 @@ object InlineSpanRing {
                     return Admission.Refused("member-prop:UnicodeBidi")
                 }
             }
-            in MemberSideSpace.OWNED_TYPES -> {
+            in MemberSideSpace.OWNED_TYPES, in MemberBox.RADIUS_TYPES, "BackdropFilter" -> {
                 if (!foldOwned) return Admission.Refused("member-prop:${prop.type}")
             }
             // Everything else is outside the ring — the fold bails with
@@ -408,6 +421,7 @@ object InlineSpanRing {
         // FontSizeFunctions::SmallerFontSize), the ring's existing
         // `smaller` factor — unless the author declared a size (§6.1).
         if (tag in UA_SHIFT_TAGS && !declaredFontSize) sizeEm = 1f / 1.2f
+        if (sizePx == null && monoStep != 1f) sizeEm = (sizeEm ?: 1f) * monoStep
         // Wave 58 (L10): a declaration replaces the tag's shift.
         align?.let { shift = MemberVerticalAlign.shift(it, sizePx, sizeEm) }
         // Wave 58 (L11 U7): the picture of one pixel is a colour, over the background colour.
@@ -416,14 +430,14 @@ object InlineSpanRing {
         // A styleless border never paints (css-backgrounds-3 §3.2) — only
         // report the loss when a style keyword makes the box real.
         val stated = buildList {
-            if (borderStyleSeen) add("border-box-ink(${losses.joinToString(",")})")
+            if (borderStyleSeen) add("$BORDER_LOSS(${losses.joinToString(",")})")
             // Wave 52 (lane L9): the un-hung punctuation, named per keyword
             // so logcat can tell `first` from `last` (css-text-3 §8.3).
             hangingKeywords?.let { add("hanging-punctuation($it)") }
             if (imageBehind && picture == null) add("background-image")
         }
         return Admission.Admitted(
-            Style(ink, sizePx, sizeEm, weight, italic, underline, lineThrough, shift, background),
+            Style(ink, sizePx, sizeEm, weight, italic, underline, lineThrough, shift, background, mono),
             stated,
         )
     }
@@ -498,6 +512,7 @@ object InlineSpanRing {
             // the OUTER inline box spans its nested members, so its band is
             // painted behind theirs (CSS 2.1 Appendix E, step 7.2.1).
             background = bandOver(nested.background, outer.background),
+            mono = outer.mono || nested.mono,
         )
     }
 
