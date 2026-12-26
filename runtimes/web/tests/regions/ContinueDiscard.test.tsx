@@ -58,12 +58,42 @@ describe('continue: discard on multicol', () => {
     expect(hiddenTexts(false)).toEqual([]);
   });
 
-  // discard-multicol-001: seven bare lines, no element child — the last line
-  // overflows and nothing can be hidden, which must not pass in silence.
-  it('reports text left in an overflow column', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  // discard-multicol-001 and -002: seven bare lines, two to a column of 9ch
+  // with a gap of one; the last one is in a fourth column.
+  const lines = (marker?: string) => {
     const box = document.createElement('div');
     box.textContent = 'Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6\nLine 7';
+    box.style.cssText = 'column-count: 3; column-gap: 10px';
+    document.body.appendChild(box);
+    Object.defineProperties(box, { scrollWidth: { value: 290 }, clientWidth: { value: 290 } });
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const width = this === box ? 290 : (this.textContent ?? '').length * 10;
+      return { left: 0, right: width, width, height: 40 } as DOMRect;
+    });
+    const at = (i: number) => {
+      const [n, column] = [Math.floor(i / 7), i % 7];                // seven characters a line, line feed included
+      const [left, top] = [Math.floor(n / 2) * 100 + column * 10, (n % 2) * 20];
+      return { left, right: left + 10, top, bottom: top + 20, width: 10 };
+    };
+    Range.prototype.getClientRects = function (this: Range) { return [at(this.startOffset)] as unknown as DOMRectList; };
+    discardOverflowColumns(box, marker);
+    return box;
+  };
+  afterEach(() => { delete (Range.prototype as Partial<Range>).getClientRects; });
+
+  it('ends the text at the last line of the last column', () => {
+    const box = lines();
+    expect(box.textContent).toBe('Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6\n');
+    expect(box.style.getPropertyValue('column-fill')).toBe('auto');
+  });
+
+  it('puts the block-ellipsis marker behind it', () => {
+    expect(lines('\u2026').textContent).toBe('Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6\u2026');
+  });
+
+  it('says so when the box is still wider than itself', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const box = document.createElement('div');
     // jsdom has no layout: the 344px box whose fourth column ends at 460.
     Object.defineProperties(box, { scrollWidth: { value: 460 }, clientWidth: { value: 344 } });
     discardOverflowColumns(box);

@@ -224,9 +224,10 @@ describe('TextOverflow / LineClamp / MaxLines / BlockEllipsis', () => {
     // 4.5 line boxes fit four WHOLE lines — the clamp point is the last line
     // that starts before the constraint.
     expect(out.maxHeight).toBe('4lh');
-    expect(out.overflow).toBe('hidden');
+    // Lines are cut, the end of a wide word is not (wave 58 L20).
+    expect([out.overflowX, out.overflowY]).toEqual(['visible', 'clip']);
     // NOT the -webkit-box trio: it re-parents block children (see applier).
-    expect(out.display).toBeUndefined();
+    expect(out.display).toBe('flow-root');
   });
   it('line-clamp auto divides an absolute max-height by the used line-height', () => {
     const out = applyLineClamp(extractLineClamp([
@@ -275,8 +276,8 @@ describe('TextOverflow / LineClamp / MaxLines / BlockEllipsis', () => {
       p('LineClamp', { type: 'lines', count: 4, ellipsis: { type: 'no-ellipsis' } }),
     ]));
     expect(out.maxHeight).toBe('4lh');                       // exactly 4 line boxes
-    expect(out.overflow).toBe('hidden');                     // discard what follows
-    expect(out.display).toBeUndefined();                     // NOT -webkit-box
+    expect([out.overflowX, out.overflowY]).toEqual(['visible', 'clip']); // discard what follows, not the sides
+    expect(out.display).toBe('flow-root');                   // NOT -webkit-box
     expect((out as Record<string, unknown>).WebkitLineClamp).toBeUndefined();
   });
   it('line-clamp 4 with an empty string marker behaves like no-ellipsis', () => {
@@ -285,7 +286,7 @@ describe('TextOverflow / LineClamp / MaxLines / BlockEllipsis', () => {
       p('LineClamp', { type: 'lines', count: 4, ellipsis: { type: 'string', value: '' } }),
     ]));
     expect(out.maxHeight).toBe('4lh');
-    expect(out.display).toBeUndefined();
+    expect(out.display).toBe('flow-root');
   });
   it('a non-empty string marker keeps the trio (a marker SHOULD render)', () => {
     // `9 " etc., etc. "` wants a marker; the trio's "…" is the closest the

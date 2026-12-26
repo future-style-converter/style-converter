@@ -116,11 +116,12 @@ export function extractLength(data: unknown): LengthValue {
   // max-width/max-height "none" (examples: MaxWidth_None, MaxHeight_None).
   if (obj.type === 'none') return { kind: 'none' };
 
-  // The Max*/Min* sizing serializer's spelling of fit-content:
-  // {"type":"fit-content","maxSize":<length>|null}; null means no argument.
-  if (obj.type === 'fit-content') {
-    const bound = obj.maxSize == null ? undefined : extractLength(obj.maxSize);
-    return { kind: 'intrinsic', intrinsicKind: 'fit-content', bound };
+  // min-/max-height keywords arrive as a tag: {"type":"min-content"}, and
+  // {"type":"fit-content","maxSize":null|<length>} (HeightValue's sealed form).
+  if (typeof obj.type === 'string' && INTRINSICS.has(obj.type)) {
+    const intrinsicKind = obj.type as 'min-content' | 'max-content' | 'fit-content';
+    const bound = obj.maxSize ? extractLength(obj.maxSize) : undefined;
+    return { kind: 'intrinsic', intrinsicKind, ...(bound && bound.kind !== 'unknown' ? { bound } : {}) };
   }
 
   // Bounded fit-content: {"fit-content": <LengthValue-shape>} — IR emits this

@@ -10,7 +10,7 @@
 
 import type { CSSProperties } from 'react';                               // typed keys of React style object
 import { extractLength, toCssLength, type LengthValue } from '../../core/types/LengthValue';// width values
-import { extractColor, type ColorValue } from '../../core/types/ColorValue';// color values
+import { cssWideColor, extractColor, type ColorValue } from '../../core/types/ColorValue';// color values
 import { colorToCss } from '../../color/DynamicColorCss';                 // dynamic-color reconstruction
 import { extractKeyword } from '../../core/types/KeywordValue';            // style keyword parse
 
@@ -54,6 +54,8 @@ export function extractBorderSideStyle(data: unknown): string | undefined {
 // (Phase 4). Dynamic colors (currentColor / color-mix / light-dark / relative
 // / var) passthrough via DynamicColorCss so rtl/light-dark still work at paint time.
 export function extractBorderSideColor(data: unknown): ColorValue | undefined {
+  const wide = cssWideColor(data);                                        // `border: inherit` has to reach the browser
+  if (wide) return wide;
   const c = extractColor(data);                                           // shared color parser
   return c.kind === 'unknown' ? undefined : c;                            // drop unparseable
 }

@@ -6,7 +6,7 @@ import { extractLength, toCssLength } from '../../core/types/LengthValue';      
 import { foldLast, type IRPropertyLike } from '../_shared';                          // cascade helper
 import type { ClipPathConfig } from './ClipPathConfig';
 import { CLIP_PATH_PROPERTY_TYPE } from './ClipPathConfig';
-import { CORNER_KEYWORDS, resolveCornerRadii } from './ClipCornerRadius';           // corner-distance radii as px
+import { CORNER_KEYWORDS, resolveCornerRadii, type ReferenceBox } from './ClipCornerRadius';           // corner-distance radii as px
 
 // Helper: convert an IR length-ish value to a CSS string, defaulting to '0'.
 function len(raw: unknown): string {
@@ -193,7 +193,7 @@ function shapeToCss(o: Record<string, unknown>): string | undefined {
 
 // Entry-point per-property parser.  Handles the `{geometry-box, shape?}` wrapper
 // that the Kotlin parser emits for combined box+shape values.
-function parseOne(data: unknown, properties: IRPropertyLike[]): string | undefined {
+function parseOne(data: unknown, properties: IRPropertyLike[], measured?: ReferenceBox): string | undefined {
   if (data === null || data === undefined) return undefined;                         // absent
   if (typeof data === 'string') {                                                    // 'none' | '#id' | url ref
     return data;
@@ -205,17 +205,17 @@ function parseOne(data: unknown, properties: IRPropertyLike[]): string | undefin
     const box = o['geometry-box'] as string;
     if (o.shape && typeof o.shape === 'object') {
       const inner = o.shape as Record<string, unknown>;
-      // Corner radii resolve against the border box only; any other box keeps
-      // the authored keyword.
-      const s = shapeToCss(box === 'border-box' ? resolveCornerRadii(inner, positionOf(inner), properties) : inner);
+      // Without a measured box only the border box is known from the declarations.
+      const s = shapeToCss(box === 'border-box' || measured
+        ? resolveCornerRadii(inner, positionOf(inner), properties, measured) : inner);
       return s ? `${s} ${box}` : box;                                                 // CSS: <shape> <box>
     }
     return box;                                                                       // box keyword alone
   }
   // Bare shape: delegate (border-box is the css-masking-1 §5.1 default box).
-  return shapeToCss(resolveCornerRadii(o, positionOf(o), properties));
+  return shapeToCss(resolveCornerRadii(o, positionOf(o), properties, measured));
 }
 
-export function extractClipPath(properties: IRPropertyLike[]): ClipPathConfig {
-  return { value: foldLast(properties, CLIP_PATH_PROPERTY_TYPE, (data) => parseOne(data, properties)) };
+export function extractClipPath(properties: IRPropertyLike[], measured?: ReferenceBox): ClipPathConfig {
+  return { value: foldLast(properties, CLIP_PATH_PROPERTY_TYPE, (data) => parseOne(data, properties, measured)) };
 }

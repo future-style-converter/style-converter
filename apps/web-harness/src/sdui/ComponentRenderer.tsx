@@ -187,9 +187,8 @@ const PLACEHOLDER_IMG_SRC =
 // 10.1% (those tags are outside TAG_ALLOWLIST and painted nothing at all).
 //
 // The placeholder STAYS as the fallback: the legacy 327-pair fixtures carry
-// no `meta.attrs.src`, so their captures are byte-identical, and a wire whose
-// src the extractor declined to deliver still gets stable bytes rather than a
-// broken-image glyph.
+// no `meta.attrs.src`, so their captures are byte-identical. Under `?wpt=1` a
+// missing source is left missing since wave 58 (see resolveImageSource).
 const WPT_IMAGE_ROUTE = '/wpt-image/';
 
 /**
@@ -753,7 +752,7 @@ const TAG_ALLOWLIST = new Set([
   // the grid (CSS 2.1 §17.2.1), so the table's border spacing covered it: the
   // red frame of css-tables/caption-relative-positioning. A real <caption>
   // sits outside the grid box (§17.4). (Chrome's own overflow clip still takes
-  // it in, so CSS2/css21-errata/s-11-1-1b-001 keeps the red it has in Chrome.)
+  // it in; the runtime's TableCaptionClip.ts cuts at the table box instead.)
   'caption',
   'details', 'summary',
   // wave-35 lane B9 — the FIELDSET/LEGEND pair. These are form-ASSOCIATED
@@ -1051,7 +1050,9 @@ const HARNESS_OPTIONS: RendererOptions = {
     // `?wpt=1`, so every committed capture keeps the placeholder
     // byte-for-byte — same gate wave-27 and wave-31 shipped behind.
     const wTag = component.meta?.sourceTag?.toLowerCase();
-    if (WPT_MODE && wTag && (WIDGET_TAGS.has(wTag) || wTag === 'li' || INLINE_ALLOWLISTED_TAGS.has(wTag))) {
+    // wave 58 L20 — `<summary>` too: it is a list item (HTML §15.3.10) whose
+    // triangle is an inside marker, so a block after it started a second line.
+    if (WPT_MODE && wTag && (WIDGET_TAGS.has(wTag) || wTag === 'li' || wTag === 'summary' || INLINE_ALLOWLISTED_TAGS.has(wTag))) {
       return hasText ? text : null;
     }
     // Wave 57 lane L1 U4: the same bare node when the component's own styles or generated
@@ -1087,7 +1088,11 @@ const HARNESS_OPTIONS: RendererOptions = {
   // source-less <img> at fixed bytes → fixed pixels → stable captures. The
   // hook is still the ONE place a src is chosen, so the core stays free of
   // harness routing knowledge.
-  resolveImageSource: (ctx) => wptImageSrc(ctx.component) ?? PLACEHOLDER_IMG_SRC,
+  //
+  // Wave 58 L20: not under `?wpt=1`. There the page is compared with a real one,
+  // which shows the image's own background and no picture (css-break/
+  // block-max-height-004, `<img src="">`: a grey disc covered the salmon box).
+  resolveImageSource: (ctx) => wptImageSrc(ctx.component) ?? (WPT_MODE ? undefined : PLACEHOLDER_IMG_SRC),
   // Forced-state capture hook (spec 06 §6) — validated URL param.
   //
   // DEFERRED when a clock is also pinned (spec 07 §4). A transition's

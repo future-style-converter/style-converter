@@ -9,7 +9,7 @@ import { layoutLength, spaceList } from '../_shared';
 //   { px:N }                              → 'Npx'
 //   number (non-object)                   → 'N%' (parser emits bare number for %)
 //   'auto' / 'min-content' / 'max-content'→ kebab keyword passthrough
-//   { repeat: N, tracks: [...] }          → 'repeat(N, <tracks>)'
+//   { repeat: N|'auto-fill'|'auto-fit', tracks: [...] } → 'repeat(N, <tracks>)'
 //   { min: <size>, max: <size> }          → 'minmax(<min>, <max>)'
 //   { fit: <length> }                     → 'fit-content(<length>)'
 // Any unexpected shape returns undefined so the caller can drop it safely.
@@ -53,6 +53,8 @@ export function renderTrackList(data: unknown): string | undefined {
     const o = data as Record<string, unknown>;
     if (typeof o.expr === 'string') return o.expr;                                // raw escape hatch
   }
+  // The three single-word templates (css-grid-2 §7.2, §9): 'subgrid' was lost here.
+  if (typeof data === 'string' && /^(auto|none|subgrid)$/i.test(data)) return data.toLowerCase();
   if (!Array.isArray(data)) return undefined;                                     // only arrays / expr allowed
   return spaceList(data.map(trackSize));                                          // join with spaces
 }
