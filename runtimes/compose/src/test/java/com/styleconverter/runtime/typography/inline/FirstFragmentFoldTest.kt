@@ -50,11 +50,15 @@ class FirstFragmentFoldTest {
     }
 
     @Test
-    fun `an image behind the letter is a named loss, not a broken line`() {
+    fun `an image of one pixel behind the letter is a coloured box`() {
         val o = fold(BACKGROUND_IMAGE)
         assertEquals("A letter", (o as InlineRunFold.Outcome.Folded).text)
         assertEquals(listOf("A@0.0,1.0,0.0"), spans(o))
-        assertEquals(listOf("background-image"), o.spans.single().statedLossTypes)
+        // Wave 58 (L11 U7): a repeated picture of one pixel is a lime box.
+        assertEquals(InlineSpanRing.Ink(0f, 1f, 0f, 1f), o.spans.single().style.background)
+        assertEquals(emptyList<String>(), o.spans.single().statedLossTypes)
+        val once = fold(BACKGROUND_IMAGE.replace("{\"type\":\"Color\"", "{\"type\":\"BackgroundRepeat\",\"data\":[\"no-repeat\"]},{\"type\":\"Color\""))
+        assertEquals("member-prop:BackgroundRepeat", (once as InlineRunFold.Outcome.Bailed).reason)
     }
 
     @Test

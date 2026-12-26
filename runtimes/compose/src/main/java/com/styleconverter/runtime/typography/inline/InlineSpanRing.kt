@@ -382,6 +382,9 @@ object InlineSpanRing {
         // FontSizeFunctions::SmallerFontSize), the ring's existing
         // `smaller` factor — unless the author declared a size (§6.1).
         if (tag in UA_SHIFT_TAGS && !declaredFontSize) sizeEm = 1f / 1.2f
+        // Wave 58 (L11 U7): the picture of one pixel is a colour, over the background colour.
+        val picture = if (imageBehind) OnePixelPicture.ink(properties) else null
+        if (picture != null) background = bandOver(picture, background)
         // A styleless border never paints (css-backgrounds-3 §3.2) — only
         // report the loss when a style keyword makes the box real.
         val stated = buildList {
@@ -389,7 +392,7 @@ object InlineSpanRing {
             // Wave 52 (lane L9): the un-hung punctuation, named per keyword
             // so logcat can tell `first` from `last` (css-text-3 §8.3).
             hangingKeywords?.let { add("hanging-punctuation($it)") }
-            if (imageBehind) add("background-image")
+            if (imageBehind && picture == null) add("background-image")
             errorMarker?.let { add("error-marker($it)") }
         }
         return Admission.Admitted(
