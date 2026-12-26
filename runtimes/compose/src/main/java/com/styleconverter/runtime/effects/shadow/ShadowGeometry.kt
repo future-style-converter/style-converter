@@ -6,6 +6,7 @@ package com.styleconverter.runtime.effects.shadow
 // BlurMaskFilter, Path) live in [OutsetShadowPainter] and [InsetShadowPainter].
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
+import com.styleconverter.runtime.borders.radius.EdgeBands
 import com.styleconverter.runtime.borders.radius.RoundedBox
 // Compose Color's `copy` is pure Kotlin (packed-ULong arithmetic), so the alpha
 // attenuation below is JVM-testable too.
@@ -160,11 +161,11 @@ object ShadowGeometry {
         fraction?.times(borderBoxDimPx) ?: dpPx
 
     /**
-     * Corner radius of the hole of an INSET shadow: [spreadPx] shrinks the hole, a negative one
-     * grows it, and a sharp corner stays sharp (§6.1.1). As iOS `InsetShadowShape`.
+     * The hole of an INSET shadow in the padding box: [spreadPx] shrinks it, a negative one grows it, its corners
+     * follow the spread rule and a sharp corner stays sharp (§6.1.1). As iOS `InsetShadowShape`.
      */
-    internal fun insetHoleRadiusPx(radiusPx: Float, spreadPx: Float, borderBox: Rect): Float =
-        RoundedBox.spread(CornerRadius(radiusPx), -spreadPx, borderBox).x
+    internal fun insetHole(padding: RoundedBox, spreadPx: Float): RoundedBox =
+        padding.inset(EdgeBands(spreadPx, spreadPx, spreadPx, spreadPx))
 
     /**
      * A margin band clamped at zero — the same rule BackdropSampleGeometry.

@@ -127,6 +127,8 @@ enum BackgroundImageGeometry {
             return CGFloat(v)
         case .percent(let pct):
             return (box - tile) * CGFloat(pct) / 100.0
+        case .farEdge(let v):
+            return box - tile - CGFloat(v)
         case .keyword(let kw):
             // Parser normalizes to upper-case labels; tolerate case.
             switch kw.uppercased() {

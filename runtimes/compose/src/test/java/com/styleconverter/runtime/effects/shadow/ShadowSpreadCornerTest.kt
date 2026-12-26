@@ -2,6 +2,7 @@ package com.styleconverter.runtime.effects.shadow
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
+import com.styleconverter.runtime.borders.radius.BoxCorners
 import com.styleconverter.runtime.borders.radius.RoundedBox
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -41,8 +42,22 @@ class ShadowSpreadCornerTest {
     /** Fails with the older `(radius - spread).coerceAtLeast(0f)`, which gave 7 and 25. */
     @Test
     fun `the hole of an inset shadow grows by the same rule`() {
-        assertEquals(0f, ShadowGeometry.insetHoleRadiusPx(0f, -7f, box), 0f)
-        assertEquals(16.57f, ShadowGeometry.insetHoleRadiusPx(5f, -20f, box), 0.01f)
-        assertEquals(10f, ShadowGeometry.insetHoleRadiusPx(30f, 20f, box), 0f)
+        fun hole(radius: Float, spread: Float): Float {
+            val c = CornerRadius(radius)
+            return ShadowGeometry.insetHole(RoundedBox(box, BoxCorners(c, c, c, c)), spread).corners.topLeft.x
+        }
+        assertEquals(0f, hole(0f, -7f), 0f)
+        assertEquals(16.57f, hole(5f, -20f), 0.01f)
+        assertEquals(10f, hole(30f, 20f), 0f)
+    }
+
+    /** Wave 59 (L9): the four corners reach the hole one by one, and a spread that eats the box leaves no hole. */
+    @Test
+    fun `the hole keeps the corners of the padding box`() {
+        val padding = RoundedBox(box, BoxCorners(topLeft = CornerRadius(20f), bottomRight = CornerRadius(30f, 10f)))
+        val hole = ShadowGeometry.insetHole(padding, 5f)
+        assertEquals(BoxCorners(topLeft = CornerRadius(15f), bottomRight = CornerRadius(25f, 5f)), hole.corners)
+        assertEquals(box.deflate(5f), hole.rect)
+        assertEquals(0f, ShadowGeometry.insetHole(padding, 500f).rect.width, 0f)
     }
 }

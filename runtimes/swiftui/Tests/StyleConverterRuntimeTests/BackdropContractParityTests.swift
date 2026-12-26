@@ -190,12 +190,13 @@ final class BackdropContractParityTests: XCTestCase {
         // are the ones that used to diverge: this planner executed the
         // recognised prefix and painted a half-filtered backdrop while Compose
         // painted none.
-        XCTAssertTrue(BackdropPlan.plan(from: [.grayscale(pct: 100)]).isIdentity)
-        XCTAssertTrue(BackdropPlan.plan(from: [.invert(pct: 100), .sepia(pct: 100)]).isIdentity)
+        // Wave 59: the colour functions are in scope, opacity() is not.
+        XCTAssertTrue(BackdropPlan.plan(from: [.opacity(pct: 50)]).isIdentity)
+        XCTAssertTrue(BackdropPlan.plan(from: [.invert(pct: 100), .opacity(pct: 50)]).isIdentity)
         XCTAssertTrue(BackdropPlan.plan(from: [.blur(radius: 6),
-                                               .brightness(pct: 110)]).isIdentity)
+                                               .opacity(pct: 50)]).isIdentity)
         // …and each of those is a REFUSAL, i.e. it gets logged.
-        XCTAssertTrue(BackdropPlan.plan(from: [.grayscale(pct: 100)]).isRefused)
+        XCTAssertTrue(BackdropPlan.plan(from: [.opacity(pct: 50)]).isRefused)
         // Identity chains are NOT refusals — they simply carry no work.
         XCTAssertTrue(BackdropPlan.plan(from: []).isIdentity)
         XCTAssertFalse(BackdropPlan.plan(from: []).isRefused)

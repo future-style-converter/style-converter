@@ -109,8 +109,7 @@
 //  than the plan did. Still deferred, each behind its own named wall:
 //  atoms with GLYPHS or painted boxes, block-level members, nested
 //  member trees at depth 2+ or outside the span ring, compound sup/sub
-//  shifts, b/strong (`font-weight: bolder` is inherited-relative),
-//  out-of-flow siblings (float/abspos static position), member
+//  shifts, out-of-flow siblings (float/abspos static position), member
 //  TextUnderlineOffset / text-decoration-inset (inset-011's offset
 //  underlines), and whitespace-only pre-wrap members with background
 //  (block-ellipsis-032's hanging-whitespace ring).

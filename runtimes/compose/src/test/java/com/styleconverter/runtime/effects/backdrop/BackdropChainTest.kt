@@ -53,10 +53,12 @@ class BackdropChainTest {
         // Refusing wholesale (not rendering the recognised prefix) is what
         // keeps the cross-platform comparison honest: a half-applied chain
         // reads as a rendering bug, an absent one as an unimplemented value.
-        assertNull(BackdropChain.of(listOf(FilterFunction.Grayscale(1f))))
+        // Since wave 59 the colour functions are in scope; what is left out is
+        // opacity, drop-shadow and url().
+        assertNull(BackdropChain.of(listOf(FilterFunction.Opacity(0.5f))))
         assertNull(
             BackdropChain.of(
-                listOf(FilterFunction.Invert(1f), FilterFunction.Sepia(1f)),
+                listOf(FilterFunction.Invert(1f), FilterFunction.Opacity(0.5f)),
             ),
         )
         assertNull(
@@ -64,6 +66,26 @@ class BackdropChainTest {
                 listOf(FilterFunction.DropShadow(1.dp, 1.dp, 1.dp, Color.Black)),
             ),
         )
+    }
+
+    /** The frosted bar of a real page, and the arithmetic of its second half (filter-effects-1 §6.1). */
+    @Test
+    fun `colour functions run in the chain`() {
+        val chain = BackdropChain.of(listOf(FilterFunction.Blur(20.dp), FilterFunction.Saturate(4f)))!!
+        assertEquals(BackdropOp.Blur(20.dp), chain.ops[0])
+        val saturate = chain.ops[1] as BackdropOp.Recolour
+        // saturate(4) of (120, 100, 90): 4c - 3 * (0.213 r + 0.715 g + 0.072 b) = 4c - 310.62.
+        val pixels = intArrayOf(0xFF78645A.toInt())
+        BackdropRecolour.apply(pixels, saturate)
+        assertEquals(169, (pixels[0] ushr 16) and 0xFF)
+        assertEquals(89, (pixels[0] ushr 8) and 0xFF)
+        assertEquals(49, pixels[0] and 0xFF)
+        // contrast(2) has an offset: 2c - 127.5, clamped.
+        val contrast = BackdropChain.of(listOf(FilterFunction.Contrast(2f)))!!.ops.single() as BackdropOp.Recolour
+        val grey = intArrayOf(0xFF646464.toInt(), 0xFF101010.toInt())
+        BackdropRecolour.apply(grey, contrast)
+        assertTrue((grey[0] and 0xFF) in 72..73)
+        assertEquals(0xFF000000.toInt(), grey[1])
     }
 
     @Test
@@ -128,8 +150,8 @@ class BackdropChainTest {
 
     @Test
     fun `blur length is the standard deviation`() {
-        // NOT r/2 — that is the shadow families' convention
-        // (FilterApplier.dropShadowMaskRadius). blur(10px) means σ = 10.
+        // NOT r/2 — that is the convention of box-shadow alone
+        // (css-backgrounds-3 §6.1). blur(10px) means σ = 10.
         assertEquals(10f, BackdropChain.blurSigmaPx(10f), 0f)
         assertEquals(0f, BackdropChain.blurSigmaPx(0f), 0f)
         assertEquals(0f, BackdropChain.blurSigmaPx(-3f), 0f)

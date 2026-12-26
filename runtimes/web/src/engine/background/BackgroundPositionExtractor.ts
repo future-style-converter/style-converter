@@ -37,6 +37,15 @@ export function isBackgroundPositionProperty(
       || type === BACKGROUND_POSITION_INLINE;
 }
 
+// `right 10px`: {type:'edge-offset', edge:'RIGHT'|'BOTTOM', offset:{px}} — an offset inwards from the far edge, the
+// same shape in both wires. Written as calc(), which every property that takes one axis alone accepts too.
+function parseEdgeOffset(obj: Record<string, unknown>): string | null {
+  const px = (obj.offset as { px?: unknown } | null | undefined)?.px;
+  if (typeof px !== 'number') return null;                            // em and the like: not resolved here
+  const far = obj.edge === 'RIGHT' || obj.edge === 'BOTTOM';
+  return far ? `calc(100% - ${px}px)` : `${px}px`;
+}
+
 // Convert one shorthand-wire EdgeValue into a per-axis CSS token, or null on
 // unknown shapes.  The tag itself IS the keyword for edge/center variants
 // (kotlinx @SerialName encodes `data object Left` as {"type":"left"}), while
@@ -53,6 +62,8 @@ function parseEdge(edge: unknown): string | null {
       return typeof obj.px === 'number' ? `${obj.px}px` : null;       // e.g. {type:'length',px:10} → '10px'
     case 'percentage':                                                // IRPercentage payload
       return typeof obj.percentage === 'number' ? `${obj.percentage}%` : null; // e.g. 25 → '25%'
+    case 'edge-offset':                                               // `right 10px`
+      return parseEdgeOffset(obj);
     default:
       return null;                                                    // unknown variant → caller drops axis
   }
@@ -110,6 +121,7 @@ function parseAxis(data: unknown): string | null {
   if (obj.type === 'percentage' && typeof obj.value === 'number') {
     return `${obj.value}%`;                                           // alternate 'value' key
   }
+  if (obj.type === 'edge-offset') return parseEdgeOffset(obj);        // `right 10px`
   if (obj.type === 'length' && typeof obj.px === 'number') {
     return `${obj.px}px`;                                             // canonical length
   }

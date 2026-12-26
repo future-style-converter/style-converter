@@ -162,6 +162,9 @@ enum BackdropImageOps {
             case .invert(let amount):
                 guard let next = invert(current, amount: amount, opaque: opaque) else { return nil }
                 current = next
+            case .recolour(let matrix):
+                guard let next = BackdropRecolour.apply(matrix, to: current, opaque: opaque) else { return nil }
+                current = next
             case .blur(let sigma):
                 guard let next = BackdropBlur.blur(current, sigmaPixels: sigma * scale,
                                                    opaque: opaque)

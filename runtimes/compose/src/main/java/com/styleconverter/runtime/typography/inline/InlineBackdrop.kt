@@ -42,9 +42,11 @@ internal object InlineBackdrop {
         val pairs = properties.filter { it.type == "BackdropFilter" }.map { it.type to it.data }
         if (pairs.isEmpty()) return null
         val filters = FilterExtractor.extractFilterConfig(pairs).backdropFilters
-        val other = filters.any { it !is FilterFunction.None && it !is FilterFunction.Invert && it !is FilterFunction.Blur }
-        if (other) PropertyTracker.markUnhandled("BackdropFilter::inline box (only invert and blur)")
-        return BackdropChain.of(filters)
+        val chain = BackdropChain.of(filters)
+        // opacity(), drop-shadow() and url() have no step; BackdropChain then refuses the whole list.
+        val refused = chain == null && filters.any { it is FilterFunction.Opacity || it is FilterFunction.DropShadow || it is FilterFunction.Url }
+        if (refused) PropertyTracker.markUnhandled("BackdropFilter::inline box (a function without a step)")
+        return chain
     }
 
     /** The rectangle around [pieces], each `left, top, width`, all [height] high. */

@@ -7,8 +7,8 @@
 //  columns, and the green cell of css-tables/colspan-004 was 10 px too wide.
 //
 //  Pure: numbers in, numbers out. TableSpanLayout measures and places.
-//  Only a table with a real span gets a plan, and since wave 58 a collapsing table
-//  whose borders CollapsedBorderConflict resolved; every other table keeps its path.
+//  A table gets a plan when it has a real span, when CollapsedBorderConflict resolved
+//  its borders (wave 58), or when its texts make its columns (TableSharedColumns, wave 59).
 //  Twin of the Compose TableSpanGrid.kt.
 //
 
@@ -83,22 +83,22 @@ enum TableSpanGrid {
     /// The slot table of `table`, or nil: no span and no resolved borders, or a
     /// shape this path does not model.
     static func of(_ table: IRComponent) -> Grid? {
-        // The cheap tests first: nearly every box asked has neither.
-        guard let children = table.children else { return nil }
         let resolved = CollapsedBorderConflict.isResolved(table)
-        guard resolved || spansBelow(children) else { return nil }
-        guard var grid = slots(table, accepts: isPlainTrack) else { return nil }
-        // `colspan="1"` everywhere is an ordinary table: leave it to its path.
-        guard resolved || grid.cells.contains(where: { $0.rowSpan > 1 || $0.colSpan > 1 }) else { return nil }
+        guard var grid = slots(TableRowStyles.onCells(table), accepts: isPlainTrack) else { return nil }
+        // Equal collapsed borders overlap between the rows; resolve() took the tables of text.
+        let spans = grid.cells.contains { $0.rowSpan > 1 || $0.colSpan > 1 }
+        guard resolved || spans || (TableSharedColumns.fromText(table, grid) && CollapsedTableGeometry.overlap(
+            properties: table.properties, sourceTag: table.meta?.sourceTag, children: table.children) == nil) else { return nil }
         grid.resolved = resolved
-        let width = table.properties.last { $0.type == "Width" || $0.type == "InlineSize" }
-        // The wire writes `width: 100%` as an object and `inline-size: 100%` as a bare number.
-        grid.fills = width?.data["type"]?.stringValue == "percentage" || (width?.type == "InlineSize" && isNumber(width?.data))
+        grid.fills = table.properties.last { $0.type == "Width" || $0.type == "InlineSize" }.map(isPercentage) ?? false
         return grid
     }
 
-    private static func isNumber(_ value: IRValue?) -> Bool {
-        switch value {
+    /// The wire writes `width: 100%` as an object and `inline-size: 100%` as a bare number.
+    static func isPercentage(_ p: IRProperty) -> Bool {
+        if p.data["type"]?.stringValue == "percentage" { return true }
+        guard p.type == "InlineSize" || p.type == "BlockSize" else { return false }
+        switch p.data {
         case .int, .double: return true
         default: return false
         }
@@ -138,16 +138,6 @@ enum TableSpanGrid {
         bands.rows = rows.enumerated().map { .init(box: $1, range: $0..<($0 + 1)) }
         bands.settle()
         return place(rows, groupEnd, widthPx(table), bands)
-    }
-
-    /// Does any cell below declare a span? Groups are one level deeper.
-    private static func spansBelow(_ boxes: [IRComponent]) -> Bool {
-        boxes.contains { box in
-            (box.children ?? []).contains { c in
-                if c.meta?.attrs?.colspan != nil || c.meta?.attrs?.rowspan != nil { return true }
-                return role(box) == .rowGroup && spansBelow([c])
-            }
-        }
     }
 
     /// HTML §4.9.12: each cell takes the first free slot of its row.

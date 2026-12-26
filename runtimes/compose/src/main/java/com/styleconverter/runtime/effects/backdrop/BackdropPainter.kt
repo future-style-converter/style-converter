@@ -209,14 +209,20 @@ internal object BackdropPainter {
 
     /**
      * The colour-matrix half of the chain as a Compose ColorFilter, for the
-     * software / pre-31 path. Matrices multiply in chain order, matching the
-     * element-filter path's own combination rule.
+     * software / pre-31 path. The later function multiplies from the left (it
+     * sees the earlier one's output), the element-filter path's own rule.
      */
     private fun colorFilterFor(chain: BackdropChain): ColorFilter? {
         var matrix: ColorMatrix? = null
-        for (op in chain.ops) if (op is BackdropOp.Invert) {
-            val next = ColorMatrix(BackdropChain.invertColorMatrix(op.amount))
-            matrix = matrix?.apply { timesAssign(next) } ?: next
+        for (op in chain.ops) {
+            val next = when (op) {
+                is BackdropOp.Invert -> ColorMatrix(BackdropChain.invertColorMatrix(op.amount))
+                is BackdropOp.Recolour -> ColorMatrix(op.matrix.toFloatArray())
+                // Not a colour function; logged by the caller.
+                is BackdropOp.Blur -> continue
+            }
+            matrix?.let { next.timesAssign(it) }
+            matrix = next
         }
         return matrix?.let { ColorFilter.colorMatrix(it) }
     }

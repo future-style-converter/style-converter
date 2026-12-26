@@ -133,10 +133,12 @@ describe('segmentFloatRuns (pins P1/P2)', () => {
 describe('floatRunWrapperStyle (pins P4/P6)', () => {
   it('wraps runs in a max-content BFC so rows break only at clear markers', () => {
     // P4's ∞ twin: flow-root contains the floats (§10.6.7) and
-    // max-content sizes the containing block to the run itself.
+    // max-content sizes the containing block to the run itself. The auto
+    // margin keeps a left run at the left of a right-to-left block (wave 59).
     expect(floatRunWrapperStyle(false)).toEqual({
       display: 'flow-root',
       width: 'max-content',
+      marginRight: 'auto',
     });
   });
 
@@ -147,6 +149,7 @@ describe('floatRunWrapperStyle (pins P4/P6)', () => {
     expect(floatRunWrapperStyle(true)).toEqual({
       display: 'flow-root',
       width: 'max-content',
+      marginRight: 'auto',
       minHeight: '20px',
     });
   });

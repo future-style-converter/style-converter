@@ -181,6 +181,25 @@ class InlineSpanRingTest {
         assertTrue(reset.style.isPlain)
     }
 
+    /**
+     * Wave 59 (L9): `strong, b { font-weight: bolder }` (§15.3.4), counted from the host (css-fonts-4 §2.2.1).
+     * It used to refuse the sentence, which then stacked its words. Twin: InlineSpanRingTests.
+     */
+    @Test
+    fun `the bold family counts from the weight of the host`() {
+        fun weight(tag: String, own: List<IRProperty>, host: List<IRProperty>) =
+            (InlineSpanRing.admit(tag, own, host) as InlineSpanRing.Admission.Admitted).style.fontWeight
+        val light = prop("FontWeight", """{"weight":300}""")
+        val heading = prop("FontWeight", """{"weight":700,"original":"bold"}""")
+        for (tag in listOf("b", "strong")) {
+            assertEquals(700, weight(tag, emptyList(), emptyList()))
+            assertEquals(400, weight(tag, emptyList(), listOf(light)))
+            assertEquals(900, weight(tag, emptyList(), listOf(heading)))
+            // The page's own declaration beats the browser's sheet.
+            assertEquals(300, weight(tag, listOf(light), emptyList()))
+        }
+    }
+
     @Test
     fun `composeNested - a sup inside an i inherits the slant and rebases its shift parent`() {
         val outer = (admit("i") as InlineSpanRing.Admission.Admitted).style

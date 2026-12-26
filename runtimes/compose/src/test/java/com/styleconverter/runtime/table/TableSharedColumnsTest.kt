@@ -1,16 +1,11 @@
 package com.styleconverter.runtime.table
 
-import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
-import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.SlotComposer
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Wave 59 (lane L8, U8): one column plan for the rows of an automatic table. */
+/** Wave 59 (lanes L8 and L9): one column plan for the rows of an automatic table. */
 class TableSharedColumnsTest {
 
     /** Three rows of two cells: 40 + 90 px, 120 + 30 px, two texts; as converted. */
@@ -35,21 +30,10 @@ class TableSharedColumnsTest {
 
     private val table = SlotComposer.compose(IRDocumentDecoder.decode(rows)).first()
 
-    private fun IRComponent.plus(type: String, px: Double) =
-        copy(properties = properties + IRProperty(type, JsonObject(mapOf("px" to JsonPrimitive(px)))))
-
     @Test
     fun `a column is as wide as its widest cell in any row`() {
         val grid = requireNotNull(TableSpanGrid.of(table)) { "no column plan" }
         assertEquals(3 to 2, grid.rows to grid.cols)
         assertEquals(listOf(120.0, 90.0), TableSpanGrid.columnWidths(grid, listOf(40.0, 90.0, 120.0, 30.0, 35.0, 80.0), 0.0))
-    }
-
-    @Test
-    fun `a table with a width, one row, or declared cells keep their path`() {
-        assertNull(TableSpanGrid.of(table.plus("Width", 300.0)))
-        assertNull(TableSpanGrid.of(table.copy(children = table.children!!.take(1))))
-        assertNull(TableSpanGrid.of(table.copy(children = table.children!!.map { row ->
-            row.copy(children = row.children!!.map { it.plus("Width", 50.0) }) })))
     }
 }

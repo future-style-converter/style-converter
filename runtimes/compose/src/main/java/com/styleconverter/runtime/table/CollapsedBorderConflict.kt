@@ -107,11 +107,12 @@ object CollapsedBorderConflict {
         val collapse = ValueExtractors.extractKeyword(
             source.properties.lastOrNull { it.type == "BorderCollapse" }?.data)?.uppercase()
         if (collapse != "COLLAPSE") return source                                       // the cheap test first
-        val table = CollapsedTableBands.withRows(source)
+        val table = TableRowStyles.onCells(CollapsedTableBands.withRows(source))
         val grid = TableSpanGrid.slots(table, ::isBorderBand) ?: return source
-        // One border everywhere and no span: the overlap draws that already.
+        // One border everywhere and no span: the overlap draws that already, unless the
+        // columns have to be found (wave 59).
         val spans = TableSpanGrid.hasSpan(grid)
-        if (!spans && CollapsedTableGeometry.overlapPx(table) > 0.0) return source
+        if (!spans && !TableSharedColumns.fromText(table, grid) && CollapsedTableGeometry.overlapPx(table) > 0.0) return source
         val own = SIDES.associateWith { edge(table, it) }
         // A baked `0px none` is no frame.
         val framed = own.values.any { it != null && it.px > 0 && it.style != "NONE" }

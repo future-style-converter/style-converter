@@ -112,6 +112,7 @@ import { attributeSelectorMatches, readAttributeSelector } from './selector-attr
 import { nestedSelector, splitNestedRules } from './nested-rules.mjs';
 // wave 58 (L17): `pre-line`, what a `<br>` clears and how high its line is, the browser's style for `<th>`.
 import { collapseSpaces, dropFinalBreaks, trimEnd, trimStart, whiteSpaceMode } from './white-space-modes.mjs';
+import { ROOT_TEXT_FLOW_PROPS, bodyText, browserSheetDecides } from './root-text-flow.mjs';
 import { brClearHint, inheritedLineBoxPx, standsInColumns } from './br-line-box.mjs';
 import { hoistClearingBreaks } from './clearing-break.mjs';
 import { placeWrappedFloats } from './settled-float-rows.mjs';
@@ -197,6 +198,7 @@ import { BODY_WALK_MAX_DEPTH, cutNote } from './walk-depth.mjs';
 import { inkNeedsBrowser } from './ink-colours.mjs';
 // wave 58: the bold and slanted words of a folded text.
 import { noteTextStyles, phraseStyles, settleTextStyles } from './phrase-styles.mjs';
+import { keepingPhrases, losesPhrases } from './phrase-boxes.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -1801,7 +1803,7 @@ export function selectorSpecificity(sel, relative = false) {
 // from `<div></div><div></div>` (flush). Emitted ONLY when whitespace was
 // really there, so no consumer can ever manufacture a space the source
 // did not have. Absent = "no whitespace" — the conservative default.
-function walkChildren(html, opts = {}) {
+export function walkChildren(html, opts = {}) {
   const out = [];
   let i = 0;
   // Index into `out` of the most recently pushed ELEMENT item (text items
@@ -4131,12 +4133,14 @@ export function extractLeadingBodyTextInfo(html, mergeCtx = null, preserveWhites
   ]);
   let i = 0;
   let buf = '';
+  let source = ''; // the same run with its tags: which words were bold (wave 59)
   while (i < n) {
     // Text region — accumulate until the next '<'.
     if (inner[i] !== '<') {
       const next = inner.indexOf('<', i);
       const end = next < 0 ? n : next;
       buf += inner.slice(i, end);
+      source += inner.slice(i, end);
       i = end;
       continue;
     }
@@ -4190,6 +4194,7 @@ export function extractLeadingBodyTextInfo(html, mergeCtx = null, preserveWhites
               // Absorb the run in reading order and continue scanning —
               // the whitespace collapse at the end normalises boundaries.
               buf += childInner;
+              source += `<${tagName}>${childInner}</${tagName}>`;
               merged++;
               i = c.index + c[0].length;
               continue;
@@ -4216,6 +4221,11 @@ export function extractLeadingBodyTextInfo(html, mergeCtx = null, preserveWhites
   // wave-15 part 1: decode character references at the same boundary as
   // scanOwnText — text/tag separation is settled, white-space step is next.
   const decodedLeading = decodeCharacterReferences(buf);
+  // wave 59: the bold and slanted words, as for the text of an element (phrase-styles.mjs).
+  const styled = (info) => {
+    const textStyles = merged > 0 ? phraseStyles(source, info.text, preserveWhitespace, decodeCharacterReferences) : null;
+    return textStyles ? Object.assign(info, { textStyles }) : info;
+  };
   // wave-15 part 3: pre-family body keeps the leading prose verbatim (CSS
   // Text §4.1.1 — no collapse, no trim); see the preserveWhitespace doc.
   // Whitespace-ONLY runs still yield '' even under pre: in the no-<body>
@@ -4226,18 +4236,18 @@ export function extractLeadingBodyTextInfo(html, mergeCtx = null, preserveWhites
   // pre body loses those blanks; zero such tests in the corpus).
   if (preserveWhitespace) {
     return /[^ \t\n\r\f]/.test(decodedLeading)
-      ? { text: decodedLeading, merged }
+      ? styled({ text: bodyText(decodedLeading, preserveWhitespace), merged })
       : { text: '', merged };
   }
   // Collapse ASCII whitespace only — same CSS Text §4.1 rule (and the same
   // U+3000-preserving rationale) as extractOwnText above. The merge count
   // rides alongside so buildComponents can lossy-mark the __text component.
-  return noteTextEdges({
+  return noteTextEdges(styled({
     text: decodedLeading
       .replace(/[ \t\n\r\f]+/g, ' ')
       .replace(/^[ \t\n\r\f]+|[ \t\n\r\f]+$/g, ''),
     merged,
-  }, decodedLeading); // wave-57 L2 U3: ends of the untrimmed text, side note only
+  }), decodedLeading); // wave-57 L2 U3: ends of the untrimmed text, side note only
 }
 
 /**
@@ -4296,7 +4306,7 @@ export function extractBodyTextRuns(html, mergeCtx = null, preserveWhitespace = 
     // scanner); normal mode collapses per CSS Text §4.1 (ASCII class only —
     // U+3000 et al. are non-collapsible, same rationale as scanOwnText).
     const text = preserveWhitespace
-      ? (/[^ \t\n\r\f]/.test(decoded) ? decoded : '')
+      ? (/[^ \t\n\r\f]/.test(decoded) ? bodyText(decoded, preserveWhitespace) : '')
       : decoded.replace(/[ \t\n\r\f]+/g, ' ').replace(/^[ \t\n\r\f]+|[ \t\n\r\f]+$/g, '');
     // wave-57 L2 U3: the white space the trim removed is kept as a side note.
     if (text) runs.push(noteTextEdges({ afterElemIndex: keptCount, text }, decoded));
@@ -4392,7 +4402,7 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
    * that list even when the level produced ZERO components (every child
    * merged away), which is precisely the case `pos.kids` must not miss.
    */
-  function recurse(fragment, ancestors, depth, domSink = null, itemsParent = false) {
+  function recurse(fragment, ancestors, depth, domSink = null, itemsParent = false, levelCtx = mergeCtx) {
     // Head-only scaffolding never becomes components (Bug 5), at any depth.
     const rawKids = walkChildren(fragment).filter((k) => !HEAD_ONLY_TAGS.has(k.tag));
     // wave-12 EXTRACTOR-INLINE: drop the pure-inline kids whose text was
@@ -4416,9 +4426,9 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
     const kids = [];
     rawKids.forEach((k, rawIdx) => {
       let keep = true;
-      if (mergeCtx) {
+      if (levelCtx) {
         const mergeable =
-          isPureInlineMergeable(k.tag, k.attrs, k.innerHtml, mergeCtx.styledTags ?? null);
+          isPureInlineMergeable(k.tag, k.attrs, k.innerHtml, levelCtx.styledTags ?? null);
         if (!mergeable) { seenBlock = true; }
         // Depth 0: only the leading run was absorbed (into __text); inline
         // kids after the first kept sibling remain components.
@@ -4669,6 +4679,17 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
       // wave-58: which words of the folded text were bold or slanted (phrase-styles.mjs).
       if (node.children.every((c) => c.tag === 'br') && (node.inlineMerged || collapsed)) {
         node.textStyles = phraseStyles(k.innerHtml, node.ownText, preserve, decodeCharacterReferences) ?? undefined;
+      } else if (node.inlineMerged && depth + 1 < maxDepth && losesPhrases(k.innerHtml, mergeCtx, html)) {
+        // wave-59: beside a kept box the ranges have no text to count in; the phrases become boxes too.
+        const ctx = keepingPhrases(mergeCtx);
+        const own = extractOwnTextMerged(k.innerHtml, ctx, preserve);
+        const kids = recurse(k.innerHtml, [...ancestors, childAncestor], depth + 1, null, itemsBox, ctx);
+        const runs = own.runProto && alignRuns(own.runProto, kids);
+        if (runs || !own.text) {
+          Object.assign(node, { ownText: own.text, children: kids, runs: runs || undefined,
+            inlineMerged: own.merged > 0 || undefined, inlineReordered: own.reordered || undefined });
+          if (!preserve) noteTextEdges(node, k.innerHtml);
+        }
       }
       out.push(node);
     });
@@ -9945,8 +9966,7 @@ export function bodyDeclaresAbsoluteHeight(props) {
 // is a measurable follow-up rather than a guess.
 //
 // KNOWN, DELIBERATE GAP: an inherited property OUTSIDE this trigger set that
-// the body-root declares (say `white-space`, which the runtimes DO carry in
-// their inherited sets) is still not delivered to the children. That gap is
+// the body-root declares is still not delivered to the children. That gap is
 // identical to wave-29's and is the price of the closed list; widening the
 // list is the follow-up, and it now costs a value copy rather than a
 // corpus-wide restructure.
@@ -9996,6 +10016,7 @@ const ROOT_INHERITED_TRIGGER_PROPS = [
   // its grid stretched to 358 px instead of hugging the image at 204.
   // No shorthand sets it, so it needs no INHERITED_COVERING_SHORTHANDS entry.
   'writing-mode',    // css-writing-modes-4 §3.2
+  ...ROOT_TEXT_FLOW_PROPS, // wave 59: how the lines are built (root-text-flow.mjs)
 ];
 
 /**
@@ -10050,6 +10071,7 @@ const INHERITED_COVERING_SHORTHANDS = {
   'line-height': ['font'],
   // css-ui-4 §7.2: `caret: <color> || <caret-shape>`.
   'caret-color': ['caret'],
+  'overflow-wrap': ['word-wrap'], // css-text-3 §5.5: the older name
 };
 
 // css-cascade-4 §3.2: `all` is the shorthand for EVERY property EXCEPT
@@ -10425,7 +10447,7 @@ export function brHostLineBoxPx(hostProps) {
  *
  * Exported for the unit pins (the guards are the whole correctness story).
  */
-export function rootInheritedBakeProps(rootProps, childProps) {
+export function rootInheritedBakeProps(rootProps, childProps, childTag = undefined) {
   if (!rootProps || !childProps) return null;
   // wave-35 lane FX: the root's `font` shorthand contributes its longhands
   // HERE, not at the copy site, so every derived longhand meets the identical
@@ -10439,6 +10461,7 @@ export function rootInheritedBakeProps(rootProps, childProps) {
     const value = effectiveRoot[prop];
     if (value === undefined) continue;            // root never declared it
     if (childProps[prop] !== undefined) continue; // guard 1: own longhand
+    if (browserSheetDecides(childTag, prop)) continue; // `<pre>` keeps its white space
     // guard 2: a shorthand the child declares already covers this longhand.
     const covers = INHERITED_COVERING_SHORTHANDS[prop] ?? [];
     if (covers.some((sh) => childProps[sh] !== undefined)) continue;
@@ -11444,7 +11467,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
       // the element's REAL declarations, never a handed-down one), and only
       // for keys the child does not already speak for.
       if (bakeRootInherited) {
-        const baked = rootInheritedBakeProps(root.props, cmp.properties);
+        const baked = rootInheritedBakeProps(root.props, cmp.properties, cmp._tag);
         if (baked) {
           // Appended, so an author declaration keeps its position in the bag
           // and a reader can see at a glance which keys arrived by copy.
@@ -11494,10 +11517,12 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // wave-15 part 3: leading body prose is body-scope text, so its collapse
   // switches on the BODY's resolved white-space (the body-root rule bag —
   // no element chain exists above body-level anonymous text).
-  const leadingPreserve = WHITESPACE_PRESERVING.has(root.props['white-space']);
+  // wave 59: `pre-line` too, which keeps the line breaks alone.
+  const leadingPreserve = whiteSpaceMode(root.props['white-space']);
   const leading = extractLeadingBodyTextInfo(cleaned, mergeCtx, leadingPreserve);
   if (leading.text) {
     const cmp = passTextEdges(leading, { properties: {}, _text: leading.text });
+    noteTextStyles(leading, cmp);
     if (leading.merged > 0) {
       // Honest lossy marker — the absorbed runs' default styling (bold
       // for <strong>, italic for <em>, …) is dropped by the merge.

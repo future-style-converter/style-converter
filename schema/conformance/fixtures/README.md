@@ -31,6 +31,7 @@ today. JSON has no comments, so the commentary lives here.
 | `v2/shape-corners.json` | corner radii of basic shapes (spec 02, wave 56): one radius stays `round`, several become `roundCorners` with four `h` entries and an optional four `v`; `closest-corner` / `farthest-corner` as raw strings | `InsetFourRadii` has no `v`; `InsetEllipticalRadii` repeats its 2-value list as 4; no shape has both `round` and `roundCorners` |
 | `v2/list-marker-string.json` | a `<string>` `list-style-type` (spec 04, wave 56): the quoted CSS string token, case and trailing space kept | `ListStyleType` data is `"\"Ab \""`; no `markerText` |
 | `v2/background-size-mixed.json` | `background-size` pairs whose axes differ in kind (wave 57): a percentage stays a bare number, a length its px object, an `auto` width is an absent `w` as an `auto` height is an absent `h` | first layer is `{"h":50}` with no `w`; the second mixes `{"px":100}` with the number 50, the third the other way round |
+| `v2/background-position-edges.json` | a position counted from the right or bottom edge (wave 59): `{"type":"edge-offset","edge":"RIGHT","offset":{"px":10}}`, one shape in the longhands and in the `background` shorthand's list | `FarEdges` (`right 10px top`) and `CalcEdge` (`calc(100% - 10px)`) carry the same X; `left 20px` stays a plain length and `right 10%` a plain 90 % |
 
 The v2-only goldens are **verbatim converter output** (the authoring
 inputs live in the freeze / wave-6 PR descriptions); regenerate by

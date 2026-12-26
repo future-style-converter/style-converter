@@ -6,10 +6,10 @@ package com.styleconverter.runtime.table
 // width of any text is about one em, and text that cannot wrap is drawn at its full width
 // whatever its column is, so it lay over the next cell. So the least width is a share of the
 // measured one-line width: the longest piece without a break opportunity, counted in
-// characters. Exact for a text that is one piece, near enough for the others: a longer word
+// characters of their font size (a heading beside smaller text, wave 59). Exact for a text that is one piece, near enough for the others: a longer word
 // than that breaks inside its column.
 //
-// Compose only: the iOS TableSpanLayout never makes a column narrower.
+// Compose only: iOS measures the pieces themselves (TableCellExtents).
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
@@ -31,21 +31,22 @@ internal object TableLeastWidths {
     fun of(grid: TableSpanGrid.Grid, cell: TableSpanGrid.Cell, natural: Double, measured: Double?): Double {
         val row = grid.bands.rows.firstOrNull { cell.row in it.range }?.box
         val text = text(cell.component, row?.let { noWrap(it.properties, grid.noWrap) } ?: grid.noWrap)
-        val share = if (text.line == 0) 0.0 else natural * text.piece / text.line
+        val share = if (text.line == 0.0) 0.0 else natural * text.piece / text.line
         return minOf(natural, maxOf(measured ?: natural, share))
     }
 
-    /** In characters: the longest [piece] that stays together, and the longest [line] of a box laid out without breaks. */
-    private class Extent(val piece: Int, val line: Int)
+    /** In characters, each as wide as its font size: the longest [piece] that stays together, and the longest [line] of a box laid out without breaks. */
+    private class Extent(val piece: Double, val line: Double)
 
-    private fun text(c: IRComponent, inherited: Boolean): Extent {
+    private fun text(c: IRComponent, inherited: Boolean, handed: Double = 16.0): Extent {
         val noWrap = noWrap(c.properties, inherited)
         val own = c._text.orEmpty()
-        var piece = longestPiece(own)
-        var line = own.length
-        var block = 0
+        val size = ValueExtractors.extractDp(c.properties.lastOrNull { it.type == "FontSize" }?.data)?.value?.toDouble() ?: handed
+        var piece = longestPiece(own) * size
+        var line = own.length * size
+        var block = 0.0
         for (kid in c.children.orEmpty()) {
-            val inside = text(kid, noWrap)
+            val inside = text(kid, noWrap, size)
             piece = maxOf(piece, inside.piece)
             // Inline boxes share the line; every block has lines of its own.
             if (InlineTagShrinkToFit.isInlineLevel(kid)) line += inside.line else block = maxOf(block, inside.line)

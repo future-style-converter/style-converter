@@ -14,6 +14,9 @@ import { splitStyledRuns } from './phrase-runs.mjs';
 const BOLDER = new Set(['strong', 'b']);
 const ITALIC = new Set(['em', 'i', 'cite', 'dfn', 'var']);
 
+/** Does the browser's own sheet make this element bold or slanted? */
+export const isPhrase = (tag) => BOLDER.has(tag) || ITALIC.has(tag);
+
 /** The styled ranges of `text`, which is what `html` folded to; null when there are none, or when the markup does not
  *  fold to `text` (then the words stay plain, as before: a range in the wrong place would be worse). */
 export function phraseStyles(source, text, preserveWhitespace, decode) {
