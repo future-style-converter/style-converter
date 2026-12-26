@@ -64,7 +64,10 @@ internal fun FloatAvoidLayout(
             containerWidth = shape.containerWidthPx?.let { it * density } ?: constraints.maxWidth.toDouble(),
             floatWidth = floats[0].width.toDouble(), scale = density.toDouble(),
         ).roundToInt() else constraints.maxWidth
-        val bfc = measurables[k].measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = bfcMax))
+        // Wave 58 (L8 U1): an inline box of unbreakable text measures UNBOUNDED, so the plan
+        // can tell whether its one line fits beside the float (CSS 2.1 §9.5) or goes below it.
+        val bfc = if (shape.bfcIsInlineBox) measurables[k].measure(Constraints())
+            else measurables[k].measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = bfcMax))
         // Incoming width: the Column's content width (bounded in block flow);
         // the unbounded fallback is the widest child, like a shrink-to-fit box.
         val incoming = if (constraints.hasBoundedWidth) constraints.maxWidth.toDouble()
@@ -80,6 +83,7 @@ internal fun FloatAvoidLayout(
             incomingWidth = incoming,
             bfcHeight = bfc.height.toDouble(),
             scale = density.toDouble(),
+            bfcInlineSize = if (shape.bfcIsInlineBox) bfc.width.toDouble() else null,
         )
         // Report the content width the Column offered (a block box fills its
         // containing block) and the §10.6.3 height, inside the envelope.

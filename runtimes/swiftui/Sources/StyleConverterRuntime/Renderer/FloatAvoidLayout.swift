@@ -30,6 +30,9 @@ struct FloatAvoidLayout: Layout {
     /// Its own frame already IS that gap (FloatAvoidAutoBfc.fillWidth); proposing
     /// it too keeps the text wrap and the frame from disagreeing.
     private func bfcProposal(_ proposal: ProposedViewSize, floatWidth: CGFloat?) -> ProposedViewSize {
+        // Wave 58 (L8 U1): an inline box of unbreakable text measures at its own width, so the
+        // plan can tell whether its one line fits beside the float (CSS 2.1 §9.5) or goes below.
+        if shape.bfcIsInlineBox { return .unspecified }
         guard shape.bfcFillsGap, let w = proposal.width, let fw = floatWidth else {
             return ProposedViewSize(width: proposal.width, height: nil)
         }
@@ -68,7 +71,8 @@ struct FloatAvoidLayout: Layout {
                                     floatWidths: floats.map { Double($0.width) },
                                     floatHeights: floats.map { Double($0.height) },
                                     incomingWidth: incoming,
-                                    bfcHeight: Double(bfc.height))
+                                    bfcHeight: Double(bfc.height),
+                                    bfcInlineSize: shape.bfcIsInlineBox ? Double(bfc.width) : nil)
     }
 
     /// VStack(alignment: .leading, spacing: 0) geometry for the drift fallback.

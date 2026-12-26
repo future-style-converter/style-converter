@@ -18,6 +18,7 @@ enum FloatAvoidPlan {
         let containerWidthPx: Double?     // P7: the container's own px Width (nil = auto)
         let containerIsBfc: Bool          // §10.6.7: a BFC root's auto height encloses floats
         var bfcFillsGap = false           // wave 56: an auto-width flow-root takes the width the float leaves
+        var bfcIsInlineBox = false        // wave 58: an inline box; its MEASURED width is the size that must fit
     }
     /// Physical float sides (logical ones mapped for LTR, css-logical-1 §2.1).
     enum Side: Equatable { case left, right }
@@ -29,6 +30,8 @@ enum FloatAvoidPlan {
     static func shape(_ container: IRComponent, containerProperties: [IRProperty]? = nil) -> Shape? {
         // Wave 57 (L10 U2) — RootFloatForest already proved this pair; nobody else carries the role.
         if FloatAvoidTextPair.isPair(container) { return FloatAvoidTextPair.shape(container) }
+        // Wave 58 (L8 U1) — one left float, then an inline box of unbreakable text (§9.5 line shortening).
+        if let tail = FloatAvoidInlineTail.shape(container) { return tail }
         let cp = containerProperties ?? container.properties          // the container's wire
         let containerBfc = establishesBfc(cp)                           // read once: G2 and §10.6.7
         // G2 — FloatClearance's attach rule: a composed root or a BFC root, so no outside float intrudes.
@@ -67,10 +70,16 @@ enum FloatAvoidPlan {
                      containerWidthPx: lengthPx(container, "Width"), containerIsBfc: containerBfc)
     }
 
+    /// Natives measure text and floats in whole device px and the wire rounds px: under 1 CSS px is no overflow.
+    static let measureSlackPx = 1.0
+
     /// §9.5.1 float placement, then §9.5 BFC avoidance, in one unit (points == CSS px at the capture scale);
     /// `incomingWidth` is the proposal, used only when the container declares no px Width (P7).
+    /// `bfcInlineSize`, when given, is the measured width that must fit the gap (wave 58, an
+    /// inline box: §9.5 moves a line down that cannot hold its content).
     static func place(_ shape: Shape, floatWidths: [Double], floatHeights: [Double],
-                      incomingWidth: Double, bfcHeight: Double, scale: Double = 1) -> Placement {
+                      incomingWidth: Double, bfcHeight: Double, scale: Double = 1,
+                      bfcInlineSize: Double? = nil) -> Placement {
         let w = shape.containerWidthPx.map { $0 * scale } ?? incomingWidth // P7: the root's 400, not 358
         var rects: [Rect] = []                                         // placed float margin boxes
         var floor = 0.0                                                // §9.5.1 rule 5: not above earlier tops
@@ -89,7 +98,9 @@ enum FloatAvoidPlan {
             }
             floor = y
         }
-        let used = shape.bfcInlineSizePx * scale                       // G7's size in the input unit
+        // G7's size in the input unit; a measured inline box minus the rounding slack of its measure.
+        var used = shape.bfcInlineSizePx * scale
+        if let measured = bfcInlineSize { used = max(0, measured - measureSlackPx * scale) }
         // Candidate tops: the static position 0, then every float bottom, ascending.
         let candidates = Array(Set([0.0] + rects.map(\.b))).sorted()
         var bx = 0.0, by = candidates[candidates.count - 1]            // default: below every float
