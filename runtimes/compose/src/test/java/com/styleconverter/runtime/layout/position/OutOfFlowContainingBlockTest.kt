@@ -180,6 +180,18 @@ class OutOfFlowContainingBlockTest {
         )
         // Wave 57 (lane L15, U8): an absolute ::after is a child of its host now, so it has a line of its own.
         val positionedPseudos = setOf("wpt__css-anchor-position__anchor-position-multicol-002.json")
+        // Not a decision change either: wave 57 re-extracted these documents (twelve levels instead of five, first letters
+        // as spans, view transitions with names the browser gives). On wave56-final's documents, which hold the old form,
+        // the same code left all of them alone.
+        val reExtracted57 = setOf(
+            "wpt__css-color__clip-opacity-out-of-flow.json",
+            "wpt__css-pseudo__first-letter-exclude-inline-child-marker.json",
+            "wpt__css-pseudo__first-letter-exclude-inline-marker.json",
+            "wpt__css-view-transitions__auto-name.json",
+            "wpt__css-view-transitions__auto-name-from-id.json",
+            "wpt__css-view-transitions__auto-name-from-id-shadow.json",
+        )
+        assertEquals("every document wave 57 re-extracted still differs", emptySet<String>(), reExtracted57 - moved.toSet())
         assertEquals("the ::after still counts", emptySet<String>(), positionedPseudos - moved.toSet())
         assertEquals(listOf(
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
@@ -189,9 +201,9 @@ class OutOfFlowContainingBlockTest {
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
             "wpt__css-position__position-relative-003.json", "wpt__css-position__position-relative-004.json",
             "wpt__filter-effects__backdrop-filter-containing-block.json",
-        ), moved - reExtracted - positionedPseudos)
+        ), moved - reExtracted - reExtracted57 - positionedPseudos)
         assertEquals("every re-extracted document still differs from the base", emptySet<String>(), reExtracted - moved.toSet())
-        assertEquals(moved - reExtracted - positionedPseudos - setOf(
+        assertEquals(moved - reExtracted - reExtracted57 - positionedPseudos - setOf(
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
         ), hostOff)

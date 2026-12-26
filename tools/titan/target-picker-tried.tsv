@@ -84,3 +84,23 @@ css/css-text/hanging-punctuation/hanging-punctuation-inline-001.html	android	202
 css/css-view-transitions/far-away-capture.html	web	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: snapshots with text, which the bake refuses by design
 css/css-view-transitions/far-away-capture.html	ios	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: snapshots with text, which the bake refuses by design
 css/css-view-transitions/far-away-capture.html	android	2026-12-25	wall	wave 56 lane L20	docs/BACKLOG.md	unpassable as scored: snapshots with text, which the bake refuses by design
+css/css-break/block-end-aligned-abspos-with-overflow.html	android	2026-12-26	missed	wave 57 lane L8	docs/BACKLOG.md	picture unchanged: the 10 px parent leaves the green box no height (docs/BACKLOG.md 58.13)
+css/css-text-decor/text-decoration-color.html	android	2026-12-26	missed	wave 57 lane L3	docs/BACKLOG.md	rose to 0.8152: the extractor drops the space between two words (docs/BACKLOG.md 58.25)
+css/css-multicol/column-balancing-with-span-and-oof-001.html	android	2026-12-26	missed	wave 57 lane L7	docs/BACKLOG.md	the rule for columns around a spanner does not engage on the device (docs/BACKLOG.md 58.3)
+css/css-values/calc-height-table-1.html	android	2026-12-26	missed	wave 57 lane L10	docs/BACKLOG.md	the heights are right, the border greys are not (docs/BACKLOG.md 58.6)
+css/css-values/calc-height-table-1.html	ios	2026-12-26	missed	wave 57 lane L10	docs/BACKLOG.md	the heights are right, the border greys are not (docs/BACKLOG.md 58.6)
+css/css-display/display-contents-dynamic-fieldset-legend-001.html	android	2026-12-26	missed	wave 57 lane L12	docs/BACKLOG.md	heights are rounded to whole pixels before they are added up (docs/BACKLOG.md 58.2)
+css/css-backgrounds/background-attachment-350.html	android	2026-12-26	missed	wave 57 lane L14	docs/BACKLOG.md	`background-attachment: local` acts like `scroll` (docs/BACKLOG.md 58.5)
+css/css-backgrounds/background-attachment-350.html	ios	2026-12-26	missed	wave 57 lane L14	docs/BACKLOG.md	`background-attachment: local` acts like `scroll` (docs/BACKLOG.md 58.5)
+css/css-anchor-position/anchor-function-chain-pseudo-elements.html	android	2026-12-26	missed	wave 57 lane L15	docs/BACKLOG.md	a box of height 0 hides its absolute child (docs/BACKLOG.md 58.1)
+css/filter-effects/backdrop-filter-plus-mask-large.html	web	2026-12-26	wall	wave 57 lane plan	docs/BACKLOG.md	unpassable as scored: the reference is 2132 px high, the captures 600
+css/filter-effects/backdrop-filter-plus-mask-large.html	ios	2026-12-26	wall	wave 57 lane plan	docs/BACKLOG.md	unpassable as scored: the reference is 2132 px high, the captures 600
+css/filter-effects/backdrop-filter-plus-mask-large.html	android	2026-12-26	wall	wave 57 lane plan	docs/BACKLOG.md	unpassable as scored: the reference is 2132 px high, the captures 600
+css/filter-effects/backdrop-filter-boundary.html	web	2026-12-26	wall	wave 57 lane plan	docs/BACKLOG.md	unpassable as scored: the frame colour differs in the reference
+css/filter-effects/backdrop-filter-boundary.html	ios	2026-12-26	wall	wave 57 lane plan	docs/BACKLOG.md	unpassable as scored: the frame colour differs in the reference
+css/filter-effects/backdrop-filter-boundary.html	android	2026-12-26	wall	wave 57 lane plan	docs/BACKLOG.md	unpassable as scored: the frame colour differs in the reference
+css/css-text/hyphens/hyphens-auto-last-word-001.html	web	2026-12-26	wall	wave 57 lane plan	docs/BACKLOG.md	unpassable as scored: a second allowed reference is ignored
+css/css-text/hyphens/hyphens-auto-last-word-001.html	android	2026-12-26	wall	wave 57 lane plan	docs/BACKLOG.md	unpassable as scored: a second allowed reference is ignored
+css/css-text-decor/text-decoration-inset-025.html	web	2026-12-26	wall	wave 57 lane plan	docs/BACKLOG.md	unpassable as scored: the reference page uses the property under test, which its browser ignores
+css/css-text-decor/text-decoration-inset-025.html	ios	2026-12-26	wall	wave 57 lane plan	docs/BACKLOG.md	unpassable as scored: the reference page uses the property under test, which its browser ignores
+css/css-text-decor/text-decoration-inset-025.html	android	2026-12-26	wall	wave 57 lane plan	docs/BACKLOG.md	unpassable as scored: the reference page uses the property under test, which its browser ignores

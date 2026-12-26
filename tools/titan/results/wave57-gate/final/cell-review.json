@@ -1,0 +1,503 @@
+{
+ "run": "wave57-final",
+ "against": "wave57-open",
+ "_": "Labels are the second reader's, from stage2/wave57-probe/review (*.second.json). 28 pictures of wave57-final differ from wave57-probe: 26 were changed by the repairs and are byte-identical to wave57-probe2, two (first-letter-text-and-display-change and anchor-center-safe, android) by the last repair. The orchestrator looked at all 28; four labels changed because of it and carry a \"reader\" field.",
+ "gained": {
+  "CSS2/cascade/inherit-computed-002.html android": {
+   "label": "FAITHFUL",
+   "what": "Both nested frames have the reference size and position, all borders equally thick, text on the same three lines."
+  },
+  "CSS2/cascade/inherit-computed-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both nested frames have the reference size and position, all borders equally thick, text on the same three lines."
+  },
+  "css-anchor-position/anchor-function-chain-pseudo-elements.html ios": {
+   "label": "FAITHFUL",
+   "what": "All five boxes are there in one row, in increasing green, inside the frame."
+  },
+  "css-anchor-position/anchor-position-005.html ios": {
+   "label": "FAITHFUL",
+   "what": "One full green 100px square at the reference place, no red."
+  },
+  "css-anchor-position/anchor-position-multicol-nested-001.html ios": {
+   "label": "HONEST_FAIL",
+   "what": "Red strips are visible in three places although the page says no red; the middle column has a small green hook instead of the tall bar and the right bar runs unbroken."
+  },
+  "css-break/block-end-aligned-abspos-with-overflow.html ios": {
+   "label": "HONEST_FAIL",
+   "what": "The small hotpink square is missing and the green square is in the first column 80px too low, so nothing was split into the second column."
+  },
+  "css-break/block-max-height-001.html android": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over three columns with the frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  "css-break/block-max-height-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over three columns with the frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  "css-break/block-max-height-001b.html android": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick top and bottom borders, frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  "css-break/block-max-height-001b.html ios": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick top and bottom borders, frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  "css-break/block-max-height-002.html android": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over three columns with the frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  "css-break/block-max-height-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over three columns with the frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  "css-break/block-max-height-002b.html android": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick top and bottom borders, frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  "css-break/block-max-height-002b.html ios": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick top and bottom borders, frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  "css-break/block-max-height-003.html android": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over three columns with the frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  "css-break/block-max-height-003.html ios": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over three columns with the frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  "css-break/block-max-height-003b.html android": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick top and bottom borders, frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  "css-break/block-max-height-003b.html ios": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick top and bottom borders, frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  "css-break/block-min-height-001.html android": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over the columns, the frame ending before the box does, AFTER below it, and the overflow pieces at the right."
+  },
+  "css-break/block-min-height-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over the columns, the frame ending before the box does, AFTER below it, and the overflow pieces at the right."
+  },
+  "css-break/block-min-height-001b.html android": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick borders, the frame ending before the box does, AFTER below it, and the overflow pieces at the right."
+  },
+  "css-break/block-min-height-001b.html ios": {
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick borders, the frame ending before the box does, AFTER below it, and the overflow pieces at the right."
+  },
+  "css-cascade/revert-layer-015.html android": {
+   "label": "FAITHFUL",
+   "what": "The input shows the green placeholder background with the grey word \"placeholder\" and a thin grey border; only the slightly rounded corners are square."
+  },
+  "css-cascade/revert-layer-015.html ios": {
+   "label": "FAITHFUL",
+   "what": "The input shows the green placeholder background with the grey word \"placeholder\" and a thin grey border; only the slightly rounded corners are square."
+  },
+  "css-cascade/revert-layer-015.html web": {
+   "label": "FAITHFUL",
+   "what": "The input with green placeholder background and grey word is identical to the reference."
+  },
+  "css-cascade/scope-visited.html android": {
+   "label": "FAITHFUL",
+   "what": "Nine lines as in the reference with the right words marked orange and blue, right link colours; only a hairline of colour round \"Span\" in the first two lines."
+  },
+  "css-cascade/scope-visited.html ios": {
+   "label": "FAITHFUL",
+   "what": "Nine lines as in the reference with the right words marked orange and blue, right link colours; only a hairline of colour round \"Span\" in the first two lines."
+  },
+  "css-color/clip-opacity-out-of-flow.html android": {
+   "label": "HONEST_FAIL",
+   "what": "The green and blue areas are cut off at 200px although the test checks that they reach out of the clip (250px in the reference)."
+  },
+  "css-color/clip-opacity-out-of-flow.html ios": {
+   "label": "HONEST_FAIL",
+   "what": "The green and blue areas are cut off at 200px although the test checks that they reach out of the clip (250px in the reference)."
+  },
+  "css-color/clip-opacity-out-of-flow.html web": {
+   "label": "FAITHFUL",
+   "what": "Green, blue and yellow areas are identical to the reference, with the parts outside the inner clip."
+  },
+  "css-color/currentcolor-003.html web": {
+   "label": "FAITHFUL",
+   "what": "Lines one and three are green and line two is red in boxes, shadows and text, identical to the reference."
+  },
+  "css-contain/contain-content-001.html android": {
+   "label": "FAITHFUL",
+   "what": "The orange rectangle sits to the right of the blue one without overlap, at the reference position; before it was below."
+  },
+  "css-contain/contain-content-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "The orange rectangle sits to the right of the blue one without overlap, at the reference position; before it was below."
+  },
+  "css-contain/contain-content-004.html android": {
+   "label": "FAITHFUL",
+   "what": "The 2x2 blue grid has equal cells and the green PASS label is at the top left of the lower right cell, no red."
+  },
+  "css-contain/contain-content-004.html ios": {
+   "label": "FAITHFUL",
+   "what": "The 2x2 blue grid has equal cells and the green PASS label is at the top left of the lower right cell, no red."
+  },
+  "css-contain/contain-inline-size-fieldset.html android": {
+   "label": "FAITHFUL",
+   "what": "Narrow black fieldset, blue legend line cutting its top border and pink square overflowing to the right, as in the reference."
+  },
+  "css-contain/contain-inline-size-fieldset.html ios": {
+   "label": "FAITHFUL",
+   "what": "Narrow black fieldset, blue legend line cutting its top border and pink square overflowing to the right, as in the reference."
+  },
+  "css-contain/contain-inline-size-grid-auto-fit.html android": {
+   "label": "FAITHFUL",
+   "what": "The green square is drawn at the reference size and place; before it was missing."
+  },
+  "css-contain/contain-inline-size-grid-auto-fit.html ios": {
+   "label": "FAITHFUL",
+   "what": "The green square is drawn at the reference size and place; before it was missing."
+  },
+  "css-contain/contain-inline-size-legend.html android": {
+   "label": "FAITHFUL",
+   "what": "Blue legend square across the top border, yellow square below it and a thin grey fieldset border, no red, as in the reference."
+  },
+  "css-contain/contain-inline-size-legend.html ios": {
+   "label": "FAITHFUL",
+   "what": "Blue legend square across the top border, yellow square below it and a thin grey fieldset border, no red, as in the reference."
+  },
+  "css-counter-styles/counter-style-at-rule/disclosure-styles.html web": {
+   "label": "FAITHFUL",
+   "what": "All 18 triangle markers have the direction and place of the reference in the three writing modes; before they were numbers or missing."
+  },
+  "css-counter-styles/counter-style-at-rule/name-case-sensitivity.html web": {
+   "label": "FAITHFUL",
+   "what": "The whole marker sequence with 001, triangles and the counter texts wraps in two lines as in the reference; before it was one line of wrong markers."
+  },
+  "css-display/display-contents-dynamic-fieldset-legend-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "All legends sit in a gap of the top border, in the reference order, with the not-legend rows inside their boxes; only 1px text offsets remain."
+  },
+  "css-display/display-contents-fieldset-nested-legend.html android": {
+   "label": "FAITHFUL",
+   "what": "Green legend in the gap of the grey fieldset border with green PASS inside, as in the reference; before there was no border and PASS came first."
+  },
+  "css-display/display-contents-fieldset-nested-legend.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green legend in the gap of the grey fieldset border with green PASS inside, as in the reference; before there was no border and PASS came first."
+  },
+  "css-gaps/flex/flex-gap-decorations-006.html android": {
+   "label": "FAITHFUL",
+   "what": "Items now flow down in two columns with the vertical blue bar and two horizontal red bars at the reference places; before the whole figure was turned by 90 degrees."
+  },
+  "css-gaps/flex/flex-gap-decorations-006.html ios": {
+   "label": "FAITHFUL",
+   "what": "Items now flow down in two columns with the vertical blue bar and two horizontal red bars at the reference places; before the whole figure was turned by 90 degrees."
+  },
+  "css-images/gradient/gradient-eval-predefined-color-spaces.html android": {
+   "label": "FAITHFUL",
+   "what": "All six solid colour bands are there in the right order and colours; before the page was blank."
+  },
+  "css-images/gradient/gradient-eval-predefined-color-spaces.html ios": {
+   "label": "FAITHFUL",
+   "what": "All six solid colour bands are there in the right order and colours; before the page was blank."
+  },
+  "css-images/gradient/gradient-eval-predefined-color-spaces.html web": {
+   "label": "FAITHFUL",
+   "what": "All six solid colour bands are there in the right order and colours; before the page was blank."
+  },
+  "css-images/gradient/gradient-none-interpolation.html android": {
+   "label": "DEGENERATE",
+   "what": "In the fifth bar (longer hue with none) the left half runs through the hues backwards: green-blue-purple-red instead of the dark red-purple-blue-green of the reference; the other bars are right."
+  },
+  "css-images/gradient/gradient-none-interpolation.html ios": {
+   "label": "DEGENERATE",
+   "what": "In the fifth bar (longer hue with none) the left half runs through the hues backwards: green-blue-purple-red instead of the dark red-purple-blue-green of the reference; the other bars are right."
+  },
+  "css-images/gradient/gradient-none-interpolation.html web": {
+   "label": "FAITHFUL",
+   "what": "All seven bars match, including the split at the middle stop and the direction of the longer-hue bar."
+  },
+  "css-lists/change-list-style-type-001.html android": {
+   "label": "FAITHFUL",
+   "what": "All ten rows show the right marker (square, none, roman, decimal), and the gap after the inside squares now matches."
+  },
+  "css-lists/counter-list-item.html ios": {
+   "label": "FAITHFUL",
+   "what": "All list numbers, generated counters, bullets and spaces match the reference down to the end of the page."
+  },
+  "css-lists/counter-reset-increment-overflow-underflow.html android": {
+   "label": "FAITHFUL",
+   "what": "Six bold numbers with the right values and spacing: the overflowing steps stay at 2100000000 and -2100000000."
+  },
+  "css-lists/counter-reset-increment-overflow-underflow.html ios": {
+   "label": "FAITHFUL",
+   "what": "Six bold numbers with the right values and line positions; the overflowing steps stay at 2100000000 and -2100000000."
+  },
+  "css-multicol/column-balancing-with-span-and-oof-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "One full 100px green square; before a half-wide bar of double height."
+  },
+  "css-multicol/column-height-005.html ios": {
+   "label": "FAITHFUL",
+   "what": "Full green square and no red; before a long green strip beside a red area."
+  },
+  "css-multicol/column-height-005.html web": {
+   "label": "FAITHFUL",
+   "what": "Full green square and no red; before a long green strip beside a red area."
+  },
+  "css-multicol/column-height-009.html web": {
+   "label": "FAITHFUL",
+   "what": "Letters a to p flow in three rows of columns as in the reference; the rules stand centred in the gaps of rows two and three, where the reference has them 8px right and low only because its page hard-codes positions for an 8px body margin."
+  },
+  "css-position/position-absolute-semi-replaced-stretch-input.html android": {
+   "label": "FAITHFUL",
+   "what": "All nine inputs are there in the right layout, stretched where they should be, with labels, password dots, date field, file button and slider."
+  },
+  "css-position/position-absolute-semi-replaced-stretch-input.html ios": {
+   "label": "FAITHFUL",
+   "what": "All nine inputs are there in the right layout, stretched where they should be, with labels, password dots, date field, file button and slider."
+  },
+  "css-position/position-absolute-semi-replaced-stretch-other.html android": {
+   "label": "FAITHFUL",
+   "what": "Select, output, label, fieldset, textarea, progress and meter all fill or sit in their boxes as in the reference."
+  },
+  "css-position/position-absolute-semi-replaced-stretch-other.html ios": {
+   "label": "FAITHFUL",
+   "what": "All seven controls have the right place and size; only the thin gray outline of the progress bar has a 1px step near its right end."
+  },
+  "css-pseudo/first-letter-digraph.html ios": {
+   "label": "FAITHFUL",
+   "what": "All first letters are green as in the reference: \"IJ\"/\"ij\" together in the upper group, only \"I\"/\"i\" in the lower group, opening quotes included; before everything was grey."
+  },
+  "css-pseudo/first-letter-exclude-block-child-marker.html android": {
+   "label": "FAITHFUL",
+   "what": "All eight items show number or bullet (1., 3.), \"marker\", a green \"i\" and \"after\" on its own line, at the right place."
+  },
+  "css-pseudo/first-letter-exclude-block-child-marker.html ios": {
+   "label": "FAITHFUL",
+   "what": "All eight items show number or bullet (1., 3.), \"marker\", a green \"i\" and \"after\" on its own line, at the right place."
+  },
+  "css-pseudo/first-letter-exclude-block-child-marker.html web": {
+   "label": "FAITHFUL",
+   "what": "All eight items show number or bullet (1., 3.), \"marker\", a green \"i\" and \"after\" on its own line, at the right place."
+  },
+  "css-pseudo/first-letter-exclude-inline-child-marker.html android": {
+   "label": "FAITHFUL",
+   "what": "All 12 rows show number or bullet, \"marker\" and \"itemafter\" on one line, with the \"i\" green only in the first four and the outside markers overlapping the numbers as in the reference. Text of the \"1.\" rows sits about 3px left of the \"3.\" rows, where the reference lines them up."
+  },
+  "css-pseudo/first-letter-exclude-inline-child-marker.html ios": {
+   "label": "FAITHFUL",
+   "what": "All 12 rows show number or bullet, \"marker\" and \"itemafter\" on one line, with the \"i\" green only in the first four and the outside markers overlapping the numbers as in the reference. Text of the \"1.\" rows sits about 3px left of the \"3.\" rows, where the reference lines them up."
+  },
+  "css-pseudo/first-letter-exclude-inline-child-marker.html web": {
+   "label": "FAITHFUL",
+   "what": "All 12 rows show number or bullet, \"marker\" and \"itemafter\" on one line, with the \"i\" green only in the first four and the outside markers overlapping the numbers as in the reference."
+  },
+  "css-pseudo/first-letter-exclude-inline-marker.html android": {
+   "label": "FAITHFUL",
+   "what": "All eight rows show number or bullet, \"marker\" and \"itemafter\" on one line with a green \"i\", the outside markers overlapping the numbers as in the reference."
+  },
+  "css-pseudo/first-letter-exclude-inline-marker.html ios": {
+   "label": "FAITHFUL",
+   "what": "All eight rows show number or bullet, \"marker\" and \"itemafter\" on one line with a green \"i\", the outside markers overlapping the numbers as in the reference."
+  },
+  "css-pseudo/first-letter-exclude-inline-marker.html web": {
+   "label": "FAITHFUL",
+   "what": "All eight rows show number or bullet, \"marker\" and \"itemafter\" on one line with a green \"i\", the outside markers overlapping the numbers as in the reference."
+  },
+  "css-pseudo/first-line-and-marker.html android": {
+   "label": "FAITHFUL",
+   "what": "All six rows have the cyan band just behind the text, covering the inside numbers and leaving out the outside ones, as in the reference."
+  },
+  "css-pseudo/first-line-and-marker.html ios": {
+   "label": "FAITHFUL",
+   "what": "All six rows have the cyan band just behind the text, covering the inside numbers and leaving out the outside ones, as in the reference."
+  },
+  "css-pseudo/first-line-and-marker.html web": {
+   "label": "FAITHFUL",
+   "what": "All six rows have the cyan band just behind the text, covering the inside numbers and leaving out the outside ones, as in the reference."
+  },
+  "css-pseudo/first-line-line-height-001.html web": {
+   "label": "FAITHFUL",
+   "what": "The first line is large on a yellow band of the right height, with the grey gaps above and below and the same line breaks as the reference."
+  },
+  "css-tables/baseline-vertical.html android": {
+   "label": "FAITHFUL",
+   "what": "Both vertical tables now stack their two green cells with nested borders exactly as in the reference, with no red."
+  },
+  "css-tables/baseline-vertical.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both vertical tables now stack their two green cells with nested borders exactly as in the reference."
+  },
+  "css-tables/border-conflict-resolution.html android": {
+   "label": "FAITHFUL",
+   "what": "Purple top cell, blue separators, green outer edge and all four words match; only the 5px crossings at the bottom of two separators are green instead of blue."
+  },
+  "css-tables/border-conflict-resolution.html ios": {
+   "label": "FAITHFUL",
+   "what": "Purple top cell, blue separators, green outer edge and all four words match, no red or dashes; only the 5px crossings at the bottom of two separators are green instead of blue."
+  },
+  "css-text-decor/ruby-text-decoration-01.html android": {
+   "label": "FAITHFUL",
+   "what": "The characters are on one line with the small kana above and one continuous underline below, as in the reference."
+  },
+  "css-text-decor/ruby-text-decoration-01.html ios": {
+   "label": "FAITHFUL",
+   "what": "The characters are on one line with the small kana above and one continuous underline below, as in the reference."
+  },
+  "css-text-decor/text-decoration-inset-005.html android": {
+   "label": "FAITHFUL",
+   "what": "After the repairs: the letters of \"row\" are whole, the line runs under \"ultra-\", \"quick\" and \"b\" and skips the lowered word, as in the reference.",
+   "reader": "orchestrator, on the repaired picture"
+  },
+  "css-text-decor/text-decoration-inset-005.html ios": {
+   "label": "FAITHFUL",
+   "what": "One continuous underline, extended at both ends, with raised \"quick\" and lowered \"row\" intact; it only runs across \"row\" where the reference leaves a gap."
+  },
+  "css-text-decor/text-decoration-inset-006.html android": {
+   "label": "FAITHFUL",
+   "what": "After the repairs: the letters of \"ro\" are whole and the trimmed line skips the lowered letters, as in the reference.",
+   "reader": "orchestrator, on the repaired picture"
+  },
+  "css-text-decor/text-decoration-inset-006.html ios": {
+   "label": "FAITHFUL",
+   "what": "One continuous underline, trimmed at both ends, with raised \"quick\" and lowered \"ro\" intact; it only runs across \"ro\" where the reference leaves a gap."
+  },
+  "css-text-decor/text-decoration-inset-011.html ios": {
+   "label": "FAITHFUL",
+   "what": "The Arabic text has heading size, the right line breaks and the blue and green shifted underlines; the lines reach about 8px further left at the line breaks than in the reference."
+  },
+  "css-text-decor/text-decoration-subelements-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "The two sentences are now on separate lines, each with one uniform underline that ignores the raised letters."
+  },
+  "css-text-decor/text-decoration-subelements-003.html android": {
+   "label": "FAITHFUL",
+   "what": "After the repairs: the raised word is whole with its green line, the blue line runs on under it. The word \"extra\" in the instructions is upright; the reference has it slanted (all platforms, the wire has plain text).",
+   "reader": "orchestrator, on the repaired picture"
+  },
+  "css-text-decor/text-decoration-subelements-003.html ios": {
+   "label": "FAITHFUL",
+   "what": "The blue underline is continuous under all the text and the raised word has its extra green underline, as in the reference."
+  },
+  "css-text/bidi/empty-span-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "All twelve lines read the same, in the same order as the reference, and now sit at the same height."
+  },
+  "css-text/hyphens/hyphenate-limit-chars-001.html android": {
+   "label": "FAITHFUL",
+   "what": "All nine boxes break the word at the same places with a hyphen as in the reference; the hyphen stroke is only drawn shorter."
+  },
+  "css-text/hyphens/hyphenate-limit-chars-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "All nine boxes break the word at the same places with a hyphen as in the reference; the hyphen stroke is only drawn shorter."
+  },
+  "css-text/hyphens/hyphens-auto-min-content.html ios": {
+   "label": "FAITHFUL",
+   "what": "The green box now holds \"2020-\" and \"12-12\" on two lines exactly as in the reference; before there was no text."
+  },
+  "css-view-transitions/auto-name-from-id-shadow.html android": {
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  "css-view-transitions/auto-name-from-id-shadow.html ios": {
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  "css-view-transitions/auto-name-from-id-shadow.html web": {
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  "css-view-transitions/auto-name-from-id.html android": {
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  "css-view-transitions/auto-name-from-id.html ios": {
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  "css-view-transitions/auto-name-from-id.html web": {
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  "css-view-transitions/auto-name.html android": {
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  "css-view-transitions/auto-name.html ios": {
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  "css-view-transitions/auto-name.html web": {
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  "css-writing-modes/abs-pos-border-offset-001.html android": {
+   "label": "FAITHFUL",
+   "what": "Every pink square sits in the same corner of its orange box, and every orange box in the same corner of its cell, as in the reference; no pixel differs."
+  },
+  "css-writing-modes/abs-pos-border-offset-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "Every pink square sits in the same corner of its orange box, and every orange box in the same corner of its cell, as in the reference; no pixel differs."
+  },
+  "css-writing-modes/abs-pos-border-offset-002.html android": {
+   "label": "FAITHFUL",
+   "what": "All pink and orange boxes are in the reference positions down to the last row below the fold; no pixel differs."
+  },
+  "css-writing-modes/abs-pos-border-offset-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "All pink and orange boxes are in the reference positions down to the last row below the fold; no pixel differs."
+  },
+  "css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html android": {
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place and cover the checkbox, as in the reference; before, blue checkboxes stood beside bars that ran over the text."
+  },
+  "css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place, with no checkbox visible, as in the reference; before, they were too high and the first one was too narrow and too long."
+  },
+  "css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html android": {
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place and cover the checkbox, as in the reference; before, blue checkboxes stood beside bars that ran over the text."
+  },
+  "css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place, with no checkbox visible, as in the reference; before, they were too high and the first one was too narrow and too long."
+  },
+  "css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html android": {
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place and cover the radio button, as in the reference; before, blue radio buttons stood beside bars that ran over the text."
+  },
+  "css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place, with no radio button visible, as in the reference; before, they were too high and the first one was too narrow and too long."
+  },
+  "css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html android": {
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place and cover the radio button, as in the reference; before, blue radio buttons stood beside bars that ran over the text."
+  },
+  "css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place, with no radio button visible, as in the reference; before, they were too high and the first one was too narrow and too long."
+  },
+  "css-writing-modes/inline-box-border-vlr-001.html android": {
+   "label": "FAITHFUL",
+   "what": "Both boxes have the reference width with the \"a\" at the left (before, the first was page-wide and the second 20px too wide); the outer blue frame still closes about 20px above the page bottom where the reference frame runs off it, unchanged."
+  },
+  "filter-effects/backdrop-filter-clip-radius-zoom.html android": {
+   "label": "DEGENERATE",
+   "what": "The boxes are now zoomed, but they are squeezed to the page width: rounded right ends show where the reference runs off the edge, and the green dashes are about three times too long."
+  },
+  "filter-effects/backdrop-filter-clip-radius-zoom.html ios": {
+   "label": "FAITHFUL",
+   "what": "After the repairs: both boxes, their distance and the dashes match the reference, the first corner included.",
+   "reader": "orchestrator, on the repaired picture"
+  },
+  "filter-effects/backdrop-filter-clip-radius-zoom.html web": {
+   "label": "FAITHFUL",
+   "what": "Both zoomed black boxes with rounded corners and green dashes match the reference in size, place and dash pattern."
+  }
+ }
+}

@@ -186,7 +186,29 @@ final class OutOfFlowContainingBlockTests: XCTestCase {
             "wpt__css-flexbox__abspos__flexbox_absolute-atomic.json",
         ]
         XCTAssertEqual(toThePage.subtracting(moved.map(String.init)), [], "every one of them still moves")
-        let known = reExtracted.union(toThePage)
+        // Not a decision change either: wave 57 re-extracted these documents (twelve levels instead of five, joined texts,
+        // view transitions with names the browser gives). On wave56-final's documents, which hold the old form, the same
+        // code left all of them alone.
+        let reExtracted57: Set<String> = [
+            "wpt__css-color__clip-opacity-out-of-flow.json",
+            "wpt__css-display__display-contents-details.json",
+            "wpt__css-display__display-contents-fieldset.json",
+            "wpt__css-text__boundary-shaping__boundary-shaping-001.json",
+            "wpt__css-text__boundary-shaping__boundary-shaping-002.json",
+            "wpt__css-text__boundary-shaping__boundary-shaping-003.json",
+            "wpt__css-text__boundary-shaping__boundary-shaping-004.json",
+            "wpt__css-text__boundary-shaping__boundary-shaping-005.json",
+            "wpt__css-text__boundary-shaping__boundary-shaping-006.json",
+            "wpt__css-text__boundary-shaping__boundary-shaping-007.json",
+            "wpt__css-text__boundary-shaping__boundary-shaping-008.json",
+            "wpt__css-text__boundary-shaping__boundary-shaping-010.json",
+            "wpt__css-values__attr-style-sharing-1.json",
+            "wpt__css-view-transitions__auto-name.json",
+            "wpt__css-view-transitions__auto-name-from-id.json",
+            "wpt__css-view-transitions__auto-name-from-id-shadow.json",
+        ]
+        XCTAssertEqual(reExtracted57.subtracting(moved.map(String.init)), [], "every one of them still differs from the base")
+        let known = reExtracted.union(toThePage).union(reExtracted57)
         XCTAssertEqual(moved.map(String.init).filter { !known.contains($0) }, [
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__change-insets-inside-strict-containment-nested.json",

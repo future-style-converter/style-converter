@@ -1,0 +1,28 @@
+· cross-platform gate: 18 pair(s) · 0 known divergence(s) · 0 unexpected
+· spec oracle: 12 platform-component check(s) · 0 violation(s)
+✓ no regressions vs baseline (18 platform-comparisons ran)
+[test-all] ↳ Generating comparison report took 2s
+
+━━━ Done ━━━
+
+  ✓ iOS: 6 screenshot(s)
+  ✓ Android: 6 screenshot(s)
+  ✓ web: 6 screenshot(s)
+
+  total elapsed: 72s
+
+  Report: tools/visual/report/index.html
+
+━━━ gate set summary — 9 fixture(s), first non-zero exit re-raised ━━━
+  exit 0  fixtures/visual-test.json
+  exit 0  fixtures/composition-test.json   (gate-only: no committed baseline)
+  exit 0  fixtures/properties/effects/filter-sepia-amounts.json
+  exit 0  fixtures/combinations/nested-transforms.json   (gate-only: no committed baseline)
+  exit 0  fixtures/combinations/radius-overflow-transform.json   (gate-only: no committed baseline)
+  exit 0  fixtures/combinations/transform-abspos-pivot.json   (gate-only: no committed baseline)
+  exit 0  fixtures/combinations/blend-isolation.json   (gate-only: no committed baseline)
+  exit 0  fixtures/combinations/opacity-blend.json   (gate-only: no committed baseline)
+  exit 0  fixtures/combinations/all-then-color.json
+448:✓ no regressions vs baseline (327 platform-comparisons ran)
+699:✓ no regressions vs baseline (24 platform-comparisons ran)
+1214:✓ no regressions vs baseline (18 platform-comparisons ran)

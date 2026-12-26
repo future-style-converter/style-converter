@@ -3215,6 +3215,54 @@ Test runs no longer open a browser tab on the screen (0f3147d4). Gate record:
 `tools/titan/results/wave56-gate/`; plan and decisions:
 `tools/titan/results/wave56-plan/`; open items: `docs/BACKLOG.md`.
 
+**Wave 57 (2026-12-26): 81 fixes in 15 lanes and 4 changes to the tools,
+then 31 repair commits after the first full device run.** corpus-v6.23
+(`tools/titan/results/corpus-v6-23.json`): web 1344/1373 97.9%, iOS 1310/1362
+96.2%, Android 1295/1362 95.1% (corpus-v6.22: 1326 · 1252 · 1248); **123 cells
+gained (web 18 · iOS 58 · Android 47), 0 lost, 0 newly measured, 0 no longer
+measured** against `wave57-open`, which was identical to `wave56-final` in every
+picture. Run of record `wave57-final`, code tree c75e53a1 (launched at 9310feb8,
+a records-only commit): 30/30 sections on the first attempt, css-cascade 43/43/43
+and every other section 48/48/48; the fixture net exits 0 on
+all nine fixtures (369 baseline comparisons, none worse). The plan's rules, as restated for
+three forecasts after the first full run, hold: 45 gating predictions, 0 missed;
+3153 cells that must not move, 0 moved.
+**What the score hides.** Two readers looked at all 667 pictures that the first
+full run had changed. Of the gained cells 116 are faithful, 3 pass although
+something visible differs, 4 should not count as won
+(`tools/titan/results/wave57-gate/final/cell-review.json`). Three pictures are
+worse than before the wave, none across the pass line:
+`anchor-position-multicol-002` on both natives and `-nested-001` on Android. More of their boxes reach the document now, and the natives cannot lay
+out columns inside columns (docs/BACKLOG.md 58.13).
+**Predictions.** 118 failing cells were predicted to pass before any builder
+started; 109 do. The 9 misses: `block-end-aligned-abspos-with-overflow`,
+`text-decoration-color`,
+`column-balancing-with-span-and-oof-001`, `calc-height-table-1` (both natives),
+`display-contents-dynamic-fieldset-legend-001`, `background-attachment-350` (both
+natives), `anchor-function-chain-pseudo-elements` (Android unless noted). 14 more
+cells pass without such a forecast.
+**What changed.** Extraction: the body down to twelve levels, first letters and
+first lines as elements, loose texts joined into one line, closed shadow roots,
+gradients set by scripts, underline ranges with their own inset and thickness.
+Converter: `column-height` and `column-wrap`, rule longhands, `none` in gradient
+stops, Oklab as the default for modern colours, `rem` border widths. Web: real
+captions, safe alignment (the latter on all three platforms). Both native
+runtimes: columns cut from one painted strip, vertical lines, vertical
+tables and flex boxes, tables with captions and spans, fieldset frames with the
+legend cut in, form controls that fill their box, positioned `::before` and
+`::after` boxes, ruby, `hyphenate-limit-chars` and
+dictionary breaks, no word space between boxes that touch in the source, margins
+of headings and nested lists.
+**How the wave ran.** Each lane worked in its own tree and made one commit per
+fix; a second model checked the lanes, the combined tree and every repair. The
+first full device run (`wave57-probe`) scored the same 123 gains. Its changed
+pictures showed 11 that were worse and 11 gained ones with a fault; the repairs
+fixed most of them. `wave57-probe2` found one repair that did nothing on the
+device, because Android measures lines in whole pixels; it was corrected.
+`wave57-final` differs from `wave57-probe` in exactly the 28 pictures the repairs
+were meant to change. Gate record: `tools/titan/results/wave57-gate/`; plan and
+decisions: `tools/titan/results/wave57-plan/`; open items: `docs/BACKLOG.md`.
+
 
 ## Test suites
 

@@ -1,0 +1,968 @@
+record  wave57-open → wave57-final
+  prev  web 1326/1373  ios 1252/1362  android 1248/1362
+  cur   web 1344/1373  ios 1310/1362  android 1295/1362
+  gained 123  lost 0  newly-measured 0  unmeasured-now 0  movers 3974
+
+ok   R1  lost 0; pre-registered 0; outside the list 0
+ok   R2  unmeasured-now 0 (unexpected 0), newly measured 0 (unexpected 0)
+ok   R3  missing sections 0, short columns 0
+
+predictions (gating ones enforced):
+    L1-first-fragments  css-color/currentcolor-003.html web: predicted f 1 → P 0.95 (HIGH, gating, floor 0.95) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-digraph.html ios: predicted f 0.932 → f, no pass forecast (LOW) — measured P 0.9522
+    L1-first-fragments  css-pseudo/first-letter-exclude-block-child-marker.html android: predicted f 0.8413 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9935
+    L1-first-fragments  css-pseudo/first-letter-exclude-block-child-marker.html ios: predicted f 0.8384 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9971
+    L1-first-fragments  css-pseudo/first-letter-exclude-block-child-marker.html web: predicted f 0.838 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9997
+    L1-first-fragments  css-pseudo/first-letter-exclude-inline-child-marker.html android: predicted f 0.7549 → P 0.95 (MED) — measured P 0.9547
+    L1-first-fragments  css-pseudo/first-letter-exclude-inline-child-marker.html ios: predicted f 0.737 → P 0.95 (MED) — measured P 0.9589
+    L1-first-fragments  css-pseudo/first-letter-exclude-inline-child-marker.html web: predicted f 0.7354 → P 0.95 (MED) — measured P 0.9984
+    L1-first-fragments  css-pseudo/first-letter-exclude-inline-marker.html android: predicted f 0.8458 → P 0.95 (MED) — measured P 0.9894
+    L1-first-fragments  css-pseudo/first-letter-exclude-inline-marker.html ios: predicted f 0.8329 → P 0.95 (MED) — measured P 0.9916
+    L1-first-fragments  css-pseudo/first-letter-exclude-inline-marker.html web: predicted f 0.8317 → P 0.95 (MED) — measured P 0.9992
+    L1-first-fragments  css-pseudo/first-line-and-marker.html android: predicted f 0.9725 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9955
+    L1-first-fragments  css-pseudo/first-line-and-marker.html ios: predicted f 0.9739 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9966
+    L1-first-fragments  css-pseudo/first-line-and-marker.html web: predicted f 0.9679 → P 0.95 (HIGH, gating, floor 0.95) — measured P 1
+    L1-first-fragments  css-pseudo/first-line-line-height-001.html web: predicted f 0.6812 → P 0.95 (HIGH, gating, floor 0.95) — measured P 1
+    L1-first-fragments  css-anchor-position/anchor-center-safe.html android: predicted P 0.9534 → P, same verdict (LOW) — measured P 0.9986
+    L1-first-fragments  css-anchor-position/anchor-function-chain-pseudo-elements.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-anchor-position/anchor-name-multicol-003.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-anchor-position/anchor-position-grid-001.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-anchor-position/anchor-position-multicol-002.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-cascade/scope-pseudo-element.html web: predicted P 0.9741 → P, same verdict (LOW) — measured P 0.9959
+    L1-first-fragments  css-color/currentcolor-003.html android: predicted f 0.7896 → f, same verdict (LOW) — measured f 0.8227
+    L1-first-fragments  css-color/currentcolor-003.html ios: predicted f 0.7707 → f, same verdict (LOW) — measured f 0.8054
+    L1-first-fragments  css-contain/contain-content-011.html web: predicted P 0.9873 → P, same verdict (LOW) — measured P 0.9873
+    L1-first-fragments  css-counter-styles/cjk-decimal/counter-cjk-decimal.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-counter-styles/counter-name-case-sensitive.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-counter-styles/counter-style-at-rule/descriptor-suffix.html web: predicted P 0.9533 → P, same verdict (LOW) — measured P 0.9721
+    L1-first-fragments  css-display/display-contents-before-after-001.html web: predicted P 0.9701 → P, same verdict (LOW) — measured P 0.9789
+    L1-first-fragments  css-display/display-contents-before-after-002.html web: predicted P 0.9712 → P, same verdict (LOW) — measured P 0.9789
+    L1-first-fragments  css-display/display-contents-before-after-003.html web: predicted P 0.9701 → P, same verdict (LOW) — measured P 0.9712
+    L1-first-fragments  css-display/display-contents-details.html web: predicted P 0.9724 → P, same verdict (LOW) — measured P 0.9789
+    L1-first-fragments  css-display/display-contents-dynamic-before-after-001.html web: predicted P 0.9898 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-dynamic-before-after-first-letter-001.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-dynamic-fieldset-legend-001.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-dynamic-flex-001-inline.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-dynamic-flex-001-none.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-dynamic-generated-content-fieldset-001.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-fieldset-002.html web: predicted P 0.9733 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-fieldset.html web: predicted P 0.9708 → P, same verdict (LOW) — measured P 0.9789
+    L1-first-fragments  css-display/display-contents-first-letter-001.html android: predicted P 0.9937 → P, same verdict (LOW) — measured P 0.9978
+    L1-first-fragments  css-display/display-contents-first-letter-001.html ios: predicted P 0.9907 → P, same verdict (LOW) — measured P 0.9987
+    L1-first-fragments  css-display/display-contents-first-letter-001.html web: predicted P 0.9999 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-first-line-001.html android: predicted P 0.9978 → P, same verdict (LOW) — measured P 0.9978
+    L1-first-fragments  css-display/display-contents-first-line-001.html ios: predicted P 0.9986 → P, same verdict (LOW) — measured P 0.9987
+    L1-first-fragments  css-display/display-contents-first-line-001.html web: predicted P 0.9997 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-flex-001.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-float-001.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-inline-001.html web: predicted P 0.9903 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-inline-002.html web: predicted P 0.9903 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-oof-001.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-oof-002.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-root-background.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-sharing-001.html web: predicted f 0.6815 → f, same verdict (LOW) — measured f 0.6815
+    L1-first-fragments  css-display/display-contents-state-change-001.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-td-001.html web: predicted P 0.9701 → P, same verdict (LOW) — measured P 0.9789
+    L1-first-fragments  css-display/display-contents-text-inherit.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-text-only-001.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-contents-whitespace-inside-inline.html android: predicted P 0.9947 → P, same verdict (LOW) — measured P 0.9975
+    L1-first-fragments  css-display/display-contents-whitespace-inside-inline.html ios: predicted P 0.9959 → P, same verdict (LOW) — measured P 0.9989
+    L1-first-fragments  css-display/display-contents-whitespace-inside-inline.html web: predicted P 0.9926 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-first-line-002.html android: predicted P 0.9945 → P, same verdict (LOW) — measured P 0.997
+    L1-first-fragments  css-display/display-first-line-002.html ios: predicted P 0.9959 → P, same verdict (LOW) — measured P 0.9985
+    L1-first-fragments  css-display/display-first-line-002.html web: predicted P 0.9975 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-display/display-inline-dynamic-001.html android: predicted P 0.9927 → P, same verdict (LOW) — measured P 0.9977
+    L1-first-fragments  css-display/display-inline-dynamic-001.html ios: predicted P 0.9935 → P, same verdict (LOW) — measured P 0.9989
+    L1-first-fragments  css-display/display-inline-dynamic-001.html web: predicted P 0.9944 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-lists/change-list-style-position-002.html web: predicted P 0.9981 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-lists/change-list-style-position-003.html web: predicted P 0.9941 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-lists/counter-order-display-contents.html web: predicted P 0.9715 → P, same verdict (LOW) — measured P 0.9907
+    L1-first-fragments  css-lists/counter-reset-increment-overflow-underflow.html web: predicted P 0.997 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-lists/counter-reset-reversed-display-none.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-lists/counter-reset-reversed-multiple.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-lists/counter-reset-reversed-pseudo-001.html web: predicted P 0.9867 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-lists/counter-reset-reversed-pseudo-002.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-lists/counter-reset-reversed-pseudo-003.html web: predicted P 0.9936 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-lists/counter-reset-reversed-siblings-001a.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-lists/counter-reset-reversed-siblings-001b.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-lists/counter-reset-reversed-siblings-002.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-lists/counter-reset-reversed-siblings-003.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-lists/counter-reset-reversed-with-regular.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-overflow/line-clamp/block-ellipsis-007.html android: predicted P 0.9844 → P, same verdict (LOW) — measured P 0.9892
+    L1-first-fragments  css-overflow/line-clamp/block-ellipsis-007.html ios: predicted P 0.9843 → P, same verdict (LOW) — measured P 0.989
+    L1-first-fragments  css-overflow/line-clamp/block-ellipsis-007.html web: predicted P 0.9841 → P, same verdict (LOW) — measured P 0.9934
+    L1-first-fragments  css-overflow/line-clamp/block-ellipsis-008.html android: predicted P 0.9844 → P, same verdict (LOW) — measured P 0.9892
+    L1-first-fragments  css-overflow/line-clamp/block-ellipsis-008.html ios: predicted P 0.9843 → P, same verdict (LOW) — measured P 0.989
+    L1-first-fragments  css-overflow/line-clamp/block-ellipsis-008.html web: predicted P 0.9841 → P, same verdict (LOW) — measured P 0.9934
+    L1-first-fragments  css-overflow/line-clamp/block-ellipsis-009.html android: predicted P 0.984 → P, same verdict (LOW) — measured P 0.9847
+    L1-first-fragments  css-overflow/line-clamp/block-ellipsis-009.html ios: predicted P 0.9839 → P, same verdict (LOW) — measured P 0.9843
+    L1-first-fragments  css-overflow/line-clamp/block-ellipsis-009.html web: predicted P 0.984 → P, same verdict (LOW) — measured P 0.9934
+    L1-first-fragments  css-pseudo/active-selection-056.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/before-as-flex-container.html web: predicted P 0.9985 → P, same verdict (LOW) — measured P 0.9985
+    L1-first-fragments  css-pseudo/before-dynamic-display-none.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/before-preceding-whitespace-dynamic.html android: predicted P 0.9931 → P, same verdict (LOW) — measured P 0.9957
+    L1-first-fragments  css-pseudo/before-preceding-whitespace-dynamic.html ios: predicted P 0.9949 → P, same verdict (LOW) — measured P 0.9987
+    L1-first-fragments  css-pseudo/before-preceding-whitespace-dynamic.html web: predicted P 0.9884 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-001.html android: predicted P 0.9785 → P, same verdict (LOW) — measured P 0.9738
+    L1-first-fragments  css-pseudo/first-letter-001.html ios: predicted P 0.9793 → P, same verdict (LOW) — measured P 0.9747
+    L1-first-fragments  css-pseudo/first-letter-001.html web: predicted P 0.9806 → P, same verdict (LOW) — measured P 0.9835
+    L1-first-fragments  css-pseudo/first-letter-002.html android: predicted P 0.9799 → P, same verdict (LOW) — measured P 0.9826
+    L1-first-fragments  css-pseudo/first-letter-002.html ios: predicted P 0.9807 → P, same verdict (LOW) — measured P 0.9835
+    L1-first-fragments  css-pseudo/first-letter-002.html web: predicted P 0.9821 → P, same verdict (LOW) — measured P 0.9849
+    L1-first-fragments  css-pseudo/first-letter-004.html android: predicted P 0.9617 → P, same verdict (LOW) — measured P 0.9622
+    L1-first-fragments  css-pseudo/first-letter-004.html ios: predicted P 0.9794 → P, same verdict (LOW) — measured P 0.9798
+    L1-first-fragments  css-pseudo/first-letter-004.html web: predicted P 0.9985 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-005.html android: predicted P 0.9932 → P, same verdict (LOW) — measured P 0.9939
+    L1-first-fragments  css-pseudo/first-letter-005.html ios: predicted P 0.974 → P, same verdict (LOW) — measured P 0.9747
+    L1-first-fragments  css-pseudo/first-letter-005.html web: predicted P 0.9982 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-and-whitespace.html android: predicted P 0.9952 → P, same verdict (LOW) — measured P 0.997
+    L1-first-fragments  css-pseudo/first-letter-and-whitespace.html ios: predicted P 0.9966 → P, same verdict (LOW) — measured P 0.9984
+    L1-first-fragments  css-pseudo/first-letter-and-whitespace.html web: predicted P 0.9981 → P, same verdict (LOW) — measured P 0.9999
+    L1-first-fragments  css-pseudo/first-letter-background-image-dynamic.html android: predicted P 0.9976 → P, same verdict (LOW) — measured P 0.9974
+    L1-first-fragments  css-pseudo/first-letter-background-image-dynamic.html ios: predicted P 0.9977 → P, same verdict (LOW) — measured P 0.9975
+    L1-first-fragments  css-pseudo/first-letter-background-image-dynamic.html web: predicted P 0.9978 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-background-image.html android: predicted P 0.9976 → P, same verdict (LOW) — measured P 0.9974
+    L1-first-fragments  css-pseudo/first-letter-background-image.html ios: predicted P 0.9977 → P, same verdict (LOW) — measured P 0.9975
+    L1-first-fragments  css-pseudo/first-letter-background-image.html web: predicted P 0.9978 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-capitalize-supplementary-char.html android: predicted P 0.9747 → P, same verdict (LOW) — measured P 0.9722
+    L1-first-fragments  css-pseudo/first-letter-capitalize-supplementary-char.html ios: predicted P 0.9925 → P, same verdict (LOW) — measured P 0.9925
+    L1-first-fragments  css-pseudo/first-letter-capitalize-supplementary-char.html web: predicted P 0.9996 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-digraph.html android: predicted P 0.9679 → P, same verdict (LOW) — measured P 0.9909
+    L1-first-fragments  css-pseudo/first-letter-digraph.html web: predicted P 0.9778 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-insert-text-node-dynamic.html android: predicted P 0.9953 → P, same verdict (LOW) — measured P 0.9954
+    L1-first-fragments  css-pseudo/first-letter-insert-text-node-dynamic.html ios: predicted P 0.9969 → P, same verdict (LOW) — measured P 0.9971
+    L1-first-fragments  css-pseudo/first-letter-insert-text-node-dynamic.html web: predicted P 0.9998 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-list-item-dynamic-001.html android: predicted P 0.9987 → P, same verdict (LOW) — measured P 0.9987
+    L1-first-fragments  css-pseudo/first-letter-list-item-dynamic-001.html ios: predicted P 0.9995 → P, same verdict (LOW) — measured P 0.9995
+    L1-first-fragments  css-pseudo/first-letter-list-item-dynamic-001.html web: predicted P 0.9999 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-opacity-001.html android: predicted P 0.9983 → P, same verdict (LOW) — measured P 0.9998
+    L1-first-fragments  css-pseudo/first-letter-opacity-001.html ios: predicted P 0.9982 → P, same verdict (LOW) — measured P 0.9999
+    L1-first-fragments  css-pseudo/first-letter-opacity-001.html web: predicted P 0.9982 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-opacity-float-001.html android: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9997
+    L1-first-fragments  css-pseudo/first-letter-opacity-float-001.html ios: predicted P 0.9975 → P, same verdict (LOW) — measured P 0.9977
+    L1-first-fragments  css-pseudo/first-letter-opacity-float-001.html web: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9977
+    L1-first-fragments  css-pseudo/first-letter-punctuation-and-space.html android: predicted P 0.9931 → P, same verdict (LOW) — measured P 0.9766
+    L1-first-fragments  css-pseudo/first-letter-punctuation-and-space.html ios: predicted P 0.9834 → P, same verdict (LOW) — measured P 0.9841
+    L1-first-fragments  css-pseudo/first-letter-punctuation-and-space.html web: predicted P 0.9986 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-punctuation-dynamic.html android: predicted P 0.9985 → P, same verdict (LOW) — measured P 0.9985
+    L1-first-fragments  css-pseudo/first-letter-punctuation-dynamic.html ios: predicted P 0.9989 → P, same verdict (LOW) — measured P 0.9989
+    L1-first-fragments  css-pseudo/first-letter-punctuation-dynamic.html web: predicted P 0.9999 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-skip-empty-span-nested.html android: predicted P 0.999 → P, same verdict (LOW) — measured P 0.999
+    L1-first-fragments  css-pseudo/first-letter-skip-empty-span-nested.html ios: predicted P 0.9993 → P, same verdict (LOW) — measured P 0.9993
+    L1-first-fragments  css-pseudo/first-letter-skip-empty-span-nested.html web: predicted P 0.9999 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-skip-empty-span.html android: predicted P 0.999 → P, same verdict (LOW) — measured P 0.999
+    L1-first-fragments  css-pseudo/first-letter-skip-empty-span.html ios: predicted P 0.9993 → P, same verdict (LOW) — measured P 0.9993
+    L1-first-fragments  css-pseudo/first-letter-skip-empty-span.html web: predicted P 0.9999 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-skip-marker.html android: predicted P 0.9921 → P, same verdict (LOW) — measured P 0.992
+    L1-first-fragments  css-pseudo/first-letter-skip-marker.html ios: predicted P 0.9944 → P, same verdict (LOW) — measured P 0.9943
+    L1-first-fragments  css-pseudo/first-letter-skip-marker.html web: predicted P 0.9999 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-text-and-display-change.html android: predicted P 0.9905 → P, same verdict (LOW) — measured P 0.9967
+    L1-first-fragments  css-pseudo/first-letter-text-and-display-change.html ios: predicted P 0.9922 → P, same verdict (LOW) — measured P 0.9984
+    L1-first-fragments  css-pseudo/first-letter-text-and-display-change.html web: predicted P 0.9934 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-with-before-after.html android: predicted P 0.993 → P, same verdict (LOW) — measured P 0.9979
+    L1-first-fragments  css-pseudo/first-letter-with-before-after.html ios: predicted P 0.9988 → P, same verdict (LOW) — measured P 0.9989
+    L1-first-fragments  css-pseudo/first-letter-with-before-after.html web: predicted P 0.9907 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-with-quote.html android: predicted P 0.9948 → P, same verdict (LOW) — measured P 0.9997
+    L1-first-fragments  css-pseudo/first-letter-with-quote.html ios: predicted P 0.9948 → P, same verdict (LOW) — measured P 0.9999
+    L1-first-fragments  css-pseudo/first-letter-with-quote.html web: predicted P 0.9998 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-letter-with-span.html android: predicted P 0.9998 → P, same verdict (LOW) — measured P 0.9998
+    L1-first-fragments  css-pseudo/first-letter-with-span.html ios: predicted P 0.9999 → P, same verdict (LOW) — measured P 0.9999
+    L1-first-fragments  css-pseudo/first-letter-with-span.html web: predicted P 0.9999 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-line-inherited-no-transition.html android: predicted P 0.9912 → P, same verdict (LOW) — measured P 0.9991
+    L1-first-fragments  css-pseudo/first-line-inherited-no-transition.html ios: predicted P 0.9908 → P, same verdict (LOW) — measured P 0.9994
+    L1-first-fragments  css-pseudo/first-line-inherited-no-transition.html web: predicted P 0.9927 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-line-inherited-with-transition.html android: predicted P 0.9823 → P, same verdict (LOW) — measured P 0.9996
+    L1-first-fragments  css-pseudo/first-line-inherited-with-transition.html ios: predicted P 0.9821 → P, same verdict (LOW) — measured P 0.9996
+    L1-first-fragments  css-pseudo/first-line-inherited-with-transition.html web: predicted P 0.9853 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-line-insert-text-node-dynamic.html android: predicted P 0.994 → P, same verdict (LOW) — measured P 0.9953
+    L1-first-fragments  css-pseudo/first-line-insert-text-node-dynamic.html ios: predicted P 0.9954 → P, same verdict (LOW) — measured P 0.9969
+    L1-first-fragments  css-pseudo/first-line-insert-text-node-dynamic.html web: predicted P 0.9981 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-pseudo/first-line-line-height-001.html android: predicted f 0.6914 → f, same verdict (LOW) — measured f 0.7478
+    L1-first-fragments  css-pseudo/first-line-line-height-001.html ios: predicted f 0.689 → f, same verdict (LOW) — measured f 0.8452
+    L1-first-fragments  css-text-decor/text-decoration-color-selection-pseudo-01.html android: predicted P 0.99 → P, same verdict (LOW) — measured P 0.9982
+    L1-first-fragments  css-text-decor/text-decoration-color-selection-pseudo-01.html ios: predicted P 0.9892 → P, same verdict (LOW) — measured P 0.9974
+    L1-first-fragments  css-text-decor/text-decoration-color-selection-pseudo-01.html web: predicted P 0.9896 → P, same verdict (LOW) — measured P 0.998
+    L1-first-fragments  css-values/attr-notype-fallback.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-values/attr-style-sharing-4.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  css-writing-modes/direction-propagation-body-contain-root.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  filter-effects/backdrop-filter-backdrop-root-clip-path-2.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L1-first-fragments  filter-effects/backdrop-filter-inline-positioning.html web: predicted f 0.8814 → f, same verdict (LOW) — measured f 0.8952
+    L2-inline-joins  css-cascade/revert-layer-015.html android: predicted f 0.9663 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9999
+    L2-inline-joins  css-cascade/revert-layer-015.html ios: predicted f 0.9663 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9999
+    L2-inline-joins  css-cascade/revert-layer-015.html web: predicted f 0.9755 → P 0.95 (HIGH, gating, floor 0.95) — measured P 1
+    L2-inline-joins  css-display/display-contents-before-after-001.html android: predicted P 0.9692 → P, same verdict (LOW) — measured P 0.9775
+    L2-inline-joins  css-display/display-contents-before-after-001.html ios: predicted P 0.968 → P, same verdict (LOW) — measured P 0.9767
+    L2-inline-joins  css-display/display-contents-details.html android: predicted P 0.9693 → P, same verdict (LOW) — measured P 0.9775
+    L2-inline-joins  css-display/display-contents-details.html ios: predicted P 0.968 → P, same verdict (LOW) — measured P 0.9767
+    L2-inline-joins  css-display/display-contents-dynamic-before-after-001.html android: predicted P 0.988 → P, same verdict (LOW) — measured P 0.9978
+    L2-inline-joins  css-display/display-contents-dynamic-before-after-001.html ios: predicted P 0.9888 → P, same verdict (LOW) — measured P 0.9987
+    L2-inline-joins  css-display/display-contents-fieldset.html android: predicted P 0.9693 → P, same verdict (LOW) — measured P 0.9775
+    L2-inline-joins  css-display/display-contents-fieldset.html ios: predicted P 0.968 → P, same verdict (LOW) — measured P 0.9767
+    L2-inline-joins  css-display/display-contents-first-line-002.html android: predicted P 0.9936 → P, same verdict (LOW) — measured P 0.9978
+    L2-inline-joins  css-display/display-contents-first-line-002.html ios: predicted P 0.9907 → P, same verdict (LOW) — measured P 0.9987
+    L2-inline-joins  css-display/display-contents-first-line-002.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L2-inline-joins  css-display/display-contents-inline-001.html android: predicted P 0.9886 → P, same verdict (LOW) — measured P 0.9979
+    L2-inline-joins  css-display/display-contents-inline-001.html ios: predicted P 0.9892 → P, same verdict (LOW) — measured P 0.9988
+    L2-inline-joins  css-display/display-contents-inline-002.html android: predicted P 0.9886 → P, same verdict (LOW) — measured P 0.9979
+    L2-inline-joins  css-display/display-contents-inline-002.html ios: predicted P 0.9892 → P, same verdict (LOW) — measured P 0.9988
+    L2-inline-joins  css-display/display-contents-state-change-001.html android: predicted P 0.9985 → P, same verdict (LOW) — measured P 0.9985
+    L2-inline-joins  css-display/display-contents-state-change-001.html ios: predicted P 0.9985 → P, same verdict (LOW) — measured P 0.9985
+    L2-inline-joins  css-pseudo/first-line-and-placeholder.html android: predicted P 0.9743 → P, same verdict (LOW) — measured P 0.9992
+    L2-inline-joins  css-pseudo/first-line-and-placeholder.html ios: predicted P 0.9743 → P, same verdict (LOW) — measured P 0.9995
+    L2-inline-joins  css-pseudo/first-line-and-placeholder.html web: predicted P 0.9834 → P, same verdict (LOW) — measured P 1
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-001.html android: predicted P 0.9791 → P, same verdict (LOW) — measured P 0.9992
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-001.html ios: predicted P 0.9792 → P, same verdict (LOW) — measured P 0.999
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-001.html web: predicted P 0.9787 → P, same verdict (LOW) — measured P 1
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-002.html android: predicted P 0.9694 → P, same verdict (LOW) — measured P 0.9694
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-002.html ios: predicted P 0.9694 → P, same verdict (LOW) — measured P 0.9694
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-002.html web: predicted P 0.9685 → P, same verdict (LOW) — measured P 1
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-003.html android: predicted P 0.978 → P, same verdict (LOW) — measured P 0.978
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-003.html ios: predicted P 0.9781 → P, same verdict (LOW) — measured P 0.9781
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-003.html web: predicted P 0.9777 → P, same verdict (LOW) — measured P 1
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-004.html android: predicted P 0.9774 → P, same verdict (LOW) — measured P 0.9774
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-004.html ios: predicted P 0.9774 → P, same verdict (LOW) — measured P 0.9774
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-004.html web: predicted P 0.9769 → P, same verdict (LOW) — measured P 1
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-005.html android: predicted P 0.9774 → P, same verdict (LOW) — measured P 0.9914
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-005.html ios: predicted P 0.9774 → P, same verdict (LOW) — measured P 0.9913
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-005.html web: predicted P 0.9769 → P, same verdict (LOW) — measured P 1
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-006.html android: predicted P 0.9715 → P, same verdict (LOW) — measured P 0.9715
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-006.html ios: predicted P 0.9716 → P, same verdict (LOW) — measured P 0.9716
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-006.html web: predicted P 0.9708 → P, same verdict (LOW) — measured P 1
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-007.html android: predicted P 0.9763 → P, same verdict (LOW) — measured P 0.9763
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-007.html ios: predicted P 0.9764 → P, same verdict (LOW) — measured P 0.9764
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-007.html web: predicted P 0.976 → P, same verdict (LOW) — measured P 1
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-008.html android: predicted P 0.9788 → P, same verdict (LOW) — measured P 0.9788
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-008.html ios: predicted P 0.9789 → P, same verdict (LOW) — measured P 0.9789
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-008.html web: predicted P 0.9785 → P, same verdict (LOW) — measured P 1
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-010.html android: predicted P 0.961 → P, same verdict (LOW) — measured P 0.9684
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-010.html ios: predicted P 0.965 → P, same verdict (LOW) — measured P 0.9706
+    L2-inline-joins  css-text/boundary-shaping/boundary-shaping-010.html web: predicted P 0.9641 → P, same verdict (LOW) — measured P 0.97
+    L2-inline-joins  css-text/hyphens/hyphenate-character-005.html android: predicted P 0.9664 → P, same verdict (LOW) — measured P 0.9673
+    L2-inline-joins  css-text/hyphens/hyphenate-character-005.html ios: predicted P 0.9654 → P, same verdict (LOW) — measured P 0.9668
+    L2-inline-joins  css-text/hyphens/hyphenate-character-005.html web: predicted P 0.997 → P, same verdict (LOW) — measured P 0.9997
+    L2-inline-joins  css-values/attr-style-sharing-1.html android: predicted P 0.9837 → P, same verdict (LOW) — measured P 0.9985
+    L2-inline-joins  css-values/attr-style-sharing-1.html ios: predicted P 0.9835 → P, same verdict (LOW) — measured P 0.9993
+    L2-inline-joins  css-values/attr-style-sharing-1.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L2-inline-joins  selectors/invalidation/nth-child-of-has.html android: predicted P 0.9887 → P, same verdict (LOW) — measured P 0.9963
+    L2-inline-joins  selectors/invalidation/nth-child-of-has.html ios: predicted P 0.9845 → P, same verdict (LOW) — measured P 0.9977
+    L3-underlines  css-text-decor/text-decoration-color.html android: predicted f 0.672 → P 0.95 (MED) — measured f 0.8152
+    L3-underlines  css-text-decor/text-decoration-color.html ios: predicted f 0.674 → f, no pass forecast (LOW) — measured f 0.7784
+    L3-underlines  css-text-decor/text-decoration-inset-005.html android: predicted f 0.9444 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9864
+    L3-underlines  css-text-decor/text-decoration-inset-005.html ios: predicted f 0.9475 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9719
+    L3-underlines  css-text-decor/text-decoration-inset-006.html android: predicted f 0.9468 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9875
+    L3-underlines  css-text-decor/text-decoration-inset-006.html ios: predicted f 0.9483 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9731
+    L3-underlines  css-text-decor/text-decoration-inset-011.html ios: predicted f 0.7865 → f, no pass forecast (LOW) — measured P 0.98
+    L3-underlines  css-text-decor/text-decoration-subelements-002.html ios: predicted f 0.7988 → P 0.95 (MED) — measured P 0.9721
+    L3-underlines  css-text-decor/text-decoration-subelements-003.html android: predicted f 0.9159 → P 0.95 (MED) — measured P 0.9818
+    L3-underlines  css-text-decor/text-decoration-subelements-003.html ios: predicted f 0.9043 → P 0.95 (MED) — measured P 0.9766
+    L3-underlines  css-cascade/all-prop-001.html android: predicted P 0.9642 → P, same verdict (LOW) — measured P 0.9642
+    L3-underlines  css-cascade/all-prop-001.html ios: predicted P 0.9641 → P, same verdict (LOW) — measured P 0.9641
+    L3-underlines  css-color/color-mix-currentcolor-visited.html android: predicted P 0.9945 → P, same verdict (LOW) — measured P 0.9982
+    L3-underlines  css-color/color-mix-currentcolor-visited.html ios: predicted P 0.9904 → P, same verdict (LOW) — measured P 0.9974
+    L3-underlines  css-color/currentcolor-004.html android: predicted P 0.9901 → P, same verdict (LOW) — measured P 0.9987
+    L3-underlines  css-color/currentcolor-004.html ios: predicted P 0.9913 → P, same verdict (LOW) — measured P 0.9992
+    L3-underlines  css-images/gradient/gradient-powerless-hue-hsl.html android: predicted P 0.997 → P, same verdict (LOW) — measured P 0.997
+    L3-underlines  css-images/gradient/gradient-powerless-hue-hwb.html android: predicted P 0.997 → P, same verdict (LOW) — measured P 0.997
+    L3-underlines  css-images/gradient/gradient-powerless-hue-lch.html android: predicted P 0.9966 → P, same verdict (LOW) — measured P 0.9966
+    L3-underlines  css-images/gradient/gradient-powerless-hue-oklch.html android: predicted P 0.9968 → P, same verdict (LOW) — measured P 0.9968
+    L3-underlines  css-text-decor/decorating-box/text-decoration-decorating-box-thickness-001.html android: predicted P 0.9997 → P, same verdict (LOW) — measured P 0.9997
+    L3-underlines  css-text-decor/decorating-box/text-decoration-decorating-box-thickness-001.html ios: predicted P 0.9997 → P, same verdict (LOW) — measured P 0.9997
+    L3-underlines  css-text-decor/line-through-vertical.html android: predicted P 0.9571 → P, same verdict (LOW) — measured P 0.9571
+    L3-underlines  css-text-decor/line-through-vertical.html ios: predicted P 0.9753 → P, same verdict (LOW) — measured P 0.9753
+    L3-underlines  css-text-decor/text-decoration-color-recalc-002.html android: predicted P 0.9991 → P, same verdict (LOW) — measured P 0.9991
+    L3-underlines  css-text-decor/text-decoration-color-recalc-002.html ios: predicted P 0.9991 → P, same verdict (LOW) — measured P 0.9991
+    L3-underlines  css-text-decor/text-decoration-decorating-box-001.html android: predicted P 0.9902 → P, same verdict (LOW) — measured P 0.9896
+    L3-underlines  css-text-decor/text-decoration-decorating-box-001.html ios: predicted P 0.9901 → P, same verdict (LOW) — measured P 0.9896
+    L3-underlines  css-text-decor/text-decoration-inset-001.html android: predicted P 0.9849 → P, same verdict (LOW) — measured P 0.9948
+    L3-underlines  css-text-decor/text-decoration-inset-001.html ios: predicted P 0.9707 → P, same verdict (LOW) — measured P 0.983
+    L3-underlines  css-text-decor/text-decoration-inset-001.html web: predicted P 0.987 → P, same verdict (LOW) — measured P 0.9983
+    L3-underlines  css-text-decor/text-decoration-inset-002.html android: predicted P 0.9858 → P, same verdict (LOW) — measured P 0.9941
+    L3-underlines  css-text-decor/text-decoration-inset-002.html ios: predicted P 0.9706 → P, same verdict (LOW) — measured P 0.981
+    L3-underlines  css-text-decor/text-decoration-inset-002.html web: predicted P 0.989 → P, same verdict (LOW) — measured P 0.9976
+    L3-underlines  css-text-decor/text-decoration-inset-003.html android: predicted P 0.984 → P, same verdict (LOW) — measured P 0.9948
+    L3-underlines  css-text-decor/text-decoration-inset-003.html ios: predicted P 0.9706 → P, same verdict (LOW) — measured P 0.984
+    L3-underlines  css-text-decor/text-decoration-inset-003.html web: predicted P 0.9859 → P, same verdict (LOW) — measured P 0.9986
+    L3-underlines  css-text-decor/text-decoration-inset-004.html android: predicted P 0.9859 → P, same verdict (LOW) — measured P 0.9908
+    L3-underlines  css-text-decor/text-decoration-inset-004.html ios: predicted P 0.9635 → P, same verdict (LOW) — measured P 0.9691
+    L3-underlines  css-text-decor/text-decoration-inset-004.html web: predicted P 0.9935 → P, same verdict (LOW) — measured P 0.9986
+    L3-underlines  css-text-decor/text-decoration-inset-005.html web: predicted P 0.9983 → P, same verdict (LOW) — measured P 0.9983
+    L3-underlines  css-text-decor/text-decoration-inset-006.html web: predicted P 0.9985 → P, same verdict (LOW) — measured P 0.9985
+    L3-underlines  css-text-decor/text-decoration-inset-007.html android: predicted f 0.8652 → f, same verdict (LOW) — measured f 0.8715
+    L3-underlines  css-text-decor/text-decoration-inset-007.html ios: predicted P 0.9823 → P, same verdict (LOW) — measured P 0.991
+    L3-underlines  css-text-decor/text-decoration-inset-007.html web: predicted P 0.9913 → P, same verdict (LOW) — measured P 0.9977
+    L3-underlines  css-text-decor/text-decoration-inset-008.html android: predicted f 0.8637 → f, same verdict (LOW) — measured f 0.8679
+    L3-underlines  css-text-decor/text-decoration-inset-008.html ios: predicted P 0.9824 → P, same verdict (LOW) — measured P 0.9908
+    L3-underlines  css-text-decor/text-decoration-inset-008.html web: predicted P 0.9917 → P, same verdict (LOW) — measured P 0.9984
+    L3-underlines  css-text-decor/text-decoration-inset-009.html android: predicted P 0.9639 → P, same verdict (LOW) — measured P 0.9883
+    L3-underlines  css-text-decor/text-decoration-inset-009.html ios: predicted P 0.9586 → P, same verdict (LOW) — measured P 0.9691
+    L3-underlines  css-text-decor/text-decoration-inset-009.html web: predicted P 0.9715 → P, same verdict (LOW) — measured P 0.9964
+    L3-underlines  css-text-decor/text-decoration-inset-011.html android: predicted f 0.6928 → f, same verdict (LOW) — measured f 0.604
+    L3-underlines  css-text-decor/text-decoration-inset-011.html web: predicted P 0.9927 → P, same verdict (LOW) — measured P 0.9927
+    L3-underlines  css-text-decor/text-decoration-inset-012.html android: predicted P 0.9767 → P, same verdict (LOW) — measured P 0.9864
+    L3-underlines  css-text-decor/text-decoration-inset-012.html ios: predicted P 0.9736 → P, same verdict (LOW) — measured P 0.9861
+    L3-underlines  css-text-decor/text-decoration-inset-012.html web: predicted P 0.9856 → P, same verdict (LOW) — measured P 0.9981
+    L3-underlines  css-text-decor/text-decoration-inset-013.html android: predicted P 0.9849 → P, same verdict (LOW) — measured P 0.9947
+    L3-underlines  css-text-decor/text-decoration-inset-013.html ios: predicted P 0.9714 → P, same verdict (LOW) — measured P 0.9839
+    L3-underlines  css-text-decor/text-decoration-inset-013.html web: predicted P 0.9872 → P, same verdict (LOW) — measured P 0.9984
+    L3-underlines  css-text-decor/text-decoration-inset-014.html android: predicted P 0.9867 → P, same verdict (LOW) — measured P 0.9954
+    L3-underlines  css-text-decor/text-decoration-inset-014.html ios: predicted P 0.9937 → P, same verdict (LOW) — measured P 0.9964
+    L3-underlines  css-text-decor/text-decoration-inset-014.html web: predicted P 0.9975 → P, same verdict (LOW) — measured P 0.9975
+    L3-underlines  css-text-decor/text-decoration-inset-015.html android: predicted P 0.9812 → P, same verdict (LOW) — measured P 0.9962
+    L3-underlines  css-text-decor/text-decoration-inset-015.html ios: predicted P 0.971 → P, same verdict (LOW) — measured P 0.9896
+    L3-underlines  css-text-decor/text-decoration-inset-015.html web: predicted P 0.9806 → P, same verdict (LOW) — measured P 0.9933
+    L3-underlines  css-text-decor/text-decoration-inset-016.html android: predicted P 0.9758 → P, same verdict (LOW) — measured P 0.9908
+    L3-underlines  css-text-decor/text-decoration-inset-016.html ios: predicted P 0.9659 → P, same verdict (LOW) — measured P 0.9845
+    L3-underlines  css-text-decor/text-decoration-inset-016.html web: predicted P 0.9761 → P, same verdict (LOW) — measured P 0.9887
+    L3-underlines  css-text-decor/text-decoration-inset-024.html android: predicted P 0.9813 → P, same verdict (LOW) — measured P 0.9947
+    L3-underlines  css-text-decor/text-decoration-inset-024.html ios: predicted P 0.9707 → P, same verdict (LOW) — measured P 0.983
+    L3-underlines  css-text-decor/text-decoration-inset-024.html web: predicted P 0.9869 → P, same verdict (LOW) — measured P 0.9971
+    L3-underlines  css-text-decor/text-decoration-inset-025.html android: predicted f 0 → f, same verdict (LOW) — measured f 0
+    L3-underlines  css-text-decor/text-decoration-inset-025.html ios: predicted f 0.437 → f, same verdict (LOW) — measured f 0.4328
+    L3-underlines  css-text-decor/text-decoration-inset-025.html web: predicted f 0.4421 → f, same verdict (LOW) — measured f 0.4421
+    L3-underlines  css-text-decor/text-decoration-inset-orthogonal-block-001.html android: predicted f 0.7943 → f, same verdict (LOW) — measured f 0.7882
+    L3-underlines  css-text-decor/text-decoration-inset-orthogonal-block-001.html ios: predicted f 0.7409 → f, same verdict (LOW) — measured f 0.7075
+    L3-underlines  css-text-decor/text-decoration-inset-orthogonal-block-001.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L3-underlines  css-text-decor/text-decoration-line.html android: predicted P 0.9753 → P, same verdict (LOW) — measured P 0.9753
+    L3-underlines  css-text-decor/text-decoration-line.html ios: predicted P 0.9808 → P, same verdict (LOW) — measured P 0.9808
+    L3-underlines  css-text-decor/text-decoration-propagation-02.html android: predicted P 0.9988 → P, same verdict (LOW) — measured P 0.9988
+    L3-underlines  css-text-decor/text-decoration-propagation-02.html ios: predicted P 0.9844 → P, same verdict (LOW) — measured P 0.9994
+    L3-underlines  css-text-decor/text-decoration-propagation-03.html android: predicted P 0.9988 → P, same verdict (LOW) — measured P 0.9988
+    L3-underlines  css-text-decor/text-decoration-propagation-03.html ios: predicted P 0.9844 → P, same verdict (LOW) — measured P 0.9994
+    L3-underlines  css-text-decor/text-decoration-propagation-04.html android: predicted P 0.9862 → P, same verdict (LOW) — measured P 0.9904
+    L3-underlines  css-text-decor/text-decoration-propagation-04.html ios: predicted P 0.9875 → P, same verdict (LOW) — measured P 0.9912
+    L3-underlines  css-text-decor/text-decoration-propagation-05.html android: predicted P 0.9928 → P, same verdict (LOW) — measured P 0.9992
+    L3-underlines  css-text-decor/text-decoration-propagation-05.html ios: predicted P 0.9841 → P, same verdict (LOW) — measured P 0.9995
+    L3-underlines  css-text-decor/text-decoration-style-multiple.html android: predicted P 0.9789 → P, same verdict (LOW) — measured P 0.9823
+    L3-underlines  css-text-decor/text-decoration-style-multiple.html ios: predicted P 0.9773 → P, same verdict (LOW) — measured P 0.9811
+    L3-underlines  css-text-decor/text-decoration-style-multiple.html web: predicted P 0.9901 → P, same verdict (LOW) — measured P 1
+    L3-underlines  css-text-decor/text-decoration-subelements-002.html android: predicted P 0.9776 → P, same verdict (LOW) — measured P 0.9804
+    L3-underlines  css-ui/accent-color-visited.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L3-underlines  css-ui/accent-color-visited.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L3-underlines  css-values/ch-unit-001.html android: predicted P 0.9742 → P, same verdict (LOW) — measured P 0.9742
+    L3-underlines  css-writing-modes/available-size-001.html android: predicted P 0.9818 → P, same verdict (LOW) — measured P 0.9819
+    L3-underlines  css-writing-modes/available-size-003.html android: predicted P 0.9818 → P, same verdict (LOW) — measured P 0.9819
+    L3-underlines  css-writing-modes/available-size-004.html android: predicted P 0.9849 → P, same verdict (LOW) — measured P 0.985
+    L3-underlines  css-writing-modes/available-size-005.html android: predicted P 0.9777 → P, same verdict (LOW) — measured P 0.9777
+    L3-underlines  css-writing-modes/available-size-012.html android: predicted P 0.9818 → P, same verdict (LOW) — measured P 0.9819
+    L3-underlines  css-writing-modes/available-size-013.html android: predicted P 0.9818 → P, same verdict (LOW) — measured P 0.9819
+    L3-underlines  css-writing-modes/available-size-014.html android: predicted P 0.9777 → P, same verdict (LOW) — measured P 0.9777
+    L3-underlines  css-writing-modes/available-size-017.html android: predicted P 0.9849 → P, same verdict (LOW) — measured P 0.985
+    L3-underlines  css-writing-modes/available-size-018.html android: predicted P 0.9849 → P, same verdict (LOW) — measured P 0.985
+    L3-underlines  selectors/has-visited.html android: predicted P 0.9579 → P, same verdict (LOW) — measured P 0.9935
+    L3-underlines  selectors/has-visited.html ios: predicted P 0.9571 → P, same verdict (LOW) — measured P 0.9933
+    L4-text-breaks  css-cascade/scope-visited.html android: predicted f 0.7912 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9937
+    L4-text-breaks  css-cascade/scope-visited.html ios: predicted f 0.7929 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9952
+    L4-text-breaks  css-text-decor/ruby-text-decoration-01.html android: predicted f 0.9375 → P 0.95 (MED) — measured P 0.9935
+    L4-text-breaks  css-text-decor/ruby-text-decoration-01.html ios: predicted f 0.9289 → P 0.95 (MED) — measured P 0.9934
+    L4-text-breaks  css-text/bidi/empty-span-001.html ios: predicted f 0.9051 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9859
+    L4-text-breaks  css-text/hyphens/hyphenate-limit-chars-001.html android: predicted f 0.8581 → P 0.95 (MED) — measured P 0.9816
+    L4-text-breaks  css-text/hyphens/hyphenate-limit-chars-001.html ios: predicted f 0.8926 → P 0.95 (MED) — measured P 0.9886
+    L4-text-breaks  css-text/hyphens/hyphens-auto-min-content.html ios: predicted f 0.9849 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9968
+    L4-text-breaks  css-cascade/scope-pseudo-element.html ios: predicted P 0.9767 → P, same verdict (LOW) — measured P 0.9765
+    L4-text-breaks  css-text/hyphens/hyphens-auto-min-content.html android: predicted P 0.9697 → P, same verdict (LOW) — measured P 0.9967
+    L4-text-breaks  css-view-transitions/inline-child-with-overflow-shadow.html android: predicted P 0.9849 → P, same verdict (LOW) — measured P 0.9901
+    L5-vertical-boxes  css-writing-modes/abs-pos-border-offset-001.html android: predicted f 0.906 → P 0.95 (HIGH, gating, floor 0.95) — measured P 1
+    L5-vertical-boxes  css-writing-modes/abs-pos-border-offset-001.html ios: predicted f 0.9063 → P 0.95 (HIGH, gating, floor 0.95) — measured P 1
+    L5-vertical-boxes  css-writing-modes/abs-pos-border-offset-002.html android: predicted f 0.8395 → P 0.95 (HIGH, gating, floor 0.95) — measured P 1
+    L5-vertical-boxes  css-writing-modes/abs-pos-border-offset-002.html ios: predicted f 0.8368 → P 0.95 (HIGH, gating, floor 0.95) — measured P 1
+    L5-vertical-boxes  css-anchor-position/anchor-center-safe.html ios: predicted P 0.9991 → P, same verdict (LOW) — measured P 0.999
+    L5-vertical-boxes  css-anchor-position/anchor-center-safe.html web: predicted P 0.9999 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-anchor-position/anchor-position-multicol-011.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L5-vertical-boxes  css-anchor-position/anchor-position-multicol-011.html ios: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L5-vertical-boxes  css-anchor-position/anchor-position-multicol-011.html web: predicted P 0.999 → P, same verdict (LOW) — measured P 0.999
+    L5-vertical-boxes  css-cascade/initial-color-background-001.html web: predicted P 0.9991 → P, same verdict (LOW) — measured P 0.9991
+    L5-vertical-boxes  css-cascade/scope-visited.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-cascade/unset-val-001.html web: predicted P 0.99 → P, same verdict (LOW) — measured P 0.999
+    L5-vertical-boxes  css-color/color-mix-currentcolor-003.html android: predicted P 0.994 → P, same verdict (LOW) — measured P 0.994
+    L5-vertical-boxes  css-color/color-mix-currentcolor-003.html ios: predicted P 0.9919 → P, same verdict (LOW) — measured P 0.9919
+    L5-vertical-boxes  css-color/color-mix-currentcolor-003.html web: predicted P 0.9912 → P, same verdict (LOW) — measured P 0.9988
+    L5-vertical-boxes  css-color/color-mix-currentcolor-nested-for-color-property.html android: predicted P 0.9911 → P, same verdict (LOW) — measured P 0.9911
+    L5-vertical-boxes  css-color/color-mix-currentcolor-nested-for-color-property.html ios: predicted P 0.9884 → P, same verdict (LOW) — measured P 0.9884
+    L5-vertical-boxes  css-color/color-mix-currentcolor-nested-for-color-property.html web: predicted P 0.9873 → P, same verdict (LOW) — measured P 0.9999
+    L5-vertical-boxes  css-display/display-contents-fieldset-nested-legend.html web: predicted P 0.9997 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-flexbox/abspos/abspos-autopos-htb-rtl.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L5-vertical-boxes  css-flexbox/abspos/abspos-autopos-htb-rtl.html ios: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L5-vertical-boxes  css-flexbox/abspos/abspos-autopos-vlr-rtl.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L5-vertical-boxes  css-flexbox/abspos/abspos-autopos-vlr-rtl.html ios: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L5-vertical-boxes  css-flexbox/abspos/abspos-autopos-vrl-rtl.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L5-vertical-boxes  css-flexbox/abspos/abspos-autopos-vrl-rtl.html ios: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L5-vertical-boxes  css-gaps/flex/flex-gap-decorations-031.html android: predicted P 0.9609 → P, same verdict (LOW) — measured P 0.9913
+    L5-vertical-boxes  css-gaps/flex/flex-gap-decorations-031.html ios: predicted P 0.9607 → P, same verdict (LOW) — measured P 0.9977
+    L5-vertical-boxes  css-gaps/flex/flex-gap-decorations-032.html android: predicted P 0.9608 → P, same verdict (LOW) — measured P 0.9913
+    L5-vertical-boxes  css-gaps/flex/flex-gap-decorations-032.html ios: predicted P 0.9607 → P, same verdict (LOW) — measured P 0.9977
+    L5-vertical-boxes  css-grid/abspos/descendant-static-position-002.html android: predicted P 0.9724 → P, same verdict (LOW) — measured P 0.9991
+    L5-vertical-boxes  css-grid/abspos/descendant-static-position-002.html ios: predicted P 0.9616 → P, same verdict (LOW) — measured P 0.9801
+    L5-vertical-boxes  css-grid/abspos/descendant-static-position-004.html android: predicted P 0.9736 → P, same verdict (LOW) — measured P 0.9964
+    L5-vertical-boxes  css-grid/abspos/descendant-static-position-004.html ios: predicted P 0.9753 → P, same verdict (LOW) — measured P 0.997
+    L5-vertical-boxes  css-multicol/baseline-008.html android: predicted P 0.9798 → P, same verdict (LOW) — measured P 0.9986
+    L5-vertical-boxes  css-multicol/baseline-008.html ios: predicted P 0.9804 → P, same verdict (LOW) — measured P 0.9992
+    L5-vertical-boxes  css-multicol/baseline-008.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-tables/absolute-tables-008.tentative.html android: predicted P 0.9703 → P, same verdict (LOW) — measured P 0.9752
+    L5-vertical-boxes  css-tables/absolute-tables-008.tentative.html ios: predicted P 0.9707 → P, same verdict (LOW) — measured P 0.976
+    L5-vertical-boxes  css-tables/absolute-tables-008.tentative.html web: predicted P 0.9918 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-tables/absolute-tables-009.tentative.html android: predicted P 0.9913 → P, same verdict (LOW) — measured P 0.9984
+    L5-vertical-boxes  css-tables/absolute-tables-009.tentative.html ios: predicted P 0.9915 → P, same verdict (LOW) — measured P 0.9992
+    L5-vertical-boxes  css-tables/absolute-tables-009.tentative.html web: predicted P 0.9918 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-tables/absolute-tables-010.tentative.html android: predicted P 0.9913 → P, same verdict (LOW) — measured P 0.9984
+    L5-vertical-boxes  css-tables/absolute-tables-010.tentative.html ios: predicted P 0.9707 → P, same verdict (LOW) — measured P 0.976
+    L5-vertical-boxes  css-tables/absolute-tables-010.tentative.html web: predicted P 0.9918 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-tables/absolute-tables-011.tentative.html android: predicted P 0.9939 → P, same verdict (LOW) — measured P 0.9984
+    L5-vertical-boxes  css-tables/absolute-tables-011.tentative.html ios: predicted P 0.9707 → P, same verdict (LOW) — measured P 0.976
+    L5-vertical-boxes  css-tables/absolute-tables-011.tentative.html web: predicted P 0.9918 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-text/hanging-punctuation/hanging-punctuation-inline-001.html android: predicted f 0.9454 → f, same verdict (LOW) — measured f 0.9454
+    L5-vertical-boxes  css-text/hanging-punctuation/hanging-punctuation-inline-001.html ios: predicted P 0.9557 → P, same verdict (LOW) — measured P 0.9557
+    L5-vertical-boxes  css-text/hanging-punctuation/hanging-punctuation-inline-001.html web: predicted P 0.9849 → P, same verdict (LOW) — measured P 0.9849
+    L5-vertical-boxes  css-text/hyphens/hyphens-vertical-001.html android: predicted P 0.9588 → P, same verdict (LOW) — measured P 0.974
+    L5-vertical-boxes  css-text/hyphens/hyphens-vertical-001.html ios: predicted P 0.9685 → P, same verdict (LOW) — measured P 0.9789
+    L5-vertical-boxes  css-ui/caret-color-block-shape-text-color-002.html android: predicted P 0.9977 → P, same verdict (LOW) — measured P 0.9977
+    L5-vertical-boxes  css-ui/caret-color-block-shape-text-color-002.html ios: predicted P 0.9881 → P, same verdict (LOW) — measured P 0.9881
+    L5-vertical-boxes  css-ui/caret-color-block-shape-text-color-002.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-writing-modes/abs-pos-border-offset-003.html android: predicted P 0.9853 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-writing-modes/abs-pos-border-offset-003.html ios: predicted P 0.9926 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-writing-modes/available-size-001.html ios: predicted P 0.9742 → P, same verdict (LOW) — measured P 0.9742
+    L5-vertical-boxes  css-writing-modes/available-size-001.html web: predicted P 0.9881 → P, same verdict (LOW) — measured P 0.9881
+    L5-vertical-boxes  css-writing-modes/available-size-002.html android: predicted P 0.9849 → P, same verdict (LOW) — measured P 0.985
+    L5-vertical-boxes  css-writing-modes/available-size-002.html ios: predicted P 0.9834 → P, same verdict (LOW) — measured P 0.9863
+    L5-vertical-boxes  css-writing-modes/available-size-002.html web: predicted P 0.9879 → P, same verdict (LOW) — measured P 0.9881
+    L5-vertical-boxes  css-writing-modes/available-size-003.html ios: predicted P 0.9742 → P, same verdict (LOW) — measured P 0.9742
+    L5-vertical-boxes  css-writing-modes/available-size-003.html web: predicted P 0.9831 → P, same verdict (LOW) — measured P 0.9833
+    L5-vertical-boxes  css-writing-modes/available-size-004.html ios: predicted P 0.9834 → P, same verdict (LOW) — measured P 0.9863
+    L5-vertical-boxes  css-writing-modes/available-size-004.html web: predicted P 0.9879 → P, same verdict (LOW) — measured P 0.9881
+    L5-vertical-boxes  css-writing-modes/available-size-005.html ios: predicted P 0.9742 → P, same verdict (LOW) — measured P 0.9742
+    L5-vertical-boxes  css-writing-modes/available-size-005.html web: predicted P 0.9879 → P, same verdict (LOW) — measured P 0.9881
+    L5-vertical-boxes  css-writing-modes/available-size-011.html ios: predicted f 0.9356 → f, same verdict (LOW) — measured f 0.9496
+    L5-vertical-boxes  css-writing-modes/available-size-012.html ios: predicted P 0.9742 → P, same verdict (LOW) — measured P 0.9742
+    L5-vertical-boxes  css-writing-modes/available-size-012.html web: predicted P 0.9881 → P, same verdict (LOW) — measured P 0.9881
+    L5-vertical-boxes  css-writing-modes/available-size-013.html ios: predicted P 0.9742 → P, same verdict (LOW) — measured P 0.9742
+    L5-vertical-boxes  css-writing-modes/available-size-013.html web: predicted P 0.9831 → P, same verdict (LOW) — measured P 0.9833
+    L5-vertical-boxes  css-writing-modes/available-size-014.html ios: predicted P 0.9742 → P, same verdict (LOW) — measured P 0.9742
+    L5-vertical-boxes  css-writing-modes/available-size-014.html web: predicted P 0.9879 → P, same verdict (LOW) — measured P 0.9881
+    L5-vertical-boxes  css-writing-modes/available-size-017.html ios: predicted P 0.9814 → P, same verdict (LOW) — measured P 0.9814
+    L5-vertical-boxes  css-writing-modes/available-size-017.html web: predicted P 0.9881 → P, same verdict (LOW) — measured P 0.9881
+    L5-vertical-boxes  css-writing-modes/available-size-018.html ios: predicted P 0.9814 → P, same verdict (LOW) — measured P 0.9814
+    L5-vertical-boxes  css-writing-modes/available-size-018.html web: predicted P 0.9881 → P, same verdict (LOW) — measured P 0.9881
+    L5-vertical-boxes  css-writing-modes/direction-upright-002.html android: predicted f 0.5888 → f, same verdict (LOW) — measured f 0.5875
+    L5-vertical-boxes  css-writing-modes/direction-upright-002.html ios: predicted f 0.6063 → f, same verdict (LOW) — measured f 0.589
+    L5-vertical-boxes  css-writing-modes/dynamic-offset-vrl-001.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-writing-modes/dynamic-offset-vrl-001.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-writing-modes/dynamic-offset-vrl-001.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-writing-modes/dynamic-offset-vrl-002.html android: predicted P 0.9956 → P, same verdict (LOW) — measured P 0.9956
+    L5-vertical-boxes  css-writing-modes/dynamic-offset-vrl-002.html ios: predicted P 0.9956 → P, same verdict (LOW) — measured P 0.9956
+    L5-vertical-boxes  css-writing-modes/dynamic-offset-vrl-002.html web: predicted P 0.9956 → P, same verdict (LOW) — measured P 0.9956
+    L5-vertical-boxes  css-writing-modes/dynamic-offset-vrl-rtl-001.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-writing-modes/dynamic-offset-vrl-rtl-001.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-writing-modes/dynamic-offset-vrl-rtl-001.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-writing-modes/dynamic-offset-vrl-rtl-002.html android: predicted P 0.9955 → P, same verdict (LOW) — measured P 0.9955
+    L5-vertical-boxes  css-writing-modes/dynamic-offset-vrl-rtl-002.html ios: predicted P 0.9955 → P, same verdict (LOW) — measured P 0.9955
+    L5-vertical-boxes  css-writing-modes/dynamic-offset-vrl-rtl-002.html web: predicted P 0.9955 → P, same verdict (LOW) — measured P 0.9955
+    L5-vertical-boxes  css-writing-modes/img-intrinsic-size-contribution-001.html android: predicted P 0.9613 → P, same verdict (LOW) — measured P 0.9973
+    L5-vertical-boxes  css-writing-modes/img-intrinsic-size-contribution-001.html ios: predicted P 0.9613 → P, same verdict (LOW) — measured P 0.9973
+    L5-vertical-boxes  css-writing-modes/img-intrinsic-size-contribution-001.html web: predicted P 0.9623 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  css-writing-modes/img-intrinsic-size-contribution-002.html android: predicted P 0.9613 → P, same verdict (LOW) — measured P 0.9973
+    L5-vertical-boxes  css-writing-modes/img-intrinsic-size-contribution-002.html ios: predicted P 0.9613 → P, same verdict (LOW) — measured P 0.9973
+    L5-vertical-boxes  css-writing-modes/img-intrinsic-size-contribution-002.html web: predicted P 0.9623 → P, same verdict (LOW) — measured P 1
+    L5-vertical-boxes  selectors/has-visited.html web: predicted P 0.997 → P, same verdict (LOW) — measured P 0.997
+    L5-vertical-boxes  selectors/invalidation/nth-child-of-has.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L6-vertical-lines  css-gaps/flex/flex-gap-decorations-006.html android: predicted f 0.8234 → P 0.95 (MED) — measured P 0.9921
+    L6-vertical-lines  css-gaps/flex/flex-gap-decorations-006.html ios: predicted f 0.8226 → P 0.95 (MED) — measured P 0.9978
+    L6-vertical-lines  css-tables/baseline-vertical.html android: predicted f 0.7469 → P 0.95 (MED) — measured P 1
+    L6-vertical-lines  css-tables/baseline-vertical.html ios: predicted f 0.6933 → P 0.95 (MED) — measured P 1
+    L6-vertical-lines  css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html android: predicted f 0.826 → P 0.95 (MED) — measured P 0.9936
+    L6-vertical-lines  css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html ios: predicted f 0.8477 → P 0.95 (MED) — measured P 0.9959
+    L6-vertical-lines  css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html android: predicted f 0.8384 → P 0.95 (MED) — measured P 0.9936
+    L6-vertical-lines  css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html ios: predicted f 0.8477 → P 0.95 (MED) — measured P 0.9959
+    L6-vertical-lines  css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html android: predicted f 0.8196 → P 0.95 (MED) — measured P 0.9939
+    L6-vertical-lines  css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html ios: predicted f 0.8388 → P 0.95 (MED) — measured P 0.996
+    L6-vertical-lines  css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html android: predicted f 0.83 → P 0.95 (MED) — measured P 0.9939
+    L6-vertical-lines  css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html ios: predicted f 0.8388 → P 0.95 (MED) — measured P 0.996
+    L6-vertical-lines  css-writing-modes/inline-box-border-vlr-001.html android: predicted f 0.9364 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9746
+    L6-vertical-lines  css-counter-styles/counter-style-at-rule/disclosure-styles.html android: predicted f 0.7038 → f, same verdict (LOW) — measured f 0.6793
+    L6-vertical-lines  css-flexbox/alignment/flex-align-baseline-column-vert-lr-rtl-wrap-reverse.html ios: predicted P 0.9721 → P, same verdict (LOW) — measured P 0.9992
+    L6-vertical-lines  css-flexbox/alignment/flex-align-baseline-column-vert-rl-rtl-wrap-reverse.html ios: predicted P 0.9721 → P, same verdict (LOW) — measured P 0.9992
+    L6-vertical-lines  css-tables/collapsed-border-sideways-rl-rtl-overflow.html android: predicted f 0.8549 → f, same verdict (LOW) — measured f 0.9281
+    L6-vertical-lines  css-tables/collapsed-border-sideways-rl-rtl-overflow.html ios: predicted f 0.8732 → f, same verdict (LOW) — measured f 0.8828
+    L6-vertical-lines  css-tables/collapsed-border-vertical-lr-rtl-overflow.html android: predicted f 0.8578 → f, same verdict (LOW) — measured f 0.9227
+    L6-vertical-lines  css-tables/collapsed-border-vertical-lr-rtl-overflow.html ios: predicted f 0.8675 → f, same verdict (LOW) — measured f 0.8794
+    L6-vertical-lines  css-tables/collapsed-border-vertical-rtl-overflow.html android: predicted f 0.8549 → f, same verdict (LOW) — measured f 0.9281
+    L6-vertical-lines  css-tables/collapsed-border-vertical-rtl-overflow.html ios: predicted f 0.8732 → f, same verdict (LOW) — measured f 0.8828
+    L6-vertical-lines  css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html android: predicted P 0.9609 → P, same verdict (LOW) — measured P 0.9982
+    L6-vertical-lines  css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html ios: predicted P 0.9638 → P, same verdict (LOW) — measured P 0.9991
+    L6-vertical-lines  css-writing-modes/direction-upright-001.html android: predicted f 0.4911 → f, same verdict (LOW) — measured f 0.5475
+    L6-vertical-lines  css-writing-modes/forms/input-range-zero-inline-size.html android: predicted P 0.9989 → P, same verdict (LOW) — measured P 0.9989
+    L6-vertical-lines  css-writing-modes/forms/input-range-zero-inline-size.html ios: predicted P 0.9993 → P, same verdict (LOW) — measured P 0.9993
+    L6-vertical-lines  css-writing-modes/forms/select-appearance-none-vertical-lr.optional.html android: predicted P 0.9602 → P, same verdict (LOW) — measured P 0.9602
+    L6-vertical-lines  css-writing-modes/forms/select-appearance-none-vertical-rl.optional.html android: predicted P 0.9602 → P, same verdict (LOW) — measured P 0.9602
+    L6-vertical-lines  css-writing-modes/inline-box-border-vlr-001.html ios: predicted P 0.9688 → P, same verdict (LOW) — measured P 0.9741
+    L7-column-strip  css-break/block-max-height-001.html android: predicted f 0.4095 → P 0.95 (MED) — measured P 0.9928
+    L7-column-strip  css-break/block-max-height-001.html ios: predicted f 0.4489 → P 0.95 (MED) — measured P 0.9918
+    L7-column-strip  css-break/block-max-height-001b.html android: predicted f 0.4119 → P 0.95 (MED) — measured P 0.9917
+    L7-column-strip  css-break/block-max-height-001b.html ios: predicted f 0.4672 → P 0.95 (MED) — measured P 0.9906
+    L7-column-strip  css-break/block-max-height-002.html android: predicted f 0.4095 → P 0.95 (MED) — measured P 0.9928
+    L7-column-strip  css-break/block-max-height-002.html ios: predicted f 0.4489 → P 0.95 (MED) — measured P 0.9918
+    L7-column-strip  css-break/block-max-height-002b.html android: predicted f 0.4119 → P 0.95 (MED) — measured P 0.9917
+    L7-column-strip  css-break/block-max-height-002b.html ios: predicted f 0.4672 → P 0.95 (MED) — measured P 0.9906
+    L7-column-strip  css-break/block-max-height-003.html android: predicted f 0.4095 → P 0.95 (MED) — measured P 0.9928
+    L7-column-strip  css-break/block-max-height-003.html ios: predicted f 0.4489 → P 0.95 (MED) — measured P 0.9918
+    L7-column-strip  css-break/block-max-height-003b.html android: predicted f 0.4119 → P 0.95 (MED) — measured P 0.9917
+    L7-column-strip  css-break/block-max-height-003b.html ios: predicted f 0.4672 → P 0.95 (MED) — measured P 0.9906
+    L7-column-strip  css-break/block-min-height-001.html android: predicted f 0.3856 → P 0.95 (MED) — measured P 0.992
+    L7-column-strip  css-break/block-min-height-001.html ios: predicted f 0.4263 → P 0.95 (MED) — measured P 0.9912
+    L7-column-strip  css-break/block-min-height-001b.html android: predicted f 0.3571 → P 0.95 (MED) — measured P 0.9919
+    L7-column-strip  css-break/block-min-height-001b.html ios: predicted f 0.3982 → P 0.95 (MED) — measured P 0.9912
+    L7-column-strip  css-multicol/column-balancing-with-span-and-oof-001.html android: predicted f 0.9443 → P 0.95 (MED) — measured f 0.9443
+    L7-column-strip  css-multicol/column-balancing-with-span-and-oof-001.html ios: predicted f 0.9452 → P 0.95 (MED) — measured P 0.9992
+    L7-column-strip  css-break/abspos-in-offset-relpos.html android: predicted P 0.9966 → P, same verdict (LOW) — measured P 0.9967
+    L7-column-strip  css-break/abspos-in-offset-relpos.html ios: predicted P 0.9706 → P, same verdict (LOW) — measured P 0.9974
+    L7-column-strip  css-break/background-image-003.html ios: predicted P 0.9973 → P, same verdict (LOW) — measured P 0.9973
+    L7-column-strip  css-break/block-in-inline-001.html ios: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L7-column-strip  css-break/block-in-inline-002.html ios: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L7-column-strip  css-break/block-in-inline-003.html ios: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L7-column-strip  css-multicol/column-balancing-with-span-and-oof-002.html android: predicted P 0.9709 → P, same verdict (LOW) — measured P 0.9984
+    L7-column-strip  css-multicol/column-balancing-with-span-and-oof-002.html ios: predicted P 0.9718 → P, same verdict (LOW) — measured P 0.9992
+    L8-column-height  css-anchor-position/anchor-position-multicol-nested-001.html android: predicted f 0.9688 → f, no pass forecast (LOW) — measured f 0.9336
+    L8-column-height  css-anchor-position/anchor-position-multicol-nested-001.html ios: predicted f 0.9704 → f, no pass forecast (LOW) — measured P 0.9769
+    L8-column-height  css-break/block-end-aligned-abspos-with-overflow.html android: predicted f 0.9761 → f, no pass forecast (LOW) — measured f 0.9761
+    L8-column-height  css-break/block-end-aligned-abspos-with-overflow.html ios: predicted f 0.977 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9662
+    L8-column-height  css-color/clip-opacity-out-of-flow.html android: predicted f 0.9271 → f, no pass forecast (LOW) — measured P 0.9604
+    L8-column-height  css-color/clip-opacity-out-of-flow.html ios: predicted f 0.9271 → f, no pass forecast (LOW) — measured P 0.9604
+    L8-column-height  css-color/clip-opacity-out-of-flow.html web: predicted f 0.9271 → P 0.95 (HIGH, gating, floor 0.95) — measured P 1
+    L8-column-height  css-multicol/column-height-005.html ios: predicted f 0.9459 → P 0.95 (MED) — measured P 0.9974
+    L8-column-height  css-multicol/column-height-005.html web: predicted f 0.9476 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.999
+    L8-column-height  css-multicol/column-height-009.html web: predicted f 0.9092 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9832
+    L8-column-height  css-anchor-position/anchor-name-multicol-003.html android: predicted P 0.9598 → P, same verdict (LOW) — measured P 0.9598
+    L8-column-height  css-anchor-position/anchor-name-multicol-003.html ios: predicted P 0.9804 → P, same verdict (LOW) — measured P 0.9804
+    L8-column-height  css-anchor-position/anchor-position-multicol-004.html android: predicted P 0.9687 → P, same verdict (LOW) — measured P 0.9591
+    L8-column-height  css-anchor-position/anchor-position-multicol-004.html ios: predicted P 0.9712 → P, same verdict (LOW) — measured P 0.971
+    L8-column-height  css-anchor-position/anchor-position-multicol-004.html web: predicted P 0.9897 → P, same verdict (LOW) — measured P 0.9897
+    L8-column-height  css-anchor-position/anchor-position-multicol-nested-001.html web: predicted P 0.9742 → P, same verdict (LOW) — measured P 1
+    L8-column-height  css-break/block-end-aligned-abspos-with-overflow.html web: predicted P 0.9784 → P, same verdict (LOW) — measured P 1
+    L8-column-height  css-flexbox/abspos/position-absolute-005.html android: predicted P 0.9984 → P, same verdict (LOW) — measured P 0.9984
+    L8-column-height  css-flexbox/abspos/position-absolute-005.html ios: predicted P 0.9991 → P, same verdict (LOW) — measured P 0.9991
+    L8-column-height  css-flexbox/abspos/position-absolute-005.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L8-column-height  css-multicol/column-height-001.html web: predicted P 0.9559 → P, same verdict (LOW) — measured P 0.999
+    L8-column-height  css-multicol/column-height-002.html web: predicted P 0.9624 → P, same verdict (LOW) — measured P 0.999
+    L8-column-height  css-multicol/column-height-003.html web: predicted P 0.9739 → P, same verdict (LOW) — measured P 0.999
+    L8-column-height  css-multicol/column-height-004.html web: predicted P 0.96 → P, same verdict (LOW) — measured P 0.999
+    L8-column-height  css-multicol/column-height-005.html android: predicted P 0.9966 → P, same verdict (LOW) — measured P 0.9967
+    L8-column-height  css-multicol/column-height-006.html web: predicted P 0.9989 → P, same verdict (LOW) — measured P 0.999
+    L8-column-height  css-multicol/column-height-007.html web: predicted P 0.9831 → P, same verdict (LOW) — measured P 0.999
+    L8-column-height  css-multicol/column-height-008.html web: predicted P 0.999 → P, same verdict (LOW) — measured P 0.999
+    L8-column-height  css-multicol/column-height-010.html web: predicted P 0.9559 → P, same verdict (LOW) — measured P 0.999
+    L8-column-height  css-multicol/column-height-011.html web: predicted P 0.999 → P, same verdict (LOW) — measured P 0.999
+    L8-column-height  css-multicol/column-height-012.html web: predicted P 0.999 → P, same verdict (LOW) — measured P 0.999
+    L8-column-height  css-multicol/column-height-013.html web: predicted P 0.999 → P, same verdict (LOW) — measured P 0.999
+    L8-column-height  css-text/hanging-punctuation/hanging-scrollable-001.html android: predicted P 0.9742 → P, same verdict (LOW) — measured P 0.9906
+    L8-column-height  css-text/hanging-punctuation/hanging-scrollable-001.html ios: predicted P 0.9912 → P, same verdict (LOW) — measured P 0.9912
+    L8-column-height  css-text/hanging-punctuation/hanging-scrollable-001.html web: predicted P 0.9914 → P, same verdict (LOW) — measured P 0.9914
+    L8-column-height  selectors/dir-style-01a.html android: predicted P 0.9748 → P, same verdict (LOW) — measured P 0.9817
+    L8-column-height  selectors/dir-style-01a.html ios: predicted P 0.9889 → P, same verdict (LOW) — measured P 0.9889
+    L8-column-height  selectors/dir-style-01a.html web: predicted P 0.9999 → P, same verdict (LOW) — measured P 0.9998
+    L9-lists-margins  CSS2/cascade/inherit-computed-002.html android: predicted f 0.6853 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9976
+    L9-lists-margins  CSS2/cascade/inherit-computed-002.html ios: predicted f 0.6866 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9794
+    L9-lists-margins  css-counter-styles/counter-style-at-rule/disclosure-styles.html web: predicted f 0.8651 → P 0.95 (MED) — measured P 1
+    L9-lists-margins  css-counter-styles/counter-style-at-rule/name-case-sensitivity.html web: predicted f 0.9593 → P 0.95 (MED) — measured P 0.9928
+    L9-lists-margins  css-lists/change-list-style-type-001.html android: predicted f 0.9375 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9649
+    L9-lists-margins  css-lists/counter-list-item.html android: predicted f 0.7863 → f, no pass forecast (LOW) — measured f 0.9292
+    L9-lists-margins  css-lists/counter-list-item.html ios: predicted f 0.7875 → P 0.95 (MED) — measured P 0.9856
+    L9-lists-margins  css-lists/counter-reset-increment-overflow-underflow.html android: predicted f 0.8699 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9985
+    L9-lists-margins  css-lists/counter-reset-increment-overflow-underflow.html ios: predicted f 0.857 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9789
+    L9-lists-margins  css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html android: predicted P 0.9917 → P, same verdict (LOW) — measured P 0.9997
+    L9-lists-margins  css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html ios: predicted P 0.9916 → P, same verdict (LOW) — measured P 0.9999
+    L9-lists-margins  css-counter-styles/counter-style-at-rule/descriptor-suffix.html android: predicted P 0.9593 → P, same verdict (LOW) — measured P 0.9942
+    L9-lists-margins  css-counter-styles/counter-style-at-rule/descriptor-suffix.html ios: predicted P 0.9596 → P, same verdict (LOW) — measured P 0.9963
+    L9-lists-margins  css-counter-styles/counter-style-at-rule/disclosure-styles.html ios: predicted f 0.6305 → f, same verdict (LOW) — measured f 0.6367
+    L9-lists-margins  css-counter-styles/counter-style-at-rule/name-case-sensitivity.html android: predicted f 0.9364 → f, same verdict (LOW) — measured f 0.9192
+    L9-lists-margins  css-counter-styles/counter-style-at-rule/name-case-sensitivity.html ios: predicted f 0.9354 → f, same verdict (LOW) — measured f 0.9157
+    L9-lists-margins  css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html android: predicted P 0.9918 → P, same verdict (LOW) — measured P 0.999
+    L9-lists-margins  css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html ios: predicted P 0.9923 → P, same verdict (LOW) — measured P 0.9997
+    L9-lists-margins  css-counter-styles/counter-style-at-rule/shadow-dom-part.html android: predicted P 0.9917 → P, same verdict (LOW) — measured P 0.9997
+    L9-lists-margins  css-counter-styles/counter-style-at-rule/shadow-dom-part.html ios: predicted P 0.9916 → P, same verdict (LOW) — measured P 0.9999
+    L9-lists-margins  css-lists/change-list-style-position-001.html android: predicted P 0.988 → P, same verdict (LOW) — measured P 0.9904
+    L9-lists-margins  css-lists/counter-list-item-2.html android: predicted P 0.9923 → P, same verdict (LOW) — measured P 0.9923
+    L9-lists-margins  css-lists/counter-list-item-2.html ios: predicted P 0.9939 → P, same verdict (LOW) — measured P 0.9939
+    L9-lists-margins  css-lists/counter-list-item-2.html web: predicted P 0.9972 → P, same verdict (LOW) — measured P 0.9972
+    L9-lists-margins  css-lists/counter-list-item-3.html android: predicted P 0.9947 → P, same verdict (LOW) — measured P 0.9947
+    L9-lists-margins  css-lists/counter-list-item-3.html ios: predicted P 0.9965 → P, same verdict (LOW) — measured P 0.9965
+    L9-lists-margins  css-lists/counter-list-item-3.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L9-lists-margins  css-lists/counter-list-item-slot-order.html android: predicted P 0.9516 → P, same verdict (LOW) — measured P 0.9792
+    L9-lists-margins  css-lists/counter-list-item-slot-order.html ios: predicted P 0.9779 → P, same verdict (LOW) — measured P 0.9964
+    L9-lists-margins  css-lists/counter-list-item-slot-order.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L10-contain-tables  css-contain/contain-content-001.html android: predicted f 0.8898 → P 0.95 (MED) — measured P 0.9977
+    L10-contain-tables  css-contain/contain-content-001.html ios: predicted f 0.8908 → P 0.95 (MED) — measured P 0.9987
+    L10-contain-tables  css-contain/contain-content-004.html android: predicted f 0.8344 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9955
+    L10-contain-tables  css-contain/contain-content-004.html ios: predicted f 0.8263 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.997
+    L10-contain-tables  css-contain/contain-inline-size-grid-auto-fit.html android: predicted f 0.9542 → P 0.95 (MED) — measured P 0.9984
+    L10-contain-tables  css-contain/contain-inline-size-grid-auto-fit.html ios: predicted f 0.9551 → P 0.95 (MED) — measured P 0.9992
+    L10-contain-tables  css-values/calc-height-table-1.html android: predicted f 0.8989 → P 0.95 (LOW) — measured f 0.9023
+    L10-contain-tables  css-values/calc-height-table-1.html ios: predicted f 0.8742 → P 0.95 (LOW) — measured f 0.9026
+    L10-contain-tables  css-contain/contain-inline-size-bfc-floats-001.html android: predicted P 0.9973 → P, same verdict (LOW) — measured P 0.9973
+    L10-contain-tables  css-contain/contain-inline-size-bfc-floats-001.html ios: predicted P 0.9984 → P, same verdict (LOW) — measured P 0.9984
+    L10-contain-tables  css-contain/contain-inline-size-bfc-floats-002.html android: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L10-contain-tables  css-contain/contain-inline-size-bfc-floats-002.html ios: predicted P 0.9985 → P, same verdict (LOW) — measured P 0.9985
+    L10-contain-tables  css-contain/contain-inline-size-flex.html android: predicted P 0.9528 → P, same verdict (LOW) — measured P 0.9967
+    L10-contain-tables  css-contain/contain-inline-size-flex.html ios: predicted P 0.9535 → P, same verdict (LOW) — measured P 0.9974
+    L10-contain-tables  css-contain/contain-inline-size-grid-indefinite-height-min-height-flex-row.html android: predicted P 0.9713 → P, same verdict (LOW) — measured P 0.9984
+    L10-contain-tables  css-contain/contain-inline-size-grid-indefinite-height-min-height-flex-row.html ios: predicted P 0.9721 → P, same verdict (LOW) — measured P 0.9992
+    L10-contain-tables  css-contain/contain-inline-size-grid-stretches-auto-rows.html android: predicted P 0.9713 → P, same verdict (LOW) — measured P 0.9984
+    L10-contain-tables  css-contain/contain-inline-size-grid-stretches-auto-rows.html ios: predicted P 0.9721 → P, same verdict (LOW) — measured P 0.9992
+    L10-contain-tables  css-contain/contain-inline-size-grid.html android: predicted P 0.9528 → P, same verdict (LOW) — measured P 0.9967
+    L10-contain-tables  css-contain/contain-inline-size-grid.html ios: predicted P 0.9535 → P, same verdict (LOW) — measured P 0.9974
+    L10-contain-tables  css-contain/contain-inline-size-intrinsic.html android: predicted P 0.9687 → P, same verdict (LOW) — measured P 0.9967
+    L10-contain-tables  css-contain/contain-inline-size-intrinsic.html ios: predicted P 0.9694 → P, same verdict (LOW) — measured P 0.9974
+    L10-contain-tables  css-tables/height-distribution/percentage-sizing-of-table-cell-007.html android: predicted P 0.9558 → P, same verdict (LOW) — measured P 1
+    L10-contain-tables  css-tables/height-distribution/percentage-sizing-of-table-cell-007.html ios: predicted P 0.9558 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-anchor-position/anchor-position-grid-001.html ios: predicted f 0.907 → f, no pass forecast (LOW) — measured f 0.9331
+    L11-grid-tables  css-tables/border-conflict-resolution.html android: predicted f 0.8391 → P 0.95 (LOW) — measured P 0.986
+    L11-grid-tables  css-tables/border-conflict-resolution.html ios: predicted f 0.8539 → P 0.95 (LOW) — measured P 0.9827
+    L11-grid-tables  CSS2/abspos/static-inside-inline-002.html ios: predicted P 0.9593 → P, same verdict (LOW) — measured P 0.9593
+    L11-grid-tables  CSS2/abspos/table-caption-is-containing-block-001.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  CSS2/abspos/table-caption-is-containing-block-001.html ios: predicted P 0.9903 → P, same verdict (LOW) — measured P 0.9974
+    L11-grid-tables  CSS2/abspos/table-caption-is-containing-block-001.html web: predicted P 0.992 → P, same verdict (LOW) — measured P 0.999
+    L11-grid-tables  CSS2/abspos/table-caption-passes-abspos-up-001.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  CSS2/abspos/table-caption-passes-abspos-up-001.html ios: predicted P 0.9903 → P, same verdict (LOW) — measured P 0.9974
+    L11-grid-tables  CSS2/abspos/table-caption-passes-abspos-up-001.html web: predicted P 0.9955 → P, same verdict (LOW) — measured P 0.999
+    L11-grid-tables  CSS2/borders/border-conflict-style-107.html android: predicted f 0.3124 → f, same verdict (LOW) — measured f 0.3123
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-001.html android: predicted P 0.9953 → P, same verdict (LOW) — measured P 0.9983
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-001.html ios: predicted P 0.9962 → P, same verdict (LOW) — measured P 0.9992
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-001.html web: predicted P 0.997 → P, same verdict (LOW) — measured P 0.997
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-002.html android: predicted P 0.9866 → P, same verdict (LOW) — measured P 0.9868
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-002.html ios: predicted P 0.9875 → P, same verdict (LOW) — measured P 0.9877
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-002.html web: predicted P 0.9889 → P, same verdict (LOW) — measured P 0.9889
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-003.html android: predicted P 0.9908 → P, same verdict (LOW) — measured P 0.9908
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-003.html ios: predicted P 0.9917 → P, same verdict (LOW) — measured P 0.9917
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-004.html android: predicted P 0.9908 → P, same verdict (LOW) — measured P 0.9908
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-004.html ios: predicted P 0.9917 → P, same verdict (LOW) — measured P 0.9917
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-006.html ios: predicted P 0.9992 → P, same verdict (LOW) — measured P 0.9992
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-007.html android: predicted P 0.9983 → P, same verdict (LOW) — measured P 0.9983
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-007.html ios: predicted P 0.9992 → P, same verdict (LOW) — measured P 0.9992
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-008.html android: predicted P 0.9953 → P, same verdict (LOW) — measured P 0.9983
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-008.html ios: predicted P 0.9962 → P, same verdict (LOW) — measured P 0.9992
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-008.html web: predicted P 0.997 → P, same verdict (LOW) — measured P 0.997
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-009.html android: predicted P 0.9953 → P, same verdict (LOW) — measured P 0.9983
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-009.html ios: predicted P 0.9962 → P, same verdict (LOW) — measured P 0.9992
+    L11-grid-tables  CSS2/css21-errata/s-11-1-1b-009.html web: predicted P 0.9963 → P, same verdict (LOW) — measured P 0.997
+    L11-grid-tables  css-anchor-position/anchor-position-grid-001.html android: predicted P 0.9553 → P, same verdict (LOW) — measured P 0.9842
+    L11-grid-tables  css-anchor-position/anchor-position-grid-002.html android: predicted P 0.9603 → P, same verdict (LOW) — measured P 0.996
+    L11-grid-tables  css-anchor-position/anchor-position-grid-002.html ios: predicted P 0.962 → P, same verdict (LOW) — measured P 0.9976
+    L11-grid-tables  css-backgrounds/animations/background-color-animation-with-table1.html android: predicted P 0.9998 → P, same verdict (LOW) — measured P 0.9998
+    L11-grid-tables  css-backgrounds/animations/background-color-animation-with-table2.html android: predicted P 0.9998 → P, same verdict (LOW) — measured P 0.9998
+    L11-grid-tables  css-backgrounds/animations/background-color-animation-with-table3.html android: predicted P 0.9998 → P, same verdict (LOW) — measured P 0.9998
+    L11-grid-tables  css-backgrounds/animations/background-color-animation-with-table4.html android: predicted P 0.9935 → P, same verdict (LOW) — measured P 0.9935
+    L11-grid-tables  css-backgrounds/background-attachment-margin-root-001.html ios: predicted P 0.9995 → P, same verdict (LOW) — measured P 0.9995
+    L11-grid-tables  css-backgrounds/background-attachment-margin-root-002.html ios: predicted P 0.9994 → P, same verdict (LOW) — measured P 0.9994
+    L11-grid-tables  css-display/display-contents-td-001.html android: predicted P 0.9753 → P, same verdict (LOW) — measured P 0.9753
+    L11-grid-tables  css-display/display-flow-root-001.html ios: predicted P 0.9884 → P, same verdict (LOW) — measured P 0.9884
+    L11-grid-tables  css-display/display-flow-root-list-item-001.html ios: predicted P 0.9831 → P, same verdict (LOW) — measured P 0.9831
+    L11-grid-tables  css-flexbox/abspos/flexbox_absolute-atomic.html ios: predicted P 0.9999 → P, same verdict (LOW) — measured P 0.9999
+    L11-grid-tables  css-gaps/flex/flex-gap-decorations-027.html ios: predicted P 0.9997 → P, same verdict (LOW) — measured P 0.9997
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-center-large-border-padding.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-center-large-border-padding.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-center.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-center.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-end-large-border-padding.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-end-large-border-padding.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-end.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-end.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-flex-end-large-border-padding.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-flex-end-large-border-padding.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-flex-end.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-flex-end.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-self-end-large-border-padding.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-self-end-large-border-padding.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-self-end.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-items-self-end.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-001.html android: predicted P 0.9671 → P, same verdict (LOW) — measured P 0.9818
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-001.html ios: predicted P 0.9671 → P, same verdict (LOW) — measured P 0.9818
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-002.html android: predicted P 0.9789 → P, same verdict (LOW) — measured P 0.9825
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-002.html ios: predicted P 0.9789 → P, same verdict (LOW) — measured P 0.9825
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-center-large-border-padding.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-center-large-border-padding.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-center.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-center.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-end-large-border-padding.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-end-large-border-padding.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-end.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-end.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-flex-end-large-border-padding.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-flex-end-large-border-padding.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-flex-end.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-flex-end.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-img-001.html android: predicted P 0.964 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-img-001.html ios: predicted P 0.9563 → P, same verdict (LOW) — measured P 0.9802
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-img-002.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-img-002.html ios: predicted P 0.978 → P, same verdict (LOW) — measured P 0.978
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-img-last-baseline-001.html android: predicted P 0.9932 → P, same verdict (LOW) — measured P 0.9953
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-img-last-baseline-001.html ios: predicted P 0.9925 → P, same verdict (LOW) — measured P 0.9927
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-img-last-baseline-002.html android: predicted P 0.9956 → P, same verdict (LOW) — measured P 0.9956
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-img-last-baseline-002.html ios: predicted P 0.9926 → P, same verdict (LOW) — measured P 0.9926
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-001.html android: predicted P 0.9948 → P, same verdict (LOW) — measured P 0.9961
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-001.html ios: predicted P 0.9948 → P, same verdict (LOW) — measured P 0.9961
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-002.html android: predicted P 0.9965 → P, same verdict (LOW) — measured P 0.9965
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-002.html ios: predicted P 0.9965 → P, same verdict (LOW) — measured P 0.9965
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-001.html android: predicted P 0.9645 → P, same verdict (LOW) — measured P 0.9789
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-001.html ios: predicted P 0.9657 → P, same verdict (LOW) — measured P 0.9789
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-002.html android: predicted P 0.9645 → P, same verdict (LOW) — measured P 0.9789
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-002.html ios: predicted P 0.9657 → P, same verdict (LOW) — measured P 0.9789
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-003.html android: predicted P 0.9778 → P, same verdict (LOW) — measured P 0.9791
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-003.html ios: predicted P 0.9791 → P, same verdict (LOW) — measured P 0.9791
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-004.html android: predicted P 0.9778 → P, same verdict (LOW) — measured P 0.9791
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-004.html ios: predicted P 0.9791 → P, same verdict (LOW) — measured P 0.9791
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-001.html android: predicted P 0.9949 → P, same verdict (LOW) — measured P 0.9966
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-001.html ios: predicted P 0.9949 → P, same verdict (LOW) — measured P 0.9966
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-002.html android: predicted P 0.9949 → P, same verdict (LOW) — measured P 0.9966
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-002.html ios: predicted P 0.9949 → P, same verdict (LOW) — measured P 0.9966
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-003.html android: predicted P 0.9965 → P, same verdict (LOW) — measured P 0.9966
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-003.html ios: predicted P 0.9966 → P, same verdict (LOW) — measured P 0.9966
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-004.html android: predicted P 0.9965 → P, same verdict (LOW) — measured P 0.9966
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-rtl-last-baseline-004.html ios: predicted P 0.9966 → P, same verdict (LOW) — measured P 0.9966
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html android: predicted P 0.9853 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html ios: predicted P 0.9853 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-self-end-large-border-padding.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-self-end-large-border-padding.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-self-end.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-self-end.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html android: predicted P 0.9613 → P, same verdict (LOW) — measured P 0.986
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html ios: predicted P 0.9613 → P, same verdict (LOW) — measured P 0.986
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-002.html android: predicted P 0.9615 → P, same verdict (LOW) — measured P 0.9862
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-002.html ios: predicted P 0.9615 → P, same verdict (LOW) — measured P 0.9862
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-003.html android: predicted P 0.9669 → P, same verdict (LOW) — measured P 0.9874
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-003.html ios: predicted P 0.9669 → P, same verdict (LOW) — measured P 0.9874
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-004.html android: predicted P 0.9683 → P, same verdict (LOW) — measured P 0.9875
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-004.html ios: predicted P 0.9683 → P, same verdict (LOW) — measured P 0.9875
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-001.html android: predicted P 0.9946 → P, same verdict (LOW) — measured P 0.9961
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-001.html ios: predicted P 0.9946 → P, same verdict (LOW) — measured P 0.9961
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-002.html android: predicted P 0.9946 → P, same verdict (LOW) — measured P 0.9961
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-002.html ios: predicted P 0.9946 → P, same verdict (LOW) — measured P 0.9961
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-003.html android: predicted P 0.995 → P, same verdict (LOW) — measured P 0.9965
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-003.html ios: predicted P 0.995 → P, same verdict (LOW) — measured P 0.9965
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-004.html android: predicted P 0.995 → P, same verdict (LOW) — measured P 0.9965
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-last-baseline-004.html ios: predicted P 0.995 → P, same verdict (LOW) — measured P 0.9965
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-justify-self-001.html android: predicted P 0.9667 → P, same verdict (LOW) — measured P 0.9862
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-justify-self-001.html ios: predicted P 0.9662 → P, same verdict (LOW) — measured P 0.9862
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-justify-self-002.html android: predicted P 0.9823 → P, same verdict (LOW) — measured P 0.9875
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-justify-self-002.html ios: predicted P 0.9821 → P, same verdict (LOW) — measured P 0.9875
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-justify-self-img-001.html android: predicted P 0.9657 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-grid/abspos/grid-abspos-staticpos-justify-self-img-001.html ios: predicted P 0.9628 → P, same verdict (LOW) — measured P 0.9783
+    L11-grid-tables  css-position/position-absolute-center-001.html ios: predicted P 0.9907 → P, same verdict (LOW) — measured P 0.9907
+    L11-grid-tables  css-position/position-relative-008.html android: predicted P 0.9984 → P, same verdict (LOW) — measured P 0.9984
+    L11-grid-tables  css-sizing/aspect-ratio/auto-margins-001.html ios: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L11-grid-tables  css-tables/absolute-tables-013.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/absolute-tables-014.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/absolute-tables-015.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/abspos-container-change-dynamic-001.html android: predicted P 0.9654 → P, same verdict (LOW) — measured P 0.9943
+    L11-grid-tables  css-tables/anonymous-table-cell-margin-collapsing.html android: predicted P 0.9955 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/background-clip-001.html android: predicted P 0.9949 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/baseline-empty-cell-001.html android: predicted P 0.9966 → P, same verdict (LOW) — measured P 0.9966
+    L11-grid-tables  css-tables/border-collapse-dynamic-col-001.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-tables/border-collapse-dynamic-oof.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/border-collapse-dynamic-section.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/border-collapse-empty-cell.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  css-tables/border-collapse-rowspan-cell.html android: predicted P 0.9951 → P, same verdict (LOW) — measured P 0.9997
+    L11-grid-tables  css-tables/border-collapse-rowspan-cell.html ios: predicted P 0.9985 → P, same verdict (LOW) — measured P 0.9999
+    L11-grid-tables  css-tables/box-shadow-001.html android: predicted P 0.9948 → P, same verdict (LOW) — measured P 0.9966
+    L11-grid-tables  css-tables/caption-relative-positioning.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/caption-relative-positioning.html ios: predicted P 0.9825 → P, same verdict (LOW) — measured P 0.9974
+    L11-grid-tables  css-tables/caption-relative-positioning.html web: predicted P 0.9842 → P, same verdict (LOW) — measured P 0.999
+    L11-grid-tables  css-tables/collapsed-border-color-change-with-compositing.html android: predicted P 0.9822 → P, same verdict (LOW) — measured P 0.9826
+    L11-grid-tables  css-tables/collapsed-border-paint-phase-001.html android: predicted P 0.9702 → P, same verdict (LOW) — measured P 0.9702
+    L11-grid-tables  css-tables/collapsed-border-paint-phase-002.html android: predicted P 0.9534 → P, same verdict (LOW) — measured P 0.9534
+    L11-grid-tables  css-tables/collapsed-border-positioned-tr-td.html android: predicted P 0.9866 → P, same verdict (LOW) — measured P 0.9866
+    L11-grid-tables  css-tables/collapsed-border-remove-row-group.html android: predicted P 0.9972 → P, same verdict (LOW) — measured P 0.9996
+    L11-grid-tables  css-tables/colspan-004.html android: predicted P 0.9873 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/colspan-004.html ios: predicted P 0.9847 → P, same verdict (LOW) — measured P 0.9974
+    L11-grid-tables  css-tables/height-distribution/extra-height-given-to-all-row-groups-001.html android: predicted P 0.9952 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/height-distribution/extra-height-given-to-all-row-groups-002.html android: predicted P 0.9952 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/height-distribution/extra-height-given-to-all-row-groups-005.html android: predicted P 0.9952 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/height-distribution/percentage-sizing-of-table-cell-children-003.html android: predicted P 0.9955 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/height-distribution/percentage-sizing-of-table-cell-children-004.html android: predicted P 0.9955 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/height-distribution/percentage-sizing-of-table-cell-children-005.html android: predicted P 0.9955 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-tables/height-distribution/percentage-sizing-of-table-cell-children-006.html android: predicted P 0.9955 → P, same verdict (LOW) — measured P 0.9967
+    L11-grid-tables  css-text-decor/text-decoration-dotted-001.html ios: predicted P 0.9764 → P, same verdict (LOW) — measured P 0.9764
+    L11-grid-tables  css-text-decor/text-decoration-dotted-002.html ios: predicted P 0.9753 → P, same verdict (LOW) — measured P 0.9753
+    L11-grid-tables  css-ui/box-sizing-007.html ios: predicted P 0.9845 → P, same verdict (LOW) — measured P 0.9845
+    L11-grid-tables  css-ui/box-sizing-008.html ios: predicted P 0.9726 → P, same verdict (LOW) — measured P 0.9726
+    L11-grid-tables  css-ui/box-sizing-009.html ios: predicted P 0.98 → P, same verdict (LOW) — measured P 0.98
+    L11-grid-tables  css-writing-modes/ch-units-vrl-001.html android: predicted P 0.9661 → P, same verdict (LOW) — measured P 0.9672
+    L11-grid-tables  css-writing-modes/ch-units-vrl-002.html android: predicted P 0.9661 → P, same verdict (LOW) — measured P 0.9672
+    L11-grid-tables  css-writing-modes/ch-units-vrl-003.html android: predicted P 0.9661 → P, same verdict (LOW) — measured P 0.9672
+    L11-grid-tables  css-writing-modes/ch-units-vrl-004.html android: predicted P 0.9661 → P, same verdict (LOW) — measured P 0.9672
+    L11-grid-tables  css-writing-modes/ch-units-vrl-005.html android: predicted P 0.9602 → P, same verdict (LOW) — measured P 0.9608
+    L11-grid-tables  css-writing-modes/ch-units-vrl-006.html android: predicted P 0.9602 → P, same verdict (LOW) — measured P 0.9608
+    L11-grid-tables  css-writing-modes/ch-units-vrl-007.html android: predicted f 0.9045 → f, same verdict (LOW) — measured f 0.9073
+    L11-grid-tables  css-writing-modes/ch-units-vrl-008.html android: predicted f 0.9045 → f, same verdict (LOW) — measured f 0.9073
+    L11-grid-tables  css-writing-modes/direction-upright-001.html ios: predicted f 0.5546 → f, same verdict (LOW) — measured f 0.5536
+    L11-grid-tables  selectors/has-style-sharing-001.html ios: predicted P 0.9868 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  selectors/has-style-sharing-002.html ios: predicted P 0.9868 → P, same verdict (LOW) — measured P 1
+    L11-grid-tables  selectors/invalidation/nth-child-of-attr-largedom.html android: predicted P 0.9771 → P, same verdict (LOW) — measured P 0.9848
+    L12-fieldsets-forms  css-contain/contain-inline-size-fieldset.html android: predicted f 0.8268 → P 0.95 (MED) — measured P 0.9926
+    L12-fieldsets-forms  css-contain/contain-inline-size-fieldset.html ios: predicted f 0.8686 → P 0.95 (MED) — measured P 0.9956
+    L12-fieldsets-forms  css-contain/contain-inline-size-legend.html android: predicted f 0.8427 → P 0.95 (MED) — measured P 0.9971
+    L12-fieldsets-forms  css-contain/contain-inline-size-legend.html ios: predicted f 0.8535 → P 0.95 (MED) — measured P 0.9982
+    L12-fieldsets-forms  css-display/display-contents-dynamic-fieldset-legend-001.html android: predicted f 0.5239 → P 0.95 (MED) — measured f 0.5593
+    L12-fieldsets-forms  css-display/display-contents-dynamic-fieldset-legend-001.html ios: predicted f 0.7224 → P 0.95 (MED) — measured P 0.9709
+    L12-fieldsets-forms  css-display/display-contents-fieldset-nested-legend.html android: predicted f 0.9453 → P 0.95 (MED) — measured P 0.9996
+    L12-fieldsets-forms  css-display/display-contents-fieldset-nested-legend.html ios: predicted f 0.9451 → P 0.95 (MED) — measured P 0.9997
+    L12-fieldsets-forms  css-position/position-absolute-semi-replaced-stretch-input.html android: predicted f 0.4701 → P 0.95 (MED) — measured P 0.9952
+    L12-fieldsets-forms  css-position/position-absolute-semi-replaced-stretch-input.html ios: predicted f 0.4703 → P 0.95 (MED) — measured P 0.9972
+    L12-fieldsets-forms  css-position/position-absolute-semi-replaced-stretch-other.html android: predicted f 0.4686 → P 0.95 (MED) — measured P 0.9961
+    L12-fieldsets-forms  css-position/position-absolute-semi-replaced-stretch-other.html ios: predicted f 0.4782 → P 0.95 (MED) — measured P 0.9869
+    L12-fieldsets-forms  css-anchor-position/anchor-fieldset-001.html android: predicted P 0.9629 → P, same verdict (LOW) — measured P 0.9976
+    L12-fieldsets-forms  css-anchor-position/anchor-fieldset-001.html ios: predicted P 0.9628 → P, same verdict (LOW) — measured P 0.9977
+    L12-fieldsets-forms  css-contain/contain-inline-size-fieldset.html web: predicted P 0.9609 → P, same verdict (LOW) — measured P 1
+    L12-fieldsets-forms  css-display/display-contents-dynamic-generated-content-fieldset-001.html android: predicted P 0.9981 → P, same verdict (LOW) — measured P 0.9981
+    L12-fieldsets-forms  css-display/display-contents-dynamic-generated-content-fieldset-001.html ios: predicted P 0.9991 → P, same verdict (LOW) — measured P 0.9991
+    L12-fieldsets-forms  css-display/display-contents-fieldset-002.html android: predicted f 0.4785 → f, same verdict (LOW) — measured f 0.4507
+    L12-fieldsets-forms  css-display/display-contents-fieldset-002.html ios: predicted f 0.6092 → f, same verdict (LOW) — measured f 0.7816
+    L12-fieldsets-forms  css-position/position-absolute-fieldset.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L12-fieldsets-forms  css-position/position-absolute-fieldset.html ios: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L12-fieldsets-forms  css-position/position-absolute-semi-replaced-stretch-button.html android: predicted P 0.9997 → P, same verdict (LOW) — measured P 0.9997
+    L12-fieldsets-forms  css-position/position-absolute-semi-replaced-stretch-button.html ios: predicted P 0.9998 → P, same verdict (LOW) — measured P 0.9998
+    L12-fieldsets-forms  css-position/position-absolute-semi-replaced-stretch-other.html web: predicted P 0.9965 → P, same verdict (LOW) — measured P 1
+    L13-transitions-scripts  css-images/gradient/gradient-eval-predefined-color-spaces.html android: predicted f 0.9247 → P 0.95 (HIGH, gating, floor 0.95) — measured P 1
+    L13-transitions-scripts  css-images/gradient/gradient-eval-predefined-color-spaces.html ios: predicted f 0.9247 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9999
+    L13-transitions-scripts  css-images/gradient/gradient-eval-predefined-color-spaces.html web: predicted f 0.9247 → P 0.95 (HIGH, gating, floor 0.95) — measured P 1
+    L13-transitions-scripts  css-view-transitions/auto-name-from-id-shadow.html android: predicted f 0.5621 → f, no pass forecast (LOW) — measured P 1
+    L13-transitions-scripts  css-view-transitions/auto-name-from-id-shadow.html ios: predicted f 0.5621 → f, no pass forecast (LOW) — measured P 1
+    L13-transitions-scripts  css-view-transitions/auto-name-from-id-shadow.html web: predicted f 0.5621 → f, no pass forecast (LOW) — measured P 1
+    L13-transitions-scripts  css-view-transitions/auto-name-from-id.html android: predicted f 0.555 → f, no pass forecast (LOW) — measured P 1
+    L13-transitions-scripts  css-view-transitions/auto-name-from-id.html ios: predicted f 0.555 → f, no pass forecast (LOW) — measured P 1
+    L13-transitions-scripts  css-view-transitions/auto-name-from-id.html web: predicted f 0.555 → f, no pass forecast (LOW) — measured P 1
+    L13-transitions-scripts  css-view-transitions/auto-name.html android: predicted f 0.555 → f, no pass forecast (LOW) — measured P 1
+    L13-transitions-scripts  css-view-transitions/auto-name.html ios: predicted f 0.555 → f, no pass forecast (LOW) — measured P 1
+    L13-transitions-scripts  css-view-transitions/auto-name.html web: predicted f 0.555 → f, no pass forecast (LOW) — measured P 1
+    L13-transitions-scripts  css-images/gradient/display-p3-linear-gradient.html android: predicted P 0.9904 → P, same verdict (LOW) — measured P 0.9998
+    L13-transitions-scripts  css-images/gradient/display-p3-linear-gradient.html ios: predicted P 0.9906 → P, same verdict (LOW) — measured P 0.9999
+    L13-transitions-scripts  css-view-transitions/animating-new-content-subset.html android: predicted P 0.9849 → P, same verdict (LOW) — measured P 0.9877
+    L13-transitions-scripts  css-view-transitions/animating-new-content-subset.html ios: predicted P 0.9954 → P, same verdict (LOW) — measured P 0.9998
+    L13-transitions-scripts  css-view-transitions/animating-new-content-subset.html web: predicted P 0.9957 → P, same verdict (LOW) — measured P 1
+    L13-transitions-scripts  css-view-transitions/animating-new-content.html android: predicted P 0.9643 → P, same verdict (LOW) — measured P 0.9792
+    L13-transitions-scripts  css-view-transitions/animating-new-content.html ios: predicted P 0.9714 → P, same verdict (LOW) — measured P 0.9996
+    L13-transitions-scripts  css-view-transitions/animating-new-content.html web: predicted P 0.9715 → P, same verdict (LOW) — measured P 1
+    L13-transitions-scripts  css-view-transitions/content-with-transform-new-image.html android: predicted P 0.9987 → P, same verdict (LOW) — measured P 0.9997
+    L13-transitions-scripts  css-view-transitions/content-with-transform-new-image.html ios: predicted P 0.9987 → P, same verdict (LOW) — measured P 0.9997
+    L13-transitions-scripts  css-view-transitions/content-with-transform-new-image.html web: predicted P 0.999 → P, same verdict (LOW) — measured P 1
+    L13-transitions-scripts  css-view-transitions/content-with-transform-old-image.html android: predicted P 0.9987 → P, same verdict (LOW) — measured P 0.9997
+    L13-transitions-scripts  css-view-transitions/content-with-transform-old-image.html ios: predicted P 0.9987 → P, same verdict (LOW) — measured P 0.9997
+    L13-transitions-scripts  css-view-transitions/content-with-transform-old-image.html web: predicted P 0.999 → P, same verdict (LOW) — measured P 1
+    L13-transitions-scripts  selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html android: predicted P 0.9794 → P, same verdict (LOW) — measured P 0.9977
+    L13-transitions-scripts  selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html ios: predicted P 0.9804 → P, same verdict (LOW) — measured P 0.9986
+    L13-transitions-scripts  selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html web: predicted P 0.9818 → P, same verdict (LOW) — measured P 1
+    L14-colours  css-backgrounds/background-attachment-350.html android: predicted f 0.9535 → P 0.95 (LOW) — measured f 0.9535
+    L14-colours  css-backgrounds/background-attachment-350.html ios: predicted f 0.9543 → P 0.95 (LOW) — measured f 0.9543
+    L14-colours  css-images/gradient/gradient-none-interpolation.html android: predicted f 0.8177 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.996
+    L14-colours  css-images/gradient/gradient-none-interpolation.html ios: predicted f 0.8175 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9943
+    L14-colours  css-images/gradient/gradient-none-interpolation.html web: predicted f 0.8199 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9999
+    L14-colours  filter-effects/backdrop-filter-clip-radius-zoom.html android: predicted f 0.907 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9868
+    L14-colours  filter-effects/backdrop-filter-clip-radius-zoom.html ios: predicted f 0.907 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9994
+    L14-colours  filter-effects/backdrop-filter-clip-radius-zoom.html web: predicted f 0.907 → P 0.95 (HIGH, gating, floor 0.95) — measured P 1
+    L14-colours  css-break/background-image-004.html android: predicted P 0.9966 → P, same verdict (LOW) — measured P 0.9967
+    L14-colours  css-break/background-image-004.html ios: predicted P 0.9973 → P, same verdict (LOW) — measured P 0.9974
+    L14-colours  css-break/background-image-005.html android: predicted P 0.9966 → P, same verdict (LOW) — measured P 0.9966
+    L14-colours  css-break/background-image-005.html ios: predicted P 0.9973 → P, same verdict (LOW) — measured P 0.9973
+    L14-colours  css-break/background-image-006.html android: predicted P 0.9966 → P, same verdict (LOW) — measured P 0.9966
+    L14-colours  css-break/background-image-006.html ios: predicted P 0.9712 → P, same verdict (LOW) — measured P 0.9712
+    L14-colours  css-images/gradient-button.html android: predicted P 0.9997 → P, same verdict (LOW) — measured P 0.9998
+    L14-colours  css-images/gradient-button.html ios: predicted P 0.9997 → P, same verdict (LOW) — measured P 0.9998
+    L14-colours  css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html android: predicted P 0.9924 → P, same verdict (LOW) — measured P 0.9999
+    L14-colours  css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html ios: predicted P 0.9926 → P, same verdict (LOW) — measured P 0.9999
+    L14-colours  css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html web: predicted P 0.9924 → P, same verdict (LOW) — measured P 1
+    L14-colours  css-images/gradient/gradient-analogous-missing-components-001.html android: predicted P 0.9999 → P, same verdict (LOW) — measured P 0.9999
+    L14-colours  css-images/gradient/gradient-analogous-missing-components-001.html ios: predicted P 0.9997 → P, same verdict (LOW) — measured P 0.9998
+    L14-colours  css-images/gradient/gradient-analogous-missing-components-004.html android: predicted P 0.9711 → P, same verdict (LOW) — measured P 0.9934
+    L14-colours  css-images/gradient/gradient-analogous-missing-components-004.html ios: predicted P 0.9748 → P, same verdict (LOW) — measured P 0.9969
+    L14-colours  css-images/gradient/gradient-analogous-missing-components-004.html web: predicted P 0.9782 → P, same verdict (LOW) — measured P 1
+    L14-colours  css-images/gradient/gradient-infinity-001.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L14-colours  css-images/gradient/gradient-infinity-001.html ios: predicted P 0.9999 → P, same verdict (LOW) — measured P 0.9999
+    L14-colours  css-images/gradient/gradient-infinity-002.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L14-colours  css-images/gradient/gradient-infinity-002.html ios: predicted P 0.9999 → P, same verdict (LOW) — measured P 0.9999
+    L14-colours  css-images/gradient/gradient-powerless-hue-hsl.html ios: predicted P 0.9984 → P, same verdict (LOW) — measured P 0.9985
+    L14-colours  css-images/gradient/gradient-powerless-hue-hwb.html ios: predicted P 0.9986 → P, same verdict (LOW) — measured P 0.9986
+    L14-colours  css-images/gradient/gradient-powerless-hue-lch.html ios: predicted P 0.9984 → P, same verdict (LOW) — measured P 0.9983
+    L14-colours  css-images/gradient/gradient-powerless-hue-oklch.html ios: predicted P 0.9985 → P, same verdict (LOW) — measured P 0.9984
+    L14-colours  css-masking/clip-path/clip-path-filter-radius-clips.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L14-colours  css-transforms/css-scale-of-clip-path.html ios: predicted P 0.9793 → P, same verdict (LOW) — measured P 1
+    L15-positions  css-anchor-position/anchor-function-chain-pseudo-elements.html android: predicted f 0.9481 → P 0.95 (MED) — measured f 0.9481
+    L15-positions  css-anchor-position/anchor-function-chain-pseudo-elements.html ios: predicted f 0.9489 → P 0.95 (MED) — measured P 0.9989
+    L15-positions  css-anchor-position/anchor-position-005.html ios: predicted f 0.9419 → P 0.95 (HIGH, gating, floor 0.95) — measured P 0.9974
+    L15-positions  CSS2/abspos/remove-block-between-inline-and-abspos.html ios: predicted P 0.9625 → P, same verdict (LOW) — measured P 0.9974
+    L15-positions  CSS2/css21-errata/s-11-1-1b-005.html ios: predicted f 0.9543 → f, same verdict (LOW) — measured f 0.9296
+    L15-positions  css-anchor-position/anchor-name-005.html ios: predicted P 0.9643 → P, same verdict (LOW) — measured P 0.9991
+    L15-positions  css-anchor-position/anchor-position-005.html android: predicted P 0.9889 → P, same verdict (LOW) — measured P 0.9967
+    L15-positions  css-anchor-position/anchor-position-multicol-002.html android: predicted f 0.9381 → f, same verdict (LOW) — measured f 0.9354
+    L15-positions  css-anchor-position/anchor-position-multicol-002.html ios: predicted f 0.9175 → f, same verdict (LOW) — measured f 0.9171
+    L15-positions  css-anchor-position/anchor-position-multicol-008.html ios: predicted P 0.9699 → P, same verdict (LOW) — measured P 0.9699
+    L15-positions  css-color/color-layers-no-blend-mode.html android: predicted f 0.5189 → f, same verdict (LOW) — measured f 0.5189
+    L15-positions  css-color/color-layers-no-blend-mode.html ios: predicted f 0.5189 → f, same verdict (LOW) — measured f 0.5189
+    L15-positions  css-contain/contain-content-003.html ios: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L15-positions  css-contain/contain-content-011.html ios: predicted P 0.9854 → P, same verdict (LOW) — measured P 0.9854
+    L15-positions  css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-001.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L15-positions  css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-002.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L15-positions  css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-003.html web: predicted P 0.9818 → P, same verdict (LOW) — measured P 1
+    L15-positions  css-flexbox/abspos/flexbox_absolute-atomic.html android: predicted P 0.984 → P, same verdict (LOW) — measured P 0.9999
+    L15-positions  css-flexbox/alignment/flex-align-baseline-column-rtl-direction.html android: predicted P 0.9709 → P, same verdict (LOW) — measured P 0.9984
+    L15-positions  css-flexbox/alignment/flex-align-baseline-column-vert-lr-rtl-wrap-reverse.html android: predicted P 0.9713 → P, same verdict (LOW) — measured P 0.9984
+    L15-positions  css-flexbox/alignment/flex-align-baseline-column-vert-rl-rtl-wrap-reverse.html android: predicted P 0.9713 → P, same verdict (LOW) — measured P 0.9984
+    L15-positions  css-gaps/flex/flex-gap-decorations-019.html android: predicted P 0.9965 → P, same verdict (LOW) — measured P 0.9967
+    L15-positions  css-gaps/flex/flex-gap-decorations-019.html ios: predicted P 0.9972 → P, same verdict (LOW) — measured P 0.9974
+    L15-positions  css-gaps/flex/flex-gap-decorations-019.html web: predicted P 0.9989 → P, same verdict (LOW) — measured P 0.999
+    L15-positions  css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html web: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L15-positions  css-masking/clip-path/clip-path-blending-offset.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L15-positions  css-position/position-absolute-dynamic-relayout-003.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L15-positions  css-pseudo/before-dynamic-display-none.html android: predicted P 0.9979 → P, same verdict (LOW) — measured P 0.9979
+    L15-positions  css-pseudo/before-dynamic-display-none.html ios: predicted P 0.9991 → P, same verdict (LOW) — measured P 0.9991
+    L15-positions  css-sizing/aspect-ratio/abspos-008.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L15-positions  css-sizing/aspect-ratio/abspos-008.html ios: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L15-positions  css-sizing/aspect-ratio/abspos-014.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L15-positions  css-sizing/aspect-ratio/abspos-014.html ios: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L15-positions  css-sizing/aspect-ratio/abspos-017.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L15-positions  css-sizing/aspect-ratio/abspos-017.html ios: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L15-positions  css-sizing/aspect-ratio/abspos-018.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L15-positions  css-sizing/aspect-ratio/abspos-018.html ios: predicted P 0.9974 → P, same verdict (LOW) — measured P 0.9974
+    L15-positions  css-sizing/aspect-ratio/abspos-021.html android: predicted P 0.9527 → P, same verdict (LOW) — measured P 0.9967
+    L15-positions  css-sizing/aspect-ratio/abspos-021.html ios: predicted P 0.9534 → P, same verdict (LOW) — measured P 0.9974
+    L15-positions  css-text-decor/text-decoration-line-grammar-error-color-001.html android: predicted P 0.9942 → P, same verdict (LOW) — measured P 0.9942
+    L15-positions  css-text-decor/text-decoration-line-grammar-error-color-001.html ios: predicted P 0.9961 → P, same verdict (LOW) — measured P 0.9961
+    L15-positions  css-text-decor/text-decoration-line-grammar-error-color-001.html web: predicted P 0.9987 → P, same verdict (LOW) — measured P 1
+    L15-positions  css-text-decor/text-decoration-line-spelling-error-color-001.html android: predicted P 0.9944 → P, same verdict (LOW) — measured P 0.9944
+    L15-positions  css-text-decor/text-decoration-line-spelling-error-color-001.html ios: predicted P 0.9965 → P, same verdict (LOW) — measured P 0.9965
+    L15-positions  css-text-decor/text-decoration-line-spelling-error-color-001.html web: predicted P 0.9987 → P, same verdict (LOW) — measured P 1
+    L15-positions  css-text/hyphens/hyphens-out-of-flow-001.html android: predicted P 0.9943 → P, same verdict (LOW) — measured P 0.9943
+    L15-positions  css-text/hyphens/hyphens-out-of-flow-002.html android: predicted P 0.9943 → P, same verdict (LOW) — measured P 0.9943
+    L15-positions  css-transforms/backface-visibility-hidden-001.html ios: predicted P 0.9992 → P, same verdict (LOW) — measured P 0.9992
+    L15-positions  css-transforms/backface-visibility-hidden-003.html ios: predicted P 0.9992 → P, same verdict (LOW) — measured P 0.9992
+    L15-positions  css-transforms/backface-visibility-hidden-animated-001.html ios: predicted P 0.9985 → P, same verdict (LOW) — measured P 0.9985
+    L15-positions  css-transforms/backface-visibility-hidden-animated-002.html ios: predicted P 0.9985 → P, same verdict (LOW) — measured P 0.9985
+    L15-positions  css-ui/appearance-auto-non-html-namespace-001.html android: predicted P 0.9988 → P, same verdict (LOW) — measured P 0.9988
+    L15-positions  css-ui/appearance-auto-non-html-namespace-001.html ios: predicted P 0.9992 → P, same verdict (LOW) — measured P 0.9992
+    L15-positions  css-values/calc-size/calc-size-flex-007.html android: predicted P 0.9967 → P, same verdict (LOW) — measured P 0.9967
+    L15-positions  css-values/calc-size/calc-size-min-max-sizes-001.html android: predicted P 0.9984 → P, same verdict (LOW) — measured P 0.9984
+    L15-positions  css-values/calc-size/calc-size-min-max-sizes-001.html ios: predicted P 0.9992 → P, same verdict (LOW) — measured P 0.9992
+    L15-positions  css-values/calc-size/calc-size-min-max-sizes-002.html android: predicted P 0.9809 → P, same verdict (LOW) — measured P 0.9809
+    L15-positions  css-values/calc-size/calc-size-min-max-sizes-002.html ios: predicted P 0.9817 → P, same verdict (LOW) — measured P 0.9817
+    L15-positions  css-values/calc-size/calc-size-min-max-sizes-003.html android: predicted P 0.9856 → P, same verdict (LOW) — measured P 0.9856
+    L15-positions  css-values/calc-size/calc-size-min-max-sizes-003.html ios: predicted P 0.9865 → P, same verdict (LOW) — measured P 0.9865
+    L15-positions  css-values/calc-size/calc-size-min-max-sizes-004.html android: predicted P 0.9984 → P, same verdict (LOW) — measured P 0.9984
+    L15-positions  css-values/calc-size/calc-size-min-max-sizes-004.html ios: predicted P 0.9992 → P, same verdict (LOW) — measured P 0.9992
+    L15-positions  css-values/calc-size/calc-size-min-max-sizes-005.html android: predicted P 0.9809 → P, same verdict (LOW) — measured P 0.9809
+    L15-positions  css-values/calc-size/calc-size-min-max-sizes-005.html ios: predicted P 0.9817 → P, same verdict (LOW) — measured P 0.9817
+    L15-positions  css-values/calc-size/calc-size-min-max-sizes-006.html android: predicted P 0.9856 → P, same verdict (LOW) — measured P 0.9856
+    L15-positions  css-values/calc-size/calc-size-min-max-sizes-006.html ios: predicted P 0.9865 → P, same verdict (LOW) — measured P 0.9865
+    L15-positions  css-view-transitions/capture-with-offscreen-child-translated.html ios: predicted P 0.986 → P, same verdict (LOW) — measured P 0.986
+    L15-positions  css-view-transitions/capture-with-offscreen-child.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L15-positions  css-view-transitions/element-is-grouping-during-animation.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L15-positions  css-view-transitions/element-stops-grouping-after-animation.html ios: predicted P 0.9639 → P, same verdict (LOW) — measured P 0.9639
+    L15-positions  filter-effects/backdrop-filter-containing-block.html ios: predicted P 0.9987 → P, same verdict (LOW) — measured P 0.9987
+    L15-positions  selectors/has-style-sharing-003.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L15-positions  selectors/has-style-sharing-003.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L15-positions  selectors/has-style-sharing-004.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L15-positions  selectors/has-style-sharing-004.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L15-positions  selectors/has-style-sharing-005.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L15-positions  selectors/has-style-sharing-005.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L15-positions  selectors/has-style-sharing-006.html android: predicted P 1 → P, same verdict (LOW) — measured P 1
+    L15-positions  selectors/has-style-sharing-006.html ios: predicted P 1 → P, same verdict (LOW) — measured P 1
+ok   R4  gating predictions 45, missed 0
+ok   R5  must-not-move cells 3153, moved 0
+
+gained 123: web 18  ios 58  android 47
+
+ADJUDICATION: R1–R5 hold
