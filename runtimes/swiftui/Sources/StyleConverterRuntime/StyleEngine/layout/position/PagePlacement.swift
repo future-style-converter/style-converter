@@ -17,6 +17,7 @@ public enum PagePlacement {
         out = LiftedBoxStart.rewrite(out)
         out = PaintAfterLift.rewrite(out)
         out = ClipEscape.rewrite(out)
+        out = FixedFirstInScroller.rewrite(out)
         return out
     }
 }
