@@ -15,9 +15,10 @@ package com.styleconverter.runtime.layout.flexbox
 //
 // THE GATE. Only what the document proves: a container with a width, all items
 // in one line (it has no height, or one they fit in, §9.3), items whose widths
-// are declared or come from equally tall left floats, and no other declaration
-// that could size a box. So an item with text is left alone: its width is known
-// only after the layout.
+// are declared or come from equally tall left floats (an empty box is 0 wide),
+// and no other declaration that could size a box (without a width not even `height: auto`). One
+// item outside this refuses the whole container. An item with text is left
+// alone: its width is known only after the layout.
 //
 // Twin: StyleEngine/layout/flexbox/ColumnWrapItemSize.swift.
 
