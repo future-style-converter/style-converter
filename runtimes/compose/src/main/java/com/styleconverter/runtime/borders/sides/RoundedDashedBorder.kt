@@ -45,7 +45,7 @@ internal object RoundedDashedBorder {
         val te = corner(radius.topEnd, radius.topEndFraction)
         val be = corner(radius.bottomEnd, radius.bottomEndFraction)
         val bs = corner(radius.bottomStart, radius.bottomStartFraction)
-        val ltr = layoutDirection == LayoutDirection.Ltr
+        val ltr = radius.startIsLeft(layoutDirection == LayoutDirection.Ltr)
         val outer = listOf(if (ltr) ts else te, if (ltr) te else ts, if (ltr) be else bs, if (ltr) bs else be)
         // css-backgrounds-3 §5.5: corners that overlap shrink together.
         fun ratio(side: Float, sum: Float) = if (sum > side && sum > 0f) side / sum else 1f

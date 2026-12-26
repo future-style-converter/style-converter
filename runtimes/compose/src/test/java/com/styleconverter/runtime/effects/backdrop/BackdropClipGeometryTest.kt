@@ -46,7 +46,7 @@ class BackdropClipGeometryTest {
 
     @Test
     fun `rtl swaps start and end`() {
-        val config = BorderRadiusConfig(topStart = 10.dp to 10.dp, topEnd = 20.dp to 20.dp)
+        val config = BorderRadiusConfig(topStart = 10.dp to 10.dp, topEnd = 20.dp to 20.dp, flowRelative = true)
         val r = BackdropClipGeometry.resolve(config, 300f, 50f, dpToPx, isLtr = false)!!
         // start is the RIGHT edge in RTL — same mapping EllipticalCornerShape
         // applies, so patch and box round the same corners.

@@ -84,17 +84,17 @@ object BackdropClipGeometry {
         val startBottomX = axis(config.bottomStart.first, config.bottomStartFraction.first, widthPx)
         val startBottomY = axis(config.bottomStart.second, config.bottomStartFraction.second, heightPx)
 
-        // Then map logical → physical exactly like EllipticalCornerShape does:
-        // in LTR start is left and end is right; in RTL they swap.
+        // Then map start/end → left/right exactly like EllipticalCornerShape does.
+        val startIsLeft = config.startIsLeft(isLtr)
         return BackdropCornerRadii(
-            topLeftX = if (isLtr) startTopX else endTopX,
-            topLeftY = if (isLtr) startTopY else endTopY,
-            topRightX = if (isLtr) endTopX else startTopX,
-            topRightY = if (isLtr) endTopY else startTopY,
-            bottomRightX = if (isLtr) endBottomX else startBottomX,
-            bottomRightY = if (isLtr) endBottomY else startBottomY,
-            bottomLeftX = if (isLtr) startBottomX else endBottomX,
-            bottomLeftY = if (isLtr) startBottomY else endBottomY,
+            topLeftX = if (startIsLeft) startTopX else endTopX,
+            topLeftY = if (startIsLeft) startTopY else endTopY,
+            topRightX = if (startIsLeft) endTopX else startTopX,
+            topRightY = if (startIsLeft) endTopY else startTopY,
+            bottomRightX = if (startIsLeft) endBottomX else startBottomX,
+            bottomRightY = if (startIsLeft) endBottomY else startBottomY,
+            bottomLeftX = if (startIsLeft) startBottomX else endBottomX,
+            bottomLeftY = if (startIsLeft) startBottomY else endBottomY,
         )
     }
 }

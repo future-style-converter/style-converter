@@ -143,7 +143,7 @@ internal data class RoundedBox(val rect: Rect, val corners: BoxCorners) {
             val te = resolve(radius.topEnd, radius.topEndFraction)
             val be = resolve(radius.bottomEnd, radius.bottomEndFraction)
             val bs = resolve(radius.bottomStart, radius.bottomStartFraction)
-            val ltr = direction == LayoutDirection.Ltr
+            val ltr = radius.startIsLeft(direction == LayoutDirection.Ltr)
             val c = if (ltr) BoxCorners(ts, te, be, bs) else BoxCorners(te, ts, bs, be)
             val f = min(1f, minOf(
                 ratio(size.width, c.topLeft.x + c.topRight.x),

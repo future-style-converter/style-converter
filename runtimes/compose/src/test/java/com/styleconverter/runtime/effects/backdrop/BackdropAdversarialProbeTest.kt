@@ -260,6 +260,7 @@ class BackdropAdversarialProbeTest {
             topEnd = 20.dp to 20.dp,
             bottomEnd = 30.dp to 30.dp,
             bottomStart = 40.dp to 40.dp,
+            flowRelative = true,
         )
         val rtl = BackdropClipGeometry.resolve(cfg, 100f, 100f, { d: Dp -> d.value }, isLtr = false)!!
         assertEquals(20f, rtl.topLeftX, 0f)
