@@ -164,6 +164,21 @@ object MarginApplier {
         ctx: SpacingContext = SpacingContext(),
         isRtl: Boolean = false,
         collapsed: CollapsedMargin? = null,
+    ): MarginInsets = signedInsets(config, ctx, isRtl, collapsed).let {
+        // Only the POSITIVE component of each side inflates the layout box;
+        // the negative remainder rides Modifier.offset, which translates the
+        // node without resizing it (see applyResolved).
+        MarginInsets(it.left.coerceAtLeast(0.dp), it.top.coerceAtLeast(0.dp),
+            it.right.coerceAtLeast(0.dp), it.bottom.coerceAtLeast(0.dp))
+    }
+
+    /** The applied margins with their sign (`auto` = 0), for a consumer that
+     *  needs to know where the border box starts (TransformMarginBox). */
+    fun signedInsets(
+        config: MarginConfig,
+        ctx: SpacingContext = SpacingContext(),
+        isRtl: Boolean = false,
+        collapsed: CollapsedMargin? = null,
     ): MarginInsets {
         // Same collapse substitution + same "nothing declared" short circuit
         // as apply(), so the two agree on the no-margin fast path too.
@@ -172,14 +187,11 @@ object MarginApplier {
             else config
         if (!effective.hasMargin) return MarginInsets.NONE
         val r = effective.resolve(isRtl = isRtl)
-        // Only the POSITIVE component of each side inflates the layout box;
-        // the negative remainder rides Modifier.offset, which translates the
-        // node without resizing it (see applyResolved).
         return MarginInsets(
-            left = lengthOrZero(r.left, ctx).coerceAtLeast(0.dp),
-            top = lengthOrZero(r.top, ctx).coerceAtLeast(0.dp),
-            right = lengthOrZero(r.right, ctx).coerceAtLeast(0.dp),
-            bottom = lengthOrZero(r.bottom, ctx).coerceAtLeast(0.dp),
+            left = lengthOrZero(r.left, ctx),
+            top = lengthOrZero(r.top, ctx),
+            right = lengthOrZero(r.right, ctx),
+            bottom = lengthOrZero(r.bottom, ctx),
         )
     }
 

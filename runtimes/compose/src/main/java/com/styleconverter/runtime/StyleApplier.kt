@@ -579,11 +579,20 @@ object StyleApplier {
         //    nested-transforms control rotated about (20,20) for a centre
         //    at (80,40); css-transform-3d-rotateY-positive sat 10px left of
         //    the frozen ref. Zero for every unpositioned element.
-        result = TransformApplier.applyTransforms(
-            result, config.transforms,
-            pivotShift = com.styleconverter.runtime.layout.position.PositionApplier
-                .resolvedOffset(config.layout.position),
+        //    Wave 58 (L24 U3): and it holds the margins, so the origin is
+        //    taken back to the border box (TransformMarginBox).
+        val (transforms, pivotShift) = com.styleconverter.runtime.transforms.TransformMarginBox.conjugate(
+            config.transforms,
+            com.styleconverter.runtime.layout.position.PositionApplier.resolvedOffset(config.layout.position),
+            // Read only for a transformed element; the context measures text.
+            margins = if (!config.transforms.hasTransform) com.styleconverter.runtime.spacing.MarginInsets.NONE
+                else com.styleconverter.runtime.spacing.MarginApplier
+                    .signedInsets(config.layout.margin, collapsed = collapsedMargin),
+            width = if (!config.transforms.hasTransform) null
+                else com.styleconverter.runtime.effects.clip.ClipDeclaredWidth.exactBorderBoxWidth(
+                    config.layout.sizing, buildSpacingContext(config, wptCaptureMode, lineHeightDeclaredNormal)),
         )
+        result = TransformApplier.applyTransforms(result, transforms, pivotShift)
 
         // 2.2 CSS Motion Path (css-motion-1). Only the static ray() case is
         //     wired: it behaves like a whole-element transform (translate
