@@ -24,8 +24,11 @@ internal object PaddingBoxOrigin {
      * from, right and down in dp. [config]: the child's readable insets.
      */
     fun shift(container: List<IRProperty>, child: List<IRProperty>, config: PositionConfig, isRtl: Boolean): Pair<Float, Float> {
-        // A fixed box has another containing block than this container.
-        if (config.type != PositionType.ABSOLUTE) return 0f to 0f
+        // A fixed box has another containing block than this container, unless a
+        // transform (or its like) made it one (css-transforms-1 §3; wave 59, L1).
+        val holds = config.type == PositionType.ABSOLUTE ||
+            (config.type == PositionType.FIXED && CanvasRootHoist.establishesTransformContainingBlock(container))
+        if (!holds) return 0f to 0f
         val pad = SpacingExtractor.extractPaddingConfig(container.map { it.type to it.data }).resolve(isRtl)
         // A percentage has no known basis here and counts as nothing.
         val ctx = SpacingContext(percentIndefiniteAsZero = true)
