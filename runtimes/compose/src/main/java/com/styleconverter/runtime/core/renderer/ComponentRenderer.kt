@@ -1517,8 +1517,14 @@ object ComponentRenderer {
             else com.styleconverter.runtime.borders.sides.FlowBorderSides.physical(
                 com.styleconverter.runtime.table.VerticalTableFlow.paintedByTheBox(component, declaredProperties))
         // Wave 58 (L11) — `currentcolor` in shadows, drop-shadow() and gradients.
-        val effectiveProperties = com.styleconverter.runtime.color.CurrentColorLayers
+        val inkResolvedProperties = com.styleconverter.runtime.color.CurrentColorLayers
             .resolve(keywordInkProperties)
+        // Wave 58 (L44) — which inline inset of a relative box counts under rtl.
+        // Read before this box provides its own direction: this one is the container's.
+        val effectiveProperties = com.styleconverter.runtime.layout.position.RelativeInsetPlacement.resolve(
+            inkResolvedProperties,
+            ownRtl = TextStyleApplier.extractDirection(inkResolvedProperties) == TextStyleApplier.DirectionMode.RTL,
+            containerRtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
 
         // Extract property pairs for extractors
         val propertyPairs = effectiveProperties.map { it.type to it.data }
