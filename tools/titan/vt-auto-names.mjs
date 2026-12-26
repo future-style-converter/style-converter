@@ -73,3 +73,18 @@ export function withGroupNames(walk, names, opaqueBackdrop) {
   const groups = walk.groups.filter((g) => names.includes(g.name)).map((g) => ({ ...g, documentIndex: names.indexOf(g.name) }));
   return { ...walk, groups, opaqueBackdrop };
 }
+
+/**
+ * wave 59 (L6): the walk with its groups in the browser's own order, for a page that names its groups itself. The walk
+ * numbers them by document position, but they are made in PAINT order (css-view-transitions-1 §7.5.1 "capture the old
+ * state"): css-tags-paint-order gives the first box `z-index: 1`, so its group comes last. The list also places a group
+ * whose element is gone, which the walk marks with -1. A group the list does not know makes no box; it goes behind.
+ */
+export function inPaintOrder(walk, names) {
+  if (!names || !walk.active) return walk;
+  const place = ({ name, documentIndex }) => {
+    const at = names.indexOf(name);
+    return at >= 0 ? at : (documentIndex < 0 ? -1 : names.length + documentIndex);
+  };
+  return { ...walk, groups: walk.groups.map((g) => ({ ...g, documentIndex: place(g) })) };
+}
