@@ -76,6 +76,11 @@ enum InlineSpanRing {
         /// Else the parent's size as a factor of the paragraph's resolved
         /// size (1.0 for a direct member — its parent IS the paragraph).
         var parentEm: CGFloat = 1
+        /// Wave 58 (L10): a declared `vertical-align` LENGTH in px (positive
+        /// raises), or nil. Replaces the keyword rule in `shiftPx`.
+        var lengthPx: CGFloat? = nil
+        /// Else the declared length as a factor of the paragraph's size.
+        var lengthEm: CGFloat? = nil
     }
 
     /// One member's admitted span attribution. All-nil/false = plain: the
@@ -113,6 +118,11 @@ enum InlineSpanRing {
         /// every pre-wave-52 shape, so `isPlain` is untouched by
         /// construction. Twin: InlineSpanRing.kt `Style.background`.
         var background: Ink? = nil
+        /// Wave 58 (L10): the strips of the member's side margin, border and
+        /// padding, before and after its glyphs (MemberSideSpace). The label
+        /// writes them as pieces of the line.
+        var lead: [MemberSideSpace.Spacer] = []
+        var trail: [MemberSideSpace.Spacer] = []
 
         /// True when no attribute differs from plain inherited text.
         var isPlain: Bool { self == Style() }
@@ -173,7 +183,12 @@ enum InlineSpanRing {
     static func admit(tag: String,
                       properties: [IRProperty],
                       hostProperties: [IRProperty],
-                      glyphless: Bool = false) -> Admission {
+                      glyphless: Bool = false,
+                      // Wave 58 (L10): true when the caller is the fold's own
+                      // member arm, which answers for side space
+                      // (MemberSideSpace) and `unicode-bidi` (MemberBidi)
+                      // itself. Nested members keep the refusal.
+                      foldOwned: Bool = false) -> Admission {
         // The UA <u> underline (HTML rendering §15.3.3) seeds the style;
         // wave 48 (lane W4) seeds the UA-italic slant and the sup/sub
         // shift the same way (§15.3.4 — a DIRECT member's shift parent is
@@ -188,6 +203,8 @@ enum InlineSpanRing {
         // beats the sup/sub UA `font-size: smaller` seed (cascade origin
         // order, css-cascade-4 §6.1: author over user agent).
         var declaredFontSize = false
+        // Wave 58 (L10): the member's declared `vertical-align`, if any.
+        var align: MemberVerticalAlign.Value? = nil
         // Border longhands seen — one stated loss when a style keyword
         // makes any side real (§3.2 initial `none` paints nothing).
         var borderStyleSeen = false
@@ -344,6 +361,18 @@ enum InlineSpanRing {
             // (css-pseudo/first-letter-background-image).
             case "BackgroundImage":
                 imageBehind = true
+            // Wave 58 (L10): a declared `vertical-align`; resolved after the
+            // loop, once the member's own size is known.
+            case "VerticalAlign":
+                guard let value = MemberVerticalAlign.of(prop.data) else {
+                    return .refused("member-prop:VerticalAlign")
+                }
+                align = value
+            // Wave 58 (L10): the fold's member arm answers for this itself.
+            case "UnicodeBidi":
+                guard foldOwned, MemberBidi.isOrderNeutral(prop.data) else {
+                    return .refused("member-prop:UnicodeBidi")
+                }
             default:
                 // The border box — a stated loss, not a refusal (banner).
                 if borderLossTypes.contains(prop.type) {
@@ -353,6 +382,8 @@ enum InlineSpanRing {
                 }
                 // Paint-inert alone; folded into the loss when styled.
                 if borderColorTypes.contains(prop.type) { continue }
+                // Wave 58 (L10): side space, read by the fold's member arm.
+                if foldOwned, MemberSideSpace.ownedTypes.contains(prop.type) { continue }
                 // Everything else is outside the ring — named refusal.
                 return .refused("member-prop:\(prop.type)")
             }
@@ -362,6 +393,10 @@ enum InlineSpanRing {
         // FontSizeFunctions::SmallerFontSize), the ring's existing
         // `smaller` factor — unless the author declared a size (§6.1).
         if uaShiftTags.contains(tag), !declaredFontSize { style.fontSizeEm = 1.0 / 1.2 }
+        // Wave 58 (L10): a declaration replaces the tag's shift.
+        if let align {
+            style.shift = MemberVerticalAlign.shift(align, sizePx: style.fontSizePx, sizeEm: style.fontSizeEm)
+        }
         // A styleless border never paints — only report a REAL box.
         var stated: [String] = borderStyleSeen ? ["border-box-ink(\(losses.joined(separator: ",")))"] : []
         // Wave 52 (lane L9): the un-hung punctuation, named per keyword so
@@ -413,6 +448,16 @@ enum InlineSpanRing {
         if var shift = nested.shift {
             shift.parentPx = outer.fontSizePx
             shift.parentEm = outer.fontSizeEm ?? 1
+            // Wave 58 (L10): a length kept as a factor was one of the nested
+            // member's PARENT size; restate it in px or paragraph sizes.
+            if let ownEm = shift.lengthEm {
+                if let outerPx = outer.fontSizePx {
+                    shift.lengthPx = ownEm * outerPx
+                    shift.lengthEm = nil
+                } else {
+                    shift.lengthEm = ownEm * (outer.fontSizeEm ?? 1)
+                }
+            }
             composed.shift = shift
         } else {
             composed.shift = outer.shift
@@ -473,6 +518,10 @@ enum InlineSpanRing {
     static func shiftPx(_ shift: VerticalShift, paragraphFontSizePx: CGFloat) -> CGFloat {
         // The PARENT box's resolved size: absolute when the enclosing
         // member declared px, else its factor against the paragraph.
+        // Wave 58 (L10): a declared length is the distance itself (CSS 2.1
+        // §10.8.1), px or a factor of the paragraph's size.
+        if let px = shift.lengthPx { return px }
+        if let em = shift.lengthEm { return em * paragraphFontSizePx }
         let parentPx = shift.parentPx ?? shift.parentEm * paragraphFontSizePx
         // Blink's keyword resolution — the direction carries the sign
         // (positive raises, Text.baselineOffset's own convention).
