@@ -4,9 +4,10 @@
 //
 //  css-grid-1 §10: a grid container fragments between its rows. The rows of an
 //  auto-placed grid become one grid each, and the measured rows are balanced as
-//  boxes that stay whole. A row whose content is wider than its `fr` share would
-//  size its tracks alone; that is the one thing the split cannot see. Compose
-//  twin: MulticolGridRows.kt, same test rows.
+//  boxes that stay whole. Two things the split does not do: a row whose content
+//  is wider than its `fr` share sizes its tracks alone, and a row that is taller
+//  than the balanced column is not cut, though a browser cuts inside it (its
+//  columns are then shorter). Compose twin: MulticolGridRows.kt, same test rows.
 //
 
 import SwiftUI

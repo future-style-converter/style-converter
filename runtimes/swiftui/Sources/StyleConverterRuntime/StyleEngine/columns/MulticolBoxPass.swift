@@ -42,6 +42,12 @@ struct MulticolBoxPass {
     private var whole: [Int: Double] = [:]
     /// The containing blocks around the box being placed, and what waits for them.
     var frames: [MulticolBoxFrame] = []
+    /// The box being placed is an absolute one or in one.
+    var inAbsolute = false
+    /// The missing height is not known to be the one a browser would try.
+    var isUnsure = false
+    /// An opening border took a whole column: how a browser cuts it is not known.
+    private(set) var borderFills = false
     /// The bottom of an uncuttable box that is taller than its column: the
     /// boxes around it are not cut above that (Chrome's rule).
     private var stretched: [Int: Double] = [:]
@@ -85,17 +91,15 @@ struct MulticolBoxPass {
             return start
         }
         var column = start.column, y = start.y
-        if box.breakBefore && (column > 0 || y > 0) { column += 1; y = room.top(column) }
+        if box.breakBefore { column += 1; y = room.top(column); reach(column, y) }
         // At the column's end, or behind an uncuttable box that ran out of it.
         let isPast = hold == .cut ? y >= room.bottom(column) - eps : hold == .free && y > room.bottom(column) + eps
         if isPast && y > room.top(column) + eps { column += 1; y = room.top(column) }
         let lead = Self.leadPx(box, space: room.bottom(column) - y)
-        if lead > 0 { lacks(y + lead - room.bottom(column)) }
-        // No break between a border and the first content behind it, so a
-        // border alone at the end of a column moves too.
-        let bands = box.top + box.bottom > 0 && !box.avoid && !box.whole
-            && box.inFlow.contains { $0.blockSize > 0 } && lead == box.top
-        let fits = y + lead <= room.bottom(column) + (bands ? -eps : eps)
+        let space = room.bottom(column) - y
+        let isBorder = Self.leadIsBorder(box, space: space)
+        if lead > 0 { lacksLead(box, lead, space: space, isBorder: isBorder, atTop: y <= room.top(column) + eps) }
+        let fits = lead <= space + (isBorder ? -eps : eps)
         let moves = hold == .free || (hold == .cut && box.whole)
         if lead > 0 && !fits && y > room.top(column) + eps && moves { column += 1; y = room.top(column) }
         // Which break inside it a browser then takes needs a search.
@@ -116,16 +120,25 @@ struct MulticolBoxPass {
             return try nested(box, inner, At(column: column, y: y), x, width, room, &out)
         }
         let innerX = x + box.left, innerWidth = width - box.left - box.right
-        if hold == .cut && box.top > 0 && y + box.top > room.bottom(column) + eps {
+        if hold != .free && box.top > 0 && y + box.top > room.bottom(column) + eps {
             throw Refused(reason: "a column edge in the opening border or padding")
         }
+        let isTop = y <= room.top(column) + eps
+        if isTop && box.top > 0 && box.contentSize > 0 && y + box.top >= room.bottom(column) - eps { borderFills = true }
         let from = At(column: column, y: y + box.top)
         if box.relative { frames.append(MulticolBoxFrame(start: from, x: innerX, width: innerWidth)) }
         // The box ends in this column, whatever runs out of it: its first box stays too.
         let isFull = y >= room.bottom(column) - eps
         let left = isFull ? room.bottom(column + 1) - room.top(column + 1) : room.bottom(column) - y
         let ends = box.height != nil && box.blockSize <= left + eps
-        let inside: Hold = ends ? .stay : hold
+        // A lead taller than a whole column must break somewhere: a browser takes
+        // the last place, behind all borders and in front of the uncuttable box.
+        let isTooTall = hold == .free && y + lead > room.bottom(column) + eps
+        if isTooTall && box.clone { throw Refused(reason: "a cloned border before a box taller than its column") }
+        if isTooTall && inAbsolute && box.top > 0 {
+            throw Refused(reason: "a border before a box taller than its column, in an absolute box")
+        }
+        let inside: Hold = ends ? .stay : isTooTall ? .cut : hold
         let outerStretched = stretched
         stretched = [:]
         // The box paints below its content: its pieces go first, once its end is known.
@@ -146,15 +159,20 @@ struct MulticolBoxPass {
             let content = try children(box, from, innerX, innerWidth, room, &out, hold: inside)
             let own = stretched
             if !own.isEmpty { bottom = { max(room.bottom($0), own[$0] ?? 0) } }
-            end = try box.height.map { try advance(from, $0, Room(top: room.top, bottom: bottom)) } ?? content
+            let grown = Room(top: room.top, bottom: bottom)
+            end = try box.height.map { try advance(from, $0, grown, tail: box.bottom) } ?? content
             if box.bottom > 0 && end.y + box.bottom > bottom(end.column) + eps {
                 throw Refused(reason: "a column edge in the closing border or padding")
             }
+        }
+        if box.clone && !stretched.isEmpty {
+            throw Refused(reason: "a cloned border around a box taller than its column")
         }
         let last = At(column: end.column, y: end.y + box.bottom)
         // What runs out below the box's own end does not stretch the boxes around it.
         stretched = stretched.filter { $0.key < last.column }
         if last.y > room.bottom(last.column) + eps { stretched[last.column] = last.y }
+        let holdsTall = !stretched.isEmpty
         stretched.merge(outerStretched) { max($0, $1) }
         let spans = (column...max(column, last.column)).map { c -> (column: Int, top: Double, height: Double) in
             let top = c == column ? y : room.top(c)
@@ -171,7 +189,8 @@ struct MulticolBoxPass {
         }
         out.insert(contentsOf: pieces, at: slot)
         if full > 0 { reach(last.column, last.y) }
-        if box.relative { try placeWaiting(end, room, &out) }
+        if box.relative { try placeWaiting(end, bottom, room, &out) }
+        if holdsTall && !frames.isEmpty { frames[frames.count - 1].holdsTall = true }
         return last
     }
 
@@ -198,8 +217,17 @@ struct MulticolBoxPass {
             reach(at.column, at.y)
         }
         var first = box.lineCount == 0 ? hold : .free
+        var previous: Box?
         for child in box.children {
             if child.insets != nil { try wait(child, at, x, hold: first == .stay ? .stay : .cut); continue }
+            // From the end of a column a break leads to the next one, but behind an empty
+            // box or one that content runs out of, Chrome is a column further already.
+            let past = at.y - room.bottom(at.column)
+            let isKnown = previous?.whole == true || (past <= MulticolBoxFlow.eps && (previous?.blockSize ?? 0) > 0)
+            if child.breakBefore && past >= -MulticolBoxFlow.eps && !isKnown {
+                throw Refused(reason: "a forced break right at the end of a column")
+            }
+            if child.takesRoom { previous = child }
             let outer = stretched
             let next = try place(child, at, x, child.usedWidth(width), room, &out, hold: child.takesRoom ? first : .free)
             if child.floats { stretched = outer } else { at = next }
@@ -208,34 +236,18 @@ struct MulticolBoxPass {
         return at
     }
 
-    /// `px` of a box that may be cut anywhere, from `start`.
-    mutating func advance(_ start: At, _ px: Double, _ room: Room) throws -> At {
+    /// `px` of a box that may be cut anywhere, from `start`. What is missing then is
+    /// the rest of it with the `tail` behind it; nil: this is a place, not a box.
+    mutating func advance(_ start: At, _ px: Double, _ room: Room, tail: Double? = 0) throws -> At {
         var at = start, left = px
         while at.y + left > room.bottom(at.column) + MulticolBoxFlow.eps {
             left -= max(0, room.bottom(at.column) - at.y)
-            lacks(left)
+            if let tail { lacks(left + tail) }
             at.column += 1
             at.y = room.top(at.column)
             if at.column > Self.maxColumns { throw Refused(reason: "more than \(Self.maxColumns) columns") }
         }
         return At(column: at.column, y: at.y + left)
-    }
-
-    /// The first box in `box`, at any depth, avoids breaks.
-    static func firstAvoids(_ box: Box) -> Bool {
-        guard let first = box.inFlow.first else { return false }
-        return first.avoid || firstAvoids(first)
-    }
-
-    /// What must stay together at the start of `box`.
-    static func leadPx(_ box: Box, space: Double) -> Double {
-        if box.absolute || box.insets != nil { return 0 }
-        if box.whole || box.avoid { return box.blockSize }
-        let bands = box.top + (box.clone ? box.bottom : 0)
-        // A box of a declared height that fits is not moved for what runs out of it.
-        if box.height != nil && box.contentSize > box.height ?? 0 && box.blockSize <= space { return bands }
-        if box.lineCount > 0 { return bands + box.linePx }
-        return bands + (box.inFlow.first.map { leadPx($0, space: space - bands) } ?? 0)
     }
 
     /// `box` and what is in it, uncut, at one place.

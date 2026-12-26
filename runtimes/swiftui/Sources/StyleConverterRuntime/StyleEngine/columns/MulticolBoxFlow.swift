@@ -14,9 +14,14 @@
 //  (column, y) as a browser does; MulticolBoxPass is that walk, this file
 //  splits the content at its spanners, stacks the rows and balances.
 //
-//  Every rule was compared with Chrome 155 on several thousand random boxes. A
-//  shape where the two differed is refused (`Refused`), so a plan is either the
-//  browser's or absent. Compose twin: MulticolBoxFlow.kt, same test rows.
+//  Every rule was compared with Chrome 155 on random pages, and a shape where
+//  the two were seen to differ is refused (`Refused`). A plan can still differ:
+//  - now and then in the height of balanced columns, which Chrome finds by
+//    steps of its own;
+//  - for an absolute box in a containing block with an opening border: beside
+//    content that is cut, Chrome counts the insets from the border's outer
+//    edge. The planner counts from the padding edge (CSS 2.1 §10.1).
+//  Compose twin: MulticolBoxFlow.kt, same test rows.
 //
 
 import Foundation
@@ -74,6 +79,25 @@ enum MulticolBoxFlow {
         var contentSize: Double { inFlow.reduce(Double(lineCount) * linePx) { $0 + $1.blockSize } }
         /// The height of the border box when nothing cuts it.
         var blockSize: Double { top + bottom + (height ?? contentSize) }
+
+        /// css-break-3 §3.1: a forced break before a first child is a break
+        /// before its parent, and before the first box of all it does nothing.
+        func liftingBreaks() -> Box {
+            var out = lifted()
+            out.breakBefore = breakBefore
+            return out
+        }
+
+        private func lifted() -> Box {
+            if whole { return self }
+            var out = self
+            out.children = children.map { $0.lifted() }
+            guard let first = out.children.firstIndex(where: \.takesRoom),
+                  out.children[first].breakBefore else { return out }
+            out.children[first].breakBefore = false
+            out.breakBefore = true
+            return out
+        }
 
         /// The border-box width in a containing block of `available` px.
         func usedWidth(_ available: Double) -> Double {
@@ -136,7 +160,8 @@ enum MulticolBoxFlow {
 
     /// The plan of the boxes in `root`; `root` itself is the container and
     /// paints nothing here.
-    static func plan(_ root: Box, in columns: Columns) throws -> Plan {
+    static func plan(_ given: Box, in columns: Columns) throws -> Plan {
+        let root = given.liftingBreaks()
         let definite = columns.heightPx
         let asked = columns.rowHeightPx ?? (columns.wraps ? definite : nil)
         // A balanced row is never taller than the container.
@@ -148,7 +173,8 @@ enum MulticolBoxFlow {
         // row: a row of no height (`column-height: 0`, `height: 0`) or a period
         // of none (a gap that cancels the height) would never get there.
         if let rowPx, rowPx <= eps || periodPx <= eps { throw Refused(reason: "rows of no height") }
-        let segments = split(root)
+        // A break right behind a spanner has nothing before it either.
+        let segments = split(root).map { $0.spanner ? $0 : $0.liftingBreaks() }
         let endsWithSpanner = segments.count > 1 && segments[segments.count - 1].blockSize == 0
         try MulticolBoxGate.check(root, columns: columns, rowPx: rowPx,
                                   spanners: segments.contains { $0.spanner }, endsWithSpanner: endsWithSpanner)
@@ -189,6 +215,7 @@ enum MulticolBoxFlow {
                 heights[rowPx == nil ? 0 : min($0 / columns.count, heights.count - 1)]
             }
             let placed = try pass.run(segment)
+            if pass.borderFills { throw Refused(reason: "a border as high as its column") }
             let top = y, base = rowTop
             func topOf(_ row: Int) -> Double { row == 0 ? top : base + Double(row) * periodPx }
             for p in placed {
@@ -234,7 +261,8 @@ enum MulticolBoxFlow {
             let fits = try pass(full).columnsUsed <= limit
             if !fits && wraps { continue }
             let isOpen = full[full.count - 1].isInfinite
-            if isOpen && !balanceOpen { return [try pass(full).tallestPx] }
+            // Forced breaks can fill more columns than there are, without any height limit.
+            if isOpen && (!balanceOpen || !fits) { return [try pass(full).tallestPx] }
             if !fits || !(balance || isOpen) { return full }
             // How tall the runs of the last row are when nothing cuts them.
             let before = Array(full.dropLast())
@@ -243,7 +271,9 @@ enum MulticolBoxFlow {
             let last = try balanced(open.runs(from: from), count: count, wholePx: open.whole(from: from),
                                     limitPx: full[full.count - 1]) { h in
                 let p = try pass(before + [h])
-                return p.columnsUsed <= limit ? nil : p.shortagePx
+                if p.columnsUsed <= limit { return nil }
+                if p.isUnsure { throw Refused(reason: "a border at the end of a column that is balanced") }
+                return p.shortagePx
             }
             return before + [last]
         }

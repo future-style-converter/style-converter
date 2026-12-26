@@ -25,18 +25,31 @@ internal class MulticolBoxFrame(private val start: At, private val x: Double, pr
 
     val waiting = ArrayList<Waiting>()
 
-    /** Places what waits; the containing block ends at [end]. */
-    fun placeWaiting(pass: MulticolBoxPass, end: At, room: Room, out: MutableList<Placed>) {
+    /** A box in it, but not a child, holds an uncuttable box that runs out of its column. */
+    var holdsTall = false
+
+    /**
+     * Places what waits; the containing block ends at [end]. [ends] says where
+     * its own piece ends in every column before that: below the column's end
+     * when an uncuttable box in it runs out of the column. Places count along
+     * the pieces, and then along the columns, so a place below a column's end
+     * lies in the next column (Chrome does the same).
+     */
+    fun placeWaiting(pass: MulticolBoxPass, end: At, ends: Room, room: Room, out: MutableList<Placed>) {
         if (waiting.isEmpty()) return
-        val length = end.y - start.y + (start.column until end.column).sumOf { room.bottom(it) }
+        if (holdsTall) throw Refused("an absolute box beside a box that runs out of its column")
+        fun along(at: At) = at.y - start.y + (start.column until at.column).sumOf { ends.bottom(it) }
+        val length = along(end)
+        val outer = pass.inAbsolute
+        pass.inAbsolute = true
         for (w in waiting) {
             val insets = w.box.insets ?: Insets()
-            val from = when {
-                insets.top != null -> shifted(pass, insets.top, room)
-                insets.bottom != null -> shifted(pass, length - insets.bottom - w.box.blockSize, room)
-                else -> w.at
-            }
-            if ((from.y < 0 || (insets.top ?: 0.0) < 0) && holdsWhole(w.box))
+            val px = insets.top ?: insets.bottom?.let { length - it - w.box.blockSize } ?: along(w.at)
+            val from = shifted(pass, px, room)
+            // Chrome counts the border of a box that hangs above its containing block.
+            val counts = insets.top == null || room.bottom(from.column) <= EPS
+            val isHung = from.y < 0 && counts && MulticolBoxGate.bordered(w.box)
+            if (isHung || (from.y < 0 || (insets.top ?: 0.0) < 0) && holdsWhole(w.box))
                 throw Refused("an uncuttable box above the columns")
             val atEnd = from.y >= room.bottom(from.column) - EPS
             // A percentage counts from the containing block, not from the parent.
@@ -45,13 +58,14 @@ internal class MulticolBoxFrame(private val start: At, private val x: Double, pr
             pass.place(used, from, insets.left?.let { x + it } ?: w.x, used.usedWidth(0.0), room, out,
                 if (atEnd) Hold.CUT else w.hold)
         }
+        pass.inAbsolute = outer
     }
 
     private fun holdsWhole(box: Box): Boolean = box.whole || box.avoid || box.children.any(::holdsWhole)
 
     /** The place [px] further along the strip of all columns. */
     private fun shifted(pass: MulticolBoxPass, px: Double, room: Room): At {
-        if (px >= 0) return pass.advance(start, px, room)
+        if (px >= 0) return pass.advance(start, px, room, tail = null)
         var column = start.column
         var y = start.y + px
         while (y < 0 && column > 0) { column--; y += room.bottom(column) }

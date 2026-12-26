@@ -86,6 +86,23 @@ final class MulticolBoxFlowTests: XCTestCase {
     30 1 10 40 - - 0 auto | (30) (10 (130 whole)) (75) | 0,0,30,30; 0,30,30,10; 0,30,30,130; 40,0,30,40 80,0,30,35 | 40
     120 4 0 40 - - 0 auto | (auto rel (auto avoid w:10 abs:0:-:- (75 avoid))) | ; 0,0,10,40 30,0,10,35; 0,0,10,40 30,0,10,35 | 40
     60 2 0 100 - - 0 auto | (auto rel (auto wp:50 abs:70:-:- (130 avoid))) | ; 0,70,15,30 30,0,15,100; 0,70,15,30 30,0,15,100 | 100
+    100 2 0 100 - - 0 auto | (100 t15 b15 clone (155)) | 0,0,50,100 50,0,50,60; 0,15,50,70 50,15,50,85 | 100
+    60 2 0 60 - - 0 auto | (auto rel (80 whole) (50 wp:100 abs:-:-:-)) | 0,0,30,80; 0,0,30,80; 30,20,30,40 60,0,30,10 | 60
+    60 2 0 60 - - 0 auto | (130 rel (100 wp:50 abs:-:10:-) (100 whole)) (30) | 0,0,30,100 30,0,30,30; 0,20,15,40 30,0,15,60; 0,0,30,100; 30,30,30,30 | 60
+    120 4 0 75 - - 0 auto | (auto t10 (auto t10 (120 whole))) | 0,0,30,75 30,0,30,120; 0,10,30,65 30,0,30,120; 30,0,30,120 | 75
+    120 4 0 75 - - 0 auto | (auto t10 (auto t10 (120 whole) (60))) | 0,0,30,75 30,0,30,120 60,0,30,60; 0,10,30,65 30,0,30,120 60,0,30,60; 30,0,30,120; 60,0,30,60 | 75
+    20 1 10 40 - - 0 auto | (45 whole) (50 (20 break)) | 0,0,20,45; 30,0,20,40 60,0,20,10; 30,0,20,20 | 40
+    80 3 10 100 - - 0 auto | (25) (10 rel (45 wp:100 abs:-:-:-) (10 break)) (30) | 0,0,20,25; 30,0,20,10; 30,0,20,45; 30,0,20,10; 30,10,20,30 | 100
+    50 2 10 60 - - 0 auto | (30) (5 rel (auto break) (20 avoid wp:100 abs:-:-:-)) | 0,0,20,30; 30,0,20,5; ; 30,0,20,20 | 60
+    20 1 10 60 - - 0 auto | (auto) (80 break) (40) | ; 30,0,20,60 60,0,20,20; 60,20,20,40 | 60
+    20 1 0 100 - - 0 auto | (25) (100 (25 break)) (80) | 0,0,20,25; 20,0,20,100; 20,0,20,25; 40,0,20,80 | 100
+    40 2 0 40 - - 0 auto | (35) (auto (40 t5 (100))) | 0,0,20,35; 20,0,20,40 40,0,20,5; 20,0,20,40 40,0,20,5; 20,5,20,35 40,0,20,40 60,0,20,25 | 40
+    40 2 0 40 - - 0 auto | (75) (75 (40 t5 (100) (10 b5) (45)) (auto (45))) (5) | 0,0,20,40 20,0,20,35; 40,0,20,40 60,0,20,35; 40,0,20,40 60,0,20,5; 40,5,20,35 60,0,20,40 80,0,20,25; 80,25,20,15; 100,0,20,40 120,0,20,5; 60,5,20,35 80,0,20,10; 60,5,20,35 80,0,20,10; 60,35,20,5 | 40
+    60 3 0 40 - - 0 auto | (30) (auto t10 (auto) (30)) | 0,0,20,30; 0,30,20,10 20,0,20,30; ; 20,0,20,30 | 40
+    150 4 10 75 - - 0 balance | (5) (30 t10) | 0,0,30,5; 0,5,30,12.5 40,0,30,17.5 80,0,30,10 | 75
+    120 4 0 100 - - 0 balance | (80) (40 t10 b10) (30 t5 whole) | 0,0,30,51.25 30,0,30,28.75; 30,28.75,30,22.5 60,0,30,37.5; 90,0,30,35 | 100
+    30 1 10 - - - 0 balance | (100) (auto) (80 t10 b5 break) (75) | 0,0,30,100; ; 40,0,30,95; 40,95,30,75 | 170
+    80 4 0 50 - - 0 balance | (110) (auto break) | 0,0,20,36.67 20,0,20,36.67 40,0,20,36.66;  | 50
     """.split(separator: "\n").map(String.init)
     /// Chrome reports 64ths, and the rows are written with two digits.
     private let tolerance = 0.05
@@ -172,7 +189,7 @@ final class MulticolBoxFlowTests: XCTestCase {
     }
 
     func testB1EveryRowIsLaidOutAsChromeDoesIt() throws {
-        XCTAssertEqual(chrome.count, 68)
+        XCTAssertEqual(chrome.count, 85)
         for row in chrome {
             let parts = row.components(separatedBy: " | ")
             var reader = Reader(parts[1])
@@ -187,6 +204,25 @@ final class MulticolBoxFlowTests: XCTestCase {
                     for k in 0..<4 { XCTAssertEqual(e[k], a[k], accuracy: tolerance, "\(row): box \(i + 1)") }
                 }
             }
+        }
+    }
+
+    /// Pages that the planner once laid out in another way than Chrome, or whose
+    /// rule in Chrome is not known: no plan, and the caller keeps its old path.
+    func testB5ShapesThatDifferFromChromeAreRefused() throws {
+        let rows = """
+        110 3 10 - - - 0 balance | (60) (auto t10 (30 float wp:100))
+        50 2 10 60 - - 0 auto | (10) (50 (auto float wp:100 (45 whole)) (120 whole)) (75)
+        80 3 10 40 - - 0 auto | (0 rel (auto w:50 abs:-:-:- (45 whole) (100 t5 (80 whole))))
+        30 1 10 40 - - 0 auto | (auto rel (auto (65 whole) (45)) (50 wp:50 abs:0:-:10))
+        110 4 10 90 - - 0 auto | (50) (70 avoid (7) (auto break)) (7)
+        110 4 10 90 - - 0 auto | (90) (125 (7)) (70 avoid (7) (auto t5 b10 break)) (7)
+        """.split(separator: "\n").map(String.init)
+        for row in rows {
+            let parts = row.components(separatedBy: " | ")
+            var reader = Reader(parts[1])
+            let root = Box(id: "root", children: reader.boxes())
+            XCTAssertThrowsError(try MulticolBoxFlow.plan(root, in: columns(parts[0])), row)
         }
     }
 

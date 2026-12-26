@@ -14,6 +14,8 @@ import Foundation
 struct MulticolBoxFrame {
     let start: MulticolBoxPass.At
     let x: Double, width: Double
+    /// A box in it, but not a child, holds an uncuttable box that runs out of its column.
+    var holdsTall = false
     /// Each box with its static place.
     var waiting: [(box: MulticolBoxFlow.Box, at: MulticolBoxPass.At, x: Double, hold: MulticolBoxPass.Hold)] = []
 }
@@ -26,21 +28,38 @@ extension MulticolBoxPass {
     }
 
     /// Places what waits for the innermost containing block, which ends at `end`.
-    mutating func placeWaiting(_ end: At, _ room: Room, _ out: inout [Placed]) throws {
+    /// `bottom` is where its own piece ends in every column before that: below
+    /// the column's end when an uncuttable box in it runs out of the column.
+    /// Places count along the pieces, and then along the columns, so a place
+    /// below a column's end lies in the next column (Chrome does the same).
+    mutating func placeWaiting(_ end: At, _ bottom: (Int) -> Double, _ room: Room, _ out: inout [Placed]) throws {
         let frame = frames.removeLast()
         if frame.waiting.isEmpty { return }
-        var length = end.y - frame.start.y
-        for c in frame.start.column..<max(end.column, frame.start.column) { length += room.bottom(c) }
+        if frame.holdsTall { throw Refused(reason: "an absolute box beside a box that runs out of its column") }
+        func along(_ at: At) -> Double {
+            var px = at.y - frame.start.y
+            for c in frame.start.column..<max(at.column, frame.start.column) { px += bottom(c) }
+            return px
+        }
+        let length = along(end)
+        let outer = inAbsolute
+        inAbsolute = true
+        defer { inAbsolute = outer }
         for (box, at, x, hold) in frame.waiting {
             let insets = box.insets ?? .init()
-            var start = at
+            var start = try shifted(frame.start, along(at), room)
             if let top = insets.top {
                 start = try shifted(frame.start, top, room)
             } else if let bottom = insets.bottom {
                 start = try shifted(frame.start, length - bottom - box.blockSize, room)
             }
             let isAbove = start.y < 0 || (insets.top ?? 0) < 0
-            if isAbove && Self.holdsWhole(box) { throw Refused(reason: "an uncuttable box above the columns") }
+            // Chrome counts the border of a box that hangs above its containing block.
+            let counts = insets.top == nil || room.bottom(start.column) <= MulticolBoxFlow.eps
+            let isHung = start.y < 0 && counts && MulticolBoxGate.bordered(box)
+            if isHung || (isAbove && Self.holdsWhole(box)) {
+                throw Refused(reason: "an uncuttable box above the columns")
+            }
             let atEnd = start.y >= room.bottom(start.column) - MulticolBoxFlow.eps
             var used = box
             if box.widthIsPercent, let share = box.width {
@@ -56,7 +75,7 @@ extension MulticolBoxPass {
 
     /// The place `px` further along the strip of all columns.
     private mutating func shifted(_ start: At, _ px: Double, _ room: Room) throws -> At {
-        if px >= 0 { return try advance(start, px, room) }
+        if px >= 0 { return try advance(start, px, room, tail: nil) }
         var at = At(column: start.column, y: start.y + px)
         while at.y < 0 && at.column > 0 {
             at.column -= 1
