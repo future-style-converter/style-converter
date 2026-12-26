@@ -234,17 +234,18 @@ final class InlineRunFlowTests: XCTestCase {
         XCTAssertEqual(folded?.text, "a b")
     }
 
-    func testUAStyledTagWithGlyphsStillRefuses() {
-        // Wave 48 (lane W4) models the UA italic family and sup/sub, but
-        // `strong`'s UA `font-weight: bolder` (HTML rendering §15.3.4) is
-        // RELATIVE to the inherited weight — machinery the ring does not
-        // carry (zero corpus presence) — so a glyph-bearing strong still
-        // refuses rather than fold without its bolding.
+    func testBoldFamilyMemberFoldsWithItsWeight() {
+        // Until wave 59 a `strong` with glyphs refused, because its UA `font-weight:
+        // bolder` (HTML rendering §15.3.4) counts from the inherited weight and the
+        // ring did not carry that. It does now (InlineSpanRing.uaBolderTags).
         let strong = member("a", tag: "strong", text: "important")
-        XCTAssertNil(InlineRunFlow.fold(
+        let folded = InlineRunFlow.fold(
             runs: [IRRun(text: "x "), IRRun(child: "a")],
             children: [strong], totalChildCount: 1, containerProperties: [],
-            containerLang: nil))
+            containerLang: nil)
+        XCTAssertEqual(folded?.text, "x important")
+        XCTAssertEqual(folded?.spans.count, 1)
+        XCTAssertEqual(folded?.spans.first?.style.fontWeight, 700)
     }
 
     func testItalicFamilyMemberFoldsWithTheUASlant() {

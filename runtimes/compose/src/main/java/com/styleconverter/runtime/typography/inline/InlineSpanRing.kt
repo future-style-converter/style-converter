@@ -178,13 +178,16 @@ object InlineSpanRing {
      *  keywords the [VerticalShift] banner derives). */
     private val UA_SHIFT_TAGS = setOf("sup", "sub")
 
+    /** Wave 59 (L9) — `strong, b { font-weight: bolder }` (§15.3.4), counted from the host's weight. */
+    private val UA_BOLDER_TAGS = setOf("strong", "b")
+
     /** The glyph-member tags this ring styles: the wave-44 no-UA-ink trio,
      *  `u` (wave 47 — UA underline), and the wave-48 UA-italic +
      *  UA-shifted families whose UA rules the ring now models per-range.
      *  Wave 57 (L4 U4): `a` — nothing to seed, because a link's UA colour and
      *  underline depend on `href` and `:visited`, which only the producer
      *  sees; it writes them on the wire as ordinary declarations. */
-    val STYLED_MEMBER_TAGS = setOf("span", "time", "data", "u", "a") + UA_ITALIC_TAGS + UA_SHIFT_TAGS
+    val STYLED_MEMBER_TAGS = setOf("span", "time", "data", "u", "a") + UA_ITALIC_TAGS + UA_SHIFT_TAGS + UA_BOLDER_TAGS
 
     /**
      * Admit one glyph-bearing member's property bag, or refuse with the
@@ -212,7 +215,8 @@ object InlineSpanRing {
         var ink: Ink? = null
         var sizePx: Float? = null
         var sizeEm: Float? = null
-        var weight: Int? = null
+        var weight: Int? = if (tag !in UA_BOLDER_TAGS) null else PhraseStyles.bolder(
+            ValueExtractors.extractFontWeight(hostProperties.lastOrNull { it.type == "FontWeight" }?.data) ?: 400)
         // Wave 48 (lane W4): the UA-italic family seeds the slant the
         // same way `u` seeds its underline (§15.3.4 — see UA_ITALIC_TAGS).
         var italic = tag in UA_ITALIC_TAGS

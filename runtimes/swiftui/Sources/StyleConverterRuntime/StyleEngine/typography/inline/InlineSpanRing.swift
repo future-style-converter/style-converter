@@ -149,6 +149,9 @@ enum InlineSpanRing {
     /// super/sub keywords `VerticalShift`'s banner derives).
     static let uaShiftTags: Set<String> = ["sup", "sub"]
 
+    /// Wave 59 (L9) — `strong, b { font-weight: bolder }` (§15.3.4), counted from the host's weight.
+    static let uaBolderTags: Set<String> = ["strong", "b"]
+
     /// The glyph-member tags this ring styles: the wave-44 no-UA-ink
     /// trio, `u` (wave 47 — UA underline), and the wave-48 UA-italic +
     /// UA-shifted families whose UA rules the ring now models per-range.
@@ -156,7 +159,7 @@ enum InlineSpanRing {
     /// and underline depend on `href` and `:visited`, which only the
     /// producer sees; it writes them on the wire as ordinary declarations.
     static let styledMemberTags: Set<String> =
-        Set(["span", "time", "data", "u", "a"]).union(uaItalicTags).union(uaShiftTags)
+        Set(["span", "time", "data", "u", "a"]).union(uaItalicTags).union(uaShiftTags).union(uaBolderTags)
 
     /// The border-box longhands a styled member may carry as a STATED
     /// loss (banner). Colors are paint-inert without a style
@@ -199,6 +202,9 @@ enum InlineSpanRing {
             shift: tag == "sup" ? VerticalShift(up: true)
                  : tag == "sub" ? VerticalShift(up: false) : nil
         )
+        if uaBolderTags.contains(tag) {
+            style.fontWeight = PhraseStyles.bolder(UAPhraseFace.inheritedWeight(hostProperties))
+        }
         // Whether the member DECLARED font-size — an author declaration
         // beats the sup/sub UA `font-size: smaller` seed (cascade origin
         // order, css-cascade-4 §6.1: author over user agent).

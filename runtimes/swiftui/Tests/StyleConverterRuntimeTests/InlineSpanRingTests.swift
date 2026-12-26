@@ -338,6 +338,26 @@ final class InlineSpanRingTests: XCTestCase {
         XCTAssertTrue(reset.isPlain)
     }
 
+    /// Wave 59 (L9): `strong, b { font-weight: bolder }` (§15.3.4), counted from the host (css-fonts-4 §2.2.1).
+    /// It used to refuse the sentence, which then stacked its words. Twin: InlineSpanRingTest.
+    func testBoldFamilyCountsFromTheWeightOfTheHost() {
+        let light = IRProperty(type: "FontWeight", data: .object(["weight": .double(300)]))
+        let heading = IRProperty(type: "FontWeight", data: .object(["weight": .double(700)]))
+        for tag in ["b", "strong"] {
+            guard let (plain, _) = admitted(InlineSpanRing.admit(tag: tag, properties: [], hostProperties: [])),
+                  let (inLight, _) = admitted(InlineSpanRing.admit(tag: tag, properties: [], hostProperties: [light])),
+                  let (inHeading, _) = admitted(InlineSpanRing.admit(tag: tag, properties: [],
+                                                                    hostProperties: [heading])),
+                  let (own, _) = admitted(InlineSpanRing.admit(tag: tag, properties: [light], hostProperties: []))
+            else { return }
+            XCTAssertEqual(plain.fontWeight, 700)
+            XCTAssertEqual(inLight.fontWeight, 400)
+            XCTAssertEqual(inHeading.fontWeight, 900)
+            // The page's own declaration beats the browser's sheet.
+            XCTAssertEqual(own.fontWeight, 300)
+        }
+    }
+
     func testComposeNestedInheritsSlantAndRebasesTheShiftParent() {
         guard let (outer, _) = admitted(InlineSpanRing.admit(tag: "i", properties: [],
                                                              hostProperties: [])),
