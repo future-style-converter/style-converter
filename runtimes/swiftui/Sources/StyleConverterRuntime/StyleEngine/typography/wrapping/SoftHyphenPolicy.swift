@@ -154,6 +154,9 @@ enum SoftHyphenPolicy {
     static func admitsPreBreak(_ text: String, dictionary: Bool, horizontal: Bool) -> Bool {
         // The pre-wave-53 precondition, verbatim and first.
         if text.contains(" ") || dictionary { return true }
+        // Wave 58: text without spaces that breaks between ideographs or after
+        // a typographic space (IdeographBreaks); horizontal lines only, as below.
+        if horizontal, IdeographBreaks.present(in: text) || HangingSpaces.present(in: text) { return true }
         // No space, no dictionary, no soft hyphen: nothing to break — wave
         // 21's whole-run gate (`wptUnbreakableRun`) owns the run, as before.
         guard text.unicodeScalars.contains(softHyphenScalar) else { return false }

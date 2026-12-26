@@ -69,6 +69,20 @@ class InlineBlockAtomTest {
         )
     }
 
+    @Test fun `B2 - an empty box with an auto height is 0 high`() {
+        // calc-size-min-max-sizes-001's spans (wave 58 lane L27).
+        val span = prop("Display", "\"INLINE_BLOCK\"") + len("Width", 20.0)
+        val spec = InlineBlockAtom.spec(span, false, false, false, isEmpty = true)
+        assertEquals(20.0, spec!!.fixedWpx!!, 0.0)
+        assertEquals(0.0, spec.fixedHpx!!, 0.0)
+        // Something inside, or another source of height: not this rule's answer.
+        assertNull(InlineBlockAtom.spec(span, false, false, false))
+        for (other in listOf(
+            prop("Height", """{"type":"percentage","value":50}"""), len("MinHeight", 10.0),
+            prop("AspectRatio", """{"normalizedRatio":1}"""),
+        )) assertNull(InlineBlockAtom.spec(span + other, false, false, false, isEmpty = true))
+    }
+
     @Test fun `B2 - the logical InlineSize and BlockSize spellings resolve too`() {
         val spec = InlineBlockAtom.spec(
             prop("Display", "\"INLINE_BLOCK\"") +

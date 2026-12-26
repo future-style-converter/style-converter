@@ -169,6 +169,10 @@ struct TextConfig {
     // Wave 57 (L4 U6) — css-text-4 §6.4 `hyphenate-limit-chars`, for the
     // same pre-break: which dictionary points the author allows. nil = all.
     var hyphenationLimits: HyphenationLimits? = nil
+    // Wave 58 (L27) — `text-align: justify` and `hanging-punctuation`, for the
+    // same pre-break: the label knows its lines, SwiftUI has neither. nil = off.
+    var justified: JustifiedLines? = nil
+    var hanging: HangingPunctuation? = nil
     // Lane IOS wave 5 (finding 4) — `text-decoration-line: overline`
     // (css-text-decor-3 §2.1). SwiftUI Text has no overline API, so
     // PlaceholderLabel overlays one Rectangle per rendered line at the
@@ -575,6 +579,10 @@ enum StyleBuilder {
                 .first
         }
 
+        // Wave 58 (L27) — see TextConfig.
+        s.text.justified = JustifiedLines.extract(from: properties)
+        s.text.hanging = HangingPunctuation.extract(from: properties)
+
         // Compatibility bridge — ComponentRenderer reads `text.color`
         // and `backgroundColor` directly (PlaceholderLabel uses the
         // latter to pick a contrasting text colour). Mirror the Phase 4
@@ -973,9 +981,9 @@ enum StyleBuilder {
     static func minFloor(for size: SizeConfig) -> (width: CGFloat?, height: CGFloat?) {
         // Inline axis: a declared width or min-width disables it. maxWidth is
         // deliberately absent — see the parity note above.
-        let w: CGFloat? = (size.width == nil && size.minWidth == nil) ? 50 : nil
+        let w: CGFloat? = (size.width == nil && size.minWidth == nil && size.minWidthCalc == nil) ? 50 : nil
         // Block axis: same rule with the height family.
-        let h: CGFloat? = (size.height == nil && size.minHeight == nil) ? 30 : nil
+        let h: CGFloat? = (size.height == nil && size.minHeight == nil && size.minHeightCalc == nil) ? 30 : nil
         return (w, h)
     }
 

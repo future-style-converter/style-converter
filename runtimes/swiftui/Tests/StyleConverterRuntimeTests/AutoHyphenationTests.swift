@@ -113,6 +113,21 @@ final class AutoHyphenationTests: XCTestCase {
         XCTAssertEqual(AutoHyphenation.breakOffsets(in: "highway", locale: en), [4])
     }
 
+    /// Wave 58 (L27) — WPT css-text/hyphens/hyphens-punctuation-001: the space-
+    /// split word is `example.` or `(example`, and the dictionary knows neither.
+    func testOuterPunctuationDoesNotHideTheWord() throws {
+        let en = try XCTUnwrap(AutoHyphenation.locale(for: "en-us"))
+        let plain = AutoHyphenation.breakOffsets(in: "example", locale: en)
+        XCTAssertFalse(plain.isEmpty)
+        for word in ["example.", "example,", "example!\u{201D}"] {
+            XCTAssertEqual(AutoHyphenation.breakOffsets(in: word, locale: en), plain, word)
+        }
+        XCTAssertEqual(AutoHyphenation.breakOffsets(in: "(example)", locale: en), plain.map { $0 + 1 })
+        // The marks do not make a short word long enough.
+        XCTAssertEqual(AutoHyphenation.breakOffsets(in: "(the).", locale: en), [])
+        XCTAssertEqual(AutoHyphenation.breakOffsets(in: "......", locale: en), [])
+    }
+
     /// Below §6.2's floor CF is asked nothing at all — the guard is what
     /// keeps a two-letter word out of the dictionary.
     func testShortWordsAreNeverQueried() throws {

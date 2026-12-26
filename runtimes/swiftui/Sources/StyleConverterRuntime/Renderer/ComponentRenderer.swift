@@ -1214,6 +1214,10 @@ public struct ComponentRenderer: View {
                 s.spacing.margin = AbsposDeadAutoMargin.zeroed(
                     s.spacing.margin, size: s.size, properties: component.properties)
             }
+            // Wave 58 (L27): see SizeConfig.clampsFitContentWidth.
+            s.size.clampsFitContentWidth = (component.children ?? []).contains { child in
+                child.properties.contains { $0.type == "Width" && CalcSizeValue.decode($0.data) != nil }
+            }
             if let h = gridStretchHeight, s.size.height == nil {
                 // The injected row height is a border-box FRAME extent
                 // from the parent's stretch plan (css-align-3 §9 sizes
@@ -1946,6 +1950,14 @@ public struct ComponentRenderer: View {
                         table: component,
                         inherited: InheritedText.inheritable(from: resolvedProperties))
                     : (track.publish != nil ? [:] : tableCellColumnWidths))
+            } else if let text = multicolTextColumns(style: style) {
+                // Wave 58 (L27): the container's own text, one label per column.
+                HStack(alignment: .top, spacing: text.gapPx) {
+                    ForEach(Array(text.columns.enumerated()), id: \.offset) { _, column in
+                        inlineRunLabel(column, style: text.style)
+                            .frame(width: text.widthPx, alignment: .topLeading)
+                    }
+                }
             } else if let box = multicolRunStrip.flatMap({ _ in multicolBox(style: style) }),
                       let plan = multicolRunStrip?.plan(in: box) {
                 // Wave 57 (L7 U2): text and blocks as one strip, cut per column
@@ -2936,6 +2948,8 @@ public struct ComponentRenderer: View {
             // Content-derived basis (text measurement) is not statically
             // knowable — bail to the dynamic path.
             guard let basis = basisPx ?? pct ?? explicit else { return nil }
+            // Wave 58 (L27): nor is a calc-size() minimum (CalcSizeMinLayout).
+            guard (column ? cs.minHeightCalc : cs.minWidthCalc) == nil else { return nil }
             // The web harness's 50×30 min floor applies per axis when
             // the child declares nothing there (StyleBuilder.minFloor)
             // — it clamps flexed sizes in the browser too (a browser
@@ -3312,6 +3326,29 @@ public struct ComponentRenderer: View {
                                    ruleColor: style.text.color ?? .primary)
     }
 
+    /// Wave 58 (L27) — this container's own text shared out over its columns, or
+    /// nil for every other shape; WPT capture only. MulticolTextColumns decides.
+    private func multicolTextColumns(style: ComponentStyle)
+        -> (columns: [String], widthPx: CGFloat, gapPx: CGFloat, style: ComponentStyle)? {
+        guard MulticolTextColumns.soleText(component) != nil, !style.text.noWrap, !style.text.preservesSpaces,
+              let box = multicolBox(style: style),
+              let lineHeight = Self.effectiveLineHeight(
+                declared: style.text.lineHeight, declaredNormal: style.text.lineHeightIsNormal,
+                fontSizePx: style.text.fontSize ?? 16, wptCaptureMode: wptCaptureMode) else { return nil }
+        let label = PlaceholderLabel(name: component.name, rawText: component.text, color: nil,
+                                     textConfig: style.text, backgroundColor: nil,
+                                     wptCaptureMode: wptCaptureMode, lang: component.meta?.lang,
+                                     horizontalWritingMode: true)
+        let width = CGFloat(box.used.widthPx)
+        guard let columns = MulticolTextColumns.resolve(component, box: box, lineHeight: lineHeight, breakText: {
+            label.lines(at: width, clamp: $0)
+        }) else { return nil }
+        // `max-lines` counts in each column (css-overflow-4 §5.2); the lines are chosen.
+        var own = style
+        own.text.lineClampLimit = nil
+        return (columns, width, CGFloat(box.gapPx), own)
+    }
+
     /// Wave 56 (L17) — this multicol container's used box, WPT capture only.
     private func multicolBox(style: ComponentStyle) -> MulticolCaptureBox? {
         guard wptCaptureMode else { return nil }
@@ -3654,7 +3691,8 @@ public struct ComponentRenderer: View {
             // B7 — the strut pins are solved for the harness's default line
             // box; a declared container line-height invalidates them
             // (absolute-tables-013's `line-height: 0` <td>).
-            containerDeclaresLineHeight: container.contains { $0.type == "LineHeight" }
+            containerDeclaresLineHeight: container.contains { $0.type == "LineHeight" },
+            isEmpty: component.children?.isEmpty != false && component.pseudos == nil
         )
     }
 
@@ -3717,6 +3755,8 @@ public struct ComponentRenderer: View {
     private func inlineRunLabel(_ text: String, style: ComponentStyle) -> some View {
         PlaceholderLabel(
             name: text,
+            // Without it an underscore in the text is taken for a name's.
+            rawText: text,
             // Same currentColor bottom-out as the leading-text label: spec
             // BLACK under the WPT ref injection, the stage default otherwise.
             color: style.text.color
@@ -4038,6 +4078,11 @@ public struct ComponentRenderer: View {
                     var cfg = style.text
                     if let adopted = flow.adoptedHyphensMode {
                         cfg.hyphensMode = adopted
+                    }
+                    // Wave 58 (L27): `last` may stand on the member that ends the text.
+                    if component.meta?.runs?.last?.child != nil {
+                        cfg.hanging = HangingPunctuation.extract(
+                            host: resolvedProperties, lastMember: component.children?.last)
                     }
                     return cfg
                 }()
@@ -5763,6 +5808,10 @@ private struct PlaceholderLabel: View {
             let text = lines.joined(separator: "\n")
             return faces == nil ? text : FaceMarks.unmark(text)
         }
+        // Wave 58 (L27): the extra advance of the spaces of justified lines
+        // (JustifiedLines), and of a mark that hangs before the first line.
+        var justifiedGaps: [Int: CGFloat] = [:]
+        var hangingLead: CGFloat = 0
         let broken: (text: String, preBroken: Bool, overlong: Bool, reWraps: Bool) = {
             // Wave 57 (L4 U1): a min-content box takes its width FROM the
             // lines, so the containing block plays no part. `overlong` keeps
@@ -5836,7 +5885,36 @@ private struct PlaceholderLabel: View {
                 // (SwiftUI's default truncation mode is `.tail` anyway,
                 // so TypographyApplier's TruncationMod needs no change).
                 // nil = every pre-wave-52 run, byte-identical.
-                clamp: blockEllipsisClamp)
+                clamp: blockEllipsisClamp,
+                hanging: textConfig.hanging)
+            if let justified = textConfig.justified {
+                // Each paragraph on its own and unclamped, for its last line.
+                let counts = (limited ?? transformedText).components(separatedBy: "\n").map { paragraph in
+                    GreedyLineBreaker.lines(
+                        text: paragraph, maxWidth: avail, measure: measure,
+                        hyphenate: limited != nil ? nil : hyphenLocale.map { loc in
+                            { word in AutoHyphenation.breakOffsets(in: word, locale: loc) }
+                        },
+                        hyphenChar: textConfig.hyphenateCharacter ?? AutoHyphenation.defaultHyphenCharacter,
+                        hanging: textConfig.hanging).count
+                }
+                justifiedGaps = justified.gaps(lines: lines, paragraphLines: counts,
+                                               maxWidth: avail, measure: measure)
+            }
+            if let hanging = textConfig.hanging {
+                let mark = hanging.leading(transformedText)
+                // One line only: the text moves as a whole.
+                if lines.count == 1, !mark.isEmpty { hangingLead = measure(mark) }
+                else if !mark.isEmpty {
+                    _ = PropertyTracker.logOnce(
+                        key: "hanging-punctuation:first:multi-line",
+                        message: "hanging-punctuation: first — not drawn for a text of several lines")
+                }
+            }
+            // What hangs is outside the box, and TextKit must not wrap it.
+            if HangingPunctuation.hangs(lines, textConfig.hanging, width: avail, measure: measure) {
+                return (lines.joined(separator: "\n"), true, true, false)
+            }
             // Hard newlines force TextKit to OUR break positions — its
             // push-out strategy only relocates SOFT breaks, and every
             // pre-broken line fits `avail` by construction EXCEPT the
@@ -5898,7 +5976,10 @@ private struct PlaceholderLabel: View {
         // multi-line content (e.g. a full-sentence `<p>`) is never clipped.
         // (Reads the DISPLAY string so a greedily pre-broken run — which
         // contains \n — always counts as multi-line, same as before.)
+        // Wave 58: ideographs wrap without a space; the pre-break counts their
+        // lines, but preserved white space keeps it out.
         let singleLineText = !displayText.contains { $0.isWhitespace }
+            && !(textConfig.preservesSpaces && IdeographBreaks.present(in: displayText))
         // Wave 21 (lane TEXTDECOR, B-RC7) — unbreakable runs must NOT
         // emergency-wrap in WPT capture. CSS gives a run with no
         // soft-wrap opportunity (UAX #14 approximation:
@@ -6065,7 +6146,7 @@ private struct PlaceholderLabel: View {
         // ride (every pre-wave-47 caller). The outer `.font(font)` still
         // paints every un-styled segment; a styled segment's own
         // `.font(...)` wins for its range (nearest-modifier rule).
-        let textView = styledSpanText(displayText)
+        let textView = styledSpanText(displayText, gaps: justifiedGaps)
             .font(font)
         // Wave 57 (L4 U6) — known lines closer together than the face is tall.
         // Spans, decorations and clamps address the run as one text: they stay.
@@ -6217,8 +6298,9 @@ private struct PlaceholderLabel: View {
             // the wptUnbreakableRun declaration above for the contract.
             // Wave 37 (lane W7): OR in the overlong-word gate — same
             // contract, per-WORD instead of per-run.
+            // Wave 58: OR a justified run, whose lines are exactly full.
             .fixedSize(horizontal: textConfig.noWrap || wptUnbreakableRun
-                        || wptOverlongPreBrokenRun,
+                        || wptOverlongPreBrokenRun || !justifiedGaps.isEmpty,
                        vertical: true)
             // Fidelity wave 3 — first/last half-leading (CSS 2.1
             // §10.8.1): browsers centre each line's glyphs inside a
@@ -6292,7 +6374,7 @@ private struct PlaceholderLabel: View {
             // leading model (web inkTop = 8 + (L − natural)/2, pixel-
             // verified). Exactly 0 for every L ≥ natural render —
             // byte-stable for the whole non-sub-natural corpus.
-            .offset(y: subNaturalShift)
+            .offset(x: -hangingLead, y: subNaturalShift)
             // CSS `text-indent` — push the text right by the indent
             // amount. SwiftUI lacks a first-line-only API, so we use
             // leading padding which inherits to wrapped lines too. For
@@ -6481,6 +6563,25 @@ private struct PlaceholderLabel: View {
         }
     }
 
+    /// Wave 58 (L27) — the lines this label's text has in a box `width` wide:
+    /// the string rewrites and the fold of `body`, for a caller that needs them
+    /// before it builds the label (MulticolTextColumns).
+    func lines(at width: CGFloat, clamp: GreedyLineBreaker.Clamp?) -> [String] {
+        let cased = TextTransformApplier.renderString(
+            rawText ?? name, textCase: textConfig.textCase, capitalize: textConfig.capitalizeWords)
+        let locale = AutoHyphenation.localeTag(textConfig.hyphensMode, lang)
+            .flatMap { AutoHyphenation.locale(for: $0) }
+        return GreedyLineBreaker.lines(
+            text: SoftHyphenPolicy.displayString(cased, mode: textConfig.hyphensMode),
+            maxWidth: width,
+            measure: GreedyLineBreaker.measurer(
+                font: measurementUIFont, letterSpacingPx: textConfig.letterSpacing,
+                wordSpacingPx: textConfig.wordSpacingPx, scriptFallback: wptCaptureMode),
+            hyphenate: locale.map { loc in { AutoHyphenation.breakOffsets(in: $0, locale: loc) } },
+            hyphenChar: textConfig.hyphenateCharacter ?? AutoHyphenation.defaultHyphenCharacter,
+            clamp: clamp, hanging: textConfig.hanging)
+    }
+
     /// The same build over any config: a folded member's segment has its own
     /// size, weight or slant (wave 57, lane L3).
     private func measurementFont(for config: TextConfig) -> UIFont {
@@ -6638,9 +6739,9 @@ private struct PlaceholderLabel: View {
     /// downstream stage — line limit, pinned line boxes, the decoration
     /// overlay — is untouched. Identity (`wordSpacedText(s)` verbatim)
     /// whenever no spans ride, which is every pre-wave-47 caller.
-    private func styledSpanText(_ s: String) -> Text {
+    private func styledSpanText(_ s: String, gaps: [Int: CGFloat] = [:]) -> Text {
         // No spans (the overwhelming common case) → the frozen build.
-        guard let spans = inlineSpans, !spans.isEmpty else { return wordSpacedText(s) }
+        guard let spans = inlineSpans, !spans.isEmpty else { return stretchedText(s, from: 0, gaps: gaps) }
         // The fold's coordinate space is `rawText` (the merged string);
         // map its offsets through this label's own string surgery (shy
         // strip + greedy pre-break — InlineSpanRing.alignment's op set).
@@ -6652,7 +6753,7 @@ private struct PlaceholderLabel: View {
                 key: "inline-span:align-failed",
                 message: "styled-span overlay: alignment failed — rendering "
                     + "the fold un-styled (glyphs exact, member styles dropped)")
-            return wordSpacedText(s)
+            return stretchedText(s, from: 0, gaps: gaps)
         }
         // The pre-break measured each word in its own face (FaceMarks) — but
         // for a paragraph under `hyphens: auto` with a dictionary, whose lines
@@ -6685,7 +6786,7 @@ private struct PlaceholderLabel: View {
         var result = Text(verbatim: "")
         for (range, style) in pieces {
             let piece = String(chars[range])
-            var t = wordSpacedText(piece)
+            var t = stretchedText(piece, from: range.lowerBound, gaps: gaps)
             if let style {
                 // Wave 52 (lane L9, F2) — a GLYPH-LESS member's own band
                 // (css-backgrounds-3 §2.1: the inline box's background over
@@ -6751,6 +6852,23 @@ private struct PlaceholderLabel: View {
             for strip in style?.trail ?? [] { result = result + MemberSideSpace.text(strip) }
         }
         return result
+    }
+
+    /// Wave 58 (L27) — `wordSpacedText`, with the spaces of justified lines
+    /// widened. `gaps` counts characters of the whole display string, in which
+    /// `piece` starts at `start`; without gaps this IS `wordSpacedText`.
+    private func stretchedText(_ piece: String, from start: Int, gaps: [Int: CGFloat]) -> Text {
+        guard !gaps.isEmpty else { return wordSpacedText(piece) }
+        var result = Text(verbatim: "")
+        var run = ""
+        for (i, c) in piece.enumerated() {
+            guard let gap = gaps[start + i] else { run.append(c); continue }
+            // On the character itself: it wins over the box-level tracking.
+            let own = (textConfig.letterSpacing ?? 0) + (textConfig.wordSpacingPx ?? 0)
+            result = result + wordSpacedText(run) + Text(verbatim: String(c)).tracking(gap + own)
+            run = ""
+        }
+        return result + wordSpacedText(run)
     }
 
     /// The TextConfig copy a styled segment's face is built from: the

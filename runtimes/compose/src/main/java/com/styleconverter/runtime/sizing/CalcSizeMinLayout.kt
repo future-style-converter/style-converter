@@ -32,12 +32,19 @@ import androidx.compose.ui.unit.constrainWidth
  * When [specifiedPx] is non-null SizingApplier SKIPS the normal exact-size
  * modifier for the axis — this node owns the whole clamp so the reported
  * box and the painted ink cannot disagree.
+ * [fromRatio] (wave 58, L27): [specifiedPx] is what `aspect-ratio` gives this
+ * axis. It is then no size suggestion: the automatic minimum of a ratio box is
+ * its min-content size alone (css-sizing-4 §5.2, calc-size-aspect-ratio-003..005).
  */
 internal class CalcSizeMinModifier(
     private val rowAxis: Boolean,
     private val spec: CalcSizeValue,
     private val specifiedPx: Int?,
+    private val fromRatio: Boolean = false,
 ) : LayoutModifier {
+
+    /** The §4.5 specified size suggestion, see [fromRatio]. */
+    private val suggestionPx: Int? get() = if (fromRatio) null else specifiedPx
 
     override fun MeasureScope.measure(
         measurable: Measurable,
@@ -80,7 +87,7 @@ internal class CalcSizeMinModifier(
         // (no Compose analogue — documented, not silent: the refusal-free
         // approximation only ever RAISES a collapsing box toward the ref).
         val basisPx = when (spec.basis) {
-            CalcSizeBasis.AUTO -> CalcSizeMath.autoMinBasis(specifiedPx, contentMin)
+            CalcSizeBasis.AUTO -> CalcSizeMath.autoMinBasis(suggestionPx, contentMin)
             CalcSizeBasis.MIN_CONTENT -> contentMin
             CalcSizeBasis.MAX_CONTENT -> contentMax
             CalcSizeBasis.FIT_CONTENT ->
@@ -136,7 +143,7 @@ internal class CalcSizeMinModifier(
         val base = specifiedPx ?: (if (wantMin) childMin else childMax)
         // The floor, with `auto` substituting the §4.5 automatic minimum.
         val basisPx = when (spec.basis) {
-            CalcSizeBasis.AUTO -> CalcSizeMath.autoMinBasis(specifiedPx, childMin)
+            CalcSizeBasis.AUTO -> CalcSizeMath.autoMinBasis(suggestionPx, childMin)
             else -> CalcSizeMath.intrinsicBasis(spec.basis, wantMin, childMin, childMax)
         }
         return maxOf(base, spec.targetPx(basisPx))
@@ -165,5 +172,6 @@ internal class CalcSizeMinModifier(
 
 
 /** Factory helper so SizingApplier reads declaratively. */
-internal fun Modifier.calcSizeMin(rowAxis: Boolean, spec: CalcSizeValue, specifiedPx: Int?): Modifier =
-    this.then(CalcSizeMinModifier(rowAxis, spec, specifiedPx))
+internal fun Modifier.calcSizeMin(
+    rowAxis: Boolean, spec: CalcSizeValue, specifiedPx: Int?, fromRatio: Boolean = false,
+): Modifier = this.then(CalcSizeMinModifier(rowAxis, spec, specifiedPx, fromRatio))

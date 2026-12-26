@@ -209,7 +209,9 @@ public enum InlineBlockAtom {
         properties: [IRProperty],
         hasOwnText: Bool,
         hasOwnRuns: Bool,
-        containerDeclaresLineHeight: Bool
+        containerDeclaresLineHeight: Bool,
+        // Wave 58 (L27): nothing inside, no children and no pseudo-elements.
+        isEmpty: Bool = false
     ) -> UAWidgetIntrinsics.AtomSpec? {
         // B7 — a declared container line-height invalidates the strut pins.
         if containerDeclaresLineHeight { return nil }
@@ -231,7 +233,8 @@ public enum InlineBlockAtom {
         }
         // B2 — a definite size on BOTH axes, or no atom.
         guard let w = exactPx(properties, inlineSize),
-              let h = exactPx(properties, blockSize) else { return nil }
+              let h = exactPx(properties, blockSize)
+                ?? (isEmpty && hasAutoHeight(properties) ? 0 : nil) else { return nil }
         // B5 (bands half, wave-34 H2) — how much padding+border the wire
         // px does NOT already contain, per css-sizing-3 §3. nil refuses.
         guard let bands = borderBoxBandsPx(properties) else { return nil }
@@ -398,6 +401,14 @@ public enum InlineBlockAtom {
         guard let data = properties.last(where: { types.contains($0.type) })?.data
         else { return nil }
         return data["px"]?.doubleValue
+    }
+
+    /// Wave 58 (L27): does the content give this box its height? Then the
+    /// height of an EMPTY box is 0 (§10.6.6; calc-size-min-max-sizes-001's spans).
+    private static func hasAutoHeight(_ properties: [IRProperty]) -> Bool {
+        let others: Set<String> = ["BlockSize", "MinHeight", "MinBlockSize", "AspectRatio"]
+        if properties.contains(where: { others.contains($0.type) }) { return false }
+        return !properties.contains { $0.type == "Height" } || lastKeyword(properties, "Height") == "AUTO"
     }
 
     /// The LAST declaration of `type` as an UPPERCASE keyword string, or nil

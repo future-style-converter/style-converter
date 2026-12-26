@@ -714,8 +714,9 @@ enum InlineSpanRing {
                 map[i] = j; i += 1; j += 1
                 continue
             }
-            // Deleted original char: collapsed space or stripped shy.
-            if oc == " " || oc == "\u{00AD}" {
+            // Deleted original char: collapsed space or stripped shy, or a
+            // space that hangs at a line end (HangingSpaces.drawn, wave 58).
+            if oc == " " || oc == "\u{00AD}" || HangingSpaces.fitting(String(oc)).isEmpty {
                 map[i] = j; i += 1
                 continue
             }

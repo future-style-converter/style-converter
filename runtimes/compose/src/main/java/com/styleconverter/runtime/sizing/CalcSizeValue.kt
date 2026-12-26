@@ -20,6 +20,7 @@ package com.styleconverter.runtime.sizing
 // "extract the decision, pin it on the JVM" shape this suite mandates
 // (no Robolectric).
 
+import com.styleconverter.runtime.core.types.LengthValue
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -108,6 +109,17 @@ data class CalcSizeValue(
  * pattern.
  */
 internal object CalcSizeMath {
+
+    /**
+     * Wave 58 (L27): what `aspect-ratio` ([ratio] = width / height) makes of the
+     * definite size [other] of the other axis (css-sizing-4 §4.1), in px; null
+     * without a ratio or without a definite size.
+     */
+    fun ratioPx(ratio: Double?, other: LengthValue?, widthAxis: Boolean): Int? {
+        val px = (other as? LengthValue.Exact)?.px ?: return null
+        if (ratio == null || ratio <= 0.0) return null
+        return kotlin.math.round(if (widthAxis) px * ratio else px / ratio).toInt()
+    }
 
     /**
      * Resolve the basis for a REAL measure pass on the width/height

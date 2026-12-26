@@ -232,6 +232,19 @@ enum SizeApplierMath {
         effW = inflatedAxis(effW, boxSizing: c.boxSizing, by: contentBoxInflateH)
         effH = inflatedAxis(effH, boxSizing: c.boxSizing, by: contentBoxInflateV)
 
+        // Wave 58 (L27) — a calc-size() minimum depends on the content, so it is
+        // resolved in a layout, and that layout owns its whole axis: the
+        // preferred size moves from the frame below into the layout.
+        let calcMinW = c.minWidthCalc.map { value in
+            (value, effW.map { $0 - (c.boxSizing == .contentBox ? contentBoxInflateH : 0) }, w == nil)
+        }
+        let calcMinH = c.minHeightCalc.map { value in
+            (value, effH.map { $0 - (c.boxSizing == .contentBox ? contentBoxInflateV : 0) }, h == nil)
+        }
+        let bothResolved = effW != nil && effH != nil
+        if calcMinW != nil { effW = nil }
+        if calcMinH != nil { effH = nil }
+
         // Exact width/height. Only attach when at least one is resolved.
         if effW != nil || effH != nil {
             out = AnyView(out.frame(width: effW, height: effH, alignment: .topLeading))
@@ -267,7 +280,9 @@ enum SizeApplierMath {
         // (PW_Sizing_Spacing_02). MinContentWidthLayout below proposes
         // width 0 instead; exclude the keyword from the fixedSize lane.
         let widthIsMin = SizeApplierResolve.isMinContent(c.width)
-        let fixH = (SizeApplierResolve.wantsIntrinsic(c.width) && !widthIsMin)
+        // Wave 58 (L27): see SizeConfig.clampsFitContentWidth.
+        let clampFitContent = c.clampsFitContentWidth && c.width == .intrinsic(kind: .fitContent(bound: nil))
+        let fixH = (SizeApplierResolve.wantsIntrinsic(c.width) && !widthIsMin && !clampFitContent)
             || (c.width == nil && (minW != nil || maxW != nil))
         let fixV = SizeApplierResolve.wantsIntrinsic(c.height)
             || (c.height == nil && (minH != nil || maxH != nil))
@@ -281,6 +296,18 @@ enum SizeApplierMath {
             out = AnyView(MinContentWidthLayout(inset: horizontalPadding) {
                 out
             })
+        }
+        if clampFitContent { out = AnyView(FitContentWidthLayout { out }) }
+
+        if let (value, specified, isAuto) = calcMinW {
+            out = AnyView(CalcSizeMinLayout(
+                isWidth: true, value: value, specified: specified, fromRatio: isAuto,
+                inflation: c.boxSizing == .contentBox ? contentBoxInflateH : 0) { out })
+        }
+        if let (value, specified, isAuto) = calcMinH {
+            out = AnyView(CalcSizeMinLayout(
+                isWidth: false, value: value, specified: specified, fromRatio: isAuto,
+                inflation: c.boxSizing == .contentBox ? contentBoxInflateV : 0) { out })
         }
 
         // css-values-5 calc-size() preferred sizes (wave 42 lane W3) —
@@ -302,7 +329,6 @@ enum SizeApplierMath {
         // arithmetic above already resolved BOTH axes from the ratio
         // (i.e. `effW != nil && effH != nil`) — re-applying the
         // SwiftUI modifier on a fully-sized frame just adds noise.
-        let bothResolved = effW != nil && effH != nil
         // Same `auto W/H` logic as above — apply the ratio whenever it's
         // usable, regardless of `isAuto`. The bothResolved guard skips
         // double-application when the explicit-axis path above already

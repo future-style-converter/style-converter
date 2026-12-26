@@ -56,6 +56,24 @@ final class InlineBlockAtomTests: XCTestCase {
             hasOwnText: false, hasOwnRuns: false, containerDeclaresLineHeight: false), "auto height")
     }
 
+    func testB2AnEmptyBoxWithAnAutoHeightIsZeroHigh() throws {
+        // calc-size-min-max-sizes-001's spans (wave 58 lane L27).
+        let read = { (extra: [String], isEmpty: Bool) in
+            InlineBlockAtom.spec(
+                properties: try self.props([self.kw("Display", "INLINE_BLOCK"), self.len("Width", 20)] + extra),
+                hasOwnText: false, hasOwnRuns: false, containerDeclaresLineHeight: false, isEmpty: isEmpty)
+        }
+        let spec = try XCTUnwrap(try read([], true))
+        XCTAssertEqual(spec.fixedWpx, 20)
+        XCTAssertEqual(spec.fixedHpx, 0)
+        // Something inside, or another source of height: not this rule's answer.
+        XCTAssertNil(try read([], false))
+        for other in [#"{"type":"Height","data":{"type":"percentage","value":50}}"#, len("MinHeight", 10),
+                      #"{"type":"AspectRatio","data":{"normalizedRatio":1}}"#] {
+            XCTAssertNil(try read([other], true), other)
+        }
+    }
+
     func testB2TheLogicalInlineSizeAndBlockSizeSpellingsResolveToo() throws {
         let spec = try XCTUnwrap(InlineBlockAtom.spec(
             properties: try props(kw("Display", "INLINE_BLOCK"),

@@ -3,7 +3,7 @@ package com.styleconverter.runtime.sizing
 // Wave 58 (L2 U7). Every property list is one box of the corpus test named, as
 // the extractor writes it (wave57-final), without its colours.
 //
-// Must fail with RatioCalcSize out of SizingApplier: the first test; with the
+// Must fail without the ratio basis in SizingApplier: the first test; with the
 // ratio clause out of autoMarginAlignment: the last one.
 
 import androidx.compose.ui.Alignment
