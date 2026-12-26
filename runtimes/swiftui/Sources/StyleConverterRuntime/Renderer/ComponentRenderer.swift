@@ -1008,7 +1008,9 @@ public struct ComponentRenderer: View {
         // their native look.
         // Wave 58 (L7 U6): first of all, a table gets the rows and cells it lacks.
         // Wave 59 (L5 U1): the content of a vertical box, before its children are made.
+        // (U2) `text-orientation: upright` spans are part of their line.
         if wptCaptureMode, let table = VerticalFlowContent.resolve(component, inherited: inheritedTextProperties)
+            ?? UprightSpans.resolve(component, inherited: inheritedTextProperties)
             ?? TableContentsFixup.resolve(component)
             ?? TableCaptionWrapper.wrap(component)
             ?? CollapsedBorderConflict.resolve(component)

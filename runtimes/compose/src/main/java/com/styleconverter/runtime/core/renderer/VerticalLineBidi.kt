@@ -22,8 +22,9 @@ internal object VerticalLineBidi {
     const val NEUTRAL = 'N'   // signs and shapes
 
     private fun classOf(codePoint: Int): Char = when (codePoint) {
-        // European and Arabic digits.
-        in 0x30..0x39, in 0x660..0x669, in 0x6F0..0x6F9 -> NUMBER
+        // European and extended Arabic-Indic digits. The Arabic-Indic ones (AN)
+        // never belong to a Latin run, so in an rtl line they stand like letters.
+        in 0x30..0x39, in 0x6F0..0x6F9 -> NUMBER
         in 0x590..0x8FF, in 0xFB1D..0xFDFF, in 0xFE70..0xFEFC -> RIGHT
         // General punctuation, arrows, maths, box drawing, shapes, symbols.
         in 0x2000..0x2BFF -> NEUTRAL

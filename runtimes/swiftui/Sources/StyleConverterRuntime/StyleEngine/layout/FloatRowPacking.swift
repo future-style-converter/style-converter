@@ -262,6 +262,10 @@ enum FloatRowPacking {
             // margin edge (widths are margin-box widths).
             x += w
         }
+        // Wave 59: beside a higher float the next line starts earlier than under the row.
+        if row > 0, heights.contains(where: { $0 != heights[0] }) {
+            return FloatDrop.layout(widths: widths, heights: heights, availableWidth: availableWidth, strutPx: strutPx)
+        }
         // P5 — row height = max child margin-box height in the row.
         var rowHeights = [Double](repeating: 0.0, count: row + 1)
         for i in widths.indices where heights[i] > rowHeights[rowOf[i]] {

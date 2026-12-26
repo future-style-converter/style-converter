@@ -1086,7 +1086,9 @@ object ComponentRenderer {
             val flexItems = com.styleconverter.runtime.layout.flexbox.FlexOwnTextItems
             @Suppress("NAME_SHADOWING")
             val component = VerticalFlowContent.resolve(
-                flexItems.withTextItems(component), verticalHost, verticalContent)
+                // (U2) `text-orientation: upright` spans are part of their line.
+                UprightSpans.resolve(flexItems.withTextItems(component), verticalHost, verticalContent),
+                verticalHost, verticalContent)
             com.styleconverter.runtime.content.PseudoTextFold.resolve(
                 // Wave 58 (L14 U6) — `overflow: auto` does not apply to a table.
                 // (L15 U7) — a painted link around a painted span is one line of text.

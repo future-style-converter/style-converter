@@ -17,10 +17,12 @@
 //
 //  Wave 59 (lane L5, U1): a word of shapes ("▸") is an atom too. It stands
 //  upright between sideways words, which one turned label cannot draw. And in
-//  `direction: rtl` the line starts at the bottom (VerticalLineBidi).
+//  `direction: rtl` the line starts at the bottom (VerticalLineBidi). (U2) So is
+//  an upright span between sideways words (UprightSpans), and the lines may stand
+//  at their end (`text-align: right | end`).
 //
-//  Scope, on purpose narrow: sideways glyphs and shapes, collapsing white space,
-//  start alignment, leaf inline blocks. Everything else keeps its flow.
+//  Scope, on purpose narrow: sideways glyphs, shapes and upright spans,
+//  collapsing white space, no centring, leaf inline blocks. Everything else keeps its flow.
 //  Compose twin: core/renderer/VerticalBoxLine.kt.
 //
 
@@ -46,9 +48,9 @@ enum VerticalBoxLine {
         var hyphen = false
         var text: String?
         var childKey: String?
-        /// Nil in an ltr paragraph; in an rtl one, whose lines stand at the
-        /// bottom, whether the atom belongs to a left-to-right run
-        /// (VerticalLineBidi.resolve).
+        /// Nil when the lines start at the top; when they stand at the bottom,
+        /// whether the atom belongs to a left-to-right run
+        /// (VerticalLineBidi.resolve; in an ltr paragraph all of them do).
         var leftToRight: Bool?
     }
 
@@ -72,9 +74,10 @@ enum VerticalBoxLine {
 
     /// The runs as atoms. White space collapses and is dropped at the ends of
     /// the paragraph and around a forced break (css-text-3 §4.1.2). `breaks`
-    /// names the children that are line breaks. Empty when the paragraph has
+    /// names the children that are line breaks, `spans` those that are words of
+    /// another orientation, with their text. Empty when the paragraph has
     /// an empty line (two breaks in a row, or one at the start): not modelled.
-    static func atoms(_ runs: [IRRun], breaks: Set<String> = []) -> [Atom] {
+    static func atoms(_ runs: [IRRun], breaks: Set<String> = [], spans: [String: String] = [:]) -> [Atom] {
         var out: [Atom] = []
         var space = false
         var forced = false
@@ -97,7 +100,8 @@ enum VerticalBoxLine {
                 continue
             }
             if let key = run.child {
-                out.append(Atom(box: true, spaceBefore: space, breakBefore: forced, childKey: key))
+                let word = spans[key]?.trimmingCharacters(in: .whitespacesAndNewlines)
+                out.append(Atom(box: word == nil, spaceBefore: space, breakBefore: forced, text: word, childKey: key))
                 space = false
                 forced = false
                 continue
@@ -150,29 +154,44 @@ enum VerticalBoxLine {
               mode == .verticalRl || mode == .verticalLr,
               !effective.contains(where: { refused.contains($0.type) }) else { return nil }
         let display = keyword("Display", component.properties)
-        // `right` is where an rtl line starts.
+        // `right` is the end of the line in ltr and its start in rtl.
+        let align = keyword("TextAlign", effective)
         let starts: Set<String> = rtl ? ["", "START", "RIGHT"] : ["", "START", "LEFT"]
+        let atEnd = !rtl && (align == "RIGHT" || align == "END")
         guard ["", "BLOCK", "FLOW_ROOT", "INLINE_BLOCK"].contains(display),
-              starts.contains(keyword("TextAlign", effective)) else { return nil }
+              starts.contains(align) || (atEnd && !soft) else { return nil }
         let orientation = TextOrientationExtractor.extract(from: effective)?.value ?? .mixed
         let breaks = Set(children.filter(isLineBreak).flatMap { [$0.name, $0.id] })
-        let list = atoms(runs, breaks: breaks)
-        // Every child is on the line exactly once: a leaf inline block or a `<br>`.
+        var spans: [String: String] = [:]
+        for span in children where UprightSpans.isSpan(span) {
+            spans[span.name] = span.text
+            spans[span.id] = span.text
+        }
+        let list = atoms(runs, breaks: breaks, spans: spans)
+        // Every child is on the line exactly once: a leaf inline block, a span or a `<br>`.
         let lineBreaks = children.filter(isLineBreak).count
-        guard list.filter(\.box).count + lineBreaks == children.count,
+        guard list.filter({ $0.childKey != nil }).count + lineBreaks == children.count,
               list.contains(where: { !$0.box }) else { return nil }
         var order = ""
         if rtl {
-            // A box is a neutral for the words around it (css-writing-modes-4 §2.4).
+            // A box is a neutral for the words around it (css-writing-modes-4 §2.4);
+            // upright letters are left-to-right whatever they are (§5.1).
             let kinds = list.map { atom -> VerticalLineBidi.Kind? in
-                atom.box ? .neutral : VerticalLineBidi.kind(atom.text ?? "")
+                if atom.box { return .neutral }
+                return atom.childKey != nil ? .left : VerticalLineBidi.kind(atom.text ?? "")
             }
             guard !kinds.contains(where: { $0 == nil }) else { return nil }
             order = ":" + VerticalLineBidi.resolve(kinds.compactMap { $0 }).map { $0 ? "l" : "r" }.joined()
+        } else if atEnd {
+            order = ":" + String(repeating: "l", count: list.count)
         }
         var parts: [IRComponent] = []
         for (i, atom) in list.enumerated() {
-            if let key = atom.childKey {
+            if let key = atom.childKey, !atom.box {
+                guard let span = children.first(where: { $0.name == key || $0.id == key }) else { return nil }
+                let word = leaf(component, "\(wordMark)\(i)", atom.text ?? "", hidden: false)
+                parts.append(word.withProperties(span.properties))
+            } else if let key = atom.childKey {
                 guard let child = children.first(where: { $0.name == key || $0.id == key }),
                       !parts.contains(where: { $0.id == child.id }), isLeafInlineBlock(child) else { return nil }
                 parts.append(child)

@@ -32,8 +32,9 @@ enum VerticalLineBidi {
 
     private static func kind(_ scalar: Unicode.Scalar) -> Kind {
         switch scalar.value {
-        // European and Arabic digits.
-        case 0x30...0x39, 0x660...0x669, 0x6F0...0x6F9: return .number
+        // European and extended Arabic-Indic digits. The Arabic-Indic ones (AN)
+        // never belong to a Latin run, so in an rtl line they stand like letters.
+        case 0x30...0x39, 0x6F0...0x6F9: return .number
         case 0x590...0x8FF, 0xFB1D...0xFDFF, 0xFE70...0xFEFC: return .right
         // General punctuation, arrows, maths, box drawing, shapes, symbols.
         case 0x2000...0x2BFF: return .neutral

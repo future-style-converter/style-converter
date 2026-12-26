@@ -17,10 +17,12 @@ package com.styleconverter.runtime.core.renderer
 //
 // Wave 59 (lane L5, U1): a word of shapes ("▸") is an atom too. It stands
 // upright between sideways words, which one turned label cannot draw. And in
-// `direction: rtl` the line starts at the bottom (VerticalLineBidi).
+// `direction: rtl` the line starts at the bottom (VerticalLineBidi). (U2) So is
+// an upright span between sideways words (UprightSpans), and the lines may stand
+// at their end (`text-align: right | end`).
 //
-// Scope, on purpose narrow: sideways glyphs and shapes, collapsing white space,
-// start alignment, leaf inline blocks. Everything else keeps its flow.
+// Scope, on purpose narrow: sideways glyphs, shapes and upright spans, collapsing
+// white space, no centring, leaf inline blocks. Everything else keeps its flow.
 // SwiftUI twin: Renderer/VerticalBoxLine.swift.
 
 import com.styleconverter.runtime.core.ir.IRComponent
@@ -53,9 +55,9 @@ internal object VerticalBoxLine {
      *  collapsed white space stands before it. [breakBefore]: a forced line
      *  break (`<br>`) does. [softBefore]: a soft hyphen does, so the word may
      *  break there; the [hyphen] atom before it then shows (css-text-3 §5.3).
-     *  [leftToRight]: null in an ltr paragraph; in an rtl one, whose lines
-     *  stand at the bottom, whether the atom belongs to a left-to-right run
-     *  (VerticalLineBidi.resolve). */
+     *  [leftToRight]: null when the lines start at the top; when they stand at
+     *  the bottom, whether the atom belongs to a left-to-right run
+     *  (VerticalLineBidi.resolve; in an ltr paragraph all of them do). */
     data class Atom(
         val box: Boolean = false,
         val spaceBefore: Boolean = false,
@@ -84,10 +86,11 @@ internal object VerticalBoxLine {
     /**
      * The runs as atoms. White space collapses and is dropped at the ends of
      * the paragraph and around a forced break (css-text-3 §4.1.2). [breaks]
-     * names the children that are line breaks. Empty when the paragraph has an
+     * names the children that are line breaks, [spans] those that are words of
+     * another orientation, with their text. Empty when the paragraph has an
      * empty line (two breaks in a row, or one at the start): not modelled.
      */
-    fun atoms(runs: List<IRRun>, breaks: Set<String> = emptySet()): List<Atom> {
+    fun atoms(runs: List<IRRun>, breaks: Set<String> = emptySet(), spans: Map<String, String> = emptyMap()): List<Atom> {
         val out = ArrayList<Atom>()
         var space = false
         var forced = false
@@ -108,7 +111,8 @@ internal object VerticalBoxLine {
                 continue
             }
             if (key != null) {
-                out += Atom(box = true, spaceBefore = space, breakBefore = forced, childKey = key)
+                out += Atom(box = key !in spans, spaceBefore = space, breakBefore = forced, childKey = key,
+                    text = spans[key]?.trim())
                 space = false
                 forced = false
                 continue
@@ -163,20 +167,30 @@ internal object VerticalBoxLine {
         val rtl = axis.direction == DirectionValue.RTL
         if ((rtl && soft) || effective.any { it.type in REFUSED }) return null
         if (keyword("Display", effective) !in setOf("", "BLOCK", "FLOW_ROOT", "INLINE_BLOCK")) return null
-        // `right` is where an rtl line starts.
-        if (keyword("TextAlign", effective) !in setOf("", "START", if (rtl) "RIGHT" else "LEFT")) return null
+        // `right` is the end of the line in ltr and its start in rtl.
+        val align = keyword("TextAlign", effective)
+        if (align !in if (rtl) setOf("", "START", "RIGHT") else setOf("", "START", "LEFT", "RIGHT", "END")) return null
+        val atEnd = !rtl && align in setOf("RIGHT", "END")
+        if (atEnd && soft) return null
         val lineBreaks = children.filter(::isLineBreak)
-        val list = atoms(runs, lineBreaks.flatMap { listOf(it.name, it.id) }.toSet())
-        // Every child is on the line exactly once: a leaf inline block or a `<br>`.
-        if (list.count { it.box } + lineBreaks.size != children.size || list.none { !it.box }) return null
-        // A box is a neutral for the words around it (css-writing-modes-4 §2.4).
-        val leftToRight = if (!rtl) null else VerticalLineBidi.resolve(list.map {
+        val spans = children.filter(UprightSpans::isSpan)
+        val list = atoms(runs, lineBreaks.flatMap { listOf(it.name, it.id) }.toSet(),
+            spans.flatMap { listOf(it.name to it._text.orEmpty(), it.id to it._text.orEmpty()) }.toMap())
+        // Every child is on the line exactly once: a leaf inline block, a span or a `<br>`.
+        if (list.count { it.childKey != null } + lineBreaks.size != children.size || list.none { !it.box }) return null
+        // A box is a neutral for the words around it (css-writing-modes-4 §2.4);
+        // upright letters are left-to-right whatever they are (§5.1).
+        val leftToRight = if (!rtl) list.map { true }.takeIf { atEnd } else VerticalLineBidi.resolve(list.map {
             if (it.box) VerticalLineBidi.NEUTRAL
+            else if (it.childKey != null) VerticalLineBidi.LEFT
             else VerticalLineBidi.classOf(it.text.orEmpty()) ?: return null
         })
         val parts = ArrayList<IRComponent>()
         list.forEachIndexed { i, atom ->
-            if (atom.childKey != null) {
+            if (atom.childKey != null && !atom.box) {
+                val span = spans.first { it.name == atom.childKey || it.id == atom.childKey }
+                parts += leaf(component, "$WORD_MARK$i", atom.text.orEmpty(), hidden = false).copy(properties = span.properties)
+            } else if (atom.childKey != null) {
                 val child = children.firstOrNull { it.name == atom.childKey || it.id == atom.childKey }
                 if (child == null || parts.any { it.id == child.id } || !isLeafInlineBlock(child)) return null
                 parts += child
