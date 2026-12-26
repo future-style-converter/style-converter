@@ -72,6 +72,25 @@ class UprightSpansTest {
     }
 
     @Test
+    fun `the override of a vertical line reaches the letters of its words`() {
+        // The page has words of one letter; here the first has three and the last two.
+        fun longer(text: String?) = text?.replace("\u05D6", "\u05D6\u05D7\u05D8")
+            ?.replace("\u05D1 \u05D0", "ab \u05D1\u00AD\u05D1\u05D0")
+        val b = box(SECOND)
+        val words = b.copy(children = b.children!!.map { bdo ->
+            bdo.copy(_text = longer(bdo._text), runs = bdo.runs!!.map { it.copy(text = longer(it.text)) }) })
+        val line = VerticalBoxLine.rewrite(UprightSpans.resolve(words, emptyList(), enabled = true).copy(properties =
+            words.properties.filter { it.type != "TextAlign" }))!!
+        // Its letters read down in the order they are written in; a soft hyphen
+        // cuts a word in two, and each part says it for itself.
+        assertEquals(listOf("\u202D\u05D6\u05D7\u05D8\u202C", "\u05D2 \u05D3", "\u05D4 \u05D5", "ab", "\u05D1", "\u2010",
+            "\u202D\u05D1\u05D0\u202C"), line.children!!.take(7).map { it._text })
+        // An rtl override is not modelled in a vertical line: the box keeps its children.
+        val rtl = words.copy(children = words.children!!.map { it.with("Direction", "RTL") }).with("Direction", "RTL")
+        assertSame(rtl, UprightSpans.resolve(rtl, emptyList(), enabled = true))
+    }
+
+    @Test
     fun `an end aligned column stands at the bottom`() {
         val line = VerticalBoxLine.rewrite(UprightSpans.resolve(box(SECOND), emptyList(), enabled = true))!!
         val atoms = VerticalBoxLine.plan(line)!!

@@ -31,6 +31,9 @@ internal object VerticalLineBidi {
         else -> if (Character.isLetter(codePoint)) LEFT else NEUTRAL
     }
 
+    /** Has [word] a letter that reads from right to left? */
+    fun hasRightToLeft(word: String): Boolean = word.codePoints().anyMatch { classOf(it) == RIGHT }
+
     /** The direction of [word], or null when its signs do not move as one. */
     fun classOf(word: String): Char? {
         val all = word.codePoints().toArray().map(::classOf)

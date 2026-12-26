@@ -12,9 +12,12 @@ package com.styleconverter.runtime.core.renderer
 //    as one upright atom.
 // A `<bdo>` that holds the whole line of its box is that line. It overrides the
 // direction of every letter (css-writing-modes-4 §2.4.2), which the text says
-// with the control characters made for it (UAX #9 §2.2).
+// with the control characters made for it (UAX #9 §2.2): the whole of a horizontal
+// or sideways line, each word of a vertical one, whose words are placed one by one.
+// Not modelled: a `<bdo dir=rtl>` in a vertical line; it keeps its boxes (logged).
 // SwiftUI twin: Renderer/UprightSpans.swift.
 
+import com.styleconverter.runtime.PropertyTracker
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
@@ -39,8 +42,14 @@ internal object UprightSpans {
         if (!isLine(line) && !(mode.startsWith("SIDEWAYS") && isText(line))) return component
         val rtl = keyword(used, "Direction") == "RTL"
         if (mode == "VERTICAL_RL" || mode == "VERTICAL_LR") {
+            if (bdo == null) return line
             // A vertical rtl line orders whole words, which an override would break up.
-            return if (bdo != null && rtl) component else line
+            if (rtl) {
+                PropertyTracker.markUnhandled("UprightSpans:bdo-rtl-in-a-vertical-line")
+                return component
+            }
+            return line.copy(_text = line._text?.let(::ltrWords),
+                runs = line.runs?.map { it.copy(text = it.text?.let(::ltrWords)) })
         }
         val spans = line.children.orEmpty().associateBy { it.name } + line.children.orEmpty().associateBy { it.id }
         val text = line.runs.orEmpty().joinToString("") { run ->
@@ -57,6 +66,17 @@ internal object UprightSpans {
             else lines.map { (if (rtl) OVERRIDE_RTL else OVERRIDE_LTR) + it + END_OVERRIDE }
         return line.copy(_text = painted.joinToString("\n"), runs = null, children = null,
             properties = if (rtl) line.properties.map(::startAligned) else line.properties)
+    }
+
+    /** What is drawn as one piece: a word, or a part of it up to a soft hyphen. */
+    private val PIECE = Regex("[^ \\t\\n\\r\\u000C\\u00AD]+")
+
+    /** [text] with every right-to-left word in a left-to-right override of its
+     *  own. The upright spans need none: their letters read down as written. */
+    private fun ltrWords(text: String): String = PIECE.replace(text) { piece ->
+        val word = piece.value
+        // One letter alone has no order.
+        if (word.length > 1 && VerticalLineBidi.hasRightToLeft(word)) OVERRIDE_LTR + word + END_OVERRIDE else word
     }
 
     /** `text-align: right` is the START of an rtl line; the label takes it for

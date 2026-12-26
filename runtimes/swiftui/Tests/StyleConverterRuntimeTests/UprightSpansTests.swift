@@ -73,6 +73,31 @@ final class UprightSpansTests: XCTestCase {
         XCTAssertEqual(try words(try box(Self.second)), first)
     }
 
+    func testTheOverrideOfAVerticalLineReachesTheLettersOfItsWords() throws {
+        // The page has words of one letter; here the first has three and the last two.
+        func longer(_ text: String?) -> String? {
+            text?.replacingOccurrences(of: "\u{05D6}", with: "\u{05D6}\u{05D7}\u{05D8}")
+                .replacingOccurrences(of: "\u{05D1} \u{05D0}", with: "ab \u{05D1}\u{AD}\u{05D1}\u{05D0}")
+        }
+        let whole = try box(Self.second)
+        let bdo = try XCTUnwrap(whole.children?.first)
+        let runs = bdo.meta?.runs?.map { IRRun(text: longer($0.text), child: $0.child) }
+        let words = whole.withChildren([bdo.withContent(text: longer(bdo.text), children: bdo.children, runs: runs)])
+        let line = try XCTUnwrap(UprightSpans.resolve(words, inherited: []))
+        let effective = line.properties.filter { $0.type != "TextAlign" }
+        let leaves = try XCTUnwrap(VerticalBoxLine.rewrite(line, effective: effective)?.children)
+        // Its letters read down in the order they are written in; a soft hyphen
+        // cuts a word in two, and each part says it for itself.
+        XCTAssertEqual(leaves.prefix(7).map(\.text), [
+            "\u{202D}\u{05D6}\u{05D7}\u{05D8}\u{202C}", "\u{05D2} \u{05D3}", "\u{05D4} \u{05D5}", "ab",
+            "\u{05D1}", "\u{2010}", "\u{202D}\u{05D1}\u{05D0}\u{202C}",
+        ])
+        // An rtl override is not modelled in a vertical line: the box keeps its children.
+        let right = [IRProperty(type: "Direction", data: .string("RTL"))]
+        let rtl = words.withChildren([try XCTUnwrap(words.children?.first).withProperties(right)])
+        XCTAssertNil(UprightSpans.resolve(rtl.withProperties(rtl.properties + right), inherited: []))
+    }
+
     func testAnEndAlignedColumnStandsAtTheBottom() throws {
         let whole = try XCTUnwrap(UprightSpans.resolve(try box(Self.second), inherited: []))
         let line = try XCTUnwrap(VerticalBoxLine.rewrite(whole, effective: whole.properties))

@@ -42,6 +42,11 @@ enum VerticalLineBidi {
         }
     }
 
+    /// Has `word` a letter that reads from right to left?
+    static func hasRightToLeft(_ word: String) -> Bool {
+        word.unicodeScalars.contains { kind($0) == .right }
+    }
+
     /// The direction of `word`, or nil when its signs do not move as one.
     static func kind(_ word: String) -> Kind? {
         let all = word.unicodeScalars.map(kind)

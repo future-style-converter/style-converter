@@ -13,7 +13,9 @@
 //     span as one upright atom.
 //  A `<bdo>` that holds the whole line of its box is that line. It overrides the
 //  direction of every letter (css-writing-modes-4 §2.4.2), which the text says
-//  with the control characters made for it (UAX #9 §2.2).
+//  with the control characters made for it (UAX #9 §2.2): the whole of a horizontal
+//  or sideways line, each word of a vertical one, whose words are placed one by one.
+//  Not modelled: a `<bdo dir=rtl>` in a vertical line; it keeps its boxes (logged).
 //  Compose twin: core/renderer/UprightSpans.kt.
 //
 
@@ -38,8 +40,15 @@ enum UprightSpans {
         guard isLine(line) || (mode.hasPrefix("SIDEWAYS") && isText(line)) else { return nil }
         let rtl = keyword(used, "Direction") == "RTL"
         if mode == "VERTICAL_RL" || mode == "VERTICAL_LR" {
+            if bdo == nil { return nil }
             // A vertical rtl line orders whole words, which an override would break up.
-            return bdo == nil || rtl ? nil : line
+            if rtl {
+                PropertyTracker.logOnce(key: "UprightSpans:bdo-rtl-in-a-vertical-line",
+                                        message: "a <bdo dir=rtl> in a vertical line keeps its boxes")
+                return nil
+            }
+            let runs = line.meta?.runs?.map { IRRun(text: $0.text.map(ltrWords), child: $0.child) }
+            return line.withContent(text: line.text.map(ltrWords), children: line.children, runs: runs)
         }
         let spans = line.children ?? []
         let parts = (line.meta?.runs ?? []).map { run -> String in
@@ -56,6 +65,30 @@ enum UprightSpans {
         let painted = bdo == nil ? lines : lines.map { start + $0 + endOverride }
         let text = line.withContent(text: painted.joined(separator: "\n"), children: nil, runs: nil)
         return rtl ? text.withProperties(text.properties.map(startAligned)) : text
+    }
+
+    /// `text` with every right-to-left word in a left-to-right override of its
+    /// own. The upright spans need none: their letters read down as written.
+    private static func ltrWords(_ text: String) -> String {
+        var out = ""
+        var word = ""
+        // What is drawn as one piece: a word, or a part of it up to a soft hyphen.
+        func end() {
+            // One letter alone has no order.
+            let turned = word.unicodeScalars.count > 1 && VerticalLineBidi.hasRightToLeft(word)
+            out += turned ? overrideLtr + word + endOverride : word
+            word = ""
+        }
+        for scalar in text.unicodeScalars {
+            switch scalar {
+            case " ", "\t", "\n", "\r", "\u{0C}", "\u{AD}":
+                end()
+                out.unicodeScalars.append(scalar)
+            default: word.unicodeScalars.append(scalar)
+            }
+        }
+        end()
+        return out
     }
 
     /// `text-align: right` is the START of an rtl line; the label takes it for
