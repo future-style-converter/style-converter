@@ -386,28 +386,14 @@ object FilterApplier {
     }
 
     /**
-     * Convert a CSS drop-shadow <blur-radius> (px) into the radius
-     * parameter [android.graphics.BlurMaskFilter] needs to reproduce the
-     * spec's Gaussian.
-     *
-     * Filter Effects 1 §10.1: the <blur-radius> r means a Gaussian with
-     * standard deviation σ = r/2. BlurMaskFilter maps its `radius` input
-     * to σ ≈ radius·0.57735 + 0.5 (the legacy Android convert-radius-to-
-     * sigma formula), so we invert: radius = (σ − 0.5) / 0.57735, floored
-     * at a tiny positive value because BlurMaskFilter throws on radius ≤ 0.
-     * Pure function — pinned by FilterDropShadowMathTest on the JVM.
-     */
-    /**
      * Convert a CSS `blur(<length>)` σ into the radius Skia needs.
      *
      * filter-effects-1 §6.1 (Supported Filter Functions, blur()): "The
      * passed parameter defines the value of the standard deviation to the
      * Gaussian function" — the parameter IS σ, not a radius. Skia (via RenderEffect.createBlurEffect, which backs
      * Modifier.blur) maps its radius input to σ ≈ radius·0.57735 + 0.5 —
-     * the same relation [dropShadowMaskRadius] inverts — so we invert it
-     * here too. The only difference between the two helpers is the σ the
-     * spec asks for: drop-shadow's <blur-radius> r means σ = r/2
-     * (§10.1), while blur()'s parameter is σ itself.
+     * so we invert it. drop-shadow()'s third length is a σ as well
+     * ([dropShadowMaskRadius]).
      *
      * MEASURED before and after, with the step-edge estimator (the
      * derivative of a blurred step edge IS the Gaussian, so its second
@@ -424,8 +410,13 @@ object FilterApplier {
     internal fun blurSigmaToSkiaRadius(sigmaPx: Float): Float =
         ((sigmaPx - 0.5f) / 0.57735f).coerceAtLeast(0f)
 
-    internal fun dropShadowMaskRadius(blurPx: Float): Float =
-        (((blurPx / 2f) - 0.5f) / 0.57735f).coerceAtLeast(0.1f)
+    /**
+     * The BlurMaskFilter radius (same mapping) of a drop-shadow() whose third length is [sigmaPx].
+     * §6.1: that length is "the standard deviation instead of blur radius", unlike box-shadow's, whose
+     * σ is the half (halved here too until wave 59). BlurMaskFilter throws on a radius of 0.
+     */
+    internal fun dropShadowMaskRadius(sigmaPx: Float): Float =
+        blurSigmaToSkiaRadius(sigmaPx).coerceAtLeast(0.1f)
 
     /** The shadow of the element's box: what [DropShadowLayerNode] falls back to below API 31. */
     private fun DrawScope.drawBoxShadow(shadow: FilterFunction.DropShadow) {
@@ -446,11 +437,7 @@ object FilterApplier {
             // Instead, draw the shadow silhouette directly: a rect
             // offset by (dx, dy) in the shadow colour, blurred with a
             // BlurMaskFilter (supported on hardware canvases since the
-            // Skia-backed HWUI in Android P). Filter Effects 1 §10.1:
-            // drop-shadow's <blur-radius> r means a Gaussian with
-            // σ = r/2. BlurMaskFilter(radius) maps its radius to
-            // σ ≈ radius·0.57735 + 0.5, so we invert that to hit the
-            // spec's σ.
+            // Skia-backed HWUI in Android P), see dropShadowMaskRadius.
             val paint = Paint().apply {
                 color = shadow.color
                 if (blur > 0f) {

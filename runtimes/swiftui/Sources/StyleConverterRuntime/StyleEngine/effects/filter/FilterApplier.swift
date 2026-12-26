@@ -22,7 +22,7 @@
 //    opacity(pct)       → .opacity(pct/100)
 //    sepia(pct)         → §6.1 sepia() matrix to within a quantisation step, via
 //                         SepiaMatrix's rank-1 factorisation (reweight →
-//                         .grayscale → tint, additively blended)
+//                         .grayscale → tint, mixed in by FilterMix)
 //    drop-shadow        → .shadow(color:, radius:, x:, y:)
 //
 //  BackdropFilter has no first-class SwiftUI API. Since lane BF-I it is
@@ -227,53 +227,12 @@ struct FilterApplier: ViewModifier {
             // `.grayscale(1)` sums with Rec.709 weights, so a per-channel
             // REWEIGHT first makes it sum in sepia's basis instead.
             //
-            // COMPOSITING: plain source-over, and the reason is measured
-            // rather than assumed — the "more correct" alternative was tried
-            // and reverted.
-            //
-            // Source-over of the sepia layer at .opacity(a) gives exactly
-            // a*s + (1-a)*c when the content is OPAQUE, which is every case
-            // in the fixture suite bar one. It is wrong when the content's
-            // own alpha < 1, because .opacity(a) multiplies the top layer's
-            // alpha: coverage A comes out as A*a + (1-A*a)*A, not A.
-            //
-            // The textbook fix is complementary opacities with .plusLighter
-            // inside a .compositingGroup (the idiom CrossFadeApplier uses).
-            // It fixes the translucent case and BREAKS SOMETHING WORSE:
-            // SwiftUI Text stops being filtered at all. Measured on white
-            // text under sepia(80%), where the spec and both other runtimes
-            // give (255,255,242):
-            //
-            //     construction   opaque box   text          translucent bg
-            //     src-over       7/8 EXACT    (255,255,242) dist 42
-            //     plusLighter    1 LSB off    (255,255,255) dist 1
-            //                                  ^ unfiltered
-            //
-            // Text inside a filtered element is far more common than a
-            // translucent filtered background, and src-over also recovers
-            // the green LSB on the solid box (158 vs 157, matching Android
-            // and web exactly). So src-over wins on the evidence.
-            //
-            // The translucent case is therefore a KNOWN iOS divergence,
-            // carried in cross-platform-expectations.json rather than
-            // silently traded away. Fixing both needs a compositing route
-            // that preserves alpha WITHOUT flattening text — no SwiftUI
-            // primitive combination found so far does that.
+            // Mixed in by FilterMix, which keeps the coverage of translucent content.
             let sepiaAmount = SepiaMatrix.amount(pct)
-            if sepiaAmount <= 0 {
-                // amount 0 is the identity — no stack, no second render.
-                v
-            } else {
-                ZStack {
-                    // The (1-a)*c term: the unfiltered element.
-                    v
-                    // The a*(w.c)*t term, composited over it at the amount.
-                    v.colorMultiply(SepiaMatrix.reweightColor)  // -> sepia's basis
-                        .grayscale(1.0)                          // -> w.c, broadcast
-                        .colorMultiply(SepiaMatrix.tintColor)    // -> x t
-                        .opacity(sepiaAmount)
-                }
-            }
+            let sepiaLayer = v.colorMultiply(SepiaMatrix.reweightColor)  // -> sepia's basis
+                .grayscale(1.0)                                          // -> w.c, broadcast
+                .colorMultiply(SepiaMatrix.tintColor)                    // -> x t
+            FilterMix(base: v, filtered: AnyView(sepiaLayer), amount: sepiaAmount)
         case .invert(let pct):
             // filter-effects-1 §6.1 invert(): a per-channel LINEAR
             // transfer — feFuncR type="table" tableValues="a 1-a" — i.e.
@@ -301,22 +260,9 @@ struct FilterApplier: ViewModifier {
             // §6.1 invert() rule, for the BACKDROP path. Only the foreground
             // filter lane was missing it.
             //
-            // Composited src-over at .opacity(a), matching the sepia case in
-            // this file — see its comment for why source-over rather than an
-            // additive stack (the additive form stops SwiftUI Text being
-            // filtered at all). The alpha caveat is identical and shared.
+            // Mixed in by FilterMix, like sepia.
             let invertAmount = SepiaMatrix.amount(pct)   // reuse: clamp pct/100 to 0…1
-            if invertAmount <= 0 {
-                v
-            } else if invertAmount >= 1 {
-                // Full inversion needs no second layer.
-                v.colorInvert()
-            } else {
-                ZStack {
-                    v
-                    v.colorInvert().opacity(invertAmount)
-                }
-            }
+            FilterMix(base: v, filtered: AnyView(v.colorInvert()), amount: invertAmount)
         case .saturate(let pct):
             v.saturation(pct / 100)
         case .opacity(let pct):
@@ -331,26 +277,14 @@ struct FilterApplier: ViewModifier {
             // Colour: the declared <color>, else the element's `color`
             // at full alpha — see dropShadowColor (retro A7#1; the old
             // `.black.opacity(0.3)` was neither the spec nor the twins).
-            // Blur: filter-effects-1 §6.1 makes drop-shadow()'s 3rd length
-            // "the standard deviation instead of blur radius" (its note:
-            // "Standard deviation is different to box-shadow's blur
-            // radius"), so the spec σ is `blur` itself. This call passes
-            // `blur / 2` — the css-backgrounds-3 §6.1 box-shadow convention
-            // (blur radius = 2σ) that the Compose twin applies too
-            // (FilterApplier.kt dropShadowMaskRadius, cited from
-            // BackdropChain.kt) — so BOTH natives render drop-shadow() at
-            // half the spec's σ while the browser uses the length verbatim
-            // (Blink hands it to SkImageFilters::DropShadow as sigma).
-            // Pre-existing, twin-mirrored and outside retro R4's brief
-            // (colour only): left untouched and reported for the backlog —
-            // fixing one native alone would break the cross-platform pair
-            // gate on filter-functions.json's Filter_DropShadow_* cells.
-            // SwiftUI's `.shadow(radius:)` parameter is ≈ σ (same estimator
-            // as the blur() note above), so the value passed IS the σ used.
+            // Blur: "the standard deviation instead of blur radius" (its note:
+            // "different to box-shadow's blur radius"), so σ is the length
+            // itself, which is what `.shadow(radius:)` takes too (same
+            // estimator as the blur() note above). Halved until wave 59.
             v.shadow(color: FilterApplier.dropShadowColor(declared: color,
                                                           currentColor: currentColor,
                                                           wptCaptureMode: wptCaptureMode),
-                     radius: blur / 2, x: x, y: y)
+                     radius: blur, x: x, y: y)
         case .url(let id):
             // Can't resolve SVG filter refs in SwiftUI — log-and-skip.
             // TODO: fold a pre-rendered SVG filter into a shader.
