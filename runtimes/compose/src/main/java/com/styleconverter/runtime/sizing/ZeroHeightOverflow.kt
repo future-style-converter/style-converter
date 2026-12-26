@@ -57,9 +57,19 @@ internal object ZeroHeightOverflow {
         val flow = component.children.orEmpty().filter {
             keyword(it.properties, "Position") !in setOf("ABSOLUTE", "FIXED")
         }
+        // Wave 58 (L9 U4) — the same for a box in flow that holds only absolute
+        // boxes: they are measured under its 0px too when an ancestor places
+        // them. Measured on anchor-function-chain-pseudo-elements, whose five
+        // squares were missing on Android only. A positioned box measures its
+        // own absolute children without a limit already.
+        if (flow.isEmpty()) return keyword(properties, "Position") in setOf(null, "STATIC") &&
+            component.children.orEmpty().all { c ->
+                (exactPx(c.properties, "Height") ?: 0.0) > 0.0 &&
+                    listOf("Left", "Top").all { side -> exactPx(c.properties, side) != null }
+            }
         // Every in-flow child must state its own px height: an unbounded
         // measure would change the answer of a percentage or a fill.
-        return flow.isNotEmpty() && flow.all { c ->
+        return flow.all { c ->
             (exactPx(c.properties, "Height") ?: 0.0) > 0.0 &&
                 keyword(c.properties, "Float") in setOf(null, "NONE") &&
                 keyword(c.properties, "ColumnSpan") in setOf(null, "NONE")
