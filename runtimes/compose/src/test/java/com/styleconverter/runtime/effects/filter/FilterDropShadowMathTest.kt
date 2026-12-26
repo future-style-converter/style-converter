@@ -8,6 +8,8 @@ package com.styleconverter.runtime.effects.filter
 // offset silhouette blurred with a BlurMaskFilter whose radius comes from
 // dropShadowMaskRadius.
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,6 +21,15 @@ class FilterDropShadowMathTest {
         // drop-shadow(2px 2px 4px …): r=4 → σ=2 → BlurMaskFilter radius
         // (σ − 0.5)/0.57735 ≈ 2.598.
         assertEquals(2.598f, FilterApplier.dropShadowMaskRadius(4f), 0.01f)
+    }
+
+    @Test
+    fun `the second drop-shadow goes around the first`() {
+        // drop-shadow(10px 0 0 red) drop-shadow(0 10px 0 blue): the copy at (+10, +10) is the blue shadow of the red
+        // one. The first of a modifier chain is the outermost, so the last of the list has to come first.
+        val red = FilterFunction.DropShadow(10.dp, 0.dp, 0.dp, Color.Red)
+        val blue = FilterFunction.DropShadow(0.dp, 10.dp, 0.dp, Color.Blue)
+        assertEquals(listOf(blue, red), FilterApplier.outermostFirst(listOf(red, blue)))
     }
 
     @Test

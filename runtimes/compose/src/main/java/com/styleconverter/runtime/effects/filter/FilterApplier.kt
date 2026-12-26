@@ -127,7 +127,7 @@ object FilterApplier {
         }
 
         // Apply drop shadows
-        dropShadowFilters.forEach { shadow ->
+        outermostFirst(dropShadowFilters).forEach { shadow ->
             result = DropShadowLayerNode.apply(result, shadow) { drawBoxShadow(shadow) }
         }
 
@@ -155,6 +155,13 @@ object FilterApplier {
 
         return result
     }
+
+    /**
+     * The drop-shadows in the order a modifier chain wants them. filter-effects-1 §5 applies the list left to right,
+     * so the second one shadows the first one's shadow too: it goes around it, and the outer modifier comes first.
+     */
+    internal fun outermostFirst(shadows: List<FilterFunction.DropShadow>): List<FilterFunction.DropShadow> =
+        shadows.asReversed()
 
     /**
      * Check if a filter function is ColorMatrix-based.
