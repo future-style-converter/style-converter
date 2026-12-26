@@ -2486,6 +2486,12 @@ public struct ComponentRenderer: View {
                 gapPx: multicolUsedGapPx(style: style),
                 ctx: style.spacing.context,
                 wptCaptureMode: wptCaptureMode)
+            // Wave 58 (L26): a block parent's padding, on the axes without an
+            // inset; excludes the three shifts above.
+            let blockShift = wptCaptureMode
+                ? AbsposBlockStaticPosition.staticOffset(parent: component, style: style,
+                                                         properties: resolvedProperties, child: child)
+                : .zero
             // v2: children render through ComponentHost (placement
             // parent-data attached; inert here — the overlay ZStack
             // reads no layout values).
@@ -2509,8 +2515,8 @@ public struct ComponentRenderer: View {
                 // Wave 56 (L16): a vertical flow's static position, which
                 // excludes the three shifts below; identity when nil.
                 .modifier(VerticalStaticModifier(origin: verticalStaticOrigin(child)))
-                .offset(x: staticShift.width + gridShift.width + multicolShift.width,
-                        y: staticShift.height + gridShift.height + multicolShift.height)
+                .offset(x: staticShift.width + gridShift.width + multicolShift.width + blockShift.width,
+                        y: staticShift.height + gridShift.height + multicolShift.height + blockShift.height)
                 // Reset the size-injection channels: an absolute child
                 // never stretch-inherits grid/flex geometry (it is not
                 // an item of the parent's formatting context).
