@@ -115,7 +115,8 @@ enum PositionApplier {
                 let x = r.left ?? (r.right.map { -$0 } ?? 0)
                 let y = r.top  ?? (r.bottom.map { -$0 } ?? 0)
                 if x != 0 || y != 0 {
-                    out = AnyView(out.offset(x: x, y: y))
+                    // Wave 58 (L37): `left`/`right` stay physical in an RTL container.
+                    out = RelativeOffsetPlacement.place(out, x: x, y: y, origin: rtlOrigin)
                 }
             }
 
