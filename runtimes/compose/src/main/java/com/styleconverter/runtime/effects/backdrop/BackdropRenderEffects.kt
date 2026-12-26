@@ -100,6 +100,12 @@ internal object BackdropRenderEffects {
                     if (effect == null) RenderEffect.createColorFilterEffect(cf)
                     else RenderEffect.createColorFilterEffect(cf, effect)
                 }
+                is BackdropOp.Recolour -> {
+                    // The element-filter matrix again, see BackdropRecolour.
+                    val cf = android.graphics.ColorMatrixColorFilter(op.matrix.toFloatArray())
+                    if (effect == null) RenderEffect.createColorFilterEffect(cf)
+                    else RenderEffect.createColorFilterEffect(cf, effect)
+                }
                 is BackdropOp.Blur -> {
                     val sigma = BackdropChain.blurSigmaPx(with(scope) { op.radius.toPx() })
                     // blur(0) is the identity — skip rather than ask the

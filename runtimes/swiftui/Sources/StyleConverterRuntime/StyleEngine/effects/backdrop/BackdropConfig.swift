@@ -18,20 +18,20 @@
 //
 //  This file owns the first half of the honest-scope contract: which of
 //  the CSS filter functions this lane can actually execute on a cropped
-//  raster. Scope is INVERT + BLUR only. Everything else is recorded by
+//  raster: invert, blur and the colour functions. Everything else is recorded by
 //  name in `unsupported` so the applier can log it once — never dropped
 //  silently (CLAUDE.md: no silent fallthroughs), so the cross-platform
 //  comparison stays honest about what iOS did and did not filter.
 //
 //  ADMISSION POLICY — ALL-OR-NOTHING, identical on both natives (wave-26
-//  skeptic fix #2). A chain containing ANY function outside invert+blur is
+//  skeptic fix #2). A chain containing ANY other function is
 //  refused ENTIRELY: no prefix is executed, no backplate is drawn, and the
 //  element renders exactly as it did before this lane. The names of the
 //  offending functions are still recorded in `unsupported` so the applier can
 //  log the refusal (CLAUDE.md: no silent fallthroughs).
 //
 //  This planner used to execute the recognised PREFIX of a mixed chain
-//  (`blur(6px) brightness(1.1)` → blur only) while Compose's
+//  (`blur(6px) opacity(0.5)` → blur only) while Compose's
 //  BackdropChain.of refused the whole thing, so the two natives painted
 //  DIFFERENT images for the same fixture — iOS a half-filtered backdrop,
 //  Android none, and the pair diff blamed a rendering bug rather than an
@@ -59,6 +59,8 @@ enum BackdropOp: Equatable {
     /// derived at draw time from the plate scale, so a 2× plate blurs by
     /// twice as many pixels for the same CSS length.
     case blur(sigma: CGFloat)
+    /// Wave 59: a colour function as its matrix (BackdropRecolour).
+    case recolour(BackdropMatrix)
 }
 
 /// The resolved backdrop program for one element: the ops to execute, in
@@ -127,18 +129,14 @@ struct BackdropPlan: Equatable {
                 // zero/negative radius is the identity blur, skipped for
                 // the same reason as invert(0) — exact, not a drop.
                 if radius > 0 { plan.ops.append(.blur(sigma: radius)) }
+            case .brightness, .contrast, .grayscale, .sepia, .saturate, .hueRotate:
+                if let matrix = BackdropRecolour.matrix(fn) { plan.ops.append(.recolour(matrix)) }
             // Everything below is a real CSS backdrop function this lane
             // does NOT execute. Each is recorded by its CSS name so the
             // applier's one-shot log names it — and, per the all-or-nothing
             // rule at the bottom of this function, its mere presence discards
             // every op collected above.
-            case .brightness:  plan.unsupported.append("brightness")
-            case .contrast:    plan.unsupported.append("contrast")
-            case .grayscale:   plan.unsupported.append("grayscale")
-            case .sepia:       plan.unsupported.append("sepia")
-            case .saturate:    plan.unsupported.append("saturate")
             case .opacity:     plan.unsupported.append("opacity")
-            case .hueRotate:   plan.unsupported.append("hue-rotate")
             case .dropShadow:  plan.unsupported.append("drop-shadow")
             case .url:         plan.unsupported.append("url")
             }

@@ -83,6 +83,7 @@ internal object BackdropImageOps {
         var current = pixels
         for (op in chain.ops) when (op) {
             is BackdropOp.Invert -> BackdropSoftBlur.invertArgb(current, op.amount)
+            is BackdropOp.Recolour -> BackdropRecolour.apply(current, op)
             is BackdropOp.Blur -> {
                 val sigma = BackdropChain.blurSigmaPx(radiusToPx(op.radius))
                 // blur(0) is the identity — skip rather than run three
