@@ -109,6 +109,8 @@ import { assignSampled, constantAnimationBake, revertedFrames } from './settled-
 // wave 58 (L17): `[type=range]` in selectors, and rules nested in rules.
 import { attributeSelectorMatches, readAttributeSelector } from './selector-attributes.mjs';
 import { nestedSelector, splitNestedRules } from './nested-rules.mjs';
+// wave 58 (L17): `pre-line`, what a `<br>` clears and how high its line is, the browser's style for `<th>`.
+import { brClearHint, inheritedLineBoxPx, standsInColumns } from './br-line-box.mjs';
 // wave-27 THE COUNTER-STYLE BAKE (the fifth bake): a list marker is a pure
 // function of (resolved list-style-type, <ol start>, item position) and
 // css-counter-styles-3 §6 is a closed table, so — like the attr bake and
@@ -11518,6 +11520,13 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // INLINE_LEVEL_TAGS banner for the rule + the two measured wave-21
   // regressions it repairs). null (recursion-less callers, e.g. unit
   // fixtures) keeps the wave-21 B-RC1 behaviour for line-start brs.
+  /** An element's ancestors as `{ tag, bag }`, nearest first and the page's root last (br-line-box.mjs). */
+  function boxChain(ancestors) {
+    const chain = (ancestors ?? []).map((a, i) => ({ tag: a.tag,
+      bag: rootPropsWithFontShorthand(mergeCtx.resolveProps(a.tag, a.attrs, ancestors.slice(0, i), a.pos ?? null).props) }));
+    return [...chain.reverse(), { tag: 'body', bag: rootPropsWithFontShorthand(root.props) }];
+  }
+
   function buildNode(node, id, lineCtx = null) {
     const { props, matchedRules, pseudo, important } = propsForElement(
       rules, node.tag, node.attrs, node.ancestors, node.pos ?? null, effectiveCtx,
@@ -11727,17 +11736,22 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
       // Width stays 0 and BOTH dimensions stay explicit in every case so
       // the 100x100 empty-node placeholder below can never claim a br.
       const brEndsInlineLine = lineCtx?.hasInline === true;
-      const brIsClearMarker = 'clear' in props;
+      const clearHint = brClearHint(node.attrs, props); // wave 58 (L17): `<br clear="all">` (br-line-box.mjs)
+      if (clearHint) props.clear = clearHint;
+      // …and the second of two clearing breaks is an empty line: the first has already left the floats behind.
+      const brIsClearMarker = 'clear' in props && lineCtx?.clearedBreak !== true;
       // wave-54 lane L3 U3b — a LINE-START br inside a host that declares
       // line-height ON ITSELF (the longhand, or the `font` shorthand, which
       // resets it — css-fonts-4 §4.3) is a blank line of THAT line box (CSS
       // 2.1 §10.8: the strut of the host's line-height), not the 20px
       // REF_LINE_HEIGHT: hyphenate-character-001's `font: 16px monospace`
-      // host draws 1.2 × 16 = 19.2px blank lines in the ref. An INHERITED
-      // line-height does not trigger it (the radius stays the 4 measured
-      // documents; css-multicol/baseline-002/-007 keep 20). null → 20px.
-      const brHeight = (brEndsInlineLine || brIsClearMarker) ? '0px' : (lineCtx?.hostLineBox ?? '20px');
-      cmp.properties = { width: '0px', height: brHeight, ...props };
+      // host draws 1.2 × 16 = 19.2px blank lines in the ref. Wave 58 (L17):
+      // an INHERITED line-height counts too (br-line-box.mjs). null → 20px.
+      const emptyLine = !brEndsInlineLine && !brIsClearMarker;
+      const chain = emptyLine ? boxChain(node.ancestors) : [];
+      const brHeight = emptyLine ? (lineCtx?.hostLineBox ?? inheritedLineBoxPx(chain) ?? '20px') : '0px';
+      cmp.properties = { width: '0px', height: brHeight, ...(standsInColumns(chain) ? { 'break-inside': 'avoid' } : {}), ...props };
+      if (lineCtx) lineCtx.clearedBreak = 'clear' in props;
       // meta.role wire: `_role` → IR v2 `meta.role` (same channel as
       // 'body-root') so renderers can special-case the break if needed.
       cmp._role = 'line-break';
@@ -11788,6 +11802,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // consumed by the br height rule above. Document order is guaranteed —
     // both sibling loops build strictly in sequence.
     if (lineCtx && node.tag !== 'br') {
+      lineCtx.clearedBreak = false; // something came between: a new line, or a float to clear
       // Computed overrides beat tag defaults, mirroring the used-value
       // rules the engines apply: a floated or absolutely-positioned box is
       // out of flow (CSS 2.1 §9.7 — it neither joins nor ends the line;
