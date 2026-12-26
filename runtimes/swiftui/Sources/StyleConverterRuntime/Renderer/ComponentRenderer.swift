@@ -1874,6 +1874,14 @@ public struct ComponentRenderer: View {
                         table: component,
                         inherited: InheritedText.inheritable(from: resolvedProperties))
                     : (track.publish != nil ? [:] : tableCellColumnWidths))
+            } else if let text = multicolTextColumns(style: style) {
+                // Wave 58 (L27): the container's own text, one label per column.
+                HStack(alignment: .top, spacing: text.gapPx) {
+                    ForEach(Array(text.columns.enumerated()), id: \.offset) { _, column in
+                        inlineRunLabel(column, style: text.style)
+                            .frame(width: text.widthPx, alignment: .topLeading)
+                    }
+                }
             } else if let box = multicolRunStrip.flatMap({ _ in multicolBox(style: style) }),
                       let plan = multicolRunStrip?.plan(in: box) {
                 // Wave 57 (L7 U2): text and blocks as one strip, cut per column
@@ -3202,6 +3210,29 @@ public struct ComponentRenderer: View {
         return MulticolRunStrip.resolve(component, properties: inheritedTextProperties + component.properties)
     }
 
+    /// Wave 58 (L27) — this container's own text shared out over its columns, or
+    /// nil for every other shape; WPT capture only. MulticolTextColumns decides.
+    private func multicolTextColumns(style: ComponentStyle)
+        -> (columns: [String], widthPx: CGFloat, gapPx: CGFloat, style: ComponentStyle)? {
+        guard MulticolTextColumns.soleText(component) != nil, !style.text.noWrap, !style.text.preservesSpaces,
+              let box = multicolBox(style: style),
+              let lineHeight = Self.effectiveLineHeight(
+                declared: style.text.lineHeight, declaredNormal: style.text.lineHeightIsNormal,
+                fontSizePx: style.text.fontSize ?? 16, wptCaptureMode: wptCaptureMode) else { return nil }
+        let label = PlaceholderLabel(name: component.name, rawText: component.text, color: nil,
+                                     textConfig: style.text, backgroundColor: nil,
+                                     wptCaptureMode: wptCaptureMode, lang: component.meta?.lang,
+                                     horizontalWritingMode: true)
+        let width = CGFloat(box.used.widthPx)
+        guard let columns = MulticolTextColumns.resolve(component, box: box, lineHeight: lineHeight, breakText: {
+            label.lines(at: width, clamp: $0)
+        }) else { return nil }
+        // `max-lines` counts in each column (css-overflow-4 §5.2); the lines are chosen.
+        var own = style
+        own.text.lineClampLimit = nil
+        return (columns, width, CGFloat(box.gapPx), own)
+    }
+
     /// Wave 56 (L17) — this multicol container's used box, WPT capture only.
     private func multicolBox(style: ComponentStyle) -> MulticolCaptureBox? {
         guard wptCaptureMode else { return nil }
@@ -3585,6 +3616,8 @@ public struct ComponentRenderer: View {
     private func inlineRunLabel(_ text: String, style: ComponentStyle) -> some View {
         PlaceholderLabel(
             name: text,
+            // Without it an underscore in the text is taken for a name's.
+            rawText: text,
             // Same currentColor bottom-out as the leading-text label: spec
             // BLACK under the WPT ref injection, the stage default otherwise.
             color: style.text.color
@@ -6312,6 +6345,25 @@ private struct PlaceholderLabel: View {
     /// with, used by the greedy pre-break's measurement lane so fit
     /// tests and rendering share one set of glyph advances (fix 1).
     private var measurementUIFont: UIFont { measurementFont(for: textConfig) }
+
+    /// Wave 58 (L27) — the lines this label's text has in a box `width` wide:
+    /// the string rewrites and the fold of `body`, for a caller that needs them
+    /// before it builds the label (MulticolTextColumns).
+    func lines(at width: CGFloat, clamp: GreedyLineBreaker.Clamp?) -> [String] {
+        let cased = TextTransformApplier.renderString(
+            rawText ?? name, textCase: textConfig.textCase, capitalize: textConfig.capitalizeWords)
+        let locale = AutoHyphenation.localeTag(textConfig.hyphensMode, lang)
+            .flatMap { AutoHyphenation.locale(for: $0) }
+        return GreedyLineBreaker.lines(
+            text: SoftHyphenPolicy.displayString(cased, mode: textConfig.hyphensMode),
+            maxWidth: width,
+            measure: GreedyLineBreaker.measurer(
+                font: measurementUIFont, letterSpacingPx: textConfig.letterSpacing,
+                wordSpacingPx: textConfig.wordSpacingPx, scriptFallback: wptCaptureMode),
+            hyphenate: locale.map { loc in { AutoHyphenation.breakOffsets(in: $0, locale: loc) } },
+            hyphenChar: textConfig.hyphenateCharacter ?? AutoHyphenation.defaultHyphenCharacter,
+            clamp: clamp, hanging: textConfig.hanging)
+    }
 
     /// The same build over any config: a folded member's segment has its own
     /// size, weight or slant (wave 57, lane L3).
