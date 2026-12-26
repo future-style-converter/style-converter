@@ -58,24 +58,24 @@ object DevolvedSelect {
         )
     }
 
-    private fun IRComponent.declares(type: String) = properties.any { it.type == type }
+    internal fun IRComponent.declares(type: String) = properties.any { it.type == type }
 
-    private fun length(px: Double): JsonElement = buildJsonObject { put("type", "length"); put("px", px) }
+    internal fun length(px: Double): JsonElement = buildJsonObject { put("type", "length"); put("px", px) }
 
-    private fun gray(c: Double): JsonElement = buildJsonObject {
+    internal fun gray(c: Double): JsonElement = buildJsonObject {
         putJsonObject("srgb") { put("r", c); put("g", c); put("b", c) }
     }
 
     /** The control face's line: ascent 12 and descent 3 at 13.3333 px. */
-    private const val LINE_PX = 15.0
+    internal const val LINE_PX = 15.0
 
     private val UNMODELLED = setOf("FontSize", "FontFamily", "LineHeight", "BoxSizing", "Width", "Height",
         "InlineSize", "BlockSize", "MinWidth", "MinHeight", "MaxWidth", "MaxHeight")
 
     private val BLOCK = IRProperty("Display", JsonPrimitive("BLOCK"))
 
-    /** What Chrome computes for `select { appearance: none }` where nothing is declared. */
-    private val UA: List<IRProperty> = listOf(
+    /** What Chrome computes for a control with `appearance: none` where nothing is declared; the frame is the caller's. */
+    internal val CONTROL: List<IRProperty> = listOf(
         IRProperty("Display", JsonPrimitive("INLINE_BLOCK")),
         // Controls do not inherit the font: `font: 13.3333px Arial`.
         IRProperty("FontFamily", JsonArray(listOf(JsonPrimitive("Arial")))),
@@ -83,11 +83,17 @@ object DevolvedSelect {
         IRProperty("LineHeight", JsonObject(mapOf("original" to length(LINE_PX)))),
         IRProperty("Color", gray(0.0)),
         IRProperty("BackgroundColor", gray(1.0)),
-    ) + listOf("Top", "Right", "Bottom", "Left").flatMap { side ->
-        listOf(
-            IRProperty("Border${side}Width", JsonObject(mapOf("px" to JsonPrimitive(1.0)))),
-            IRProperty("Border${side}Style", JsonPrimitive("SOLID")),
-            IRProperty("Border${side}Color", gray(118.0 / 255)),
-        )
-    }
+    )
+
+    /** A frame of [px] on all sides; [color] by physical side. */
+    internal fun frame(px: Double, color: (String) -> Double): List<IRProperty> =
+        listOf("Top", "Right", "Bottom", "Left").flatMap { side ->
+            listOf(
+                IRProperty("Border${side}Width", JsonObject(mapOf("px" to JsonPrimitive(px)))),
+                IRProperty("Border${side}Style", JsonPrimitive("SOLID")),
+                IRProperty("Border${side}Color", gray(color(side) / 255)),
+            )
+        }
+
+    private val UA = CONTROL + frame(1.0) { 118.0 }
 }

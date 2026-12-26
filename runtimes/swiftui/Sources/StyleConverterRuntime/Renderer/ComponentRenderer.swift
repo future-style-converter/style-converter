@@ -944,9 +944,11 @@ public struct ComponentRenderer: View {
         // caption, so this does not recurse twice.
         // (L11 U6) — a collapsing table with spans gets its winning borders
         // (§17.6.2.1); the result is a separated table, so this stops there too.
-        // Wave 58 (L6) — the same for a drop-down without its native look.
+        // Wave 58 (L6) — the same for a drop-down and a text field without
+        // their native look.
         if wptCaptureMode, let table = TableCaptionWrapper.wrap(component)
-            ?? CollapsedBorderConflict.resolve(component) ?? DevolvedSelect.resolve(component) {
+            ?? CollapsedBorderConflict.resolve(component) ?? DevolvedSelect.resolve(component)
+            ?? DevolvedTextField.resolve(component) {
             ComponentRenderer(component: table)
         } else if hasMotion {
             TimelineView(.animation(minimumInterval: nil,

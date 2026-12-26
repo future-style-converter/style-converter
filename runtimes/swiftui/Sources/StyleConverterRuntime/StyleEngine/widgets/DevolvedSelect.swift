@@ -54,16 +54,16 @@ enum DevolvedSelect {
     }
 
     /// The control face's line: ascent 12 and descent 3 at 13.3333 px.
-    private static let linePx = 15.0
+    static let linePx = 15.0
 
     private static let unmodelled: Set<String> = [
         "FontSize", "FontFamily", "LineHeight", "BoxSizing", "Width", "Height",
         "InlineSize", "BlockSize", "MinWidth", "MinHeight", "MaxWidth", "MaxHeight",
     ]
 
-    private static func length(_ v: Double) -> IRValue { .object(["type": .string("length"), "px": .double(v)]) }
+    static func length(_ v: Double) -> IRValue { .object(["type": .string("length"), "px": .double(v)]) }
 
-    private static func declares(_ c: IRComponent, _ type: String) -> Bool {
+    static func declares(_ c: IRComponent, _ type: String) -> Bool {
         c.properties.contains { $0.type == type }
     }
 
@@ -71,10 +71,10 @@ enum DevolvedSelect {
         .object(["srgb": .object(["r": .double(c), "g": .double(c), "b": .double(c)])])
     }
 
-    private static func px(_ v: Double) -> IRValue { .object(["px": .double(v)]) }
+    static func px(_ v: Double) -> IRValue { .object(["px": .double(v)]) }
 
-    /// What Chrome computes for `select { appearance: none }` where nothing is declared.
-    private static let ua: [IRProperty] = {
+    /// What Chrome computes for a control with `appearance: none` where nothing is declared; the frame is the caller's.
+    static let control: [IRProperty] = {
         var out = [IRProperty(type: "Display", data: .string("INLINE_BLOCK"))]
         // Controls do not inherit the font: `font: 13.3333px Arial`.
         out.append(IRProperty(type: "FontFamily", data: .array([.string("Arial")])))
@@ -82,11 +82,19 @@ enum DevolvedSelect {
         out.append(IRProperty(type: "LineHeight", data: .object(["original": length(linePx)])))
         out.append(IRProperty(type: "Color", data: gray(0)))
         out.append(IRProperty(type: "BackgroundColor", data: gray(1)))
-        for side in ["Top", "Right", "Bottom", "Left"] {
-            out.append(IRProperty(type: "Border\(side)Width", data: px(1)))
-            out.append(IRProperty(type: "Border\(side)Style", data: .string("SOLID")))
-            out.append(IRProperty(type: "Border\(side)Color", data: gray(0.4627)))      // rgb(118, 118, 118)
-        }
         return out
     }()
+
+    /// A frame of `width` px on all sides; `color` (0 to 255) by physical side.
+    static func frame(_ width: Double, color: (String) -> Double) -> [IRProperty] {
+        var out: [IRProperty] = []
+        for side in ["Top", "Right", "Bottom", "Left"] {
+            out.append(IRProperty(type: "Border\(side)Width", data: px(width)))
+            out.append(IRProperty(type: "Border\(side)Style", data: .string("SOLID")))
+            out.append(IRProperty(type: "Border\(side)Color", data: gray(color(side) / 255)))
+        }
+        return out
+    }
+
+    private static let ua = control + frame(1) { _ in 118 }
 }
