@@ -201,11 +201,13 @@ enum CSSFlexMath {
     /// Wave 52 (lane L10) — the `ItemInput.outer` of one claim on one
     /// axis: the frame extra when the basis is a resolved percent, plus
     /// the negative start + end margins (§9.2 step 3, outer hypothetical).
+    /// `measured`: the basis is the item's own frame, which is short already
+    /// by its negative top and bottom margins (MarginApplier).
     static func outer(_ claim: ItemPlacement.FlexClaim,
-                      horizontal: Bool, percentResolved: Bool) -> CGFloat {
+                      horizontal: Bool, percentResolved: Bool, measured: Bool = false) -> CGFloat {
         // Negative margins on the two main-axis sides (each ≤ 0).
         let m = claim.negativeMargins
-        let neg = horizontal ? m.left + m.right : m.top + m.bottom
+        let neg = horizontal ? m.left + m.right : (measured ? 0 : m.top + m.bottom)
         // Box extras only for the percent arm — the px and intrinsic arms
         // keep their pre-wave-52 frame-unit treatment (no carrier moves).
         guard percentResolved else { return neg }
@@ -339,7 +341,8 @@ struct CSSFlexLayout: Layout {
                                 grow: claim.grow, shrink: claim.shrink,
                                 // Box extras + negative margins (M2).
                                 outer: CSSFlexMath.outer(claim, horizontal: axis == .horizontal,
-                                                         percentResolved: pct != nil)))
+                                                         percentResolved: pct != nil,
+                                                         measured: claim.basisPx == nil && pct == nil)))
             let a = CSSFlexMath.resolvedAlign(self: claim.alignSelf, items: alignItems)
             aligns.append(a)
             // §8.3: stretch only stretches items with an auto cross size.

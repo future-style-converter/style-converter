@@ -4005,7 +4005,7 @@ object ComponentRenderer {
                         val outOfFlowSlotMount: Modifier =
                             // Wave 57 (L5 U5): so does the start corner of
                             // an empty sized one, in WPT capture only.
-                            ((if (LocalWptCaptureMode.current)
+                            (if (LocalWptCaptureMode.current)
                                 com.styleconverter.runtime.layout.position.VerticalBlockStartChild.slotFor(
                                     com.styleconverter.runtime.layout.position.VerticalBlockStartChild
                                         .LocalOwner.current, component, child)
@@ -4018,15 +4018,7 @@ object ComponentRenderer {
                                         .CanvasRootHoist.LocalActive.current,
                                     composedCapture = LocalWptComposedMode.current,
                                     parentRtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
-                                ))
-                                // Wave 57: the only box of a table cell shortens
-                                // it by a negative top margin (NegativeTopInCell),
-                                // whichever slot stands before it: hence the
-                                // parentheses. An absolute box, the only one with
-                                // a vertical slot, gets the empty modifier here.
-                                .then(if (LocalWptCaptureMode.current)
-                                    com.styleconverter.runtime.table.NegativeTopInCell.mount(component, child)
-                                else Modifier)
+                                )
                         // The child's style chain, with the margin override
                         // when one applies (§8.3.1 plan or §9.5.2 clearance —
                         // both ride the same LocalCollapsedMargin channel).
@@ -5773,7 +5765,8 @@ object ComponentRenderer {
         nowrap.Line(
             modifier = modifier, rowAxis = rowAxis, gap = gap,
             // Negative main-axis margins shorten each OUTER size (§9.2 step 3).
-            outerDeltas = children.map { nowrap.outerDeltaPx(it.properties, rowAxis).dp }
+            // On a column the item's own height is short already (NegativeBlockMargin).
+            outerDeltas = children.map { if (rowAxis) nowrap.outerDeltaPx(it.properties, true).dp else 0.dp }
         ) {
             // Flex items ignore justify-self (css-align-3 §6) — the same
             // self-alignment hand-off RenderRowContent makes.

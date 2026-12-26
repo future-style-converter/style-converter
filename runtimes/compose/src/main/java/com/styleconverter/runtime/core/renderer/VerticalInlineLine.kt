@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.core.ir.IRComponent
-import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.layout.LocalInlineAtomRunMember
 import com.styleconverter.runtime.layout.UAWidgetIntrinsics
 import com.styleconverter.runtime.typography.text.DirectionValue
@@ -30,7 +29,6 @@ import com.styleconverter.runtime.typography.text.TextOrientationValue
 import com.styleconverter.runtime.typography.text.WritingModeValue
 import kotlin.math.floor
 import kotlin.math.max
-import kotlin.math.min
 
 internal object VerticalInlineLine {
 
@@ -56,9 +54,6 @@ internal object VerticalInlineLine {
         val bottom: Double = 0.0,
         val left: Double = 0.0,
         val right: Double = 0.0,
-        /** A label's negative block-side margins: drawn as an offset by its own
-         *  margin modifier, so only the room they give back is counted here. */
-        val pull: Double = 0.0,
         /** The collapsed white space between this child and the next. */
         val space: Double = 0.0,
     )
@@ -100,10 +95,8 @@ internal object VerticalInlineLine {
         if (!VerticalInlineLeaf.isInline(child)) return null
         // Out of flow: takes no place on the line.
         if (child.properties.any { it.type == "Position" || it.type == "Float" }) return null
-        fun negative(type: String): Double =
-            min(0f, ValueExtractors.extractDp(child.properties.lastOrNull { it.type == type }?.data)?.value ?: 0f)
-                .toDouble()
-        return Item(control = false, pull = negative("MarginTop") + negative("MarginBottom"), space = space)
+        // Its negative margins are part of the height it reports (NegativeBlockMargin).
+        return Item(control = false, space = space)
     }
 
     /** Children one below the other, aligned on the shared baseline. */
@@ -127,7 +120,7 @@ internal object VerticalInlineLine {
         line.items.forEachIndexed { i, item ->
             x += whole(left - under[i] + item.left)
             y += whole(cursor + item.top)
-            cursor += item.top + heights[i] + item.bottom + item.pull + item.space
+            cursor += item.top + heights[i] + item.bottom + item.space
         }
         return Placement(x, y, whole(left + right), whole(max(0.0, cursor)))
     }

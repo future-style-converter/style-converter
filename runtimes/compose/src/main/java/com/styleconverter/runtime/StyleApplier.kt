@@ -502,6 +502,16 @@ object StyleApplier {
         //     mechanism and its byte-parallel SwiftUI twin.
         result = ZoomApplier.applyZoom(result, config.zoom)
 
+        // -0.5. Negative top/bottom margins (wave 58): the room the finished
+        //     box takes in its parent, so outside everything that draws it.
+        if (config.layout.margin.hasMargin) {
+            result = com.styleconverter.runtime.spacing.MarginApplier.applyBlockPull(
+                result, config.layout.margin,
+                ctx = buildSpacingContext(config, wptCaptureMode, lineHeightDeclaredNormal),
+                collapsed = collapsedMargin,
+            )
+        }
+
         // 0. Isolation — `isolation: isolate` creates a new stacking/blending
         //    context. We apply it as the outermost modifier so the offscreen
         //    compositing boundary wraps everything this element paints,

@@ -4512,12 +4512,6 @@ public struct ComponentRenderer: View {
                         // flex column, for an item with no layout claims.
                         ComponentHost(component: child)
                             .modifier(VerticalColumnBaselineDrop(drop: drop))
-                    } else if wptCaptureMode, let pull = NegativeTopInCell.shorten(
-                        cell: component, properties: resolvedProperties, child: child) {
-                        // Wave 57: the only box of a table cell shortens it by a
-                        // negative top margin. At the BOTTOM edge, because the
-                        // child's own margin step already moves it up.
-                        ComponentHost(component: child).padding(.bottom, pull)
                     } else {
                         // Block/grid parents — CSSGridLayout reads the
                         // host-attached grid claims; block parents leave
