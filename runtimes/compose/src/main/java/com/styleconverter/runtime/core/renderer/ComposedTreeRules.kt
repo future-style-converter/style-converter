@@ -17,6 +17,10 @@ package com.styleconverter.runtime.core.renderer
 //  T3  Two or more cells directly in a table share one anonymous row
 //      (CSS 2.1 §17.2.1 rule 2), also when their rows are `contents`.
 //      (display-contents-tr-001: "PA" stood above "SS".)
+//  T4  An inline box that declares nothing else and holds only inline-blocks
+//      adds nothing to its line, so they stand in its place (CSS 2.1 §9.2.2).
+//      The runtimes give every element a block of its own and stacked them
+//      (css-cascade/all-prop-002, two inline boxes of 50 px each).
 //
 // Every untouched component keeps its instance: render keys and captures of
 // the rest of the corpus do not move. Twin: Renderer/ComposedTreeRules.swift.
@@ -31,7 +35,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 object ComposedTreeRules {
 
-    /** [root] with the three rules applied to it and everything below it. */
+    /** [root] with the rules applied to it and everything below it. */
     fun applied(root: IRComponent): IRComponent = walk(root, isItem = false)
 
     /** [isItem]: the box takes part in a flex or grid layout as an item. */
@@ -51,9 +55,19 @@ object ComposedTreeRules {
         val children = out.children ?: return out
         // A contents wrapper hands its own role on: its children are the items.
         val kidsAreItems = if (contents) isItem else display(out) in ITEM_CONTAINERS
-        val walked = children.map { walk(it, kidsAreItems) }
-        if (walked.indices.any { walked[it] !== children[it] }) out = out.copy(children = walked)
+        val walked = children.flatMap { child ->
+            walk(child, kidsAreItems).let { if (kidsAreItems || out.runs != null) listOf(it) else opened(it) }     // T4
+        }
+        if (walked.size != children.size || walked.indices.any { walked[it] !== children[it] }) out = out.copy(children = walked)
         return withSharedRow(out)                                                              // T3
+    }
+
+    /** The inline-blocks of a bare inline box, or the box itself. */
+    private fun opened(box: IRComponent): List<IRComponent> {
+        val atoms = box.children.orEmpty()
+        val bare = display(box) == "INLINE" && box.properties.all { it.type == "Display" || it.type == "All" } &&
+            box._text.isNullOrBlank() && box.role == null && box.pseudos == null && box.selectors.isEmpty() && box.media.isEmpty()
+        return if (bare && atoms.isNotEmpty() && atoms.all { display(it) == "INLINE_BLOCK" }) atoms else listOf(box)
     }
 
     /** A table whose in-flow children are all cells, two or more, gets the row they lack. */

@@ -20,6 +20,11 @@
 //      (CSS 2.1 §17.2.1 rule 2), also when their rows are `contents`.
 //      (display-contents-tr-001: "PA" stood above "SS".)
 //
+//  T4  An inline box that declares nothing else and holds only inline-blocks
+//      adds nothing to its line, so they stand in its place (CSS 2.1 §9.2.2).
+//      The runtimes give every element a block of its own and stacked them
+//      (css-cascade/all-prop-002, two inline boxes of 50 px each).
+//
 //  Twin: core/renderer/ComposedTreeRules.kt on Compose, same rules.
 //
 
@@ -27,7 +32,7 @@ import Foundation
 
 enum ComposedTreeRules {
 
-    /// `root` with the three rules applied to it and everything below it.
+    /// `root` with the rules applied to it and everything below it.
     static func applied(_ root: IRComponent) -> IRComponent { walk(root, isItem: false) }
 
     /// `isItem`: the box takes part in a flex or grid layout as an item.
@@ -46,7 +51,19 @@ enum ComposedTreeRules {
         guard let children = out.children else { return out }
         // A contents wrapper hands its own role on: its children are the items.
         let kidsAreItems = contents ? isItem : itemContainers.contains(display(out) ?? "")
-        return withSharedRow(out.withChildren(children.map { walk($0, isItem: kidsAreItems) }))       // T3
+        let walked = children.map { walk($0, isItem: kidsAreItems) }
+        let opens = !kidsAreItems && out.meta?.runs == nil
+        return withSharedRow(out.withChildren(opens ? walked.flatMap(opened) : walked))               // T4, T3
+    }
+
+    /// The inline-blocks of a bare inline box, or the box itself.
+    private static func opened(_ box: IRComponent) -> [IRComponent] {
+        let atoms = box.children ?? []
+        guard display(box) == "INLINE", box.pseudos == nil, box.meta?.role == nil, (box.text ?? "").allSatisfy(\.isWhitespace),
+              (box.selectors ?? []).isEmpty, (box.media ?? []).isEmpty,
+              box.properties.allSatisfy({ $0.type == "Display" || $0.type == "All" }) else { return [box] }
+        let onlyBlocks = !atoms.isEmpty && atoms.allSatisfy { display($0) == "INLINE_BLOCK" }
+        return onlyBlocks ? atoms : [box]
     }
 
     /// A table whose in-flow children are all cells, two or more, gets the row they lack.
