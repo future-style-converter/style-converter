@@ -121,11 +121,7 @@ enum UAElementFontRule {
     }
 
     /// Does the UA sheet declare `font-weight: bold` for this tag? Only the
-    /// six headings do (`b`/`strong` do too, but they are deliberately NOT in
-    /// this table: the corpus has passing cells carrying a bare `<b>`, so
-    /// widening the tag set would put a capture at risk this lane cannot
-    /// verify on device — the sizeMultiplier table is the same shape and the
-    /// same argument).
+    /// six headings do; `b` / `strong` are `bolder`, not bold (UAPhraseFace).
     static func isBold(forTag tag: String?) -> Bool {
         switch (tag ?? "").lowercased() {
         case "h1", "h2", "h3", "h4", "h5", "h6": return true
@@ -228,6 +224,9 @@ enum UAElementFontRule {
                       own: [IRProperty],
                       merged: [IRProperty],
                       hasElementChildren: Bool = false) -> [IRProperty] {
+        // Wave 58: `<i>`, `<strong>`, … as a box of its own — other tags
+        // than the ones below.
+        if let phrase = UAPhraseFace.apply(tag: sourceTag, own: own, merged: merged) { return phrase }
         // Untabled tag — the whole 327-pair corpus and almost every WPT
         // component. Returning the input identity-preserves the array.
         let headingTag = isBold(forTag: sourceTag)

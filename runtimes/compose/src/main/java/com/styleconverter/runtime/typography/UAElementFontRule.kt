@@ -88,8 +88,7 @@ object UAElementFontRule {
     }
 
     /** Does the UA sheet declare `font-weight: bold` for [tag]? The six
-     *  headings only — `b` / `strong` are left out as in the Swift twin (bare
-     *  `<b>` cells pass today; widening would risk them unmeasured). */
+     *  headings only — `b` / `strong` are `bolder`, not bold (UAPhraseFace). */
     fun isBold(tag: String?): Boolean = when (tag?.lowercase()) {
         // The heading family; everything else carries no UA weight here.
         "h1", "h2", "h3", "h4", "h5", "h6" -> true
@@ -129,6 +128,8 @@ object UAElementFontRule {
         merged: List<IRProperty>,
         standsDown: Boolean = false,
     ): List<IRProperty> {
+        // Wave 58: `<i>`, `<strong>`, … as a box of its own — other tags than the ones below.
+        UAPhraseFace.apply(sourceTag, own, merged)?.let { return it }
         // Heading tags are the only gated ones; sup/sub always apply.
         val heading = isBold(sourceTag)
         // The heading half applies unless the fold gate withheld it.
