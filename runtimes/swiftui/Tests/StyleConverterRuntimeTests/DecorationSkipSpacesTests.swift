@@ -122,6 +122,6 @@ final class DecorationSkipSpacesTests: XCTestCase {
         // The defaulted initializer equals the computed segment — the
         // Equatable identity older pinned tests rely on.
         XCTAssertEqual(segs[0],
-                       DecorationMetrics.Segment(index: 0, width: 30, thickness: 3))
+                       DecorationMetrics.Segment(index: 0, width: 30, thickness: 3.2))
     }
 }

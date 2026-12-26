@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import com.styleconverter.runtime.typography.DecorationColorOps
-import com.styleconverter.runtime.typography.TextStyleApplier
+import com.styleconverter.runtime.typography.DecorationLineRules
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -35,7 +35,7 @@ internal fun RubyLine(
     reading: @Composable (String) -> Unit,
 ) {
     // `text-decoration-thickness: auto`, the rule every other underline uses.
-    val thickness = TextStyleApplier.decorationThicknessPx(basePx)
+    val thickness = DecorationLineRules.autoThickness(basePx)
     Layout(content = {
         // One box per text, so every measurable below is exactly one label.
         line.pairs.forEach { pair ->
@@ -57,7 +57,7 @@ internal fun RubyLine(
         val used = widths.sum()
         val height = columns.maxOf { (b, _) -> b.height } + grow
         val bar = measurables.getOrNull(texts.size)
-            ?.measure(Constraints.fixed(used, thickness.roundToInt()))
+            ?.measure(Constraints.fixed(used, thickness.toInt()))
         layout(constraints.constrainWidth(used), constraints.constrainHeight(height)) {
             var x = 0
             columns.forEachIndexed { i, (b, r) ->
@@ -70,7 +70,7 @@ internal fun RubyLine(
             }
             // The shared underline rule, from the baseline the bases sit on.
             bar?.place(0, grow + DecorationColorOps.bandTop(
-                DecorationColorOps.LineKind.UNDERLINE, baseline.toFloat(), basePx, thickness, explicit = false,
+                DecorationColorOps.LineKind.UNDERLINE, baseline.toFloat(), basePx, thickness,
             ).roundToInt())
         }
     }

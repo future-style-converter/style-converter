@@ -41,8 +41,8 @@ class UnderlineOffsetBandTest {
         // The reference's row; with and without a declared thickness.
         assertEquals(listOf(170f), tops(underline, offsetPx))
         assertEquals(listOf(170f), tops(underline, offsetPx, thickness = 10f))
-        // `auto` keeps the thickness-derived gap.
-        assertEquals(listOf(163f), tops(underline, null))
+        // `auto` keeps the thickness-derived gap: half of it, rounded up.
+        assertEquals(listOf(162f), tops(underline, null))
         // Overline and line-through do not know the property.
         val others = listOf(DecorationLine(LineKind.OVERLINE, null), DecorationLine(LineKind.LINE_THROUGH, null))
         assertEquals(tops(others, null), tops(others, offsetPx))

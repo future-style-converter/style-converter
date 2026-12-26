@@ -161,7 +161,7 @@ final class DecorationColorOpsTests: XCTestCase {
         // descendant — is the colour that survives on those pixels.
         let rows = doubled.map { req in
             (DecorationMetrics.top(kind: req.kind, ascentPx: 16,
-                                   fontSizePx: 16, explicitThicknessPx: nil),
+                                   thickness: 1.6),
              req.color)
         }
         XCTAssertEqual(rows.count, 2)
@@ -174,43 +174,37 @@ final class DecorationColorOpsTests: XCTestCase {
 
     func testTheOracleChainLandsOnTheMeasuredWebRowDeltasInItsOwnColors() {
         // fontSize 16 (the capture's default face) → auto thickness
-        // DecorationMetrics.autoThickness(16) = max(1, round(16/11)) = 1
-        // (the capture's 1px rows). Ascent 16 is the render face's
+        // max(1, 1.6), painted as 1 row. Ascent 16 is the render face's
         // ascender at that size for the pinned metrics.
-        XCTAssertEqual(DecorationMetrics.autoThickness(fontSizePx: 16), 1)
         let over = DecorationMetrics.top(kind: .overline, ascentPx: 16,
-                                         fontSizePx: 16, explicitThicknessPx: nil)
+                                         thickness: 1.6)
         let strike = DecorationMetrics.top(kind: .lineThrough, ascentPx: 16,
-                                           fontSizePx: 16, explicitThicknessPx: nil)
+                                           thickness: 1.6)
         let under = DecorationMetrics.top(kind: .underline, ascentPx: 16,
-                                          fontSizePx: 16, explicitThicknessPx: nil)
-        // Overline hangs one thickness above the line-box top: −1.
+                                          thickness: 1.6)
+        // Overline: its last row is the one above the line-box top.
         XCTAssertEqual(over, -1)
-        // Line-through: round(16 − 16 × 8/22) = round(10.18) = 10.
-        XCTAssertEqual(strike, 10)
-        // Underline: round(16 + 16 × 2/22) = round(17.45) = 17.
+        // Line-through: 16 − 16/3 − 0.8 = 9.87, painted from row 10.
+        XCTAssertEqual(strike.rounded(), 10)
+        // Underline: 16 + max(1, ceil(0.8)) = 17.
         XCTAssertEqual(under, 17)
         // The row DELTAS the WEB capture shows: gray→green 11 (230−219),
         // gray→blue 18 (237−219). Same three rows, same spacing, from a
         // line-box-top anchor instead of a baseline anchor.
-        XCTAssertEqual(strike - over, 11)
+        XCTAssertEqual(strike.rounded() - over, 11)
         XCTAssertEqual(under - over, 18)
     }
 
-    func testAnExplicitThicknessSwapsInBlinksUnderlineGapOnly() {
-        // Wave-21's ref-pinned rule (dotted-001 band tops 207/363/519):
-        // gap = max(1, ceil(T/2)) below the SNAPPED baseline (= the
-        // rounded ascent, the row TextKit lays glyphs on).
-        XCTAssertEqual(DecorationMetrics.top(kind: .underline, ascentPx: 202,
-                                             fontSizePx: 92, explicitThicknessPx: 10), 207)
-        // Overline's BOTTOM stays flush with the line-box top → −T.
-        XCTAssertEqual(DecorationMetrics.top(kind: .overline, ascentPx: 202,
-                                             fontSizePx: 92, explicitThicknessPx: 10), -10)
-        // Line-through keeps the auto CENTER and straddles it: the auto
-        // top round(202 − 92×8/22) = round(168.55) = 169 plus half the
-        // auto thickness round(92/11)=8 → centre 173, minus T/2 = 168.
-        XCTAssertEqual(DecorationMetrics.top(kind: .lineThrough, ascentPx: 202,
-                                             fontSizePx: 92, explicitThicknessPx: 10), 168)
+    func testAnExplicitThicknessMovesEveryRowByItsOwnRule() {
+        // 92 px Inter: ascent 89. The gap under the baseline is ceil(T/2)
+        // (dotted-001), the overline ends on the top of the text, the strike
+        // is centred a third of the ascent above the baseline.
+        func top(_ kind: DecorationColorOps.LineKind) -> CGFloat {
+            DecorationMetrics.top(kind: kind, ascentPx: 89, thickness: 10)
+        }
+        XCTAssertEqual(top(.underline), 94)
+        XCTAssertEqual(top(.overline), -10)
+        XCTAssertEqual(top(.lineThrough).rounded(), 54)
     }
 
     func testAFatExplicitThicknessMakesOverlineAndLineThroughOverlap() {
@@ -221,20 +215,17 @@ final class DecorationColorOpsTests: XCTestCase {
         // face 16 / thickness 30 (the css-text-decor dotted tests already
         // author 10/20/30px):
         //   overline     −30                              → [−30, 0)
-        //   line-through auto top round(16 − 16×8/22) = 10
-        //                + half the auto thickness
-        //                  round(16/11)=1 → centre 10.5,
-        //                minus T/2 = 15 → −4.5, floored −5   → [−5, 25)
+        //   line-through 16 − 16/3 − 15 = −4.33          → [−4, 26)
         //   underline    16 + max(1, ceil(30/2)) = 31       → [31, 61)
         let t: CGFloat = 30
         let over = DecorationMetrics.top(kind: .overline, ascentPx: 16,
-                                         fontSizePx: 16, explicitThicknessPx: t)
+                                         thickness: t)
         let strike = DecorationMetrics.top(kind: .lineThrough, ascentPx: 16,
-                                           fontSizePx: 16, explicitThicknessPx: t)
+                                           thickness: t)
         let under = DecorationMetrics.top(kind: .underline, ascentPx: 16,
-                                          fontSizePx: 16, explicitThicknessPx: t)
+                                          thickness: t)
         XCTAssertEqual(over, -30)
-        XCTAssertEqual(strike, -5)
+        XCTAssertEqual(strike.rounded(), -4)
         XCTAssertEqual(under, 31)
         func overlaps(_ a: CGFloat, _ b: CGFloat) -> Bool { a < b + t && b < a + t }
         // THE counter-example: the centre-anchored strike grows up into the
@@ -296,45 +287,6 @@ final class DecorationColorOpsTests: XCTestCase {
                                                   overline: true, lineThrough: true)
         XCTAssertEqual(requests.count, 3)
         XCTAssertTrue(requests.allSatisfy { $0.color == nil })
-    }
-
-    // MARK: - DecorationMetrics.top is a pure dispatch (no row moved)
-
-    func testTopDispatchesToTheExactRulesTheOverlayUsedBefore() {
-        // The wave-5 capture oracle: 22px Inter, ascent 21, baseline 41 —
-        // overline rows 18-19 (top −2), strike 33-34 (top 33−20 = 13
-        // line-box-relative), underline 43-44 (top 43−20 = 23). Every
-        // branch must equal the standalone function it replaced.
-        for (ascent, size) in [(CGFloat(21), CGFloat(22)), (CGFloat(16), CGFloat(16))] {
-            XCTAssertEqual(
-                DecorationMetrics.top(kind: .overline, ascentPx: ascent,
-                                      fontSizePx: size, explicitThicknessPx: nil),
-                DecorationMetrics.overlineTop(fontSizePx: size))
-            XCTAssertEqual(
-                DecorationMetrics.top(kind: .lineThrough, ascentPx: ascent,
-                                      fontSizePx: size, explicitThicknessPx: nil),
-                DecorationMetrics.lineThroughTop(ascentPx: ascent, fontSizePx: size))
-            XCTAssertEqual(
-                DecorationMetrics.top(kind: .underline, ascentPx: ascent,
-                                      fontSizePx: size, explicitThicknessPx: nil),
-                DecorationMetrics.underlineTop(ascentPx: ascent, fontSizePx: size))
-            // …and the explicit-thickness branches against DecorationOps.
-            for t in [CGFloat(10), CGFloat(20), CGFloat(30)] {
-                XCTAssertEqual(
-                    DecorationMetrics.top(kind: .overline, ascentPx: ascent,
-                                          fontSizePx: size, explicitThicknessPx: t),
-                    DecorationOps.explicitOverlineTop(thicknessPx: t))
-                XCTAssertEqual(
-                    DecorationMetrics.top(kind: .lineThrough, ascentPx: ascent,
-                                          fontSizePx: size, explicitThicknessPx: t),
-                    DecorationOps.explicitLineThroughTop(ascentPx: ascent,
-                                                         fontSizePx: size, thicknessPx: t))
-                XCTAssertEqual(
-                    DecorationMetrics.top(kind: .underline, ascentPx: ascent,
-                                          fontSizePx: size, explicitThicknessPx: t),
-                    DecorationOps.explicitUnderlineTop(ascentPx: ascent, thicknessPx: t))
-            }
-        }
     }
 
     // ── wave 38, lane N3: the css-text-decor-3 §2.1 `||` grammar gate ──────

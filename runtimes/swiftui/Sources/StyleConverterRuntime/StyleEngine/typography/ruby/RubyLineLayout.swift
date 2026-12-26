@@ -74,10 +74,10 @@ struct RubyLineLayout: Layout {
         // The underline is one bar under the whole line of bases, at the place
         // and thickness every other underline has.
         guard subviews.count > 2 * pairCount else { return }
-        let barTop = DecorationMetrics.underlineTop(ascentPx: line.baseline, fontSizePx: basePx)
-        let thickness = DecorationMetrics.autoThickness(fontSizePx: basePx)
+        let thickness = DecorationLineRules.autoThickness(fontSizePx: basePx)
+        let barTop = DecorationMetrics.top(kind: .underline, ascentPx: line.baseline, thickness: thickness)
         subviews[2 * pairCount].place(
             at: CGPoint(x: bounds.minX, y: top + barTop), anchor: .topLeading,
-            proposal: ProposedViewSize(width: line.width, height: thickness))
+            proposal: ProposedViewSize(width: line.width, height: thickness.rounded(.down)))
     }
 }

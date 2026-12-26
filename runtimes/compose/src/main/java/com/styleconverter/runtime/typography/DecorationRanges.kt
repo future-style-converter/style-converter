@@ -26,8 +26,8 @@ object DecorationRanges {
         val thicknessPx: Float?,
         /** Declared `text-underline-offset`; null = automatic. */
         val underlineOffsetPx: Float?,
-        /** Font size → automatic thickness (TextStyleApplier's rule). */
-        val autoThickness: (Float) -> Float,
+        /** The words an overline and a line-through follow. */
+        val members: List<DecorationMembers.Member> = emptyList(),
     )
 
     /** A band together with the style it is drawn in. */
@@ -76,7 +76,7 @@ object DecorationRanges {
         // paragraph's declaration.
         val declared = if (x.thickness == null) paragraph.thicknessPx
             else x.thickness.takeUnless { it.isAuto }?.resolve(size, paragraph.chPx)
-        val thickness = declared ?: paragraph.autoThickness(size)
+        val thickness = declared?.let(DecorationLineRules::declaredThickness) ?: DecorationLineRules.autoThickness(size)
         val offset = if (x.underlineOffset == null) paragraph.underlineOffsetPx
             else x.underlineOffset.takeUnless { it.isAuto }?.resolve(size, paragraph.chPx)
         // Positive raises, and y grows downwards. The rows the word itself is
@@ -97,21 +97,45 @@ object DecorationRanges {
             val r = right - if (isRtl(f.line)) atStart else atEnd
             // An inset larger than the text leaves no line (inset-015).
             if (r <= l) return@flatMap emptyList()
+            if (req.kind != DecorationColorOps.LineKind.UNDERLINE) {
+                return@flatMap onLetters(req, f, l, r, size, thickness, x.style ?: paragraph.style, paragraph, lines, spanX)
+            }
             // Whole rows, as Chrome snaps them.
             val baseline = Math.round(lines[f.line].baseline - rise).toFloat()
-            val top = DecorationColorOps.bandTop(req.kind, baseline, size, thickness, declared != null, offset)
-            // A line-through is drawn over the letters, never around them.
-            val free = if (req.kind != DecorationColorOps.LineKind.UNDERLINE) emptyList()
-                else DecorationInkSkip.crossed(lowered, top - lines[f.line].baseline, thickness)
-                    .map { maxOf(it.from, f.from) to minOf(it.to, f.to) }
-                    // Another line's word, or one outside this box.
-                    .filter { it.first < it.second }
-                    .map { spanX(f.line, it.first, it.second) }
+            val top = DecorationColorOps.bandTop(req.kind, baseline, size, thickness, offset)
+            val free = DecorationInkSkip.crossed(lowered, top - lines[f.line].baseline, thickness)
+                .map { maxOf(it.from, f.from) to minOf(it.to, f.to) }
+                // Another line's word, or one outside this box.
+                .filter { it.first < it.second }
+                .map { spanX(f.line, it.first, it.second) }
             DecorationInkSkip.parts(l, r, free).map { (partLeft, partRight) ->
                 StyledBand(
-                    DecorationColorOps.ColoredBand(partLeft, top, partRight - partLeft, thickness, req.color),
+                    DecorationColorOps.ColoredBand(partLeft, top, partRight - partLeft, thickness, req.color, req.kind, f.line),
                     x.style ?: paragraph.style,
                 )
+            }
+        }
+    }
+
+    /** An overline or a line-through from [l] to [r]: one band per word that has a baseline or a size of its own
+     *  ([DecorationMembers]), without gaps for ink. */
+    private fun onLetters(
+        req: DecorationColorOps.DecorationLine, f: Fragment, l: Float, r: Float, size: Float, thickness: Float,
+        style: DecorationOps.LineStyle, paragraph: Paragraph, lines: List<VisualLine>,
+        spanX: (line: Int, from: Int, to: Int) -> Pair<Float, Float>,
+    ): List<StyledBand> {
+        val pieces = DecorationMembers.pieces(f.from, f.to, paragraph.members)
+        // Left to right, whichever way the text runs; the outer two keep the box's inset.
+        val edges = pieces.map { (from, to, _) -> spanX(f.line, from, to) }
+        return pieces.indices.sortedBy { edges[it].first }.let { order ->
+            order.mapIndexedNotNull { k, i ->
+                val left = if (k == 0) l else maxOf(l, edges[i].first)
+                val right = if (k == order.lastIndex) r else minOf(r, edges[i].second)
+                val member = pieces[i].third
+                val baseline = Math.round(lines[f.line].baseline - (member?.risePx ?: 0)).toFloat()
+                val top = DecorationMembers.top(req.kind, baseline, member?.sizePx ?: paragraph.fontSizePx, size, thickness)
+                if (right <= left) null else StyledBand(
+                    DecorationColorOps.ColoredBand(left, top, right - left, thickness, req.color, req.kind, f.line), style)
             }
         }
     }

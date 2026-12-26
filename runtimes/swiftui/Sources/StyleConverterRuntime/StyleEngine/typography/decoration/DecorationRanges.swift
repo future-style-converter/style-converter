@@ -43,6 +43,8 @@ enum DecorationRanges {
         let thicknessPx: CGFloat?
         /// Declared `text-underline-offset`; nil = automatic.
         let underlineOffsetPx: CGFloat?
+        /// The words an overline and a line-through follow.
+        var members: [DecorationMembers.Member] = []
     }
 
     /// One line to draw; `top` counts from the top of its line box and `left`
@@ -54,6 +56,7 @@ enum DecorationRanges {
         let width: CGFloat
         let thickness: CGFloat
         let style: DecorationOps.LineStyle
+        let kind: DecorationColorOps.LineKind
     }
 
     /// The hard-broken lines of the drawn string, in CHARACTER offsets.
@@ -132,24 +135,19 @@ enum DecorationRanges {
         // §2.4: `auto` follows the box's font; an absent value is the
         // paragraph's declaration.
         let explicit = x.thickness.map { $0.isAuto ? nil : px($0) } ?? paragraph.thicknessPx
-        let thickness = explicit ?? DecorationMetrics.autoThickness(fontSizePx: size)
+        let thickness = DecorationMetrics.thickness(fontSizePx: size, explicitPx: explicit)
         let offset = x.underlineOffset.map { $0.isAuto ? nil : px($0) } ?? paragraph.underlineOffsetPx
-        // The box's own line box starts where its ascent fits above its
-        // baseline. Zero for a box that is neither shifted nor resized.
-        let boxAscent = paragraph.ascentPx * size / paragraph.fontSizePx
+        // The box's own baseline, and its own ascent above it.
+        let boxAscent = (paragraph.ascentPx * size / paragraph.fontSizePx).rounded()
         let rise = x.shift.map { InlineSpanRing.shiftPx($0, paragraphFontSizePx: paragraph.fontSizePx) } ?? 0
-        let drop = paragraph.ascentPx - rise - boxAscent
-        let own = DecorationMetrics.top(kind: request.kind, ascentPx: boxAscent, fontSizePx: size,
-                                        explicitThicknessPx: explicit, underlineOffsetPx: offset)
-        // Whole rows, as Chrome snaps them.
-        let top = drop == 0 ? own : (own + drop).rounded()
+        let baseline = (paragraph.ascentPx - rise).rounded()
+        let top = baseline + DecorationLineRules.top(kind: request.kind, ascentPx: boxAscent, thickness: thickness,
+                                                     underlineOffsetPx: offset)
         let startPx = px(x.insetStart)
         let endPx = px(x.insetEnd)
         let from = x.start.map(mapOffset) ?? 0
         let to = x.end.map(mapOffset) ?? (lines.last?.to ?? 0)
-        // A line-through is drawn over the letters, never around them.
-        let free = request.kind != .underline ? [] : DecorationInkSkip.crossed(
-            lowered, topPx: top - paragraph.ascentPx, thickness: thickness)
+        let free = DecorationInkSkip.crossed(lowered, topPx: top - paragraph.ascentPx, thickness: thickness)
         return fragments(start: from, end: to, lines: lines).flatMap { f -> [Band] in
             let edge = spanX(f.line, f.from, f.to)
             // §2.6: `slice` insets the box's two ends only; `clone` every part.
@@ -159,13 +157,44 @@ enum DecorationRanges {
             let right = edge.right - (rtl ? atStart : atEnd)
             // An inset larger than the text leaves no line (inset-015).
             guard right > left else { return [] }
+            if request.kind != .underline {
+                return onLetters(kind: request.kind, fragment: f, left: left, right: right, boxAscent: boxAscent,
+                                 thickness: thickness, style: x.style ?? paragraph.style, paragraph: paragraph,
+                                 spanX: spanX)
+            }
             // Without another line's word, or one outside this box.
             let gaps = free.map { $0.range.clamped(to: f.from..<f.to) }.filter { !$0.isEmpty }
                 .map { spanX(f.line, $0.lowerBound, $0.upperBound) }
             return DecorationInkSkip.parts(left: left, right: right, gaps: gaps).map { part in
                 Band(line: f.line, left: part.left, top: top, width: part.right - part.left,
-                     thickness: thickness, style: x.style ?? paragraph.style)
+                     thickness: thickness, style: x.style ?? paragraph.style, kind: request.kind)
             }
+        }
+    }
+
+    /// An overline or a line-through from `left` to `right`: one band per word
+    /// that has a baseline or a size of its own (DecorationMembers), without
+    /// gaps for ink.
+    private static func onLetters(kind: DecorationColorOps.LineKind, fragment f: Fragment, left: CGFloat, right: CGFloat,
+                                  boxAscent: CGFloat, thickness: CGFloat, style: DecorationOps.LineStyle,
+                                  paragraph: Paragraph,
+                                  spanX: (_ line: Int, _ from: Int, _ to: Int) -> (left: CGFloat, right: CGFloat)) -> [Band] {
+        // Left to right, whichever way the text runs; the outer two keep the
+        // box's inset.
+        let parts = DecorationMembers.pieces(from: f.from, to: f.to, members: paragraph.members)
+            .map { (edge: spanX(f.line, $0.range.lowerBound, $0.range.upperBound), member: $0.member) }
+            .sorted { $0.edge.left < $1.edge.left }
+        return parts.enumerated().compactMap { k, part in
+            let from = k == 0 ? left : max(left, part.edge.left)
+            let to = k == parts.count - 1 ? right : min(right, part.edge.right)
+            guard to > from else { return nil }
+            let size = part.member?.sizePx ?? paragraph.fontSizePx
+            let ascent = (paragraph.ascentPx * size / paragraph.fontSizePx).rounded()
+            let baseline = (paragraph.ascentPx - (part.member?.risePx ?? 0)).rounded()
+            let top = DecorationMembers.top(kind: kind, baseline: baseline, ascentPx: ascent,
+                                            boxAscentPx: boxAscent, thickness: thickness)
+            return Band(line: f.line, left: from, top: top, width: to - from, thickness: thickness,
+                        style: style, kind: kind)
         }
     }
 }

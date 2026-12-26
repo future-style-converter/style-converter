@@ -99,7 +99,11 @@ object DecorationColorOps {
         val top: Float,       // snapped top row for THIS kind
         val width: Float,     // the visual line's inked extent
         val thickness: Float, // resolved decoration thickness
-        val color: Rgba?      // null = currentColor (painter substitutes)
+        val color: Rgba?,     // null = currentColor (painter substitutes)
+        /** Which line it is: `double` and `wavy` grow away from the text. */
+        val kind: LineKind = LineKind.UNDERLINE,
+        /** The visual line it belongs to. */
+        val line: Int = 0,
     )
 
     /** One paint op carrying ITS line's colour — the B-RC4b deliverable:
@@ -222,8 +226,7 @@ object DecorationColorOps {
         // Collapsed run: the merged list is authoritative (it already
         // encodes every ancestor's line AND colour) — empty included.
         if (wire != null) return wire
-        // Legacy single-box path — byte-identical to decorationSegments'
-        // emit order (underline, overline, line-through).
+        // Legacy single-box path — the first emitter's order (underline, overline, line-through).
         return buildList {
             if (underline) add(DecorationLine(LineKind.UNDERLINE, null))
             if (overline) add(DecorationLine(LineKind.OVERLINE, null))
@@ -231,41 +234,17 @@ object DecorationColorOps {
         }
     }
 
-    /** Snapped top row for ONE kind on ONE visual line, baseline-anchored
-     *  (Compose text-layout space). The formulas ARE the wave-5
-     *  capture-pinned ones from TextStyleApplier.decorationSegments with
-     *  the kind lifted out of the fixed emit order, so an AUTO call
-     *  ([explicit] = false, [thicknessPx] = decorationThicknessPx)
-     *  reproduces those rows byte-for-byte; [explicit] = true swaps in
-     *  Blink's ref-pinned underline gap (explicitUnderlineGapPx). */
+    /** Top row for ONE kind on ONE visual line, baseline-anchored (Compose text-layout space): the rule of
+     *  [DecorationLineRules.top] with the bundled face's ascent. A strike's top keeps its fraction. */
     fun bandTop(
         kind: LineKind,
         baselinePx: Float,
         fontSizePx: Float,
         thicknessPx: Float,
-        explicit: Boolean,
         underlineOffsetPx: Float? = null
-    ): Float = when (kind) {
-        // Gap below the baseline: auto keeps the measured gap == T rule,
-        // explicit uses max(1, ceil(T/2)) (dotted-ref-pinned).
-        // css-text-decor-4 §2.5 (wave 56, lane L18): a LENGTH offset is measured
-        // from the baseline and replaces that gap (Blink: "when
-        // text-underline-offset is a fixed length, the gap adjustment is
-        // ignored"; ref pin: text-decoration-inset-007, baseline row 160, offset
-        // 10px, first underline row 170). Twin: DecorationMetrics.top.
-        LineKind.UNDERLINE -> baselinePx + when {
-            underlineOffsetPx != null -> Math.round(underlineOffsetPx).toFloat()
-            explicit -> DecorationOps.explicitUnderlineGapPx(thicknessPx)
-            else -> thicknessPx
-        }
-        // Bottom edge flush with the line-box top (baseline − ascent).
-        LineKind.OVERLINE ->
-            baselinePx - Math.round(fontSizePx * DecorationOps.ASCENT_EM) - thicknessPx
-        // Strike CENTER at baseline − yStrikeoutPosition·fs; band straddles.
-        LineKind.LINE_THROUGH -> Math.round(
-            baselinePx - fontSizePx * DecorationOps.STRIKEOUT_EM - thicknessPx / 2f
-        ).toFloat()
-    }
+    ): Float = baselinePx + DecorationLineRules.top(
+        kind, Math.round(fontSizePx * DecorationOps.ASCENT_EM).toFloat(), thicknessPx, underlineOffsetPx,
+    )
 
     /** The declared offset, when it can be attributed. A collapsed run with
      *  several underlines carries ONE offset — its innermost box's — and does
@@ -276,9 +255,7 @@ object DecorationColorOps {
         offsetPx.takeIf { lines.count { it.kind == LineKind.UNDERLINE } <= 1 }
 
     /** Per-visual-line coloured bands for the ordered [lines] list — the
-     *  coloured twin of TextStyleApplier.decorationSegments (auto) and
-     *  DecorationOps.explicitBands (explicit), both of which
-     *  DecorationWirePinTest pins this equal to. LINE-MAJOR then request
+     *  band before its style is expanded. LINE-MAJOR then request
      *  order, which for the legacy [resolve] output is exactly the legacy
      *  sequence. Empty visual lines paint nothing (the browser draws no
      *  decoration over zero inked extent). */
@@ -296,7 +273,7 @@ object DecorationColorOps {
         // Nothing requested → nothing owned (total, no caller surprises).
         if (lines.isEmpty()) return emptyList()
         // css-text-decor-4 §2.4: a declared thickness wins over `auto`.
-        val thickness = explicitThicknessPx ?: autoThicknessPx
+        val thickness = explicitThicknessPx?.let(DecorationLineRules::declaredThickness) ?: autoThicknessPx
         // §2.5: only an offset that can be attributed to its line is used.
         val offset = ownedUnderlineOffset(underlineOffsetPx, lines)
         return (0 until lineCount).flatMap { i ->
@@ -311,10 +288,12 @@ object DecorationColorOps {
             lines.map { req ->
                 ColoredBand(
                     left,
-                    bandTop(req.kind, baseline, fontSizePx, thickness, explicitThicknessPx != null, offset),
+                    bandTop(req.kind, baseline, fontSizePx, thickness, offset),
                     right - left,
                     thickness,
-                    req.color
+                    req.color,
+                    req.kind,
+                    i,
                 )
             }
         }
@@ -330,7 +309,7 @@ object DecorationColorOps {
      */
     fun ops(bands: List<ColoredBand>, style: DecorationOps.LineStyle): List<ColoredOp> =
         bands.flatMap { b ->
-            DecorationOps.styleOps(b.left, b.top, b.width, b.thickness, style)
+            DecorationOps.styleOps(b.left, b.top, b.width, b.thickness, style, b.kind)
                 .map { ColoredOp(it, b.color) }
         }
 }

@@ -191,9 +191,9 @@ struct TextConfig {
     var decorationStyle: TextDecorationPattern = .solid
     // Wave 21 (lane TEXTDECOR, B-RC8) — `text-decoration-thickness`
     // in px (css-text-decor-4 §2.4). Overrides the owned overlay's
-    // font-derived auto thickness (DecorationMetrics.autoThickness)
-    // and re-anchors the underline gap (DecorationOps.
-    // explicitUnderlineGapPx). nil = auto, byte-identical legacy path.
+    // font-derived auto thickness (DecorationLineRules.autoThickness)
+    // and re-anchors the underline gap (DecorationLineRules.underlineGap).
+    // nil = auto.
     var decorationThicknessPx: CGFloat? = nil
     // `text-underline-offset` as a length (wave 56, lane L18); nil = auto.
     var underlineOffsetPx: CGFloat? = nil

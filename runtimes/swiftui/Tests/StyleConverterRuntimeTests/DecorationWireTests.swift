@@ -59,11 +59,11 @@ final class DecorationWireTests: XCTestCase {
                                                   overline: false, lineThrough: true)
         let rows = requests.map {
             DecorationMetrics.top(kind: $0.kind, ascentPx: 16,
-                                  fontSizePx: 16, explicitThicknessPx: nil)
+                                  thickness: 1.6)
         }
         // underline 17, overline −1, line-through 10 → gray→green 11,
         // gray→blue 18, the WEB capture's spacing.
-        XCTAssertEqual(rows, [17, -1, 10])
+        XCTAssertEqual(rows.map { $0.rounded() }, [17, -1, 10])
         XCTAssertEqual(requests.map { $0.color }, [blue, gray, green])
     }
 

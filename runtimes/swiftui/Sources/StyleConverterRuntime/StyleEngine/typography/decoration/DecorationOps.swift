@@ -86,6 +86,8 @@ enum DecorationOps {
     /// TextStyleApplier.TextDecorationStyleType the same way).
     enum LineStyle: Equatable {
         case solid, double, dotted, dashed, wavy
+        /// The browser's spelling / grammar marker; no CSS keyword.
+        case errorMarker
     }
 
     /// One paint op in text-run-local px space (density-1 harness).
@@ -95,6 +97,10 @@ enum DecorationOps {
         /// Filled circle — one thick-dotted dot (Blink round cap,
         /// diameter = thickness).
         case dot(centerX: CGFloat, centerY: CGFloat, radius: CGFloat)
+        /// One wavy line between two x: a cubic per `period` whose two control
+        /// points stand `reach` below and above `centerY` (wave 58).
+        case wave(left: CGFloat, right: CGFloat, centerY: CGFloat,
+                  period: CGFloat, reach: CGFloat, thickness: CGFloat)
     }
 
     /// Blink kEpsilon (styled_stroke_data.cc): shaves the dot pitch so
@@ -138,32 +144,31 @@ enum DecorationOps {
         return roundedThickness % 2 == 1 ? mid + 0.5 : mid
     }
 
-    /// Expand ONE solid band into the styled op list. SOLID emits the
-    /// band itself byte-for-byte (rect(left, top, width, thickness) —
-    /// the legacy Rectangle frame, so auto-path captures cannot move).
-    /// DOUBLE and WAVY are NOT implemented yet — they fall back to the
-    /// same solid band and the CALLER must surface `isLossyFallback`
-    /// (no silent fallthroughs; neither style appears in the wave-21
-    /// gate corpus).
+    /// Expand ONE line into the op list of its style. `top` may carry a
+    /// fraction (a strike's does): each style rounds it its own way. `kind`
+    /// says on which side the second line of `double` lies and where a wave is
+    /// centred (DecorationLineRules).
     static func styleOps(left: CGFloat,
                          top: CGFloat,
                          width: CGFloat,
                          thicknessPx: CGFloat,
-                         style: LineStyle) -> [Op] {
+                         style: LineStyle,
+                         kind: DecorationColorOps.LineKind = .underline) -> [Op] {
+        guard width > 0 else { return [] }
         switch style {
         // Chromium round-cap dot runs (≤3px: square-dash runs).
         case .dotted: return dottedOps(left: left, top: top, width: width, thicknessPx: thicknessPx)
         // Chromium butt-cap dash runs.
         case .dashed: return dashedOps(left: left, top: top, width: width, thicknessPx: thicknessPx)
-        // solid, plus the DOCUMENTED double/wavy solid fallback.
-        case .solid, .double, .wavy:
-            return [.band(left: left, top: top, width: width, height: thicknessPx)]
+        case .double:
+            return DecorationLineRules.double(left: left, top: top, width: width, thickness: thicknessPx, kind: kind)
+        case .wavy:
+            return [DecorationLineRules.wavy(left: left, top: top, width: width, thickness: thicknessPx, kind: kind)]
+        case .solid:
+            return [DecorationLineRules.solid(left: left, top: top, width: width, thickness: thicknessPx)]
+        case .errorMarker:
+            return DecorationLineRules.errorMarker(left: left, top: top, width: width)
         }
-    }
-
-    /// True when `styleOps` paints a lossy solid stand-in — callers log it.
-    static func isLossyFallback(_ style: LineStyle) -> Bool {
-        style == .double || style == .wavy
     }
 
     /// `text-decoration-style: dotted` — Blink DashEffectFromStrokeStyle.
@@ -225,7 +230,7 @@ enum DecorationOps {
     }
 
     /// `text-decoration-style: dashed` — Blink DashEffectFromStrokeStyle
-    /// kDashedStroke: dash = t × (t≥3 ? 2 : 3), ideal gap = dash ×
+    /// kDashedStroke: dash = t × (t≥3 ? 2 : 3), ideal gap = t ×
     /// (t≥3 ? 1 : 2) (thin lines need longer dashes/gaps to stay
     /// legible — Blink's DashLengthRatio/DashGapRatio), gap then
     /// refitted via SelectBestDashGap. Butt caps, no endpoint inset.
@@ -239,7 +244,7 @@ enum DecorationOps {
         let midY = snappedMidY(top: top, thicknessPx: thicknessPx, roundedThickness: t)
         // Blink DashLengthRatio / DashGapRatio.
         let dash = CGFloat(t) * CGFloat(t >= 3 ? 2 : 3)
-        let gap = dash * CGFloat(t >= 3 ? 1 : 2)
+        let gap = CGFloat(t) * CGFloat(t >= 3 ? 1 : 2)
         // Shared dash-run emitter (also serves thin dotted above).
         return dashRunOps(left: left, midY: midY, width: width,
                           strokeHeightPx: thicknessPx,
@@ -287,51 +292,6 @@ enum DecorationOps {
             x += dash + g
         }
         return ops
-    }
-
-    // MARK: - explicit-thickness placement (css-text-decor-4 §2.4)
-
-    /// Blink's gap between baseline and underline TOP when a thickness
-    /// is known: max(1, ceil(T/2)) (text_decoration_offset.cc
-    /// ComputeUnderlineOffsetAuto). Ref-pinned: band top − ink bottom =
-    /// 5 / 10 / 15 px for T = 10 / 20 / 30 in BOTH dotted refs.
-    /// (The AUTO-thickness path keeps DecorationMetrics' wave-5 capture
-    /// rows — its 22px oracle and the 327-pair baseline pin them; this
-    /// rule fires only when the IR declares `text-decoration-thickness`.)
-    static func explicitUnderlineGapPx(thicknessPx: CGFloat) -> CGFloat {
-        max(1, (thicknessPx / 2).rounded(.up))
-    }
-
-    /// Underline TOP for an EXPLICIT thickness, relative to the LINE-BOX
-    /// TOP (the overlay's per-line coordinate origin — same anchor as
-    /// DecorationMetrics.underlineTop): snapped baseline (= rounded
-    /// ascent, the row TextKit lays glyphs on) + the Blink gap above.
-    static func explicitUnderlineTop(ascentPx: CGFloat, thicknessPx: CGFloat) -> CGFloat {
-        ascentPx.rounded() + explicitUnderlineGapPx(thicknessPx: thicknessPx)
-    }
-
-    /// Line-through TOP for an EXPLICIT thickness: the strike CENTER
-    /// stays where the auto rule put it (DecorationMetrics.lineThroughTop
-    /// + autoThickness/2 — the capture-measured mid-row is thickness-
-    /// independent, mirroring the Compose twin's center-anchored rule);
-    /// the explicit band straddles that center (±T/2) then snaps.
-    static func explicitLineThroughTop(ascentPx: CGFloat,
-                                       fontSizePx: CGFloat,
-                                       thicknessPx: CGFloat) -> CGFloat {
-        // The auto band's center row (top + half the auto thickness).
-        let center = DecorationMetrics.lineThroughTop(ascentPx: ascentPx, fontSizePx: fontSizePx)
-            + DecorationMetrics.autoThickness(fontSizePx: fontSizePx) / 2
-        // Straddle and snap to a whole row like Blink's painter.
-        return (center - thicknessPx / 2).rounded()
-    }
-
-    /// Overline TOP for an EXPLICIT thickness: the band's BOTTOM stays
-    /// flush with the line-box top (the auto rule's anchor, ref'd in
-    /// DecorationMetrics.overlineTop), so its top is one EXPLICIT
-    /// thickness above — hanging into the space above like Chromium's
-    /// ink-overflow paint.
-    static func explicitOverlineTop(thicknessPx: CGFloat) -> CGFloat {
-        -thicknessPx
     }
 
     // MARK: - unbreakable-run detection (B-RC7, UAX #14 approximation)
