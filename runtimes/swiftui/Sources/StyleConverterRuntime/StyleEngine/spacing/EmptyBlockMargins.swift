@@ -51,35 +51,109 @@ enum EmptyBlockMargins {
         ["Height", "BlockSize", "MinHeight", "MinBlockSize"]
 
     /// The margins to apply to `child` when the parent has no collapse plan for
-    /// it: the larger of its two block margins on top, nothing below. Nil when
-    /// the box is not provably empty or a margin cannot be resolved, which
-    /// leaves the declared margins stacking as before.
+    /// it. A box is empty when everything in it is empty too (wave 58), and all
+    /// margins of empty boxes that follow each other collapse into one: the
+    /// first box of such a run carries the largest on its top, the others
+    /// nothing. Nil when the box is not provably empty or a margin cannot be
+    /// resolved, which leaves the declared margins stacking as before.
     ///
     /// - Parameters:
     ///   - parentProperties: the parent's resolved, inheritance-merged list, so
     ///     the font size and writing mode read off it are used values.
     ///   - enabled: the ambient WPT-capture flag.
+    ///   - taken: the margins `parent` itself was given, here or by its own
+    ///     parent's plan. When the parent is an empty box as well, they account
+    ///     for every margin inside it.
     static func override(_ child: IRComponent, parent: IRComponent,
                          parentProperties: [IRProperty],
-                         enabled: Bool) -> MarginCollapseOverride? {
-        guard enabled, flowsBlocks(parent), isEmptyBlock(child),
+                         enabled: Bool, taken: MarginCollapseOverride? = nil) -> MarginCollapseOverride? {
+        guard enabled, flowsBlocks(parent),
+              let own = collapsed(child, parentProperties: parentProperties) else { return nil }
+        if taken != nil, collapsed(parent, parentProperties: parentProperties) != nil {
+            return MarginCollapseOverride(top: 0, bottom: 0)
+        }
+        let siblings = parent.children ?? []
+        let at = siblings.firstIndex(where: { $0.id == child.id }) ?? 0
+        // Is there an empty box right before this one? Then that one, or one
+        // before it, carries this box's margins.
+        if at > 0, collapsed(siblings[at - 1], parentProperties: parentProperties) != nil {
+            return MarginCollapseOverride(top: 0, bottom: 0)
+        }
+        var run = own
+        for next in siblings.dropFirst(at + 1) {
+            guard let margin = collapsed(next, parentProperties: parentProperties) else { break }
+            run = max(run, margin)
+        }
+        // Nothing collapsed: keep the untouched path.
+        guard run > 0 else { return nil }
+        // An empty box has no extent, so carrying the whole collapsed margin on
+        // its top puts the following content where the browser puts it.
+        return MarginCollapseOverride(top: run, bottom: 0)
+    }
+
+    /// The empty boxes among the block `children` of a container, for its
+    /// collapse plan: each one's largest margin, nil for the other boxes. Only
+    /// nils when all are empty, which `override` handles alone.
+    static func among(_ children: [IRComponent], of parent: IRComponent, enabled: Bool) -> [CGFloat?] {
+        let margins = children.map { enabled ? collapsed($0, parentProperties: parent.properties) : nil }
+        return margins.contains(where: { $0 == nil }) ? margins : children.map { _ in nil }
+    }
+
+    /// `edges` of the boxes that are not empty: the margins of the `empty` ones
+    /// join the box after them, or the last box's bottom margin.
+    static func merged(edges: [(top: CGFloat, bottom: CGFloat)],
+                       empty: [CGFloat?]) -> [(top: CGFloat, bottom: CGFloat)] {
+        var solid: [(top: CGFloat, bottom: CGFloat)] = []
+        var waiting: CGFloat = 0
+        for (edge, inner) in zip(edges, empty) {
+            if let inner {
+                waiting = max(waiting, edge.top, edge.bottom, inner)
+            } else {
+                solid.append((top: max(edge.top, waiting), bottom: edge.bottom))
+                waiting = 0
+            }
+        }
+        if let last = solid.last { solid[solid.count - 1].bottom = max(last.bottom, waiting) }
+        return solid
+    }
+
+    /// `plan` with a place for each empty box again: their margins are counted.
+    static func around(_ plan: MarginCollapse.Plan, empty: [CGFloat?]) -> MarginCollapse.Plan {
+        guard empty.contains(where: { $0 != nil }) else { return plan }
+        var solid = plan.overrides.makeIterator()
+        var full = plan
+        full.overrides = empty.map { inner in
+            let own = inner == nil ? solid.next() : nil
+            return own ?? MarginCollapseOverride(top: 0, bottom: 0)
+        }
+        return full
+    }
+
+    /// The largest margin in and on `child` when every one of them is adjoining
+    /// (§8.3.1), nil when the box is not empty or a margin cannot be resolved.
+    static func collapsed(_ child: IRComponent, parentProperties: [IRProperty]) -> CGFloat? {
+        guard isShell(child),
               // Under a vertical writing mode top/bottom are inline-axis
               // margins, which never collapse (§8.3.1 is about the block axis).
               LogicalSides.verticalOrNil(parentProperties) == nil,
-              LogicalSides.verticalOrNil(child.properties) == nil,
-              // No margin longhand at all: nothing to collapse.
-              let margin = MarginExtractor.extract(from: child.properties)
+              LogicalSides.verticalOrNil(child.properties) == nil
         else { return nil }
+        let margin = MarginExtractor.extract(from: child.properties) ?? MarginConfig()
         // em is relative to the box's OWN font size (css-values-4 §6.1.1).
         let em = fontSizePx(child, parentProperties: parentProperties)
         // Exact px or em, never negative (those follow another rule) or auto.
         guard let top = StaticEmMargin.edgePx(margin.top, emBasePx: em),
               let bottom = StaticEmMargin.edgePx(margin.bottom, emBasePx: em),
-              // One side is zero: nothing to collapse, keep the untouched path.
-              top > 0, bottom > 0 else { return nil }
-        // An empty box has no extent, so carrying the whole collapsed margin on
-        // its top puts the following content where the browser puts it.
-        return MarginCollapseOverride(top: max(top, bottom), bottom: 0)
+              top >= 0, bottom >= 0 else { return nil }
+        let inherited = child.properties + parentProperties.filter { p in
+            ["FontSize", "FontFamily"].contains(p.type) && !child.properties.contains { $0.type == p.type }
+        }
+        var most = max(top, bottom)
+        for inner in child.children ?? [] {
+            guard let margin = collapsed(inner, parentProperties: inherited) else { return nil }
+            most = max(most, margin)
+        }
+        return most
     }
 
     /// Is `parent` a block container (not flex, grid, or a table part)?
@@ -90,10 +164,10 @@ enum EmptyBlockMargins {
         return !tableTags.contains(parent.meta?.sourceTag?.lowercased() ?? "")
     }
 
-    /// Is `c` a block box with nothing at all between its two margins?
-    private static func isEmptyBlock(_ c: IRComponent) -> Bool {
-        // Text, children, inline runs or generated content give it a line box.
-        if c.text?.isEmpty == false || !(c.children ?? []).isEmpty { return false }
+    /// Is `c` a block box with nothing of its own between its two margins?
+    private static func isShell(_ c: IRComponent) -> Bool {
+        // Text, inline runs or generated content give it a line box.
+        if c.text?.isEmpty == false { return false }
         if c.meta?.runs?.isEmpty == false || c.pseudos != nil || c.meta?.markerText != nil {
             return false
         }

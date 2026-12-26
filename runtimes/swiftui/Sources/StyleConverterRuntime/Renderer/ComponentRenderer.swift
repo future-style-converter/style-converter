@@ -4631,7 +4631,7 @@ public struct ComponentRenderer: View {
                                 ?? EmptyBlockMargins.override(
                                     child, parent: component,
                                     parentProperties: resolvedProperties,
-                                    enabled: wptCaptureMode))
+                                    enabled: wptCaptureMode, taken: marginCollapseOverride))
                 // Text inheritance (css-cascade-4): publish this
                 // element's merged inheritable declarations for the
                 // child. Always written so each level's channel is

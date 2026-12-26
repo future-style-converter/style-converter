@@ -486,8 +486,8 @@ object ComponentRenderer {
             com.styleconverter.runtime.spacing.UaBlockEdgeContext(),
     ): CollapsePlanResult {
         // Structural silence cases first (correct to skip, nothing to log).
-        val children = component.children
-        if (children.isNullOrEmpty()) return CollapsePlanResult(null, null)
+        val inOrder = component.children
+        if (inOrder.isNullOrEmpty()) return CollapsePlanResult(null, null)
         // Own text beside the children: in WPT capture the fold steps around its
         // lines (wave 57, L9 U7); everywhere else such a container has no plan.
         val textAt = if (component._text.isNullOrEmpty()) emptySet()
@@ -511,7 +511,7 @@ object ComponentRenderer {
         // collapses like them; without this css-images/gradient/
         // gradient-powerless-hue-* stacked 10px margins to 72px rows for 62.
         if (ListStyleExtractor.uaMarkerDefault(tag) != null &&
-            !children.all { it._tag?.lowercase() == "li" && !liKeepsItsMarker(it) }
+            !inOrder.all { it._tag?.lowercase() == "li" && !liKeepsItsMarker(it) }
         ) return CollapsePlanResult(null, null)
         // B6: the plan is computed ONCE from base properties, but selector
         // (hover/focus) and media buckets re-style live — a bucket that can
@@ -527,7 +527,9 @@ object ComponentRenderer {
         // Per-child bails B1-B5 + B9 (container-level: ONE ineligible child
         // kills the whole plan — partial collapse would render geometry
         // neither engine produces).
-        for (child in children) {
+        val emptyBoxes = com.styleconverter.runtime.spacing.EmptyBlockMargins
+        val empty = emptyBoxes.among(inOrder, component, enabled = uaBlockMargins && textAt.isEmpty())
+        for ((at, child) in inOrder.withIndex()) {
             // Raw display keyword (underscore- and hyphen-form tolerant,
             // matching extractDisplayConfig's keyword table).
             val display = child.properties.firstOrNull { it.type == "Display" }
@@ -579,12 +581,15 @@ object ComponentRenderer {
             // top and bottom margins with each other AND both neighbours
             // into one n-ary max; the pairwise fold below cannot reproduce
             // that, so bail (pin S12).
-            if (isSelfCollapsingCandidate(child)) {
+            // Wave 58: an empty box among others joins its neighbours below.
+            if (isSelfCollapsingCandidate(child) && empty[at] == null) {
                 return CollapsePlanResult(null, "self-collapsing child")
             }
         }
         // Wave 57 (L9 U2): the same for the children, one level further in.
         val within = above.inside(component)
+        // Wave 58: from here on the boxes that are not empty decide alone.
+        val children = inOrder.filterIndexed { i, _ -> empty[i] == null }
         // B10: nested-hoist chain — a FIRST/LAST child that is itself an
         // eligible (unpadded/unbordered, block-flow) container with children
         // would let a grandchild edge margin collapse THROUGH two levels
@@ -615,10 +620,10 @@ object ComponentRenderer {
         // then MERGED with the child's UA defaults (lane UAM): author
         // declarations win per edge, undeclared edges take the UA value.
         // With [uaBlockMargins] false the merge is the identity.
-        val childMargins = children.map { child ->
+        val childMargins = emptyBoxes.merged(inOrder.map { child ->
             within.edges(child, enabled = uaBlockMargins)
                 ?: return CollapsePlanResult(null, "auto/negative/relative child margin")
-        }
+        }, empty)
         // No collapsible margin anywhere → no plan (baseline-identity path).
         if (childMargins.all { it.topPx == 0f && it.bottomPx == 0f }) {
             return CollapsePlanResult(null, null)
@@ -644,8 +649,9 @@ object ComponentRenderer {
             else com.styleconverter.runtime.spacing.BlockMarginCollapse.hoistGates(parentPairs)
         // Pure collapse math — max rule between siblings + edge hoisting.
         return CollapsePlanResult(
-            com.styleconverter.runtime.spacing.BlockMarginCollapse
-                .computePlan(childMargins, parentOwn, gates, textAt),
+            emptyBoxes.around(
+                com.styleconverter.runtime.spacing.BlockMarginCollapse
+                    .computePlan(childMargins, parentOwn, gates, textAt), empty),
             null
         )
     }
@@ -2295,6 +2301,7 @@ object ComponentRenderer {
                 // stale ancestor override/plan.
                 com.styleconverter.runtime.spacing.BlockMarginCollapse
                     .LocalCollapsedMargin provides null,
+                com.styleconverter.runtime.spacing.EmptyBlockMargins.LocalTaken provides collapsedMargin,
                 LocalBlockCollapsePlan provides null,
                 // Wave-17: publish the positioned-ancestor flag for the
                 // whole subtree (see childHasPositionedAncestor above) so
@@ -3976,7 +3983,8 @@ object ComponentRenderer {
                             // an EMPTY block's own two margins still collapse
                             // with each other. Null for every other child.
                             ?: com.styleconverter.runtime.spacing.EmptyBlockMargins
-                                .override(child, component, LocalWptCaptureMode.current)
+                                .override(child, component, LocalWptCaptureMode.current,
+                                    com.styleconverter.runtime.spacing.EmptyBlockMargins.LocalTaken.current)
                         // ── Wave 46 (lane Y6): the abspos STATIC-POSITION
                         // mount for a child of a `position: absolute |
                         // fixed | sticky` parent — CSS 2.1 §9.3.2 /
