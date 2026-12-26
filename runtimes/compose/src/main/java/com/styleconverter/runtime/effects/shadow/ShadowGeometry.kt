@@ -4,7 +4,9 @@ package com.styleconverter.runtime.effects.shadow
 // file stays runnable in the JVM unit suite (this repo runs no Robolectric;
 // android.graphics is a throwing stub there). The draw-time halves (Paint,
 // BlurMaskFilter, Path) live in [OutsetShadowPainter] and [InsetShadowPainter].
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
+import com.styleconverter.runtime.borders.radius.RoundedBox
 // Compose Color's `copy` is pure Kotlin (packed-ULong arithmetic), so the alpha
 // attenuation below is JVM-testable too.
 import androidx.compose.ui.graphics.Color
@@ -151,13 +153,18 @@ object ShadowGeometry {
      * is the BORDER box's width or height ([borderBoxRect]), never the draw
      * node's (the margin box — before round-2 F1 `border-radius: 50%` on a
      * margined element inflated its shadow's corner by the margin). A Dp
-     * radius is already resolved and is used as is. [growPx] is §6.1.1's
-     * spread growth for a shadow layer (0 for the knockout box); the caller
-     * clamps it at 0 because a negative spread contracts the perimeter but
-     * never the radii.
+     * radius is already resolved and is used as is. The spread of a shadow
+     * layer changes it afterwards (`RoundedBox.spread`).
      */
-    fun cornerRadiusPx(dpPx: Float, fraction: Float?, borderBoxDimPx: Float, growPx: Float): Float =
-        (fraction?.times(borderBoxDimPx) ?: dpPx) + growPx
+    fun cornerRadiusPx(dpPx: Float, fraction: Float?, borderBoxDimPx: Float): Float =
+        fraction?.times(borderBoxDimPx) ?: dpPx
+
+    /**
+     * Corner radius of the hole of an INSET shadow: [spreadPx] shrinks the hole, a negative one
+     * grows it, and a sharp corner stays sharp (§6.1.1). As iOS `InsetShadowShape`.
+     */
+    internal fun insetHoleRadiusPx(radiusPx: Float, spreadPx: Float, borderBox: Rect): Float =
+        RoundedBox.spread(CornerRadius(radiusPx), -spreadPx, borderBox).x
 
     /**
      * A margin band clamped at zero — the same rule BackdropSampleGeometry.

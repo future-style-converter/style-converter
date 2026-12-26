@@ -130,6 +130,10 @@ internal object InsetShadowPainter {
                             val spread = shadowData.spreadRadius.toPx()
                             val blur = shadowData.blurRadius.toPx()
                             val radius = cornerRadius.toPx()
+                            // The hole's corners follow the same spread rule as an
+                            // outset shadow, the other way round (§6.1.1).
+                            val holeRadius = ShadowGeometry.insetHoleRadiusPx(
+                                radius, spread, Rect(0f, 0f, box.width, box.height))
 
                             val nativePaint = android.graphics.Paint().apply {
                                 isAntiAlias = true
@@ -169,11 +173,11 @@ internal object InsetShadowPainter {
                                 val innerRight = box.width + offsetX - spread
                                 val innerBottom = box.height + offsetY - spread
 
-                                if (radius > 0f) {
+                                if (holeRadius > 0f) {
                                     addRoundRect(
                                         innerLeft, innerTop, innerRight, innerBottom,
-                                        (radius - spread).coerceAtLeast(0f),
-                                        (radius - spread).coerceAtLeast(0f),
+                                        holeRadius,
+                                        holeRadius,
                                         android.graphics.Path.Direction.CCW
                                     )
                                 } else {
