@@ -197,6 +197,7 @@ import { BODY_WALK_MAX_DEPTH, cutNote } from './walk-depth.mjs';
 import { inkNeedsBrowser } from './ink-colours.mjs';
 // wave 58: the bold and slanted words of a folded text.
 import { noteTextStyles, phraseStyles, settleTextStyles } from './phrase-styles.mjs';
+import { keepingPhrases, losesPhrases } from './phrase-boxes.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -1801,7 +1802,7 @@ export function selectorSpecificity(sel, relative = false) {
 // from `<div></div><div></div>` (flush). Emitted ONLY when whitespace was
 // really there, so no consumer can ever manufacture a space the source
 // did not have. Absent = "no whitespace" — the conservative default.
-function walkChildren(html, opts = {}) {
+export function walkChildren(html, opts = {}) {
   const out = [];
   let i = 0;
   // Index into `out` of the most recently pushed ELEMENT item (text items
@@ -4386,7 +4387,7 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
    * that list even when the level produced ZERO components (every child
    * merged away), which is precisely the case `pos.kids` must not miss.
    */
-  function recurse(fragment, ancestors, depth, domSink = null) {
+  function recurse(fragment, ancestors, depth, domSink = null, levelCtx = mergeCtx) {
     // Head-only scaffolding never becomes components (Bug 5), at any depth.
     const rawKids = walkChildren(fragment).filter((k) => !HEAD_ONLY_TAGS.has(k.tag));
     // wave-12 EXTRACTOR-INLINE: drop the pure-inline kids whose text was
@@ -4410,9 +4411,9 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
     const kids = [];
     rawKids.forEach((k, rawIdx) => {
       let keep = true;
-      if (mergeCtx) {
+      if (levelCtx) {
         const mergeable =
-          isPureInlineMergeable(k.tag, k.attrs, k.innerHtml, mergeCtx.styledTags ?? null);
+          isPureInlineMergeable(k.tag, k.attrs, k.innerHtml, levelCtx.styledTags ?? null);
         if (!mergeable) { seenBlock = true; }
         // Depth 0: only the leading run was absorbed (into __text); inline
         // kids after the first kept sibling remain components.
@@ -4660,6 +4661,17 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
       // wave-58: which words of the folded text were bold or slanted (phrase-styles.mjs).
       if (node.children.length === 0 && (node.inlineMerged || collapsed)) {
         node.textStyles = phraseStyles(k.innerHtml, node.ownText, preserve, decodeCharacterReferences) ?? undefined;
+      } else if (node.inlineMerged && depth + 1 < maxDepth && losesPhrases(k.innerHtml, mergeCtx, html)) {
+        // wave-59: beside a kept box the ranges have no text to count in; the phrases become boxes too.
+        const ctx = keepingPhrases(mergeCtx);
+        const own = extractOwnTextMerged(k.innerHtml, ctx, preserve);
+        const kids = recurse(k.innerHtml, [...ancestors, childAncestor], depth + 1, null, ctx);
+        const runs = own.runProto && alignRuns(own.runProto, kids);
+        if (runs || !own.text) {
+          Object.assign(node, { ownText: own.text, children: kids, runs: runs || undefined,
+            inlineMerged: own.merged > 0 || undefined, inlineReordered: own.reordered || undefined });
+          if (!preserve) noteTextEdges(node, k.innerHtml);
+        }
       }
       out.push(node);
     });
