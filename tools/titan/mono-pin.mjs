@@ -134,6 +134,13 @@ export const MONO_PIN_FAMILY = 'monospace';
  *  css-fonts-4 §2.1.5 keyword that Chromium ALSO maps to the fixed font. */
 export const MONO_PIN_GENERICS = Object.freeze(['monospace', 'ui-monospace']);
 
+/** The tags whose browser style is `font-family: monospace` (HTML §15.3.4).
+ *  Since wave 59 the runtimes draw a boxed `<code>` in a sentence in that face
+ *  without a declaration on the wire (PhraseMember on both natives); without
+ *  the pin a bold one was Droid Sans Mono with a synthetic bold on Android, and
+ *  the 2 % wider SF Mono on iOS. */
+export const MONO_PIN_TAGS = Object.freeze(['code', 'kbd', 'samp', 'tt']);
+
 /** Corner of each native's fonts sandbox the faces are pushed into. Leading
  *  underscore: no corpus-relative `fontFaces[].src` starts with one, so a
  *  real document face can never collide with — or be shadowed by — the pin. */
@@ -193,12 +200,14 @@ function familyKey(raw) {
  *  it sits, and the css-fonts-4 §5.2 walk reaches a trailing `monospace` only
  *  after every earlier entry misses (on Compose `"Courier New", Courier,
  *  monospace` walks to the generic; on iOS the installed Courier New wins
- *  first — both exactly as they do without the pin). A document that names
- *  no monospace family gets NO fontFaces entry, so its wire is byte-identical
- *  and its registry stays empty (the universal case). */
+ *  first — both exactly as they do without the pin). Or some component has a
+ *  tag of MONO_PIN_TAGS. A document with neither gets NO fontFaces entry, so
+ *  its wire is byte-identical and its registry stays empty (the universal
+ *  case). */
 export function documentNamesMonospace(doc) {
   const comps = Array.isArray(doc?.components) ? doc.components : [];
   for (const c of comps) {
+    if (MONO_PIN_TAGS.includes(String(c?.meta?.sourceTag ?? '').toLowerCase())) return true;
     for (const p of Array.isArray(c?.properties) ? c.properties : []) {
       if (p?.type !== 'FontFamily') continue;
       if (familyNames(p.data).some((n) => MONO_PIN_GENERICS.includes(familyKey(n)))) return true;

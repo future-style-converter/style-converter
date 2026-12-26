@@ -55,9 +55,24 @@ struct UprightLineMetrics: Equatable {
     static func ofMixed(writingMode: WritingModeValue, textOrientation: TextOrientationValue,
                         text: String, emPx: CGFloat, lineHeightPx: CGFloat?) -> UprightLineMetrics? {
         guard textOrientation == .mixed, !text.contains(where: \.isWhitespace),
+              // Wave 59: a shape comes from a face without vertical metrics; `ofShape` has it.
+              !text.unicodeScalars.contains(where: VerticalTextFlow.isShape),
               VerticalTextFlow.runOrientation(writingMode: writingMode, textOrientation: .mixed,
                                               text: text) == .upright else { return nil }
         return UprightLineMetrics(advancePx: emPx > 0 ? emPx.rounded() : nil,
+                                  lineBoxPx: lineHeightPx.flatMap { $0 > 0 ? $0.rounded() : nil })
+    }
+
+    /// Wave 59 (L5 U1) — the metrics of geometric shapes under
+    /// `text-orientation: mixed`: upright (UAX #50 `U`), but their face has no
+    /// vertical metrics, so each advances by the em box of the line's font, as
+    /// every glyph does under `upright`. Nil for any other run.
+    static func ofShape(textOrientation: TextOrientationValue, text: String, emBoxPx: () -> Double?,
+                        lineHeightPx: CGFloat?) -> UprightLineMetrics? {
+        guard textOrientation == .mixed, !text.isEmpty,
+              text.unicodeScalars.allSatisfy(VerticalTextFlow.isShape) else { return nil }
+        let advance = emBoxPx().flatMap { $0.isFinite && $0 > 0 ? CGFloat($0.rounded()) : nil }
+        return UprightLineMetrics(advancePx: advance,
                                   lineBoxPx: lineHeightPx.flatMap { $0 > 0 ? $0.rounded() : nil })
     }
 

@@ -105,7 +105,7 @@ enum TextAmongBlocks {
     }
 
     /// Only collapsible white space (css-text-3 4.1): U+00A0 is a real character.
-    private static func isGap(_ text: String) -> Bool {
+    static func isGap(_ text: String) -> Bool {
         text.unicodeScalars.allSatisfy { " \t\n\r\u{C}".unicodeScalars.contains($0) }
     }
 

@@ -42,7 +42,7 @@ enum UAPhraseFace {
         return out
     }
 
-    private static func inheritedWeight(_ merged: [IRProperty]) -> Int {
+    static func inheritedWeight(_ merged: [IRProperty]) -> Int {
         guard let entry = merged.last(where: { $0.type == "FontWeight" }) else { return 400 }
         return FontWeightExtractor.extract(from: [entry])?.numeric ?? 400
     }

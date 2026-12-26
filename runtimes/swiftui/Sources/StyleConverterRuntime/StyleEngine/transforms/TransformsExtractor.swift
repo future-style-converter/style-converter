@@ -31,12 +31,10 @@ enum TransformsExtractor {
     static func extract(from properties: [IRProperty]) -> TransformsAggregate? {
         // Mutable aggregate; each `apply*` helper may set `touched`.
         var agg = TransformsAggregate()
-        // Decided once per element — see TranslatePercent.
-        let percentAllowed = TranslatePercent.isAllowed(for: properties)
         // Loop once — registry membership per-entry is cheap.
         for p in properties {
             switch p.type {
-            case "Transform":          applyTransform(p.data, percentAllowed: percentAllowed, into: &agg)
+            case "Transform":          applyTransform(p.data, into: &agg)
             case "Rotate":             applyRotate(p.data, into: &agg)
             case "Scale":              applyScale(p.data, into: &agg)
             case "Translate":          applyTranslate(p.data, into: &agg)
@@ -58,7 +56,7 @@ enum TransformsExtractor {
     // Parses `{ "type": "functions", "list": [...] }` into TransformFn entries.
     // Each entry carries `"fn"` + axis-specific keys documented in
     // `fixtures/properties/transforms/transform-functions.json`.
-    private static func applyTransform(_ data: IRValue, percentAllowed: Bool,
+    private static func applyTransform(_ data: IRValue,
                                        into agg: inout TransformsAggregate) {
         // Variant 1: `"none"` → empty list, no-op (but still "touched" so
         // the applier knows the property was present). The IR carries
@@ -117,8 +115,7 @@ enum TransformsExtractor {
             if name == "matrix3d", let lift = ParentPerspectiveMath.depthOfMatrix3d(fn) {
                 agg.functions.append(lift)
             }
-            if let parsed = parseFunction(name: name, fields: fn,
-                                          percentAllowed: percentAllowed) {
+            if let parsed = parseFunction(name: name, fields: fn) {
                 agg.functions.append(parsed)
                 agg.touched = true
             }
@@ -127,8 +124,7 @@ enum TransformsExtractor {
 
     // Dispatch table for the CSS transform function palette. Defaults
     // missing axes to identity values so the applier never has to branch.
-    private static func parseFunction(name: String, fields: [String: IRValue],
-                                      percentAllowed: Bool) -> TransformFn? {
+    private static func parseFunction(name: String, fields: [String: IRValue]) -> TransformFn? {
         // Helper — pixel length out of a `{ "px": N }` blob or nested length.
         func lenPx(_ k: String) -> CGFloat {
             CGFloat(extractLengthPx(fields[k]) ?? 0)
@@ -136,7 +132,7 @@ enum TransformsExtractor {
         // Percentage component as a 0…1 fraction of the element's own box
         // (css-transforms-1 §8); 0 when the axis is a length or absent.
         func frac(_ k: String) -> CGFloat {
-            TranslatePercent.fraction(fields[k], allowed: percentAllowed)
+            TranslatePercent.fraction(fields[k])
         }
         // Number / percentage → scalar (percentages arrive as 150 → 1.5).
         func scalar(_ k: String, default def: Double = 1) -> CGFloat {

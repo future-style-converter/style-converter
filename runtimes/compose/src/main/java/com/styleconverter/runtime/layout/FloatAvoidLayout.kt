@@ -22,7 +22,7 @@ import kotlin.math.roundToInt
  * Children MUST be emitted in wire order — the [shape]'s k floats, then the
  * BFC — one layout node each (the FloatRowLayout contract). Floats should be
  * composed under `LocalSelfAlignmentHandled provides true` so the right-float
- * TopEnd wrapper (floatEndAlignment) never places a box this layout places.
+ * TopEnd wrapper (FloatSide) never places a box this layout places.
  */
 @Composable
 internal fun FloatAvoidLayout(

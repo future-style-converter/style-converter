@@ -190,12 +190,13 @@ class BackdropContractParityTest {
         // Out of scope → the WHOLE chain refuses. The second case is the one
         // that used to diverge: iOS executed the invert prefix and painted a
         // half-filtered backdrop while Compose painted none.
-        assertNull(BackdropChain.of(listOf(FilterFunction.Grayscale(1f))))
+        // Wave 59: the colour functions are in scope, opacity() is not.
+        assertNull(BackdropChain.of(listOf(FilterFunction.Opacity(0.5f))))
         assertNull(
-            BackdropChain.of(listOf(FilterFunction.Invert(1f), FilterFunction.Sepia(1f))),
+            BackdropChain.of(listOf(FilterFunction.Invert(1f), FilterFunction.Opacity(0.5f))),
         )
         assertNull(
-            BackdropChain.of(listOf(FilterFunction.Blur(6.dp), FilterFunction.Brightness(1.1f))),
+            BackdropChain.of(listOf(FilterFunction.Blur(6.dp), FilterFunction.Opacity(0.5f))),
         )
         // Identity chains are NOT refusals — they simply carry no work.
         assertNull(BackdropChain.of(emptyList()))

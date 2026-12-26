@@ -1,0 +1,567 @@
+score-gate  prev=wave58-final  cur=wave59-final
+  prev totals: web 1394/1421  ios 1374/1410  android 1363/1410
+  cur  totals: web 1396/1422  ios 1387/1411  android 1375/1411
+  per-cell: gained 24  lost 0  newly-measured 3  unmeasured-now 0  movers(|Δ|>=0.005) 114
+  per section (prev → cur):
+    CSS2                     web 48/48→48/48  ios 47/48→48/48  android 47/48→48/48
+    css-anchor-position      web 47/48→47/48  ios 44/48→47/48  android 46/48→47/48
+    css-backgrounds          web 46/46→46/46  ios 46/46→46/46  android 46/46→46/46
+    css-break                web 45/48→45/48  ios 44/48→45/48  android 43/48→45/48
+    css-cascade              web 42/42→42/42  ios 42/42→42/42  android 42/42→42/42
+    css-color                web 46/48→46/48  ios 46/48→46/48  android 46/48→46/48
+    css-contain              web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-counter-styles       web 48/48→48/48  ios 36/37→37/37  android 35/37→36/37
+    css-display              web 46/47→47/48  ios 46/47→47/48  android 46/47→47/48
+    css-flexbox              web 46/47→47/47  ios 46/47→47/47  android 46/47→47/47
+    css-gaps                 web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-grid                 web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-images               web 45/47→45/47  ios 45/47→45/47  android 45/47→45/47
+    css-lists                web 48/48→48/48  ios 48/48→48/48  android 47/48→47/48
+    css-masking              web 47/47→47/47  ios 47/47→47/47  android 47/47→47/47
+    css-multicol             web 48/48→48/48  ios 47/48→47/48  android 47/48→47/48
+    css-overflow             web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-position             web 46/48→46/48  ios 46/48→46/48  android 46/48→46/48
+    css-pseudo               web 44/44→44/44  ios 43/44→44/44  android 43/44→43/44
+    css-sizing               web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-tables               web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-text                 web 44/48→44/48  ios 46/48→48/48  android 44/48→46/48
+    css-text-decor           web 46/48→46/48  ios 46/48→47/48  android 41/48→42/48
+    css-transforms           web 45/47→45/47  ios 46/47→46/47  android 46/47→46/47
+    css-ui                   web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+    css-values               web 48/48→48/48  ios 48/48→48/48  android 47/48→48/48
+    css-view-transitions     web 45/47→45/47  ios 45/47→45/47  android 45/47→45/47
+    css-writing-modes        web 46/48→46/48  ios 43/48→43/48  android 42/48→42/48
+    filter-effects           web 44/47→44/47  ios 43/47→44/47  android 42/47→43/47
+    selectors                web 48/48→48/48  ios 48/48→48/48  android 48/48→48/48
+  GAINED (f → P):
+    css-anchor-position/css/css-anchor-position/anchor-position-grid-001.html ios  0.9331 → 0.998
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-002.html android  0.9461 → 0.9982
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-002.html ios  0.9118 → 0.9987
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-007.html ios  0.9414 → 0.999
+    css-break/css/css-break/block-end-aligned-abspos-with-overflow.html android  0.9761 → 0.9977
+    css-break/css/css-break/block-in-inline-011.html ios  0.9355 → 0.999
+    css-break/css/css-break/block-max-height-004.html android  0.9655 → 0.9992
+    css-counter-styles/css/css-counter-styles/counter-style-at-rule/disclosure-styles.html android  0.7023 → 0.9508
+    css-counter-styles/css/css-counter-styles/counter-style-at-rule/disclosure-styles.html ios  0.6853 → 0.9607
+    css-flexbox/css/css-flexbox/align-self-016.html android  0.9217 → 0.9981
+    css-flexbox/css/css-flexbox/align-self-016.html ios  0.9225 → 0.9989
+    css-flexbox/css/css-flexbox/align-self-016.html web  0.9236 → 1
+    css-pseudo/css/css-pseudo/first-line-line-height-001.html ios  0.9277 → 0.9865
+    css-text-decor/css/css-text-decor/text-decoration-color.html android  0.9091 → 0.9819
+    css-text-decor/css/css-text-decor/text-decoration-color.html ios  0.8733 → 0.9761
+    css-text/css/css-text/boundary-shaping/boundary-shaping-009.html ios  0.9086 → 0.9792
+    css-text/css/css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html android  0.8454 → 0.9594
+    css-text/css/css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html android  0.6176 → 0.9617
+    css-text/css/css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html ios  0.6273 → 0.9944
+    css-values/css/css-values/calc-height-table-1.html android  0.9189 → 0.9996
+    CSS2/css/CSS2/abspos/between-float-and-text.html android  0.9541 → 0.9981
+    CSS2/css/CSS2/abspos/between-float-and-text.html ios  0.9237 → 0.999
+    filter-effects/css/filter-effects/backdrop-filter-backdrop-root-clip-path-2.html android  0.6982 → 1
+    filter-effects/css/filter-effects/backdrop-filter-backdrop-root-clip-path-2.html ios  0.6698 → 1
+  NEWLY MEASURED:
+    css-display/css/css-display/display-contents-dynamic-pseudo-insertion-001.html android  now P 0.9997
+    css-display/css/css-display/display-contents-dynamic-pseudo-insertion-001.html ios  now P 1
+    css-display/css/css-display/display-contents-dynamic-pseudo-insertion-001.html web  now P 1
+  MOVERS (same verdict, |Δssim| >= 0.005):
+    css-anchor-position/css/css-anchor-position/anchor-name-multicol-003.html android  P 0.9857 → 0.9982 (+0.0125)
+    css-anchor-position/css/css-anchor-position/anchor-name-multicol-003.html ios  P 0.992 → 0.9987 (+0.0067)
+    css-anchor-position/css/css-anchor-position/anchor-position-grid-001.html android  P 0.9842 → 0.9969 (+0.0127)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-004.html ios  P 0.971 → 0.9886 (+0.0176)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-007.html android  P 0.9534 → 0.9981 (+0.0447)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-008.html android  P 0.9819 → 0.9981 (+0.0162)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-008.html ios  P 0.9714 → 0.999 (+0.0276)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-012.html android  P 0.9713 → 0.9981 (+0.0268)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-012.html ios  P 0.9722 → 0.999 (+0.0268)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-013.html android  P 0.9822 → 0.9981 (+0.0159)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-013.html ios  P 0.9778 → 0.999 (+0.0212)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-014.html android  P 0.9822 → 0.9981 (+0.0159)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-014.html ios  P 0.9757 → 0.999 (+0.0233)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-015.html android  P 0.9886 → 0.9981 (+0.0095)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-015.html ios  P 0.9705 → 0.999 (+0.0285)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-016.html android  P 0.9886 → 0.9981 (+0.0095)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-016.html ios  P 0.9705 → 0.999 (+0.0285)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-017.html android  P 0.9838 → 0.9981 (+0.0143)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-017.html ios  P 0.9526 → 0.999 (+0.0464)
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-colspan-003.html ios  P 0.9784 → 0.999 (+0.0206)
+    css-break/css/css-break/abspos-in-opacity-001.html ios  P 0.9778 → 0.9991 (+0.0213)
+    css-break/css/css-break/abspos-in-opacity-002.html ios  P 0.9835 → 0.999 (+0.0155)
+    css-break/css/css-break/abspos-in-opacity-003.html ios  P 0.9939 → 0.999 (+0.0051)
+    css-break/css/css-break/block-end-aligned-abspos-with-overflow.html ios  P 0.9662 → 0.9986 (+0.0324)
+    css-break/css/css-break/block-in-inline-000.html ios  P 0.9896 → 0.999 (+0.0094)
+    css-break/css/css-break/block-in-inline-011.html android  P 0.9775 → 0.9981 (+0.0206)
+    css-break/css/css-break/block-in-inline-015-print.html ios  P 0.9894 → 0.9988 (+0.0094)
+    css-break/css/css-break/block-max-height-004.html ios  P 0.9653 → 0.9992 (+0.0339)
+    css-contain/css/css-contain/contain-content-011.html android  P 0.9849 → 0.9972 (+0.0123)
+    css-contain/css/css-contain/contain-content-011.html ios  P 0.9854 → 0.9984 (+0.013)
+    css-contain/css/css-contain/contain-content-011.html web  P 0.9873 → 1 (+0.0127)
+    css-counter-styles/css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html android  P 0.9605 → 0.9709 (+0.0104)
+    css-counter-styles/css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html ios  P 0.9544 → 0.9711 (+0.0167)
+    css-display/css/css-display/display-contents-before-after-003.html android  P 0.9702 → 0.9775 (+0.0073)
+    css-display/css/css-display/display-contents-before-after-003.html ios  P 0.9691 → 0.9767 (+0.0076)
+    css-display/css/css-display/display-contents-before-after-003.html web  P 0.9712 → 0.9811 (+0.0099)
+    css-display/css/css-display/display-contents-details-001.html android  P 0.9851 → 0.9992 (+0.0141)
+    css-display/css/css-display/display-contents-details-001.html ios  P 0.9849 → 0.9999 (+0.015)
+    css-display/css/css-display/display-contents-line-height.html ios  P 0.9889 → 0.9967 (+0.0078)
+    css-lists/css/css-lists/content-property/marker-text-matches-armenian.html android  P 0.9756 → 0.9994 (+0.0238)
+    css-lists/css/css-lists/content-property/marker-text-matches-armenian.html ios  P 0.9752 → 0.9998 (+0.0246)
+    css-lists/css/css-lists/counter-reset-increment-overflow-underflow.html ios  P 0.9789 → 0.9929 (+0.014)
+    css-multicol/css/css-multicol/balance-grid-container.html android  f 0.8854 → 0.9418 (+0.0564)
+    css-multicol/css/css-multicol/balance-grid-container.html ios  f 0.8845 → 0.9347 (+0.0502)
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-004.html android  P 0.9819 → 0.9995 (+0.0176)
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-004.html ios  P 0.9886 → 0.9975 (+0.0089)
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-005.html android  P 0.9818 → 0.999 (+0.0172)
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-005.html ios  P 0.9884 → 0.9972 (+0.0088)
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-006.html android  P 0.9818 → 0.999 (+0.0172)
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-006.html ios  P 0.9884 → 0.9972 (+0.0088)
+    css-pseudo/css/css-pseudo/first-letter-005.html ios  P 0.9747 → 0.9934 (+0.0187)
+    css-pseudo/css/css-pseudo/first-letter-capitalize-supplementary-char.html ios  P 0.9925 → 0.9976 (+0.0051)
+    css-pseudo/css/css-pseudo/first-letter-digraph.html ios  P 0.9522 → 0.9888 (+0.0366)
+    css-pseudo/css/css-pseudo/first-letter-punctuation-and-space.html ios  P 0.9841 → 0.996 (+0.0119)
+    css-pseudo/css/css-pseudo/first-letter-with-preceding-new-line.html ios  P 0.9834 → 0.9972 (+0.0138)
+    css-tables/css/css-tables/border-conflict-resolution.html ios  P 0.9809 → 0.9884 (+0.0075)
+    css-text-decor/css/css-text-decor/text-decoration-inset-001.html ios  P 0.9873 → 0.9968 (+0.0095)
+    css-text-decor/css/css-text-decor/text-decoration-inset-002.html ios  P 0.9867 → 0.9969 (+0.0102)
+    css-text-decor/css/css-text-decor/text-decoration-inset-003.html ios  P 0.9876 → 0.9968 (+0.0092)
+    css-text-decor/css/css-text-decor/text-decoration-inset-004.html ios  P 0.9809 → 0.9958 (+0.0149)
+    css-text-decor/css/css-text-decor/text-decoration-inset-005.html ios  P 0.9719 → 0.9911 (+0.0192)
+    css-text-decor/css/css-text-decor/text-decoration-inset-006.html ios  P 0.9731 → 0.9916 (+0.0185)
+    css-text-decor/css/css-text-decor/text-decoration-inset-009.html ios  P 0.9786 → 0.9948 (+0.0162)
+    css-text-decor/css/css-text-decor/text-decoration-inset-015.html ios  P 0.9896 → 0.997 (+0.0074)
+    css-text-decor/css/css-text-decor/text-decoration-inset-016.html ios  P 0.9845 → 0.9919 (+0.0074)
+    css-text-decor/css/css-text-decor/text-decoration-inset-024.html ios  P 0.9873 → 0.9969 (+0.0096)
+    css-text-decor/css/css-text-decor/text-decoration-skip-spaces-001.html ios  P 0.9829 → 0.9953 (+0.0124)
+    css-text-decor/css/css-text-decor/text-decoration-skip-spaces-002.html ios  P 0.9908 → 0.9973 (+0.0065)
+    css-text-decor/css/css-text-decor/text-decoration-subelements-003.html ios  P 0.9897 → 0.9959 (+0.0062)
+    css-text/css/css-text/boundary-shaping/boundary-shaping-002.html android  P 0.9892 → 0.999 (+0.0098)
+    css-text/css/css-text/boundary-shaping/boundary-shaping-002.html ios  P 0.9694 → 0.9989 (+0.0295)
+    css-text/css/css-text/boundary-shaping/boundary-shaping-006.html ios  P 0.9832 → 0.9991 (+0.0159)
+    css-text/css/css-text/boundary-shaping/boundary-shaping-009.html android  f 0.7685 → 0.7475 (-0.021)
+    css-text/css/css-text/boundary-shaping/boundary-shaping-009.html web  P 0.9726 → 0.999 (+0.0264)
+    css-text/css/css-text/boundary-shaping/boundary-shaping-010.html android  P 0.9684 → 0.9849 (+0.0165)
+    css-text/css/css-text/boundary-shaping/boundary-shaping-010.html ios  P 0.9706 → 0.9975 (+0.0269)
+    css-text/css/css-text/boundary-shaping/boundary-shaping-010.html web  P 0.97 → 1 (+0.03)
+    css-text/css/css-text/hanging-punctuation/hanging-punctuation-inline-001.html ios  P 0.9804 → 0.994 (+0.0136)
+    css-text/css/css-text/hyphens/hyphenate-character-002.html ios  P 0.9771 → 0.9911 (+0.014)
+    css-transforms/css/css-transforms/3dtransform-and-position-sticky-001.html android  P 0.9891 → 0.9999 (+0.0108)
+    css-transforms/css/css-transforms/3dtransform-and-position-sticky-001.html ios  P 0.9891 → 0.9999 (+0.0108)
+    css-transforms/css/css-transforms/3dtransform-and-position-sticky-002.html android  P 0.9891 → 0.9999 (+0.0108)
+    css-transforms/css/css-transforms/3dtransform-and-position-sticky-002.html ios  P 0.9891 → 0.9999 (+0.0108)
+    css-transforms/css/css-transforms/css-transform-3d-transform-style.html android  P 0.9744 → 0.9978 (+0.0234)
+    css-transforms/css/css-transforms/css-transform-3d-transform-style.html ios  P 0.9754 → 0.9988 (+0.0234)
+    css-ui/css/css-ui/appearance-auto-details-list-item.html android  P 0.9675 → 0.9988 (+0.0313)
+    css-ui/css/css-ui/appearance-auto-details-list-item.html ios  P 0.9673 → 0.9997 (+0.0324)
+    css-ui/css/css-ui/caret-color-block-shape-text-color-001.html ios  P 0.987 → 0.9939 (+0.0069)
+    css-ui/css/css-ui/caret-color-block-shape-text-color-002.html ios  P 0.9881 → 0.9945 (+0.0064)
+    css-ui/css/css-ui/caret-color-block-shape-text-color-004.html ios  P 0.9883 → 0.9946 (+0.0063)
+    css-ui/css/css-ui/caret-shape-block-color-001.html ios  P 0.9889 → 0.995 (+0.0061)
+    css-values/css/css-values/calc-size/calc-size-grid-repeat.html android  P 0.9743 → 0.9984 (+0.0241)
+    css-values/css/css-values/calc-size/calc-size-grid-repeat.html ios  P 0.9751 → 0.9992 (+0.0241)
+    css-view-transitions/css/css-view-transitions/css-tags-paint-order-with-entry.html android  P 0.9791 → 0.998 (+0.0189)
+    css-view-transitions/css/css-view-transitions/css-tags-paint-order-with-entry.html ios  P 0.9791 → 0.998 (+0.0189)
+    css-view-transitions/css/css-view-transitions/css-tags-paint-order-with-entry.html web  P 0.9791 → 0.998 (+0.0189)
+    css-view-transitions/css/css-view-transitions/css-tags-paint-order.html android  P 0.9791 → 0.998 (+0.0189)
+    css-view-transitions/css/css-view-transitions/css-tags-paint-order.html ios  P 0.9791 → 0.998 (+0.0189)
+    css-view-transitions/css/css-view-transitions/css-tags-paint-order.html web  P 0.9791 → 0.998 (+0.0189)
+    css-writing-modes/css/css-writing-modes/direction-upright-001.html android  f 0.5475 → 0.8289 (+0.2814)
+    css-writing-modes/css/css-writing-modes/direction-upright-001.html ios  f 0.5536 → 0.8159 (+0.2623)
+    css-writing-modes/css/css-writing-modes/direction-upright-002.html web  P 0.9519 → 0.9682 (+0.0163)
+    CSS2/css/CSS2/abspos/hypothetical-inline-alone-on-second-line.html android  P 0.9852 → 0.9975 (+0.0123)
+    CSS2/css/CSS2/abspos/hypothetical-inline-alone-on-second-line.html ios  P 0.9922 → 0.9987 (+0.0065)
+    CSS2/css/CSS2/cascade/inherit-computed-001.html ios  P 0.9767 → 0.9937 (+0.017)
+    CSS2/css/CSS2/cascade/inherit-computed-002.html ios  P 0.9794 → 0.9964 (+0.017)
+    CSS2/css/CSS2/floats-clear/adjoining-float-nested-forced-clearance-003.html android  P 0.9828 → 0.9981 (+0.0153)
+    CSS2/css/CSS2/floats-clear/adjoining-float-nested-forced-clearance-003.html ios  P 0.9605 → 0.999 (+0.0385)
+    filter-effects/css/filter-effects/backdrop-filter-image-size-filter-size-mismatch.html android  P 0.9841 → 0.9948 (+0.0107)
+    filter-effects/css/filter-effects/backdrop-filter-image-size-filter-size-mismatch.html ios  P 0.984 → 0.997 (+0.013)
+    filter-effects/css/filter-effects/backdrop-filter-inline-positioning.html android  f 0.468 → 0.7239 (+0.2559)
+    filter-effects/css/filter-effects/backdrop-filter-inline-positioning.html ios  f 0.4685 → 0.7248 (+0.2563)
+    filter-effects/css/filter-effects/backdrop-filter-transform.html android  P 0.9609 → 0.9999 (+0.039)
+    filter-effects/css/filter-effects/backdrop-filter-transform.html ios  P 0.9676 → 1 (+0.0324)
+  WATCHLIST (tools/titan/results/wave59-plan/watchlist.txt):
+    css-anchor-position/css/css-anchor-position/anchor-position-grid-001.html ios  f 0.9331 → P 0.998   [css-anchor-position/anchor-position-grid-001.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-002.html android  f 0.9461 → P 0.9982   [css-anchor-position/anchor-position-multicol-002.html android]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-002.html ios  f 0.9118 → P 0.9987   [css-anchor-position/anchor-position-multicol-002.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-007.html ios  f 0.9414 → P 0.999   [css-anchor-position/anchor-position-multicol-007.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-name-multicol-003.html android  P 0.9857 → P 0.9982   [css-anchor-position/anchor-name-multicol-003.html android]
+    css-anchor-position/css/css-anchor-position/anchor-name-multicol-003.html ios  P 0.992 → P 0.9987   [css-anchor-position/anchor-name-multicol-003.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-name-multicol-004.html android  P 0.9981 → P 0.9981   [css-anchor-position/anchor-name-multicol-004.html android]
+    css-anchor-position/css/css-anchor-position/anchor-name-multicol-004.html ios  P 0.999 → P 0.999   [css-anchor-position/anchor-name-multicol-004.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-position-grid-001.html android  P 0.9842 → P 0.9969   [css-anchor-position/anchor-position-grid-001.html android]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-004.html android  P 0.9876 → P 0.9876   [css-anchor-position/anchor-position-multicol-004.html android]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-004.html ios  P 0.971 → P 0.9886   [css-anchor-position/anchor-position-multicol-004.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-007.html android  P 0.9534 → P 0.9981   [css-anchor-position/anchor-position-multicol-007.html android]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-008.html android  P 0.9819 → P 0.9981   [css-anchor-position/anchor-position-multicol-008.html android]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-008.html ios  P 0.9714 → P 0.999   [css-anchor-position/anchor-position-multicol-008.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-012.html android  P 0.9713 → P 0.9981   [css-anchor-position/anchor-position-multicol-012.html android]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-012.html ios  P 0.9722 → P 0.999   [css-anchor-position/anchor-position-multicol-012.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-013.html android  P 0.9822 → P 0.9981   [css-anchor-position/anchor-position-multicol-013.html android]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-013.html ios  P 0.9778 → P 0.999   [css-anchor-position/anchor-position-multicol-013.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-014.html android  P 0.9822 → P 0.9981   [css-anchor-position/anchor-position-multicol-014.html android]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-014.html ios  P 0.9757 → P 0.999   [css-anchor-position/anchor-position-multicol-014.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-015.html android  P 0.9886 → P 0.9981   [css-anchor-position/anchor-position-multicol-015.html android]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-015.html ios  P 0.9705 → P 0.999   [css-anchor-position/anchor-position-multicol-015.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-016.html android  P 0.9886 → P 0.9981   [css-anchor-position/anchor-position-multicol-016.html android]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-016.html ios  P 0.9705 → P 0.999   [css-anchor-position/anchor-position-multicol-016.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-017.html android  P 0.9838 → P 0.9981   [css-anchor-position/anchor-position-multicol-017.html android]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-017.html ios  P 0.9526 → P 0.999   [css-anchor-position/anchor-position-multicol-017.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-colspan-003.html android  P 0.9934 → P 0.9981   [css-anchor-position/anchor-position-multicol-colspan-003.html android]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-colspan-003.html ios  P 0.9784 → P 0.999   [css-anchor-position/anchor-position-multicol-colspan-003.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-nested-001.html android  P 0.9956 → P 0.9982   [css-anchor-position/anchor-position-multicol-nested-001.html android]
+    css-anchor-position/css/css-anchor-position/anchor-position-multicol-nested-001.html ios  P 0.9962 → P 0.9989   [css-anchor-position/anchor-position-multicol-nested-001.html ios]
+    css-break/css/css-break/block-end-aligned-abspos-nested.html android  P 0.9981 → P 0.9981   [css-break/block-end-aligned-abspos-nested.html android]
+    css-break/css/css-break/block-end-aligned-abspos-nested.html ios  P 0.999 → P 0.999   [css-break/block-end-aligned-abspos-nested.html ios]
+    css-multicol/css/css-multicol/column-height-003.html android  P 0.9981 → P 0.9981   [css-multicol/column-height-003.html android]
+    css-multicol/css/css-multicol/column-height-003.html ios  P 0.999 → P 0.999   [css-multicol/column-height-003.html ios]
+    css-multicol/css/css-multicol/column-height-004.html android  P 0.9981 → P 0.9981   [css-multicol/column-height-004.html android]
+    css-multicol/css/css-multicol/column-height-004.html ios  P 0.999 → P 0.999   [css-multicol/column-height-004.html ios]
+    css-break/css/css-break/block-end-aligned-abspos-with-overflow.html android  f 0.9761 → P 0.9977   [css-break/block-end-aligned-abspos-with-overflow.html android]
+    css-break/css/css-break/block-in-inline-011.html ios  f 0.9355 → P 0.999   [css-break/block-in-inline-011.html ios]
+    css-break/css/css-break/block-max-height-004.html android  f 0.9655 → P 0.9992   [css-break/block-max-height-004.html android]
+    css-multicol/css/css-multicol/balance-grid-container.html android  f 0.8854 → f 0.9418   [css-multicol/balance-grid-container.html android]
+    css-multicol/css/css-multicol/balance-grid-container.html ios  f 0.8845 → f 0.9347   [css-multicol/balance-grid-container.html ios]
+    css-break/css/css-break/abspos-in-opacity-000.html android  P 0.9985 → P 0.9985   [css-break/abspos-in-opacity-000.html android]
+    css-break/css/css-break/abspos-in-opacity-000.html ios  P 0.9991 → P 0.9991   [css-break/abspos-in-opacity-000.html ios]
+    css-break/css/css-break/abspos-in-opacity-001.html android  P 0.9985 → P 0.9985   [css-break/abspos-in-opacity-001.html android]
+    css-break/css/css-break/abspos-in-opacity-001.html ios  P 0.9778 → P 0.9991   [css-break/abspos-in-opacity-001.html ios]
+    css-break/css/css-break/abspos-in-opacity-002.html android  P 0.998 → P 0.998   [css-break/abspos-in-opacity-002.html android]
+    css-break/css/css-break/abspos-in-opacity-002.html ios  P 0.9835 → P 0.999   [css-break/abspos-in-opacity-002.html ios]
+    css-break/css/css-break/abspos-in-opacity-003.html android  P 0.998 → P 0.998   [css-break/abspos-in-opacity-003.html android]
+    css-break/css/css-break/abspos-in-opacity-003.html ios  P 0.9939 → P 0.999   [css-break/abspos-in-opacity-003.html ios]
+    css-break/css/css-break/block-end-aligned-abspos-with-overflow.html ios  P 0.9662 → P 0.9986   [css-break/block-end-aligned-abspos-with-overflow.html ios]
+    css-break/css/css-break/block-in-inline-000.html android  P 0.9981 → P 0.9981   [css-break/block-in-inline-000.html android]
+    css-break/css/css-break/block-in-inline-000.html ios  P 0.9896 → P 0.999   [css-break/block-in-inline-000.html ios]
+    css-break/css/css-break/block-in-inline-011.html android  P 0.9775 → P 0.9981   [css-break/block-in-inline-011.html android]
+    css-break/css/css-break/block-max-height-004.html ios  P 0.9653 → P 0.9992   [css-break/block-max-height-004.html ios]
+    css-text/css/css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html android  f 0.6176 → P 0.9617   [css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html android]
+    css-text/css/css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html ios  f 0.6273 → P 0.9944   [css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-backdrop-root-clip-path-2.html android  f 0.6982 → P 1   [filter-effects/backdrop-filter-backdrop-root-clip-path-2.html android]
+    filter-effects/css/filter-effects/backdrop-filter-backdrop-root-clip-path-2.html ios  f 0.6698 → P 1   [filter-effects/backdrop-filter-backdrop-root-clip-path-2.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-inline-positioning.html android  f 0.468 → f 0.7239   [filter-effects/backdrop-filter-inline-positioning.html android]
+    filter-effects/css/filter-effects/backdrop-filter-inline-positioning.html ios  f 0.4685 → f 0.7248   [filter-effects/backdrop-filter-inline-positioning.html ios]
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-004.html android  P 0.9819 → P 0.9995   [css-overflow/line-clamp/block-ellipsis-004.html android]
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-004.html ios  P 0.9886 → P 0.9975   [css-overflow/line-clamp/block-ellipsis-004.html ios]
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-005.html android  P 0.9818 → P 0.999   [css-overflow/line-clamp/block-ellipsis-005.html android]
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-005.html ios  P 0.9884 → P 0.9972   [css-overflow/line-clamp/block-ellipsis-005.html ios]
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-006.html android  P 0.9818 → P 0.999   [css-overflow/line-clamp/block-ellipsis-006.html android]
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-006.html ios  P 0.9884 → P 0.9972   [css-overflow/line-clamp/block-ellipsis-006.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-border-radius-change.html android  P 0.9865 → P 0.9879   [filter-effects/backdrop-filter-border-radius-change.html android]
+    filter-effects/css/filter-effects/backdrop-filter-border-radius-change.html ios  P 0.9853 → P 0.9864   [filter-effects/backdrop-filter-border-radius-change.html ios]
+    css-anchor-position/css/css-anchor-position/anchor-center-overflow-003.html android  P 1 → P 1   [css-anchor-position/anchor-center-overflow-003.html android]
+    css-color/css/css-color/clip-opacity-out-of-flow.html android  P 1 → P 1   [css-color/clip-opacity-out-of-flow.html android]
+    css-color/css/css-color/composited-filters-under-opacity.html android  P 0.9982 → P 0.9982   [css-color/composited-filters-under-opacity.html android]
+    css-overflow/css/css-overflow/clip-002.html android  P 1 → P 1   [css-overflow/clip-002.html android]
+    css-overflow/css/css-overflow/clip-003.html android  P 0.9997 → P 0.9997   [css-overflow/clip-003.html android]
+    css-overflow/css/css-overflow/clip-004.html android  P 1 → P 1   [css-overflow/clip-004.html android]
+    css-overflow/css/css-overflow/clip-005.html android  P 0.9991 → P 0.9991   [css-overflow/clip-005.html android]
+    css-pseudo/css/css-pseudo/backdrop-animate-002.html android  P 0.999 → P 0.999   [css-pseudo/backdrop-animate-002.html android]
+    css-pseudo/css/css-pseudo/first-letter-opacity-float-001.html android  P 0.9997 → P 0.9997   [css-pseudo/first-letter-opacity-float-001.html android]
+    css-transforms/css/css-transforms/3d-rendering-context-and-abspos.html android  P 0.9989 → P 0.9989   [css-transforms/3d-rendering-context-and-abspos.html android]
+    css-transforms/css/css-transforms/3d-rendering-context-and-abspos.html ios  P 0.9993 → P 0.9993   [css-transforms/3d-rendering-context-and-abspos.html ios]
+    css-transforms/css/css-transforms/3d-rendering-context-and-fixpos.html android  P 0.9989 → P 0.9989   [css-transforms/3d-rendering-context-and-fixpos.html android]
+    css-transforms/css/css-transforms/3d-rendering-context-and-fixpos.html ios  P 0.9993 → P 0.9993   [css-transforms/3d-rendering-context-and-fixpos.html ios]
+    css-transforms/css/css-transforms/3d-rendering-context-and-inline.html android  P 0.9984 → P 0.9984   [css-transforms/3d-rendering-context-and-inline.html android]
+    css-transforms/css/css-transforms/3d-rendering-context-and-inline.html ios  P 0.999 → P 0.999   [css-transforms/3d-rendering-context-and-inline.html ios]
+    css-transforms/css/css-transforms/3d-rendering-context-and-z-ordering-001.html android  P 1 → P 1   [css-transforms/3d-rendering-context-and-z-ordering-001.html android]
+    css-transforms/css/css-transforms/3d-rendering-context-and-z-ordering-001.html ios  P 1 → P 1   [css-transforms/3d-rendering-context-and-z-ordering-001.html ios]
+    css-transforms/css/css-transforms/3d-rendering-context-and-z-ordering-002.html android  P 1 → P 1   [css-transforms/3d-rendering-context-and-z-ordering-002.html android]
+    css-transforms/css/css-transforms/3d-rendering-context-and-z-ordering-002.html ios  P 1 → P 1   [css-transforms/3d-rendering-context-and-z-ordering-002.html ios]
+    css-transforms/css/css-transforms/3d-rendering-context-and-z-ordering-003.html android  P 1 → P 1   [css-transforms/3d-rendering-context-and-z-ordering-003.html android]
+    css-transforms/css/css-transforms/3d-rendering-context-and-z-ordering-003.html ios  P 1 → P 1   [css-transforms/3d-rendering-context-and-z-ordering-003.html ios]
+    css-transforms/css/css-transforms/3dtransform-and-position-sticky-001.html android  P 0.9891 → P 0.9999   [css-transforms/3dtransform-and-position-sticky-001.html android]
+    css-transforms/css/css-transforms/3dtransform-and-position-sticky-001.html ios  P 0.9891 → P 0.9999   [css-transforms/3dtransform-and-position-sticky-001.html ios]
+    css-transforms/css/css-transforms/3dtransform-and-position-sticky-002.html android  P 0.9891 → P 0.9999   [css-transforms/3dtransform-and-position-sticky-002.html android]
+    css-transforms/css/css-transforms/3dtransform-and-position-sticky-002.html ios  P 0.9891 → P 0.9999   [css-transforms/3dtransform-and-position-sticky-002.html ios]
+    css-transforms/css/css-transforms/backface-visibility-hidden-001.html android  P 0.998 → P 0.998   [css-transforms/backface-visibility-hidden-001.html android]
+    css-transforms/css/css-transforms/backface-visibility-hidden-001.html ios  P 0.9992 → P 0.9992   [css-transforms/backface-visibility-hidden-001.html ios]
+    css-transforms/css/css-transforms/backface-visibility-hidden-003.html android  P 0.9981 → P 0.9981   [css-transforms/backface-visibility-hidden-003.html android]
+    css-transforms/css/css-transforms/backface-visibility-hidden-003.html ios  P 0.9992 → P 0.9992   [css-transforms/backface-visibility-hidden-003.html ios]
+    css-transforms/css/css-transforms/backface-visibility-hidden-004.html android  P 0.9981 → P 0.9981   [css-transforms/backface-visibility-hidden-004.html android]
+    css-transforms/css/css-transforms/backface-visibility-hidden-004.html ios  P 0.9992 → P 0.9992   [css-transforms/backface-visibility-hidden-004.html ios]
+    css-transforms/css/css-transforms/backface-visibility-hidden-animated-001.html android  P 0.9997 → P 0.9997   [css-transforms/backface-visibility-hidden-animated-001.html android]
+    css-transforms/css/css-transforms/backface-visibility-hidden-animated-001.html ios  P 0.9999 → P 0.9999   [css-transforms/backface-visibility-hidden-animated-001.html ios]
+    css-transforms/css/css-transforms/backface-visibility-hidden-animated-002.html android  P 0.9997 → P 0.9997   [css-transforms/backface-visibility-hidden-animated-002.html android]
+    css-transforms/css/css-transforms/backface-visibility-hidden-animated-002.html ios  P 0.9999 → P 0.9999   [css-transforms/backface-visibility-hidden-animated-002.html ios]
+    css-transforms/css/css-transforms/composited-under-rotateY-180deg-clip-perspective.html android  P 1 → P 1   [css-transforms/composited-under-rotateY-180deg-clip-perspective.html android]
+    css-transforms/css/css-transforms/composited-under-rotateY-180deg-clip-perspective.html ios  P 1 → P 1   [css-transforms/composited-under-rotateY-180deg-clip-perspective.html ios]
+    css-transforms/css/css-transforms/composited-under-rotateY-180deg-preserve-3d.html android  P 1 → P 1   [css-transforms/composited-under-rotateY-180deg-preserve-3d.html android]
+    css-transforms/css/css-transforms/composited-under-rotateY-180deg-preserve-3d.html ios  P 1 → P 1   [css-transforms/composited-under-rotateY-180deg-preserve-3d.html ios]
+    css-transforms/css/css-transforms/css-transform-3d-transform-style.html android  P 0.9744 → P 0.9978   [css-transforms/css-transform-3d-transform-style.html android]
+    css-transforms/css/css-transforms/css-transform-3d-transform-style.html ios  P 0.9754 → P 0.9988   [css-transforms/css-transform-3d-transform-style.html ios]
+    css-transforms/css/css-transforms/css-transforms-3d-on-anonymous-block-001.html android  P 0.997 → P 0.997   [css-transforms/css-transforms-3d-on-anonymous-block-001.html android]
+    css-transforms/css/css-transforms/css-transforms-3d-on-anonymous-block-001.html ios  P 0.9982 → P 0.9982   [css-transforms/css-transforms-3d-on-anonymous-block-001.html ios]
+    css-transforms/css/css-transforms/css3-transform-perspective.html android  P 0.9981 → P 0.9981   [css-transforms/css3-transform-perspective.html android]
+    css-transforms/css/css-transforms/css3-transform-perspective.html ios  P 0.999 → P 0.999   [css-transforms/css3-transform-perspective.html ios]
+    css-view-transitions/css/css-view-transitions/3d-transform-incoming.html android  P 1 → P 1   [css-view-transitions/3d-transform-incoming.html android]
+    css-view-transitions/css/css-view-transitions/3d-transform-incoming.html ios  P 0.9999 → P 0.9999   [css-view-transitions/3d-transform-incoming.html ios]
+    css-view-transitions/css/css-view-transitions/3d-transform-outgoing.html android  P 1 → P 1   [css-view-transitions/3d-transform-outgoing.html android]
+    css-view-transitions/css/css-view-transitions/3d-transform-outgoing.html ios  P 1 → P 1   [css-view-transitions/3d-transform-outgoing.html ios]
+    css-view-transitions/css/css-view-transitions/capture-with-opacity-zero-child.html android  P 1 → P 1   [css-view-transitions/capture-with-opacity-zero-child.html android]
+    css-view-transitions/css/css-view-transitions/element-is-grouping-during-animation.html android  P 1 → P 1   [css-view-transitions/element-is-grouping-during-animation.html android]
+    css-view-transitions/css/css-view-transitions/element-is-grouping-during-animation.html ios  P 1 → P 1   [css-view-transitions/element-is-grouping-during-animation.html ios]
+    css-view-transitions/css/css-view-transitions/element-stops-grouping-after-animation.html android  P 0.9999 → P 0.9999   [css-view-transitions/element-stops-grouping-after-animation.html android]
+    css-view-transitions/css/css-view-transitions/element-stops-grouping-after-animation.html ios  P 0.9999 → P 0.9999   [css-view-transitions/element-stops-grouping-after-animation.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-3d-transform-perspective.html android  P 0.9996 → P 0.9999   [filter-effects/backdrop-filter-3d-transform-perspective.html android]
+    filter-effects/css/filter-effects/backdrop-filter-3d-transform-perspective.html ios  P 0.9999 → P 0.9999   [filter-effects/backdrop-filter-3d-transform-perspective.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-basic-opacity-2.html android  P 0.9987 → P 0.9987   [filter-effects/backdrop-filter-basic-opacity-2.html android]
+    filter-effects/css/filter-effects/backdrop-filter-basic-opacity-2.html ios  P 0.9993 → P 0.9993   [filter-effects/backdrop-filter-basic-opacity-2.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-basic-opacity.html android  P 0.9987 → P 0.9987   [filter-effects/backdrop-filter-basic-opacity.html android]
+    filter-effects/css/filter-effects/backdrop-filter-basic-opacity.html ios  P 0.9992 → P 0.9992   [filter-effects/backdrop-filter-basic-opacity.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-basic.html android  P 0.9971 → P 0.9971   [filter-effects/backdrop-filter-basic.html android]
+    filter-effects/css/filter-effects/backdrop-filter-basic.html ios  P 0.9981 → P 0.9981   [filter-effects/backdrop-filter-basic.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-boundary.html android  f 0.9183 → f 0.9183   [filter-effects/backdrop-filter-boundary.html android]
+    filter-effects/css/filter-effects/backdrop-filter-boundary.html ios  f 0.9181 → f 0.9181   [filter-effects/backdrop-filter-boundary.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-box-shadow.html android  P 0.9954 → P 0.9954   [filter-effects/backdrop-filter-box-shadow.html android]
+    filter-effects/css/filter-effects/backdrop-filter-box-shadow.html ios  P 0.9975 → P 0.9975   [filter-effects/backdrop-filter-box-shadow.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-clip-radius-zoom.html android  P 0.9913 → P 0.9913   [filter-effects/backdrop-filter-clip-radius-zoom.html android]
+    filter-effects/css/filter-effects/backdrop-filter-clip-radius-zoom.html ios  P 0.9994 → P 0.9994   [filter-effects/backdrop-filter-clip-radius-zoom.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-clip-rect-2.html android  P 0.9981 → P 0.9981   [filter-effects/backdrop-filter-clip-rect-2.html android]
+    filter-effects/css/filter-effects/backdrop-filter-clip-rect-2.html ios  P 0.9991 → P 0.9991   [filter-effects/backdrop-filter-clip-rect-2.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-clip-rect.html android  P 0.9942 → P 0.9942   [filter-effects/backdrop-filter-clip-rect.html android]
+    filter-effects/css/filter-effects/backdrop-filter-clip-rect.html ios  P 0.9961 → P 0.9961   [filter-effects/backdrop-filter-clip-rect.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-clip-rounded-clip.html android  P 1 → P 1   [filter-effects/backdrop-filter-clip-rounded-clip.html android]
+    filter-effects/css/filter-effects/backdrop-filter-clip-rounded-clip.html ios  P 1 → P 1   [filter-effects/backdrop-filter-clip-rounded-clip.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-clipped.html android  P 0.9991 → P 0.9991   [filter-effects/backdrop-filter-clipped.html android]
+    filter-effects/css/filter-effects/backdrop-filter-clipped.html ios  P 0.9995 → P 0.9995   [filter-effects/backdrop-filter-clipped.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-containing-block.html android  P 0.9977 → P 0.9977   [filter-effects/backdrop-filter-containing-block.html android]
+    filter-effects/css/filter-effects/backdrop-filter-containing-block.html ios  P 0.9987 → P 0.9987   [filter-effects/backdrop-filter-containing-block.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-corner-shape-change.html android  P 0.9858 → P 0.9858   [filter-effects/backdrop-filter-corner-shape-change.html android]
+    filter-effects/css/filter-effects/backdrop-filter-corner-shape-change.html ios  P 0.9836 → P 0.9836   [filter-effects/backdrop-filter-corner-shape-change.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-edge-behavior.html android  P 0.9968 → P 0.9968   [filter-effects/backdrop-filter-edge-behavior.html android]
+    filter-effects/css/filter-effects/backdrop-filter-edge-behavior.html ios  P 0.9979 → P 0.9979   [filter-effects/backdrop-filter-edge-behavior.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-edge-clipping-2.html android  P 1 → P 1   [filter-effects/backdrop-filter-edge-clipping-2.html android]
+    filter-effects/css/filter-effects/backdrop-filter-edge-clipping-2.html ios  P 1 → P 1   [filter-effects/backdrop-filter-edge-clipping-2.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-edge-clipping.html android  P 0.995 → P 0.995   [filter-effects/backdrop-filter-edge-clipping.html android]
+    filter-effects/css/filter-effects/backdrop-filter-edge-clipping.html ios  P 0.9975 → P 0.9975   [filter-effects/backdrop-filter-edge-clipping.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-edge-mirror.html android  P 0.9971 → P 0.9971   [filter-effects/backdrop-filter-edge-mirror.html android]
+    filter-effects/css/filter-effects/backdrop-filter-edge-mirror.html ios  P 0.9984 → P 0.9984   [filter-effects/backdrop-filter-edge-mirror.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-edge-pixels-2.html android  P 1 → P 1   [filter-effects/backdrop-filter-edge-pixels-2.html android]
+    filter-effects/css/filter-effects/backdrop-filter-edge-pixels-2.html ios  P 0.9999 → P 0.9999   [filter-effects/backdrop-filter-edge-pixels-2.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-edge-pixels.html android  P 0.9962 → P 0.9962   [filter-effects/backdrop-filter-edge-pixels.html android]
+    filter-effects/css/filter-effects/backdrop-filter-edge-pixels.html ios  P 0.9979 → P 0.9979   [filter-effects/backdrop-filter-edge-pixels.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-fixed-clip.html android  P 0.997 → P 0.997   [filter-effects/backdrop-filter-fixed-clip.html android]
+    filter-effects/css/filter-effects/backdrop-filter-fixed-clip.html ios  P 0.9982 → P 0.9982   [filter-effects/backdrop-filter-fixed-clip.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-image-size-filter-size-mismatch.html android  P 0.9841 → P 0.9948   [filter-effects/backdrop-filter-image-size-filter-size-mismatch.html android]
+    filter-effects/css/filter-effects/backdrop-filter-image-size-filter-size-mismatch.html ios  P 0.984 → P 0.997   [filter-effects/backdrop-filter-image-size-filter-size-mismatch.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-isolation-fixed.html android  P 0.996 → P 0.996   [filter-effects/backdrop-filter-isolation-fixed.html android]
+    filter-effects/css/filter-effects/backdrop-filter-isolation-fixed.html ios  P 0.9975 → P 0.9975   [filter-effects/backdrop-filter-isolation-fixed.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-isolation-isolate.html android  P 0.996 → P 0.996   [filter-effects/backdrop-filter-isolation-isolate.html android]
+    filter-effects/css/filter-effects/backdrop-filter-isolation-isolate.html ios  P 0.9975 → P 0.9975   [filter-effects/backdrop-filter-isolation-isolate.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-nested-3d-transform-perspective.html android  P 0.9996 → P 0.9999   [filter-effects/backdrop-filter-nested-3d-transform-perspective.html android]
+    filter-effects/css/filter-effects/backdrop-filter-nested-3d-transform-perspective.html ios  P 0.9999 → P 0.9999   [filter-effects/backdrop-filter-nested-3d-transform-perspective.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-nested-border-radius-clip-2.html android  P 1 → P 1   [filter-effects/backdrop-filter-nested-border-radius-clip-2.html android]
+    filter-effects/css/filter-effects/backdrop-filter-nested-border-radius-clip-2.html ios  P 0.9998 → P 0.9998   [filter-effects/backdrop-filter-nested-border-radius-clip-2.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html android  P 0.9999 → P 0.9999   [filter-effects/backdrop-filter-nested-border-radius-clip-3.html android]
+    filter-effects/css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html ios  P 1 → P 1   [filter-effects/backdrop-filter-nested-border-radius-clip-3.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-nested-border-radius-clip-4.html android  P 0.9999 → P 0.9999   [filter-effects/backdrop-filter-nested-border-radius-clip-4.html android]
+    filter-effects/css/filter-effects/backdrop-filter-nested-border-radius-clip-4.html ios  P 0.9999 → P 0.9999   [filter-effects/backdrop-filter-nested-border-radius-clip-4.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-nested-border-radius-clip.html android  P 1 → P 1   [filter-effects/backdrop-filter-nested-border-radius-clip.html android]
+    filter-effects/css/filter-effects/backdrop-filter-nested-border-radius-clip.html ios  P 1 → P 1   [filter-effects/backdrop-filter-nested-border-radius-clip.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-opacity-rounded-clip.html android  P 1 → P 1   [filter-effects/backdrop-filter-opacity-rounded-clip.html android]
+    filter-effects/css/filter-effects/backdrop-filter-opacity-rounded-clip.html ios  P 1 → P 1   [filter-effects/backdrop-filter-opacity-rounded-clip.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-paint-order.html android  P 0.995 → P 0.995   [filter-effects/backdrop-filter-paint-order.html android]
+    filter-effects/css/filter-effects/backdrop-filter-paint-order.html ios  P 0.9975 → P 0.9975   [filter-effects/backdrop-filter-paint-order.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-plus-filter-2.html android  P 0.9999 → P 0.9999   [filter-effects/backdrop-filter-plus-filter-2.html android]
+    filter-effects/css/filter-effects/backdrop-filter-plus-filter-2.html ios  P 0.9982 → P 0.9982   [filter-effects/backdrop-filter-plus-filter-2.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-plus-filter.html android  P 0.996 → P 0.996   [filter-effects/backdrop-filter-plus-filter.html android]
+    filter-effects/css/filter-effects/backdrop-filter-plus-filter.html ios  P 0.9974 → P 0.9974   [filter-effects/backdrop-filter-plus-filter.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-plus-mask-large.html android  f 0.606 → f 0.606   [filter-effects/backdrop-filter-plus-mask-large.html android]
+    filter-effects/css/filter-effects/backdrop-filter-plus-mask-large.html ios  f 0.606 → f 0.606   [filter-effects/backdrop-filter-plus-mask-large.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-plus-opacity.html android  P 0.9991 → P 0.9991   [filter-effects/backdrop-filter-plus-opacity.html android]
+    filter-effects/css/filter-effects/backdrop-filter-plus-opacity.html ios  P 0.9995 → P 0.9995   [filter-effects/backdrop-filter-plus-opacity.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-plus-will-change-opacity.html android  P 0.9991 → P 0.9991   [filter-effects/backdrop-filter-plus-will-change-opacity.html android]
+    filter-effects/css/filter-effects/backdrop-filter-plus-will-change-opacity.html ios  P 0.9995 → P 0.9995   [filter-effects/backdrop-filter-plus-will-change-opacity.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-root-element.html android  P 0.9998 → P 0.9998   [filter-effects/backdrop-filter-root-element.html android]
+    filter-effects/css/filter-effects/backdrop-filter-root-element.html ios  P 1 → P 1   [filter-effects/backdrop-filter-root-element.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-scale-transform.html android  P 1 → P 1   [filter-effects/backdrop-filter-scale-transform.html android]
+    filter-effects/css/filter-effects/backdrop-filter-scale-transform.html ios  P 1 → P 1   [filter-effects/backdrop-filter-scale-transform.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-transform.html android  P 0.9609 → P 0.9999   [filter-effects/backdrop-filter-transform.html android]
+    filter-effects/css/filter-effects/backdrop-filter-transform.html ios  P 0.9676 → P 1   [filter-effects/backdrop-filter-transform.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-with-background-clip-content-box.html android  P 0.9977 → P 0.9977   [filter-effects/backdrop-filter-with-background-clip-content-box.html android]
+    filter-effects/css/filter-effects/backdrop-filter-with-background-clip-content-box.html ios  P 0.9989 → P 0.9989   [filter-effects/backdrop-filter-with-background-clip-content-box.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-with-background-clip-padding-box.html android  P 0.9973 → P 0.9973   [filter-effects/backdrop-filter-with-background-clip-padding-box.html android]
+    filter-effects/css/filter-effects/backdrop-filter-with-background-clip-padding-box.html ios  P 0.9986 → P 0.9986   [filter-effects/backdrop-filter-with-background-clip-padding-box.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-with-mix-blend-mode-same-element.html android  P 1 → P 1   [filter-effects/backdrop-filter-with-mix-blend-mode-same-element.html android]
+    filter-effects/css/filter-effects/backdrop-filter-with-mix-blend-mode-same-element.html ios  P 1 → P 1   [filter-effects/backdrop-filter-with-mix-blend-mode-same-element.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-zero-size.html android  P 0.9988 → P 0.9988   [filter-effects/backdrop-filter-zero-size.html android]
+    filter-effects/css/filter-effects/backdrop-filter-zero-size.html ios  P 0.9993 → P 0.9993   [filter-effects/backdrop-filter-zero-size.html ios]
+    filter-effects/css/filter-effects/backdrop-filters-blur-large.html android  P 0.9856 → P 0.9856   [filter-effects/backdrop-filters-blur-large.html android]
+    filter-effects/css/filter-effects/backdrop-filters-blur-large.html ios  P 0.986 → P 0.986   [filter-effects/backdrop-filters-blur-large.html ios]
+    css-counter-styles/css/css-counter-styles/counter-style-at-rule/disclosure-styles.html android  f 0.7023 → P 0.9508   [css-counter-styles/counter-style-at-rule/disclosure-styles.html android]
+    css-counter-styles/css/css-counter-styles/counter-style-at-rule/disclosure-styles.html ios  f 0.6853 → P 0.9607   [css-counter-styles/counter-style-at-rule/disclosure-styles.html ios]
+    css-writing-modes/css/css-writing-modes/direction-upright-001.html android  f 0.5475 → f 0.8289   [css-writing-modes/direction-upright-001.html android]
+    css-writing-modes/css/css-writing-modes/direction-upright-001.html ios  f 0.5536 → f 0.8159   [css-writing-modes/direction-upright-001.html ios]
+    css-writing-modes/css/css-writing-modes/direction-upright-002.html android  f 0.5789 → f 0.5796   [css-writing-modes/direction-upright-002.html android]
+    css-writing-modes/css/css-writing-modes/direction-upright-002.html ios  f 0.581 → f 0.5768   [css-writing-modes/direction-upright-002.html ios]
+    css-flexbox/css/css-flexbox/align-self-016.html android  f 0.9217 → P 0.9981   [css-flexbox/align-self-016.html android]
+    css-flexbox/css/css-flexbox/align-self-016.html ios  f 0.9225 → P 0.9989   [css-flexbox/align-self-016.html ios]
+    css-flexbox/css/css-flexbox/align-self-016.html web  f 0.9236 → P 1   [css-flexbox/align-self-016.html web]
+    css-text/css/css-text/boundary-shaping/boundary-shaping-009.html android  f 0.7685 → f 0.7475   [css-text/boundary-shaping/boundary-shaping-009.html android]
+    css-text/css/css-text/boundary-shaping/boundary-shaping-009.html ios  f 0.9086 → P 0.9792   [css-text/boundary-shaping/boundary-shaping-009.html ios]
+    CSS2/css/CSS2/floats-clear/floats-bfc-003.html web  P 1 → P 1   [CSS2/floats-clear/floats-bfc-003.html web]
+    css-anchor-position/css/css-anchor-position/anchor-fixed-pos-descendant.html android  P 0.9994 → P 1   [css-anchor-position/anchor-fixed-pos-descendant.html android]
+    css-anchor-position/css/css-anchor-position/anchor-fixed-pos-descendant.html ios  P 0.9994 → P 1   [css-anchor-position/anchor-fixed-pos-descendant.html ios]
+    css-break/css/css-break/block-max-height-004.html web  P 0.9995 → P 1   [css-break/block-max-height-004.html web]
+    css-contain/css/css-contain/contain-content-011.html android  P 0.9849 → P 0.9972   [css-contain/contain-content-011.html android]
+    css-contain/css/css-contain/contain-content-011.html ios  P 0.9854 → P 0.9984   [css-contain/contain-content-011.html ios]
+    css-contain/css/css-contain/contain-content-011.html web  P 0.9873 → P 1   [css-contain/contain-content-011.html web]
+    css-display/css/css-display/display-contents-before-after-003.html android  P 0.9702 → P 0.9775   [css-display/display-contents-before-after-003.html android]
+    css-display/css/css-display/display-contents-before-after-003.html ios  P 0.9691 → P 0.9767   [css-display/display-contents-before-after-003.html ios]
+    css-display/css/css-display/display-contents-before-after-003.html web  P 0.9712 → P 0.9811   [css-display/display-contents-before-after-003.html web]
+    css-display/css/css-display/display-contents-details-001.html android  P 0.9851 → P 0.9992   [css-display/display-contents-details-001.html android]
+    css-display/css/css-display/display-contents-details-001.html ios  P 0.9849 → P 0.9999   [css-display/display-contents-details-001.html ios]
+    css-display/css/css-display/display-contents-details-001.html web  P 1 → P 1   [css-display/display-contents-details-001.html web]
+    css-text-decor/css/css-text-decor/text-decoration-skip-spaces-001.html android  P 0.9622 → P 0.9667   [css-text-decor/text-decoration-skip-spaces-001.html android]
+    css-text-decor/css/css-text-decor/text-decoration-skip-spaces-001.html ios  P 0.9829 → P 0.9953   [css-text-decor/text-decoration-skip-spaces-001.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-skip-spaces-001.html web  P 0.9955 → P 1   [css-text-decor/text-decoration-skip-spaces-001.html web]
+    css-text/css/css-text/boundary-shaping/boundary-shaping-009.html web  P 0.9726 → P 0.999   [css-text/boundary-shaping/boundary-shaping-009.html web]
+    css-text/css/css-text/boundary-shaping/boundary-shaping-010.html android  P 0.9684 → P 0.9849   [css-text/boundary-shaping/boundary-shaping-010.html android]
+    css-text/css/css-text/boundary-shaping/boundary-shaping-010.html ios  P 0.9706 → P 0.9975   [css-text/boundary-shaping/boundary-shaping-010.html ios]
+    css-text/css/css-text/boundary-shaping/boundary-shaping-010.html web  P 0.97 → P 1   [css-text/boundary-shaping/boundary-shaping-010.html web]
+    css-ui/css/css-ui/appearance-auto-details-list-item.html android  P 0.9675 → P 0.9988   [css-ui/appearance-auto-details-list-item.html android]
+    css-ui/css/css-ui/appearance-auto-details-list-item.html ios  P 0.9673 → P 0.9997   [css-ui/appearance-auto-details-list-item.html ios]
+    css-ui/css/css-ui/appearance-auto-details-list-item.html web  P 1 → P 1   [css-ui/appearance-auto-details-list-item.html web]
+    css-view-transitions/css/css-view-transitions/css-tags-paint-order-with-entry.html android  P 0.9791 → P 0.998   [css-view-transitions/css-tags-paint-order-with-entry.html android]
+    css-view-transitions/css/css-view-transitions/css-tags-paint-order-with-entry.html ios  P 0.9791 → P 0.998   [css-view-transitions/css-tags-paint-order-with-entry.html ios]
+    css-view-transitions/css/css-view-transitions/css-tags-paint-order-with-entry.html web  P 0.9791 → P 0.998   [css-view-transitions/css-tags-paint-order-with-entry.html web]
+    css-view-transitions/css/css-view-transitions/css-tags-paint-order.html android  P 0.9791 → P 0.998   [css-view-transitions/css-tags-paint-order.html android]
+    css-view-transitions/css/css-view-transitions/css-tags-paint-order.html ios  P 0.9791 → P 0.998   [css-view-transitions/css-tags-paint-order.html ios]
+    css-view-transitions/css/css-view-transitions/css-tags-paint-order.html web  P 0.9791 → P 0.998   [css-view-transitions/css-tags-paint-order.html web]
+    css-writing-modes/css/css-writing-modes/direction-upright-002.html web  P 0.9519 → P 0.9682   [css-writing-modes/direction-upright-002.html web]
+    css-text-decor/css/css-text-decor/text-decoration-color.html android  f 0.9091 → P 0.9819   [css-text-decor/text-decoration-color.html android]
+    css-text-decor/css/css-text-decor/text-decoration-color.html ios  f 0.8733 → P 0.9761   [css-text-decor/text-decoration-color.html ios]
+    css-text/css/css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html android  f 0.8454 → P 0.9594   [css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html android]
+    css-text/css/css-text/hyphens/hyphenate-character-002.html web  f 0.947 → f 0.947   [css-text/hyphens/hyphenate-character-002.html web]
+    CSS2/css/CSS2/cascade/inherit-computed-001.html ios  P 0.9767 → P 0.9937   [CSS2/cascade/inherit-computed-001.html ios]
+    CSS2/css/CSS2/cascade/inherit-computed-002.html ios  P 0.9794 → P 0.9964   [CSS2/cascade/inherit-computed-002.html ios]
+    css-break/css/css-break/block-in-inline-015-print.html ios  P 0.9894 → P 0.9988   [css-break/block-in-inline-015-print.html ios]
+    css-cascade/css/css-cascade/scope-pseudo-element.html ios  P 0.9958 → P 0.9988   [css-cascade/scope-pseudo-element.html ios]
+    css-contain/css/css-contain/contain-content-004.html ios  P 0.9982 → P 0.9982   [css-contain/contain-content-004.html ios]
+    css-counter-styles/css/css-counter-styles/armenian/css3-counter-styles-006.html ios  P 0.9965 → P 0.9965   [css-counter-styles/armenian/css3-counter-styles-006.html ios]
+    css-counter-styles/css/css-counter-styles/armenian/css3-counter-styles-009.html ios  P 0.9982 → P 0.9982   [css-counter-styles/armenian/css3-counter-styles-009.html ios]
+    css-counter-styles/css/css-counter-styles/bengali/css3-counter-styles-116.html ios  P 0.9966 → P 0.9966   [css-counter-styles/bengali/css3-counter-styles-116.html ios]
+    css-counter-styles/css/css-counter-styles/bengali/css3-counter-styles-118.html ios  P 0.998 → P 0.998   [css-counter-styles/bengali/css3-counter-styles-118.html ios]
+    css-counter-styles/css/css-counter-styles/cambodian/css3-counter-styles-158.html ios  P 0.9966 → P 0.9966   [css-counter-styles/cambodian/css3-counter-styles-158.html ios]
+    css-counter-styles/css/css-counter-styles/cambodian/css3-counter-styles-160.html ios  P 0.998 → P 0.998   [css-counter-styles/cambodian/css3-counter-styles-160.html ios]
+    css-counter-styles/css/css-counter-styles/cjk-decimal/css3-counter-styles-005.html ios  P 0.9971 → P 0.9971   [css-counter-styles/cjk-decimal/css3-counter-styles-005.html ios]
+    css-counter-styles/css/css-counter-styles/cjk-earthly-branch/css3-counter-styles-203.html ios  P 0.9965 → P 0.9965   [css-counter-styles/cjk-earthly-branch/css3-counter-styles-203.html ios]
+    css-counter-styles/css/css-counter-styles/cjk-heavenly-stem/css3-counter-styles-206.html ios  P 0.9962 → P 0.9962   [css-counter-styles/cjk-heavenly-stem/css3-counter-styles-206.html ios]
+    css-counter-styles/css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html android  P 0.9605 → P 0.9709   [css-counter-styles/counter-style-at-rule/name-case-sensitivity.html android]
+    css-counter-styles/css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html ios  P 0.9544 → P 0.9711   [css-counter-styles/counter-style-at-rule/name-case-sensitivity.html ios]
+    css-display/css/css-display/display-contents-line-height.html ios  P 0.9889 → P 0.9967   [css-display/display-contents-line-height.html ios]
+    css-display/css/css-display/display-flow-root-001.html ios  P 0.999 → P 1   [css-display/display-flow-root-001.html ios]
+    css-display/css/css-display/display-flow-root-list-item-001.html ios  P 0.9954 → P 0.9977   [css-display/display-flow-root-list-item-001.html ios]
+    css-display/css/css-display/display-inline-dynamic-001.html ios  P 0.9989 → P 0.9989   [css-display/display-inline-dynamic-001.html ios]
+    css-lists/css/css-lists/content-property/marker-text-matches-armenian.html android  P 0.9756 → P 0.9994   [css-lists/content-property/marker-text-matches-armenian.html android]
+    css-lists/css/css-lists/content-property/marker-text-matches-armenian.html ios  P 0.9752 → P 0.9998   [css-lists/content-property/marker-text-matches-armenian.html ios]
+    css-lists/css/css-lists/counter-list-item.html ios  P 0.991 → P 0.991   [css-lists/counter-list-item.html ios]
+    css-lists/css/css-lists/counter-reset-increment-overflow-underflow.html ios  P 0.9789 → P 0.9929   [css-lists/counter-reset-increment-overflow-underflow.html ios]
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-003.html ios  P 0.9992 → P 0.9992   [css-overflow/line-clamp/block-ellipsis-003.html ios]
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-007.html ios  P 0.9998 → P 0.9998   [css-overflow/line-clamp/block-ellipsis-007.html ios]
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-008.html ios  P 0.9998 → P 0.9998   [css-overflow/line-clamp/block-ellipsis-008.html ios]
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-009.html ios  P 0.9994 → P 0.9994   [css-overflow/line-clamp/block-ellipsis-009.html ios]
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-012.html ios  P 0.9994 → P 0.9994   [css-overflow/line-clamp/block-ellipsis-012.html ios]
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-029.html ios  P 0.9991 → P 0.9991   [css-overflow/line-clamp/block-ellipsis-029.html ios]
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-030.html ios  P 0.999 → P 0.999   [css-overflow/line-clamp/block-ellipsis-030.html ios]
+    css-overflow/css/css-overflow/line-clamp/block-ellipsis-032.tentative.html ios  P 0.9962 → P 0.9962   [css-overflow/line-clamp/block-ellipsis-032.tentative.html ios]
+    css-overflow/css/css-overflow/line-clamp/discard/discard-multicol-003.html ios  P 0.9966 → P 0.9966   [css-overflow/line-clamp/discard/discard-multicol-003.html ios]
+    css-overflow/css/css-overflow/line-clamp/line-clamp-001.html ios  P 0.9905 → P 0.9905   [css-overflow/line-clamp/line-clamp-001.html ios]
+    css-overflow/css/css-overflow/line-clamp/line-clamp-002.html ios  P 0.9881 → P 0.9881   [css-overflow/line-clamp/line-clamp-002.html ios]
+    css-overflow/css/css-overflow/line-clamp/line-clamp-003.html ios  P 0.9881 → P 0.9881   [css-overflow/line-clamp/line-clamp-003.html ios]
+    css-overflow/css/css-overflow/line-clamp/line-clamp-004.html ios  P 0.9902 → P 0.9902   [css-overflow/line-clamp/line-clamp-004.html ios]
+    css-overflow/css/css-overflow/line-clamp/line-clamp-005.html ios  P 0.9894 → P 0.9893   [css-overflow/line-clamp/line-clamp-005.html ios]
+    css-overflow/css/css-overflow/line-clamp/line-clamp-006.html ios  P 0.9829 → P 0.9826   [css-overflow/line-clamp/line-clamp-006.html ios]
+    css-overflow/css/css-overflow/line-clamp/line-clamp-007.html ios  P 0.9829 → P 0.9825   [css-overflow/line-clamp/line-clamp-007.html ios]
+    css-pseudo/css/css-pseudo/first-letter-004.html ios  P 0.9798 → P 0.9831   [css-pseudo/first-letter-004.html ios]
+    css-pseudo/css/css-pseudo/first-letter-005.html ios  P 0.9747 → P 0.9934   [css-pseudo/first-letter-005.html ios]
+    css-pseudo/css/css-pseudo/first-letter-capitalize-supplementary-char.html ios  P 0.9925 → P 0.9976   [css-pseudo/first-letter-capitalize-supplementary-char.html ios]
+    css-pseudo/css/css-pseudo/first-letter-digraph.html ios  P 0.9522 → P 0.9888   [css-pseudo/first-letter-digraph.html ios]
+    css-pseudo/css/css-pseudo/first-letter-punctuation-and-space.html ios  P 0.9841 → P 0.996   [css-pseudo/first-letter-punctuation-and-space.html ios]
+    css-pseudo/css/css-pseudo/first-letter-with-preceding-new-line.html ios  P 0.9834 → P 0.9972   [css-pseudo/first-letter-with-preceding-new-line.html ios]
+    css-pseudo/css/css-pseudo/first-line-line-height-001.html ios  f 0.9277 → P 0.9865   [css-pseudo/first-line-line-height-001.html ios]
+    css-tables/css/css-tables/border-conflict-resolution.html ios  P 0.9809 → P 0.9884   [css-tables/border-conflict-resolution.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-dotted-001.html ios  P 0.9764 → P 0.9764   [css-text-decor/text-decoration-dotted-001.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-dotted-002.html ios  P 0.9753 → P 0.9753   [css-text-decor/text-decoration-dotted-002.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-001.html ios  P 0.9873 → P 0.9968   [css-text-decor/text-decoration-inset-001.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-002.html ios  P 0.9867 → P 0.9969   [css-text-decor/text-decoration-inset-002.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-003.html ios  P 0.9876 → P 0.9968   [css-text-decor/text-decoration-inset-003.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-004.html ios  P 0.9809 → P 0.9958   [css-text-decor/text-decoration-inset-004.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-005.html ios  P 0.9719 → P 0.9911   [css-text-decor/text-decoration-inset-005.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-006.html ios  P 0.9731 → P 0.9916   [css-text-decor/text-decoration-inset-006.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-007.html ios  P 0.991 → P 0.991   [css-text-decor/text-decoration-inset-007.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-008.html ios  P 0.9908 → P 0.9908   [css-text-decor/text-decoration-inset-008.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-009.html ios  P 0.9786 → P 0.9948   [css-text-decor/text-decoration-inset-009.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-011.html ios  P 0.98 → P 0.98   [css-text-decor/text-decoration-inset-011.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-015.html ios  P 0.9896 → P 0.997   [css-text-decor/text-decoration-inset-015.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-016.html ios  P 0.9845 → P 0.9919   [css-text-decor/text-decoration-inset-016.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-024.html ios  P 0.9873 → P 0.9969   [css-text-decor/text-decoration-inset-024.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-inset-orthogonal-block-001.html ios  P 0.966 → P 0.966   [css-text-decor/text-decoration-inset-orthogonal-block-001.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-skip-spaces-002.html ios  P 0.9908 → P 0.9973   [css-text-decor/text-decoration-skip-spaces-002.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-subelements-003.html ios  P 0.9897 → P 0.9959   [css-text-decor/text-decoration-subelements-003.html ios]
+    css-text/css/css-text/boundary-shaping/boundary-shaping-002.html android  P 0.9892 → P 0.999   [css-text/boundary-shaping/boundary-shaping-002.html android]
+    css-text/css/css-text/boundary-shaping/boundary-shaping-002.html ios  P 0.9694 → P 0.9989   [css-text/boundary-shaping/boundary-shaping-002.html ios]
+    css-text/css/css-text/boundary-shaping/boundary-shaping-006.html android  P 0.9979 → P 0.9992   [css-text/boundary-shaping/boundary-shaping-006.html android]
+    css-text/css/css-text/boundary-shaping/boundary-shaping-006.html ios  P 0.9832 → P 0.9991   [css-text/boundary-shaping/boundary-shaping-006.html ios]
+    css-text/css/css-text/hanging-punctuation/hanging-punctuation-first-002.html ios  P 0.997 → P 0.9985   [css-text/hanging-punctuation/hanging-punctuation-first-002.html ios]
+    css-text/css/css-text/hanging-punctuation/hanging-punctuation-inline-001.html ios  P 0.9804 → P 0.994   [css-text/hanging-punctuation/hanging-punctuation-inline-001.html ios]
+    css-text/css/css-text/hyphens/hyphenate-character-002.html ios  P 0.9771 → P 0.9911   [css-text/hyphens/hyphenate-character-002.html ios]
+    css-ui/css/css-ui/caret-color-bar-shape-text-color.html ios  P 0.9907 → P 0.9956   [css-ui/caret-color-bar-shape-text-color.html ios]
+    css-ui/css/css-ui/caret-color-block-shape-text-color-001.html ios  P 0.987 → P 0.9939   [css-ui/caret-color-block-shape-text-color-001.html ios]
+    css-ui/css/css-ui/caret-color-block-shape-text-color-002.html ios  P 0.9881 → P 0.9945   [css-ui/caret-color-block-shape-text-color-002.html ios]
+    css-ui/css/css-ui/caret-color-block-shape-text-color-004.html ios  P 0.9883 → P 0.9946   [css-ui/caret-color-block-shape-text-color-004.html ios]
+    css-ui/css/css-ui/caret-color-underscore-shape-text-color.html ios  P 0.9907 → P 0.9956   [css-ui/caret-color-underscore-shape-text-color.html ios]
+    css-ui/css/css-ui/caret-shape-block-color-001.html ios  P 0.9889 → P 0.995   [css-ui/caret-shape-block-color-001.html ios]
+    css-writing-modes/css/css-writing-modes/forms/select-appearance-none-vertical-lr.optional.html ios  P 0.9979 → P 0.9983   [css-writing-modes/forms/select-appearance-none-vertical-lr.optional.html ios]
+    css-writing-modes/css/css-writing-modes/forms/select-appearance-none-vertical-rl.optional.html ios  P 0.9979 → P 0.9983   [css-writing-modes/forms/select-appearance-none-vertical-rl.optional.html ios]
+    CSS2/css/CSS2/abspos/between-float-and-text.html android  f 0.9541 → P 0.9981   [CSS2/abspos/between-float-and-text.html android]
+    CSS2/css/CSS2/abspos/between-float-and-text.html ios  f 0.9237 → P 0.999   [CSS2/abspos/between-float-and-text.html ios]
+    css-values/css/css-values/calc-height-table-1.html android  f 0.9189 → P 0.9996   [css-values/calc-height-table-1.html android]
+    CSS2/css/CSS2/abspos/hypothetical-inline-alone-on-second-line.html android  P 0.9852 → P 0.9975   [CSS2/abspos/hypothetical-inline-alone-on-second-line.html android]
+    CSS2/css/CSS2/abspos/hypothetical-inline-alone-on-second-line.html ios  P 0.9922 → P 0.9987   [CSS2/abspos/hypothetical-inline-alone-on-second-line.html ios]
+    CSS2/css/CSS2/floats-clear/adjoining-float-nested-forced-clearance-003.html android  P 0.9828 → P 0.9981   [CSS2/floats-clear/adjoining-float-nested-forced-clearance-003.html android]
+    CSS2/css/CSS2/floats-clear/adjoining-float-nested-forced-clearance-003.html ios  P 0.9605 → P 0.999   [CSS2/floats-clear/adjoining-float-nested-forced-clearance-003.html ios]
+    css-grid/css/css-grid/abspos/descendant-static-position-002.html ios  P 0.9955 → P 0.9995   [css-grid/abspos/descendant-static-position-002.html ios]
+    css-grid/css/css-grid/abspos/descendant-static-position-004.html ios  P 0.997 → P 0.9995   [css-grid/abspos/descendant-static-position-004.html ios]
+    css-values/css/css-values/calc-size/calc-size-grid-repeat.html android  P 0.9743 → P 0.9984   [css-values/calc-size/calc-size-grid-repeat.html android]
+    css-values/css/css-values/calc-size/calc-size-grid-repeat.html ios  P 0.9751 → P 0.9992   [css-values/calc-size/calc-size-grid-repeat.html ios]
+    CSS2/css/CSS2/floats-clear/adjoining-float-nested-forced-clearance-002.html android  P 0.9984 → P 0.9984   [CSS2/floats-clear/adjoining-float-nested-forced-clearance-002.html android]
+    CSS2/css/CSS2/floats-clear/adjoining-float-nested-forced-clearance-002.html ios  P 0.9992 → P 0.9992   [CSS2/floats-clear/adjoining-float-nested-forced-clearance-002.html ios]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-000.html android  P 0.9968 → P 0.9968   [CSS2/floats-clear/floats-clear-multicol-000.html android]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-000.html ios  P 0.9981 → P 0.9981   [CSS2/floats-clear/floats-clear-multicol-000.html ios]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-001.html android  P 0.9968 → P 0.9968   [CSS2/floats-clear/floats-clear-multicol-001.html android]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-001.html ios  P 0.9981 → P 0.9981   [CSS2/floats-clear/floats-clear-multicol-001.html ios]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-002.html android  P 0.9968 → P 0.9968   [CSS2/floats-clear/floats-clear-multicol-002.html android]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-002.html ios  P 0.9981 → P 0.9981   [CSS2/floats-clear/floats-clear-multicol-002.html ios]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-003.html android  P 0.9968 → P 0.9968   [CSS2/floats-clear/floats-clear-multicol-003.html android]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-003.html ios  P 0.9981 → P 0.9981   [CSS2/floats-clear/floats-clear-multicol-003.html ios]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-balancing-000.html android  P 0.9971 → P 0.9971   [CSS2/floats-clear/floats-clear-multicol-balancing-000.html android]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-balancing-000.html ios  P 0.9985 → P 0.9985   [CSS2/floats-clear/floats-clear-multicol-balancing-000.html ios]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-balancing-001.html android  P 0.9971 → P 0.9971   [CSS2/floats-clear/floats-clear-multicol-balancing-001.html android]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-balancing-001.html ios  P 0.9985 → P 0.9985   [CSS2/floats-clear/floats-clear-multicol-balancing-001.html ios]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-balancing-002.html android  P 0.9971 → P 0.9971   [CSS2/floats-clear/floats-clear-multicol-balancing-002.html android]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-balancing-002.html ios  P 0.9985 → P 0.9985   [CSS2/floats-clear/floats-clear-multicol-balancing-002.html ios]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-balancing-003.html android  P 0.9971 → P 0.9971   [CSS2/floats-clear/floats-clear-multicol-balancing-003.html android]
+    CSS2/css/CSS2/floats-clear/floats-clear-multicol-balancing-003.html ios  P 0.9985 → P 0.9985   [CSS2/floats-clear/floats-clear-multicol-balancing-003.html ios]
+    css-color/css/css-color/currentcolor-003.html android  P 0.9953 → P 0.9953   [css-color/currentcolor-003.html android]
+    css-color/css/css-color/currentcolor-003.html ios  P 0.9963 → P 0.9963   [css-color/currentcolor-003.html ios]
+    css-contain/css/css-contain/contain-content-004.html android  P 0.997 → P 0.997   [css-contain/contain-content-004.html android]
+    css-contain/css/css-contain/contain-inline-size-bfc-floats-001.html android  P 0.9973 → P 0.9973   [css-contain/contain-inline-size-bfc-floats-001.html android]
+    css-contain/css/css-contain/contain-inline-size-bfc-floats-001.html ios  P 0.9984 → P 0.9984   [css-contain/contain-inline-size-bfc-floats-001.html ios]
+    css-contain/css/css-contain/contain-inline-size-bfc-floats-002.html android  P 0.9974 → P 0.9974   [css-contain/contain-inline-size-bfc-floats-002.html android]
+    css-contain/css/css-contain/contain-inline-size-bfc-floats-002.html ios  P 0.9985 → P 0.9985   [css-contain/contain-inline-size-bfc-floats-002.html ios]
+    css-display/css/css-display/display-contents-tr-001.html android  P 0.9972 → P 0.9972   [css-display/display-contents-tr-001.html android]
+    css-display/css/css-display/display-contents-tr-001.html ios  P 0.9981 → P 0.9981   [css-display/display-contents-tr-001.html ios]
+    css-display/css/css-display/display-flow-root-002.html android  P 1 → P 1   [css-display/display-flow-root-002.html android]
+    css-display/css/css-display/display-flow-root-002.html ios  P 1 → P 1   [css-display/display-flow-root-002.html ios]
+    css-masking/css/css-masking/clip-path/clip-path-filter-order.html android  P 0.996 → P 0.996   [css-masking/clip-path/clip-path-filter-order.html android]
+    css-masking/css/css-masking/clip-path/clip-path-filter-order.html ios  P 0.9978 → P 0.9978   [css-masking/clip-path/clip-path-filter-order.html ios]
+    css-tables/css/css-tables/baseline-empty-cell-001.html android  P 0.9974 → P 0.9974   [css-tables/baseline-empty-cell-001.html android]
+    css-tables/css/css-tables/baseline-empty-cell-001.html ios  P 0.9976 → P 0.9976   [css-tables/baseline-empty-cell-001.html ios]
+    css-tables/css/css-tables/box-shadow-001.html android  P 0.9981 → P 0.9981   [css-tables/box-shadow-001.html android]
+    css-tables/css/css-tables/box-shadow-001.html ios  P 0.999 → P 0.999   [css-tables/box-shadow-001.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-subelements-002.html android  P 0.9914 → P 0.9914   [css-text-decor/text-decoration-subelements-002.html android]
+    css-text-decor/css/css-text-decor/text-decoration-subelements-002.html ios  P 0.9925 → P 0.9925   [css-text-decor/text-decoration-subelements-002.html ios]
+    css-text-decor/css/css-text-decor/text-decoration-subelements-002.html web  P 1 → P 1   [css-text-decor/text-decoration-subelements-002.html web]
+    filter-effects/css/filter-effects/backdrop-filter-basic-blur.html web  P 1 → P 1   [filter-effects/backdrop-filter-basic-blur.html web]
+    filter-effects/css/filter-effects/backdrop-filter-basic-blur.html ios  P 0.9977 → P 0.9977   [filter-effects/backdrop-filter-basic-blur.html ios]
+    filter-effects/css/filter-effects/backdrop-filter-basic-blur.html android  f 0.9076 → f 0.9076   [filter-effects/backdrop-filter-basic-blur.html android]
+  json → tools/titan/results/wave59-gate/score-final.movers0005.json

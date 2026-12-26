@@ -147,7 +147,9 @@ object UAElementFontRule {
             // The wire's plain px length shape, as the Swift twin emits.
             val px = multiplier * emBasePx(merged)
             // Substitute the inherited entry in place (or append).
-            out = substituting(out, SIZE_TYPE, JsonObject(mapOf("px" to JsonPrimitive(px))))
+            // Wave 59: `em` of an absolute size is absolute (FontSizeOrigin).
+            val inherited = merged.firstOrNull { it.type == SIZE_TYPE }?.data
+            out = substituting(out, SIZE_TYPE, FontSizeOrigin.resolved(px, null, inherited))
         }
         // WEIGHT half — same cascade rule, same substitution.
         if (bold && own.none { it.type in WEIGHT_DECLARING }) {

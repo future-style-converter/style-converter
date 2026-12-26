@@ -1,0 +1,38 @@
+diff --git a/test-all.sh b/test-all.sh
+index 861bdd1a5..c0bd6c354 100755
+--- a/test-all.sh
++++ b/test-all.sh
+@@ -1243,6 +1243,33 @@ else
+     fi
+ fi
+ 
++# ── Step 5b: Composed pictures for backdrop-filter ───────────────────────────
++# Both natives filter a backdrop only on the composed canvas; component by
++# component the property draws nothing. The captures of roots with a backdrop
++# child take their box from a composed picture (tools/visual/backdrop-composed.mjs).
++# Runs after the per-component captures, because the feeders relaunch the app.
++_composed_backdrops() {   # $1 = ios|android, $2 = its capture directory
++    local dir="$OUTPUT_DIR/backdrop-composed" files
++    files=$(node "$TOOLS_VISUAL_DIR/backdrop-composed.mjs" split "$OUTPUT_DIR/tmpOutput.json" "$dir/docs") || return 1
++    [[ -z "$files" ]] && return 0
++    log "composed pictures for $(echo "$files" | wc -l | tr -d ' ') backdrop capture(s) on $1"
++    mkdir -p "$dir/$1"
++    if [[ "$1" == "ios" ]]; then
++        node "$PROJECT_ROOT/tools/titan/feed-ios.mjs" --fixtures "$dir/docs" --out "$dir/ios" --udid "$SIM_UDID" --composed --no-build || return 1
++    else
++        node "$PROJECT_ROOT/tools/titan/feed-android.mjs" --fixtures "$dir/docs" --out "$dir/android" ${ADB_SERIAL:+--udid "$ADB_SERIAL"} --composed --skip-install || return 1
++    fi
++    node "$TOOLS_VISUAL_DIR/backdrop-composed.mjs" patch "$OUTPUT_DIR/tmpOutput.json" "$dir/$1" "$2"
++}
++rm -rf "$OUTPUT_DIR/backdrop-composed"
++# A failure leaves the per-component captures, which the ledger then reports.
++if [[ "${CAPTURED_IOS:-0}" != "0" ]]; then
++    _composed_backdrops ios "$IOS_DIR/screenshots" || err "iOS: composed backdrop pictures failed — those captures show no backdrop filter"
++fi
++if [[ "${CAPTURED_ANDROID:-0}" != "0" ]]; then
++    _composed_backdrops android "$ANDROID_DIR/screenshots" || err "Android: composed backdrop pictures failed — those captures show no backdrop filter"
++fi
++
+ # ── Step 6: Compare ──────────────────────────────────────────────────────────
+ step "Generating comparison report"
+ # Tooling deps were installed at step 2 (so normalize-pngs.mjs can run during

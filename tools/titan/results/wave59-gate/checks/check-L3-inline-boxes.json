@@ -1,0 +1,80 @@
+{
+ "lane": "L3-inline-boxes",
+ "verdicts": [
+  {
+   "unit": "U1-member-boxes",
+   "verdict": "DEFECT",
+   "executed": "Seven own pages (about 70 sentences the builder did not use) drawn by hidden Chrome 155 through webprobe, by the lane build on the lab Android emulator, by the lane's SwiftUI runtime on the Mac lab, and by a build of campaign/wave59 on both. Most shapes match Chrome on both natives: box over three lines, link with only border-bottom, code at a line end, centred, justified, large padding, dotted/double borders, currentColor border, dark host, list item, flex item, pre-wrap. Four defects found (see mustFix): two on iOS (letter-spacing; bigger member under a fixed line-height), two on Android (mono member not bold; 1.5em host gives 24px code). Corpus numbers reproduced exactly: Android block-ellipsis-004/-005/-006 1260->253, 1305->302, 1305->302; iOS 1010->1004, 1070->1053, 1070->1053. Kotlin mutation (MemberBox.pieces without the slice rule) made MemberBoxTest fail."
+  },
+  {
+   "unit": "U2-lone-box-over-lines",
+   "verdict": "HOLDS",
+   "executed": "Own page chk-f: a lone bordered span over three lines and a lone code over two lines match Chrome on both natives (base: one rectangle). Corpus: hanging-punctuation-inline-bound-001 Android 55282->5090, iOS 53399->2663; block-bound-001 Android 11820->5069, all as the note says. Both Android pictures 0.01 over the bar opened: three boxes cut at the line ends, the stop hangs, rows as in the reference. Kotlin mutations (LoneInlineBox without the paragraph; StripMarks.measuring without strips) made LoneInlineBoxTest and HangingPunctuationTest fail. A centred lone box over two lines is still one rectangle on both natives, as in base."
+  },
+  {
+   "unit": "U3-inline-backdrop-filter",
+   "verdict": "HOLDS",
+   "executed": "Own page chk-f, a striped block with an invert span over two lines and a blurred rounded span: Chrome filters the one rectangle around all pieces, both natives do the same. Chrome also inverts the same paragraph's letters inside the rectangle, both natives leave them black: the limit the note states. Corpus: backdrop-filter-border-radius-change Android 5562->5175, iOS 5283->4893; inline-positioning Android 75880->42317, iOS 75522->41861; corner-shape-change unchanged. Pictures opened. Kotlin mutation (InlineBackdrop.chain = null) made 2 InlineBackdropTest cases fail."
+  },
+  {
+   "unit": "Blast radius and carriers.json",
+   "verdict": "HOLDS",
+   "executed": "Own census script over the 1435 documents of wave58-final: 7 with a boxed member, 9 lone inline boxes, 3 inline backdrop filters, 5 hanging punctuation, 0 with a phrase tag as member. Those 23 documents drawn with the lane's code on both natives: Android 7 changed (the 7 in carriers.json), 16 pixel-identical to wave58-final; iOS 6 changed (as listed), 15 unchanged, 2 differ by one pixel of 1/255. No passing picture got worse."
+  },
+  {
+   "unit": "Fixture inline-code-and-mark on three platforms",
+   "verdict": "HOLDS",
+   "executed": "The six components written out as HTML (chk-d): Chrome reference, web runtime SSIM 1, Android and iOS lane pictures agree by eye, and so do the natives' pictures of the converter output of the fixture JSON. iOS breaks the first sentence one word earlier, as the note says. The JSON itself was NOT drawn by the web harness (test-all.sh is out of bounds)."
+  },
+  {
+   "unit": "Tests fail without the fix",
+   "verdict": "HOLDS",
+   "executed": "Kotlin: four mutations in one focused gradle run, 28 tests, 5 failed, one or more per unit; tree restored. Swift: not executed (no derived data in the tree, six jobs waiting for xcode)."
+  },
+  {
+   "unit": "Full Compose and Swift suites, Swift mutation",
+   "verdict": "NOT-CHECKED",
+   "executed": "Not re-run: the note's 4683 Compose tests and 146 Swift tests, and any Swift mutation."
+  }
+ ],
+ "mustFix": [
+  {
+   "unit": "U1-member-boxes",
+   "defect": "iOS: with letter-spacing on the paragraph each strip beside a boxed member is too narrow by the letter-spacing, so the letters leave their box. Base placed the letters right (it only lacked the top and bottom border). Android is right.",
+   "repro": "<p style=\"font-size:16px;line-height:24px;letter-spacing:3px\">Wide <span style=\"border:2px solid blue;padding:0 4px\">box</span> gap.</p> Blue box x 74..122 in Chrome, iOS base and iOS lane. First letter of 'box' at x 82 (Chrome), 81 (iOS base), 78 (iOS lane); 'g' of 'gap' at 132 / 131 / 125. On page chk-a ('Spaced ... blue', letter-spacing 2px) the 'b' stands left of its box. Pictures: (lost with the restart) check-L3-inline-boxes/ios3-e.png and zoom-spaced.png",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/MemberSideSpace.swift text(_:) (U+2011 with kern), measured by Renderer/ComponentRenderer.swift runMeasurer"
+  },
+  {
+   "unit": "U1-member-boxes",
+   "defect": "iOS: a box does not follow its line when a member with a bigger font makes a line of fixed line-height grow. The box stands 4 px too high and its bottom border runs through the letters. Android is right; with line-height: normal iOS is right too.",
+   "repro": "<p style=\"font-size:16px;line-height:24px\">Edge <span style=\"font-size:26px;border:2px solid red\">large edge</span> bordered.</p> Red box rows 85..119 in Chrome, 81..115 on iOS lane. Also chk-b: 'Mixed <span style=font-size:11px;border:1px solid blue;padding:2px>small boxed</span> sizes and <span style=font-size:26px;background:pink;padding:0 4px>large tinted</span>': both boxes 3-4 px high, 'small boxed' sits on its bottom border (base: stacked, boxes right). Pictures: (lost with the restart) check-L3-inline-boxes/ios3-e.png, ios3-b.png, zoom-mixed.png",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift memberBoxLayer, the baseline closure (line * advance + ShiftedSpanLineGrowth.baselineDrop + ascender)"
+  },
+  {
+   "unit": "U1-member-boxes",
+   "defect": "Android: a <code>, <kbd> or <samp> member in a bold line is drawn regular. Chrome and the iOS twin draw it bold; Android base drew the word bold (stacked). A whole bold monospaced paragraph is bold on Android, so only the member's face loses the weight. Cause not traced.",
+   "repro": "<p style=\"font-weight:bold\">Bold host <code style=\"background:#eee;padding:0 4px\">code</code> x.</p> 122 dark pixels in the word on Android lane against 180 in Chrome. Same in <h3>Heading <code>code</code>, <h2>Title with <code>code</code>, and <p style=font-weight:bold>Bold <kbd ...>K</kbd> and <samp ...>samp</samp>. Pictures: (lost with the restart) check-L3-inline-boxes/and3-f.png, and3-g.png, zoom-and-e.png",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/InlineSpanContent.kt (fontFamily = CssFontFamilyResolver.resolveEntry(\"monospace\"))"
+  },
+  {
+   "unit": "U1-member-boxes",
+   "defect": "Android, and a false statement in code: PhraseMember.sizeFactor's comment says a <code> in a 1.5em paragraph is 19.5px. Android draws it at 24px. The wire of 1.5em is {\"original\":{\"type\":\"length\",\"original\":{\"v\":1.5,\"u\":\"EM\"}}} and the test original.type == \"length\" takes it for an absolute size. The Swift twin has the same test yet draws the right size, so the twins differ; why was not traced.",
+   "repro": "<p style=\"font-size:1.5em;line-height:24px\">Em host <code style=\"background:#eee;padding:0 4px\">code</code> x.</p> Grey box 55x23 in Chrome, 56x23 on iOS lane, 28 px high on Android lane. Same in <h2 style=\"font-size:1.5em\">Title with <code>. Pictures: (lost with the restart) check-L3-inline-boxes/and3-f.png, and3-e.png",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/PhraseMember.kt sizeFactor (and its comment; same comment in PhraseMember.swift)"
+  }
+ ],
+ "shouldKnow": [
+  "Report: (lost with the restart) check-L3-inline-boxes/report.md; sheets Chrome | base | lane beside it: ios3-{a,b,c,e,f,g}.png and and3-{a,b,c,e,f,g}.png; pages in pages/chk-a..g.html.",
+  "Still wrong as in base on both natives, not worse: a box with a padded box inside it and a box in a dir=rtl paragraph stay stacked; a box in a -webkit-line-clamp paragraph; a box in a one-line text-overflow: ellipsis paragraph (two bars, no top and bottom); a centred lone inline box over two lines stays one rectangle.",
+  "A space at the end of a box ('<span> spaced </span>end') stands outside the box on both natives and inside it in Chrome, about 4 px.",
+  "iOS breaks one word earlier than Chrome in the fixture's first sentence (the note says so: SF Mono) and in an indented paragraph with boxes (chk-b 'dashed em and').",
+  "Android paints a translucent border with darker corner squares; iOS and Chrome are even.",
+  "With padding larger than the line gap Chrome paints the next line's box over the letters of the line above; both natives paint all boxes under all letters.",
+  "The corpus has no member with a phrase tag: PhraseMember (code, kbd, mark, strong, small, del, ins) is carried only by the fixture, which has no baseline yet.",
+  "The iOS boxes are placed by the runtime's own measurement, not from the laid-out text; any disagreement with TextKit shows as a box beside its letters. Must-fix 1 and 2 are two such cases.",
+  "Rule 12: ComponentRenderer.swift grew by 89 lines (memberBoxLayer, runMeasurer). MemberSideSpace.kt's class comment still speaks of a Spacer.",
+  "Left by the builder in the lane tree, untracked and ignored: tools/wpt/refs/.../css-text/zz__inline-box-spans.png and zz__inline-box-tags.png, in two folders.",
+  "From this check: the lane tree's ignored fixtures/wpt/_section-css-text.json holds my last probe's section, and the shared W59/macbuild cache was used for a build of campaign/wave59. Checker pages, references, run folders and the bucket-list entries were removed again; wpt-buckets.json is byte-equal to the shared one."
+ ],
+ "treeClean": true
+}

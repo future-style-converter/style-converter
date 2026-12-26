@@ -46,6 +46,8 @@ object SlotComposer {
             .map(com.styleconverter.runtime.content.ContentsPseudoText::mounted)
             // Wave 58 (L30): the box-tree rules, then the absolute boxes of plain flex boxes.
             .map(ComposedTreeRules::applied)
+            // Wave 59 (L8 U2): flex lines with auto margins in boxes that shrink to fit.
+            .map(com.styleconverter.runtime.layout.flexbox.FlexAutoMarginHug::applied)
             .map(com.styleconverter.runtime.layout.position.AbsposStaticRehome::applied)
 
     /** The slot half: flat entries to trees (see [compose]). */

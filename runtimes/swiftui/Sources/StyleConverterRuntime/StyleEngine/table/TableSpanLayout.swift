@@ -20,6 +20,8 @@ struct TableSpanLayout: Layout {
     let spacing: TableSeparatedTracks.Spacing
     /// Which cell and which part of it every subview is.
     let layers: [TableCellLayers.Layer]
+    /// The used column widths, where TableColumnPlan solved them before the layout.
+    var widths: [Double]?
 
     /// Every track of the table, from one measurement of the contents.
     private struct Tracks {
@@ -36,8 +38,8 @@ struct TableSpanLayout: Layout {
         for (view, layer) in zip(subviews, layers) {
             if case .content(let i) = layer { sizes[i] = view.sizeThatFits(.unspecified) }  // max-content, as in the row layout
         }
-        let widths = TableSpanGrid.columnWidths(grid, natural: sizes.map { Double($0.width) },
-                                                spacing: spacing.horizontalPx)
+        let widths = widths ?? TableSpanGrid.columnWidths(grid, natural: sizes.map { Double($0.width) },
+                                                          spacing: spacing.horizontalPx)
         let high = sizes.map { Double($0.height) }
         let heights = TableSpanGrid.rowHeights(grid, natural: high, spacing: spacing.verticalPx)
         let drops = TableCellLayers.offsets(grid, natural: high, heights: heights, spacing: spacing.verticalPx)

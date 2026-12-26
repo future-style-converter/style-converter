@@ -731,6 +731,12 @@ object ColorExtractor {
                         }
                     }
                 }
+                if (tag == "edge-offset") {
+                    // An offset this runtime cannot resolve (em) keeps the position, as a length does.
+                    val (at, offset) = edgeOffset(data) ?: return current
+                    return if (type == "BackgroundPositionY") current.copy(y = at, yOffset = offset)
+                    else current.copy(x = at, xOffset = offset)
+                }
                 // Legacy object with {x, y} as percentages — retained for safety.
                 val x = data["x"]?.jsonPrimitive?.floatOrNull?.div(100f) ?: current.x
                 val y = data["y"]?.jsonPrimitive?.floatOrNull?.div(100f) ?: current.y
@@ -798,6 +804,19 @@ object ColorExtractor {
     }
 
     /**
+     * `right 10px` (css-backgrounds-3 §2.6), one shape in both wires: {"type":"edge-offset",
+     * "edge":"RIGHT"|"BOTTOM","offset":{"px":N}} → (fraction, offset). Inwards from the far edge
+     * is a negative offset from fraction 1. Null without px.
+     */
+    private fun edgeOffset(obj: JsonObject): Pair<Float, androidx.compose.ui.unit.Dp>? {
+        val px = ValueExtractors.extractDp(obj["offset"]) ?: return null
+        return when (obj["edge"]?.jsonPrimitive?.contentOrNull) {
+            "RIGHT", "BOTTOM" -> 1f to -px
+            else -> 0f to px
+        }
+    }
+
+    /**
      * One EdgeValue axis of the shorthand's two-value form → (fraction,
      * px offset). EdgeValue serializes keyword-as-type ("left"/"right"/
      * "top"/"bottom"/"center" ARE the tag), lengths as {"type":"length",
@@ -825,6 +844,7 @@ object ColorExtractor {
             "length" -> 0f to androidx.compose.ui.unit.Dp(
                 obj["px"]?.jsonPrimitive?.floatOrNull ?: 0f
             )
+            "edge-offset" -> edgeOffset(obj) ?: (0f to androidx.compose.ui.unit.Dp(0f))
             // Percentage: free-space fraction (0..100 → 0..1).
             "percentage" -> ((obj["percentage"]?.jsonPrimitive?.floatOrNull ?: 0f) / 100f) to
                 androidx.compose.ui.unit.Dp(0f)

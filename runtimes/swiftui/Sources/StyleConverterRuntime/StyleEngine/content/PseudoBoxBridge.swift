@@ -140,6 +140,15 @@ enum PseudoBoxBridge {
                     return refuse(role, prop, "is not an absolute px length")
                 }
                 properties.append(p)
+            case "inset":
+                guard position != nil else { return refuse(role, prop, "is on a box in flow") }
+                guard !PositionedPseudo.insetMeetsSide(decls) else {
+                    return refuse(role, prop, "is beside a side of its own")
+                }
+                guard let sides = PositionedPseudo.insets(value) else {
+                    return refuse(role, prop, "is not one to four absolute px lengths")
+                }
+                properties.append(contentsOf: sides)
             // The names an anchor layout reads; its result is the insets.
             case "anchor-name", "position-anchor":
                 guard position != nil else {

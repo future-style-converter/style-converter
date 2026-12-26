@@ -242,7 +242,12 @@ final class OutOfFlowContainingBlockTests: XCTestCase {
             "wpt__selectors__caret-color-visited-inheritance.json",
         ]
         XCTAssertEqual(reExtracted58.subtracting(moved.map(String.init)), [], "every one of them still differs from the base")
-        let known = reExtracted.union(toThePage).union(reExtracted57).union(reExtracted58).union(contentsHosts)
+        // Nor this one: wave 59 re-extracted it (generated text beside a `display: contents` element is one text with runs).
+        // On wave58-final's documents, which hold the old form, the same code left it alone.
+        let reExtracted59: Set<String> = ["wpt__css-display__display-contents-before-after-003.json"]
+        XCTAssertEqual(reExtracted59.subtracting(moved.map(String.init)), [], "it still differs from the base")
+        let known = reExtracted.union(toThePage).union(reExtracted57).union(reExtracted58).union(reExtracted59)
+            .union(contentsHosts)
         XCTAssertEqual(moved.map(String.init).filter { !known.contains($0) }, [
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__change-insets-inside-strict-containment-nested.json",

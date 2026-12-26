@@ -58,7 +58,7 @@ class FloatAvoidSeamWiringTest {
         val s = seam()
         // The adapter owns the geometry for the admitted shape.
         assertTrue(s.contains("com.styleconverter.runtime.layout.FloatAvoidLayout(floatAvoidShape, component.id)"))
-        // Floats: floatEndAlignment's TopEnd wrapper must not place them twice.
+        // Floats: FloatSide's TopEnd wrapper must not place them twice.
         assertTrue(s.contains("if (index < floatAvoidShape.sides.size)"))
         assertTrue(s.contains("CompositionLocalProvider(LocalSelfAlignmentHandled provides true)"))
         // The BFC: the frozen per-child renderer, so its own rendering is unchanged.

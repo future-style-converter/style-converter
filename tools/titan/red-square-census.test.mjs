@@ -172,28 +172,28 @@ test('summarize counts distinct tests, not cells', () => {
 // ── 3. the verbatim corpus run of record (local-only) ───────────────────────
 
 // The gate run local-only tests read (corpus-run.mjs). The wave-49 headline cell, hit-test-unrelated-element, passed
-// with a red square on all three platforms until wave 58 fixed it: it is the control for "no red". The page that still
-// passes with red is a column flow the natives cannot lay out yet; when a wave fixes it, take another PASS line of
-// `node tools/titan/red-square-census.mjs <run>` (its module prints the cells).
+// with a red square on all three platforms until wave 58 fixed it, and anchor-position-multicol-013 on both natives until
+// wave 59 did: they are the controls for "no red". The one cell that still passes with red is on the web; when a wave
+// fixes it, take a FAILING flagged cell of `censusRun(<run>)` (css-transform-scale-001-manual) and drop the PASS claim.
 const RUN = corpusRunDir();
 
 test('corpus run: a passing cell with red is found, the repaired headline cell is clean', (t) => {
   if (!existsSync(join(RUN, 'sections', 'css-view-transitions', 'manifest.json'))) {
     t.skip(`corpus run of record (${corpusRunId()}) not present on this machine`); return;
   }
-  // Two sections only (fast); the full census is behind TITAN_CENSUS_FULL below.
-  const { cells } = censusRun(RUN, { sections: ['css-view-transitions', 'css-anchor-position'] });
+  // Three sections only (fast); the full census is behind TITAN_CENSUS_FULL below.
+  const { cells } = censusRun(RUN, { sections: ['css-view-transitions', 'css-anchor-position', 'CSS2'] });
   const of = (test) => cells.filter((c) => c.test === `css/${test}.html`);
-  const clean = of('css-view-transitions/hit-test-unrelated-element');
-  assert.equal(clean.length, 3, 'three scored platforms');
+  const clean = ['css-view-transitions/hit-test-unrelated-element', 'css-anchor-position/anchor-position-multicol-013'].flatMap(of);
+  assert.equal(clean.length, 6, 'two tests on three scored platforms');
   for (const c of clean) assert.deepEqual([c.flagged, c.wptPass], [false, true], `${c.platform} paints red again`);
-  const red = of('css-anchor-position/anchor-position-multicol-013').filter((c) => c.platform !== 'web');
-  assert.equal(red.length, 2, 'both natives scored');
+  const red = of('CSS2/abspos/static-inside-inline-002').filter((c) => c.platform === 'web');
+  assert.equal(red.length, 1, 'the web cell is scored');
   for (const c of red) {
     assert.equal(c.flagged, true, `${c.platform} paints red where the ref has none`);
     assert.equal(c.wptPass, true, `${c.platform} is recorded as a PASS`);
     assert.equal(c.refRedPct, 0);
-    assert.ok(c.capRedPct > 2, `capture red ${c.capRedPct}% (measured 2.4 and 3.4 %)`);
+    assert.ok(c.capRedPct > 2, `capture red ${c.capRedPct}% (measured 4.3 %)`);
   }
 });
 
@@ -241,6 +241,12 @@ const FULL_BANNERS = {
     scoredCells: 4241,
     passing: { total: 23, web: 2, ios: 10, android: 11, tests: 13 },
     failing: { total: 9, web: 1, ios: 5, android: 3, tests: 5 },
+  },
+  // Wave 59, 2026-12-26: the closing gate (corpus-v6.25's run). 4244 cells: one page newly measured on three platforms.
+  'wave59-final': {
+    scoredCells: 4244,
+    passing: { total: 1, web: 1, ios: 0, android: 0, tests: 1 },
+    failing: { total: 3, web: 1, ios: 1, android: 1, tests: 1 },
   },
 };
 

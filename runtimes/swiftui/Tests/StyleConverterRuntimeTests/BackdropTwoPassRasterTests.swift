@@ -312,13 +312,13 @@ final class BackdropTwoPassRasterTests: XCTestCase {
                        "the backdrop modifier is not identity when disabled")
     }
 
-    /// The same guarantee for a chain this lane does NOT execute (`sepia`):
+    /// The same guarantee for a chain this lane does NOT execute (`opacity`):
     /// an entirely-unsupported chain plans to identity, so it neither
     /// suppresses paint in pass A nor draws a backplate in pass B.
     @MainActor
     func testUnsupportedOnlyChainStaysIdentityInBothPasses() throws {
-        let sepia = #"{"type":"BackdropFilter","data":[{"fn":"sepia","v":100}]}"#
-        let comp = try stage(backdrop: sepia)
+        let refused = #"{"type":"BackdropFilter","data":[{"fn":"opacity","v":50}]}"#
+        let comp = try stage(backdrop: refused)
         let plain = try render(comp, pass: .disabled)
         let passes = try renderTwoPass(comp)
         XCTAssertEqual(try bytes(plain), try bytes(passes.a),

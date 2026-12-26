@@ -138,6 +138,8 @@ enum BackgroundPositionExtractor {
         case "percentage":
             guard let pct = o["percentage"]?.doubleValue else { return nil }
             return .percent(pct)
+        case "edge-offset":
+            return parseEdgeOffset(o)
         default:
             // Unknown edge shape → refuse the whole entry upstream.
             return nil
@@ -160,8 +162,19 @@ enum BackgroundPositionExtractor {
         case "percentage":
             guard let pct = o["percentage"]?.doubleValue else { return nil }
             return .percent(pct)
+        case "edge-offset":
+            return parseEdgeOffset(o)
         default:
             return nil
         }
+    }
+
+    // `right 10px` (css-backgrounds-3 §2.6), one shape in both wires:
+    // {type:"edge-offset", edge:"RIGHT"|"BOTTOM", offset:{px:N}}.
+    // An offset without px (em) is not resolved here: nil, as for a length.
+    private static func parseEdgeOffset(_ o: [String: IRValue]) -> BackgroundAxisPosition? {
+        guard let px = o["offset"]?["px"]?.doubleValue else { return nil }
+        let edge = o["edge"]?.stringValue ?? ""
+        return edge == "RIGHT" || edge == "BOTTOM" ? .farEdge(px) : .px(px)
     }
 }

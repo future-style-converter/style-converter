@@ -40,6 +40,8 @@ object ShiftedSpanLineGrowth {
     // pass the first value; see [cut] for what then happens.
     private const val INK_UP_EM = 0.7725f
     private const val INK_DOWN_EM = 0.2158f
+    /** Round letters reach this far below the baseline. */
+    private const val OVERSHOOT_EM = 0.02f
 
     /** One shifted member in the FINAL string's coordinates. */
     data class Range(val start: Int, val end: Int, val style: InlineSpanRing.Style)
@@ -85,6 +87,11 @@ object ShiftedSpanLineGrowth {
         var top = 0f
         var bottom = 0f
         for (style in styles) {
+            // An empty box on the baseline: all of it is above (LineStrut).
+            if (style.strutPx != null) {
+                top = maxOf(top, style.strutPx - strutUp)
+                continue
+            }
             // The member's used size, the same rule InlineSpanContent paints with.
             val size = style.fontSizePx ?: ((style.fontSizeEm ?: 1f) * fontSizePx)
             // The member's own line-height, by the inheritance rule above.
@@ -119,24 +126,38 @@ object ShiftedSpanLineGrowth {
      */
     private fun cut(
         edgePx: Float, above: List<InlineSpanRing.Style>, below: List<InlineSpanRing.Style>,
-        aboveBaselinePx: Float, belowBaselinePx: Float, fontSizePx: Float,
+        aboveBaselinePx: Float, belowBaselinePx: Float, fontSizePx: Float, aboveDownEm: Float,
     ): Float {
         // No shifted word on either side: the platform's edge is right.
         if (above.isEmpty() && below.isEmpty()) return edgePx
-        // Ink of the host's own text and of every shifted word, at the row
-        // InlineSpanContent paints it on (positive = up).
-        fun reach(styles: List<InlineSpanRing.Style>, em: Float, sign: Int): Float =
-            styles.fold(em * fontSizePx) { far, style ->
-                val size = style.fontSizePx ?: ((style.fontSizeEm ?: 1f) * fontSizePx)
-                val raise = style.shift?.let { InlineSpanRing.paintedShiftPx(it, fontSizePx) } ?: 0
-                maxOf(far, em * size + sign * raise)
-            }
-        // Whole rows, so that no row is drawn half by each line.
-        val inkEnd = ceil(aboveBaselinePx + reach(above, INK_DOWN_EM, -1))
-        val inkStart = floor(belowBaselinePx - reach(below, INK_UP_EM, 1))
-        return if (inkEnd <= inkStart) edgePx.coerceIn(inkEnd, inkStart)
-            else Math.round((inkEnd + inkStart) / 2f).toFloat()
+        val end = inkEnd(above, aboveBaselinePx, fontSizePx, aboveDownEm)
+        val start = inkStart(below, belowBaselinePx, fontSizePx)
+        return if (end <= start) edgePx.coerceIn(end, start) else Math.round((end + start) / 2f).toFloat()
     }
+
+    /** The last ink row of a line and the first one of the next, whole rows, so that no row is drawn half by each. */
+    private fun inkEnd(styles: List<InlineSpanRing.Style>, baselinePx: Float, fontSizePx: Float, downEm: Float): Float =
+        ceil(baselinePx + reach(styles, fontSizePx, downEm, INK_DOWN_EM, -1))
+
+    private fun inkStart(styles: List<InlineSpanRing.Style>, baselinePx: Float, fontSizePx: Float): Float =
+        floor(baselinePx - reach(styles, fontSizePx, INK_UP_EM, INK_UP_EM, 1))
+
+    /** Ink of the host's own text ([hostEm]) and of every shifted word ([em]), at the row
+     *  InlineSpanContent paints it on (positive = up). */
+    private fun reach(styles: List<InlineSpanRing.Style>, fontSizePx: Float, hostEm: Float, em: Float, sign: Int): Float =
+        styles.fold(hostEm * fontSizePx) { far, style ->
+            val size = style.fontSizePx ?: ((style.fontSizeEm ?: 1f) * fontSizePx)
+            val raise = style.shift?.let { InlineSpanRing.paintedShiftPx(it, fontSizePx) } ?: 0
+            maxOf(far, em * size + sign * raise)
+        }
+
+    /** Can a letter of [line] reach below the baseline? Only what surely does not is listed. */
+    fun descends(line: CharSequence): Boolean =
+        line.any { it !in " \n.:-\u2026" && !(it in '0'..'9') && !(it in 'A'..'Z' && it != 'Q') && !(it in 'a'..'z' && it !in "gjpqy") }
+
+    /** Any other member has the line box of the host (scope, header). */
+    private fun canGrow(style: InlineSpanRing.Style): Boolean =
+        style.shift != null || style.fontSizePx != null || style.fontSizeEm != null || style.strutPx != null
 
     /**
      * The fold's shifted or resized members mapped into the final string, or an empty
@@ -145,8 +166,7 @@ object ShiftedSpanLineGrowth {
      * so nothing is raised and nothing grows.
      */
     fun ranges(original: String, final: String, spans: List<InlineRunFold.Span>): List<Range> {
-        // Any other member has the line box of the host and never grows a line (scope, header).
-        val shifted = spans.filter { it.style.shift != null || it.style.fontSizePx != null || it.style.fontSizeEm != null }
+        val shifted = spans.filter { canGrow(it.style) }
         if (shifted.isEmpty()) return emptyList()
         // Spans index the folded text; text-transform and line breaking may
         // have changed it, so their ends go through the ring's own index map.
@@ -182,17 +202,28 @@ object ShiftedSpanLineGrowth {
         lineBottomsPx: FloatArray,
         baselinesPx: FloatArray,
         naturalHeightPx: Int,
+        /** Per line: does a letter of the host's own size reach below the baseline ([descends])? */
+        lineDescends: BooleanArray? = null,
     ): Layout? {
         // Nothing shifted, or not laid out yet: the untouched path.
         val n = lineStarts.size
         if (ranges.isEmpty() || n == 0) return null
-        // A merely bigger word (wave 58, L11 U8) only on a line of its own: under another line its ink starts within
-        // that line's descenders, and [cut] left its uppermost row there (block-ellipsis-005). The line stays 20 px high then, as before.
-        if (n > 1 && ranges.all { it.style.shift == null }) return null
         val shifted = List(n) { i ->
             // A member split over two lines grows both (each has a fragment).
             ranges.filter { it.start < lineEnds[i] && it.end > lineStarts[i] }.map { it.style }
         }
+        // A strut has no ink that could need another cut.
+        val inked = shifted.map { line -> line.filter { it.strutPx == null } }
+        // Rows the letters of line i's own words take below its baseline.
+        val downEm = FloatArray(n) { if (lineDescends?.get(it) == false) OVERSHOOT_EM else INK_DOWN_EM }
+        // A merely bigger word under another line (wave 58, L11 U8): where its ink starts within the ink of
+        // that line the cut would leave its uppermost row there, so the lines then keep their height (wave 59:
+        // only then, not under every line; css-overflow/line-clamp/block-ellipsis-005 stood 4 px too high).
+        val touches = ranges.all { it.style.shift == null && it.style.strutPx == null } && (1 until n).any { i ->
+            shifted[i].isNotEmpty() && inkEnd(shifted[i - 1], baselinesPx[i - 1], fontSizePx, downEm[i - 1]) >
+                inkStart(shifted[i], baselinesPx[i], fontSizePx)
+        }
+        if (touches) return null
         val edges = shifted.map { edge(it, fontSizePx, lineHeightPx, lineHeightScales) }
         // Shifted members that all fit inside the strut change nothing either.
         if (edges.all { it == NONE }) return null
@@ -204,7 +235,7 @@ object ShiftedSpanLineGrowth {
         val strutUp = box(fontSizePx, lineHeightPx).first
         // Where each line's band ends and the next begins.
         val cuts = List(n - 1) { i ->
-            cut(lineBottomsPx[i], shifted[i], shifted[i + 1], baselinesPx[i], baselinesPx[i + 1], fontSizePx)
+            cut(lineBottomsPx[i], inked[i], inked[i + 1], baselinesPx[i], baselinesPx[i + 1], fontSizePx, downEm[i])
         }
         // Kept fractional: rounding per line would add up over the lines.
         var boxTop = 0f

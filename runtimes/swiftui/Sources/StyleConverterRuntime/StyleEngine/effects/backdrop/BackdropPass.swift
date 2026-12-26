@@ -25,6 +25,8 @@
 //      sibling is part of the second's backdrop per spec, but not here;
 //    • a backdrop element nested inside another samples the same single
 //      raster, i.e. the ancestor's own paint is missing from its backdrop;
+//      (an ancestor with a filter, opacity, mask, clip-path or blend mode
+//      has a raster of its own since wave 59 — BackdropRoot.swift)
 //    • filters that need the element's own pixels (none in scope) are out
 //      of reach by construction.
 //  A fixture that depends on any of the above is honestly out of scope for
@@ -48,12 +50,31 @@ public struct BackdropPlate {
     /// (renderHires, scale 4) crops and blurs correctly instead of
     /// sampling a quarter of the intended region.
     public let scale: CGFloat
+    /// False for the picture of a nested backdrop root (BackdropRoot.swift):
+    /// behind such an element's own paint there is nothing.
+    let opaque: Bool
+    /// Where the space the elements are measured in starts on this plate: the
+    /// canvas corner, or the place of the backdrop root the plate belongs to.
+    let origin: CGPoint
+    /// False for the picture of a scaled or turned root: it starts where the page
+    /// does, without the frame around it (BackdropRootPlace.swift).
+    let onPage: Bool
+
+    /// The space the elements below are measured in.
+    var spaceName: String { opaque ? BackdropCanvas.spaceName : BackdropCanvas.rootSpaceName }
 
     /// Memberwise init spelled out because the struct is public and the
     /// harness (a different module) constructs it after its pass-A render.
     public init(image: CGImage, scale: CGFloat) {
+        self.init(image: image, scale: scale, opaque: true)
+    }
+
+    init(image: CGImage, scale: CGFloat, opaque: Bool, origin: CGPoint = .zero, onPage: Bool = true) {
         self.image = image
         self.scale = scale
+        self.opaque = opaque
+        self.origin = origin
+        self.onPage = onPage
     }
 }
 
@@ -81,6 +102,19 @@ public enum BackdropPass: Equatable {
     case compositing(BackdropPlate)
 }
 
+/// The frame around the page on the capture canvas, in points (wave 59): the
+/// plate is the page plus this band; no backdrop reaches into its left and top.
+private struct BackdropPageFrameKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    var backdropPageFrame: CGFloat {
+        get { self[BackdropPageFrameKey.self] }
+        set { self[BackdropPageFrameKey.self] = newValue }
+    }
+}
+
 /// Environment key. Default `.disabled` = product / baseline behaviour
 /// UNCHANGED (see the file header).
 private struct BackdropPassKey: EnvironmentKey {
@@ -105,6 +139,8 @@ public enum BackdropCanvas {
     /// render of that canvas), so the crop rect needs no further offsetting.
     /// String-namespaced to avoid colliding with any app-defined space.
     public static let spaceName = "styleconverter.backdrop.canvas"
+    /// The box of the nearest nested backdrop root (BackdropRoot.swift).
+    static let rootSpaceName = "styleconverter.backdrop.root"
 }
 
 public extension View {
@@ -116,8 +152,12 @@ public extension View {
     /// only names an existing geometry frame), so canvases carry it
     /// unconditionally — including on the `.disabled` baseline path, where
     /// nothing ever reads it.
-    func backdropCanvasRoot() -> some View {
-        coordinateSpace(name: BackdropCanvas.spaceName)
+    ///
+    /// `pageFrame`: the band around the page on this canvas; no
+    /// backdrop reaches left of or above the page (0 on the per-component canvas, which has no page).
+    func backdropCanvasRoot(pageFrame: CGFloat = 0) -> some View {
+        environment(\.backdropPageFrame, pageFrame)
+            .coordinateSpace(name: BackdropCanvas.spaceName)
     }
 }
 

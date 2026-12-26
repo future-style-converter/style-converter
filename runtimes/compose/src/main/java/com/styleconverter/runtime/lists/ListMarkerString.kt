@@ -17,10 +17,18 @@ package com.styleconverter.runtime.lists
 object ListMarkerString {
 
     /**
+     * Wave 59 (L6) — the triangle of a `<summary>` (css-counter-styles-3 §6.1): a
+     * symbol of its own with an empty suffix, so it is a string marker here.
+     * [DisclosureTriangle] paints it where it can; other flows are not told apart.
+     */
+    private val DISCLOSURE = mapOf("disclosure-closed" to DisclosureTriangle.CLOSED, "disclosure-open" to DisclosureTriangle.OPEN)
+
+    /**
      * The marker text of [keyword], or null when it is not a quoted string token —
      * the caller then reads it as a counter-style keyword.
      */
     fun decode(keyword: String?): String? {
+        DISCLOSURE[keyword?.lowercase()?.replace('_', '-')]?.let { return it }
         // The converter always writes double quotes; anything else is an identifier.
         if (keyword == null || keyword.length < 2) return null
         if (!keyword.startsWith("\"") || !keyword.endsWith("\"")) return null

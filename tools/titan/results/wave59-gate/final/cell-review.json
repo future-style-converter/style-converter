@@ -1,0 +1,234 @@
+{
+ "run": "wave59-final",
+ "against": "wave58-final",
+ "_": "126 pictures of wave59-final read by Fable 5.2 and Opus 5.6 independently from side-by-side sheets (reference, wave58-final, now): all 24 gained (`gained`), the 3 newly measured (`newlyMeasured`), and every other changed picture of the iPhone simulator and the web. The stricter label is kept, with that reader's words (Fable's when both agree). `otherChanged` has only the pictures that a reader did not call FAITHFUL; the other changed ones were called FAITHFUL by both. No picture was called WORSE by either reader; two are MIXED. The changed Android pictures outside the gains were read before the closing run (../looks/android-emulator.json).",
+ "gained": {
+  "CSS2/abspos/between-float-and-text.html ios": {
+   "label": "FAITHFUL",
+   "what": "200x200 green square at the same place as the reference, pixel-identical apart from text antialiasing. BEFORE had the square 20 px too high over the text plus a 200x60 red block."
+  },
+  "css-anchor-position/anchor-position-grid-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "Both fragments of the lime-bordered green square match the reference in place and size (coloured area identical). BEFORE had one 48x110 piece at the right edge with red strips."
+  },
+  "css-anchor-position/anchor-position-multicol-002.html ios": {
+   "label": "FAITHFUL",
+   "what": "160x100 green rectangle at x 168-328, identical to the reference. BEFORE was a tall stack of green pieces over a 160x100 red block with a yellow line."
+  },
+  "css-anchor-position/anchor-position-multicol-007.html ios": {
+   "label": "FAITHFUL",
+   "what": "Single 100x100 green square identical to the reference. BEFORE had outline fragments, a hollow green box and a 70x20 red block."
+  },
+  "css-break/block-in-inline-011.html ios": {
+   "label": "FAITHFUL",
+   "what": "Single 100x100 green square identical to the reference. BEFORE had a red block and a 25x300 green column."
+  },
+  "css-counter-styles/counter-style-at-rule/disclosure-styles.html ios": {
+   "label": "FAITHFUL",
+   "what": "All three boxes match the reference: same box sizes, same text order and orientation, markers on the same sides (markers about 1 px smaller). BEFORE had larger boxes, wrong vertical text order and misplaced, oversized markers."
+  },
+  "css-flexbox/align-self-016.html ios": {
+   "label": "FAITHFUL",
+   "what": "Green square 200x200 px as in the reference, no red; differences only in the text lines. Before the square was only 200x100 px."
+  },
+  "css-pseudo/first-line-line-height-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "Yellow first-line band, grey block and all six lines with the same clipping at the right edge and the same rows (bottom 213 = 213). Before the five small lines were 1 px lower."
+  },
+  "css-text-decor/text-decoration-color.html ios": {
+   "label": "DEGENERATE",
+   "what": "The two 'Transparent fill with black stroke' lines are drawn in solid black strokes (227 pure black pixels) where the reference shows them mid grey (about 135-140, no black); everything else matches, including the gold line-through and the superscript part. Before had the same black strokes, the superscript text 2 px further left with its lines running 4 px past it, and rows 1 px lower."
+  },
+  "css-text/boundary-shaping/boundary-shaping-009.html ios": {
+   "label": "FAITHFUL",
+   "what": "All eight Arabic lines match in extent (x 116-272) and the red/black joined forms in lines 5-8 are now shaped across the colour boundary as in reference. BEFORE drew unjoined isolated forms at the boundary and lighter strokes."
+  },
+  "css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "Three bordered green line boxes (widths about 243, 294, 243 px) with the hanging full stop on line 2, matching reference; glyphs within 1-2 px. BEFORE was a single 240 x 366 px box with four wrongly broken lines."
+  },
+  "filter-effects/backdrop-filter-backdrop-root-clip-path-2.html ios": {
+   "label": "FAITHFUL",
+   "what": "Pixel-identical to the reference (0 differing px): yellow 358x220 band with 200x220 green centre. BEFORE drew a 358x400 yellow box with a 300x300 blue square and 200x200 green inside."
+  },
+  "css-flexbox/align-self-016.html web": {
+   "label": "FAITHFUL",
+   "what": "Pixel-identical to the reference (0 differing px): 200x200 green square. BEFORE was 200x100."
+  },
+  "CSS2/abspos/between-float-and-text.html android": {
+   "label": "FAITHFUL",
+   "what": "200x200 green square with no red, as in the reference; BEFORE had a 200x200 red square covering all but the top 40 px and reaching 40 px below. Only text antialiasing differs now."
+  },
+  "css-anchor-position/anchor-position-multicol-002.html android": {
+   "label": "FAITHFUL",
+   "what": "Single 160x100 green rectangle at x168-328, as in the reference; BEFORE showed red, yellow and scattered green fragments down to y=353. Only text antialiasing differs now."
+  },
+  "css-break/block-end-aligned-abspos-with-overflow.html android": {
+   "label": "FAITHFUL",
+   "what": "The 50x50 green square at x66 and the 20x20 hotpink square at x16 are now drawn in the reference positions; BEFORE drew neither. Only text antialiasing differs now."
+  },
+  "css-break/block-max-height-004.html android": {
+   "label": "DEGENERATE",
+   "what": "Overall layout now matches (salmon column to y=98, teal, purple boxes, orange frame), but the small image icon with its grey outline in the salmon column (about 8x80 px at x23-31) is missing, and the teal block ends 5 px early with a 5 px black band beneath it that the reference lacks. BEFORE was a collapsed layout with no purple boxes."
+  },
+  "css-counter-styles/counter-style-at-rule/disclosure-styles.html android": {
+   "label": "DEGENERATE",
+   "what": "Boxes, line positions, marker directions and the ltr/rtl alignment in the two vertical boxes now match the reference; BEFORE the vertical boxes had everything at the top, markers in columns of their own and wrong box sizes. The text is still 3 to 4 px narrower than the reference in every line ('closed ltr' ends at x=107 instead of 111, 'open rtl' starts at 130 instead of 126), and markers sit about 1 px closer to the border. The narrower text is unchanged from BEFORE.",
+   "readers": "Fable FAITHFUL, Opus DEGENERATE"
+  },
+  "css-flexbox/align-self-016.html android": {
+   "label": "FAITHFUL",
+   "what": "200x200 green square as in the reference; BEFORE was 200x100. Only text antialiasing differs now."
+  },
+  "css-text-decor/text-decoration-color.html android": {
+   "label": "DEGENERATE",
+   "what": "Gold line-through on line 3 is now drawn (BEFORE had none) and lines are back at reference heights (BEFORE 1 px low), but the 'Transparent fill with black stroke' text is still drawn as heavy black where the reference shows a thin grey outline, and the superscript text is about 4 px narrower than the reference."
+  },
+  "css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html android": {
+   "label": "FAITHFUL",
+   "what": "Text lines now sit at the reference heights (glyph bottoms y=88/178/270, identical); BEFORE was 5 px lower. Hanging full stop at the same spot outside the box; first-line glyph starts 3 px right from a different CJK glyph shape, line ends within 1 px."
+  },
+  "css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html android": {
+   "label": "FAITHFUL",
+   "what": "Now three separate green line boxes with the second 310 px wide carrying the hanging full stop, matching the reference extents (x16-310, y23-279); BEFORE was one 245x366 box with the text wrapped over four lines. Remaining 1-3 px glyph differences come from the CJK font."
+  },
+  "css-values/calc-height-table-1.html android": {
+   "label": "FAITHFUL",
+   "what": "Table is now 68 px wide (x16-84) as in the reference; BEFORE was 70 px with the second column 2 px wider. Only glyph antialiasing differs (128 px)."
+  },
+  "filter-effects/backdrop-filter-backdrop-root-clip-path-2.html android": {
+   "label": "FAITHFUL",
+   "what": "Pixel-identical to the reference (0 differing px): yellow 358x220 band with 200x220 green centre. BEFORE drew a 358x400 yellow box with a blue square and a smaller green rectangle inside."
+  }
+ },
+ "newlyMeasured": {
+  "css-display/display-contents-dynamic-pseudo-insertion-001.html ios": {
+   "label": "FAITHFUL",
+   "what": "'PASS' at the reference position (17,20 to 56,33; 1 px taller, 10 differing pixels). Before showed 'ASS' with the first letter missing."
+  },
+  "css-display/display-contents-dynamic-pseudo-insertion-001.html web": {
+   "label": "FAITHFUL",
+   "what": "Pixel-identical to the reference (0 differing px): text reads PASS. BEFORE read ASS (leading P missing)."
+  },
+  "css-display/display-contents-dynamic-pseudo-insertion-001.html android": {
+   "label": "FAITHFUL",
+   "what": "Text now reads PASS as in the reference; BEFORE read ASS (leading P missing). Only glyph antialiasing differs (60 px)."
+  }
+ },
+ "otherChanged": {
+  "CSS2/cascade/inherit-computed-001.html ios": {
+   "label": "DEGENERATE",
+   "change": "BETTER",
+   "what": "The black bar after \"size\" (6 px wide, about 28 px tall, x 289-294) is missing, and \"and\" ends 6 px left of the reference (321 vs 327). BEFORE lacked the bar too and ended at 318, so NOW is only 3 px closer; the main fault is unchanged."
+  },
+  "css-anchor-position/anchor-position-multicol-004.html ios": {
+   "label": "WRONG",
+   "change": "MIXED",
+   "what": "NOW draws nothing below the text: the 20x50 green rectangle the reference has at x 106, y 188 (panel coordinates) is missing entirely. BEFORE drew a 20x95 green bar with a red cap at the wrong place (x 168, y 378); the red is gone, but so is every green shape."
+  },
+  "css-break/block-max-height-004.html ios": {
+   "label": "DEGENERATE",
+   "change": "BETTER",
+   "what": "The teal block is 5 px shorter than in the reference (40 vs 45 px) with an extra 16x5 black strip under it; a faint 1 px grey line sticks out either side of the black box at y 57; and the grey-outlined image placeholder (8x80 px outline with a 7x15 icon) on the salmon column is missing. BEFORE was far worse: purple column stacked under the salmon, three purple blocks and the right side missing."
+  },
+  "css-counter-styles/counter-style-at-rule/name-case-sensitivity.html ios": {
+   "label": "DEGENERATE",
+   "change": "BETTER",
+   "what": "The first two \"001.▸.1.\" groups have an extra gap of about 6 px before the triangle, so line 1 ends 12 px right of the reference (355 vs 343); the third group on line 2 has no such gap and matches. BEFORE had gaps on both sides of every triangle and a different line break."
+  },
+  "css-display/display-contents-before-after-003.html ios": {
+   "label": "DEGENERATE",
+   "change": "BETTER",
+   "what": "PASS is now on one line as in the reference (BEFORE broke it into P / AS / S on 3 lines). Only remaining difference is text spacing: the intro sentence is tighter and ends at x=298 instead of 303 (5 px drift by the last word, unchanged from BEFORE); PASS ends 1 px earlier.",
+   "readers": "Fable FAITHFUL, Opus DEGENERATE"
+  },
+  "css-multicol/balance-grid-container.html ios": {
+   "label": "DEGENERATE",
+   "change": "BETTER",
+   "what": "The three-column layout, row positions and content now match (BEFORE put 'Relevant Countries' under the address, overlapping an extra 'Ireland / United Kingdom'). The typeface is still a different, wider one than the reference's Helvetica-like face: 'Some content underneath the details.' ends at x=297 instead of 280 (17 px), 'Countries' at 371 instead of 366.",
+   "readers": "Fable FAITHFUL, Opus DEGENERATE"
+  },
+  "css-overflow/line-clamp/line-clamp-005.html ios": {
+   "label": "DEGENERATE",
+   "change": "SAME / BETTER",
+   "what": "Yellow box, lines and colours match, but the serif face differs: the '3' starts about 3 px further right, and the ellipsis dots are tightly packed so the line ends at x=100 instead of 103. Against BEFORE only the blue line moved, 1 px up onto the reference baseline.",
+   "readers": "Fable FAITHFUL, Opus DEGENERATE"
+  },
+  "css-overflow/line-clamp/line-clamp-006.html ios": {
+   "label": "DEGENERATE",
+   "change": "SAME / BETTER",
+   "what": "Layout and colours match, but the serif face is wider: 'Line 3' and 'Line 4' end at x=84/85 instead of 80/81 (4 px), and the ellipsis dots after 'Line 5' are tightly packed. Against BEFORE only the blue lines moved, 1 px up onto the reference baseline.",
+   "readers": "Fable FAITHFUL, Opus DEGENERATE"
+  },
+  "css-overflow/line-clamp/line-clamp-007.html ios": {
+   "label": "DEGENERATE",
+   "change": "SAME / BETTER",
+   "what": "Layout, the 4 px indent and colours match, but the serif face is wider: 'Line 3' and 'Line 4' end at x=88/89 instead of 84/85 (4 px), and the ellipsis dots after 'Line 5' are tightly packed. Against BEFORE only the blue lines moved, 1 px up onto the reference baseline.",
+   "readers": "Fable FAITHFUL, Opus DEGENERATE"
+  },
+  "css-pseudo/first-letter-004.html ios": {
+   "label": "DEGENERATE",
+   "change": "SAME / BETTER",
+   "what": "The reference draws two green 'no glyph' boxes around the green T and then a black grave accent before 'est'; now the two unknown characters are drawn as real green glyphs with a descender reaching 9 px lower (bottom 140 vs 131), and the third grave accent is green over that glyph instead of black next to 'e'. Against before only a 1 px upward move."
+  },
+  "css-tables/border-conflict-resolution.html ios": {
+   "label": "DEGENERATE",
+   "change": "BETTER",
+   "what": "The two blue dividers after 'two' and 'three' are cut off diagonally at the bottom over the 5 px green border, where the reference runs them straight through; the table is 2 px wider (right edge 302 vs 300) and the left green border runs 2 px longer. These faults are unchanged; against BEFORE only the cell text moved 1 px up, onto the reference.",
+   "readers": "Fable FAITHFUL, Opus DEGENERATE"
+  },
+  "css-text-decor/text-decoration-inset-016.html ios": {
+   "label": "WRONG",
+   "change": "SAME / BETTER",
+   "what": "Reference draws a black underline segment about 38 px wide at x 336-374, y about 222-225 (below the text, at the right edge); NOW draws no underline at all. BEFORE also had none, text only 1 px lower."
+  },
+  "css-text-decor/text-decoration-skip-spaces-001.html ios": {
+   "label": "DEGENERATE",
+   "change": "SAME / BETTER",
+   "what": "Blue underline matches (x 16-143, y 221-223), but the two small 16 px orange dashes (x 161-176 and 219-234) are a pale tint, about rgb(255,224,168) instead of the reference rgb(255,179,40). BEFORE had the same pale tint, 1 px lower.",
+   "readers": "Fable DEGENERATE, Opus FAITHFUL"
+  },
+  "css-view-transitions/css-tags-paint-order-with-entry.html ios": {
+   "label": "WRONG",
+   "change": "BETTER",
+   "what": "An extra yellow block 50 x 100 px fills x 166-216 where the reference shows the pink background gap between the green and blue squares; green, blue and light green are at the right places. BEFORE had yellow 75 px wide (x 141-216) and the green square cut to 75 px."
+  },
+  "css-view-transitions/css-tags-paint-order.html ios": {
+   "label": "WRONG",
+   "change": "BETTER",
+   "what": "An extra yellow block 50 x 100 px fills x 166-216 where the reference shows the pink gap between the green and blue squares. BEFORE had yellow 75 px wide and the green square cut to 75 px."
+  },
+  "css-writing-modes/direction-upright-001.html ios": {
+   "label": "DEGENERATE",
+   "change": "BETTER",
+   "what": "Box layout and sizes now match, but in the horizontal box the Hebrew letter line spans x 221-317 instead of 213-317 (8 px shorter, letters no longer sit above their digits), the same 8 px shortfall shows in the letter column of the two sideways boxes, and in the two tall boxes the letter and digit columns are level where the reference staggers them by about 3 px. BEFORE was entirely wrong (tall single-column boxes stacked vertically)."
+  },
+  "css-writing-modes/direction-upright-002.html ios": {
+   "label": "WRONG",
+   "change": "MIXED",
+   "what": "Still wrong: boxes are stacked vertically, the third box is about 320 px wide instead of about 70, and letters are in different cells than the reference. Against BEFORE: in the wide box line 2 now reads tight 'BA' like the reference, but in the two upright boxes and the two rotated boxes (and their repeats below) a 'B' is now pulled into the first row of A's ('A A B A', 'B A A A') and the third row lost a B, where BEFORE had the row of A's right; boxes are also about 13 px wider."
+  },
+  "filter-effects/backdrop-filter-inline-positioning.html ios": {
+   "label": "WRONG",
+   "change": "BETTER",
+   "what": "Boxes 1, 2 and 3 (with 'AB' beside box 3) now sit at the reference position, but box 4 is still 51 px too low (top at 632 instead of 581). The page is 890 px high instead of 719, and orange fills the whole canvas where the reference keeps a 16 px white frame. BEFORE had all boxes 51 to 377 px too low and 'AB' above box 3.",
+   "readers": "Fable DEGENERATE, Opus WRONG"
+  },
+  "css-display/display-contents-before-after-003.html web": {
+   "label": "DEGENERATE",
+   "change": "BETTER",
+   "what": "'PASS' is now on one line, identical to the reference; BEFORE it was broken into 'P / AS / S'. The sentence above is still narrower than the reference (kerning between 'Y' and 'o' and before the full stop): 'below' is about 3 px and the full stop about 5 px too far left. That difference is unchanged from BEFORE.",
+   "readers": "Fable FAITHFUL, Opus DEGENERATE"
+  },
+  "css-view-transitions/css-tags-paint-order-with-entry.html web": {
+   "label": "WRONG",
+   "change": "BETTER",
+   "what": "A 50x100 yellow block is visible at x166-216 between the green and blue squares where the reference shows only the pink background. Green square is now the full 100 px wide (BEFORE 75 px green plus 75 px yellow), so the yellow intrusion shrank from 75 to 50 px but the paint order still differs."
+  },
+  "css-view-transitions/css-tags-paint-order.html web": {
+   "label": "WRONG",
+   "change": "BETTER",
+   "what": "A 50x100 yellow block is visible at x166-216 between the green and blue squares where the reference shows a pink gap. Green is now the full 100 px wide (BEFORE 75 px green plus 75 px yellow), so yellow shrank from 75 to 50 px but is still there."
+  }
+ }
+}

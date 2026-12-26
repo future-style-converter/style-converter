@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AUTO_NAME_LAUNCH_ARG, declaresAutoName, groupNamesOf, withGroupNames } from './vt-auto-names.mjs';
+import { AUTO_NAME_LAUNCH_ARG, declaresAutoName, groupNamesOf, inPaintOrder, withGroupNames } from './vt-auto-names.mjs';
 import { BROWSER_LAUNCH_ARGS } from './capture-browser-ref.mjs';
 import { extractFixture } from './extract-fixture.mjs';
 import { closePostLoadBrowser, postLoadAugmentFixture } from './post-load-extract.mjs';
@@ -83,5 +83,28 @@ test('browser: the three pages bake to two squares beside each other on purple',
       // The invented names are random: one in the document would change it on every run.
       assert.doesNotMatch(JSON.stringify(fixture), /-ua-/);
     }
+  } finally { await closePostLoadBrowser(); await closeViewTransitionBakeBrowser(); }
+});
+
+test('wave 59: groups follow the paint order the browser reports, not the document (css-tags-paint-order)', () => {
+  // The names as the debugging protocol lists them: #one has `z-index: 1`.
+  const names = ['root', 'two', 'three', 'hidden', 'one'];
+  const walk = { active: true, groups: ['root', 'one', 'two', 'three', 'hidden'].map((name, i) => ({ name, documentIndex: i * 3 })) };
+  const order = (w) => [...w.groups].sort((a, b) => a.documentIndex - b.documentIndex).map((g) => g.name);
+  assert.deepEqual(order(inPaintOrder(walk, names)), names);
+  assert.equal(inPaintOrder(walk, null), walk);
+  // A group whose element is gone has its place in the list; one the list does not know goes behind.
+  const gone = inPaintOrder({ active: true, groups: [{ name: 'one', documentIndex: -1 }, { name: 'x', documentIndex: 2 }] }, names);
+  assert.deepEqual(gone.groups.map((g) => g.documentIndex), [4, 7]);
+});
+
+test('wave 59: css-tags-paint-order is baked with the first box on top', { skip: !ready }, async () => {
+  const rel = `${DIR}/css-tags-paint-order.html`;
+  const { fixture } = await extractFixture(rel);
+  try {
+    await postLoadAugmentFixture(fixture, rel);
+    assert.equal((await viewTransitionBakeFixture(fixture, rel)).status, 'baked');
+    const paints = JSON.stringify(fixture.components).match(/background-color":"rgb\((?:0, 128, 0|255, 255, 0|0, 0, 255)\)/g);
+    assert.match(paints.at(-1), /0, 128, 0/);
   } finally { await closePostLoadBrowser(); await closeViewTransitionBakeBrowser(); }
 });

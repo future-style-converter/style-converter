@@ -125,7 +125,11 @@ struct FloatBlockLayout: Layout {
                 let strut = seg.strutted ? FloatRowPacking.strutPx : 0.0
                 // Rule 7's wrap width: finite only for the body's own row.
                 let available = wrapAtContainer ? Double(proposal.width ?? .infinity) : .infinity
-                let plan = seg.rightRun
+                let line = proposal.width.flatMap { $0.isFinite ? Double($0) : nil }
+                let plan = !seg.rights.isEmpty
+                    ? FloatMixedRow.layout(right: seg.indices.prefix(idxs.count).map(seg.rights.contains),
+                                           widths: widths, heights: heights, line: line, strutPx: strut)
+                    : seg.rightRun
                     ? FloatRowPacking.layoutEnd(widths: widths, heights: heights,
                                                 availableWidth: available, strutPx: strut)
                     : FloatRowPacking.layout(widths: widths, heights: heights,
@@ -159,7 +163,13 @@ struct FloatBlockLayout: Layout {
         // .topLeading) anchors it and lets the ink overflow right, the
         // same overflow contract the browser-ref paints.
         let its = items(proposal: proposal, subviews: subviews)
-        let width = its.map(\.size.width).max() ?? 0
+        var width = its.map(\.size.width).max() ?? 0
+        // Wave 59 (L9): a left run in a right-to-left block, whose own start edge is
+        // the right one, needs the whole line to reach the left (§9.5.1 rule 1).
+        let leftRun = its.contains { $0.memberX != nil && !$0.rightAnchored }
+        if leftRun, subviews.layoutDirection == .rightToLeft, let line = proposal.width, line.isFinite {
+            width = max(width, line)
+        }
         // Σ heights + spacing BETWEEN items (n-1 gaps, VStack semantics).
         let height = its.map(\.size.height).reduce(0, +)
             + spacing * CGFloat(max(0, its.count - 1))

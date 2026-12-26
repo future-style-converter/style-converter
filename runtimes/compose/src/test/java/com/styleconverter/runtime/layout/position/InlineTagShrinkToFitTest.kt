@@ -77,7 +77,8 @@ class InlineTagShrinkToFitTest {
         // Wave 57 (L4 U3): named once, because the overflow clause reads it too.
         assertTrue(source.contains(
             "valhugsText=com.styleconverter.runtime.layout.position.InlineTagShrinkToFit.hugs(component,effectiveProperties,verticalWm)"))
-        assertTrue(source.contains("!hugsText)Modifier.fillMaxWidth()"))
+        // Wave 59 (L8 U2): the fill it guards stops at `max-width`; a comment stands between the two.
+        assertTrue(Regex("!hugsText\\)//[^!]*?com\\.styleconverter\\.runtime\\.sizing\\.BlockFillMaxWidth\\.modifier\\(propertyPairs\\)\\.fillMaxWidth\\(\\)").containsMatchIn(source))
     }
 
     private companion object {

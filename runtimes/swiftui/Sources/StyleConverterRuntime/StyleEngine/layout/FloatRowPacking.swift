@@ -53,6 +53,10 @@ enum FloatRowPacking {
         /// Wave 58: a float whose width the unbounded measure of a run cannot
         /// change, see `hasFixedWidth`.
         var fixedWidth = false
+        /// Wave 59: a declared width that needs the containing block (FloatMixedRow).
+        var relativeWidth = false
+        /// Wave 59: what stops two sides from sharing a row (FloatMixedRow.clearing).
+        var clearing = FloatMixedRow.Clearing.none
 
         // Explicit init with wave-20 defaults so every wave-19 call site
         // (and its pinned constructors) is byte-compatible — Swift's
@@ -147,6 +151,8 @@ enum FloatRowPacking {
         // P11: true when the run packs right-to-left from the containing
         // block's right edge (§9.5.1 rule 1 mirrored, wave-20 W3).
         let rightRun: Bool
+        // Wave 59: the right floats of a run that has both sides (FloatMixedRow).
+        var rights: Set<Int> = []
 
         // Explicit init with a wave-20 default so wave-19 pinned Segment
         // constructions stay source- and value-compatible.
@@ -261,6 +267,10 @@ enum FloatRowPacking {
             // Rule 2: the next float packs against this one's right
             // margin edge (widths are margin-box widths).
             x += w
+        }
+        // Wave 59: beside a higher float the next line starts earlier than under the row.
+        if row > 0, heights.contains(where: { $0 != heights[0] }) {
+            return FloatDrop.layout(widths: widths, heights: heights, availableWidth: availableWidth, strutPx: strutPx)
         }
         // P5 — row height = max child margin-box height in the row.
         var rowHeights = [Double](repeating: 0.0, count: row + 1)

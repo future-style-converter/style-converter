@@ -16,6 +16,7 @@ import com.styleconverter.runtime.borders.sides.BorderSideExtractor
 import com.styleconverter.runtime.color.ColorExtractor
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.effects.backdrop.BackdropChain
 import com.styleconverter.runtime.core.types.LengthValue
 import com.styleconverter.runtime.layout.position.InlineTagShrinkToFit
 import com.styleconverter.runtime.spacing.PaddingExtractor
@@ -39,18 +40,17 @@ import kotlin.math.floor
 class InlineBoxFragments internal constructor(
     internal val color: Color,
     internal val radius: BorderRadiusConfig,
+    /** Seen only beside the pieces, where [color] does not hide it ([InlineBackdrop]). */
+    internal val backdrop: BackdropChain? = null,
 ) {
     /** One line's piece; [cut] is where it starts in the uncut box. */
     internal data class Piece(val left: Float, val top: Float, val width: Float, val cut: Float)
 
     /** Paints behind the glyphs, in the text's own space, once [layout] is known. */
-    fun behind(layout: State<TextLayoutResult?>): Modifier = Modifier.drawBehind {
+    fun behind(layout: State<TextLayoutResult?>): Modifier = under(layout).drawBehind {
         val text = layout.value ?: return@drawBehind
         val fontPx = text.layoutInput.style.fontSize.toPx()
-        val lines = 0 until text.lineCount
-        val pieces = pieces(
-            lines.map { text.getLineLeft(it) }, lines.map { text.getLineRight(it) },
-            lines.map { text.getLineBaseline(it) }, fontPx)
+        val pieces = pieces(text, fontPx)
         val uncut = Size(pieces.last().run { cut + width }, contentHeight(fontPx))
         val shape = BorderRadiusApplier.shapeFor(radius).createOutline(uncut, layoutDirection, this)
         for (p in pieces) clipRect(p.left, p.top, p.left + p.width, p.top + uncut.height) {
@@ -58,9 +58,22 @@ class InlineBoxFragments internal constructor(
         }
     }
 
+    private fun under(layout: State<TextLayoutResult?>): Modifier = if (backdrop == null) Modifier else InlineBackdrop.behind {
+        val text = layout.value ?: return@behind emptyList()
+        val fontPx = text.layoutInput.style.fontSize.toPx()
+        val around = InlineBackdrop.around(pieces(text, fontPx).map { Triple(it.left, it.top, it.width) }, contentHeight(fontPx))
+        listOfNotNull(around?.let { InlineBackdrop.Patch(backdrop, radius, it) })
+    }
+
+    private fun pieces(text: TextLayoutResult, fontPx: Float): List<Piece> {
+        val lines = 0 until text.lineCount
+        return pieces(
+            lines.map { text.getLineLeft(it) }, lines.map { text.getLineRight(it) },
+            lines.map { text.getLineBaseline(it) }, fontPx)
+    }
+
     companion object {
-        /** What [behind] paints instead of the box itself. An opaque background
-         *  hides everything a backdrop filter would change. */
+        /** What [behind] paints instead of the box itself. */
         private val PAINTED = setOf("BackgroundColor", "BackdropFilter")
 
         /** Declarations whose paint this file does not cut into lines. */
@@ -86,7 +99,7 @@ class InlineBoxFragments internal constructor(
             val padding = PaddingExtractor.extract(pairs).resolve(isRtl = false)
             if (listOf(padding.top, padding.right, padding.bottom, padding.left)
                     .any { it != null && (it as? LengthValue.Exact)?.px != 0.0 }) return null
-            return InlineBoxFragments(color, radius)
+            return InlineBoxFragments(color, radius, InlineBackdrop.chain(properties))
         }
 
         /** [properties] without the paint [behind] takes over. */
@@ -108,8 +121,11 @@ class InlineBoxFragments internal constructor(
         }
 
         /** Rounded ascent plus rounded descent, 121 px for a 100 px font. */
-        internal fun contentHeight(fontPx: Float): Float =
-            rounded(HalfLeadingBaseline.ASCENT_EM * fontPx) + rounded(HalfLeadingBaseline.DESCENT_EM * fontPx)
+        internal fun contentHeight(fontPx: Float): Float = contentArea(fontPx).let { it.first + it.second }
+
+        /** Ascent and descent of the bundled face, each in whole px. */
+        internal fun contentArea(fontPx: Float): Pair<Float, Float> =
+            rounded(HalfLeadingBaseline.ASCENT_EM * fontPx) to rounded(HalfLeadingBaseline.DESCENT_EM * fontPx)
 
         private fun rounded(v: Float): Float = floor(v + 0.5f)
     }

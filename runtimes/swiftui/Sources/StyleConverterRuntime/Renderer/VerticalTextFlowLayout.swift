@@ -97,6 +97,16 @@ enum VerticalUprightGate {
                 declaredNormal: style.text.lineHeightIsNormal,
                 fontSizePx: style.text.fontSize ?? 16,
                 wptCaptureMode: true)) { return mixed }
+        // Wave 59 (L5 U1): a triangle advances by the em box of the line's font.
+        if wptCaptureMode, let text, mode != .horizontalTb,
+           let shape = UprightLineMetrics.ofShape(
+            textOrientation: orientation, text: text,
+            emBoxPx: { emBoxPx(style, properties) },
+            lineHeightPx: ComponentRenderer.effectiveLineHeight(
+                declared: style.text.lineHeight,
+                declaredNormal: style.text.lineHeightIsNormal,
+                fontSizePx: style.text.fontSize ?? 16,
+                wptCaptureMode: true)) { return shape }
         // Checked here too, so a horizontal label never measures a font.
         guard VerticalInlineAxis.chAdvanceIsVertical(writingMode: mode, textOrientation: orientation)
         else { return .none }
@@ -108,6 +118,15 @@ enum VerticalUprightGate {
                 declaredNormal: style.text.lineHeightIsNormal,
                 fontSizePx: style.text.fontSize ?? 16,
                 wptCaptureMode: wptCaptureMode))
+    }
+
+    /// Ascent and descent of the label's font, each a whole pixel.
+    private static func emBoxPx(_ style: ComponentStyle, _ properties: [IRProperty]) -> Double {
+        let size = style.text.fontSize ?? 16
+        if SystemUiLine.isFirstFamily(properties) { return SystemUiLine.linePx(Double(size)) }
+        let face = NormalLineBox.faceMetrics(fontSizePx: size, design: style.text.fontDesign,
+                                             faceName: style.text.fontFaceName)
+        return Double(NormalLineBox.blinkLineSpacing(ascender: face.ascender, descender: face.descender, leading: 0))
     }
 
     /// Wave 52 lane L8 (M-C) — the css-writing-modes-4 §7.3.1 available

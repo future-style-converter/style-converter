@@ -1,0 +1,268 @@
+{
+  "_comment": "Ordinary sentences with inline boxes (wave 59): <code>, <mark>, <kbd>, <strong> and <small> with padding, a border, a background and round corners, and a border that goes over several lines. CSS 2.1 10.6.1 and 10.8.1: such a box is as high as its own font plus its vertical padding and border, and none of that makes the line higher; css-break-3 5.4: over several lines it is one box cut at the line ends. No baselines yet.",
+  "components": {
+    "Inline_Code": {
+      "properties": {
+        "width": "340px",
+        "background-color": "#ffffff",
+        "color": "#111",
+        "font-size": "16px"
+      },
+      "_text": "Run first, then in the folder of the project.",
+      "_tag": "p",
+      "_runs": [
+        {
+          "text": "Run "
+        },
+        {
+          "child": "Inline_Code_0"
+        },
+        {
+          "text": " first, then "
+        },
+        {
+          "child": "Inline_Code_1"
+        },
+        {
+          "text": " in the folder of the project."
+        }
+      ],
+      "children": {
+        "Inline_Code_0": {
+          "properties": {
+            "background": "#eee",
+            "border": "1px solid #bbb",
+            "padding": "2px 5px",
+            "border-radius": "4px"
+          },
+          "_text": "npm install",
+          "_tag": "code"
+        },
+        "Inline_Code_1": {
+          "properties": {
+            "background": "#eee",
+            "border": "1px solid #bbb",
+            "padding": "2px 5px",
+            "border-radius": "4px"
+          },
+          "_text": "npm test",
+          "_tag": "code"
+        }
+      }
+    },
+    "Inline_Mark_Over_Lines": {
+      "properties": {
+        "width": "340px",
+        "background-color": "#ffffff",
+        "color": "#111",
+        "font-size": "16px"
+      },
+      "_text": "The of this sentence, and a of text.",
+      "_tag": "p",
+      "_runs": [
+        {
+          "text": "The "
+        },
+        {
+          "child": "Inline_Mark_Over_Lines_0"
+        },
+        {
+          "text": " of this sentence, and a "
+        },
+        {
+          "child": "Inline_Mark_Over_Lines_1"
+        },
+        {
+          "text": " of text."
+        }
+      ],
+      "children": {
+        "Inline_Mark_Over_Lines_0": {
+          "properties": {
+            "padding": "0 4px",
+            "border": "1px solid orange"
+          },
+          "_text": "important words",
+          "_tag": "mark"
+        },
+        "Inline_Mark_Over_Lines_1": {
+          "properties": {
+            "padding": "0 4px",
+            "border": "1px solid orange"
+          },
+          "_text": "second mark that is long enough to need two lines",
+          "_tag": "mark"
+        }
+      }
+    },
+    "Inline_Keys": {
+      "properties": {
+        "width": "340px",
+        "background-color": "#ffffff",
+        "color": "#111",
+        "font-size": "16px"
+      },
+      "_text": "Press + to stop.",
+      "_tag": "p",
+      "_runs": [
+        {
+          "text": "Press "
+        },
+        {
+          "child": "Inline_Keys_0"
+        },
+        {
+          "text": " + "
+        },
+        {
+          "child": "Inline_Keys_1"
+        },
+        {
+          "text": " to stop."
+        }
+      ],
+      "children": {
+        "Inline_Keys_0": {
+          "properties": {
+            "border": "1px solid #555",
+            "border-bottom-width": "3px",
+            "padding": "1px 4px",
+            "border-radius": "3px"
+          },
+          "_text": "Ctrl",
+          "_tag": "kbd"
+        },
+        "Inline_Keys_1": {
+          "properties": {
+            "border": "1px solid #555",
+            "border-bottom-width": "3px",
+            "padding": "1px 4px",
+            "border-radius": "3px"
+          },
+          "_text": "C",
+          "_tag": "kbd"
+        }
+      }
+    },
+    "Inline_Strong_And_Small": {
+      "properties": {
+        "width": "340px",
+        "background-color": "#ffffff",
+        "color": "#111",
+        "font-size": "16px"
+      },
+      "_text": "A and a here.",
+      "_tag": "p",
+      "_runs": [
+        {
+          "text": "A "
+        },
+        {
+          "child": "Inline_Strong_And_Small_0"
+        },
+        {
+          "text": " and a "
+        },
+        {
+          "child": "Inline_Strong_And_Small_1"
+        },
+        {
+          "text": " here."
+        }
+      ],
+      "children": {
+        "Inline_Strong_And_Small_0": {
+          "properties": {
+            "border": "1px solid red",
+            "padding": "0 2px"
+          },
+          "_text": "strong box",
+          "_tag": "strong"
+        },
+        "Inline_Strong_And_Small_1": {
+          "properties": {
+            "background": "#def",
+            "padding": "1px 3px"
+          },
+          "_text": "small box",
+          "_tag": "small"
+        }
+      }
+    },
+    "Inline_Border_Over_Lines": {
+      "properties": {
+        "width": "340px",
+        "background-color": "#ffffff",
+        "color": "#111",
+        "font-size": "16px"
+      },
+      "_text": "Red here.",
+      "_tag": "p",
+      "_runs": [
+        {
+          "text": "Red "
+        },
+        {
+          "child": "Inline_Border_Over_Lines_0"
+        },
+        {
+          "text": " here."
+        }
+      ],
+      "children": {
+        "Inline_Border_Over_Lines_0": {
+          "properties": {
+            "border": "2px solid red"
+          },
+          "_text": "border around a longer passage that is broken in two or three pieces by the lines of this paragraph, as you see",
+          "_tag": "span"
+        }
+      }
+    },
+    "Inline_Centred_Boxes": {
+      "properties": {
+        "width": "340px",
+        "background-color": "#ffffff",
+        "color": "#111",
+        "font-size": "16px",
+        "text-align": "center"
+      },
+      "_text": "Centred and",
+      "_tag": "p",
+      "_runs": [
+        {
+          "text": "Centred "
+        },
+        {
+          "child": "Inline_Centred_Boxes_0"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "child": "Inline_Centred_Boxes_1"
+        }
+      ],
+      "children": {
+        "Inline_Centred_Boxes_0": {
+          "properties": {
+            "background": "#eef",
+            "border": "1px solid #88a",
+            "padding": "2px 6px",
+            "border-radius": "4px"
+          },
+          "_text": "box",
+          "_tag": "span"
+        },
+        "Inline_Centred_Boxes_1": {
+          "properties": {
+            "background": "gold",
+            "padding": "0 4px"
+          },
+          "_text": "mark",
+          "_tag": "span"
+        }
+      }
+    }
+  }
+}

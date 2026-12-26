@@ -13,21 +13,16 @@ import androidx.compose.ui.Modifier
 // Content first, then the shadow ON TOP of it (an inset shadow is inside the
 // box, css-backgrounds-3 §6.1.1: "drawn inside the padding edge only").
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
-// ClipOp.Intersect — nothing of the inset shadow may leave the border box.
-import androidx.compose.ui.graphics.ClipOp
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 // One canvas transform shifts the whole clip+hole block — see paint.
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
+import com.styleconverter.runtime.borders.radius.EdgeBands
+import com.styleconverter.runtime.borders.radius.RoundedBox
+import com.styleconverter.runtime.borders.radius.clipToBox
 // The resolved margin bands ride in as a value (retro round-2 F1) — see paint.
 import com.styleconverter.runtime.spacing.MarginInsets
 
@@ -64,16 +59,13 @@ internal object InsetShadowPainter {
     fun paint(
         modifier: Modifier,
         shadows: List<ShadowData>,
-        cornerRadius: Dp,
+        radiusConfig: BorderRadiusConfig,
         positionOffset: DpOffset = DpOffset.Zero,
         marginInsets: MarginInsets = MarginInsets.NONE,
         // Wave 58 (L7 U1): the shadow lives inside the PADDING edge, so the
         // border widths come off the box exactly like the margin bands.
         borderBands: MarginInsets = MarginInsets.NONE,
     ): Modifier {
-        // §5.2: the padding edge's corner is the outer radius less the border.
-        val innerRadius = (cornerRadius - minOf(borderBands.left, borderBands.top,
-            borderBands.right, borderBands.bottom)).coerceAtLeast(0.dp)
         return modifier.drawWithContent {
             // Draw the content first. NOT translated: the content chain
             // already contains step 4's absoluteOffset and absolutePadding,
@@ -82,21 +74,24 @@ internal object InsetShadowPainter {
             // margin-box local space.
             drawContent()
 
-            // The PADDING box in this node's space (the border box when there is
-            // no border; wave 58) — its origin is what the
-            // block below translates to, its size is what it is authored
-            // against (Dp→px is only legal inside draw, so the bands convert
-            // here, as in OutsetShadowPainter and the backdrop node).
+            // The BORDER box in this node's space: its origin is what the block
+            // below translates to (Dp→px is only legal inside draw, so the
+            // bands convert here, as in OutsetShadowPainter).
             val box = ShadowGeometry.borderBoxRect(
                 widthPx = size.width,
                 heightPx = size.height,
                 positionOffsetXPx = positionOffset.x.toPx(),
                 positionOffsetYPx = positionOffset.y.toPx(),
-                marginLeftPx = (marginInsets.left + borderBands.left).toPx(),
-                marginTopPx = (marginInsets.top + borderBands.top).toPx(),
-                marginRightPx = (marginInsets.right + borderBands.right).toPx(),
-                marginBottomPx = (marginInsets.bottom + borderBands.bottom).toPx(),
+                marginLeftPx = marginInsets.left.toPx(),
+                marginTopPx = marginInsets.top.toPx(),
+                marginRightPx = marginInsets.right.toPx(),
+                marginBottomPx = marginInsets.bottom.toPx(),
             )
+            // The PADDING box with its own corners (css-backgrounds-3 §4.2), the
+            // edge an inset shadow starts from. Until wave 59 the radius never
+            // reached this painter and a rounded box got a square shadow.
+            val padding = RoundedBox.borderBox(box.size, radiusConfig, this, layoutDirection).inset(EdgeBands(
+                borderBands.top.toPx(), borderBands.right.toPx(), borderBands.bottom.toPx(), borderBands.left.toPx()))
 
             // One canvas transform shifts the whole inset block — bounds
             // clip, outer rect, and inner hole together — so the clip can
@@ -109,26 +104,10 @@ internal object InsetShadowPainter {
             // border box's top-left, box.width × box.height its size.
             translate(left = box.left, top = box.top) {
 
-                // Create clip path for the element bounds
-                val clipPath = Path().apply {
-                    if (innerRadius > 0.dp) {
-                        addRoundRect(
-                            RoundRect(
-                                left = 0f,
-                                top = 0f,
-                                right = box.width,
-                                bottom = box.height,
-                                cornerRadius = CornerRadius(innerRadius.toPx())
-                            )
-                        )
-                    } else {
-                        addRect(Rect(0f, 0f, box.width, box.height))
-                    }
-                }
-
-                // Draw inset shadows clipped to bounds
-                clipPath(clipPath, ClipOp.Intersect) {
-                    for (shadowData in shadows) {
+                // Nothing of the shadow may leave the padding box.
+                clipToBox(padding) {
+                    // §6.1: the first shadow of the list is on top, so it is painted last.
+                    for (shadowData in shadows.asReversed()) {
                         drawIntoCanvas { canvas ->
                             // For inset shadows, we draw a large rect with a hole
                             // and apply blur to create the inner shadow effect
@@ -136,11 +115,8 @@ internal object InsetShadowPainter {
                             val offsetY = shadowData.offsetY.toPx()
                             val spread = shadowData.spreadRadius.toPx()
                             val blur = shadowData.blurRadius.toPx()
-                            val radius = innerRadius.toPx()
-                            // The hole's corners follow the same spread rule as an
-                            // outset shadow, the other way round (§6.1.1).
-                            val holeRadius = ShadowGeometry.insetHoleRadiusPx(
-                                radius, spread, Rect(0f, 0f, box.width, box.height))
+                            val hole = ShadowGeometry.insetHole(padding, spread)
+                                .let { it.copy(rect = it.rect.translate(offsetX, offsetY)) }
 
                             val nativePaint = android.graphics.Paint().apply {
                                 isAntiAlias = true
@@ -173,24 +149,17 @@ internal object InsetShadowPainter {
                                     android.graphics.Path.Direction.CW
                                 )
 
-                                // Inner rect (hole where no shadow appears)
-                                // Offset and contracted by spread
-                                val innerLeft = offsetX + spread
-                                val innerTop = offsetY + spread
-                                val innerRight = box.width + offsetX - spread
-                                val innerBottom = box.height + offsetY - spread
-
-                                if (holeRadius > 0f) {
+                                // The hole, where no shadow appears. One the
+                                // spread has eaten up is empty: all shadow.
+                                if (!hole.rect.isEmpty) {
+                                    val c = hole.corners
                                     addRoundRect(
-                                        innerLeft, innerTop, innerRight, innerBottom,
-                                        holeRadius,
-                                        holeRadius,
-                                        android.graphics.Path.Direction.CCW
-                                    )
-                                } else {
-                                    addRect(
-                                        innerLeft, innerTop, innerRight, innerBottom,
-                                        android.graphics.Path.Direction.CCW
+                                        hole.rect.left, hole.rect.top, hole.rect.right, hole.rect.bottom,
+                                        floatArrayOf(
+                                            c.topLeft.x, c.topLeft.y, c.topRight.x, c.topRight.y,
+                                            c.bottomRight.x, c.bottomRight.y, c.bottomLeft.x, c.bottomLeft.y,
+                                        ),
+                                        android.graphics.Path.Direction.CCW,
                                     )
                                 }
                             }

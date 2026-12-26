@@ -53,6 +53,10 @@ internal fun VerticalBoxLine.place(
         longest = max(longest, cursor)
         lines.last() += i
     }
+    // A paragraph that had to wrap fills the available length (fit-content,
+    // css-sizing-3 §5.1); forced breaks alone leave it as long as its lines.
+    val height = if (wrapped) max(longest, limit ?: 0.0) else longest
+    lines.forEach { placeFromBottom(atoms, it, tops, heights, space, height) }
     // Each line is as thick as its thickest atom; the atoms share its centre.
     val thick = lines.map { line -> line.maxOfOrNull { widths[it] } ?: 0.0 }
     val width = thick.sum()
@@ -67,11 +71,30 @@ internal fun VerticalBoxLine.place(
         }
         before += thick[n]
     }
-    // A paragraph that had to wrap fills the available length (fit-content,
-    // css-sizing-3 §5.1); forced breaks alone leave it as long as its lines.
-    val height = if (wrapped) max(longest, limit ?: 0.0) else longest
     val hidden = atoms.indices.filter { atoms[it].hyphen && lines.none { line -> it in line } }.toSet()
     return VerticalBoxLine.Placement(x.toList(), y.toList(), whole(width), whole(height), hidden)
+}
+
+/** An rtl or end-aligned [line] of a paragraph [height] long: it ends at the
+ *  bottom, its atoms in visual order (VerticalLineBidi). Else nothing to do. */
+private fun placeFromBottom(
+    atoms: List<VerticalBoxLine.Atom>, line: List<Int>, tops: DoubleArray, heights: List<Double>,
+    space: Double, height: Double,
+) {
+    if (line.any { atoms[it].leftToRight == null }) return
+    val groups = VerticalLineBidi.visual(line, atoms.map { it.leftToRight == true })
+    // The white space before an atom stands on the side of its logical neighbour:
+    // above it inside a Latin run, below its group between two groups.
+    val gaps = line.drop(1).sumOf { if (atoms[it].spaceBefore) space else 0.0 }
+    var cursor = height - line.sumOf { heights[it] } - gaps
+    for (group in groups) {
+        group.forEachIndexed { n, i ->
+            if (n > 0 && atoms[i].spaceBefore) cursor += space
+            tops[i] = cursor
+            cursor += heights[i]
+        }
+        if (atoms[group.first()].spaceBefore) cursor += space
+    }
 }
 
 /** The room atom [i] needs on a line: a piece of a word cut at soft hyphens
@@ -124,14 +147,14 @@ private fun VerticalBoxLineMeasure(
     val at = VerticalBoxLine.place(
         atoms, placed.take(n).map { it.width / density }, placed.take(n).map { it.height / density },
         space, limit, rightToLeft)
-    layout(
-        constraints.constrainWidth((at.width * density).toInt()),
-        constraints.constrainHeight((at.height * density).toInt()),
-    ) {
+    val laidOut = constraints.constrainHeight((at.height * density).toInt())
+    // In a box longer than its text such a line still stands at the bottom edge.
+    val below = if (atoms.any { it.leftToRight != null }) laidOut - (at.height * density).toInt() else 0
+    layout(constraints.constrainWidth((at.width * density).toInt()), laidOut) {
         placed.forEachIndexed { i, p ->
             // The probes are hidden; they rest at the origin. An unused hyphen is not placed.
             if (i in at.hidden) return@forEachIndexed
-            if (i < n) p.place((at.x[i] * density).toInt(), (at.y[i] * density).toInt()) else p.place(0, 0)
+            if (i < n) p.place((at.x[i] * density).toInt(), (at.y[i] * density).toInt() + below) else p.place(0, 0)
         }
     }
 }

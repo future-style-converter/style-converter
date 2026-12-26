@@ -16,8 +16,8 @@
 //  cell's text moves into one anonymous flex box of the cell's height that
 //  centres it (ChildlessFlexText already draws that on both runtimes).
 //
-//  Wave 58 (lane L7, U8) adds a fourth, for the width: see ColumnText. iOS only:
-//  the same box around the Compose Text did not change its table (still 2 px too wide).
+//  Wave 58 (lane L7, U8) adds a fourth, for the width: see ColumnText.
+//  Twin: Compose ColumnText.kt (wave 59).
 //
 //  SCOPE. Only an UNBAKED calc() height: a cell whose px height was read back
 //  from the page is as high as its line in every passing table, so the three

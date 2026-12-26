@@ -45,8 +45,8 @@ internal object DropShadowLayerNode {
                 }
                 val dx = shadow.offsetX.toPx()
                 val dy = shadow.offsetY.toPx()
-                // §6.1: the blur radius is twice the standard deviation.
-                val sigma = shadow.blurRadius.toPx() / 2f
+                // §6.1: the third length is the standard deviation itself, not box-shadow's radius.
+                val sigma = shadow.blurRadius.toPx()
                 val clipRect = ClipRect()
                 val clip = if (drawContext.canvas.nativeCanvas.getClipBounds(clipRect)) {
                     Rect(clipRect.left.toFloat(), clipRect.top.toFloat(), clipRect.right.toFloat(), clipRect.bottom.toFloat())

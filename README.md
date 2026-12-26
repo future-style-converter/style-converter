@@ -188,8 +188,8 @@ machine-checked, not folklore:
   (`schema/spec/05-versioning.md`: v2 is the frozen current wire, v1 is
   deprecated; unknown property types are tolerated, unknown envelope keys
   are an error).
-- `schema/conformance/fixtures/` — 39 hand-authored golden IR documents
-  (12 v1 + 27 v2 under `fixtures/v2/`), one wire-shape family each,
+- `schema/conformance/fixtures/` — 50 hand-authored golden IR documents
+  (12 v1 + 38 v2 under `fixtures/v2/`), one wire-shape family each,
   decoded by conformance tests on **all four codebases** (converter, web,
   compose, swiftui).
 
@@ -207,15 +207,15 @@ the point.
 
 | suite | command | tests |
 |---|---|---:|
-| converter (Kotlin) | `./gradlew :converter:test` | 648 |
-| web runtime (vitest) | `npm -w runtimes/web run test` | 1547 |
-| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 4490 |
-| android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 180 |
-| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3059 |
-| web-harness (vitest) | `npm -w apps/web-harness run test` | 370 |
-| tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3425 |
+| converter (Kotlin) | `./gradlew :converter:test` | 653 |
+| web runtime (vitest) | `npm -w runtimes/web run test` | 1549 |
+| compose runtime (JUnit) | `(cd apps/android-harness && ./gradlew :runtime:testDebugUnitTest)` | 4646 |
+| android-harness app (JUnit) | `(cd apps/android-harness && ./gradlew :app:testDebugUnitTest)` | 182 |
+| swiftui runtime (XCTest) | `xcodebuild test -scheme StyleConverterRuntime -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64'` | 3219 |
+| web-harness (vitest) | `npm -w apps/web-harness run test` | 372 |
+| tooling (node --test) | `node --test tools/visual/*.test.mjs tools/titan/*.test.mjs` | 3469 |
 | ios-harness app (XCTest — needs a simulator, so it is outside the device-less sweep) | `(cd apps/ios-harness && xcodebuild test -project StyleConverterTest.xcodeproj -scheme StyleConverterTestTests -destination 'platform=iOS Simulator,name=<a booted device>')` | 30 |
-| IR conformance | `node schema/conformance/run.mjs --emit` | 39 goldens (12 v1 + 27 v2) × 4 codebases |
+| IR conformance | `node schema/conformance/run.mjs --emit` | 50 goldens (12 v1 + 38 v2) × 4 codebases |
 
 CI (`.github/workflows/ci.yml`) runs the converter, web-runtime,
 test-tooling, schema-conformance, doc-staleness, and two native

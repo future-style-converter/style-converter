@@ -32,18 +32,11 @@ class FilterBlurSigmaTest {
     }
 
     @Test
-    fun `blur is NOT the drop-shadow convention`() {
-        // The bug in one assertion. drop-shadow's <blur-radius> r means
-        // σ = r/2 (§10.1); blur()'s parameter IS σ (§8.2). If someone
-        // "unifies" the two helpers, this fails.
-        assertTrue(
-            "blur(4) must produce a LARGER radius than drop-shadow blur 4",
-            FilterApplier.blurSigmaToSkiaRadius(4f) > FilterApplier.dropShadowMaskRadius(4f)
-        )
-        // Concretely: blur(4) wants σ=4 → radius 6.062; drop-shadow 4 wants
-        // σ=2 → radius 2.598.
+    fun `drop-shadow takes the same sigma as blur`() {
+        // filter-effects-1 §6.1: both lengths are the standard deviation. The half belongs to box-shadow
+        // alone (css-backgrounds-3 §6.1); drop-shadow() was halved here until wave 59.
         assertEquals(6.062f, FilterApplier.blurSigmaToSkiaRadius(4f), 0.01f)
-        assertEquals(2.598f, FilterApplier.dropShadowMaskRadius(4f), 0.01f)
+        assertEquals(6.062f, FilterApplier.dropShadowMaskRadius(4f), 0.01f)
     }
 
     @Test

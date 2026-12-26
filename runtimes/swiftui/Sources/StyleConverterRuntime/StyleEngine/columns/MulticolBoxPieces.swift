@@ -32,10 +32,11 @@ enum MulticolBoxPieces {
             guard let box = boxes[p.id], p.height > 0, p.width > 0 else { return false }
             return box.paints || box.lineCount > 0
         }
-        // Positioned boxes paint above the others (CSS 2.1 Appendix E).
-        let flow = visible.filter { boxes[$0.id]?.absolute == false }
-        let above = visible.filter { boxes[$0.id]?.absolute == true }
-        return (flow + above).compactMap { p in
+        // Tree order within one level: the sort alone does not promise it.
+        let levels = visible.map { tree.layers.level[$0.id] ?? 0 }
+        let order = visible.indices.sorted { levels[$0] == levels[$1] ? $0 < $1 : levels[$0] < levels[$1] }
+        return order.compactMap { i in
+            let p = visible[i]
             guard let source = tree.components[p.id], let box = boxes[p.id] else { return nil }
             let left = MulticolBoxFlow.snapped(p.x), right = MulticolBoxFlow.snapped(p.x + p.width)
             let top = MulticolBoxFlow.snapped(p.y), bottom = MulticolBoxFlow.snapped(p.y + p.height)
@@ -43,7 +44,8 @@ enum MulticolBoxPieces {
             let isLast = p.offsetPx + p.height >= p.fullPx - MulticolBoxFlow.eps
             // The last piece ends where the box ends, whatever the rounding above it.
             let shift = isLast ? bottom - top - full : -MulticolBoxFlow.snapped(p.offsetPx)
-            return Drawn(component: box.lineCount > 0 ? source : painted(source, widthPx: right - left, heightPx: full),
+            let paint = painted(source, widthPx: right - left, heightPx: full, alpha: tree.layers.alpha[p.id])
+            return Drawn(component: box.lineCount > 0 ? source : paint,
                          frame: CGRect(x: left, y: top, width: right - left, height: bottom - top),
                          shift: CGFloat(min(shift, 0)), full: CGFloat(full))
         }
@@ -66,14 +68,16 @@ enum MulticolBoxPieces {
     }
 
     /// The paint of `box` at a border-box size, without its content.
-    private static func painted(_ box: IRComponent, widthPx: Double, heightPx: Double) -> IRComponent {
+    private static func painted(_ box: IRComponent, widthPx: Double, heightPx: Double,
+                                alpha: Double?) -> IRComponent {
         // The wire shape of an absolute length, as the converter writes it.
         func length(_ px: Double) -> IRValue { .object(["type": .string("length"), "px": .double(px)]) }
         let paint = box.properties.filter { MulticolBoxTree.paint.contains($0.type) }
+        let opacity = alpha.map { [IRProperty(type: "Opacity", data: .object(["alpha": .double($0)]))] } ?? []
         let size = [IRProperty(type: "BoxSizing", data: .string("BORDER_BOX")),
                     IRProperty(type: "Width", data: length(widthPx)),
                     IRProperty(type: "Height", data: length(heightPx))]
-        return IRComponent(id: box.id, name: box.name, properties: paint + size, selectors: nil, media: nil,
+        return IRComponent(id: box.id, name: box.name, properties: paint + size + opacity, selectors: nil, media: nil,
                            children: nil, slot: nil, text: nil, pseudos: nil, meta: nil, variables: box.variables)
     }
 }

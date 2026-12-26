@@ -179,8 +179,10 @@ class OutOfFlowContainingBlockTest {
             "wpt__selectors__dir-style-01a.json",
         )
         // Wave 57 (lane L15, U8): an absolute ::after is a child of its host now, so it has a line of its own.
-        // (wave 58: a ::before counts the same way.)
+        // (wave 58: a ::before counts the same way.) Wave 59 (lane L6): so does one that is placed by `inset`
+        // (anchor-fixed-pos-descendant, its pink strip).
         val positionedPseudos = setOf(
+            "wpt__css-anchor-position__anchor-fixed-pos-descendant.json",
             "wpt__css-anchor-position__anchor-name-multicol-003.json", "wpt__css-anchor-position__anchor-position-multicol-002.json",
         )
         // Wave 58 (lane L1, U2): `display: contents` makes no box, so `position` does nothing on it (css-display-3 §2.5):
@@ -255,6 +257,13 @@ class OutOfFlowContainingBlockTest {
             "wpt__filter-effects__backdrop-filter-edge-behavior.json",
             "wpt__selectors__caret-color-visited-inheritance.json",
         )
+        // Nor these: wave 59 re-extracted them (lane L6, U2: Arabic runs that touch are one box). On wave58-final's
+        // documents, which hold the old form, the same code left both alone.
+        val reExtracted59 = setOf(
+            "wpt__css-text__boundary-shaping__boundary-shaping-009.json",
+            "wpt__css-text__boundary-shaping__boundary-shaping-010.json",
+        )
+        assertEquals("every document wave 59 re-extracted still differs", emptySet<String>(), reExtracted59 - moved.toSet())
         assertEquals("every document wave 58 re-extracted still differs", emptySet<String>(), reExtracted58 - moved.toSet())
         assertEquals("every document wave 57 re-extracted still differs", emptySet<String>(), reExtracted57 - moved.toSet())
         assertEquals("the generated boxes still count", emptySet<String>(), positionedPseudos - moved.toSet())
@@ -267,9 +276,9 @@ class OutOfFlowContainingBlockTest {
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
             "wpt__css-position__position-relative-003.json", "wpt__css-position__position-relative-004.json",
             "wpt__filter-effects__backdrop-filter-containing-block.json",
-        ), moved - reExtracted - reExtracted57 - reExtracted58 - positionedPseudos - contentsHosts)
+        ), moved - reExtracted - reExtracted57 - reExtracted58 - reExtracted59 - positionedPseudos - contentsHosts)
         assertEquals("every re-extracted document still differs from the base", emptySet<String>(), reExtracted - moved.toSet())
-        assertEquals(moved - reExtracted - reExtracted57 - reExtracted58 - positionedPseudos - contentsHosts - setOf(
+        assertEquals(moved - reExtracted - reExtracted57 - reExtracted58 - reExtracted59 - positionedPseudos - contentsHosts - setOf(
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
         ), hostOff - contentsHosts - reExtracted58)

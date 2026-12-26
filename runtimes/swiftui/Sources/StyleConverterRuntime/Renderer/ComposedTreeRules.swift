@@ -26,8 +26,15 @@
 //      adds nothing to its line, so they stand in its place (CSS 2.1 §9.2.2).
 //      The runtimes give every element a block of its own and stacked them
 //      (css-cascade/all-prop-002, two inline boxes of 50 px each).
+//  T5  An item of a wrapping column keeps the height it had in the container's
+//      width when its line turns out wider, and is as wide as the line when it
+//      stretches (ColumnWrapItemSize).
 //
-//  Twin: core/renderer/ComposedTreeRules.kt on Compose, same rules.
+//  T6  The text a flex or grid box holds behind or between its children is one
+//      item per piece (FlexOwnTextItems).
+//
+//  Twin: core/renderer/ComposedTreeRules.kt on Compose, same rules; T6 stands in
+//  its ComponentRenderer.
 //
 
 import Foundation
@@ -51,12 +58,14 @@ enum ComposedTreeRules {
             out = out.withProperties(out.properties.map { $0.type == "Display" ? block : $0 })
         }
         if isItem { out = InlineNotTransformable.blockifiedItem(out) }
+        if fixed { out = FlexOwnTextItems.withTextItems(out) }                                        // T6
         guard let children = out.children else { return out }
         // A contents wrapper hands its own role on: its children are the items.
         let kidsAreItems = contents ? isItem : itemContainers.contains(display(out) ?? "")
         let walked = children.map { walk($0, isItem: kidsAreItems) }
         let opens = !kidsAreItems && out.meta?.runs == nil
-        return withSharedRow(out.withChildren(opens ? walked.flatMap(opened) : walked))               // T4, T3
+        let joined = out.withChildren(opens ? walked.flatMap(opened) : walked)                        // T4
+        return withSharedRow(ColumnWrapItemSize.resolved(joined))                                     // T5, T3
     }
 
     /// The inline-blocks of a bare inline box, or the box itself.

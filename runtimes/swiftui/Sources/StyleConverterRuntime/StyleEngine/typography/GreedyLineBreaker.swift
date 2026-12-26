@@ -453,12 +453,18 @@ enum GreedyLineBreaker {
                 overflowFallback: overflowFallback)
         }
         // Mark-free word: the dictionary (when engaged) owns the split.
+        // The rest of a cut word comes here only when no point is left on it, and is
+        // looked up again: for some words Apple's dictionary names the first point
+        // only (in/ternational) and has the others for the rest (ter/na/tion/al).
+        // Chrome looks EVERY rest up again; why a rest keeps its points here:
+        // WordBreakOpportunities.tail.
         guard let hyphenate = hyphenate else { return nil }
         let ops = hyphenate(word.text)
             .map { WordBreakOpportunities.Op(offset: $0, paintsHyphen: true) }
         guard !ops.isEmpty else { return nil }
         return WordBreakOpportunities.split(
-            word, ops: ops, after: prefix, maxWidth: maxWidth,
+            // Wave 59: with the points on the word, its rest keeps them.
+            .init(text: word.text, ops: ops), ops: ops, after: prefix, maxWidth: maxWidth,
             measure: measure, hyphenChar: hyphenChar,
             // Wave 57 (L4 U6): an opening word breaks at its first dictionary
             // point even when that head overflows, exactly like an explicit
@@ -496,16 +502,10 @@ enum GreedyLineBreaker {
     /// `maxWidth` could report as overflowing on a ½-point difference and
     /// pull a perfectly fitting run out of the constrained layout.
     ///
-    /// Wave 40 (lane T2) — `dictionaryHyphenation` VETOES the claim per
-    /// line. The `hasSoftWrapOpportunity` predicate answers "does UAX #14
-    /// give this line a break?", which is the complete answer only while
-    /// the hyphenator is off; under `hyphens: auto` §5.3 adds the
-    /// dictionary's points, and `lines(…)` has ALREADY spent them (the
-    /// hyphenated head carries a real hyphen character, so a line that
-    /// still overflows here genuinely had nowhere to go). Lines with no
-    /// letters to hyphenate keep the claim — the digit runs in
-    /// css-text/hyphens-punctuation-001 are the measured case. Byte-
-    /// parallel with the Kotlin twin's identically named parameter.
+    /// `hyphens: auto` needs no word here: `lines(…)` has spent every dictionary
+    /// point of a word that overflows, its rest included (wave 59), so TextKit
+    /// must not cut that rest again (`atio/n`, hyphenate-character-002).
+    /// (The Kotlin twin asks the dictionary because Minikin breaks there.)
     ///
     /// Wave 54 (lane L3, U2-ios) — `spentHyphen`, the run's css-text-4 §6.3
     /// `hyphenate-character` string: a line that overflows only by the hyphen
@@ -516,7 +516,6 @@ enum GreedyLineBreaker {
     static func hasUnbreakableOverflowingLine(_ lines: [String],
                                               maxWidth: CGFloat,
                                               tolerance: CGFloat = 0.5,
-                                              dictionaryHyphenation: Bool = false,
                                               spentHyphen: String? = nil,
                                               keepAll: Bool = false,
                                               measure: (String) -> CGFloat) -> Bool {
@@ -524,7 +523,6 @@ enum GreedyLineBreaker {
             measure($0) > maxWidth + tolerance
                 && !DecorationOps.hasSoftWrapOpportunity(SpentHyphen.opportunityText($0, spentHyphen: spentHyphen),
                                                          keepAll: keepAll)
-                && !(dictionaryHyphenation && AutoHyphenation.hasDictionaryOpportunity($0))
         }
     }
 

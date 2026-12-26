@@ -98,8 +98,11 @@ enum ScreenshotManager {
     /// Render a SwiftUI view to UIImage at 1x scale to match the Android
     /// emulator's 160dpi baseline (1pt == 1px). That keeps per-component
     /// captures the same pixel dimensions across platforms.
+    ///
+    /// `trim`: false for the picture of a nested backdrop root, whose empty rows
+    /// are real (the trim below would take them off one by one).
     @MainActor
-    static func render<V: View>(_ view: V) -> UIImage? {
+    static func render<V: View>(_ view: V, trim: Bool = true) -> UIImage? {
         let renderer = ImageRenderer(content: view)
         renderer.scale = 1.0
         // NOT `renderer.uiImage` directly: the framework promotes a render
@@ -110,7 +113,7 @@ enum ScreenshotManager {
         // untouched unless that promotion happened. See
         // Renderer/CaptureColorSpace.swift for the measurements behind it.
         guard let image = CaptureColorSpace.capture(renderer, scale: 1.0) else { return nil }
-        return trimFabricatedRows(image)
+        return trim ? trimFabricatedRows(image) : image
     }
 
     /// Remove the phantom row ImageRenderer fabricates on fractional heights.
@@ -191,7 +194,10 @@ enum ScreenshotManager {
         guard twoPass else { return render(view) }
         // PASS A. Same scale as the real capture, because the plate is
         // sampled in its own pixels.
-        guard let sampled = render(view.environment(\.backdropPass, .sampling)),
+        // Wave 59: the nested backdrop roots report themselves during the pass.
+        let roots = BackdropRootCollector()
+        guard let sampled = render(view.environment(\.backdropPass, .sampling)
+                                       .environment(\.backdropRootCollector, roots)),
               let plate = sampled.cgImage else { return render(view) }
         // 1.0 — `render` pins ImageRenderer.scale to 1 (1pt == 1px across
         // platforms), so the plate maps points to pixels 1:1. Spelled from
@@ -199,9 +205,11 @@ enum ScreenshotManager {
         // in `render` cannot silently mis-crop every backdrop.
         let scale = sampled.scale
         // PASS B — the capture that is actually saved.
+        let plates = roots.capture(canvas: sampled.size, scale: scale) { render($0, trim: false)?.cgImage }
         return render(view.environment(\.backdropPass,
                                        .compositing(BackdropPlate(image: plate,
-                                                                  scale: scale))))
+                                                                  scale: scale)))
+                          .environment(\.backdropRootPlates, plates))
     }
 
     // Retro P2b (A6#10): `renderHires` (the 4× B-EXT typography-probe

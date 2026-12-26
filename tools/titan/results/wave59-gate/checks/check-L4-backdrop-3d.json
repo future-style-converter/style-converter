@@ -1,0 +1,72 @@
+{
+ "lane": "L4-backdrop-3d",
+ "verdicts": [
+  {
+   "unit": "U1-backdrop-place",
+   "verdict": "DEFECT",
+   "executed": "14 own backdrop documents, hidden Chrome 155 as judge, drawn on the Android lab emulator (lane build and a campaign/wave59 build) and by the SwiftUI runtime on Catalyst (lane and base). Android lane is never worse than base and 9 of 14 are at 0 px unlike Chrome (turned+scaled box 20336 -> 293, width 200% with translate -25% 20000 -> 0, root in root 6000 -> 0, blur below a root 9026 -> 0). Three defects: iOS scaled root is worse than base (6000 -> 9030 px), iOS turned root paints the whole child box, Android opacity root applies the opacity twice (2500 px). Swift BackdropPlaceTests with the fix removed: 5 of 6 fail (the sixth is pure math on the new class). Own census over 1435 documents: 48 backdrop, 3 under a root, 1 width above 100%, as carriers.json says. Own Android run of all carriers lane against base: basic-blur 16425 -> 16425, picture identical."
+  },
+  {
+   "unit": "U2-empty-inline-box",
+   "verdict": "DEFECT",
+   "executed": "3 own documents. Padding 30px all round, line 20px: Android lane 60 px unlike Chrome (base 15060), parent 20 px high as in Chrome. Left padding only: right. Vertical padding only: Chrome draws nothing, Android lane draws a 300x20 line (6000 px; base 18000). iOS: the absolute child of a non-positioned inline box disappears (400 px blue in Chrome, Android and iOS base; none in iOS lane). Swift EmptyInlineBoxTests with the fix removed: 1 of 2 fails, the other is a negative test. Own census: 8 loose candidates, only the one carrier meets the gate; the 5 others drawn on Android are unchanged."
+  },
+  {
+   "unit": "U3-shared-3d-space",
+   "verdict": "DEFECT",
+   "executed": "16 own documents (child behind its parent, nested preserve-3d, translucent, round, backface, crossing cards under a camera, z-index, overflowing flat child, overflow and opacity flattening). Android lane: 13 at 125 px or less (child behind parent 2500 -> 0, nested 6400 -> 0, backface 4800 -> 0, crossing cards 2884 -> 2, three levels under a camera 10260 -> 60); the 3 others are the limits the header names and equal base. iOS: same except nested levels, where a later box is not cut by a box of the inner level (4800 and 4387 px; Android 0 and 60). Swift Space3DTests with the fix removed: 5 of 5 fail. Android carriers lane against base: sticky-001/002 4006 -> 132, transform-style 10929 -> 929, the other 21 pictures identical."
+  },
+  {
+   "unit": "fixture transform-margin-pivot on web",
+   "verdict": "HOLDS",
+   "executed": "Converted with the tree's converter (output byte-identical to the builder's), served by a hidden vite on port 3277 from a copy of the web harness, captured with capture-screenshots.mjs, fill boxes measured: 40x40, 54x54, 80x40, 19x42, 40x40. All five inside the fixture's own tolerances and equal to the numbers the note gives for both natives."
+  },
+  {
+   "unit": "blast radius and stray files",
+   "verdict": "HOLDS",
+   "executed": "76 documents (all 70 carriers plus 6 near misses) drawn on Android with the lane build and a base build: 10 pictures change, none is worse, every number equals the note's. Opened reference, before and after of the 7 changed backdrop carriers, among them plus-filter-2 (0 -> 0, changed) and both perspective ones. Diff scanned: no scratchpad path, no test-specific code, only the fixture and one line of gate-fixtures.txt outside the runtimes and harnesses. The iOS replay of all 1435 pictures was read from the builder's run (17 changed), not repeated."
+  }
+ ],
+ "mustFix": [
+  {
+   "unit": "U1-backdrop-place",
+   "defect": "iOS: a backdrop root that is scaled or turned gives a wrong picture, and the scaled one is worse than before the lane. The patch of the child is drawn half size and below the root, showing inverted yellow over the page; under a turned root the whole child box is filtered where Chrome filters only where the root has paint.",
+   "repro": "check-L4-backdrop-3d/scenes/b4_scaled_root.json (parent opacity .9 + scale(2), child backdrop-filter invert): pixels unlike Chrome, iOS base 6000 -> lane 9030. b3_turned_root.json (opacity .9 + rotate(30deg)): 4024 -> 2260, still wrong. Drawn by the SwiftUI runtime on Catalyst with both passes; pictures side by side in check-L4-backdrop-3d/cmp-ios-sel.png (rows Chrome, base, lane).",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/effects/backdrop/BackdropRoot.swift, BackdropRootCollector.capture and BackdropRootScope: the root is redrawn in geo.frame(in: canvas), the bounding frame after its transform, not in its own box"
+  },
+  {
+   "unit": "U1-backdrop-place",
+   "defect": "Android: a backdrop root made by opacity has that opacity in its own picture, so the filtered patch gets the opacity twice. The comments say the picture is recorded without the element's own effects; for opacity that is false. The iOS twin is right.",
+   "repro": "scenes/b2_opacity_root.json (parent opacity .8 with a yellow box, child invert): Chrome and iOS (51,51,255) at (110,90); Android lane (92,92,214), which is blue at .8 over yellow, then the group at .8 again. 2500 px unlike Chrome. b9_moved_root (opacity .9): (48,23,207) against (26,0,229).",
+   "where": "runtimes/compose/.../effects/EffectsFacade.kt (BackdropRoot.mark chained 'innermost' in step 3) against opacity in ColorApplier at StyleApplier step 6, which is inside it; comment in effects/backdrop/BackdropRoot.kt header and mark()"
+  },
+  {
+   "unit": "U3-shared-3d-space",
+   "defect": "iOS: a box of a nested preserve-3d level does not hide a later box of the level above; Android does. The order list is filled breadth-first, so the comments that call it the painting order are false, and the header does not name this limit. Not worse than before the lane.",
+   "repro": "scenes/s2_nested.json (outer preserve-3d; blue preserve-3d at translateZ(20px) with a green child at +30px; then an orange sibling at z 0): at (160,160) Chrome and Android are green, iOS is orange. 4800 px unlike Chrome (base 6400; Android 0). s16_deep.json: 4387 px (Android 60). A temporary log in Space3D.enter gave the order outer, blue, orange, green: check-L4-backdrop-3d/swift-log-s2_nested.json.txt.",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/transforms/Space3D.swift, enter and before; call site ParentPerspectiveScope.body in ParentPerspective.swift"
+  },
+  {
+   "unit": "U2-empty-inline-box",
+   "defect": "iOS: the absolutely positioned child of the rewritten inline box is no longer drawn when the inline box itself is not positioned. Android keeps it. The one carrier has position: relative and is not affected.",
+   "repro": "scenes/e1_border_only.json (block, line-height 20px > inline box with padding 30px > absolute blue 20x20 at 0,0): 400 blue pixels in Chrome, Android lane and iOS base, 0 in iOS lane.",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/EmptyInlineBox.swift, boxed (the wrapper block and the negative margins)"
+  },
+  {
+   "unit": "U2-empty-inline-box",
+   "defect": "Both runtimes: vertical edges alone are taken to make a line box. Chrome makes one only for edges in the inline direction, so it draws nothing; the comment cites CSS 2.1 9.4.2 for the wider reading. Better than before the lane, wrong against the judge.",
+   "repro": "scenes/e2_vertical_only.json (inline box with padding-top and padding-bottom 30px only): Chrome's parent is 0 high and nothing is drawn; Android lane draws a 300x20 yellow line, 6000 px (base 18000).",
+   "where": "typography/inline/EmptyInlineBox.kt and EmptyInlineBox.swift, the test `top + bottom + left + right > 0`"
+  }
+ ],
+ "shouldKnow": [
+  "Compose tests pin the rule functions, not their use: with five call sites taken out (turned-box mapping in BackdropModifier, isBackdropRoot in StyleApplier, the cut in ParentPerspective, EmptyInlineBox in ComponentRenderer, percentWidthOverflow in SizingApplier) all 20 tests of BackdropPlaceTest, Space3DTest, EmptyInlineBoxTest and ParentPerspectiveTest pass. The Swift twins have drawn tests that catch it.",
+  "Named limits confirmed, same wrong picture as before the lane: translucent box in front (2500 px), round box in front (about 2000 px), a later box that is itself preserve-3d (2500 px), z-index order on iOS (2500 px).",
+  "A backdrop box under a parent's perspective still turns its backdrop on both natives (about 850 and 1000 px). The Kotlin file names this limit; the Swift twin and the note do not.",
+  "Older than the lane, found on the way: Android draws nothing at all of an element with opacity below 1 and scale(2) (20000 px in base and lane), and cuts a turned box with opacity at an upright rectangle.",
+  "PercentWidthOverflow changes every width above 100% on Android, not only backdrop boxes. The corpus has one such document; my own document is right (0 px).",
+  "The iOS scenes were drawn through ImageRenderer in a unit test, not the harness app or the simulator; the iOS replay of the whole corpus was read from the builder's run, not repeated.",
+  "Report and all evidence: (lost with the restart) check-L4-backdrop-3d/report.md (scenes/, chrome/, android/, android-base/, swift/, swift-base/, cmp-*.png, logs)."
+ ],
+ "treeClean": true
+}

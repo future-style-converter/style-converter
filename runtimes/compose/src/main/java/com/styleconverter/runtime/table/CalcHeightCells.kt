@@ -34,6 +34,9 @@ object CalcHeightCells {
     /** The suffix of the generated box: how a rewritten table is recognised. */
     private const val SUFFIX = "#middle"
 
+    /** Is [name] the name of the generated box? ColumnText asks. */
+    fun isGenerated(name: String): Boolean = name.endsWith(SUFFIX)
+
     /** `calc()` around one plain px length. */
     private val CALC_PX = Regex("""calc\(\s*([0-9.]+)px\s*\)""")
 

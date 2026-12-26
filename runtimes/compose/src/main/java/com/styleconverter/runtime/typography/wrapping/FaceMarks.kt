@@ -1,5 +1,6 @@
 package com.styleconverter.runtime.typography.wrapping
 
+import com.styleconverter.runtime.typography.inline.InlineAtomRing
 import com.styleconverter.runtime.typography.inline.InlineRunFold
 import com.styleconverter.runtime.typography.inline.InlineSpanRing
 
@@ -11,7 +12,8 @@ import com.styleconverter.runtime.typography.inline.InlineSpanRing
  * word is swapped for a private-use character that names the letter AND the face; the fold moves
  * whole words and never looks at letters, and [unmark] puts them back. Twin: FaceMarks.swift.
  *
- * Only letters and digits are swapped: every character the fold breaks at stays itself.
+ * Only letters and digits are swapped, and the signs of a monospaced word (`get()`), which are as
+ * wide as its letters: every character the fold breaks at stays itself.
  */
 class FaceMarks private constructor(
     /** The text to fold; the same length as the text it was made from. */
@@ -24,12 +26,17 @@ class FaceMarks private constructor(
     /** The stretches of [marked], letters restored, in order. */
     fun pieces(marked: String): List<Piece> {
         val out = mutableListOf<Piece>()
+        // A space inside a monospaced box is as wide as its letters. A strip in between is another box.
+        fun between(left: Int, right: Int, text: String) =
+            faces.getOrNull(left)?.takeIf { it.mono && left == right && InlineAtomRing.MARKER !in text }
         var at = 0
         while (at < marked.length) {
             val face = faceIndex(marked[at])
             var end = at + 1
             while (end < marked.length && faceIndex(marked[end]) == face) end++
-            out += Piece(unmark(marked.substring(at, end)), faces.getOrNull(face))
+            val text = unmark(marked.substring(at, end))
+            out += Piece(text, if (face >= 0 || at == 0 || end == marked.length) faces.getOrNull(face)
+                else between(faceIndex(marked[at - 1]), faceIndex(marked[end]), text))
             at = end
         }
         return out
@@ -40,6 +47,9 @@ class FaceMarks private constructor(
         private const val BASE = 0xE000
         private const val BLOCK = 0x0590
         private const val MAX_FACES = 4
+
+        /** ASCII signs without the hyphen, where a line breaks, and the two stops, which may hang. */
+        private const val SIGNS = "!\"#$%&'()*+/:;<=>?@[\\]^_`{|}~"
 
         /** The text with the letters of face-changing [spans] swapped, or null when there is nothing to swap. */
         fun of(text: String, original: String?, spans: List<InlineRunFold.Span>?): FaceMarks? {
@@ -55,7 +65,8 @@ class FaceMarks private constructor(
                 if (span.start < 0 || span.end > original.length || span.start >= span.end) continue
                 val block = BASE + BLOCK * faces.indexOf(faceOf(span.style))
                 for (i in map[span.start] until map[span.end]) {
-                    if (chars[i].code < BLOCK && chars[i].isLetterOrDigit()) chars[i] = (block + chars[i].code).toChar()
+                    val swaps = chars[i].isLetterOrDigit() || (span.style.mono && chars[i] in SIGNS)
+                    if (chars[i].code < BLOCK && swaps) chars[i] = (block + chars[i].code).toChar()
                 }
             }
             return FaceMarks(String(chars), faces)
@@ -71,10 +82,10 @@ class FaceMarks private constructor(
             if (c.code in BASE until BASE + BLOCK * MAX_FACES) (c.code - BASE) / BLOCK else -1
 
         private fun changesFace(s: InlineSpanRing.Style): Boolean =
-            s.fontWeight != null || s.fontSizePx != null || s.fontSizeEm != null || s.italic
+            s.fontWeight != null || s.fontSizePx != null || s.fontSizeEm != null || s.italic || s.mono
 
         /** The attributes that change an advance; ink and lines do not. */
         private fun faceOf(s: InlineSpanRing.Style) = InlineSpanRing.Style(
-            fontSizePx = s.fontSizePx, fontSizeEm = s.fontSizeEm, fontWeight = s.fontWeight, italic = s.italic)
+            fontSizePx = s.fontSizePx, fontSizeEm = s.fontSizeEm, fontWeight = s.fontWeight, italic = s.italic, mono = s.mono)
     }
 }

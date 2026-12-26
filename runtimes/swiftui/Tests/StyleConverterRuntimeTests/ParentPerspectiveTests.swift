@@ -36,7 +36,7 @@ final class ParentPerspectiveTests: XCTestCase {
         // The card is transformed and flat: it is projected and hands nothing on.
         let cardAgg = try XCTUnwrap(agg(card))
         XCTAssertTrue(ParentPerspectiveMath.hasDepth(cardAgg))
-        XCTAssertFalse(ParentPerspectiveMath.handsOn(cardAgg))
+        XCTAssertFalse(Space3D.preserves3d(card.properties))
     }
 
     func testTheCardIsDrawnAsTheTrapezoidOfTheReference() throws {
@@ -68,15 +68,15 @@ final class ParentPerspectiveTests: XCTestCase {
         XCTAssertNotNil(ParentPerspectiveMath.declared(agg(outer)))
         // #middle: preserve-3d, no transform — still the 3D context of #outer.
         XCTAssertNil(ParentPerspectiveMath.declared(agg(middle)))
-        XCTAssertTrue(ParentPerspectiveMath.handsOn(agg(middle)))
+        XCTAssertTrue(Space3D.preserves3d(middle.properties))
         let kids = try XCTUnwrap(middle.children)
         let aqua = try XCTUnwrap(agg(kids[0]))
         let olive = try XCTUnwrap(agg(kids[1]))
         // translateZ(0) stays on the plane, rotateX(30deg) leaves it.
         XCTAssertFalse(ParentPerspectiveMath.hasDepth(aqua))
         XCTAssertTrue(ParentPerspectiveMath.hasDepth(olive))
-        // A transformed box ends it (no shared 3D space in this runtime).
-        XCTAssertFalse(ParentPerspectiveMath.handsOn(olive))
+        // A flat box ends it.
+        XCTAssertFalse(Space3D.preserves3d(kids[1].properties))
     }
 
     func testTheZTranslationOfAMatrix3dIsDepth() throws {
@@ -128,11 +128,11 @@ final class ParentPerspectiveTests: XCTestCase {
         XCTAssertEqual(sink.seen, true)
         // §8: direct children only. A plain box between ends it…
         XCTAssertFalse(try cardSees(middle: []))
-        // …and so does a transformed one, even with preserve-3d.
+        // …and so does a transformed flat one; a preserve-3d box, transformed or
+        // not, keeps it (§4.1.2, wave 59).
         let rotate = #"{"type":"Transform","data":{"type":"functions","list":[{"fn":"rotate","a":{"deg":10}}]}}"#
         XCTAssertFalse(try cardSees(middle: [rotate]))
-        XCTAssertFalse(try cardSees(middle: [rotate, #"{"type":"TransformStyle","data":"PRESERVE_3D"}"#]))
-        // An untransformed preserve-3d box hands it on (§4.1.2).
+        XCTAssertTrue(try cardSees(middle: [rotate, #"{"type":"TransformStyle","data":"PRESERVE_3D"}"#]))
         XCTAssertTrue(try cardSees(middle: [#"{"type":"TransformStyle","data":"PRESERVE_3D"}"#]))
     }
 

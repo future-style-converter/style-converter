@@ -1,0 +1,81 @@
+{
+ "lane": "L2-columns-break",
+ "verdicts": [
+  {
+   "unit": "U1-boxes-out-of-flow-in-columns",
+   "verdict": "DEFECT",
+   "executed": "Planner compiled from the tree (swiftc) and run against hidden Chrome 155. The builder's rows reproduce exactly: abs 4722 alike / 0, float 9568 / 0, tall 10362 / 0, overflow 7393 / 3; mixed old-vs-new 505 refused->right, 4 wrong->right, 9 right->refused, 1 refused->wrong, 35 wrong in both. The builder's four modes with other heights and seeds (24,000 new pages) also hold: 3444/1 (container height only), 4658/0, 5159/0, 3639/0. But the generator varies one kind per page. An own mode that mixes the kinds (22,000 pages; 19,829 with at most one float, which is what the tree reader admits): 8183 accepted, 232 differ from Chrome. Of these: 38 of 6652 without forced break and without a bordered containing block (lane-new shapes); 97 of 518 with a forced break plus a box out of flow; 26 of 367 forced break in-flow only (older than the lane); 71 where the containing block has a top border (Chrome quirk, see shouldKnow). Three counter-examples drawn end to end through the real reader as hand-made documents: SwiftUI Mac replay and Compose on the lab emulator, both wrong the same way, no refusal in the draw log (e2e/compare.png, e2e/compare-droid.png). Kotlin twin: same answer as Swift on 39,845 rows (the same 239 wrong). Kotlin tests: 25 green clean; with mutations B1, U5, G1 red; with only the empty-src line removed U5 red at its second assertion. Swift tests with two mutations: 7 assertions red in B1, U5, G4, other 23 green. Opened the builder's Android and iOS before/after sheets of the eight carriers: the after pictures match the references."
+  },
+  {
+   "unit": "U2-grid-rows-in-columns",
+   "verdict": "HOLDS",
+   "executed": "Census by script over all sections of wave58-final: one grid of equal fr tracks (balance-grid-container), as the note says. GridCellBasis switched off and on, drawn by the Mac replay against Chrome on four own grid documents (text in equal cells; an item wider than its share; percent-wide children; an item in an implicit third column): no picture worse with the basis, three nearer (grid/ab.png). Absolute children take another path (childCB), so they are not affected. One own grid in columns with a row taller than the balanced column: Chrome cuts inside the row (80px columns), the runtime keeps it whole (140px); not worse than the base (grid whole in one column) but the file header says otherwise (mustFix). Row-splitting rule read against css-grid sparse placement: agrees. Kotlin G1 red without `width: 100%`; Swift G4 red without the basis. Swift and Kotlin twins read side by side."
+  }
+ ],
+ "mustFix": [
+  {
+   "unit": "U1-boxes-out-of-flow-in-columns",
+   "defect": "An absolute box that stands behind an uncuttable box running past the column end is placed wrong (static place and `bottom`). Newly planned by this lane; refuse or place right.",
+   "repro": "Row `60 2 0 60 - - 0 auto | (auto rel (80 whole) (50 wp:100 abs:-:-:-))` (2 columns 60px high, fill auto; position:relative box holding a contain:size box 80px and an absolute box 50px, width 100%). Chrome: 30,20,30,40 + 60,0,30,10. Planner (Swift and Kotlin): 30,0,30,50. With bottom: `60 2 0 60 - - 0 auto | (130 rel (100 wp:50 abs:-:10:-) (100 whole)) (30)` Chrome 0,20,15,40 + 30,0,15,60; planner 0,-20,15,80 + 30,0,15,20. End to end on both runtimes: (lost with the restart) check-L2-columns-break/e2e/compare.png and compare-droid.png, first row; documents in e2e/ir. Re-run: `node gen2.mjs 0 0 file min.rows | ./cmp2 99` in the check folder.",
+   "where": "MulticolBoxPass.children (the static place handed to wait() lies below the column end) and MulticolBoxFrame.placeWaiting (hold .cut resets y to the column top; length ignores `stretched`); MulticolBoxGate.walk has no refusal. Swift and Kotlin twins."
+  },
+  {
+   "unit": "U1-boxes-out-of-flow-in-columns",
+   "defect": "Two nested bordered boxes around an uncuttable box taller than its column: the planner leaves a column with a border only and puts the box one column too far. The old planner refused this page.",
+   "repro": "`120 4 0 75 - - 0 auto | (auto t10 (auto t10 (120 whole)))`. Chrome: both borders in column 1 (0,0,30,75 and 0,10,30,65), the box at 30,0,30,120. Planner: outer 0,0 / 30,0 / 60,0, the box at 60,0,30,120. Pictures on both runtimes: e2e/compare.png and e2e/compare-droid.png, second row (black, orange, green in three columns instead of two).",
+   "where": "MulticolBoxPass.place (the lead of a box with a border when its first child is a `whole` box taller than the column) and the missing line in MulticolBoxGate.walk; both twins. The builder's `tall` mode has one parent level only."
+  },
+  {
+   "unit": "U1-boxes-out-of-flow-in-columns",
+   "defect": "A float in a box with a top border in balanced columns gets a wrong column height.",
+   "repro": "`110 3 10 - - - 0 balance | (60) (auto t10 (30 float wp:100))`: Chrome balances to 40px columns, the planner to 36.66px (also with the parent 30px high). Pictures on both runtimes: e2e/compare.png and compare-droid.png, third row (80px against 73px at double scale).",
+   "where": "MulticolBoxGate.walk, reason \"borders out of flow in balanced columns\": `bordered(box)` looks at the float and what is in it, not at the boxes around it; both twins."
+  },
+  {
+   "unit": "U1-boxes-out-of-flow-in-columns",
+   "defect": "A float that holds an uncuttable box, beside a tall uncuttable sibling: Chrome moves the parent to the next column, the planner keeps it.",
+   "repro": "`50 2 10 60 - - 0 auto | (10) (50 (auto float wp:100 (45 whole)) (120 whole)) (75)`: Chrome parent at 30,0,20,50; planner 0,10,20,50 (min.rows / min.out in the check folder).",
+   "where": "MulticolBoxPass.children (a float is placed with hold .free and its lead is not counted for the parent) / MulticolBoxGate.walk; both twins."
+  },
+  {
+   "unit": "U1-boxes-out-of-flow-in-columns",
+   "defect": "Forced breaks together with absolute boxes or a float were never compared (the builder's abs and float modes hold no break) and are now planned: 97 of 518 accepted pages differ from Chrome. This includes the shape the note admits (forced break behind an uncuttable box taller than its column).",
+   "repro": "`20 1 10 40 - - 0 auto | (45 whole) (50 (20 break))`: old planner refused; new one puts the break box at 60,0, Chrome at 30,0. `80 3 10 100 - - 0 auto | (25) (10 rel (45 wp:100 abs:-:-:-) (10 break)) (30)`: Chrome moves the relative box to column 2 (30,0,20,10), planner leaves it at 0,25. `50 2 10 60 - - 0 auto | (30) (5 rel (auto break) (20 avoid wp:100 abs:-:-:-))`: Chrome 30,0,20,5, planner 0,30,20,5. Rows: d1s.txt, min2.rows; counts from allk.txt with ./cmp2.",
+   "where": "MulticolBoxGate.check / walk: `breakBefore` is not refused beside `insets`, `floats` or a `whole` box that ran out of its column; both twins."
+  },
+  {
+   "unit": "U1-boxes-out-of-flow-in-columns",
+   "defect": "The second shape the note admits is confirmed: a box of declared height with a top border and overflowing content, when only the border fits before the column edge. It is older than the lane (wrong at the base too), the lane lets more pages reach it.",
+   "repro": "`40 2 0 40 - - 0 auto | (35) (auto (40 t5 (100)))`: Chrome starts the bordered box in the next column (20,0,20,40 + 40,0,20,5); planner leaves 5px of border at 0,35. Old and new planner both DIFFER (min2.out). The builder's row `40 2 0 40 - - 0 auto | (75) (75 (40 t5 (100) (10 b5) (45)) (auto (45))) (5)` is old REF, new DIFFER.",
+   "where": "MulticolBoxPass.leadPx (`box.height != nil && contentSize > height && blockSize <= space` returns the bands only) / MulticolBoxGate.walk; both twins."
+  },
+  {
+   "unit": "U1-boxes-out-of-flow-in-columns",
+   "defect": "False claim in code: the file header says a plan is either the browser's or absent. The note itself lists two wrong shapes, and this check found the five above.",
+   "repro": "232 of 8183 accepted own pages differ from Chrome (`./cmp2 0 < allk.txt` in the check folder).",
+   "where": "MulticolBoxFlow.swift and MulticolBoxFlow.kt, header comment (\"so a plan is either the browser's or absent\")."
+  },
+  {
+   "unit": "U2-grid-rows-in-columns",
+   "defect": "False claim in code: the header says a row wider than its fr share is \"the one thing the split cannot see\". Chrome also cuts inside a row that is taller than the balanced column; the split keeps every row whole.",
+   "repro": "Container column-count 2, width 550px; grid 1fr 1fr; row 1 = \"A\" and a text of seven lines, row 2 = \"B\" and \"short\". Chrome: columns 80px, four lines then three lines and row 2. Runtime (Mac replay): row 1 whole, 140px, \"B\" at the top of column 2. grid2/compare.png, document grid2/ir.",
+   "where": "MulticolGridRows.swift and MulticolGridRows.kt, header comment; `slots` (rows as `whole` boxes)."
+  }
+ ],
+ "shouldKnow": [
+  "The builder's 44,000 pages and its numbers are true, but each mode varies one kind of box. It never puts an absolute box beside an uncuttable tall box, a float in a bordered parent, two borders around a tall box, a border on the containing block, or a forced break beside a box out of flow. Its comparison reads box rectangles only (pieces of 0.02px or less dropped on both sides) and not the container's height, and it tests the planner alone, not the tree reader.",
+  "Chrome places an absolute box from the BORDER edge of its containing block when that block is cut by a column, and from the padding edge when it is not (probe1.mjs: top:0 lands at y=25 against 30). The planner follows CSS 2.1 section 10.1, so 71 accepted own pages with a top border on the containing block differ from the reference maker for this reason; I did not count them as defects.",
+  "Container height: 2 pages differ (an absolute box above the columns in a container of auto height: Chrome 5px, planner 0).",
+  "Older than this lane, found on the way: forced breaks of wave 58 are wrong in 26 of 367 accepted in-flow pages, e.g. `20 1 10 60 - - 0 auto | (auto) (80 break) (40)` (Chrome honours the break behind an empty box) and `20 1 0 100 - - 0 auto | (25) (100 (25 break)) (80)` (a break before a first child moves the parent).",
+  "No regression on plans that were right: over about 11,000 rows the old planner could read, none went from right to wrong (9 + 3 went from right to refused).",
+  "GridCellBasis is right for equal fr tracks and only acts on the item itself. A child of an item with `width: 50%` is still half the whole grid, with and without the basis. Chrome makes `1fr 1fr` unequal when an item is wider than its share (220/80); the runtime's own grid draws 150/150, so the basis agrees with what is drawn. A numeric `grid-column` beyond the explicit tracks is not excluded by `maySpan`; the picture of that case was nearer with the basis than without.",
+  "Twins: the same refusal reasons in every Swift/Kotlin file pair. One difference: Swift MulticolGridRows.slots returns an empty plan when the planner refuses, Kotlin lets the exception out of the layout.",
+  "The new call sites in both ComponentRenderers are labelled \"Wave 58 (L4)\" though they are wave 59 code.",
+  "An inline `<img>` with a background is refused by the reader (\"a painted <img>\") and keeps the old path, which draws the next box in the second column; not this lane's code.",
+  "Not executed by me: the clean Swift test run (the builder's log of 15:17 shows 26 green; my Swift run was the mutated one), the note's census of 182 containers through the runtime reader, and the simulator.",
+  "No scratchpad path, stray file or test-specific code in the diff.",
+  "Side effect of this check: one Mac replay ran while the tree held a mutation, so the lab's build cache (W59/macbuild/kept) got one entry for mutated code; it is keyed by the code and not used for the clean tree.",
+  "Report: (lost with the restart) check-L2-columns-break/report.md; generator gen2.mjs, comparison main2.swift (cmp2), rows allk.txt, min.rows, min2.rows, pictures e2e/, grid/, grid2/, grid3/ in the same folder."
+ ],
+ "treeClean": true
+}

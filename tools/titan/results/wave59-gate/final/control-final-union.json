@@ -1,0 +1,2518 @@
+{
+ "pre": "wave58-final",
+ "post": "wave59-final",
+ "lane": "union",
+ "sections": {
+  "CSS2": {
+   "web": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__CSS2__floats-clear__floats-bfc-003",
+      "px": 5000,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__CSS2__floats-clear__floats-bfc-003"
+    ]
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 43,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__CSS2__abspos__between-float-and-text",
+      "px": 16000,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__CSS2__abspos__hypothetical-inline-alone-on-second-line",
+      "px": 447,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__CSS2__cascade__inherit-computed-001",
+      "px": 3263,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__CSS2__cascade__inherit-computed-002",
+      "px": 3544,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-003",
+      "px": 12000,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__CSS2__abspos__between-float-and-text",
+     "wpt__CSS2__abspos__hypothetical-inline-alone-on-second-line",
+     "wpt__CSS2__cascade__inherit-computed-001",
+     "wpt__CSS2__cascade__inherit-computed-002",
+     "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-003"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 45,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__CSS2__abspos__between-float-and-text",
+      "px": 40000,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__CSS2__abspos__hypothetical-inline-alone-on-second-line",
+      "px": 470,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-003",
+      "px": 4750,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__CSS2__abspos__between-float-and-text",
+     "wpt__CSS2__abspos__hypothetical-inline-alone-on-second-line",
+     "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-003"
+    ]
+   }
+  },
+  "css-anchor-position": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 33,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-anchor-position__anchor-fixed-pos-descendant",
+      "px": 200,
+      "maxDelta": 63
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-name-multicol-003",
+      "px": 500,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-grid-001",
+      "px": 11560,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-002",
+      "px": 19220,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-004",
+      "px": 1900,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-007",
+      "px": 3949,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-008",
+      "px": 10000,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-012",
+      "px": 10000,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-013",
+      "px": 8300,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-014",
+      "px": 8300,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-015",
+      "px": 7900,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-016",
+      "px": 7900,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-017",
+      "px": 15100,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+      "px": 7520,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-nested-001",
+      "px": 240,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-anchor-position__anchor-fixed-pos-descendant",
+     "wpt__css-anchor-position__anchor-name-multicol-003",
+     "wpt__css-anchor-position__anchor-position-grid-001",
+     "wpt__css-anchor-position__anchor-position-multicol-002",
+     "wpt__css-anchor-position__anchor-position-multicol-004",
+     "wpt__css-anchor-position__anchor-position-multicol-007",
+     "wpt__css-anchor-position__anchor-position-multicol-008",
+     "wpt__css-anchor-position__anchor-position-multicol-012",
+     "wpt__css-anchor-position__anchor-position-multicol-013",
+     "wpt__css-anchor-position__anchor-position-multicol-014",
+     "wpt__css-anchor-position__anchor-position-multicol-015",
+     "wpt__css-anchor-position__anchor-position-multicol-016",
+     "wpt__css-anchor-position__anchor-position-multicol-017",
+     "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+     "wpt__css-anchor-position__anchor-position-multicol-nested-001"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 33,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-anchor-position__anchor-fixed-pos-descendant",
+      "px": 200,
+      "maxDelta": 63
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-name-multicol-003",
+      "px": 1500,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-name-multicol-004",
+      "px": 1000,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-grid-001",
+      "px": 1640,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-002",
+      "px": 19400,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-007",
+      "px": 3119,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-008",
+      "px": 6000,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-012",
+      "px": 10000,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-013",
+      "px": 9800,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-014",
+      "px": 9800,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-015",
+      "px": 9000,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-016",
+      "px": 9000,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-017",
+      "px": 9600,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+      "px": 4800,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-anchor-position__anchor-position-multicol-nested-001",
+      "px": 240,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-anchor-position__anchor-fixed-pos-descendant",
+     "wpt__css-anchor-position__anchor-name-multicol-003",
+     "wpt__css-anchor-position__anchor-name-multicol-004",
+     "wpt__css-anchor-position__anchor-position-grid-001",
+     "wpt__css-anchor-position__anchor-position-multicol-002",
+     "wpt__css-anchor-position__anchor-position-multicol-007",
+     "wpt__css-anchor-position__anchor-position-multicol-008",
+     "wpt__css-anchor-position__anchor-position-multicol-012",
+     "wpt__css-anchor-position__anchor-position-multicol-013",
+     "wpt__css-anchor-position__anchor-position-multicol-014",
+     "wpt__css-anchor-position__anchor-position-multicol-015",
+     "wpt__css-anchor-position__anchor-position-multicol-016",
+     "wpt__css-anchor-position__anchor-position-multicol-017",
+     "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+     "wpt__css-anchor-position__anchor-position-multicol-nested-001"
+    ]
+   }
+  },
+  "css-backgrounds": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-break": {
+   "web": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-break__block-max-height-004",
+      "px": 252,
+      "maxDelta": 162
+     }
+    ],
+    "carriers": [
+     "wpt__css-break__block-max-height-004"
+    ]
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 40,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-break__abspos-in-opacity-001",
+      "px": 10000,
+      "maxDelta": 128
+     },
+     {
+      "stem": "wpt__css-break__abspos-in-opacity-002",
+      "px": 16000,
+      "maxDelta": 26
+     },
+     {
+      "stem": "wpt__css-break__abspos-in-opacity-003",
+      "px": 11440,
+      "maxDelta": 26
+     },
+     {
+      "stem": "wpt__css-break__block-end-aligned-abspos-with-overflow",
+      "px": 5000,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-break__block-in-inline-000",
+      "px": 6000,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-break__block-in-inline-011",
+      "px": 12500,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-break__block-in-inline-015-print",
+      "px": 1727,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-break__block-max-height-004",
+      "px": 2776,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-break__abspos-in-opacity-001",
+     "wpt__css-break__abspos-in-opacity-002",
+     "wpt__css-break__abspos-in-opacity-003",
+     "wpt__css-break__block-end-aligned-abspos-with-overflow",
+     "wpt__css-break__block-in-inline-000",
+     "wpt__css-break__block-in-inline-011",
+     "wpt__css-break__block-in-inline-015-print",
+     "wpt__css-break__block-max-height-004"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 42,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-break__abspos-in-opacity-002",
+      "px": 10000,
+      "maxDelta": 26
+     },
+     {
+      "stem": "wpt__css-break__abspos-in-opacity-003",
+      "px": 10000,
+      "maxDelta": 26
+     },
+     {
+      "stem": "wpt__css-break__block-end-aligned-abspos-with-overflow",
+      "px": 2900,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-break__block-in-inline-000",
+      "px": 5000,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-break__block-in-inline-011",
+      "px": 8250,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-break__block-max-height-004",
+      "px": 3540,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-break__abspos-in-opacity-002",
+     "wpt__css-break__abspos-in-opacity-003",
+     "wpt__css-break__block-end-aligned-abspos-with-overflow",
+     "wpt__css-break__block-in-inline-000",
+     "wpt__css-break__block-in-inline-011",
+     "wpt__css-break__block-max-height-004"
+    ]
+   }
+  },
+  "css-cascade": {
+   "web": {
+    "compared": 43,
+    "identical": 43,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 43,
+    "identical": 42,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-cascade__scope-pseudo-element",
+      "px": 1120,
+      "maxDelta": 120
+     }
+    ],
+    "carriers": [
+     "wpt__css-cascade__scope-pseudo-element"
+    ]
+   },
+   "android": {
+    "compared": 43,
+    "identical": 43,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-color": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-contain": {
+   "web": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-contain__contain-content-011",
+      "px": 1081,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-contain__contain-content-011"
+    ]
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-contain__contain-content-011",
+      "px": 1024,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-contain__contain-content-011"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-contain__contain-content-011",
+      "px": 989,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-contain__contain-content-011"
+    ]
+   }
+  },
+  "css-counter-styles": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 46,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+      "px": null,
+      "maxDelta": 255,
+      "note": "size 390x622 vs 390x610"
+     },
+     {
+      "stem": "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity",
+      "px": 3016,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+     "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 46,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+      "px": null,
+      "maxDelta": 255,
+      "note": "size 390x617 vs 390x610"
+     },
+     {
+      "stem": "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity",
+      "px": 2560,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+     "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity"
+    ]
+   }
+  },
+  "css-display": {
+   "web": {
+    "compared": 48,
+    "identical": 46,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-display__display-contents-before-after-003",
+      "px": 478,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-display__display-contents-dynamic-pseudo-insertion-001",
+      "px": 384,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-display__display-contents-before-after-003",
+     "wpt__css-display__display-contents-dynamic-pseudo-insertion-001"
+    ]
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 42,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-display__display-contents-before-after-003",
+      "px": 460,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-display__display-contents-details-001",
+      "px": 994,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-display__display-contents-dynamic-pseudo-insertion-001",
+      "px": 376,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-display__display-contents-line-height",
+      "px": 1123,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-display__display-flow-root-001",
+      "px": 192,
+      "maxDelta": 235
+     },
+     {
+      "stem": "wpt__css-display__display-flow-root-list-item-001",
+      "px": 264,
+      "maxDelta": 249
+     }
+    ],
+    "carriers": [
+     "wpt__css-display__display-contents-before-after-003",
+     "wpt__css-display__display-contents-details-001",
+     "wpt__css-display__display-contents-dynamic-pseudo-insertion-001",
+     "wpt__css-display__display-contents-line-height",
+     "wpt__css-display__display-flow-root-001",
+     "wpt__css-display__display-flow-root-list-item-001"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 45,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-display__display-contents-before-after-003",
+      "px": 445,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-display__display-contents-details-001",
+      "px": 959,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-display__display-contents-dynamic-pseudo-insertion-001",
+      "px": 369,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-display__display-contents-before-after-003",
+     "wpt__css-display__display-contents-details-001",
+     "wpt__css-display__display-contents-dynamic-pseudo-insertion-001"
+    ]
+   }
+  },
+  "css-flexbox": {
+   "web": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-flexbox__align-self-016",
+      "px": 20000,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-flexbox__align-self-016"
+    ]
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-flexbox__align-self-016",
+      "px": 20000,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-flexbox__align-self-016"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-flexbox__align-self-016",
+      "px": 20000,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-flexbox__align-self-016"
+    ]
+   }
+  },
+  "css-gaps": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-grid": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 46,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-grid__abspos__descendant-static-position-002",
+      "px": 80,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-grid__abspos__descendant-static-position-004",
+      "px": 80,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-grid__abspos__descendant-static-position-002",
+     "wpt__css-grid__abspos__descendant-static-position-004"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-images": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-lists": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 46,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-lists__content-property__marker-text-matches-armenian",
+      "px": 1023,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-lists__counter-reset-increment-overflow-underflow",
+      "px": 6698,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-lists__content-property__marker-text-matches-armenian",
+     "wpt__css-lists__counter-reset-increment-overflow-underflow"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-lists__content-property__marker-text-matches-armenian",
+      "px": 1066,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-lists__content-property__marker-text-matches-armenian"
+    ]
+   }
+  },
+  "css-masking": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-multicol": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-multicol__balance-grid-container",
+      "px": 5456,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-multicol__balance-grid-container"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-multicol__balance-grid-container",
+      "px": 7832,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-multicol__balance-grid-container"
+    ]
+   }
+  },
+  "css-overflow": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 42,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-overflow__line-clamp__block-ellipsis-004",
+      "px": 290,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-overflow__line-clamp__block-ellipsis-005",
+      "px": 318,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-overflow__line-clamp__block-ellipsis-006",
+      "px": 318,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-overflow__line-clamp__line-clamp-005",
+      "px": 470,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-overflow__line-clamp__line-clamp-006",
+      "px": 793,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-overflow__line-clamp__line-clamp-007",
+      "px": 793,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-overflow__line-clamp__block-ellipsis-004",
+     "wpt__css-overflow__line-clamp__block-ellipsis-005",
+     "wpt__css-overflow__line-clamp__block-ellipsis-006",
+     "wpt__css-overflow__line-clamp__line-clamp-005",
+     "wpt__css-overflow__line-clamp__line-clamp-006",
+     "wpt__css-overflow__line-clamp__line-clamp-007"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 45,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-overflow__line-clamp__block-ellipsis-004",
+      "px": 1331,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-overflow__line-clamp__block-ellipsis-005",
+      "px": 1348,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-overflow__line-clamp__block-ellipsis-006",
+      "px": 1348,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-overflow__line-clamp__block-ellipsis-004",
+     "wpt__css-overflow__line-clamp__block-ellipsis-005",
+     "wpt__css-overflow__line-clamp__block-ellipsis-006"
+    ]
+   }
+  },
+  "css-position": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-pseudo": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 41,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-pseudo__first-letter-004",
+      "px": 1033,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-pseudo__first-letter-005",
+      "px": 4943,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-pseudo__first-letter-capitalize-supplementary-char",
+      "px": 1004,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-pseudo__first-letter-digraph",
+      "px": 10106,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-pseudo__first-letter-punctuation-and-space",
+      "px": 2179,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-pseudo__first-letter-with-preceding-new-line",
+      "px": 2441,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-pseudo__first-line-line-height-001",
+      "px": 8306,
+      "maxDelta": 238
+     }
+    ],
+    "carriers": [
+     "wpt__css-pseudo__first-letter-004",
+     "wpt__css-pseudo__first-letter-005",
+     "wpt__css-pseudo__first-letter-capitalize-supplementary-char",
+     "wpt__css-pseudo__first-letter-digraph",
+     "wpt__css-pseudo__first-letter-punctuation-and-space",
+     "wpt__css-pseudo__first-letter-with-preceding-new-line",
+     "wpt__css-pseudo__first-line-line-height-001"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-sizing": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-tables": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-tables__border-conflict-resolution",
+      "px": 2201,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-tables__border-conflict-resolution"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  },
+  "css-text": {
+   "web": {
+    "compared": 48,
+    "identical": 46,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-text__boundary-shaping__boundary-shaping-009",
+      "px": 5034,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text__boundary-shaping__boundary-shaping-010",
+      "px": 1614,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-text__boundary-shaping__boundary-shaping-009",
+     "wpt__css-text__boundary-shaping__boundary-shaping-010"
+    ]
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 40,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-text__boundary-shaping__boundary-shaping-002",
+      "px": 1581,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text__boundary-shaping__boundary-shaping-006",
+      "px": 1226,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text__boundary-shaping__boundary-shaping-009",
+      "px": 10936,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text__boundary-shaping__boundary-shaping-010",
+      "px": 1418,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text__hanging-punctuation__hanging-punctuation-first-002",
+      "px": 318,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-001",
+      "px": 2956,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001",
+      "px": 54204,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text__hyphens__hyphenate-character-002",
+      "px": 2355,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-text__boundary-shaping__boundary-shaping-002",
+     "wpt__css-text__boundary-shaping__boundary-shaping-006",
+     "wpt__css-text__boundary-shaping__boundary-shaping-009",
+     "wpt__css-text__boundary-shaping__boundary-shaping-010",
+     "wpt__css-text__hanging-punctuation__hanging-punctuation-first-002",
+     "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-001",
+     "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001",
+     "wpt__css-text__hyphens__hyphenate-character-002"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 42,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-text__boundary-shaping__boundary-shaping-002",
+      "px": 885,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text__boundary-shaping__boundary-shaping-006",
+      "px": 616,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text__boundary-shaping__boundary-shaping-009",
+      "px": 8675,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text__boundary-shaping__boundary-shaping-010",
+      "px": 1700,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text__hanging-punctuation__hanging-punctuation-block-bound-001",
+      "px": 12410,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001",
+      "px": 56743,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-text__boundary-shaping__boundary-shaping-002",
+     "wpt__css-text__boundary-shaping__boundary-shaping-006",
+     "wpt__css-text__boundary-shaping__boundary-shaping-009",
+     "wpt__css-text__boundary-shaping__boundary-shaping-010",
+     "wpt__css-text__hanging-punctuation__hanging-punctuation-block-bound-001",
+     "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001"
+    ]
+   }
+  },
+  "css-text-decor": {
+   "web": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-text-decor__text-decoration-skip-spaces-001",
+      "px": 772,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-text-decor__text-decoration-skip-spaces-001"
+    ]
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 34,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-text-decor__text-decoration-color",
+      "px": 23866,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-inset-001",
+      "px": 2028,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-inset-002",
+      "px": 2092,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-inset-003",
+      "px": 1996,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-inset-004",
+      "px": 2810,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-inset-005",
+      "px": 3010,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-inset-006",
+      "px": 3060,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-inset-009",
+      "px": 3000,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-inset-015",
+      "px": 1826,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-inset-016",
+      "px": 1826,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-inset-024",
+      "px": 2028,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-skip-spaces-001",
+      "px": 2117,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-skip-spaces-002",
+      "px": 1241,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-subelements-003",
+      "px": 1319,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-text-decor__text-decoration-color",
+     "wpt__css-text-decor__text-decoration-inset-001",
+     "wpt__css-text-decor__text-decoration-inset-002",
+     "wpt__css-text-decor__text-decoration-inset-003",
+     "wpt__css-text-decor__text-decoration-inset-004",
+     "wpt__css-text-decor__text-decoration-inset-005",
+     "wpt__css-text-decor__text-decoration-inset-006",
+     "wpt__css-text-decor__text-decoration-inset-009",
+     "wpt__css-text-decor__text-decoration-inset-015",
+     "wpt__css-text-decor__text-decoration-inset-016",
+     "wpt__css-text-decor__text-decoration-inset-024",
+     "wpt__css-text-decor__text-decoration-skip-spaces-001",
+     "wpt__css-text-decor__text-decoration-skip-spaces-002",
+     "wpt__css-text-decor__text-decoration-subelements-003"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 46,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-text-decor__text-decoration-color",
+      "px": 18568,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-text-decor__text-decoration-skip-spaces-001",
+      "px": 747,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-text-decor__text-decoration-color",
+     "wpt__css-text-decor__text-decoration-skip-spaces-001"
+    ]
+   }
+  },
+  "css-transforms": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 45,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-transforms__3dtransform-and-position-sticky-001",
+      "px": 4015,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-transforms__3dtransform-and-position-sticky-002",
+      "px": 4015,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-transforms__css-transform-3d-transform-style",
+      "px": 10000,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-transforms__3dtransform-and-position-sticky-001",
+     "wpt__css-transforms__3dtransform-and-position-sticky-002",
+     "wpt__css-transforms__css-transform-3d-transform-style"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 45,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-transforms__3dtransform-and-position-sticky-001",
+      "px": 3886,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-transforms__3dtransform-and-position-sticky-002",
+      "px": 3886,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-transforms__css-transform-3d-transform-style",
+      "px": 10000,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-transforms__3dtransform-and-position-sticky-001",
+     "wpt__css-transforms__3dtransform-and-position-sticky-002",
+     "wpt__css-transforms__css-transform-3d-transform-style"
+    ]
+   }
+  },
+  "css-ui": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 41,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-ui__appearance-auto-details-list-item",
+      "px": 1878,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__caret-color-bar-shape-text-color",
+      "px": 1138,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__caret-color-block-shape-text-color-001",
+      "px": 1314,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__caret-color-block-shape-text-color-002",
+      "px": 1314,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__caret-color-block-shape-text-color-004",
+      "px": 1314,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__caret-color-underscore-shape-text-color",
+      "px": 1138,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-ui__caret-shape-block-color-001",
+      "px": 1314,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-ui__appearance-auto-details-list-item",
+     "wpt__css-ui__caret-color-bar-shape-text-color",
+     "wpt__css-ui__caret-color-block-shape-text-color-001",
+     "wpt__css-ui__caret-color-block-shape-text-color-002",
+     "wpt__css-ui__caret-color-block-shape-text-color-004",
+     "wpt__css-ui__caret-color-underscore-shape-text-color",
+     "wpt__css-ui__caret-shape-block-color-001"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-ui__appearance-auto-details-list-item",
+      "px": 1810,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-ui__appearance-auto-details-list-item"
+    ]
+   }
+  },
+  "css-values": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-values__calc-size__calc-size-grid-repeat",
+      "px": 4000,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-values__calc-size__calc-size-grid-repeat"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 46,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-values__calc-height-table-1",
+      "px": 8499,
+      "maxDelta": 239
+     },
+     {
+      "stem": "wpt__css-values__calc-size__calc-size-grid-repeat",
+      "px": 4000,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-values__calc-height-table-1",
+     "wpt__css-values__calc-size__calc-size-grid-repeat"
+    ]
+   }
+  },
+  "css-view-transitions": {
+   "web": {
+    "compared": 48,
+    "identical": 46,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-view-transitions__css-tags-paint-order-with-entry",
+      "px": 2500,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-view-transitions__css-tags-paint-order",
+      "px": 2500,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-view-transitions__css-tags-paint-order-with-entry",
+     "wpt__css-view-transitions__css-tags-paint-order"
+    ]
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 46,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-view-transitions__css-tags-paint-order-with-entry",
+      "px": 2500,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-view-transitions__css-tags-paint-order",
+      "px": 2500,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-view-transitions__css-tags-paint-order-with-entry",
+     "wpt__css-view-transitions__css-tags-paint-order"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 46,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-view-transitions__css-tags-paint-order-with-entry",
+      "px": 2500,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-view-transitions__css-tags-paint-order",
+      "px": 2500,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-view-transitions__css-tags-paint-order-with-entry",
+     "wpt__css-view-transitions__css-tags-paint-order"
+    ]
+   }
+  },
+  "css-writing-modes": {
+   "web": {
+    "compared": 48,
+    "identical": 47,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-writing-modes__direction-upright-002",
+      "px": 2065,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-writing-modes__direction-upright-002"
+    ]
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 44,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-writing-modes__direction-upright-001",
+      "px": null,
+      "maxDelta": 255,
+      "note": "size 390x2804 vs 390x628"
+     },
+     {
+      "stem": "wpt__css-writing-modes__direction-upright-002",
+      "px": 19885,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__css-writing-modes__forms__select-appearance-none-vertical-lr.optional",
+      "px": 281,
+      "maxDelta": 242
+     },
+     {
+      "stem": "wpt__css-writing-modes__forms__select-appearance-none-vertical-rl.optional",
+      "px": 281,
+      "maxDelta": 242
+     }
+    ],
+    "carriers": [
+     "wpt__css-writing-modes__direction-upright-001",
+     "wpt__css-writing-modes__direction-upright-002",
+     "wpt__css-writing-modes__forms__select-appearance-none-vertical-lr.optional",
+     "wpt__css-writing-modes__forms__select-appearance-none-vertical-rl.optional"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 46,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__css-writing-modes__direction-upright-001",
+      "px": null,
+      "maxDelta": 255,
+      "note": "size 390x3062 vs 390x626"
+     },
+     {
+      "stem": "wpt__css-writing-modes__direction-upright-002",
+      "px": 1980,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__css-writing-modes__direction-upright-001",
+     "wpt__css-writing-modes__direction-upright-002"
+    ]
+   }
+  },
+  "filter-effects": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 43,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2",
+      "px": 101440,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__filter-effects__backdrop-filter-border-radius-change",
+      "px": 965,
+      "maxDelta": 137
+     },
+     {
+      "stem": "wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch",
+      "px": 6012,
+      "maxDelta": 122
+     },
+     {
+      "stem": "wpt__filter-effects__backdrop-filter-inline-positioning",
+      "px": null,
+      "maxDelta": 255,
+      "note": "size 390x1216 vs 390x890"
+     },
+     {
+      "stem": "wpt__filter-effects__backdrop-filter-transform",
+      "px": 3939,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2",
+     "wpt__filter-effects__backdrop-filter-border-radius-change",
+     "wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch",
+     "wpt__filter-effects__backdrop-filter-inline-positioning",
+     "wpt__filter-effects__backdrop-filter-transform"
+    ]
+   },
+   "android": {
+    "compared": 48,
+    "identical": 39,
+    "reencoded": 0,
+    "changed": [
+     {
+      "stem": "wpt__filter-effects__backdrop-filter-3d-transform-perspective",
+      "px": 347,
+      "maxDelta": 190
+     },
+     {
+      "stem": "wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2",
+      "px": 99340,
+      "maxDelta": 255
+     },
+     {
+      "stem": "wpt__filter-effects__backdrop-filter-border-radius-change",
+      "px": 1397,
+      "maxDelta": 136
+     },
+     {
+      "stem": "wpt__filter-effects__backdrop-filter-corner-shape-change",
+      "px": 267,
+      "maxDelta": 56
+     },
+     {
+      "stem": "wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch",
+      "px": 4800,
+      "maxDelta": 122
+     },
+     {
+      "stem": "wpt__filter-effects__backdrop-filter-inline-positioning",
+      "px": null,
+      "maxDelta": 255,
+      "note": "size 390x1216 vs 390x890"
+     },
+     {
+      "stem": "wpt__filter-effects__backdrop-filter-nested-3d-transform-perspective",
+      "px": 349,
+      "maxDelta": 187
+     },
+     {
+      "stem": "wpt__filter-effects__backdrop-filter-plus-filter-2",
+      "px": 4693,
+      "maxDelta": 3
+     },
+     {
+      "stem": "wpt__filter-effects__backdrop-filter-transform",
+      "px": 5735,
+      "maxDelta": 255
+     }
+    ],
+    "carriers": [
+     "wpt__filter-effects__backdrop-filter-3d-transform-perspective",
+     "wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2",
+     "wpt__filter-effects__backdrop-filter-border-radius-change",
+     "wpt__filter-effects__backdrop-filter-corner-shape-change",
+     "wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch",
+     "wpt__filter-effects__backdrop-filter-inline-positioning",
+     "wpt__filter-effects__backdrop-filter-nested-3d-transform-perspective",
+     "wpt__filter-effects__backdrop-filter-plus-filter-2",
+     "wpt__filter-effects__backdrop-filter-transform"
+    ]
+   }
+  },
+  "selectors": {
+   "web": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "ios": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   },
+   "android": {
+    "compared": 48,
+    "identical": 48,
+    "reencoded": 0,
+    "changed": [],
+    "carriers": []
+   }
+  }
+ },
+ "totals": {
+  "web": {
+   "compared": 1435,
+   "identical": 1423,
+   "reencoded": 0,
+   "changed": 12,
+   "carriers": 12,
+   "mayMove": 0,
+   "ringFenced": 0
+  },
+  "ios": {
+   "compared": 1435,
+   "identical": 1333,
+   "reencoded": 0,
+   "changed": 102,
+   "carriers": 102,
+   "mayMove": 0,
+   "ringFenced": 0
+  },
+  "android": {
+   "compared": 1435,
+   "identical": 1372,
+   "reencoded": 0,
+   "changed": 63,
+   "carriers": 63,
+   "mayMove": 0,
+   "ringFenced": 0
+  }
+ },
+ "leaks": [],
+ "wireLeaks": [],
+ "wireRenumbered": [
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-block-001",
+   "shift": -1,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-block-002",
+   "shift": -1,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-button",
+   "shift": -1,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-details",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-dynamic-before-after-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-dynamic-before-after-first-letter-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-dynamic-fieldset-legend-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-dynamic-flex-001-inline",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-dynamic-flex-001-none",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-dynamic-generated-content-fieldset-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-fieldset-002",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-fieldset-nested-legend",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-fieldset",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-first-letter-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-first-letter-002",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-first-line-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-first-line-002",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-flex-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-float-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-inline-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-inline-002",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-line-height",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-oof-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-oof-002",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-root-background",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-shadow-host-whitespace",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-sharing-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-slot-attach-whitespace",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-state-change-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-suppression-dynamic-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-td-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-text-inherit-002",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-text-inherit",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-text-only-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-tr-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-contents-whitespace-inside-inline",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-first-line-002",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-flow-root-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-flow-root-002",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-flow-root-list-item-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-display",
+   "stem": "wpt__css-display__display-inline-dynamic-001",
+   "shift": -2,
+   "explainedBy": [
+    "wpt__css-display__display-contents-before-after-003 -1",
+    "wpt__css-display__display-contents-details-001 -1",
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001 +0"
+   ]
+  },
+  {
+   "sec": "css-text-decor",
+   "stem": "wpt__css-text-decor__text-decoration-skip-spaces-002",
+   "shift": 1,
+   "explainedBy": [
+    "wpt__css-text-decor__text-decoration-skip-spaces-001 +1"
+   ]
+  },
+  {
+   "sec": "css-text-decor",
+   "stem": "wpt__css-text-decor__text-decoration-skip-spaces-003",
+   "shift": 1,
+   "explainedBy": [
+    "wpt__css-text-decor__text-decoration-skip-spaces-001 +1"
+   ]
+  },
+  {
+   "sec": "css-text-decor",
+   "stem": "wpt__css-text-decor__text-decoration-skip-spaces-004",
+   "shift": 1,
+   "explainedBy": [
+    "wpt__css-text-decor__text-decoration-skip-spaces-001 +1"
+   ]
+  },
+  {
+   "sec": "css-text-decor",
+   "stem": "wpt__css-text-decor__text-decoration-style-multiple",
+   "shift": 1,
+   "explainedBy": [
+    "wpt__css-text-decor__text-decoration-skip-spaces-001 +1"
+   ]
+  },
+  {
+   "sec": "css-text-decor",
+   "stem": "wpt__css-text-decor__text-decoration-style-recalc",
+   "shift": 1,
+   "explainedBy": [
+    "wpt__css-text-decor__text-decoration-skip-spaces-001 +1"
+   ]
+  },
+  {
+   "sec": "css-text-decor",
+   "stem": "wpt__css-text-decor__text-decoration-subelements-003",
+   "shift": 2,
+   "explainedBy": [
+    "wpt__css-text-decor__text-decoration-skip-spaces-001 +1",
+    "wpt__css-text-decor__text-decoration-subelements-002 +1"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__dynamic-offset-rtl-001",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__dynamic-offset-rtl-002",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__dynamic-offset-vrl-001",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__dynamic-offset-vrl-002",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__dynamic-offset-vrl-rtl-001",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__dynamic-offset-vrl-rtl-002",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__flexbox_align-items-stretch-writing-modes",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__float-in-htb-in-vrl",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__float-vlr-014",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-lr-baseline.optional",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__forms__checkbox-appearance-native-vertical-rl-baseline.optional",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__forms__input-range-zero-inline-size",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__forms__number-input-vertical-overflow",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__forms__radio-appearance-native-vertical-lr-baseline.optional",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__forms__radio-appearance-native-vertical-rl-baseline.optional",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__forms__select-appearance-none-vertical-lr.optional",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__forms__select-appearance-none-vertical-rl.optional",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__img-intrinsic-size-contribution-001",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__img-intrinsic-size-contribution-002",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__inline-box-border-vlr-001",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  },
+  {
+   "sec": "css-writing-modes",
+   "stem": "wpt__css-writing-modes__inline-box-orthogonal-child-with-margins",
+   "shift": 10,
+   "explainedBy": [
+    "wpt__css-writing-modes__direction-upright-002 +10"
+   ]
+  }
+ ],
+ "missingCarriers": [],
+ "mayMove": [],
+ "ringFenced": [],
+ "wire": {
+  "compared": 1435,
+  "changed": 26,
+  "renumbered": 68
+ }
+}

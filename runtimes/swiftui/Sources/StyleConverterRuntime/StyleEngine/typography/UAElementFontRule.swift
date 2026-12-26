@@ -244,8 +244,10 @@ enum UAElementFontRule {
             // shape every length extractor reads first, and the right one for
             // an absolute computed value with no relative-unit machinery left.
             let px = multiplier * emBasePx(merged: merged)
+            // Wave 59: `em` of an absolute size is absolute (FontSizeOrigin).
+            let inherited = merged.first(where: { $0.type == "FontSize" })?.data
             let entry = IRProperty(type: "FontSize",
-                                   data: .object(["px": .double(px)]))
+                                   data: FontSizeOrigin.resolved(px, from: nil, inherited: inherited))
             out = substituting(out, type: "FontSize", with: entry)
         }
         // WEIGHT half — same cascade rule, same substitution.

@@ -1,0 +1,1007 @@
+{
+ "L1-columns-anchor": {
+  "U1-anchored-places-in-columns": {
+   "web": [],
+   "ios": [
+    "wpt__css-anchor-position__anchor-position-grid-001",
+    "wpt__css-anchor-position__anchor-position-multicol-002",
+    "wpt__css-anchor-position__anchor-position-multicol-004",
+    "wpt__css-anchor-position__anchor-position-multicol-007",
+    "wpt__css-anchor-position__anchor-position-multicol-013",
+    "wpt__css-anchor-position__anchor-position-multicol-014",
+    "wpt__css-anchor-position__anchor-position-multicol-015",
+    "wpt__css-anchor-position__anchor-position-multicol-016",
+    "wpt__css-anchor-position__anchor-position-multicol-017",
+    "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+    "wpt__css-anchor-position__anchor-position-multicol-nested-001"
+   ],
+   "android": [
+    "wpt__css-anchor-position__anchor-position-grid-001",
+    "wpt__css-anchor-position__anchor-position-multicol-002",
+    "wpt__css-anchor-position__anchor-position-multicol-004",
+    "wpt__css-anchor-position__anchor-position-multicol-007",
+    "wpt__css-anchor-position__anchor-position-multicol-013",
+    "wpt__css-anchor-position__anchor-position-multicol-014",
+    "wpt__css-anchor-position__anchor-position-multicol-015",
+    "wpt__css-anchor-position__anchor-position-multicol-016",
+    "wpt__css-anchor-position__anchor-position-multicol-017",
+    "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+    "wpt__css-anchor-position__anchor-position-multicol-nested-001"
+   ],
+   "wire": [
+    "wpt__css-anchor-position__anchor-position-grid-001",
+    "wpt__css-anchor-position__anchor-position-multicol-002",
+    "wpt__css-anchor-position__anchor-position-multicol-004",
+    "wpt__css-anchor-position__anchor-position-multicol-007",
+    "wpt__css-anchor-position__anchor-position-multicol-013",
+    "wpt__css-anchor-position__anchor-position-multicol-014",
+    "wpt__css-anchor-position__anchor-position-multicol-015",
+    "wpt__css-anchor-position__anchor-position-multicol-016",
+    "wpt__css-anchor-position__anchor-position-multicol-017",
+    "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+    "wpt__css-anchor-position__anchor-position-multicol-nested-001"
+   ]
+  },
+  "U2-placed-boxes-in-columns-ios": {
+   "web": [],
+   "ios": [
+    "wpt__css-anchor-position__anchor-name-multicol-003",
+    "wpt__css-anchor-position__anchor-name-multicol-004",
+    "wpt__css-anchor-position__anchor-position-grid-001",
+    "wpt__css-anchor-position__anchor-position-multicol-002",
+    "wpt__css-anchor-position__anchor-position-multicol-004",
+    "wpt__css-anchor-position__anchor-position-multicol-007",
+    "wpt__css-anchor-position__anchor-position-multicol-008",
+    "wpt__css-anchor-position__anchor-position-multicol-012",
+    "wpt__css-anchor-position__anchor-position-multicol-013",
+    "wpt__css-anchor-position__anchor-position-multicol-014",
+    "wpt__css-anchor-position__anchor-position-multicol-015",
+    "wpt__css-anchor-position__anchor-position-multicol-016",
+    "wpt__css-anchor-position__anchor-position-multicol-017",
+    "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+    "wpt__css-break__block-end-aligned-abspos-nested"
+   ],
+   "android": [],
+   "wire": []
+  },
+  "U3-placed-boxes-in-columns-android": {
+   "web": [],
+   "ios": [],
+   "android": [
+    "wpt__css-anchor-position__anchor-name-multicol-003",
+    "wpt__css-anchor-position__anchor-name-multicol-004",
+    "wpt__css-anchor-position__anchor-position-grid-001",
+    "wpt__css-anchor-position__anchor-position-multicol-002",
+    "wpt__css-anchor-position__anchor-position-multicol-004",
+    "wpt__css-anchor-position__anchor-position-multicol-007",
+    "wpt__css-anchor-position__anchor-position-multicol-008",
+    "wpt__css-anchor-position__anchor-position-multicol-012",
+    "wpt__css-anchor-position__anchor-position-multicol-013",
+    "wpt__css-anchor-position__anchor-position-multicol-014",
+    "wpt__css-anchor-position__anchor-position-multicol-015",
+    "wpt__css-anchor-position__anchor-position-multicol-016",
+    "wpt__css-anchor-position__anchor-position-multicol-017",
+    "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+    "wpt__css-break__block-end-aligned-abspos-nested"
+   ],
+   "wire": []
+  },
+  "U4-overlays-of-static-multicol": {
+   "web": [],
+   "ios": [
+    "wpt__css-anchor-position__anchor-position-multicol-002",
+    "wpt__css-multicol__column-height-003",
+    "wpt__css-multicol__column-height-004"
+   ],
+   "android": [
+    "wpt__css-anchor-position__anchor-position-multicol-002",
+    "wpt__css-multicol__column-height-003",
+    "wpt__css-multicol__column-height-004"
+   ],
+   "wire": []
+  },
+  "U5-negative-z-padding-edge-ios": {
+   "web": [],
+   "ios": [
+    "wpt__css-anchor-position__anchor-position-multicol-002"
+   ],
+   "android": [],
+   "wire": []
+  },
+  "U6-lifted-box-inherits-android": {
+   "web": [],
+   "ios": [],
+   "android": [
+    "wpt__css-anchor-position__anchor-position-multicol-008"
+   ],
+   "wire": []
+  },
+  "U7-fixed-under-transform-android": {
+   "web": [],
+   "ios": [],
+   "android": [
+    "wpt__css-anchor-position__anchor-position-multicol-002"
+   ],
+   "wire": []
+  },
+  "fix-1-box-past-a-spanner": {
+   "web": [],
+   "ios": [],
+   "android": [],
+   "wire": []
+  },
+  "fix-2-box-without-columns": {
+   "web": [],
+   "ios": [],
+   "android": [],
+   "wire": []
+  }
+ },
+ "L2-columns-break": {
+  "U1-boxes-out-of-flow-in-columns": {
+   "web": [],
+   "ios": [
+    "wpt__css-break__abspos-in-opacity-000",
+    "wpt__css-break__abspos-in-opacity-001",
+    "wpt__css-break__abspos-in-opacity-002",
+    "wpt__css-break__abspos-in-opacity-003",
+    "wpt__css-break__block-end-aligned-abspos-with-overflow",
+    "wpt__css-break__block-in-inline-000",
+    "wpt__css-break__block-in-inline-011",
+    "wpt__css-break__block-max-height-004"
+   ],
+   "android": [
+    "wpt__css-break__abspos-in-opacity-000",
+    "wpt__css-break__abspos-in-opacity-001",
+    "wpt__css-break__abspos-in-opacity-002",
+    "wpt__css-break__abspos-in-opacity-003",
+    "wpt__css-break__block-end-aligned-abspos-with-overflow",
+    "wpt__css-break__block-in-inline-000",
+    "wpt__css-break__block-in-inline-011",
+    "wpt__css-break__block-max-height-004"
+   ],
+   "wire": []
+  },
+  "U2-grid-rows-in-columns": {
+   "web": [],
+   "ios": [
+    "wpt__css-multicol__balance-grid-container"
+   ],
+   "android": [
+    "wpt__css-multicol__balance-grid-container"
+   ],
+   "wire": []
+  }
+ },
+ "L3-inline-boxes": {
+  "U1-member-boxes": {
+   "web": [],
+   "ios": [
+    "wpt__css-overflow__line-clamp__block-ellipsis-004",
+    "wpt__css-overflow__line-clamp__block-ellipsis-005",
+    "wpt__css-overflow__line-clamp__block-ellipsis-006",
+    "wpt__filter-effects__backdrop-filter-inline-positioning"
+   ],
+   "android": [
+    "wpt__css-overflow__line-clamp__block-ellipsis-004",
+    "wpt__css-overflow__line-clamp__block-ellipsis-005",
+    "wpt__css-overflow__line-clamp__block-ellipsis-006",
+    "wpt__filter-effects__backdrop-filter-inline-positioning"
+   ],
+   "wire": []
+  },
+  "U2-lone-box-over-lines": {
+   "web": [],
+   "ios": [
+    "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001"
+   ],
+   "android": [
+    "wpt__css-text__hanging-punctuation__hanging-punctuation-block-bound-001",
+    "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001"
+   ],
+   "wire": []
+  },
+  "U3-inline-backdrop-filter": {
+   "web": [],
+   "ios": [
+    "wpt__filter-effects__backdrop-filter-border-radius-change",
+    "wpt__filter-effects__backdrop-filter-inline-positioning"
+   ],
+   "android": [
+    "wpt__filter-effects__backdrop-filter-border-radius-change",
+    "wpt__filter-effects__backdrop-filter-inline-positioning"
+   ],
+   "wire": []
+  }
+ },
+ "L4-backdrop-3d": {
+  "U1-backdrop-place": {
+   "web": [],
+   "ios": [
+    "wpt__filter-effects__backdrop-filter-3d-transform-perspective",
+    "wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2",
+    "wpt__filter-effects__backdrop-filter-basic",
+    "wpt__filter-effects__backdrop-filter-basic-opacity",
+    "wpt__filter-effects__backdrop-filter-basic-opacity-2",
+    "wpt__filter-effects__backdrop-filter-border-radius-change",
+    "wpt__filter-effects__backdrop-filter-boundary",
+    "wpt__filter-effects__backdrop-filter-box-shadow",
+    "wpt__filter-effects__backdrop-filter-clip-radius-zoom",
+    "wpt__filter-effects__backdrop-filter-clip-rect",
+    "wpt__filter-effects__backdrop-filter-clip-rect-2",
+    "wpt__filter-effects__backdrop-filter-clip-rect-zoom",
+    "wpt__filter-effects__backdrop-filter-clip-rounded-clip",
+    "wpt__filter-effects__backdrop-filter-clipped",
+    "wpt__filter-effects__backdrop-filter-containing-block",
+    "wpt__filter-effects__backdrop-filter-corner-shape-change",
+    "wpt__filter-effects__backdrop-filter-edge-behavior",
+    "wpt__filter-effects__backdrop-filter-edge-clipping",
+    "wpt__filter-effects__backdrop-filter-edge-clipping-2",
+    "wpt__filter-effects__backdrop-filter-edge-mirror",
+    "wpt__filter-effects__backdrop-filter-edge-pixels",
+    "wpt__filter-effects__backdrop-filter-edge-pixels-2",
+    "wpt__filter-effects__backdrop-filter-fixed-clip",
+    "wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch",
+    "wpt__filter-effects__backdrop-filter-inline-positioning",
+    "wpt__filter-effects__backdrop-filter-isolation-fixed",
+    "wpt__filter-effects__backdrop-filter-isolation-isolate",
+    "wpt__filter-effects__backdrop-filter-nested-3d-transform-perspective",
+    "wpt__filter-effects__backdrop-filter-nested-border-radius-clip",
+    "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-2",
+    "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-3",
+    "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-4",
+    "wpt__filter-effects__backdrop-filter-opacity-rounded-clip",
+    "wpt__filter-effects__backdrop-filter-paint-order",
+    "wpt__filter-effects__backdrop-filter-plus-filter",
+    "wpt__filter-effects__backdrop-filter-plus-filter-2",
+    "wpt__filter-effects__backdrop-filter-plus-mask-large",
+    "wpt__filter-effects__backdrop-filter-plus-opacity",
+    "wpt__filter-effects__backdrop-filter-plus-will-change-opacity",
+    "wpt__filter-effects__backdrop-filter-root-element",
+    "wpt__filter-effects__backdrop-filter-scale-transform",
+    "wpt__filter-effects__backdrop-filter-transform",
+    "wpt__filter-effects__backdrop-filter-with-background-clip-content-box",
+    "wpt__filter-effects__backdrop-filter-with-background-clip-padding-box",
+    "wpt__filter-effects__backdrop-filter-with-mix-blend-mode-same-element",
+    "wpt__filter-effects__backdrop-filter-zero-size",
+    "wpt__filter-effects__backdrop-filters-blur-large"
+   ],
+   "android": [
+    "wpt__filter-effects__backdrop-filter-3d-transform-perspective",
+    "wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2",
+    "wpt__filter-effects__backdrop-filter-basic",
+    "wpt__filter-effects__backdrop-filter-basic-opacity",
+    "wpt__filter-effects__backdrop-filter-basic-opacity-2",
+    "wpt__filter-effects__backdrop-filter-border-radius-change",
+    "wpt__filter-effects__backdrop-filter-boundary",
+    "wpt__filter-effects__backdrop-filter-box-shadow",
+    "wpt__filter-effects__backdrop-filter-clip-radius-zoom",
+    "wpt__filter-effects__backdrop-filter-clip-rect",
+    "wpt__filter-effects__backdrop-filter-clip-rect-2",
+    "wpt__filter-effects__backdrop-filter-clip-rect-zoom",
+    "wpt__filter-effects__backdrop-filter-clip-rounded-clip",
+    "wpt__filter-effects__backdrop-filter-clipped",
+    "wpt__filter-effects__backdrop-filter-containing-block",
+    "wpt__filter-effects__backdrop-filter-corner-shape-change",
+    "wpt__filter-effects__backdrop-filter-edge-behavior",
+    "wpt__filter-effects__backdrop-filter-edge-clipping",
+    "wpt__filter-effects__backdrop-filter-edge-clipping-2",
+    "wpt__filter-effects__backdrop-filter-edge-mirror",
+    "wpt__filter-effects__backdrop-filter-edge-pixels",
+    "wpt__filter-effects__backdrop-filter-edge-pixels-2",
+    "wpt__filter-effects__backdrop-filter-fixed-clip",
+    "wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch",
+    "wpt__filter-effects__backdrop-filter-inline-positioning",
+    "wpt__filter-effects__backdrop-filter-isolation-fixed",
+    "wpt__filter-effects__backdrop-filter-isolation-isolate",
+    "wpt__filter-effects__backdrop-filter-nested-3d-transform-perspective",
+    "wpt__filter-effects__backdrop-filter-nested-border-radius-clip",
+    "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-2",
+    "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-3",
+    "wpt__filter-effects__backdrop-filter-nested-border-radius-clip-4",
+    "wpt__filter-effects__backdrop-filter-opacity-rounded-clip",
+    "wpt__filter-effects__backdrop-filter-paint-order",
+    "wpt__filter-effects__backdrop-filter-plus-filter",
+    "wpt__filter-effects__backdrop-filter-plus-filter-2",
+    "wpt__filter-effects__backdrop-filter-plus-mask-large",
+    "wpt__filter-effects__backdrop-filter-plus-opacity",
+    "wpt__filter-effects__backdrop-filter-plus-will-change-opacity",
+    "wpt__filter-effects__backdrop-filter-root-element",
+    "wpt__filter-effects__backdrop-filter-scale-transform",
+    "wpt__filter-effects__backdrop-filter-transform",
+    "wpt__filter-effects__backdrop-filter-with-background-clip-content-box",
+    "wpt__filter-effects__backdrop-filter-with-background-clip-padding-box",
+    "wpt__filter-effects__backdrop-filter-with-mix-blend-mode-same-element",
+    "wpt__filter-effects__backdrop-filter-zero-size",
+    "wpt__filter-effects__backdrop-filters-blur-large"
+   ],
+   "wire": []
+  },
+  "U2-empty-inline-box": {
+   "web": [],
+   "ios": [
+    "wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2"
+   ],
+   "android": [
+    "wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2"
+   ],
+   "wire": []
+  },
+  "U3-shared-3d-space": {
+   "web": [],
+   "ios": [
+    "wpt__css-transforms__3d-rendering-context-and-abspos",
+    "wpt__css-transforms__3d-rendering-context-and-fixpos",
+    "wpt__css-transforms__3d-rendering-context-and-inline",
+    "wpt__css-transforms__3d-rendering-context-and-z-ordering-001",
+    "wpt__css-transforms__3d-rendering-context-and-z-ordering-002",
+    "wpt__css-transforms__3d-rendering-context-and-z-ordering-003",
+    "wpt__css-transforms__3dtransform-and-position-sticky-001",
+    "wpt__css-transforms__3dtransform-and-position-sticky-002",
+    "wpt__css-transforms__backface-visibility-hidden-001",
+    "wpt__css-transforms__backface-visibility-hidden-003",
+    "wpt__css-transforms__backface-visibility-hidden-004",
+    "wpt__css-transforms__backface-visibility-hidden-animated-001",
+    "wpt__css-transforms__backface-visibility-hidden-animated-002",
+    "wpt__css-transforms__composited-under-rotateY-180deg-clip-perspective",
+    "wpt__css-transforms__composited-under-rotateY-180deg-preserve-3d",
+    "wpt__css-transforms__css-transform-3d-transform-style",
+    "wpt__css-transforms__css-transforms-3d-on-anonymous-block-001",
+    "wpt__css-transforms__css3-transform-perspective",
+    "wpt__css-view-transitions__3d-transform-incoming",
+    "wpt__css-view-transitions__3d-transform-outgoing",
+    "wpt__css-view-transitions__element-is-grouping-during-animation",
+    "wpt__css-view-transitions__element-stops-grouping-after-animation",
+    "wpt__filter-effects__backdrop-filter-3d-transform-perspective",
+    "wpt__filter-effects__backdrop-filter-nested-3d-transform-perspective"
+   ],
+   "android": [
+    "wpt__css-transforms__3d-rendering-context-and-abspos",
+    "wpt__css-transforms__3d-rendering-context-and-fixpos",
+    "wpt__css-transforms__3d-rendering-context-and-inline",
+    "wpt__css-transforms__3d-rendering-context-and-z-ordering-001",
+    "wpt__css-transforms__3d-rendering-context-and-z-ordering-002",
+    "wpt__css-transforms__3d-rendering-context-and-z-ordering-003",
+    "wpt__css-transforms__3dtransform-and-position-sticky-001",
+    "wpt__css-transforms__3dtransform-and-position-sticky-002",
+    "wpt__css-transforms__backface-visibility-hidden-001",
+    "wpt__css-transforms__backface-visibility-hidden-003",
+    "wpt__css-transforms__backface-visibility-hidden-004",
+    "wpt__css-transforms__backface-visibility-hidden-animated-001",
+    "wpt__css-transforms__backface-visibility-hidden-animated-002",
+    "wpt__css-transforms__composited-under-rotateY-180deg-clip-perspective",
+    "wpt__css-transforms__composited-under-rotateY-180deg-preserve-3d",
+    "wpt__css-transforms__css-transform-3d-transform-style",
+    "wpt__css-transforms__css-transforms-3d-on-anonymous-block-001",
+    "wpt__css-transforms__css3-transform-perspective",
+    "wpt__css-view-transitions__3d-transform-incoming",
+    "wpt__css-view-transitions__3d-transform-outgoing",
+    "wpt__css-view-transitions__element-is-grouping-during-animation",
+    "wpt__css-view-transitions__element-stops-grouping-after-animation",
+    "wpt__filter-effects__backdrop-filter-3d-transform-perspective",
+    "wpt__filter-effects__backdrop-filter-nested-3d-transform-perspective"
+   ],
+   "wire": []
+  },
+  "fix-6-opacity-group": {
+   "web": [],
+   "ios": [],
+   "android": [
+    "wpt__css-anchor-position__anchor-center-overflow-003",
+    "wpt__css-break__abspos-in-opacity-000",
+    "wpt__css-break__abspos-in-opacity-001",
+    "wpt__css-break__abspos-in-opacity-002",
+    "wpt__css-break__abspos-in-opacity-003",
+    "wpt__css-color__clip-opacity-out-of-flow",
+    "wpt__css-color__composited-filters-under-opacity",
+    "wpt__css-overflow__clip-002",
+    "wpt__css-overflow__clip-003",
+    "wpt__css-overflow__clip-004",
+    "wpt__css-overflow__clip-005",
+    "wpt__css-pseudo__backdrop-animate-002",
+    "wpt__css-pseudo__first-letter-opacity-float-001",
+    "wpt__css-view-transitions__animation-name-ua-prefix",
+    "wpt__css-view-transitions__capture-with-opacity-zero-child",
+    "wpt__filter-effects__backdrop-filter-basic-opacity",
+    "wpt__filter-effects__backdrop-filter-basic-opacity-2",
+    "wpt__filter-effects__backdrop-filter-isolation-isolate",
+    "wpt__filter-effects__backdrop-filter-opacity-rounded-clip",
+    "wpt__filter-effects__backdrop-filter-plus-opacity"
+   ],
+   "wire": []
+  }
+ },
+ "L5-vertical": {
+  "U1-disclosure-styles": {
+   "web": [],
+   "ios": [
+    "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles"
+   ],
+   "android": [
+    "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles"
+   ],
+   "wire": []
+  },
+  "U2-direction-upright": {
+   "web": [],
+   "ios": [
+    "wpt__css-writing-modes__direction-upright-001"
+   ],
+   "android": [
+    "wpt__css-writing-modes__direction-upright-001"
+   ],
+   "wire": []
+  }
+ },
+ "L6-page-reader": {
+  "U1-contained-counters": {
+   "web": [
+    "wpt__css-contain__contain-content-011"
+   ],
+   "ios": [
+    "wpt__css-contain__contain-content-011"
+   ],
+   "android": [
+    "wpt__css-contain__contain-content-011"
+   ],
+   "wire": [
+    "wpt__css-contain__contain-content-011"
+   ]
+  },
+  "U2-joined-arabic-runs": {
+   "web": [
+    "wpt__css-text__boundary-shaping__boundary-shaping-009",
+    "wpt__css-text__boundary-shaping__boundary-shaping-010"
+   ],
+   "ios": [
+    "wpt__css-text__boundary-shaping__boundary-shaping-009",
+    "wpt__css-text__boundary-shaping__boundary-shaping-010"
+   ],
+   "android": [
+    "wpt__css-text__boundary-shaping__boundary-shaping-009",
+    "wpt__css-text__boundary-shaping__boundary-shaping-010"
+   ],
+   "wire": [
+    "wpt__css-text__boundary-shaping__boundary-shaping-009",
+    "wpt__css-text__boundary-shaping__boundary-shaping-010"
+   ]
+  },
+  "U3-closed-details": {
+   "web": [
+    "wpt__css-display__display-contents-details-001",
+    "wpt__css-ui__appearance-auto-details-list-item"
+   ],
+   "ios": [
+    "wpt__css-display__display-contents-details-001",
+    "wpt__css-ui__appearance-auto-details-list-item"
+   ],
+   "android": [
+    "wpt__css-display__display-contents-details-001",
+    "wpt__css-ui__appearance-auto-details-list-item"
+   ],
+   "wire": [
+    "wpt__css-display__display-contents-details-001",
+    "wpt__css-ui__appearance-auto-details-list-item"
+   ]
+  },
+  "U4-transition-paint-order": {
+   "web": [
+    "wpt__css-view-transitions__css-tags-paint-order",
+    "wpt__css-view-transitions__css-tags-paint-order-with-entry"
+   ],
+   "ios": [
+    "wpt__css-view-transitions__css-tags-paint-order",
+    "wpt__css-view-transitions__css-tags-paint-order-with-entry"
+   ],
+   "android": [
+    "wpt__css-view-transitions__css-tags-paint-order",
+    "wpt__css-view-transitions__css-tags-paint-order-with-entry"
+   ],
+   "wire": [
+    "wpt__css-view-transitions__css-tags-paint-order",
+    "wpt__css-view-transitions__css-tags-paint-order-with-entry",
+    "wpt__css-view-transitions__css-tags-shared-element",
+    "wpt__css-view-transitions__dialog-in-top-layer-during-transition-old"
+   ]
+  },
+  "U5-flex-children-are-items": {
+   "web": [
+    "wpt__css-writing-modes__direction-upright-002"
+   ],
+   "ios": [
+    "wpt__css-writing-modes__direction-upright-002"
+   ],
+   "android": [
+    "wpt__css-writing-modes__direction-upright-002"
+   ],
+   "wire": [
+    "wpt__css-writing-modes__direction-upright-002"
+   ]
+  },
+  "U6-inline-box-in-body-line": {
+   "web": [
+    "wpt__css-display__display-contents-before-after-003"
+   ],
+   "ios": [
+    "wpt__css-display__display-contents-before-after-003"
+   ],
+   "android": [
+    "wpt__css-display__display-contents-before-after-003"
+   ],
+   "wire": [
+    "wpt__css-display__display-contents-before-after-003"
+   ]
+  },
+  "U7-nested-floats-wrap": {
+   "web": [
+    "wpt__CSS2__floats-clear__floats-bfc-003",
+    "wpt__css-flexbox__align-self-016"
+   ],
+   "ios": [],
+   "android": [],
+   "wire": []
+  },
+  "U8-unclosed-div": {
+   "web": [
+    "wpt__css-text__boundary-shaping__boundary-shaping-010"
+   ],
+   "ios": [
+    "wpt__css-text__boundary-shaping__boundary-shaping-010"
+   ],
+   "android": [
+    "wpt__css-text__boundary-shaping__boundary-shaping-010"
+   ],
+   "wire": [
+    "wpt__css-text__boundary-shaping__boundary-shaping-010"
+   ]
+  },
+  "U9-inserted-body-text": {
+   "web": [
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001"
+   ],
+   "ios": [
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001"
+   ],
+   "android": [
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001"
+   ],
+   "wire": [
+    "wpt__css-display__display-contents-dynamic-pseudo-insertion-001"
+   ]
+  },
+  "U10-pseudo-inset": {
+   "web": [],
+   "ios": [
+    "wpt__css-anchor-position__anchor-fixed-pos-descendant"
+   ],
+   "android": [
+    "wpt__css-anchor-position__anchor-fixed-pos-descendant"
+   ],
+   "wire": []
+  },
+  "U11-column-wrap-item-height": {
+   "web": [],
+   "ios": [
+    "wpt__css-flexbox__align-self-016"
+   ],
+   "android": [
+    "wpt__css-flexbox__align-self-016"
+   ],
+   "wire": []
+  },
+  "U12-slanted-word-beside-br": {
+   "web": [
+    "wpt__css-text-decor__text-decoration-skip-spaces-001"
+   ],
+   "ios": [
+    "wpt__css-text-decor__text-decoration-skip-spaces-001"
+   ],
+   "android": [
+    "wpt__css-text-decor__text-decoration-skip-spaces-001"
+   ],
+   "wire": [
+    "wpt__css-text-decor__text-decoration-skip-spaces-001"
+   ]
+  },
+  "U13-empty-image-source": {
+   "web": [
+    "wpt__css-break__block-max-height-004"
+   ],
+   "ios": [],
+   "android": [],
+   "wire": [
+    "wpt__css-break__block-max-height-004"
+   ]
+  }
+ },
+ "L7-lines-lists": {
+  "U1-hyphen-points": {
+   "web": [],
+   "ios": [
+    "wpt__css-text__hyphens__hyphenate-character-002"
+   ],
+   "android": [],
+   "wire": []
+  },
+  "U2-raised-letter": {
+   "web": [],
+   "ios": [
+    "wpt__css-text__boundary-shaping__boundary-shaping-002",
+    "wpt__css-text__boundary-shaping__boundary-shaping-006"
+   ],
+   "android": [
+    "wpt__css-text__boundary-shaping__boundary-shaping-002",
+    "wpt__css-text__boundary-shaping__boundary-shaping-006"
+   ],
+   "wire": []
+  },
+  "U3-line-strut": {
+   "web": [],
+   "ios": [
+    "wpt__css-lists__content-property__marker-text-matches-armenian"
+   ],
+   "android": [
+    "wpt__css-lists__content-property__marker-text-matches-armenian"
+   ],
+   "wire": []
+  },
+  "U4-marker-ends-line": {
+   "web": [],
+   "ios": [
+    "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity"
+   ],
+   "android": [
+    "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity"
+   ],
+   "wire": []
+  },
+  "U5-item-fills-list": {
+   "web": [],
+   "ios": [
+    "wpt__css-cascade__scope-pseudo-element"
+   ],
+   "android": [],
+   "wire": []
+  },
+  "U6-baseline-row": {
+   "web": [],
+   "ios": [
+    "wpt__CSS2__cascade__inherit-computed-002",
+    "wpt__css-break__block-in-inline-015-print",
+    "wpt__css-contain__contain-content-004",
+    "wpt__css-contain__contain-content-011",
+    "wpt__css-counter-styles__armenian__css3-counter-styles-006",
+    "wpt__css-counter-styles__armenian__css3-counter-styles-007",
+    "wpt__css-counter-styles__armenian__css3-counter-styles-008",
+    "wpt__css-counter-styles__armenian__css3-counter-styles-009",
+    "wpt__css-counter-styles__bengali__css3-counter-styles-116",
+    "wpt__css-counter-styles__bengali__css3-counter-styles-117",
+    "wpt__css-counter-styles__bengali__css3-counter-styles-118",
+    "wpt__css-counter-styles__cambodian__css3-counter-styles-158",
+    "wpt__css-counter-styles__cambodian__css3-counter-styles-159",
+    "wpt__css-counter-styles__cambodian__css3-counter-styles-160",
+    "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-001",
+    "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-004",
+    "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-005",
+    "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-201",
+    "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-202",
+    "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-203",
+    "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-204",
+    "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-205",
+    "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-206",
+    "wpt__css-display__display-contents-line-height",
+    "wpt__css-display__display-flow-root-001",
+    "wpt__css-display__display-flow-root-list-item-001",
+    "wpt__css-display__display-inline-dynamic-001",
+    "wpt__css-lists__counter-list-item",
+    "wpt__css-overflow__line-clamp__block-ellipsis-003",
+    "wpt__css-overflow__line-clamp__block-ellipsis-012",
+    "wpt__css-overflow__line-clamp__block-ellipsis-029",
+    "wpt__css-overflow__line-clamp__block-ellipsis-030",
+    "wpt__css-overflow__line-clamp__block-ellipsis-032.tentative",
+    "wpt__css-overflow__line-clamp__discard__discard-multicol-003",
+    "wpt__css-overflow__line-clamp__line-clamp-001",
+    "wpt__css-overflow__line-clamp__line-clamp-002",
+    "wpt__css-overflow__line-clamp__line-clamp-003",
+    "wpt__css-overflow__line-clamp__line-clamp-004",
+    "wpt__css-overflow__line-clamp__line-clamp-005",
+    "wpt__css-overflow__line-clamp__line-clamp-006",
+    "wpt__css-overflow__line-clamp__line-clamp-007",
+    "wpt__css-pseudo__first-letter-004",
+    "wpt__css-pseudo__first-letter-005",
+    "wpt__css-pseudo__first-letter-capitalize-supplementary-char",
+    "wpt__css-pseudo__first-letter-digraph",
+    "wpt__css-pseudo__first-letter-punctuation-and-space",
+    "wpt__css-pseudo__first-letter-with-preceding-new-line",
+    "wpt__css-pseudo__first-line-line-height-001",
+    "wpt__css-tables__border-conflict-resolution",
+    "wpt__css-text-decor__text-decoration-color",
+    "wpt__css-text-decor__text-decoration-dotted-001",
+    "wpt__css-text-decor__text-decoration-dotted-002",
+    "wpt__css-text-decor__text-decoration-inset-001",
+    "wpt__css-text-decor__text-decoration-inset-002",
+    "wpt__css-text-decor__text-decoration-inset-003",
+    "wpt__css-text-decor__text-decoration-inset-004",
+    "wpt__css-text-decor__text-decoration-inset-007",
+    "wpt__css-text-decor__text-decoration-inset-008",
+    "wpt__css-text-decor__text-decoration-inset-009",
+    "wpt__css-text-decor__text-decoration-inset-011",
+    "wpt__css-text-decor__text-decoration-inset-015",
+    "wpt__css-text-decor__text-decoration-inset-016",
+    "wpt__css-text-decor__text-decoration-inset-024",
+    "wpt__css-text-decor__text-decoration-inset-orthogonal-block-001",
+    "wpt__css-text-decor__text-decoration-skip-spaces-001",
+    "wpt__css-text-decor__text-decoration-skip-spaces-002",
+    "wpt__css-text__boundary-shaping__boundary-shaping-009",
+    "wpt__css-text__hanging-punctuation__hanging-punctuation-first-002",
+    "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-001",
+    "wpt__css-ui__caret-color-bar-shape-text-color",
+    "wpt__css-ui__caret-color-block-shape-text-color-001",
+    "wpt__css-ui__caret-color-block-shape-text-color-002",
+    "wpt__css-ui__caret-color-block-shape-text-color-004",
+    "wpt__css-ui__caret-color-underscore-shape-text-color",
+    "wpt__css-ui__caret-shape-block-color-001"
+   ],
+   "android": [],
+   "wire": []
+  },
+  "U7-root-margin-fraction": {
+   "web": [],
+   "ios": [
+    "wpt__css-lists__counter-list-item",
+    "wpt__css-text-decor__text-decoration-color"
+   ],
+   "android": [],
+   "wire": []
+  },
+  "U8-monospace-baseline": {
+   "web": [],
+   "ios": [],
+   "android": [
+    "wpt__css-text__hanging-punctuation__hanging-punctuation-block-bound-001",
+    "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001"
+   ],
+   "wire": []
+  },
+  "U9-heading-root-end": {
+   "web": [],
+   "ios": [],
+   "android": [
+    "wpt__css-text-decor__text-decoration-color"
+   ],
+   "wire": []
+  },
+  "U10-exact-font-size": {
+   "web": [],
+   "ios": [
+    "wpt__CSS2__cascade__inherit-computed-001",
+    "wpt__css-lists__counter-reset-increment-overflow-underflow",
+    "wpt__css-overflow__line-clamp__block-ellipsis-004",
+    "wpt__css-overflow__line-clamp__block-ellipsis-005",
+    "wpt__css-overflow__line-clamp__block-ellipsis-006",
+    "wpt__css-overflow__line-clamp__block-ellipsis-007",
+    "wpt__css-overflow__line-clamp__block-ellipsis-008",
+    "wpt__css-overflow__line-clamp__block-ellipsis-009",
+    "wpt__css-text-decor__text-decoration-color",
+    "wpt__css-text-decor__text-decoration-inset-005",
+    "wpt__css-text-decor__text-decoration-inset-006",
+    "wpt__css-text-decor__text-decoration-subelements-003",
+    "wpt__css-writing-modes__forms__select-appearance-none-vertical-lr.optional",
+    "wpt__css-writing-modes__forms__select-appearance-none-vertical-rl.optional"
+   ],
+   "android": [],
+   "wire": []
+  }
+ },
+ "L8-floats-grid-tables": {
+  "U1-after-the-line": {
+   "web": [],
+   "ios": [
+    "wpt__CSS2__abspos__between-float-and-text",
+    "wpt__CSS2__abspos__hypothetical-inline-alone-on-second-line"
+   ],
+   "android": [
+    "wpt__CSS2__abspos__between-float-and-text",
+    "wpt__CSS2__abspos__hypothetical-inline-alone-on-second-line"
+   ],
+   "wire": []
+  },
+  "U2-flex-auto-margins": {
+   "web": [],
+   "ios": [],
+   "android": [],
+   "wire": []
+  },
+  "U3-table-column-text": {
+   "web": [],
+   "ios": [],
+   "android": [
+    "wpt__css-values__calc-height-table-1"
+   ],
+   "wire": []
+  },
+  "U4-known-float-context": {
+   "web": [],
+   "ios": [
+    "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-003"
+   ],
+   "android": [
+    "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-003"
+   ],
+   "wire": []
+  },
+  "U5-grid-stretch-width": {
+   "web": [],
+   "ios": [
+    "wpt__css-grid__abspos__descendant-static-position-002",
+    "wpt__css-grid__abspos__descendant-static-position-004"
+   ],
+   "android": [],
+   "wire": []
+  },
+  "U6-fewest-auto-fill": {
+   "web": [],
+   "ios": [
+    "wpt__css-values__calc-size__calc-size-grid-repeat"
+   ],
+   "android": [
+    "wpt__css-values__calc-size__calc-size-grid-repeat"
+   ],
+   "wire": []
+  },
+  "U7-abspos-grid-tracks": {
+   "web": [],
+   "ios": [],
+   "android": [],
+   "wire": []
+  },
+  "U8-shared-table-columns": {
+   "web": [],
+   "ios": [],
+   "android": [],
+   "wire": []
+  },
+  "fix-1-free-space": {
+   "web": [],
+   "ios": [],
+   "android": [],
+   "wire": []
+  },
+  "fix-2-auto-fill-minimum": {
+   "web": [],
+   "ios": [],
+   "android": [],
+   "wire": []
+  },
+  "fix-3-pins": {
+   "web": [],
+   "ios": [],
+   "android": [],
+   "wire": []
+  }
+ },
+ "L9-real-documents": {
+  "U1-background-position": {
+   "web": [],
+   "ios": [],
+   "android": [],
+   "wire": []
+  },
+  "U2-loose-body-text": {
+   "web": [],
+   "ios": [],
+   "android": [],
+   "wire": []
+  },
+  "U4-box-shadows": {
+   "web": [],
+   "ios": [
+    "wpt__css-tables__box-shadow-001"
+   ],
+   "android": [
+    "wpt__css-tables__box-shadow-001"
+   ],
+   "wire": []
+  },
+  "U6-bold-member": {
+   "web": [],
+   "ios": [],
+   "android": [],
+   "wire": []
+  },
+  "U8-backdrop-pictures": {
+   "web": [],
+   "ios": [],
+   "android": [],
+   "wire": []
+  },
+  "U9-backdrop-colours": {
+   "web": [],
+   "ios": [],
+   "android": [],
+   "wire": []
+  },
+  "U10-filter-colours": {
+   "web": [],
+   "ios": [
+    "wpt__css-color__currentcolor-003",
+    "wpt__css-masking__clip-path__clip-path-filter-order"
+   ],
+   "android": [
+    "wpt__css-color__currentcolor-003",
+    "wpt__css-masking__clip-path__clip-path-filter-order"
+   ],
+   "wire": []
+  },
+  "U11-floats": {
+   "web": [],
+   "ios": [
+    "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-002",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-000",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-001",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-002",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-003",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-balancing-000",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-balancing-001",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-balancing-002",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-balancing-003",
+    "wpt__css-contain__contain-inline-size-bfc-floats-001",
+    "wpt__css-contain__contain-inline-size-bfc-floats-002",
+    "wpt__css-display__display-flow-root-002"
+   ],
+   "android": [
+    "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-002",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-000",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-001",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-002",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-003",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-balancing-000",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-balancing-001",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-balancing-002",
+    "wpt__CSS2__floats-clear__floats-clear-multicol-balancing-003",
+    "wpt__css-contain__contain-inline-size-bfc-floats-001",
+    "wpt__css-contain__contain-inline-size-bfc-floats-002",
+    "wpt__css-display__display-flow-root-002"
+   ],
+   "wire": []
+  },
+  "U3-tables-ios": {
+   "web": [],
+   "ios": [
+    "wpt__css-contain__contain-content-004",
+    "wpt__css-display__display-contents-tr-001",
+    "wpt__css-tables__baseline-empty-cell-001"
+   ],
+   "android": [],
+   "wire": []
+  },
+  "U7-tables-android": {
+   "web": [],
+   "ios": [],
+   "android": [
+    "wpt__css-contain__contain-content-004",
+    "wpt__css-display__display-contents-tr-001",
+    "wpt__css-tables__baseline-empty-cell-001"
+   ],
+   "wire": []
+  },
+  "U5-bold-beside-box": {
+   "web": [
+    "wpt__css-text-decor__text-decoration-skip-spaces-001",
+    "wpt__css-text-decor__text-decoration-subelements-002"
+   ],
+   "ios": [
+    "wpt__css-text-decor__text-decoration-skip-spaces-001",
+    "wpt__css-text-decor__text-decoration-subelements-002"
+   ],
+   "android": [
+    "wpt__css-text-decor__text-decoration-skip-spaces-001",
+    "wpt__css-text-decor__text-decoration-subelements-002"
+   ],
+   "wire": [
+    "wpt__css-text-decor__text-decoration-skip-spaces-001",
+    "wpt__css-text-decor__text-decoration-subelements-002"
+   ]
+  }
+ }
+}

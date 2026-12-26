@@ -127,6 +127,55 @@ final class WordBreakOpportunitiesTests: XCTestCase {
             ["xx", "imple-", "menta-", "tion"])
     }
 
+    /// Wave 59: the points of a word stay true for its rest. hyphenate-character-002
+    /// (4.5ch, no hyphen painted) with this Mac's points of the words; the rests
+    /// `tation` and `ation` have none when they are looked up as words, and
+    /// TextKit must not cut `ation`, which overflows.
+    func testTheRestOfAWordKeepsTheDictionaryPointsOfTheWord() {
+        let points = ["implementation": [2, 5, 8, 10], "hyphenation": [2, 6]]
+        let fold = { (word: String) in
+            GreedyLineBreaker.lines(text: word, maxWidth: 4.5, measure: self.charWidth,
+                                    hyphenate: { points[$0] ?? [] }, hyphenChar: "")
+        }
+        XCTAssertEqual(fold("implementation"), ["im", "ple", "men", "ta", "tion"])
+        XCTAssertEqual(fold("hyphenation"), ["hy", "phen", "ation"])
+        XCTAssertTrue(GreedyLineBreaker.hasUnbreakableOverflowingLine(
+            fold("hyphenation"), maxWidth: 4.5, tolerance: 0, spentHyphen: "", measure: charWidth))
+    }
+
+    /// A rest without a point left is looked up: Apple's dictionary gives
+    /// `international` its first point only (asked on macOS 27) and its rest has
+    /// more. The lines of `international` are Chrome's, 4.5ch and 7.5ch. A rest that
+    /// still has a point is not looked up: im/ple/men/ta/tion are the lines that the
+    /// reference of WPT hyphenate-character-002 writes. Chrome looks every rest up
+    /// and gives im/ple/men/tation (WordBreakOpportunities.tail).
+    func testARestWithoutAPointIsLookedUp() {
+        let points = ["international": [2], "ternational": [3, 5, 9], "implementation": [2, 5, 8, 10]]
+        var asked: [String] = []
+        let fold = { (word: String, width: CGFloat) -> [String] in
+            asked = []
+            return GreedyLineBreaker.lines(text: word, maxWidth: width, measure: self.charWidth,
+                                           hyphenate: { asked.append($0); return points[$0] ?? [] }, hyphenChar: "")
+        }
+        XCTAssertEqual(fold("international", 4.5), ["in", "ter", "na", "tion", "al"])
+        XCTAssertEqual(asked, ["international", "ternational"])
+        XCTAssertEqual(fold("international", 7.5), ["in", "terna", "tional"])
+        XCTAssertEqual(fold("implementation", 4.5), ["im", "ple", "men", "ta", "tion"])
+        XCTAssertEqual(asked, ["implementation"])
+    }
+
+    /// The part behind the last mark of its author is such a rest too
+    /// (Chrome: well-/im/ple/men, exam/in/ter/na).
+    func testThePartBehindAHyphenIsHyphenated() {
+        let points = ["implementation": [2, 5, 8, 10], "international": [2], "ternational": [3, 5, 9]]
+        let fold = { (word: String) in
+            GreedyLineBreaker.lines(text: word, maxWidth: 5, measure: self.charWidth,
+                                    hyphenate: { points[$0] ?? [] }, hyphenChar: "")
+        }
+        XCTAssertEqual(fold("well-implementation"), ["well-", "imple", "menta", "tion"])
+        XCTAssertEqual(fold("exam\u{AD}international"), ["exam", "in", "terna", "tion", "al"])
+    }
+
     /// css-text-3 §5.3 PRIORITY: characters inside the word that
     /// explicitly suggest break points take priority over the
     /// hyphenation resource — the hyphens-auto-control ref breaks

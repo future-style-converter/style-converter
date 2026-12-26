@@ -27,6 +27,8 @@ package com.styleconverter.runtime.core.variables
 import androidx.compose.runtime.compositionLocalOf
 import com.styleconverter.runtime.core.expressions.CalcExpressionEvaluator
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.typography.FontSizeOrigin
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -118,6 +120,8 @@ object DynamicValueResolver {
         val viewportWidthPx: Float = 390f,
         val viewportHeightPx: Float = 844f,
         val parentFontSizePx: Float = DEFAULT_FONT_SIZE_PX,
+        /** Wave 59: the declaration behind it, for FontSizeOrigin. */
+        val parentFontSize: JsonElement? = null,
         val rootFontSizePx: Float = DEFAULT_FONT_SIZE_PX,
         /**
          * True when this element participates in BLOCK layout (no flex/grid
@@ -390,7 +394,10 @@ object DynamicValueResolver {
                     else -> null
                 }
                 return when (val o = resolveOriginalObject(original, scope, emBase, objPercentBase, ctx)) {
-                    is Outcome.Px -> IRProperty(p.type, JsonObject(obj.toMutableMap().apply {
+                    is Outcome.Px -> if (p.type == "FontSize") {
+                        // As below, and whether it counts as an absolute size.
+                        IRProperty(p.type, FontSizeOrigin.resolved(o.px.toDouble(), obj, ctx.parentFontSize))
+                    } else IRProperty(p.type, JsonObject(obj.toMutableMap().apply {
                         // Add the resolved px NEXT TO the preserved original
                         // — extractLength/extractDp treat top-level px as
                         // canonical for both typed and bare shapes.

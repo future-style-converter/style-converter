@@ -93,6 +93,10 @@ public enum RootFloatForest {
                 i += 1
             }
         }
+        // Wave 59 (L5 U2): the root behind a float row, when it clears the row.
+        for n in out.indices.dropFirst() where isFloatRow(out[n - 1]) {
+            out[n] = FloatDrop.cleared(out[n], below: out[n - 1].children ?? [])
+        }
         return out
     }
 
@@ -127,6 +131,8 @@ public enum RootFloatForest {
         if sizeTypes.contains(where: { isPercent(c, $0) }) { return false }          // % needs the containing block
         // Under a vertical mode an auto size is a line-length question: demand both sizes.
         let vertical = (keyword(c, "WritingMode") ?? horizontal) != horizontal
+        // Wave 59 (L5 U2): lines of words, whose length is known (UprightSpans, VerticalBoxLine).
+        if vertical, UprightSpans.fillsBox(c, used: c.properties) { return true }
         return !vertical || (isLength(c, "InlineSize") && isLength(c, "BlockSize"))
             || (isLength(c, "Width") && isLength(c, "Height"))
     }

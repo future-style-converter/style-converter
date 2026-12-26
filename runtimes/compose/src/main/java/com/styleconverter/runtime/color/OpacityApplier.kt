@@ -7,11 +7,9 @@ import androidx.compose.ui.Modifier
 // group covers exactly what CSS says opacity covers — "the element and its
 // descendants as a whole".
 import androidx.compose.ui.draw.drawWithContent
-// drawIntoCanvas exposes the framework canvas: the Compose Canvas API only
-// offers saveLayer with EXPLICIT Rect bounds, and this fix exists precisely
-// because bounded layers crop — the unbounded form lives on the platform type.
+// drawIntoCanvas exposes the framework canvas, where saveLayerAlpha lives.
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-// nativeCanvas: the android.graphics.Canvas that owns saveLayerAlpha(null, α).
+// nativeCanvas: the android.graphics.Canvas that owns saveLayerAlpha.
 import androidx.compose.ui.graphics.nativeCanvas
 // 0..1 float alpha → the 0..255 int quantisation saveLayerAlpha takes.
 import kotlin.math.roundToInt
@@ -58,16 +56,25 @@ import kotlin.math.roundToInt
  * (see performance/IsolationApplier.kt).
  *
  * ## The fix — the IsolationApplier precedent, with a group alpha
- * An explicit UNBOUNDED framework-canvas layer: saveLayerAlpha(null, α)
- * sizes the layer to the CURRENT CLIP (android.graphics.Canvas contract:
- * null bounds ⇒ the layer covers the clip), so nothing the subtree paints
- * inside the visible canvas is ever cropped — and ancestor overflow clips
+ * An explicit UNBOUNDED framework-canvas layer: saveLayerAlpha with bounds
+ * larger than any page ([UNBOUNDED]). Skia cuts them to what is really
+ * visible when it draws, so nothing the subtree paints inside the visible
+ * canvas is ever cropped — and ancestor overflow clips
  * (already applied to the canvas) keep cropping exactly as CSS's overflow
  * path demands. A Skia layer composited at α IS the css-color-4 §3.3
  * transparency group: descendants flatten at full opacity inside it, the
  * group composites once — uniform overlap, no crop.
+ *
+ * NOT `null` bounds, which wave 43 took: Canvas.java replaces null by
+ * `getClipBounds()` at the time of RECORDING. Inside a graphicsLayer (every
+ * element with a transform) that is the size of the layer's node, and the
+ * element's own `left`/`top` move its paint out of the node: a yellow box at
+ * (100, 100) with `opacity: .9; transform: scale(2)` was not drawn at all.
  */
 object OpacityApplier {
+
+    /** Half the side of a layer without bounds, px. */
+    internal const val UNBOUNDED = 100_000f
 
     /**
      * Wrap [modifier]'s subtree in a CSS transparency group of [alpha].
@@ -96,13 +103,11 @@ object OpacityApplier {
         // drawing (platform classes are throwing stubs there) — the same
         // discipline as IsolationApplier / FilterApplier.
         return modifier.drawWithContent {
-            // Compose's Canvas.saveLayer demands explicit bounds; the
-            // unbounded form only exists on the framework canvas.
             drawIntoCanvas { canvas ->
-                // Null bounds ⇒ the layer covers the current clip — the
-                // no-crop guarantee. α quantises to Skia's 0..255 lattice
-                // (the identical quantisation RenderNode alpha lands on).
-                canvas.nativeCanvas.saveLayerAlpha(null, (groupAlpha * 255f).roundToInt())
+                // α quantises to Skia's 0..255 lattice (the identical
+                // quantisation RenderNode alpha lands on).
+                canvas.nativeCanvas.saveLayerAlpha(
+                    -UNBOUNDED, -UNBOUNDED, UNBOUNDED, UNBOUNDED, (groupAlpha * 255f).roundToInt())
                 // Everything the element paints — bg fills, gradient
                 // layers, text, children however far they overflow —
                 // renders INTO the group at full opacity.

@@ -127,3 +127,6 @@ css/css-position/position-absolute-root-element-grid.html	ios	2026-12-26	wall	wa
 css/css-position/position-absolute-root-element-grid.html	android	2026-12-26	wall	wave 58 item 59.49	docs/BACKLOG.md	the reference or the harness is at fault, see the item
 css/css-text-decor/text-decoration-dotted-001.html	web	2026-12-26	wall	wave 58 item 59.57	docs/BACKLOG.md	the reference or the harness is at fault, see the item
 css/CSS2/abspos/between-float-and-text.html	android	2026-12-26	missed	wave 58 lane L14	tools/titan/results/wave58-gate/final/adjudicate-final.txt	rose to 0.9541, a red bar still shows
+css/css-text/boundary-shaping/boundary-shaping-009.html	android	2026-12-26	missed	wave 59 lane L6	tools/titan/results/wave59-gate/looks/android-emulator.json	0.7685 to 0.7475: the letters join now, Android's Arabic face is wider
+css/css-multicol/balance-grid-container.html	ios	2026-12-26	wall	wave 59 lane plan	docs/BACKLOG.md	fonts: the layout is right since wave 59, the letters differ
+css/css-multicol/balance-grid-container.html	android	2026-12-26	wall	wave 59 lane plan	docs/BACKLOG.md	fonts: the layout is right since wave 59, the letters differ

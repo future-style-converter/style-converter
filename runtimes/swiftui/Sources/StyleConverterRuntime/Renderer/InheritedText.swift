@@ -49,6 +49,8 @@ enum InheritedText {
         "TextAlign", "TextTransform", "TextIndent",
         // Whitespace / writing direction (css-writing-modes).
         "WhiteSpace", "TabSize", "Direction",
+        // css-text-4 §5: `text-wrap` inherits (wave 59, a table under a nowrap box).
+        "TextWrap",
         // css-writing-modes-4 §3.2: `writing-mode` is Inherited: yes.
         // Wave 12 — without this entry a vertical mode declared on an
         // ANCESTOR never reached a multicol container's merged list, so

@@ -386,8 +386,8 @@ class UaBlockMarginsTest {
         assertEquals(UaMargins(19, 19, 0, 0), uaBlockMargins("p", 19.2f))
         assertEquals(UaMargins(19, 19, 0, 0), effectiveUaMargins(largerParagraph()))
         // The root-stack plan the rootPlans fold builds for this root (R1
-        // shape: no declared block margin, never strips).
-        assertEquals(RootStackMargin(19f, 19f, false),
+        // shape: no declared block margin, never strips); its Spacer rounds it.
+        assertEquals(RootStackMargin(19.2f, 19.2f, false),
             rootStackMargin("p", declaresTop = false, declaresBottom = false,
                 staticDeclaredPx = 0f to 0f,
                 ownFontSizePx = UaBlockMarginFontBasis.ownFontSizePx(largerParagraph().properties)))

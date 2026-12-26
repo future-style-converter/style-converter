@@ -132,6 +132,14 @@ test('documentNamesMonospace: sans-serif / Inter / face-free / malformed documen
   assert.equal(documentNamesMonospace({}), false);
 });
 
+test('documentNamesMonospace: a `<code>` brings the generic without naming it', () => {
+  // Converter output of `<p style="font-weight:bold">Bold host <code style="background:#eee">code</code> x.</p>`.
+  const code = { id: 'b__0__0-002', name: 'b__0__0', properties: [], slot: { parent: 'b__0-001' }, text: 'code', meta: { sourceTag: 'code' } };
+  const doc = (tag) => ({ irVersion: 2, minReaderVersion: 2, components: [{ ...code, meta: { sourceTag: tag } }] });
+  for (const tag of ['code', 'kbd', 'samp', 'tt']) assert.equal(documentNamesMonospace(doc(tag)), true, tag);
+  for (const tag of ['p', 'mark', undefined]) assert.equal(documentNamesMonospace(doc(tag)), false, String(tag));
+});
+
 test('flag on: a monospace document gets the pin faces APPENDED, everything else shared', () => {
   const out = monoPinDocument(MONO_DOC, ON);
   assert.notEqual(out, MONO_DOC);

@@ -1,0 +1,863 @@
+{
+ "_note": "Every picture the joined wave-59 code changed, read by eye beside the reference and the old picture before the closing run (code wave59/join a3bf8ea05).",
+ "pages": [
+  {
+   "stem": "wpt__CSS2__abspos__between-float-and-text",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The green square now has the right place and size and there is no red. Before, it sat too high over the text and a red band showed below it."
+  },
+  {
+   "stem": "wpt__CSS2__abspos__hypothetical-inline-alone-on-second-line",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Line 2 now stands below Line 1 as in the reference. Before, the two were drawn on top of each other."
+  },
+  {
+   "stem": "wpt__CSS2__cascade__inherit-computed-001",
+   "after": "WRONG",
+   "better": "BETTER",
+   "what": "The thick black vertical bar between 'size' and 'and' in the reference is still missing, in both the old and the new picture, so 'and' stands about 6 px too far left. Only the letter size and the second line's height came closer (about 1 px)."
+  },
+  {
+   "stem": "wpt__CSS2__cascade__inherit-computed-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Borders and boxes are the same as the reference in both pictures. The text moved up about 1 px and now stands at the reference height."
+  },
+  {
+   "stem": "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-003",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "One clean green square with no red. Before, it was a too tall patchwork of green and red."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-fixed-pos-descendant",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The pink strip at the left inside the box, missing in the old picture, is now drawn exactly as in the reference (0 pixels differ)."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-name-multicol-003",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The green rectangle now has the full reference width (90 px); it was 10 px too narrow. Only text shapes differ."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-grid-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Both green pieces with their lime borders now stand where the reference has them, no red. The old picture had one overlapped piece in the wrong place, with red showing."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "One clean green rectangle in the right place and size, no red. The old picture had a red rectangle with scattered green blocks and a yellow line."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-004",
+   "after": "WRONG",
+   "better": "SAME",
+   "what": "The green rectangle of the reference (about 20x50 px at x 106, y 188) is missing: nothing is drawn below the text. The old picture had a too tall green bar far too low with a red strip. The red is gone, but so is all the green, so one fault replaces another; the higher score only comes from the empty page."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-007",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now one full green square and no red, like the reference. The old picture had a broken square, a stray green frame and a red bar."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-008",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now one full green square and no red. The old picture had a red right half and a green piece hanging below."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-012",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now one full green square and no red. The old picture had a red right half and a tall green strip."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-013",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now one full green square and no red. The old picture had green bars sticking out over a mostly red square."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-014",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now one full green square and no red. The old picture had separate green bars over a red square."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-015",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now one whole green square of the right size and place, no red. The old picture had scattered green strips and large red areas."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-016",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now one whole green square, no red. The old picture had scattered green strips and large red areas."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-017",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now one whole green square, no red. The old picture was mostly a red square with green strips below it."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now one whole green square, no red. The old picture had a red L shape and green pieces hanging out below."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-nested-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Enlarged: all green pieces have the size and place of the reference and there is no red. The old picture had three thin red strips, and the second small square and the right bar reached 3 px too low."
+  },
+  {
+   "stem": "wpt__css-break__abspos-in-opacity-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "A full purple square as in the reference. Before, the right half was blue and a pale red strip hung below."
+  },
+  {
+   "stem": "wpt__css-break__abspos-in-opacity-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The square has the even green-ish colour of the reference. Before, only a narrow strip had it, and a pale red strip ran down to the bottom of the page."
+  },
+  {
+   "stem": "wpt__css-break__abspos-in-opacity-003",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The square has the even green-ish colour of the reference. Before, a pale red strip crossed the text and the square and stuck out below."
+  },
+  {
+   "stem": "wpt__css-break__block-end-aligned-abspos-with-overflow",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The green square and the small hotpink square are both in the reference place. Before, the green one was at the lower left and the pink one was missing."
+  },
+  {
+   "stem": "wpt__css-break__block-in-inline-000",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "A full green square with no red. Before, the right half was red and the green half was too tall."
+  },
+  {
+   "stem": "wpt__css-break__block-in-inline-011",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "A full 100x100 green square, no red, as in the reference. The old picture had a red area with loose green bars, one very long."
+  },
+  {
+   "stem": "wpt__css-break__block-in-inline-015-print",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The four bold lines match the reference. They moved up 1 px to the right height; nothing else changed."
+  },
+  {
+   "stem": "wpt__css-break__block-max-height-004",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "The three purple pieces are now in their columns and the black/teal box has the right height. Still different: a 5 px black bottom border is drawn under the teal area where the reference has teal to the bottom, and the reference's broken-image icon with its thin grey frame on the salmon bar is missing. Both faults were already in the old picture."
+  },
+  {
+   "stem": "wpt__css-cascade__scope-pseudo-element",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The blue background behind One and Two now runs to the right edge of the box as in the reference; it stopped at the text before. The M markers look a little lighter than in the reference, as before (letter drawing only)."
+  },
+  {
+   "stem": "wpt__css-contain__contain-content-004",
+   "after": "RIGHT",
+   "better": "SAME",
+   "what": "Grid, green PASS badge and text match, no red. Only the word PASS moved up 1 px; the badge is 1 px wider and taller than the reference, as before."
+  },
+  {
+   "stem": "wpt__css-contain__contain-content-011",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The number is now 17 as the page asks; the old picture said 25. The green square is right, only glyph weight differs."
+  },
+  {
+   "stem": "wpt__css-counter-styles__armenian__css3-counter-styles-006",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Same letters in the same places; only glyph weight differs. The rows moved up 1 px and now sit exactly at the reference height; the old picture was otherwise already right."
+  },
+  {
+   "stem": "wpt__css-counter-styles__armenian__css3-counter-styles-007",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "All rows match the reference; only glyph weight differs. The change is a 1 px upward shift that puts the rows at the reference height."
+  },
+  {
+   "stem": "wpt__css-counter-styles__armenian__css3-counter-styles-008",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "All rows match, including the wrapped 10000 (as in the reference). The change is a shift of up to 1 px to the reference height; only glyph weight differs."
+  },
+  {
+   "stem": "wpt__css-counter-styles__armenian__css3-counter-styles-009",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Both rows match, suffix included. The change is a 1 px upward shift to the reference height."
+  },
+  {
+   "stem": "wpt__css-counter-styles__bengali__css3-counter-styles-116",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "All nine rows and digits match; only thinner strokes. The rows moved up about 1 px onto the reference lines."
+  },
+  {
+   "stem": "wpt__css-counter-styles__bengali__css3-counter-styles-117",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Looked at in full height (854 px, the sheet cuts it): all 24 rows match the reference, only thinner strokes. The rows moved up about 1 px onto the reference lines."
+  },
+  {
+   "stem": "wpt__css-counter-styles__bengali__css3-counter-styles-118",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Both rows and their suffixes match; only thinner strokes. The rows moved up about 1 px onto the reference lines."
+  },
+  {
+   "stem": "wpt__css-counter-styles__cambodian__css3-counter-styles-158",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "All nine rows match; only thinner strokes. The rows moved up about 1 px onto the reference lines."
+  },
+  {
+   "stem": "wpt__css-counter-styles__cambodian__css3-counter-styles-159",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Looked at in full height (792 px, the sheet cuts it): all 22 rows match the reference, only thinner strokes. The rows moved up about 1 px onto the reference lines."
+  },
+  {
+   "stem": "wpt__css-counter-styles__cambodian__css3-counter-styles-160",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Same digits, suffix and places as the reference. The two rows moved up 1 px and now stand exactly at the reference height."
+  },
+  {
+   "stem": "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "All nine rows agree but for slightly thinner strokes. The rows moved up about 1 px onto, or within 1 px of, the reference height."
+  },
+  {
+   "stem": "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-004",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Looked at in full height (1323 px, the sheet cuts it at 560): all rows, characters and line breaks agree. Only thinner strokes and shifts of about 1 px remain, which explains the low score of 0.938. The change is a 1 px move of some rows."
+  },
+  {
+   "stem": "wpt__css-counter-styles__cjk-decimal__css3-counter-styles-005",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Both rows with their suffixes agree with the reference. They moved up 1 px to the reference height."
+  },
+  {
+   "stem": "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-201",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "All twelve rows agree but for thinner strokes. Rows that stood 1 to 2 px low are now within 1 px."
+  },
+  {
+   "stem": "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-202",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "All rows, signs and line breaks match, also in the lower half that the sheet does not show (looked at separately). First lines of the items moved up 1 px to the right height; wrapped second lines are still about 1 px low. The large pixel count comes from thinner strokes and a slightly narrower sign spacing (1 to 2 px over a line), as before."
+  },
+  {
+   "stem": "wpt__css-counter-styles__cjk-earthly-branch__css3-counter-styles-203",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Both rows match the reference. They moved up 1 px to the right height; only stroke thickness differs."
+  },
+  {
+   "stem": "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-204",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "All ten rows match in signs and place. They moved up 1 px to the right height; only stroke thickness differs."
+  },
+  {
+   "stem": "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-205",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "All rows, signs and line breaks match, also in the lower half that the sheet does not show (looked at separately). A small move of 1 px up on some lines; wrapped second lines are still about 1 px low and strokes thinner, as before."
+  },
+  {
+   "stem": "wpt__css-counter-styles__cjk-heavenly-stem__css3-counter-styles-206",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Both rows match the reference. They moved up 1 px to the right height; only stroke thickness differs."
+  },
+  {
+   "stem": "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "Boxes, vertical text and all visible triangles now have the right size, place and direction; the old picture had wrong box sizes, loose triangles in mid-box and oversized arrows. Left over: the labels are about 2-4 px longer than in the reference (rtl labels start about 4 px earlier), and some triangles in the first box are dark grey instead of black (as before)."
+  },
+  {
+   "stem": "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "The line now breaks at the right place, all text is on one baseline and most extra gaps are gone. Still wrong: in line 1 there is an extra gap of about 5 px between '001.' and the arrow, twice, which pushes the rest of the line right by about 11 px; and the marker text is dark grey (39,39,39) instead of black, as before."
+  },
+  {
+   "stem": "wpt__css-display__display-contents-before-after-003",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "PASS now stands on one line; the old picture broke it into P / AS / S. Left over, unchanged: letter spacing is slightly tighter than in the reference, so the intro line ends 5 px early and PASS 1 px early."
+  },
+  {
+   "stem": "wpt__css-display__display-contents-details-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now the black triangle and 'Details' as in the reference. The old picture showed the two lines 'details' and 'summary' without a triangle."
+  },
+  {
+   "stem": "wpt__css-display__display-contents-dynamic-pseudo-insertion-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now PASS; the old picture lacked the P and read ASS."
+  },
+  {
+   "stem": "wpt__css-display__display-contents-line-height",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The two big lines stand where the reference has them and do not overlap; only thinner letters. They moved up about 1 px onto the reference."
+  },
+  {
+   "stem": "wpt__css-display__display-flow-root-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "No clearly different pixel left: boxes, pink bar, grey box and every x match. The x letters were 1 px too low before."
+  },
+  {
+   "stem": "wpt__css-display__display-flow-root-list-item-001",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "Boxes and x letters now match. The bullets are still dark grey instead of black and too low: 1 px at the three items with an x, 2 px at the two empty items (those two did not move)."
+  },
+  {
+   "stem": "wpt__css-display__display-inline-dynamic-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Green PASS is there; only the letter shapes are thinner and slightly taller. Its baseline was 1 px too low and is now exact, a tiny gain by eye although the score fell slightly (0.9987 to 0.9980)."
+  },
+  {
+   "stem": "wpt__css-flexbox__align-self-016",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now the full 200 px green square. In the old picture its lower half was missing."
+  },
+  {
+   "stem": "wpt__css-grid__abspos__descendant-static-position-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The thin black vertical line left of the grey box in the third row, missing before, is now there in the right place. Everything else agrees and there is no red."
+  },
+  {
+   "stem": "wpt__css-grid__abspos__descendant-static-position-004",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The thin black vertical line left of the grey box in the third row, missing before, is now there in the right place. Everything else agrees and there is no red."
+  },
+  {
+   "stem": "wpt__css-lists__content-property__marker-text-matches-armenian",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The line now stands at the exact reference height. Before, it was 34 px too high. The marker letter also has its full black colour now."
+  },
+  {
+   "stem": "wpt__css-lists__counter-list-item",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "Looked at in full height: all numbers, texts and places agree, but the list numbers and bullets are dark grey instead of black, in the old and the new picture alike. The change is only the heading, which moved up 1 px to the reference height."
+  },
+  {
+   "stem": "wpt__css-lists__counter-reset-increment-overflow-underflow",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "All six numbers agree; only the last row stands 1 px low, as before. The digits are now as wide as in the reference, where they were about 1 px too wide before."
+  },
+  {
+   "stem": "wpt__css-multicol__balance-grid-container",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Relevant Countries now stands in the second column at the top right and the line underneath follows directly, as in the reference. Before, it ran into Ireland / United Kingdom below the address. What is left is another typeface (reference looks like Helvetica/Arial, ours Inter), so lines are a little wider."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__block-ellipsis-003",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Three lines and the ellipsis match. Line 2 and Line 3 moved up 1 px to the right height."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__block-ellipsis-004",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The blue top and bottom borders around Line 3 are now drawn, open at the right as in the reference; before there was only the left border. Text height is right too; the box is about 1 px narrower."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__block-ellipsis-005",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The blue box around Line 3 is now closed with top and bottom borders as in the reference; before only the two side borders were drawn. Only a 1 px narrower text remains."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__block-ellipsis-006",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The blue box around Line 3 is now closed with top and bottom borders as in the reference; before only the two side borders were drawn. Only a 1 px narrower text remains."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__block-ellipsis-007",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Purple 'Line 1' with small teal ellipsis, as in the reference. The only change is a 1 px upward shift to the reference height."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__block-ellipsis-008",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Purple 'Line 1' with small teal ellipsis, as in the reference. The only change is a 1 px upward shift to the reference height."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__block-ellipsis-009",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Three lines and the teal ellipsis match. The only change is that line 3 moved up 1 px to the reference height."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__block-ellipsis-012",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Box, text and ellipsis match. The baseline moved up 1 px and now fits the reference; the letters are drawn about 1 px taller than in Chrome, a font shape matter, so the tops now stand 1 px higher. A very small gain."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__block-ellipsis-029",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Both boxes with 123 and ellipsis match. The text moved up 1 px so the baseline is right; digits are about 1 px taller than in Chrome, a font shape matter. A very small gain."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__block-ellipsis-030",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Both boxes are identical, with 123 and the ellipsis; only thinner letters. The text moved up 1 px onto the reference line, a very small gain."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__block-ellipsis-032.tentative",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Left, right and justified lines with green text and ellipsis stand as in the reference, no red; only the letter shapes differ. The text moved up 1 px, a very small gain."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__discard__discard-multicol-003",
+   "after": "RIGHT",
+   "better": "SAME",
+   "what": "Both boxes with three columns match; the letters are thinner and taller. The text moved up 1 px, with no real gain or loss (score 0.9939 to 0.9944, 6 more differing pixels)."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__line-clamp-001",
+   "after": "RIGHT",
+   "better": "WORSE",
+   "what": "Four lines, the ellipsis and the yellow box are right; what differs is the wider font, tighter ellipsis dots and the known 33 px line spacing. The first line is now exact (was 1 px high), but lines 2 to 4 moved 1 px further away, to about 1, 2 and 3 px too low, so it is slightly WORSE here (score 0.9846 to 0.9827); this comes only from the 33 px spacing."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__line-clamp-002",
+   "after": "RIGHT",
+   "better": "WORSE",
+   "what": "Five lines and the yellow box are right; what differs is the wider font and the known 33 px line spacing. The first line is now exact (was 1 px high), but lines 2 to 5 moved 1 px further away, to about 1 to 4 px too low, so it is slightly WORSE here (score 0.9801 to 0.9777); this comes only from the 33 px spacing."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__line-clamp-003",
+   "after": "RIGHT",
+   "better": "SAME",
+   "what": "Five lines in a yellow box of the right size. All lines moved down 1 px: Line 1 is now exact (it was 1 px high), but Lines 2 to 5 are 1 px further off than before (Line 5 now 4 px low, before 3 px). What is left comes only from the 33 px line distance of the Mac drawing; score and pixel count are slightly worse."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__line-clamp-004",
+   "after": "RIGHT",
+   "better": "SAME",
+   "what": "Four lines, the dots after Line 4 and the following text agree. All serif lines moved down 1 px: Line 1 is now exact, but Lines 2 to 4 are 1 px further off (Line 4 now 3 px low, before 2 px), only from the 33 px line distance on the Mac. The score is slightly worse."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__line-clamp-005",
+   "after": "RIGHT",
+   "better": "SAME",
+   "what": "Lines, blue colour, dots and yellow box agree but for letter shapes and narrower dots. Only Line 3 moved, 1 px up; its foot now stands at the reference height."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__line-clamp-006",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Lines, blue colour, dots and yellow box agree but for letter shapes. Only the last line moved, 1 px up, and is now at the exact height; a very small gain."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__line-clamp-007",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Lines, the inset of the blue lines, dots and yellow box agree but for letter shapes. Only the last line moved, 1 px up, and is now at the exact height; a very small gain."
+  },
+  {
+   "stem": "wpt__css-pseudo__first-letter-004",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "The reference shows two filled green NO GLYPH boxes around the T and a green accent over the black e; ours draws real green letters (a hooked c with accent) and no accent on the e. This comes from the available fonts and was so before. The T and surrounding signs are green as asked; the only change is the line moving up 1 px to the right height."
+  },
+  {
+   "stem": "wpt__css-pseudo__first-letter-005",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "All four rows match, with the right signs in green. The rows moved up 1 px to the right height; letters are only a little thinner."
+  },
+  {
+   "stem": "wpt__css-pseudo__first-letter-capitalize-supplementary-char",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Green serif A and black bc Def as in the reference. The line moved up 1 px to the right height."
+  },
+  {
+   "stem": "wpt__css-pseudo__first-letter-digraph",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "All nine rows have the right letters in green and the rest grey. The rows moved up 1 px to the right height; the letters are only thinner."
+  },
+  {
+   "stem": "wpt__css-pseudo__first-letter-punctuation-and-space",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The three rows match with dash, quotes and T in green. The rows moved up 1 px to the right height."
+  },
+  {
+   "stem": "wpt__css-pseudo__first-letter-with-preceding-new-line",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Both lines match in place and size; only glyph weight differs. The change is a 1 px upward shift to the reference height."
+  },
+  {
+   "stem": "wpt__css-pseudo__first-line-line-height-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Yellow first line, grey box, line spacing and clipping at the right edge match; only glyph weight differs. The change is that the smaller lines moved up 1 px to the reference height."
+  },
+  {
+   "stem": "wpt__css-tables__border-conflict-resolution",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "The cell text moved up 1 px to the reference height; borders are unchanged. Left over, as before: the table is 2 px too wide, the lower ends of two blue lines are cut slantwise instead of straight, and the left green border is 2 px too long. No red, all solid."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-color",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "Lines moved up 1 px to the reference height, and the lines under 'superscript text' no longer run on past the word; the gap before it is now right. Left over, as before: the 'Transparent fill' text is clearly darker (black outline instead of soft grey), and the second heading line and the sub/superscript words sit 1 px low."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-dotted-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Text and all three rows of red dots match in size, spacing and place (the red dots are wanted here). The change is a 1 px upward shift of text and dots to the reference height."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-dotted-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Enlarged: all three rows of red dots have the same size, number, spacing and place as the reference, with the cut dot at the right edge of row 2. Letters are slightly thinner and at most 1 px off; words and dots were 1 px too low before."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-inset-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The underline starts and ends as in the reference, shifted to the right under brown. Text and line moved up 1 px onto the reference."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-inset-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The underline is extended on both ends as in the reference. Text and line moved up 1 px onto the reference."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-inset-003",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The underline is trimmed on both ends as in the reference. Text and line moved up 1 px onto the reference."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-inset-004",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The underline is extended at the start and at the end but not at the line break, with the gap at the q, as in the reference. Both lines moved up 1 px onto the reference."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-inset-005",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Underline ends, the gap under 'row' and the raised and lowered words agree. 'brown' moved 1 px left onto the reference and 'fox' 1 px up; 'fox' is still up to 1 px low."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-inset-006",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Underline ends, the gap under 'ro' and the raised and lowered words agree. 'brown' moved 1 px left onto the reference and 'fox' 1 px up; at most 1 px is left."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-inset-007",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The underline has the right place, length and no break, and the text agrees. The change is a shift of about 1 px of the text lines to the reference height."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-inset-008",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The trimmed underline and the mixed Latin and Arabic text agree. The change is a shift of about 1 px of the text lines to the reference height."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-inset-009",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The black underline with its gap at the 'q' and the green underline have the right ends and colour. The big text moved up 1 px and is now at most 1 px low (it was 2 px)."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-inset-011",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "The first blue underline and the first green underline still begin 8 to 9 px too far left (x 29 instead of 38, x 94 instead of 102); the other two underlines are exact. This fault is unchanged; only the text moved up 1 px to the right height."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-inset-015",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Text without any underline, as in the reference. The bold line moved up 1 px to the right height."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-inset-016",
+   "after": "WRONG",
+   "better": "BETTER",
+   "what": "The short black underline at the right edge, about 80 px below the text in the reference, is missing in the new picture and was missing in the old one. The only gain is the bold text moving up 1 px to the right height."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-inset-024",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Text and the shifted underline under rown f match the reference. Both moved up 1 px to the right height."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-inset-orthogonal-block-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Vertical and horizontal words and their thick underlines match within about 1 px. The horizontal word and its line moved up 1 px (was 2 px low, now 1 px); the vertical word is unchanged, about 1 px low and right."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-skip-spaces-001",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "'but no further' is now italic as in the reference and ABCDEF with its blue underline is at the right height. Left over, as before: the two short orange lines are clearly paler than in the reference."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-skip-spaces-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Orange ABCDEF with a blue underline only under the letters, as in the reference. The only change is a 1 px upward shift to the reference height."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-subelements-003",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Blue underline is continuous and the raised word has its green underline. The change is tiny: the raised word is 1-2 px narrower and the full stop about 1 px further left, both now as in the reference."
+  },
+  {
+   "stem": "wpt__css-text__boundary-shaping__boundary-shaping-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now the raised f stands above the gap in 'of ice' as in the reference. The old picture put of / f / ice on three lines."
+  },
+  {
+   "stem": "wpt__css-text__boundary-shaping__boundary-shaping-006",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The word with the raised second f now sits at the reference height; the old picture stood about 6 px too high. Only glyph weight differs."
+  },
+  {
+   "stem": "wpt__css-text__boundary-shaping__boundary-shaping-009",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Enlarged: in rows 5 to 8 the Arabic letters now join across the colour change as in the reference; before, the two words stood there unjoined. Words are up to about 1 px narrower or shifted, strokes thinner."
+  },
+  {
+   "stem": "wpt__css-text__boundary-shaping__boundary-shaping-010",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The Arabic word now stands in the middle as in the reference; before it stood at the left edge. Only thinner strokes remain."
+  },
+  {
+   "stem": "wpt__css-text__hanging-punctuation__hanging-punctuation-first-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Both arrows are aligned and in place, only thinner. They moved up 1 px onto the reference."
+  },
+  {
+   "stem": "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The blue and orange lines are laid out identically and as in the reference, only with thinner strokes. They moved up 1 px onto the reference."
+  },
+  {
+   "stem": "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now three separate green line boxes with the right line breaks, widths and open or closed borders; only thinner strokes. The old picture was one big bordered box with four wrongly broken lines."
+  },
+  {
+   "stem": "wpt__css-text__hyphens__hyphenate-character-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "All words now break as in the reference ('ta / tion', 'phen / ation'). Before, 'tati / on' and 'atio / n' were broken wrongly and there was one line too many. The last word stands 1 px low."
+  },
+  {
+   "stem": "wpt__css-transforms__3dtransform-and-position-sticky-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The olive shape now covers only the lower half of the cyan square with the slanted right edge of the reference. Before, it covered almost the whole square."
+  },
+  {
+   "stem": "wpt__css-transforms__3dtransform-and-position-sticky-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The olive shape now covers only the lower half of the cyan square with the slanted right edge of the reference. Before, it covered almost the whole square."
+  },
+  {
+   "stem": "wpt__css-transforms__css-transform-3d-transform-style",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The green square is left and the blue square right, as in the reference. Before, the green one stood in the middle with blue on both sides."
+  },
+  {
+   "stem": "wpt__css-ui__appearance-auto-details-list-item",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "The triangle is now there, the word 'Details' is gone and the list item is at the right height. What is left is very small: the list bullet is dark grey instead of black."
+  },
+  {
+   "stem": "wpt__css-ui__caret-color-bar-shape-text-color",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The black abc matches. It moved up 1 px to the right height; only slightly thinner letters remain."
+  },
+  {
+   "stem": "wpt__css-ui__caret-color-block-shape-text-color-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "White a on a black block and black bc as in the reference. Moved up 1 px to the right height; the block is 1 px narrower and has a faint soft line at top and bottom, as before."
+  },
+  {
+   "stem": "wpt__css-ui__caret-color-block-shape-text-color-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Red a on a black block and red bc as in the reference (red text is meant here). Moved up 1 px to the right height; the block is 1 px narrower, as before."
+  },
+  {
+   "stem": "wpt__css-ui__caret-color-block-shape-text-color-004",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "White a on a blue block and blue bc as in the reference. Moved up 1 px to the right height; the block is 1 px narrower and has a faint soft line at top and bottom, as before."
+  },
+  {
+   "stem": "wpt__css-ui__caret-color-underscore-shape-text-color",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The black abc matches. It moved up 1 px to the right height; only slightly thinner letters remain."
+  },
+  {
+   "stem": "wpt__css-ui__caret-shape-block-color-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Green block behind the a, text beside it, as in the reference. Block and text moved up 1 px to the right height; the block is still 1 px narrower than in the reference, as before."
+  },
+  {
+   "stem": "wpt__css-values__calc-size__calc-size-grid-repeat",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now a full green square; the old picture had a green box only about 60 px wide."
+  },
+  {
+   "stem": "wpt__css-view-transitions__css-tags-paint-order",
+   "after": "WRONG",
+   "better": "BETTER",
+   "what": "A yellow box still shows between the green and the blue box, where the reference shows only the pink background. Better than before: the green box is now drawn on top at its full width, so less yellow shows (50 px instead of 75 px)."
+  },
+  {
+   "stem": "wpt__css-view-transitions__css-tags-paint-order-with-entry",
+   "after": "WRONG",
+   "better": "BETTER",
+   "what": "A yellow box still shows between the green and the blue box, where the reference shows only the pink background. Better than before: the green box is now drawn on top at its full width of 100 px, so less yellow shows (50 px instead of 75 px)."
+  },
+  {
+   "stem": "wpt__css-writing-modes__direction-upright-001",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "Both rows of boxes, the dividing line, letter order and letter turning now match; the old picture had one tall wrong box in a column. Left over: in the two tall boxes the Hebrew letters stand up to about 6 px too high against the reference, so they line up differently with the digits; boxes are 1 px larger, so the lower row is 1 px lower."
+  },
+  {
+   "stem": "wpt__css-writing-modes__direction-upright-002",
+   "after": "WRONG",
+   "better": "WORSE",
+   "what": "Still wrong all over: the boxes stand below each other instead of side by side, one box is far too wide, the small ruby letters are full size and in the main column, and the page is 2142 px instead of about 970 px high. WORSE in detail: in the vertical boxes the A/B pair that stood in one column is now torn into two columns side by side (B A) and those boxes grew too wide (about 104 px, reference 98, before 92). Only the row BA in the two wide horizontal boxes now has the right order."
+  },
+  {
+   "stem": "wpt__css-writing-modes__forms__select-appearance-none-vertical-lr.optional",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The box and the sideways text Option 1 match except for letter shapes. The text was slightly too far right in the box and too low, and is now nearer to the reference; a very small gain."
+  },
+  {
+   "stem": "wpt__css-writing-modes__forms__select-appearance-none-vertical-rl.optional",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The box and the sideways text Option 1 match except for letter shapes. The text was slightly too far right in the box and is now nearer to the reference; a very small gain."
+  },
+  {
+   "stem": "wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now identical to the reference: yellow box with a green middle, cut at the right height. The old picture showed a big blue frame and was not clipped."
+  },
+  {
+   "stem": "wpt__filter-effects__backdrop-filter-border-radius-change",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Looked at in full height (1016 px, the sheet cuts it): the blurred corner over the letter d beside the lower green shape is now there, with the same curved edge as the reference; before it was missing. Only slightly narrower letters remain."
+  },
+  {
+   "stem": "wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The blue square now ends sharply with the soft blur only to the right of it, as in the reference. Before, the blur also reached into the blue square."
+  },
+  {
+   "stem": "wpt__filter-effects__backdrop-filter-inline-positioning",
+   "after": "WRONG",
+   "better": "BETTER",
+   "what": "Boxes 1, 2 and 3 and 'AB' beside box 3 are now in the right place, where before all boxes were too low and 'AB' stood above box 3. Two faults remain: the orange fills the whole page where the reference has a 16 px white margin, and below the cut of the sheet box 4 is still 51 px too low, so the page is 890 px tall instead of about 719."
+  },
+  {
+   "stem": "wpt__filter-effects__backdrop-filter-transform",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The pink part is now exactly where the turned box lies over the green square, and the rest is black. Before, a turned pink square was in the wrong place. Enlarged, the lower and right pink edges are soft over about 2 px where the reference is sharp; this is hardly visible at normal size."
+  }
+ ]
+}

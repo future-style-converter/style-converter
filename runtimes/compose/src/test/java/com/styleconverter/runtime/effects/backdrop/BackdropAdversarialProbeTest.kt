@@ -398,7 +398,7 @@ class BackdropAdversarialProbeTest {
     @Test
     fun `a mixed chain refuses wholesale and keeps the historical no-op`() {
         assertNull(
-            BackdropChain.of(listOf(FilterFunction.Invert(1f), FilterFunction.Grayscale(1f))),
+            BackdropChain.of(listOf(FilterFunction.Invert(1f), FilterFunction.Opacity(0.5f))),
         )
         assertNotNull(BackdropChain.of(listOf(FilterFunction.Invert(1f))))
     }

@@ -94,7 +94,12 @@ enum BackdropSampleGeometry {
         elemWidth: Int,
         elemHeight: Int,
         srcWidth: Int,
-        srcHeight: Int
+        srcHeight: Int,
+        // Wave 59: the frame around the page inside the plate. Nothing lies
+        // left of or above the page origin (css-overflow-3 §2.2, unreachable),
+        // so the blur mirrors there. To the right and below the page goes on:
+        // the frame shows its canvas, and is read.
+        frame: Int = 0
     ) -> BackdropSample? {
         // Degenerate inputs: no box to filter, or no plate to read.
         guard elemWidth > 0, elemHeight > 0 else { return nil }
@@ -104,8 +109,8 @@ enum BackdropSampleGeometry {
         // what makes an element at the canvas edge legal: we read the pixels
         // that exist, and the blur's mirror band extends them — the spec's
         // edge behaviour, and Compose's TileMode.MIRROR.
-        let left = max(0, elemLeft)
-        let top = max(0, elemTop)
+        let left = max(frame, elemLeft)
+        let top = max(frame, elemTop)
         let right = min(srcWidth, elemLeft + elemWidth)
         let bottom = min(srcHeight, elemTop + elemHeight)
 

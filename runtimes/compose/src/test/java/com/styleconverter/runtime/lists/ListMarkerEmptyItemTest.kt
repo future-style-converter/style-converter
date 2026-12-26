@@ -86,4 +86,15 @@ class ListMarkerEmptyItemTest {
         assertEquals(0, ListMarkerOutsideHang.place(30, 20, null, 158, 0, null, 4,
             alignsByBaseline = false).height)
     }
+
+    @Test
+    fun `an empty item's line ends after its marker, unless the marker is a painted symbol`() {
+        // name-case-sensitivity `__0__3` ("‣.") and a list of bullets.
+        val floated = li(listOf(IRProperty("Float", json("\"LEFT\""))))
+        assertTrue(ListMarkerEmptyItem.endsLineAfterMarker(floated, null, "‣."))
+        assertFalse(ListMarkerEmptyItem.endsLineAfterMarker(
+            IRComponent(id = "li", name = "li", _text = "foo"), null, "‣."))
+        val disc = ListStyleApplier.getMarker(0, ListStyleConfig(listStyleType = ListStyleType.DISC))
+        assertFalse(ListMarkerEmptyItem.endsLineAfterMarker(floated, ListStyleType.DISC, disc))
+    }
 }

@@ -1,0 +1,383 @@
+{
+ "_note": "Every picture the joined wave-59 code changed, read by eye beside the reference and the old picture before the closing run (code wave59/join a3bf8ea05).",
+ "pages": [
+  {
+   "stem": "wpt__CSS2__abspos__between-float-and-text",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Filled green square, no red, right size. Before it was a green strip over a large red block and too tall."
+  },
+  {
+   "stem": "wpt__CSS2__abspos__hypothetical-inline-alone-on-second-line",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Line 2 now sits directly below Line 1 at the same left edge; before it was one line too low and 100 px too far right."
+  },
+  {
+   "stem": "wpt__CSS2__floats-clear__adjoining-float-nested-forced-clearance-003",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Filled green square, no red, right size. Before it had large red areas and was too tall."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-fixed-pos-descendant",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The pink strip at the left of the box is now there; it was missing before. Pixel-identical to the reference."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-name-multicol-003",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "One full green rectangle at the reference place, no red. Before there was a white gap and a red stripe in it."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-name-multicol-004",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Full green square with no red; the old picture had a 10 px red stripe through it. The score did not notice."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-grid-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Both green pieces with their lime borders match the reference, no red. Before the overlay was shifted down 10px and red showed in both pieces."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "One full green rectangle at the reference place, no red. Before it was scattered green pieces with large red and some yellow."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-007",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Clean full green square with no red. Before, the square was broken up and shifted, with one red frame and one stray green frame beside it."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-008",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Full green square with no red; before there was red at the right and a green piece hanging below."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-012",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Full green square with no red; before it was a tall green column 200 px high with a red half beside it."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-013",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Full green square with no red; before it was a long green strip over a red block."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-014",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Full green square with no red; before it was a long green strip over a red block."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-015",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Filled green square, no red. Before it was a wide green strip above a red block."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-016",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Filled green square, no red. Before it was a wide green strip above a red block."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-017",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Full green square with no red; before it was a long green strip over a red block."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-colspan-003",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Full green square with no red; before a large part was red and a green strip stuck out to the right."
+  },
+  {
+   "stem": "wpt__css-anchor-position__anchor-position-multicol-nested-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "All green boxes now match in place and size, and there is no red. Before there were three thin red strips, one small box sat 3 px low and the right bar was 3 px too tall."
+  },
+  {
+   "stem": "wpt__css-break__abspos-in-opacity-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The square now has exactly Chrome's green-ish colour (26,115,0); before it was plain green (0,128,0). Only text weight differs. The score did not notice the change."
+  },
+  {
+   "stem": "wpt__css-break__abspos-in-opacity-003",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The square now has exactly Chrome's green-ish colour (26,115,0) instead of plain green. Only text weight differs."
+  },
+  {
+   "stem": "wpt__css-break__block-end-aligned-abspos-with-overflow",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The green square and the small hotpink square are now both there in the right places; before both were missing. Only text weight differs."
+  },
+  {
+   "stem": "wpt__css-break__block-in-inline-000",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Full green square; before its right half was red. The score is the same before and after and missed this."
+  },
+  {
+   "stem": "wpt__css-break__block-in-inline-011",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Filled green square of the right size, no red. Before it was mostly red and too short."
+  },
+  {
+   "stem": "wpt__css-break__block-max-height-004",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "The orange frame, black/teal box, salmon bar and three purple bars are now at the right places and sizes; before most were missing. Still wrong: a 5px black bottom border is drawn under the teal box where Chrome has none (teal runs to the bottom), and Chrome's broken-image icon with its grey frame is missing on the salmon bar."
+  },
+  {
+   "stem": "wpt__css-contain__contain-content-011",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The number is now 17 as in the reference; it was 25 before. The green square is right, and only text weight differs."
+  },
+  {
+   "stem": "wpt__css-counter-styles__counter-style-at-rule__disclosure-styles",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "All three boxes have the reference sizes, and in the two vertical boxes the lines, rtl alignment and triangles are at the right places; before those were jumbled and all at the top. Still off, as before: in the first box the triangles sit about 3px too far out and touch the frame, and the ltr text is about 2px too far left."
+  },
+  {
+   "stem": "wpt__css-counter-styles__counter-style-at-rule__name-case-sensitivity",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "The line break is now where Chrome has it and most of the extra spaces are gone. Still wrong: on the first line a space remains between '001.' and the triangle, twice, which pushes the rest of the line right by up to about 13 px. The second line is right."
+  },
+  {
+   "stem": "wpt__css-display__display-contents-before-after-003",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "PASS is now one word on one line as in the reference; before it was broken over three lines (P / AS / S). Only font weight differs."
+  },
+  {
+   "stem": "wpt__css-display__display-contents-details-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Now shows the closed triangle and 'Details' as in the reference; before it showed the plain words 'details' and 'summary' on two lines. The triangle sits 1px too high."
+  },
+  {
+   "stem": "wpt__css-display__display-contents-dynamic-pseudo-insertion-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Reads PASS as in the reference; the old picture had lost the P and read ASS."
+  },
+  {
+   "stem": "wpt__css-flexbox__align-self-016",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The green square has its full 200px height; before only the upper half was there. Only font weight differs."
+  },
+  {
+   "stem": "wpt__css-lists__content-property__marker-text-matches-armenian",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The marker and Filler Text are now at the reference height; before the line sat about 34 px too high."
+  },
+  {
+   "stem": "wpt__css-multicol__balance-grid-container",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "'Relevant Countries' now stands in the third column on two lines and the closing line is at its place; before it was a row below, with Ireland and United Kingdom shown. Left: a different sans font, with all text about 1px lower."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__block-ellipsis-004",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The blue border now has its top, left and bottom sides around 'Line 3' and the text is at the right height; before only a short left bar showed and the text was too high. The border ends about 1px earlier because of glyph width."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__block-ellipsis-005",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Same as 006: the blue frame around Line 3 is complete and correctly placed, where before only two short side strokes showed. The frame is 1 px narrower than in Chrome from text width."
+  },
+  {
+   "stem": "wpt__css-overflow__line-clamp__block-ellipsis-006",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The blue frame around Line 3 is now complete and the text sits at the right height; before, the top and bottom edges were missing and the text was too high. The frame's right edge is 1 px further left than in Chrome, which comes from text width."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-color",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "Most lines were 1px too low and are now at the reference height, with all line colours right. Still off: the transparent-fill stroked text is clearly darker than Chrome's grey, and the LinkText line looks bluer (both as before). WORSE in one detail: 'subscript text' with its overline is now 1px too high, while the old picture had it exactly right."
+  },
+  {
+   "stem": "wpt__css-text-decor__text-decoration-skip-spaces-001",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "'but no further' is now italic as in the reference. Still off and unchanged: the ABCDEF line with its blue underline sits 3px too low, and the two small orange lines sit about 4px too high."
+  },
+  {
+   "stem": "wpt__css-text__boundary-shaping__boundary-shaping-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The second line 'of ice' was about 3px too high and is now on the reference baseline. Only thinner strokes remain."
+  },
+  {
+   "stem": "wpt__css-text__boundary-shaping__boundary-shaping-006",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Only thinner glyph strokes differ now. The letters 'of' and 'ice' moved down 1px onto the reference baseline; the raised f is unchanged."
+  },
+  {
+   "stem": "wpt__css-text__boundary-shaping__boundary-shaping-009",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "Lines 5-8: the red and black halves now join in connected letter forms like Chrome; before, they overlapped as unconnected forms. Lines 1-4: Chrome shows a clear gap between the two words, but here they still touch or overlap, as before. I cannot tell whether that is only the different Arabic font or a lost gap. Lines 5-8 are also wider than the reference. The lower score comes from that extra width, not from a visible step back."
+  },
+  {
+   "stem": "wpt__css-text__boundary-shaping__boundary-shaping-010",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The Arabic word stood at the left edge and now starts at the same x (155) as in the reference. A different Arabic font makes it about 5px wider and 2px lower; no other difference."
+  },
+  {
+   "stem": "wpt__css-text__hanging-punctuation__hanging-punctuation-block-bound-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The three lines now sit at Chrome's height; before they were about 4 px too low. The full stop hangs over the right border as in the reference, and only glyph shapes and weight differ."
+  },
+  {
+   "stem": "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "There are now three separate green line boxes with the left border only on the first and the right border only on the last, with the right line breaks, as in Chrome. Before it was one big framed block with four wrongly broken lines. Glyphs are a slightly different shape and sit 1-2 px lower."
+  },
+  {
+   "stem": "wpt__css-transforms__3dtransform-and-position-sticky-001",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Same as page 002: the upper part of the olive shape is now hidden as in the reference, where before it covered nearly the whole square. Only edge smoothing on the slanted side differs."
+  },
+  {
+   "stem": "wpt__css-transforms__3dtransform-and-position-sticky-002",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The olive shape now covers only the lower part, from the middle of the cyan square down, as in the reference; before it reached almost to the top. Only edge smoothing on the slanted right side differs."
+  },
+  {
+   "stem": "wpt__css-transforms__css-transform-3d-transform-style",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "A green and a blue square now stand side by side as in Chrome; before the green one sat in the middle of a wide blue bar. Only text weight differs."
+  },
+  {
+   "stem": "wpt__css-ui__appearance-auto-details-list-item",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Triangle before Summary is there, the extra 'Details' line is gone and the list item is at the right height. The triangle sits 1px too high."
+  },
+  {
+   "stem": "wpt__css-values__calc-height-table-1",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The table lines now match the reference exactly; before the table was about 2px too wide, which moved the second column. Only font weight differs."
+  },
+  {
+   "stem": "wpt__css-values__calc-size__calc-size-grid-repeat",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The green square is now full (100px wide); before it was only about 60px wide. Only font weight differs."
+  },
+  {
+   "stem": "wpt__css-view-transitions__css-tags-paint-order",
+   "after": "WRONG",
+   "better": "BETTER",
+   "what": "A 50 px yellow block still shows between green and blue where Chrome shows only pink. The green box is now complete, where before yellow covered its right 25 px. The blue box is right."
+  },
+  {
+   "stem": "wpt__css-view-transitions__css-tags-paint-order-with-entry",
+   "after": "WRONG",
+   "better": "BETTER",
+   "what": "A 50 px yellow block still shows between green and blue where Chrome shows only the pink background. The green box now has its full 100 px width on top of the yellow; before yellow covered part of it. The blue and light green boxes are right."
+  },
+  {
+   "stem": "wpt__css-writing-modes__direction-upright-001",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "All ten boxes, the divider and the page height now match the layout of the reference, with letters in the same order and orientation; before the boxes were stacked in one column on a page of 3062px. Left, from another fallback font: the horizontal and sideways boxes are 3px longer, their digits are larger, and the Hebrew row is visibly shorter than the digit row."
+  },
+  {
+   "stem": "wpt__css-writing-modes__direction-upright-002",
+   "after": "WRONG",
+   "better": "BETTER",
+   "what": "Still far off: boxes are stacked one per row instead of side by side (page 2018px tall against 954px), the small ruby letters b c d e are full-size letters in the main line, the third box is much too wide, its A and C have no magenta/purple background, and the two boxes with sideways letters are too tall with wrong letter order in the first. Only change: in every box one of the two AB columns is now set tight (in the upright boxes and the last box it matches the reference; in the green-top box it reads AB where Chrome has BA). Nothing got worse."
+  },
+  {
+   "stem": "wpt__filter-effects__backdrop-filter-3d-transform-perspective",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Same shape and place as the reference. The top and bottom edges were stair-stepped before and are now smooth."
+  },
+  {
+   "stem": "wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Yellow band with the green block, cut off at the right height, pixel-identical to the reference. Before there was a blue frame and the picture was not clipped."
+  },
+  {
+   "stem": "wpt__filter-effects__backdrop-filter-border-radius-change",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The lower part of the page now has the blurred corner over the 'd' of the second World, with the same shape as in Chrome; before that blur was missing. Rest equal but for glyph edges."
+  },
+  {
+   "stem": "wpt__filter-effects__backdrop-filter-corner-shape-change",
+   "after": "ALMOST",
+   "better": "BETTER",
+   "what": "The left and right tips of the star are still about 5 px shorter than in Chrome, unchanged from before. The one change is tiny: the dark fringe along the lower point of the star is gone, so its edge is clean green like the reference. The lower half of the page (green boxes with Hello World, not on the sheet) is unchanged and matches."
+  },
+  {
+   "stem": "wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The soft blue blur at the right side of the rectangle is now there and looks like Chrome's; before the edge was hard with no blur. Only text weight differs."
+  },
+  {
+   "stem": "wpt__filter-effects__backdrop-filter-inline-positioning",
+   "after": "WRONG",
+   "better": "BETTER",
+   "what": "Boxes 1, 2 and 3 are now in Chrome's places and AB stands beside box 3; before all were too low and AB was above its box. Two faults remain. Box 4, below the edge of the sheet, sits about 51 px too low (top at 632 instead of 581), so the page is 890 px high instead of 719. The orange fills the whole page, where the reference has a 16 px white margin; that was so before too."
+  },
+  {
+   "stem": "wpt__filter-effects__backdrop-filter-nested-3d-transform-perspective",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "Same blue trapezoid on yellow as the reference. The slanted edges were stair-stepped before and are now smooth as in Chrome."
+  },
+  {
+   "stem": "wpt__filter-effects__backdrop-filter-plus-filter-2",
+   "after": "RIGHT",
+   "better": "SAME",
+   "what": "Blurred light green square as in the reference, at most 2 colour levels off. Old and new differ by at most 1 level, which is invisible."
+  },
+  {
+   "stem": "wpt__filter-effects__backdrop-filter-transform",
+   "after": "RIGHT",
+   "better": "BETTER",
+   "what": "The part of the rotated box over the green square is now pink (inverted) as in Chrome; before the whole box was black. The slanted edges are very slightly rougher than Chrome's, as they were before."
+  }
+ ]
+}

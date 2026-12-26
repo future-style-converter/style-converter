@@ -57,7 +57,7 @@ final class InertInitialValueTests: XCTestCase {
         // Nor is a side margin, but since wave 58 (L10) the fold keeps it as space in the line.
         let margin = IRProperty(type: "MarginLeft", data: .object(["type": .string("length"), "px": .int(1)]))
         XCTAssertFalse(InertInitialValue.holds(margin))
-        XCTAssertEqual(fold(host, [adding(margin, to: child)])?.spans.first?.style.lead.map(\.widthPx), [1])
+        XCTAssertEqual(fold(host, [adding(margin, to: child)])?.spans.first?.style.leadPx, 1)
         // A painted background is not inert either, but since lane L19 a member without nested members keeps it: the
         // fold succeeds and the red band rides behind the member's own glyphs.
         let redBand = IRProperty(type: "BackgroundColor", data: red)

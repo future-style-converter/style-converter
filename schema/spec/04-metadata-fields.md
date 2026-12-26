@@ -195,10 +195,14 @@ describes a scaling of nothing. `src` closes that.
   expensive when a corpus reuses a handful of images across thousands of
   element references.
 - **Absence is meaningful.** The key is omitted when the source
-  attribute is absent, empty, or names something the producer could not
+  attribute is absent, or names something the producer could not
   deliver (remote URL, non-image format, missing file). A consumer that
   sees no `src` must fall back to its own policy — a placeholder, alt
   text, an empty box — never to a fabricated path.
+- **An empty `src` on an `img`** (wave 59) is `<img src="">`: a picture was
+  asked for and there is none. A browser draws its broken-image icon, and
+  nothing for an `<img>` without the attribute. A runtime without such an
+  icon treats it like an absent `src`; both native runtimes do.
 
 ## `meta.textStyles` — bold and slanted words (wave 58)
 

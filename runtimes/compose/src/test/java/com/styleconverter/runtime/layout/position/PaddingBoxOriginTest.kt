@@ -42,6 +42,17 @@ class PaddingBoxOriginTest {
         assertEquals("a stretched axis is left alone", 0f to 0f, shift(pad, px("Left", 0), px("Right", 0)))
     }
 
+    /** Wave 59 (L1): css-anchor-position/anchor-position-multicol-002, its container and a fixed child. */
+    @Test
+    fun `a transform holds a fixed box too`() {
+        val pad = listOf(px("PaddingTop", 5), px("PaddingRight", 6), px("PaddingBottom", 7), px("PaddingLeft", 8))
+        val identity = """{"type":"functions","list":[{"fn":"matrix","a":1,"b":0,"c":0,"d":1,"e":0,"f":0}]}"""
+        val fixed = size + listOf(px("Left", 144), px("Top", 5), p("Position", "\"FIXED\""))
+        val config = PositionedAncestorAnchor.anchorGate(fixed.map { it.type to it.data })
+        assertEquals(-8f to -5f, PaddingBoxOrigin.shift(pad + p("Transform", identity), fixed, config, isRtl = false))
+        assertEquals(0f to 0f, PaddingBoxOrigin.shift(pad + p("Position", "\"RELATIVE\""), fixed, config, isRtl = false))
+    }
+
     @Test
     fun `the renderer moves the child outside its own mount`() {
         val file = java.io.File("src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt")

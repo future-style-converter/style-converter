@@ -25,6 +25,7 @@ package com.styleconverter.runtime.color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import java.io.File
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
@@ -203,6 +204,21 @@ class OpacityApplierTest {
             "no graphicsLayer may install in $names",
             names.any { it.contains("GraphicsLayer") }
         )
+    }
+
+    @Test
+    fun `no group asks for null bounds, which are the size of the node under a transform`() {
+        // Canvas.java replaces null bounds by getClipBounds() when it RECORDS. The draw lambdas cannot
+        // run on this suite, so the two callers are read as text (the seam tests' technique).
+        val main = "runtimes/compose/src/main/java/com/styleconverter/runtime/"
+        var dir: File? = File(System.getProperty("user.dir") ?: ".").absoluteFile
+        while (dir != null && !File(dir, main).exists()) dir = dir.parentFile
+        for (file in listOf("color/OpacityApplier.kt", "performance/IsolationApplier.kt")) {
+            val calls = File(File(dir!!, main), file).readText().split("nativeCanvas.saveLayer").drop(1)
+            assertEquals(file, 1, calls.size)
+            assertTrue(file, calls.single().substringBefore("drawContent()").contains("UNBOUNDED"))
+            assertFalse(file, calls.single().substringBefore("drawContent()").contains("(null"))
+        }
     }
 
     @Test

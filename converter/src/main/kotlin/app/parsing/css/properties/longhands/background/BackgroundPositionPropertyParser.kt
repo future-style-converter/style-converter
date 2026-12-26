@@ -7,6 +7,7 @@ import app.irmodels.properties.background.BackgroundPositionProperty.PositionVal
 import app.irmodels.properties.background.BackgroundPositionProperty.EdgeValue
 import app.parsing.css.properties.longhands.PropertyParser
 import app.parsing.css.properties.primitiveParsers.LengthParser
+import app.parsing.css.properties.primitiveParsers.TokenizationUtils
 import app.parsing.css.properties.shorthands.BackgroundPositionExpander
 import app.parsing.css.properties.primitiveParsers.GlobalKeywords
 
@@ -41,17 +42,12 @@ object BackgroundPositionPropertyParser : PropertyParser {
     }
 
     private fun parsePosition(value: String): PositionValue? {
-        // Handle expressions (calc(), var(), etc.)
-        if (value.contains("(")) {
-            return PositionValue.Raw(value)
-        }
-
-        val parts = value.split("""\s+""".toRegex())
+        val parts = TokenizationUtils.tokenizeByWhitespace(value)
 
         return when (parts.size) {
             1 -> parseSingleValue(parts[0])
             2 -> parseTwoValues(parts[0], parts[1])
-            4 -> parseFourValues(parts)
+            3, 4 -> parseEdgeOffsets(parts)
             else -> PositionValue.Raw(value)
         }
     }
@@ -64,7 +60,7 @@ object BackgroundPositionPropertyParser : PropertyParser {
             "left" -> PositionValue.TwoValue(EdgeValue.Left, EdgeValue.Center)
             "right" -> PositionValue.TwoValue(EdgeValue.Right, EdgeValue.Center)
             else -> {
-                val parsed = parseEdgeValue(value)
+                val parsed = parseEdgeValue(value, "right")
                 if (parsed != null) {
                     PositionValue.TwoValue(parsed, EdgeValue.Center)
                 } else {
@@ -81,17 +77,24 @@ object BackgroundPositionPropertyParser : PropertyParser {
         val swap = BackgroundPositionExpander.isVerticalFirst(first, second)
         val x = if (swap) second else first
         val y = if (swap) first else second
-        val xVal = parseEdgeValue(x) ?: return PositionValue.Raw("$first $second")
-        val yVal = parseEdgeValue(y) ?: return PositionValue.Raw("$first $second")
+        val xVal = parseEdgeValue(x, "right") ?: return PositionValue.Raw("$first $second")
+        val yVal = parseEdgeValue(y, "bottom") ?: return PositionValue.Raw("$first $second")
         return PositionValue.TwoValue(xVal, yVal)
     }
 
-    private fun parseFourValues(parts: List<String>): PositionValue {
-        // e.g., "right 10px bottom 20px"
-        return PositionValue.Raw(parts.joinToString(" "))
+    /** `right 10px bottom 20px`, `right 10px top`: an edge and its offset per axis. */
+    private fun parseEdgeOffsets(parts: List<String>): PositionValue {
+        val raw = PositionValue.Raw(parts.joinToString(" "))
+        val (x, y) = BackgroundPositionSyntax.axes(parts) ?: return raw
+        return PositionValue.TwoValue(parseEdgeValue(x, "right") ?: return raw, parseEdgeValue(y, "bottom") ?: return raw)
     }
 
-    private fun parseEdgeValue(value: String): EdgeValue? {
+    /** One axis. [farEdge] is the name of its end, for `calc(100% - 10px)`; other expressions are null (raw). */
+    private fun parseEdgeValue(text: String, farEdge: String): EdgeValue? {
+        val value = BackgroundPositionSyntax.normalized(BackgroundPositionSyntax.withoutCalc(text, farEdge))
+        if (value.startsWith("$farEdge ")) {
+            return LengthParser.parse(value.substringAfter(' '))?.let { EdgeValue.EdgeOffset(farEdge.uppercase(), it) }
+        }
         return when (value) {
             "center" -> EdgeValue.Center
             "top" -> EdgeValue.Top

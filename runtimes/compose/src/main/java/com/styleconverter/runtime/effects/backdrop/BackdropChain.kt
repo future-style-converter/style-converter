@@ -10,10 +10,9 @@ import kotlin.math.sqrt
 /**
  * One backdrop filter operation this lane can render.
  *
- * The lane is scoped to invert + blur: 9 of the 11 measured filter-effects
- * bucket-A tests use `backdrop-filter: invert(1)`, and the blur family is the
- * one that needs the edge-clamp care documented in [BackdropSampleGeometry].
- * Anything else (grayscale, brightness, drop-shadow, url(#f), …) is NOT
+ * Invert, blur (the family that needs the edge care documented in
+ * [BackdropSampleGeometry]) and, since wave 59, the colour functions.
+ * Anything else (opacity, drop-shadow, url(#f)) is NOT
  * silently dropped into a partial render: [BackdropChain.of] refuses the whole
  * chain and the caller keeps the historical no-op.
  */
@@ -26,10 +25,12 @@ sealed interface BackdropOp {
 
     /**
      * `blur(<length>)` — filter-effects-1 §6.1. The length IS the Gaussian
-     * standard deviation (unlike `drop-shadow`'s blur radius, which is 2σ —
-     * that conversion lives in FilterApplier.dropShadowMaskRadius).
+     * standard deviation.
      */
     data class Blur(val radius: Dp) : BackdropOp
+
+    /** A colour function as its 4 by 5 row-major matrix, last column in 0..255 ([BackdropRecolour]). */
+    data class Recolour(val matrix: List<Float>) : BackdropOp
 }
 
 /**
@@ -44,6 +45,14 @@ data class BackdropChain(val ops: List<BackdropOp>) {
 
     /** True when any op is a blur — the painter needs the padded sample then. */
     val hasBlur: Boolean get() = ops.any { it is BackdropOp.Blur }
+
+    /**
+     * Must a value be clamped to 0..255 between two of the ops (filter-effects-1 §5: each function
+     * has an image as its result)? The platform multiplies neighbouring colour matrices into one
+     * and clamps at the end only: `brightness(0.5) contrast(2)` lost its cut at black. An invert
+     * stays in range, so a chain of nothing else needs none.
+     */
+    val clampsBetween: Boolean get() = ops.dropLast(1).any { it is BackdropOp.Recolour }
 
     /**
      * Effective Gaussian σ (px) of the whole chain, for sizing the sample
@@ -96,11 +105,12 @@ data class BackdropChain(val ops: List<BackdropOp>) {
                     // no op, and a chain of nothing but `none` falls through to
                     // the empty check below (no pass-B work, no suppression).
                     is FilterFunction.None -> Unit
-                    // Out of lane scope. Refusing the WHOLE chain (rather than
+                    // The colour functions; opacity, drop-shadow and url()
+                    // have no step and are out of scope. Refusing the WHOLE chain (rather than
                     // rendering the recognised prefix) keeps the cross-platform
                     // comparison honest: a half-applied chain would look like a
                     // rendering bug instead of an unimplemented value flavour.
-                    else -> return null
+                    else -> ops.add(BackdropRecolour.step(f) ?: return null)
                 }
             }
             return if (ops.isEmpty()) null else BackdropChain(ops)

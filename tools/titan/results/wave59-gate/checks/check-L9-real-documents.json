@@ -1,0 +1,107 @@
+{
+ "lane": "L9-real-documents",
+ "verdicts": [
+  {
+   "unit": "U1-background-position",
+   "verdict": "HOLDS",
+   "executed": "Own page bgp.html with 14 positions (bottom/right alone, three values, percent with px, calc(100% - 10px), -x/-y longhands, negative offsets, rtl, a two-entry list, two-layer shorthand), Chrome as judge. Web 1200 px off, iOS 1360, Android 1360 (base iOS 13370). All remaining pixels are the second layer of a position list, which every runtime puts at the first entry; the code says so and it was so before. Mutation: web reader off -> BackgroundLonghands golden test fails; Kotlin reader off -> SchemaConformanceTest 'background-position-edges' fails. Converter test not mutated by me."
+  },
+  {
+   "unit": "U2-loose-body-text",
+   "verdict": "DEFECT",
+   "executed": "Own pages bod.html, ind.html, pre3.html on web, iOS (lane, base runtime, true base documents) and Android. pre-line breaks and bold words of loose text: web 0 px, iOS 1106, Android 1386 (glyph edges) on pre3. text-indent: web 3188 px off on ind.html (text after a div indented), iOS 12904 (every line moved), Android 7207. Mutation: ROOT_TEXT_FLOW_PROPS emptied -> 4 node tests fail."
+  },
+  {
+   "unit": "U3-tables-ios",
+   "verdict": "DEFECT",
+   "executed": "Own pages tabA, tabB, tab2 (colspan, rowspan, caption, empty cell, very long word, percent widths, width:100%, nested table, separate borders, thead/tbody/tr styles, 11 columns, right-aligned numbers). tab2: iOS 8209 px vs base 38009. tabA: iOS 16577 vs base 8197 (worse: the colspan-all table and a taller page). tabB: nested table leaves the page. Full iOS replay of 1435 corpus documents on the final code: 8 pictures change, 0 clearly."
+  },
+  {
+   "unit": "U7-tables-android",
+   "verdict": "DEFECT",
+   "executed": "Same three pages on the lab emulator: tab2 16905 px, tabA 16666, tabB 24478; same colspan-all fault as iOS; the nested table fits on Android. 31 corpus carriers (lane's list plus my own census of tables, row styles, mixed floats) byte-identical to wave58-final. Mutation: TableSharedColumns off -> TableFittedColumnsTest 2 fail; TableRowStyles off -> TableRowStylesTest 2 fail."
+  },
+  {
+   "unit": "U4-box-shadows",
+   "verdict": "HOLDS",
+   "executed": "Own page sha.html: spread only, offset + spread in a round box, inset with offset, inset with negative offset + spread in a round box, four layers (two inset), three outer layers, flat text-only box, inline-block, inset under a border with two radii. Android 1001 px, iOS 6281 (base 12287); nearly all of the iOS rest is an inline-block drawn full width, same in base. Kotlin not mutated by me; Swift tests not re-run."
+  },
+  {
+   "unit": "U5-bold-beside-box",
+   "verdict": "HOLDS",
+   "executed": "Own pages bol.html (8 sentences) and bol2.html (7), with true-base documents for comparison. Sentences with b/strong/em beside a span or link are one paragraph with the right faces on both natives where base broke them into lines. Mutation: losesPhrases off -> 2 node tests fail. Still wrong as before: <b> inside <a>, <a> inside <b> beside a span, <b> inside a styled span."
+  },
+  {
+   "unit": "U6-bold-member",
+   "verdict": "HOLDS",
+   "executed": "bol.html rows 4 to 7 and bol2.html row 6 on both natives: a <b>/<strong> box is bolder than a light, normal and bold host. Mutation: weight off in InlineSpanRing.kt -> InlineSpanRingTest 'the bold family counts from the weight of the host' fails. Swift test not re-run."
+  },
+  {
+   "unit": "U8-backdrop-pictures",
+   "verdict": "NOT-CHECKED",
+   "executed": "Read the tool and the patch; backdrop-composed.test.mjs passes (2), git apply --check of the patch passes. Not run on a device (rule 8), so whether INSET 16 and px sizes match the capture pixels is unknown."
+  },
+  {
+   "unit": "U9-backdrop-colours",
+   "verdict": "DEFECT",
+   "executed": "Own page bac.html: grayscale, brightness, contrast, hue-rotate, sepia + blur, invert + saturate in a round box, a chain of three, saturate + opacity. iOS 0 px off (base 51379). Android 4000 px off, all in the chain of three. Mutation: chain refuses colour functions -> BackdropChainTest 'colour functions run in the chain' fails."
+  },
+  {
+   "unit": "U10-filter-colours",
+   "verdict": "HOLDS",
+   "executed": "Own page dro.html. drop-shadow(0 0 10px) against box-shadow(0 0 20px), lower half of the box: Chrome max difference 6/255, lane iOS 8, Android 8, base iOS 39 with 3547 pixels over 8. So the standard-deviation claim is right in Chrome and by filter-effects-1. Offset shadow, round box, two drop-shadows, grayscale 50%, sepia + drop-shadow, invert 40%, blur + sepia on translucent boxes: iOS 160 px, Android 1027 (the sepia + drop-shadow box has no shadow on Android; not this lane's code). Mutation: halving restored -> FilterDropShadowMathTest and FilterBlurSigmaTest fail."
+  },
+  {
+   "unit": "U11-floats",
+   "verdict": "DEFECT",
+   "executed": "Own pages flo.html (10 rows: three floats, clear:left, clear:both, rtl, floats that wrap, different heights) and flo2.html (7 rows: floats followed by a paragraph, a cleared block, loose text, a header whose floats hang out). Both natives agree with each other in every row and are far nearer Chrome than base (iOS 90036 vs 123418 on flo). Loose text after a left + right pair is drawn above the floats. 12 corpus carriers = my census exactly; all byte-identical on Android, unchanged on iOS. Mutation: FloatSide and FloatMixedRow.joined off -> FloatAlignmentTest 1, FloatMixedRowTest 3 fail; web marginRight removed -> 2 vitest fail."
+  }
+ ],
+ "mustFix": [
+  {
+   "unit": "U11-floats",
+   "defect": "Loose text that follows a left float and a right float is drawn above the two floats on iOS and Android. Chrome and web put the floats on top with the text between them; base iOS drew the floats, then the text. A header with a logo left and a menu right followed by text now shows the text first.",
+   "repro": "(lost with the restart) check-L9-real-documents/pages/flo2.html row 3 and pages/flo.html row 9: <div style=\"overflow:hidden;width:300px\"><div style=\"float:left;width:60px;height:30px\"></div><div style=\"float:right;width:60px;height:30px\"></div>Loose text after the two floats ...</div>. Sheets u_flo2.png and t_flo.png in the same folder (reference | web | iOS base | iOS lane | Android lane). With a <p> after the floats (flo2 row 1) the order is right.",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/FloatMixedRow.kt (joined) with ComponentRenderer.blockFloatSegments; runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/FloatMixedRow.swift with Renderer/FloatBlockLayout.swift"
+  },
+  {
+   "unit": "U9-backdrop-colours",
+   "defect": "Android multiplies a chain of colour functions into one result without clamping between the functions, so a chain whose middle value leaves 0..1 has the wrong colours. iOS clamps and equals Chrome. The comment in BackdropRecolour.kt ('Each function clamps its result, so the next one starts in range') is true for its apply() only, not for the path that draws.",
+   "repro": "pages/bac.html row 7: backdrop-filter: brightness(0.5) contrast(2) hue-rotate(180deg) over #e74c3c / #16a085 stripes with a rgba(255,255,255,.1) box. Chrome, web and iOS: (68,39,64) and (26,66,66). Android: (123,26,26) and (26,37,51), which is exactly the unclamped product (computed in python). 4000 pixels on Android, 0 on iOS. Sheet t_bac.png.",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/effects/backdrop/BackdropPainter.kt (matrix product) and BackdropRenderEffects.kt (chained colour filters); comment in BackdropRecolour.kt"
+  },
+  {
+   "unit": "U3-tables-ios + U7-tables-android",
+   "defect": "A cell that spans all columns and holds a long sentence makes the cells of the other rows wrap although the table has room. Base iOS drew this table as Chrome does. By reading: the one-line widths of the columns come from TableSpanGrid.columnWidths, which hands a spanning cell's excess to the columns in equal shares, so a narrow column grows and a wide one falls below its own text.",
+   "repro": "pages/tabA.html table 4: <tr><td>One</td><td>Two words</td><td>Three little words</td></tr><tr><td colspan=3>a sentence longer than the page</td></tr>. Chrome, web and base iOS: first row on one line, 27 px high. Lane iOS and Android: 'Three little words' breaks into two lines, row 47 px, first column about 100 px for 'One'. Sheet t_tabA.png. Android base was not drawn. (colspan=2 beside a third cell equals Chrome on both natives, u_tab2.png.)",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableFittedColumns.kt (columns) and runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/table/TableFittedColumns.swift"
+  },
+  {
+   "unit": "U3-tables-ios",
+   "defect": "iOS only: a table with a cell that TableCellExtents cannot measure is wider than the page and its text is cut; Android fits it. The comment in TableCellExtents.swift says such a table 'keeps the layout it had'. It does not: TableSpanGrid.of now returns a grid for it, TableColumnPlan.solved returns nil, and the table is laid on shared tracks at one-line widths.",
+   "repro": "pages/tabB.html table 4 (a nested table in the middle cell of a three-column table): lane iOS draws to x 372 of 374 and shows 'outer rig' for 'outer right'; Android wraps 'outer left' / 'outer right' and ends at x 338; base iOS showed all text. Sheet z_nested.png and t_tabB.png. By the 'replaced' list the same path is taken for a cell with img, input, button or select; those were not drawn.",
+   "where": "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/table/TableColumnPlan.swift (of / solved) and TableCellExtents.swift (header comment, replaced)"
+  },
+  {
+   "unit": "U2-loose-body-text",
+   "defect": "text-indent of the body is copied onto every piece of loose text and every block. Chrome indents the first line of the first loose text only (CSS 2.1 16.1: an anonymous block is indented only as first child). Web and Android now indent loose text after a block, which was right before. On iOS every line of every paragraph of such a page moves by the indent and wraps narrower, because the SwiftUI runtime shifts the whole text; before the lane iOS had no indent. The note says 'Test page tool only, no runtime': the natives were not drawn.",
+   "repro": "pages/ind.html: body{text-indent:30px;width:220px}, loose text, a div, loose text, a p. Chrome: 'Second loose text after the div' starts at x 16; web and Android at x 46. iOS: all lines of all four blocks at x 46 (12904 px off). pages/bod.html with true-base documents (sheet t_bod.png): base iOS unshifted, lane iOS all lines shifted. Sheet u_ind.png.",
+   "where": "tools/titan/root-text-flow.mjs (ROOT_TEXT_FLOW_PROPS holds 'text-indent') and rootInheritedBakeProps in tools/titan/extract-fixture.mjs"
+  }
+ ],
+ "shouldKnow": [
+  "Twin gap, iOS: in a table that fits its place (the common case) cells get no width, so a default centred <th> and text-align:right/center on a <td> or <tr> stay left; Android centres and right-aligns them (U7 ownWidth). Seen in tab2.html table 4 and tabA/tabB headers. It was wrong on iOS before too. The builder's pages set th{text-align:left}, which hid it.",
+  "Twin gap, iOS (not this lane's code): a span with its own font-weight:400 inside a bold paragraph is drawn bold; Android draws it regular (bol2.html rows 1 and 2, same with the base runtime).",
+  "Under body{text-transform:uppercase} the bold and slanted words of loose body text are regular on both natives while web shows them bold (bod.html). Without the transform they are right (pre3.html).",
+  "Web harness draws font-weight 900 with a heavier face than the Chrome reference (bol.html: 'strong box', 'nine hundred'); same before the lane. U5 now gives a <b> in a bold heading 900, so one more phrase shows this (web 2572 px vs 1722 before on bol.html).",
+  "Stated limits that I saw in pictures: floats where one clears keep separate rows (flo.html row 4); a float that does not fit starts below the highest box, Chrome puts it higher (flo.html row 8); the second entry of a background-position list is ignored on all three runtimes; opacity() in a backdrop chain refuses the chain.",
+  "Web only, probably older than the lane (not compared with base): in a row r, l, l, r, l-wide the second right float drops to the next row (flo2.html row 7, 3600 px); both natives equal Chrome there.",
+  "Column shares differ from Chrome by up to 16 px in a width:100% table of two text columns (tabB.html table 2), same on both natives; captions stay left on both natives.",
+  "Blast radius: my census found the same 12 float carriers as carriers.json and 4 more tables than its 3 (display-contents-td-001, border-conflict-resolution, calc-height-table-1, direction-upright-002) plus 8 with row styles; all 31 are byte-identical on Android, and the full iOS replay of 1435 documents changes 8 pictures by a few levels only (gradients, buttons).",
+  "The builder's last full iOS replay was at 15:08 and the commits are from 15:47; my replay is of the final commit b5c53c22d.",
+  "Not re-executed by me: Swift tests with the fix off, the converter test with the fix off, the Kotlin shadow test with the fix off, U8 on a device.",
+  "The builder's probe.sh restores wpt-buckets.json with git checkout, which fails because the file is ignored; my pages stayed in the tree's bucket list until I removed them. The file now equals the shared one again; my zz-c9 pages and references are deleted.",
+  "Report: (lost with the restart) check-L9-real-documents/report.md ; pages in pages/, sheets t_*.png and u_*.png in the same folder."
+ ],
+ "treeClean": true
+}

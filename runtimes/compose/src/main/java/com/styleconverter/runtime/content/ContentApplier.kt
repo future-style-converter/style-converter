@@ -395,7 +395,9 @@ object ContentApplier {
                             style = effectiveStyle,
                             // Feed the correction's settle loop.
                             onTextLayout = { pseudoLayout.value = it },
-                            modifier = pseudoHalfLeading
+                            // Wave 59 (L5 U1): one line of the system font, not of the fallback face.
+                            modifier = pseudoHalfLeading.then(com.styleconverter.runtime.typography.SystemUiLine
+                                .lineBox(textProperties, effectiveStyle.lineHeight, composedWpt))
                         )
                     }
                 }

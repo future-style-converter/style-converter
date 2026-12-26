@@ -17,10 +17,10 @@ import org.junit.Test
 class FilterDropShadowMathTest {
 
     @Test
-    fun `spec sigma is half the css blur radius`() {
-        // drop-shadow(2px 2px 4px …): r=4 → σ=2 → BlurMaskFilter radius
-        // (σ − 0.5)/0.57735 ≈ 2.598.
-        assertEquals(2.598f, FilterApplier.dropShadowMaskRadius(4f), 0.01f)
+    fun `the third length is the sigma, not a box-shadow radius`() {
+        // Chrome draws drop-shadow(0 0 10px) with the very pixels of box-shadow: 0 0 20px (σ = 10).
+        // drop-shadow(2px 2px 4px …): σ=4 → BlurMaskFilter radius (σ − 0.5)/0.57735 ≈ 6.062.
+        assertEquals(6.062f, FilterApplier.dropShadowMaskRadius(4f), 0.01f)
     }
 
     @Test
@@ -35,7 +35,7 @@ class FilterDropShadowMathTest {
     @Test
     fun `tiny blur stays positive`() {
         // BlurMaskFilter(radius ≤ 0) throws IllegalArgumentException — the
-        // conversion must clamp: r=1px → σ=0.5 → raw radius 0 → floor 0.1.
+        // conversion must clamp: σ = 0.1 → raw radius below 0 → floor 0.1.
         assertTrue(FilterApplier.dropShadowMaskRadius(1f) > 0f)
         assertTrue(FilterApplier.dropShadowMaskRadius(0.1f) > 0f)
     }

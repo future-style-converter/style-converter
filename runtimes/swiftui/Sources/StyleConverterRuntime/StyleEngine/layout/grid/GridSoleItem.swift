@@ -42,7 +42,9 @@ public enum GridSoleItem {
         guard ["", "HORIZONTAL_TB"].contains(keyword(c, "WritingMode")) else {
             return upright(c.withChildren(kids.map(deepUpright)))
         }
-        return resolve(c.withChildren(kids.map(deep)))
+        // Wave 59 (L8 U6): `repeat(auto-fill, …)` in a box as wide as its content.
+        let known = GridFewestRepeat.resolve(c).children ?? kids
+        return resolve(c.withChildren(known.map(deep)))
     }
 
     /// The same below a vertical box; a box that turns back to horizontal is left alone, as before.

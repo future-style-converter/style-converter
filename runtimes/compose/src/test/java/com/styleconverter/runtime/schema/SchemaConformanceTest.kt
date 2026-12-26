@@ -283,6 +283,21 @@ class SchemaConformanceTest {
     }
 
     @Test
+    fun `v2 background-position-edges — the far edge is fraction 1 and an offset inwards`() {
+        val doc = loadV2("background-position-edges.json")
+        fun at(name: String) = ColorExtractor.extractColorConfig(pairs(byName(doc, name))).backgroundPosition
+        // `right 10px top`, and the same place written `calc(100% - 10px) 50%`.
+        assertEquals(1f to (-10).dp, at("FarEdges").let { it.x to it.xOffset })
+        assertEquals(0f to 0.dp, at("FarEdges").let { it.y to it.yOffset })
+        assertEquals(1f to (-10).dp, at("CalcEdge").let { it.x to it.xOffset })
+        // The shorthand's list: `bottom 5px left 20px`.
+        assertEquals(0f to 20.dp, at("FarEdgesShorthand").let { it.x to it.xOffset })
+        assertEquals(1f to (-5).dp, at("FarEdgesShorthand").let { it.y to it.yOffset })
+        // `right 10%` is 90 % of the free space.
+        assertEquals(0.9f to 0.dp, at("PercentEdge").let { it.x to it.xOffset })
+    }
+
+    @Test
     fun `v2 strict — a malformed meta_runs entry is a hard decode error`() {
         // Every one of these is a writer bug that would silently REORDER
         // painted content, which is the exact failure the wire exists to

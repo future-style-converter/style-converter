@@ -16,10 +16,10 @@ import androidx.compose.ui.unit.Dp
  * every chain: on the measured corpus `RenderEffect.createBlurEffect` lands
  * 6.2–9.4 MAE from the Chrome ref where the browser's own kernel, computed
  * over the same plate, lands at ~0.1 (the tables in [BackdropSoftBlur]'s
- * header). A blur is the only op where the two paths can differ — a colour
- * matrix is exact on both — so this path engages ONLY for chains that carry
- * one, and every invert-only chain keeps the frozen RenderEffect render
- * byte-for-byte.
+ * header). One colour matrix is exact on both, so this path engages ONLY for
+ * chains with a blur, or with a clamp between two colour functions
+ * ([BackdropChain.clampsBetween]), and every invert-only chain keeps the
+ * frozen RenderEffect render byte-for-byte.
  *
  * Every refusal below returns null and the caller keeps the hardware path;
  * the one refusal that could surprise (a plate software cannot read) logs
@@ -35,6 +35,10 @@ internal object BackdropImageOps {
     private fun logOnce(message: String) {
         if (logged.add(message)) Log.i(TAG, message)
     }
+
+    /** Is a crop of this size drawn here, and not by the platform? [maxSigma] is the chain's widest blur, 0 without one. */
+    fun takes(chain: BackdropChain, width: Int, height: Int, maxSigma: Float): Boolean =
+        BackdropSoftBlur.engages(width, height, maxSigma) || chain.clampsBetween && width > 0 && height > 0
 
     /**
      * Render the chain over the sampled crop, or null to keep the hardware
@@ -54,17 +58,16 @@ internal object BackdropImageOps {
         chain: BackdropChain,
         radiusToPx: (Dp) -> Float,
     ): ImageBitmap? {
-        // Colour-matrix-only chains are EXACT on the RenderEffect path —
-        // nothing to gain, and keeping them there keeps every invert-only
+        // One colour matrix, or inverts alone, are EXACT on the RenderEffect
+        // path — nothing to gain, and keeping them there keeps every invert-only
         // fixture (backdrop-filter-basic/-opacity/-box-shadow/-clip-rect-2)
         // byte-identical. Not a refusal worth logging.
-        if (!chain.hasBlur) return null
         // A blur that resolves to 0px at this density is the identity on both
         // paths (BackdropChain.of already drops the authored blur(0)), and a
         // degenerate crop has nothing to convolve.
         val maxSigma = chain.ops.filterIsInstance<BackdropOp.Blur>()
-            .maxOfOrNull { BackdropChain.blurSigmaPx(radiusToPx(it.radius)) } ?: return null
-        if (!BackdropSoftBlur.engages(sample.width, sample.height, maxSigma)) return null
+            .maxOfOrNull { BackdropChain.blurSigmaPx(radiusToPx(it.radius)) } ?: 0f
+        if (!takes(chain, sample.width, sample.height, maxSigma)) return null
         // Read the crop. A HARDWARE-config plate refuses getPixels; so does a
         // recycled one. Either way the hardware path is the honest fallback.
         val pixels = try {
@@ -83,6 +86,7 @@ internal object BackdropImageOps {
         var current = pixels
         for (op in chain.ops) when (op) {
             is BackdropOp.Invert -> BackdropSoftBlur.invertArgb(current, op.amount)
+            is BackdropOp.Recolour -> BackdropRecolour.apply(current, op)
             is BackdropOp.Blur -> {
                 val sigma = BackdropChain.blurSigmaPx(radiusToPx(op.radius))
                 // blur(0) is the identity — skip rather than run three

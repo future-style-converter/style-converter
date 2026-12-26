@@ -1,0 +1,62 @@
+{
+ "lane": "L5-vertical",
+ "verdicts": [
+  {
+   "unit": "U1-disclosure-styles",
+   "verdict": "DEFECT",
+   "executed": "Corpus picture holds: on Android every ink row of the horizontal box and every ink column and run along the line of both vertical boxes is within 1 px of the reference (measured from the builder's d5 capture). Two own pages (24 px vertical-rl, 20 px vertical-lr with longer texts) drawn on Android and on the Mac replay: box sizes 290x242 and 240x202 equal Chrome's, columns in the same places, triangles in the right order; iOS and Android agree. Chrome 155 confirms the lane's line formula for system-ui at 20 sizes (8..64 px) and the upright triangle advance 15/18/23/28/38 at 12/16/20/24/32 px. Swift tests with the fix disabled: 5 of 6 VerticalFlowContentTests fail. Defect: the name -apple-system (must-fix 1)."
+  },
+  {
+   "unit": "U2-direction-upright",
+   "verdict": "DEFECT",
+   "executed": "Corpus picture holds on both natives (rows like the reference, sideways boxes turned the right way; opened and zoomed). FloatDrop: six own pages (unequal heights, margins of 10 px, a 30.5 px height, a tall float in the middle, wrap under a tall float, clearance with a top margin) drawn on Android and on the Mac replay: all 35 boxes within 1 px of Chrome on both; with the base code all six pages are wrong. Own page with multi-letter words: rtl line and mixed ltr line match the specification on both natives. Swift tests with the fix disabled: FloatDropTests 2 of 3 fail, RootFloatForestTests 1, UprightSpansTests 3 of 4. Defect: the bdo override in a vertical ltr line (must-fix 2)."
+  },
+  {
+   "unit": "Extra: disclosure-styles on Android at 0.9508",
+   "verdict": "HOLDS",
+   "executed": "The picture is right, not lucky. Ink rows and columns of all three boxes are at the reference's pixels (runs along the lines differ by at most 1 px); the 5343 unlike pixels are glyph shapes, Roboto against SF. The score will stay near the bar for that reason alone."
+  },
+  {
+   "unit": "Extra: every corpus document with a system font family",
+   "verdict": "HOLDS",
+   "executed": "Own census over 1435 documents: 15 name system-ui, -apple-system or BlinkMacSystemFont, only disclosure-styles has one first (the other 14 have it behind Inter). Recomputed the builder's draws: Android 95 documents byte-identical to wave58-final except the two targets; full Mac replay 1435 pictures, 16 differ from the base replay: the two targets and 14 with at most 2 of 255 levels. My census of the other gates (root float runs 9, vertical boxes with UA-margin children 10, ::before in vertical 9, vertical rtl runs 2, shapes 1) is fully inside what the builder drew on Android."
+  },
+  {
+   "unit": "Blast radius, test-specific code, stray files",
+   "verdict": "HOLDS",
+   "executed": "Test names appear in comments only; no scratchpad path added; the new tests carry their data inline; lane folder holds only _note.md and carriers.json; no run folder left in the tree; carriers.json lists the two targets, which is what changed."
+  },
+  {
+   "unit": "Compose tests with the fix removed; iOS simulator; full suites",
+   "verdict": "NOT-CHECKED",
+   "executed": "Not run. The builder says the Compose tests were seen failing; I ran only the Swift ones (24 failures with the fixes disabled). All iOS evidence is the Mac replay."
+  }
+ ],
+ "mustFix": [
+  {
+   "unit": "U1-disclosure-styles",
+   "defect": "`-apple-system` is treated as the system font on both runtimes, with the comment \"the names that mean the system font on the reference machine\". Chrome does not know that name: it falls through to the next family. On iOS a list such as `-apple-system, serif` is now drawn in SF instead of the serif face, and the twins disagree (Android keeps serif). No corpus document has the name first, so this is outside the corpus, in capture mode.",
+   "repro": "Hidden Chrome 155, `font:16px <family>`, width of the same text: system-ui 178.7, BlinkMacSystemFont 178.7, -apple-system 157.9, serif 157.9, nosuchfont 157.9; normal line height of -apple-system differs from system-ui at 11 of 20 sizes. Own page (lost with the restart) check-L5-vertical/own3/s1.html (row 1 `font-family: -apple-system, serif`, 40 px): Chrome serif, Android lane build serif, Mac replay of the lane build sans. Sheet (lost with the restart) check-L5-vertical/s1-3way.png. That the base code reached `serif` is read from InstalledNamedFonts, not drawn.",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/SystemUiLine.kt (NAMES); runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/font/SystemUiLine.swift (names), used by InstalledNamedFonts.swift faceName(walk:weight:)"
+  },
+  {
+   "unit": "U2-direction-upright",
+   "defect": "A `<bdo>` around a vertical ltr line is taken as the line and its override is dropped, silently. The file header claims the bdo \"overrides the direction of every letter ... which the text says with the control characters made for it\"; that is done only in the horizontal and sideways branch. Multi-letter rtl words under the bdo are drawn with their letters the other way round on both natives. The base code drew them reversed too, so the picture is not worse: the false claim and the silent drop are new (rule 12). The corpus page has one-letter words only, where it cannot show.",
+   "repro": "Own page b1, first box: `<div style=\"writing-mode:vertical-rl\"><bdo dir=ltr> \u05d6\u05d7\u05d8 <span>\u05d2\u05d3</span> <span>\u05d4\u05d5</span> \u05d1\u05d0<br> ...`. Chrome letter tops: \u05d6 39, \u05d7 46, \u05d8 60 ... \u05d1 182, \u05d0 193 (source order, top to bottom). Android (droid.sh) and the Mac replay draw \u05d8 \u05d7 \u05d6 at the top and \u05d0 above \u05d1 at the bottom. Pictures: (lost with the restart) check-L5-vertical/b1-zoom.png and (lost with the restart) check-L5-vertical/b1-3way.png; base: (lost with the restart) check-L5-vertical/b1-base.png.",
+   "where": "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/UprightSpans.kt resolve (vertical branch) and header comment; runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/UprightSpans.swift resolve"
+  }
+ ],
+ "shouldKnow": [
+  "A fresh hidden Chrome (155) is no judge for this lane's two pages: it fails direction-upright-001 itself (upright spans keep the rtl order \u05d6 \u05d5 \u05d4 \u05d3 \u05d2 \u05d1 \u05d0, the frozen reference picture has \u05d6 \u05d2 \u05d3 \u05d4 \u05d5 \u05d1 \u05d0), and it draws the disclosure markers of a vertical list with other glyphs and another advance than the frozen picture. The lane follows the specification and the frozen picture.",
+  "The note says \"All of it only in WPT capture\". Not so for the new Geometric Shapes range in VerticalTextFlow.isUprightOrientation: verticalUprightStack (Kotlin) and VerticalUprightGate.stack (Swift) are not gated, so a vertical run of shapes stands upright in an app too (right by UAX #50). Read from the code, not run. No fixture has a shape in vertical text (scanned), so no baseline should move.",
+  "FloatDropTests.testItGoesOnDownUntilItFits passes with the fix disabled (old and new packing agree on its numbers); the Kotlin twin with the same numbers will too. The unit's other tests do fail.",
+  "Triangle advance in a line that is not system-ui: the code takes the em box of the line's font; Chrome gives the same 15/18/23/28/38 px for system-ui, sans-serif and serif (the glyph's own fallback font). Not in the corpus, 1 to 2 px per triangle.",
+  "`font-family: system-ui` without a declared line-height on the wire keeps the 1.25 line on Android (50 px at 40 px, Chrome 47), before and after the lane; the fix covers only a declared `line-height: normal`.",
+  "Small twin differences: UprightSpans trims all Unicode white space at line ends in Kotlin (also NBSP) and only space, tab and CR in Swift; VerticalLineBidi uses Character.isLetter in Kotlin and isAlphabetic in Swift.",
+  "`::before` in a vertical box is folded into the text only for tags with UA block margins (p, h1 and the like); a `div::before` keeps the old path beside the text. The header comment reads wider than that.",
+  "iOS: the replay still has 'closed ltr' wider than the reference (runs 21-68 and 76-90 against 20-65 and 72-85), as the note says; nothing was seen on the simulator.",
+  "Lab: the first Mac replay try was refused by the build queue (\"only 11 GB free\"); the retry ran. I checked out campaign/wave59 detached twice in the lane tree to draw the base code and returned to wave59/L5-vertical each time.",
+  "Report: (lost with the restart) check-L5-vertical/report.md"
+ ],
+ "treeClean": true
+}

@@ -93,8 +93,14 @@ final class RootFloatForestTests: XCTestCase {
     }
 
     func testAVerticalAutoSizeFloatLeavesItsWholeRunStacked() throws {
-        let before = try roots(Self.UPRIGHT_001)
+        // Blocks in it: how long the lines get is not known here.
+        let words = try roots(Self.UPRIGHT_001)
+        let before = words.map { $0.withContent(text: $0.text, children: $0.children, runs: nil) }
         XCTAssertEqual(RootFloatForest.rewrite(before).map(\.id), before.map(\.id))
+        // Wave 59: words with upright spans have a length of their own.
+        let row = RootFloatForest.rewrite(words)
+        XCTAssertEqual(row.count, 1)
+        XCTAssertTrue(row.allSatisfy(RootFloatForest.isFloatRow))
     }
 
     // MARK: B — one float and the root that clears it

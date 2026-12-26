@@ -16,6 +16,8 @@ enum ClampSlice {
     private static let endEdge: Set<String> = [
         "MarginRight", "PaddingRight", "BorderRightWidth", "BorderRightStyle", "BorderRightColor",
         "MarginInlineEnd", "PaddingInlineEnd", "BorderInlineEndWidth", "BorderInlineEndStyle", "BorderInlineEndColor",
+        // A cut edge has no round corners either.
+        "BorderTopRightRadius", "BorderBottomRightRadius",
     ]
 
     /// `head`, the kept part of the inline element `kid` inside a line that is right-to-left when `rtl`, without its end edge when `rest` (what

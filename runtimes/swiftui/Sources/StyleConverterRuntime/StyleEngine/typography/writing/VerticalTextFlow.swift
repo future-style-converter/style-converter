@@ -139,6 +139,7 @@ enum VerticalTextFlow {
     ///
     /// Ranges (UAX #50 Vertical_Orientation=U, abridged):
     ///  - U+1100–U+11FF  Hangul Jamo
+    ///  - U+25A0–U+25FF  Geometric Shapes (wave 59: the disclosure triangles)
     ///  - U+2E80–U+303E  CJK Radicals, Kangxi, CJK Symbols & Punctuation
     ///  - U+3041–U+33FF  Kana, Bopomofo, Hangul Compat Jamo, Kanbun,
     ///                   CJK Strokes, Enclosed CJK, CJK Compatibility
@@ -160,6 +161,7 @@ enum VerticalTextFlow {
     static func isUprightOrientation(_ codePoint: UInt32) -> Bool {
         switch codePoint {
         case 0x1100...0x11FF: return true
+        case 0x25A0...0x25FF: return true
         case 0x2E80...0x303E: return true
         case 0x3041...0x33FF: return true
         case 0x3400...0x4DBF: return true
@@ -177,6 +179,10 @@ enum VerticalTextFlow {
         default: return false
         }
     }
+
+    /// A geometric shape: upright like a CJK letter, but from a face without
+    /// vertical metrics, so it advances by the em box (UprightLineMetrics).
+    static func isShape(_ scalar: Unicode.Scalar) -> Bool { (0x25A0...0x25FF).contains(scalar.value) }
 
     /// The glyph orientation for one run, or `nil` when the mode is not
     /// vertical (nothing to decide — the caller's horizontal path owns it).

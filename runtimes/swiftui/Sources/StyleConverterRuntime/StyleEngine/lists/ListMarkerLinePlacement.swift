@@ -53,6 +53,8 @@ enum ListMarkerLinePlacement {
         guard ListItemMarkerGate.rendersOwnLeadingMarker(
             sourceTag: sourceTag, properties: properties) else { return "" }
         let marker = ListItemMarkerGate.ownMarkerText(properties)
+        // The shape is painted over the room it needs (wave 59).
+        if DisclosureTriangle.isPainted(marker, properties: properties) { return DisclosureTriangle.room }
         let isString = ListItemMarkerGate.ownMarkerConfig(properties).type == .custom
         // A counter marker lost its suffix's trailing space on the way here
         // (ListMarkerSuffixGap); a string marker carries its own spaces.

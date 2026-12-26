@@ -21,6 +21,16 @@ class CalcHeightCellsTest {
 
     private fun walk(c: IRComponent): List<IRComponent> = listOf(c) + c.children.orEmpty().flatMap(::walk)
 
+    /** Wave 59 (L8 U3): 26.2 px of Inter per cell make a column of 26 px, not 27; ColumnText asks by the name. */
+    @Test
+    fun `calc-height-table-1 - the columns are as wide as their text`() {
+        assertEquals(26, ColumnText.columnWidth(26.2f))
+        assertEquals(27, ColumnText.columnWidth(26.5f))
+        val (made, own) = walk(CalcHeightCells.resolve(roots(CALC_TABLE).last())).partition { CalcHeightCells.isGenerated(it.name) }
+        assertEquals(listOf("cell", "cell", "cell", "cell"), made.map { it._text })
+        assertTrue(own.all { it._text == null })
+    }
+
     @Test
     fun `calc-height-table-1 - every text stands in a centring box of 500 px`() {
         val table = CalcHeightCells.resolve(roots(CALC_TABLE).last())
@@ -61,7 +71,10 @@ class CalcHeightCellsTest {
 
     @Test
     fun `the renderer resolves the table before it draws it`() {
-        assertTrue(source("runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt").contains("table.CalcHeightCells::resolve"))
+        val renderer = source("runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt")
+        assertTrue(renderer.contains("table.CalcHeightCells::resolve"))
+        // Wave 59 (L8 U3): the text of its cells is a column.
+        assertTrue(renderer.contains("table.ColumnText.modifier(name, unfilledText, paintedTextStyle)"))
     }
 
     /** The call is inside a @Composable: a source pin, this module's idiom. */

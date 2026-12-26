@@ -1,0 +1,38 @@
+package com.styleconverter.runtime.table
+
+// Wave 59 (lane L9) — which ordinary tables need columns: a grid of texts whose widths no
+// declaration gives.
+//
+// Without it every row is laid out alone, cell after cell. The rows then disagree about their
+// columns, and a long text takes the whole line from the cells behind it: the two rows of
+// "Name | a sentence" stood 800 px apart on a phone. Such a table goes on the tracks of
+// TableSpanGrid; one whose cells all declare their size, or hold no text, keeps its path.
+//
+// Twin of the iOS TableSharedColumns.swift.
+
+import com.styleconverter.runtime.core.ir.IRComponent
+import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.types.ValueExtractors
+
+object TableSharedColumns {
+
+    /**
+     * Do the columns of [grid] come from the texts in its cells? Not under `table-layout: fixed`, and a
+     * declared height is shared among the rows, which the tracks do not do (FixedTableTracks has both).
+     */
+    fun fromText(table: IRComponent, grid: TableSpanGrid.Grid): Boolean =
+        table.properties.none { it.type in HEIGHTS || it.type == "TableLayout" && isFixed(it) } &&
+            grid.cols > 1 && grid.cells.any { !it.fixedWidth && holdsText(it.component) } &&
+            // A percentage height counts from the row's, which the tracks do not hand down.
+            grid.cells.none { hasPercentHeight(it.component) }
+
+    private fun holdsText(c: IRComponent): Boolean =
+        !c._text.isNullOrBlank() || c.children.orEmpty().any(::holdsText)
+
+    private fun hasPercentHeight(c: IRComponent): Boolean =
+        c.properties.any { it.type in HEIGHTS && TableSpanGrid.percentage(it) != null } || c.children.orEmpty().any(::hasPercentHeight)
+
+    private fun isFixed(p: IRProperty): Boolean = ValueExtractors.extractKeyword(p.data)?.uppercase() == "FIXED"
+
+    private val HEIGHTS = setOf("Height", "BlockSize", "MinHeight", "MaxHeight")
+}

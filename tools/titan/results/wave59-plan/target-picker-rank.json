@@ -1,0 +1,5707 @@
+{
+ "schema": "target-picker/1",
+ "run": "wave58-final",
+ "partial": false,
+ "generatedAt": "2026-12-26T10:07:40.719Z",
+ "note": "counted is a sorting number, not a prediction",
+ "rule": {
+  "alike": 0.005,
+  "damping": 40,
+  "joinAt": 0.6,
+  "rareShare": 0.1
+ },
+ "read": {
+  "sectionsPlanned": 30,
+  "sectionsRead": 30,
+  "plannedFrom": "driver.log",
+  "problems": [],
+  "scored": {
+   "web": 1421,
+   "ios": 1410,
+   "android": 1410
+  },
+  "failing": 110,
+  "failingTests": 52,
+  "excludedCells": 64,
+  "documents": 1435,
+  "withoutDocument": [],
+  "otherWithoutDocument": 0,
+  "blankUnknown": 0,
+  "vetoUnknown": 0
+ },
+ "history": {
+  "file": "tools/titan/target-picker-tried.tsv",
+  "rows": 128,
+  "newest": "2026-12-26",
+  "failingTried": 83,
+  "passingNow": 34,
+  "notScored": [
+   {
+    "test": "css/css-view-transitions/animation-name-ua-prefix.html",
+    "platform": "ios"
+   },
+   {
+    "test": "css/css-view-transitions/animation-name-ua-prefix.html",
+    "platform": "android"
+   }
+  ]
+ },
+ "groups": [
+  {
+   "rank": 1,
+   "tied": false,
+   "name": "css-writing-modes/direction-upright",
+   "linkedBy": "name",
+   "families": [
+    "css-writing-modes/direction-upright"
+   ],
+   "counted": 3,
+   "failing": 4,
+   "tried": 0,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 2,
+    "android": 2
+   },
+   "why": {
+    "score": 4,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "tag hr",
+     "documents": 4
+    },
+    {
+     "trait": "WritingMode=SIDEWAYS_RL",
+     "documents": 5
+    },
+    {
+     "trait": "BorderLeftStyle=INSET",
+     "documents": 6
+    }
+   ],
+   "atRisk": {
+    "cells": 2,
+    "tests": [
+     {
+      "test": "css/css-writing-modes/direction-upright-001.html",
+      "similarity": 0.6187,
+      "cells": {
+       "web": 0.9999
+      }
+     },
+     {
+      "test": "css/css-writing-modes/direction-upright-002.html",
+      "similarity": 0.6187,
+      "cells": {
+       "web": 0.9519
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-writing-modes/direction-upright-001.html",
+     "counted": 1,
+     "similarityToGroup": 0.6187,
+     "tags": [
+      "requires-bundled-font",
+      "requires-float-layout",
+      "requires-form-control-rendering",
+      "requires-inline-FC",
+      "requires-orthogonal-flow",
+      "requires-shared-inline-FC"
+     ],
+     "lossyReasons": [
+      "em/rem",
+      "ua-hr-separator-baked"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9999,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.5536,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.5475,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      }
+     }
+    },
+    {
+     "test": "css/css-writing-modes/direction-upright-002.html",
+     "counted": 2,
+     "similarityToGroup": 0.6187,
+     "tags": [
+      "requires-float-layout",
+      "requires-form-control-rendering",
+      "requires-fragmentation",
+      "requires-inline-FC",
+      "requires-orthogonal-flow",
+      "requires-table-layout"
+     ],
+     "lossyReasons": [
+      "em/rem",
+      "html-table-presentation-baked",
+      "inline-run-merged",
+      "ua-hr-separator-baked"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9519,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.581,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.5789,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "tied": false,
+   "name": "css-flexbox/align-self",
+   "linkedBy": "single",
+   "families": [
+    "css-flexbox/align-self"
+   ],
+   "counted": 3,
+   "failing": 3,
+   "tried": 0,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 3,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "AlignSelf=START",
+     "documents": 15
+    },
+    {
+     "trait": "BackgroundImage=RED",
+     "documents": 20
+    },
+    {
+     "trait": "BorderRightColor=RED",
+     "documents": 21
+    }
+   ],
+   "atRisk": {
+    "cells": 33,
+    "tests": [
+     {
+      "test": "css/css-flexbox/align-self-001.html",
+      "similarity": 0.1305,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-flexbox/align-self-002.html",
+      "similarity": 0.132,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-flexbox/align-self-003.html",
+      "similarity": 0.1326,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-flexbox/align-self-004.html",
+      "similarity": 0.111,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-flexbox/align-self-005.html",
+      "similarity": 0.1283,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-flexbox/align-self-007.html",
+      "similarity": 0.1081,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-flexbox/align-self-008.html",
+      "similarity": 0.1081,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-flexbox/align-self-009.html",
+      "similarity": 0.1156,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-flexbox/align-self-011.html",
+      "similarity": 0.101,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-flexbox/align-self-012.html",
+      "similarity": 0.101,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-flexbox/align-self-013.html",
+      "similarity": 0.1037,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-flexbox/align-self-016.html",
+     "counted": 3,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-float-layout"
+     ],
+     "lossyReasons": [
+      "inline-run-merged",
+      "percentage"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9236,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9225,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.9217,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "tied": true,
+   "name": "css-anchor-position/anchor-position-multicol",
+   "linkedBy": "name",
+   "families": [
+    "css-anchor-position/anchor-position-multicol"
+   ],
+   "counted": 2,
+   "failing": 3,
+   "tried": 0,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 2,
+    "android": 1
+   },
+   "why": {
+    "score": 2,
+    "veto": 0,
+    "both": 1,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "AnchorName=SINGLE",
+     "documents": 43
+    },
+    {
+     "trait": "has AnchorName",
+     "documents": 44
+    },
+    {
+     "trait": "ZIndex=INTEGER",
+     "documents": 60
+    }
+   ],
+   "atRisk": {
+    "cells": 30,
+    "tests": [
+     {
+      "test": "css/css-anchor-position/anchor-position-multicol-002.html",
+      "similarity": 0.481,
+      "cells": {
+       "web": 1
+      }
+     },
+     {
+      "test": "css/css-anchor-position/anchor-position-multicol-004.html",
+      "similarity": 0.5851,
+      "cells": {
+       "web": 0.9897,
+       "ios": 0.971,
+       "android": 0.9876
+      }
+     },
+     {
+      "test": "css/css-anchor-position/anchor-position-multicol-007.html",
+      "similarity": 0.481,
+      "cells": {
+       "web": 1,
+       "android": 0.9534
+      }
+     },
+     {
+      "test": "css/css-anchor-position/anchor-position-multicol-008.html",
+      "similarity": 0.3749,
+      "cells": {
+       "web": 1,
+       "ios": 0.9714,
+       "android": 0.9819
+      }
+     },
+     {
+      "test": "css/css-anchor-position/anchor-position-multicol-011.html",
+      "similarity": 0.512,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-anchor-position/anchor-position-multicol-012.html",
+      "similarity": 0.5416,
+      "cells": {
+       "web": 1,
+       "ios": 0.9722,
+       "android": 0.9713
+      }
+     },
+     {
+      "test": "css/css-anchor-position/anchor-position-multicol-013.html",
+      "similarity": 0.5123,
+      "cells": {
+       "web": 1,
+       "ios": 0.9778,
+       "android": 0.9822
+      }
+     },
+     {
+      "test": "css/css-anchor-position/anchor-position-multicol-014.html",
+      "similarity": 0.5123,
+      "cells": {
+       "web": 1,
+       "ios": 0.9757,
+       "android": 0.9822
+      }
+     },
+     {
+      "test": "css/css-anchor-position/anchor-position-multicol-015.html",
+      "similarity": 0.4847,
+      "cells": {
+       "web": 1,
+       "ios": 0.9705,
+       "android": 0.9886
+      }
+     },
+     {
+      "test": "css/css-anchor-position/anchor-position-multicol-016.html",
+      "similarity": 0.4847,
+      "cells": {
+       "web": 1,
+       "ios": 0.9705,
+       "android": 0.9886
+      }
+     },
+     {
+      "test": "css/css-anchor-position/anchor-position-multicol-017.html",
+      "similarity": 0.4847,
+      "cells": {
+       "web": 1,
+       "ios": 0.9526,
+       "android": 0.9838
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-anchor-position/anchor-position-multicol-002.html",
+     "counted": 1,
+     "similarityToGroup": 0.481,
+     "tags": [
+      "requires-anchor-positioning-runtime",
+      "requires-containing-block-layout",
+      "requires-fragmentation",
+      "requires-pseudo-element-rendering"
+     ],
+     "lossyReasons": [
+      "percentage"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9118,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.9461,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": []
+      }
+     }
+    },
+    {
+     "test": "css/css-anchor-position/anchor-position-multicol-007.html",
+     "counted": 1,
+     "similarityToGroup": 0.481,
+     "tags": [
+      "requires-anchor-positioning-runtime",
+      "requires-fragmentation",
+      "requires-orthogonal-flow",
+      "requires-viewport-canvas"
+     ],
+     "lossyReasons": [
+      "inline-run-merged"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9414,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.9534,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "tied": true,
+   "name": "filter-effects/backdrop-filter-inline-positioning",
+   "linkedBy": "single",
+   "families": [
+    "filter-effects/backdrop-filter-inline-positioning"
+   ],
+   "counted": 2,
+   "failing": 3,
+   "tried": 0,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 1,
+    "veto": 0,
+    "both": 2,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "BorderBottomColor=BLUE",
+     "documents": 24
+    },
+    {
+     "trait": "BorderLeftColor=BLUE",
+     "documents": 25
+    },
+    {
+     "trait": "BorderRightColor=BLUE",
+     "documents": 25
+    }
+   ],
+   "atRisk": {
+    "cells": 0,
+    "tests": []
+   },
+   "tests": [
+    {
+     "test": "css/filter-effects/backdrop-filter-inline-positioning.html",
+     "counted": 2,
+     "similarityToGroup": null,
+     "tags": [],
+     "lossyReasons": [
+      "percentage"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.8952,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.4685,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.468,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "tied": false,
+   "name": "css-multicol/balance-grid-container",
+   "linkedBy": "single",
+   "families": [
+    "css-multicol/balance-grid-container"
+   ],
+   "counted": 2,
+   "failing": 2,
+   "tried": 0,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 2,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "has GridAutoRows",
+     "documents": 2
+    },
+    {
+     "trait": "FontFamily=SANS-SERIF",
+     "documents": 21
+    },
+    {
+     "trait": "GridColumnStart=NUMBER",
+     "documents": 35
+    }
+   ],
+   "atRisk": {
+    "cells": 1,
+    "tests": [
+     {
+      "test": "css/css-multicol/balance-grid-container.html",
+      "similarity": null,
+      "cells": {
+       "web": 1
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-multicol/balance-grid-container.html",
+     "counted": 2,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-fragmentation",
+      "requires-inline-FC",
+      "requires-multicol-fragmentation"
+     ],
+     "lossyReasons": [
+      "body-inherited-baked"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.8845,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.8854,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "tied": true,
+   "name": "CSS2/abspos/between-float-and-text",
+   "linkedBy": "single",
+   "families": [
+    "CSS2/abspos/between-float-and-text"
+   ],
+   "counted": 1,
+   "failing": 2,
+   "tried": 1,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 0,
+    "veto": 1,
+    "both": 1,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "LineHeight=LENGTH",
+     "documents": 46
+    },
+    {
+     "trait": "Float=LEFT",
+     "documents": 85
+    },
+    {
+     "trait": "has LineHeight",
+     "documents": 99
+    }
+   ],
+   "atRisk": {
+    "cells": 1,
+    "tests": [
+     {
+      "test": "css/CSS2/abspos/between-float-and-text.html",
+      "similarity": null,
+      "cells": {
+       "web": 1
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/CSS2/abspos/between-float-and-text.html",
+     "counted": 1,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-float-layout",
+      "requires-viewport-canvas"
+     ],
+     "lossyReasons": [
+      "inline-run-merged"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9237,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.9541,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "missed",
+         "attempt": "wave 58 lane L14",
+         "source": "tools/titan/results/wave58-gate/final/adjudicate-final.txt",
+         "reason": "rose to 0.9541, a red bar still shows"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "tied": true,
+   "name": "css-counter-styles/counter-style-at-rule/disclosure-styles",
+   "linkedBy": "single",
+   "families": [
+    "css-counter-styles/counter-style-at-rule/disclosure-styles"
+   ],
+   "counted": 1,
+   "failing": 2,
+   "tried": 0,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 2,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "BorderBottomColor=GRAY",
+     "documents": 5
+    },
+    {
+     "trait": "BorderLeftColor=GRAY",
+     "documents": 5
+    },
+    {
+     "trait": "BorderRightColor=GRAY",
+     "documents": 5
+    }
+   ],
+   "atRisk": {
+    "cells": 1,
+    "tests": [
+     {
+      "test": "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html",
+      "similarity": null,
+      "cells": {
+       "web": 1
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html",
+     "counted": 1,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-document-tree",
+      "requires-form-control-rendering",
+      "requires-inline-FC",
+      "requires-orthogonal-flow",
+      "requires-pseudo-element-rendering"
+     ],
+     "lossyReasons": [
+      "em/rem",
+      "counter-tree-baked",
+      "generated-content-baked"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.6853,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.7023,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "tied": true,
+   "name": "css-text-decor/text-decoration-color",
+   "linkedBy": "single",
+   "families": [
+    "css-text-decor/text-decoration-color"
+   ],
+   "counted": 1,
+   "failing": 2,
+   "tried": 1,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 2,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "tag h3",
+     "documents": 2
+    },
+    {
+     "trait": "tag sub",
+     "documents": 3
+    },
+    {
+     "trait": "TextDecorationLine=LINE_THROUGH",
+     "documents": 5
+    }
+   ],
+   "atRisk": {
+    "cells": 1,
+    "tests": [
+     {
+      "test": "css/css-text-decor/text-decoration-color.html",
+      "similarity": null,
+      "cells": {
+       "web": 0.996
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-text-decor/text-decoration-color.html",
+     "counted": 1,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-inline-FC"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.996,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.8733,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.9091,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "missed",
+         "attempt": "wave 57 lane L3",
+         "source": "docs/BACKLOG.md",
+         "reason": "rose to 0.8152: the extractor drops the space between two words (docs/BACKLOG.md 58.25)"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "tied": true,
+   "name": "css-text/boundary-shaping/boundary-shaping",
+   "linkedBy": "single",
+   "families": [
+    "css-text/boundary-shaping/boundary-shaping"
+   ],
+   "counted": 1,
+   "failing": 2,
+   "tried": 0,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 2,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "FontStyle=NORMAL",
+     "documents": 18
+    },
+    {
+     "trait": "TextAlign=LEFT",
+     "documents": 18
+    },
+    {
+     "trait": "Color=RED",
+     "documents": 20
+    }
+   ],
+   "atRisk": {
+    "cells": 55,
+    "tests": [
+     {
+      "test": "css/css-text/bidi/bidi-lines-001.html",
+      "similarity": 0.6316,
+      "cells": {
+       "web": 0.9999,
+       "ios": 0.9926,
+       "android": 0.9629
+      }
+     },
+     {
+      "test": "css/css-text/bidi/bidi-tab-001.html",
+      "similarity": 0.6507,
+      "cells": {
+       "web": 0.9978,
+       "ios": 0.9958,
+       "android": 0.9947
+      }
+     },
+     {
+      "test": "css/css-text/bidi/empty-span-001.html",
+      "similarity": 0.6026,
+      "cells": {
+       "web": 0.9999,
+       "ios": 0.9859,
+       "android": 0.9879
+      }
+     },
+     {
+      "test": "css/css-text/boundary-shaping/boundary-shaping-001.html",
+      "similarity": 0.2374,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9992
+      }
+     },
+     {
+      "test": "css/css-text/boundary-shaping/boundary-shaping-002.html",
+      "similarity": 0.2004,
+      "cells": {
+       "web": 1,
+       "ios": 0.9694,
+       "android": 0.9892
+      }
+     },
+     {
+      "test": "css/css-text/boundary-shaping/boundary-shaping-003.html",
+      "similarity": 0.2577,
+      "cells": {
+       "web": 1,
+       "ios": 0.9989,
+       "android": 0.9991
+      }
+     },
+     {
+      "test": "css/css-text/boundary-shaping/boundary-shaping-004.html",
+      "similarity": 0.2573,
+      "cells": {
+       "web": 1,
+       "ios": 0.9991,
+       "android": 0.9991
+      }
+     },
+     {
+      "test": "css/css-text/boundary-shaping/boundary-shaping-005.html",
+      "similarity": 0.2263,
+      "cells": {
+       "web": 1,
+       "ios": 0.9991,
+       "android": 0.9991
+      }
+     },
+     {
+      "test": "css/css-text/boundary-shaping/boundary-shaping-006.html",
+      "similarity": 0.2199,
+      "cells": {
+       "web": 1,
+       "ios": 0.9832,
+       "android": 0.9979
+      }
+     },
+     {
+      "test": "css/css-text/boundary-shaping/boundary-shaping-007.html",
+      "similarity": 0.261,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.999
+      }
+     },
+     {
+      "test": "css/css-text/boundary-shaping/boundary-shaping-008.html",
+      "similarity": 0.3191,
+      "cells": {
+       "web": 1,
+       "ios": 0.9991,
+       "android": 0.9992
+      }
+     },
+     {
+      "test": "css/css-text/boundary-shaping/boundary-shaping-009.html",
+      "similarity": null,
+      "cells": {
+       "web": 0.9726
+      }
+     },
+     {
+      "test": "css/css-text/boundary-shaping/boundary-shaping-010.html",
+      "similarity": 0.3722,
+      "cells": {
+       "web": 0.97,
+       "ios": 0.9706,
+       "android": 0.9684
+      }
+     },
+     {
+      "test": "css/css-text/hyphens/hyphenate-character-005.html",
+      "similarity": 0.6304,
+      "cells": {
+       "web": 0.9997,
+       "ios": 0.9668,
+       "android": 0.9672
+      }
+     },
+     {
+      "test": "css/selectors/dir-selector-change-003.html",
+      "similarity": 0.6394,
+      "cells": {
+       "web": 1,
+       "ios": 0.9996,
+       "android": 0.9994
+      }
+     },
+     {
+      "test": "css/selectors/dir-selector-change-004.html",
+      "similarity": 0.6325,
+      "cells": {
+       "web": 1,
+       "ios": 0.9958,
+       "android": 0.9944
+      }
+     },
+     {
+      "test": "css/selectors/dir-style-01a.html",
+      "similarity": 0.6291,
+      "cells": {
+       "web": 0.9998,
+       "ios": 0.9889,
+       "android": 0.9829
+      }
+     },
+     {
+      "test": "css/selectors/dir-style-02a.html",
+      "similarity": 0.6357,
+      "cells": {
+       "web": 1,
+       "ios": 0.992,
+       "android": 0.9866
+      }
+     },
+     {
+      "test": "css/selectors/dir-style-03a.html",
+      "similarity": 0.6306,
+      "cells": {
+       "web": 1,
+       "ios": 0.9987,
+       "android": 0.9974
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-text/boundary-shaping/boundary-shaping-009.html",
+     "counted": 1,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-bundled-font",
+      "requires-inline-FC",
+      "requires-shared-inline-FC"
+     ],
+     "lossyReasons": [
+      "body-inherited-baked",
+      "baked-bidi-visual-order"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9726,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9086,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.7685,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "tied": true,
+   "name": "filter-effects/backdrop-filter-backdrop-root-clip-path",
+   "linkedBy": "single",
+   "families": [
+    "filter-effects/backdrop-filter-backdrop-root-clip-path"
+   ],
+   "counted": 1,
+   "failing": 2,
+   "tried": 0,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 0,
+    "veto": 0,
+    "both": 2,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "ClipPath=INSET",
+     "documents": 7
+    },
+    {
+     "trait": "BackdropFilter=INVERT",
+     "documents": 32
+    },
+    {
+     "trait": "has BackdropFilter",
+     "documents": 48
+    }
+   ],
+   "atRisk": {
+    "cells": 1,
+    "tests": [
+     {
+      "test": "css/filter-effects/backdrop-filter-backdrop-root-clip-path-2.html",
+      "similarity": null,
+      "cells": {
+       "web": 1
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/filter-effects/backdrop-filter-backdrop-root-clip-path-2.html",
+     "counted": 1,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-viewport-canvas"
+     ],
+     "lossyReasons": [
+      "percentage"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.6698,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.6982,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "tied": true,
+   "name": "css-anchor-position/anchor-position-grid",
+   "linkedBy": "single",
+   "families": [
+    "css-anchor-position/anchor-position-grid"
+   ],
+   "counted": 1,
+   "failing": 1,
+   "tried": 0,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 1,
+    "android": 0
+   },
+   "why": {
+    "score": 1,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "BreakInside=AVOID",
+     "documents": 13
+    },
+    {
+     "trait": "has BreakInside",
+     "documents": 13
+    },
+    {
+     "trait": "GridRowStart=NUMBER",
+     "documents": 30
+    }
+   ],
+   "atRisk": {
+    "cells": 5,
+    "tests": [
+     {
+      "test": "css/css-anchor-position/anchor-position-grid-001.html",
+      "similarity": null,
+      "cells": {
+       "web": 1,
+       "android": 0.9842
+      }
+     },
+     {
+      "test": "css/css-anchor-position/anchor-position-grid-002.html",
+      "similarity": 0.6573,
+      "cells": {
+       "web": 1,
+       "ios": 0.9976,
+       "android": 0.996
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-anchor-position/anchor-position-grid-001.html",
+     "counted": 1,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-anchor-positioning-runtime",
+      "requires-fragmentation",
+      "requires-inline-FC"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9331,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.9842,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "tied": true,
+   "name": "css-break/block-in-inline",
+   "linkedBy": "single",
+   "families": [
+    "css-break/block-in-inline"
+   ],
+   "counted": 1,
+   "failing": 1,
+   "tried": 0,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 1,
+    "android": 0
+   },
+   "why": {
+    "score": 1,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "Contain=SIZE",
+     "documents": 12
+    },
+    {
+     "trait": "Float=NONE",
+     "documents": 12
+    },
+    {
+     "trait": "has Contain",
+     "documents": 71
+    }
+   ],
+   "atRisk": {
+    "cells": 29,
+    "tests": [
+     {
+      "test": "css/css-break/block-in-inline-000.html",
+      "similarity": 0.145,
+      "cells": {
+       "web": 1,
+       "ios": 0.9896,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-break/block-in-inline-001.html",
+      "similarity": 0.1867,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-break/block-in-inline-002.html",
+      "similarity": 0.1867,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-break/block-in-inline-003.html",
+      "similarity": 0.1867,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-break/block-in-inline-004.html",
+      "similarity": 0.2555,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-break/block-in-inline-008.html",
+      "similarity": 0.3796,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-break/block-in-inline-009.html",
+      "similarity": 0.4251,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-break/block-in-inline-011.html",
+      "similarity": null,
+      "cells": {
+       "web": 1,
+       "android": 0.9775
+      }
+     },
+     {
+      "test": "css/css-break/block-in-inline-013.html",
+      "similarity": 0.2821,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-break/block-in-inline-014.html",
+      "similarity": 0.2936,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9981
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-break/block-in-inline-011.html",
+     "counted": 1,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-containment",
+      "requires-float-layout",
+      "requires-fragmentation",
+      "requires-script-mutation"
+     ],
+     "lossyReasons": [
+      "inline-run-merged",
+      "percentage"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9355,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.9775,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "tied": true,
+   "name": "css-break/block-max-height",
+   "linkedBy": "single",
+   "families": [
+    "css-break/block-max-height"
+   ],
+   "counted": 1,
+   "failing": 1,
+   "tried": 0,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 0,
+    "android": 1
+   },
+   "why": {
+    "score": 0,
+    "veto": 1,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "BackgroundColor=PURPLE",
+     "documents": 9
+    },
+    {
+     "trait": "BorderLeftColor=ORANGE",
+     "documents": 10
+    },
+    {
+     "trait": "BorderRightColor=ORANGE",
+     "documents": 10
+    }
+   ],
+   "atRisk": {
+    "cells": 20,
+    "tests": [
+     {
+      "test": "css/css-break/block-max-height-001.html",
+      "similarity": 0.1663,
+      "cells": {
+       "web": 1,
+       "ios": 0.9918,
+       "android": 0.9928
+      }
+     },
+     {
+      "test": "css/css-break/block-max-height-001b.html",
+      "similarity": 0.1769,
+      "cells": {
+       "web": 1,
+       "ios": 0.9906,
+       "android": 0.9917
+      }
+     },
+     {
+      "test": "css/css-break/block-max-height-002.html",
+      "similarity": 0.1553,
+      "cells": {
+       "web": 1,
+       "ios": 0.9918,
+       "android": 0.9928
+      }
+     },
+     {
+      "test": "css/css-break/block-max-height-002b.html",
+      "similarity": 0.1654,
+      "cells": {
+       "web": 1,
+       "ios": 0.9906,
+       "android": 0.9917
+      }
+     },
+     {
+      "test": "css/css-break/block-max-height-003.html",
+      "similarity": 0.1553,
+      "cells": {
+       "web": 1,
+       "ios": 0.9918,
+       "android": 0.9928
+      }
+     },
+     {
+      "test": "css/css-break/block-max-height-003b.html",
+      "similarity": 0.1654,
+      "cells": {
+       "web": 1,
+       "ios": 0.9906,
+       "android": 0.9917
+      }
+     },
+     {
+      "test": "css/css-break/block-max-height-004.html",
+      "similarity": null,
+      "cells": {
+       "web": 0.9995,
+       "ios": 0.9653
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-break/block-max-height-004.html",
+     "counted": 1,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-fragmentation"
+     ],
+     "lossyReasons": [
+      "percentage"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9995,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9653,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.9655,
+       "pass": false,
+       "vetoes": [
+        "coverageRatioFailed"
+       ],
+       "blank": false,
+       "tried": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "tied": true,
+   "name": "filter-effects/backdrop-filter-basic-blur",
+   "linkedBy": "single",
+   "families": [
+    "filter-effects/backdrop-filter-basic-blur"
+   ],
+   "counted": 1,
+   "failing": 1,
+   "tried": 0,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 0,
+    "android": 1
+   },
+   "why": {
+    "score": 1,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "MarginLeft=AUTO",
+     "documents": 12
+    },
+    {
+     "trait": "BackdropFilter=BLUR",
+     "documents": 16
+    },
+    {
+     "trait": "MarginRight=AUTO",
+     "documents": 17
+    }
+   ],
+   "atRisk": {
+    "cells": 2,
+    "tests": [
+     {
+      "test": "css/filter-effects/backdrop-filter-basic-blur.html",
+      "similarity": null,
+      "cells": {
+       "web": 1,
+       "ios": 0.9977
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/filter-effects/backdrop-filter-basic-blur.html",
+     "counted": 1,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-viewport-canvas"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9977,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.9076,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "tied": false,
+   "name": "css-break/borders",
+   "linkedBy": "name",
+   "families": [
+    "css-break/borders"
+   ],
+   "counted": 0,
+   "failing": 9,
+   "tried": 9,
+   "blank": 0,
+   "platforms": {
+    "web": 3,
+    "ios": 3,
+    "android": 3
+   },
+   "why": {
+    "score": 9,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "BorderBottomColor=HOTPINK",
+     "documents": 8
+    },
+    {
+     "trait": "BorderLeftColor=HOTPINK",
+     "documents": 8
+    },
+    {
+     "trait": "BorderRightColor=HOTPINK",
+     "documents": 8
+    }
+   ],
+   "atRisk": {
+    "cells": 18,
+    "tests": [
+     {
+      "test": "css/css-break/borders-000.html",
+      "similarity": 0.7226,
+      "cells": {
+       "web": 1,
+       "ios": 0.9981,
+       "android": 0.9976
+      }
+     },
+     {
+      "test": "css/css-break/borders-001.html",
+      "similarity": 0.7226,
+      "cells": {
+       "web": 1,
+       "ios": 0.9968,
+       "android": 0.9949
+      }
+     },
+     {
+      "test": "css/css-break/borders-002.html",
+      "similarity": 0.7226,
+      "cells": {
+       "web": 0.9633,
+       "ios": 0.96,
+       "android": 0.9582
+      }
+     },
+     {
+      "test": "css/css-break/borders-006.html",
+      "similarity": 0.6399,
+      "cells": {
+       "web": 1,
+       "ios": 0.9966,
+       "android": 0.9947
+      }
+     },
+     {
+      "test": "css/css-break/borders-007.html",
+      "similarity": 0.6469,
+      "cells": {
+       "web": 1,
+       "ios": 0.9966,
+       "android": 0.9947
+      }
+     },
+     {
+      "test": "css/css-break/borders-008.html",
+      "similarity": 0.467,
+      "cells": {
+       "web": 1,
+       "ios": 0.9989,
+       "android": 0.9983
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-break/borders-003.html",
+     "counted": 0,
+     "similarityToGroup": 0.8477,
+     "tags": [
+      "requires-fragmentation"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.9042,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: three floats wrap in our narrow page, not in the reference"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9012,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: three floats wrap in our narrow page, not in the reference"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.8994,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: three floats wrap in our narrow page, not in the reference"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "test": "css/css-break/borders-004.html",
+     "counted": 0,
+     "similarityToGroup": 0.8477,
+     "tags": [
+      "requires-fragmentation"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.9061,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: three floats wrap in our narrow page, not in the reference"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9031,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: three floats wrap in our narrow page, not in the reference"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.9012,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: three floats wrap in our narrow page, not in the reference"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "test": "css/css-break/borders-005.html",
+     "counted": 0,
+     "similarityToGroup": 0.8477,
+     "tags": [
+      "requires-fragmentation"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.9096,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: three floats wrap in our narrow page, not in the reference"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9066,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: three floats wrap in our narrow page, not in the reference"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.9047,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: three floats wrap in our narrow page, not in the reference"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 16,
+   "tied": true,
+   "name": "css-position/position-absolute-root-element-flex +1",
+   "linkedBy": "mixed",
+   "families": [
+    "css-position/position-absolute-root-element-flex",
+    "css-position/position-absolute-root-element-grid"
+   ],
+   "counted": 0,
+   "failing": 6,
+   "tried": 6,
+   "blank": 0,
+   "platforms": {
+    "web": 2,
+    "ios": 2,
+    "android": 2
+   },
+   "why": {
+    "score": 6,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "BorderBottomStyle=DASHED",
+     "documents": 14
+    },
+    {
+     "trait": "BorderLeftStyle=DASHED",
+     "documents": 14
+    },
+    {
+     "trait": "BorderRightStyle=DASHED",
+     "documents": 14
+    }
+   ],
+   "atRisk": {
+    "cells": 6,
+    "tests": [
+     {
+      "test": "css/css-position/position-fixed-root-element-flex.html",
+      "similarity": 0.7859,
+      "cells": {
+       "web": 1,
+       "ios": 0.9971,
+       "android": 0.9968
+      }
+     },
+     {
+      "test": "css/css-position/position-fixed-root-element-grid.html",
+      "similarity": 0.7859,
+      "cells": {
+       "web": 1,
+       "ios": 0.9971,
+       "android": 0.9968
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-position/position-absolute-root-element-flex.html",
+     "counted": 0,
+     "similarityToGroup": 0.8143,
+     "tags": [
+      "requires-containing-block-layout",
+      "requires-inline-FC"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.9073,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.49",
+         "source": "docs/BACKLOG.md",
+         "reason": "the reference or the harness is at fault, see the item"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9044,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.49",
+         "source": "docs/BACKLOG.md",
+         "reason": "the reference or the harness is at fault, see the item"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.9042,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.49",
+         "source": "docs/BACKLOG.md",
+         "reason": "the reference or the harness is at fault, see the item"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "test": "css/css-position/position-absolute-root-element-grid.html",
+     "counted": 0,
+     "similarityToGroup": 0.8143,
+     "tags": [
+      "requires-containing-block-layout",
+      "requires-inline-FC"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.9073,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.49",
+         "source": "docs/BACKLOG.md",
+         "reason": "the reference or the harness is at fault, see the item"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9044,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.49",
+         "source": "docs/BACKLOG.md",
+         "reason": "the reference or the harness is at fault, see the item"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.9042,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.49",
+         "source": "docs/BACKLOG.md",
+         "reason": "the reference or the harness is at fault, see the item"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 16,
+   "tied": true,
+   "name": "css-text-decor/text-decoration-inset",
+   "linkedBy": "name",
+   "families": [
+    "css-text-decor/text-decoration-inset"
+   ],
+   "counted": 0,
+   "failing": 6,
+   "tried": 6,
+   "blank": 1,
+   "platforms": {
+    "web": 1,
+    "ios": 1,
+    "android": 4
+   },
+   "why": {
+    "score": 5,
+    "veto": 0,
+    "both": 1,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "has TextDecorationColor",
+     "documents": 33
+    },
+    {
+     "trait": "has FontFamily",
+     "documents": 114
+    }
+   ],
+   "atRisk": {
+    "cells": 45,
+    "tests": [
+     {
+      "test": "css/css-text-decor/text-decoration-inset-001.html",
+      "similarity": 0.3502,
+      "cells": {
+       "web": 0.9983,
+       "ios": 0.9873,
+       "android": 0.9961
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-002.html",
+      "similarity": 0.3502,
+      "cells": {
+       "web": 0.9976,
+       "ios": 0.9867,
+       "android": 0.9959
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-003.html",
+      "similarity": 0.3502,
+      "cells": {
+       "web": 0.9986,
+       "ios": 0.9876,
+       "android": 0.9959
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-004.html",
+      "similarity": 0.3392,
+      "cells": {
+       "web": 0.9986,
+       "ios": 0.9809,
+       "android": 0.9946
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-005.html",
+      "similarity": 0.2624,
+      "cells": {
+       "web": 0.9983,
+       "ios": 0.9719,
+       "android": 0.9903
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-006.html",
+      "similarity": 0.2624,
+      "cells": {
+       "web": 0.9985,
+       "ios": 0.9731,
+       "android": 0.9912
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-007.html",
+      "similarity": 0.4593,
+      "cells": {
+       "web": 0.9977,
+       "ios": 0.991
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-008.html",
+      "similarity": 0.4115,
+      "cells": {
+       "web": 0.9984,
+       "ios": 0.9908
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-009.html",
+      "similarity": 0.4088,
+      "cells": {
+       "web": 0.9964,
+       "ios": 0.9786,
+       "android": 0.9927
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-011.html",
+      "similarity": 0.3788,
+      "cells": {
+       "web": 0.9927,
+       "ios": 0.98
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-012.html",
+      "similarity": 0.32,
+      "cells": {
+       "web": 0.9981,
+       "ios": 0.9892,
+       "android": 0.9961
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-013.html",
+      "similarity": 0.3075,
+      "cells": {
+       "web": 0.9984,
+       "ios": 0.9879,
+       "android": 0.9962
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-014.html",
+      "similarity": 0.2798,
+      "cells": {
+       "web": 0.9975,
+       "ios": 0.9967,
+       "android": 0.9957
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-015.html",
+      "similarity": 0.3502,
+      "cells": {
+       "web": 0.9933,
+       "ios": 0.9896,
+       "android": 0.9962
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-016.html",
+      "similarity": 0.3502,
+      "cells": {
+       "web": 0.9887,
+       "ios": 0.9845,
+       "android": 0.9908
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-inset-024.html",
+      "similarity": 0.2808,
+      "cells": {
+       "web": 0.9971,
+       "ios": 0.9873,
+       "android": 0.9961
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-text-decor/text-decoration-inset-007.html",
+     "counted": 0,
+     "similarityToGroup": 0.4593,
+     "tags": [
+      "requires-bundled-font"
+     ],
+     "lossyReasons": [
+      "body-inherited-baked",
+      "ua-heading-defaults"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9977,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.991,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.8731,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.44",
+         "source": "docs/BACKLOG.md",
+         "reason": "the platform has no such typeface; words and line heights differ"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-008.html",
+     "counted": 0,
+     "similarityToGroup": 0.4115,
+     "tags": [
+      "requires-bundled-font"
+     ],
+     "lossyReasons": [
+      "body-inherited-baked",
+      "ua-heading-defaults"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9984,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9908,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.8691,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.44",
+         "source": "docs/BACKLOG.md",
+         "reason": "the platform has no such typeface; words and line heights differ"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-011.html",
+     "counted": 0,
+     "similarityToGroup": 0.3788,
+     "tags": [
+      "requires-bundled-font",
+      "requires-inline-FC"
+     ],
+     "lossyReasons": [
+      "body-inherited-baked",
+      "em/rem"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9927,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.98,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-10-21",
+         "kind": "reverted",
+         "attempt": "wave 55 lane L4",
+         "source": "tools/titan/results/wave55-plan/expectations.json",
+         "reason": "heading units reverted: the heading was drawn 5 px too high"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.6004,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-10-21",
+         "kind": "reverted",
+         "attempt": "wave 55 lane L4",
+         "source": "tools/titan/results/wave55-plan/expectations.json",
+         "reason": "heading units reverted: the heading was drawn 5 px too high"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-inset-025.html",
+     "counted": 0,
+     "similarityToGroup": 0.1199,
+     "tags": [
+      "requires-fragmentation"
+     ],
+     "lossyReasons": [
+      "em/rem"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.4421,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 57 lane plan",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the reference page uses the property under test, which its browser ignores"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.4332,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 57 lane plan",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the reference page uses the property under test, which its browser ignores"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0,
+       "pass": false,
+       "vetoes": [
+        "coverageRatioFailed"
+       ],
+       "blank": true,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 57 lane plan",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the reference page uses the property under test, which its browser ignores"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 16,
+   "tied": true,
+   "name": "css-writing-modes/ch-units-vrl",
+   "linkedBy": "name",
+   "families": [
+    "css-writing-modes/ch-units-vrl"
+   ],
+   "counted": 0,
+   "failing": 6,
+   "tried": 6,
+   "blank": 0,
+   "platforms": {
+    "web": 2,
+    "ios": 2,
+    "android": 2
+   },
+   "why": {
+    "score": 6,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "TextOrientation=SIDEWAYS",
+     "documents": 8
+    },
+    {
+     "trait": "TextOrientation=UPRIGHT",
+     "documents": 10
+    },
+    {
+     "trait": "BackgroundColor=ORANGE",
+     "documents": 14
+    }
+   ],
+   "atRisk": {
+    "cells": 18,
+    "tests": [
+     {
+      "test": "css/css-writing-modes/ch-units-vrl-001.html",
+      "similarity": 0.7279,
+      "cells": {
+       "web": 1,
+       "ios": 0.9952,
+       "android": 0.9922
+      }
+     },
+     {
+      "test": "css/css-writing-modes/ch-units-vrl-002.html",
+      "similarity": 0.7279,
+      "cells": {
+       "web": 1,
+       "ios": 0.9952,
+       "android": 0.9922
+      }
+     },
+     {
+      "test": "css/css-writing-modes/ch-units-vrl-003.html",
+      "similarity": 0.7983,
+      "cells": {
+       "web": 1,
+       "ios": 0.9952,
+       "android": 0.9922
+      }
+     },
+     {
+      "test": "css/css-writing-modes/ch-units-vrl-004.html",
+      "similarity": 0.7983,
+      "cells": {
+       "web": 1,
+       "ios": 0.9952,
+       "android": 0.9922
+      }
+     },
+     {
+      "test": "css/css-writing-modes/ch-units-vrl-005.html",
+      "similarity": 0.7755,
+      "cells": {
+       "web": 1,
+       "ios": 0.9947,
+       "android": 0.9858
+      }
+     },
+     {
+      "test": "css/css-writing-modes/ch-units-vrl-006.html",
+      "similarity": 0.7755,
+      "cells": {
+       "web": 1,
+       "ios": 0.9947,
+       "android": 0.9858
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-007.html",
+     "counted": 0,
+     "similarityToGroup": 0.801,
+     "tags": [
+      "requires-orthogonal-flow",
+      "requires-table-layout"
+     ],
+     "lossyReasons": [
+      "inline-run-merged"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9409,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-10-07",
+         "kind": "wall",
+         "attempt": "wave 52 lane L8",
+         "source": "docs/BACKLOG.md:2235",
+         "reason": "unfixable as scored: the reference expects 63 px where the spec and Chromium give 120"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9366,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-10-07",
+         "kind": "wall",
+         "attempt": "wave 52 lane L8",
+         "source": "docs/BACKLOG.md:2235",
+         "reason": "unfixable as scored: the reference expects 63 px where the spec and Chromium give 120"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.9323,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-10-07",
+         "kind": "wall",
+         "attempt": "wave 52 lane L8",
+         "source": "docs/BACKLOG.md:2235",
+         "reason": "unfixable as scored: the reference expects 63 px where the spec and Chromium give 120"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "test": "css/css-writing-modes/ch-units-vrl-008.html",
+     "counted": 0,
+     "similarityToGroup": 0.801,
+     "tags": [
+      "requires-orthogonal-flow",
+      "requires-table-layout"
+     ],
+     "lossyReasons": [
+      "inline-run-merged"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9409,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-10-07",
+         "kind": "wall",
+         "attempt": "wave 52 lane L8",
+         "source": "docs/BACKLOG.md:2235",
+         "reason": "unfixable as scored: the reference expects 63 px where the spec and Chromium give 120"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9366,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-10-07",
+         "kind": "wall",
+         "attempt": "wave 52 lane L8",
+         "source": "docs/BACKLOG.md:2235",
+         "reason": "unfixable as scored: the reference expects 63 px where the spec and Chromium give 120"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.9323,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-10-07",
+         "kind": "wall",
+         "attempt": "wave 52 lane L8",
+         "source": "docs/BACKLOG.md:2235",
+         "reason": "unfixable as scored: the reference expects 63 px where the spec and Chromium give 120"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 19,
+   "tied": false,
+   "name": "css-text/hanging-punctuation/hanging-punctuation-block-bound +1",
+   "linkedBy": "mixed",
+   "families": [
+    "css-text/hanging-punctuation/hanging-punctuation-block-bound",
+    "css-text/hanging-punctuation/hanging-punctuation-inline-bound"
+   ],
+   "counted": 0,
+   "failing": 5,
+   "tried": 5,
+   "blank": 0,
+   "platforms": {
+    "web": 2,
+    "ios": 1,
+    "android": 2
+   },
+   "why": {
+    "score": 5,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "HangingPunctuation=ALLOW_END",
+     "documents": 2
+    },
+    {
+     "trait": "has HangingPunctuation",
+     "documents": 5
+    },
+    {
+     "trait": "LineHeight=EM",
+     "documents": 6
+    }
+   ],
+   "atRisk": {
+    "cells": 1,
+    "tests": [
+     {
+      "test": "css/css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html",
+      "similarity": 0.8358,
+      "cells": {
+       "ios": 0.9939
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-text/hanging-punctuation/hanging-punctuation-block-bound-001.html",
+     "counted": 0,
+     "similarityToGroup": 0.8358,
+     "tags": [
+      "requires-bundled-font"
+     ],
+     "lossyReasons": [
+      "em/rem"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.8416,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: Chrome has no hanging-punctuation"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9939,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: Chrome has no hanging-punctuation"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.8454,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: Chrome has no hanging-punctuation"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "test": "css/css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html",
+     "counted": 0,
+     "similarityToGroup": 0.8358,
+     "tags": [
+      "requires-bundled-font"
+     ],
+     "lossyReasons": [
+      "em/rem"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.8467,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: Chrome has no hanging-punctuation"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.6273,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: Chrome has no hanging-punctuation"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.6176,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: Chrome has no hanging-punctuation"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "tied": true,
+   "name": "css-anchor-position/anchor-position-005-print",
+   "linkedBy": "single",
+   "families": [
+    "css-anchor-position/anchor-position-005-print"
+   ],
+   "counted": 0,
+   "failing": 3,
+   "tried": 3,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 3,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "PrintColorAdjust=EXACT",
+     "documents": 2
+    },
+    {
+     "trait": "has PrintColorAdjust",
+     "documents": 2
+    },
+    {
+     "trait": "has BreakBefore",
+     "documents": 4
+    }
+   ],
+   "atRisk": {
+    "cells": 0,
+    "tests": []
+   },
+   "tests": [
+    {
+     "test": "css/css-anchor-position/anchor-position-005-print.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-anchor-positioning-runtime",
+      "requires-fragmentation",
+      "requires-print-medium"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.8783,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the reference loses a spacer at a page break"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.8778,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the reference loses a spacer at a page break"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.8779,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the reference loses a spacer at a page break"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "tied": true,
+   "name": "css-color/at-color-profile",
+   "linkedBy": "single",
+   "families": [
+    "css-color/at-color-profile"
+   ],
+   "counted": 0,
+   "failing": 3,
+   "tried": 3,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 3,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "BackgroundColor=COLOR",
+     "documents": 20
+    },
+    {
+     "trait": "Height=EM",
+     "documents": 33
+    },
+    {
+     "trait": "Width=EM",
+     "documents": 35
+    }
+   ],
+   "atRisk": {
+    "cells": 0,
+    "tests": []
+   },
+   "tests": [
+    {
+     "test": "css/css-color/at-color-profile-001.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-bundled-asset"
+     ],
+     "lossyReasons": [
+      "em/rem"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9346,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-10-07",
+         "kind": "wall",
+         "attempt": "wave 52 lane none (planning note)",
+         "source": "docs/BACKLOG.md:3100",
+         "reason": "unpassable: it needs an ICC colour profile"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9335,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-10-07",
+         "kind": "wall",
+         "attempt": "wave 52 lane none (planning note)",
+         "source": "docs/BACKLOG.md:3100",
+         "reason": "unpassable: it needs an ICC colour profile"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.9327,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-10-07",
+         "kind": "wall",
+         "attempt": "wave 52 lane none (planning note)",
+         "source": "docs/BACKLOG.md:3100",
+         "reason": "unpassable: it needs an ICC colour profile"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "tied": true,
+   "name": "css-color/color-layers-no-blend-mode",
+   "linkedBy": "single",
+   "families": [
+    "css-color/color-layers-no-blend-mode"
+   ],
+   "counted": 0,
+   "failing": 3,
+   "tried": 3,
+   "blank": 3,
+   "platforms": {
+    "web": 1,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 0,
+    "veto": 0,
+    "both": 3,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "Display=INLINE_BLOCK",
+     "documents": 107
+    }
+   ],
+   "atRisk": {
+    "cells": 0,
+    "tests": []
+   },
+   "tests": [
+    {
+     "test": "css/css-color/color-layers-no-blend-mode.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-script-mutation"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.5189,
+       "pass": false,
+       "vetoes": [
+        "presenceFailed",
+        "colorFailed",
+        "coverageRatioFailed"
+       ],
+       "blank": true,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the browser rejects the value"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.5189,
+       "pass": false,
+       "vetoes": [
+        "presenceFailed",
+        "colorFailed",
+        "coverageRatioFailed"
+       ],
+       "blank": true,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the browser rejects the value"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.5189,
+       "pass": false,
+       "vetoes": [
+        "presenceFailed",
+        "colorFailed",
+        "coverageRatioFailed"
+       ],
+       "blank": true,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the browser rejects the value"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "tied": true,
+   "name": "css-display/display-contents-sharing",
+   "linkedBy": "single",
+   "families": [
+    "css-display/display-contents-sharing"
+   ],
+   "counted": 0,
+   "failing": 3,
+   "tried": 3,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 0,
+    "veto": 0,
+    "both": 3,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "Display=CONTENTS",
+     "documents": 32
+    },
+    {
+     "trait": "role line-break",
+     "documents": 97
+    },
+    {
+     "trait": "tag br",
+     "documents": 97
+    }
+   ],
+   "atRisk": {
+    "cells": 0,
+    "tests": []
+   },
+   "tests": [
+    {
+     "test": "css/css-display/display-contents-sharing-001.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-inline-FC"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.6815,
+       "pass": false,
+       "vetoes": [
+        "presenceFailed",
+        "coverageRatioFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the reference shows this pipeline's own style text"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.6815,
+       "pass": false,
+       "vetoes": [
+        "presenceFailed",
+        "coverageRatioFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the reference shows this pipeline's own style text"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.6816,
+       "pass": false,
+       "vetoes": [
+        "presenceFailed",
+        "coverageRatioFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the reference shows this pipeline's own style text"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "tied": true,
+   "name": "css-images/cross-fade-cross-origin-orientation.sub",
+   "linkedBy": "single",
+   "families": [
+    "css-images/cross-fade-cross-origin-orientation.sub"
+   ],
+   "counted": 0,
+   "failing": 3,
+   "tried": 3,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 0,
+    "veto": 3,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "BackgroundImage=CROSS-FADE",
+     "documents": 3
+    },
+    {
+     "trait": "BackgroundImage=COLOR",
+     "documents": 9
+    },
+    {
+     "trait": "has BackgroundSize",
+     "documents": 9
+    }
+   ],
+   "atRisk": {
+    "cells": 0,
+    "tests": []
+   },
+   "tests": [
+    {
+     "test": "css/css-images/cross-fade-cross-origin-orientation.sub.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-bundled-asset",
+      "requires-cross-origin",
+      "requires-sub-template",
+      "requires-wpt-server"
+     ],
+     "lossyReasons": [
+      "percentage"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9717,
+       "pass": false,
+       "vetoes": [
+        "coverageRatioFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: needs a server address in the image"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9698,
+       "pass": false,
+       "vetoes": [
+        "coverageRatioFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: needs a server address in the image"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.9682,
+       "pass": false,
+       "vetoes": [
+        "coverageRatioFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: needs a server address in the image"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "tied": true,
+   "name": "css-images/css-image-fallbacks-and-annotations",
+   "linkedBy": "single",
+   "families": [
+    "css-images/css-image-fallbacks-and-annotations"
+   ],
+   "counted": 0,
+   "failing": 3,
+   "tried": 3,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 0,
+    "veto": 0,
+    "both": 3,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "BackgroundImage=IMAGE",
+     "documents": 5
+    },
+    {
+     "trait": "has BackgroundImage",
+     "documents": 88
+    }
+   ],
+   "atRisk": {
+    "cells": 12,
+    "tests": [
+     {
+      "test": "css/css-images/css-image-fallbacks-and-annotations.html",
+      "similarity": 0.4768,
+      "cells": {
+       "web": 1,
+       "ios": 0.9991,
+       "android": 0.9982
+      }
+     },
+     {
+      "test": "css/css-images/css-image-fallbacks-and-annotations002.html",
+      "similarity": 0.4608,
+      "cells": {
+       "web": 1,
+       "ios": 0.9991,
+       "android": 0.9982
+      }
+     },
+     {
+      "test": "css/css-images/css-image-fallbacks-and-annotations003.html",
+      "similarity": 0.5179,
+      "cells": {
+       "web": 1,
+       "ios": 0.9991,
+       "android": 0.9982
+      }
+     },
+     {
+      "test": "css/css-images/css-image-fallbacks-and-annotations004.html",
+      "similarity": 0.5179,
+      "cells": {
+       "web": 1,
+       "ios": 0.999,
+       "android": 0.9982
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-images/css-image-fallbacks-and-annotations005.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-bundled-asset"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.9038,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-08-30",
+         "kind": "wall",
+         "attempt": "wave 48 lane W5",
+         "source": "docs/BACKLOG.md:2966",
+         "reason": "unpassable as scored: it shares a reference whose words belong to another test"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9034,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-08-30",
+         "kind": "wall",
+         "attempt": "wave 48 lane W5",
+         "source": "docs/BACKLOG.md:2966",
+         "reason": "unpassable as scored: it shares a reference whose words belong to another test"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.9034,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-08-30",
+         "kind": "wall",
+         "attempt": "wave 48 lane W5",
+         "source": "docs/BACKLOG.md:2966",
+         "reason": "unpassable as scored: it shares a reference whose words belong to another test"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "tied": true,
+   "name": "css-text-decor/text-decoration-dotted",
+   "linkedBy": "name",
+   "families": [
+    "css-text-decor/text-decoration-dotted"
+   ],
+   "counted": 0,
+   "failing": 3,
+   "tried": 3,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 0,
+    "android": 2
+   },
+   "why": {
+    "score": 3,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "Generic=DOTTED RED UNDERLINE",
+     "documents": 2
+    },
+    {
+     "trait": "TextDecorationColor=RED",
+     "documents": 2
+    },
+    {
+     "trait": "TextDecorationStyle=DOTTED",
+     "documents": 2
+    }
+   ],
+   "atRisk": {
+    "cells": 3,
+    "tests": [
+     {
+      "test": "css/css-text-decor/text-decoration-dotted-001.html",
+      "similarity": 0.9175,
+      "cells": {
+       "ios": 0.9764
+      }
+     },
+     {
+      "test": "css/css-text-decor/text-decoration-dotted-002.html",
+      "similarity": 0.9175,
+      "cells": {
+       "web": 1,
+       "ios": 0.9753
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-text-decor/text-decoration-dotted-001.html",
+     "counted": 0,
+     "similarityToGroup": 0.9175,
+     "tags": [
+      "requires-bundled-font"
+     ],
+     "lossyReasons": [
+      "em/rem"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9027,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.57",
+         "source": "docs/BACKLOG.md",
+         "reason": "the reference or the harness is at fault, see the item"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9764,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-10-21",
+         "kind": "reverted",
+         "attempt": "wave 55 lane L1",
+         "source": "tools/titan/results/wave55-plan/expectations.json",
+         "reason": "iOS line-box unit reverted: it made hyphenate-character-002 fail"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.5459,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.44",
+         "source": "docs/BACKLOG.md",
+         "reason": "the platform has no such typeface; words and line heights differ"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "test": "css/css-text-decor/text-decoration-dotted-002.html",
+     "counted": 0,
+     "similarityToGroup": 0.9175,
+     "tags": [],
+     "lossyReasons": [
+      "em/rem",
+      "inline-run-merged"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9753,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-10-21",
+         "kind": "reverted",
+         "attempt": "wave 55 lane L1",
+         "source": "tools/titan/results/wave55-plan/expectations.json",
+         "reason": "iOS line-box unit reverted: it made hyphenate-character-002 fail"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.5925,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.44",
+         "source": "docs/BACKLOG.md",
+         "reason": "the platform has no such typeface; words and line heights differ"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "tied": true,
+   "name": "css-transforms/css-transform-scale-001-manual",
+   "linkedBy": "single",
+   "families": [
+    "css-transforms/css-transform-scale-001-manual"
+   ],
+   "counted": 0,
+   "failing": 3,
+   "tried": 3,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 0,
+    "veto": 0,
+    "both": 3,
+    "unknown": 0
+   },
+   "share": [],
+   "atRisk": {
+    "cells": 0,
+    "tests": []
+   },
+   "tests": [
+    {
+     "test": "css/css-transforms/css-transform-scale-001-manual.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.9067,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: needs a mouse"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9053,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: needs a mouse"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.9039,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: needs a mouse"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "tied": true,
+   "name": "css-view-transitions/element-with-overflow",
+   "linkedBy": "single",
+   "families": [
+    "css-view-transitions/element-with-overflow"
+   ],
+   "counted": 0,
+   "failing": 3,
+   "tried": 3,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 3,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "ViewTransitionName=HIDDEN",
+     "documents": 18
+    },
+    {
+     "trait": "ViewTransitionName=TARGET",
+     "documents": 21
+    },
+    {
+     "trait": "ViewTransitionName=NAMED",
+     "documents": 46
+    }
+   ],
+   "atRisk": {
+    "cells": 0,
+    "tests": []
+   },
+   "tests": [
+    {
+     "test": "css/css-view-transitions/element-with-overflow.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-animation-runtime",
+      "requires-document-tree",
+      "requires-script-mutation",
+      "requires-view-transitions"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.8497,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.47",
+         "source": "docs/BACKLOG.md",
+         "reason": "a still picture cannot show it, or the snapshot is refused by design"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.8497,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.47",
+         "source": "docs/BACKLOG.md",
+         "reason": "a still picture cannot show it, or the snapshot is refused by design"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.8497,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.47",
+         "source": "docs/BACKLOG.md",
+         "reason": "a still picture cannot show it, or the snapshot is refused by design"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "tied": true,
+   "name": "css-view-transitions/far-away-capture",
+   "linkedBy": "single",
+   "families": [
+    "css-view-transitions/far-away-capture"
+   ],
+   "counted": 0,
+   "failing": 3,
+   "tried": 3,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 3,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "JustifyContent=FLEX_START",
+     "documents": 2
+    },
+    {
+     "trait": "ViewTransitionName=THREE",
+     "documents": 4
+    },
+    {
+     "trait": "AlignItems=FLEX_START",
+     "documents": 7
+    }
+   ],
+   "atRisk": {
+    "cells": 3,
+    "tests": [
+     {
+      "test": "css/css-view-transitions/content-visibility-auto-shared-element.html",
+      "similarity": 0.7398,
+      "cells": {
+       "web": 1,
+       "ios": 1,
+       "android": 1
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-view-transitions/far-away-capture.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-animation-runtime",
+      "requires-containment",
+      "requires-document-tree",
+      "requires-script-mutation",
+      "requires-view-transitions"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.2117,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: snapshots with text, which the bake refuses by design"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.2118,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: snapshots with text, which the bake refuses by design"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.2118,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-25",
+         "kind": "wall",
+         "attempt": "wave 56 lane L20",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: snapshots with text, which the bake refuses by design"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "tied": true,
+   "name": "filter-effects/backdrop-filter-boundary",
+   "linkedBy": "single",
+   "families": [
+    "filter-effects/backdrop-filter-boundary"
+   ],
+   "counted": 0,
+   "failing": 3,
+   "tried": 3,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 0,
+    "veto": 0,
+    "both": 3,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "BackgroundColor=LIME",
+     "documents": 14
+    },
+    {
+     "trait": "BackdropFilter=BLUR",
+     "documents": 16
+    },
+    {
+     "trait": "has BackdropFilter",
+     "documents": 48
+    }
+   ],
+   "atRisk": {
+    "cells": 0,
+    "tests": []
+   },
+   "tests": [
+    {
+     "test": "css/filter-effects/backdrop-filter-boundary.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.9184,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 57 lane plan",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the frame colour differs in the reference"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9181,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 57 lane plan",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the frame colour differs in the reference"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.9183,
+       "pass": false,
+       "vetoes": [
+        "colorFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 57 lane plan",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the frame colour differs in the reference"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 20,
+   "tied": true,
+   "name": "filter-effects/backdrop-filter-plus-mask-large",
+   "linkedBy": "single",
+   "families": [
+    "filter-effects/backdrop-filter-plus-mask-large"
+   ],
+   "counted": 0,
+   "failing": 3,
+   "tried": 3,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 0,
+    "veto": 0,
+    "both": 3,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "ClipPath=PERCENT",
+     "documents": 11
+    },
+    {
+     "trait": "ClipPath=CIRCLE",
+     "documents": 16
+    },
+    {
+     "trait": "BackdropFilter=INVERT",
+     "documents": 32
+    }
+   ],
+   "atRisk": {
+    "cells": 0,
+    "tests": []
+   },
+   "tests": [
+    {
+     "test": "css/filter-effects/backdrop-filter-plus-mask-large.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-viewport-canvas"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.606,
+       "pass": false,
+       "vetoes": [
+        "colorFailed",
+        "coverageRatioFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 57 lane plan",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the reference is 2132 px high, the captures 600"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.606,
+       "pass": false,
+       "vetoes": [
+        "colorFailed",
+        "coverageRatioFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 57 lane plan",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the reference is 2132 px high, the captures 600"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.606,
+       "pass": false,
+       "vetoes": [
+        "colorFailed",
+        "coverageRatioFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 57 lane plan",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: the reference is 2132 px high, the captures 600"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 32,
+   "tied": true,
+   "name": "css-pseudo/first-line-line-height",
+   "linkedBy": "single",
+   "families": [
+    "css-pseudo/first-line-line-height"
+   ],
+   "counted": 0,
+   "failing": 2,
+   "tried": 2,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 2,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "LineHeight=LENGTH",
+     "documents": 46
+    },
+    {
+     "trait": "FontFamily=MONOSPACE",
+     "documents": 71
+    },
+    {
+     "trait": "Display=INLINE",
+     "documents": 73
+    }
+   ],
+   "atRisk": {
+    "cells": 1,
+    "tests": [
+     {
+      "test": "css/css-pseudo/first-line-line-height-001.html",
+      "similarity": null,
+      "cells": {
+       "web": 1
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-pseudo/first-line-line-height-001.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-pseudo-element-rendering"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9277,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.44",
+         "source": "docs/BACKLOG.md",
+         "reason": "the platform has no such typeface; words and line heights differ"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.9275,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.44",
+         "source": "docs/BACKLOG.md",
+         "reason": "the platform has no such typeface; words and line heights differ"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 32,
+   "tied": true,
+   "name": "css-text/hyphens/hyphens-auto-last-word",
+   "linkedBy": "single",
+   "families": [
+    "css-text/hyphens/hyphens-auto-last-word"
+   ],
+   "counted": 0,
+   "failing": 2,
+   "tried": 2,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 0,
+    "android": 1
+   },
+   "why": {
+    "score": 2,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "Hyphens=AUTO",
+     "documents": 11
+    },
+    {
+     "trait": "BorderBottomColor=BLUE",
+     "documents": 24
+    },
+    {
+     "trait": "BorderLeftColor=BLUE",
+     "documents": 25
+    }
+   ],
+   "atRisk": {
+    "cells": 4,
+    "tests": [
+     {
+      "test": "css/css-text/hyphens/hyphens-auto-last-word-001.html",
+      "similarity": null,
+      "cells": {
+       "ios": 0.9991
+      }
+     },
+     {
+      "test": "css/css-text/hyphens/hyphens-punctuation-001.html",
+      "similarity": 0.7696,
+      "cells": {
+       "web": 1,
+       "ios": 0.9989,
+       "android": 0.9981
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-text/hyphens/hyphens-auto-last-word-001.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-hyphenation-dictionary",
+      "requires-shared-inline-FC"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.9458,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 57 lane plan",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: a second allowed reference is ignored"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9991,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.945,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 57 lane plan",
+         "source": "docs/BACKLOG.md",
+         "reason": "unpassable as scored: a second allowed reference is ignored"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 32,
+   "tied": true,
+   "name": "css-writing-modes/available-size",
+   "linkedBy": "single",
+   "families": [
+    "css-writing-modes/available-size"
+   ],
+   "counted": 0,
+   "failing": 2,
+   "tried": 2,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 1,
+    "android": 1
+   },
+   "why": {
+    "score": 2,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "LineHeight=EM",
+     "documents": 6
+    },
+    {
+     "trait": "tag main",
+     "documents": 10
+    },
+    {
+     "trait": "MaxHeight=LENGTH",
+     "documents": 24
+    }
+   ],
+   "atRisk": {
+    "cells": 31,
+    "tests": [
+     {
+      "test": "css/css-writing-modes/available-size-001.html",
+      "similarity": 0.2047,
+      "cells": {
+       "web": 1,
+       "ios": 0.9982,
+       "android": 0.9971
+      }
+     },
+     {
+      "test": "css/css-writing-modes/available-size-002.html",
+      "similarity": 0.2445,
+      "cells": {
+       "web": 1,
+       "ios": 0.9987,
+       "android": 0.998
+      }
+     },
+     {
+      "test": "css/css-writing-modes/available-size-003.html",
+      "similarity": 0.0687,
+      "cells": {
+       "web": 0.9952,
+       "ios": 0.9982,
+       "android": 0.9971
+      }
+     },
+     {
+      "test": "css/css-writing-modes/available-size-004.html",
+      "similarity": 0.0795,
+      "cells": {
+       "web": 1,
+       "ios": 0.9987,
+       "android": 0.998
+      }
+     },
+     {
+      "test": "css/css-writing-modes/available-size-005.html",
+      "similarity": 0.0717,
+      "cells": {
+       "web": 1,
+       "ios": 0.9982,
+       "android": 0.9971
+      }
+     },
+     {
+      "test": "css/css-writing-modes/available-size-011.html",
+      "similarity": null,
+      "cells": {
+       "web": 1
+      }
+     },
+     {
+      "test": "css/css-writing-modes/available-size-012.html",
+      "similarity": 0.1894,
+      "cells": {
+       "web": 1,
+       "ios": 0.9982,
+       "android": 0.9971
+      }
+     },
+     {
+      "test": "css/css-writing-modes/available-size-013.html",
+      "similarity": 0.0628,
+      "cells": {
+       "web": 0.9952,
+       "ios": 0.9982,
+       "android": 0.9971
+      }
+     },
+     {
+      "test": "css/css-writing-modes/available-size-014.html",
+      "similarity": 0.0651,
+      "cells": {
+       "web": 1,
+       "ios": 0.9982,
+       "android": 0.9971
+      }
+     },
+     {
+      "test": "css/css-writing-modes/available-size-017.html",
+      "similarity": 0.0753,
+      "cells": {
+       "web": 1,
+       "ios": 0.9982,
+       "android": 0.998
+      }
+     },
+     {
+      "test": "css/css-writing-modes/available-size-018.html",
+      "similarity": 0.2211,
+      "cells": {
+       "web": 1,
+       "ios": 0.9982,
+       "android": 0.998
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-writing-modes/available-size-011.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-orthogonal-flow"
+     ],
+     "lossyReasons": [
+      "em/rem"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9496,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.44",
+         "source": "docs/BACKLOG.md",
+         "reason": "the platform has no such typeface; words and line heights differ"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.9297,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.44",
+         "source": "docs/BACKLOG.md",
+         "reason": "the platform has no such typeface; words and line heights differ"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 35,
+   "tied": true,
+   "name": "css-break/block-end-aligned-abspos-with-overflow",
+   "linkedBy": "single",
+   "families": [
+    "css-break/block-end-aligned-abspos-with-overflow"
+   ],
+   "counted": 0,
+   "failing": 1,
+   "tried": 1,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 0,
+    "android": 1
+   },
+   "why": {
+    "score": 0,
+    "veto": 1,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "BackgroundColor=HOTPINK",
+     "documents": 2
+    },
+    {
+     "trait": "BreakInside=AVOID",
+     "documents": 13
+    },
+    {
+     "trait": "has BreakInside",
+     "documents": 13
+    }
+   ],
+   "atRisk": {
+    "cells": 2,
+    "tests": [
+     {
+      "test": "css/css-break/block-end-aligned-abspos-with-overflow.html",
+      "similarity": null,
+      "cells": {
+       "web": 1,
+       "ios": 0.9662
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-break/block-end-aligned-abspos-with-overflow.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-containing-block-layout",
+      "requires-fragmentation",
+      "requires-tree-nesting",
+      "requires-viewport-canvas"
+     ],
+     "lossyReasons": [
+      "percentage"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9662,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.9761,
+       "pass": false,
+       "vetoes": [
+        "coverageRatioFailed"
+       ],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "missed",
+         "attempt": "wave 57 lane L8",
+         "source": "docs/BACKLOG.md",
+         "reason": "picture unchanged: the 10 px parent leaves the green box no height (docs/BACKLOG.md 58.13)"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 35,
+   "tied": true,
+   "name": "css-counter-styles/cambodian/css3-counter-styles",
+   "linkedBy": "single",
+   "families": [
+    "css-counter-styles/cambodian/css3-counter-styles"
+   ],
+   "counted": 0,
+   "failing": 1,
+   "tried": 1,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 0,
+    "android": 1
+   },
+   "why": {
+    "score": 1,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "ListStyleType=CAMBODIAN",
+     "documents": 3
+    },
+    {
+     "trait": "PaddingLeft=EM",
+     "documents": 28
+    },
+    {
+     "trait": "ListStylePosition=INSIDE",
+     "documents": 64
+    }
+   ],
+   "atRisk": {
+    "cells": 6,
+    "tests": [
+     {
+      "test": "css/css-counter-styles/cambodian/css3-counter-styles-158.html",
+      "similarity": null,
+      "cells": {
+       "web": 0.9917,
+       "ios": 0.9966
+      }
+     },
+     {
+      "test": "css/css-counter-styles/cambodian/css3-counter-styles-159.html",
+      "similarity": 0.7374,
+      "cells": {
+       "web": 0.9622
+      }
+     },
+     {
+      "test": "css/css-counter-styles/cambodian/css3-counter-styles-160.html",
+      "similarity": 0.7374,
+      "cells": {
+       "web": 0.9989,
+       "ios": 0.998,
+       "android": 0.9848
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-counter-styles/cambodian/css3-counter-styles-158.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-bundled-font",
+      "requires-form-control-rendering",
+      "requires-non-latin-font-parity"
+     ],
+     "lossyReasons": [
+      "em/rem"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9917,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9966,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.9481,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.44",
+         "source": "docs/BACKLOG.md",
+         "reason": "the platform has no such typeface; words and line heights differ"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 35,
+   "tied": true,
+   "name": "css-lists/counter",
+   "linkedBy": "single",
+   "families": [
+    "css-lists/counter"
+   ],
+   "counted": 0,
+   "failing": 1,
+   "tried": 1,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 0,
+    "android": 1
+   },
+   "why": {
+    "score": 1,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "CounterReset=C",
+     "documents": 4
+    },
+    {
+     "trait": "has CounterReset",
+     "documents": 29
+    }
+   ],
+   "atRisk": {
+    "cells": 11,
+    "tests": [
+     {
+      "test": "css/css-lists/counter-001.html",
+      "similarity": 0.5564,
+      "cells": {
+       "web": 1,
+       "ios": 0.9974,
+       "android": 0.995
+      }
+     },
+     {
+      "test": "css/css-lists/counter-002.html",
+      "similarity": 0.5564,
+      "cells": {
+       "web": 1,
+       "ios": 0.9962,
+       "android": 0.9935
+      }
+     },
+     {
+      "test": "css/css-lists/counter-003.html",
+      "similarity": 0.5564,
+      "cells": {
+       "web": 0.9995,
+       "ios": 0.9958,
+       "android": 0.9922
+      }
+     },
+     {
+      "test": "css/css-lists/counter-004.html",
+      "similarity": null,
+      "cells": {
+       "web": 0.9993,
+       "ios": 0.9944
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-lists/counter-004.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-non-latin-font-parity",
+      "requires-pseudo-element-rendering"
+     ],
+     "lossyReasons": [
+      "counter-tree-baked",
+      "generated-content-baked"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.9993,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9944,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.8839,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.44",
+         "source": "docs/BACKLOG.md",
+         "reason": "the platform has no such typeface; words and line heights differ"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 35,
+   "tied": true,
+   "name": "css-text/hyphens/hyphenate-character",
+   "linkedBy": "single",
+   "families": [
+    "css-text/hyphens/hyphenate-character"
+   ],
+   "counted": 0,
+   "failing": 1,
+   "tried": 1,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 0,
+    "android": 0
+   },
+   "why": {
+    "score": 1,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "HyphenateCharacter=STRING",
+     "documents": 6
+    },
+    {
+     "trait": "has HyphenateCharacter",
+     "documents": 6
+    },
+    {
+     "trait": "Hyphens=AUTO",
+     "documents": 11
+    }
+   ],
+   "atRisk": {
+    "cells": 17,
+    "tests": [
+     {
+      "test": "css/css-text/hyphens/hyphenate-character-001.html",
+      "similarity": 0.7051,
+      "cells": {
+       "web": 0.9976,
+       "ios": 0.9911,
+       "android": 0.9938
+      }
+     },
+     {
+      "test": "css/css-text/hyphens/hyphenate-character-002.html",
+      "similarity": null,
+      "cells": {
+       "ios": 0.9771,
+       "android": 0.9853
+      }
+     },
+     {
+      "test": "css/css-text/hyphens/hyphenate-character-003.html",
+      "similarity": 0.7051,
+      "cells": {
+       "web": 0.9973,
+       "ios": 0.9914,
+       "android": 0.9948
+      }
+     },
+     {
+      "test": "css/css-text/hyphens/hyphenate-character-004.html",
+      "similarity": 0.7051,
+      "cells": {
+       "web": 0.9964,
+       "ios": 0.9908,
+       "android": 0.9934
+      }
+     },
+     {
+      "test": "css/css-text/hyphens/hyphenate-character-005.html",
+      "similarity": 0.3061,
+      "cells": {
+       "web": 0.9997,
+       "ios": 0.9668,
+       "android": 0.9672
+      }
+     },
+     {
+      "test": "css/css-text/hyphens/hyphenate-limit-chars-001.html",
+      "similarity": 0.6225,
+      "cells": {
+       "web": 1,
+       "ios": 0.9957,
+       "android": 0.989
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-text/hyphens/hyphenate-character-002.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-hyphenation-dictionary",
+      "requires-inline-FC",
+      "requires-shared-inline-FC"
+     ],
+     "lossyReasons": [
+      "inline-run-merged"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 0.947,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-10-10",
+         "kind": "missed",
+         "attempt": "wave 54 lane L3",
+         "source": "tools/titan/results/target-picker/map/lane-history.md:99",
+         "reason": "predicted to pass, scored higher but still failed at the closing device run"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9771,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.9853,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 35,
+   "tied": true,
+   "name": "css-transforms/backface-visibility-hidden",
+   "linkedBy": "single",
+   "families": [
+    "css-transforms/backface-visibility-hidden"
+   ],
+   "counted": 0,
+   "failing": 1,
+   "tried": 1,
+   "blank": 0,
+   "platforms": {
+    "web": 1,
+    "ios": 0,
+    "android": 0
+   },
+   "why": {
+    "score": 1,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "BackfaceVisibility=HIDDEN",
+     "documents": 16
+    },
+    {
+     "trait": "has BackfaceVisibility",
+     "documents": 16
+    },
+    {
+     "trait": "TransformStyle=PRESERVE_3D",
+     "documents": 19
+    }
+   ],
+   "atRisk": {
+    "cells": 14,
+    "tests": [
+     {
+      "test": "css/css-transforms/backface-visibility-hidden-001.html",
+      "similarity": 0.5625,
+      "cells": {
+       "web": 1,
+       "ios": 0.9992,
+       "android": 0.998
+      }
+     },
+     {
+      "test": "css/css-transforms/backface-visibility-hidden-002.html",
+      "similarity": 0.3282,
+      "cells": {
+       "web": 1,
+       "ios": 0.9992,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-transforms/backface-visibility-hidden-003.html",
+      "similarity": null,
+      "cells": {
+       "ios": 0.9992,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-transforms/backface-visibility-hidden-004.html",
+      "similarity": 0.4986,
+      "cells": {
+       "web": 1,
+       "ios": 0.9992,
+       "android": 0.9981
+      }
+     },
+     {
+      "test": "css/css-transforms/backface-visibility-hidden-005.html",
+      "similarity": 0.3116,
+      "cells": {
+       "web": 1,
+       "ios": 0.9992,
+       "android": 0.9981
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-transforms/backface-visibility-hidden-003.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-viewport-canvas",
+      "wpt-canvas-shape-sensitive"
+     ],
+     "lossyReasons": [],
+     "cells": {
+      "web": {
+       "ssim": 0.9479,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.48",
+         "source": "docs/BACKLOG.md",
+         "reason": "accepted since wave 56: the old pass was a false one"
+        }
+       ]
+      },
+      "ios": {
+       "ssim": 0.9992,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.9981,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 35,
+   "tied": true,
+   "name": "css-values/calc-height-table",
+   "linkedBy": "single",
+   "families": [
+    "css-values/calc-height-table"
+   ],
+   "counted": 0,
+   "failing": 1,
+   "tried": 1,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 0,
+    "android": 1
+   },
+   "why": {
+    "score": 1,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "BorderLeftStyle=OUTSET",
+     "documents": 3
+    },
+    {
+     "trait": "BorderRightStyle=OUTSET",
+     "documents": 3
+    },
+    {
+     "trait": "BorderTopStyle=OUTSET",
+     "documents": 3
+    }
+   ],
+   "atRisk": {
+    "cells": 5,
+    "tests": [
+     {
+      "test": "css/css-values/calc-height-table-1.html",
+      "similarity": null,
+      "cells": {
+       "web": 1,
+       "ios": 0.9997
+      }
+     },
+     {
+      "test": "css/selectors/invalidation/nth-child-of-attr-largedom.html",
+      "similarity": 0.624,
+      "cells": {
+       "web": 1,
+       "ios": 0.9993,
+       "android": 0.9981
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-values/calc-height-table-1.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-table-layout"
+     ],
+     "lossyReasons": [
+      "html-table-presentation-baked"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9997,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "missed",
+         "attempt": "wave 57 lane L10",
+         "source": "docs/BACKLOG.md",
+         "reason": "the heights are right, the border greys are not (docs/BACKLOG.md 58.6)"
+        }
+       ]
+      },
+      "android": {
+       "ssim": 0.9189,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "missed",
+         "attempt": "wave 57 lane L10",
+         "source": "docs/BACKLOG.md",
+         "reason": "the heights are right, the border greys are not (docs/BACKLOG.md 58.6)"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rank": 35,
+   "tied": true,
+   "name": "css-writing-modes/bidi-plaintext-br",
+   "linkedBy": "single",
+   "families": [
+    "css-writing-modes/bidi-plaintext-br"
+   ],
+   "counted": 0,
+   "failing": 1,
+   "tried": 1,
+   "blank": 0,
+   "platforms": {
+    "web": 0,
+    "ios": 0,
+    "android": 1
+   },
+   "why": {
+    "score": 1,
+    "veto": 0,
+    "both": 0,
+    "unknown": 0
+   },
+   "share": [
+    {
+     "trait": "FontFamily=ARIAL",
+     "documents": 3
+    },
+    {
+     "trait": "FontStyle=NORMAL",
+     "documents": 18
+    },
+    {
+     "trait": "TextAlign=LEFT",
+     "documents": 18
+    }
+   ],
+   "atRisk": {
+    "cells": 5,
+    "tests": [
+     {
+      "test": "css/css-text/bidi/bidi-tab-001.html",
+      "similarity": 0.6323,
+      "cells": {
+       "web": 0.9978,
+       "ios": 0.9958,
+       "android": 0.9947
+      }
+     },
+     {
+      "test": "css/css-writing-modes/bidi-plaintext-br-001.html",
+      "similarity": null,
+      "cells": {
+       "web": 1,
+       "ios": 0.9907
+      }
+     }
+    ]
+   },
+   "tests": [
+    {
+     "test": "css/css-writing-modes/bidi-plaintext-br-001.html",
+     "counted": 0,
+     "similarityToGroup": null,
+     "tags": [
+      "requires-inline-FC"
+     ],
+     "lossyReasons": [
+      "baked-bidi-visual-order"
+     ],
+     "cells": {
+      "web": {
+       "ssim": 1,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "ios": {
+       "ssim": 0.9907,
+       "pass": true,
+       "vetoes": [],
+       "blank": false,
+       "tried": []
+      },
+      "android": {
+       "ssim": 0.9482,
+       "pass": false,
+       "vetoes": [],
+       "blank": false,
+       "tried": [
+        {
+         "date": "2026-12-26",
+         "kind": "wall",
+         "attempt": "wave 58 item 59.44",
+         "source": "docs/BACKLOG.md",
+         "reason": "the platform has no such typeface; words and line heights differ"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "nothingDrawn": [
+  {
+   "test": "css/css-color/color-layers-no-blend-mode.html",
+   "platforms": [
+    "web",
+    "ios",
+    "android"
+   ],
+   "tags": [
+    "requires-script-mutation"
+   ]
+  },
+  {
+   "test": "css/css-text-decor/text-decoration-inset-025.html",
+   "platforms": [
+    "android"
+   ],
+   "tags": [
+    "requires-fragmentation"
+   ]
+  }
+ ],
+ "failedOnlyByRule": [
+  {
+   "test": "css/css-break/block-end-aligned-abspos-with-overflow.html",
+   "vetoes": [
+    "coverageRatioFailed"
+   ]
+  },
+  {
+   "test": "css/css-break/block-max-height-004.html",
+   "vetoes": [
+    "coverageRatioFailed"
+   ]
+  },
+  {
+   "test": "css/css-images/cross-fade-cross-origin-orientation.sub.html",
+   "vetoes": [
+    "coverageRatioFailed"
+   ]
+  }
+ ]
+}

@@ -279,6 +279,10 @@ struct CSSFlexLayout: Layout {
     var definiteMain: Bool = false
     /// Same for the cross axis — decides the stretch line size source.
     var definiteCross: Bool = false
+    /// Wave 59 (L8 U2): the px minimum of a content-sized axis; what it adds
+    /// is free space for auto margins (FlexAutoMargins).
+    var leastMain: CGFloat? = nil
+    var leastCross: CGFloat? = nil
 
     /// Split a size into (main, cross) per our axis.
     private func mc(_ s: CGSize) -> (main: CGFloat, cross: CGFloat) {
@@ -291,7 +295,7 @@ struct CSSFlexLayout: Layout {
         -> (sizes: [CGFloat], offsets: [CGFloat],
             cross: [CGFloat], lineCross: CGFloat,
             aligns: [AlignmentKeyword], stretch: [Bool],
-            totalMain: CGFloat, baselineShift: [CGFloat]) {
+            totalMain: CGFloat, baselineShift: [CGFloat], autoCross: [FlexAutoEnds]) {
         // Proposal split into axes (nil = unspecified probe).
         let pMain: CGFloat? = axis == .horizontal ? proposal.width : proposal.height
         let pCross: CGFloat? = axis == .horizontal ? proposal.height : proposal.width
@@ -306,6 +310,12 @@ struct CSSFlexLayout: Layout {
         var frameExtra: [CGFloat] = []
         var aligns: [AlignmentKeyword] = []
         var stretchable: [Bool] = []
+        // Wave 59 (L8 U2): `margin: auto` per axis (FlexAutoMargins). A row runs from the
+        // right under `direction: rtl` or `row-reverse`, not under both.
+        var autoMain: [FlexAutoEnds] = []
+        var autoCross: [FlexAutoEnds] = []
+        let rtl = subviews.layoutDirection == .rightToLeft
+        let horizontal = axis == .horizontal
         for sub in subviews {
             // v2 placement contract: read the child-carried parent-data
             // and consume ONLY the flex block (design §2.2 resolution
@@ -353,7 +363,11 @@ struct CSSFlexLayout: Layout {
             let crossAuto = placement.map {
                 axis == .horizontal ? !$0.explicitHeight : !$0.explicitWidth
             } ?? true  // anonymous items have no declared sizes
-            stretchable.append(a == .stretch && crossAuto)
+            autoMain.append(FlexAutoMargins.ends(claim.autoMargins, horizontal: horizontal,
+                                                 flipped: reverse != (horizontal && rtl)))
+            let across = FlexAutoMargins.ends(claim.autoMargins, horizontal: !horizontal, flipped: !horizontal && rtl)
+            autoCross.append(across)
+            stretchable.append(a == .stretch && crossAuto && across.count == 0)
         }
 
         // Main-axis resolution (§9.7) + justify offsets (§8.2).
@@ -363,11 +377,16 @@ struct CSSFlexLayout: Layout {
         let sizes = zip(flexed, frameExtra).map { $0 + $1 }
         // Offsets advance by flexed + outer (box extras + negative margins).
         let outers = inputs.map(\.outer)
-        let offsets = CSSFlexMath.mainOffsets(sizes: flexed, available: available,
-                                              gap: gap, justify: justify, outers: outers)
+        let autoOffsets = FlexAutoMargins.mainOffsets(sizes: flexed, outers: outers, ends: autoMain,
+                                                      available: available ?? leastMain, gap: gap)
+        let offsets = autoOffsets
+            ?? CSSFlexMath.mainOffsets(sizes: flexed, available: available,
+                                       gap: gap, justify: justify, outers: outers)
         // Hug size of an indefinite container: the OUTER sizes + gaps,
         // floored at 0 (a large negative margin cannot make it negative).
-        let totalMain = available
+        // Auto margins that shared out the minimum's space have used all of it.
+        let filled: CGFloat? = autoOffsets == nil ? available : (available ?? leastMain)
+        let totalMain = filled
             ?? max(0, zip(flexed, outers).reduce(0) { $0 + $1.0 + $1.1 }
                        + gap * CGFloat(max(0, flexed.count - 1)))
 
@@ -389,9 +408,11 @@ struct CSSFlexLayout: Layout {
         // whose cross size is the max hypothetical cross, §9.4).
         let lineCross: CGFloat = {
             if definiteCross, let c = pCross, c.isFinite { return c }
-            return CSSFlexBaseline.lineCross(crossSizes, shifts: shifts)
+            let content = CSSFlexBaseline.lineCross(crossSizes, shifts: shifts)
+            guard let least = leastCross, autoCross.contains(where: { $0.count > 0 }) else { return content }
+            return max(content, least)
         }()
-        return (sizes, offsets, crossSizes, lineCross, aligns, stretchable, totalMain, shifts)
+        return (sizes, offsets, crossSizes, lineCross, aligns, stretchable, totalMain, shifts, autoCross)
     }
 
     func sizeThatFits(proposal: ProposedViewSize,
@@ -419,9 +440,9 @@ struct CSSFlexLayout: Layout {
             // Stretching items get the full line proposed on the cross
             // axis (§8.3); others keep their measured cross size.
             let itemCross = p.stretch[i] ? p.lineCross : p.cross[i]
-            let cross = CSSFlexMath.crossOffset(itemCross: itemCross,
-                                                lineCross: p.lineCross,
-                                                align: p.aligns[i]) + p.baselineShift[i]
+            let cross = FlexAutoMargins.crossOffset(p.autoCross[i], itemCross: itemCross, lineCross: p.lineCross)
+                ?? CSSFlexMath.crossOffset(itemCross: itemCross, lineCross: p.lineCross,
+                                           align: p.aligns[i]) + p.baselineShift[i]
             let origin = axis == .horizontal
                 ? CGPoint(x: bounds.minX + main, y: bounds.minY + cross)
                 : CGPoint(x: bounds.minX + cross, y: bounds.minY + main)

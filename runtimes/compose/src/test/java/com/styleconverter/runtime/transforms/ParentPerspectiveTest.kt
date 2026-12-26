@@ -71,14 +71,16 @@ class ParentPerspectiveTest {
         val middle = outer.children!!.first()
         val own = ParentPerspective.link(outer.properties, null).forChildren
         assertNotNull(own)
-        // #middle: preserve-3d, no transform — still the 3D context of #outer.
+        // #middle: preserve-3d, no transform — still the 3D context of #outer,
+        // whose camera reaches the children through the product (wave 59).
         val middleLink = ParentPerspective.link(middle.properties, own)
-        assertSame(own, middleLink.forChildren)
+        assertSame(own!!.space, middleLink.forChildren!!.space)
+        assertTrue(middleLink.forChildren!!.reachesChildren)
         val (aqua, olive) = middle.children!!
         // translateZ(0) stays on the plane, rotateX(30deg) leaves it.
         assertFalse(ParentPerspective.hasDepth(config(aqua)))
         assertTrue(ParentPerspective.hasDepth(config(olive)))
-        // A transformed box ends it (no shared 3D space in this runtime).
+        // A flat box ends it.
         assertNull(ParentPerspective.link(olive.properties, own).forChildren)
     }
 
@@ -98,9 +100,9 @@ class ParentPerspectiveTest {
         // …so the rotateY card below it reads none and takes the usual routes.
         val card = ParentPerspective.link(props("""[{"type":"Transform","data":{"type":"functions","list":[{"fn":"rotateY","a":{"deg":45}}]}}]"""), plain.forChildren)
         assertNull(card.fromParent)
-        // A transformed box between ends it too, even with preserve-3d.
+        // A transformed preserve-3d box between keeps it (§4.1.2, wave 59).
         val rotated = """[{"type":"TransformStyle","data":"PRESERVE_3D"},{"type":"Transform","data":{"type":"functions","list":[{"fn":"rotate","a":{"deg":10}}]}}]"""
-        assertNull(ParentPerspective.link(props(rotated), own).forChildren)
+        assertTrue(ParentPerspective.link(props(rotated), own).forChildren!!.reachesChildren)
     }
 
     /** `perspective: 200px` with one perspective-origin payload. */

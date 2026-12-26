@@ -42,8 +42,8 @@ final class MemberBoxFoldTests: XCTestCase {
         XCTAssertEqual(f.text, "office")
         XCTAssertEqual(f.spans.count, 1)
         XCTAssertEqual(f.spans[0].start, 2)
-        XCTAssertEqual(f.spans[0].style.lead, [MemberSideSpace.Spacer(widthPx: 10, ink: nil)])
-        XCTAssertEqual(f.spans[0].style.trail, [])
+        XCTAssertEqual(f.spans[0].style.leadPx, 10)
+        XCTAssertEqual(f.spans[0].style.trailPx, 0)
     }
 
     func testRightMarginAndTransparentBorderAreOneStripAfterTheLetter() throws {
@@ -51,19 +51,13 @@ final class MemberBoxFoldTests: XCTestCase {
             let f = try XCTUnwrap(fold(try host(doc)))
             XCTAssertEqual(f.text, "office")
             XCTAssertEqual(f.spans.first?.end, 3)
-            XCTAssertEqual(f.spans.first?.style.trail, [MemberSideSpace.Spacer(widthPx: 10, ink: nil)])
+            XCTAssertEqual(f.spans.first?.style.trailPx, 10)
         }
     }
 
     func testLengthRaisesTheLetterByItsOwnFontSize() throws {
-        // The corpus line declares a font family: SwiftUI cannot grow that
-        // line for the raised letter, so it stays stacked (the Compose twin
-        // folds it).
-        let declared = try host(raised002)
-        XCTAssertNil(fold(declared))
-        // The same line in the bundled face folds.
-        let h = copy(declared, properties: declared.properties.filter { $0.type != "FontFamily" })
-        let f = try XCTUnwrap(fold(h))
+        // Wave 59: also in the document font the corpus line declares.
+        let f = try XCTUnwrap(fold(try host(raised002)))
         XCTAssertEqual(f.text, "office")
         let shift = try XCTUnwrap(f.spans.first?.style.shift)
         // 1em of a member without a size of its own: one paragraph size.
@@ -84,7 +78,7 @@ final class MemberBoxFoldTests: XCTestCase {
     func testWhatCannotBeAStripOrAShiftStillRefuses() throws {
         let refused: [IRProperty] = [
             IRProperty(type: "MarginLeft", data: px(-4)),
-            IRProperty(type: "PaddingRight", data: .object(["original": .object(["v": .int(1), "u": .string("EM")])])),
+            IRProperty(type: "PaddingRight", data: .object(["original": .object(["v": .int(1), "u": .string("VW")])])),
             IRProperty(type: "VerticalAlign", data: .object(["type": .string("keyword"), "value": .string("TOP")])),
             IRProperty(type: "UnicodeBidi", data: .string("BIDI_OVERRIDE")),
         ]
@@ -92,18 +86,19 @@ final class MemberBoxFoldTests: XCTestCase {
             let (h, kids) = try member(isolate008, adding: [property])
             XCTAssertNil(fold(h, kids), property.type)
         }
-        // Top padding behind a painted box grows the paint: refused.
         let red: IRValue = .object(["srgb": .object(["r": .int(1), "g": .int(0), "b": .int(0), "a": .int(1)])])
         let background = IRProperty(type: "BackgroundColor", data: red)
         let (h, grown) = try member(padding003, adding: [background, IRProperty(type: "PaddingTop", data: px(4))])
-        XCTAssertNil(fold(h, grown))
+        // Wave 59: top padding behind a painted box grows the box, not the line.
+        XCTAssertEqual(fold(h, grown)?.boxes.first?.padTopPx, 4)
         // A right-to-left line: the left side is not the leading side.
         XCTAssertNil(fold(h, extra: [IRProperty(type: "Direction", data: .string("RTL"))]))
         // Padding behind a background is painted with it; a top margin
         // never moves an inline box (CSS 2.1 §8.3).
         let (_, painted) = try member(padding003, adding: [background, IRProperty(type: "MarginTop", data: px(20))])
-        let ink = InlineSpanRing.Ink(r: 1, g: 0, b: 0, a: 1)
-        XCTAssertEqual(fold(h, painted)?.spans.first?.style.lead, [MemberSideSpace.Spacer(widthPx: 10, ink: ink)])
+        let folded = try XCTUnwrap(fold(h, painted))
+        XCTAssertEqual(folded.boxes.first?.leadPx, 10)
+        XCTAssertNotNil(folded.boxes.first?.background)
     }
 
     func testBorderedMemberInARightToLeftLineFoldsWithoutStrips() throws {
@@ -112,8 +107,8 @@ final class MemberBoxFoldTests: XCTestCase {
         let h = try host(border005)
         let f = try XCTUnwrap(fold(h, extra: [IRProperty(type: "Direction", data: .string("RTL"))]))
         XCTAssertEqual(f.text, "office")
-        XCTAssertEqual(f.spans.first?.style.trail ?? [], [])
-        XCTAssertEqual(f.spans.first?.style.lead ?? [], [])
+        XCTAssertEqual(f.spans.first?.style.trailPx ?? 0, 0)
+        XCTAssertEqual(f.spans.first?.style.leadPx ?? 0, 0)
     }
 
     private let raised002 = ##"""

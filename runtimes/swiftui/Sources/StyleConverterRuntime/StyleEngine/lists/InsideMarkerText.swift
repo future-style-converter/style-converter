@@ -30,8 +30,10 @@ enum InsideMarkerText {
         guard position == .inside, let meta = item.meta,
               let marker = meta.markerText, !marker.allSatisfy(\.isWhitespace),
               let text = item.text, !text.allSatisfy(\.isWhitespace),
-              (item.children ?? []).isEmpty, (meta.runs ?? []).isEmpty,
               (meta.decorations ?? []).isEmpty else { return nil }
+        // Wave 59: empty boxes that only make the line taller stay behind the text.
+        let struts = LineStrut.followsOneText(item)
+        guard struts || (item.children ?? []).isEmpty && (meta.runs ?? []).isEmpty else { return nil }
         switch item.pseudos {
         case .none, .some(.null): break
         case .some(.object(let bag)) where bag.isEmpty: break
@@ -59,10 +61,14 @@ enum InsideMarkerText {
             return IRProperty(type: "Display", data: .string("BLOCK"))
         }
         // The bold and slanted words stand behind the marker now.
-        let spent = TextRanges.moved(meta, behind: prefix)?.with { $0.sourceTag = nil; $0.markerText = nil }
+        let spent = TextRanges.moved(meta, behind: prefix)?.with {
+            $0.sourceTag = nil
+            $0.markerText = nil
+            if struts, let first = $0.runs?.first { $0.runs?[0] = IRRun(text: prefix + (first.text ?? "")) }
+        }
         return IRComponent(id: item.id, name: item.name, properties: own,
                            selectors: item.selectors, media: item.media,
-                           children: nil, slot: item.slot, text: prefix + text, pseudos: nil,
+                           children: struts ? item.children : nil, slot: item.slot, text: prefix + text, pseudos: nil,
                            meta: spent, variables: item.variables)
     }
 

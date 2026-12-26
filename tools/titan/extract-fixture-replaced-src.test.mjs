@@ -70,7 +70,16 @@ test('M1: replacedSrcFor declines non-replaced tags, absent and empty sources', 
   assert.equal(replacedSrcFor('img', {}), null);
   assert.equal(replacedSrcFor('img', null), null);
   // `src=""` names the document itself (HTML §4.8.4.1), never an image.
-  assert.equal(replacedSrcFor('img', { src: '   ' }), null);
+  assert.equal(replacedSrcFor('embed', { src: '   ' }), null);
+});
+
+// SEEN FAILING without the `img` arm. css-break/block-max-height-004 has `<img src="" class="child">`.
+test('wave 59: an <img src=""> keeps its empty source, for the broken-image icon', async () => {
+  assert.deepEqual(replacedSrcFor('img', { src: '' }), { src: '' });
+  const fixture = { components: { i: { properties: {}, _attrs: { src: '' } } } };
+  await inlineFixtureAssets(fixture, '/nowhere');
+  // Not looked up as a file, so neither dropped nor called lossy.
+  assert.deepEqual(fixture.components.i, { properties: {}, _attrs: { src: '' } });
 });
 
 // ── the resolving half: corpus path, or an honest decline ───────────────────
