@@ -91,7 +91,7 @@ enum MulticolCloneDecoration {
     /// A padding band as static px: absent padding is 0 (CSS initial
     /// value), an exact length is its px, everything else (em/rem/%/calc,
     /// auto) is not knowable here → nil.
-    private static func staticPx(_ v: LengthValue?) -> Double? {
+    static func staticPx(_ v: LengthValue?) -> Double? {
         // Absent longhand → the CSS initial value 0 (CSS 2.1 §8.4).
         guard let v = v else { return 0 }
         // An absolute length is the only statically-known band (negative
