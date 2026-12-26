@@ -35,10 +35,10 @@ struct AbsposGridMeasured: Equatable {
 
     /// nil when staticOffset's own answer stands on both axes.
     static func plan(parentStyle: ComponentStyle, containerProperties: [IRProperty],
-                     childProperties: [IRProperty]) -> AbsposGridMeasured? {
+                     childProperties: [IRProperty], hasItems: Bool = true) -> AbsposGridMeasured? {
         guard parentStyle.layout7?.display == .grid else { return nil }
         let grid = AbsposGridStaticPosition.areaPlan(parentStyle: parentStyle, containerProperties: containerProperties,
-                                                     childProperties: childProperties)
+                                                     childProperties: childProperties, hasItems: hasItems)
         let size = SizeExtractor.extract(from: childProperties)
         func axis(_ axis: AbsposGridArea.Axis, _ declared: LengthValue?, vertical: Bool) -> Axis? {
             // A percentage or keyword size is resolved elsewhere; only `auto` is measured.

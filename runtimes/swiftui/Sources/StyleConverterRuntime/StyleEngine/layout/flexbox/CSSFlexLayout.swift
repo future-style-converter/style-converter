@@ -291,7 +291,7 @@ struct CSSFlexLayout: Layout {
         -> (sizes: [CGFloat], offsets: [CGFloat],
             cross: [CGFloat], lineCross: CGFloat,
             aligns: [AlignmentKeyword], stretch: [Bool],
-            totalMain: CGFloat, baselineShift: [CGFloat]) {
+            totalMain: CGFloat, baselineShift: [CGFloat], autoCross: [FlexAutoEnds]) {
         // Proposal split into axes (nil = unspecified probe).
         let pMain: CGFloat? = axis == .horizontal ? proposal.width : proposal.height
         let pCross: CGFloat? = axis == .horizontal ? proposal.height : proposal.width
@@ -306,6 +306,12 @@ struct CSSFlexLayout: Layout {
         var frameExtra: [CGFloat] = []
         var aligns: [AlignmentKeyword] = []
         var stretchable: [Bool] = []
+        // Wave 59 (L8 U2): `margin: auto` per axis (FlexAutoMargins). A row runs from the
+        // right under `direction: rtl` or `row-reverse`, not under both.
+        var autoMain: [FlexAutoEnds] = []
+        var autoCross: [FlexAutoEnds] = []
+        let rtl = subviews.layoutDirection == .rightToLeft
+        let horizontal = axis == .horizontal
         for sub in subviews {
             // v2 placement contract: read the child-carried parent-data
             // and consume ONLY the flex block (design §2.2 resolution
@@ -353,7 +359,11 @@ struct CSSFlexLayout: Layout {
             let crossAuto = placement.map {
                 axis == .horizontal ? !$0.explicitHeight : !$0.explicitWidth
             } ?? true  // anonymous items have no declared sizes
-            stretchable.append(a == .stretch && crossAuto)
+            autoMain.append(FlexAutoMargins.ends(claim.autoMargins, horizontal: horizontal,
+                                                 flipped: reverse != (horizontal && rtl)))
+            let across = FlexAutoMargins.ends(claim.autoMargins, horizontal: !horizontal, flipped: !horizontal && rtl)
+            autoCross.append(across)
+            stretchable.append(a == .stretch && crossAuto && across.count == 0)
         }
 
         // Main-axis resolution (§9.7) + justify offsets (§8.2).
@@ -363,8 +373,10 @@ struct CSSFlexLayout: Layout {
         let sizes = zip(flexed, frameExtra).map { $0 + $1 }
         // Offsets advance by flexed + outer (box extras + negative margins).
         let outers = inputs.map(\.outer)
-        let offsets = CSSFlexMath.mainOffsets(sizes: flexed, available: available,
-                                              gap: gap, justify: justify, outers: outers)
+        let offsets = FlexAutoMargins.mainOffsets(sizes: flexed, outers: outers, ends: autoMain,
+                                                  available: available, gap: gap)
+            ?? CSSFlexMath.mainOffsets(sizes: flexed, available: available,
+                                       gap: gap, justify: justify, outers: outers)
         // Hug size of an indefinite container: the OUTER sizes + gaps,
         // floored at 0 (a large negative margin cannot make it negative).
         let totalMain = available
@@ -391,7 +403,7 @@ struct CSSFlexLayout: Layout {
             if definiteCross, let c = pCross, c.isFinite { return c }
             return CSSFlexBaseline.lineCross(crossSizes, shifts: shifts)
         }()
-        return (sizes, offsets, crossSizes, lineCross, aligns, stretchable, totalMain, shifts)
+        return (sizes, offsets, crossSizes, lineCross, aligns, stretchable, totalMain, shifts, autoCross)
     }
 
     func sizeThatFits(proposal: ProposedViewSize,
@@ -419,9 +431,9 @@ struct CSSFlexLayout: Layout {
             // Stretching items get the full line proposed on the cross
             // axis (§8.3); others keep their measured cross size.
             let itemCross = p.stretch[i] ? p.lineCross : p.cross[i]
-            let cross = CSSFlexMath.crossOffset(itemCross: itemCross,
-                                                lineCross: p.lineCross,
-                                                align: p.aligns[i]) + p.baselineShift[i]
+            let cross = FlexAutoMargins.crossOffset(p.autoCross[i], itemCross: itemCross, lineCross: p.lineCross)
+                ?? CSSFlexMath.crossOffset(itemCross: itemCross, lineCross: p.lineCross,
+                                           align: p.aligns[i]) + p.baselineShift[i]
             let origin = axis == .horizontal
                 ? CGPoint(x: bounds.minX + main, y: bounds.minY + cross)
                 : CGPoint(x: bounds.minX + cross, y: bounds.minY + main)

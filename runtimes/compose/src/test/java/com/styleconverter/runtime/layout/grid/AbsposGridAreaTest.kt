@@ -267,7 +267,7 @@ class AbsposGridAreaTest {
         val overlay = File(requireNotNull(dir) { "repo root not found" }, path).readText()
             .substringAfter("outOfFlowChildren.forEach { child ->")
         assertTrue(overlay.contains("AbsposGridArea.plan("))
-        assertTrue(overlay.contains("itemModifier = AbsposGridArea.measure(plan)"))
+        assertTrue(overlay.contains("itemModifier = measured"))
         assertTrue(overlay.contains("hostRtl = LocalLayoutDirection.current == LayoutDirection.Rtl"))
         // The list it plans from is the merged one: inherited declarations are in it.
         val renderer = File(dir, path.replace("layout/grid/GridRenderer", "core/renderer/ComponentRenderer")).readText()

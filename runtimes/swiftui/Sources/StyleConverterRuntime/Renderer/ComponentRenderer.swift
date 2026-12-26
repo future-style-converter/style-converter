@@ -2614,7 +2614,8 @@ public struct ComponentRenderer: View {
                 parentStyle: style,
                 // Wave 57 (L11 U5): the child's grid lines pick its area.
                 containerProperties: resolvedProperties,
-                childProperties: child.properties)
+                childProperties: child.properties,
+                hasItems: !inFlowChildren.isEmpty)
             // Wave-21 wiring hook (lane MULTICOL, B-RC4b) — when THIS
             // ancestor is a MULTICOL container, an inset-less abspos
             // following a column-span:all sibling anchors at its
@@ -2653,7 +2654,8 @@ public struct ComponentRenderer: View {
                         containerH: flexContentSize(style: style, vertical: true))))
                 // Wave 58 (L30, 58.26): the same for a grid child of unknown size.
                 .modifier(AbsposGridMeasuredAlign(plan: AbsposGridMeasured.plan(
-                    parentStyle: style, containerProperties: resolvedProperties, childProperties: child.properties)))
+                    parentStyle: style, containerProperties: resolvedProperties, childProperties: child.properties,
+                    hasItems: !inFlowChildren.isEmpty)))
                 // The static-position offset — applied on the HOST so
                 // the child's own PositionApplier (which only runs for
                 // explicit insets, gated off above) never composes
@@ -2824,7 +2826,8 @@ public struct ComponentRenderer: View {
     /// CSSGridLayout, so the simulated assignment provably matches what
     /// the Layout resolves at measure time. Returns nil for non-grid
     /// parents so contentOrPlaceholder skips the env injection entirely.
-    private func gridStretchHeights(style: ComponentStyle) -> [Int: CGFloat]? {
+    /// `widths` (wave 59, L8 U5) is the inline half: GridStretchWidth, WPT capture only.
+    private func gridStretch(style: ComponentStyle) -> (heights: [Int: CGFloat], widths: [Int: CGFloat])? {
         // Only grid containers with children get a plan. Mirrors the
         // gridKind decision in flowContainer: an explicit template
         // routes to the grid path even without `display: grid` (legacy
@@ -2922,7 +2925,10 @@ public struct ComponentRenderer: View {
                 stretchHeights[i] = total + rowGapPx * CGFloat(cell.rowSpan - 1)
             }
         }
-        return stretchHeights
+        let widths = !wptCaptureMode ? [:] : GridStretchWidth.plan(
+            children: children, cells: Array(cells.dropFirst(offset)), parent: parentAgg,
+            columnGap: GapApplier.resolve(style.spacing.gap, context: style.spacing.context).column)
+        return (stretchHeights, widths)
     }
 
     // MARK: - Flex stretch geometry (fidelity wave 2)
@@ -4288,7 +4294,7 @@ public struct ComponentRenderer: View {
             // parents. Every child gets the env value SET explicitly —
             // including nil — so a grandparent's injection can never
             // leak past its own children.
-            let stretchHeights = gridStretchHeights(style: style)
+            let gridStretch = gridStretch(style: style)
             // Inheritable text declarations for the children — computed
             // from the MERGED, variable-RESOLVED list so grandparents'
             // values ride through parents that don't redeclare them
@@ -4506,6 +4512,9 @@ public struct ComponentRenderer: View {
                 // container's cross content size is definite.
                 let flexStretch: CGFloat? = {
                     guard isCSSFlex, crossAuto,
+                          // Wave 59 (L8 U2): an auto margin across the line wins (§8.3).
+                          FlexAutoMargins.ends(FlexAutoMargins.sides(child.properties),
+                                               horizontal: isColumn, flipped: false).count == 0,
                           CSSFlexMath.resolvedAlign(self: childAgg?.alignSelf,
                                                     items: parentAgg?.alignItems) == .stretch
                     else { return nil }
@@ -4799,7 +4808,7 @@ public struct ComponentRenderer: View {
                 // row-flex MAIN size. The fold in `body` only fires when
                 // the child declared no explicit size on that axis.
                 .environment(\.gridStretchHeight,
-                             stretchHeights?[index]
+                             gridStretch?.heights[index]
                                 ?? (isColumn ? flexMainSizes?[index] : flexStretch)
                                 // Wrap-flex §8.4 cross stretch (row
                                 // direction ⇒ the block axis, so this
@@ -4808,7 +4817,7 @@ public struct ComponentRenderer: View {
                                 // line actually grew.
                                 ?? flexWrapStretch?[index])
                 .environment(\.flexStretchWidth,
-                             (isColumn ? flexStretch : flexMainSizes?[index])
+                             (isColumn ? flexStretch : flexMainSizes?[index] ?? gridStretch?.widths[index])
                                 // Wave 48 (lane W7) — wrap-flex MAIN size
                                 // (row direction ⇒ the inline axis, so
                                 // this channel): the statically-resolved

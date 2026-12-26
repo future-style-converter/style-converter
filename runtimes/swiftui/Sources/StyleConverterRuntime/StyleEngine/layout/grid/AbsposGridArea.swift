@@ -12,7 +12,8 @@
 //  css-grid/abspos/grid-abspos-staticpos-* stood in the whole grid.
 //
 //  Only plain numeric lines over px tracks are read; anything else keeps the
-//  whole box, as before. All numbers are CSS px measured from the content
+//  whole box, as before. AbsposGridTracks (wave 59) turns `fr` and `auto` tracks
+//  and the names of areas into those first. All numbers are CSS px measured from the content
 //  box's start edges, so they can be compared 1:1 with the Compose twin,
 //  AbsposGridArea.kt (AbsposGridAreaTests / AbsposGridAreaTest).
 //
