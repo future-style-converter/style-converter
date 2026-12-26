@@ -155,7 +155,9 @@ import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
 import { applyPlaceholderInk, bareFieldSuppression, readBareField } from './text-field-bake.mjs';
 // wave 58: declarations a script changed outside the computed list below (text-decoration, gap rules, …).
 import { adoptLiveBags } from './post-load-live-bags.mjs';
-import { obeyedInsets } from './used-inset-side.mjs';       // wave 58: which inset an over-constrained box obeys
+// wave 58: the same rule for a plain button; and which inset an over-constrained box obeys.
+import { bareButtonSuppression, readBareButton } from './bare-button-bake.mjs';
+import { obeyedInsets } from './used-inset-side.mjs';
 import { gradientToKeep } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1064,7 +1066,8 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
   //    both structure AND state are now from the same settled live page.
   adoptReExtractedFixture(fixture, reResult.fixture);
   const overlaid = mergePostLoadIntoFixture(fixture, stem, snap3.records,
-    { bodyStyles: snap3.bodyStyles, bareField: await readBareField(page, snap3.records) });
+    { bodyStyles: snap3.bodyStyles, bareField: await readBareField(page, snap3.records),
+      bareButton: await readBareButton(page, snap3.records) });
   // Text beside the body has no element record, so it joins last, on the tree that is now final.
   insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
   // `html`: the source later passes must read when the caller rewrote the page (first-fragment-bake.mjs).
@@ -1467,7 +1470,9 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
   const barSuppress = barControlAuthorBoxSuppression(cmp, styles, props);
   // wave-57 L2 U5 — the same rule for a text input, whose defaults are read
   // from a pristine input in the page (also before the strip).
-  const fieldSuppress = bareFieldSuppression(opts.field, styles, props, opts.bareField);
+  const fieldSuppress = opts.bareButton
+    ? bareButtonSuppression(opts.tag, styles, props, opts.bareButton) // wave 58
+    : bareFieldSuppression(opts.field, styles, props, opts.bareField);
   // Wave 22 — `onlyMissing` is the collapsed-wrapper fold mode (see
   // mergePostLoadIntoFixture): an absorbed element's record must never
   // overwrite state the absorbing component already carries, and it must
@@ -1580,7 +1585,7 @@ export function mergePostLoadIntoFixture(fixture, stem, records, opts = {}) {
     // introduce route (introducesOverParent); nothing else reads them.
     overlayComputedOnComponent(cmp, rec.styles,
       { parentStyles: parentStylesOf(rec), tag: rec.tag, field: rec.field, bareField: opts.bareField,
-        place: rec.place });
+        place: rec.place, bareButton: rec.tag === 'button' ? opts.bareButton : null });
     applyPlaceholderInk(cmp, rec.field, opts.bareField);
     // wave-57: insets of a generated box that only an anchor layout resolves.
     bakePseudoPlaces(cmp, rec.pseudoPlaces);
@@ -1895,7 +1900,8 @@ async function postLoadAugmentOnce(fixture, testRel) {
     // subdir-encoded fixtureStem() the fixture's ids were built from.
     const stem = fixtureStem(testRel);
     const overlaid = mergePostLoadIntoFixture(fixture, stem, snap2.records,
-      { bodyStyles: snap2.bodyStyles, bareField: await readBareField(page, snap2.records) });
+      { bodyStyles: snap2.bodyStyles, bareField: await readBareField(page, snap2.records),
+        bareButton: await readBareButton(page, snap2.records) });
     // Same as the structure path: text beside the body joins the finished tree.
     insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
     // wave-56: a steady block caret is painted by no runtime — bake it as the
