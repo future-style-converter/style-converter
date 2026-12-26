@@ -509,13 +509,14 @@ object CanvasRootHoist {
             ancestorTransformed: Boolean,
             ancestorClipped: Boolean,
             positionedAtMulticol: Boolean?,
+            inherited: List<IRProperty>,
         ) {
             // Collect the node itself when the shared decision says hoist.
             if (shouldHoistToCanvasRoot(
                     node.properties, ancestorPositioned, ancestorTransformed, ancestorClipped,
                 )
             ) {
-                out += node
+                out += HoistedInheritance.carrying(node, inherited)
             }
             // Children see a positioned ancestor if one already existed OR
             // this node is itself positioned (CSS 2.1 §10.1) — EXCEPT below a
@@ -547,14 +548,15 @@ object CanvasRootHoist {
                     positionedAtMulticol, childPositioned, node.properties,
                 )
             // Recurse in document order (children may be null on leaves).
+            val handed = HoistedInheritance.below(node, inherited)
             node.children?.forEach {
-                walk(it, childPositioned, childTransformed, childClipped, childAtMulticol)
+                walk(it, childPositioned, childTransformed, childClipped, childAtMulticol, handed)
             }
         }
         // Roots start from the caller's ancestry context (canvas root: false)
         // and outside any multicol (null — the spanner rule cannot fire yet).
         roots.forEach {
-            walk(it, hasPositionedAncestor, hasTransformedAncestor, hasClippingAncestor, null)
+            walk(it, hasPositionedAncestor, hasTransformedAncestor, hasClippingAncestor, null, emptyList())
         }
         return out
     }
