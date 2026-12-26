@@ -996,6 +996,18 @@ enum StyleBuilder {
             || OverflowClipRules.axisClips(OverflowClipRules.usedOverflow(oy, other: ox))
     }
 
+    /// True when the own overflow clip follows the border radius (wave 58, L28). A
+    /// box that clips one axis only is cut along two straight edges and its radius
+    /// does not cut the content at all (WPT css-overflow/clip-008: a circle that
+    /// clips sideways lets its child run on below).
+    static func ownOverflowClipIsRounded(_ cfg: VisibilityConfig?) -> Bool {
+        guard let c = cfg, c.touched else { return false }
+        let ox = c.overflowX ?? OverflowKind.visible
+        let oy = c.overflowY ?? OverflowKind.visible
+        return OverflowClipRules.axisClips(OverflowClipRules.usedOverflow(ox, other: oy))
+            && OverflowClipRules.axisClips(OverflowClipRules.usedOverflow(oy, other: ox))
+    }
+
     /// The legacy in-chain outline slot: identity (nil) when the outline
     /// is hoisted past the element's own clip instead.
     static func inChainOutline(_ style: ComponentStyle) -> OutlineConfig? {
@@ -1248,7 +1260,7 @@ extension View {
                                 clipsDescendants: BorderRadiusApplier.clipsDescendants(
                                     radius: style.borderRadius,
                                     sides: style.borderSides,
-                                    overflowClips: StyleBuilder.ownOverflowClips(style.visibility),
+                                    overflowClips: StyleBuilder.ownOverflowClipIsRounded(style.visibility),
                                     // Exactly when engineBackgroundImage above paints a
                                     // rectangular layer (clip:text routes the gradient
                                     // through the label instead, see that call).

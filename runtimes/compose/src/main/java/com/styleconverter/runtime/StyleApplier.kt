@@ -737,7 +737,8 @@ object StyleApplier {
                 sides = paint.borders.sides,
                 // css-overflow-3 §3 used values: any clipping axis keeps the
                 // legacy children-clipping mode (that clip IS the spec then).
-                overflowClips = config.overflow.shouldClip,
+                // One clipping axis is a straight cut, never the rounded one (wave 58, L28).
+                overflowClips = config.overflow.clipsBothAxes,
                 // Rectangular layer paints (gradients/url layers, clip
                 // insets) would lose their rounding without the clip.
                 hasBackgroundLayers = paint.colors.backgroundImages.isNotEmpty(),
