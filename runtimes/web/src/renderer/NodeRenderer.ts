@@ -44,6 +44,7 @@ import { rootPseudoPlacementStyle, rootWritingModeSuppression } from './RootPseu
 // composed children (the inline anonymous-run box) — see InlineRuns.ts.
 import { resolveRuns } from './InlineRuns';
 import { discardOverflowRef, needsOverflowDiscard } from '../engine/regions/ContinueDiscard';
+import { captionClipRef, needsCaptionClip } from '../engine/table/TableCaptionClip';
 // wave-52 lane L6 (T3): the wire `meta.markerText` → a `<string>`
 // list-style-type (or, inside + childless, a leading inline box) for the
 // two shapes Chrome's own ::marker gets wrong — see the rule and its
@@ -435,7 +436,9 @@ export function NodeRenderer(
     style: styleProp,
     // wave-56 L7-U6: `continue: discard` needs a measured pass (the browser
     // has no such property); absent for every other box, so no prop appears.
-    ...(needsOverflowDiscard(styleProp as Record<string, unknown>) ? { ref: discardOverflowRef } : {}),
+    ...(needsOverflowDiscard(styleProp as Record<string, unknown>) ? { ref: discardOverflowRef }
+      // wave 58 L20: Chrome lets a table's `overflow: hidden` take in its caption.
+      : needsCaptionClip(styleProp as Record<string, unknown>, elementName) ? { ref: captionClipRef } : {}),
   };
   return createElement(
     elementName,

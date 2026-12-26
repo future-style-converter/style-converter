@@ -25,6 +25,7 @@ function parse(data: unknown): string | number | undefined {
     if (orig) {                                                      // typed branch
       if (orig.type === 'number' && typeof orig.value === 'number') return orig.value;
       if (orig.type === 'percentage' && typeof orig.value === 'number') return `${orig.value}%`;
+      if (orig.type === 'expression' && typeof orig.expr === 'string') return orig.expr; // calc()/var(): the browser's sum
       if (orig.type === 'length') {                                  // delegate length path
         const l = lengthCss(orig);
         if (l) return l;
