@@ -246,7 +246,7 @@ struct ClampCut {
         var walker = ClampCut(n: n, marker: marker, exact: ch != nil, breaksWords: breaksWords)
         try walker.walk(component, Context(fontPx: font, room: room, whiteSpace: ws, mono: mono), [])
         guard let at = walker.end, walker.more else { return nil }              // nothing behind line N: no marker
-        let done = try ClampRebuild.cut(component, at, marker)
+        let done = try ClampRebuild.cut(component, at, marker, rtl: ClampReads.keyword(own, "Direction") == "rtl")
         return done.withProperties(done.properties.filter { $0.type != "LineClamp" })
     }
 }

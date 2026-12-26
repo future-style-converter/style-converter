@@ -13,8 +13,10 @@ enum ClampRebuild {
     static let marker = "…"
 
     /// `c` up to the end of line N, then the marker.
-    static func cut(_ c: IRComponent, _ at: ClampCut.End, _ marker: String, _ depth: Int = 0) throws -> IRComponent {
+    static func cut(_ c: IRComponent, _ at: ClampCut.End, _ marker: String, _ depth: Int = 0,
+                    rtl above: Bool) throws -> IRComponent {
         let here = depth == at.path.count
+        let rtl = ClampReads.keyword(c.properties, "Direction").map { $0 == "rtl" } ?? above
         let stop = here ? at.entry : at.path[depth]
         var runs: [IRRun] = []
         var kids: [IRComponent] = []
@@ -33,9 +35,9 @@ enum ClampRebuild {
             case .child(let index):
                 let kid = (c.children ?? [])[index]
                 if i == stop, !here {
-                    add(try cut(kid, at, marker, depth + 1))
+                    add(try cut(kid, at, marker, depth + 1, rtl: rtl))
                 } else if i == stop, let text = kid.text {
-                    add(unbroken(try head(kid, text, at.keep)))
+                    add(unbroken(try head(kid, text, at.keep, rtl: rtl)))
                 } else {
                     add(unbroken(kid))
                 }
@@ -64,14 +66,22 @@ enum ClampRebuild {
     }
 
     /// The first `keep` characters of an inline element with the text `text`.
-    private static func head(_ kid: IRComponent, _ text: String, _ keep: Int) throws -> IRComponent {
+    private static func head(_ kid: IRComponent, _ text: String, _ keep: Int, rtl: Bool) throws -> IRComponent {
         if (kid.children ?? []).isEmpty {
-            return kid.withContent(text: String(text.prefix(keep)), children: kid.children, runs: kid.meta?.runs)
+            let kept = kid.withContent(text: String(text.prefix(keep)), children: kid.children, runs: kid.meta?.runs)
+            // (L43) A box that goes on behind the clamp has no end edge on this line.
+            return ClampSlice.open(kept, kid: kid, rtl: rtl, rest: String(text.dropFirst(keep)), breaks: false)
         }
         // It holds breaks: line N must end in front of the first one, for a break inside an element does not fold.
-        guard case .text(let first)? = try ClampReads.pieces(of: kid).first, keep <= first.count
+        let pieces = try ClampReads.pieces(of: kid)
+        guard case .text(let first)? = pieces.first, keep <= first.count
         else { throw ClampRefused("a break inside an inline element") }
-        return kid.withContent(text: String(first.prefix(keep)), children: nil, runs: nil)
+        let kept = kid.withContent(text: String(first.prefix(keep)), children: nil, runs: nil)
+        // Behind the break: another one, or text. With neither, the end tag closes the box in front of the break.
+        let behind = pieces.dropFirst(2)
+        let again = behind.contains { if case .child = $0 { return true } else { return false } }
+        let rest = behind.map { if case .text(let s) = $0 { return s } else { return "" } }.joined()
+        return ClampSlice.open(kept, kid: kid, rtl: rtl, rest: rest, breaks: again)
     }
 
     /// An inline element with a `white-space: pre` of its own does not fold; without a line feed its text is the same with
