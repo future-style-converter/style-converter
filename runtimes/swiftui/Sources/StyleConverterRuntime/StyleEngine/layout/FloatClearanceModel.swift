@@ -50,6 +50,11 @@ final class ClearanceNode {
     /// display:flow-root): §8.3.1 — a BFC root's margins never collapse
     /// with its in-flow children — blocks both descent and ascent here.
     let bfcRoot: Bool
+    /// Top border in px — the SCOPE ROOT's only (wave 58), 0 elsewhere. It
+    /// separates margins exactly like a top padding (§8.3.1).
+    var borderTopPx: Double = 0
+    /// What stands between this box's border edge and its content's top.
+    var edgeTopPx: Double { borderTopPx + paddingTopPx }
     /// Children in wire order (the order both natives render block flow).
     var children: [ClearanceNode] = []
 
@@ -107,9 +112,11 @@ enum FloatClearanceModel {
         for p in comp.properties {
             switch p.type {
             // Any border could add block-start bands the position math
-            // would have to model — none of the in-scope fixtures carry
-            // borders, so presence bails (conservative).
-            case let t where t.hasPrefix("Border"): return nil
+            // would have to model, so presence bails (conservative). Wave 58
+            // (L33 U1): the scope ROOT's borders are read below — its top
+            // band is one number, the others move nothing in the block axis.
+            case let t where t.hasPrefix("Border"):
+                if parent != nil { return nil }
             // Unmodeled block-size pins / ratios (only Height is read).
             case "MinHeight", "MaxHeight", "MinBlockSize", "MaxBlockSize",
                  "BlockSize", "AspectRatio": return nil
@@ -128,8 +135,16 @@ enum FloatClearanceModel {
             // Any positioning scheme but static: positioned containers
             // take the overlay branch, and even `relative` children can
             // paint away from their flow slot (CSS 2.1 §9.4.3).
+            // Wave 58 (L33 U1): on the scope ROOT neither matters — relative
+            // only shifts the finished box, and an absolute or fixed box lays
+            // its content out like any other, as a formatting context (§9.4.1).
             case "Position":
-                if keyword(p.data) != "STATIC" { return nil }
+                switch keyword(p.data) {
+                case "STATIC": break
+                case "RELATIVE" where parent == nil: break
+                case "ABSOLUTE" where parent == nil, "FIXED" where parent == nil: bfc = true
+                default: return nil
+                }
             // Display: only plain block flow (and flow-root = block flow
             // + BFC, folded below) is modeled.
             case "Display":
@@ -195,11 +210,36 @@ enum FloatClearanceModel {
                                  marginTopPx: mt, marginBottomPx: mb,
                                  paddingTopPx: pt, paddingBottomPx: pb,
                                  heightPx: height, bfcRoot: bfc)
+        if parent == nil {
+            guard let border = rootBorderTopPx(comp.properties) else { return nil }
+            node.borderTopPx = border
+        }
         for child in comp.children ?? [] {
             guard let projected = project(child, parent: node) else { return nil }
             node.children.append(projected)
         }
         return node
+    }
+
+    /// The scope root's used top border width: 0 without a visible style, nil
+    /// for a border wire this reader does not know (logical sides, images,
+    /// collapsed table borders, a style without a px width).
+    private static func rootBorderTopPx(_ properties: [IRProperty]) -> Double? {
+        var width: Double? = nil
+        var style: String? = nil
+        for p in properties where p.type.hasPrefix("Border") {
+            switch p.type {
+            case "BorderTopWidth":
+                guard let px = p.data["px"]?.doubleValue else { return nil }
+                width = px
+            case "BorderTopStyle": style = keyword(p.data)
+            default:
+                let physical = ["BorderTop", "BorderRight", "BorderBottom", "BorderLeft"]
+                if !physical.contains(where: { p.type.hasPrefix($0) }) { return nil }
+            }
+        }
+        guard let style, style != "NONE", style != "HIDDEN" else { return 0 }
+        return width
     }
 
     /// IR keyword, SHOUTY-normalized like every keyword read here.

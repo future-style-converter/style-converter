@@ -2273,7 +2273,7 @@ public struct ComponentRenderer: View {
                     spacing: gap.row,
                     // Wave 56 (L13 U2) — the body's own float row wraps at
                     // the body width (§9.5.1 rule 7).
-                    wrapAtContainer: RootFloatForest.isFloatRow(component)
+                    wrapAtContainer: RootFloatForest.isFloatRow(component) || clearanceScopePlan?.wrapRow == component.id
                 ) {
                     // Same content pass as every container — the sorted
                     // in-flow children become the layout's subviews in
@@ -3637,7 +3637,8 @@ public struct ComponentRenderer: View {
     /// the §9.5.2-scope exclusion live here.
     private var floatAvoidShape: FloatAvoidPlan.Shape? {
         guard wptCaptureMode, clearanceScopePlan?.scopeIds.contains(component.id) != true else { return nil }
-        return FloatAvoidPlan.shape(component, containerProperties: resolvedProperties)
+        return clearanceScopePlan?.stacks[component.id]   // wave 58: floats that also clear
+            ?? FloatAvoidPlan.shape(component, containerProperties: resolvedProperties)
     }
 
     private func blockFloatSegments() -> [FloatRowPacking.Segment]? {
@@ -4773,7 +4774,8 @@ public struct ComponentRenderer: View {
                 // corpus keeps its exact view tree (nil plan everywhere
                 // outside an active §9.5.2 scope).
                 .modifier(ClearanceZeroFlow(
-                    active: clearancePlan?.adjustments[child.id]?.zeroFlowHeight == true))
+                    active: clearancePlan?.adjustments[child.id]?.zeroFlowHeight == true,
+                    shiftRight: CGFloat(clearancePlan?.adjustments[child.id]?.shiftRightPx ?? 0)))
                 // Grid + flex size injection (css-align-3 §9 stretch and
                 // css-flexbox-1 §9.7 flexed main sizes) — the values are
                 // ALWAYS written (nil when nothing to inject) so the

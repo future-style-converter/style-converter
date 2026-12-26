@@ -166,18 +166,21 @@ final class FloatClearanceTests: XCTestCase {
 
     // ── No-clearance and bail pins (the identity guarantees) ──
 
-    func testHypotheticalPastTheFloatNoClearanceIdentity() {
+    func testHypotheticalPastTheFloatNoClearanceFloatStillLeavesTheFlow() {
         // outer(padding-top:1) > [f(left 100x50), E(clear:left, mt:25) >
         //   [child(mt:150)]]. The padding band blocks the ascent (no
         //   pull); the collapsed group {25,150}=150 is past the float
-        //   bottom 51 → §9.5.2 introduces NO clearance → nil (the
-        //   clear-on-parent-with-margins-no-clearance discriminator).
+        //   bottom 51 → §9.5.2 introduces NO clearance. Wave 58:
+        //   the float takes no room and the group stands on E.
         let root = comp("outer", [px("PaddingTop", 1)], [
             comp("f", [kw("Float", "LEFT"), len("Width", 100), len("Height", 50)]),
             comp("e", [kw("Clear", "LEFT"), px("MarginTop", 25)], [
                 comp("child", [px("MarginTop", 150)])]),
         ])
-        XCTAssertNil(FloatClearance.resolve(root))
+        let plan = FloatClearance.resolve(root)
+        XCTAssertEqual(true, plan?.adjustments["f"]?.zeroFlowHeight)
+        XCTAssertEqual(150.0, plan?.adjustments["e"]?.appliedTopPx)
+        XCTAssertEqual(0.0, plan?.adjustments["child"]?.appliedTopPx)
     }
 
     func testBailsShapesOutsideTheProvenScopeResolveToNil() {
@@ -185,11 +188,17 @@ final class FloatClearanceTests: XCTestCase {
         // Two clear boxes need sequential clearance state → nil.
         XCTAssertNil(FloatClearance.resolve(comp("r", [], [
             f, comp("e1", [kw("Clear", "LEFT")]), comp("e2", [kw("Clear", "LEFT")])])))
-        // A float INSIDE the cleared subtree (adjoining-float-nested-
-        // forced-clearance's inner 10px float) → nil.
+        // A float inside ANOTHER formatting context is that one's (§9.4.1) → nil.
+        // Its height counts there (§10.6.7), so it must not leave the flow.
+        let f2 = comp("f2", [kw("Float", "RIGHT"), len("Height", 30)])
+        let w = comp("w", [kw("OverflowX", "HIDDEN")], [f2])
         XCTAssertNil(FloatClearance.resolve(comp("r", [], [
-            f, comp("e", [kw("Clear", "BOTH")], [
-                comp("f2", [kw("Float", "LEFT"), len("Height", 10)])])])))
+            f, comp("e", [kw("Clear", "LEFT"), px("PaddingTop", 5)], [w])])))
+        // A float AFTER the cleared box, outside it, → nil. (Wave 58: one
+        // INSIDE it is modeled, see FloatClearanceChainWireTests.)
+        XCTAssertNil(FloatClearance.resolve(comp("r", [], [
+            f, comp("e", [kw("Clear", "BOTH")]),
+            comp("f2", [kw("Float", "LEFT"), len("Height", 10)])])))
         // ≥2 consecutive same-side floats are the wave-19 RUN shape → nil.
         XCTAssertNil(FloatClearance.resolve(comp("r", [], [
             f, comp("f2", [kw("Float", "LEFT"), len("Height", 50)]),
@@ -202,9 +211,9 @@ final class FloatClearanceTests: XCTestCase {
         XCTAssertNil(FloatClearance.resolve(comp("r", [], [
             f, comp("e", [kw("Clear", "LEFT")])], text: "x")))
         // A positioned box in scope leaves the block-flow model → nil
-        // (clear-on-parent-with-margins-no-clearance's relative outer).
-        XCTAssertNil(FloatClearance.resolve(comp("r", [kw("Position", "RELATIVE")], [
-            f, comp("e", [kw("Clear", "LEFT")])])))
+        // (wave 58: below the scope root; the root itself may be positioned).
+        XCTAssertNil(FloatClearance.resolve(comp("r", [], [
+            f, comp("e", [kw("Clear", "LEFT"), kw("Position", "RELATIVE")])])))
         // Mid-tree non-BFC attach (slot parent, no overflow) → nil: the
         // scope could miss same-BFC floats above it.
         XCTAssertNil(FloatClearance.resolve(comp("r", [], [

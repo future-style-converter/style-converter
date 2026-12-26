@@ -3393,7 +3393,7 @@ object ComponentRenderer {
                         // absorbed/overridden margin in its scope, and both
                         // emulations moving the same margins would double the
                         // spacing (FloatClearance.kt's suppression contract).
-                        if (clearancePlan != null)
+                        if (clearancePlan?.scopeIds?.contains(component.id) == true)
                             CollapsePlanResult(null, null)
                         else if (displayConfig.type == DisplayType.BLOCK)
                             blockCollapsePlanFor(
@@ -3981,7 +3981,10 @@ object ComponentRenderer {
                     stack != com.styleconverter.runtime.layout.position.PositionedBoxStack.Mode.FLOW) ||
                     transformCbHostsOutOfFlowChild
 
-            if (isPositionedContainer) {
+            // Wave 58 (L33 U1): a relative box with a clearance plan has only
+            // block children (FloatClearanceModel), so they stack below.
+            if (isPositionedContainer && com.styleconverter.runtime.layout.LocalFloatClearancePlan
+                    .current?.scopeIds?.contains(component.id) != true) {
                 // CSS 2.1 §9.9.1 / Appendix E: a child with NEGATIVE z-index
                 // paints BEHIND its stacking context's background. Compose
                 // draws the parent's background modifier before any child,
@@ -4251,6 +4254,9 @@ object ComponentRenderer {
                             com.styleconverter.runtime.layout.ClearanceZeroFlow {
                                 blockChildBody()
                             }
+                        } else if (clearanceAdj != null && clearanceAdj.shiftRightPx != 0.0) {
+                            // Wave 58: a formatting context beside a left float.
+                            Box(Modifier.offset(x = clearanceAdj.shiftRightPx.dp)) { blockChildBody() }
                         } else {
                             blockChildBody()
                         }
@@ -4269,7 +4275,9 @@ object ComponentRenderer {
                     if (LocalWptCaptureMode.current &&
                         com.styleconverter.runtime.layout.LocalFloatClearancePlan.current
                             ?.scopeIds?.contains(component.id) != true
-                    ) com.styleconverter.runtime.layout.FloatAvoidPlan.shape(component)
+                    ) com.styleconverter.runtime.layout.LocalFloatClearancePlan.current
+                        ?.stacks?.get(component.id)   // wave 58: floats that also clear
+                        ?: com.styleconverter.runtime.layout.FloatAvoidPlan.shape(component)
                     else null
                 if (floatAvoidShape != null) {
                     com.styleconverter.runtime.layout.FloatAvoidLayout(floatAvoidShape, component.id) {
@@ -4328,7 +4336,9 @@ object ComponentRenderer {
                                 // Wave 56 (L13 U2) — the body's own float row
                                 // wraps at the body width (§9.5.1 rule 7).
                                 wrapAtContainer = com.styleconverter.runtime.layout
-                                    .RootFloatForest.isFloatRow(component)
+                                    .RootFloatForest.isFloatRow(component) ||
+                                    com.styleconverter.runtime.layout.LocalFloatClearancePlan
+                                        .current?.wrapRow == component.id
                             ) {
                                 // Run members render their full style
                                 // chains; the adapter owns geometry.

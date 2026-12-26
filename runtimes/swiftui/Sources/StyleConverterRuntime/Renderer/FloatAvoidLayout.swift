@@ -33,6 +33,7 @@ struct FloatAvoidLayout: Layout {
         guard shape.bfcFillsGap, let w = proposal.width, let fw = floatWidth else {
             return ProposedViewSize(width: proposal.width, height: nil)
         }
+        if let solved = shape.solved { return ProposedViewSize(width: CGFloat(solved.bfcWidthPx), height: nil) }
         let container = shape.containerWidthPx ?? Double(w)
         return ProposedViewSize(width: CGFloat(FloatAvoidAutoBfc.usedWidth(containerWidth: container, floatWidth: Double(fw))),
                                 height: nil)

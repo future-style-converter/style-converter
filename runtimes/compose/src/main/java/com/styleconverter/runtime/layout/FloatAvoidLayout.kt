@@ -60,7 +60,8 @@ internal fun FloatAvoidLayout(
         // rendering (content, line boxes, height) is what the frozen path drew.
         // Wave 56 (L13 U4): an auto-width flow-root gets the gap instead, and its
         // own §10.3.3 fill then makes the gap its border-box width.
-        val bfcMax = if (shape.bfcFillsGap && constraints.hasBoundedWidth) FloatAvoidAutoBfc.usedWidth(
+        val bfcMax = if (shape.solved != null) (shape.solved.bfcWidthPx * density).roundToInt()
+        else if (shape.bfcFillsGap && constraints.hasBoundedWidth) FloatAvoidAutoBfc.usedWidth(
             containerWidth = shape.containerWidthPx?.let { it * density } ?: constraints.maxWidth.toDouble(),
             floatWidth = floats[0].width.toDouble(), scale = density.toDouble(),
         ).roundToInt() else constraints.maxWidth
