@@ -361,7 +361,9 @@ class PreBreakPipelineTest {
      *  owner per case, the frozen wrap positions untouched. */
     @Test
     fun theClampAloneNeverFires() {
-        val text = "This text is left-aligned        Clamped"
+        // Wave 58 (L15 U5): one space, not the eight that hang and must go before the "…"
+        // (PreBreakPipelineClampHyphenTest).
+        val text = "This text is left-aligned Clamped"
         val r = PreBreakPipeline.preBreak(
             text = text, wrapWidthPx = 29 * CH, enabled = true,
             softWrapAllowed = true, allowMidWordBreak = false, preservesSpaces = false,

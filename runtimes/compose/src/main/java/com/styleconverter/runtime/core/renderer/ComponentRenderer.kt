@@ -7779,7 +7779,22 @@ object ComponentRenderer {
         }
         // Identity instance when the pipeline declined — the downstream
         // AnnotatedString is then built from the very same string as before.
-        val scriptedText = runAnnotated(preBroken.text)
+        // Wave 58 (L15 U5): the line feeds of a broken run stop Android's own justification.
+        val pxToSp = androidx.compose.ui.platform.LocalDensity.current
+        val justifyBroken = preBroken.fired && effectiveTextAlign == TextAlign.Justify &&
+            wordSpacingSp == null && '\n' !in displayText
+        val scriptedText = runAnnotated(preBroken.text).let { run ->
+            if (!justifyBroken) return@let run
+            val justify = com.styleconverter.runtime.typography.wrapping.BrokenRunJustify
+            justify.apply(run, justify.spaceGrowth(
+                preBroken.text.split('\n'), wrapWidthPx.toFloat(),
+                clamped = com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.cap(properties) != null &&
+                    preBroken.text.endsWith(com.styleconverter.runtime.typography.wrapping.GreedyLineBreaker.BLOCK_ELLIPSIS_MARKER),
+                lineAdvance)) { extraPx ->
+                TextStyleApplier.resolveWordSpacingSpanSp(
+                    with(pxToSp) { extraPx.toSp().value }, styledTextStyle.letterSpacing, effectiveFontSize.value)
+            }
+        }
 
         // ── Wave 45 (lane X2) — the inline-fold ATOM RING mount ─────────
         // A folded runs host with painted empty members carries one U+FFFC
@@ -8213,7 +8228,11 @@ object ComponentRenderer {
         // (LocalWptComposedMode is false → byte-identical). See
         // [composedPlaceholderTextPaddingDp].
         val placeholderPad = composedPlaceholderTextPaddingDp(LocalWptComposedMode.current).dp
-        val textModifier = if (placeholderFillsParentWidth(properties)) {
+        // Wave 58 (L15 U5): a run that wrapped is as wide as its box; one that carries
+        // its own breaks hugs its widest line, so `right` had nothing to align in.
+        val alignsBrokenRun = preBroken.fired && com.styleconverter.runtime.typography.wrapping
+            .PreBreakPipeline.alignsAwayFromStart(effectiveTextAlign)
+        val textModifier = if (placeholderFillsParentWidth(properties) || alignsBrokenRun) {
             Modifier.fillMaxWidth().padding(placeholderPad).then(breakWordShim)
         } else {
             Modifier.padding(placeholderPad).then(breakWordShim)

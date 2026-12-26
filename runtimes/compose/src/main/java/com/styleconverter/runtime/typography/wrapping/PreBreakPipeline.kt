@@ -219,7 +219,8 @@ object PreBreakPipeline {
         // dictionary breaks the platform would take in the same paragraph.
         val tookHardHyphen = hardHyphenBreaks && !dictionaryHyphenation &&
             HardHyphenCuts.took(text, lines, wrapWidthPx, measure)
-        if (!unbreakableOverflow && !tookSoftHyphen && !tookHardHyphen) {
+        val hangsBeforeMarker = clampLines != null && spacesHangBeforeMarker(text, lines, clampLines)
+        if (!unbreakableOverflow && !tookSoftHyphen && !tookHardHyphen && !hangsBeforeMarker) {
             // The platform's own greedy breaking already agrees with CSS
             // here — leave the frozen behaviour alone.
             return identity
@@ -236,4 +237,24 @@ object PreBreakPipeline {
         // this with softWrap = false.
         return Result(clamped.joinToString("\n"), true)
     }
+
+    /**
+     * Wave 58 (lane L15, U5) — preserved spaces at the end of the clamped line.
+     *
+     * css-overflow-4 §4.2 removes the white space that hangs at the end of the line
+     * before it places the "…". Compose's own ellipsis keeps it: in WPT css-overflow/
+     * line-clamp/block-ellipsis-032 the "…" stood after four red spaces that must not
+     * be seen. The fold drops hanging spaces, so such a run is ours to clamp.
+     *
+     * The fold writes one space for every run of them; the lines above the cut must
+     * therefore stand in [text] as they are, or a preserved run would be lost there.
+     */
+    internal fun spacesHangBeforeMarker(text: String, lines: List<String>, cap: Int): Boolean =
+        cap in 1 until lines.size && text.startsWith(lines.take(cap).joinToString(" ") + "  ")
+
+    /** Does [align] move a line away from the left edge of a box wider than it? */
+    internal fun alignsAwayFromStart(align: androidx.compose.ui.text.style.TextAlign): Boolean =
+        align == androidx.compose.ui.text.style.TextAlign.Right ||
+            align == androidx.compose.ui.text.style.TextAlign.End ||
+            align == androidx.compose.ui.text.style.TextAlign.Center
 }
