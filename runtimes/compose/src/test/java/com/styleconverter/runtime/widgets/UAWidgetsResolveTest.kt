@@ -67,6 +67,18 @@ class UAWidgetsResolveTest {
             )
     }
 
+    /** Wave 58 (L2 U11), css-position/containing-block-change-button: a button
+     *  around a green square. Must fail with `holdsBoxes` answering false. */
+    @Test
+    fun aButtonWithElementsIsABox() {
+        val purple = prop("BackgroundColor", """{"srgb":{"r":0.5019607843137255,"g":0,"b":0.5019607843137255},"original":{"r":128,"g":0,"b":128}}""")
+        val square = comp(tag = null, properties = listOf(prop("Position", "\"ABSOLUTE\"")))
+        assertNull(UAWidgetsResolve.resolve(comp("button", properties = listOf(purple), children = listOf(square))))
+        // A label alone, and a button whose look the page leaves open, stay widgets.
+        assertEquals(Kind.BUTTON, UAWidgetsResolve.resolve(comp("button", properties = listOf(purple), text = "b"))?.kind)
+        assertEquals(Kind.BUTTON, UAWidgetsResolve.resolve(comp("button", children = listOf(square)))?.kind)
+    }
+
     @Test
     fun zeroBox_paintsNoAtom() {
         // The exact post-load wires of wave51-fix css-writing-modes/forms/

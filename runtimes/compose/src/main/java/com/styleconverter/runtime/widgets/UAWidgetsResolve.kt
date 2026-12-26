@@ -117,6 +117,7 @@ object UAWidgetsResolve {
         val special = kind == UAWidgetsGeometry.Kind.HIDDEN ||
             kind == UAWidgetsGeometry.Kind.IMAGE || kind == UAWidgetsGeometry.Kind.FILE
         if (!special && !appearanceIsNative(component.properties)) return null
+        if (kind == UAWidgetsGeometry.Kind.BUTTON && holdsBoxes(component, component.properties)) return null
         // Wave 52 lane L8 (M-G) — the ZERO-BOX gate. css-sizing-3 §5.1 / CSS
         // 2.1 §10.2: a used `width` or `height` of 0px is a real box of zero
         // extent, and a replaced element's content is painted INSIDE that
@@ -220,6 +221,15 @@ object UAWidgetsResolve {
             },
         )
     }
+
+    /**
+     * Wave 58 (lane L2, U11): is this `<button>` a box with elements in it? The
+     * widget draws only a label, so the elements were lost (css-position/
+     * containing-block-change-button). Such a button is drawn as a plain box
+     * when its own background says how it looks; without one it stays a widget.
+     */
+    fun holdsBoxes(component: IRComponent, properties: List<com.styleconverter.runtime.core.ir.IRProperty>): Boolean =
+        !component.children.isNullOrEmpty() && properties.any { it.type == "BackgroundColor" }
 
     /** HTML §4.10.5.1.18/.20: a submit or reset button WITHOUT a value
      *  attribute shows a default label (an empty value stays empty). The rule
