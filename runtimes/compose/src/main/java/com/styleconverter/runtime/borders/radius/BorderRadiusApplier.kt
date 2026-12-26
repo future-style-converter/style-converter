@@ -1,6 +1,7 @@
 package com.styleconverter.runtime.borders.radius
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,6 +85,17 @@ object BorderRadiusApplier {
         // corner carries a paint-time percentage axis (fractions need the
         // custom Shape below to resolve against the laid-out size).
         if (config.isCircular && !config.hasFraction) {
+            // Wave 58 (L44): a RoundedCornerShape swaps its sides under RTL. Physical corners
+            // must not; without a difference between the sides there is nothing to swap.
+            val sidesDiffer = config.topStart != config.topEnd || config.bottomStart != config.bottomEnd
+            if (sidesDiffer && !config.flowRelative) {
+                return AbsoluteRoundedCornerShape(
+                    topLeft = config.topStart.first,
+                    topRight = config.topEnd.first,
+                    bottomRight = config.bottomEnd.first,
+                    bottomLeft = config.bottomStart.first
+                )
+            }
             return RoundedCornerShape(
                 topStart = config.topStart.first,
                 topEnd = config.topEnd.first,
@@ -245,10 +257,9 @@ private class EllipticalCornerShape(
         layoutDirection: LayoutDirection,
         density: Density
     ): Outline {
-        // Resolve logical start/end to physical left/right at paint time —
-        // this matches how RoundedCornerShape handles RTL, so our custom
-        // shape behaves consistently with the rest of the style engine.
-        val ltr = layoutDirection == LayoutDirection.Ltr
+        // Resolve start/end to left/right at paint time: physical corners stay
+        // where they are, flow-relative ones swap under RTL.
+        val ltr = config.startIsLeft(layoutDirection == LayoutDirection.Ltr)
 
         // Convert each corner to pixel CornerRadius(x, y). A percentage
         // axis (carried as a 0..1 fraction) resolves against the box's

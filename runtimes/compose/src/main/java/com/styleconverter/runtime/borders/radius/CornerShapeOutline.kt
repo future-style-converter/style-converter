@@ -92,8 +92,8 @@ internal object CornerShapeOutline {
         val r = listOf(radius(c.topStart, c.topStartFraction), radius(c.topEnd, c.topEndFraction),
             radius(c.bottomEnd, c.bottomEndFraction), radius(c.bottomStart, c.bottomStartFraction))
         val k = with(c.shapes) { listOf(topStart, topEnd, bottomEnd, bottomStart) }
-        // Start is left in LTR and right in RTL (see BorderRadiusConfig).
-        fun <T> physical(v: List<T>) = if (ltr) v else listOf(v[1], v[0], v[3], v[2])
+        val startIsLeft = config.startIsLeft(ltr)
+        fun <T> physical(v: List<T>) = if (startIsLeft) v else listOf(v[1], v[0], v[3], v[2])
         val line = points(box.size, physical(r), physical(k), inset)
         if (line.isEmpty()) return
         line.forEachIndexed { i, p ->

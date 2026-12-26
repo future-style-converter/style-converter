@@ -118,6 +118,10 @@ struct CornerShapeBand: Shape {
     let from: CGFloat
     let to: CGFloat
 
+    /// The corners are physical: left stays left in right-to-left text.
+    @available(iOS 17.0, macCatalyst 17.0, *)
+    var layoutDirectionBehavior: LayoutDirectionBehavior { radius.layoutDirectionBehavior }
+
     func path(in rect: CGRect) -> Path {
         var band = CornerShapeOutline.path(radius, box: rect, inset: from)
         band.addPath(CornerShapeOutline.path(radius, box: rect, inset: to))

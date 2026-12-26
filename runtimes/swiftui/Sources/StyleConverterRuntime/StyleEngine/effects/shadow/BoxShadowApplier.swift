@@ -181,9 +181,9 @@ struct ShadowEdgeShape: Shape {
 
     private static func all(_ px: CGFloat) -> EdgeBands { EdgeBands(top: px, right: px, bottom: px, left: px) }
 
-    /// Left is left in right-to-left text too, as in InsetBoxShape.
+    /// Left is left in right-to-left text too, as in the box that casts it.
     @available(iOS 17.0, macCatalyst 17.0, *)
-    var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
+    var layoutDirectionBehavior: LayoutDirectionBehavior { radius.layoutDirectionBehavior }
 }
 
 // Private helper — one inset layer, drawn with punched-hole geometry
@@ -222,7 +222,7 @@ private struct InsetShadow: View {
 
 // The punched-hole path. Internal (not private) so XCTests can exercise
 // path(in:) point-membership directly.
-struct InsetShadowShape: Shape {
+struct InsetShadowShape: PhysicalShape {
     // The element's border-box shape — supplies the rounded hole outline.
     let box: BorderRadiusShape
     // The inset layer whose offset/spread/blur drive the geometry.

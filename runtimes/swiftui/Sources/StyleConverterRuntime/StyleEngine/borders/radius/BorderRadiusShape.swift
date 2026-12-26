@@ -28,6 +28,10 @@ struct BorderRadiusShape: InsettableShape {
     // to zero for the plain `.fill` / `.clipShape` paths.
     var inset: CGFloat = 0
 
+    /// The corners are physical: left stays left in right-to-left text.
+    @available(iOS 17.0, macCatalyst 17.0, *)
+    var layoutDirectionBehavior: LayoutDirectionBehavior { radius.layoutDirectionBehavior }
+
     // InsettableShape: return a copy with the inset increased. The rect
     // shrinks inside `path(in:)` by `inset` on every side, and each
     // corner radius decreases by the same amount (clamped to zero) so

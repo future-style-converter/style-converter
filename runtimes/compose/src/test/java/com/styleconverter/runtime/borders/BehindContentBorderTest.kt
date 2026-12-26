@@ -19,6 +19,7 @@ package com.styleconverter.runtime.borders
 //      the node's re-cache on update; the generic branch's opaque tint (source).
 
 // Modifier chain + the values the pins compare.
+import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
@@ -149,7 +150,7 @@ class BehindContentBorderTest {
         // A 1px radius under a 2px band shrinks to 0, never negative.
         assertEquals(CornerRadius(0f, 0f), shrinkCorner(CornerRadius(1f, 1f), 2f))
         // The navbar Shape takes androidx's ROUNDED outline (circular corners, no fraction).
-        assertTrue(BorderRadiusApplier.shapeFor(navbarRadius) is RoundedCornerShape)
+        assertTrue(BorderRadiusApplier.shapeFor(navbarRadius) is AbsoluteRoundedCornerShape)
     }
 
     // ── P5: what the band painters DRAW (fix-r1, skeptic D2) ──────────────

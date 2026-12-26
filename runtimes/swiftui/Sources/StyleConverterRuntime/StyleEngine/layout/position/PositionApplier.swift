@@ -109,14 +109,15 @@ enum PositionApplier {
 
         case .relative:
             // Relative offset keeps the element in flow and nudges its
-            // paint by (left, top). Right/Bottom are ignored when the
-            // corresponding opposite side is present — matches CSS.
+            // paint by (left, top). Bottom is ignored next to a top, and
+            // Right next to a Left unless the container is right-to-left.
             if let r = rect {
                 let x = r.left ?? (r.right.map { -$0 } ?? 0)
                 let y = r.top  ?? (r.bottom.map { -$0 } ?? 0)
-                if x != 0 || y != 0 {
+                let rtlX = RelativeOffsetPlacement.overConstrainedX(r, origin: rtlOrigin)
+                if x != 0 || y != 0 || (rtlX ?? 0) != 0 {
                     // Wave 58 (L37): `left`/`right` stay physical in an RTL container.
-                    out = RelativeOffsetPlacement.place(out, x: x, y: y, origin: rtlOrigin)
+                    out = RelativeOffsetPlacement.place(out, x: x, y: y, origin: rtlOrigin, rtlX: rtlX)
                 }
             }
 
