@@ -6289,6 +6289,16 @@ private struct PlaceholderLabel: View {
                 naturalHeight: LineBoxMetrics.contentHeight(
                     fontSizePx: textConfig.fontSize ?? 16, design: textConfig.fontDesign,
                     faceName: textConfig.fontFaceName))
+        // Wave 59 (L7) — the row of the first line in a pinned box of plain lines;
+        // the other placements above count their own rows.
+        let baselineTarget: CGFloat? = pinnedBoxHeight == nil || !horizontalWritingMode
+            || verticalUprightStack != nil || tightLines != nil || !lineGrowth.isEmpty
+            ? nil
+            : usedLineHeight.map {
+                LineBaseline.target(
+                    fontSizePx: textConfig.fontSize ?? 16, lineHeightPx: $0,
+                    face: .of(name: textConfig.fontFaceName, design: textConfig.fontDesign))
+            }
         // SwiftUI's `.foregroundStyle` accepts ANY ShapeStyle including
         // LinearGradient, so when bg-clip:text is on we replace the
         // foreground colour with the gradient.
@@ -6505,6 +6515,7 @@ private struct PlaceholderLabel: View {
             // verified). Exactly 0 for every L ≥ natural render —
             // byte-stable for the whole non-sub-natural corpus.
             .offset(x: -hangingLead, y: subNaturalShift)
+            .modifier(LineBaselineModifier(target: baselineTarget))
             // CSS `text-indent` — push the text right by the indent
             // amount. SwiftUI lacks a first-line-only API, so we use
             // leading padding which inherits to wrapped lines too. For
