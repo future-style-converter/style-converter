@@ -148,6 +148,27 @@ object FlexWrapLines {
     ): Boolean = plainWrap && alignContentStretches && hasDefiniteCross
 
     /**
+     * Wave 58 (L25 U4) — do the ITEMS need real line geometry? A stretched item
+     * does, and so does one at the end or the middle of its line
+     * (css-flexbox-1 §9.6 step 14): FlowRow leaves every item at the top of its
+     * line, so WPT css-gaps/flex-gap-decorations-007 (`align-items: flex-end`)
+     * had its short items too high.
+     *
+     * @param plainWrap `wrap-reverse` stays on the Flow* path (see
+     *   [routesForLineStretch]) unless an item stretches.
+     * @param containerOffStart `align-items` is center or end, which is where a
+     *   DEFAULT placement goes.
+     */
+    fun itemsNeedLines(
+        plan: List<FlexCrossPlacement>,
+        plainWrap: Boolean,
+        containerOffStart: Boolean
+    ): Boolean = FlexCrossPlacement.STRETCH in plan || plainWrap && plan.any {
+        it == FlexCrossPlacement.CENTER || it == FlexCrossPlacement.END ||
+            (it == FlexCrossPlacement.DEFAULT && containerOffStart)
+    }
+
+    /**
      * §9.6 — each line's cross-axis START offset, in px.
      *
      * @param lineCross per-line cross sizes (post-stretch, though under a

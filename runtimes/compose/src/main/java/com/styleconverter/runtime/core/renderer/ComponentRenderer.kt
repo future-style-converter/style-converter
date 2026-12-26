@@ -6686,8 +6686,11 @@ object ComponentRenderer {
         return plan.takeIf {
             // Wave 47: a positioning-keyword caller takes the plan as-is
             // (its LINES need the wrap layout, stretch or not).
-            !requireStretch ||
-                it.contains(com.styleconverter.runtime.layout.flexbox.FlexCrossPlacement.STRETCH)
+            // Wave 58 (L25 U4): an item off its line's start needs the lines too.
+            !requireStretch || com.styleconverter.runtime.layout.flexbox.FlexWrapLines.itemsNeedLines(
+                it, plainWrap = displayConfig.flexWrap == FlexWrap.WRAP,
+                containerOffStart = displayConfig.alignItems == AlignItems.CENTER ||
+                    displayConfig.alignItems == AlignItems.FLEX_END)
         }
     }
 
@@ -6744,8 +6747,11 @@ object ComponentRenderer {
             }
         }
         return plan.takeIf {
-            !requireStretch ||
-                it.contains(com.styleconverter.runtime.layout.flexbox.FlexCrossPlacement.STRETCH)
+            // Wave 58 (L25 U4): an item off its line's start needs the lines too.
+            !requireStretch || com.styleconverter.runtime.layout.flexbox.FlexWrapLines.itemsNeedLines(
+                it, plainWrap = displayConfig.flexWrap == FlexWrap.WRAP,
+                containerOffStart = displayConfig.alignItems == AlignItems.CENTER ||
+                    displayConfig.alignItems == AlignItems.FLEX_END)
         }
     }
 
