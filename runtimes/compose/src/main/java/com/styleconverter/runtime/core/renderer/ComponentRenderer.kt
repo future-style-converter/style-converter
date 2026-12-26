@@ -1163,6 +1163,8 @@ object ComponentRenderer {
                     .let(com.styleconverter.runtime.layout.TextControlLine::resolve)
                     // Wave 58 (L29 U5) — the native look, or the box the author styled.
                     .let(com.styleconverter.runtime.widgets.UAButtonBox::resolve)
+                    // Wave 59 (L1) — an absolute child of a multicol child belongs to this box.
+                    .let(com.styleconverter.runtime.columns.MulticolOverlayLift::resolve)
             }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)

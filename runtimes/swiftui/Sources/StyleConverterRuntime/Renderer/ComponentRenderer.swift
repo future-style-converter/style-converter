@@ -942,6 +942,9 @@ public struct ComponentRenderer: View {
         if wptCaptureMode, let unbroken = UnbrokenMembers.resolve(component) {
             // Wave 58 (L31) — a `nowrap` / `pre` piece of a line is unbreakable text.
             ComponentRenderer(component: unbroken)
+        } else if wptCaptureMode, let whole = MulticolOverlayLift.resolve(component) {
+            // Wave 59 (L1) — an absolute child of a multicol child belongs to this box.
+            ComponentRenderer(component: whole)
         } else if wptCaptureMode, let handed = ClampHandoff.resolve(component) {
             // (L31) — the block that holds a clamp's first lines draws its marker.
             ComponentRenderer(component: handed)
