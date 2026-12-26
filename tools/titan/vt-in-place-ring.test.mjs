@@ -82,7 +82,9 @@ for (const [name, [bail, colour]] of Object.entries(STAMPED)) {
     assert.equal(outcome.status, 'bailed');            // still a bail, not a bake
     // This drive skips the post-load pass, so the settled page is offered and declined (settled-page-extract.mjs says why).
     const offered = bail === IDLE_BAIL ? ' (settled page not taken: not delivered by the post-load pass)' : '';
-    assert.equal(outcome.reason, `${bail}${offered} (frame-ring ${colour} stamped)`);
+    // wave 58: a transition over the page is measured too, and offered in the same way (vt-over-page.mjs).
+    const over = name === 'inline-child-with-overflow-shadow' ? ' (4 boxes over the page, settled page not taken: not delivered by the post-load pass)' : '';
+    assert.equal(outcome.reason, `${bail}${over}${offered} (frame-ring ${colour} stamped)`);
     assert.equal(roots.length, 1, 'exactly one body-root');
     assert.equal(roots[0].properties['background-color'], colour);
     // Nothing else is retired: no live box was given `display: none`.

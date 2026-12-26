@@ -280,6 +280,9 @@ import { readSource } from './read-source.mjs';
 // The second measuring pass for snapshots whose ink leaves their box (wave 56
 // L3 U2): whole viewport, group left in place, exact flat rectangles.
 import { solveInk } from './vt-ink-snapshots.mjs';
+import { cornerOffset, leadingInk } from './vt-leading-overflow.mjs'; // wave 58
+import { deliverOverPage } from './vt-over-page.mjs'; // wave 58
+import { installPointerActions } from './pointer-actions-shim.mjs'; // wave 58
 // The browser-ref rendering contract: same launch flags, same 358×568 UNPADDED
 // white canvas, same embedded Inter faces + line-height pin. Geometry read
 // under any other environment would carry a systematic offset.
@@ -1610,6 +1613,9 @@ export function planViewTransitionBake(walk, solved, crossFadeNames = []) {
       name: g.name,
       bounds: transformedBounds(left, top, width, height, matrix),
       orphan: g.documentIndex < 0,
+      // wave 58: groups stand in the order of capture (css-view-transitions-1 §4.2), and the root element is captured
+      // before every other. So a root that was there in the OLD picture is the bottom one, whatever overlaps it.
+      bottom: g.name === walk.rootCaptureName && /px$/.test(String(g.old?.width ?? '')),
       props: {
         position: 'absolute',
         left:   px(left),
@@ -1635,7 +1641,7 @@ export function planViewTransitionBake(walk, solved, crossFadeNames = []) {
   for (let i = 0; i < boxes.length; i++) {
     if (!boxes[i].orphan) continue;
     for (let j = 0; j < boxes.length; j++) {
-      if (i === j) continue;
+      if (i === j || boxes[j].bottom) continue;
       if (boundsOverlap(boxes[i].bounds, boxes[j].bounds)) {
         return { bail: `ambiguous paint order: '${boxes[i].name}' has no document position and overlaps '${boxes[j].name}'` };
       }
@@ -1909,6 +1915,11 @@ export function inPageVtWalker(params) {
   for (const el of document.querySelectorAll('*')) {
     const n = getComputedStyle(el).viewTransitionName;
     if (n && n !== 'none') { names.add(n); if (!documentIndex.has(n)) documentIndex.set(n, idx); }
+    // wave 58: a backdrop is captured just before the open box it belongs to.
+    if (getComputedStyle(el).overlay === 'auto') {
+      const b = getComputedStyle(el, '::backdrop').viewTransitionName;
+      if (b && b !== 'none') { names.add(b); if (!documentIndex.has(b)) documentIndex.set(b, idx - 0.5); }
+    }
     idx++;
   }
   // (c) names written into the document's own `::view-transition-*(NAME)`
@@ -2108,7 +2119,7 @@ function discardWedgedBrowser() {
 
 /** Drive one test page to its frozen transition state under the ref canvas
  *  contract. Returns the open page (caller closes) or throws. */
-async function openFrozenPage(browser, testAbs) {
+async function openFrozenPage(browser, testAbs, html) {
   const page = await browser.newPage();
   try {
     // Viewport BEFORE goto so the page lays out at the pipeline's canvas —
@@ -2121,6 +2132,7 @@ async function openFrozenPage(browser, testAbs) {
     // mirror does not carry, then the canvas frame (see
     // canvasFrameInstallerScript for why it cannot wait for `load` here).
     await page.evaluateOnNewDocument(REFTEST_WAIT_SHIM);
+    await installPointerActions(page, html); // wave 58: `test_driver.Actions`, only for a page that uses it
     await page.evaluateOnNewDocument(
       canvasFrameInstallerScript(CANVAS_FRAME_STYLE_ID, await canvasFrameCss()));
     await page.goto('file://' + encodeURI(testAbs), { waitUntil: 'load', timeout: 30_000 });
@@ -2223,7 +2235,8 @@ export async function viewTransitionBakeFixture(fixture, testRel) {
   // Cheap static gates first — neither needs a browser.
   const trigger = viewTransitionBakeTrigger(html);
   if (!trigger) return { status: 'skipped', reason: 'no view-transition trigger' };
-  const decline = postLoadDecline(html);
+  // wave 58: an open dialog and its backdrop have ordinary snapshots; only fullscreen changes the page itself.
+  const decline = /\.requestFullscreen\s*\(/.test(html) ? postLoadDecline(html) : null;
   if (decline) return { status: 'declined', reason: decline };
 
   // The re-drive loop proper. Unbounded `for` with an in-loop bound, so the
@@ -2283,7 +2296,7 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger, autoN
   const browser = await getBrowser(autoNames ? AUTO_NAME_LAUNCH_ARG : undefined);
   let page;
   try {
-    page = await openFrozenPage(browser, testAbs);
+    page = await openFrozenPage(browser, testAbs, await readSource(testAbs));
   } catch (err) {
     // A failure to even open the page is a browser-health signal, not a scope
     // boundary. Recycle so the NEXT test is not condemned by this one, then
@@ -2354,6 +2367,7 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger, autoN
     }
     const viewport = page.viewport();
     const solved = {};
+    const leading = {};                     // leaves with ink above or left of their window (vt-leading-overflow.mjs)
     // Dirty-probe channel (wave-45 X5): overflow readings the classifier
     // calls "un-isolated composite" rather than ink. The first one is enough
     // — one dirty read already proves the measurement session raced the
@@ -2445,11 +2459,36 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger, autoN
         };
       }
       solved[key] = s;
+      // wave 58: the window shows no ink above or left of itself; one more look at it from the far corner.
+      const corner = cornerOffset(win, viewport);
+      const ahead = corner && !s.error
+        ? leadingInk(...await shootIsolated(item.name, item.which, corner), win, VT_PAINT_EPSILON) : 0;
+      if (ahead > VT_OVERFLOW_INK_TOLERANCE_PX) leading[key] = { error: `${ahead}px of ink above or left of the box` };
     }
     await clearIsolation();
 
     let inkLeaves = 0;                      // leaves the ink pass delivered (log only)
     let { bail, plan } = planViewTransitionBake(walk, solved, crossFade);
+    // The in-place pass (vt-ink-snapshots.mjs) over the given first answers; its plan is held to the same refusals.
+    const measureInPlace = async (answers) => {
+      const ink = await solveInk({
+        walk, wanted, solved: answers, crossFade, viewport, parseUsedMatrix,
+        shoot: (name, which) => shootIsolated(name, which, null),
+        tolerances: { paintEpsilon: VT_PAINT_EPSILON, colourTolerance: VT_COLOR_TOLERANCE },
+      });
+      await clearIsolation();
+      return ink.solved ? { ...ink, ...planViewTransitionBake(walk, ink.solved, crossFade) } : ink;
+    };
+    if (plan && Object.keys(leading).length > 0) {
+      const ink = await measureInPlace({ ...solved, ...leading });
+      if (ink.plan) {
+        plan = ink.plan;
+        inkLeaves = Object.values(ink.solved).filter((s) => s.flat).length;
+      } else {
+        console.warn(`view-transition-bake: ${testRel} — ${Object.values(leading).map((l) => l.error).join('; ')}, ` +
+          `not delivered (ink pass: ${ink.bail})`);
+      }
+    }
     // The dirty-probe channel rides the BAIL return only. It cannot ride the
     // baked one: a dirty leaf's solve is an error, `wanted` and the plan
     // consult the same painted/cross-fade predicates over the same walk, so
@@ -2477,7 +2516,15 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger, autoN
       // post-load pass could not: hand the settled page over (wave 56 L1 U8). After the ring screenshot, so extraction
       // cannot disturb it; before the stamp, because a delivery replaces the tree the stamp writes into. The note is in
       // the reason either way, so extract.log says whether the fixture changed.
-      const settledNote = walk.active ? '' : ` (${await deliverSettledPage(page, fixture, testRel, testAbs)})`;
+      // wave 58: the root is not captured, so the page stays and the snapshots lie over it (vt-over-page.mjs).
+      const overNote = walk.active && ringSampled && isInPlaceBail(walk, bail) ? await deliverOverPage({
+        page, walk, fixture, testRel, testAbs, clear: clearIsolation,
+        shoot: (name, which) => shootIsolated(name, which, null),
+        tolerances: { paintEpsilon: VT_PAINT_EPSILON, colourTolerance: VT_COLOR_TOLERANCE },
+        rules: { groupExists: groupPseudoExists, leafPainted, leafOpacity: leafEffectiveOpacity },
+      }) : null;
+      const settledNote = overNote ? ` (${overNote})`
+        : walk.active ? '' : ` (${await deliverSettledPage(page, fixture, testRel, testAbs)})`;
       const stampedOnBail = applyBailFrameRingStamp(fixture, fixtureStem(testRel), walk, bail, ringOnBail);
       if (stampedOnBail) {
         // The reason keeps its leading token (the CLI taxonomy key) and
@@ -2497,14 +2544,7 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger, autoN
       // serves keeps its document byte-for-byte, and never on a dirty drive.
       let ink = null;
       if (ringSampled && isSolveClassBail(bail)) {
-        ink = await solveInk({
-          walk, wanted, solved, crossFade, viewport, parseUsedMatrix,
-          shoot: (name, which) => shootIsolated(name, which, null),
-          tolerances: { paintEpsilon: VT_PAINT_EPSILON, colourTolerance: VT_COLOR_TOLERANCE },
-        });
-        await clearIsolation();
-        // The plan's own refusals (blend, stacking, budget) all apply again.
-        if (ink.solved) ink = { ...ink, ...planViewTransitionBake(walk, ink.solved, crossFade) };
+        ink = await measureInPlace(solved);
       }
       // Both passes gave up, so the ordinary page ships: take the invisible captures out of it. Not when the ink pass read
       // dirty: the outer loop may drive again, and a new drive must start from an unchanged fixture.

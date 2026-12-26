@@ -22,14 +22,14 @@
 // only where the page changed them (schema/spec/04-metadata-fields.md).
 
 /** The author-sensitive frame: all of it must be pristine. */
-const FRAME = ['top', 'right', 'bottom', 'left'].flatMap((side) => [
+export const FRAME = ['top', 'right', 'bottom', 'left'].flatMap((side) => [
   `border-${side}-width`, `border-${side}-style`, `border-${side}-color`, `padding-${side}`,
 ]).concat('background-color');
 
 /** What a pristine value may be left out for: the frame, plus the box facts
  *  every runtime's own text field already has. None of them is inherited, so
  *  leaving one out cannot expose an ancestor's value. */
-const BOX = ['width', 'height', 'box-sizing', 'display', 'overflow-x', 'overflow-y'];
+export const BOX = ['width', 'height', 'box-sizing', 'display', 'overflow-x', 'overflow-y'];
 
 /** Static keys that mean "the author styled the frame", by prefix. */
 const AUTHOR_FRAME = ['border', 'background', 'padding'];

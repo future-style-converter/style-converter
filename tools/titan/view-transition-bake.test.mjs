@@ -1020,12 +1020,16 @@ test('VT plan bail: a missing or errored snapshot solve is never silently skippe
 
 test('VT plan bail: an orphan that OVERLAPS another painted group has unknowable z-order', () => {
   const groups = [
-    grp({ name: 'root', documentIndex: 0, new: { visibility: 'hidden' } }),
+    grp({ name: 'other', documentIndex: 1, new: { visibility: 'hidden' } }),
     grp({ name: 'ghost', documentIndex: -1, new: { visibility: 'hidden' } }),
   ];
-  const solved = { 'root|old': solvedFlat(), 'ghost|old': solvedFlat() };
-  assert.match(planViewTransitionBake(walkOf(groups), solved).bail,
-    /ambiguous paint order: 'ghost' has no document position and overlaps 'root'/);
+  const solved = { 'other|old': solvedFlat(), 'ghost|old': solvedFlat(), 'root|old': solvedFlat() };
+  const base = grp({ name: 'root', documentIndex: 0, new: { visibility: 'hidden' } });
+  assert.match(planViewTransitionBake(walkOf([base, ...groups]), solved).bail,
+    /ambiguous paint order: 'ghost' has no document position and overlaps 'other'/);
+  // wave 58: over the root's own OLD picture its order is known. The root is captured first (css-view-transitions-1 §4.2).
+  const { plan } = planViewTransitionBake(walkOf([base, groups[1]]), solved);
+  assert.deepEqual(plan.boxes.map((b) => b.name), ['root', 'ghost']);
 });
 
 test('VT plan: an orphan that does NOT overlap is fine — only 3 of 53 bakeable tests overlap at all', () => {

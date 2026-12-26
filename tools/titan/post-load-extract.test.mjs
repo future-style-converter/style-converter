@@ -1099,17 +1099,8 @@ test('proving: changing-height → fixed box 300px, bottom-anchored child at 250
 // the stamp — the wave-15 exclusion stays for undelivered tests.
 // wave-20: containing-block-change-button LEFT this list — its appendChild
 // drift is now the structure-extraction TRIGGER, see the wave-20 proving pin
-// below. Scrollframe stays: its bail (scrollTop=400) fires BEFORE the
-// mapping cross-check, so the structure path never engages for it.
-for (const stem of ['containing-block-change-scrollframe']) {
-  const p = join(FIXTURES, `${stem}.json`);
-  test(`proving: ${stem} stays static (bailed, no stamp)`, { skip: !existsSync(p) }, () => {
-    // scrollframe: scrollTop=400 (scroll-offset bail) — undeliverable.
-    const fx = JSON.parse(readFileSync(p, 'utf8'));
-    assert.equal(fx._wpt.postLoadExtracted, undefined);
-    assert.equal(fx._wpt.structureExtracted, undefined); // wave-20 stamp too
-  });
-}
+// below. wave 58: scrollframe left it too, its scrolled box is delivered as a
+// moved one (scroll-bake.test.mjs).
 
 // wave-20 proving pin: the former element-mapping bail case is now the
 // structure-delivery case. Skip-guarded on the wave-20 stamp (fixtures/wpt
@@ -1138,20 +1129,8 @@ test('proving wave-20: containing-block-change-button → appended abspos child 
   assert.equal(child.properties.width, '100px');               // geometry
   assert.equal(child.properties['background-color'], 'rgb(0, 128, 0)');
 });
-// wave-21 collision fix: the overlay family lives under the css-position
-// OVERLAY subdir (css/css-position/overlay/<name>.html), so its fixture
-// stems carry the `overlay__` subdir prefix per safe-name.mjs fixtureStem —
-// the bare stems here would silently skip these pins forever.
-for (const stem of ['overlay__author-overlay-top-layer-removal', 'overlay__overlay-transition-backdrop',
-                    'overlay__overlay-transition-backdrop-entry', 'overlay__overlay-button-appearance']) {
-  const p = join(FIXTURES, `${stem}.json`);
-  test(`proving: ${stem} stays static (top-layer decline, no stamp)`, { skip: !existsSync(p) }, () => {
-    // The overlay family's signal lives in top-layer/::backdrop rendering —
-    // declined before any browser launch (TOP_LAYER_API_RX).
-    const fx = JSON.parse(readFileSync(p, 'utf8'));
-    assert.equal(fx._wpt.postLoadExtracted, undefined);
-  });
-}
+// wave 58: the overlay family (top layer, ::backdrop) was pinned here as never
+// delivered; it is delivered now, see top-layer-bake.test.mjs.
 
 // ── 9. Optional live end-to-end (env-gated) ─────────────────────────────────
 //
