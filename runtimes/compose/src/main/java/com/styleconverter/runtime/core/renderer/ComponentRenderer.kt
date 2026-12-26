@@ -1533,7 +1533,9 @@ object ComponentRenderer {
             else com.styleconverter.runtime.transforms.BackfaceAncestry.NONE
         val baseModifier = try {
             StyleApplier.applyProperties(
-                effectiveProperties, collapsedMargin, wptCaptureModeForSizing, lineClampCapPx,
+                // Wave 58 (L32 U1): an inline box is not transformable (css-transforms-1 §2).
+                com.styleconverter.runtime.transforms.InlineNotTransformable.strip(component, effectiveProperties),
+                collapsedMargin, wptCaptureModeForSizing, lineClampCapPx,
                 backfaceAncestry,
             )
         } catch (e: Exception) {
