@@ -493,7 +493,11 @@ object ComponentRenderer {
         val textAt = if (component._text.isNullOrEmpty()) emptySet()
             else com.styleconverter.runtime.spacing.TextAmongBlocks.takeIf { uaBlockMargins }
                 ?.breaks(component) ?: return CollapsePlanResult(null, null)
-        if (extractPositionType(component.properties) == PositionType.RELATIVE) {
+        // Wave 58 (L24 U8): except a relative box that stacks like any block.
+        if (extractPositionType(component.properties) == PositionType.RELATIVE &&
+            com.styleconverter.runtime.layout.position.PositionedBoxStack.mode(component, clearanceCovers = false) !=
+            com.styleconverter.runtime.layout.position.PositionedBoxStack.Mode.FLOW
+        ) {
             return CollapsePlanResult(null, null)
         }
         val tag = component._tag?.lowercase()
@@ -3791,8 +3795,17 @@ object ComponentRenderer {
                         com.styleconverter.runtime.transforms.BackfaceAncestry.Local.current,
                     )) &&
                     component.children.any { isOutOfFlowChild(it.properties) }
+            // Wave 58 (L24 U8): the in-flow children of a relative block, or of a
+            // static one that a transform makes a containing block, stack.
+            val stack = if (displayConfig?.type == DisplayType.BLOCK)
+                com.styleconverter.runtime.layout.position.PositionedBoxStack.mode(
+                    component,
+                    clearanceCovers = com.styleconverter.runtime.layout.LocalFloatClearancePlan.current
+                        ?.scopeIds?.contains(component.id) == true)
+            else com.styleconverter.runtime.layout.position.PositionedBoxStack.Mode.OVERLAY
             val isPositionedContainer =
-                extractPositionType(component.properties) == PositionType.RELATIVE ||
+                (extractPositionType(component.properties) == PositionType.RELATIVE &&
+                    stack != com.styleconverter.runtime.layout.position.PositionedBoxStack.Mode.FLOW) ||
                     transformCbHostsOutOfFlowChild
 
             if (isPositionedContainer) {
@@ -3869,9 +3882,21 @@ object ComponentRenderer {
                     }
                     // Wave 57: over the backdrop, under the children.
                     if (textInPositionedBox) leadingText()
+                    // Wave 58 (L24 U8): one column holds them all, under the
+                    // absolute children, which are drawn above it anyway.
+                    val stacked = stack == com.styleconverter.runtime.layout.position
+                        .PositionedBoxStack.Mode.COLUMN_AND_OVERLAY
+                    if (stacked) {
+                        val column = com.styleconverter.runtime.layout.position.PositionedBoxStack.column(component)
+                        Column(com.styleconverter.runtime.layout.position.PositionedBoxStack.columnModifier(column)) {
+                            RenderContent(column, textColor, displayConfig)
+                        }
+                    }
                     component.children.forEachIndexed { index, child ->
                         val childPosition = extractPositionType(child.properties)
-                        if (childPosition == PositionType.ABSOLUTE || childPosition == PositionType.FIXED) {
+                        if (stacked && com.styleconverter.runtime.layout.position.PositionedBoxStack.isInFlow(child)) {
+                            // Drawn by the column above.
+                        } else if (childPosition == PositionType.ABSOLUTE || childPosition == PositionType.FIXED) {
                             // Render absolutely positioned child with offset
                             RenderAbsoluteChild(child, verticalFlowStart,
                                 // Wave 58 (L24 U7): insets count from the padding edge.
