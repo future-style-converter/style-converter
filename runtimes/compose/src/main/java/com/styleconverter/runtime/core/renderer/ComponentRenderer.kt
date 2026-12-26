@@ -8455,7 +8455,8 @@ object ComponentRenderer {
                 .of(rawText.orEmpty(), spanOverlaidText.text, inlineSpans.orEmpty(), effectiveFontSize.value)
             val followsWords = decorationMembers.isNotEmpty() &&
                 decorationRequests.any { it.kind != com.styleconverter.runtime.typography.DecorationColorOps.LineKind.UNDERLINE }
-            val skipsInk = com.styleconverter.runtime.typography.DecorationInkSkip.isOn(properties)
+            val inkGaps = androidx.compose.runtime.remember { com.styleconverter.runtime.typography.DecorationInkGaps.Cache() }
+                .takeIf { com.styleconverter.runtime.typography.DecorationInkSkip.isOn(properties) }
             val rangedParagraph = if (loweredWords.isEmpty() && !followsWords && decorationRequests.none { it.extent != null }) null else
                 com.styleconverter.runtime.typography.DecorationRanges.Paragraph(
                     fontSizePx = effectiveFontSize.value,
@@ -8475,7 +8476,7 @@ object ComponentRenderer {
                     with(com.styleconverter.runtime.typography.DecorationRangePaint) {
                         drawRanges(layout, decorationRequests, rangedParagraph,
                             offsetMap(rawText.orEmpty(), layout.layoutInput.text.text, leadingMarker), effectiveColor,
-                            ownedDecorationColor, loweredWords, skipsInk)
+                            ownedDecorationColor, loweredWords, inkGaps)
                     }
                     return@drawWithContent
                 }
@@ -8538,7 +8539,7 @@ object ComponentRenderer {
                         androidx.compose.ui.graphics.Color(it.r, it.g, it.b, it.a)
                     } ?: ownedDecorationColor
                     with(com.styleconverter.runtime.typography.DecorationOpPaint) {
-                        drawBand(layout, band, decorationLineStyle, paint, skipsInk)
+                        drawBand(layout, band, decorationLineStyle, paint, inkGaps)
                     }
                 }
             }

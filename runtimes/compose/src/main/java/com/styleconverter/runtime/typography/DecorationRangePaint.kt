@@ -68,7 +68,7 @@ object DecorationRangePaint {
         textColor: Color,
         paragraphColor: Color,
         lowered: List<DecorationInkSkip.Word>,
-        skipsInk: Boolean,
+        gaps: DecorationInkGaps.Cache?,
     ) {
         if (mapOffset == null) PropertyTracker.markUnhandled("meta.decorations range (text rewritten)")
         // One request at a time: the band does not know which box it is from.
@@ -76,7 +76,7 @@ object DecorationRangePaint {
             val color = request.color?.let { Color(it.r, it.g, it.b, it.a) }
                 ?: if (request.extent == null) paragraphColor else textColor
             for ((band, style) in bands(layout, listOf(request), paragraph, mapOffset, lowered)) {
-                with(DecorationOpPaint) { drawBand(layout, band, style, color, skipsInk) }
+                with(DecorationOpPaint) { drawBand(layout, band, style, color, gaps) }
             }
         }
     }

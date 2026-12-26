@@ -10,7 +10,7 @@ import android.os.Build
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontStyle
@@ -91,10 +91,26 @@ object DecorationInkGaps {
 
     /** [draw] with the [gaps] of [band] cut away, so that dashes and waves keep their beat across a gap. */
     fun DrawScope.cutOut(gaps: List<Pair<Float, Float>>, band: DecorationColorOps.ColoredBand, draw: DrawScope.() -> Unit) {
-        val (left, right) = gaps.firstOrNull() ?: return draw()
+        if (gaps.isEmpty()) return draw()
         // Taller than any style of this thickness: only the columns matter.
         val tall = band.thickness * 8 + 8
-        clipRect(left, band.top - tall, right, band.top + tall, ClipOp.Difference) { cutOut(gaps.drop(1), band, draw) }
+        // One save for all of them: a long line has as many gaps as descenders.
+        withTransform({ for ((left, right) in gaps) clipRect(left, band.top - tall, right, band.top + tall, ClipOp.Difference) }) { draw() }
+    }
+
+    /** The gaps of one label: found once for a layout, drawn many times. Not a state: nothing waits for it. */
+    class Cache {
+        private var layout: Any? = null
+        private val found = HashMap<Pair<DecorationColorOps.ColoredBand, LineStyle>, List<Pair<Float, Float>>>()
+
+        fun gaps(
+            layout: Any, band: DecorationColorOps.ColoredBand, style: LineStyle, find: () -> List<Pair<Float, Float>>,
+        ): List<Pair<Float, Float>> {
+            // The size keeps a line whose thickness is animated from growing it without end.
+            if (layout !== this.layout || found.size > 512) found.clear()
+            this.layout = layout
+            return found.getOrPut(band.copy(color = null) to style, find)
+        }
     }
 
     /** The gaps in an underline [band]; the other two kinds have none. */

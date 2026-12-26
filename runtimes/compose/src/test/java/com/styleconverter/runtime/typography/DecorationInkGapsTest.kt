@@ -1,5 +1,10 @@
 package com.styleconverter.runtime.typography
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.geometry.Size
 import com.styleconverter.runtime.typography.DecorationColorOps.LineKind
 import com.styleconverter.runtime.typography.DecorationOps.LineStyle
 import org.junit.Assert.assertEquals
@@ -56,5 +61,39 @@ class DecorationInkGapsTest {
         for (c in "קןHagaאyb") assertTrue("$c", DecorationInkGaps.mayLeaveGap(c.code))
         // Arabic joins its letters, Devanagari stacks them, Chinese is never skipped; a space has no ink.
         for (c in "عद国、 ") assertFalse("$c", DecorationInkGaps.mayLeaveGap(c.code))
+    }
+
+    /** A line of 20,000 descenders: with one clip inside the other the stack ended before the line did. */
+    @Test
+    fun `all gaps of a line are cut out in one step`() {
+        val calls = HashMap<String, Int>()
+        val canvas = java.lang.reflect.Proxy.newProxyInstance(javaClass.classLoader, arrayOf(Canvas::class.java)) { _, method, _ ->
+            calls.merge(method.name.substringBefore('-'), 1, Int::plus); null
+        } as Canvas
+        val band = DecorationColorOps.ColoredBand(0f, 10f, 200_000f, 1f, null)
+        var drawn = 0
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, canvas, Size(200_000f, 20f)) {
+            with(DecorationInkGaps) { cutOut(List(20_000) { it * 10f to it * 10f + 3 }, band) { drawn++ } }
+        }
+        assertEquals(1, drawn)
+        assertEquals(20_000, calls["clipRect"])
+        // One is CanvasDrawScope.draw's own.
+        assertEquals(2, calls["save"])
+    }
+
+    @Test
+    fun `the gaps of a layout are found once`() {
+        val cache = DecorationInkGaps.Cache()
+        val band = DecorationColorOps.ColoredBand(0f, 10f, 50f, 1f, null)
+        var found = 0
+        val find = { found++; listOf(1f to 2f) }
+        val (one, other) = Any() to Any()
+        repeat(3) { assertEquals(listOf(1f to 2f), cache.gaps(one, band, LineStyle.SOLID, find)) }
+        assertEquals(1, found)
+        // Another line, another style and another layout have gaps of their own.
+        cache.gaps(one, band.copy(line = 1), LineStyle.SOLID, find)
+        cache.gaps(one, band, LineStyle.DOUBLE, find)
+        cache.gaps(other, band, LineStyle.SOLID, find)
+        assertEquals(4, found)
     }
 }
