@@ -8264,6 +8264,9 @@ object ComponentRenderer {
                 // px == sp == dp (density-1 harness): the resolved
                 // paragraph size the member em/% factors multiply.
                 paragraphFontSizePx = effectiveFontSize.value,
+                ascentEm = com.styleconverter.runtime.typography.font.DocumentFontTypefaces
+                    .ascentEm(textStyle.fontFamily)
+                    ?: com.styleconverter.runtime.typography.HalfLeadingBaseline.ASCENT_EM,
             ) ?: atomAnnotatedText.also {
                 androidx.compose.runtime.remember("spanAlign|$rawText") {
                     runCatching {

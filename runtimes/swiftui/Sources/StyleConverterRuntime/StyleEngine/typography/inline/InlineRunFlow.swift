@@ -527,19 +527,6 @@ enum InlineRunFlow {
             stripsBesideLines = true
             return bail("member-spacing-with-lines", "side space beside member lines")
         }
-        // Wave 58 (L10), SwiftUI only: a member RAISED by a declared length
-        // needs a taller line (CSS 2.1 §10.8.1). The label grows a line only
-        // in the bundled face (ShiftedSpanLineGrowth knows Inter's metrics);
-        // in a declared family the raised glyphs were cut off at the top
-        // (boundary-shaping-002, seen), so that line stays stacked here. The
-        // Compose twin grows the line in any face and folds it.
-        let raised = spans.contains { span in
-            guard let shift = span.style.shift else { return false }
-            return (shift.lengthPx ?? shift.lengthEm ?? 0) > 0
-        }
-        if raised, containerProperties.contains(where: { $0.type == "FontFamily" }) {
-            return bail("member-raise-unbundled-face", "raised member in a declared font family")
-        }
         // Wave 58 (L10): `unicode-bidi` only reorders or isolates when the
         // line has right-to-left content (UAX 9 X1-X8: with every level even
         // nothing moves). Any such content keeps the refusal.

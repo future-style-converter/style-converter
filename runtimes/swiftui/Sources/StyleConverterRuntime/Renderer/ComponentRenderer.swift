@@ -6167,19 +6167,6 @@ private struct PlaceholderLabel: View {
             || wptUnbreakableRun || broken.preBroken) && !uprightPlans
         let renderedLines = LineBoxMetrics.renderedLineCount(
             displayText, clampLimit: textConfig.lineClampLimit)
-        // Wave 56 (lane L18) — raised / lowered members make their own line
-        // box taller (ShiftedSpanLineGrowth; CSS 2.1 §10.8.1). [] for every
-        // run without a sup / sub member, i.e. the pin below is unchanged.
-        // Bundled Inter only: its metrics are the ones that module knows.
-        let lineGrowth = textConfig.fontFaceName == nil && textConfig.fontDesign == .default
-            ? ShiftedSpanLineGrowth.perLine(
-                displayText: displayText, original: rawText, spans: inlineSpans,
-                fontSizePx: textConfig.fontSize ?? 16,
-                lineHeightPx: effectiveLineHeight,
-                // A number is inherited as a factor; undeclared is the
-                // reference's unitless 1.25, a length is inherited as is.
-                lineHeightScales: textConfig.lineHeight == nil || textConfig.lineHeightIsNumber)
-            : []
         // Wave 55 (lane L1, NB-ios) — the line box this run lays out on:
         // `effectiveLineHeight` VERBATIM for every declared / calibrated run;
         // for a declared `normal` under WPT capture with an exact line count
@@ -6199,6 +6186,21 @@ private struct PlaceholderLabel: View {
             fontSizePx: textConfig.fontSize ?? 16,
             design: textConfig.fontDesign,
             faceName: textConfig.fontFaceName)
+        // Wave 56 (lane L18) — raised / lowered members make their own line
+        // box taller (ShiftedSpanLineGrowth; CSS 2.1 §10.8.1). [] for every
+        // run without a sup / sub member, i.e. the pin below is unchanged.
+        // Wave 59 (L7): in any face, and on the line of a `normal` too.
+        let lineGrowth = ShiftedSpanLineGrowth.perLine(
+            displayText: displayText, original: rawText, spans: inlineSpans,
+            fontSizePx: textConfig.fontSize ?? 16,
+            lineHeightPx: usedLineHeight,
+            // A number is inherited as a factor; undeclared is the reference's
+            // unitless 1.25, a length is inherited as is. `normal` comes from
+            // the font size of the member as well.
+            lineHeightScales: textConfig.lineHeight == nil || textConfig.lineHeightIsNumber
+                || textConfig.lineHeightIsNormal,
+            face: inlineSpans == nil ? .inter
+                : .of(name: textConfig.fontFaceName, design: textConfig.fontDesign))
         // Fidelity wave 3 — CSS line-box leading split (CSS 2.1 §10.8):
         // `spacing` makes each line ADVANCE exactly line-height px;
         // `halfLeading` restores the band above the first / below the

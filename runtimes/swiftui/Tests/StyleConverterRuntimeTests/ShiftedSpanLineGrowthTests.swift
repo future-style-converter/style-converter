@@ -131,4 +131,19 @@ final class ShiftedSpanLineGrowthTests: XCTestCase {
         // 16 + 21.44 (UA margin) + 31 + 6.67 = 75.1: the last ink row is 74.
         XCTAssertEqual(Double(try XCTUnwrap(rows.last)), 74, accuracy: 1)
     }
+
+    /// Wave 59: css-text/boundary-shaping-002 and -006, `font: 36px test` (Libertine:
+    /// 1832 and 504 / 2048), an "f" raised by 1em and by `super`. The line is
+    /// `normal`, 32 + 9 px. Fails with the member's box laid out in Inter.
+    func testTheLineGrowsInTheMetricsOfItsOwnFace() {
+        let face = ShiftedSpanLineGrowth.Face(ascentEm: 1832.0 / 2048.0, descentEm: 504.0 / 2048.0)
+        var style = InlineSpanRing.Style()
+        style.shift = InlineSpanRing.VerticalShift(up: true, lengthEm: 1)
+        let edge = ShiftedSpanLineGrowth.edge(styles: [style], fontSizePx: 36, lineHeightPx: 41,
+                                              lineHeightScales: true, face: face)
+        XCTAssertEqual(edge, ShiftedSpanLineGrowth.Edge(top: 36, bottom: 0))
+        // A half-leading of another face's metrics would move the line.
+        XCTAssertNotEqual(ShiftedSpanLineGrowth.Face.of(name: nil, design: .serif), .inter)
+        XCTAssertEqual(ShiftedSpanLineGrowth.Face.of(name: nil, design: .default), .inter)
+    }
 }

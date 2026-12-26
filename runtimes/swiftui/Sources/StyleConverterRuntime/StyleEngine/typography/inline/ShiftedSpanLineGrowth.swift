@@ -19,11 +19,12 @@
 //  Scope, stated: spans that carry a VerticalShift, and since wave 58 (lane
 //  L11, U8) spans of another font size: a 24 px word in a 16 px line of
 //  `line-height: 1.25` makes it 30 px high (css-overflow/line-clamp/block-
-//  ellipsis-007). Only the bundled Inter face's metrics are known here — the
-//  caller skips any other face.
+//  ellipsis-007). The metrics are those of the bundled Inter unless the caller
+//  names another face (wave 59, L7: css-text/boundary-shaping-002 and -006, a
+//  raised letter in a document font, were cut off or stood 7 px high).
 //
 
-import Foundation
+import SwiftUI
 
 enum ShiftedSpanLineGrowth {
 
@@ -33,19 +34,37 @@ enum ShiftedSpanLineGrowth {
         var bottom: CGFloat = 0
     }
 
-    /// Inter's hhea ascender / descender over its em (1984, 494 / 2048) —
-    /// the two halves of LineBoxMetrics.interContentRatio.
-    private static let ascentEm: CGFloat = 1984.0 / 2048.0
-    private static let descentEm: CGFloat = 494.0 / 2048.0
+    /// What a face reaches above and below its baseline, over its em.
+    struct Face: Equatable {
+        var ascentEm: CGFloat
+        var descentEm: CGFloat
+        /// Inter's hhea ascender / descender (1984, 494 / 2048) — the two
+        /// halves of LineBoxMetrics.interContentRatio.
+        static let inter = Face(ascentEm: 1984.0 / 2048.0, descentEm: 494.0 / 2048.0)
+
+        /// The face a label draws with: a font of the document, a generic
+        /// family of the system, or the bundled one.
+        static func of(name: String?, design: Font.Design) -> Face {
+            var font = name.flatMap { UIFont(name: $0, size: 100) }
+            if font == nil, design != .default {
+                let system = UIFont.systemFont(ofSize: 100)
+                let designs: [Font.Design: UIFontDescriptor.SystemDesign] = [
+                    .serif: .serif, .monospaced: .monospaced, .rounded: .rounded]
+                font = designs[design].flatMap { system.fontDescriptor.withDesign($0) }
+                    .map { UIFont(descriptor: $0, size: 100) } ?? system
+            }
+            return font.map { Face(ascentEm: $0.ascender / 100, descentEm: -$0.descender / 100) } ?? inter
+        }
+    }
 
     /// An inline box's ascent / descent once `line-height` is split around it.
     /// Blink rounds the face's two metrics separately, half up
     /// (SimpleFontData), floors the half-leading into the ascent
     /// (FontHeight::AddLeading) and lets the descent take the rest.
-    private static func box(size: CGFloat, lineHeight: CGFloat) -> (up: CGFloat, down: CGFloat) {
+    static func box(size: CGFloat, lineHeight: CGFloat, face: Face) -> (up: CGFloat, down: CGFloat) {
         // Rounded one by one: rounding their sum would lose a row at some sizes.
-        let ascent = (ascentEm * size + 0.5).rounded(.down)
-        let descent = (descentEm * size + 0.5).rounded(.down)
+        let ascent = (face.ascentEm * size + 0.5).rounded(.down)
+        let descent = (face.descentEm * size + 0.5).rounded(.down)
         // §10.8.1 leading, half above; negative half-leading is legitimate.
         let up = (ascent + (lineHeight - (ascent + descent)) / 2).rounded(.down)
         // The two parts always add up to the used line-height.
@@ -58,11 +77,11 @@ enum ShiftedSpanLineGrowth {
     /// (the reference's `line-height: 1.25`), which a member inherits as a
     /// factor of its own size; false for a length, inherited as is.
     static func edge(styles: [InlineSpanRing.Style], fontSizePx: CGFloat,
-                     lineHeightPx: CGFloat, lineHeightScales: Bool) -> Edge {
+                     lineHeightPx: CGFloat, lineHeightScales: Bool, face: Face = .inter) -> Edge {
         // No size or no CSS box (`normal`): natural stacking is the answer.
         guard fontSizePx > 0, lineHeightPx > 0 else { return Edge() }
         // The host's own box is what every line has at least (the strut).
-        let strut = box(size: fontSizePx, lineHeight: lineHeightPx)
+        let strutBox = box(size: fontSizePx, lineHeight: lineHeightPx, face: face)
         // 0 = nothing sticks out; members can only make the line taller.
         var out = Edge()
         for style in styles {
@@ -70,12 +89,12 @@ enum ShiftedSpanLineGrowth {
             let size = style.fontSizePx ?? (style.fontSizeEm ?? 1) * fontSizePx
             // Its own line-height, by the inheritance rule above.
             let own = box(size: size, lineHeight: lineHeightScales
-                          ? lineHeightPx / fontSizePx * size : lineHeightPx)
+                          ? lineHeightPx / fontSizePx * size : lineHeightPx, face: face)
             // Positive = raised: the box top climbs, its bottom with it.
             let raise = style.shift.map { InlineSpanRing.shiftPx($0, paragraphFontSizePx: fontSizePx) } ?? 0
             // Only what passes the strut's edge counts, and the tallest wins.
-            out.top = max(out.top, own.up + raise - strut.up)
-            out.bottom = max(out.bottom, own.down - raise - strut.down)
+            out.top = max(out.top, own.up + raise - strutBox.up)
+            out.bottom = max(out.bottom, own.down - raise - strutBox.down)
         }
         return out
     }
@@ -91,7 +110,7 @@ enum ShiftedSpanLineGrowth {
     /// logged it and drew the run without member styles, so nothing is raised.
     static func perLine(displayText: String, original: String?,
                         spans: [InlineRunFlow.Span]?, fontSizePx: CGFloat,
-                        lineHeightPx: CGFloat?, lineHeightScales: Bool) -> [Edge] {
+                        lineHeightPx: CGFloat?, lineHeightScales: Bool, face: Face = .inter) -> [Edge] {
         // Spans index the folded text; text-transform and line breaking may
         // have changed it, so their ends go through the ring's own index map.
         guard let original, let lineHeightPx,
@@ -113,7 +132,7 @@ enum ShiftedSpanLineGrowth {
                 return map[span.start] < end && map[span.end] > start
             }
             edges.append(edge(styles: here.map(\.style), fontSizePx: fontSizePx,
-                              lineHeightPx: lineHeightPx, lineHeightScales: lineHeightScales))
+                              lineHeightPx: lineHeightPx, lineHeightScales: lineHeightScales, face: face))
             start = end + 1 // past the hard break itself
         }
         // Members that all fit inside the strut change nothing: same as none.
