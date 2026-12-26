@@ -4695,6 +4695,12 @@ object ComponentRenderer {
             RenderComponent(child)
             return
         }
+        // Wave 58 (L15 U3) — text, then blocks: the marker is on the text's line only.
+        com.styleconverter.runtime.lists.InsideMarkerFirstLine
+            .split(listConfig?.listStylePosition, child, marker, parentListPairs)?.let {
+                RenderComponent(it)
+                return
+            }
         // Wave 56 (R1) — an `inside` marker in front of a block box stands on a
         // line of its own INSIDE the item (ListMarkerLinePlacement rule 2), so
         // the item paints it, as its first line box (RenderOwnListMarker).

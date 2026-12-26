@@ -4456,6 +4456,8 @@ public struct ComponentRenderer: View {
                         // placements and the evidence for each live in
                         // ListMarkerRow.
                         markerPlacement(child: child, markerText: markerText,
+                                        insidePosition: markerConfig?.position == .inside,
+                                        listProperties: childInherited,
                                         // Wave 55 (lane L5, U1-ios): the
                                         // item's resolved `direction`, the
                                         // ::marker isolate's base
@@ -5120,6 +5122,7 @@ public struct ComponentRenderer: View {
     /// A/B (tools/titan/results/wave52-counters-and-lists/seam-2.patch).
     @ViewBuilder
     private func markerPlacement(child: IRComponent, markerText: String,
+                                 insidePosition: Bool, listProperties: [IRProperty],
                                  itemIsRTL: Bool = false, ownsFirstLine: Bool,
                                  insideOverlay: Bool, hangsOutside: Bool,
                                  exposesBaseline: Bool,
@@ -5134,7 +5137,13 @@ public struct ComponentRenderer: View {
         // else the raw string. `.listMarkerSymbol` keeps the RAW `markerText`
         // (its disc / circle / square string match must not see controls).
         let painted = ListMarkerBidi.painted(markerText, itemIsRTL: itemIsRTL)
-        if ownsFirstLine {
+        if let split = InsideMarkerFirstLine.split(
+            position: insidePosition ? .inside : .outside, item: child, marker: markerText,
+            listProperties: listProperties) {
+            // Wave 58 (L15 U3) — text, then blocks: the marker is on the text's line only.
+            markerItemView(child: split, isCSSFlex: isCSSFlex,
+                           childAgg: childAgg, parentAgg: parentAgg)
+        } else if ownsFirstLine {
             // Wave 56 (R1) — an `inside` marker in front of a block box stands on
             // a line of its own INSIDE the item (ListMarkerLinePlacement rule 2),
             // so the item paints it, as its first line box (ownListMarker).
