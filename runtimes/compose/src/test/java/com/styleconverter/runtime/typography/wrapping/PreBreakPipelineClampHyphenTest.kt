@@ -64,8 +64,9 @@ class PreBreakPipelineClampHyphenTest {
             assertTrue(r.fired)
             assertEquals("This text is $word…", r.text)
         }
-        // Compose keeps the run when nothing hangs, no clamp rides, or nothing is hidden,
-        assertEquals(false, clamp("This text is left-aligned and Clamped").fired)
+        // Nothing hangs: the marker follows the last word it has room behind (ClampedRunLines).
+        assertEquals("This text is left-aligned…", clamp("This text is left-aligned and Clamped").text)
+        // Compose keeps the run when no clamp rides, or nothing is hidden,
         assertEquals(false, clamp("This text is left-aligned        Clamped", null).fired)
         assertEquals(false, clamp("This text        ends").fired)
         // and when a preserved run stands in front of the cut: the fold would shorten it.

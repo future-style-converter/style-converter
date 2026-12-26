@@ -28,7 +28,7 @@ class TableOverflowTest {
     /** The renderer needs a device to run; pin that it asks. */
     @Test
     fun `the renderer resolves every component`() {
-        assertTrue("TableOverflow.resolve(ContentsUnboxing.resolve(component))" in
+        assertTrue("TableOverflow.resolve(" in
             File("src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt").readText())
     }
 

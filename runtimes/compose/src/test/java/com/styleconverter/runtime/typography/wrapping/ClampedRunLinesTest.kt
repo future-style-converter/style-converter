@@ -99,17 +99,18 @@ class ClampedRunLinesTest {
         assertSame(e001, run(e001, 63.1f, null).text)
     }
 
-    @Test fun `stays - a right or center aligned wrapping run keeps the platform's ellipsis`() {
-        // 032's second box: the cut run would be drawn at its own width, at the left.
+    @Test fun `a right aligned wrapping run is cut too, the caller lets it fill its box`() {
+        // 032's second box. A cut run hugs its lines; PreBreakPipeline.alignsAwayFromStart
+        // makes the caller widen it, so `right` still has room to act.
         val text = "This text is right-aligned        Clamped"
         val r = PreBreakPipeline.preBreak(
             text, 29 * cell, enabled = true, softWrapAllowed = true, allowMidWordBreak = false,
-            preservesSpaces = false, clampLines = 1, startAligned = false, measure = mono)
-        assertFalse(r.fired)
-        assertSame(text, r.text)
+            preservesSpaces = false, clampLines = 1, measure = mono)
+        assertTrue(r.fired)
+        assertEquals("This text is right-aligned…", r.text)
         // A line that does not wrap is drawn at its own width already: it is cut all the same.
         assertTrue(PreBreakPipeline.preBreak(
             e026, 63.1f * cell, enabled = true, softWrapAllowed = false, allowMidWordBreak = false,
-            preservesSpaces = false, clampLines = 2, startAligned = false, measure = mono).fired)
+            preservesSpaces = false, clampLines = 2, measure = mono).fired)
     }
 }

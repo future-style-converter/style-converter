@@ -41,7 +41,6 @@ object ClampedRunLines {
      * @param midWordBreak `overflow-wrap: anywhere | break-word`, `word-break: break-all`.
      * @param preservesSpaces `pre-wrap` / `break-spaces`: the fold would collapse them.
      * @param dictionary the platform hyphenates this run from a dictionary.
-     * @param startAligned false for `text-align: right | end | center`.
      */
     @JvmStatic
     fun lines(
@@ -53,7 +52,6 @@ object ClampedRunLines {
         midWordBreak: Boolean,
         preservesSpaces: Boolean,
         dictionary: Boolean,
-        startAligned: Boolean = true,
         hyphenChar: String,
         measure: (String) -> Float
     ): List<String>? {
@@ -66,10 +64,6 @@ object ClampedRunLines {
             preservesSpaces -> "preserved spaces"
             dictionary -> "dictionary hyphenation"
             text.indexOf(ATOM) >= 0 -> "an inline atom"
-            // A cut run is drawn at its own width (softWrap off), where `right` /
-            // `center` have no room to act: such a run keeps the platform's
-            // ellipsis and its alignment (block-ellipsis-032's second box).
-            !startAligned -> "right / center alignment"
             else -> null
         }
         if (foreign != null) {
@@ -105,6 +99,9 @@ object ClampedRunLines {
     ): List<String>? {
         val folded = GreedyLineBreaker.lines(text, maxWidth, measure, hyphenChar)
         if (!hides(folded.size, clamp)) return null
+        // The fold writes one space for every run of them: preserved spaces of a member
+        // that stand IN a kept line would be lost there (those behind it hang and go).
+        if (text.indexOf("  ") in 0 until folded.take(clamp.lines).joinToString(" ").length) return null
         // The author allows a break inside a word and a kept line needs one:
         // the fold breaks at spaces only, so that run stays the platform's.
         if (midWordBreak && folded.take(clamp.lines).any { measure(it) > maxWidth }) return null

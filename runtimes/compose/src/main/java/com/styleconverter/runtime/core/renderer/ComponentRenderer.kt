@@ -8087,9 +8087,6 @@ object ComponentRenderer {
             clampLines = com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.cap(properties),
             // Wave 58 (L31) — a later block of the clamped element follows (ClampHandoff).
             clampFollowed = com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.followed(properties),
-            // (L31) — a cut run is drawn at its own width, which only a start-aligned line survives.
-            startAligned = effectiveTextAlign == TextAlign.Start || effectiveTextAlign == TextAlign.Left ||
-                effectiveTextAlign == TextAlign.Justify,
             // Wave 54 (lane L3, U2-android) — css-text-4 §6.3 `hyphenate-character`:
             // the string a taken soft hyphen paints enters the FOLD, because its
             // width decides the breaks (HyphenateCharacterApplier's banner). No
