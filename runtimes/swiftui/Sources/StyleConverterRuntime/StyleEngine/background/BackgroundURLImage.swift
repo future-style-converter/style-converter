@@ -156,6 +156,8 @@ struct BackgroundURLImageView: View {
     let repeatLayer: BackgroundRepeatLayer?
     /// §2.5 positioning area as insets from the painted box (nil = all of it).
     var originInsets: EdgeInsets? = nil
+    /// §2.4 the scrolled content a `local` image is placed in (nil = the box).
+    var scrolled: BackgroundScrollArea? = nil
 
     var body: some View {
         Canvas { context, size in
@@ -170,7 +172,7 @@ struct BackgroundURLImageView: View {
             let pixels = CGSize(width: uiImage.size.width * uiImage.scale,
                                 height: uiImage.size.height * uiImage.scale)
             // Sized and anchored in the positioning area, tiled over the painted box.
-            let area = BackgroundOriginBox.area(box: size, insets: originInsets)
+            let area = BackgroundOriginBox.area(box: size, insets: originInsets, scrolled: scrolled)
             var plan = BackgroundImageGeometry.placement(
                 imageSize: pixels, box: area.size, size: sizeLayer,
                 positionX: positionX, positionY: positionY,

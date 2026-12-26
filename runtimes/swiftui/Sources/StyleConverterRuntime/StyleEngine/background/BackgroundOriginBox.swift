@@ -24,6 +24,20 @@ struct BackgroundOriginBoxes: Equatable {
     let paddingBox: EdgeInsets
     /// One entry per AUTHORED `background-attachment` layer: is it `fixed`?
     let fixed: [Bool]
+    /// One entry per AUTHORED `background-attachment` layer: is it `local`?
+    var local: [Bool] = []
+    /// What the box scrolls; only read when a layer is `local`.
+    var scrollArea: BackgroundScrollArea?
+
+    /// The scroll area is the same element's in both, so it says nothing here.
+    static func == (a: Self, b: Self) -> Bool {
+        a.authored == b.authored && a.paddingBox == b.paddingBox && a.fixed == b.fixed && a.local == b.local
+    }
+
+    /// The scrolled content layer `index` is placed in; nil = it is placed in the box.
+    func scrollFor(_ index: Int) -> BackgroundScrollArea? {
+        !local.isEmpty && local[index % local.count] ? scrollArea : nil
+    }
 
     /// Insets for layer `index`, or nil when the image keeps the whole box.
     ///
@@ -42,7 +56,8 @@ struct BackgroundOriginBoxes: Equatable {
     }
 
     /// The element's boxes, or nil when it has no image layer.
-    static func of(_ style: ComponentStyle) -> BackgroundOriginBoxes? {
+    /// `scrollArea` must be the one the element's content is measured with.
+    static func of(_ style: ComponentStyle, scrollArea: BackgroundScrollArea? = nil) -> BackgroundOriginBoxes? {
         guard style.backgroundImage?.hasAny == true else { return nil }
         let clip = StyleBuilder.backgroundClipInsets(style)
         // The paint views are already padded by the clip band, so measure from there.
@@ -58,15 +73,19 @@ struct BackgroundOriginBoxes: Equatable {
             case .contentBox: return fromClip(StyleBuilder.backgroundBoxInsets(style, contentBox: true))
             }
         }
+        let attachments = style.backgroundAttachment?.layers ?? []
         return BackgroundOriginBoxes(
             authored: authored, paddingBox: padding,
-            fixed: (style.backgroundAttachment?.layers ?? []).map { $0 == .fixed })
+            fixed: attachments.map { $0 == .fixed },
+            local: attachments.map { $0 == .local }, scrollArea: scrollArea)
     }
 }
 
 enum BackgroundOriginBox {
-    /// The positioning area inside a painted box of `size`; nil insets = all of it.
-    static func area(box size: CGSize, insets: EdgeInsets?) -> CGRect {
+    /// The positioning area inside a painted box; nil insets = all of it. A
+    /// `local` image's area reaches down to the end of the `scrolled` content.
+    static func area(box: CGSize, insets: EdgeInsets?, scrolled: BackgroundScrollArea? = nil) -> CGRect {
+        let size = CGSize(width: box.width, height: box.height + (scrolled?.below(box.height) ?? 0))
         guard let i = insets else { return CGRect(origin: .zero, size: size) }
         // Bands wider than the box leave no area rather than a negative one.
         return CGRect(x: i.leading, y: i.top,

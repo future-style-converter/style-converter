@@ -1087,6 +1087,8 @@ extension View {
     /// (CSS 2.1 Appendix E: steps 2–4 paint before step 8).
     @ViewBuilder
     func applyBoxDecoration(_ style: ComponentStyle) -> some View {
+        // `background-attachment: local` places its image in the scrolled content.
+        let scrolled = BackgroundScrollArea.of(style)
         self
             // Fidelity wave 1 — CSS box model: content sits INSIDE the
             // border band (CSS 2.1 §8.1). The border strokes paint as an
@@ -1095,6 +1097,7 @@ extension View {
             // (borders/001_C02, 007_C08, 008_C09 text displacement).
             // Innermost so an explicit `width` still reads border-box.
             .engineBorderContentInset(style.borderSides)
+            .measuresScrolledContent(scrolled)
             // Phase 2: padding goes INSIDE the size frame so total width
             // reads as `width` (border-box semantics). Previously sizing
             // wrapped padding (content-box), so a fixture like Card_Complete
@@ -1195,7 +1198,7 @@ extension View {
                 position: style.backgroundPosition,
                 repeatCfg: style.backgroundRepeat,
                 // css-backgrounds-3 §2.5: the box image layers are sized and placed in.
-                originBoxes: BackgroundOriginBoxes.of(style),
+                originBoxes: BackgroundOriginBoxes.of(style, scrollArea: scrolled),
                 blendModes: StyleBuilder.activeBackgroundBlendModes(style),
                 blendColor: style.color,
                 blendRadius: style.borderRadius

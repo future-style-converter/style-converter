@@ -818,7 +818,8 @@ object StyleApplier {
         //    inner 250×content_h.
         result = LayoutFacade.applyPaddingOnly(result, config.layout)
 
-        return result
+        // 9. `background-attachment: local` needs the height of the content.
+        return config.colors.backgroundOrigin?.scrollArea?.probe(result) ?: result
     }
 
     /**
