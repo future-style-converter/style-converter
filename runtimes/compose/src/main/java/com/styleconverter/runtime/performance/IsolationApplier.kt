@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import com.styleconverter.runtime.color.OpacityApplier
 
 /**
  * Applies CSS `isolation` to a Compose Modifier.
@@ -35,9 +36,8 @@ import androidx.compose.ui.graphics.nativeCanvas
  * full stop. So the group is built the same way FilterApplier's
  * colour-matrix group is (its saveLayer precedent replaced a RenderEffect
  * buffer with the identical crop physics): an explicit `canvas.saveLayer`.
- * Bounds are passed as NULL — the framework then sizes the layer to the
- * CURRENT CLIP (android.graphics.Canvas#saveLayer: "a null bounds means
- * the layer covers the clip"), so nothing this subtree paints inside the
+ * Its bounds are larger than any page (OpacityApplier.UNBOUNDED, and why
+ * not null: see there), so nothing this subtree paints inside the
  * visible canvas is ever cropped, wherever layout offsets or overflowing
  * children put it. A Skia layer IS a transparency group, so the observable
  * CSS effect is preserved: descendant blend modes composite against this
@@ -64,13 +64,13 @@ object IsolationApplier {
         // classes are throwing stubs there — same discipline as
         // FilterApplier.applyGroupColorFilters).
         return modifier.drawWithContent {
-            // Compose's Canvas exposes saveLayer only with explicit Rect
-            // bounds; the UNBOUNDED form lives on the framework canvas.
             drawIntoCanvas { canvas ->
-                // Null bounds + null paint: a plain clip-sized transparency
-                // group — the isolation boundary with no crop and no
-                // colour/alpha side effects.
-                canvas.nativeCanvas.saveLayer(null, null)
+                // No bounds to speak of + null paint: the isolation boundary
+                // with no crop and no colour/alpha side effects. Not null
+                // bounds: under a transform those are the node (OpacityApplier).
+                canvas.nativeCanvas.saveLayer(
+                    -OpacityApplier.UNBOUNDED, -OpacityApplier.UNBOUNDED,
+                    OpacityApplier.UNBOUNDED, OpacityApplier.UNBOUNDED, null)
                 // Everything the element paints — background, borders,
                 // children, however far they overflow — renders into the
                 // group.
