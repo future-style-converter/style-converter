@@ -4614,7 +4614,7 @@ test('wave30 A4: the trigger set is the pinned closed list', () => {
   }
   // Inherited but deliberately OUTSIDE the list (the documented gap) — and
   // non-inherited properties, which could never matter.
-  // `text-indent` too: a copy would indent every text, not the body's first line (root-text-flow.mjs).
+  // `text-indent` too: a runtime moves every line of a text by it, so no text gets it (root-text-flow.mjs).
   for (const p of ['list-style-type', 'cursor', 'text-indent',
     'background-color', 'padding', 'height', 'contain']) {
     assert.equal(bodyDeclaresInheritedProperty({ [p]: 'x' }), false, p);
