@@ -1045,7 +1045,9 @@ object ComponentRenderer {
         // `_text` its own styling gate reads.
         val pseudoTextFold = androidx.compose.runtime.remember(component) {
             com.styleconverter.runtime.content.PseudoTextFold.resolve(
-                ContentsUnboxing.resolve(component)
+                // Wave 58 (L15 U7): a painted link around a painted span is one line of text.
+                com.styleconverter.runtime.typography.inline.PaintedInlineHost.asMember(
+                    ContentsUnboxing.resolve(component))
             )
         }
         // Wave 56 (L14) — read outside the remember below: a CompositionLocal

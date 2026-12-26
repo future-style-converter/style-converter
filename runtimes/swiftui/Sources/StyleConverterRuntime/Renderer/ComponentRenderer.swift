@@ -910,7 +910,10 @@ public struct ComponentRenderer: View {
     // pseudos-carrying component anyway (its line-68 gate), so unboxing
     // first just lets the fold see the final composed shape.
     public init(component: IRComponent) {
-        self.component = PseudoTextFold.resolve(ContentsUnboxing.resolve(component))
+        // Wave 58 (L15 U7) — a painted link around a painted span is one line of text.
+        // Before the fold, like Compose: an element with generated content keeps its box.
+        self.component = PseudoTextFold.resolve(
+            PaintedInlineHost.asMember(ContentsUnboxing.resolve(component)))
         // Wave 57 (L12 U2) — read before unboxing strips the declaration.
         self.hasOwnBox = !ContentsUnboxing.isDisplayContents(component.properties)
     }
