@@ -343,12 +343,16 @@ final class InlineSpanRingTests: XCTestCase {
     func testBoldFamilyCountsFromTheWeightOfTheHost() {
         let light = IRProperty(type: "FontWeight", data: .object(["weight": .double(300)]))
         let heading = IRProperty(type: "FontWeight", data: .object(["weight": .double(700)]))
+        // As the fold asks: with what the browser's sheet declares for the tag.
+        func ring(_ tag: String, _ own: [IRProperty], _ host: [IRProperty]) -> InlineSpanRing.Admission {
+            InlineSpanRing.admit(tag: tag, properties: PhraseMember.declared(tag, own: own, host: host),
+                                 hostProperties: host)
+        }
         for tag in ["b", "strong"] {
-            guard let (plain, _) = admitted(InlineSpanRing.admit(tag: tag, properties: [], hostProperties: [])),
-                  let (inLight, _) = admitted(InlineSpanRing.admit(tag: tag, properties: [], hostProperties: [light])),
-                  let (inHeading, _) = admitted(InlineSpanRing.admit(tag: tag, properties: [],
-                                                                    hostProperties: [heading])),
-                  let (own, _) = admitted(InlineSpanRing.admit(tag: tag, properties: [light], hostProperties: []))
+            guard let (plain, _) = admitted(ring(tag, [], [])),
+                  let (inLight, _) = admitted(ring(tag, [], [light])),
+                  let (inHeading, _) = admitted(ring(tag, [], [heading])),
+                  let (own, _) = admitted(ring(tag, [light], []))
             else { return }
             XCTAssertEqual(plain.fontWeight, 700)
             XCTAssertEqual(inLight.fontWeight, 400)

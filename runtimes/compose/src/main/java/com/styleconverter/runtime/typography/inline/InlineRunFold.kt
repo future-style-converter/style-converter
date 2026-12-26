@@ -477,7 +477,7 @@ object InlineRunFold {
                     LineStrut.of(child, hostProperties)?.let { strut ->
                         val at = sb.length
                         sb.append(InlineAtomRing.MARKER)
-                        atoms += Atom(entry.index, MemberSideSpace.atom(MemberSideSpace.Spacer(strut.widthPx, null)))
+                        atoms += Atom(entry.index, MemberSideSpace.atom(strut.widthPx))
                         spans += Span(entry.index, at, sb.length, InlineSpanRing.Style(strutPx = strut.heightPx))
                         continue
                     }

@@ -77,7 +77,7 @@ enum LineStrut {
     /// The box as a piece of the line's `Text`: MemberSideSpace's strip, raised
     /// by its height, so the line's natural ascent reaches the box's top.
     static func text(_ size: Size) -> Text {
-        MemberSideSpace.text(.init(widthPx: size.widthPx, ink: nil))
+        MemberSideSpace.text(CGFloat(size.widthPx))
             .baselineOffset(CGFloat(size.heightPx))
     }
 }

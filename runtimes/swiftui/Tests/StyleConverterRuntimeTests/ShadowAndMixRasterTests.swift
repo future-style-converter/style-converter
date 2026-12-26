@@ -58,7 +58,7 @@ final class ShadowAndMixRasterTests: XCTestCase {
         assertNear(M.rgb(img, 106, 66), (60, 60, 77), tol: 6, "10 px out")      // half of it is (30, 30, 49)
     }
 
-    /// css-backgrounds-3 §7.1.1: the first shadow of a list is on top, inside the box too.
+    /// css-backgrounds-3 §6.1.2: the first shadow of a list is on top, inside the box too.
     func testTheFirstInsetShadowIsOnTop() throws {
         let img = try greyBox(##"{"type":"BoxShadow","data":[{"x":{"px":8.0},"y":{"px":0.0},"c":{"srgb":{"r":1.0,"g":0.0,"b":0.0},"original":"#f00"},"inset":true},{"x":{"px":16.0},"y":{"px":0.0},"c":{"srgb":{"r":0.0,"g":0.0,"b":1.0},"original":"#00f"},"inset":true}]}"##)
         assertNear(M.rgb(img, 40, 66), (255, 0, 0), tol: 1, "the first shadow")

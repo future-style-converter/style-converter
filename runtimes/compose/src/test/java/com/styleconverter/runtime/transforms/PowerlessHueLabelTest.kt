@@ -62,13 +62,14 @@ class PowerlessHueLabelTest {
         assertTrue(src.contains("translateX * density + translateXFraction * size.width"))
     }
 
-    @Test fun `a percentage is held back under backdrop-filter`() {
-        // filter-effects/backdrop-filter-image-size-filter-size-mismatch.
-        val held = functions(listOf(
+    @Test fun `a percentage counts under backdrop-filter too`() {
+        // filter-effects/backdrop-filter-image-size-filter-size-mismatch: held back until wave 59,
+        // when the backdrop learned where the page ends (TranslatePercent).
+        val moved = functions(listOf(
             p("BackdropFilter", """[{"fn":"blur","r":{"px":10}}]"""),
             p("Transform", """{"type":"functions","list":[{"fn":"translate","x":{"original":{"v":-25,"u":"PERCENT"}},"y":{"px":0}}]}"""),
         )).functions.single() as TransformFunction.Translate
-        assertEquals(0f, held.xFraction, 0f)
+        assertEquals(-0.25f, moved.xFraction, 0f)
     }
 
     // ── 2. right: -10px in a flex row ──

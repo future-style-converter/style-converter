@@ -43,8 +43,8 @@ internal object InlineBackdrop {
         if (pairs.isEmpty()) return null
         val filters = FilterExtractor.extractFilterConfig(pairs).backdropFilters
         val chain = BackdropChain.of(filters)
-        // opacity(), drop-shadow() and url() have no step; BackdropChain then refuses the whole list.
-        val refused = chain == null && filters.any { it is FilterFunction.Opacity || it is FilterFunction.DropShadow || it is FilterFunction.Url }
+        // opacity() and drop-shadow() have no step; BackdropChain then refuses the whole list.
+        val refused = chain == null && filters.any { it is FilterFunction.Opacity || it is FilterFunction.DropShadow }
         if (refused) PropertyTracker.markUnhandled("BackdropFilter::inline box (a function without a step)")
         return chain
     }

@@ -16,7 +16,7 @@ import com.styleconverter.runtime.core.types.extractLength
  * MemberSideSpace — what a glyph member's margin, border and padding do on
  * a line (CSS 2.1 §8.3, §8.4, §8.5 and §10.6.1 for inline boxes):
  *   - left and right margin, border and padding push the neighbours away:
- *     each becomes a [Spacer] before or after the member's glyphs;
+ *     each becomes a strip before or after the member's glyphs;
  *   - top and bottom margins do nothing on a non-replaced inline box;
  *   - top and bottom padding never moves a line; it only widens what a
  *     background or border paints, and MemberBox paints that.

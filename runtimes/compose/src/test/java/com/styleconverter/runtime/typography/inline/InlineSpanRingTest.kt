@@ -188,7 +188,7 @@ class InlineSpanRingTest {
     @Test
     fun `the bold family counts from the weight of the host`() {
         fun weight(tag: String, own: List<IRProperty>, host: List<IRProperty>) =
-            (InlineSpanRing.admit(tag, own, host) as InlineSpanRing.Admission.Admitted).style.fontWeight
+            (InlineSpanRing.admit(tag, PhraseMember.declared(tag, own, host), host) as InlineSpanRing.Admission.Admitted).style.fontWeight
         val light = prop("FontWeight", """{"weight":300}""")
         val heading = prop("FontWeight", """{"weight":700,"original":"bold"}""")
         for (tag in listOf("b", "strong")) {
