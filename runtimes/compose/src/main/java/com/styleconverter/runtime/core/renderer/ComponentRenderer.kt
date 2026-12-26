@@ -3881,7 +3881,7 @@ object ComponentRenderer {
                         val childPosition = extractPositionType(child.properties)
                         if (childPosition == PositionType.ABSOLUTE || childPosition == PositionType.FIXED) {
                             // Render absolutely positioned child with offset
-                            RenderAbsoluteChild(child, verticalFlowStart, outOfFlowIsFlat)
+                            RenderAbsoluteChild(child, verticalFlowStart, outOfFlowIsFlat, component.properties)
                         } else if (isListParent && child._tag?.lowercase() == "li" && liKeepsItsMarker(child)) {
                             // Wave 43 (lane V4): the marker numbers from the
                             // HTML ordinal plan, not the raw loop index —
@@ -5182,6 +5182,8 @@ object ComponentRenderer {
         flowStart: com.styleconverter.runtime.layout.position.VerticalFlowStart.Corner? = null,
         // Wave 58 (L2 U2): the container's height is its in-flow content's.
         flat: Boolean = false,
+        // Wave 58 (L2 U10): the box whose padding box the insets count from.
+        container: List<IRProperty> = emptyList(),
     ) {
         // Read the insets through the SAME extractor the child's own style
         // chain will use, so the mount and the offset can never disagree
@@ -5217,7 +5219,9 @@ object ComponentRenderer {
                 // anchored box).
                 absposOverflowMeasure(textWrap = textWrap, reportsNoHeight = flat)
             }
-        RenderComponent(child, absposPaintOrder(child).then(mount))
+        val toPaddingBox = com.styleconverter.runtime.layout.position.PaddingBoxOrigin.mount(
+            container, child.properties, positionConfig, LocalLayoutDirection.current == LayoutDirection.Rtl)
+        RenderComponent(child, absposPaintOrder(child).then(toPaddingBox).then(mount))
     }
 
     /**
