@@ -8765,7 +8765,12 @@ object ComponentRenderer {
      * neither property, which is all of them outside css-overflow.
      */
     internal fun placeholderMaxLines(properties: List<IRProperty>): Int =
-        TextStyleApplier.extractMaxLines(properties) ?: Int.MAX_VALUE
+        // Wave 58 (L25 U9): `max-lines` counts the lines of the box's own block
+        // formatting context (css-overflow-4), and each column is one of its own.
+        TextStyleApplier.extractMaxLines(
+            if (com.styleconverter.runtime.columns.MulticolDiscardEllipsis.isMulticol(properties))
+                properties.filterNot { it.type == "MaxLines" } else properties
+        ) ?: Int.MAX_VALUE
 
     /**
      * The placeholder Text's overflow policy (pure + internal for the JVM

@@ -4,6 +4,7 @@ package com.styleconverter.runtime.columns
 // line-clamp/discard/discard-multicol-001, -002 and -004 (per-test IR). One glyph is one px.
 
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.renderer.ComponentRenderer
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -43,5 +44,14 @@ class MulticolDiscardEllipsisTest {
             p("LineHeight", """{"px":20,"original":{"type":"length","px":20}}"""), discard, ellipsis)
         assertEquals(6, MulticolDiscardEllipsis.clamp(px)?.lines)
         assertNull(MulticolDiscardEllipsis.clamp(px.filterNot { it.type == "LineHeight" }))
+    }
+
+    @Test
+    fun `discard-multicol-004 does not cap a column box at max-lines`() {
+        val maxLines = p("MaxLines", """{"type":"count","value":5}""")
+        assertEquals(Int.MAX_VALUE, ComponentRenderer.placeholderMaxLines(box + discard + maxLines))
+        // The same declaration on a plain block still caps.
+        assertEquals(5, ComponentRenderer.placeholderMaxLines(listOf(maxLines)))
+        assertEquals(5, ComponentRenderer.placeholderMaxLines(listOf(maxLines, p("ColumnWidth", "\"auto\""))))
     }
 }
