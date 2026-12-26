@@ -14,6 +14,9 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+// The first baseline, for a flex row that aligns its items by it.
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.FirstBaseline
 // Constraints.Infinity marks the unbounded child measure (the continuous
 // slice source of the wave-10 replay — same trick as the definite branch).
 import androidx.compose.ui.unit.Constraints
@@ -226,7 +229,13 @@ internal object MulticolSpannerFlowMeasure {
         // + spanner heights).
         // The sliced segments know the painted extent, the plan only the flow.
         val blockSizePx = segments?.containerBlockSizePx ?: plan.containerBlockSizePx
-        return layout(constraints.maxWidth, blockSizePx) {
+        // The strip is placed where nothing is painted: name the painted baseline.
+        val firstBaseline = segments?.let { s ->
+            MulticolSegmentSlices.firstBaseline(
+                s, placeables.map { p -> p[FirstBaseline].takeIf { it != AlignmentLine.Unspecified } })
+        }
+        val lines: Map<AlignmentLine, Int> = if (firstBaseline == null) emptyMap() else mapOf(FirstBaseline to firstBaseline)
+        return layout(constraints.maxWidth, blockSizePx, lines) {
             // Placement-phase publish (B-RC6 contract, see above):
             // placement is skipped by intrinsic measurement and runs once
             // per layout pass; mutableStateOf's structuralEqualityPolicy

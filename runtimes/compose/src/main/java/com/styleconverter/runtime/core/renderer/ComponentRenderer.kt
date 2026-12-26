@@ -6037,7 +6037,13 @@ object ComponentRenderer {
                     // arm above; BASELINE also lands here and never
                     // stretches (positional per §8.3), so `stretches` is
                     // false for it by construction.
-                    else -> if (stretches) childModifier.fillMaxHeight() else childModifier
+                    // Wave 58 (L25 U2): baseline items meet on their first lines.
+                    else -> if (stretches)
+                            childModifier.fillMaxHeight()
+                        else with(com.styleconverter.runtime.layout.flexbox.FlexBaselineItem) {
+                            if (aligns(component.properties, alignSelf, childIsOutOfFlow))
+                                alignFirstBaseline(childModifier) else childModifier
+                        }
                 }
 
                 // LAST-RESORT legacy weight: only reachable when the line is
