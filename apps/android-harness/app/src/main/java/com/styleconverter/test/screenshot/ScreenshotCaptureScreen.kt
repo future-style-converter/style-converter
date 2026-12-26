@@ -2206,7 +2206,7 @@ private fun ComposedCaptureCanvas(
                         }
                         // Wave 58: moved up by the negative gaps above it.
                         val pulled: @androidx.compose.runtime.Composable () -> Unit =
-                            { PulledRoot(walk.pulls.shiftPx[i], inFlow) }
+                            { PulledRoot(walk.pulls.shiftPx[i], pulledRootZ(root.properties), inFlow) }
                         if (rootAboveFlow[i]) {
                             // wave-52 lane L2 (T3) — CSS 2.1 Appendix E step 8:
                             // the RC1 static-position root is a positioned box
