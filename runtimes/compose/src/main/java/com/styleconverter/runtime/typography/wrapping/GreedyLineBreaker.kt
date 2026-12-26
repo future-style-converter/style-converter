@@ -53,8 +53,11 @@ object GreedyLineBreaker {
      * @property marker the string placed at the end of line N; a REAL
      *   character in the returned string, measured and rendered like any
      *   other glyph — the fit test is honest only because of that.
+     * @property followed wave 58 (lane L31) — content of the clamped element
+     *   stands behind this run (a later block, ClampHandoff), so a run of
+     *   exactly N lines is cut too: its line N is the last before the clamp.
      */
-    data class Clamp(val lines: Int, val marker: String = BLOCK_ELLIPSIS_MARKER)
+    data class Clamp(val lines: Int, val marker: String = BLOCK_ELLIPSIS_MARKER, val followed: Boolean = false)
 
     /**
      * Wave 52 (lane L9) — apply a drawn-marker [clamp] to greedy [lines]:
@@ -100,7 +103,9 @@ object GreedyLineBreaker {
         // Nothing hidden → nothing to mark (a 4-line clamp on a 3-line
         // paragraph paints no ellipsis, css-overflow-4 §4.2 "if content
         // overflows").
-        if (clamp.lines <= 0 || lines.size <= clamp.lines) return lines
+        // (wave 58: N lines with content behind the run are clamped as well.)
+        val hidden = lines.size > clamp.lines || (clamp.followed && lines.size == clamp.lines)
+        if (clamp.lines <= 0 || !hidden) return lines
         val kept = lines.subList(0, clamp.lines).toMutableList()
         val last = kept[clamp.lines - 1]
         // The whole of line N plus the marker fits: nothing to hide.

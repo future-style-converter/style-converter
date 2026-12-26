@@ -931,7 +931,13 @@ public struct ComponentRenderer: View {
         // Wave 57 (L12 U2) — HTML §15.3.13: a fieldset is a frame with its
         // legend cut into the top border. FieldsetBox rewrites the element,
         // FieldsetFrame draws the part it generates; all others pass through.
-        if wptCaptureMode, FieldsetBox.isFrame(component) {
+        if wptCaptureMode, let unbroken = UnbrokenMembers.resolve(component) {
+            // Wave 58 (L31) — a `nowrap` / `pre` piece of a line is unbreakable text.
+            ComponentRenderer(component: unbroken)
+        } else if wptCaptureMode, let handed = ClampHandoff.resolve(component) {
+            // (L31) — the block that holds a clamp's first lines draws its marker.
+            ComponentRenderer(component: handed)
+        } else if wptCaptureMode, FieldsetBox.isFrame(component) {
             FieldsetFrame(component: component)
         } else if wptCaptureMode, let boxed = FieldsetBox.resolve(component, hasBox: hasOwnBox) {
             ComponentRenderer(component: boxed)
@@ -5852,6 +5858,20 @@ private struct PlaceholderLabel: View {
                     hyphenChar: textConfig.hyphenateCharacter ?? AutoHyphenation.defaultHyphenCharacter,
                     measure: lineMeasurer(faces)) {
                 return (unmarked(own), true, true, false)
+            }
+            // Wave 58 (L31) — a run that does not wrap, under a drawn clamp: its
+            // lines are its newlines and the marker is placed here
+            // (ClampedRunLines); `.lineLimit` draws none on such a line. In
+            // capture only, like the Compose twin: the fixture baselines stay.
+            if wptCaptureMode, let clamp = blockEllipsisClamp, textConfig.noWrap, horizontalWritingMode,
+               let cb = wrapWidth,
+               let own = ClampedRunLines.hard(
+                    transformedText, clamp: clamp,
+                    maxWidth: cb - (textConfig.textIndentPx ?? 0),
+                    measure: GreedyLineBreaker.measurer(
+                        font: measurementUIFont, letterSpacingPx: textConfig.letterSpacing,
+                        wordSpacingPx: textConfig.wordSpacingPx, scriptFallback: true)) {
+                return (own.joined(separator: "\n"), false, false, false)
             }
             guard let cb = wrapWidth, !textConfig.noWrap,
                   !textConfig.preservesSpaces,

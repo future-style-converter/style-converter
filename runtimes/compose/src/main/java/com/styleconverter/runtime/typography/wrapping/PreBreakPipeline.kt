@@ -144,6 +144,11 @@ object PreBreakPipeline {
      *   [HardHyphenCuts.eligible]: true lets a break the fold took after a
      *   literal hyphen fire the pipeline. The default keeps every caller that
      *   cannot answer (and every older pin) on the two older triggers.
+     * @param clampFollowed wave 58 (lane L31) — [DrawnLineClamp.followed]:
+     *   content of the clamped element stands behind this run.
+     * @param startAligned wave 58 (lane L31) — false for `text-align: right |
+     *   end | center`: a fired run is drawn at its own width, which loses that
+     *   alignment, so the clamp alone does not fire for a wrapping run there.
      * @param measure single-line advance of a candidate string, in the
      *   SAME px space as [wrapWidthPx], built over the SAME resolved
      *   style the run renders with.
@@ -160,11 +165,22 @@ object PreBreakPipeline {
         clampLines: Int? = null,
         hyphenChar: String = WordBreakOpportunities.DEFAULT_HYPHEN_CHARACTER,
         hardHyphenBreaks: Boolean = false,
+        clampFollowed: Boolean = false,
+        startAligned: Boolean = true,
         measure: (String) -> Float
     ): Result {
         // Every decline returns the SAME instance — see Result.text.
         val identity = Result(text, false)
         if (!enabled) return identity
+        // Wave 58 (lane L31) — a run under a drawn-marker clamp that has more
+        // lines than the clamp keeps is cut here, whatever else would have
+        // fired: the marker's place is a CSS rule (css-overflow-4 §4.2), not
+        // the platform's (ClampedRunLines). Null for every other run.
+        ClampedRunLines.lines(
+            text, wrapWidthPx, clampLines, followed = clampFollowed, wraps = softWrapAllowed, midWordBreak = allowMidWordBreak,
+            preservesSpaces = preservesSpaces, dictionary = dictionaryHyphenation,
+            startAligned = startAligned, hyphenChar = hyphenChar, measure = measure
+        )?.let { return Result(it.joinToString("\n"), true) }
         if (!softWrapAllowed) return identity
         if (allowMidWordBreak) return identity
         if (preservesSpaces) return identity

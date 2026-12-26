@@ -1129,6 +1129,10 @@ object ComponentRenderer {
                     com.styleconverter.runtime.table.CollapsedBorderConflict.resolve(
                         com.styleconverter.runtime.table.CollapsedTableGeometry.withHalvedOwnBorder(
                             com.styleconverter.runtime.table.TableCaptionWrapper.resolve(folded))))
+                    // Wave 58 (L31) — a `nowrap` / `pre` piece of a line is unbreakable text.
+                    .let(com.styleconverter.runtime.typography.inline.UnbrokenMembers::resolve)
+                    // (L31) — the block that holds a clamp's first lines draws its marker.
+                    .let(com.styleconverter.runtime.typography.inline.ClampHandoff::resolve)
                     // Wave 57 (L10 U1) — a fixed table hands its definite box to its cells.
                     .let(com.styleconverter.runtime.table.FixedTableTracks::resolve)
                     // (L10 U5) — a scroller in an auto-height cell is as high as its min-height.
@@ -8017,6 +8021,11 @@ object ComponentRenderer {
             // a run that does not fire keeps Minikin's wrapping and gets its
             // marker from placeholderOverflow below (F3) — one owner each.
             clampLines = com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.cap(properties),
+            // Wave 58 (L31) — a later block of the clamped element follows (ClampHandoff).
+            clampFollowed = com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.followed(properties),
+            // (L31) — a cut run is drawn at its own width, which only a start-aligned line survives.
+            startAligned = effectiveTextAlign == TextAlign.Start || effectiveTextAlign == TextAlign.Left ||
+                effectiveTextAlign == TextAlign.Justify,
             // Wave 54 (lane L3, U2-android) — css-text-4 §6.3 `hyphenate-character`:
             // the string a taken soft hyphen paints enters the FOLD, because its
             // width decides the breaks (HyphenateCharacterApplier's banner). No
