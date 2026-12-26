@@ -45,9 +45,11 @@ struct UAWidgetView: View {
     /// plan measures with. Guaranteed present on every iOS build, unlike
     /// the harness' bundled Inter, which the ref only applies to PROSE.
     private static let CONTROL_FACE = "Helvetica"
-    /// The UA monospace face for textarea content: Courier is iOS' 0.6em
-    /// advance face, matching the ref's 8.0px/char at 13.3333px.
-    private static let MONO_FACE = "Courier"
+    /// The UA monospace face, for textarea content and date fields. Menlo is what
+    /// Chrome's `monospace` is on a Mac (wave 58: it was Courier, whose strokes
+    /// are thinner and whose r, i and l stand on slabs) and is on every iPhone.
+    /// Its advance is 0.6em, as the pinned grid has it.
+    private static let MONO_FACE = "Menlo-Regular"
 
     /// The plan's label width probe: the PURE Arial-metric table. No
     /// device face participates in box sizing any more (A-RC2), so the
