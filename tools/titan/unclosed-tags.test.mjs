@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { UNCLOSED_TEXT_TAGS, adoptsUnclosedText, skipStrayEndTag } from './unclosed-tags.mjs';
+import { UNCLOSED_TEXT_TAGS, adoptsUnclosedText, endTagIsTheChilds, skipStrayEndTag } from './unclosed-tags.mjs';
 import {
   INLINE_MERGE_TAGS, extractBodyChildren, extractBodyTreeNested, extractFixture, extractLeadingBodyTextInfo,
 } from './extract-fixture.mjs';
@@ -14,6 +14,7 @@ const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WPT_DIR = process.env.WPT_DIR ?? join(REPO_ROOT, 'tools', 'wpt');
 const SHARING = 'css/css-values/attr-style-sharing-2.html';
 const STRETCH = 'css/css-position/position-absolute-semi-replaced-stretch-other.html';
+const PROPAGATION = 'css/css-text-decor/text-decoration-propagation-04.html';
 const BORDERS = 'css/CSS2/borders/border-conflict-style-107.html';
 const ready = (t) => existsSync(join(WPT_DIR, t)) && existsSync(join(REPO_ROOT, 'tools', 'titan', 'wpt-buckets.json'));
 
@@ -84,4 +85,25 @@ test(`corpus: ${STRETCH} keeps the word in the unclosed label`, { skip: !ready(S
   const holder = Object.values(fixture.components).find((c) => Object.values(c.children ?? {})[0]?._tag === 'label');
   assert.equal(Object.values(holder.children)[0]._text, 'label');
   assert.equal(holder._text, undefined, 'the text belongs to the label, not to its parent');
+});
+
+test('too few end tags: the last one closes the child, the parent runs on', () => {
+  assert.equal(endTagIsTheChilds(1, 7), true);
+  assert.equal(endTagIsTheChilds(0, 7), false);      // balanced
+  assert.equal(endTagIsTheChilds(1, -1), false);     // no end tag at all: the older gates decide
+  const [outer, ...rest] = extractBodyTreeNested(body('<div id=o>one<div id=i>two</div>three'), 5, null);
+  assert.equal(rest.length, 0);
+  assert.equal(outer.ownText, 'onethree');
+  assert.deepEqual(outer.children.map((c) => c.ownText), ['two']);
+});
+
+test('corpus: text-decoration-propagation-04 keeps its nesting without the last </div>', { skip: !ready(PROPAGATION) }, async () => {
+  const { fixture } = await extractFixture(PROPAGATION);
+  const top = Object.values(fixture.components);
+  assert.equal(top.length, 1);                        // "adipiscing" stood beside it, without its line
+  assert.equal(top[0]._text, 'lorem dolor adipiscing');
+  const [ipsum, sit] = Object.values(top[0].children);
+  assert.equal(ipsum._text, 'ipsum');
+  assert.equal(sit._text, 'sit consectetur');
+  assert.deepEqual(Object.values(sit.children).map((c) => c._text), ['amet']); // was empty
 });

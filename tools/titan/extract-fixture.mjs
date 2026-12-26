@@ -90,7 +90,7 @@ import { LATIN1_CHARACTER_REFS } from './html-latin1-entities.mjs';
 // calc() inside a media feature's length.
 import { calcLengthPx } from './mq-calc.mjs';
 // Stray end tags and unclosed text-only phrase elements, shared by the walker and the text scanners.
-import { adoptsUnclosedText, skipStrayEndTag } from './unclosed-tags.mjs';
+import { adoptsUnclosedText, endTagIsTheChilds, skipStrayEndTag } from './unclosed-tags.mjs';
 // wave-25 THE ATTR BAKE (the fourth bake): css-values-5 §7 attr() reads the
 // element's OWN attributes, which this extractor already parses — so the
 // substitution is statically resolvable HERE and nowhere downstream. Static
@@ -1917,6 +1917,8 @@ function walkChildren(html, opts = {}) {
           cursor = c.index + c[0].length;
         }
       }
+      // wave 58 — fewer end tags than start tags: the last one ends a child, this element runs on.
+      if (!triggers && endTagIsTheChilds(depth, lastCloseStart)) cursor = lastCloseStart = n;
       // Bug 2b: if an implicit-close trigger appears before any real close
       // (or the real close is the parent's, which never showed up at this
       // depth=1 frame), prefer the implicit position. lastCloseStart === -1
@@ -3686,6 +3688,8 @@ function scanOwnText(innerHtml, mergeCtx, preserveWhitespace = false) {
         cursor = c.index + c[0].length;
       }
     }
+    // wave 58 — the same rule as in walkChildren, or this scan would read the child's tail as the parent's own text.
+    if (!AUTO_CLOSE_TRIGGERS[tagName] && endTagIsTheChilds(depth, lastCloseStart)) cursor = lastCloseStart = n;
     // ── wave-50 lane B4: the SECOND half of the same agreement ────────────
     //
     // walkChildren has honoured HTML's OPTIONAL END TAGS (HTML Living
