@@ -17,6 +17,10 @@ package com.styleconverter.runtime.sizing
 // element-with-overflow), a 50px float in a 10px block 40 of its 50px
 // (CSS2/floats-clear/adjoining-float-nested-forced-clearance-004).
 //
+// Wave 58 (lane L2, U9) — also for a box that clips: css-overflow/clip-002 moves
+// a 100px child up by 20px in a 50px `overflow: clip` box; cut to 50px first, it
+// left the lower 20px of the box uncovered.
+//
 // Wave 56 (repair R1) — a box that holds only TEXT needs the rule too. The text
 // node is coerced to 0px as well, and its layer is then recorded on a canvas
 // 0px high: Compose's TextLayout.paint asks `Canvas.getClipBounds` first and
@@ -43,14 +47,16 @@ internal object ZeroHeightOverflow {
         val height = ContentHeightFloor.definitePx(properties) ?: return false
         // Only block flow stacks children by their own heights.
         if (keyword(properties, "Display") !in setOf(null, "BLOCK", "FLOW_ROOT", "INLINE_BLOCK", "LIST_ITEM")) return false
-        // A clipping box hides its overflow, so nothing is missing.
-        if (listOf("OverflowX", "OverflowY").any { keyword(properties, it) !in setOf(null, "VISIBLE") }) return false
+        // A scroller lays its content out without a limit by itself. A box that
+        // clips needs the rule: its content may be moved into sight (U9).
+        val overflow = listOf("OverflowX", "OverflowY").map { keyword(properties, it) ?: "VISIBLE" }
+        if (overflow.any { it !in setOf("VISIBLE", "CLIP", "HIDDEN") }) return false
         if (properties.any { it.type == "ColumnCount" || it.type == "ColumnWidth" }) return false
         val horizontal = keyword(properties, "WritingMode") in setOf(null, "HORIZONTAL_TB")
         // Text only: its lines have their own height. A vertical run is left
         // alone, because its line length is measured against the height.
         if (component.children.isNullOrEmpty()) return height == 0.0 && !component._text.isNullOrBlank() &&
-            horizontal
+            horizontal && overflow.all { it == "VISIBLE" }
         if (!horizontal) return false
         val flow = component.children.orEmpty().filter {
             keyword(it.properties, "Position") !in setOf("ABSOLUTE", "FIXED")
