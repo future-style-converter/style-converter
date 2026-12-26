@@ -1095,6 +1095,8 @@ object ComponentRenderer {
                     .let(com.styleconverter.runtime.table.CellScrollerHeight::resolve)
                     // (L10 U6) — cells of one line under a calc() height.
                     .let(com.styleconverter.runtime.table.CalcHeightCells::resolve)
+                    // Wave 58 (L6) — a drop-down without its native look shows one option.
+                    .let(com.styleconverter.runtime.widgets.DevolvedSelect::resolve)
             }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)

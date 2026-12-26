@@ -1,0 +1,93 @@
+package com.styleconverter.runtime.widgets
+
+// Wave 58 (lane L6) — a drop-down with `appearance: none`.
+//
+// css-ui-4 §7: `none` takes the native look away, not the element's nature: a
+// drop-down still shows ONE option, the selected one, in the browser's own 1 px
+// frame, and it is as long as its longest option. UAWidgetsResolve steps aside
+// for `none`, and the options were then drawn as plain inline text:
+// css-writing-modes/forms/select-appearance-none-vertical-* read "Option 1Option
+// 2…Option 5" without a frame.
+//
+// The other options leave the tree; their length is read from the table the
+// painted controls use (UAControlFontMetrics), because the browser sets a control
+// in its own face. The declarations are those Chrome computes for such a <select>;
+// what the author declares wins, but an own font or size is not modelled.
+//
+// SwiftUI twin: StyleEngine/widgets/DevolvedSelect.swift.
+
+import com.styleconverter.runtime.PropertyTracker
+import com.styleconverter.runtime.core.ir.IRComponent
+import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.types.ValueExtractors
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+import kotlin.math.ceil
+
+object DevolvedSelect {
+
+    /** [select] as the framed box with one visible option, or the same instance. */
+    fun resolve(select: IRComponent): IRComponent {
+        if (select._tag?.lowercase() != "select" || select.attrs?.multiple == true) return select
+        if (UAWidgetsResolve.appearanceIsNative(select.properties)) return select
+        val options = select.children.orEmpty()
+        // Groups and anything unknown keep their old rendering; so does a box already rewritten.
+        if (options.isEmpty() || options.any { it._tag?.lowercase() != "option" || it.declares("Display") }) return select
+        if (select.properties.any { it.type in UNMODELLED }) {
+            PropertyTracker.markUnhandled("Appearance:none on a select with its own font or size")
+            return select
+        }
+        val shown = options.firstOrNull { it.attrs?.selected == true } ?: options.first()
+        val longest = options.maxOf { UAControlFontMetrics.advance(it._text.orEmpty().trim(), UAControlFontMetrics.CONTROL_FONT_PX) }
+        val mode = ValueExtractors.extractKeyword(select.properties.lastOrNull { it.type == "WritingMode" }?.data)
+        val vertical = mode != null && !mode.uppercase().startsWith("HORIZONTAL")
+        // Whole px, as Chrome sizes a control: 51 x 15 for "Option 4".
+        val along = length(ceil(longest).toDouble())
+        val sizes = listOf(
+            IRProperty("BoxSizing", JsonPrimitive("CONTENT_BOX")),
+            IRProperty(if (vertical) "Height" else "Width", along),
+            IRProperty(if (vertical) "Width" else "Height", length(LINE_PX)))
+        return select.copy(
+            properties = UA.filterNot { select.declares(it.type) } + sizes + select.properties,
+            children = listOf(shown.copy(properties = shown.properties + BLOCK)),
+        )
+    }
+
+    private fun IRComponent.declares(type: String) = properties.any { it.type == type }
+
+    private fun length(px: Double): JsonElement = buildJsonObject { put("type", "length"); put("px", px) }
+
+    private fun gray(c: Double): JsonElement = buildJsonObject {
+        putJsonObject("srgb") { put("r", c); put("g", c); put("b", c) }
+    }
+
+    /** The control face's line: ascent 12 and descent 3 at 13.3333 px. */
+    private const val LINE_PX = 15.0
+
+    private val UNMODELLED = setOf("FontSize", "FontFamily", "LineHeight", "BoxSizing", "Width", "Height",
+        "InlineSize", "BlockSize", "MinWidth", "MinHeight", "MaxWidth", "MaxHeight")
+
+    private val BLOCK = IRProperty("Display", JsonPrimitive("BLOCK"))
+
+    /** What Chrome computes for `select { appearance: none }` where nothing is declared. */
+    private val UA: List<IRProperty> = listOf(
+        IRProperty("Display", JsonPrimitive("INLINE_BLOCK")),
+        // Controls do not inherit the font: `font: 13.3333px Arial`.
+        IRProperty("FontFamily", JsonArray(listOf(JsonPrimitive("Arial")))),
+        IRProperty("FontSize", JsonObject(mapOf("px" to JsonPrimitive(13.3333)))),
+        IRProperty("LineHeight", JsonObject(mapOf("original" to length(LINE_PX)))),
+        IRProperty("Color", gray(0.0)),
+        IRProperty("BackgroundColor", gray(1.0)),
+    ) + listOf("Top", "Right", "Bottom", "Left").flatMap { side ->
+        listOf(
+            IRProperty("Border${side}Width", JsonObject(mapOf("px" to JsonPrimitive(1.0)))),
+            IRProperty("Border${side}Style", JsonPrimitive("SOLID")),
+            IRProperty("Border${side}Color", gray(118.0 / 255)),
+        )
+    }
+}
