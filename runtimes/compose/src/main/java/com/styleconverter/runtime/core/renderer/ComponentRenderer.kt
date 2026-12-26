@@ -141,6 +141,10 @@ object ComponentRenderer {
     private val subNaturalMultiLineLogged =
         java.util.concurrent.atomic.AtomicBoolean(false)
 
+    /** One-shot gate for the `hanging-punctuation: first` log (wave 58), for the same reason. */
+    private val hangingFirstMultiLineLogged =
+        java.util.concurrent.atomic.AtomicBoolean(false)
+
     /**
      * One-shot gate for the decoration-style solid fallback log (wave
      * 21, lane TEXTDECOR): `text-decoration-style: double | wavy` have
@@ -218,6 +222,8 @@ object ComponentRenderer {
         // css-text-4 §5: line-breaking controls all inherit. WordWrap is
         // the legacy alias the parser may emit for `word-wrap`.
         "OverflowWrap", "WordWrap", "WordBreak", "Hyphens",
+        // css-text-3 §8.3: Inherited: yes (wave 58).
+        "HangingPunctuation",
         // css-text-decor-3 §3: all three text-emphasis longhands inherit
         // (emphasis-color defaults to currentColor — the inherited Color
         // above keeps that chain honest).
@@ -4318,7 +4324,10 @@ object ComponentRenderer {
                         PlaceholderContent(
                             name = runFold.text,
                             textColor = inheritedAwareTextColor,
-                            properties = runFold.properties,
+                            // Wave 58 (L27): `hanging-punctuation: last` may stand
+                            // on the member that ends the text.
+                            properties = com.styleconverter.runtime.typography.wrapping.HangingPunctuation
+                                .withLastMember(runFold.properties, component),
                             rawText = runFold.text,
                             decorations = com.styleconverter.runtime.typography.DecorationWire
                                 .toDecorationLines(component.decorations),
@@ -5712,6 +5721,7 @@ object ComponentRenderer {
             // line box; a declared container line-height invalidates them
             // (absolute-tables-013's `line-height: 0` <td>).
             containerDeclaresLineHeight = containerProperties.any { it.type == "LineHeight" },
+            isEmpty = child.children.isNullOrEmpty() && child.pseudos == null,
         )
 
     /**
@@ -5721,7 +5731,6 @@ object ComponentRenderer {
      * and are decoded into [IRComponent.attrs] by lane W2's capsule —
      * an absent capsule (pre-wave-20 wires, non-widget tags) folds to
      * the TEXT_FIELD/menulist defaults exactly like the HTML parser's
-            isEmpty = child.children.isNullOrEmpty() && child.pseudos == null,
      * missing-attribute states.
      */
     internal fun atomKindOf(child: IRComponent): com.styleconverter.runtime.layout.UAWidgetIntrinsics.Kind =
@@ -7691,7 +7700,21 @@ object ComponentRenderer {
             { word -> com.styleconverter.runtime.typography.wrapping.MinikinDictionary.points(word, autoHyphenLang!!.trim()) },
             lineAdvance
         ) else null
-        val ownLines = minContentLines ?: dictionaryLines
+        // Wave 58 (L27): lines that a hanging mark makes longer than the box, which
+        // Minikin would break (HangingPunctuation). Null when nothing hangs.
+        val hanging = if (wptComposedWrap && inlineAtoms.isNullOrEmpty())
+            com.styleconverter.runtime.typography.wrapping.HangingPunctuation.extract(properties) else null
+        val hangingLines = if (hanging != null && wrapConfig.softWrap && !wrapConfig.allowMidWordBreak &&
+            !dictionaryHyphenation && TextStyleApplier.extractWhiteSpace(properties).let {
+                it != TextStyleApplier.WhiteSpaceMode.PRE_WRAP && it != TextStyleApplier.WhiteSpaceMode.BREAK_SPACES
+            }
+        ) hanging.lines(
+            displayText, wrapWidthPx.toFloat(),
+            com.styleconverter.runtime.typography.wrapping.HyphenateCharacterApplier.preBreakString(
+                com.styleconverter.runtime.typography.wrapping.HyphenateCharacterExtractor.extract(properties), false),
+            lineAdvance) else null
+        val hangingLeadPx = hanging?.leading(displayText)?.takeIf { it.isNotEmpty() }?.let(lineAdvance) ?: 0f
+        val ownLines = minContentLines ?: dictionaryLines ?: hangingLines
         val preBroken = if (ownLines != null) {
             com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.Result(ownLines.joinToString("\n"), true)
         } else com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.preBreak(
@@ -8498,6 +8521,14 @@ object ComponentRenderer {
                         platformBaselineFromLineTopPx = platformBaseline
                     )
                 }
+            }
+            // `hanging-punctuation: first` (wave 58): the mark stands before the
+            // line. One line only: a translation moves every line.
+            if (hangingLeadPx > 0f && layout != null) {
+                if (layout.lineCount == 1) dx -= hangingLeadPx
+                else if (hangingFirstMultiLineLogged.compareAndSet(false, true)) android.util.Log.i(
+                    "ComponentRenderer",
+                    "hanging-punctuation: first is not drawn for a text of several lines")
             }
             translationX = dx
             translationY = dy
