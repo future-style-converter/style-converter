@@ -55,6 +55,10 @@ enum FloatClearance {
         let scopeIds: Set<String>
         /// Per-component adjustments; absent ids render untouched.
         let adjustments: [String: Adjustment]
+        /// Wave 58 (FloatClearedStack): containers whose floats also clear, by
+        /// id, and the context beside them whose own floats wrap at its width.
+        var stacks: [String: FloatAvoidPlan.Shape] = [:]
+        var wrapRow: String? = nil
     }
 
     /// Resolve a §9.5.2 plan for `root`'s subtree, or nil (identity).
@@ -66,7 +70,7 @@ enum FloatClearance {
         // subtree no scope can exist (this runs per block container).
         guard hasWire(root, "Float"), hasWire(root, "Clear") else { return nil }
         // Strict projection; any unproven box aborts (model file banner).
-        guard let tree = FloatClearanceModel.project(root, parent: nil) else { return nil }
+        guard let tree = FloatClearanceModel.project(root, parent: nil) else { return FloatClearedStack.plan(root) }
         // Attach gate (see above) — mid-tree non-BFC attach could miss
         // same-BFC floats above it and compute a short clear line.
         if root.slot?.parent != nil && !tree.bfcRoot { return nil }

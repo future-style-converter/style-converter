@@ -56,6 +56,10 @@ data class FloatClearancePlan(
     val scopeIds: Set<String>,
     // The per-component adjustments; ids absent here render untouched.
     val adjustments: Map<String, ClearanceAdjustment>,
+    // Wave 58 (FloatClearedStack): containers whose floats also clear, by id,
+    // and the context beside them whose own floats wrap at its width.
+    val stacks: Map<String, FloatAvoidShape> = emptyMap(),
+    val wrapRow: String? = null,
 )
 
 object FloatClearance {
@@ -74,7 +78,7 @@ object FloatClearance {
         if (!hasWire(root, "Float") || !hasWire(root, "Clear")) return null
         // Attach gate (see kdoc): without it a mid-tree resolve could miss
         // same-BFC floats above it and compute a short clear line.
-        val tree = FloatClearanceModel.project(root, null) ?: return null
+        val tree = FloatClearanceModel.project(root, null) ?: return FloatClearedStack.plan(root)
         if (root.slot?.parent != null && !tree.bfcRoot) return null
         // Depth-first box list in document order — the order both natives
         // render block children (Order bails in the projection).

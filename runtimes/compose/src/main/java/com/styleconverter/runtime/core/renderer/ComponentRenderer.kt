@@ -3224,7 +3224,7 @@ object ComponentRenderer {
                         // absorbed/overridden margin in its scope, and both
                         // emulations moving the same margins would double the
                         // spacing (FloatClearance.kt's suppression contract).
-                        if (clearancePlan != null)
+                        if (clearancePlan?.scopeIds?.contains(component.id) == true)
                             CollapsePlanResult(null, null)
                         else if (displayConfig.type == DisplayType.BLOCK)
                             blockCollapsePlanFor(
@@ -4079,7 +4079,9 @@ object ComponentRenderer {
                     if (LocalWptCaptureMode.current &&
                         com.styleconverter.runtime.layout.LocalFloatClearancePlan.current
                             ?.scopeIds?.contains(component.id) != true
-                    ) com.styleconverter.runtime.layout.FloatAvoidPlan.shape(component)
+                    ) com.styleconverter.runtime.layout.LocalFloatClearancePlan.current
+                        ?.stacks?.get(component.id)   // wave 58: floats that also clear
+                        ?: com.styleconverter.runtime.layout.FloatAvoidPlan.shape(component)
                     else null
                 if (floatAvoidShape != null) {
                     com.styleconverter.runtime.layout.FloatAvoidLayout(floatAvoidShape, component.id) {
@@ -4138,7 +4140,9 @@ object ComponentRenderer {
                                 // Wave 56 (L13 U2) — the body's own float row
                                 // wraps at the body width (§9.5.1 rule 7).
                                 wrapAtContainer = com.styleconverter.runtime.layout
-                                    .RootFloatForest.isFloatRow(component)
+                                    .RootFloatForest.isFloatRow(component) ||
+                                    com.styleconverter.runtime.layout.LocalFloatClearancePlan
+                                        .current?.wrapRow == component.id
                             ) {
                                 // Run members render their full style
                                 // chains; the adapter owns geometry.

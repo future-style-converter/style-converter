@@ -18,6 +18,7 @@ enum FloatAvoidPlan {
         let containerWidthPx: Double?     // P7: the container's own px Width (nil = auto)
         let containerIsBfc: Bool          // §10.6.7: a BFC root's auto height encloses floats
         var bfcFillsGap = false           // wave 56: an auto-width flow-root takes the width the float leaves
+        var solved: FloatClearedStack.Solution? = nil   // wave 58: floats that also clear, solved off the wire
     }
     /// Physical float sides (logical ones mapped for LTR, css-logical-1 §2.1).
     enum Side: Equatable { case left, right }
@@ -72,6 +73,12 @@ enum FloatAvoidPlan {
     static func place(_ shape: Shape, floatWidths: [Double], floatHeights: [Double],
                       incomingWidth: Double, bfcHeight: Double, scale: Double = 1) -> Placement {
         let w = shape.containerWidthPx.map { $0 * scale } ?? incomingWidth // P7: the root's 400, not 358
+        if let s = shape.solved {                                      // wave 58: only the height is measured
+            let bottoms = zip(s.y, floatHeights).map { $0 * scale + $1 }
+            let own = (s.y.last ?? 0) * scale + bfcHeight
+            return Placement(x: s.x.map { $0 * scale }, y: s.y.map { $0 * scale }, width: w,
+                             height: shape.containerIsBfc ? max(own, bottoms.max() ?? 0) : own)
+        }
         var rects: [Rect] = []                                         // placed float margin boxes
         var floor = 0.0                                                // §9.5.1 rule 5: not above earlier tops
         for i in shape.sides.indices {
@@ -124,7 +131,7 @@ enum FloatAvoidPlan {
         return !hasText(bfc)                                         // text wraps at 0 in CSS, not natively
     }
     /// BFC roots (CSS 2.1 §9.4.1, css-display-3): flow-root, clipping overflow, layout/paint containment.
-    private static func establishesBfc(_ p: [IRProperty]) -> Bool {
+    static func establishesBfc(_ p: [IRProperty]) -> Bool {
         keyword(p, "Display") == "FLOW_ROOT" || clips(p) || !containTokens(p).isDisjoint(with: ["LAYOUT", "PAINT"])
     }
 
@@ -152,17 +159,17 @@ enum FloatAvoidPlan {
         return x != "VISIBLE" || y != "VISIBLE"
     }
     /// Physical float side (the FloatExtractor table, LAST wire wins), logical sides mapped for LTR.
-    private static func sideOf(_ c: IRComponent) -> Side? {
+    static func sideOf(_ c: IRComponent) -> Side? {
         let sides: [String: Side] = ["LEFT": .left, "INLINE_START": .left, "RIGHT": .right, "INLINE_END": .right]
         return keyword(c.properties.last(where: { $0.type == "Float" }).map { [$0] } ?? [], "Float").flatMap { sides[$0] }
     }
     /// No own text/runs/pseudos/live buckets, and a UA-margin-free tag (div or none).
-    private static func plainBox(_ c: IRComponent) -> Bool {
+    static func plainBox(_ c: IRComponent) -> Bool {
         (c.text ?? "").isEmpty && (c.meta?.runs ?? []).isEmpty && c.pseudos == nil &&
             (c.selectors ?? []).isEmpty && (c.media ?? []).isEmpty && [nil, "div"].contains(c.meta?.sourceTag?.lowercased())
     }
     /// Box-model bands / axis remaps this lane's px arithmetic does not model.
-    private static func boxBails(_ c: IRComponent) -> Bool {
+    static func boxBails(_ c: IRComponent) -> Bool {
         c.properties.contains { p in ["Margin", "Padding", "Border"].contains { p.type.hasPrefix($0) } || boxBailTypes.contains(p.type) }
     }
     /// Every painted descendant is an inline-level px-wide atom (Appendix E step 7), recursively.
@@ -180,7 +187,7 @@ enum FloatAvoidPlan {
     /// Any box in the subtree declaring `type`.
     private static func hasWire(_ c: IRComponent, _ t: String) -> Bool { c.properties.contains { $0.type == t } || (c.children ?? []).contains { hasWire($0, t) } }
     /// Plain-px length wire (`{"type":"length","px":N}` or `{"px":N}`); % and keywords → nil.
-    private static func lengthPx(_ c: IRComponent, _ type: String) -> Double? {
+    static func lengthPx(_ c: IRComponent, _ type: String) -> Double? {
         guard let d = c.properties.first(where: { $0.type == type })?.data, d.objectValue != nil else { return nil }
         if d["type"]?.stringValue == "percentage" { return nil }      // needs live context
         return d["px"]?.doubleValue
@@ -188,14 +195,14 @@ enum FloatAvoidPlan {
 
     /// SHOUTY keyword of the first `type` wire — Kotlin ValueExtractors.extractKeyword's reading (a string, or an
     /// object's keyword, then value), never an object's `type`.
-    private static func keyword(_ p: [IRProperty], _ type: String) -> String? {
+    static func keyword(_ p: [IRProperty], _ type: String) -> String? {
         guard let d = p.first(where: { $0.type == type })?.data else { return nil }
         return (d.stringValue ?? d["keyword"]?.stringValue ?? d["value"]?.stringValue)
             .map { $0.uppercased().replacingOccurrences(of: "-", with: "_") }
     }
 
     // G3 container refusals: block-axis remaps, gaps the VStack would insert, multicol, sizing folds.
-    private static let containerBails: Set<String> = ["WritingMode", "Direction", "Gap", "RowGap", "ColumnGap",
+    static let containerBails: Set<String> = ["WritingMode", "Direction", "Gap", "RowGap", "ColumnGap",
         "ColumnCount", "ColumnWidth", "BoxSizing", "Float", "MinWidth", "MaxWidth", "InlineSize", "MinInlineSize", "MaxInlineSize"]
     // G6/G7 float + BFC refusals (Margin*/Padding*/Border* prefixes are checked in boxBails).
     private static let boxBailTypes: Set<String> = ["BoxSizing", "MinWidth", "MaxWidth", "MinHeight", "MaxHeight",
