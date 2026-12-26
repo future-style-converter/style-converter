@@ -92,6 +92,11 @@ final class MemberBoxTests: XCTestCase {
         XCTAssertEqual(measurer.lineWidth(0, 6), 70)
     }
 
+    func testCodeInAMediumLineTakesTheRegularFace() {
+        for weight in [nil, 300, 400, 500] { XCTAssertTrue(PhraseMember.takesRegularFace(weight: weight)) }
+        for weight in [600, 700, 900] { XCTAssertFalse(PhraseMember.takesRegularFace(weight: weight)) }
+    }
+
     @MainActor
     private func width(_ text: Text) -> CGFloat {
         UIHostingController(rootView: text.fixedSize()).sizeThatFits(in: CGSize(width: 900, height: 900)).width

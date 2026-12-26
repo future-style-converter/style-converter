@@ -7176,6 +7176,10 @@ private struct PlaceholderLabel: View {
         if style.mono {
             cfg.fontDesign = .monospaced
             cfg.fontFaceName = DocumentFontRegistry.shared.resolvedName(for: "monospace")
+            if cfg.fontFaceName != nil, PhraseMember.takesRegularFace(weight: cfg.fontWeightNumeric) {
+                cfg.fontWeightNumeric = 400
+                cfg.fontWeight = .regular
+            }
         }
         return cfg
     }

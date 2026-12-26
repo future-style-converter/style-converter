@@ -71,6 +71,13 @@ enum PhraseMember {
         return 13.0 / 16.0
     }
 
+    /// A document's monospaced face comes as regular and bold. Of the two
+    /// `.weight(.medium)` takes the bold; css-fonts-4 §5.2 the regular one for 500.
+    /// (Compose picks by that rule itself, so the twin has no such function.)
+    static func takesRegularFace(weight: Int?) -> Bool {
+        FontFaceMatcher.pick(desired: weight ?? 400, available: [400, 700]) == 400
+    }
+
     private static func color(_ type: String, _ r: Double, _ g: Double, _ b: Double) -> IRProperty {
         let srgb: [String: IRValue] = ["r": .double(r), "g": .double(g), "b": .double(b)]
         return IRProperty(type: type, data: .object(["srgb": .object(srgb)]))
