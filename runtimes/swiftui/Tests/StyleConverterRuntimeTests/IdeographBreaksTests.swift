@@ -36,6 +36,51 @@ final class IdeographBreaksTests: XCTestCase {
         XCTAssertEqual(IdeographBreaks.offsets(in: "か\u{3099}き"), [2])
     }
 
+    /// css-text-3 §5.2 `word-break: keep-all`: only punctuation gives a break.
+    /// Same rows as the Compose twin.
+    func testKeepAllLeavesOnlyTheBreaksBesidePunctuation() throws {
+        let rows: [(String, [Int])] = [("字字字字", []), ("한국어", []), ("ab字", []), ("人々字", []),
+                                       ("字、字字「字」字", [2, 4, 7])]
+        for (text, breaks) in rows {
+            XCTAssertEqual(IdeographBreaks.offsets(in: text, keepAll: true), breaks, text)
+        }
+        let kana = "まだよくています。しかし特"
+        let lines = GreedyLineBreaker.lines(text: kana, maxWidth: 240, measure: wide, keepAll: true)
+        XCTAssertEqual(lines, ["まだよくています。", "しかし特"])
+        // The long line has no break left, so TextKit may not cut it either.
+        XCTAssertFalse(GreedyLineBreaker.hasUnbreakableOverflowingLine(["字字字字字"], maxWidth: 240, measure: wide))
+        XCTAssertTrue(GreedyLineBreaker.hasUnbreakableOverflowingLine(["字字字字字"], maxWidth: 240, keepAll: true,
+                                                                      measure: wide))
+        XCTAssertFalse(SoftHyphenPolicy.admitsPreBreak("字字字字", dictionary: false, horizontal: true, keepAll: true))
+        XCTAssertTrue(SoftHyphenPolicy.admitsPreBreak("字、字字", dictionary: false, horizontal: true, keepAll: true))
+        XCTAssertFalse(DecorationOps.hasSoftWrapOpportunity("字字字字", keepAll: true))
+        XCTAssertTrue(DecorationOps.hasSoftWrapOpportunity("字字 字字", keepAll: true))
+    }
+
+    /// The declaration reaches the label's config, in both spellings of the wire.
+    func testKeepAllIsRead() {
+        for word in ["KEEP_ALL", "keep-all"] {
+            XCTAssertTrue(StyleBuilder.build(from: [IRProperty(type: "WordBreak", data: .string(word))]).text.keepAll, word)
+        }
+        XCTAssertFalse(StyleBuilder.build(from: [IRProperty(type: "WordBreak", data: .string("NORMAL"))]).text.keepAll)
+    }
+
+    /// Six ideographs in a box three wide: two lines, and one with keep-all.
+    /// The text is transparent, the box green.
+    @MainActor
+    func testKeepAllKeepsTheBoxOneLineHigh() throws {
+        for (word, bottom) in [("NORMAL", 39), ("KEEP_ALL", 19)] {
+            let doc = Self.greenBox.replacingOccurrences(of: "WORD", with: word)
+            let img = try ComposedRaster(try XCTUnwrap(ComposedRaster.roots(doc).first))
+            let green = try XCTUnwrap(img.span([0, 128, 0], column: 1), word)
+            XCTAssertEqual(green, 0...bottom, word)
+        }
+    }
+
+    private static let greenBox = #"""
+{"irVersion":2,"minReaderVersion":2,"components":[{"id":"n0","name":"n0","properties":[{"type":"Width","data":{"type":"length","px":50}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.50196,"b":0}}},{"type":"Color","data":{"srgb":{"r":0,"g":0,"b":0,"a":0}}},{"type":"WordBreak","data":"WORD"}],"text":"字字字字字字"}]}
+"""#
+
     /// hanging-punctuation-block-bound-001 at its 240px: without the property
     /// the stop needs room of its own, with it the line is `ています。`.
     func testAllowEndHangsTheStop() throws {

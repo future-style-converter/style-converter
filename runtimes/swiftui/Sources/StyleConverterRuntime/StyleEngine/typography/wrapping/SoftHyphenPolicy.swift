@@ -151,12 +151,14 @@ enum SoftHyphenPolicy {
     ///   - dictionary: a `hyphens: auto` dictionary is live for this run
     ///     (`hyphenLocale != nil` at the seam).
     ///   - horizontal: the run's USED writing mode is horizontal-tb.
-    static func admitsPreBreak(_ text: String, dictionary: Bool, horizontal: Bool) -> Bool {
+    ///   - keepAll: `word-break: keep-all`, which leaves ideographs whole.
+    static func admitsPreBreak(_ text: String, dictionary: Bool, horizontal: Bool,
+                               keepAll: Bool = false) -> Bool {
         // The pre-wave-53 precondition, verbatim and first.
         if text.contains(" ") || dictionary { return true }
         // Wave 58: text without spaces that breaks between ideographs or after
         // a typographic space (IdeographBreaks); horizontal lines only, as below.
-        if horizontal, IdeographBreaks.present(in: text) || HangingSpaces.present(in: text) { return true }
+        if horizontal, IdeographBreaks.present(in: text, keepAll: keepAll) || HangingSpaces.present(in: text) { return true }
         // No space, no dictionary, no soft hyphen: nothing to break — wave
         // 21's whole-run gate (`wptUnbreakableRun`) owns the run, as before.
         guard text.unicodeScalars.contains(softHyphenScalar) else { return false }

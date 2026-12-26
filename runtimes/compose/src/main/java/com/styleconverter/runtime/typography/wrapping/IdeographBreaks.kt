@@ -13,14 +13,17 @@ package com.styleconverter.runtime.typography.wrapping
  */
 object IdeographBreaks {
 
-    /** GreedyLineBreaker's fold with these points added; [measure] is the part of a line that must fit. */
-    fun lines(text: String, width: Float, hyphenChar: String, measure: (String) -> Float): List<String> =
+    /**
+     * GreedyLineBreaker's fold with these points added; [measure] is the part of a line that must
+     * fit. [keepAll] is `word-break: keep-all`, see [offsets].
+     */
+    fun lines(text: String, width: Float, hyphenChar: String, measure: (String) -> Float, keepAll: Boolean = false): List<String> =
         text.split("\n").flatMap { paragraph ->
             val out = ArrayList<String>()
             var line = ""
             for (raw in paragraph.split(" ").filter { it.isNotEmpty() }) {
                 val prefix = if (line.isEmpty()) "" else "$line "
-                var word = adding(WordBreakOpportunities.analyze(raw))
+                var word = adding(WordBreakOpportunities.analyze(raw), keepAll)
                 if (measure(prefix + word.text) <= width) { line = prefix + word.text; continue }
                 // The part of the word that still fits here, else a new line for it.
                 var cut = if (prefix.isEmpty()) null
@@ -39,25 +42,29 @@ object IdeographBreaks {
         }
 
     /** [word] with the ideographic break points added to its own ones, which win: they may paint a hyphen. */
-    private fun adding(word: WordBreakOpportunities.Word): WordBreakOpportunities.Word {
+    private fun adding(word: WordBreakOpportunities.Word, keepAll: Boolean): WordBreakOpportunities.Word {
         val own = word.ops.map { it.offset }.toSet()
-        val extra = offsets(word.text).filter { it !in own }.map { WordBreakOpportunities.Op(it, paintsHyphen = false) }
+        val extra = offsets(word.text, keepAll).filter { it !in own }.map { WordBreakOpportunities.Op(it, paintsHyphen = false) }
         return word.copy(ops = (word.ops + extra).sortedBy { it.offset })
     }
 
-    /** The UTF-16 offsets at which [text] may break, ascending. */
-    fun offsets(text: String): List<Int> {
+    /**
+     * The UTF-16 offsets at which [text] may break, ascending. Under `word-break: keep-all`
+     * (css-text-3 §5.2) there is no break between two letters; the ones that punctuation
+     * gives, after a stop or before an opening bracket, stay.
+     */
+    fun offsets(text: String, keepAll: Boolean = false): List<Int> {
         val out = ArrayList<Int>()
         var at = 0
         while (at < text.length) {
             val a = text.codePointAt(at)
             at += Character.charCount(a)
-            if (at < text.length && mayBreak(a, text.codePointAt(at))) out += at
+            if (at < text.length && mayBreak(a, text.codePointAt(at), keepAll)) out += at
         }
         return out
     }
 
-    private fun mayBreak(a: Int, b: Int): Boolean {
+    private fun mayBreak(a: Int, b: Int, keepAll: Boolean): Boolean {
         // A mark stays with its base (LB9), a joiner with both sides (LB8a, LB11).
         when (Character.getType(b).toByte()) {
             Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK,
@@ -68,6 +75,8 @@ object IdeographBreaks {
         if (closes(b) || opens(a)) return false
         // LB12, LB19: no-break space and undirected quotes hold on to both sides.
         if (holds(a) || holds(b)) return false
+        // An iteration mark (々) closes by class but is a letter.
+        if (keepAll && !opens(b) && (!closes(a) || Character.isLetter(a))) return false
         return isIdeographic(a) || isIdeographic(b)
     }
 
