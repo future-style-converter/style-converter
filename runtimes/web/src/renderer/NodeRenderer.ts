@@ -45,8 +45,8 @@ import { rootPseudoPlacementStyle, rootWritingModeSuppression } from './RootPseu
 // wave-32 lane R: the wire `meta.runs` → an ordered render plan over the
 // composed children (the inline anonymous-run box) — see InlineRuns.ts.
 import { resolveRuns } from './InlineRuns';
-import { discardOverflowRef, needsOverflowDiscard } from '../engine/regions/ContinueDiscard';
-import { captionClipRef, needsCaptionClip } from '../engine/table/TableCaptionClip';
+import { measuredPassProps } from './MeasuredPasses';
+import { clampedBoxStyle } from '../engine/typography/LineClampApplier';
 // wave-52 lane L6 (T3): the wire `meta.markerText` → a `<string>`
 // list-style-type (or, inside + childless, a leading inline box) for the
 // two shapes Chrome's own ::marker gets wrong — see the rule and its
@@ -164,6 +164,8 @@ export function NodeRenderer(
     ? sourceTag.toLowerCase()
     : null;
   const elementName = (options?.mapTag ?? defaultMapTag)(rawTag, ctx);
+  // wave 58 L20: a clamp without a marker must not cost an <li> or a cell its box type.
+  Object.assign(styleProp, clampedBoxStyle(elementName, styleProp as Record<string, unknown>, component.properties));
 
   // Rule target + optional forced-state activation (spec 06 §6).
   const className = componentClassName(component.id)
@@ -439,11 +441,9 @@ export function NodeRenderer(
     ...reversedListStart(elementName, node),
     // wave 58 L20: `appearance: auto` off a control says nothing, and costs an <li> its marker in Chrome.
     style: { ...styleProp, ...(inertAppearance(elementName, styles.appearance) ?? {}) },
-    // wave-56 L7-U6: `continue: discard` needs a measured pass (the browser
-    // has no such property); absent for every other box, so no prop appears.
-    ...(needsOverflowDiscard(styleProp as Record<string, unknown>) ? { ref: discardOverflowRef }
-      // wave 58 L20: Chrome lets a table's `overflow: hidden` take in its caption.
-      : needsCaptionClip(styleProp as Record<string, unknown>, elementName) ? { ref: captionClipRef } : {}),
+    // `continue: discard` and `line-clamp`: passes over the laid-out page, for
+    // what the browser lacks; absent for every other box, so no prop appears.
+    ...measuredPassProps(styleProp as Record<string, unknown>, component.properties, elementName),
   };
   return createElement(
     elementName,
