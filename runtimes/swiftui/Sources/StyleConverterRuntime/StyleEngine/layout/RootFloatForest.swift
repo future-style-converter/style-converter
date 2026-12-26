@@ -43,6 +43,10 @@ public enum RootFloatForest {
 
     /// `roots` with floated body children regrouped, or `roots` unchanged when nothing qualifies.
     public static func rewrite(_ roots: [IRComponent]) -> [IRComponent] {
+        forest(RootFloatOverhang.rewrite(roots))    // wave 58 (L8 U3): a float hanging into the next box
+    }
+
+    private static func forest(_ roots: [IRComponent]) -> [IRComponent] {
         // Cheap pre-gate: almost every document has no floated root at all.
         guard roots.contains(where: { sideOf($0) != nil }) || roots.contains(where: RootFloatCarrier.carries) else { return roots }
         // A vertical body floats along the other axis (css-writing-modes-4 §6): not this row.

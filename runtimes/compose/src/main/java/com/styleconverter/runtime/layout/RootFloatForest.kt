@@ -43,7 +43,10 @@ object RootFloatForest {
     fun isFloatRow(c: IRComponent): Boolean = c.role == FLOAT_ROW_ROLE
 
     /** [roots] with floated body children regrouped, or [roots] itself when nothing qualifies. */
-    fun rewrite(roots: List<IRComponent>): List<IRComponent> {
+    fun rewrite(roots: List<IRComponent>): List<IRComponent> =
+        forest(RootFloatOverhang.rewrite(roots))    // wave 58 (L8 U3): a float hanging into the next box
+
+    private fun forest(roots: List<IRComponent>): List<IRComponent> {
         // Cheap pre-gate: almost every document has no floated root at all.
         if (roots.none { sideOf(it) != null } && roots.none(RootFloatCarrier::carries)) return roots
         // A vertical body floats along the other axis (css-writing-modes-4 §6): not this row.
