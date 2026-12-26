@@ -19,7 +19,7 @@ export function drawnAsLaidOut(box: HTMLElement): boolean {
   const view = box.ownerDocument.defaultView!;
   for (let el: Element | null = box; el; el = el.parentElement) {
     const { transform, rotate, scale, offsetPath } = view.getComputedStyle(el);
-    // A motion path turns the box along itself (motion-1 §2.4 `offset-rotate`).
+    // A motion path turns the box along itself (motion-1 §2.5 `offset-rotate`).
     if (!movesOnly(transform) || !/^(none|0deg)?$/.test(rotate ?? '') || !/^(none|1( 1)*)?$/.test(scale ?? '')
       || !/^(none)?$/.test(offsetPath ?? '')) return false;
   }
