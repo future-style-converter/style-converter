@@ -59,7 +59,7 @@ internal object FirstLetterLaneDocs {
 
     /** css-overflow/line-clamp/continue-001 */
     const val continue001 = """{"irVersion":2,"minReaderVersion":2,"components":[
-{"id":"n0","name":"n0","properties":[],"text":"This test passes if there are 3 lines below, with the 3rd one ending with the digit 3.","meta":{"sourceTag":"p"}}]}"""
+{"id":"n1","name":"n1","properties":[{"type":"WhiteSpace","data":"PRE"},{"type":"Generic","data":{"propertyName":"continue","rawValue":"collapse","_unmapped":true}},{"type":"MaxHeight","data":{"type":"length","original":{"v":3,"u":"LH"}}}],"text":"Line 1\nLine 2\nLine 3\nLine 4\nLine 5"}]}"""
 
     /** css-overflow/line-clamp/block-ellipsis-016 */
     const val blockEllipsis016 = """{"irVersion":2,"minReaderVersion":2,"components":[
@@ -69,6 +69,10 @@ internal object FirstLetterLaneDocs {
     const val blockEllipsis027 = """{"irVersion":2,"minReaderVersion":2,"components":[
 {"id":"n1","name":"n1","properties":[{"type":"LineClamp","data":{"type":"lines","count":2}},{"type":"Width","data":{"type":"length","original":{"v":63.1,"u":"CH"}}},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"FontFamily","data":["monospace"]}],"text":"This time, Mark, who had always been the center of attention in any social gathering, walked quietly, barely speaking as he settled into a chair. When asked, he said that he was fine, when he wasn't really fine.","meta":{"runs":[{"text":"This time, Mark, who had always been the center of attention in any social gathering, walked "},{"child":"n2"},{"text":" quietly, barely speaking as he settled into a chair. When asked, he said that he was fine, when he wasn't really fine."}]}},
 {"id":"n2","name":"n2","properties":[{"type":"WhiteSpace","data":"NOWRAP"}],"slot":{"parent":"n1"},"text":"into the room uncharacteristically","meta":{"sourceTag":"span"}}]}"""
+
+    /** css-overflow/line-clamp/block-ellipsis-030 */
+    const val blockEllipsis030 = """{"irVersion":2,"minReaderVersion":2,"components":[
+{"id":"n1","name":"n1","properties":[{"type":"LineClamp","data":{"type":"lines","count":1}},{"type":"Width","data":{"type":"length","original":{"v":5,"u":"CH"}}},{"type":"FontFamily","data":["monospace"]},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"MarginTop","data":{"original":{"v":1,"u":"EM"}}},{"type":"MarginRight","data":{"original":{"v":1,"u":"EM"}}},{"type":"MarginBottom","data":{"original":{"v":1,"u":"EM"}}},{"type":"MarginLeft","data":{"original":{"v":1,"u":"EM"}}}],"text":"123\u16805 789","meta":{"role":"ws-after"}}]}"""
 
     /** css-overflow/line-clamp/block-ellipsis-031 */
     const val blockEllipsis031 = """{"irVersion":2,"minReaderVersion":2,"components":[

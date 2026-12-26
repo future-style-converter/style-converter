@@ -45,6 +45,8 @@ final class ClampCutTests: XCTestCase {
         let room = "<walked\u{A0}into\u{A0}the\u{A0}room\u{A0}\u{A0}>…"
         XCTAssertEqual(try drawn(Docs.blockEllipsis031),
                        "This time, Mark, who had always been the center of attention in any social gathering, " + room)
+        // The visible space of the Ogham script hangs as well.
+        XCTAssertEqual(try drawn(Docs.blockEllipsis030), "123…")
         // §4.2: spaces in front of the place where the line breaks are removed, and their red band with them.
         XCTAssertEqual(try drawn(Docs.blockEllipsis032), "This text is <left-aligned>…")
     }

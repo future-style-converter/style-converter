@@ -87,7 +87,8 @@ internal class ClampCut private constructor(
             // UAX #14 HY: a hyphen between letters is a place to break; one in front of a digit is not.
             val hyphen = ch == '-' && s.getOrNull(index - 1)?.isLetter() == true && s.getOrNull(index + 1)?.isLetter() == true
             when {
-                hangs -> out.add(ClampLines.Glyph(ch, entry, at, ctx.cell(exact), space = true, wraps = wraps, hangs = true))
+                // U+1680: a space that hangs under any `white-space` (css-text-3 §4.1.3), one cell wide.
+                hangs || (exact && ch == '\u1680') -> out.add(ClampLines.Glyph(ch, entry, at, ctx.cell(exact), space = true, wraps = wraps, hangs = true))
                 ch == '\n' && keepsBreaks -> out.add(ClampLines.Glyph(ch, entry, at, 0f, brk = true))
                 ch in " \t\n\r" && !keepsSpaces -> out.add(ClampLines.Glyph(ch, entry, at, ctx.cell(exact), space = true, wraps = wraps))
                 ch < ' ' || (ch > '\u024F' && ch !in OTHER_NARROW) -> throw ClampRefused("a character of unknown width")

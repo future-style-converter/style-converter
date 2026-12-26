@@ -48,6 +48,8 @@ class ClampCutTest {
     @Test fun `preserved spaces stay inside a line and hang behind it`() {
         assertEquals("This time, Mark, who had always been the center of attention in any social gathering, " +
             "<walked\u00A0into\u00A0the\u00A0room\u00A0\u00A0>…", Docs.drawn(cut(Docs.blockEllipsis031)))
+        // The visible space of the Ogham script hangs as well.
+        assertEquals("123…", Docs.drawn(cut(Docs.blockEllipsis030)))
         // §4.2: spaces in front of the place where the line breaks are removed, and their red band with them.
         assertEquals("This text is <left-aligned>…", Docs.drawn(cut(Docs.blockEllipsis032)))
     }

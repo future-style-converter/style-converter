@@ -120,7 +120,8 @@ struct ClampCut {
         let chars = Array(s)
         for (index, ch) in chars.enumerated() {
             let at = from + index
-            if hangs {
+            // U+1680: a space that hangs under any `white-space` (css-text-3 §4.1.3), one cell wide.
+            if hangs || (exact && ch == "\u{1680}") {
                 out.append(.init(entry: entry, offset: at, width: cell(ctx), space: true, wraps: wraps, hangs: true))
             } else if ch == "\n", keepsBreaks {
                 out.append(.init(entry: entry, offset: at, width: 0, brk: true))
