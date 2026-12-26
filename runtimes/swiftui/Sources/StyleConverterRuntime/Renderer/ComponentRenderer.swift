@@ -3652,7 +3652,7 @@ public struct ComponentRenderer: View {
                                              hasChildren: child.children?.isEmpty == false,
                                              rtl: rtl)
             fact.lineBreak = child.meta?.role == "line-break"
-            fact.fixedWidth = child.properties.contains { $0.type == "Width" }
+            fact.fixedWidth = FloatRowPacking.hasFixedWidth(child.properties)
             return fact
         }
         // Segment once; only a plan with an actual run leaves the VStack.

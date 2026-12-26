@@ -50,8 +50,8 @@ enum FloatRowPacking {
         /// Wave 58 (L30, 58.26): a `<br>` marker, whose line box is as high as
         /// a line of text; a cleared empty block has none.
         var lineBreak = false
-        /// Wave 58: a float with a declared width, which the unbounded measure
-        /// of a run cannot change.
+        /// Wave 58: a float whose width the unbounded measure of a run cannot
+        /// change, see `hasFixedWidth`.
         var fixedWidth = false
 
         // Explicit init with wave-20 defaults so every wave-19 call site
@@ -64,6 +64,15 @@ enum FloatRowPacking {
             self.floatsRight = floatsRight
             self.clearBreaksRight = clearBreaksRight
         }
+    }
+
+    /// Is the declared width an absolute length? A percentage, a calc() with
+    /// one, and the keywords take the containing block's width, which a run
+    /// does not hand on.
+    static func hasFixedWidth(_ properties: [IRProperty]) -> Bool {
+        let width = properties.last(where: { $0.type == "Width" })?.data
+        if case .exact = extractLengthPercentDefault(width) { return true }
+        return false
     }
 
     /// Derive [ChildFacts] from a child's IR property list.

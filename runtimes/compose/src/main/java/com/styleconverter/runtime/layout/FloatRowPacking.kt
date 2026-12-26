@@ -54,10 +54,18 @@ object FloatRowPacking {
         // Wave 58 (L30, 58.26): a `<br>` marker, whose line box is as high as a
         // line of text; a cleared empty block has none.
         val lineBreak: Boolean = false,
-        // Wave 58: a float with a declared width, which the unbounded measure
-        // of a run cannot change.
+        // Wave 58: a float whose width the unbounded measure of a run cannot
+        // change, see [hasFixedWidth].
         val fixedWidth: Boolean = false,
     )
+
+    /**
+     * Is the declared width an absolute length? A percentage, a calc() with one, and the
+     * keywords take the containing block's width, which a run does not hand on.
+     */
+    fun hasFixedWidth(properties: List<com.styleconverter.runtime.core.ir.IRProperty>): Boolean =
+        com.styleconverter.runtime.core.types.extractLength(
+            properties.lastOrNull { it.type == "Width" }?.data) is com.styleconverter.runtime.core.types.LengthValue.Exact
 
     /**
      * Derive [ChildFacts] from an extracted [FloatConfig]. Kept pure over
