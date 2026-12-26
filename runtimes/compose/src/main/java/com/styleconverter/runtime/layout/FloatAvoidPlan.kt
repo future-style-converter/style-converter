@@ -43,6 +43,8 @@ object FloatAvoidPlan {
     fun shape(container: IRComponent): FloatAvoidShape? {
         // Wave 57 (L10 U2) — RootFloatForest already proved this pair; nobody else carries the role.
         if (FloatAvoidTextPair.isPair(container)) return FloatAvoidTextPair.shape(container)
+        // Wave 58 (L8 U1) — one left float, then an inline box of unbreakable text (§9.5 line shortening).
+        FloatAvoidInlineTail.shape(container)?.let { return it }
         val cp = pairs(container)                                    // (type, data): the extractors' input
         val containerBfc = establishesBfc(cp)                        // read once: G2 and §10.6.7
         // G2 — FloatClearance's attach rule: a composed root or a BFC root, so no outside float intrudes.

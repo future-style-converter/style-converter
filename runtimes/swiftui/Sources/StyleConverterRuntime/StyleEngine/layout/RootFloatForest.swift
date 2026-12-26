@@ -28,7 +28,10 @@
 //    D. a member of shape A may also be a plain root that holds nothing but such
 //       floats (wave 58 L30, 58.26): it is 0 high and no formatting context of its
 //       own, so its floats stand in the body's row (CSS 2.1 §9.5). css-grid/abspos/
-//       grid-abspos-staticpos-*-last-baseline-*: the small box, right of the big one.
+//       grid-abspos-staticpos-*-last-baseline-*: the small box, right of the big one;
+//    E. a run of float-left roots and of roots that only CARRY one left float
+//       → one float row (RootFloatCarrier, wave 58 L8 U2). It takes a run only
+//       where shape D stops earlier: a list, or a root with inherited styles.
 //  NOT modelled: in-flow roots after a row still start BELOW the row (today's
 //  geometry for a lone float), and right-floated runs stay stacked.
 //
@@ -45,8 +48,12 @@ public enum RootFloatForest {
 
     /// `roots` with floated body children regrouped, or `roots` unchanged when nothing qualifies.
     public static func rewrite(_ roots: [IRComponent]) -> [IRComponent] {
+        forest(RootFloatOverhang.rewrite(roots))    // wave 58 (L8 U3): a float hanging into the next box
+    }
+
+    private static func forest(_ roots: [IRComponent]) -> [IRComponent] {
         // Cheap pre-gate: almost every document has no floated root at all.
-        guard roots.contains(where: { sideOf($0) != nil || isFloatsOnly($0) }) else { return roots }
+        guard roots.contains(where: { sideOf($0) != nil || isFloatsOnly($0) || RootFloatCarrier.carries($0) }) else { return roots }
         // A vertical body floats along the other axis (css-writing-modes-4 §6): not this row.
         if roots.contains(where: { $0.meta?.role == "body-root"
             && (keyword($0, "WritingMode") ?? horizontal) != horizontal }) { return roots }
@@ -54,6 +61,13 @@ public enum RootFloatForest {
         var i = 0
         while i < roots.count {
             let end = floatRunEnd(roots, i)                       // first index past the left-float run
+            // E (wave 58, L8 U2) — boxes that only carry a float share the line with floated roots.
+            if let carried = RootFloatCarrier.runEnd(roots, i, isFloat: { sideOf($0) == "LEFT" && hasOwnSize($0) }),
+               carried > end {
+                out.append(block(roots[i..<carried].map(RootFloatCarrier.member), "#floats", floatRowRole))
+                i = carried
+                continue
+            }
             if end - i >= 2 {
                 // A — a run counts only when EVERY member's size is provable without
                 // the container; packing half of a run would misplace the other half.

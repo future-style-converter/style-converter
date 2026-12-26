@@ -25,7 +25,10 @@ package com.styleconverter.runtime.layout
 //   D. a member of shape A may also be a plain root that holds nothing but such
 //      floats (wave 58 L30, 58.26): it is 0 high and no formatting context of its
 //      own, so its floats stand in the body's row (CSS 2.1 §9.5). css-grid/abspos/
-//      grid-abspos-staticpos-*-last-baseline-*: the small box, right of the big one.
+//      grid-abspos-staticpos-*-last-baseline-*: the small box, right of the big one;
+//   E. a run of float-left roots and of roots that only CARRY one left float
+//      → one float row (RootFloatCarrier, wave 58 L8 U2). It takes a run only
+//      where shape D stops earlier: a list, or a root with inherited styles.
 // NOT modelled: in-flow roots after a row still start BELOW the row (today's
 // geometry for a lone float), and right-floated runs stay stacked.
 
@@ -46,15 +49,25 @@ object RootFloatForest {
     fun isFloatRow(c: IRComponent): Boolean = c.role == FLOAT_ROW_ROLE
 
     /** [roots] with floated body children regrouped, or [roots] itself when nothing qualifies. */
-    fun rewrite(roots: List<IRComponent>): List<IRComponent> {
+    fun rewrite(roots: List<IRComponent>): List<IRComponent> =
+        forest(RootFloatOverhang.rewrite(roots))    // wave 58 (L8 U3): a float hanging into the next box
+
+    private fun forest(roots: List<IRComponent>): List<IRComponent> {
         // Cheap pre-gate: almost every document has no floated root at all.
-        if (roots.none { sideOf(it) != null || isFloatsOnly(it) }) return roots
+        if (roots.none { sideOf(it) != null || isFloatsOnly(it) || RootFloatCarrier.carries(it) }) return roots
         // A vertical body floats along the other axis (css-writing-modes-4 §6): not this row.
         if (roots.any { it.role == "body-root" && (keyword(it, "WritingMode") ?: HORIZONTAL) != HORIZONTAL }) return roots
         val out = mutableListOf<IRComponent>()
         var i = 0
         while (i < roots.size) {
             val end = floatRunEnd(roots, i)                       // first index past the left-float run
+            // E (wave 58, L8 U2) — boxes that only carry a float share the line with floated roots.
+            val carried = RootFloatCarrier.runEnd(roots, i) { sideOf(it) == FloatValue.LEFT && hasOwnSize(it) }
+            if (carried != null && carried > end) {
+                out += block(roots.subList(i, carried).map(RootFloatCarrier::member), "#floats", FLOAT_ROW_ROLE)
+                i = carried
+                continue
+            }
             val next = roots.getOrNull(i + 1)
             when {
                 // A — a run counts only when EVERY member's size is provable without
