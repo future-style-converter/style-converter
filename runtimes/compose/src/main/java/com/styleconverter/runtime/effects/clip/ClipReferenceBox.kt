@@ -164,7 +164,8 @@ object ClipReferenceBox {
         val border = widenToDeclared(node, geometry.declaredWidth?.roundToPx(), direction)
         // Corner curves of the border box: css-backgrounds-3 §4.1 percent
         // axes against the border box, then the §5.1 overlap scaling.
-        val radii = borderRadii(geometry.radius, border, density)
+        val radii = physical(borderRadii(geometry.radius, border, density),
+            geometry.radius.startIsLeft(direction == LayoutDirection.Ltr))
         val bw = geometry.borderWidths; val pd = geometry.paddings
         when (box) {
             ClipGeometryBox.BORDER_BOX -> frame(border, radii)
@@ -232,6 +233,10 @@ object ClipReferenceBox {
 
     private fun frame(rect: Rect, radii: Array<CornerRadius>) =
         ClipReferenceFrame(rect, radii[0], radii[1], radii[2], radii[3])
+
+    /** [borderRadii] in the order TL/TR/BR/BL: flow-relative corners turn with a right-to-left box, as on its fill. */
+    internal fun physical(radii: Array<CornerRadius>, startIsLeft: Boolean): Array<CornerRadius> =
+        if (startIsLeft) radii else arrayOf(radii[1], radii[0], radii[3], radii[2])
 
     /**
      * Border-box corner curves in px, order TL / TR / BR / BL. A percent

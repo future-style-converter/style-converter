@@ -79,7 +79,7 @@ object TableSpanGrid {
         (keyword(c, "Float") ?: "NONE") == "NONE"
 
     /** The slot table of [table], or null: no span and no resolved borders, or a shape this path does not model.
-     *  [inherited]: what the boxes above the table hand down. */
+     *  [inherited]: what the table hands down to its children, its own declarations and those above it. */
     fun of(table: IRComponent, inherited: List<IRProperty> = emptyList()): Grid? {
         // The cheap tests first: nearly every box asked has neither.
         val children = table.children ?: return null
@@ -203,7 +203,8 @@ object TableSpanGrid {
         var needed = min.sum()                                          // by the columns not done yet
         widths.indices.sortedBy { widths[it] }.forEachIndexed { n, c ->
             needed -= min[c]
-            out[c] = minOf(widths[c], maxOf(min[c], minOf(room / (grid.cols - n), room - needed)))
+            // The least width wins: a spanning cell may ask more of a column than the column's own cells want.
+            out[c] = maxOf(min[c], minOf(widths[c], room / (grid.cols - n), room - needed))
             room -= out[c]
         }
         return out.toList()

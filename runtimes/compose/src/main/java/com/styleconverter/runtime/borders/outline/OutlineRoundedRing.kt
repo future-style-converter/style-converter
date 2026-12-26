@@ -48,14 +48,10 @@ internal object OutlineRoundedRing {
         if (style == OutlineStyle.DASHED) BlinkDashRhythm.closed(length, width, cssScale)
         else floatArrayOf(width, width)
 
-    /** The corners in the order TL/TR/BR/BL: flow-relative names turn with a right-to-left box, as on its fill. */
-    fun physical(radii: Array<CornerRadius>, startIsLeft: Boolean): Array<CornerRadius> =
-        if (startIsLeft) radii else arrayOf(radii[1], radii[0], radii[3], radii[2])
-
     /** Paint the ring of [config] around the node, whose corners are [radius]; [zoom] is the CSS zoom around it. */
     fun DrawScope.drawRoundedRing(config: OutlineConfig, radius: BorderRadiusConfig, zoom: Float = 1f) {
         val box = Rect(0f, 0f, size.width, size.height)
-        val radii = physical(ClipReferenceBox.borderRadii(radius, box, this), radius.startIsLeft(layoutDirection == LayoutDirection.Ltr))
+        val radii = ClipReferenceBox.physical(ClipReferenceBox.borderRadii(radius, box, this), radius.startIsLeft(layoutDirection == LayoutDirection.Ltr))
         val offset = config.offset.toPx()
         val width = config.width.toPx()
         when (config.style) {
