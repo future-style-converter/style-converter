@@ -476,6 +476,16 @@ test('T7: fixed / range / additive author systems fall back exactly like the ref
   assert.deepEqual(markersOf(al), ['A.', 'B.', 'C.']);
 });
 
+test('the two CJK calendar styles count to their end, then in cjk-decimal (§6.4)', () => {
+  // Wave 58 (lane L15): the texts of cjk-earthly-branch/css3-counter-styles-201 and 202, and
+  // of cjk-heavenly-stem/204 and 205. Not in the table, every one of them was drawn `13.`.
+  const spelled = (name, ...values) => values.map((v) => markerStringFor(name, v));
+  assert.deepEqual(spelled('cjk-earthly-branch', 1, 12, 13, 100), ['子、', '亥、', '一三、', '一〇〇、']);
+  assert.deepEqual(spelled('cjk-heavenly-stem', 1, 10, 11, 9999), ['甲、', '癸、', '一一、', '九九九九、']);
+  // Outside cjk-decimal's own range too: its fallback spells the number, the comma stays.
+  assert.deepEqual(spelled('cjk-heavenly-stem', 0, -1), ['〇、', '-1、']);
+});
+
 test('T7: a script of INVALID CSSOM setters is inert', () => {
   // cssom-pad-setter-invalid's script, verbatim: every value the §7.1
   // grammar rejects — the static rule IS the rendering.

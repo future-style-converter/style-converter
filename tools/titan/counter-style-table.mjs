@@ -99,6 +99,15 @@ const IDEOGRAPHIC_COMMA_STYLES = new Set([
   'cjk-decimal', 'hiragana', 'hiragana-iroha', 'katakana', 'katakana-iroha',
 ]);
 
+// ── §6.4 fixed systems ──────────────────────────────────────────────────────
+// Wave 58 (lane L15, U10). They count 1…12 and 1…10; past the end the marker is
+// spelled in cjk-decimal (css3-counter-styles-202: 13 → "一三、"). Undefined here, both
+// natives drew "13." for every one of them.
+const FIXED = {
+  'cjk-earthly-branch': chars('子丑寅卯辰巳午未申酉戌亥'),
+  'cjk-heavenly-stem': chars('甲乙丙丁戊己庚辛壬癸'),
+};
+
 // ── §6.2 additive systems ───────────────────────────────────────────────────
 // `[weight, symbol]` pairs, descending. Roman is the classic subtractive-
 // notation table; armenian/georgian are positional myriad tables. Each is
@@ -190,6 +199,9 @@ export const PREDEFINED = Object.fromEntries([
   // §6.2 latin aliases — same symbol list, distinct keyword (§6.2 note).
   ['lower-latin', { system: 'alphabetic', symbols: ALPHABETIC['lower-alpha'], range: [1, Infinity], fallback: 'decimal', suffix: '.' }],
   ['upper-latin', { system: 'alphabetic', symbols: ALPHABETIC['upper-alpha'], range: [1, Infinity], fallback: 'decimal', suffix: '.' }],
+  ...Object.entries(FIXED).map(([name, symbols]) => [name, {
+    system: 'fixed', symbols, range: [1, symbols.length], fallback: 'cjk-decimal', suffix: '、',
+  }]),
   // additive: explicit spec ranges, decimal fallback.
   ...Object.entries(ADDITIVE).map(([name, { add, range }]) => [name, {
     system: 'additive', add, range, fallback: 'decimal', suffix: '.',
