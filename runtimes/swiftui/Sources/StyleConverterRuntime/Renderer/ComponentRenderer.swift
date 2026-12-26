@@ -485,10 +485,12 @@ public struct ComponentRenderer: View {
         ctx.percentBasisPx = containingBlockWidth.map(Double.init)
             ?? styleViewport?.rootContainingBlock
             ?? (ctx.viewportWidth - 32)
-        return DynamicValueResolver.resolve(properties: mergedProperties(now: now),
-                                            variables: mergedVariables,
-                                            calc: ctx,
-                                            inheritedFontSizePx: inheritedFs)
+        let resolved = DynamicValueResolver.resolve(properties: mergedProperties(now: now),
+                                                    variables: mergedVariables,
+                                                    calc: ctx,
+                                                    inheritedFontSizePx: inheritedFs)
+        // Wave 58 (L6) — flow-relative borders on the sides of the writing mode.
+        return wptCaptureMode ? FlowBorderSides.physical(resolved) : resolved
     }
 
     /// Wave 8 — THE style-chain input at motion runtime v1: the resolved

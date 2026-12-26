@@ -1447,7 +1447,9 @@ object ComponentRenderer {
             } else effectivePropertiesBeforeTransformInherit
         // Wave 58 (L6) — a vertical table draws its collapsed border as grid lines.
         val effectiveProperties = if (!LocalWptCaptureMode.current) declaredProperties
-            else com.styleconverter.runtime.table.VerticalTableFlow.paintedByTheBox(component, declaredProperties)
+            // Its flow-relative borders go to the sides of its writing mode.
+            else com.styleconverter.runtime.borders.sides.FlowBorderSides.physical(
+                com.styleconverter.runtime.table.VerticalTableFlow.paintedByTheBox(component, declaredProperties))
 
         // Extract property pairs for extractors
         val propertyPairs = effectiveProperties.map { it.type to it.data }
