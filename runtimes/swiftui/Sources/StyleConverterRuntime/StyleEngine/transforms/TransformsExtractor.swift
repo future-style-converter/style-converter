@@ -112,6 +112,11 @@ enum TransformsExtractor {
         for entry in list {
             guard case .object(let fn) = entry,
                   let name = fn["fn"]?.stringValue else { continue }
+            // Wave 58 (L32 U2): the z translation of a matrix3d(), which the
+            // flat matrix below cannot carry, as the translate it equals.
+            if name == "matrix3d", let lift = ParentPerspectiveMath.depthOfMatrix3d(fn) {
+                agg.functions.append(lift)
+            }
             if let parsed = parseFunction(name: name, fields: fn,
                                           percentAllowed: percentAllowed) {
                 agg.functions.append(parsed)

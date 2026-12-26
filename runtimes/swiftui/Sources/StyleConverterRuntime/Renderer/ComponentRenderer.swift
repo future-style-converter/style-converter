@@ -1015,6 +1015,8 @@ public struct ComponentRenderer: View {
             TimelineView(.animation(minimumInterval: nil,
                                     paused: animationCaptureTime != nil)) { timeline in
                 styledContent(now: timeline.date)
+                    // Wave 58 (L32 U2): the parent's perspective, and this element's for its children.
+                    .modifier(ParentPerspectiveScope(properties: displayProperties(now: timeline.date), id: component.id))
             }
             // Transition flip tracking (spec 07 §4): seed the pre-flip
             // state at mount, snapshot the old effective list per flip.
@@ -1027,6 +1029,8 @@ public struct ComponentRenderer: View {
             .onChange(of: componentState) { beginTransition(to: $0) }
         } else {
             styledContent(now: nil)
+                // Wave 58 (L32 U2): the parent's perspective, and this element's for its children.
+                .modifier(ParentPerspectiveScope(properties: displayProperties(now: nil), id: component.id))
         }
     }
 
@@ -1041,9 +1045,10 @@ public struct ComponentRenderer: View {
         // the IR declared no explicit height — an explicit height always
         // wins per css-align-3 §9's "auto block size" precondition).
         let style: ComponentStyle = {
+            // Wave 58 (L32 U1): an inline box is not transformable (css-transforms-1 §2).
+            let styled = InlineNotTransformable.strip(component, flowProperties(displayProperties(now: now)))
             // Wave 58 (L11) — `currentcolor` in shadows, drop-shadow(), gradients.
-            var s = StyleBuilder.build(from: CurrentColorLayers.resolved(
-                flowProperties(displayProperties(now: now))))
+            var s = StyleBuilder.build(from: CurrentColorLayers.resolved(styled))
             // Wave 56 (lane L18) — a named installed family (Arial, Times New
             // Roman) beats the generic behind it (css-fonts-4 §5.2).
             InstalledNamedFonts.apply(to: &s, properties: displayProperties(now: now),

@@ -331,6 +331,9 @@ object StyleApplier {
         // read by ComponentRenderer for the same reason as the others.
         backfaceAncestry: com.styleconverter.runtime.transforms.BackfaceAncestry =
             com.styleconverter.runtime.transforms.BackfaceAncestry.NONE,
+        // Wave 58 (L32 U2) — the parent's `perspective` and this element's own.
+        perspective: com.styleconverter.runtime.transforms.ParentPerspective.Link =
+            com.styleconverter.runtime.transforms.ParentPerspective.Link.NONE,
     ): Modifier {
         // Convert to type/data pairs for extractors
         val pairs = properties.map { it.type to it.data }
@@ -360,6 +363,7 @@ object StyleApplier {
             lineHeightDeclaredNormal = com.styleconverter.runtime.typography
                 .LineHeightNormal.isDeclaredNormal(properties),
             backfaceAncestry = backfaceAncestry,
+            perspective = perspective,
         )
     }
 
@@ -486,6 +490,9 @@ object StyleApplier {
         // Wave 56 (L10 U4) — see applyProperties; NONE = element-local rule.
         backfaceAncestry: com.styleconverter.runtime.transforms.BackfaceAncestry =
             com.styleconverter.runtime.transforms.BackfaceAncestry.NONE,
+        // Wave 58 (L32 U2) — the parent's `perspective` and this element's own.
+        perspective: com.styleconverter.runtime.transforms.ParentPerspective.Link =
+            com.styleconverter.runtime.transforms.ParentPerspective.Link.NONE,
     ): Modifier {
         var result = modifier
 
@@ -608,7 +615,10 @@ object StyleApplier {
                 else com.styleconverter.runtime.effects.clip.ClipDeclaredWidth.exactBorderBoxWidth(
                     config.layout.sizing, buildSpacingContext(config, wptCaptureMode, lineHeightDeclaredNormal)),
         )
-        result = TransformApplier.applyTransforms(result, transforms, pivotShift)
+        //    Wave 58 (L32 U2): a 3D transform under the parent's `perspective`
+        //    is projected through it (css-transforms-2 §8); null otherwise.
+        result = perspective.applyChild(result, transforms, pivotShift)
+            ?: TransformApplier.applyTransforms(result, transforms, pivotShift)
 
         // 2.2 CSS Motion Path (css-motion-1). Only the static ray() case is
         //     wired: it behaves like a whole-element transform (translate
@@ -744,6 +754,8 @@ object StyleApplier {
         //    resolves against real font metrics instead of collapsing to 0.
         val spacingCtx = buildSpacingContext(config, wptCaptureMode, lineHeightDeclaredNormal)
         result = LayoutFacade.applyToModifier(result, config.layout, collapsedMargin, spacingCtx)
+        // Wave 58 (L32 U2): inside margin and offset, this node is the border box.
+        result = perspective.markOwnBox(result)
 
         // 5./6. Borders then colors — with a wave-42 mode split for
         //    border-radius. css-backgrounds-3 §4.3 rounds the element's OWN
