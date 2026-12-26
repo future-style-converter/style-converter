@@ -9318,12 +9318,6 @@ object ComponentRenderer {
                         else -> DisplayType.BLOCK
                     }
                 }
-                // Check for multi-column layout (column-count or column-width)
-                "ColumnCount", "ColumnWidth" -> {
-                    if (displayType == DisplayType.BLOCK) {
-                        displayType = DisplayType.MULTI_COLUMN
-                    }
-                }
                 "FlexDirection" -> {
                     val keyword = ValueExtractors.extractKeyword(prop.data)?.uppercase()
                     // AXIS fold only: *_REVERSE picks the same Row/Column
@@ -9406,10 +9400,10 @@ object ComponentRenderer {
         // css-multicol-1 §2: `column-count`/`column-width` turn a BLOCK
         // container into a multi-column one — the two declarations are not
         // in competition, `display: block` is the multicol container's OWN
-        // display. The loop above, however, is order-sensitive: the
-        // ColumnCount arm only promotes `if (displayType == BLOCK)`, and a
-        // LATER `Display: BLOCK` arm then writes BLOCK straight back over
-        // the promotion. The extractor's wire order is the emitter's, not
+        // display. The loop above, however, was order-sensitive: its
+        // ColumnCount arm only promoted `if (displayType == BLOCK)`, and a
+        // LATER `Display: BLOCK` arm then wrote BLOCK straight back over
+        // the promotion (the arm is gone since wave 58). The extractor's wire order is the emitter's, not
         // the author's, so whether a container reached the multicol layout
         // at all depended on which key post-load-extract happened to write
         // first. Measured over the whole frozen wave34-final gate: exactly
@@ -9420,9 +9414,7 @@ object ComponentRenderer {
         // GREEN). Re-asserting the promotion here makes the decision depend
         // on the DECLARATIONS rather than their order, and touches nothing
         // else in the corpus.
-        if (displayType == DisplayType.BLOCK &&
-            properties.any { it.type == "ColumnCount" || it.type == "ColumnWidth" }
-        ) {
+        if (displayType == DisplayType.BLOCK && MultiColumnExtractor.makesColumns(properties)) {
             displayType = DisplayType.MULTI_COLUMN
         }
 

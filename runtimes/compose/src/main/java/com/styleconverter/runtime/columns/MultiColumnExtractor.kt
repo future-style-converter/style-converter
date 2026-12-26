@@ -2,6 +2,7 @@ package com.styleconverter.runtime.columns
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -90,6 +91,20 @@ object MultiColumnExtractor {
                     wm.writingMode == com.styleconverter.runtime.typography.text.WritingModeValue.SIDEWAYS_RL
         )
     }
+
+    /**
+     * Is a block with [properties] a multi-column container? css-multicol-1 §2:
+     * only when `column-width` or `column-count` is not `auto`. A page read back
+     * after its script writes both initial values out, and the one column it then
+     * got cut its absolute children at the content box (WPT css-backgrounds/
+     * background-attachment-local/attachment-local-positioning-5). A column height
+     * beside them counts too (css-multicol-2).
+     */
+    fun makesColumns(properties: List<IRProperty>): Boolean =
+        properties.any { it.type == "ColumnCount" || it.type == "ColumnWidth" } &&
+            properties.any { it.type in COLUMN_SIZES && ValueExtractors.extractKeyword(it.data)?.lowercase() != "auto" }
+
+    private val COLUMN_SIZES = setOf("ColumnCount", "ColumnWidth", "ColumnHeight")
 
     private fun extractColumnCount(data: JsonElement?): Int? {
         if (data == null) return null

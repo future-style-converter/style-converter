@@ -9,6 +9,7 @@ package com.styleconverter.runtime.sizing
 // the answer of something in there, or that it is not known; the box then keeps
 // its limit.
 
+import com.styleconverter.runtime.columns.MultiColumnExtractor
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.LengthValue
@@ -67,7 +68,7 @@ internal object ContentHeightFloor {
         if (outOfFlow(c)) return if (declares(p, "Bottom") && !declares(p, "Top")) null else 0.0
         if (keyword(p, "WritingMode") !in HORIZONTAL) return null
         // Columns are cut at the limit they get.
-        if (p.any { it.type == "ColumnCount" || it.type == "ColumnWidth" }) return null
+        if (MultiColumnExtractor.makesColumns(p)) return null
         if (keyword(p, "ColumnSpan") !in setOf(null, "NONE")) return null
         // Any size but px and `auto` may be relative to the limit.
         for (type in listOf("Height", "MinHeight", "MaxHeight")) if (declares(p, type) && px(p, type) == null) return null

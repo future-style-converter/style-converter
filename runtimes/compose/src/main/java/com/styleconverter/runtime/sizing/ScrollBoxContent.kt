@@ -13,6 +13,7 @@ package com.styleconverter.runtime.sizing
 // ZeroHeightOverflow is the same rule for boxes that do not scroll; a `hidden`
 // box can meet both, and the second then changes nothing. `overflow: clip` makes no scroll container and is not claimed here.
 
+import com.styleconverter.runtime.columns.MultiColumnExtractor
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.LengthValue
@@ -31,7 +32,7 @@ internal object ScrollBoxContent {
         val height = px(properties, "Height") ?: return false
         // Only block flow, from top to bottom, adds the heights up.
         if (keyword(properties, "Display") !in BLOCK_FLOW || keyword(properties, "WritingMode") !in HORIZONTAL) return false
-        if (properties.any { it.type == "ColumnCount" || it.type == "ColumnWidth" }) return false
+        if (MultiColumnExtractor.makesColumns(properties)) return false
         val (outOfFlow, inFlow) = box.children.orEmpty().partition {
             keyword(it.properties, "Position") in setOf("ABSOLUTE", "FIXED")
         }
