@@ -161,7 +161,8 @@ struct BackgroundImageApplier: ViewModifier {
                 positionX: position?.x,
                 positionY: position?.y,
                 repeatLayer: repeatLayer,
-                originInsets: originBoxes?.forLayer(index)))
+                originInsets: originBoxes?.forLayer(index),
+                scrolled: originBoxes?.scrollFor(index)))
         }
         // `none` paints Clear regardless of geometry knobs (there is no
         // image to size/position/tile) — keep the stack index math.
@@ -179,13 +180,14 @@ struct BackgroundImageApplier: ViewModifier {
         // A positioning area off the painted box moves the tile too: a border
         // (the default origin is the padding box) or an authored origin.
         let originInsets = originBoxes?.forLayer(index)
-        if originInsets != nil || BackgroundImageApplier.gradientNeedsGeometry(
+        let scrolled = originBoxes?.scrollFor(index)
+        if originInsets != nil || scrolled != nil || BackgroundImageApplier.gradientNeedsGeometry(
             size: sizeLayer, positionX: position?.x, positionY: position?.y,
             repeatLayer: repeatLayer) {
             return AnyView(BackgroundGradientTileView(
                 layer: layer, sizeLayer: sizeLayer,
                 positionX: position?.x, positionY: position?.y,
-                repeatLayer: repeatLayer, originInsets: originInsets))
+                repeatLayer: repeatLayer, originInsets: originInsets, scrolled: scrolled))
         }
         return GradientApplier.render(layer)
     }

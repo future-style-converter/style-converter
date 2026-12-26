@@ -471,7 +471,8 @@ object ColorApplier {
         if (image is BackgroundImageConfig.Url) {
             return applyUrlBackground(
                 modifier, image.url, config, layerSize, layerRepeat,
-                config.backgroundOrigin?.forLayer(layerIndex))
+                config.backgroundOrigin?.forLayer(layerIndex),
+                config.backgroundOrigin?.scrollFor(layerIndex))
         }
         // cross-fade() takes the dedicated multi-pass additive path — a
         // weighted premultiplied SUM cannot be expressed as one Brush.
@@ -548,7 +549,8 @@ object ColorApplier {
         // So does a positioning area that is not the border box: a border (the default origin is
         // the padding box) or an authored background-origin.
         val originInsets = config.backgroundOrigin?.forLayer(layerIndex)
-        if (originInsets == null &&
+        val scrolled = config.backgroundOrigin?.scrollFor(layerIndex)
+        if (originInsets == null && scrolled == null &&
             !gradientNeedsGeometry(layerSize, config.backgroundPosition, layerRepeat)) {
             return modifier.background(nonNullBrush)
         }
@@ -569,7 +571,9 @@ object ColorApplier {
             // shader (a no-op pin).
             // "The box" here is the §2.5 positioning area: the whole border
             // box unless background-origin names a smaller one.
-            val area = BackgroundOriginBox.area(this.size, originInsets) { it.toPx() }
+            // `local`: the scrolled content (§2.4).
+            val area = BackgroundOriginBox.area(this.size, originInsets,
+                scrolled?.below(this.size.height, density) ?: 0f) { it.toPx() }
             val tileW = sized?.width?.toPx()
                 ?: sized?.widthPercent?.let { area.size.width * it }
                 ?: area.size.width
@@ -731,7 +735,8 @@ object ColorApplier {
         config: ColorConfig,
         layerSize: BackgroundSizeConfig,
         layerRepeat: BackgroundRepeatAxes,
-        originInsets: BackgroundClipInsets?
+        originInsets: BackgroundClipInsets?,
+        scrolled: BackgroundScrollArea?
     ): Modifier {
         // Remote/relative schemes: documented, once-logged no-op (above).
         if (!DataUri.isDataUri(url)) {
@@ -767,7 +772,9 @@ object ColorApplier {
             // against the box; `auto` keeps the image's natural px (the
             // px==dp density-1 convention the capture harness runs at).
             // The box is the §2.5 positioning area (padding box by default).
-            val area = BackgroundOriginBox.area(this.size, originInsets) { it.toPx() }
+            // `local`: the scrolled content (§2.4).
+            val area = BackgroundOriginBox.area(this.size, originInsets,
+                scrolled?.below(this.size.height, density) ?: 0f) { it.toPx() }
             val tile = imageTileSize(
                 box = area.size,
                 imageW = image.width.toFloat(),

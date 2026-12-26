@@ -1854,6 +1854,7 @@ private fun ComposedCaptureCanvas(
         // ONE §8.3.1 max() gap instead of one gap per opaque neighbor.
         collapsedRootStackGapsPx(rootPlans)
     }
+    val walk = androidx.compose.runtime.remember(rootPlans) { RootWalk.of(roots, rootPlans, rootGaps) }
 
     // `onGloballyPositioned` BEFORE `.padding()` so it reports the full outer
     // 390dp × natural-height rect (including padding + background), matching the
@@ -2134,45 +2135,15 @@ private fun ComposedCaptureCanvas(
                     end    = canvasPadding.right + canvasMargin.insetRight,
                     bottom = canvasPadding.bottom + canvasMargin.insetBottom,
                 ).offset(x = canvasMargin.offsetX, y = canvasMargin.offsetY)
+                    // Wave 58: less the negative gaps between the roots.
+                    .shortenedByPulls(walk.pulls.totalPx)
                     // Wave 57 (L7 U1): the body's own width; identity without one.
                     .canvasBodyWidth(canvasBodyWidthPx)) {
-                    // wave-34 lane H (H1) — the per-root inline-block boxes and
-                    // the ROOT segment plan. `rootSegments` is null for every
-                    // document with no ≥2 run of declared inline-block roots,
-                    // which is all but two tests in the whole frozen corpus, and
-                    // the null branch below is the frozen stacking loop verbatim.
-                    // See ComposedRootInlineFlow.kt for the enumerated blast
-                    // radius and why the RULES live in the runtime facade.
-                    val rootBoxes = composedRootInlineBoxes(roots)
-                    // wave-44 U3a — the H3 PROBE gaps: every atom root's plan
-                    // entry recomputed with its DECLARED block margins muted
-                    // (they ride the RootBox into the packer now, so the gap
-                    // they used to inject must not refuse the run), while UA
-                    // margins and hoist bands keep their real values and
-                    // still refuse. See atomNeutralPlan's kdoc.
-                    val probeGaps = neutralizedRootGapsPx(
-                        roots, rootPlans, rootBoxes.map { it != null })
-                    val rootSegments = com.styleconverter.runtime.layout.InlineBlockAtom
-                        .rootSegments(
-                            boxes = rootBoxes,
-                            // H3 reads the gap ABOVE each root — the probe is
-                            // roots+1 long ([before…, …, afterLast]), so the
-                            // trailing entry is dropped here.
-                            blockGapsAbovePx = probeGaps.take(roots.size).map { it.toDouble() },
-                        )
-                    // The gaps the walk EMITS (wave-44 U3a): neutralize only
-                    // the roots that actually landed in a RUN — a lone atom
-                    // (or a run H3 degraded to singles) stacks in the frozen
-                    // shape, so its declared margins must keep feeding its
-                    // gaps exactly as before. With no run at all this IS
-                    // rootGaps, keeping every run-free document's Spacers
-                    // byte-identical.
-                    val flowGaps = if (rootSegments == null) rootGaps else
-                        neutralizedRootGapsPx(
-                            roots, rootPlans,
-                            roots.indices.map { i ->
-                                rootSegments.any { it.isRun && i in it.indices }
-                            })
+                    // The inline rows among the roots and the gaps to emit
+                    // (RootWalk, ComposedRootInlineFlow.kt).
+                    val rootBoxes = walk.boxes
+                    val rootSegments = walk.segments
+                    val flowGaps = walk.pulls.gapsPx
                     // The per-root render, extracted VERBATIM from the frozen
                     // loop so both walks below emit the identical node for a
                     // given root — only the PLACEMENT ever differs. wave-44
@@ -2231,6 +2202,9 @@ private fun ComposedCaptureCanvas(
                                 hosted()
                             }
                         }
+                        // Wave 58: moved up by the negative gaps above it.
+                        val pulled: @androidx.compose.runtime.Composable () -> Unit =
+                            { PulledRoot(walk.pulls.shiftPx[i], inFlow) }
                         if (rootAboveFlow[i]) {
                             // wave-52 lane L2 (T3) — CSS 2.1 Appendix E step 8:
                             // the RC1 static-position root is a positioned box
@@ -2248,9 +2222,9 @@ private fun ComposedCaptureCanvas(
                             // positioned boxes should. Both renderers already do
                             // this for children of positioned containers; the
                             // root stack was the one path left out.
-                            Box(modifier = Modifier.zIndex(1f)) { inFlow() }
+                            Box(modifier = Modifier.zIndex(1f)) { pulled() }
                         } else {
-                            inFlow()
+                            pulled()
                         }
                     }
                     if (rootSegments == null) {
@@ -2259,7 +2233,7 @@ private fun ComposedCaptureCanvas(
                         roots.indices.forEach { i ->
                             // Gap ABOVE this root (collapsed with the previous root's
                             // bottom margin; the first root's is its full top margin).
-                            if (rootGaps[i] > 0f) Spacer(Modifier.height(rootGaps[i].dp))
+                            if (flowGaps[i] > 0f) Spacer(Modifier.height(flowGaps[i].dp))
                             renderRootAt(i, roots[i])
                         }
                     } else {

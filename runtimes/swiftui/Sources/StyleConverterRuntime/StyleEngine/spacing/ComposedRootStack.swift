@@ -62,11 +62,11 @@ public extension UABlockMargin {
         }
     }
 
-    /// The root's declared (top, bottom) block margins as plain non-negative
+    /// The root's declared (top, bottom) block margins as plain
     /// px, through the SAME §8.3.1 px classifier the runtime's collapse plan
     /// uses (MarginCollapse.staticEdge, reused inside StaticEmMargin.edgePx)
     /// — so the strip and the render can never disagree about what a margin
-    /// is worth. Nil when any vertical edge is auto / negative / % / vw /
+    /// is worth. Nil when any vertical edge is auto / % / vw /
     /// calc (out of the static scope — the caller bails to the Round 4
     /// behavior via rootStackMargin's R4/R5 branch).
     ///
@@ -237,9 +237,9 @@ public extension UABlockMargin {
     ///
     /// CSS 2.1 §8.3.1 model (byte-parallel with the Kotlin twin's
     /// collapsedRootStackGapsPx — the shared T1–T6 pin table asserts it):
-    ///  - Adjoining vertical margins collapse to the MAX of the set
-    ///    (positive-only scope; negatives floored at 0 — §8.3.1's negative
-    ///    rules are not emulated, same lane boundary as Round 4).
+    ///  - Adjoining vertical margins collapse to the MAX of the set's
+    ///    positive margins less the largest negative one (wave 58; a pad may
+    ///    therefore be negative, see `splitPulls`).
     ///  - A zero-flow-footprint root does NOT close the adjoining set: the
     ///    previous opaque root's bottom margin, every transparent root's own
     ///    (usually zero) margins, and the next opaque root's top margin form
@@ -270,34 +270,66 @@ public extension UABlockMargin {
         // of the adjoining margin widths"); the canvas padding edge opens
         // the first set with no margin of its own.
         var runningMax: CGFloat = 0
+        // The set's most negative margin: §8.3.1 adds "the maximum of the
+        // absolute values of the negative adjoining margins" as a deduction.
+        var runningMin: CGFloat = 0
         // Portion of the open set's max ALREADY emitted as pads — nonzero
         // only while collapsing THROUGH transparent roots, so the set's
         // total contribution is emitted exactly once.
         var emitted: CGFloat = 0
         for i in plans.indices {
-            // This root's top margin joins the open set (negatives floored).
-            runningMax = max(runningMax, max(plans[i].top, 0))
+            // This root's top margin joins the open set, on its side of zero.
+            runningMax = max(runningMax, plans[i].top)
+            runningMin = min(runningMin, plans[i].top)
             // Pad above root i: prefix max through its top margin, minus
             // what the set already emitted (collapse-through position rule).
             // Opaque-after-opaque: emitted is 0 → exactly the Round 4
             // collapsed(prev.bottom, own.top).
-            leading[i] = runningMax - emitted
+            leading[i] = runningMax + runningMin - emitted
             if plans[i].marginTransparent {
                 // Zero-flow root: the set stays OPEN (§8.3.1 collapse-
                 // through / §9.3.1 absence); its own bottom margin joins it.
                 emitted += leading[i]
-                runningMax = max(runningMax, max(plans[i].bottom, 0))
+                runningMax = max(runningMax, plans[i].bottom)
+                runningMin = min(runningMin, plans[i].bottom)
             } else {
                 // Opaque root: its border box separates the margins — the
                 // set closes and a fresh one opens with its bottom margin.
                 runningMax = max(plans[i].bottom, 0)
+                runningMin = min(plans[i].bottom, 0)
                 emitted = 0
             }
         }
         // Trailing pad: whatever the still-open set has not yet emitted —
         // the last opaque root's full bottom margin (padding-preserved edge)
         // less anything emitted through trailing transparent roots.
-        return (leading, runningMax - emitted)
+        return (leading, runningMax + runningMin - emitted)
+    }
+
+    /// Wave 58 — `spacing` with its negative pads split off: `leading` and
+    /// `trailing` are never negative, `shift` is how far each root moves (0 or
+    /// negative), `total` what the whole stack loses.
+    ///
+    /// A negative `margin-top` was painted as an offset of the box alone, so
+    /// its slot stayed where it was and every later root kept its place:
+    /// css-flexbox/align-self-003 lays a green strip over a red square with
+    /// `margin-top: -100px` and closes the square with the NEXT strip, which
+    /// stood 100 px too low and left 25 px of red. §8.3.1 makes the margin part
+    /// of the gap. A negative `.padding` on the box would lose the rest when the
+    /// pull is larger than the box (100 px on a 25 px box), hence the sums.
+    /// Twin: `splitNegativeGaps` (Compose harness NegativeRootGaps.kt).
+    static func splitPulls(_ spacing: (leading: [CGFloat], trailing: CGFloat))
+        -> (leading: [CGFloat], shift: [CGFloat], trailing: CGFloat, total: CGFloat) {
+        var pull: CGFloat = 0
+        var shift: [CGFloat] = []
+        for pad in spacing.leading {
+            // The running sum up to and including the pad above this root.
+            pull += min(pad, 0)
+            shift.append(pull)
+        }
+        // The pad below the last root shortens the page but moves no root.
+        let total = pull + min(spacing.trailing, 0)
+        return (spacing.leading.map { max($0, 0) }, shift, max(spacing.trailing, 0), total)
     }
 }
 

@@ -58,7 +58,7 @@ final class TableCaptionWrapperRasterTests: XCTestCase {
     @MainActor
     func testABottomCaptionLeavesTheGridAtTheTop() throws {
         // The caption's 10 px margin stands below, not above, and the grid is
-        // 20 px high: the 35 px box less its -15 px margin (NegativeTopInCell).
+        // 20 px high: the 35 px box less its -15 px margin (MarginApplier).
         XCTAssertEqual(try VerticalDocRaster.box(bottomCaption, VerticalDocRaster.isBlack),
                        CGRect(x: 0, y: 0, width: 20, height: 20))
         XCTAssertEqual(try VerticalDocRaster.box(bottomCaption, isRed), .zero)

@@ -66,14 +66,16 @@ final class StaticEmMarginsTests: XCTestCase {
         XCTAssertEqual(e?.bottom, 20)
     }
 
-    func testE1NegativePxEdgeStaysOutOfScope() throws {
-        // E1 floor: §8.3.1's negative-margin rules are NOT emulated by this
-        // lane, so a negative edge bails the whole root (unchanged).
+    func testE1NegativePxEdgeIsItself() throws {
+        // E1: a negative edge is a number like any other. Until wave 58 it
+        // bailed the root, whose followers then kept their place.
         let p = try props("""
         {"type":"MarginTop","data":{"px":-10}},
         {"type":"MarginBottom","data":{"px":20}}
         """)
-        XCTAssertNil(StaticEmMargin.verticalEdges(p))
+        let e = StaticEmMargin.verticalEdges(p)
+        XCTAssertEqual(e?.top, -10)
+        XCTAssertEqual(e?.bottom, 20)
     }
 
     // MARK: - E2/E3: em resolution

@@ -132,10 +132,11 @@ struct GapDecorationsPainter: View {
     /// flex claim reads. The gap anchor must follow the PAINTED box: a
     /// −150 margin-left item's border box sits at its slot − 150, and the
     /// gap after it starts at its painted right edge (§9.5 outer sizes).
+    /// None on y: a negative top or bottom margin is in the slot itself.
     static func paintShift(_ claim: ItemPlacement.FlexClaim) -> CGSize {
         // The negative parts only — positive margins pad inside the slot.
         let m = claim.negativeMargins
-        return CGSize(width: m.left - m.right, height: m.top - m.bottom)
+        return CGSize(width: m.left - m.right, height: 0)
     }
 
     /// One segment. `isRowRule == false` ⇒ a VERTICAL line (thickness on

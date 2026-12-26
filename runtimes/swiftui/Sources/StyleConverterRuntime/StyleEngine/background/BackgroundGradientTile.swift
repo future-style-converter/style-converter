@@ -34,6 +34,8 @@ struct BackgroundGradientTileView: View {
     let repeatLayer: BackgroundRepeatLayer?
     /// §2.5 positioning area as insets from the painted box (nil = all of it).
     var originInsets: EdgeInsets? = nil
+    /// §2.4 the scrolled content a `local` image is placed in (nil = the box).
+    var scrolled: BackgroundScrollArea? = nil
 
     var body: some View {
         Canvas { context, size in
@@ -45,7 +47,7 @@ struct BackgroundGradientTileView: View {
             // Gradient tile size: auto/cover/contain = the box for an
             // intrinsic-less image; explicit px/% resolve per axis.
             // "The box" is the §2.5 positioning area.
-            let area = BackgroundOriginBox.area(box: size, insets: originInsets)
+            let area = BackgroundOriginBox.area(box: size, insets: originInsets, scrolled: scrolled)
             let tile = BackgroundImageGeometry.gradientTileSize(box: area.size, size: sizeLayer)
             // §3.6 anchor: (box − tile) × fraction for keywords/percents,
             // plain inset for px — identical to the raster path.

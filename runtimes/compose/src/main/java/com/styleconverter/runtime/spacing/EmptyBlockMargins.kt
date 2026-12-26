@@ -23,6 +23,7 @@ package com.styleconverter.runtime.spacing
 //
 // Twin: runtimes/swiftui/.../StyleEngine/spacing/EmptyBlockMargins.swift.
 
+import androidx.compose.runtime.compositionLocalOf
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.types.LengthUnit
 import com.styleconverter.runtime.core.types.LengthValue
@@ -30,6 +31,9 @@ import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.core.types.extractLength
 
 object EmptyBlockMargins {
+
+    /** The margins the component being drawn was given, for its own children. */
+    val LocalTaken = compositionLocalOf<CollapsedMargin?> { null }
 
     // `display` values whose content is block flow; null is the block default.
     private val BLOCK_CONTAINER_DISPLAYS =
@@ -51,16 +55,81 @@ object EmptyBlockMargins {
 
     /**
      * The margins to apply to [child] when the parent has no collapse plan for
-     * it: the larger of its two block margins on top, nothing below. Null when
-     * the box is not provably empty or a margin cannot be resolved, which
-     * leaves the declared margins stacking as before.
+     * it. A box is empty when everything in it is empty too (wave 58), and all
+     * margins of empty boxes that follow each other collapse into one: the
+     * first box of such a run carries the largest on its top, the others
+     * nothing. Null when the box is not provably empty or a margin cannot be
+     * resolved, which leaves the declared margins stacking as before.
      *
      * @param parent the container; its list is the resolved, inheritance-merged
      *   one the renderer walks, so its font size and writing mode are used ones.
      * @param enabled the ambient WPT-capture flag.
+     * @param taken the margins [parent] itself was given, here or by its own
+     *   parent's plan. When the parent is an empty box as well, they account
+     *   for every margin inside it.
      */
-    fun override(child: IRComponent, parent: IRComponent, enabled: Boolean): CollapsedMargin? {
-        if (!enabled || !flowsBlocks(parent) || !isEmptyBlock(child)) return null
+    fun override(
+        child: IRComponent, parent: IRComponent, enabled: Boolean, taken: CollapsedMargin? = null,
+    ): CollapsedMargin? {
+        if (!enabled || !flowsBlocks(parent)) return null
+        val own = collapsed(child, parent) ?: return null
+        if (taken != null && collapsed(parent, parent) != null) return CollapsedMargin(0f, 0f)
+        val siblings = parent.children.orEmpty()
+        val at = siblings.indexOfFirst { it.id == child.id }
+        // Is there an empty box right before this one? Then that one, or one
+        // before it, carries this box's margins.
+        if (siblings.getOrNull(at - 1)?.let { collapsed(it, parent) } != null) return CollapsedMargin(0f, 0f)
+        val run = maxOf(own, siblings.drop(at + 1).asSequence()
+            .map { collapsed(it, parent) }.takeWhile { it != null }.maxOfOrNull { it!! } ?: 0f)
+        // Nothing collapsed: keep the untouched path.
+        if (run == 0f) return null
+        // An empty box has no extent, so carrying the whole collapsed margin on
+        // its top puts the following content where the browser puts it.
+        return CollapsedMargin(topPx = run, bottomPx = 0f)
+    }
+
+    /**
+     * The empty boxes among the block [children] of a container, for its
+     * collapse plan: each one's largest margin, null for the other boxes. Only
+     * nulls when all are empty, which [override] handles alone.
+     */
+    fun among(children: List<IRComponent>, parent: IRComponent, enabled: Boolean): List<Float?> {
+        val margins = children.map { if (enabled) collapsed(it, parent) else null }
+        return if (null in margins) margins else children.map { null }
+    }
+
+    /**
+     * [edges] of the boxes that are not empty: the margins of the [empty] ones
+     * join the box after them, or the last box's bottom margin.
+     */
+    fun merged(edges: List<CollapsedMargin>, empty: List<Float?>): List<CollapsedMargin> {
+        val solid = mutableListOf<CollapsedMargin>()
+        var waiting = 0f
+        edges.forEachIndexed { i, edge ->
+            val inner = empty[i]
+            if (inner != null) waiting = maxOf(waiting, edge.topPx, maxOf(edge.bottomPx, inner))
+            else {
+                solid += edge.copy(topPx = maxOf(edge.topPx, waiting))
+                waiting = 0f
+            }
+        }
+        solid.lastOrNull()?.let { solid[solid.lastIndex] = it.copy(bottomPx = maxOf(it.bottomPx, waiting)) }
+        return solid
+    }
+
+    /** [plan] with a place for each empty box again: their margins are counted. */
+    fun around(plan: BlockCollapsePlan, empty: List<Float?>): BlockCollapsePlan {
+        if (empty.all { it == null }) return plan
+        val solid = plan.perChild.iterator()
+        return plan.copy(perChild = empty.map { if (it == null) solid.next() else CollapsedMargin(0f, 0f) })
+    }
+
+    /**
+     * The largest margin in and on [child] when every one of them is adjoining
+     * (§8.3.1), null when the box is not empty or a margin cannot be resolved.
+     */
+    internal fun collapsed(child: IRComponent, parent: IRComponent): Float? {
+        if (!isShell(child)) return null
         // Under a vertical writing mode top/bottom are inline-axis margins,
         // which never collapse (§8.3.1 speaks of the block axis).
         val pairs = child.properties.map { it.type to it.data }
@@ -72,11 +141,14 @@ object EmptyBlockMargins {
         val fontSizePx = fontSizePx(child, parent)
         val top = px(margin.top, fontSizePx) ?: return null
         val bottom = px(margin.bottom, fontSizePx) ?: return null
-        // One side is zero: nothing to collapse, keep the untouched path.
-        if (top <= 0f || bottom <= 0f) return null
-        // An empty box has no extent, so carrying the whole collapsed margin on
-        // its top puts the following content where the browser puts it.
-        return CollapsedMargin(topPx = maxOf(top, bottom), bottomPx = 0f)
+        // The boxes inside inherit what this one does not declare itself.
+        val inherited = parent.properties.filter { p ->
+            (p.type == "FontSize" || p.type == "FontFamily") && child.properties.none { it.type == p.type }
+        }
+        val asParent = child.copy(properties = child.properties + inherited)
+        return child.children.orEmpty().fold(maxOf(top, bottom)) { max, inner ->
+            maxOf(max, collapsed(inner, asParent) ?: return null)
+        }
     }
 
     /** Is [parent] a block container (not flex, grid, or a table part)? */
@@ -84,10 +156,10 @@ object EmptyBlockMargins {
         keyword(parent, "Display") in BLOCK_CONTAINER_DISPLAYS &&
             parent._tag?.lowercase() !in TABLE_TAGS
 
-    /** Is [c] a block box with nothing at all between its two margins? */
-    private fun isEmptyBlock(c: IRComponent): Boolean {
-        // Text, children, inline runs or generated content give it a line box.
-        if (!c._text.isNullOrEmpty() || !c.children.isNullOrEmpty()) return false
+    /** Is [c] a block box with nothing of its own between its two margins? */
+    private fun isShell(c: IRComponent): Boolean {
+        // Text, inline runs or generated content give it a line box.
+        if (!c._text.isNullOrEmpty()) return false
         if (!c.runs.isNullOrEmpty() || c.pseudos != null || c.markerText != null) return false
         if (c._tag?.lowercase() !in PLAIN_BLOCK_TAGS) return false
         // Other displays are inline-level or start a formatting context.

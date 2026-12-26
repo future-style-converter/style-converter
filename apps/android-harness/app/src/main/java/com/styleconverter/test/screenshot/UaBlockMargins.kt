@@ -157,8 +157,6 @@ fun effectiveUaMargins(component: IRComponent): UaMargins =
  * @return `n + 1` gaps: `[beforeFirst, between0-1, between1-2, …, afterLast]`.
  *   Between two blocks the gap is the MAX of the lower block's bottom margin and
  *   the upper block's top margin (positive-margin collapsing, CSS 2.1 §8.3.1).
- *   Negative margins are out of scope (UA defaults are all positive) and are
- *   floored at 0.
  */
 fun collapsedVerticalGaps(margins: List<Pair<Int, Int>>): List<Int> =
     // Delegate to the float fold (RC-A4) so there is exactly ONE §8.3.1 gap
@@ -172,7 +170,7 @@ fun collapsedVerticalGaps(margins: List<Pair<Int, Int>>): List<Int> =
  * mixes them with the (integer) UA defaults runs in float px. Same contract:
  * `n + 1` gaps, first/last preserved (the canvas padding blocks parent
  * collapse), interior gaps collapsed to the max of the abutting margins
- * (CSS 2.1 §8.3.1 positive-margin rule; negatives floored at 0 — out of scope).
+ * (CSS 2.1 §8.3.1).
  */
 fun collapsedVerticalGapsPx(margins: List<Pair<Float, Float>>): List<Float> =
     // Delegate to the transparency-aware fold (wave-19 follow-up) with every
@@ -187,9 +185,9 @@ fun collapsedVerticalGapsPx(margins: List<Pair<Float, Float>>): List<Float> =
  * TRANSPARENT roots (zero flow footprint — see [RootStackMargin.marginTransparent]).
  *
  * CSS 2.1 §8.3.1 model implemented here:
- *  - Adjoining vertical margins collapse to the MAX of the set (positive
- *    margins only — negatives are out of the lane's scope and floored at 0,
- *    §8.3.1's negative rules are not emulated).
+ *  - Adjoining vertical margins collapse to the MAX of the set's positive
+ *    margins less the largest negative one (wave 58; a gap may therefore be
+ *    negative, see NegativeRootGaps.kt).
  *  - A box that occupies no flow space does NOT close the adjoining set:
  *    for an empty in-flow box "margins collapse through it", and an
  *    out-of-flow box is absent from the flow entirely (§9.3.1) — either
@@ -222,19 +220,22 @@ fun collapsedRootStackGapsPx(plans: List<RootStackMargin>): List<Float> {
     // the adjoining margin widths"). Starts at 0: the canvas padding edge
     // contributes no margin of its own.
     var runningMax = 0f
+    // The set's most negative margin: §8.3.1 adds "the maximum of the absolute
+    // values of the negative adjoining margins" as a deduction (wave 58).
+    var runningMin = 0f
     // How much of the open set's max has ALREADY been emitted as gaps —
     // nonzero only while collapsing THROUGH transparent roots, so the set's
     // total contribution is emitted exactly once, never doubled.
     var emitted = 0f
     for (i in plans.indices) {
-        // This root's top margin joins the open set (negatives floored — the
-        // §8.3.1 negative-margin rules are out of the emulation's scope).
-        runningMax = maxOf(runningMax, plans[i].topPx.coerceAtLeast(0f))
+        // This root's top margin joins the open set, on its own side of zero.
+        runningMax = maxOf(runningMax, plans[i].topPx)
+        runningMin = minOf(runningMin, plans[i].topPx)
         // Gap above root i: the set's prefix max through this root's top
         // margin, minus what the set already emitted (the collapse-through
         // position rule — see kdoc). For an opaque root after an opaque
         // root, emitted is 0 and this is exactly max(prev bottom, own top).
-        gaps[i] = runningMax - emitted
+        gaps[i] = runningMax + runningMin - emitted
         if (plans[i].marginTransparent) {
             // Zero-flow root: the set stays OPEN across it (§8.3.1
             // collapse-through / §9.3.1 out-of-flow absence). Record what
@@ -243,11 +244,13 @@ fun collapsedRootStackGapsPx(plans: List<RootStackMargin>): List<Float> {
             // collapse into flow; the declared px for a stripped
             // static-position root (the hypothetical-box model).
             emitted += gaps[i]
-            runningMax = maxOf(runningMax, plans[i].bottomPx.coerceAtLeast(0f))
+            runningMax = maxOf(runningMax, plans[i].bottomPx)
+            runningMin = minOf(runningMin, plans[i].bottomPx)
         } else {
             // Opaque root: its border box separates the margins — the set
             // CLOSES here and a fresh one opens with its bottom margin.
-            runningMax = plans[i].bottomPx.coerceAtLeast(0f)
+            runningMax = maxOf(plans[i].bottomPx, 0f)
+            runningMin = minOf(plans[i].bottomPx, 0f)
             emitted = 0f
         }
     }
@@ -255,7 +258,7 @@ fun collapsedRootStackGapsPx(plans: List<RootStackMargin>): List<Float> {
     // last opaque root's full bottom margin (preserved, padding blocks the
     // parent collapse) less anything already emitted while collapsing
     // through trailing transparent roots.
-    gaps[plans.size] = runningMax - emitted
+    gaps[plans.size] = runningMax + runningMin - emitted
     return gaps.toList()
 }
 
@@ -346,7 +349,7 @@ fun withHoistBand(plan: RootStackMargin, band: Pair<Float, Float>): RootStackMar
  * @param staticDeclaredPx the declared (top, bottom) px from the runtime's
  *   §8.3.1 classifier (BlockMarginCollapse.blockMarginsOrNull) — the SAME
  *   extractor the renderer paints with, so strip and render cannot disagree.
- *   Null when any block side is auto / negative / relative / calc (out of the
+ *   Null when any block side is auto / relative / calc (out of the
  *   static scope) OR when the root is out of flow (its margins never collapse,
  *   §8.3.1's in-flow precondition) — both bail to the FIX 1 behavior.
  * @param ownFontSizePx wave-46 Y8: the root's own computed font-size, the em

@@ -118,13 +118,15 @@ extension MarginCollapse {
         // (B4 above), CSS-order sorted — mirrors contentOrPlaceholder's
         // `FlexboxApplier.sorted(inFlowChildren)` so the per-index
         // overrides line up with the rendered children.
-        let children = FlexboxApplier.sorted(allChildren)
+        let inOrder = FlexboxApplier.sorted(allChildren)
         // Classify every child; ONE ineligible child bails the whole
         // container (partial plans would mis-place every later sibling).
         var edges: [(top: CGFloat, bottom: CGFloat)] = []
         // Wave 57 (L9 U2): the ancestors' part, one level further in.
         let within = above.inside(component)
-        for child in children {
+        let empty = EmptyBlockMargins.among(
+            inOrder, of: component, enabled: uaBlockMargins && textAt.isEmpty)
+        for child in inOrder {
             // Raw display keyword (uppercased, hyphen→underscore) — read
             // directly so INLINE_BLOCK/-FLEX/-GRID stay distinguishable
             // (mapDisplay collapses them into inline/flex/grid).
@@ -160,7 +162,8 @@ extension MarginCollapse {
             // explicit block-size, BOTH vertical margins declared with
             // either positive) collapses its own top+bottom with BOTH
             // neighbours into one n-ary max the pairwise fold can't do.
-            if isSelfCollapsingCandidate(child) {
+            // Wave 58: an empty box among others joins its neighbours below.
+            if isSelfCollapsingCandidate(child), empty[edges.count] == nil {
                 logFallback(component, reason: "self-collapsing child")
                 return nil
             }
@@ -178,6 +181,9 @@ extension MarginCollapse {
             // pre-wave-25 plan keeps its exact numbers.
             edges.append(e)
         }
+        // Wave 58: from here on the boxes that are not empty decide alone.
+        let children = zip(inOrder, empty).filter { $0.1 == nil }.map(\.0)
+        edges = EmptyBlockMargins.merged(edges: edges, empty: empty)
         // B10 — nested-hoist chain: a FIRST or LAST child that is itself
         // an eligible unpadded/unbordered block container with children
         // would let a grandchild edge margin collapse THROUGH two levels
@@ -249,10 +255,11 @@ extension MarginCollapse {
             logFallback(component, reason: "negative/auto/relative parent margin")
             return nil
         }
-        return fold(edges: edges,
+        let plan = fold(edges: edges,
                     parentOwn: parentOwn,
                     hoistTopAllowed: topOpen,
                     hoistBottomAllowed: bottomOpen,
                     breaks: textAt)
+        return EmptyBlockMargins.around(plan, empty: empty)
     }
 }

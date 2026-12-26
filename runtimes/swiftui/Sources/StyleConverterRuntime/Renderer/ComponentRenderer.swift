@@ -919,7 +919,9 @@ public struct ComponentRenderer: View {
     // pseudos-carrying component anyway (its line-68 gate), so unboxing
     // first just lets the fold see the final composed shape.
     public init(component: IRComponent) {
-        self.component = PseudoTextFold.resolve(ContentsUnboxing.resolve(component))
+        // Wave 58 (L14 U6) — `overflow: auto` does not apply to a table.
+        self.component = PseudoTextFold.resolve(
+            TableOverflow.resolve(ContentsUnboxing.resolve(component)))
         // Wave 57 (L12 U2) — read before unboxing strips the declaration.
         self.hasOwnBox = !ContentsUnboxing.isDisplayContents(component.properties)
     }
@@ -1403,6 +1405,11 @@ public struct ComponentRenderer: View {
             if wptBlockFlowFillWidth != nil, !verticalWmZ2, !Self.isOutOfFlow(component) {
                 s.spacing.margin = s.spacing.margin?.zeroingAutoTopAndBottom()
             }
+            // Wave 58 (L14 U5) — the label paints an inline box's background.
+            let fragments = InlineBoxFragments.take(
+                from: &s, component: component, properties: displayProperties(now: now),
+                enabled: wptCaptureMode)
+            s.inlineFragments = fragments
             return s
         }()
 
@@ -4629,12 +4636,6 @@ public struct ComponentRenderer: View {
                         // flex column, for an item with no layout claims.
                         ComponentHost(component: child)
                             .modifier(VerticalColumnBaselineDrop(drop: drop))
-                    } else if wptCaptureMode, let pull = NegativeTopInCell.shorten(
-                        cell: component, properties: resolvedProperties, child: child) {
-                        // Wave 57: the only box of a table cell shortens it by a
-                        // negative top margin. At the BOTTOM edge, because the
-                        // child's own margin step already moves it up.
-                        ComponentHost(component: child).padding(.bottom, pull)
                     } else {
                         // Block/grid parents — CSSGridLayout reads the
                         // host-attached grid claims; block parents leave
@@ -4763,7 +4764,7 @@ public struct ComponentRenderer: View {
                                 ?? EmptyBlockMargins.override(
                                     child, parent: component,
                                     parentProperties: resolvedProperties,
-                                    enabled: wptCaptureMode))
+                                    enabled: wptCaptureMode, taken: marginCollapseOverride))
                 // Text inheritance (css-cascade-4): publish this
                 // element's merged inheritable declarations for the
                 // child. Always written so each level's channel is
@@ -4967,6 +4968,7 @@ public struct ComponentRenderer: View {
                     from: component.meta?.decorations, text: component.text),
                 // Wave 57 (lane L3) — the lines of the boxes around this one.
                 receivedDecorations: receivedDecorations + DecorationPropagation.uaLine(component),
+                fragments: style.inlineFragments,
                 // Wave 52 (lane L9, F4) — the drawn-marker clamp the pre-break
                 // bakes; nil for no clamp / a suppressed marker / bare max-lines.
                 blockEllipsisClamp: GreedyLineBreaker.drawnClamp(
@@ -5583,6 +5585,9 @@ private struct PlaceholderLabel: View {
     // (DecorationPropagation), painted before its own.
     var receivedDecorations: [DecorationColorOps.DecorationLine] = []
 
+    // Wave 58 (L14 U5) — this inline box's own background, line by line.
+    var fragments: InlineBoxFragments? = nil
+
     // Wave 52 (lane L9, F4) — the drawn-marker `line-clamp` this label's
     // greedy pre-break bakes (css-overflow-4 §5.1 `line-clamp: <n>` ⇒
     // `block-ellipsis: auto`; §4.2 places the UA ellipsis so it FITS the
@@ -6151,6 +6156,16 @@ private struct PlaceholderLabel: View {
                 decorationOverlay(displayText: displayText,
                                   lineSpacing: leading.spacing,
                                   lineGrowth: lineGrowth)
+            }
+            // Wave 58 (L14 U5) — same space as the decorations, under the glyphs.
+            .background(alignment: .topLeading) {
+                fragments?.behind(
+                    lines: tightLines ?? displayText.components(separatedBy: "\n"),
+                    font: measurementUIFont, lineSpacing: leading.spacing,
+                    lineHeight: tightLines == nil ? nil : usedLineHeight, align: textConfig.textAlign,
+                    measure: GreedyLineBreaker.measurer(
+                        font: measurementUIFont, letterSpacingPx: textConfig.letterSpacing,
+                        wordSpacingPx: textConfig.wordSpacingPx, scriptFallback: wptCaptureMode))
             }
             .multilineTextAlignment(textConfig.textAlign)
             // No hard line cap — let the text wrap to fit the available

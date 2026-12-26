@@ -102,12 +102,13 @@ enum StaticEmMargin {
         return CGFloat(px)
     }
 
-    /// One margin edge → non-negative px, resolving `em` against `emBasePx`.
+    /// One margin edge → px (negative since wave 58), resolving `em` against `emBasePx`.
     /// Nil = not statically resolvable ⇒ the caller bails the whole root.
     ///
     /// Rule table (shared with the Kotlin twin, pins E1–E5):
-    ///  E1 absolute px ≥ 0 → itself (delegated to MarginCollapse.staticEdge
-    ///     so the px lane has exactly ONE definition and cannot drift).
+    ///  E1 absolute px → itself. Wave 58: a negative one too — the root
+    ///     stack's fold deducts it (§8.3.1), where the block-child classifier
+    ///     (MarginCollapse.staticEdge) still bails on it.
     ///  E2 `em` with a resolved pxFallback → that px (the converter emits
     ///     `{"px":N,"original":{"v":…,"u":"EM"}}` when it could pre-resolve;
     ///     the pre-resolved value is authoritative over re-multiplying).
@@ -118,24 +119,23 @@ enum StaticEmMargin {
     ///     13px monospace quirk or the 16px default), so E4 fires only for
     ///     a DECLARED-but-relative/`var()`/`calc()` size (F2), where the
     ///     base is genuinely unknowable without the inheritance channel.
-    ///  E5 anything else (auto, negative, %, vw, calc, unknown) → nil.
+    ///  E5 anything else (auto, %, vw, calc, unknown) → nil.
     static func edgePx(_ v: LengthValue, emBasePx: CGFloat?) -> CGFloat? {
-        // E1 — the existing absolute-px classifier, unchanged and reused.
+        // E1 — the absolute-px classifier, plus its negative side.
         if let px = MarginCollapse.staticEdge(v) { return px }
+        if case .exact(let px) = v { return CGFloat(px) }
         // E5 (part) — only the `em` relative flavor continues; every other
-        // shape (auto/%/vw/calc/unknown/negative px) already failed E1 and
+        // shape (auto/%/vw/calc/unknown) already failed E1 and
         // is deliberately left unresolved.
         guard case .relative(let value, let unit, let pxFallback) = v,
               unit == .em else { return nil }
         // E2 — a converter-resolved px wins (css-values-4 §6.1.1 already
-        // applied upstream); negatives stay out of the §8.3.1 scope.
-        if let fb = pxFallback { return fb >= 0 ? CGFloat(fb) : nil }
+        // applied upstream).
+        if let fb = pxFallback { return CGFloat(fb) }
         // E4 — no own font-size ⇒ nothing honest to multiply against.
         guard let base = emBasePx else { return nil }
-        // E3 — the em multiplication; negatives stay out of scope (the
-        // §8.3.1 negative-margin rules are not emulated by this lane).
-        let px = CGFloat(value) * base
-        return px >= 0 ? px : nil
+        // E3 — the em multiplication.
+        return CGFloat(value) * base
     }
 
     /// The (top, bottom) static block margins of a property list with `em`

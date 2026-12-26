@@ -5,6 +5,7 @@ import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.spacing.UaBlockMarginFontBasis
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -700,5 +701,46 @@ class UaBlockMarginsTest {
         // U12 (rule 3). Root 1 is an RC1 box whose only paint is a child span;
         // rule 3 keeps the wave-51 order for any content-bearing root.
         assertEquals(listOf(false, false, false), liftsOf(unsetVal002))
+    }
+
+    // ── wave 58: negative gaps ─────────────────────────────────────────────
+
+    /** css-flexbox/align-self-003 — its four roots, verbatim (the flex items
+     *  of root 1 have no part in the stack). */
+    private val alignSelf003 = """
+        {"id":"wpt__css-flexbox__align-self-003__0-385","name":"wpt__css-flexbox__align-self-003__0","properties":[],"text":"Test passes if there is a filled green square and no red.","meta":{"sourceTag":"p","role":"ws-after"}},
+        {"id":"wpt__css-flexbox__align-self-003__1-386","name":"wpt__css-flexbox__align-self-003__1","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}},{"type":"Display","data":"FLEX"},{"type":"Height","data":{"type":"length","px":100}},{"type":"Width","data":{"type":"length","px":100}}],"meta":{"role":"ws-after"}},
+        {"id":"wpt__css-flexbox__align-self-003__2-391","name":"wpt__css-flexbox__align-self-003__2","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"MarginTop","data":{"px":-100}},{"type":"Height","data":{"type":"length","px":25}},{"type":"Width","data":{"type":"length","px":100}}],"meta":{"role":"ws-after"}},
+        {"id":"wpt__css-flexbox__align-self-003__3-392","name":"wpt__css-flexbox__align-self-003__3","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"Height","data":{"type":"length","px":25}},{"type":"MarginTop","data":{"px":50}},{"type":"Width","data":{"type":"length","px":100}}]}
+    """.trimIndent()
+
+    @Test
+    fun n1_alignSelf003_theNegativeMarginIsPartOfTheGap() {
+        val plans = rootsOf(alignSelf003).map { composedRootStackPlan(it, hostActive = false) }
+        // Above: the <p>'s 16; its 16 again; the first strip's -100; the last one's 50.
+        val gaps = collapsedRootStackGapsPx(plans)
+        assertEquals(listOf(16f, 16f, -100f, 50f, 0f), gaps)
+        assertTrue("the strip no longer moves itself", plans[2].stripDeclared)
+        val pulls = splitNegativeGaps(gaps)
+        // The strip after it moves up by the same 100, to close the square.
+        assertEquals(listOf(0f, 0f, -100f, -100f), pulls.shiftPx)
+        assertEquals(listOf(16f, 16f, 0f, 50f, 0f), pulls.gapsPx)
+        assertEquals(-100f, pulls.totalPx, 0f)
+    }
+
+    @Test
+    fun n2_aNegativeMarginIsDeductedFromThePositiveOneItMeets() {
+        fun box(top: Float, bottom: Float, through: Boolean = false) =
+            RootStackMargin(top, bottom, stripDeclared = true, marginTransparent = through)
+        // §8.3.1: the largest positive less the largest negative, 20 - 30.
+        assertEquals(listOf(0f, -10f, 0f), collapsedRootStackGapsPx(listOf(box(0f, 20f), box(-30f, 0f))))
+        // Two negatives: the larger alone. Below the last box it shortens the page only.
+        val gaps = collapsedRootStackGapsPx(listOf(box(0f, -10f), box(-30f, -5f)))
+        assertEquals(listOf(0f, -30f, -5f), gaps)
+        assertEquals(listOf(0f, -30f), splitNegativeGaps(gaps).shiftPx)
+        assertEquals(-35f, splitNegativeGaps(gaps).totalPx, 0f)
+        // Through an empty box the set stays one: 20 above it, then -30 of the next.
+        assertEquals(listOf(0f, 20f, -30f, 0f),
+            collapsedRootStackGapsPx(listOf(box(0f, 20f), box(0f, 0f, through = true), box(-30f, 0f))))
     }
 }

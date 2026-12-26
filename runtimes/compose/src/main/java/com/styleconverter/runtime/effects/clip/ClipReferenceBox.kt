@@ -118,7 +118,8 @@ object ClipReferenceBox {
      * override the margin step received (null outside a collapsing flow).
      * Shares MarginApplier.resolvedInsets for the positive bands — literally
      * the numbers the margin step padded the node with — and repeats its
-     * two-line negative-remainder arithmetic for the `Modifier.offset` half.
+     * negative-remainder arithmetic for the inline-axis `Modifier.offset`.
+     * A negative BLOCK margin lies outside the clip node (applyBlockPull).
      * KNOWN LIMITS (stated, not hidden): the default SpacingContext (a
      * preserved em/ch/lh margin could resolve on a different basis than the
      * layout step's threaded context — no corpus clip-path carries one), and
@@ -136,10 +137,9 @@ object ClipReferenceBox {
         val ctx = SpacingContext()
         fun len(v: MarginValue?): Dp = (v as? MarginValue.Length)?.let { resolveToDp(it.value, ctx) } ?: 0.dp
         val negX = (len(r.left) - applied.left) - (len(r.right) - applied.right)
-        val negY = (len(r.top) - applied.top) - (len(r.bottom) - applied.bottom)
         return ClipNodeInsets(
             ClipBands(applied.top, applied.right, applied.bottom, applied.left),
-            shiftX = offset.x + negX, shiftY = offset.y + negY,
+            shiftX = offset.x + negX, shiftY = offset.y,
         )
     }
 

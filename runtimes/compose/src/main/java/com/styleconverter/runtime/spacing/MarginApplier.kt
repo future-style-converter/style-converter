@@ -108,29 +108,58 @@ object MarginApplier {
         if (usesContainingBlockPercent(
                 lengthOf(r.top), lengthOf(r.right), lengthOf(r.bottom), lengthOf(r.left))
         ) {
-            return modifier.composed {
-                // Additive reads of the renderer-owned channels. WPT capture
-                // only: definite channel base (P10) / indefinite → 0 (P11);
-                // outside WPT the unmodified ctx keeps the legacy viewport
-                // fallback (P12) — pixel-identical to the old static path.
-                // The ELEMENT-level block (CSS 2.1 §10.1 — the block this
-                // margin's box is laid out in), with the child-level ambient
-                // read kept only as the breadcrumbed fallback for paths the
-                // renderer's provider never wraps (ElementContainingBlock).
-                val cb = ElementContainingBlock.containingBlockFor(
-                    element = ElementContainingBlock.LocalElementContainingBlock.current,
-                    ambient = LocalContainingBlock.current,
-                    breadcrumb = ElementContainingBlock.SPACING_UNPUBLISHED_BREADCRUMB,
-                )
-                val wpt = LocalWptCaptureMode.current
-                val pctCtx = if (wpt) {
-                    ctx.copy(parentWidthPx = cb.widthPx, percentIndefiniteAsZero = true)
-                } else ctx
-                applyResolved(Modifier, r, pctCtx)
-            }
+            return modifier.composed { applyResolved(Modifier, r, percentContext(ctx)) }
         }
         // All-static path — byte-identical to the pre-wave-18 applier.
         return modifier.then(applyResolved(Modifier, r, ctx))
+    }
+
+    /**
+     * Wave 58 — the NEGATIVE block margins of [config], as the outermost step of
+     * the element's chain (StyleApplier, right inside zoom): NegativeBlockMargin
+     * moves and shortens the finished box, so a transform, a clip or a shadow
+     * further in still measures the border box. [apply] leaves them out.
+     */
+    fun applyBlockPull(
+        modifier: Modifier,
+        config: MarginConfig,
+        ctx: SpacingContext = SpacingContext(),
+        collapsed: CollapsedMargin? = null,
+    ): Modifier {
+        val effective =
+            if (collapsed != null) BlockMarginCollapse.applyOverride(config, collapsed)
+            else config
+        if (!effective.hasMargin) return modifier
+        val r = effective.resolve(isRtl = false)
+        fun pull(c: SpacingContext): Modifier = NegativeBlockMargin.modifier(
+            top = lengthOrZero(r.top, c).coerceAtMost(0.dp),
+            bottom = lengthOrZero(r.bottom, c).coerceAtMost(0.dp),
+        )
+        // A percentage resolves where [apply] resolves it.
+        return if (usesContainingBlockPercent(lengthOf(r.top), lengthOf(r.bottom)))
+            modifier.composed { pull(percentContext(ctx)) }
+        else modifier.then(pull(ctx))
+    }
+
+    /** [ctx] with the percent basis of this element's margins. */
+    @androidx.compose.runtime.Composable
+    private fun percentContext(ctx: SpacingContext): SpacingContext {
+        // Additive reads of the renderer-owned channels. WPT capture
+        // only: definite channel base (P10) / indefinite → 0 (P11);
+        // outside WPT the unmodified ctx keeps the legacy viewport
+        // fallback (P12) — pixel-identical to the old static path.
+        // The ELEMENT-level block (CSS 2.1 §10.1 — the block this
+        // margin's box is laid out in), with the child-level ambient
+        // read kept only as the breadcrumbed fallback for paths the
+        // renderer's provider never wraps (ElementContainingBlock).
+        val cb = ElementContainingBlock.containingBlockFor(
+            element = ElementContainingBlock.LocalElementContainingBlock.current,
+            ambient = LocalContainingBlock.current,
+            breadcrumb = ElementContainingBlock.SPACING_UNPUBLISHED_BREADCRUMB,
+        )
+        return if (LocalWptCaptureMode.current) {
+            ctx.copy(parentWidthPx = cb.widthPx, percentIndefiniteAsZero = true)
+        } else ctx
     }
 
     /**
@@ -173,8 +202,8 @@ object MarginApplier {
         if (!effective.hasMargin) return MarginInsets.NONE
         val r = effective.resolve(isRtl = isRtl)
         // Only the POSITIVE component of each side inflates the layout box;
-        // the negative remainder rides Modifier.offset, which translates the
-        // node without resizing it (see applyResolved).
+        // the negative remainder translates the node without resizing it
+        // (applyResolved, inline axis) or lies outside it (applyBlockPull).
         return MarginInsets(
             left = lengthOrZero(r.left, ctx).coerceAtLeast(0.dp),
             top = lengthOrZero(r.top, ctx).coerceAtLeast(0.dp),
@@ -228,13 +257,11 @@ object MarginApplier {
             )
         }
         // Negative-margin remainder: the ABS(positive) component is now
-        // covered by padding above; subtract the negative components via
-        // offset. (Most fixtures don't mix negative + positive — fall
-        // through cleanly when all margins are >= 0.)
+        // covered by padding above; the negative block margins are
+        // [applyBlockPull]'s (wave 58). Inline axis: an offset, as before.
         val negX = (leftDp - padLeft) - (rightDp - padRight)
-        val negY = (topDp - padTop) - (bottomDp - padBottom)
-        if (negX.value != 0f || negY.value != 0f) {
-            result = result.offset(x = negX, y = negY)
+        if (negX.value != 0f) {
+            result = result.offset(x = negX)
         }
 
         // Centering: in CSS, `margin-left: auto; margin-right: auto` centers

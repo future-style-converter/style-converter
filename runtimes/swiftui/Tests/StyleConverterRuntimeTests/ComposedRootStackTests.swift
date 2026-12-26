@@ -760,4 +760,45 @@ final class ComposedRootStackTests: XCTestCase {
         // U15 (rule 3). unset-val-002's root 1 paints only through its child span.
         XCTAssertEqual(try liftsOf(unsetVal002), [false, false, false])
     }
+
+    // MARK: - wave 58: negative pads
+
+    /// css-flexbox/align-self-003 — its four roots, verbatim (the flex items of
+    /// root 1 have no part in the stack).
+    private let alignSelf003 = """
+        {"id":"wpt__css-flexbox__align-self-003__0-385","name":"wpt__css-flexbox__align-self-003__0","properties":[],"text":"Test passes if there is a filled green square and no red.","meta":{"sourceTag":"p","role":"ws-after"}},
+        {"id":"wpt__css-flexbox__align-self-003__1-386","name":"wpt__css-flexbox__align-self-003__1","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}},{"type":"Display","data":"FLEX"},{"type":"Height","data":{"type":"length","px":100}},{"type":"Width","data":{"type":"length","px":100}}],"meta":{"role":"ws-after"}},
+        {"id":"wpt__css-flexbox__align-self-003__2-391","name":"wpt__css-flexbox__align-self-003__2","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"MarginTop","data":{"px":-100}},{"type":"Height","data":{"type":"length","px":25}},{"type":"Width","data":{"type":"length","px":100}}],"meta":{"role":"ws-after"}},
+        {"id":"wpt__css-flexbox__align-self-003__3-392","name":"wpt__css-flexbox__align-self-003__3","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"Height","data":{"type":"length","px":25}},{"type":"MarginTop","data":{"px":50}},{"type":"Width","data":{"type":"length","px":100}}]}
+        """
+
+    func testN1AlignSelf003TheNegativeMarginIsPartOfThePad() throws {
+        let plans = try rootsOf(alignSelf003).map { UABlockMargin.composedRootStackPlan($0) }
+        let spacing = UABlockMargin.stackedSpacing(plans: plans)
+        // Above: the <p>'s 16; its 16 again; the first strip's -100; the last one's 50.
+        XCTAssertEqual(spacing.leading, [16, 16, -100, 50])
+        XCTAssertTrue(plans[2].stripDeclared, "the strip no longer moves itself")
+        let pulls = UABlockMargin.splitPulls(spacing)
+        // The strip after it moves up by the same 100, to close the square.
+        XCTAssertEqual(pulls.shift, [0, 0, -100, -100])
+        XCTAssertEqual(pulls.leading, [16, 16, 0, 50])
+        XCTAssertEqual(pulls.total, -100)
+    }
+
+    func testN2ANegativeMarginIsDeductedFromThePositiveOneItMeets() {
+        func box(_ top: CGFloat, _ bottom: CGFloat, through: Bool = false) -> UABlockMargin.RootStackMargin {
+            UABlockMargin.RootStackMargin(top: top, bottom: bottom, stripDeclared: true, marginTransparent: through)
+        }
+        // §8.3.1: the largest positive less the largest negative, 20 - 30.
+        XCTAssertEqual(UABlockMargin.stackedSpacing(plans: [box(0, 20), box(-30, 0)]).leading, [0, -10])
+        // Two negatives: the larger alone. Below the last box it shortens the page only.
+        let s = UABlockMargin.stackedSpacing(plans: [box(0, -10), box(-30, -5)])
+        XCTAssertEqual(s.leading, [0, -30])
+        XCTAssertEqual(s.trailing, -5)
+        XCTAssertEqual(UABlockMargin.splitPulls(s).shift, [0, -30])
+        XCTAssertEqual(UABlockMargin.splitPulls(s).total, -35)
+        // Through an empty box the set stays one: 20 above it, then -30 of the next.
+        let through = UABlockMargin.stackedSpacing(plans: [box(0, 20), box(0, 0, through: true), box(-30, 0)])
+        XCTAssertEqual(through.leading, [0, 20, -30])
+    }
 }

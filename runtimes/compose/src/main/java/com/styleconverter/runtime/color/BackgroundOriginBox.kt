@@ -30,8 +30,16 @@ data class BackgroundOriginBoxes(
     /** Insets of the padding box — the initial value. */
     val paddingBox: BackgroundClipInsets,
     /** One entry per AUTHORED `background-attachment` layer: is that layer `fixed`? */
-    val fixed: List<Boolean> = emptyList()
+    val fixed: List<Boolean> = emptyList(),
+    /** One entry per AUTHORED `background-attachment` layer: is that layer `local`? */
+    val local: List<Boolean> = emptyList(),
+    /** What the box scrolls; only read when a layer is `local`. */
+    val scrollArea: BackgroundScrollArea? = null
 ) {
+    /** The scrolled content layer [index] is placed in, or null when it is placed in the box. */
+    fun scrollFor(index: Int): BackgroundScrollArea? =
+        scrollArea?.takeIf { local.isNotEmpty() && local[index % local.size] }
+
     /**
      * Insets for layer [index], or null when the image keeps the whole border box.
      *
@@ -88,20 +96,26 @@ internal object BackgroundOriginBox {
                 else -> padding                                  // padding-box, the initial value
             }
         }
-        val fixed = layerTypes(properties, "BackgroundAttachment").map { it == "fixed" }
-        return BackgroundOriginBoxes(authored, padding, fixed)
+        val attachments = layerTypes(properties, "BackgroundAttachment")
+        val local = attachments.map { it == "local" }
+        return BackgroundOriginBoxes(
+            authored, padding, attachments.map { it == "fixed" },
+            local, if (local.any { it }) BackgroundScrollArea.of(properties) else null)
     }
 
-    /** The positioning area inside a [box] px painted rectangle; null [insets] = all of it. */
-    fun area(box: Size, insets: BackgroundClipInsets?, dpToPx: (Dp) -> Float): BackgroundArea {
-        if (insets == null) return BackgroundArea(Offset.Zero, box)
+    /**
+     * The positioning area inside a [box] px painted rectangle; null [insets] = all of it.
+     * [below]: how far a `local` image's area reaches past the box (BackgroundScrollArea).
+     */
+    fun area(box: Size, insets: BackgroundClipInsets?, below: Float = 0f, dpToPx: (Dp) -> Float): BackgroundArea {
+        if (insets == null) return BackgroundArea(Offset.Zero, Size(box.width, box.height + below))
         val left = dpToPx(insets.left)
         val top = dpToPx(insets.top)
         return BackgroundArea(
             Offset(left, top),
             // Bands wider than the box leave no area rather than a negative one.
             Size((box.width - left - dpToPx(insets.right)).coerceAtLeast(0f),
-                 (box.height - top - dpToPx(insets.bottom)).coerceAtLeast(0f))
+                 (box.height + below - top - dpToPx(insets.bottom)).coerceAtLeast(0f))
         )
     }
 

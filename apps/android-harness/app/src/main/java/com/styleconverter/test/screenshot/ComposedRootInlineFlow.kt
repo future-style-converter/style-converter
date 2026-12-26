@@ -170,6 +170,36 @@ internal fun neutralizedRootGapsPx(
 )
 
 /**
+ * What the root walk emits: the inline-block [boxes], the [segments] they form
+ * (null = no row at all, which is all but two tests of the corpus), and the
+ * gaps between them with their negative parts split off. Wave 58 moved this out
+ * of the canvas's Column, whose height needs the pulls before its content runs.
+ */
+internal class RootWalk(
+    val boxes: List<InlineBlockAtom.RootBox?>,
+    val segments: List<InlineBlockAtom.RootSegment>?,
+    val pulls: RootGapPulls,
+) {
+    companion object {
+        fun of(roots: List<IRComponent>, plans: List<RootStackMargin>, gaps: List<Float>): RootWalk {
+            val boxes = composedRootInlineBoxes(roots)
+            // wave-44 U3a — the H3 PROBE: every atom's declared block margins
+            // muted (the packer owns them, so the gap they used to inject must
+            // not refuse the run); UA margins and hoist bands still refuse.
+            val probe = neutralizedRootGapsPx(roots, plans, boxes.map { it != null })
+            // H3 reads the gap ABOVE each root, so the trailing entry is dropped.
+            val segments = InlineBlockAtom.rootSegments(
+                boxes = boxes, blockGapsAbovePx = probe.take(roots.size).map { it.toDouble() })
+            // Mute only roots that landed in a RUN: a lone atom stacks like a
+            // block, and its declared margins keep feeding its gaps.
+            val walked = if (segments == null) gaps else neutralizedRootGapsPx(
+                roots, plans, roots.indices.map { i -> segments.any { it.isRun && i in it.indices } })
+            return RootWalk(boxes, segments, splitNegativeGaps(walked))
+        }
+    }
+}
+
+/**
  * Lay one run of inline-block ROOTS out as §9.4.2 rows.
  *
  * Byte-for-byte the measure/place shape of the runtime's

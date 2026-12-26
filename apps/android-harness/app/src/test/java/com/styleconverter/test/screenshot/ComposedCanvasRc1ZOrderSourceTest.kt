@@ -78,7 +78,7 @@ class ComposedCanvasRc1ZOrderSourceTest {
         val branch = composedCode.substringAfter("if (rootAboveFlow[i]) {").substringBefore("} else {")
         assertTrue("RC1 branch missing", composedCode.contains("if (rootAboveFlow[i]) {"))
         assertTrue("RC1 node not wrapped in the zIndex Box",
-            branch.contains("Box(modifier = Modifier.zIndex(1f)) { inFlow() }"))
+            branch.contains("Box(modifier = Modifier.zIndex(1f)) { pulled() }"))
     }
 
     @Test
