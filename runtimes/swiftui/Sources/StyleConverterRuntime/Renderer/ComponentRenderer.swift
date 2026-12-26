@@ -4014,6 +4014,9 @@ public struct ComponentRenderer: View {
                     // non-collapsed component.
                     decorations: DecorationWire.decorationLines(
                         from: component.meta?.decorations, text: component.text),
+                    // Wave 58 — the bold / slanted words of the sentence.
+                    inlineSpans: PhraseStyles.spans(component.meta?.textStyles, text: component.text,
+                                                    weight: style.text.fontWeightNumeric),
                     // Wave 57 (lane L3) — the lines of the boxes around this one.
                     receivedDecorations: receivedDecorations + DecorationPropagation.uaLine(component),
                     // Wave 52 (lane L9, F4) — the drawn-marker clamp the pre-break
@@ -4837,6 +4840,10 @@ public struct ComponentRenderer: View {
                 // per-line overlay from here.
                 decorations: DecorationWire.decorationLines(
                     from: component.meta?.decorations, text: component.text),
+                // Wave 58 — the bold / slanted words of the sentence.
+                inlineSpans: PhraseStyles.spans(component.meta?.textStyles, text: component.text,
+                                                weight: style.text.fontWeightNumeric,
+                                                shifted: !ownMarkerPrefix.isEmpty),
                 // Wave 57 (lane L3) — the lines of the boxes around this one.
                 receivedDecorations: receivedDecorations + DecorationPropagation.uaLine(component),
                 // Wave 52 (lane L9, F4) — the drawn-marker clamp the pre-break
@@ -5586,6 +5593,15 @@ private struct PlaceholderLabel: View {
                     + "\(hyphenLocaleTag ?? "<no lang>"); falls back to the "
                     + "explicit opportunities `manual` allows")
         }
+        // Wave 58 — words with a face of their own (bold, a member's size) are
+        // measured in it; see FaceMarks. Not under a live dictionary, which
+        // has to read the letters.
+        let faces = hyphenLocale == nil
+            ? FaceMarks(text: transformedText, original: rawText, spans: inlineSpans) : nil
+        let unmarked = { (lines: [String]) -> String in
+            let text = lines.joined(separator: "\n")
+            return faces == nil ? text : FaceMarks.unmark(text)
+        }
         let broken: (text: String, preBroken: Bool, overlong: Bool, reWraps: Bool) = {
             // Wave 57 (L4 U1): a min-content box takes its width FROM the
             // lines, so the containing block plays no part. `overlong` keeps
@@ -5595,12 +5611,10 @@ private struct PlaceholderLabel: View {
             if minContentWidth, !textConfig.noWrap, !textConfig.preservesSpaces,
                horizontalWritingMode, hyphenLocale == nil,
                let own = MinContentText.lines(
-                    text: transformedText,
+                    text: faces?.text ?? transformedText,
                     hyphenChar: textConfig.hyphenateCharacter ?? AutoHyphenation.defaultHyphenCharacter,
-                    measure: GreedyLineBreaker.measurer(
-                        font: measurementUIFont, letterSpacingPx: textConfig.letterSpacing,
-                        wordSpacingPx: textConfig.wordSpacingPx, scriptFallback: wptCaptureMode)) {
-                return (own.joined(separator: "\n"), true, true, false)
+                    measure: lineMeasurer(faces)) {
+                return (unmarked(own), true, true, false)
             }
             guard let cb = wrapWidth, !textConfig.noWrap,
                   !textConfig.preservesSpaces,
@@ -5619,15 +5633,11 @@ private struct PlaceholderLabel: View {
             // Bound ONCE (wave 37) so the overflow probe below re-uses the
             // identical measurer instance the fit test used — two closures
             // would measure the same string through two attribute bags.
-            let measure = GreedyLineBreaker.measurer(
-                font: measurementUIFont,
-                letterSpacingPx: textConfig.letterSpacing,
-                wordSpacingPx: textConfig.wordSpacingPx,
-                // Wave 34 (lane F1) — measure with the same bundled
-                // per-script faces the render installs, or the greedy
-                // pre-break would fit non-Latin text against CoreText's
-                // cascade advances and break where neither surface wraps.
-                scriptFallback: wptCaptureMode)
+            // Wave 34 (lane F1) — with the same bundled per-script faces the
+            // render installs, or the greedy pre-break would fit non-Latin
+            // text against CoreText's cascade advances and break where
+            // neither surface wraps.
+            let measure = lineMeasurer(faces)
             // Wave 57 (L4 U6) — under `hyphenate-limit-chars` the dictionary's
             // allowed points become soft hyphens; nothing else may break.
             let limited = hyphenLocale.flatMap { loc in
@@ -5636,7 +5646,7 @@ private struct PlaceholderLabel: View {
                 }
             }
             let lines = GreedyLineBreaker.lines(
-                text: limited ?? transformedText,
+                text: limited ?? faces?.text ?? transformedText,
                 maxWidth: avail,
                 measure: measure,
                 // Wave 40 — the dictionary, or nil. CFStringGetHyphenation…
@@ -5681,7 +5691,7 @@ private struct PlaceholderLabel: View {
             // the constrained layout is wrapped again by TextKit, so our line
             // count is short (hyphenate-character-002 ios: `tation` in 4.5ch).
             let reWraps = !overlong && lines.contains { measure($0) > avail + 0.5 }
-            return (lines.joined(separator: "\n"), true, overlong, reWraps)
+            return (unmarked(lines), true, overlong, reWraps)
         }()
         // The rendered string — identical to the pre-wave-30 `displayText`.
         let displayText = broken.text
@@ -6264,6 +6274,26 @@ private struct PlaceholderLabel: View {
     /// tests and rendering share one set of glyph advances (fix 1).
     private var measurementUIFont: UIFont { measurementFont(for: textConfig) }
 
+    /// The one-line advance of a string of this label in the paragraph's face;
+    /// with `faces`, every marked stretch in its own (wave 58, FaceMarks).
+    private func lineMeasurer(_ faces: FaceMarks?) -> (String) -> CGFloat {
+        let measure = { (font: UIFont) in
+            GreedyLineBreaker.measurer(font: font, letterSpacingPx: textConfig.letterSpacing,
+                                       wordSpacingPx: textConfig.wordSpacingPx,
+                                       scriptFallback: wptCaptureMode)
+        }
+        let base = measure(measurementUIFont)
+        guard let faces else { return base }
+        return { marked in
+            var total: CGFloat = 0
+            for piece in faces.pieces(marked) {
+                guard let face = piece.face else { total += base(piece.text); continue }
+                total += measure(measurementFont(for: segmentConfig(for: face)))(piece.text)
+            }
+            return total
+        }
+    }
+
     /// The same build over any config: a folded member's segment has its own
     /// size, weight or slant (wave 57, lane L3).
     private func measurementFont(for config: TextConfig) -> UIFont {
@@ -6437,19 +6467,9 @@ private struct PlaceholderLabel: View {
                     + "the fold un-styled (glyphs exact, member styles dropped)")
             return wordSpacedText(s)
         }
-        // HONEST LIMITATION, logged once (repo no-silent-fallthrough):
-        // the greedy pre-break measured this paragraph with the HOST
-        // face, so a member font-size/weight changes advances the fit
-        // test did not see. Every wave-47 victim's member lines are
-        // hard-broken (`<br>`) or same-metric, so no corpus break moves;
-        // a future soft-wrapping styled member is where this surfaces.
-        let _ = spans.contains {
-            $0.style.fontSizePx != nil || $0.style.fontSizeEm != nil
-                || $0.style.fontWeight != nil || $0.style.italic
-        } && PropertyTracker.logOnce(
-            key: "inline-span:host-face-measure",
-            message: "styled-span fold: pre-break measured with the host "
-                + "face; member font metrics differ (stated approximation)")
+        // The pre-break measured each word in its own face (FaceMarks) — but
+        // for a paragraph under `hyphens: auto` with a dictionary, whose lines
+        // are still cut at the host face's widths.
         // Cut the display string at the remapped boundaries. Spans are
         // wire-ordered and non-overlapping by construction (the fold
         // records them along one forward walk); guards keep a defect

@@ -31,6 +31,7 @@ import { widgetDomProps } from './WidgetAttrs';
 // wave-22 lane DECOR: the wire `meta.decorations` → nested decorating-box
 // spans (per-line colours a single element cannot express).
 import { decorationHostStyle, rangedDecorationText, withDecorationSpans } from './DecorationSpans';
+import { styledText } from './TextStyles';
 // Pseudo-element span rendering, split out for file size (wave-20 W1);
 // styleFromRawDeclarations is RE-EXPORTED below so existing import sites
 // (tests, downstream tooling) keep resolving through this module.
@@ -295,9 +296,11 @@ export function NodeRenderer(
     // approximation, still the default because it is what the `text`
     // string alone can say. `meta.runs` (below) supersedes it whenever the
     // producer measured a real interleave. Default is a bare text node.
-    textSlot = hasText
-      ? (options?.renderText ? options.renderText(text as string, ctx) : text)
-      : null;
+    // wave-58: a text with bold or slanted words brings its own span.
+    const textStyles = component.meta?.textStyles;
+    textSlot = !hasText ? null
+      : textStyles?.length ? createElement('span', { key: 'styled-text' }, ...styledText(text as string, textStyles, 0, (text as string).length))
+        : options?.renderText ? options.renderText(text as string, ctx) : text;
     // Composed children recurse in flat-array sibling order (spec 03),
     // carrying the SAME options so the skin applies at every depth.
     const renderChild = (index: number) => {
@@ -406,7 +409,8 @@ export function NodeRenderer(
     // default: the text itself, or nothing — an empty element).
     // wave-57 lane L3: a decoration that covers part of the text is built
     // into the text here; the skin receives the finished content on the ctx.
-    rangedText = rangedDecorationText(text, decorations, decorated);
+    // wave-58: so are its bold and slanted words.
+    rangedText = rangedDecorationText(text, decorations, decorated, component.meta?.textStyles);
     textSlot = options?.renderEmptyContent
       ? options.renderEmptyContent(rangedText === null ? ctx : { ...ctx, textContent: rangedText })
       : (rangedText ?? (hasText ? text : null));

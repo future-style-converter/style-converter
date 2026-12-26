@@ -170,7 +170,7 @@ enum PseudoTextFold {
                            slot: component.slot,
                            text: resolvedText,
                            pseudos: component.pseudos,
-                           meta: component.meta,
+                           meta: PhraseStyles.moved(component.meta, behind: before?.text),
                            variables: component.variables)
     }
 
@@ -231,7 +231,8 @@ enum PseudoTextFold {
         let m = component.meta
         let meta = IRMeta(sourceTag: m?.sourceTag, role: m?.role, attrs: m?.attrs,
                           decorations: m?.decorations, markerText: m?.markerText,
-                          lang: m?.lang, runs: folded)
+                          lang: m?.lang, runs: folded,
+                          textStyles: PhraseStyles.moved(m, behind: run.text)?.textStyles)
         // `pseudos` is KEPT, as on the text-only path (consuming ≠ erasing).
         return IRComponent(id: component.id, name: component.name,
                            properties: component.properties,

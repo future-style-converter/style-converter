@@ -175,9 +175,21 @@ export type IRRun =
   | { child: string; text?: undefined };
 
 /**
+ * wave-58 one bold and / or slanted range of the component's text (v2 home of
+ * the extractor's `_textStyles`): UTF-16 offsets, end exclusive, in text order.
+ * `bolder` counts from the component's own weight.
+ */
+export interface IRTextStyle {
+  start: number;
+  end: number;
+  fontWeight?: 'bolder';
+  fontStyle?: 'italic';
+}
+
+/**
  * Droppable renderer hints, grouped (v2 home of v1's `_tag` / `_role`).
  * Omitted entirely when empty; strict (`{sourceTag?, role?, attrs?,
- * decorations?, markerText?, lang?, runs?}` only) when present — see
+ * decorations?, markerText?, lang?, runs?, textStyles?}` only) when present — see
  * schema/spec/01-envelope.md.
  */
 export interface IRMeta {
@@ -222,6 +234,8 @@ export interface IRMeta {
    * Application policy lives in renderer/DecorationSpans.ts.
    */
   decorations?: IRDecoration[] | null;
+  /** wave-58 bold / slanted words of `text`; see renderer/TextStyles.ts. */
+  textStyles?: IRTextStyle[] | null;
   /**
    * wave-27 resolved list-marker string for one `<li>` (v2 home of the
    * extractor's `_markerText`) — representation + suffix per

@@ -179,6 +179,8 @@ import { withRootInlineStyles } from './root-inline-style.mjs';
 import { BODY_WALK_MAX_DEPTH, cutNote } from './walk-depth.mjs';
 // wave 58: a text colour worked out from currentcolor needs the browser.
 import { inkNeedsBrowser } from './ink-colours.mjs';
+// wave 58: the bold and slanted words of a folded text.
+import { noteTextStyles, phraseStyles, settleTextStyles } from './phrase-styles.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -4614,6 +4616,10 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
         if (collapsed.declDropped) node.inlineChainDeclDropped = true;
         // The node is no longer empty (:empty must not match it).
         pos.isEmpty = false;
+      }
+      // wave-58: which words of the folded text were bold or slanted (phrase-styles.mjs).
+      if (node.children.length === 0 && (node.inlineMerged || collapsed)) {
+        node.textStyles = phraseStyles(k.innerHtml, node.ownText, preserve, decodeCharacterReferences) ?? undefined;
       }
       out.push(node);
     });
@@ -11848,6 +11854,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // §17.2.1 turns each repeat into a phantom anonymous cell.
     const tableDupText = isDuplicatedTableText(node);
     if (node.ownText && !tableDupText) cmp._text = node.ownText;
+    noteTextStyles(node, cmp);
     passTextEdges(node, cmp);
     // wave-22 EX2 B-RC4a: the merged decoration list for a collapsed
     // inline chain — `_decorations` on the fixture wire, forwarded by the
@@ -12088,6 +12095,10 @@ export function dropStaleRuns(fixture) {
 }
 
 export async function writeFixturePair({ fixture, refFixture, section, stem }) {
+  // wave-58: styled ranges of a text that a later pass replaced are given up, not guessed.
+  if (settleTextStyles(fixture?.components) + settleTextStyles(refFixture?.components) > 0) {
+    console.warn(`text-styles: ${stem}: bold or slanted words lost with a rewritten text`);
+  }
   const dir = join(OUT_ROOT, section);
   await fs.mkdir(dir, { recursive: true });
   const testPath = join(dir, `${stem}.json`);

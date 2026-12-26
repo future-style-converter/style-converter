@@ -359,6 +359,8 @@ data class IRComponent(
     // a child, which is all but ~1,138 of the committed corpus — see
     // [IRRun] and schema/spec/03-children.md §4.1.
     val runs: List<IRRun>? = null,
+    // Wave 58: the bold / slanted ranges of [_text] (`meta.textStyles`, IRTextStyle.kt).
+    val textStyles: List<IRTextStyle>? = null,
     val slot: IRSlot? = null,
     val pseudos: JsonObject? = null,
     val role: String? = null,

@@ -116,7 +116,10 @@ data class CssComponent(
     // never re-orders, re-splits or validates the entries, exactly the
     // `_decorations` opacity contract (schema/spec/03-children.md §"Inline
     // runs" and schema/spec/04-metadata-fields.md).
-    val runs: JsonArray? = null
+    val runs: JsonArray? = null,
+    // wave-58: the bold and slanted ranges of a folded text, `_textStyles` —
+    // forwarded verbatim as IR v2 `meta.textStyles` (schema/spec/04-metadata-fields.md).
+    val textStyles: JsonArray? = null
 )
 
 /**

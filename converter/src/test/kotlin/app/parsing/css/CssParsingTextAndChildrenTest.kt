@@ -543,6 +543,26 @@ class CssParsingTextAndChildrenTest {
         )
     }
 
+    /** wave-58: `_textStyles` (tools/titan/phrase-styles.mjs) reaches the component verbatim, and not the v1 wire. */
+    @Test
+    fun `_textStyles is parsed verbatim and ignored by the v1 serializer`() {
+        // css-text-decor/text-decoration-subelements-003, shortened.
+        val input = json.parseToJsonElement(
+            """
+            { "components": { "p": {
+              "properties": { "color": "black" },
+              "_text": "has an extra green underline.",
+              "_textStyles": [{ "start": 7, "end": 12, "fontStyle": "italic" }]
+            } } }
+            """.trimIndent()
+        ).jsonObject
+        val ir = cssParsing(input)
+        val style = assertNotNull(ir.components[0].textStyles).single().jsonObject
+        assertEquals("italic", style["fontStyle"]!!.jsonPrimitive.content)
+        assertEquals("7", style["start"]!!.jsonPrimitive.content)
+        assertTrue(!Json.encodeToString(ir).contains("extStyles"), "v1 wire must stay frozen")
+    }
+
     /**
      * wave-27 lane CBAKE: `_markerText` (the RESOLVED list-marker string one
      * `<li>` renders — representation + suffix per css-counter-styles-3 §6,
