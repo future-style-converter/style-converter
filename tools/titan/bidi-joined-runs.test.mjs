@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { joinTextNodes, joinTouchingRuns, lettersJoin, nestSpans } from './bidi-joined-runs.mjs';
+import puppeteer from 'puppeteer';
+import { inlineExtras, joinTextNodes, joinTouchingRuns, lettersJoin, nestSpans } from './bidi-joined-runs.mjs';
 import { bidiBakeFixture, closeBidiBakeBrowser } from './bidi-bake.mjs';
 import { extractFixture } from './extract-fixture.mjs';
 
@@ -29,6 +30,17 @@ test('row 5: a black and a red word that touch become one box with a red span', 
   const [word] = runs.get('0');
   assert.deepEqual(word.spans, [{ text: ALAIKUM, color: 'rgb(255, 0, 0)' }]);
   assert.deepEqual([word.run.text, word.run.x, word.run.width], [SALAM, 110.54, 147.35]); // the right edge stays at 257.89
+});
+
+test('a span that does more to its letters than colour them keeps them', () => {
+  const black = style('rgb(0, 0, 0)'), red = style('rgb(255, 0, 0)');
+  const make = () => new Map([['0', [{ run: run(SALAM, 176.78, 81.11), style: black }]], ['0.0', [{ run: run(ALAIKUM, 110.11, 66.67), style: red }]]]);
+  const widths = { [key(SALAM + ALAIKUM, black)]: 147.35, [key(SALAM, black)]: 81.1, [key(ALAIKUM, red)]: 66.66 };
+  const owners = (inlineExtras) => {
+    const runs = make(); joinTouchingRuns(runs, [elements[0], { ...elements[1], inlineExtras }], widths); return [...runs.values()].map((l) => l.length);
+  };
+  assert.deepEqual(owners([]), [1, 0]);
+  assert.deepEqual(owners(['visibility']), [1, 1]);
 });
 
 test('row 1: a gap keeps two boxes, each as wide as the string that is sent', () => {
@@ -60,6 +72,23 @@ test('spans keep reading order in the shape of `text<span>`', () => {
   nestSpans(c, [{ text: ALAIKUM, color: 'red' }]);
   assert.deepEqual(c._runs, [{ text: SALAM }, { child: 'p__1__0' }]);
   assert.equal(c.children.p__1__0._text, ALAIKUM);
+});
+
+test('what an inline box does beyond colour, font and place, read from Chromium', { skip: process.env.POST_LOAD_E2E !== '1' }, async () => {
+  const browser = await puppeteer.launch({ headless: 'new' });
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<style>span:last-child { opacity: .5 }</style><p>${['color:red;margin-left:4px;font-weight:700;font-size:30px', 'visibility:hidden', 'opacity:.3',
+      'border-bottom:3px solid', 'position:relative;top:2px', ''].map((s) => `<span style="${s}">x</span>`).join('')}</p>`);
+    const read = await page.evaluate(`(() => { const f = ${inlineExtras}; return [...document.querySelectorAll('span')].map(f); })()`);
+    assert.deepEqual(read[0], []);
+    assert.deepEqual(read[1], ['visibility']);
+    assert.deepEqual(read[2], ['opacity']);
+    assert.ok(read[3].includes('border-bottom-style'));
+    assert.ok(read[4].includes('position'));
+    assert.deepEqual(read[5], ['opacity']);   // the probe behind it does not end its :last-child
+    assert.equal(await page.evaluate(() => document.querySelectorAll('span').length), 6);
+  } finally { await browser.close(); }
 });
 
 // Needs the corpus and Chromium, like the other end-to-end pins.
