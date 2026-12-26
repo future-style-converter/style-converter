@@ -38,8 +38,11 @@ final class DocumentFaceMetricsTests: XCTestCase {
     /// the pilot's sandbox corner (same helper family as
     /// MonoPinDocumentFaceTests; it is the METRIC routing under test here).
     private func makePinTree(name: String = "DejaVuSansMono.ttf") throws -> (base: URL, src: String)? {
-        let candidates = ["/System/Library/Fonts/Supplemental/Courier New.ttf",
-                          "/System/Library/Fonts/Supplemental/Andale Mono.ttf"]
+        // Andale Mono first: a copy keeps its PostScript name, and once the test has deleted
+        // the file that name can still lead there and give nonsense advances. No other test
+        // measures Andale Mono; InstalledNamedFontsTests does measure Courier New.
+        let candidates = ["/System/Library/Fonts/Supplemental/Andale Mono.ttf",
+                          "/System/Library/Fonts/Supplemental/Courier New.ttf"]
         guard let source = candidates.first(where: { FileManager.default.fileExists(atPath: $0) })
         else { return nil }
         let base = FileManager.default.temporaryDirectory
@@ -86,7 +89,7 @@ final class DocumentFaceMetricsTests: XCTestCase {
             throw XCTSkip("registered face not measurable on this host")
         }
         // The named face wins over the .monospaced design — the exact basis
-        // the label paints with (Courier New '0' is 0.600em where SF Mono's
+        // the label paints with ('0' is 0.600em in both candidates where SF Mono's
         // is 0.618em, the +0.5px/ch wall Y7 measured).
         let adv = ChUnitMetrics.zeroAdvancePx(
             rounded: false, monospaced: true, serif: false, sizePx: 32,
