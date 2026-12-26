@@ -12,8 +12,8 @@
 //  depend on the width (its own floats wrap). Everything is proven px, so the
 //  answer is found here once and FloatAvoidLayout only applies it.
 //
-//  FloatClearance.resolve asks for this plan when a box both floats and clears,
-//  which its own model refuses. Nil keeps the frozen rendering.
+//  FloatClearance.resolve asks for this plan when its own model refuses the
+//  scope, as it does for a box that both floats and clears. Nil keeps the frozen rendering.
 //
 
 import Foundation
@@ -97,7 +97,7 @@ enum FloatClearedStack {
     }
 
     /// The context's height at a used width, or nil when it does not fit or
-    /// is not provable: a px height, or its own px left floats packed in rows.
+    /// is not provable: only its own px left floats, packed in rows, prove one.
     private static func height(_ bfc: IRComponent, width: Double) -> Double? {
         guard width > 0 else { return nil }
         let kids = bfc.children ?? []

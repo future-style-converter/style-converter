@@ -1,6 +1,6 @@
 package com.styleconverter.runtime.core.variables
 
-// Wave 58 (L5 U3) — `ch` insets and paddings, on the declarations of
+// Wave 58 (L5 U4) — `ch` insets and paddings, on the declarations of
 // css-writing-modes/available-size-001 (tools/titan/runs/wave57-final).
 // Swift twin: RelativeInsetWireTests.swift.
 

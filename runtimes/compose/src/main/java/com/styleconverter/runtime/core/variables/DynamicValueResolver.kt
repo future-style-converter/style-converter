@@ -189,7 +189,7 @@ object DynamicValueResolver {
         }
         val out = ArrayList<IRProperty>(properties.size)
         for (p in properties) {
-            // Wave 58 (L5 U3) — `ch` and `ex` need the font, not only its size.
+            // Wave 58 (L5 U4) — `ch` and `ex` need the font, not only its size.
             val resolved = GlyphLengthWire.resolve(p, properties, fontSizePx)
                 ?: resolveProperty(p, scope, ctx, fontSizePx)
             if (resolved != null) out.add(resolved)

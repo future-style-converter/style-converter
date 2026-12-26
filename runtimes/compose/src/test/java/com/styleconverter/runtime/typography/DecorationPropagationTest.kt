@@ -46,6 +46,18 @@ class DecorationPropagationTest {
         assertEquals(mapOf("This should be underlined" to listOf(LineKind.UNDERLINE to null)), drawn(root(PROPAGATION_05)))
     }
 
+    /** Wave 58: text-decoration-inset-orthogonal-block-001's shape with a green line. */
+    @Test
+    fun `the colour of a wire line over the whole text goes down with it`() {
+        fun u(range: String) = drawn(root("""{"irVersion":2,"minReaderVersion":2,"components":[
+            {"id":"u","name":"u","properties":[],"text":"ab","meta":{"sourceTag":"u",
+             "decorations":[{"line":"underline","color":"green"$range}],"runs":[{"text":"ab"},{"child":"d"}]}},
+            {"id":"d","name":"d","properties":[],"slot":{"parent":"u"},"text":"kid"}]}"""))["kid"]
+        assertEquals(listOf(LineKind.UNDERLINE to green), u(""))
+        // A line over a part of the text says nothing about the child's colour.
+        assertEquals(listOf(LineKind.UNDERLINE to null), u(""","start":0,"end":1"""))
+    }
+
     @Test
     fun `propagation-02 - no line enters an inline-flex box`() {
         assertEquals(mapOf("This text must not be underlined." to emptyList<Any>()), drawn(root(PROPAGATION_02)))

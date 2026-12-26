@@ -12,8 +12,8 @@ package com.styleconverter.runtime.layout
 // depend on the width (its own floats wrap). Everything is proven px, so the
 // answer is found here once and FloatAvoidLayout only applies it.
 //
-// FloatClearance.resolve asks for this plan when a box both floats and clears,
-// which its own model refuses. Null keeps the frozen rendering.
+// FloatClearance.resolve asks for this plan when its own model refuses the
+// scope, as it does for a box that both floats and clears. Null keeps the frozen rendering.
 
 import com.styleconverter.runtime.core.ir.IRComponent
 

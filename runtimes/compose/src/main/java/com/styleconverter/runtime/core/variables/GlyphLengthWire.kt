@@ -1,6 +1,6 @@
 package com.styleconverter.runtime.core.variables
 
-// Wave 58 (lane L5, U3) — insets, paddings and margins in `ch` and `ex`.
+// Wave 58 (lane L5, U4) — insets, paddings and margins in `ch` and `ex`.
 //
 // The converter keeps them without pixels, because they need the used font:
 //     { "type": "Top", "data": { "original": { "v": 1.0, "u": "CH" } } }

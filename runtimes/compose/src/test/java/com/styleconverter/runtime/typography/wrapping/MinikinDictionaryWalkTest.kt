@@ -49,7 +49,10 @@ class MinikinDictionaryWalkTest {
     @Test
     fun `the hyphen's own advance does not matter`() {
         // A face whose hyphen is narrower or wider than its letters.
-        for (hyphen in listOf(3f, 6f, 10f, 14f, 19f))
+        for (hyphen in listOf(3f, 6f, 10f, 14f, 19f)) {
             assertEquals("hyphen $hyphen", listOf(2, 6, 7), walked("hyphenation", listOf(2, 6, 7), hyphen))
+            // No point fits before the first one: the line fills with letters.
+            assertEquals("hyphen $hyphen", listOf(1, 2, 5), walked("abcdefgh", listOf(1, 2, 5), hyphen))
+        }
     }
 }

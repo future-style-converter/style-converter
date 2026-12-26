@@ -111,8 +111,9 @@ object MinikinDictionary {
             // The whole word on the line says nothing about its points.
             if (width >= head(length)) return false
             val (offset, hyphen) = firstLine(width)
-            // The point at `end` fits again: every wider box holds it too.
-            if (offset >= end) return false
+            // The point at `end` fits again: every wider box holds it too. (A line
+            // filled with letters, without a hyphen, says nothing.)
+            if (hyphen && offset >= end) return false
             if (hyphen && offset == end - 1) return true
         }
         return false

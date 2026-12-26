@@ -54,7 +54,7 @@ final class RelativeInsetWireTests: XCTestCase {
         XCTAssertEqual(px("InsetInlineStart", out), 10)
     }
 
-    /// Wave 58 (L5 U3) — `ch` is the advance of "0" in the element's own font,
+    /// Wave 58 (L5 U4) — `ch` is the advance of "0" in the element's own font,
     /// `ex` half an em (css-writing-modes/available-size-001: `top: 1ch`).
     func testChAndExInsetsUseTheOwnFont() throws {
         let list = props(#"[{"type":"FontFamily","data":["monospace"]},{"type":"FontSize","data":{"px":20}},{"type":"Top","data":{"original":{"v":2,"u":"CH"}}},{"type":"Left","data":{"original":{"v":1,"u":"EX"}}}]"#)

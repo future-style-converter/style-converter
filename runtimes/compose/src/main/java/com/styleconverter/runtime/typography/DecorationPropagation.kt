@@ -71,6 +71,13 @@ object DecorationPropagation {
         // No range: the line covers the whole text of whatever child draws it.
         // No size either: a block child's own line box is the decorating box
         // (§2.1), so thickness and position follow the child's font.
-        return received + MemberDecorationLines.declared(component._tag, properties, InlineSpanRing.Style(ink = ink))
+        val own = MemberDecorationLines.declared(component._tag, properties, InlineSpanRing.Style(ink = ink))
+        // Wave 58: a wire line over the whole text carries the box's own
+        // `text-decoration-color` (§2.2); it goes down with the line.
+        val wire = DecorationWire.toDecorationLines(
+            component.decorations?.filter { it.start == null && it.end == null }).orEmpty()
+        return received + own.map { line ->
+            wire.lastOrNull { it.kind == line.kind }?.color?.let { line.copy(color = it) } ?: line
+        }
     }
 }
