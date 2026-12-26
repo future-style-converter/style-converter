@@ -17,6 +17,6 @@ object PagePlacement {
         out = PaintAfterLift.rewrite(out)
         out = ClipEscape.rewrite(out)
         out = FixedFirstInScroller.rewrite(out)
-        return out
+        return StaticAfterInlineStart.rewrite(out)
     }
 }
