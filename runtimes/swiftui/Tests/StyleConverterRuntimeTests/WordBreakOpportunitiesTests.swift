@@ -143,13 +143,35 @@ final class WordBreakOpportunitiesTests: XCTestCase {
             fold("hyphenation"), maxWidth: 4.5, tolerance: 0, spentHyphen: "", measure: charWidth))
     }
 
-    /// The rest is not looked up again either: it is no word.
-    func testTheRestOfAWordIsNeverLookedUp() {
+    /// A rest without a point left is looked up: Apple's dictionary gives
+    /// `international` its first point only (asked on macOS 27) and its rest has
+    /// more. The lines are Chrome's, 4.5ch and 7.5ch. A rest that still has a point
+    /// is not looked up.
+    func testARestWithoutAPointIsLookedUp() {
+        let points = ["international": [2], "ternational": [3, 5, 9], "implementation": [2, 5, 8, 10]]
         var asked: [String] = []
-        let lines = GreedyLineBreaker.lines(text: "hyphenation", maxWidth: 4.5, measure: charWidth,
-                                            hyphenate: { asked.append($0); return [2, 6] }, hyphenChar: "")
-        XCTAssertEqual(lines, ["hy", "phen", "ation"])
-        XCTAssertEqual(asked, ["hyphenation"])
+        let fold = { (word: String, width: CGFloat) -> [String] in
+            asked = []
+            return GreedyLineBreaker.lines(text: word, maxWidth: width, measure: self.charWidth,
+                                           hyphenate: { asked.append($0); return points[$0] ?? [] }, hyphenChar: "")
+        }
+        XCTAssertEqual(fold("international", 4.5), ["in", "ter", "na", "tion", "al"])
+        XCTAssertEqual(asked, ["international", "ternational"])
+        XCTAssertEqual(fold("international", 7.5), ["in", "terna", "tional"])
+        XCTAssertEqual(fold("implementation", 4.5), ["im", "ple", "men", "ta", "tion"])
+        XCTAssertEqual(asked, ["implementation"])
+    }
+
+    /// The part behind the last mark of its author is such a rest too
+    /// (Chrome: well-/im/ple/men, exam/in/ter/na).
+    func testThePartBehindAHyphenIsHyphenated() {
+        let points = ["implementation": [2, 5, 8, 10], "international": [2], "ternational": [3, 5, 9]]
+        let fold = { (word: String) in
+            GreedyLineBreaker.lines(text: word, maxWidth: 5, measure: self.charWidth,
+                                    hyphenate: { points[$0] ?? [] }, hyphenChar: "")
+        }
+        XCTAssertEqual(fold("well-implementation"), ["well-", "imple", "menta", "tion"])
+        XCTAssertEqual(fold("exam\u{AD}international"), ["exam", "in", "terna", "tion", "al"])
     }
 
     /// css-text-3 §5.3 PRIORITY: characters inside the word that
