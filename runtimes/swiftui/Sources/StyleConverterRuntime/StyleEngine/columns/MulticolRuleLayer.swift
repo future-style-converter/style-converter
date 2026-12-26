@@ -28,8 +28,7 @@ struct MulticolRuleLayer: ViewModifier {
 
     /// See `Rules`.
     let rules: Rules?
-    /// `currentColor`, for a rule without a colour of its own (§4.2). The
-    /// Compose twin still falls back to gray there; no test shows it alone.
+    /// `currentColor`, for a rule without a colour of its own (§4.2), as on Compose.
     let inheritedColor: Color
 
     @ViewBuilder

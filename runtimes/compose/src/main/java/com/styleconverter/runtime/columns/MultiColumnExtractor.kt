@@ -21,6 +21,7 @@ object MultiColumnExtractor {
         var ruleWidth: androidx.compose.ui.unit.Dp? = null
         var ruleStyle = ColumnRuleStyle.NONE
         var ruleColor: Color? = null
+        var textColor: Color? = null
         var span = ColumnSpan.NONE
         var fill = ColumnFill.BALANCE
         var continueDiscard = false
@@ -36,6 +37,7 @@ object MultiColumnExtractor {
                 "ColumnRuleWidth" -> ruleWidth = extractRuleWidth(data)
                 "ColumnRuleStyle" -> ruleStyle = extractRuleStyle(data)
                 "ColumnRuleColor" -> ruleColor = ValueExtractors.extractColor(data)
+                "Color" -> textColor = ValueExtractors.extractColor(data)
                 "ColumnSpan" -> span = extractColumnSpan(data)
                 "ColumnFill" -> fill = extractColumnFill(data)
                 // Same wire shape as column-width: "auto" or a length object.
@@ -61,9 +63,11 @@ object MultiColumnExtractor {
             columnCount = columnCount,
             columnWidth = columnWidth,
             columnGap = columnGap,
-            ruleWidth = ruleWidth,
+            // css-multicol-1 §4.3: the initial rule width is `medium`, 3px.
+            ruleWidth = ruleWidth ?: if (ruleStyle == ColumnRuleStyle.NONE) null else 3.dp,
             ruleStyle = ruleStyle,
-            ruleColor = ruleColor,
+            // css-multicol-1 §4.2: the initial rule colour is `currentColor`.
+            ruleColor = ruleColor ?: textColor,
             span = span,
             fill = fill,
             // Wave-42: `continue: discard` rides the config into the

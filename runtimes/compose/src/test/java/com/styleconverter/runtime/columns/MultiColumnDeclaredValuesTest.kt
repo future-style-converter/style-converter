@@ -1,5 +1,7 @@
 package com.styleconverter.runtime.columns
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
 import com.styleconverter.runtime.core.ir.IRProperty
 import java.io.File
@@ -33,5 +35,19 @@ class MultiColumnDeclaredValuesTest {
             assertEquals(json, 3, config(listOf(property("ColumnCount", json))).columnCount)
         assertNull(config(listOf(property("ColumnCount", "\"auto\""))).columnCount)
         assertNull(config(listOf(property("ColumnCount", "\"many\""))).columnCount)
+    }
+
+    @Test
+    fun `D3 a rule without a colour has the text colour, without a width three pixels`() {
+        val blue = property("Color", """{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}""")
+        val green = property("ColumnRuleColor", """{"srgb":{"r":0,"g":1,"b":0},"original":"lime"}""")
+        assertEquals(Color.Blue, config(listOf(blue)).ruleColor)
+        assertEquals(Color.Green, config(listOf(green, blue)).ruleColor)
+        assertEquals(Color.Blue, config(listOf(blue, property("ColumnRuleColor", "\"currentcolor\""))).ruleColor)
+        // A rule with a style alone is 3px wide; without a style there is none.
+        assertEquals(3.dp, config(listOf(property("ColumnRuleStyle", "\"SOLID\""))).ruleWidth)
+        assertNull(config(listOf(blue)).ruleWidth)
+        // Neither: the layout paints the initial text colour, black.
+        assertNull(config(emptyList()).ruleColor)
     }
 }

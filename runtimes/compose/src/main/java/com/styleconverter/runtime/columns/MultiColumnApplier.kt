@@ -489,7 +489,8 @@ object MultiColumnApplier {
         containerBlockAxisDefiniteVertical: Boolean = false,
         content: @Composable () -> Unit
     ) {
-        val ruleColor = config.ruleColor ?: Color.Gray
+        // The extractor falls back to the text colour; black is its initial value.
+        val ruleColor = config.ruleColor ?: Color.Black
         val ruleWidth = config.ruleWidth ?: 1.dp
         val ruleStyle = config.ruleStyle
 
