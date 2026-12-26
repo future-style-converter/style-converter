@@ -153,6 +153,8 @@ import { bakePseudoPlaces } from './post-load-pseudo-insets.mjs';
 import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
 // wave-57 L2 U5: an unstyled text input keeps its native look and its placeholder.
 import { applyPlaceholderInk, bareFieldSuppression, readBareField } from './text-field-bake.mjs';
+// wave 58: declarations a script changed outside the computed list below (text-decoration, gap rules, …).
+import { adoptLiveBags } from './post-load-live-bags.mjs';
 import { gradientToKeep } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1248,28 +1250,38 @@ async function rePseudoFromLivePage(page, fixture, testRel, html, testAbs) {
   // built from, so linked stylesheets are appended before asking. The read
   // only happens when the inline source alone did not already arm the gate,
   // so the common case still costs zero IO.
-  if (!hasPseudoElementRules(html)
-      && !hasPseudoElementRules(await linkedCssTextFor(html, testAbs))) {
+  // wave 58: a page with a script is read again too, for the declarations the
+  // script changed (post-load-live-bags.mjs).
+  const pseudoRules = hasPseudoElementRules(html)
+    || hasPseudoElementRules(await linkedCssTextFor(html, testAbs));
+  if (!pseudoRules && !/<script\b/i.test(stripComments(html))) {
     return { status: 'ok', changed: 0, skipped: true };
   }
   // Serialize the settled DOM with the SAME serializer the structure path
   // uses (canvas frame + scripts stripped, foreign namespaces marked), then
   // the same void-closer normalization for the regex-based static parser.
   const syntheticHtml = await serializeLivePage(page);
-  // Re-run the FULL static extraction on the post-load document. Only its
-  // `_pseudo` bags are consumed — `properties` are about to be overwritten by
-  // the computed overlay, which is strictly better state than any re-parse.
+  // Re-run the FULL static extraction on the post-load document. Its
+  // `_pseudo` bags and declared properties are consumed; the computed overlay
+  // then overwrites the properties it reads.
   const reResult = await extractFixture(testRel, { htmlOverride: syntheticHtml });
   // Guard 3 — identical ID spaces, checked BEFORE any mutation.
   const original = flattenComponents(fixture);
   const reMap = flattenComponents(reResult.fixture);
   const remap = pseudoRemapMismatch([...original.keys()], [...reMap.keys()]);
-  if (remap) return { status: 'bailed', reason: `pseudo-remap-mismatch (${remap})` };
+  if (remap) {
+    // Without a pseudo rule nothing generated can be stale: keep the overlay
+    // this test had before wave 58, and say what was not read.
+    if (!pseudoRules) return { status: 'ok', changed: 0, bagsNote: `live declarations not read: ${remap}` };
+    return { status: 'bailed', reason: `pseudo-remap-mismatch (${remap})` };
+  }
   const changed = applyPostLoadPseudoBags(original, reMap);
+  const bags = adoptLiveBags(original, reMap);
   // Only touch the lossy record when a bag actually moved — a no-op
   // re-derivation must leave the fixture byte-identical.
-  if (changed > 0) unionLossyRecord(fixture, reResult.fixture);
-  return { status: 'ok', changed };
+  if (changed + bags > 0) unionLossyRecord(fixture, reResult.fixture);
+  const bagsNote = bags ? `live declarations(${bags})` : null;
+  return { status: 'ok', changed, bagsNote };
 }
 
 // ── Merge: computed overlay onto the static fixture ──────────────────────────
@@ -1877,7 +1889,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
     return { status: 'extracted', overlaid, caret, records: snap2.records,
              // Surfaced in the CLI/extract-fixture log line so a bag repair
              // is visible in a batch run rather than silent.
-             pseudoRederived: pseudo.changed };
+             pseudoRederived: pseudo.changed, bagsNote: pseudo.bagsNote };
   } finally {
     // wave-32 lane R: a wedged browser cannot close its page either, and an
     // exception thrown HERE would replace the transport error the recovery
@@ -1955,6 +1967,7 @@ async function main() {
               // generated content) — never let it land silently.
               : ` (${outcome.overlaid} components overlaid` +
                 `${outcome.pseudoRederived ? `, ${outcome.pseudoRederived} pseudo bags re-derived` : ''}` +
+                `${outcome.bagsNote ? `, ${outcome.bagsNote}` : ''}` +
                 // wave-56: a baked (or declined) block caret is named too.
                 `${outcome.caret?.note ? `, ${outcome.caret.note}` : ''})`));
       } catch (err) {

@@ -12365,6 +12365,7 @@ async function main() {
           // value inside a fixture stamped "delivered".
           postLoadNote += ` [post-load: ${outcome.status}${outcome.structure ? '+structure' : ''}` +
             `${outcome.pseudoRederived ? `+pseudo(${outcome.pseudoRederived})` : ''}` +
+            `${outcome.bagsNote ? `+${outcome.bagsNote}` : ''}` + // wave 58
             // wave-56: a baked (or declined) block caret is named, never silent.
             `${outcome.caret?.note ? `+${outcome.caret.note}` : ''}` +
             `${outcome.reason ? ` — ${outcome.reason}` : ''}]`;
