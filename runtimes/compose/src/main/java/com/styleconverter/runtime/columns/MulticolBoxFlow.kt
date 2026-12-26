@@ -60,9 +60,19 @@ internal object MulticolBoxFlow {
         /** Lines of text directly in the box, all [linePx] high. */
         val lineCount: Int = 0, val linePx: Double = 0.0,
         /** The box is a multicol container itself. */
-        val columns: Inner? = null
+        val columns: Inner? = null,
+        /** `position: relative`: the containing block of the [insets] boxes in it. */
+        val relative: Boolean = false,
+        /**
+         * An absolute box whose containing block lies in the columns: it is cut
+         * like any other box (css-break-3 §2, [MulticolBoxFrame]).
+         */
+        val insets: Insets? = null,
+        /** A float that fills its column: it takes no room, but counts as content. */
+        val floats: Boolean = false
     ) {
-        val inFlow: List<Box> get() = children.filter { !it.absolute }
+        val takesRoom: Boolean get() = !absolute && insets == null && !floats
+        val inFlow: List<Box> get() = children.filter { it.takesRoom }
 
         /** The height of the border box when nothing cuts it. */
         val blockSize: Double get() = top + bottom + (height ?: contentSize)
@@ -75,6 +85,9 @@ internal object MulticolBoxFlow {
             else -> (if (widthIsPercent) width * available / 100 else width) + left + right
         }
     }
+
+    /** The px insets of an absolute box; null is `auto`. */
+    data class Insets(val top: Double? = null, val bottom: Double? = null, val left: Double? = null)
 
     /** A multicol container of `auto` height in a column; [MulticolBoxNested] places it. */
     data class Inner(

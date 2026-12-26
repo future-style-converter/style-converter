@@ -61,8 +61,16 @@ enum MulticolBoxFlow {
         var linePx = 0.0
         /// The box is a multicol container itself; only counts, gaps and the fill are read.
         var columns: Inner?
+        /// `position: relative`: the containing block of the `insets` boxes in it.
+        var relative = false
+        /// An absolute box whose containing block lies in the columns: it is cut
+        /// like any other box (css-break-3 §2, MulticolBoxFrame).
+        var insets: Insets?
+        /// A float that fills its column: it takes no room, but counts as content.
+        var floats = false
 
-        var inFlow: [Box] { children.filter { !$0.absolute } }
+        var takesRoom: Bool { !absolute && insets == nil && !floats }
+        var inFlow: [Box] { children.filter(\.takesRoom) }
         var contentSize: Double { inFlow.reduce(Double(lineCount) * linePx) { $0 + $1.blockSize } }
         /// The height of the border box when nothing cuts it.
         var blockSize: Double { top + bottom + (height ?? contentSize) }
@@ -74,6 +82,9 @@ enum MulticolBoxFlow {
             return content + left + right
         }
     }
+
+    /// The px insets of an absolute box; nil is `auto`.
+    struct Insets: Equatable { var top: Double?, bottom: Double?, left: Double? }
 
     /// A multicol container of `auto` height inside a column (css-multicol-1 §2:
     /// its columns end where the outer column ends, and go on in the next one).
