@@ -92,6 +92,26 @@ final class MemberBoxTests: XCTestCase {
         XCTAssertEqual(measurer.lineWidth(0, 6), 70)
     }
 
+    func testCodeInAMediumLineTakesTheRegularFace() {
+        for weight in [nil, 300, 400, 500] { XCTAssertTrue(PhraseMember.takesRegularFace(weight: weight)) }
+        for weight in [600, 700, 900] { XCTAssertFalse(PhraseMember.takesRegularFace(weight: weight)) }
+    }
+
+    @MainActor
+    private func width(_ text: Text) -> CGFloat {
+        UIHostingController(rootView: text.fixedSize()).sizeThatFits(in: CGSize(width: 900, height: 900)).width
+    }
+
+    @MainActor
+    func testAStripKeepsItsWidthInALetterSpacedLine() {
+        // "Wide <span style="border:2px solid; padding:0 4px">box</span>" at `letter-spacing: 3px`.
+        for spacing in [CGFloat(0), 3, -1] {
+            let bare = width((Text("Wide ") + Text("box")).tracking(spacing))
+            let spaced = width((Text("Wide ") + MemberSideSpace.text(6) + Text("box")).tracking(spacing))
+            XCTAssertEqual(spaced - bare, 6, accuracy: 0.51, "letter-spacing \(spacing)")
+        }
+    }
+
     func testThePreBreakCountsTheStrips() throws {
         let f = try fold(host(code))
         let marks = try XCTUnwrap(FaceMarks(text: f.text, original: f.text, spans: f.spans))

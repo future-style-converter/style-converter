@@ -472,6 +472,11 @@ public struct ComponentRenderer: View {
             .map { CGFloat($0) } ?? 16
     }
 
+    /// The declaration behind that size (FontSizeOrigin).
+    private var inheritedFontSize: IRValue? {
+        inheritedTextProperties.last(where: { $0.type == "FontSize" })?.data
+    }
+
     /// Wave 57 (L9 U2) — what the ancestors contribute to this element's own
     /// UA block margins; both collapse-plan calls pass it.
     private var blockEdgesAbove: UABlockEdgeContext {
@@ -500,7 +505,8 @@ public struct ComponentRenderer: View {
         let resolved = DynamicValueResolver.resolve(properties: mergedProperties(now: now),
                                                     variables: mergedVariables,
                                                     calc: ctx,
-                                                    inheritedFontSizePx: inheritedFs)
+                                                    inheritedFontSizePx: inheritedFs,
+                                                    inheritedFontSize: inheritedFontSize)
         // Wave 58 (L6) — flow-relative borders on the sides of the writing mode.
         // Wave 59 (L5 U1): `line-height: normal` of `system-ui` is the system font's.
         return wptCaptureMode ? FlowBorderSides.physical(SystemUiLine.apply(resolved, enabled: true)) : resolved
@@ -6525,7 +6531,7 @@ private struct PlaceholderLabel: View {
             }
             .background(alignment: .topLeading) {
                 if !memberBoxes.isEmpty {
-                    memberBoxLayer(displayText: displayText, lineSpacing: leading.spacing, lineGrowth: lineGrowth)
+                    memberBoxLayer(displayText: displayText, lineSpacing: leading.spacing)
                 }
             }
             .modifier(HiddenFromBackdrop(isActive: fragments?.backdrop != nil || memberBoxes.contains { $0.backdrop != nil }))
@@ -7176,6 +7182,10 @@ private struct PlaceholderLabel: View {
         if style.mono {
             cfg.fontDesign = .monospaced
             cfg.fontFaceName = DocumentFontRegistry.shared.resolvedName(for: "monospace")
+            if cfg.fontFaceName != nil, PhraseMember.takesRegularFace(weight: cfg.fontWeightNumeric) {
+                cfg.fontWeightNumeric = 400
+                cfg.fontWeight = .regular
+            }
         }
         return cfg
     }
@@ -7521,21 +7531,17 @@ private struct PlaceholderLabel: View {
             base: measure(measurementUIFont))
     }
 
-    /// Wave 59 (lane L3) — the members' boxes, on the rows the decoration pass uses.
+    /// Wave 59 (lane L3) — the members' boxes, on the rows of their letters.
     @ViewBuilder
-    private func memberBoxLayer(displayText: String, lineSpacing: CGFloat,
-                                lineGrowth: [ShiftedSpanLineGrowth.Edge]) -> some View {
+    private func memberBoxLayer(displayText: String, lineSpacing: CGFloat) -> some View {
         if let map = DecorationRanges.offsetMap(original: rawText ?? displayText, drawn: displayText) {
-            let base = measurementUIFont
-            let advance = base.lineHeight + lineSpacing
             let size = textConfig.fontSize ?? 16
+            let lines = DecorationRanges.visualLines(displayText)
+            let rows = memberRows(lines: lines, count: displayText.count, mapOffset: map, lineSpacing: lineSpacing)
             MemberBoxLayer(
-                boxes: memberBoxes, lines: DecorationRanges.visualLines(displayText),
+                boxes: memberBoxes, lines: lines,
                 measurer: runMeasurer(displayText: displayText, mapOffset: map), mapOffset: map,
-                baseline: { line in
-                    let top = CGFloat(line) * advance + ShiftedSpanLineGrowth.baselineDrop(lineGrowth, line: line)
-                    return top + base.ascender
-                },
+                baseline: { rows[$0] },
                 font: { measurementFont(for: segmentConfig(for: $0)) },
                 raise: { style in
                     guard let shift = style.shift else { return 0 }
@@ -7547,6 +7553,34 @@ private struct PlaceholderLabel: View {
                 key: "inline-box:align-failed",
                 message: "inline box: text rewritten — the members' boxes are not drawn")
         }
+    }
+
+    /// The baselines `MemberBoxLayer` draws on (MemberLineRows).
+    private func memberRows(lines: [DecorationRanges.VisualLine], count: Int,
+                            mapOffset: (Int) -> Int, lineSpacing: CGFloat) -> [CGFloat] {
+        let base = measurementUIFont
+        let runs = (inlineSpans ?? []).compactMap { span -> MemberLineRows.Run? in
+            let from = mapOffset(span.start)
+            let to = mapOffset(span.end)
+            guard from < to else { return nil }
+            // An empty inline-block stands on the baseline (LineStrut).
+            if let strut = span.style.strut {
+                return MemberLineRows.Run(range: from..<to, reach: .init(up: CGFloat(strut.heightPx), down: 0))
+            }
+            guard Self.hasOwnFace(span.style) || span.style.shift != nil else { return nil }
+            let face = measurementFont(for: segmentConfig(for: span.style))
+            let raise = span.style.shift.map { InlineSpanRing.shiftPx($0, paragraphFontSizePx: textConfig.fontSize ?? 16) } ?? 0
+            let reach = MemberLineRows.Reach(up: face.ascender + raise, down: face.lineHeight - face.ascender - raise)
+            return MemberLineRows.Run(range: from..<to, reach: reach)
+        }
+        let letters = lines.indices.map { i -> Range<Int> in
+            let end = i + 1 < lines.count ? lines[i + 1].start - 1 : count
+            return lines[i].start..<max(lines[i].start, end)
+        }
+        return MemberLineRows.baselines(
+            lines: letters, runs: runs,
+            base: MemberLineRows.Reach(up: base.ascender, down: base.lineHeight - base.ascender),
+            spacing: lineSpacing)
     }
 
     /// The overlay-row alignment mirroring CSS text-align — the same

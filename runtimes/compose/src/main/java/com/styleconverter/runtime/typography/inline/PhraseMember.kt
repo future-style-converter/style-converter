@@ -10,6 +10,7 @@ package com.styleconverter.runtime.typography.inline
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.typography.CssFontFamilyResolver
+import com.styleconverter.runtime.typography.FontSizeOrigin
 import com.styleconverter.runtime.typography.MonospaceUAFontSize
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -57,14 +58,13 @@ object PhraseMember {
      * Blink's step from the 16px to the 13px default size: 13/16 of the size a
      * member would have, when its list starts with the generic `monospace` and
      * the line's does not (FontBuilder::CheckForGenericFamilyChange). Not for a
-     * size in absolute units, the member's or the inherited one: measured, a
-     * `<code>` in a 24px paragraph is 24px, in a 1.5em one 19.5px.
+     * size in absolute units, the member's or an inherited one (FontSizeOrigin).
      */
     fun sizeFactor(family: IRProperty?, host: List<IRProperty>): Float {
         if (family == null || !MonospaceUAFontSize.appliesToFamily(family.data)) return 1f
         if (MonospaceUAFontSize.appliesToFamily(host.lastOrNull { it.type == "FontFamily" }?.data)) return 1f
-        val original = (host.lastOrNull { it.type == "FontSize" }?.data as? JsonObject)?.get("original") as? JsonObject
-        val absolute = (original?.get("type") as? JsonPrimitive)?.content == "length"
+        // A nested member hands over its parent's list and the line's: an `em` keeps the bit.
+        val absolute = host.any { it.type == "FontSize" && FontSizeOrigin.isAbsolute(it.data) }
         return if (absolute) 1f else MonospaceUAFontSize.FIXED_DEFAULT_SP / 16f
     }
 

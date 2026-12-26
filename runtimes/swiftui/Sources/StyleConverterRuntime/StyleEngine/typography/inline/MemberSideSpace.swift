@@ -117,8 +117,10 @@ enum MemberSideSpace {
     }
 
     /// A strip as a piece of the line's `Text`: a non-breaking hyphen set so
-    /// small that it has neither ink nor an advance, kerned out to the strip's
-    /// width (NSAttributedString.Key.kern adds to the glyph's advance). U+2011
+    /// small that it has neither ink nor an advance, tracked out to the strip's
+    /// width. Tracking, not kerning: `letter-spacing` is a tracking of the whole
+    /// label, and SwiftUI lets that replace a kern (a 6px strip in a 3px spaced
+    /// line was 3px wide). The innermost tracking wins. U+2011
     /// gives no break opportunity (UAX 14 class GL), so the member cannot leave
     /// its neighbours. A no-break space would do the same, but at a line's end
     /// TextKit leaves white space out when it centres the line.
@@ -126,7 +128,6 @@ enum MemberSideSpace {
         var run = AttributedString("\u{2011}")
         // 0.01pt: the glyph's own advance is below a hundredth of a pixel.
         run.font = Font.system(size: 0.01)
-        run.kern = widthPx
-        return Text(run)
+        return Text(run).tracking(widthPx)
     }
 }
