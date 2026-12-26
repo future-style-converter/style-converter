@@ -105,6 +105,7 @@ import {
 // Wave 56 L3 U3: the UA's own view-transition keyframes, and the value of an
 // animation that is over before any picture is taken.
 import { framesFor, settledAnimationBake } from './settled-animation.mjs';
+import { assignSampled, constantAnimationBake, revertedFrames } from './settled-constant.mjs';
 // wave 58 (L17): `[type=range]` in selectors, and rules nested in rules.
 import { attributeSelectorMatches, readAttributeSelector } from './selector-attributes.mjs';
 import { nestedSelector, splitNestedRules } from './nested-rules.mjs';
@@ -7006,7 +7007,9 @@ export function propsForElement(rules, tag, attrs, ancestors = null, pos = null,
     // A pseudo-element bucket has no style attribute of its own.
     pseudo[m] = resolveLayeredCascade(rs.map(toGroup), layerCount);
   }
-  return { props, matchedRules: matchedRules.length, pseudo };
+  // The names an `!important` declaration decided: animations must not write over them (assignSampled).
+  const important = Object.keys(props).filter((name) => inlineImportant[name] || buckets[''].some((r) => r.important?.[name]));
+  return { props, matchedRules: matchedRules.length, pseudo, important };
 }
 
 /**
@@ -8370,9 +8373,13 @@ export function sampleKeyframesAnimation(props, keyframesMap) {
   const anim = parseAnimationDecl(props);          // resolve shorthand+longhands
   if (!anim) return null;                          // unparseable / multi-animation — boundary
   if (!anim.name || anim.name.toLowerCase() === 'none') return null; // no keyframes to run
-  const frames = framesFor(anim.name, keyframesMap); // the author's @keyframes block, else the UA's
-  if (!frames || frames.length === 0) return null; // undeclared / empty name — boundary
+  const declared = framesFor(anim.name, keyframesMap); // the author's @keyframes block, else the UA's
+  if (!declared || declared.length === 0) return null; // undeclared / empty name — boundary
+  const frames = revertedFrames(declared, props);  // `revert-layer` → the element's own value (settled-constant.mjs)
   if (!(anim.durationMs > 0)) return null;         // zero/negative duration never advances
+  // wave 58: every keyframe says the same, so time does not matter (settled-constant.mjs).
+  const constant = constantAnimationBake(anim, frames, KEYFRAME_NON_ANIMATABLE, CAPTURE_WINDOW_MS, props);
+  if (constant) return { baked: constant, dropped: animKeys };
   if (anim.direction !== 'normal') return null;    // directed-progress mapping — boundary
   const elementTf = parseTimingFunction(anim.easing); // element-level easing (may be null)
 
@@ -8420,11 +8427,11 @@ export function sampleKeyframesAnimation(props, keyframesMap) {
  *  downstream can execute them) and merge the baked values in. Returns
  *  true iff a sample was baked so the caller can append the
  *  'sampled-animation' lossy note — the LOUD marker this change rides. */
-function bakeSampledAnimation(props, keyframesMap) {
+function bakeSampledAnimation(props, keyframesMap, important = []) {
   const s = sampleKeyframesAnimation(props, keyframesMap); // scope-check + sample
   if (!s) return false;                            // out of scope — props untouched (verbatim path)
   for (const k of s.dropped) delete props[k];      // drop the un-executable animation-* decls
-  Object.assign(props, s.baked);                   // bake the statically sampled values
+  assignSampled(props, s.baked, important);        // bake the sampled values; `!important` ones stay on top
   return true;                                     // tell the caller to add the lossy note
 }
 
@@ -11512,7 +11519,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // regressions it repairs). null (recursion-less callers, e.g. unit
   // fixtures) keeps the wave-21 B-RC1 behaviour for line-start brs.
   function buildNode(node, id, lineCtx = null) {
-    const { props, matchedRules, pseudo } = propsForElement(
+    const { props, matchedRules, pseudo, important } = propsForElement(
       rules, node.tag, node.attrs, node.ancestors, node.pos ?? null, effectiveCtx,
     );
     // wave-22 EX2 B-RC4a: fold a collapsed inline chain's declarations into
@@ -11602,7 +11609,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // wave-13 KEYFRAMES-SAMPLER: element path (e.g. the `.container` divs
     // of the css-backgrounds animation family). Before the lossy scan for
     // the same reason as the body-root call site above.
-    const sampled = bakeSampledAnimation(props, keyframes);
+    const sampled = bakeSampledAnimation(props, keyframes, important);
     const reasons = lossyReasonsFor(props);
     // wave-12: nodes whose ownText absorbed pure-inline runs are lossy —
     // the merge is an honest approximation (default bold/italic weight of
