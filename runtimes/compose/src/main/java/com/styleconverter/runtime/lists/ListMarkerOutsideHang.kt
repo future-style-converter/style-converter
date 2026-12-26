@@ -90,24 +90,29 @@ object ListMarkerOutsideHang {
      * @param itemIsEmpty [ListMarkerEmptyItem.isEmpty]: the item has no
      *   content, so the marker's line is the item's only line box and the
      *   pair is at least the marker's height (header of that file).
+     * @param insetStartPx [insetTopPx] wave 58: how far the item's border edge
+     *   and first content line lie inside the item box measured here, when that
+     *   box still holds the item's own margin (OwnOutsideMarker); 0 for an `<li>`.
      */
     fun place(
         markerWidth: Int, markerHeight: Int, markerBaseline: Int?,
         itemWidth: Int, itemHeight: Int, itemBaseline: Int?,
         gapPx: Int, alignsByBaseline: Boolean, rtl: Boolean = false,
-        itemIsEmpty: Boolean = false
+        itemIsEmpty: Boolean = false,
+        insetStartPx: Int = 0, insetTopPx: Int = 0
     ): Placement {
         // Inline: the marker's END edge sits `gap` before the item's START
         // edge — `markerX + markerWidth + gap == 0` is the pinned identity.
         // Under RTL the mirror image: the marker's physical left edge sits
         // `gap` right of the item's physical right (its inline-start) edge.
-        val markerX = if (rtl) itemWidth + gapPx else -(markerWidth + gapPx)
+        val markerX = if (rtl) itemWidth - insetStartPx + gapPx
+            else insetStartPx - (markerWidth + gapPx)
         // Block: share the first line's baseline when the row aligns by
         // baseline and BOTH boxes expose one (css-lists-3 §3.5 — the marker
         // is aligned with the item's first line box); otherwise top-align,
         // exactly the Row's `Alignment.Top` fallback.
         val markerY = if (alignsByBaseline && markerBaseline != null && itemBaseline != null)
-            itemBaseline - markerBaseline else 0
+            itemBaseline - markerBaseline else insetTopPx
         // The pair reports the ITEM's size only: the marker adds no width
         // (that was the whole defect) and no height (a marker taller than
         // a definite-height item overflows, css-sizing-3 §5.1) — except for
@@ -128,6 +133,9 @@ object ListMarkerOutsideHang {
         alignsByBaseline: Boolean,
         // [ListMarkerEmptyItem.isEmpty] of the item — see [place].
         itemIsEmpty: Boolean = false,
+        // See [place].
+        insetStartPx: Int = 0,
+        insetTopPx: Int = 0,
         modifier: Modifier = Modifier,
         marker: @Composable () -> Unit,
         item: @Composable () -> Unit
@@ -146,7 +154,7 @@ object ListMarkerOutsideHang {
             val p = place(
                 markerP.width, markerP.height, mb, itemP.width, itemP.height, ib,
                 gapPx, alignsByBaseline, rtl = layoutDirection == LayoutDirection.Rtl,
-                itemIsEmpty = itemIsEmpty
+                itemIsEmpty = itemIsEmpty, insetStartPx = insetStartPx, insetTopPx = insetTopPx
             )
             // Report the item's size; the item's own FirstBaseline propagates
             // to ancestors automatically (it is placed at the origin), so an

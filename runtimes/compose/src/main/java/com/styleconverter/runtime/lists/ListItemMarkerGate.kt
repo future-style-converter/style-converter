@@ -51,14 +51,12 @@ import kotlinx.serialization.json.JsonElement
  */
 object ListItemMarkerGate {
 
-    // TODO: FLOW_ROOT_LIST_ITEM (`flow-root list-item`) is a list item too
-    // (css-display-3 §2), but both predicates below compare with LIST_ITEM
-    // only. So such a box paints no marker of its own, and an `<li>` declaring
-    // it LOSES its marker ([displayTakesMarkerAway] returns true). Accept both
-    // keywords here and in the Swift twin, with device proof of the marker.
-
-    /** The wire keyword `display: list-item` computes to (schema 02-values). */
-    private const val LIST_ITEM_KEYWORD = "list_item"
+    /**
+     * The wire keywords of a list-item box (schema 02-values): `list-item`, and
+     * `flow-root list-item`, the same box with a formatting context of its own
+     * (css-display-3 §2) — accepted since wave 58 (L9 U5).
+     */
+    private val LIST_ITEM_KEYWORDS = setOf("list_item", "flow_root_list_item")
 
     /**
      * Is this box a list item BY ITS OWN `display` (css-lists-3 §3.1)?
@@ -74,7 +72,7 @@ object ListItemMarkerGate {
         for ((type, data) in properties) {
             if (type != "Display") continue
             val keyword = ValueExtractors.extractKeyword(data) ?: continue
-            listItem = keyword.lowercase().replace('-', '_') == LIST_ITEM_KEYWORD
+            listItem = keyword.lowercase().replace('-', '_').replace(' ', '_') in LIST_ITEM_KEYWORDS
         }
         return listItem
     }
@@ -118,7 +116,7 @@ object ListItemMarkerGate {
         for ((type, data) in properties) {
             if (type != "Display") continue
             val keyword = ValueExtractors.extractKeyword(data) ?: continue
-            takenAway = keyword.lowercase().replace('-', '_') != LIST_ITEM_KEYWORD
+            takenAway = keyword.lowercase().replace('-', '_').replace(' ', '_') !in LIST_ITEM_KEYWORDS
         }
         return takenAway
     }
@@ -197,6 +195,22 @@ object ListItemMarkerGate {
         if (sourceTag?.lowercase() == "li") return false
         val config = ownMarkerConfig(properties)
         if (config.listStylePosition != ListStylePosition.INSIDE) return false
+        return ownMarkerText(properties).isNotEmpty()
+    }
+
+    /**
+     * The `outside` half of [rendersOwnLeadingMarker], wave 58 (L9 U5): this box
+     * is a list item by its own `display` and its marker hangs before its border
+     * edge. The conditions that need the whole component (clip, `::marker`
+     * content, margins) are OwnOutsideMarker's.
+     */
+    fun hangsOwnMarker(
+        sourceTag: String?,
+        properties: List<Pair<String, JsonElement?>>
+    ): Boolean {
+        if (!isListItemDisplay(properties)) return false
+        if (sourceTag?.lowercase() == "li") return false
+        if (ownMarkerConfig(properties).listStylePosition != ListStylePosition.OUTSIDE) return false
         return ownMarkerText(properties).isNotEmpty()
     }
 

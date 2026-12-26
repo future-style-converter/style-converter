@@ -8,9 +8,8 @@
 //  css-display-3 §2.5: a flow-root box "always establishes a new block
 //  formatting context for its contents". Two IR keywords say so: FLOW_ROOT, and
 //  the two-keyword `flow-root list-item` (FLOW_ROOT_LIST_ITEM), whose list-item
-//  half only adds a ::marker. Android and iOS lay the second out exactly like
-//  the first and paint NO marker for it yet: ListItemMarkerGate reads the
-//  Display keyword, not the tag, and accepts LIST_ITEM only (TODO there).
+//  half only adds a ::marker (ListItemMarkerGate). Android and iOS lay the second
+//  out exactly like the first.
 //
 
 import Foundation

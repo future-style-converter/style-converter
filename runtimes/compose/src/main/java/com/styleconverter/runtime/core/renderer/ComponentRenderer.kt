@@ -907,6 +907,9 @@ object ComponentRenderer {
                 return
             }
         }
+        // Wave 58 (L9 U5) — a box that is a list item by its own `display` hangs
+        // its outside marker before its border edge (OwnOutsideMarker).
+        if (RenderWithOwnOutsideMarker(component, itemModifier)) return
         // ── Wave-17 out-of-flow interception (css-position-3 §2.1) ──────
         // Under a CanvasRootHoist.Host (composed WPT capture only), a box
         // the shared hoist decision marks out-of-flow — FIXED always,
@@ -4611,6 +4614,49 @@ object ComponentRenderer {
     }
 
     /**
+     * Wave 58 (L9 U5): renders [component] with its own outside marker and
+     * returns true, or returns false when it has none (OwnOutsideMarker). The
+     * marker goes through [RenderListItemMarker], the `<li>` path, so the two
+     * cannot differ in font, symbol or gap.
+     */
+    @Composable
+    private fun RenderWithOwnOutsideMarker(component: IRComponent, itemModifier: Modifier): Boolean {
+        // The item's own render, inside the hang below.
+        if (com.styleconverter.runtime.lists.LocalHungOwnMarker.current == component.id) return false
+        if (component.properties.none { it.type == "Display" }) return false
+        val inherited = LocalInheritedProperties.current
+        val merged = mergeInherited(component.properties, inherited)
+        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current ==
+            androidx.compose.ui.unit.LayoutDirection.Rtl
+        val insets = com.styleconverter.runtime.lists.OwnOutsideMarker
+            .insetsFor(component, merged, rtl) ?: return false
+        // The marker inherits from its element, which is the item itself.
+        val style = runCatching {
+            TextStyleApplier.extractTextStyle(merged,
+                com.styleconverter.runtime.core.variables.DynamicValueResolver.fontSizePxOf(inherited))
+        }.getOrDefault(TextStyle())
+        val lineBox = ListMarkerLineBox.resolve(
+            declaredLineHeight = style.lineHeight,
+            fontSize = style.fontSize,
+            declaredNormal = com.styleconverter.runtime.typography.LineHeightNormal.isDeclaredNormal(merged),
+            wptCapture = LocalWptCaptureMode.current,
+            composedWpt = LocalWptComposedMode.current)
+        CompositionLocalProvider(
+            com.styleconverter.runtime.lists.LocalHungOwnMarker provides component.id
+        ) {
+            // `ul` only selects the resolver's disc base, the initial value.
+            // TODO: a run of numbered own items restarts at 1 in every item; the
+            // wire carries no ordinal for them (none in the corpus has siblings).
+            RenderListItemMarker(component, index = 0, parentTag = "ul",
+                parentListPairs = inherited.map { it.type to it.data },
+                textColor = runCatching { TextStyleApplier.extractTextColor(merged) }.getOrNull(),
+                inheritedTextStyle = style.copy(lineHeight = lineBox),
+                own = insets, ownModifier = itemModifier)
+        }
+        return true
+    }
+
+    /**
      * Render a `<li>` child with its own synthesised marker. Compose has
      * no `::marker` pseudo, so we emit a Row(Text(marker) +
      * RenderComponent(child)). Marker counter uses the 1-based index from
@@ -4663,7 +4709,10 @@ object ComponentRenderer {
         // lists. css-lists-3 §3.1.1: the marker inherits from its originating
         // element, so this is the marker's font. Narrowed to the
         // character-level fields by ListMarkerTextStyle.forItem below.
-        inheritedTextStyle: TextStyle
+        inheritedTextStyle: TextStyle,
+        // Wave 58 (L9 U5): set when the item is marked by its own `display`.
+        own: com.styleconverter.runtime.lists.OwnOutsideMarker.Insets? = null,
+        ownModifier: Modifier = Modifier
     ) {
         // Resolve the item's OWN marker config. Null only if the caller's
         // isListParent gate and uaMarkerDefault ever disagreed — render
@@ -4935,8 +4984,10 @@ object ComponentRenderer {
             // The same per-item baseline decision the Row makes (wave 28 /
             // wave 47 table on ListMarkerRow.alignsByBaseline): the Layout
             // reads both FirstBaselines only when it is true.
+            // Wave 58: tops are one line only for an `<li>` without margin,
+            // border and padding, so the own marker always reads the baselines.
             val hangAligns = ListMarkerRow.alignsByBaseline(
-                exposesBaseline, markerSharesSnappedLineGrid)
+                exposesBaseline && own?.onText != false, markerSharesSnappedLineGrid && own == null)
             com.styleconverter.runtime.lists.ListMarkerOutsideHang.Hang(
                 // The Row's end padding becomes the hang's offset. Wave 55
                 // (lane L5, U2o-android): it is the stand-in for the
@@ -4950,6 +5001,9 @@ object ComponentRenderer {
                 // An EMPTY item's one line box is the marker's (seam-3's
                 // ListMarkerEmptyItem rule, outside half).
                 itemIsEmpty = com.styleconverter.runtime.lists.ListMarkerEmptyItem.isEmpty(child),
+                insetStartPx = with(markerSnapDensity) { (own?.start ?: 0f).dp.roundToPx() },
+                insetTopPx = with(markerSnapDensity) { (own?.top ?: 0f).dp.roundToPx() },
+                modifier = ownModifier,
                 marker = {
                     // The Row's marker Text, minus the two Row-only parts:
                     // the RowScope baseline claim (the Layout aligns by

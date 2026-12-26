@@ -1419,6 +1419,9 @@ public struct ComponentRenderer: View {
                     // declared sizes around it still count. Identity for every
                     // component without size containment.
                     .engineSizeContainment(SizeContainment.axes(of: component))
+                    // Wave 58 (L9 U5): the outside marker of a box that is a
+                    // list item by its own `display`.
+                    .modifier(ownOutsideMarker(style: style))
                     .applyBoxDecoration(style))
             // Stage 2: non-negative-z positioned children attach via
             // `.overlay` ON the painted box — SwiftUI overlays paint
@@ -5253,6 +5256,19 @@ public struct ComponentRenderer: View {
         ListMarkerLinePlacement.sameLinePrefix(
             sourceTag: component.meta?.sourceTag, text: component.text,
             hasChildren: component.children?.isEmpty == false, properties: resolvedProperties)
+    }
+
+    /// Wave 58 (L9 U5): the outside marker this box hangs by its own `display`,
+    /// or the identity (OwnOutsideMarker).
+    private func ownOutsideMarker(style: ComponentStyle) -> OwnOutsideMarkerOverlay {
+        let fontSizePx = style.text.fontSize ?? 16
+        return OwnOutsideMarkerOverlay(
+            component: component, properties: resolvedProperties, fontSizePx: fontSizePx,
+            lineHeightPx: ComponentRenderer.effectiveLineHeight(
+                declared: style.text.lineHeight,
+                declaredNormal: style.text.lineHeightIsNormal,
+                fontSizePx: fontSizePx, wptCaptureMode: wptCaptureMode),
+            wptCaptureMode: wptCaptureMode)
     }
 
     /// The `::marker` a box generates from its OWN `display: list-item`
