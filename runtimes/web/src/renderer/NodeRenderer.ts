@@ -226,6 +226,7 @@ export function NodeRenderer(
     Object.assign(voidProps, widgetDomProps(elementName, component.meta?.attrs));
     // Same style pipeline as every other element.
     voidProps.style = styleProp;
+    Object.assign(voidProps, measuredPassProps(styleProp as Record<string, unknown>, component.properties, elementName));
     // Skin's last word on the props (harness: inert widgets in WPT mode).
     return createElement(
       elementName,

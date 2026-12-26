@@ -1,6 +1,13 @@
+// @vitest-environment jsdom
 // wave-56 L7-U5 — css-color/border-color-currentcolor.
-import { describe, it, expect, vi } from 'vitest';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { describe, it, expect } from 'vitest';
 import { applyBordersPhase5 } from '../../src/engine/borders/_dispatch';
+import type { ComposedNode } from '../../src/renderer/Composer';
+import { NodeRenderer } from '../../src/renderer/NodeRenderer';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 // The wire of that test's component 088 (top side and its text colour).
 const GREEN = { type: 'Color', data: { srgb: { r: 0, g: 0.5019607843137255, b: 0 }, original: 'green' } };
@@ -26,10 +33,20 @@ describe('currentColor on 3D border styles', () => {
     expect(applyBordersPhase5([...side('INSET', CC).slice(0, 2), GREEN]).borderTopColor).toBeUndefined();
   });
 
-  it('reports, and keeps the keyword, when the colour is only inherited', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('keeps the keyword when the colour is only inherited', () => {
     expect(applyBordersPhase5(side('INSET', CC)).borderTopColor?.toLowerCase()).toBe('currentcolor');
-    expect(warn).toHaveBeenCalledOnce();
-    warn.mockRestore();
+  });
+
+  it('and reads the inherited colour from the page, on a picture too (wave 58 L20)', () => {
+    // Component 088 with its colour on the parent.
+    const node = (id: string, properties: unknown[], sourceTag: string, children: ComposedNode[] = []) =>
+      ({ component: { id, name: id, properties, meta: { sourceTag } }, children }) as unknown as ComposedNode;
+    const tree = node('parent', [GREEN], 'div', [node('box', side('INSET', CC), 'div'), node('pic', side('RIDGE', CC), 'img')]);
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    act(() => createRoot(host).render(createElement(NodeRenderer, { node: tree })));
+    const colour = (id: string) => host.querySelector<HTMLElement>(`[data-component-id="${id}"]`)!.style.borderTopColor;
+    expect([colour('box'), colour('pic')]).toEqual(['rgb(0, 128, 0)', 'rgb(0, 128, 0)']);
+    host.remove();
   });
 });
