@@ -93,7 +93,7 @@ private struct OutlineShape: View {
     let colour: Color
 
     var body: some View {
-        // Every path (solid / dashed / dotted / double) uses the same
+        // Every path (solid / dotted / double) uses the same
         // Shape outline so the corner radius is consistent. We vary the
         // stroke style (or double up the stroke) per CSS style keyword.
         //
@@ -123,9 +123,8 @@ private struct OutlineShape: View {
             OutlineShadedRingView(radius: radius, style: style,
                                   width: strokeWidth, colour: colour)
         case .dashed:
-            shape.strokeBorder(colour, style: StrokeStyle(lineWidth: strokeWidth,
-                                                          dash: [strokeWidth * 3,
-                                                                 strokeWidth * 2]))
+            // Wave 58: four fitted sides (or one closed line when rounded).
+            OutlineDashedView(radius: radius, width: strokeWidth, colour: colour)
         case .dotted:
             shape.strokeBorder(colour, style: StrokeStyle(lineWidth: strokeWidth,
                                                           lineCap: .round,

@@ -44,6 +44,13 @@ final class BordersTests: XCTestCase {
         XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 3), [6, 3])
     }
 
+    // A dashed outline's sides span the whole outer rectangle, like a border's.
+    func testDashedOutlineSides() {
+        let top = OutlineDashedView.sides(in: CGSize(width: 114, height: 54), width: 5)[0]
+        XCTAssertEqual(top.0, CGPoint(x: 0, y: 2.5))
+        XCTAssertEqual(top.1, CGPoint(x: 114, y: 2.5))
+    }
+
     // Per-edge dash fitting — the edge must start AND end on a full dash
     // (Chromium adjusts the pair per edge; the fixed nominal rhythm
     // truncated the final dash mid-way at three corners). Pins the same
