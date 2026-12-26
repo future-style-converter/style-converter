@@ -84,6 +84,8 @@ final class VerticalFlowContentTests: XCTestCase {
         // The full stop would go to the other side of its word.
         XCTAssertNil(VerticalLineBidi.kind("end."))
         XCTAssertNil(VerticalLineBidi.kind("a\u{05D0}"))
+        // A vowel sign at the end of a Devanagari word belongs to it.
+        XCTAssertEqual(VerticalLineBidi.kind("\u{0915}\u{093E}"), .left)
     }
 
     func testTheSystemFontAndItsLine() throws {

@@ -60,8 +60,9 @@ internal object UprightSpans {
                 else -> child._text.orEmpty()
             }
         }
-        // White space collapses and is dropped around a break (css-text-3 §4.1).
-        val lines = text.split('\n').map { it.trim().replace(Regex("[ \\t\\r]+"), " ") }
+        // White space collapses and is dropped around a break (css-text-3 §4.1); a
+        // no-break space is none of it.
+        val lines = text.split('\n').map { it.trim(' ', '\t', '\r').replace(Regex("[ \\t\\r]+"), " ") }
         val painted = if (bdo == null) lines
             else lines.map { (if (rtl) OVERRIDE_RTL else OVERRIDE_LTR) + it + END_OVERRIDE }
         return line.copy(_text = painted.joinToString("\n"), runs = null, children = null,

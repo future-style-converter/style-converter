@@ -28,7 +28,7 @@ internal object VerticalLineBidi {
         in 0x590..0x8FF, in 0xFB1D..0xFDFF, in 0xFE70..0xFEFC -> RIGHT
         // General punctuation, arrows, maths, box drawing, shapes, symbols.
         in 0x2000..0x2BFF -> NEUTRAL
-        else -> if (Character.isLetter(codePoint)) LEFT else NEUTRAL
+        else -> if (Character.isAlphabetic(codePoint)) LEFT else NEUTRAL
     }
 
     /** Has [word] a letter that reads from right to left? */

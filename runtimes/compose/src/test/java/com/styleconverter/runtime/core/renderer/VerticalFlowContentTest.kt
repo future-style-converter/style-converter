@@ -99,6 +99,8 @@ class VerticalFlowContentTest {
         // The full stop would go to the other side of its word.
         assertNull(VerticalLineBidi.classOf("end."))
         assertNull(VerticalLineBidi.classOf("a\u05D0"))
+        // A vowel sign at the end of a Devanagari word belongs to it.
+        assertEquals(VerticalLineBidi.LEFT, VerticalLineBidi.classOf("\u0915\u093E"))
     }
 
     @Test

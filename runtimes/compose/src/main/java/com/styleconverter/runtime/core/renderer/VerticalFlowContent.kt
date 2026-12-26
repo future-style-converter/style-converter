@@ -5,7 +5,8 @@ package com.styleconverter.runtime.core.renderer
 //
 // 1. Generated text belongs to the line. An `inside` marker and a `::before`
 //    are the first inline content of their element (css-lists-3 §3.1, CSS 2.1
-//    §12.1). The horizontal paths draw them in a row BESIDE the element's text,
+//    §12.1). Only the `::before` of a tag with UA block margins (`p`, `h1`): any
+//    other may be inline, and keeps its path. The horizontal paths draw them in a row BESIDE the element's text,
 //    which in a vertical box is a column of its own. Here they become the start
 //    of the text, and [VerticalBoxLine] puts them on its line.
 // 2. The UA block margins of `p`, `ul` and their like (HTML §15.3) stand on the

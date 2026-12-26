@@ -33,6 +33,13 @@ final class UprightSpansTests: XCTestCase {
             // `right` is where an rtl line starts.
             XCTAssertEqual(line.properties.last { $0.type == "TextAlign" }?.data.stringValue, "START")
         }
+        // A no-break space at the end of a line is no white space to drop.
+        let held = turned(try box(Self.first), "HORIZONTAL_TB")
+        let stiff = held.meta?.runs?.map { run in
+            IRRun(text: run.text?.replacingOccurrences(of: "\u{05D0}", with: "\u{A0}\u{05D0}"), child: run.child)
+        }
+        let kept = UprightSpans.resolve(held.withContent(text: held.text, children: held.children, runs: stiff), inherited: [])
+        XCTAssertEqual(kept?.text?.hasPrefix("\u{A0}\u{05D0}"), true)
         // A line break without a span: only the sideways line needs it as text.
         let whole = try box(Self.first)
         let breaks = (whole.children ?? []).filter { $0.meta?.sourceTag == "br" }

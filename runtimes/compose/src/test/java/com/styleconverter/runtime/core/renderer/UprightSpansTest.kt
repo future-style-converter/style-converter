@@ -35,6 +35,10 @@ class UprightSpansTest {
             // `right` is where an rtl line starts.
             assertEquals("START", (line.properties.last { it.type == "TextAlign" }.data as JsonPrimitive).content)
         }
+        // A no-break space at the end of a line is no white space to drop.
+        val held = box(FIRST).with("WritingMode", "HORIZONTAL_TB").let { b ->
+            b.copy(runs = b.runs!!.map { r -> r.copy(text = r.text?.replace("\u05D0", "\u00A0\u05D0")) }) }
+        assertTrue(UprightSpans.resolve(held, emptyList(), true)._text!!.startsWith("\u00A0\u05D0"))
         // A line break without a span: only the sideways line needs it as text.
         val br = box(FIRST).let { b -> b.copy(children = b.children!!.filter { it._tag == "br" },
             runs = b.runs!!.filter { r -> r.child == null || b.children!!.any { it._tag == "br" && it.name == r.child } }) }
