@@ -66,8 +66,9 @@ if [ -n "${LOCKED:-}" ]; then
     { grep -E 'error:' "$LOG" | sort -u | head -20 >&2; echo "mac-replay: BUILD FAILED, see $LOG" >&2; exit 3; }
   # Keep a copy under the hash of what was compiled: the next tree may build while this one draws, and a second
   # replay of the same code needs no build. The oldest copies go; a reader has its own clone by then.
+  # A .part an interrupted copy left would take the next copy INTO it.
   KEEP="$BUILD/kept/$(mark "$PKG" "$TESTS/Screenshot")"
-  mkdir -p "$BUILD/kept"; rm -rf "$KEEP" "$PRODUCTS"
+  mkdir -p "$BUILD/kept"; rm -rf "$KEEP" "$KEEP.part" "$PRODUCTS"
   cp -cR "$BUILD/dd/Build/Products/Debug-maccatalyst" "$KEEP.part" && mv "$KEEP.part" "$KEEP" && touch "$KEEP" && cp -cR "$KEEP" "$PRODUCTS" || exit 3
   ls -td "$BUILD"/kept/* | tail -n +13 | while read -r old; do rm -rf "$old"; done
   exit 0
