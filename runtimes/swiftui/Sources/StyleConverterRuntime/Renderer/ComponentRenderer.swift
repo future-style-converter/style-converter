@@ -1163,6 +1163,10 @@ public struct ComponentRenderer: View {
                     if autoMargin.clearsTopMargin { s.spacing.margin?.top = .exact(px: 0) }
                     if autoMargin.clearsBottomMargin { s.spacing.margin?.bottom = .exact(px: 0) }
                 }
+                // Wave 58: an axis with an auto inset or size has no space for
+                // its auto margins to share, so they are 0 and must not push.
+                s.spacing.margin = AbsposDeadAutoMargin.zeroed(
+                    s.spacing.margin, size: s.size, properties: component.properties)
             }
             if let h = gridStretchHeight, s.size.height == nil {
                 // The injected row height is a border-box FRAME extent
