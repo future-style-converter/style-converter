@@ -14,6 +14,7 @@ object PagePlacement {
     fun rewrite(roots: List<IRComponent>): List<IRComponent> {
         var out = ContentsPosition.rewrite(roots)
         out = LiftedBoxStart.rewrite(out)
+        out = PaintAfterLift.rewrite(out)
         return out
     }
 }
