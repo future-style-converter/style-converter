@@ -74,7 +74,7 @@ final class TableGuardsTests: XCTestCase {
 
     func testTheBoldWordsGoWithTheTextOfATable() throws {
         let meta = #""lang":"de","decorations":[{"line":"underline"}],"textStyles":[{"start":6,"end":8,"fontWeight":"bolder"}]"#
-        let table = TableContentsFixup.resolve(try root([part("t", nil, nil, isTable, text: "Total 42", meta: meta)]))
+        let table = TableContentsFixup.resolve(try root([part("t", nil, nil, isTable + #",{"type":"TextDecorationLine","data":["UNDERLINE"]}"#, text: "Total 42", meta: meta)]))
         let cell = table?.children?.first?.children?.first
         XCTAssertEqual(cell?.text, "Total 42")
         XCTAssertEqual(cell?.meta?.textStyles?.first?.start, 6)
@@ -82,6 +82,8 @@ final class TableGuardsTests: XCTestCase {
         XCTAssertEqual(cell?.meta?.lang, "de")
         XCTAssertNil(table?.meta?.textStyles)
         XCTAssertNil(table?.meta?.decorations)
+        // One line, not the wire's and the table's.
+        XCTAssertEqual([table, cell].map { $0?.properties.filter { $0.type == "TextDecorationLine" }.count }, [0, 1])
     }
 
     func testAnAbsoluteRowKeepsItsPercentageARelativeOneLosesIt() throws {

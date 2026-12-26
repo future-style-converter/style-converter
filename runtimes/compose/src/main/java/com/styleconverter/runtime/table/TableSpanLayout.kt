@@ -88,12 +88,8 @@ object TableSpanLayout {
         // Too wide for its place: long texts wrap (§17.5.2.2). Half a pixel is rounding.
         val widths = if (!constraints.hasBoundedWidth || TableSpanGrid.starts(wanted, h).second <= constraints.maxWidth + 0.5) wanted
         else TableSpanGrid.fitted(grid, wanted, contents.mapIndexed { i, m ->
-            // Text that cannot wrap is drawn at its full width: in a narrower column it would lie over the next cell.
-            if (TableSpanGrid.unbreakable(grid, grid.cells[i])) return@mapIndexed natural[i]
-            val least = IntrinsicChannel.probe("TableSpanLayout", WIDTH_REFUSAL) { m.minIntrinsicWidth(Constraints.Infinity) }
-                ?: return@mapIndexed natural[i]
-            // An equal share is the floor: the least width of a wrapping text is about one letter here.
-            maxOf(least.toDouble(), minOf(natural[i], share.toDouble() * grid.cells[i].colSpan))
+            TableLeastWidths.of(grid, grid.cells[i], natural[i],
+                IntrinsicChannel.probe("TableSpanLayout", WIDTH_REFUSAL) { m.minIntrinsicWidth(Constraints.Infinity) }?.toDouble())
         }, constraints.maxWidth.toDouble(), h)
         val (xs, width) = TableSpanGrid.starts(widths, h)
         // Edges are rounded, not sizes: neighbours then meet without a gap.

@@ -170,7 +170,7 @@ class TableSpanGridTest {
             .map { File(it, "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt") }
             .first { it.isFile }.readText()
         assertTrue(src.contains("CollapsedBorderConflict.resolve("))
-        assertTrue(src.contains("com.styleconverter.runtime.table.TableSpanGrid.of(component) else null"))
+        assertTrue(src.contains("com.styleconverter.runtime.table.TableSpanGrid.of(component, LocalInheritedProperties.current) else null"))
         assertTrue(src.contains("com.styleconverter.runtime.table.TableSpanLayout.Content("))
     }
 }

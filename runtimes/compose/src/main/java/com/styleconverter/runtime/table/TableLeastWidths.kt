@@ -1,0 +1,68 @@
+package com.styleconverter.runtime.table
+
+// Wave 58 — the least width of a table cell, CSS 2.1 §17.5.2.2's "minimum content width".
+//
+// The intrinsic query cannot answer it: under this renderer's break-word shim the least
+// width of any text is about one em, and text that cannot wrap is drawn at its full width
+// whatever its column is, so it lay over the next cell. So the least width is a share of the
+// measured one-line width: the longest piece without a break opportunity, counted in
+// characters. Exact for a text that is one piece, near enough for the others: a longer word
+// than that breaks inside its column.
+//
+// Compose only: the iOS TableSpanLayout never makes a column narrower.
+
+import com.styleconverter.runtime.core.ir.IRComponent
+import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.layout.position.InlineTagShrinkToFit
+import com.styleconverter.runtime.typography.DecorationOps
+
+internal object TableLeastWidths {
+
+    /** `white-space` and `text-wrap` inherit (css-text-3 §3): the nearest box that declares one decides. */
+    fun noWrap(properties: List<IRProperty>, inherited: Boolean): Boolean =
+        properties.lastOrNull { it.type == "WhiteSpace" || it.type == "TextWrap" }
+            ?.let { ValueExtractors.extractKeyword(it.data)?.uppercase() in setOf("NOWRAP", "PRE") } ?: inherited
+
+    /**
+     * The least width of [cell], whose one-line width is [natural]. [measured] is the intrinsic
+     * answer: right for a picture or a declared width, null when the cell has none.
+     */
+    fun of(grid: TableSpanGrid.Grid, cell: TableSpanGrid.Cell, natural: Double, measured: Double?): Double {
+        val row = grid.bands.rows.firstOrNull { cell.row in it.range }?.box
+        val text = text(cell.component, row?.let { noWrap(it.properties, grid.noWrap) } ?: grid.noWrap)
+        val share = if (text.line == 0) 0.0 else natural * text.piece / text.line
+        return minOf(natural, maxOf(measured ?: natural, share))
+    }
+
+    /** In characters: the longest [piece] that stays together, and the longest [line] of a box laid out without breaks. */
+    private class Extent(val piece: Int, val line: Int)
+
+    private fun text(c: IRComponent, inherited: Boolean): Extent {
+        val noWrap = noWrap(c.properties, inherited)
+        val own = c._text.orEmpty()
+        var piece = longestPiece(own)
+        var line = own.length
+        var block = 0
+        for (kid in c.children.orEmpty()) {
+            val inside = text(kid, noWrap)
+            piece = maxOf(piece, inside.piece)
+            // Inline boxes share the line; every block has lines of its own.
+            if (InlineTagShrinkToFit.isInlineLevel(kid)) line += inside.line else block = maxOf(block, inside.line)
+        }
+        return Extent(if (noWrap) maxOf(piece, line) else piece, maxOf(line, block))
+    }
+
+    private fun longestPiece(text: String): Int {
+        var longest = 0
+        var piece = 0
+        for (ch in text) {
+            // A line may break at this character, or behind a hyphen and an ideograph, which still take room.
+            val breaks = DecorationOps.hasSoftWrapOpportunity(ch.toString())
+            if (!breaks || !ch.isWhitespace()) piece++
+            longest = maxOf(longest, piece)
+            if (breaks) piece = 0
+        }
+        return longest
+    }
+}

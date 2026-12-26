@@ -64,4 +64,11 @@ class OutlineRoundedRingTest {
         assertTrue(OutlineRoundedRing.paints(OutlineStyle.SOLID))
         assertFalse(OutlineRoundedRing.paints(OutlineStyle.RIDGE))
     }
+
+    @Test
+    fun `the ring turns its flow-relative corners in a right-to-left box`() {
+        val radii = Array(4) { CornerRadius(it + 1f) }
+        assertEquals(listOf(1f, 2f, 3f, 4f), OutlineRoundedRing.physical(radii, startIsLeft = true).map { it.x })
+        assertEquals(listOf(2f, 1f, 4f, 3f), OutlineRoundedRing.physical(radii, startIsLeft = false).map { it.x })
+    }
 }
