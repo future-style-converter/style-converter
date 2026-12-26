@@ -29,9 +29,9 @@ describe('text-orientation: upright', () => {
       .toEqual({ box: 'direction:rtl', span: 'direction:ltr unicode-bidi:bidi-override' });
   });
   it('does nothing in a horizontal or sideways box', () => {
-    for (const mode of [{}, { WritingMode: 'SIDEWAYS_RL' }, { WritingMode: 'SIDEWAYS_LR' }]) {
+    for (const mode of ['HORIZONTAL_TB', 'SIDEWAYS_RL', 'SIDEWAYS_LR']) {
       const span = node('span', { TextOrientation: 'UPRIGHT' }, 'span');
-      expect(bidi(node('box', { ...mode, Direction: 'RTL' }, 'div', [span]))).toEqual({ box: 'direction:rtl', span: '' });
+      expect(bidi(node('box', { WritingMode: mode, Direction: 'RTL' }, 'div', [span]))).toEqual({ box: 'direction:rtl', span: '' });
     }
   });
   it('is inherited, and a box that leaves the mode has its computed direction again (002)', () => {
