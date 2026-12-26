@@ -1549,7 +1549,9 @@ extension StyleBuilder {
     /// The style's `ch` in px, or nil when the face cannot be measured.
     /// Wave 56 (L16 U2): factored out of the length pass, because a `ch`
     /// line-height and an upright line's advance need the same number.
-    static func chPx(_ s: ComponentStyle, _ properties: [IRProperty]) -> Double? {
+    /// `installedFace`: the face InstalledNamedFonts gave the label (wave 58).
+    static func chPx(_ s: ComponentStyle, _ properties: [IRProperty],
+                     installedFace: String? = nil) -> Double? {
         ChUnitMetrics.zeroAdvancePx(
             // Generic-family flags in FontMod.design(for:) precedence
             // (rounded > monospaced > serif > default) so the measured
@@ -1568,7 +1570,7 @@ extension StyleBuilder {
             // painted DejaVu's) 197px. nil for every face-free document —
             // the mapping is empty, the walk is a no-op, the design
             // branch above stays byte-identical.
-            documentFaceName: s.typography?.fontFamilyNames
+            documentFaceName: installedFace ?? s.typography?.fontFamilyNames
                 .lazy
                 .compactMap { DocumentFontRegistry.shared.resolvedName(for: $0) }
                 .first,

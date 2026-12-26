@@ -980,7 +980,7 @@ public struct ComponentRenderer: View {
             var s = StyleBuilder.build(from: flowProperties(displayProperties(now: now)))
             // Wave 56 (lane L18) — a named installed family (Arial, Times New
             // Roman) beats the generic behind it (css-fonts-4 §5.2).
-            InstalledNamedFonts.apply(to: &s.text, properties: displayProperties(now: now),
+            InstalledNamedFonts.apply(to: &s, properties: displayProperties(now: now),
                                       enabled: wptCaptureMode)
             // Wave 46 (lane Y1) — a MARKER-LESS clamp (`line-clamp: 4
             // no-ellipsis` / `4 ""`, css-overflow-4 §5.1) cannot ride the
