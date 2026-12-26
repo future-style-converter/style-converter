@@ -1811,7 +1811,8 @@ object ComponentRenderer {
                 // Wave 57 (L6 U1) — a bare line of vertical text hugs its glyphs.
                 !VerticalInlineBox.hugsLine(component, verticalWm) &&
                 !hugsText)
-                Modifier.fillMaxWidth()
+                // Wave 59 (L8 U2): the fill stops at `max-width` (CSS 2.1 §10.4).
+                com.styleconverter.runtime.sizing.BlockFillMaxWidth.modifier(propertyPairs).fillMaxWidth()
             else if (composedWpt && hugsText && !hasExplicitWidth && !isOutOfFlow &&
                 // A flex or grid item is blockified; its container sizes it.
                 !LocalSelfAlignmentHandled.current &&

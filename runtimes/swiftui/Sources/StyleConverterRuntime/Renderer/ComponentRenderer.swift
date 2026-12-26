@@ -1842,7 +1842,9 @@ public struct ComponentRenderer: View {
                     // flex against the proposal; otherwise it hugs content
                     // exactly like the web harness's fit-content box.
                     definiteMain: style.size.width != nil,
-                    definiteCross: style.size.height != nil
+                    definiteCross: style.size.height != nil,
+                    leastMain: FlexAutoMargins.leastContent(style, horizontal: true),
+                    leastCross: FlexAutoMargins.leastContent(style, horizontal: false)
                 ) {
                     contentOrPlaceholder(style: style)
                 }
@@ -1880,7 +1882,9 @@ public struct ComponentRenderer: View {
                     alignItems: style.layout7?.alignItems,
                     gap: gap.row,
                     definiteMain: style.size.height != nil,
-                    definiteCross: style.size.width != nil
+                    definiteCross: style.size.width != nil,
+                    leastMain: FlexAutoMargins.leastContent(style, horizontal: false),
+                    leastCross: FlexAutoMargins.leastContent(style, horizontal: true)
                 ) {
                     contentOrPlaceholder(style: style)
                 }

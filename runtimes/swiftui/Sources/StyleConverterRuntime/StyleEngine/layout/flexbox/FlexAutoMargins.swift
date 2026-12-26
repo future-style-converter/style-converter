@@ -71,6 +71,16 @@ enum FlexAutoMargins {
         return out
     }
 
+    /// The px minimum of the content of a box that is as long as its content, else nil.
+    static func leastContent(_ style: ComponentStyle, horizontal: Bool) -> CGFloat? {
+        let size = style.size
+        guard case .exact(let px)? = horizontal ? size.minWidth : size.minHeight else { return nil }
+        if size.boxSizing == .contentBox { return CGFloat(px) }
+        // A border-box minimum holds the padding and the border as well.
+        let bands = StyleBuilder.paddingAndBorderBands(style)
+        return max(0, CGFloat(px) - (horizontal ? bands.h : bands.v))
+    }
+
     /// §9.6 step 13: the item's place across the line, or nil without an auto margin there.
     static func crossOffset(_ ends: FlexAutoEnds, itemCross: CGFloat, lineCross: CGFloat) -> CGFloat? {
         guard ends.count > 0 else { return nil }
