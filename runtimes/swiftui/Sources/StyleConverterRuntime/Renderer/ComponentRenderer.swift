@@ -5656,9 +5656,12 @@ private struct PlaceholderLabel: View {
                     AutoHyphenation.breakOffsets(in: $0, locale: loc)
                 }
             }
+            // Wave 58 (L11 U6) — a browser keeps widths in 1/64 px, rounded down: the
+            // 433.4766 px of 45 characters fit a `45ch` box of 433.469 px.
+            let layoutUnit: CGFloat = wptCaptureMode ? 1.0 / 64.0 : 0
             let lines = GreedyLineBreaker.lines(
                 text: limited ?? transformedText,
-                maxWidth: avail,
+                maxWidth: avail + layoutUnit,
                 measure: measure,
                 // Wave 40 — the dictionary, or nil. CFStringGetHyphenation…
                 // is a pure string query (no view, no layout manager), so
@@ -5689,7 +5692,12 @@ private struct PlaceholderLabel: View {
             // pre-broken line fits `avail` by construction EXCEPT the
             // overlong-word case rule B names (a single word wider than
             // the box). Probe for it with the same measurer.
-            let overlong = GreedyLineBreaker.hasUnbreakableOverflowingLine(
+            // Such a line must not be wrapped again by TextKit.
+            let fillsUnit = wptCaptureMode && lines.contains {
+                let w = measure($0)
+                return w > avail && w <= avail + layoutUnit
+            }
+            let overlong = fillsUnit || GreedyLineBreaker.hasUnbreakableOverflowingLine(
                 lines, maxWidth: avail,
                 // Wave 57 (L4 U6): the limits left no point unspent, so TextKit may
                 // not cut what still overflows (css-text-3 §5.5).

@@ -7700,7 +7700,17 @@ object ComponentRenderer {
             { word -> com.styleconverter.runtime.typography.wrapping.MinikinDictionary.points(word, autoHyphenLang!!.trim()) },
             lineAdvance
         ) else null
-        val ownLines = minContentLines ?: dictionaryLines
+        // Wave 58 (L11 U6): a line that only the box's whole-pixel width made too long.
+        val roundedLines = if (wptComposedWrap && effectiveSoftWrap && !wrapConfig.allowMidWordBreak &&
+            minContentLines == null && dictionaryLines == null && inlineAtoms.isNullOrEmpty() &&
+            inlineSpans.isNullOrEmpty() && effectiveTextAlign != TextAlign.Justify &&
+            com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.cap(properties) == null
+        ) com.styleconverter.runtime.typography.wrapping.RoundedWidthLine.monospaceLines(
+            properties, displayText, wrapWidthPx, androidx.compose.ui.platform.LocalDensity.current.density,
+            { com.styleconverter.runtime.spacing.ChUnitMetrics.measure(styledTextStyle.fontFamily, effectiveFontSize.value) },
+            lineAdvance
+        ) else null
+        val ownLines = minContentLines ?: dictionaryLines ?: roundedLines
         val preBroken = if (ownLines != null) {
             com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.Result(ownLines.joinToString("\n"), true)
         } else com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.preBreak(

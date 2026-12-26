@@ -24,7 +24,9 @@ package com.styleconverter.runtime.typography.wrapping
 
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.roundToInt
 
 internal object RoundedWidthLine {
@@ -56,5 +58,34 @@ internal object RoundedWidthLine {
         // At or under the box nothing was lost; past the whole pixel that holds the
         // declared width the text wraps in a browser too.
         return advance > wrapWidthPx && advance <= ceil(declared)
+    }
+
+    /**
+     * The same loss inside a paragraph (wave 58, lane L11): its lines, when one of them
+     * fits only the declared width; null when Minikin's own lines are right. Only for plain
+     * text in a monospace face, where a line is [cellPx] times its characters: nothing else
+     * proves a line without the device's whole-pixel advances. A `width: 45ch` box is the
+     * case: 45 × 9.6328 = 433.4766 px in a 433.469 px box, which fits because a browser
+     * keeps widths in 1/64 px (css-pseudo/first-line-line-height-001).
+     */
+    fun monospaceLines(
+        properties: List<IRProperty>,
+        text: String,
+        wrapWidthPx: Int,
+        density: Float,
+        cellPx: () -> Float?,
+        advancePx: (String) -> Float,
+    ): List<String>? {
+        // Hyphens break by rules of their own.
+        if (wrapWidthPx <= 0 || text.isEmpty() || text.any { it !in ' '..'~' || it == '-' }) return null
+        val declared = (ValueExtractors.extractDp(properties.lastOrNull { it.type == "Width" }?.data)
+            ?: return null).value * density
+        if (wrapWidthPx != declared.roundToInt() || wrapWidthPx >= declared) return null
+        val cell = cellPx() ?: return null
+        // Every character of a monospace face is as wide as its "0"; spacing would show here too.
+        if (listOf("i", "W").any { abs(advancePx(it.repeat(10)) - 10 * cell) > 1f }) return null
+        val lines = GreedyLineBreaker.lines(text, declared, { floor(it.length * cell * 64f) / 64f })
+        if (lines.any { it.length * cell > declared + 1f / 64f }) return null     // a word with nowhere to break
+        return lines.takeIf { all -> all.any { it.length * cell > wrapWidthPx } }
     }
 }
