@@ -21,13 +21,17 @@ const isPlaced = (declarations, side) => !/^(auto)?$/i.test(String(declarations[
 export function withUsedPlace(declarations, used) {
   if (!used) return null;
   // Only an anchor length needs the browser; px and percentages stay as written.
-  if (!PLACES.some((p) => ANCHOR_LENGTH.test(String(declarations[p] ?? '')))) return null;
-  // position-area moves the containing block itself (css-anchor-position-1
-  // §3.1), so the reported inset is not measured from the positioned ancestor.
-  if ('position-area' in declarations) return null;
+  // So does position-area, which moves the containing block itself
+  // (css-anchor-position-1 §3.1): `area` says that `used` was measured from the
+  // ordinary one (post-load-area-places.mjs), else it is no place.
+  const area = 'position-area' in declarations;
+  if (area !== !!used.area) return null;
+  if (!area && !PLACES.some((p) => ANCHOR_LENGTH.test(String(declarations[p] ?? '')))) return null;
   // An unresolved value (`auto`, a percentage) is no place.
-  if (!Object.values(used).every((v) => /^-?[\d.]+px$/.test(v))) return null;
+  if (![used.top, used.left, used.width, used.height].every((v) => /^-?[\d.]+px$/.test(v))) return null;
   const out = { ...declarations, top: used.top, left: used.left };
+  // Its result is in the insets now, and the browser would apply it again.
+  delete out['position-area'];
   // top + left fix the box; the opposite sides would only over-constrain it.
   delete out.right;
   delete out.bottom;
