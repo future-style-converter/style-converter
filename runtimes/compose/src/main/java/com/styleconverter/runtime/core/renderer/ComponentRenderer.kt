@@ -2628,7 +2628,9 @@ object ComponentRenderer {
                     // non-distributing keywords, mirroring the legacy
                     // toRowArrangement path. Hoisted so the intrinsic flex
                     // path inside RenderRowContent re-uses the same values.
-                    val rowArrangement = axes.mainHorizontal
+                    // Wave 59 (L8 U2): auto margins take the free space first (§8.1).
+                    val rowArrangement = com.styleconverter.runtime.layout.flexbox.FlexAutoMargins
+                        .horizontal(axes.mainHorizontal, sortByOrder(component.children.orEmpty()))
                     // Wave 58 (L25 U3): an auto-height row measures its line for the items to fill.
                     val autoLine = androidx.compose.runtime.remember(component) { autoLineStretch(component) }
                     Row(
@@ -2653,7 +2655,8 @@ object ComponentRenderer {
                     if (RenderNowrapLine(component, modifier, rowAxis = false, gap = rowGap)) return
                     // Same gap/justify composition as the Row branch —
                     // hoisted for the intrinsic path too.
-                    val columnArrangement = axes.mainVertical
+                    val columnArrangement = com.styleconverter.runtime.layout.flexbox.FlexAutoMargins
+                        .vertical(axes.mainVertical, sortByOrder(component.children.orEmpty()))
                     Column(
                         modifier = modifier,
                         // Wave 57: out-of-flow children leave the line.
@@ -2935,7 +2938,8 @@ object ComponentRenderer {
                     }
                     // Hoisted so the intrinsic flex path shares the exact
                     // arrangement/alignment the Row itself uses.
-                    val legacyRowArrangement = displayConfig.toRowArrangement()
+                    val legacyRowArrangement = com.styleconverter.runtime.layout.flexbox.FlexAutoMargins
+                        .horizontal(displayConfig.toRowArrangement(), sortByOrder(component.children.orEmpty()))
                     val legacyRowAlignment = displayConfig.alignItems.toRowAlignment()
                     Row(
                         modifier = rowModifier,
@@ -2974,7 +2978,8 @@ object ComponentRenderer {
                         modifier
                     }
                     // Hoisted for the intrinsic flex path, as in the Row twin.
-                    val legacyColumnArrangement = displayConfig.toColumnArrangement()
+                    val legacyColumnArrangement = com.styleconverter.runtime.layout.flexbox.FlexAutoMargins
+                        .vertical(displayConfig.toColumnArrangement(), sortByOrder(component.children.orEmpty()))
                     val legacyColumnAlignment = displayConfig.alignItems.toColumnAlignment()
                     Column(
                         modifier = columnModifier,
@@ -6176,8 +6181,9 @@ object ComponentRenderer {
             // Row cross axis = vertical → the container's HEIGHT is the gate.
             val containerCrossDefinite = autoLine != null ||
                 hasDefiniteSize(component.properties, widthAxis = false)
-            // Sort children by order property
-            val sortedChildren = sortByOrder(component.children)
+            // Sort children by order property; the line itself reads their auto margins (wave 59).
+            val sortedChildren = com.styleconverter.runtime.layout.flexbox.FlexAutoMargins.items(
+                sortByOrder(component.children), rowAxis = true, rtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
             // Extract the line inputs once; run the static §9.7 pass when
             // every base is definite. A null resolvedSizes with a non-null
             // spec means some base is CONTENT-SIZED → the intrinsic-measure
@@ -6532,8 +6538,9 @@ object ComponentRenderer {
                 .FlexCrossStretch.containerAlignItemsStretches(component.properties)
             // Column cross axis = horizontal → the container's WIDTH gates.
             val containerCrossDefinite = hasDefiniteSize(component.properties, widthAxis = true)
-            // Sort children by order property
-            val sortedChildren = sortByOrder(component.children)
+            // Sort children by order property; the line itself reads their auto margins (wave 59).
+            val sortedChildren = com.styleconverter.runtime.layout.flexbox.FlexAutoMargins.items(
+                sortByOrder(component.children), rowAxis = false, rtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
             // §9.7 line inputs + static resolve — column main axis is
             // vertical (height). Same three-way outcome as the row path.
             val lineSpec = flexLineSpec(component, sortedChildren, rowAxis = false)

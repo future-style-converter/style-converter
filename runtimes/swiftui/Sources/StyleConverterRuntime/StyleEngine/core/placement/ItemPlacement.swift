@@ -65,6 +65,8 @@ struct ItemPlacement: Equatable {
         /// back (§9.5). The positive part already rides the item's own
         /// frame (MarginApplier pads outward); see `negativeMargins`.
         var margins = FlexMarginSides()
+        /// Wave 59 (L8 U2) — the sides whose margin is `auto` (FlexAutoMargins).
+        var autoMargins = FlexAutoSides()
         /// The negative part of `margins` (min(0, side) per side) — the
         /// only part that is NOT already inside the subview's frame.
         var negativeMargins: FlexMarginSides {
@@ -196,6 +198,7 @@ enum ItemPlacementExtractor {
         // Wave 52 (lane L10): outer-size facts for the consuming layout
         // (css-flexbox-1 §9.2 step 3) — raw IR px, see FlexOuterFacts.
         p.flex.margins = FlexOuterFacts.margins(properties)
+        p.flex.autoMargins = FlexAutoMargins.sides(properties)
         p.flex.boxExtraWidth = FlexOuterFacts.boxExtra(properties, horizontal: true)
         p.flex.boxExtraHeight = FlexOuterFacts.boxExtra(properties, horizontal: false)
         // Size facts — presence checks identical to the pre-v2 renderer's

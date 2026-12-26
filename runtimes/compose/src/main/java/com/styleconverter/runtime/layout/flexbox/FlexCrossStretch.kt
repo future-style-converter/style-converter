@@ -147,14 +147,8 @@ object FlexCrossStretch {
      * @return true when the caller must fillMaxHeight (row) / fillMaxWidth
      *   (column) this item.
      *
-     * TODO (wave-47 skeptic S2, latent): css-flexbox-1 §8.3 / css-align-3
-     * §6.2 also EXEMPT an item whose cross-axis margins include `auto`
-     * from stretching — this gate has no auto-margin input, so such an
-     * item stretches where the spec says it must not. Zero corpus cells
-     * carry a cross-axis auto margin in a firing position today (executed
-     * scan, wave 47), and the frozen explicit-stretch arms share the same
-     * blindness — add a childHasCrossAutoMargin input (default false)
-     * before any margin-bearing flex family lands.
+     * An item with an `auto` margin across the line is exempt too (§8.3); such
+     * an item arrives here with an `align-self` instead (FlexAutoMargins).
      */
     fun effectiveStretch(
         alignSelf: ComponentRenderer.AlignSelf,

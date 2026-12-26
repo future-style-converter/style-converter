@@ -4506,6 +4506,9 @@ public struct ComponentRenderer: View {
                 // container's cross content size is definite.
                 let flexStretch: CGFloat? = {
                     guard isCSSFlex, crossAuto,
+                          // Wave 59 (L8 U2): an auto margin across the line wins (§8.3).
+                          FlexAutoMargins.ends(FlexAutoMargins.sides(child.properties),
+                                               horizontal: isColumn, flipped: false).count == 0,
                           CSSFlexMath.resolvedAlign(self: childAgg?.alignSelf,
                                                     items: parentAgg?.alignItems) == .stretch
                     else { return nil }
