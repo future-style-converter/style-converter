@@ -177,6 +177,8 @@ import {
 import { withRootInlineStyles } from './root-inline-style.mjs';
 // wave57 L8: the depth limit every body walk shares, and the note for a page that is deeper than it.
 import { BODY_WALK_MAX_DEPTH, cutNote } from './walk-depth.mjs';
+// wave 58: a text colour worked out from currentcolor needs the browser.
+import { inkNeedsBrowser } from './ink-colours.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -9309,7 +9311,8 @@ export async function extractFixture(testRel, opts = {}) {
   // reads it to widen its activation gate; see shouldPostLoadExtract.
   return {
     fixture, refFixture, refRel, section, stem,
-    unsupportedRules: countUnsupportedRules(rules),
+    // wave-58: a `color` worked out from currentcolor is a gap of the same kind.
+    unsupportedRules: countUnsupportedRules(rules) + (inkNeedsBrowser(fixture.components) ? 1 : 0),
   };
 }
 

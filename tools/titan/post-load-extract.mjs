@@ -153,6 +153,7 @@ import { bakePseudoPlaces } from './post-load-pseudo-insets.mjs';
 import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
 // wave-57 L2 U5: an unstyled text input keeps its native look and its placeholder.
 import { applyPlaceholderInk, bareFieldSuppression, readBareField } from './text-field-bake.mjs';
+import { readLinkInk } from './ink-colours.mjs'; // wave 58: the colours a visited link is painted in
 import { gradientToKeep } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
 
 const __filename = fileURLToPath(import.meta.url);
@@ -434,7 +435,8 @@ export function introducesOverParent(rule, name, cmp, value, opts = {}) {
   if (typeof parent !== 'string' || parent === '') return false;
   // UA-coloured elements: their difference is UA ink, not a declaration.
   const tag = String(opts.tag ?? cmp?._tag ?? '').toLowerCase();
-  if (UA_COLOURED_TAGS.has(tag)) return false;
+  // wave-58: a link of the live walk is the exception: its record holds the colour the page paints.
+  if (UA_COLOURED_TAGS.has(tag) && !(tag === 'a' && opts.link)) return false;
   // Inherited + equal ⇒ nothing cascaded onto the child; different ⇒ it did.
   return value !== parent;
 }
@@ -690,8 +692,12 @@ function inPageWalker(params) {
         pseudoPlaces = pseudoPlaces ?? {};
         pseudoPlaces[role] = { top: ps.top, left: ps.left, width: ps.width, height: ps.height };
       }
+      // wave-58: inside a link, and does the link lead to this very page (ink-colours.mjs)?
+      const link = el.closest(':any-link');
+      if (link) (window.__linkEls ??= {})[path.join('.')] = el;
       records.push({
         path, tag, styles, pseudoPlaces,
+        ...(link ? { link: link.href === location.href ? 'self' : 'other' } : {}),
         rect: { x: +r.x.toFixed(2), y: +r.y.toFixed(2),
                 width: +r.width.toFixed(2), height: +r.height.toFixed(2) },
         // Scroll guard inputs — the IR has no scroll-offset model.
@@ -1051,6 +1057,7 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
   }
   // 5. Adopt the post-script tree, then bake the post-script state onto it —
   //    both structure AND state are now from the same settled live page.
+  await readLinkInk(page, snap3.records);
   adoptReExtractedFixture(fixture, reResult.fixture);
   const overlaid = mergePostLoadIntoFixture(fixture, stem, snap3.records,
     { bodyStyles: snap3.bodyStyles, bareField: await readBareField(page, snap3.records) });
@@ -1552,7 +1559,7 @@ export function mergePostLoadIntoFixture(fixture, stem, records, opts = {}) {
     // wave-52 lane L11: the parent snapshot + DOM tag feed the colour
     // introduce route (introducesOverParent); nothing else reads them.
     overlayComputedOnComponent(cmp, rec.styles,
-      { parentStyles: parentStylesOf(rec), tag: rec.tag, field: rec.field, bareField: opts.bareField });
+      { parentStyles: parentStylesOf(rec), tag: rec.tag, link: rec.link, field: rec.field, bareField: opts.bareField });
     applyPlaceholderInk(cmp, rec.field, opts.bareField);
     // wave-57: insets of a generated box that only an anchor layout resolves.
     bakePseudoPlaces(cmp, rec.pseudoPlaces);
@@ -1866,6 +1873,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
     // reconstructs ids as `<stem>__N…`, so the stem must be the SAME
     // subdir-encoded fixtureStem() the fixture's ids were built from.
     const stem = fixtureStem(testRel);
+    await readLinkInk(page, snap2.records);
     const overlaid = mergePostLoadIntoFixture(fixture, stem, snap2.records,
       { bodyStyles: snap2.bodyStyles, bareField: await readBareField(page, snap2.records) });
     // Same as the structure path: text beside the body joins the finished tree.
