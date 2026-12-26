@@ -5523,6 +5523,9 @@ object ComponentRenderer {
             }
         val toPaddingBox = com.styleconverter.runtime.layout.position.PaddingBoxOrigin.mount(
             container, child.properties, positionConfig, LocalLayoutDirection.current == LayoutDirection.Rtl)
+            // Wave 58 (L44): the Box aligns to the right edge under rtl; `left` does not.
+            .then(com.styleconverter.runtime.layout.position.RtlPhysicalLeft.modifier(
+                positionConfig, containerRtl = LocalLayoutDirection.current == LayoutDirection.Rtl))
         RenderComponent(child, absposPaintOrder(child).then(toPaddingBox).then(mount))
     }
 
