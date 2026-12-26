@@ -17,7 +17,9 @@ import org.junit.Test
  * documents (key order and spacing aside).
  *
  * SEEN RED (this class alone, source restored after): the arm's call dropped
- * from FloatAvoidPlan.shape → both "first-letter-001" pins.
+ * from FloatAvoidPlan.shape → both "first-letter-001" pins. Corrections: the
+ * auto-width refusal dropped → "no px Width"; `bfcInlineSize` ignored by
+ * FloatAvoidPlan.place → "a word wider than the gap".
  */
 class FloatAvoidInlineTailTest {
 
@@ -41,7 +43,8 @@ class FloatAvoidInlineTailTest {
         val shape = FloatAvoidPlan.shape(roots(FIRST_LETTER_001)[1])!!
         // The gap is 42.1406 - 28.0781 = 14.0625, the width of the no-break space at 50 px.
         assertEquals(14.0625, FloatAvoidAutoBfc.usedWidth(42.1406, 28.0781), 1e-9)
-        val plan = FloatAvoidPlan.place(shape, listOf(28.0781), listOf(62.5), 42.1406, 62.5)
+        assertTrue(shape.bfcIsInlineBox)              // the layout measures the span and passes its width
+        val plan = FloatAvoidPlan.place(shape, listOf(28.0781), listOf(62.5), 42.1406, 62.5, bfcInlineSize = 14.0625)
         assertEquals(listOf(0.0, 28.0781), plan.x)
         assertEquals(listOf(0.0, 0.0), plan.y)        // before: the span stood at y = 62.5, under the float
         assertEquals(62.5, plan.height, 0.0)
@@ -56,6 +59,29 @@ class FloatAvoidInlineTailTest {
         assertFalse(FloatAvoidInlineTail.unbreakable("a-b"))
         assertFalse(FloatAvoidInlineTail.unbreakable("\u3042\u3042"))   // ideographs break anywhere
         assertFalse(FloatAvoidInlineTail.unbreakable(""))
+    }
+
+    @Test
+    fun `a word wider than the gap goes below the float - CSS 2 section 9-5`() {
+        val shape = FloatAvoidPlan.shape(roots(FIRST_LETTER_001)[1])!!
+        // "WORD" at 50 px measures about 158 px; the gap beside the float is 14.0625 px.
+        val wide = FloatAvoidPlan.place(shape, listOf(28.0781), listOf(62.5), 42.1406, 62.5, bfcInlineSize = 158.0)
+        assertEquals(listOf(0.0, 0.0), wide.x)        // at the container's left edge…
+        assertEquals(listOf(0.0, 62.5), wide.y)       // …on the first line below the float
+        assertEquals(125.0, wide.height, 0.0)
+        // Less than one px over is the rounding of a native measure, not an overflow.
+        val rounded = FloatAvoidPlan.place(shape, listOf(28.0781), listOf(62.5), 42.1406, 62.5, bfcInlineSize = 15.0)
+        assertEquals(listOf(0.0, 0.0), rounded.y)
+        val over = FloatAvoidPlan.place(shape, listOf(28.0781), listOf(62.5), 42.1406, 62.5, bfcInlineSize = 15.2)
+        assertEquals(listOf(0.0, 62.5), over.y)
+    }
+
+    @Test
+    fun `an absolutely positioned container with no px Width is refused - it shrinks to fit`() {
+        // CSS 2.1 §10.3.7: its width would be float + text, which this layout does not compute.
+        val auto = FIRST_LETTER_001.replace("{\"type\":\"Width\",\"data\":{\"type\":\"length\",\"px\":42.1406}},", "")
+        assertFalse(auto == FIRST_LETTER_001)
+        assertNull(FloatAvoidPlan.shape(roots(auto)[1]))
     }
 
     @Test

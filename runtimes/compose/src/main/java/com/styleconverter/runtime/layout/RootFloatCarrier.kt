@@ -97,6 +97,7 @@ object RootFloatCarrier {
         "BoxSizing" to setOf("CONTENT_BOX", "BORDER_BOX"), "OverflowX" to setOf("VISIBLE"), "OverflowY" to setOf("VISIBLE"),
     )
     private val SIZES = setOf("Width", "MinWidth", "MaxWidth", "InlineSize", "MinInlineSize", "MaxInlineSize")
-    /** Axis remaps: the float line then runs another way. */
+    /** Own axis wires. CSS places a float by its CONTAINING BLOCK's writing mode, so this is a
+     *  refusal of what is not modelled (the float's own content axis), not the CSS rule. */
     private val AXES = setOf("WritingMode", "Direction")
 }

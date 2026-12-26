@@ -6,7 +6,9 @@
 //  documents (key order and spacing aside).
 //
 //  SEEN RED (these tests alone, source restored after): the arm's call dropped
-//  from FloatAvoidPlan.shape → both "first-letter-001" pins.
+//  from FloatAvoidPlan.shape → both "first-letter-001" pins. Corrections: the
+//  auto-width refusal dropped → "no px Width"; `bfcInlineSize` ignored by
+//  FloatAvoidPlan.place → "a word wider than the gap".
 //
 
 import XCTest
@@ -33,8 +35,9 @@ final class FloatAvoidInlineTailTests: XCTestCase {
         let shape = try XCTUnwrap(FloatAvoidPlan.shape(try roots(Self.firstLetter001)[1]))
         // The gap is 42.1406 - 28.0781 = 14.0625, the width of the no-break space at 50 px.
         XCTAssertEqual(FloatAvoidAutoBfc.usedWidth(containerWidth: 42.1406, floatWidth: 28.0781), 14.0625, accuracy: 1e-9)
+        XCTAssertTrue(shape.bfcIsInlineBox)              // the layout measures the span and passes its width
         let plan = FloatAvoidPlan.place(shape, floatWidths: [28.0781], floatHeights: [62.5],
-                                        incomingWidth: 42.1406, bfcHeight: 62.5)
+                                        incomingWidth: 42.1406, bfcHeight: 62.5, bfcInlineSize: 14.0625)
         XCTAssertEqual(plan.x, [0, 28.0781])
         XCTAssertEqual(plan.y, [0, 0])                   // before: the span stood at y = 62.5, under the float
         XCTAssertEqual(plan.height, 62.5)
@@ -48,6 +51,32 @@ final class FloatAvoidInlineTailTests: XCTestCase {
         XCTAssertFalse(FloatAvoidInlineTail.unbreakable("a-b"))
         XCTAssertFalse(FloatAvoidInlineTail.unbreakable("\u{3042}\u{3042}"))   // ideographs break anywhere
         XCTAssertFalse(FloatAvoidInlineTail.unbreakable(""))
+    }
+
+    /// CSS 2.1 §9.5: a line whose content does not fit beside the float moves below it.
+    func testAWordWiderThanTheGapGoesBelowTheFloat() throws {
+        let shape = try XCTUnwrap(FloatAvoidPlan.shape(try roots(Self.firstLetter001)[1]))
+        // "WORD" at 50 px measures about 158 px; the gap beside the float is 14.0625 px.
+        let wide = FloatAvoidPlan.place(shape, floatWidths: [28.0781], floatHeights: [62.5],
+                                        incomingWidth: 42.1406, bfcHeight: 62.5, bfcInlineSize: 158)
+        XCTAssertEqual(wide.x, [0, 0])                   // at the container's left edge…
+        XCTAssertEqual(wide.y, [0, 62.5])                // …on the first line below the float
+        XCTAssertEqual(wide.height, 125)
+        // Less than one px over is the rounding of a native measure, not an overflow.
+        let rounded = FloatAvoidPlan.place(shape, floatWidths: [28.0781], floatHeights: [62.5],
+                                           incomingWidth: 42.1406, bfcHeight: 62.5, bfcInlineSize: 15)
+        XCTAssertEqual(rounded.y, [0, 0])
+        let over = FloatAvoidPlan.place(shape, floatWidths: [28.0781], floatHeights: [62.5],
+                                        incomingWidth: 42.1406, bfcHeight: 62.5, bfcInlineSize: 15.2)
+        XCTAssertEqual(over.y, [0, 62.5])
+    }
+
+    /// CSS 2.1 §10.3.7: the box shrinks to fit (float + text), which this layout does not compute.
+    func testAnAbsolutelyPositionedContainerWithNoPxWidthIsRefused() throws {
+        let wire = #"{"type":"Width","data":{"type":"length","px":42.1406}},"#
+        let auto = Self.firstLetter001.replacingOccurrences(of: wire, with: "")
+        XCTAssertNotEqual(auto, Self.firstLetter001)
+        XCTAssertNil(FloatAvoidPlan.shape(try roots(auto)[1]))
     }
 
     func testFirstLetter002AFloatAloneIsNotThisArm() throws {

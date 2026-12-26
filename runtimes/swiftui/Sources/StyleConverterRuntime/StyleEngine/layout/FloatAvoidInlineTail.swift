@@ -14,8 +14,13 @@
 //  Why "cannot break": a line that wraps continues under the float at the full
 //  width (§9.5), and the layout places the inline box as ONE rectangle. Text
 //  without a break opportunity (UAX #14) is one line, so one rectangle is right.
-//  The shape reuses the auto-width arm's geometry (bfcFillsGap): the box is
-//  measured in the gap the float leaves and placed at the float's right edge.
+//  §9.5 also says: "If a shortened line box is too small to contain any content,
+//  then the line box is shifted downward ... until either some content fits or
+//  there are no more floats present". So the box stands beside the float only
+//  when its MEASURED width fits the gap (bfcIsInlineBox: FloatAvoidLayout
+//  measures it unbounded and hands that width to the plan); else it goes below.
+//  An absolutely positioned container without a px Width shrinks to fit
+//  (§10.3.7), which this layout does not compute: such a container is refused.
 //
 
 import Foundation
@@ -40,12 +45,17 @@ enum FloatAvoidInlineTail {
         guard quiet(tail), (tail.children ?? []).isEmpty, keyword(tail, "Display") == "INLINE" else { return nil }
         guard statics.contains(keyword(tail, "Position")), noFloat.contains(keyword(tail, "Float")) else { return nil }
         guard boxFree(tail, tailWires), unbreakable(tail.text) else { return nil }
-        return FloatAvoidPlan.Shape(
+        // §10.3.7: an absolutely positioned box with an auto width shrinks to fit; not modelled here.
+        let containerWidth = px(container, "Width")
+        if abs && containerWidth == nil { return nil }
+        var shape = FloatAvoidPlan.Shape(
             sides: [.left], floatWidthsPx: [width], floatHeightsPx: [height],
-            bfcInlineSizePx: FloatAvoidAutoBfc.minGapPx,                 // any gap holds the start of a line
-            containerWidthPx: px(container, "Width"),
+            bfcInlineSizePx: FloatAvoidAutoBfc.minGapPx,                 // replaced by the measured width (below)
+            containerWidthPx: containerWidth,
             containerIsBfc: abs,                                         // §10.6.7: then the float adds height
-            bfcFillsGap: true)                                           // measured in the gap, placed beside
+            bfcFillsGap: true)                                           // beside the float: widths add up
+        shape.bfcIsInlineBox = true                                      // §9.5: its measured width must fit the gap
+        return shape
     }
 
     /// Non-empty text of letters, digits and no-break spaces only: no UAX #14 break opportunity.

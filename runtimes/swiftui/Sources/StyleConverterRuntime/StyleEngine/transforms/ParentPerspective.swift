@@ -43,6 +43,9 @@ struct ParentPerspective {
     let distancePx: CGFloat
     /// `perspective-origin` as fractions of the box (50% 50% by default).
     let origin: UnitPoint
+    /// …or as lengths in px, which win over the fraction per axis.
+    var originXPx: CGFloat? = nil
+    var originYPx: CGFloat? = nil
     /// Name of the coordinate space laid on the declaring border box.
     let space: String
     let box: ParentPerspectiveBox
@@ -179,6 +182,13 @@ enum ParentPerspectiveMath {
         return CATransform3DConcat(m, CATransform3DMakeTranslation(origin.x, origin.y, 0))
     }
 
+    /// The perspective origin in the declaring box: a length wins per axis.
+    static func originPoint(_ p: ParentPerspective, boxSize: CGSize) -> CGPoint {
+        let x = p.originXPx ?? boxSize.width * p.origin.x
+        let y = p.originYPx ?? boxSize.height * p.origin.y
+        return CGPoint(x: x, y: y)
+    }
+
     /// Where the plane point (x, y) is drawn — for tests.
     static func point(_ m: CATransform3D, _ x: CGFloat, _ y: CGFloat) -> CGPoint {
         let w = x * m.m14 + y * m.m24 + m.m44
@@ -194,19 +204,27 @@ struct ParentPerspectiveScope: ViewModifier {
     let properties: [IRProperty]
     let id: String
     @Environment(\.cssPerspectiveForChildren) private var above: ParentPerspective?
+    // What an ANCESTOR's scope wrote for its own element and SwiftUI hands
+    // further down: it must be cleared here, or a grandchild under a flat or
+    // transformed box is still projected by the grandparent's camera (§8:
+    // the perspective reaches the direct children only).
+    @Environment(\.cssPerspectiveFromParent) private var stale: ParentPerspective?
     // One box per declaring element, kept across updates.
     @State private var box = ParentPerspectiveBox()
 
     func body(content: Content) -> some View {
-        // Cheap exit: nothing above and nothing declared here.
+        // Cheap exit: nothing above, nothing left over, nothing declared here.
         let declares = properties.contains { $0.type == "Perspective" }
-        if above == nil && !declares {
+        if above == nil && stale == nil && !declares {
             return AnyView(content)
         }
         let agg = TransformsExtractor.extract(from: properties)
         var own: ParentPerspective? = nil
         if let (d, origin) = ParentPerspectiveMath.declared(agg) {
-            own = ParentPerspective(distancePx: d, origin: origin, space: "css-perspective-" + id, box: box)
+            own = ParentPerspective(distancePx: d, origin: origin,
+                                    originXPx: agg?.perspective?.originXPx,
+                                    originYPx: agg?.perspective?.originYPx,
+                                    space: "css-perspective-" + id, box: box)
         }
         let forChildren = own ?? (ParentPerspectiveMath.handsOn(agg) ? above : nil)
         return AnyView(content
@@ -231,8 +249,9 @@ struct ParentProjectionEffect: GeometryEffect {
                 message: "perspective of the parent: the boxes were not measured, drawn without it")
             return ProjectionTransform(own)
         }
-        let ox = boxSize.width * parent.origin.x - at.x
-        let oy = boxSize.height * parent.origin.y - at.y
+        let inBox = ParentPerspectiveMath.originPoint(parent, boxSize: boxSize)
+        let ox = inBox.x - at.x
+        let oy = inBox.y - at.y
         let m = ParentPerspectiveMath.project(own, distancePx: parent.distancePx, origin: CGPoint(x: ox, y: oy))
         return ProjectionTransform(m)
     }

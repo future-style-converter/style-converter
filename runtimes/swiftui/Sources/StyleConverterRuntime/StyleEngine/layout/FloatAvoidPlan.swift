@@ -19,6 +19,7 @@ enum FloatAvoidPlan {
         let containerIsBfc: Bool          // §10.6.7: a BFC root's auto height encloses floats
         var bfcFillsGap = false           // wave 56: an auto-width flow-root takes the width the float leaves
         var solved: FloatClearedStack.Solution? = nil   // wave 58: floats that also clear, solved off the wire
+        var bfcIsInlineBox = false        // wave 58: an inline box; its MEASURED width is the size that must fit
     }
     /// Physical float sides (logical ones mapped for LTR, css-logical-1 §2.1).
     enum Side: Equatable { case left, right }
@@ -70,10 +71,16 @@ enum FloatAvoidPlan {
                      containerWidthPx: lengthPx(container, "Width"), containerIsBfc: containerBfc)
     }
 
+    /// Natives measure text and floats in whole device px and the wire rounds px: under 1 CSS px is no overflow.
+    static let measureSlackPx = 1.0
+
     /// §9.5.1 float placement, then §9.5 BFC avoidance, in one unit (points == CSS px at the capture scale);
     /// `incomingWidth` is the proposal, used only when the container declares no px Width (P7).
+    /// `bfcInlineSize`, when given, is the measured width that must fit the gap (wave 58, an
+    /// inline box: §9.5 moves a line down that cannot hold its content).
     static func place(_ shape: Shape, floatWidths: [Double], floatHeights: [Double],
-                      incomingWidth: Double, bfcHeight: Double, scale: Double = 1) -> Placement {
+                      incomingWidth: Double, bfcHeight: Double, scale: Double = 1,
+                      bfcInlineSize: Double? = nil) -> Placement {
         let w = shape.containerWidthPx.map { $0 * scale } ?? incomingWidth // P7: the root's 400, not 358
         if let s = shape.solved {                                      // wave 58: only the height is measured
             let bottoms = zip(s.y, floatHeights).map { $0 * scale + $1 }
@@ -98,7 +105,9 @@ enum FloatAvoidPlan {
             }
             floor = y
         }
-        let used = shape.bfcInlineSizePx * scale                       // G7's size in the input unit
+        // G7's size in the input unit; a measured inline box minus the rounding slack of its measure.
+        var used = shape.bfcInlineSizePx * scale
+        if let measured = bfcInlineSize { used = max(0, measured - measureSlackPx * scale) }
         // Candidate tops: the static position 0, then every float bottom, ascending.
         let candidates = Array(Set([0.0] + rects.map(\.b))).sorted()
         var bx = 0.0, by = candidates[candidates.count - 1]            // default: below every float

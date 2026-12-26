@@ -33,6 +33,7 @@ data class FloatAvoidShape(
     val containerIsBfc: Boolean,          // §10.6.7: a BFC root's auto height encloses floats
     val bfcFillsGap: Boolean = false,     // wave 56: an auto-width flow-root takes the width the float leaves
     val solved: FloatStackSolution? = null, // wave 58: floats that also clear, solved off the wire
+    val bfcIsInlineBox: Boolean = false,  // wave 58: an inline box; its MEASURED width is the size that must fit
 )
 
 /** Solved geometry, index-aligned with the children (floats, then the BFC). */
@@ -85,10 +86,12 @@ object FloatAvoidPlan {
      * §9.5.1 float placement, then §9.5 BFC avoidance, in one unit: the
      * adapter passes device px with [scale] = density, pins pass CSS px.
      * [incomingWidth] is used only when the container has no px Width (P7).
+     * [bfcInlineSize], when given, is the measured width that must fit the gap
+     * (wave 58, an inline box: §9.5 moves a line down that cannot hold its content).
      */
     fun place(
         shape: FloatAvoidShape, floatWidths: List<Double>, floatHeights: List<Double>,
-        incomingWidth: Double, bfcHeight: Double, scale: Double = 1.0,
+        incomingWidth: Double, bfcHeight: Double, scale: Double = 1.0, bfcInlineSize: Double? = null,
     ): FloatAvoidPlacement {
         val w = shape.containerWidthPx?.let { it * scale } ?: incomingWidth // P7: the root's 400, not 358
         shape.solved?.let { s ->                                     // wave 58: only the height is measured
@@ -114,7 +117,8 @@ object FloatAvoidPlan {
             }
             floor = y
         }
-        val used = shape.bfcInlineSizePx * scale                     // G7's size in the input unit
+        // G7's size in the input unit; a measured inline box minus the rounding slack of its measure.
+        val used = bfcInlineSize?.let { maxOf(0.0, it - MEASURE_SLACK_PX * scale) } ?: (shape.bfcInlineSizePx * scale)
         // Candidate tops: the static position 0, then every float bottom, ascending.
         val candidates = (listOf(0.0) + rects.map { it[3] }).distinct().sorted()
         var bx = 0.0; var by = candidates.last()                     // default: below every float
@@ -127,6 +131,9 @@ object FloatAvoidPlan {
         val height = if (shape.containerIsBfc) maxOf(bfcBottom, floatBottom) else bfcBottom
         return FloatAvoidPlacement(rects.map { it[0] } + bx, rects.map { it[1] } + by, w, height)
     }
+
+    /** Natives measure text and floats in whole device px and the wire rounds px: under 1 CSS px is no overflow. */
+    const val MEASURE_SLACK_PX = 1.0
 
     /**
      * The float-free span over the HALF-OPEN band [y, y+h): a float ending at

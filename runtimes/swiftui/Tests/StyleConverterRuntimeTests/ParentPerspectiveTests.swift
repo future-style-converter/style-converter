@@ -95,6 +95,80 @@ final class ParentPerspectiveTests: XCTestCase {
         XCTAssertEqual(ParentPerspectiveMath.point(m, 90, 30).y, 20, accuracy: 1e-6)
     }
 
+    // MARK: - Corrections after the independent check
+
+    /// One element's scope around `inner`, as ComponentRenderer applies it.
+    private func scoped<V: View>(_ id: String, _ wire: [String], _ inner: V) throws -> some View {
+        let props = try wire.map { try JSONDecoder().decode(IRProperty.self, from: Data($0.utf8)) }
+        return inner.modifier(ParentPerspectiveScope(properties: props, id: id))
+    }
+
+    /// Does the card under scene > middle > card see a parent perspective?
+    @MainActor
+    private func cardSees(middle: [String]) throws -> Bool {
+        let sink = PerspectiveSink()
+        let card = try scoped("card", [], PerspectiveProbe(sink: sink))
+        let mid = try scoped("middle", middle, card)
+        let scene = try scoped("scene", [#"{"type":"Perspective","data":{"type":"length","px":200}}"#], mid)
+        let renderer = ImageRenderer(content: scene.frame(width: 20, height: 20))
+        renderer.scale = 1
+        _ = try XCTUnwrap(renderer.cgImage)
+        return try XCTUnwrap(sink.seen)
+    }
+
+    @MainActor
+    func testAFlatBoxBetweenEndsThePerspective() throws {
+        // Control: the direct child of the scene is projected.
+        let sink = PerspectiveSink()
+        let child = try scoped("card", [], PerspectiveProbe(sink: sink))
+        let scene = try scoped("scene", [#"{"type":"Perspective","data":{"type":"length","px":200}}"#], child)
+        let renderer = ImageRenderer(content: scene.frame(width: 20, height: 20))
+        renderer.scale = 1
+        _ = try XCTUnwrap(renderer.cgImage)
+        XCTAssertEqual(sink.seen, true)
+        // §8: direct children only. A plain box between ends it…
+        XCTAssertFalse(try cardSees(middle: []))
+        // …and so does a transformed one, even with preserve-3d.
+        let rotate = #"{"type":"Transform","data":{"type":"functions","list":[{"fn":"rotate","a":{"deg":10}}]}}"#
+        XCTAssertFalse(try cardSees(middle: [rotate]))
+        XCTAssertFalse(try cardSees(middle: [rotate, #"{"type":"TransformStyle","data":"PRESERVE_3D"}"#]))
+        // An untransformed preserve-3d box hands it on (§4.1.2).
+        XCTAssertTrue(try cardSees(middle: [#"{"type":"TransformStyle","data":"PRESERVE_3D"}"#]))
+    }
+
+    /// `perspective` 200px with one perspective-origin payload, as extracted.
+    private func origin(_ wire: String) throws -> PerspectiveValue {
+        let json = #"[{"type":"Perspective","data":{"type":"length","px":200}},{"type":"PerspectiveOrigin","data":"# + wire + "}]"
+        let props = try JSONDecoder().decode([IRProperty].self, from: Data(json.utf8))
+        return try XCTUnwrap(TransformsExtractor.extract(from: props)?.perspective)
+    }
+
+    func testPerspectiveOriginIsReadFromTheConvertersOutput() throws {
+        // The four payloads below are the converter's output for `left top`,
+        // `0px 20px`, `25% 75%`, `top left` and `bottom`, verbatim.
+        let keywords = try origin(#"{"x":{"type":"left"},"y":{"type":"top"}}"#)
+        XCTAssertEqual(keywords.origin, UnitPoint(x: 0, y: 0))
+        let lengths = try origin(#"{"x":{"type":"length","px":0.0},"y":{"type":"length","px":20.0}}"#)
+        XCTAssertEqual(lengths.originXPx, 0)
+        XCTAssertEqual(lengths.originYPx, 20)
+        let percent = try origin(#"{"x":{"type":"percentage","value":25.0},"y":{"type":"percentage","value":75.0}}"#)
+        XCTAssertEqual(percent.origin, UnitPoint(x: 0.25, y: 0.75))
+        XCTAssertNil(percent.originXPx)
+        // A reordered pair names its axes: `right top` written `top right`.
+        let reordered = try origin(#"{"x":{"type":"top"},"y":{"type":"right"}}"#)
+        XCTAssertEqual(reordered.origin, UnitPoint(x: 1, y: 0))
+        // A lone vertical keyword in the first slot is `center bottom`.
+        let lone = try origin(#"{"x":{"type":"bottom"},"y":{"type":"center"}}"#)
+        XCTAssertEqual(lone.origin, UnitPoint(x: 0.5, y: 1))
+        // The length wins on its axis when the camera is placed: 200x200 box.
+        let box = ParentPerspectiveBox()
+        let p = ParentPerspective(distancePx: 200, origin: lengths.origin,
+                                  originXPx: lengths.originXPx, originYPx: lengths.originYPx,
+                                  space: "t", box: box)
+        let at = ParentPerspectiveMath.originPoint(p, boxSize: CGSize(width: 200, height: 200))
+        XCTAssertEqual(at, CGPoint(x: 0, y: 20))
+    }
+
     private static let cardDoc = #"""
 {"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__filter-effects__backdrop-filter-nested-3d-transform-perspective__0-164","name":"wpt__filter-effects__backdrop-filter-nested-3d-transform-perspective__0","properties":[{"type":"Width","data":{"type":"length","px":150}},{"type":"Height","data":{"type":"length","px":150}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":0},"original":"yellow"}}]},{"id":"backdrop-filter-nested-3d-transform-perspective__0__0-165","name":"backdrop-filter-nested-3d-transform-perspective__0__0","properties":[{"type":"Perspective","data":{"type":"length","px":300}},{"type":"PaddingTop","data":{"px":20}},{"type":"PaddingRight","data":{"px":20}},{"type":"PaddingBottom","data":{"px":20}},{"type":"PaddingLeft","data":{"px":20}}],"slot":{"parent":"wpt__filter-effects__backdrop-filter-nested-3d-transform-perspective__0-164"}},{"id":"backdrop-filter-nested-3d-transform-perspective__0__0__0-166","name":"backdrop-filter-nested-3d-transform-perspective__0__0__0","properties":[{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":100}},{"type":"BackdropFilter","data":[{"fn":"invert","v":100}]},{"type":"Transform","data":{"type":"functions","list":[{"fn":"rotateY","a":{"deg":45}}]}}],"slot":{"parent":"backdrop-filter-nested-3d-transform-perspective__0__0-165"}}]}
 """#
@@ -102,4 +176,20 @@ final class ParentPerspectiveTests: XCTestCase {
     private static let stickyDoc = #"""
 {"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-transforms__3dtransform-and-position-sticky-001__0-030","name":"wpt__css-transforms__3dtransform-and-position-sticky-001__0","properties":[{"type":"Height","data":{"type":"length","px":100}},{"type":"Width","data":{"type":"length","px":100}},{"type":"TransformStyle","data":"PRESERVE_3D"},{"type":"Perspective","data":{"type":"length","px":300}}]},{"id":"3dtransform-and-position-sticky-001__0__0-031","name":"3dtransform-and-position-sticky-001__0__0","properties":[{"type":"Height","data":{"type":"length","px":100}},{"type":"Width","data":{"type":"length","px":100}},{"type":"TransformStyle","data":"PRESERVE_3D"},{"type":"Position","data":"RELATIVE"}],"slot":{"parent":"wpt__css-transforms__3dtransform-and-position-sticky-001__0-030"}},{"id":"3dtransform-and-position-sticky-001__0__0__0-032","name":"3dtransform-and-position-sticky-001__0__0__0","properties":[{"type":"Height","data":{"type":"length","px":100}},{"type":"Width","data":{"type":"length","px":100}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":1,"b":1},"original":"aqua"}},{"type":"Position","data":"STICKY"},{"type":"Top","data":{"px":0}},{"type":"Transform","data":{"type":"functions","list":[{"fn":"translateZ","z":{"px":0}}]}}],"slot":{"parent":"3dtransform-and-position-sticky-001__0__0-031"},"meta":{"role":"ws-after"}},{"id":"3dtransform-and-position-sticky-001__0__0__1-033","name":"3dtransform-and-position-sticky-001__0__0__1","properties":[{"type":"Height","data":{"type":"length","px":100}},{"type":"Width","data":{"type":"length","px":100}},{"type":"BackgroundColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0},"original":"olive"}},{"type":"Position","data":"ABSOLUTE"},{"type":"Top","data":{"px":0}},{"type":"Left","data":{"px":0}},{"type":"Transform","data":{"type":"functions","list":[{"fn":"rotateX","a":{"deg":30}}]}}],"slot":{"parent":"3dtransform-and-position-sticky-001__0__0-031"}}]}
 """#
+}
+
+/// What the probe below saw; a class so the view body can write it.
+private final class PerspectiveSink {
+    var seen: Bool? = nil
+}
+
+/// Stands where an element's content stands and notes what its parent gave it.
+private struct PerspectiveProbe: View {
+    let sink: PerspectiveSink
+    @Environment(\.cssPerspectiveFromParent) private var fromParent: ParentPerspective?
+
+    var body: some View {
+        sink.seen = fromParent != nil
+        return Color.clear.frame(width: 10, height: 10)
+    }
 }

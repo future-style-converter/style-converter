@@ -33,6 +33,10 @@ import com.styleconverter.runtime.core.types.ValueExtractors
  * itself transformed does not hand the perspective on, even under
  * `transform-style: preserve-3d` — that needs the shared 3D space, which
  * the runtime does not have. Planes are not cut or sorted by depth.
+ * A child with a margin: the pivot is taken from this node's size, which
+ * includes the margin, so the card turns about the centre of its MARGIN box
+ * (TransformMatrixPathApplier has the same pivot; to be fixed for all
+ * transform routes together). The SwiftUI twin turns about the border box.
  */
 class ParentPerspective internal constructor(
     /** Camera distance in CSS px, already clamped to 1 px (§8). */
@@ -102,7 +106,6 @@ class ParentPerspective internal constructor(
         val Local = compositionLocalOf<ParentPerspective?> { null }
 
         const val NOT_PLACED_BREADCRUMB = "Perspective[parent-box-unknown]"
-        const val ORIGIN_BREADCRUMB = "PerspectiveOrigin[unread-value]"
 
         /** The link of one element: what it [inherited] and what it declares. */
         fun link(properties: List<IRProperty>, inherited: ParentPerspective?): Link {
@@ -121,18 +124,14 @@ class ParentPerspective internal constructor(
             val data = properties.lastOrNull { it.type == "Perspective" }?.data ?: return null
             // `none` carries no length and reads as null here.
             val px = ValueExtractors.extractDp(data)?.value ?: return null
-            val originData = properties.lastOrNull { it.type == "PerspectiveOrigin" }?.data
-            val fractions = TransformExtractor.extractTransformOrigin(originData)
-            val lengths = TransformExtractor.extractTransformOriginDp(originData)
-            if (originData != null && fractions == null && lengths == null) {
-                PropertyTracker.markUnhandled(ORIGIN_BREADCRUMB)   // drawn about the centre
-            }
+            // The converter's own shapes, keywords included (PerspectiveOriginReader).
+            val origin = PerspectiveOriginReader.read(properties.lastOrNull { it.type == "PerspectiveOrigin" }?.data)
             return ParentPerspective(
                 distancePx = TransformMatrixComposer.clampPerspectivePx(px),
-                originXFraction = fractions?.first ?: 0.5f,
-                originYFraction = fractions?.second ?: 0.5f,
-                originXPx = lengths?.first?.value,
-                originYPx = lengths?.second?.value,
+                originXFraction = origin.xFraction,
+                originYFraction = origin.yFraction,
+                originXPx = origin.xPx,
+                originYPx = origin.yPx,
             )
         }
 

@@ -17,6 +17,8 @@ import org.junit.Test
  *
  * SEEN RED (this class alone, source restored after): the RootFloatOverhang call
  * dropped from RootFloatForest.rewrite → both "starts 21px to the right" pins.
+ * Corrections: band() returning NaN for a value without px (the first version) →
+ * "a margin without a px value proves nothing".
  */
 class RootFloatOverhangTest {
 
@@ -53,6 +55,26 @@ class RootFloatOverhangTest {
         assertNotNull(RootFloatOverhang.narrowed(next, 40.0, 21.0))   // the text's two 20px margins
         assertNull(RootFloatOverhang.narrowed(next, 41.0, 21.0))
         assertNull(RootFloatOverhang.narrowed(root(roots(FLOW_ROOT_001), "__5-269"), 1.0, 21.0))   // a flow-root itself, no proved height
+    }
+
+    @Test
+    fun `a margin without a px value proves nothing - no shift`() {
+        // 5em is 80px: the float hangs nowhere. The wire has no px for em, so nothing is provable.
+        val em = emAfter(FLOW_ROOT_001, "__3-263", "MarginBottom")
+        val all = roots(em)
+        assertNull(RootFloatOverhang.reach(root(all, "__3-263")))
+        assertNull(marginLeft(root(RootFloatForest.rewrite(all), "__4-266").children!!.single()))
+        // The same for the text's own margin in the next box.
+        val next = root(roots(emAfter(FLOW_ROOT_001, "__4-266", "MarginTop")), "__4-266")
+        assertNull(RootFloatOverhang.narrowed(next, 1.0, 21.0))
+    }
+
+    /** [doc] with the first 20px [wire] after the component [idTail] in the converter's em form. */
+    private fun emAfter(doc: String, idTail: String, wire: String): String {
+        val px = "{\"type\":\"$wire\",\"data\":{\"px\":20}}"
+        val at = doc.indexOf(px, doc.indexOf("$idTail\""))
+        check(at >= 0)
+        return doc.substring(0, at) + "{\"type\":\"$wire\",\"data\":{\"original\":{\"v\":5.0,\"u\":\"EM\"}}}" + doc.substring(at + px.length)
     }
 
     private companion object {

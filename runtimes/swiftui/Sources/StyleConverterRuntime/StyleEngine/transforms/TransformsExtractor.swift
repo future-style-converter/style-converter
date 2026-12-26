@@ -440,28 +440,17 @@ enum TransformsExtractor {
         agg.touched = true
     }
 
-    // PerspectiveOrigin — x/y axes similar to TransformOrigin but allow
-    // a bare `{ "type": "center" }` shape as well.
+    // PerspectiveOrigin — the converter's own shapes ({"type":"left"},
+    // {"type":"percentage","value":N}, {"type":"length","px":N}), read by
+    // PerspectiveOriginReader (wave 58 L32: none of them was read before).
     private static func applyPerspectiveOrigin(_ data: IRValue,
                                                into agg: inout TransformsAggregate) {
-        guard case .object(let o) = data else { return }
-        var fx: CGFloat = 0.5, fy: CGFloat = 0.5
-        var unused: CGFloat? = nil
-        if let xBlob = o["x"] { parsePerspectiveAxis(xBlob, frac: &fx, px: &unused) }
-        if let yBlob = o["y"] { parsePerspectiveAxis(yBlob, frac: &fy, px: &unused) }
+        let origin = PerspectiveOriginReader.read(data)
         var p = agg.perspective ?? PerspectiveValue()
-        p.origin = UnitPoint(x: fx, y: fy)
+        p.origin = UnitPoint(x: origin.xFraction, y: origin.yFraction)
+        p.originXPx = origin.xPx
+        p.originYPx = origin.yPx
         agg.perspective = p
         agg.touched = true
-    }
-
-    // Handles the extra `{ "type": "center" }` shape emitted by
-    // PerspectiveOriginPropertyParser in addition to the usual trio.
-    private static func parsePerspectiveAxis(_ v: IRValue,
-                                             frac: inout CGFloat,
-                                             px: inout CGFloat?) {
-        guard case .object(let o) = v else { return }
-        if o["type"]?.stringValue == "center" { frac = 0.5; return }
-        parseOriginAxis(v, isY: false, frac: &frac, px: &px)
     }
 }

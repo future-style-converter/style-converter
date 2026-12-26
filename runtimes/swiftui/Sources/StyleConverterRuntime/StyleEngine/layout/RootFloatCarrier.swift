@@ -92,6 +92,7 @@ enum RootFloatCarrier {
         "BoxSizing": ["CONTENT_BOX", "BORDER_BOX"], "OverflowX": ["VISIBLE"], "OverflowY": ["VISIBLE"],
     ]
     private static let sizes: Set<String> = ["Width", "MinWidth", "MaxWidth", "InlineSize", "MinInlineSize", "MaxInlineSize"]
-    /// Axis remaps: the float line then runs another way.
+    /// Own axis wires. CSS places a float by its CONTAINING BLOCK's writing mode, so this is a
+    /// refusal of what is not modelled (the float's own content axis), not the CSS rule.
     private static let axes: Set<String> = ["WritingMode", "Direction"]
 }

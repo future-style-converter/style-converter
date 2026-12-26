@@ -64,10 +64,15 @@ object RootFloatOverhang {
         if (!FloatAvoidInlineTail.unbreakable(line._text) || !line.properties.all { it.type in LINE_WIRES }) return null
         val font = px(a, "FontSize") ?: return null
         val number = number(a, "LineHeight") ?: return null       // a NUMBER: the line box is number x font-size
-        val content = band(line, "BorderTopWidth") + font * number + band(line, "BorderBottomWidth")
-        val below = floatH - content - band(a, "BorderBottomWidth") - band(a, "MarginBottom")
-        if (below <= 0.0 || band(a, "MarginBottom") < 0.0) return null
-        return below to band(a, "BorderLeftWidth") + floatW
+        // Every band must be a px value: an em, percentage or keyword band proves nothing (null).
+        val top = band(line, "BorderTopWidth") ?: return null
+        val bottom = band(line, "BorderBottomWidth") ?: return null
+        val ownBottom = band(a, "BorderBottomWidth") ?: return null
+        val margin = band(a, "MarginBottom") ?: return null
+        val ownLeft = band(a, "BorderLeftWidth") ?: return null
+        val below = floatH - (top + font * number + bottom) - ownBottom - margin
+        if (!(below > 0.0) || !(margin >= 0.0)) return null
+        return below to ownLeft + floatW
     }
 
     /** [b] with its flow-root moved right by [inset], when that box provably is at least [below] tall. */
@@ -79,8 +84,9 @@ object RootFloatOverhang {
         // The float must end inside this box: an in-flow text child keeps its two margins apart (§8.3.1).
         val text = root.children?.singleOrNull() ?: return null
         if (!leaf(text) || text._text.isNullOrEmpty() || !text.properties.all { it.type in TEXT_WIRES }) return null
-        if (band(text, "MarginTop") < 0.0 || band(text, "MarginBottom") < 0.0) return null
-        if (band(text, "MarginTop") + band(text, "MarginBottom") < below) return null
+        val above = band(text, "MarginTop") ?: return null           // px only, as in reach()
+        val under = band(text, "MarginBottom") ?: return null
+        if (!(above >= 0.0) || !(under >= 0.0) || !(above + under >= below)) return null
         val margin = IRProperty("MarginLeft", buildJsonObject { put("px", inset) })
         return b.copy(children = listOf(root.copy(properties = root.properties + margin)))
     }
@@ -109,9 +115,9 @@ object RootFloatOverhang {
         return px(c, type)
     }
 
-    /** A margin or border width in px; absent is 0. A non-px value makes the sum NaN, which fails every test above. */
-    private fun band(c: IRComponent, type: String): Double =
-        if (c.properties.none { it.type == type }) 0.0 else px(c, type) ?: Double.NaN
+    /** A margin or border width in px; absent is 0; null for a value without px (em, percentage, keyword). */
+    private fun band(c: IRComponent, type: String): Double? =
+        if (c.properties.none { it.type == type }) 0.0 else px(c, type)?.takeIf { it.isFinite() }
 
     private val FLOW_ROOTS = setOf("FLOW_ROOT", "FLOW_ROOT_LIST_ITEM")
     /** Inherited wires: they give a box no size of its own. */
