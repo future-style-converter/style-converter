@@ -1,0 +1,41 @@
+{
+ "U1-member-boxes": {
+  "web": [],
+  "ios": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-004",
+   "wpt__css-overflow__line-clamp__block-ellipsis-005",
+   "wpt__css-overflow__line-clamp__block-ellipsis-006",
+   "wpt__filter-effects__backdrop-filter-inline-positioning"
+  ],
+  "android": [
+   "wpt__css-overflow__line-clamp__block-ellipsis-004",
+   "wpt__css-overflow__line-clamp__block-ellipsis-005",
+   "wpt__css-overflow__line-clamp__block-ellipsis-006",
+   "wpt__filter-effects__backdrop-filter-inline-positioning"
+  ],
+  "wire": []
+ },
+ "U2-lone-box-over-lines": {
+  "web": [],
+  "ios": [
+   "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001"
+  ],
+  "android": [
+   "wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001",
+   "wpt__css-text__hanging-punctuation__hanging-punctuation-block-bound-001"
+  ],
+  "wire": []
+ },
+ "U3-inline-backdrop-filter": {
+  "web": [],
+  "ios": [
+   "wpt__filter-effects__backdrop-filter-border-radius-change",
+   "wpt__filter-effects__backdrop-filter-inline-positioning"
+  ],
+  "android": [
+   "wpt__filter-effects__backdrop-filter-border-radius-change",
+   "wpt__filter-effects__backdrop-filter-inline-positioning"
+  ],
+  "wire": []
+ }
+}
