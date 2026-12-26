@@ -29,11 +29,16 @@ enum TableContentsFixup {
         let cleaned = withoutInapplicable(table)
         let flat = cleaned ?? table
         if kids.isEmpty, hasText(table), table.meta?.runs == nil, table.pseudos == nil {
-            let cell = anonymous(table, "#cell", "TABLE_CELL", nil, text: table.text)
+            // What is said about the text goes with it: its bold words, its lines, its language.
+            let ofText = table.meta.map { IRMeta(decorations: $0.decorations, lang: $0.lang, textStyles: $0.textStyles) }
+            let ofTable = table.meta.map {
+                IRMeta(sourceTag: $0.sourceTag, role: $0.role, attrs: $0.attrs, markerText: $0.markerText, lang: $0.lang)
+            }
+            let cell = anonymous(table, "#cell", "TABLE_CELL", nil, text: table.text, meta: ofText)
             let row = anonymous(table, "#row", "TABLE_ROW", [cell])
             return IRComponent(id: table.id, name: table.name, properties: flat.properties,
                                selectors: table.selectors, media: table.media, children: [row], slot: table.slot,
-                               text: nil, pseudos: nil, meta: table.meta, variables: table.variables)
+                               text: nil, pseudos: nil, meta: ofTable, variables: table.variables)
         }
         // `<td>`s without a row: ContentsUnboxing took it away (no HTML parser leaves one there).
         // Cells by `display` alone keep their path: a row as high as the highest of them is not
@@ -70,14 +75,22 @@ enum TableContentsFixup {
         (p.type == "Top" || p.type == "Bottom") && PercentInsetResolve.percentOf(p.data) != nil
     }
 
+    /// An absolute part takes the percentage of the finished containing block (CSS 2.1 §9.3.2): it stays.
+    private static func isMoved(_ c: IRComponent) -> Bool {
+        let position = c.properties.last(where: { $0.type == "Position" })?.data
+        return ValueExtractors.normalize(ValueExtractors.extractKeyword(position)) == "RELATIVE"
+            && c.properties.contains(where: isPercentOffset)
+    }
+
     private static func hasPercentOffset(_ c: IRComponent) -> Bool {
         guard role(c) == .row || role(c) == .rowGroup else { return false }
-        return c.properties.contains(where: isPercentOffset) || (c.children ?? []).contains(where: hasPercentOffset)
+        return isMoved(c) || (c.children ?? []).contains(where: hasPercentOffset)
     }
 
     private static func withoutPercentOffset(_ c: IRComponent) -> IRComponent {
         guard hasPercentOffset(c) else { return c }
-        return c.with(properties: c.properties.filter { !isPercentOffset($0) }, children: c.children?.map(withoutPercentOffset))
+        let own = isMoved(c) ? c.properties.filter { !isPercentOffset($0) } : c.properties
+        return c.with(properties: own, children: c.children?.map(withoutPercentOffset))
     }
 
     private static func holdsContents(_ boxes: [IRComponent]) -> Bool {
@@ -149,10 +162,7 @@ enum TableContentsFixup {
     /// one box of that height. Nil when a block has content, paint or another length.
     private static func oneMargin(_ row: IRComponent, _ blocks: [IRComponent], _ column: Double) -> [IRComponent]? {
         let all = blocks.flatMap(nested)
-        let plain = all.allSatisfy { b in
-            !hasText(b) && b.pseudos == nil && b.properties.allSatisfy { emptyBlock.contains($0.type) }
-        }
-        guard plain else { return nil }
+        guard all.allSatisfy(isEmptyBlock) else { return nil }
         var margin = 0.0
         for b in all {
             guard let top = px(b, "MarginTop"), let bottom = px(b, "MarginBottom") else { return nil }
@@ -180,6 +190,17 @@ enum TableContentsFixup {
 
     private static let emptyBlock: Set<String> = ["Display", "Width", "MarginTop", "MarginRight", "MarginBottom", "MarginLeft"]
 
+    /// Nothing in `b` itself: an `<img>` or an `<input>` has content without a text, and a rule may bring some.
+    private static func isEmptyBlock(_ b: IRComponent) -> Bool {
+        guard plainTags.contains(b.meta?.sourceTag?.lowercased() ?? ""), ["", "BLOCK"].contains(display(b)) else { return false }
+        guard (b.selectors ?? []).isEmpty, (b.media ?? []).isEmpty else { return false }
+        guard !hasText(b), b.meta?.runs == nil, b.pseudos == nil, b.meta?.markerText == nil else { return false }
+        return b.properties.allSatisfy { emptyBlock.contains($0.type) }
+    }
+
+    /// Elements without a content of their own ("": a `<div>`, the wire leaves it out).
+    private static let plainTags: Set<String> = ["", "div", "p"]
+
     private static func nested(_ b: IRComponent) -> [IRComponent] { [b] + (b.children ?? []).flatMap(nested) }
 
     /// A declared length in px, 0 when absent, nil for a negative one or anything else.
@@ -192,16 +213,16 @@ enum TableContentsFixup {
     /// A plain block in flow.
     private static func isBlock(_ c: IRComponent) -> Bool {
         role(c) == .none && ["", "BLOCK"].contains(display(c))
-            && ["", "div", "p"].contains(c.meta?.sourceTag?.lowercased() ?? "")
+            && plainTags.contains(c.meta?.sourceTag?.lowercased() ?? "")
             && !c.properties.contains { $0.type == "Position" || $0.type == "Float" }
     }
 
     /// One generated box: no tag, no role.
     private static func anonymous(_ parent: IRComponent, _ suffix: String, _ display: String,
-                                  _ kids: [IRComponent]?, text: String? = nil) -> IRComponent {
+                                  _ kids: [IRComponent]?, text: String? = nil, meta: IRMeta? = nil) -> IRComponent {
         IRComponent(id: parent.id + suffix, name: parent.name + suffix,
                     properties: [IRProperty(type: "Display", data: .string(display))],
                     selectors: nil, media: nil, children: kids, slot: nil,
-                    text: text, pseudos: nil, meta: nil)
+                    text: text, pseudos: nil, meta: meta)
     }
 }
