@@ -33,6 +33,13 @@ final class UprightSpansTests: XCTestCase {
             // `right` is where an rtl line starts.
             XCTAssertEqual(line.properties.last { $0.type == "TextAlign" }?.data.stringValue, "START")
         }
+        // A no-break space at the end of a line is no white space to drop.
+        let held = turned(try box(Self.first), "HORIZONTAL_TB")
+        let stiff = held.meta?.runs?.map { run in
+            IRRun(text: run.text?.replacingOccurrences(of: "\u{05D0}", with: "\u{A0}\u{05D0}"), child: run.child)
+        }
+        let kept = UprightSpans.resolve(held.withContent(text: held.text, children: held.children, runs: stiff), inherited: [])
+        XCTAssertEqual(kept?.text?.hasPrefix("\u{A0}\u{05D0}"), true)
         // A line break without a span: only the sideways line needs it as text.
         let whole = try box(Self.first)
         let breaks = (whole.children ?? []).filter { $0.meta?.sourceTag == "br" }
@@ -71,6 +78,31 @@ final class UprightSpansTests: XCTestCase {
         ])
         // The override lets the letters of the second row read down as written.
         XCTAssertEqual(try words(try box(Self.second)), first)
+    }
+
+    func testTheOverrideOfAVerticalLineReachesTheLettersOfItsWords() throws {
+        // The page has words of one letter; here the first has three and the last two.
+        func longer(_ text: String?) -> String? {
+            text?.replacingOccurrences(of: "\u{05D6}", with: "\u{05D6}\u{05D7}\u{05D8}")
+                .replacingOccurrences(of: "\u{05D1} \u{05D0}", with: "ab \u{05D1}\u{AD}\u{05D1}\u{05D0}")
+        }
+        let whole = try box(Self.second)
+        let bdo = try XCTUnwrap(whole.children?.first)
+        let runs = bdo.meta?.runs?.map { IRRun(text: longer($0.text), child: $0.child) }
+        let words = whole.withChildren([bdo.withContent(text: longer(bdo.text), children: bdo.children, runs: runs)])
+        let line = try XCTUnwrap(UprightSpans.resolve(words, inherited: []))
+        let effective = line.properties.filter { $0.type != "TextAlign" }
+        let leaves = try XCTUnwrap(VerticalBoxLine.rewrite(line, effective: effective)?.children)
+        // Its letters read down in the order they are written in; a soft hyphen
+        // cuts a word in two, and each part says it for itself.
+        XCTAssertEqual(leaves.prefix(7).map(\.text), [
+            "\u{202D}\u{05D6}\u{05D7}\u{05D8}\u{202C}", "\u{05D2} \u{05D3}", "\u{05D4} \u{05D5}", "ab",
+            "\u{05D1}", "\u{2010}", "\u{202D}\u{05D1}\u{05D0}\u{202C}",
+        ])
+        // An rtl override is not modelled in a vertical line: the box keeps its children.
+        let right = [IRProperty(type: "Direction", data: .string("RTL"))]
+        let rtl = words.withChildren([try XCTUnwrap(words.children?.first).withProperties(right)])
+        XCTAssertNil(UprightSpans.resolve(rtl.withProperties(rtl.properties + right), inherited: []))
     }
 
     func testAnEndAlignedColumnStandsAtTheBottom() throws {

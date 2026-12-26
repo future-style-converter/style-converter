@@ -33,13 +33,18 @@ internal object SystemUiLine {
     private const val ASCENT_EM = 0.967
     private const val DESCENT_EM = 0.211
 
-    /** The names that mean the system font on the reference machine (css-fonts-4 §2.1.3). */
-    private val NAMES = setOf("system-ui", "-apple-system", "blinkmacsystemfont")
+    /** The names that mean the system font in the reference browser (css-fonts-4 §2.1.3). */
+    private val NAMES = setOf("system-ui", "blinkmacsystemfont")
+
+    /** WebKit's own name for it. Chromium finds no font of that name and takes
+     *  the next one in the list (css-fonts-4 §5.2), so it counts for nothing. */
+    private const val WEBKIT_NAME = "-apple-system"
 
     /** Is the system font the FIRST choice of [properties]? Only then is the
      *  line its line: every machine has a system font, so nothing falls through. */
     fun isFirstFamily(properties: List<IRProperty>): Boolean =
-        firstFamily(properties.lastOrNull { it.type == "FontFamily" }?.data)?.lowercase() in NAMES
+        families(properties.lastOrNull { it.type == "FontFamily" }?.data)
+            .firstOrNull { it != WEBKIT_NAME } in NAMES
 
     /** The length of ascent and descent together at [fontSizePx], in whole
      *  pixels: the `normal` line, and how far an upright glyph moves a vertical
@@ -86,7 +91,7 @@ internal object SystemUiLine {
         }
     }
 
-    /** The first name of a family list: the wire is an array of names. */
-    private fun firstFamily(data: JsonElement?): String? =
-        ((data as? JsonArray)?.firstOrNull() as? JsonPrimitive)?.contentOrNull
+    /** A family list in lower case: the wire is an array of names. */
+    private fun families(data: JsonElement?): List<String> =
+        (data as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.lowercase() }
 }

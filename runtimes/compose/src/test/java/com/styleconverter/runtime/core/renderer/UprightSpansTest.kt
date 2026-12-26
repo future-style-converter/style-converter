@@ -35,6 +35,10 @@ class UprightSpansTest {
             // `right` is where an rtl line starts.
             assertEquals("START", (line.properties.last { it.type == "TextAlign" }.data as JsonPrimitive).content)
         }
+        // A no-break space at the end of a line is no white space to drop.
+        val held = box(FIRST).with("WritingMode", "HORIZONTAL_TB").let { b ->
+            b.copy(runs = b.runs!!.map { r -> r.copy(text = r.text?.replace("\u05D0", "\u00A0\u05D0")) }) }
+        assertTrue(UprightSpans.resolve(held, emptyList(), true)._text!!.startsWith("\u00A0\u05D0"))
         // A line break without a span: only the sideways line needs it as text.
         val br = box(FIRST).let { b -> b.copy(children = b.children!!.filter { it._tag == "br" },
             runs = b.runs!!.filter { r -> r.child == null || b.children!!.any { it._tag == "br" && it.name == r.child } }) }
@@ -69,6 +73,25 @@ class UprightSpansTest {
         // The override lets the letters of the second row read down as written.
         assertEquals(first, columns(box(SECOND)).first)
         assertEquals(y, columns(box(SECOND)).second)
+    }
+
+    @Test
+    fun `the override of a vertical line reaches the letters of its words`() {
+        // The page has words of one letter; here the first has three and the last two.
+        fun longer(text: String?) = text?.replace("\u05D6", "\u05D6\u05D7\u05D8")
+            ?.replace("\u05D1 \u05D0", "ab \u05D1\u00AD\u05D1\u05D0")
+        val b = box(SECOND)
+        val words = b.copy(children = b.children!!.map { bdo ->
+            bdo.copy(_text = longer(bdo._text), runs = bdo.runs!!.map { it.copy(text = longer(it.text)) }) })
+        val line = VerticalBoxLine.rewrite(UprightSpans.resolve(words, emptyList(), enabled = true).copy(properties =
+            words.properties.filter { it.type != "TextAlign" }))!!
+        // Its letters read down in the order they are written in; a soft hyphen
+        // cuts a word in two, and each part says it for itself.
+        assertEquals(listOf("\u202D\u05D6\u05D7\u05D8\u202C", "\u05D2 \u05D3", "\u05D4 \u05D5", "ab", "\u05D1", "\u2010",
+            "\u202D\u05D1\u05D0\u202C"), line.children!!.take(7).map { it._text })
+        // An rtl override is not modelled in a vertical line: the box keeps its children.
+        val rtl = words.copy(children = words.children!!.map { it.with("Direction", "RTL") }).with("Direction", "RTL")
+        assertSame(rtl, UprightSpans.resolve(rtl, emptyList(), enabled = true))
     }
 
     @Test
