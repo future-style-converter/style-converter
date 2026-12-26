@@ -86,7 +86,8 @@ public enum IRComposer {
             warn("slot reference cycle involving component '\(flat[i].id)' — promoting to root")
             roots.append(build(i))
         }
-        return roots
+        // Wave 58 (L30): the box-tree rules.
+        return roots.map(ComposedTreeRules.applied)
     }
 
     /// Composer warnings go to stderr — same channel as the converter's

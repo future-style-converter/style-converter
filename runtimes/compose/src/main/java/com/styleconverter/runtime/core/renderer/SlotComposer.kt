@@ -37,6 +37,8 @@ object SlotComposer {
     fun compose(document: IRDocument): List<IRComponent> =
         // A positioned generated box is an ordinary child from here on.
         composeSlots(document).map(com.styleconverter.runtime.content.PositionedPseudo::mounted)
+            // Wave 58 (L30): the box-tree rules.
+            .map(ComposedTreeRules::applied)
 
     /** The slot half: flat entries to trees (see [compose]). */
     private fun composeSlots(document: IRDocument): List<IRComponent> {
