@@ -152,6 +152,14 @@ const ADDITIVE = {
   'hebrew': { add: HEBREW, range: [1, 10999] },
 };
 
+// ── §6.4 earthly branches and heavenly stems (wave 58) ──────────────────────
+// `system: fixed` from 1; past the last symbol the style falls back to
+// cjk-decimal and keeps its own "、" suffix (WPT css3-counter-styles-202/205).
+const FIXED = {
+  'cjk-earthly-branch': chars('子丑寅卯辰巳午未申酉戌亥'),
+  'cjk-heavenly-stem': chars('甲乙丙丁戊己庚辛壬癸'),
+};
+
 /**
  * The assembled §6 table this bake claims. Every entry is
  * `{ system, symbols?, add?, range, suffix, fallback, pad? }`.
@@ -190,6 +198,10 @@ export const PREDEFINED = Object.fromEntries([
   // §6.2 latin aliases — same symbol list, distinct keyword (§6.2 note).
   ['lower-latin', { system: 'alphabetic', symbols: ALPHABETIC['lower-alpha'], range: [1, Infinity], fallback: 'decimal', suffix: '.' }],
   ['upper-latin', { system: 'alphabetic', symbols: ALPHABETIC['upper-alpha'], range: [1, Infinity], fallback: 'decimal', suffix: '.' }],
+  // fixed: no `range`; a value past the symbols is what triggers the fallback.
+  ...Object.entries(FIXED).map(([name, symbols]) => [name, {
+    system: 'fixed', symbols, range: null, fallback: 'cjk-decimal', suffix: '、',
+  }]),
   // additive: explicit spec ranges, decimal fallback.
   ...Object.entries(ADDITIVE).map(([name, { add, range }]) => [name, {
     system: 'additive', add, range, fallback: 'decimal', suffix: '.',

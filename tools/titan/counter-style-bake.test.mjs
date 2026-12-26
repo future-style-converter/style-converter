@@ -549,3 +549,27 @@ test('T7 integration: every gate cssom -invalid fixture bakes the marker its ref
     assert.deepEqual(got, want, stem);
   }
 });
+
+// ── wave 58 — the two §6.4 fixed styles ─────────────────────────────────────
+
+test('REAL corpus: earthly-branch and heavenly-stem rows are the reference strings', (t) => {
+  // Each authored `<li title='N'>X</li>` says "value N renders as X、".
+  const rows = [];
+  for (const [name, ids] of [['cjk-earthly-branch', [201, 202, 203]], ['cjk-heavenly-stem', [204, 205, 206]]]) {
+    for (const id of ids) {
+      const file = new URL(`../wpt/css/css-counter-styles/${name}/css3-counter-styles-${id}.html`, import.meta.url);
+      if (!fs.existsSync(file)) { t.skip('corpus not present'); return; }
+      const src = fs.readFileSync(file, 'utf8');
+      let value = 1;
+      for (const [, tag, attrs, text] of src.matchAll(/<(ol|li)\b([^>]*)>([^<]*)/g)) {
+        if (tag === 'ol') { value = Number(attrs.match(/start=['"]?(\d+)/)?.[1] ?? 1); continue; }
+        rows.push([name, value, text.trim().replace(/、$/, '')]);
+        value += 1;
+      }
+    }
+  }
+  assert.ok(rows.length > 40, `parsed only ${rows.length} rows`);
+  for (const [name, value, text] of rows) {
+    assert.equal(markerStringFor(name, value), `${text}、`, `${name} ${value}`);
+  }
+});

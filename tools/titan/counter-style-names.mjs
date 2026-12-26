@@ -14,7 +14,7 @@ import { PREDEFINED, BULLET_STYLES } from './counter-style-table.mjs';
  *  document that uses one must be refused, never read as an undefined name. */
 const UNTRANSCRIBED = ['japanese-informal', 'japanese-formal', 'korean-hangul-formal',
   'korean-hanja-informal', 'korean-hanja-formal', 'simp-chinese-informal', 'simp-chinese-formal',
-  'trad-chinese-informal', 'trad-chinese-formal', 'cjk-earthly-branch', 'cjk-heavenly-stem',
+  'trad-chinese-informal', 'trad-chinese-formal',
   'ethiopic-numeric', 'cjk-ideographic'];
 
 /** Every predefined name, lowercase (`none` included: BULLET_STYLES has it). */
