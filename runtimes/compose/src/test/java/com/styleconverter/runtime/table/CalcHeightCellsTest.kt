@@ -71,7 +71,10 @@ class CalcHeightCellsTest {
 
     @Test
     fun `the renderer resolves the table before it draws it`() {
-        assertTrue(source("runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt").contains("table.CalcHeightCells::resolve"))
+        val renderer = source("runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt")
+        assertTrue(renderer.contains("table.CalcHeightCells::resolve"))
+        // Wave 59 (L8 U3): the text of its cells is a column.
+        assertTrue(renderer.contains("table.ColumnText.modifier(name, unfilledText, paintedTextStyle)"))
     }
 
     /** The call is inside a @Composable: a source pin, this module's idiom. */
