@@ -162,6 +162,7 @@ import { unscrollPage } from './scroll-bake.mjs';           // wave 58: scrolled
 import { inPageFloatsWrap } from './scroll-bake-page.mjs';
 import { lowerTopLayer, prepareTopLayerPage, settleTopLayerPage, stampFrame } from './top-layer-bake.mjs'; // wave 58: dialogs, popovers
 import { authorStyleUrls } from './live-style-urls.mjs';
+import { layCaret } from './line-caret-bake.mjs';            // wave 58: a bar or underscore caret
 import { gradientToKeep, keepsPicture } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1882,7 +1883,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
     // pass that refuses leaves the old outcome; the page is thrown away with it.
     const scrolled = snap2.records.some((r) => r.scrollTop !== 0 || r.scrollLeft !== 0)
       || (anchorInsetMismatch(snap2.records) && (decline || await page.evaluate(inPageFloatsWrap)));
-    if (decline || scrolled) {
+    if (decline || scrolled || await layCaret(page, fixture)) {
       const { reason, frame } = decline ? await lowerTopLayer(page) : {};
       if (reason) return { status: 'declined', reason: `${decline} (${reason})` };
       const placed = scrolled ? await unscrollPage(page) : null;
