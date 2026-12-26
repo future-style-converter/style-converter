@@ -142,6 +142,9 @@ enum PseudoBoxBridge {
                 properties.append(p)
             case "inset":
                 guard position != nil else { return refuse(role, prop, "is on a box in flow") }
+                guard !PositionedPseudo.insetMeetsSide(decls) else {
+                    return refuse(role, prop, "is beside a side of its own")
+                }
                 guard let sides = PositionedPseudo.insets(value) else {
                     return refuse(role, prop, "is not one to four absolute px lengths")
                 }

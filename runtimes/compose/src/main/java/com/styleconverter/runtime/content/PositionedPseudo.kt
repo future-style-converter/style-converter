@@ -70,6 +70,15 @@ internal object PositionedPseudo {
         return folded.copy(pseudos = JsonObject(pseudos - roles.toSet()).takeIf { it.isNotEmpty() })
     }
 
+    /**
+     * Does the box declare `inset` and a side of its own as well? The later of the two holds, and the
+     * wire does not say which that is: its keys stand in the order of their FIRST appearance.
+     */
+    fun insetMeetsSide(decls: JsonObject): Boolean {
+        val names = decls.keys.map { it.trim().lowercase() }
+        return "inset" in names && names.any { it in setOf("top", "right", "bottom", "left") }
+    }
+
     /** `inset: 0 10px` as the four sides, in the shorthand's own order (CSS 2.1 §8.3 fill-in rule);
      *  null when one of them is not in px (css-anchor-position/anchor-fixed-pos-descendant). */
     fun insets(value: String): List<IRProperty>? {
