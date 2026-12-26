@@ -91,7 +91,8 @@ public enum UABlockMargin {
     /// the place where something is painted is a whole pixel. Rounding the margin moved
     /// all that follows: an h3's 18.72 taken as 19 twice put the page below it at 100.8
     /// and not at 100.24, one row low (css-text-decor/text-decoration-color). The Kotlin
-    /// harness table still rounds: its canvas is laid out in whole pixels.
+    /// harness keeps the fraction too (`rootStackMargin`); its canvas is laid out in
+    /// whole pixels, so `HeadingRootEnd` there makes the sum come out right.
     public static func rootVertical(forTag tag: String?,
                                     ownFontSizePx: CGFloat?) -> (top: CGFloat, bottom: CGFloat) {
         vertical(forTag: tag, ownFontSizePx: ownFontSizePx)

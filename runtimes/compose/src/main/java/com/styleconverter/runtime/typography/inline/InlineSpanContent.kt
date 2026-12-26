@@ -53,7 +53,7 @@ object InlineSpanContent {
      * @param paragraphFontSizePx the paragraph's RESOLVED font size — the
      *   base a member's em/% font-size factor multiplies (css-values-4
      *   §6.1.1: the fold host is the member's CSS parent).
-     * @param ascentEm the ascent of the paragraph's face, Inter's unless given.
+     * @param ascentEm the ascent of the paragraph's face; Inter's where it is not known.
      */
     fun overlay(
         base: AnnotatedString,
@@ -128,9 +128,12 @@ object InlineSpanContent {
             // then super parent/3+1 / sub −(parent/5+1)), shared with the
             // iOS twin so the two seams cannot drift.
             val rows = InlineSpanRing.paintedShiftPx(s, paragraphFontSizePx) + 0.5f
-            // `ascentEm` is that of the face the paragraph is drawn in (wave 59): with
-            // Inter's, a letter of css-text/boundary-shaping-002 in a document font
-            // whose ascent is .894em went up 34 rows of its 36.
+            // `ascentEm` is the face's own for a font of the document (wave 59): with
+            // Inter's, a letter of css-text/boundary-shaping-002 whose font has an
+            // ascent of .894em went up 34 rows of its 36. NAMED LIMITATION: a system
+            // face (serif, monospace) and a script-fallback face still count with
+            // Inter's ascent (DocumentFontTypefaces.ascentEm is null for them), and
+            // the raise is off by the ratio of the two.
             BaselineShift(rows / (ascentEm * paragraphFontSizePx))
         }
         // No textDecoration: a member's lines are drawn by the paragraph's own
