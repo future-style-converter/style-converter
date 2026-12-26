@@ -99,6 +99,11 @@ enum AbsposStaticRehome {
               (flex.children ?? []).contains(where: isAbsolute),
               only(p, "Position", ["STATIC"]), isBlank(host),
               !host.properties.contains(where: { $0.type.hasPrefix("Padding") }) else { return nil }
+        // The numbers are baked before media and selector buckets are folded in,
+        // and a generated box is an item the line below does not count.
+        guard fixed(host), host.meta?.runs == nil, children.allSatisfy(fixed) else { return nil }
+        // A minimum or maximum, or a logical size, can make the used size another one.
+        if host.properties.contains(where: { sizeLimits.contains($0.type) }) { return nil }
         let flow = children.indices.filter { !isAbsolute(children[$0]) }
         switch keyword(host.properties, "Display") ?? "BLOCK" {
         case "BLOCK", "FLOW_ROOT":
@@ -165,7 +170,7 @@ enum AbsposStaticRehome {
     private static func rehomed(_ box: IRComponent, _ flex: IRComponent, _ host: IRComponent,
                                 _ spans: (x: Span, y: Span)) -> IRComponent? {
         let p = box.properties, f = flex.properties
-        guard keyword(p, "Position") == "ABSOLUTE",
+        guard keyword(p, "Position") == "ABSOLUTE", fixed(box),
               !p.contains(where: { unreadBox.contains($0.type) || $0.type.hasPrefix("Padding")
                                    || $0.type.hasPrefix("Border") }),
               only(f, "FlexDirection", ["ROW", "COLUMN"]),
@@ -218,7 +223,7 @@ enum AbsposStaticRehome {
         guard horizontal != vertical, isBlank(box) else { return nil }      // the block axis needs layout
         var sum = 0.0, longest = 0.0
         for atom in box.children ?? [] {
-            guard keyword(atom.properties, "Display") == "INLINE_BLOCK", isBlank(atom),
+            guard keyword(atom.properties, "Display") == "INLINE_BLOCK", isBlank(atom), fixed(atom),
                   atom.properties.allSatisfy({ atomTypes.contains($0.type) }),
                   let size = px(atom.properties, "InlineSize")
                     ?? px(atom.properties, vertical ? "Height" : "Width") else { return nil }
@@ -240,6 +245,14 @@ enum AbsposStaticRehome {
         case "FLEX_END", "END": return 1
         default: return nil
         }
+    }
+
+    /// Nothing conditional or generated: a `media` or `selectors` bucket changes
+    /// the properties after this rewrite, and a pseudo-element or a marker is a
+    /// box the solver does not see. The same refusal as MulticolBoxTree.plain.
+    private static func fixed(_ c: IRComponent) -> Bool {
+        let conditional = c.selectors?.isEmpty == false || c.media?.isEmpty == false
+        return !conditional && c.pseudos == nil && c.meta?.markerText == nil
     }
 
     private static func isAbsolute(_ c: IRComponent) -> Bool {
@@ -294,6 +307,9 @@ enum AbsposStaticRehome {
         "AlignSelf", "JustifySelf", "InlineSize", "BlockSize", "AspectRatio",
         "InsetBlockStart", "InsetBlockEnd", "InsetInlineStart", "InsetInlineEnd",
         "MinWidth", "MaxWidth", "MinHeight", "MaxHeight"]
+    private static let sizeLimits: Set<String> = [
+        "MinWidth", "MaxWidth", "MinHeight", "MaxHeight",
+        "MinInlineSize", "MaxInlineSize", "MinBlockSize", "MaxBlockSize", "InlineSize", "BlockSize"]
     private static let atomTypes: Set<String> = [
         "Display", "InlineSize", "BlockSize", "Width", "Height", "BackgroundColor"]
 }

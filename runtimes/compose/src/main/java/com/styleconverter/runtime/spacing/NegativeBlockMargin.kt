@@ -28,18 +28,29 @@ import androidx.compose.ui.unit.Dp
 
 internal object NegativeBlockMargin {
 
+    /** The largest finite height Compose `Constraints` can hold (18 bits less the
+     *  infinity mark); beside a width above 8190 px even less fits, which
+     *  `fitPrioritizingWidth` sees to. */
+    private const val MAX_PX = 262142L
+
     /** The height reported for a box [heightPx] high; [topPx] and [bottomPx] are ≤ 0. */
     fun reportedHeight(heightPx: Int, topPx: Int, bottomPx: Int): Int =
-        (heightPx + topPx + bottomPx).coerceAtLeast(0)
+        // In Long: two extreme margins must not wrap around Int.
+        (heightPx.toLong() + topPx + bottomPx).coerceIn(0L, MAX_PX).toInt()
 
-    /** What the box itself is offered when its margin box is offered [margin]. */
+    /**
+     * What the box itself is offered when its margin box is offered [margin].
+     * The sum is bounded: `padding-bottom: 99999px; margin-bottom: -99999px` at
+     * density 3 asks for 302397 px, and Constraints throws above 262142.
+     */
     fun offered(margin: Constraints, topPx: Int, bottomPx: Int): Constraints {
-        val more = -(topPx + bottomPx)
-        return margin.copy(
-            // No minimum stays no minimum: only a real demand grows.
-            minHeight = if (margin.minHeight == 0) 0 else margin.minHeight + more,
-            maxHeight = if (margin.hasBoundedHeight) margin.maxHeight + more else Constraints.Infinity,
-        )
+        val more = -(topPx.toLong() + bottomPx)
+        fun grow(px: Int): Int = (px + more).coerceIn(0L, MAX_PX).toInt()
+        // No minimum stays no minimum: only a real demand grows.
+        val minHeight = if (margin.minHeight == 0) 0 else grow(margin.minHeight)
+        val maxHeight = if (margin.hasBoundedHeight) grow(margin.maxHeight) else Constraints.Infinity
+        // Not `copy`: that throws when the two axes together need too many bits.
+        return Constraints.fitPrioritizingWidth(margin.minWidth, margin.maxWidth, minHeight, maxHeight)
     }
 
     /** The margin step for the negative parts [top] and [bottom] (both ≤ 0). */

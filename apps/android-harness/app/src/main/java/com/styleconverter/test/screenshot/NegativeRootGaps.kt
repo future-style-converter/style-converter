@@ -21,6 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.placement.ItemPlacementExtractor
 
 /** The stack's gaps with the negative ones taken out: [gapsPx] keeps the
  *  `roots + 1` shape and is never negative, [shiftPx] is how far each root
@@ -37,13 +40,27 @@ fun splitNegativeGaps(gaps: List<Float>): RootGapPulls {
     return RootGapPulls(gaps.map { maxOf(it, 0f) }, shift, total)
 }
 
-/** [content] drawn [shiftPx] higher; without a shift no node is added. */
+/**
+ * The z-index a shifted root's wrapper has to carry. The runtime puts
+ * `Modifier.zIndex` on the root's own node, which orders it among its siblings
+ * only; inside [PulledRoot]'s Box it has none. No positioned or flex condition:
+ * the runtime has none either (PositionConfig.hasPosition), so the order of
+ * the roots stays what it is without a shift. 0 for `auto`.
+ */
+internal fun pulledRootZ(properties: List<IRProperty>): Float =
+    (ItemPlacementExtractor.zIndex(properties) ?: 0).toFloat()
+
+/** [content] drawn [shiftPx] higher at stack level [z]; without a shift no node is added. */
 @Composable
-internal fun PulledRoot(shiftPx: Float, content: @Composable () -> Unit) {
+internal fun PulledRoot(shiftPx: Float, z: Float, content: @Composable () -> Unit) {
     if (shiftPx == 0f) content()
     // The minimum passes through: a row member keeps its exact size.
-    else Box(Modifier.offset(y = shiftPx.dp), propagateMinConstraints = true) { content() }
+    else Box(pulledRootModifier(shiftPx, z), propagateMinConstraints = true) { content() }
 }
+
+/** The wrapper's chain: the z-index first, on the node the stack orders (0 adds nothing). */
+internal fun pulledRootModifier(shiftPx: Float, z: Float): Modifier =
+    (if (z == 0f) Modifier else Modifier.zIndex(z)).offset(y = shiftPx.dp)
 
 /** The stack's reported height less its pulls; identity without any. */
 internal fun Modifier.shortenedByPulls(totalPx: Float): Modifier =

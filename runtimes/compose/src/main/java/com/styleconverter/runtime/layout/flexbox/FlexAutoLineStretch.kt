@@ -15,6 +15,12 @@ package com.styleconverter.runtime.layout.flexbox
 // filled: the picture stays as it was.
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.LayoutModifier
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import com.styleconverter.runtime.core.ir.IRComponent
@@ -29,14 +35,40 @@ class FlexAutoLineStretch {
     private var refused = false
 
     /** Chain this innermost on the Row that [engages]. */
-    fun lineHeight(modifier: Modifier): Modifier = modifier.layout { measurable, constraints ->
-        val probed = IntrinsicChannel.probe("FlexAutoLineStretch",
-            "the height of an auto-height flex line was not measured; its items keep their own heights") {
-            measurable.maxIntrinsicHeight(constraints.maxWidth)
+    fun lineHeight(modifier: Modifier): Modifier = modifier.then(lineHeightStep())
+
+    /** The step alone, for the test that counts its queries. */
+    internal fun lineHeightStep(): LayoutModifier = LineHeight()
+
+    /**
+     * A class, not `Modifier.layout`: the default intrinsic methods of a layout
+     * lambda re-run the measure block, which here makes TWO queries of the Row
+     * (the probe and the measure). Rows inside rows then cost about 3.4 times
+     * more per level. The Row's own intrinsic size already is the line, so each
+     * query is passed on once and the cost is linear in the nesting depth.
+     */
+    private inner class LineHeight : LayoutModifier {
+        override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+            val probed = IntrinsicChannel.probe("FlexAutoLineStretch",
+                "the height of an auto-height flex line was not measured; its items keep their own heights") {
+                measurable.maxIntrinsicHeight(constraints.maxWidth)
+            }
+            refused = probed == null
+            val placeable = measurable.measure(lineConstraints(constraints, probed))
+            return layout(placeable.width, placeable.height) { placeable.place(0, 0) }
         }
-        refused = probed == null
-        val placeable = measurable.measure(lineConstraints(constraints, probed))
-        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+
+        override fun IntrinsicMeasureScope.minIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int): Int =
+            measurable.minIntrinsicWidth(height)
+
+        override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int): Int =
+            measurable.maxIntrinsicWidth(height)
+
+        override fun IntrinsicMeasureScope.minIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int): Int =
+            measurable.minIntrinsicHeight(width)
+
+        override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int): Int =
+            measurable.maxIntrinsicHeight(width)
     }
 
     /** A stretched item of that Row: as high as the line (§9.4 step 11). */

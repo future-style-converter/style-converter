@@ -9,7 +9,9 @@ package com.styleconverter.runtime.layout.position
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
+import com.styleconverter.runtime.core.ir.IRMedia
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.ir.IRSelector
 import com.styleconverter.runtime.core.renderer.SlotComposer
 import com.styleconverter.runtime.core.types.LengthValue
 import com.styleconverter.runtime.core.types.extractLength
@@ -66,6 +68,51 @@ class AbsposStaticRehomeTest {
         raw { it.copy(properties = it.properties + IRProperty("Position", JsonPrimitive("RELATIVE"))) }
         raw { it.copy(properties = it.properties + IRProperty("AlignContent", JsonPrimitive("CENTER"))) }
         raw { it.copy(properties = it.properties.filterNot { p -> p.type == "Height" }) }
+    }
+
+    /**
+     * Wave 58 review: the rewrite runs before media and selector buckets are
+     * folded in, so a box that has one, a generated box, or a size limit keeps
+     * the live layout. MUST FAIL without `fixed` / SIZE_LIMITS in flexSpans.
+     */
+    @Test
+    fun `a conditional or generated box, or a size limit, keeps the tree as it is`() {
+        val column = IRMedia("(max-width: 600px)", listOf(IRProperty("FlexDirection", JsonPrimitive("COLUMN"))))
+        val none = IRMedia("(max-width: 600px)", listOf(IRProperty("Display", JsonPrimitive("NONE"))))
+        val hover = IRSelector(":hover", listOf(IRProperty("Width", JsonPrimitive("AUTO"))))
+        val limit = IRProperty("MaxWidth", kotlinx.serialization.json.buildJsonObject {
+            put("type", JsonPrimitive("percentage")); put("value", JsonPrimitive(100)) })
+        val before = kotlinx.serialization.json.buildJsonObject { put("before", JsonPrimitive("x")) }
+        // The flex host of 001 (it becomes a block of pinned items) and the block host of 003.
+        fun flexHost(host: (IRComponent) -> IRComponent = { it }, item: (IRComponent) -> IRComponent = { it },
+                     box: (IRComponent) -> IRComponent = { it }, atom: (IRComponent) -> IRComponent = { it }): IRComponent {
+            val flat = IRDocumentDecoder.decode(CENTER_1).components
+            val moved = box(flat[2]).copy(children = listOf(atom(flat[3]), flat[4]))
+            return host(flat[0]).copy(children = listOf(item(flat[1]).copy(children = listOf(moved)), flat[5]))
+        }
+        fun blockHost(host: (IRComponent) -> IRComponent = { it }, flex: (IRComponent) -> IRComponent = { it },
+                      box: (IRComponent) -> IRComponent = { it }): IRComponent {
+            val flat = IRDocumentDecoder.decode(CENTER_3).components
+            return host(flat[0]).copy(children = listOf(flat[1], flex(flat[2]).copy(children = listOf(box(flat[3])))))
+        }
+        fun stays(tree: IRComponent) = assertSame(tree, AbsposStaticRehome.applied(tree))
+        // Control: the same trees without a change are rewritten.
+        assertEquals(3, AbsposStaticRehome.applied(flexHost()).children!!.size)
+        assertEquals(3, AbsposStaticRehome.applied(blockHost()).children!!.size)
+        // The reviewer's page: `(max-width:600px) { flex-direction: column }` on the host.
+        stays(flexHost(host = { it.copy(media = listOf(column)) }))
+        stays(flexHost(item = { it.copy(selectors = listOf(hover)) }))
+        stays(flexHost(box = { it.copy(media = listOf(none)) }))
+        stays(flexHost(atom = { it.copy(selectors = listOf(hover)) }))
+        stays(flexHost(host = { it.copy(pseudos = before) }))
+        stays(flexHost(host = { it.copy(properties = it.properties + limit) }))
+        // The verdict's page: the flex box is hidden by a media bucket, the badge would stay.
+        stays(blockHost(flex = { it.copy(media = listOf(none)) }))
+        stays(blockHost(host = { it.copy(media = listOf(none)) }))
+        stays(blockHost(box = { it.copy(selectors = listOf(hover)) }))
+        stays(blockHost(flex = { it.copy(markerText = "1.") }))
+        // `width: 100px; max-width: 100%`: the used width is not the declared one.
+        stays(blockHost(host = { it.copy(properties = it.properties + limit) }))
     }
 
     private companion object {

@@ -127,6 +127,10 @@ internal object MulticolBoxFlow {
         val rowPx = if (asked != null && definite != null && !columns.fillAuto) minOf(asked, definite) else asked
         // Row tops keep the asked distance, whatever the used row height is.
         val periodPx = if (asked == null) 0.0 else asked + columns.rowGapPx
+        // The row loops below step by the period until the cursor is inside a
+        // row: a row of no height (`column-height: 0`, `height: 0`) or a period
+        // of none (a gap that cancels the height) would never get there.
+        if (rowPx != null && (rowPx <= EPS || periodPx <= EPS)) throw Refused("rows of no height")
         val segments = split(root).map { Segment(it.takeIf { b -> !b.spanner }, it.takeIf { b -> b.spanner }) }
         MulticolBoxGate.check(root, columns, rowPx, segments.any { it.spanner != null },
             endsWithSpanner = segments.size > 1 && segments.last().root!!.blockSize == 0.0)
