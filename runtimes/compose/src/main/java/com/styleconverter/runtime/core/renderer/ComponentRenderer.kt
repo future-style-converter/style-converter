@@ -3878,7 +3878,7 @@ object ComponentRenderer {
                     }
                     // Wave 57: over the backdrop, under the children.
                     if (textInPositionedBox) leadingText()
-                    component.children.forEachIndexed { index, child ->
+                    val renderPositionedChild: @Composable (Int, IRComponent) -> Unit = { index, child ->
                         val childPosition = extractPositionType(child.properties)
                         if (childPosition == PositionType.ABSOLUTE || childPosition == PositionType.FIXED) {
                             // Render absolutely positioned child with offset
@@ -3910,6 +3910,26 @@ object ComponentRenderer {
                         } else {
                             RenderComponent(child)
                         }
+                    }
+                    // Wave 58 (L3 U2): in-flow children stack; a Box alone
+                    // would draw them all at one origin (PositionedFlowStack).
+                    val outOfFlow = component.children.map { isOutOfFlowChild(it.properties) }
+                    if (com.styleconverter.runtime.layout.position.PositionedFlowStack.stacks(
+                            component, LocalWptCaptureMode.current,
+                            blockFlow = displayConfig?.type == DisplayType.BLOCK, childrenOutOfFlow = outOfFlow,
+                            placedByItsOwnRule = verticalFlowStart != null || blockStartCorner != null ||
+                                baselineDrop != null)
+                    ) {
+                        Column {
+                            component.children.forEachIndexed { index, child ->
+                                if (!outOfFlow[index]) renderPositionedChild(index, child)
+                            }
+                        }
+                        component.children.forEachIndexed { index, child ->
+                            if (outOfFlow[index]) renderPositionedChild(index, child)
+                        }
+                    } else {
+                        component.children.forEachIndexed { index, child -> renderPositionedChild(index, child) }
                     }
                 }
             } else {
