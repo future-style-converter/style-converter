@@ -22,6 +22,8 @@ internal object MulticolBoxGate {
     fun check(root: Box, columns: Columns, rowPx: Double?, spanners: Boolean, endsWithSpanner: Boolean) {
         if (spanners && columns.heightPx != null && rowPx != null) throw Refused("a spanner in rows of a definite height")
         if (rowPx != null && endsWithSpanner) throw Refused("rows that end with a spanner")
+        if ((spanners || rowPx != null || holdsColumns(root)) && holdsOut(root))
+            throw Refused("a box out of flow beside spanners, rows or columns")
         root.children.forEach { walk(it, Around(), columns, spanners) }
         if (holdsColumns(root)) nested(root, columns, inColumns = false)
     }
@@ -43,11 +45,32 @@ internal object MulticolBoxGate {
 
     private fun holdsColumns(box: Box): Boolean = box.columns != null || box.children.any(::holdsColumns)
 
+    private fun holdsOut(box: Box): Boolean = box.insets != null || box.floats || box.children.any(::holdsOut)
+
+    private fun holdsFloat(box: Box): Boolean = box.floats || box.children.any(::holdsFloat)
+
+    /** Forced breaks and cloned borders beside overflow were not compared. */
+    private fun breaks(box: Box): Boolean = box.breakBefore || box.clone || box.children.any(::breaks)
+
+    private fun bordered(box: Box): Boolean = box.top + box.bottom > 0 || box.children.any(::bordered)
+
     private fun walk(box: Box, around: Around, columns: Columns, spanners: Boolean) {
         val overflows = box.height != null && box.contentSize > box.height
         if (overflows && (box.avoid || around.avoid)) throw Refused("overflow in a box that avoids breaks")
         if (overflows && spanners && !box.whole) throw Refused("overflow beside a spanner")
-        if (overflows && box.children.any(::stiff)) throw Refused("overflow with a box that must stay whole")
+        if (overflows && MulticolBoxPass.firstAvoids(box))
+            throw Refused("overflow that starts with a box that avoids breaks")
+        if (overflows && (!columns.fillAuto || box.children.any(::breaks)) && box.children.any(::stiff))
+            throw Refused("overflow with a box that must stay whole")
+        if (!columns.fillAuto && box.bottom > 0 && box.height != null && box.children.any(::stiff))
+            throw Refused("a closing border under an uncuttable box in balanced columns")
+        if ((box.whole || box.avoid || box.clone) && box.children.any(::holdsOut))
+            throw Refused("a box out of flow in a box that is not cut like others")
+        if (box.insets != null && box.children.any(::holdsFloat)) throw Refused("a float in an absolute box")
+        if (!columns.fillAuto && (box.floats || box.insets != null) && bordered(box))
+            throw Refused("borders out of flow in balanced columns")
+        if (!columns.fillAuto && box.insets != null && stiff(box))
+            throw Refused("an uncuttable box in an absolute one, in balanced columns")
         if (box.clone && (around.clone || !columns.fillAuto || columns.heightPx == null))
             throw Refused("a cloned border in balanced columns or in another one")
         if (box.breakBefore && (around.growing || around.declared && !columns.fillAuto ||

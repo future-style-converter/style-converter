@@ -34,8 +34,8 @@ internal object MulticolBoxPieces {
             val box = boxes.getValue(p.id)
             (box.paints || box.lineCount > 0) && p.height > 0 && p.width > 0
         }
-        // Positioned boxes paint above the others (CSS 2.1 Appendix E).
-        return visible.sortedBy { boxes.getValue(it.id).absolute }.map { p ->
+        // A stable sort: one level keeps the tree order.
+        return visible.sortedBy { tree.layers.level[it.id] ?: 0.0 }.map { p ->
             val source = tree.components.getValue(p.id)
             val left = snapped(p.x)
             val top = snapped(p.y)
@@ -45,7 +45,8 @@ internal object MulticolBoxPieces {
             // The last piece ends where the box ends, whatever the rounding above it.
             val shift = if (isLast) bottom - top - full else -snapped(p.offsetPx)
             Drawn(
-                if (boxes.getValue(p.id).lineCount > 0) source else painted(source, snapped(p.x + p.width) - left, full),
+                if (boxes.getValue(p.id).lineCount > 0) source
+                    else painted(source, snapped(p.x + p.width) - left, full, tree.layers.alpha[p.id]),
                 left.toInt(), top.toInt(), (snapped(p.x + p.width) - left).toInt(), (bottom - top).toInt(),
                 minOf(shift, 0.0).toInt(), full.toInt())
         }
@@ -59,11 +60,12 @@ internal object MulticolBoxPieces {
     }
 
     /** The paint of [box] at a border-box size, without its content. */
-    private fun painted(box: IRComponent, widthPx: Double, heightPx: Double): IRComponent = IRComponent(
+    private fun painted(box: IRComponent, widthPx: Double, heightPx: Double, alpha: Double?) = IRComponent(
         id = box.id, name = box.name, variables = box.variables,
         properties = box.properties.filter { it.type in MulticolBoxTree.PAINT } + listOf(
             IRProperty("BoxSizing", JsonPrimitive("BORDER_BOX")),
-            IRProperty("Width", length(widthPx)), IRProperty("Height", length(heightPx))))
+            IRProperty("Width", length(widthPx)), IRProperty("Height", length(heightPx))) +
+            listOfNotNull(alpha?.let { IRProperty("Opacity", buildJsonObject { put("alpha", it) }) }))
 
     /** The wire shape of an absolute length, as the converter writes it. */
     private fun length(px: Double) = buildJsonObject { put("type", "length"); put("px", px) }
