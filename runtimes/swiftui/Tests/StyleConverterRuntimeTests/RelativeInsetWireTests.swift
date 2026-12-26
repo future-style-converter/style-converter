@@ -54,11 +54,22 @@ final class RelativeInsetWireTests: XCTestCase {
         XCTAssertEqual(px("InsetInlineStart", out), 10)
     }
 
-    /// `ch` needs a glyph measurement (css-writing-modes/available-size-*):
-    /// the helper leaves it, pixels already on the wire, and non-insets alone.
+    /// Wave 58 (L5 U3) — `ch` is the advance of "0" in the element's own font,
+    /// `ex` half an em (css-writing-modes/available-size-001: `top: 1ch`).
+    func testChAndExInsetsUseTheOwnFont() throws {
+        let list = props(#"[{"type":"FontFamily","data":["monospace"]},{"type":"FontSize","data":{"px":20}},{"type":"Top","data":{"original":{"v":2,"u":"CH"}}},{"type":"Left","data":{"original":{"v":1,"u":"EX"}}}]"#)
+        let out = resolve(list, inherited: 16)
+        let zero = try XCTUnwrap(ChUnitMetrics.zeroAdvancePx(rounded: false, monospaced: true, serif: false, sizePx: 20))
+        XCTAssertEqual(try XCTUnwrap(px("Top", out)), CGFloat(2 * zero), accuracy: 0.01)
+        XCTAssertEqual(px("Left", out), 10)
+        // Without a measurement `ch` is half an em too (css-values-4 §6.1.1).
+        XCTAssertEqual(RelativeInsetWire.px(type: "Top", data: list[2].data, ownFontSizePx: 20), 20)
+    }
+
+    /// The helper leaves other units, pixels already on the wire and non-insets alone.
     func testOtherValuesAreLeftAlone() {
-        let ch = props(#"[{"type":"Left","data":{"original":{"v":2,"u":"CH"}}}]"#)[0]
-        XCTAssertNil(RelativeInsetWire.px(type: ch.type, data: ch.data, ownFontSizePx: 16))
+        let cap = props(#"[{"type":"Left","data":{"original":{"v":2,"u":"CAP"}}}]"#)[0]
+        XCTAssertNil(RelativeInsetWire.px(type: cap.type, data: cap.data, ownFontSizePx: 16))
         let ready = props(#"[{"type":"Left","data":{"px":7,"original":{"v":2,"u":"EM"}}}]"#)[0]
         XCTAssertNil(RelativeInsetWire.px(type: ready.type, data: ready.data, ownFontSizePx: 16))
         let pad = props(#"[{"type":"PaddingTop","data":{"original":{"v":1,"u":"EM"}}}]"#)[0]

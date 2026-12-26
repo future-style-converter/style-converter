@@ -9,7 +9,7 @@
 //  PositionExtractor reads pixels only, so such an inset was read as `auto`
 //  and the box stayed at its static position (css-text-decor
 //  text-decoration-subelements-002 painted both sentences on one line).
-//  The Android twin resolves the same wire in its own length extractor.
+//  The Android twins: DynamicValueResolver (em, rem), GlyphLengthWire (ch, ex).
 //
 
 import Foundation
@@ -22,14 +22,15 @@ enum RelativeInsetWire {
         "InsetBlockStart", "InsetBlockEnd", "InsetInlineStart", "InsetInlineEnd",
     ]
 
-    /// Pixels for an em or rem inset, or nil for every other value.
+    /// Pixels for an em, rem, ch or ex inset, or nil for every other value.
     ///
     /// `ownFontSizePx` is the element's OWN computed font size: em on any
     /// property except font-size refers to it (css-values-4 §6.1.1).
-    /// `ch`, `ex`, `cap` and the like are left alone on purpose: they need
-    /// real glyph measurements, which this pure pass does not have, and nil
-    /// keeps the reading they have today.
-    static func px(type: String, data: IRValue, ownFontSizePx: Double) -> Double? {
+    /// `chPx` measures the advance of "0" in the element's font; it is asked
+    /// only for a `ch` inset (wave 58, L5 U4; css-writing-modes/
+    /// available-size-001). `cap`, `ic` and the like stay unread.
+    static func px(type: String, data: IRValue, ownFontSizePx: Double,
+                   chPx: () -> Double? = { nil }) -> Double? {
         // Only insets: margins and paddings have their own em readers.
         guard types.contains(type), case .object(let o) = data else { return nil }
         // Pixels already on the wire are authoritative.
@@ -41,7 +42,19 @@ enum RelativeInsetWire {
         switch unit {
         case "EM":  return v * ownFontSizePx
         case "REM": return v * 16.0           // the harness root font size
+        // css-values-4 §6.1.1: half an em stands in for an unmeasured glyph.
+        case "CH":  return v * (chPx() ?? 0.5 * ownFontSizePx)
+        case "EX":  return v * 0.5 * ownFontSizePx
         default:    return nil                // another reader's unit
         }
+    }
+
+    /// The `ch` of an element with these merged declarations: the number its
+    /// sizes and paddings use (`StyleBuilder.chPx`).
+    static func chPx(of properties: [IRProperty], fontSizePx: Double) -> Double? {
+        var style = ComponentStyle()
+        style.typography = TypographyExtractor.extract(from: properties)
+        style.spacing.context.fontSizePx = fontSizePx
+        return StyleBuilder.chPx(style, properties)
     }
 }

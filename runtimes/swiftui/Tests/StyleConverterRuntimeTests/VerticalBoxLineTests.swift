@@ -14,8 +14,7 @@ final class VerticalBoxLineTests: XCTestCase {
     override func tearDown() { VerticalDocRaster.inter(false); super.tearDown() }
 
     /// Chrome: the green box heads the second line, at the left, one ch
-    /// (12 px, the padding) down. The red box is not asserted: it is
-    /// `top: 1ch`, an inset this runtime still reads as auto, so it shows.
+    /// (12 px, the padding) down, and covers the red box at `top: 1ch`.
     @MainActor
     func testGreenBoxHeadsTheSecondLine() throws {
         for wire in [Self.size001, Self.size012] {
@@ -24,6 +23,8 @@ final class VerticalBoxLineTests: XCTestCase {
             XCTAssertEqual(green.minY, 12, accuracy: 1)
             // One monospace digit: 12 px in Chrome, 14 as this runtime draws it.
             XCTAssertEqual(green.height, 13, accuracy: 2)
+            // The red box: an inset in `ch` (wave 58, U3), so it lies underneath.
+            XCTAssertEqual(try VerticalDocRaster.box(wire) { $0 > 200 && $1 < 60 && $2 < 60 }, .zero)
         }
     }
 

@@ -5208,6 +5208,9 @@ object ComponentRenderer {
         // `calc()`/`var()`/`%` START inset (see anchorGate's kdoc — a raw
         // `left: calc(10px + 5px)` reads as absent here and as +15dp there,
         // which would compose anchor and offset from opposite edges).
+        // Wave 58 (L5 U4): with its `ch`/`ex` insets in pixels.
+        val child = com.styleconverter.runtime.core.variables.GlyphLengthWire
+            .withReadableInsets(child, LocalInheritedProperties.current)
         val positionConfig = com.styleconverter.runtime.layout.position.PositionedAncestorAnchor
             .anchorGate(child.properties.map { it.type to it.data })
         // Wave 57 (L3 U2): an auto-width TEXT box is no wider than this slot,

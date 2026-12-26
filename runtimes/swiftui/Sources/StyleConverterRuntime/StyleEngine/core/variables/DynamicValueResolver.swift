@@ -152,8 +152,9 @@ enum DynamicValueResolver {
 
             // Wave 57 (L3 U1) — em/rem insets carry no pixels, and pass 0
             // just computed the font size they refer to.
-            if let px = RelativeInsetWire.px(type: prop.type, data: prop.data,
-                                             ownFontSizePx: elementFontSizePx) {
+            if let px = RelativeInsetWire.px(
+                type: prop.type, data: prop.data, ownFontSizePx: elementFontSizePx,
+                chPx: { RelativeInsetWire.chPx(of: properties, fontSizePx: elementFontSizePx) }) {
                 out.append(IRProperty(type: prop.type,
                                       data: .object(["px": .double(px)])))
                 continue
