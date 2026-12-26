@@ -33,14 +33,16 @@ struct ClampCut {
     }
 
     private let n: Int
+    private let marker: String
     private let exact: Bool
     private let breaksWords: Bool
     private var lines = 0
     private var end: End?
     private var more = false
 
-    private init(n: Int, exact: Bool, breaksWords: Bool) {
+    private init(n: Int, marker: String, exact: Bool, breaksWords: Bool) {
         self.n = n
+        self.marker = marker
         self.exact = exact
         self.breaksWords = breaksWords
     }
@@ -84,7 +86,8 @@ struct ClampCut {
             if end != nil { more = true; return }
             lines += 1
             if lines < n { continue }
-            guard let keep = ClampLines.keptBeforeMarker(line, room: ctx.room, marker: cell(ctx), exact: exact) else {
+            let mark = marker.isEmpty ? 0 : cell(ctx)
+            guard let keep = ClampLines.keptBeforeMarker(line, room: ctx.room, marker: mark, exact: exact) else {
                 throw ClampRefused("a marker that may not fit")
             }
             if keep > 0 {
@@ -200,11 +203,12 @@ struct ClampCut {
     /// list, `containingWidth` the width an auto-width element fills.
     static func resolve(_ component: IRComponent, inherited: [IRProperty], containingWidth: CGFloat?) -> IRComponent? {
         let p = component.properties
-        guard p.contains(where: { $0.type == "LineClamp" }),                    // the cheap test first
-              let n = LineClampCap.linesCount(p), n >= 1,
+        let clamped = p.contains { $0.type == "LineClamp" }
+        // The cheap tests first. `continue: collapse` draws no marker (`block-ellipsis` starts as `no-ellipsis`).
+        guard let n = clamped ? LineClampCap.linesCount(p) : ClampReads.collapsedLines(component), n >= 1,
               !LineClampCap.markerSuppressed(p) else { return nil }             // `no-ellipsis`: the cap does it
         do {
-            return try cut(component, n, inherited, containingWidth)
+            return try cut(component, n, clamped ? ClampRebuild.marker : "", inherited, containingWidth)
         } catch {
             PropertyTracker.logOnce(key: "clamp-cut:\(component.name)",
                                     message: "line-clamp keeps the height cap: \((error as? ClampRefused)?.reason ?? "")")
@@ -212,7 +216,7 @@ struct ClampCut {
         }
     }
 
-    private static func cut(_ component: IRComponent, _ n: Int, _ inherited: [IRProperty],
+    private static func cut(_ component: IRComponent, _ n: Int, _ marker: String, _ inherited: [IRProperty],
                             _ containingWidth: CGFloat?) throws -> IRComponent? {
         let p = component.properties
         let own = inherited.filter { i in !p.contains { $0.type == i.type } } + p
@@ -236,10 +240,10 @@ struct ClampCut {
             room = px - bands
         }
         let breaksWords = (ClampReads.keyword(own, "OverflowWrap") ?? "normal") != "normal"
-        var walker = ClampCut(n: n, exact: ch != nil, breaksWords: breaksWords)
+        var walker = ClampCut(n: n, marker: marker, exact: ch != nil, breaksWords: breaksWords)
         try walker.walk(component, Context(fontPx: font, room: room, whiteSpace: ws, mono: mono), [])
         guard let at = walker.end, walker.more else { return nil }              // nothing behind line N: no marker
-        let done = try ClampRebuild.cut(component, at)
+        let done = try ClampRebuild.cut(component, at, marker)
         return done.withProperties(done.properties.filter { $0.type != "LineClamp" })
     }
 }

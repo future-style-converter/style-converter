@@ -31,3 +31,23 @@ describe('line-clamp on an element with a display of its own', () => {
     expect(s.overflowY).toBe('visible');
   });
 });
+
+describe('continue: collapse', () => {
+  // The clamped element of css-overflow/line-clamp/continue-001.
+  const collapsing = (value: unknown): IRProperty[] => [
+    { type: 'WhiteSpace', data: 'PRE' },
+    { type: 'Generic', data: { propertyName: 'continue', rawValue: 'collapse', _unmapped: true } },
+    { type: 'MaxHeight', data: { type: 'length', original: value } },
+  ] as unknown as IRProperty[];
+
+  it('hides the lines behind a max-height of whole lines', () => {
+    const s = buildStyles(collapsing({ v: 3, u: 'LH' })) as Record<string, unknown>;
+    expect(s.maxHeight).toBe('3lh');
+    expect(s.overflowY).toBe('clip');
+  });
+
+  it('cuts no line in half', () => {
+    const s = buildStyles(collapsing({ v: 2.5, u: 'LH' })) as Record<string, unknown>;
+    expect(s.overflowY).toBeUndefined();
+  });
+});

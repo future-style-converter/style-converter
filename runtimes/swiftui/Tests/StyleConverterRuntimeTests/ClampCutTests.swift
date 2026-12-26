@@ -49,6 +49,10 @@ final class ClampCutTests: XCTestCase {
         XCTAssertEqual(try drawn(Docs.blockEllipsis032), "This text is <left-aligned>…")
     }
 
+    func testContinueCollapseHidesTheLinesBehindMaxHeightWithoutAMarker() throws {
+        XCTAssertEqual(try drawn(Docs.continue001), "Line 1\nLine 2\nLine 3")
+    }
+
     func testLineNMayEndAtABreakInsideAnInlineElement() throws {
         XCTAssertEqual(try drawn(Docs.blockEllipsis004), "Line 1| Line 2| <Line 3>…")
     }

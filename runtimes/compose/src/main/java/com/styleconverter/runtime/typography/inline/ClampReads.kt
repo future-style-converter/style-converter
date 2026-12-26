@@ -67,6 +67,19 @@ internal object ClampReads {
         return unit(data, "EM")?.let { it * parentPx }
     }
 
+    /**
+     * `continue: collapse; max-height: 3lh` (css-overflow-4 §5.2) hides the lines that do not fit into the box: here the
+     * third is the last. Only for a leaf with whole lines of its own line-height; the converter has no type for `continue`.
+     */
+    fun collapsedLines(c: IRComponent): Int? {
+        val p = c.properties
+        if (p.none { it.type == "Generic" && generic(it, "propertyName") == "continue" && generic(it, "rawValue") == "collapse" }) return null
+        if (!c.children.isNullOrEmpty() || p.any { it.type == "BoxSizing" || it.type == "BlockEllipsis" }) return null
+        return unit(p.lastOrNull { it.type == "MaxHeight" }?.data, "LH")?.takeIf { it % 1f == 0f }?.toInt()
+    }
+
+    private fun generic(p: IRProperty, key: String) = ((p.data as? JsonObject)?.get(key) as? JsonPrimitive)?.contentOrNull
+
     fun chWidth(data: JsonElement?) = unit(data, "CH")
 
     /** The number of a `{…{"v": 1.5, "u": "EM"}}` length in [name] units. */

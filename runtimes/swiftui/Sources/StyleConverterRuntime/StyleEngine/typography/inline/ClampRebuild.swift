@@ -13,7 +13,7 @@ enum ClampRebuild {
     static let marker = "…"
 
     /// `c` up to the end of line N, then the marker.
-    static func cut(_ c: IRComponent, _ at: ClampCut.End, _ depth: Int = 0) throws -> IRComponent {
+    static func cut(_ c: IRComponent, _ at: ClampCut.End, _ marker: String, _ depth: Int = 0) throws -> IRComponent {
         let here = depth == at.path.count
         let stop = here ? at.entry : at.path[depth]
         var runs: [IRRun] = []
@@ -33,7 +33,7 @@ enum ClampRebuild {
             case .child(let index):
                 let kid = (c.children ?? [])[index]
                 if i == stop, !here {
-                    add(try cut(kid, at, depth + 1))
+                    add(try cut(kid, at, marker, depth + 1))
                 } else if i == stop, let text = kid.text {
                     add(unbroken(try head(kid, text, at.keep)))
                 } else {

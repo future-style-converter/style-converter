@@ -74,6 +74,19 @@ export function applyLineClamp(config: LineClampConfig): LineClampStyles {
 }
 
 /**
+ * wave 58 — `continue: collapse` (css-overflow-4 §5.2) hides the lines that do
+ * not fit into the box, and no browser has it. With a `max-height` of whole
+ * line boxes every line either fits or starts below that edge, so a clip at the
+ * edge draws the same (css-overflow/line-clamp/continue-001: lines 4 and 5 were
+ * painted under the box). Another `max-height` would cut a line in half: the
+ * declaration stays without effect, and applyGeneric has logged it.
+ */
+export function collapseAtMaxHeight(styles: Record<string, unknown>, collapses: boolean): void {
+  if (!collapses || !/^\d+lh$/.test(String(styles.maxHeight))) return;
+  if (styles.overflowY === undefined || styles.overflowY === 'visible') styles.overflowY = 'clip';
+}
+
+/**
  * wave 58 — line clamping applies to every block container (css-overflow-4
  * §5.1), so `display: block` beside a clamp does not switch it off. The legacy
  * property only acts in a `-webkit-box` whose overflow is hidden, and an

@@ -103,6 +103,21 @@ enum ClampReads {
         return px(data) ?? unit(data, "EM").map { $0 * parent }
     }
 
+    /// `continue: collapse; max-height: 3lh` (css-overflow-4 §5.2) hides the lines that do not fit into the box: here the
+    /// third is the last. Only for a leaf with whole lines of its own line-height; the converter has no type for `continue`.
+    static func collapsedLines(_ c: IRComponent) -> Int? {
+        let p = c.properties
+        let collapses = p.contains { q in
+            guard q.type == "Generic", q.data["propertyName"]?.stringValue == "continue" else { return false }
+            return q.data["rawValue"]?.stringValue == "collapse"
+        }
+        guard collapses, (c.children ?? []).isEmpty,
+              !p.contains(where: { $0.type == "BoxSizing" || $0.type == "BlockEllipsis" }),
+              let lines = unit(p.last(where: { $0.type == "MaxHeight" })?.data, "LH"), lines == lines.rounded()
+        else { return nil }
+        return Int(lines)
+    }
+
     /// The number of a `{…{"v": 1.5, "u": "EM"}}` length in `name` units.
     static func unit(_ data: IRValue?, _ name: String) -> CGFloat? {
         var value = data

@@ -30,6 +30,10 @@ class ClampCutTest {
         assertEquals("Line 1| Line 2| <Line 3>…", Docs.drawn(cut(Docs.blockEllipsis004)))
     }
 
+    @Test fun `continue collapse hides the lines behind max-height without a marker`() {
+        assertEquals("Line 1\nLine 2\nLine 3", Docs.drawn(cut(Docs.continue001)))
+    }
+
     @Test fun `text makes room for the marker at a place where the line may break`() {
         // 38 characters and "…" in 38.1ch: the last word goes.
         assertEquals("[This line should have an ellipsis…]", Docs.drawn(cut(Docs.blockEllipsis012)))

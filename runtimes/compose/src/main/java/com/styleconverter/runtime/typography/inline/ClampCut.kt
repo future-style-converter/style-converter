@@ -17,7 +17,9 @@ import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.scrolling.LineClampCap
 import com.styleconverter.runtime.typography.LineClampWire
 
-internal class ClampCut private constructor(private val n: Int, private val exact: Boolean, private val breaksWords: Boolean) {
+internal class ClampCut private constructor(
+    private val n: Int, private val marker: String, private val exact: Boolean, private val breaksWords: Boolean,
+) {
 
     /** What a block hands to its lines. [cell] is the width of one character, [room] that of a line, in one unit. */
     private data class Context(val fontPx: Float, val room: Float, val whiteSpace: String, val family: Boolean) {
@@ -62,7 +64,7 @@ internal class ClampCut private constructor(private val n: Int, private val exac
         for (line in ClampLines.lines(units, ctx.room, exact) ?: throw ClampRefused("a line that may wrap")) {
             if (end != null) { more = true; return }
             if (++lines < n) continue
-            val keep = ClampLines.keptBeforeMarker(line, ctx.room, ctx.cell(exact), exact) ?: throw ClampRefused("a marker that may not fit")
+            val keep = ClampLines.keptBeforeMarker(line, ctx.room, if (marker.isEmpty()) 0f else ctx.cell(exact), exact) ?: throw ClampRefused("a marker that may not fit")
             val last = units.getOrNull(keep - 1)
             end = if (last == null) End(path, units[0].entry, -1, false)
                 else End(path, last.entry, last.offset + 1, alone = keep == line.start && !last.brk)
@@ -160,7 +162,7 @@ internal class ClampCut private constructor(private val n: Int, private val exac
         if (depth == at.path.size) {
             // A marker without a word of its line must not go up to the line before.
             if (at.alone) add(IRComponent(id = "${c.id}-clamp", name = "${c.name}-clamp", _tag = "br", role = "line-break"))
-            add(MARKER)
+            add(marker)
         }
         val whole = texts.mapNotNull { it.text }.joinToString("")
         val cut = c.copy(_text = whole.ifEmpty { null }, children = kids.ifEmpty { null }, runs = if (kids.isEmpty()) null else texts)
@@ -205,9 +207,10 @@ internal class ClampCut private constructor(private val n: Int, private val exac
          */
         fun resolve(component: IRComponent, inherited: List<IRProperty>, containingWidthPx: Float?): IRComponent {
             val p = component.properties
-            if (p.none { it.type == "LineClamp" }) return component             // the cheap test first
-            val pairs = p.map { it.type to it.data }
-            val n = LineClampCap.linesCount(pairs)?.takeIf { it >= 1 } ?: return component
+            val clamped = p.any { it.type == "LineClamp" }
+            // The cheap tests first. `continue: collapse` draws no marker (`block-ellipsis` starts as `no-ellipsis`).
+            val n = (if (clamped) LineClampCap.linesCount(p.map { it.type to it.data }) else ClampReads.collapsedLines(component))
+                ?.takeIf { it >= 1 } ?: return component
             if (LineClampWire.markerSuppressed(p)) return component             // `no-ellipsis`: the cap does it
             return try {
                 val own = inherited.filter { i -> p.none { it.type == i.type } } + p
@@ -225,7 +228,7 @@ internal class ClampCut private constructor(private val n: Int, private val exac
                     (ClampReads.inlineBands(p) ?: throw ClampRefused("edges of unknown length"))
                 if (exact && ClampReads.keywordOf(own, "WhiteSpace") !in setOf("pre", "nowrap") &&
                     (ClampReads.keywordOf(own, "WordBreak") ?: "normal") != "normal") throw ClampRefused("word-break")
-                val cut = ClampCut(n, exact, (ClampReads.keywordOf(own, "OverflowWrap") ?: "normal") != "normal")
+                val cut = ClampCut(n, if (clamped) MARKER else "", exact, (ClampReads.keywordOf(own, "OverflowWrap") ?: "normal") != "normal")
                 cut.walk(component, Context(font, room, ClampReads.keywordOf(own, "WhiteSpace") ?: "normal", mono), emptyList())
                 val at = cut.end
                 if (at == null || !cut.more) return component                   // nothing behind line N: no marker

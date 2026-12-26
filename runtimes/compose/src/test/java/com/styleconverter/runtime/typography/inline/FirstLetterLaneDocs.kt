@@ -57,6 +57,10 @@ internal object FirstLetterLaneDocs {
     const val blockEllipsis013 = """{"irVersion":2,"minReaderVersion":2,"components":[
 {"id":"n0","name":"n0","properties":[{"type":"LineClamp","data":{"type":"lines","count":2}},{"type":"Width","data":{"type":"length","original":{"v":63.1,"u":"CH"}}},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"FontFamily","data":["monospace"]},{"type":"WhiteSpace","data":"PRE"}],"text":"This time, Mark, who had always been the center of attention in\nany social gathering, walked into the room uncharacteristically quietly, barely speaking as he settled into a chair.\n\nWhen asked, he said that he was fine, when he wasn't really fine."}]}"""
 
+    /** css-overflow/line-clamp/continue-001 */
+    const val continue001 = """{"irVersion":2,"minReaderVersion":2,"components":[
+{"id":"n0","name":"n0","properties":[],"text":"This test passes if there are 3 lines below, with the 3rd one ending with the digit 3.","meta":{"sourceTag":"p"}}]}"""
+
     /** css-overflow/line-clamp/block-ellipsis-016 */
     const val blockEllipsis016 = """{"irVersion":2,"minReaderVersion":2,"components":[
 {"id":"n0","name":"n0","properties":[{"type":"LineClamp","data":{"type":"lines","count":3}},{"type":"Width","data":{"type":"length","original":{"v":20.1,"u":"CH"}}},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"FontFamily","data":["monospace"]},{"type":"OverflowWrap","data":"ANYWHERE"}],"text":"This time, Mark walked in uncharacteristically quietly."}]}"""
