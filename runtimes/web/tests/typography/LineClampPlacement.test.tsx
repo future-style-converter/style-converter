@@ -70,6 +70,32 @@ describe('placeClamp', () => {
     placeClamp(cut, request(2))!();
     expect([cut.style.cssText, cut.innerHTML]).toEqual(before);
   });
+  // Review wave 58: rects are drawn sizes. Under `scale(0.5)` the 40 px box was
+  // pinned to 20 px, under a quarter turn every letter counted as a line.
+  it.each([
+    ['transform', 'scale(0.5)'], ['transform', 'matrix(0, 1, -1, 0, 0, 0)'], ['transform', 'matrix(-1, 0, 0, 1, 0, 0)'],
+    ['transform', 'rotate3d(1, 0, 0, 45deg)'], ['rotate', '180deg'], ['scale', '2'],
+  ])('leaves the box to the browser under %s: %s', (property, value) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const el = box(MARK, 63);
+    const real = window.getComputedStyle.bind(window);
+    // jsdom does not resolve transforms; the body is an ancestor of the box.
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((e) => e === document.body
+      ? { [property]: value } as unknown as CSSStyleDeclaration : real(e));
+    const before = [el.style.cssText, el.innerHTML];
+    expect(placeClamp(el, request(2))).toBeNull();
+    expect([el.style.cssText, el.innerHTML]).toEqual(before);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('scaled or turned'));
+  });
+  it('runs under a pure move, and pins the height of the styles, not of the rect', () => {
+    const el = box(MARK, 63);
+    el.style.height = '41.5px';                                       // the stub's rect says 20
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((e) => e === document.body
+      ? { transform: 'matrix(1, 0, 0, 1, 30, -7.5)', rotate: 'none', scale: '1' } as unknown as CSSStyleDeclaration : real(e));
+    expect(placeClamp(el, request(2))).not.toBeNull();
+    expect(el.style.height).toBe('41.5px');
+  });
   it('the ref hands the box back to React as it was', () => {
     const el = box(MARK, 63);
     const before = el.innerHTML;

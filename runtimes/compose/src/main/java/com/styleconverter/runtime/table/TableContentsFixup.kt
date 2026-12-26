@@ -34,8 +34,11 @@ object TableContentsFixup {
         val kids = table.children.orEmpty()
         val flat = table.withoutInapplicable()
         if (kids.isEmpty() && !table._text.isNullOrBlank() && table.runs == null && table.pseudos == null)
-            return flat.copy(_text = null, children = listOf(anonymous(table, "#row", "TABLE_ROW", listOf(
-                TextRanges.taken(anonymous(table, "#cell", "TABLE_CELL", null).copy(_text = table._text), table)))))
+            // What is said about the text goes with it: its bold words, its lines (also one under
+            // the whole text, which TextRanges.taken would leave here), its language.
+            return flat.copy(_text = null, textStyles = null, decorations = null, children = listOf(anonymous(table, "#row", "TABLE_ROW", listOf(
+                anonymous(table, "#cell", "TABLE_CELL", null).copy(_text = table._text, textStyles = table.textStyles,
+                    decorations = table.decorations, lang = table.lang)))))
         // `<td>`s without a row: ContentsUnboxing took it away (no HTML parser leaves one there).
         // Cells by `display` alone keep their path: a row as high as the highest of them is not
         // modelled for percentage heights (percentage-sizing-of-table-cell-children-006).
@@ -66,11 +69,15 @@ object TableContentsFixup {
 
     private fun isPart(c: IRComponent) = role(c) == TableBoxTree.Role.ROW || role(c) == TableBoxTree.Role.ROW_GROUP
 
+    /** An absolute part takes the percentage of the finished containing block (CSS 2.1 §9.3.2): it stays. */
+    private fun isMoved(c: IRComponent) = keyword(c, "Position") == "RELATIVE" && c.properties.any(::isPercentOffset)
+
     private fun hasPercentOffset(c: IRComponent): Boolean =
-        isPart(c) && (c.properties.any(::isPercentOffset) || c.children.orEmpty().any(::hasPercentOffset))
+        isPart(c) && (isMoved(c) || c.children.orEmpty().any(::hasPercentOffset))
 
     private fun withoutPercentOffset(c: IRComponent): IRComponent = if (!hasPercentOffset(c)) c else
-        c.copy(properties = c.properties.filterNot(::isPercentOffset), children = c.children?.map(::withoutPercentOffset))
+        c.copy(properties = if (isMoved(c)) c.properties.filterNot(::isPercentOffset) else c.properties,
+            children = c.children?.map(::withoutPercentOffset))
 
     /** Is [c] a row with a child that is no cell? */
     private fun lacksCells(c: IRComponent) = role(c) == TableBoxTree.Role.ROW && c.children.orEmpty().any { isContents(it) || isBlock(it) }
@@ -113,7 +120,7 @@ object TableContentsFixup {
      */
     private fun oneMargin(row: IRComponent, blocks: List<IRComponent>, column: Double): List<IRComponent>? {
         val all = blocks.flatMap(::nested)
-        if (all.any { b -> !b._text.isNullOrBlank() || b.pseudos != null || b.properties.any { it.type !in EMPTY_BLOCK } }) return null
+        if (!all.all(::isEmptyBlock)) return null
         val margin = all.maxOf { maxOf(px(it, "MarginTop") ?: return null, px(it, "MarginBottom") ?: return null) }
         val width = maxOf(column, blocks.maxOf { px(it, "Width") ?: return null })
         fun size(type: String, px: Double) =
@@ -136,11 +143,19 @@ object TableContentsFixup {
 
     private val EMPTY_BLOCK = setOf("Display", "Width", "MarginTop", "MarginRight", "MarginBottom", "MarginLeft")
 
+    /** Nothing in [b] itself: an `<img>` or an `<input>` has content without a text, and a rule may bring some. */
+    private fun isEmptyBlock(b: IRComponent) = b._tag?.lowercase() in PLAIN_TAGS && (keyword(b, "Display") ?: "BLOCK") == "BLOCK" &&
+        b._text.isNullOrBlank() && b.runs == null && b.pseudos == null && b.markerText == null && b.selectors.isEmpty() && b.media.isEmpty() &&
+        b.properties.all { it.type in EMPTY_BLOCK }
+
+    /** Elements without a content of their own (null: a `<div>`, the wire leaves it out). */
+    private val PLAIN_TAGS = setOf(null, "div", "p")
+
     private fun nested(b: IRComponent): List<IRComponent> = listOf(b) + b.children.orEmpty().flatMap(::nested)
 
     /** A plain block in flow. */
     private fun isBlock(c: IRComponent) = role(c) == TableBoxTree.Role.NONE && !TableBoxTree.generatesNoBoxes(c._tag) &&
-        (keyword(c, "Display") ?: "BLOCK") == "BLOCK" && c._tag?.lowercase() in setOf(null, "div", "p") &&
+        (keyword(c, "Display") ?: "BLOCK") == "BLOCK" && c._tag?.lowercase() in PLAIN_TAGS &&
         c.properties.none { it.type == "Position" || it.type == "Float" }
 
     /** [boxes] with every `contents` box that only holds boxes replaced by them. */

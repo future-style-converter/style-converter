@@ -59,15 +59,6 @@ export function contentRight(block: HTMLElement): number {
     - (parseFloat(style.borderRightWidth) || 0) - (parseFloat(style.paddingRight) || 0);
 }
 
-/** Give the box the border-box height it had, whatever its text is now. */
-export function pinHeight(box: HTMLElement, height: number): void {
-  const style = box.ownerDocument.defaultView!.getComputedStyle(box);
-  const edges = style.boxSizing === 'border-box' ? 0
-    : [style.borderTopWidth, style.borderBottomWidth, style.paddingTop, style.paddingBottom]
-      .reduce((sum, v) => sum + (parseFloat(v) || 0), 0);
-  box.style.setProperty('height', `${height - edges}px`);
-}
-
 /** fitMarker on the live page; `right` is given when the line ends elsewhere, as in a column. */
 export function findCut(line: InkUnit[], marker: string, box: HTMLElement, right?: number): Cut {
   const block = blockOf(line[0].node, box);

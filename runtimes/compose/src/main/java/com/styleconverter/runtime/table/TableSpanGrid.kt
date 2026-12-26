@@ -14,6 +14,8 @@ package com.styleconverter.runtime.table
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
@@ -35,6 +37,8 @@ object TableSpanGrid {
         val bands: CollapsedTableBands = CollapsedTableBands(),
         /** CollapsedBorderConflict resolved this table: its borders are whole lines painted in the background phase. */
         val resolved: Boolean = false,
+        /** The width is a percentage: only the layout knows it, from its constraints. */
+        val fills: Boolean = false,
     )
 
     /** HTML §4.9.11: a colspan above 1000 counts as 1000. */
@@ -81,7 +85,8 @@ object TableSpanGrid {
         val grid = slots(table, ::isPlainTrack) ?: return null
         // `colspan="1"` everywhere is an ordinary table: leave it to its path.
         if (!resolved && !hasSpan(grid)) return null
-        return grid.copy(resolved = resolved)
+        val width = table.properties.lastOrNull { it.type == "Width" }?.data
+        return grid.copy(resolved = resolved, fills = ((width as? JsonObject)?.get("type") as? JsonPrimitive)?.content == "percentage")
     }
 
     /** Does a cell of [grid] cover more than one slot? */
@@ -171,6 +176,25 @@ object TableSpanGrid {
         }
         grid.tableWidth?.let { widen(w, fixed, 0 until grid.cols, it - w.sum() - spacing * (grid.cols + 1)) }
         return w.toList()
+    }
+
+    /**
+     * CSS 2.1 §17.5.2.2: a table is no wider than [available], but every column keeps its
+     * min-content width ([least], per cell). [widths] are the max-content ones. How the room
+     * is shared is left open there: here a column that wants no more than an equal share
+     * gets what it wants, the wide ones divide the rest. ([least] cannot decide it: a text
+     * under this renderer's break-word shim answers one em, not its longest word.)
+     */
+    fun fitted(grid: Grid, widths: List<Double>, least: List<Double>, available: Double, spacing: Double): List<Double> {
+        var room = available - spacing * (grid.cols + 1)
+        if (widths.sum() <= room) return widths
+        val min = columnWidths(grid.copy(tableWidth = null), least, spacing)
+        val out = DoubleArray(grid.cols)
+        widths.indices.sortedBy { widths[it] }.forEachIndexed { n, c ->
+            out[c] = minOf(widths[c], maxOf(min[c], room / (grid.cols - n)))
+            room -= out[c]
+        }
+        return out.toList()
     }
 
     /** Share [lack] between the columns of [cols] that have no width, else all of them. */

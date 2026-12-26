@@ -11,8 +11,9 @@
 // height, and draws the common case (room for the marker) correctly. This pass
 // runs after layout and takes over only when it would be wrong.
 
-import { applyCut, contentRight, findCut, pinHeight } from './ClampCut';
+import { applyCut, contentRight, findCut } from './ClampCut';
 import { blockOf, lineBoxes } from './ClampLines';
+import { drawnAsLaidOut, placedRef } from './PlacedAfterLayout';
 
 export interface ClampRequest {
   lines: number;
@@ -43,7 +44,11 @@ export function placeClamp(box: HTMLElement, request: ClampRequest): (() => void
     console.warn(`[line-clamp] left to the browser in ${computed.writingMode} ${computed.direction}`);
     return null;
   }
-  const { height } = box.getBoundingClientRect();                      // what the legacy clamp resolves to
+  if (!drawnAsLaidOut(box)) {
+    console.warn('[line-clamp] left to the browser: a scaled or turned box');
+    return null;
+  }
+  const { height } = computed;                                         // the used px the legacy clamp resolves to
   const saved = box.style.cssText;
   const restore = () => { box.style.cssText = saved; };
   // Lay the whole text out, left aligned, so that every rect can be read.
@@ -75,35 +80,10 @@ export function placeClamp(box: HTMLElement, request: ClampRequest): (() => void
   const end = line[line.length - 1];
   const forced = end.char === '\n' || (end.node as Element).localName === 'br';
   const undoCut = applyCut(box, line, cut, align === 'justify' && !forced);
-  pinHeight(box, height);
+  box.style.setProperty('height', height);                            // whatever its text is now
   if (!request.authorClips) box.style.setProperty('overflow', 'visible');
   return () => { undoCut(); restore(); };
 }
 
-/**
- * React ref for a clamped box (React 19: the returned function is the
- * cleanup). A new function per render on purpose: React then undoes and redoes
- * the pass whenever the text or the styles may have changed.
- */
-export function lineClampRef(request: ClampRequest) {
-  return (box: HTMLElement | null): (() => void) | undefined => {
-    if (!box) return undefined;
-    let [undo, live, width]: [(() => void) | null, boolean, number] = [null, true, -1];
-    const place = () => {
-      if (!live) return;
-      undo?.();
-      undo = placeClamp(box, request);
-      width = box.getBoundingClientRect().width;
-    };
-    // A fallback face would give other line ends (the ContinueDiscard rule).
-    const { fonts } = box.ownerDocument;
-    if (fonts && fonts.status !== 'loaded') void fonts.ready.then(place);
-    else place();
-    // Another width means other lines; the pass itself never changes the width.
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
-      if (width >= 0 && Math.abs(box.getBoundingClientRect().width - width) > 0.5) place();
-    });
-    observer?.observe(box);
-    return () => { live = false; observer?.disconnect(); undo?.(); undo = null; };
-  };
-}
+/** React ref for a clamped box. */
+export const lineClampRef = (request: ClampRequest) => placedRef((box) => placeClamp(box, request));

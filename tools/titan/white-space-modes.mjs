@@ -31,6 +31,15 @@ export const trimEnd = (text, mode) => (mode === true ? text : text.replace(mode
 const isBlock = (c) => ['block', 'flow-root', 'inline-block', 'list-item'].includes(c.properties?.display)
   || (c.properties?.display === undefined && ['div', 'p', 'li'].includes(c._tag ?? 'div'));
 
+/** The bold words and the lines on them are ranges of the text: they end with it. */
+function endRangesAt(c, text) {
+  const cut = (list) => list?.map((r) => (r.end > text.length ? { ...r, end: text.length } : r))
+    .filter((r) => r.end === undefined || r.end > r.start);
+  if (c._decorations) c._decorations = cut(c._decorations);
+  // Still with the text it was measured on (phrase-styles.mjs noteTextStyles).
+  if (c._textStyles?.ranges) c._textStyles = { of: text, ranges: cut(c._textStyles.ranges) };
+}
+
 /**
  * A kept break that ends a block opens no line after it (css-text-3 §4.1.2: the
  * line it would open is empty). Compose measures one all the same and centred
@@ -43,6 +52,7 @@ export function dropFinalBreaks(components) {
     const kids = Object.values(c.children ?? {}), ends = isBlock(c) || last;
     if (ends && kids.length === 0 && !c._pseudo && !c._runs && c.properties?.['white-space'] === 'pre-line' && /[^\n]\n$/.test(c._text ?? '')) {
       c._text = c._text.slice(0, -1);
+      endRangesAt(c, c._text);
       dropped++;
     }
     kids.forEach((k, i) => walk(k, ends && i === kids.length - 1));

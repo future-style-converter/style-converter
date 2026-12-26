@@ -29,7 +29,8 @@ enum TableCellLayers {
         let all = Array(grid.cells.indices)
         guard grid.resolved else { return all.map { .box($0) } + all.map { .content($0) } }
         let under = all.filter { isBackgroundOnly(grid.cells[$0].component) }
-        let above = all.filter { !under.contains($0) }
+        let below = Set(under)
+        let above = all.filter { !below.contains($0) }
         return all.map { .box($0) } + under.map { .content($0) } + all.map { .lines($0) } + above.map { .content($0) }
     }
 
@@ -58,17 +59,22 @@ enum TableCellLayers {
         let own = grid.cells.indices.map { i -> Double in
             natural[i] - (grid.resolved ? bottomLine(grid.cells[i].component) / 2 : 0)
         }
+        // The highest one-row cell of every row, once for all cells.
+        var highest = [Double](repeating: -.infinity, count: grid.rows)
+        var highestOwn = highest
+        for (i, cell) in grid.cells.enumerated() where cell.rowSpan == 1 {
+            highest[cell.row] = max(highest[cell.row], natural[i])
+            highestOwn[cell.row] = max(highestOwn[cell.row], own[i])
+        }
         return grid.cells.indices.map { i in
             let cell = grid.cells[i]
             let share = share(cell.component)
             guard share > 0 else { return 0 }
             let free: Double
             if cell.rowSpan == 1 {
-                let row = grid.cells.indices.filter { grid.cells[$0].row == cell.row && grid.cells[$0].rowSpan == 1 }
-                let highest = row.map { own[$0] }.max() ?? own[i]
                 // A row that a row span made higher than all its cells: the rest is free as well.
-                let extra = heights[cell.row] - (row.map { natural[$0] }.max() ?? natural[i])
-                free = highest - own[i] + extra
+                let extra = heights[cell.row] - highest[cell.row]
+                free = highestOwn[cell.row] - own[i] + extra
             } else {
                 let rows = cell.row..<(cell.row + cell.rowSpan)
                 let have = rows.map { heights[$0] }.reduce(0, +)

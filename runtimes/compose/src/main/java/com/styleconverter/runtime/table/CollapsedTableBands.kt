@@ -46,23 +46,35 @@ class CollapsedTableBands {
      * lower one). [last] is the table's last line.
      */
     fun onHorizontal(line: Int, col: Int, last: Int): List<Pair<IRComponent, String>> =
-        along(rows, line, "Bottom", "Top") + along(groups, line, "Bottom", "Top") +
-            ends(columns, col, line, last, "Top", "Bottom") + ends(columnGroups, col, line, last, "Top", "Bottom")
+        along(byRow, line, "Bottom", "Top") + along(byGroup, line, "Bottom", "Top") +
+            ends(byColumn, col, line, last, "Top", "Bottom") + ends(byColumnGroup, col, line, last, "Top", "Bottom")
 
     /** The same for the vertical line left of column [line] in row [row]. */
     fun onVertical(line: Int, row: Int, last: Int): List<Pair<IRComponent, String>> =
-        ends(rows, row, line, last, "Left", "Right") + ends(groups, row, line, last, "Left", "Right") +
-            along(columns, line, "Right", "Left") + along(columnGroups, line, "Right", "Left")
+        ends(byRow, row, line, last, "Left", "Right") + ends(byGroup, row, line, last, "Left", "Right") +
+            along(byColumn, line, "Right", "Left") + along(byColumnGroup, line, "Right", "Left")
+
+    /** The bands by the lines they touch and the tracks they cover: every side of every cell asks. */
+    private class Index(bands: List<Band>) {
+        val ending = bands.groupBy({ it.range.last + 1 }, { it.box })
+        val starting = bands.groupBy({ it.range.first }, { it.box })
+        val covering = bands.flatMap { b -> b.range.map { it to b.box } }.groupBy({ it.first }, { it.second })
+    }
+
+    // Read first when a line is resolved: TableSpanGrid.slots has added every band by then.
+    private val byRow by lazy { Index(rows) }
+    private val byGroup by lazy { Index(groups) }
+    private val byColumn by lazy { Index(columns) }
+    private val byColumnGroup by lazy { Index(columnGroups) }
 
     /** Bands that end or start at [line]. */
-    private fun along(bands: List<Band>, line: Int, end: String, start: String) =
-        bands.filter { it.range.last + 1 == line }.map { it.box to end } +
-            bands.filter { it.range.first == line }.map { it.box to start }
+    private fun along(bands: Index, line: Int, end: String, start: String) =
+        bands.ending[line].orEmpty().map { it to end } + bands.starting[line].orEmpty().map { it to start }
 
     /** Bands across the line: they ask only for the table's first and last one. */
-    private fun ends(bands: List<Band>, at: Int, line: Int, last: Int, first: String, end: String) =
+    private fun ends(bands: Index, at: Int, line: Int, last: Int, first: String, end: String) =
         if (line != 0 && line != last) emptyList()
-        else bands.filter { at in it.range }.map { it.box to if (line == 0) first else end }
+        else bands.covering[at].orEmpty().map { it to if (line == 0) first else end }
 
     companion object {
         /**

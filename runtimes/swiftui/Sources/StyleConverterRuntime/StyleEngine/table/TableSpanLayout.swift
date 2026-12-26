@@ -28,7 +28,10 @@ struct TableSpanLayout: Layout {
         let drops: [Double]                                                              // per cell: its content's way down
     }
 
-    private func tracks(_ subviews: Subviews) -> Tracks {
+    private func tracks(_ subviews: Subviews, _ proposal: ProposedViewSize) -> Tracks {
+        var grid = grid
+        // `width: 100%`: the table's own frame proposes the used width.
+        if grid.fills, let used = proposal.width, used.isFinite { grid.tableWidth = Double(used) }
         var sizes = [CGSize](repeating: .zero, count: grid.cells.count)
         for (view, layer) in zip(subviews, layers) {
             if case .content(let i) = layer { sizes[i] = view.sizeThatFits(.unspecified) }  // max-content, as in the row layout
@@ -45,12 +48,12 @@ struct TableSpanLayout: Layout {
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let t = tracks(subviews)
+        let t = tracks(subviews, proposal)
         return CGSize(width: t.width, height: t.height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let t = tracks(subviews)
+        let t = tracks(subviews, proposal)
         for (view, layer) in zip(subviews, layers) {
             switch layer {
             case .content(let i):                                                        // keeps its own size
