@@ -2,7 +2,9 @@ package com.styleconverter.runtime.table
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
+import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.SlotComposer
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -57,25 +59,54 @@ class TableGuardsTest {
         assertEquals(listOf(98.0, 260.0), TableSpanGrid.fitted(grid, listOf(98.0, 600.0), listOf(16.0, 16.0), 358.0, 0.0))   // "Second row"
     }
 
+    /** The columns of a one-row ruled table: [natural] one-line widths in a room of [room]; the intrinsic query says 16. */
+    private fun columns(table: IRComponent, natural: List<Double>, room: Double, inherited: List<IRProperty> = emptyList()): List<Double> {
+        val grid = TableSpanGrid.of(CollapsedBorderConflict.resolve(table), inherited)!!
+        val least = grid.cells.mapIndexed { i, cell -> TableLeastWidths.of(grid, cell, natural[i], 16.0) }
+        return TableSpanGrid.fitted(grid, TableSpanGrid.columnWidths(grid, natural, 0.0), least, room, 0.0).map { Math.round(it * 100) / 100.0 }
+    }
+
+    private fun space(value: String) = """{"type":"WhiteSpace","data":"$value"}"""
+
+    /** One row of plain texts; [table] and [cell] are declarations of the table and of its last cell. */
+    private fun texts(vararg text: String, table: String = "", cell: String = ""): IRComponent {
+        fun more(p: String) = if (p.isEmpty()) "" else ",$p"
+        val parts = text.mapIndexed { i, s -> part("c$i", "r", "td", line + if (i == text.lastIndex) more(cell) else "", s) }
+        return root(part("t", null, "table", """{"type":"BorderCollapse","data":"COLLAPSE"}""" + more(table)), part("r", "t", "tr"), *parts.toTypedArray())
+    }
+
     @Test
     fun `text that cannot wrap keeps its column wide`() {
-        fun fixed(table: IRComponent): List<Boolean> {
-            val grid = TableSpanGrid.of(CollapsedBorderConflict.resolve(table))!!
-            return grid.cells.map { TableSpanGrid.unbreakable(grid, it) }
+        // An address and a sentence: the address stays whole, the sentence takes what is left.
+        assertEquals(listOf(190.0, 170.0), columns(texts("ada@example.org", "A sentence with many words in it"), listOf(190.0, 600.0), 360.0))
+        assertEquals(listOf(200.0, 80.0, 80.0), columns(texts("ada@example.org", "ab cd ef gh ij kl", "ab cd ef gh ij kl"), listOf(200.0, 300.0, 300.0), 360.0))
+        // No room left: a sentence is no narrower than its longest word ("sentence", 8 of its 20 characters).
+        assertEquals(listOf(350.0, 80.0), columns(texts("ada@example.org", "A sentence of words."), listOf(350.0, 200.0), 360.0))
+        // `nowrap` on the cell, on the table or above it; the nearest one decides.
+        val both = listOf(300.0, 300.0)
+        val two = arrayOf("Two words", "Two words")
+        assertEquals(listOf(180.0, 180.0), columns(texts(*two), both, 360.0))
+        assertEquals(both, columns(texts(*two, table = space("NOWRAP")), both, 360.0))
+        assertEquals(both, columns(texts(*two), both, 360.0, listOf(IRProperty("WhiteSpace", JsonPrimitive("NOWRAP")))))
+        assertEquals(300.0, columns(texts(*two, cell = space("NOWRAP")), both, 360.0).last(), 0.0)
+        assertEquals(both, columns(texts(*two, table = space("NOWRAP"), cell = space("PRE")), both, 360.0))
+        // "words" is 5 of 9 characters.
+        assertEquals(166.67, columns(texts(*two, table = space("NOWRAP"), cell = space("NORMAL")), both, 360.0).last(), 0.001)
+    }
+
+    @Test
+    fun `one short word in a cell does not keep its long text on one line`() {
+        val table = part("t", null, "table", """{"type":"BorderCollapse","data":"COLLAPSE"}""")
+        // <td><h3>Title</h3><p>A long …</p></td>
+        val blocks = root(table, part("r", "t", "tr"), part("c", "r", "td", line), part("h", "c", "h3", text = "Title"),
+            part("p", "c", "p", text = "A long text that wraps on a phone"), part("d", "r", "td", line, "Two words"))
+        assertEquals(listOf(270.0, 90.0), columns(blocks, listOf(700.0, 90.0), 360.0))
+        // <td><a>View the report</a> <a>Edit</a></td>, and a row of one-word links.
+        for (links in listOf(listOf("View the report", "Edit"), listOf("Open", "Edit", "Copy", "Move"))) {
+            val parts = links.mapIndexed { i, s -> part("a$i", "c", "a", text = s) }
+            val row = root(table, part("r", "t", "tr"), part("c", "r", "td", line), *parts.toTypedArray(), part("d", "r", "td", line, "Two words"))
+            assertEquals(listOf(270.0, 90.0), columns(row, listOf(700.0, 90.0), 360.0))
         }
-        fun space(value: String) = """{"type":"WhiteSpace","data":"$value"}"""
-        fun page(table: String = "", row: String = "", cell: String = "") = root(
-            part("t", null, "table", """{"type":"BorderCollapse","data":"COLLAPSE"}""" + (if (table == "") "" else ",$table")), part("r", "t", "tr", row),
-            part("a", "r", "td", line, "ada@example.org"), part("b", "r", "td", line + (if (cell == "") "" else ",$cell"), "Two words"))
-        assertEquals(listOf(true, false), fixed(page()))
-        // Declared on the cell, or inherited from the table; the nearest one decides.
-        assertEquals(listOf(true, true), fixed(page(cell = space("NOWRAP"))))
-        assertEquals(listOf(true, true), fixed(page(table = space("NOWRAP"))))
-        assertEquals(listOf(true, false), fixed(page(table = space("NOWRAP"), cell = space("NORMAL"))))
-        // One bold word in a sentence does not hold the sentence together.
-        val bold = root(part("t", null, "table", """{"type":"BorderCollapse","data":"COLLAPSE"}"""), part("r", "t", "tr"),
-            part("c", "r", "td", line, "A long sentence", """"runs":[{"text":"A "},{"child":"w"},{"text":" sentence"}]"""), part("w", "c", "b", text = "long"))
-        assertEquals(listOf(false), fixed(bold))
     }
 
     private fun looseBlock(child: String) = root(
@@ -98,7 +129,7 @@ class TableGuardsTest {
 
     @Test
     fun `the bold words go with the text of a table`() {
-        val table = TableContentsFixup.resolve(root(part("t", null, null, """{"type":"Display","data":"TABLE"}""", "Total 42",
+        val table = TableContentsFixup.resolve(root(part("t", null, null, """{"type":"Display","data":"TABLE"},{"type":"TextDecorationLine","data":["UNDERLINE"]}""", "Total 42",
             """"lang":"de","decorations":[{"line":"underline"}],"textStyles":[{"start":6,"end":8,"fontWeight":"bolder"}]""")))
         val cell = table.children!!.single().children!!.single()
         assertEquals("Total 42", cell._text)
@@ -107,6 +138,8 @@ class TableGuardsTest {
         assertEquals("de", cell.lang)
         assertNull(table.textStyles)
         assertNull(table.decorations)
+        // One line, not the wire's and the table's.
+        assertEquals(listOf(0, 1), listOf(table, cell).map { c -> c.properties.count { it.type == "TextDecorationLine" } })
     }
 
     @Test

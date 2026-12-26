@@ -3022,7 +3022,7 @@ object ComponentRenderer {
                 // Wave 57 (L11 U6) — HTML §4.9.11: a table with spans goes on real
                 // tracks; the rows below place each cell after the last one.
                 val spans = if (LocalWptCaptureMode.current)
-                    com.styleconverter.runtime.table.TableSpanGrid.of(component) else null
+                    com.styleconverter.runtime.table.TableSpanGrid.of(component, LocalInheritedProperties.current) else null
                 if (spans != null) {
                     // The skipped table level owes its cells this flag (see RenderTableContent).
                     val hoist = com.styleconverter.runtime.layout.position.CanvasRootHoist

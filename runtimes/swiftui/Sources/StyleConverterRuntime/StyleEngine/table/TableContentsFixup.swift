@@ -35,9 +35,12 @@ enum TableContentsFixup {
             let ofTable = table.meta.map {
                 IRMeta(sourceTag: $0.sourceTag, role: $0.role, attrs: $0.attrs, markerText: $0.markerText, lang: $0.lang)
             }
-            let cell = anonymous(table, "#cell", "TABLE_CELL", nil, text: table.text, meta: ofText)
-            let row = anonymous(table, "#row", "TABLE_ROW", [cell])
-            return IRComponent(id: table.id, name: table.name, properties: flat.properties,
+            // With them goes how they look, or the table hands the same line down a second time.
+            let lines = table.meta?.decorations == nil ? [] : flat.properties.filter { $0.type.hasPrefix("TextDecoration") }
+            let own = lines.isEmpty ? flat.properties : flat.properties.filter { !$0.type.hasPrefix("TextDecoration") }
+            let bare = anonymous(table, "#cell", "TABLE_CELL", nil, text: table.text, meta: ofText)
+            let row = anonymous(table, "#row", "TABLE_ROW", [bare.withProperties(bare.properties + lines)])
+            return IRComponent(id: table.id, name: table.name, properties: own,
                                selectors: table.selectors, media: table.media, children: [row], slot: table.slot,
                                text: nil, pseudos: nil, meta: ofTable, variables: table.variables)
         }

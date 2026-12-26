@@ -36,9 +36,13 @@ object TableContentsFixup {
         if (kids.isEmpty() && !table._text.isNullOrBlank() && table.runs == null && table.pseudos == null)
             // What is said about the text goes with it: its bold words, its lines (also one under
             // the whole text, which TextRanges.taken would leave here), its language.
-            return flat.copy(_text = null, textStyles = null, decorations = null, children = listOf(anonymous(table, "#row", "TABLE_ROW", listOf(
-                anonymous(table, "#cell", "TABLE_CELL", null).copy(_text = table._text, textStyles = table.textStyles,
-                    decorations = table.decorations, lang = table.lang)))))
+            // With them goes how they look, or the table hands the same line down a second time.
+            return flat.properties.partition { table.decorations != null && it.type.startsWith("TextDecoration") }.let { (lines, own) ->
+                val cell = anonymous(table, "#cell", "TABLE_CELL", null)
+                flat.copy(properties = own, _text = null, textStyles = null, decorations = null, children = listOf(anonymous(table, "#row", "TABLE_ROW", listOf(
+                    cell.copy(properties = cell.properties + lines, _text = table._text, textStyles = table.textStyles,
+                        decorations = table.decorations, lang = table.lang)))))
+            }
         // `<td>`s without a row: ContentsUnboxing took it away (no HTML parser leaves one there).
         // Cells by `display` alone keep their path: a row as high as the highest of them is not
         // modelled for percentage heights (percentage-sizing-of-table-cell-children-006).

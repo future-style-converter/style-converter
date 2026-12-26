@@ -14,7 +14,6 @@ package com.styleconverter.runtime.table
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
-import com.styleconverter.runtime.typography.DecorationOps
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -40,7 +39,7 @@ object TableSpanGrid {
         val resolved: Boolean = false,
         /** The width is a percentage: only the layout knows it, from its constraints. */
         val fills: Boolean = false,
-        /** The table itself says `white-space: nowrap` or `pre`; its rows and cells inherit it. */
+        /** The table says or inherits `white-space: nowrap` or `pre`; its rows and cells inherit it. */
         val noWrap: Boolean = false,
     )
 
@@ -79,8 +78,9 @@ object TableSpanGrid {
         keyword(c, "Position") !in setOf("ABSOLUTE", "FIXED") &&
         (keyword(c, "Float") ?: "NONE") == "NONE"
 
-    /** The slot table of [table], or null: no span and no resolved borders, or a shape this path does not model. */
-    fun of(table: IRComponent): Grid? {
+    /** The slot table of [table], or null: no span and no resolved borders, or a shape this path does not model.
+     *  [inherited]: what the boxes above the table hand down. */
+    fun of(table: IRComponent, inherited: List<IRProperty> = emptyList()): Grid? {
         // The cheap tests first: nearly every box asked has neither.
         val children = table.children ?: return null
         val resolved = CollapsedBorderConflict.isResolved(table)
@@ -89,7 +89,7 @@ object TableSpanGrid {
         // `colspan="1"` everywhere is an ordinary table: leave it to its path.
         if (!resolved && !hasSpan(grid)) return null
         return grid.copy(resolved = resolved, fills = isPercentage(table.properties.lastOrNull { it.type == "Width" || it.type == "InlineSize" }),
-            noWrap = noWrap(table, false))
+            noWrap = TableLeastWidths.noWrap(table.properties, TableLeastWidths.noWrap(inherited, false)))
     }
 
     /** The wire writes `width: 100%` as an object and `inline-size: 100%` as a bare number. */
@@ -97,25 +97,6 @@ object TableSpanGrid {
         is JsonObject -> (d["type"] as? JsonPrimitive)?.content == "percentage"
         is JsonPrimitive -> p.type == "InlineSize" && !d.isString && d.content.toDoubleOrNull() != null
         else -> false
-    }
-
-    /** `white-space` and `text-wrap` inherit (css-text-3 §3): the nearest box that declares one decides. */
-    private fun noWrap(c: IRComponent, inherited: Boolean): Boolean =
-        c.properties.lastOrNull { it.type == "WhiteSpace" || it.type == "TextWrap" }
-            ?.let { ValueExtractors.extractKeyword(it.data)?.uppercase() in setOf("NOWRAP", "PRE") } ?: inherited
-
-    /** Does [cell] of [grid] hold text that is drawn on one line whatever its column's width is? */
-    fun unbreakable(grid: Grid, cell: Cell): Boolean {
-        val row = grid.bands.rows.firstOrNull { cell.row in it.range }?.box
-        return unbreakable(cell.component, row?.let { noWrap(it, grid.noWrap) } ?: grid.noWrap, inLine = false)
-    }
-
-    /** [inLine]: [c] is a piece of its parent's lines, so a line may break around its one word. */
-    private fun unbreakable(c: IRComponent, inherited: Boolean, inLine: Boolean): Boolean {
-        val noWrap = noWrap(c, inherited)
-        val text = c._text
-        if (!text.isNullOrBlank() && (noWrap || !inLine && !DecorationOps.hasSoftWrapOpportunity(text))) return true
-        return c.children.orEmpty().any { unbreakable(it, noWrap, inLine = c.runs != null) }
     }
 
     /** Does a cell of [grid] cover more than one slot? */
@@ -209,18 +190,20 @@ object TableSpanGrid {
 
     /**
      * CSS 2.1 §17.5.2.2: a table is no wider than [available], but every column keeps its
-     * min-content width ([least], per cell). [widths] are the max-content ones. How the room
+     * min-content width ([least], per cell: TableLeastWidths). [widths] are the max-content ones. How the room
      * is shared is left open there: here a column that wants no more than an equal share
-     * gets what it wants, the wide ones divide the rest. ([least] cannot decide it: a text
-     * under this renderer's break-word shim answers one em, not its longest word.)
+     * gets what it wants, the wide ones divide the rest, and none takes the room that the
+     * others need for their least width.
      */
     fun fitted(grid: Grid, widths: List<Double>, least: List<Double>, available: Double, spacing: Double): List<Double> {
         var room = available - spacing * (grid.cols + 1)
         if (widths.sum() <= room) return widths
         val min = columnWidths(grid.copy(tableWidth = null), least, spacing)
         val out = DoubleArray(grid.cols)
+        var needed = min.sum()                                          // by the columns not done yet
         widths.indices.sortedBy { widths[it] }.forEachIndexed { n, c ->
-            out[c] = minOf(widths[c], maxOf(min[c], room / (grid.cols - n)))
+            needed -= min[c]
+            out[c] = minOf(widths[c], maxOf(min[c], minOf(room / (grid.cols - n), room - needed)))
             room -= out[c]
         }
         return out.toList()
