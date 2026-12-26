@@ -153,8 +153,10 @@ class TableSpanGridTest {
     }
 
     @Test
-    fun `a table without a span, or with a painted row, keeps its path`() {
-        val plain = root(conflict.replace("\"colspan\":\"4\"", "\"colspan\":\"1\""))
+    fun `a table without a span or a text, or with a bordered row, keeps its path`() {
+        // Wave 59 (L9): with its texts this table shares its columns (TableSharedColumns).
+        val plain = root(conflict.replace("\"colspan\":\"4\"", "\"colspan\":\"1\"")
+            .replace(Regex(",\"text\":\"[^\"]*\""), ""))
         assertNull(TableSpanGrid.of(plain))
         assertSame(plain, CollapsedBorderConflict.resolve(plain))
         val table = root(rowspan)

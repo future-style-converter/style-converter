@@ -83,14 +83,18 @@ object TableSpanLayout {
         }
         // `width: 100%`: the table's own modifier has turned it into constraints.
         val used = if (grid.fills && constraints.hasBoundedWidth) constraints.maxWidth.toDouble() else grid.tableWidth?.dp?.toPx()?.toDouble()
-        val inPx = grid.copy(tableWidth = used)
-        val wanted = TableSpanGrid.columnWidths(inPx, natural, h)
-        // Too wide for its place: long texts wrap (§17.5.2.2). Half a pixel is rounding.
-        val widths = if (!constraints.hasBoundedWidth || TableSpanGrid.starts(wanted, h).second <= constraints.maxWidth + 0.5) wanted
-        else TableSpanGrid.fitted(grid, wanted, contents.mapIndexed { i, m ->
+        val gaps = h * (grid.cols + 1)
+        val wanted = TableSpanGrid.columnWidths(grid.copy(tableWidth = null), natural, h).sum()
+        val place = if (constraints.hasBoundedWidth) constraints.maxWidth - gaps else Double.MAX_VALUE
+        val room = if (place < wanted && place > wanted - 0.5) wanted else place             // that is rounding
+        val declared = used?.minus(gaps)
+        // The least widths only count where the texts do not fit: long ones wrap (§17.5.2.2).
+        val tight = wanted > minOf(room, declared ?: room) || grid.cells.any { it.percent != null }
+        val least = if (!tight) List(natural.size) { 0.0 } else contents.mapIndexed { i, m ->
             TableLeastWidths.of(grid, grid.cells[i], natural[i],
                 IntrinsicChannel.probe("TableSpanLayout", WIDTH_REFUSAL) { m.minIntrinsicWidth(Constraints.Infinity) }?.toDouble())
-        }, constraints.maxWidth.toDouble(), h)
+        }
+        val widths = TableFittedColumns.widths(TableFittedColumns.columns(grid, natural, least, h), room, declared)
         val (xs, width) = TableSpanGrid.starts(widths, h)
         // Edges are rounded, not sizes: neighbours then meet without a gap.
         fun left(c: TableSpanGrid.Cell) = xs[c.col].roundToInt()

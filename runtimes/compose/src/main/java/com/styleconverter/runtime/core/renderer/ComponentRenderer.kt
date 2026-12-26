@@ -174,6 +174,8 @@ object ComponentRenderer {
         "LetterSpacing", "LineHeight", "WordSpacing",
         "TextAlign", "TextTransform", "TextIndent",
         "WhiteSpace", "TabSize", "Direction",
+        // css-text-4 §5: `text-wrap` inherits (wave 59, a table under a nowrap box).
+        "TextWrap",
         // css-writing-modes-4 §3.2: writing-mode INHERITS ("Inherited: yes").
         // Wave 12 honesty fix: without it the wave-10 multicol
         // vertical-writing bail could NEVER fire — the css-break
