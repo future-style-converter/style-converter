@@ -4745,6 +4745,12 @@ object ComponentRenderer {
         // faces' real metrics rule the line.
         val markerRefLineBoxPx = if (markerStyle.lineHeight != TextUnit.Unspecified)
             with(markerSnapDensity) { markerStyle.lineHeight.toPx() } else 0f
+        // Wave 58 (L15 U11) — an `inside` counter marker is the first word of the text.
+        val inText = com.styleconverter.runtime.lists.InsideMarkerText
+        inText.join(listConfig, child, parentListPairs)?.let { joined ->
+            inText.OnRowGrid(child.id, markerRefLineBoxPx, markerRowPitch) { RenderComponent(joined) }
+            return
+        }
         // Wave 47 (lane Z5) — is the marker row on ONE snapped line grid?
         // True exactly when the marker snap below is ACTIVE (composed WPT
         // + a resolvable CSS box), which is also when the item's own run

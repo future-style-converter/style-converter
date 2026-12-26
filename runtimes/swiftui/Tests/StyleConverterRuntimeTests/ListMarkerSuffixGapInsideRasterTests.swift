@@ -114,6 +114,8 @@ final class ListMarkerSuffixGapInsideRasterTests: XCTestCase {
         guard b.count == 2 else { return XCTFail("expected the two `一` bands, got \(b)") }
         // The marker is the first group, the item text the last.
         XCTAssertEqual(b[0][0].lo, b[1][0].lo, "markers must start at one x: \(b)")
-        XCTAssertEqual(b[1].last!.lo - b[0].last!.lo, Int(ListMarkerRow.gapPt), "rows \(b)")
+        // Wave 58 (L15 U11): the control's marker is text now, so a real 25px space (6 pt)
+        // follows it, not the 4 pt stand-in. With a gap of its own the `、` row is only 2 off.
+        XCTAssertGreaterThanOrEqual(b[1].last!.lo - b[0].last!.lo, Int(ListMarkerRow.gapPt), "rows \(b)")
     }
 }

@@ -5146,6 +5146,12 @@ public struct ComponentRenderer: View {
             // Wave 58 (L15 U3) — text, then blocks: the marker is on the text's line only.
             markerItemView(child: split, isCSSFlex: isCSSFlex,
                            childAgg: childAgg, parentAgg: parentAgg)
+        } else if let joined = InsideMarkerText.join(
+            // Wave 58 (L15 U11): an `inside` counter marker is the first word of the text.
+            position: insidePosition ? .inside : .outside, type: markerType, item: child,
+            listProperties: listProperties) {
+            markerItemView(child: joined, isCSSFlex: isCSSFlex,
+                           childAgg: childAgg, parentAgg: parentAgg)
         } else if ownsFirstLine {
             // Wave 56 (R1) — an `inside` marker in front of a block box stands on
             // a line of its own INSIDE the item (ListMarkerLinePlacement rule 2),

@@ -46,6 +46,9 @@ final class InsideMarkerFirstLineTests: XCTestCase {
         XCTAssertEqual(kids.map(\.name), ["li-line", "div"])
         let line = try XCTUnwrap(kids[0].children?.first)
         XCTAssertEqual([line.meta?.sourceTag, line.meta?.markerText, line.text], ["li", "\u{2022}", "inline"])
+        // The bullet stays a painted symbol in its row (U11 joins counter markers only).
+        XCTAssertNil(InsideMarkerText.join(position: .inside, type: .disc, item: line,
+                                           listProperties: kids[0].properties))
     }
 
     func testEveryOtherItemKeepsItsMarkerRow() throws {
