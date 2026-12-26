@@ -14,6 +14,7 @@ public enum PagePlacement {
     /// public: the iOS harness's CaptureCanvas calls it.
     public static func rewrite(_ roots: [IRComponent]) -> [IRComponent] {
         var out = ContentsPosition.rewrite(roots)
+        out = LiftedBoxStart.rewrite(out)
         return out
     }
 }

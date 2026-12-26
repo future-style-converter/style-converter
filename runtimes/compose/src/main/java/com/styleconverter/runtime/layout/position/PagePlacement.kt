@@ -13,6 +13,7 @@ object PagePlacement {
     /** Called on the document's own roots, before the canvas takes the body's margins. */
     fun rewrite(roots: List<IRComponent>): List<IRComponent> {
         var out = ContentsPosition.rewrite(roots)
+        out = LiftedBoxStart.rewrite(out)
         return out
     }
 }

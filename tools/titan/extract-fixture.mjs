@@ -113,6 +113,8 @@ import { framesFor, settledAnimationBake } from './settled-animation.mjs';
 import * as counterBake from './counter-style-bake.mjs';
 // wave-56 L6 (U3): a root or body with a visible border holds the content.
 import { bodyDeclaresVisibleBorder, borderedBodyBox } from './body-border-slot.mjs';
+// wave-58 L1: <html> as a table and <body> as its cell are two boxes.
+import { tableRootWithCellBody } from './root-table-body.mjs';
 // wave-57 L14: a root `zoom` multiplies into the body's children, which the wire makes its siblings.
 import { ROOT_ZOOM_REASON, rootZoomFor, scrollsThePage } from './root-zoom-bake.mjs';
 // wave-36 lane M3 THE GENERATED-CONTENT TEXT BAKE: a pseudo bag's `content`
@@ -7286,7 +7288,8 @@ export function propsForBodyRoot(rules) {
   if (pseudo.marker && !isListItemDisplay(props.display)) delete pseudo.marker;
   // wave-56 L6 (U3): `bodyDisplay` is the display <body> ITSELF declares — the
   // merged bag cannot say which of the two elements a `display` came from.
-  return { props, matchedRules, pseudo, bodyDisplay: scoped.body.display };
+  // wave-58 L1: `scopes` for tableRootWithCellBody, which needs the two apart.
+  return { props, matchedRules, pseudo, bodyDisplay: scoped.body.display, scopes: scoped };
 }
 
 /**
@@ -11301,17 +11304,28 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   // BOTH an emitted body-root component (the trigger is moot without a parent
   // to slot into) and the SIZED-body geometry trigger pinned in
   // shouldSlotBodyChildren.
-  const bodyCmp = components[`${idPrefix}__body`];
+  let bodyCmp = components[`${idPrefix}__body`];
+  // wave-58 L1 (U3): a table <html> keeps the body-root; its cell <body> follows as
+  // a box of its own and is what the children nest in, whatever its size.
+  const tableRoot = bodyCmp === undefined ? null : tableRootWithCellBody(root);
+  if (tableRoot) {
+    bodyCmp.properties = tableRoot.table;
+    // The two are siblings on the wire, so what the cell inherits is copied, as for any other child below.
+    bodyCmp = { ...bodyCmp, properties: Object.assign(tableRoot.cell, rootInheritedBakeProps(tableRoot.table, tableRoot.cell)) };
+    delete bodyCmp._role;
+    delete bodyCmp._pseudo;
+    components[`${idPrefix}__body_cell`] = bodyCmp;
+  }
   // wave-56 L6 (U3): the second arm, a visible root-scope BORDER — a painted box
   // the content must sit inside (body-border-slot.mjs has the six carriers and
   // why the trigger is no wider). Only that arm rewrites the box's own bag.
-  const borderSlot = bodyCmp !== undefined && !shouldSlotBodyChildren(root.props)
+  const borderSlot = bodyCmp !== undefined && !tableRoot && !shouldSlotBodyChildren(root.props)
     && bodyDeclaresVisibleBorder(root.props);
   if (borderSlot) {
     bodyCmp.properties = borderedBodyBox(root.props, root.bodyDisplay, MQ_VIEWPORT_HEIGHT_PX);
   }
   const slotIntoBody = bodyCmp !== undefined
-    && (borderSlot || shouldSlotBodyChildren(root.props));
+    && (tableRoot !== null || borderSlot || shouldSlotBodyChildren(root.props));
 
   // wave-30 A4 (reworked): the ROOT-INHERITANCE bake-down. Same decision
   // point, same once-per-document evaluation, but it delivers VALUES instead
