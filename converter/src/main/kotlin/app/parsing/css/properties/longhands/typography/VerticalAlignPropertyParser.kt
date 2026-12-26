@@ -10,7 +10,8 @@ object VerticalAlignPropertyParser : PropertyParser {
         val trimmed = value.trim().lowercase()
 
         val alignment = when (trimmed) {
-            "baseline" -> VerticalAlignProperty.VerticalAlignment.Keyword(VerticalAlignProperty.VerticalAlignment.AlignKeyword.BASELINE)
+            // `vertical-align` does not inherit: `initial` and `unset` are `baseline`.
+            "baseline", "initial", "unset" -> VerticalAlignProperty.VerticalAlignment.Keyword(VerticalAlignProperty.VerticalAlignment.AlignKeyword.BASELINE)
             "sub" -> VerticalAlignProperty.VerticalAlignment.Keyword(VerticalAlignProperty.VerticalAlignment.AlignKeyword.SUB)
             "super" -> VerticalAlignProperty.VerticalAlignment.Keyword(VerticalAlignProperty.VerticalAlignment.AlignKeyword.SUPER)
             "text-top" -> VerticalAlignProperty.VerticalAlignment.Keyword(VerticalAlignProperty.VerticalAlignment.AlignKeyword.TEXT_TOP)
