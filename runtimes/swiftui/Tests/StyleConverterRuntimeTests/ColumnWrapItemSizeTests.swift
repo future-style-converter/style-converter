@@ -7,9 +7,10 @@ import XCTest
 final class ColumnWrapItemSizeTests: XCTestCase {
 
     /// "width x height" the first item declares after the tree rules.
-    private func item(_ from: String = "", _ to: String = "") throws -> String {
-        let text = from.isEmpty ? doc : doc.replacingOccurrences(of: from, with: to)
-        XCTAssertTrue(from.isEmpty || text != doc, from)
+    private func item(_ from: String = "", _ to: String = "", align: String = "START") throws -> String {
+        let changed = from.isEmpty ? doc : doc.replacingOccurrences(of: from, with: to)
+        XCTAssertTrue(from.isEmpty || changed != doc, from)
+        let text = changed.replacingOccurrences(of: #""AlignSelf","data":"START""#, with: #""AlignSelf","data":"\#(align)""#)
         let box = try JSONDecoder().decode(IRDocument.self, from: Data(text.utf8)).components[0]
         let first = try XCTUnwrap(box.children?.first)
         func px(_ type: String) -> String {
@@ -26,6 +27,16 @@ final class ColumnWrapItemSizeTests: XCTestCase {
         // A container as wide as the line, too.
         XCTAssertEqual(try item(#"{"type":"Width","data":{"type":"length","px":100}},{"type":"BorderRight"#,
                                 #"{"type":"Width","data":{"type":"length","px":200}},{"type":"BorderRight"#), "auto x auto")
+    }
+
+    func testAStretchedItemTakesTheWholeLine() throws {
+        // A line of 250: the floats need 200, and only an item that stretches is wider.
+        func wide(_ align: String) throws -> String { try item(#""px":200"#, #""px":250"#, align: align) }
+        XCTAssertEqual(try wide("START"), "200 x 200")
+        for align in ["AUTO", "NORMAL", "STRETCH"] { XCTAssertEqual(try wide(align), "250 x 200", align) }
+        // `auto` is the container's align-items.
+        let centred = #""data":"WRAP"},{"type":"AlignItems","data":"CENTER"}"#
+        XCTAssertEqual(try item(#""data":"WRAP"}"#, centred, align: "AUTO"), "200 x 200")
     }
 
     func testAnUnprovenSizeIsLeftAlone() throws {
