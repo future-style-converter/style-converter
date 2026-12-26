@@ -2065,7 +2065,8 @@ public struct ComponentRenderer: View {
                 // blocks, wrapped at the available inline size (§7.3.1).
                 VerticalBoxLineLayout(
                     atoms: atoms,
-                    limitPx: VerticalUprightGate.budgetPx(
+                    // The own height or `max-height` comes first (U6).
+                    limitPx: VerticalWrapLimit.of(style) ?? VerticalUprightGate.budgetPx(
                         style: style, parentLimitPx: verticalWrapLimit ?? verticalScrollerLimit,
                         viewport: styleViewport, wptCaptureMode: wptCaptureMode),
                     rightToLeft: WritingModeExtractor.extract(from: resolvedProperties)?.mode == .verticalRl
