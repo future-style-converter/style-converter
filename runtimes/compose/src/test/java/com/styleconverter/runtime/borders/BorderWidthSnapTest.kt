@@ -1,6 +1,7 @@
 package com.styleconverter.runtime.borders
 
 import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.borders.sides.BorderPixelSnap
 import com.styleconverter.runtime.borders.sides.BorderSideConfig
 import com.styleconverter.runtime.borders.sides.BorderSideExtractor
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
@@ -26,6 +27,30 @@ class BorderWidthSnapTest {
     fun `a hairline keeps one pixel and nothing stays nothing`() {
         fun snap(w: Float) = BorderSideExtractor.snapWidth(BorderSideConfig(width = w.dp, style = LineStyle.SOLID)).width
         assertEquals(listOf(1.dp, 1.dp, 2.dp, 3.dp, 0.dp), listOf(0.2f, 1.9f, 2.5f, 3f, 0f).map(::snap))
+    }
+
+    @Test
+    fun `on a dense screen the whole pixels are the screen's`() {
+        // 0.5px on a 3x screen is one device pixel, 1.5px is four.
+        assertEquals(1f / 3, BorderPixelSnap.snap(0.5f, 3f), 1e-6f)
+        assertEquals(4f / 3, BorderPixelSnap.snap(1.5f, 3f), 1e-6f)
+        assertEquals(1f / 3, BorderPixelSnap.snap(0.1f, 3f), 1e-6f)
+        // A width that is whole already stays, at an uneven density too.
+        assertEquals(2f, BorderPixelSnap.snap(2f, 3f), 1e-6f)
+        assertEquals(2 / 2.625f, BorderPixelSnap.snap(2 / 2.625f, 2.625f), 1e-6f)
+    }
+
+    @Test
+    fun `the extractor uses the bound scale, and the pages are drawn at one`() {
+        try {
+            BorderPixelSnap.bind(3f, wptCaptureMode = false)
+            val side = BorderSideConfig(width = 0.5.dp, style = LineStyle.SOLID)
+            assertEquals(1f / 3, BorderSideExtractor.snapWidth(side).width!!.value, 1e-6f)
+            BorderPixelSnap.bind(3f, wptCaptureMode = true)
+            assertEquals(1.dp, BorderSideExtractor.snapWidth(side).width)
+        } finally {
+            BorderPixelSnap.bind(1f, wptCaptureMode = false)
+        }
     }
 
     private companion object {

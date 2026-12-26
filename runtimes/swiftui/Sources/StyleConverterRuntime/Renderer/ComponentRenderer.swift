@@ -151,6 +151,8 @@ public struct ComponentRenderer: View {
     // nameless-empty leaves (browser-ref parity). Real text still renders.
     // Mirrors the web harness's ?wpt=1 WPT_MODE empty-visible-text path.
     @Environment(\.wptCaptureMode) private var wptCaptureMode
+    /// Wave 58 (L48) — device pixels per point, for BorderPixelSnap.
+    @Environment(\.displayScale) private var displayScale
 
     /// Wave 57 (L9 U5): some ancestor is a list (UABlockEdgeContext.insideList).
     @Environment(\.insideList) private var insideList
@@ -932,6 +934,8 @@ public struct ComponentRenderer: View {
 
     // public: View protocol witness on a public type must be public.
     public var body: some View {
+        // Wave 58 (L48) — borders snap to this screen's pixels; before anything reads a border width.
+        let _ = BorderPixelSnap.bind(displayScale: displayScale, wptCaptureMode: wptCaptureMode)
         // Wave 57 (L12 U2) — HTML §15.3.13: a fieldset is a frame with its
         // legend cut into the top border. FieldsetBox rewrites the element,
         // FieldsetFrame draws the part it generates; all others pass through.
