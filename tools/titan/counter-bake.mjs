@@ -131,6 +131,7 @@ import { counterRepresentation } from './counter-style-bake.mjs';
 import { canonicalStyleName, isPredefinedStyleName } from './counter-style-names.mjs';
 import { documentAuthorTable } from './counter-style-scope.mjs';
 import { disclosureSymbol, flowsOf, isDisclosure } from './disclosure-symbols.mjs';
+import { declaresStyleContainment } from './generated-content-bake.mjs';
 import {
   parseCounterReset, parseCounterPairs, findCounterCalls, asCssString,
 } from './counter-functions.mjs';
@@ -254,6 +255,18 @@ function uaResetsFor(node) {
   return [{ name: 'list-item', value: Number.isFinite(start) ? start - 1 : 0, reversed: false }];
 }
 
+/** wave-59 L6: under this key a counters set carries the element whose
+ *  `contain: style` it stands under (css-contain-2 §3.3.1), null outside. */
+const CONTAINER = Symbol('style containment');
+
+/** The counter an increment or a set may change. Style containment scopes both
+ *  to the subtree: a counter from outside is still read there, but a change
+ *  makes a new counter on the element that asks for it. */
+const changeable = (set, name) => {
+  const inst = innermost(set, name);
+  return inst && (inst.container ?? null) === (set[CONTAINER] ?? null) ? inst : null;
+};
+
 /** Look up the innermost live counter of `name`, or null. */
 const innermost = (set, name) => {
   const stack = set[name];
@@ -275,12 +288,18 @@ function newInstance(name, value, reversed, key = null) {
   };
 }
 
+/** Put a new instance on top of its name's stack, inside the set's containment. */
+function addInstance(set, inst) {
+  inst.container = set[CONTAINER] ?? null;
+  (set[inst.name] ??= []).push(inst);
+}
+
 /** Apply a counter-set. `who` names the box doing it (the walk's node index,
  *  or `"<index>::marker"` inside a marker bag) so the §4.4.2 step-4 term can
  *  tell a self-stepping setter from one whose step came from another box. */
 function setCounter(set, name, value, who = null) {
-  const inst = innermost(set, name);
-  if (!inst) { (set[name] ??= []).push(newInstance(name, value, false)); return; }
+  const inst = changeable(set, name);
+  if (!inst) { addInstance(set, newInstance(name, value, false)); return; }
   // §4.4.2 step 3.3: the walk stops at the FIRST element that counter-sets
   // this counter, adding the set VALUE to what it has accumulated so far;
   // step 4 then adds the last non-zero incrementNegated — unless THIS setter
@@ -300,10 +319,10 @@ const COUNTER_MIN = -(2 ** 31), COUNTER_MAX = 2 ** 31 - 1;
 
 /** Apply a counter-increment; `who` as for setCounter. */
 function bumpCounter(set, name, delta, who = null) {
-  let inst = innermost(set, name);
+  let inst = changeable(set, name);
   if (!inst) {
     inst = newInstance(name, 0, false);
-    (set[name] ??= []).push(inst);
+    addInstance(set, inst);
   }
   // css-lists-3 §4.2: a step that would leave the range is not taken. The
   // reference of counter-reset-increment-overflow-underflow shows 2100000000
@@ -332,14 +351,14 @@ function pseudoSet(bag, own, who = null) {
   }
   const set = {};
   for (const [k, v] of Object.entries(own)) set[k] = v.slice();
+  set[CONTAINER] = own[CONTAINER];
   const reset = props['counter-reset'] === undefined ? [] : parseCounterReset(props['counter-reset']);
   if (reset === null) return null;
   for (const entry of reset) {
     // A reversed counter instantiated on a PSEUDO is not something any
     // corpus reference exercises; its implied value would need its own key
     // in the two-pass measurement, so it starts at its explicit value or 0.
-    (set[entry.name] ??= []).push(
-      newInstance(entry.name, entry.value ?? 0, entry.reversed));
+    addInstance(set, newInstance(entry.name, entry.value ?? 0, entry.reversed));
   }
   // `who` (the pseudo's own key) attributes these steps/sets to the pseudo.
   if (!applyPairs(set, props['counter-set'], 0, 'set', who)) return null;
@@ -380,7 +399,7 @@ function walk(components, implied, onUse) {
   let ok = true;
   let groupSeq = 0;
 
-  const visit = (map, inherited) => {
+  const visit = (map, inherited, container = null) => {
     let cur = inherited;
     // One number per set of siblings, to tell a sibling's counter from an
     // ancestor's when a reset finds one in scope.
@@ -392,6 +411,7 @@ function walk(components, implied, onUse) {
       // descendant's increment visible to the originator's next sibling.
       const own = {};
       for (const [k, v] of Object.entries(cur)) own[k] = v.slice();
+      own[CONTAINER] = container; // the element itself counts outside its own containment
       // ── counter-reset (instantiate) ─────────────────────────────────
       // UA list resets come first so an authored `counter-reset` on the same
       // <ol> still shadows them, as an author sheet shadows the UA.
@@ -414,7 +434,7 @@ function walk(components, implied, onUse) {
           key,
         );
         inst.group = group;
-        (own[entry.name] ??= []).push(inst);
+        addInstance(own, inst);
         created.push(inst);
         // The nested-pop: see the SCOPE MODEL banner. Reversed instantiations
         // are exempt (siblings-003).
@@ -469,6 +489,9 @@ function walk(components, implied, onUse) {
       // children (siblingBoxes): a counter `::before` makes is still in scope
       // for the children and for `::after`. The marker keeps a scope of its own.
       if (pseudoOwner(node)) onUse(node, own);
+      // Its marker, its pseudo-elements and its children stand inside.
+      const inside = declaresStyleContainment(node.properties) ? node : container;
+      own[CONTAINER] = inside;
       const marker = node._pseudo?.marker;
       if (marker) {
         // The marker is its OWN box for the step-4 attribution (wave 53).
@@ -476,8 +499,10 @@ function walk(components, implied, onUse) {
         if (scoped === null) { ok = false; return; }
         onUse(marker, scoped);
       }
-      visit(childBoxes(node), own);
+      visit(childBoxes(node), own, inside);
       if (!ok) return;
+      // The body's children are its siblings here (`_role: body-root`).
+      if (node._role === 'body-root') container = inside;
       // What the FOLLOWING SIBLING inherits: this element's own set, minus
       // the nested non-reversed instantiations.
       const next = {};
