@@ -289,7 +289,10 @@ object BackgroundExpander : ShorthandExpander {
         repeat?.let { result["background-repeat"] = it }
         attachment?.let { result["background-attachment"] = it }
         origin?.let { result["background-origin"] = it }
-        clip?.let { result["background-clip"] = it }
+        // css-backgrounds-3 §2.10: ONE box keyword in the shorthand sets origin AND clip;
+        // only with two is the second the clip. The longhand background-origin, written
+        // alone, never passes here and so leaves the clip alone.
+        (clip ?: origin)?.let { result["background-clip"] = it }
         color?.let { result["background-color"] = it }
 
         // If nothing was parsed, treat the whole value as background-image
