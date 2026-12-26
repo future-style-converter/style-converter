@@ -3,11 +3,14 @@ package com.styleconverter.runtime.effects.backdrop
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
+import com.styleconverter.runtime.borders.radius.CornerShapeOutline
 // The resolved margin bands this node has to strip back off — see the
 // marginInsets parameter and BackdropSampleGeometry.borderBox.
 import com.styleconverter.runtime.spacing.MarginInsets
@@ -176,6 +179,11 @@ internal fun Modifier.backdropFilterTwoPass(
                     // between where the element's own paint overlaps the
                     // patch, which is strictly closer than ignoring it.
                     alpha = elementAlpha.coerceIn(0f, 1f),
+                    shapedBox = if (!radiusConfig.isShaped) null else CornerShapeOutline.path(
+                        radiusConfig,
+                        Rect(Offset(box.localLeft, box.localTop), Size(box.width, box.height)),
+                        inset = 0f, density = this, ltr = layoutDirection == LayoutDirection.Ltr,
+                    ),
                 )
             }
             // The element paints normally, on top of whatever patch was drawn.

@@ -75,6 +75,8 @@ object BorderRadiusApplier {
      * disagree about the corner geometry.
      */
     internal fun shapeFor(config: BorderRadiusConfig): Shape {
+        // css-borders-4 corner shapes: no rounded rectangle, so a path of its own.
+        if (config.isShaped) return CornerShapedBox(config)
         // Circular fast path: the built-in RoundedCornerShape is the cheapest
         // and most-tested Shape; use it whenever every corner is x==y AND no
         // corner carries a paint-time percentage axis (fractions need the

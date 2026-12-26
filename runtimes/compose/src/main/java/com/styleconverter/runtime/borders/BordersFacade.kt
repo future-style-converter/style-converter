@@ -7,6 +7,7 @@ import com.styleconverter.runtime.borders.outline.OutlineExtractor
 import com.styleconverter.runtime.borders.radius.BorderRadiusApplier
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
 import com.styleconverter.runtime.borders.radius.BorderRadiusExtractor
+import com.styleconverter.runtime.borders.radius.CornerShapesExtractor
 import com.styleconverter.runtime.borders.sides.AllBordersConfig
 import com.styleconverter.runtime.borders.sides.BorderSideApplier
 import com.styleconverter.runtime.borders.sides.BorderSideExtractor
@@ -129,14 +130,12 @@ object BordersFacade {
     fun isBorderProperty(type: String): Boolean {
         // Handle shorthand properties
         if (type == "BorderWidth" || type == "BorderStyle" || type == "BorderColor") return true
-        // L4 corner-shape extensions: `BorderBoundary` (CSS Borders 4)
-        // selects which painted edge the radius clips to (border vs
-        // padding box); `CornerShape` (CSS Borders 4) lets each corner
-        // be a notch / scoop / bevel rather than a round. We claim them
-        // here so the coverage audit sees them as known on Android even
-        // though we currently round them down to the standard rounded
-        // border-box (no spec-shape-aware renderer yet).
-        if (type == "BorderBoundary" || type == "CornerShape") return true
+        // `BorderBoundary` (CSS Borders 4) selects which painted edge the
+        // radius clips to (border vs padding box). We claim it here so the
+        // coverage audit sees it as known on Android; nothing draws it.
+        if (type == "BorderBoundary") return true
+        // The corner shapes are read with the radii (CornerShapesExtractor).
+        if (CornerShapesExtractor.isCornerShape(type)) return true
 
         // Handle outline properties
         if (OutlineExtractor.isOutlineProperty(type)) return true

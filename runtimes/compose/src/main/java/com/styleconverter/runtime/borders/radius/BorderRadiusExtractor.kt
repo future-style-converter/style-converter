@@ -100,7 +100,8 @@ object BorderRadiusExtractor {
             topStartFraction = frOf(topStart.first) to frOf(topStart.second),
             topEndFraction = frOf(topEnd.first) to frOf(topEnd.second),
             bottomEndFraction = frOf(bottomEnd.first) to frOf(bottomEnd.second),
-            bottomStartFraction = frOf(bottomStart.first) to frOf(bottomStart.second)
+            bottomStartFraction = frOf(bottomStart.first) to frOf(bottomStart.second),
+            shapes = CornerShapesExtractor.extract(properties)
         )
     }
 
