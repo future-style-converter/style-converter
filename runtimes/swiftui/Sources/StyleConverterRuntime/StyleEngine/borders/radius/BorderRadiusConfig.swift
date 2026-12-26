@@ -77,6 +77,10 @@ struct BorderRadiusConfig: Equatable {
     var bottomRight: BorderRadiusCorner = BorderRadiusCorner()
     // South-west corner.
     var bottomLeft: BorderRadiusCorner = BorderRadiusCorner()
+    // css-borders-4 `corner-*-shape`: how each of those corners is bent.
+    var shapes = CornerShapes()
+    // Some corner is not a quarter ellipse: no rounded rectangle draws the box.
+    var isShaped: Bool { hasAny && !shapes.isRound }
 
     // Derived: true when at least one corner carries a non-zero radius.
     // Lets appliers skip the Shape allocation for the common square case.

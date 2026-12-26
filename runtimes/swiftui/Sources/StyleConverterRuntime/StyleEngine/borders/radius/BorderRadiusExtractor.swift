@@ -67,6 +67,8 @@ enum BorderRadiusExtractor {
             default: break
             }
         }
+        // A shape bends a radius and does nothing without one.
+        cfg.shapes = CornerShapesExtractor.extract(from: properties)
         return touched ? cfg : nil
     }
 

@@ -495,16 +495,14 @@ final class BordersTests: XCTestCase {
         return f
     }
 
-    // MARK: - Misc (box-decoration-break, corner-shape, border-boundary)
+    // MARK: - Misc (box-decoration-break, border-boundary)
 
     private static func runMiscChecks() -> [String] {
         var f: [String] = []
         let m = BorderMiscExtractor.extract(from: props([
             ("BoxDecorationBreak", .string("CLONE")),
-            ("CornerShape",        .string("BEVEL")),
         ]))
         if m?.decorationBreak != .clone { f.append("Misc: decoration-break CLONE") }
-        if m?.cornerShape != .bevel { f.append("Misc: corner-shape BEVEL") }
         // Absent → nil.
         if BorderMiscExtractor.extract(from: props([])) != nil {
             f.append("Misc: absent should be nil")
