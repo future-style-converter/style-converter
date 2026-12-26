@@ -206,12 +206,13 @@ final class FloatAvoidPlanTests: XCTestCase {
         let r = ContentsUnboxing.resolve(c); return [r] + (r.children ?? []).flatMap(resolved)
     }
 
-    /// S-L4's Swift half: the planner runs in EVERY capture-mode block loop, so it must admit exactly the five
+    /// S-L4's Swift half: the planner runs in EVERY capture-mode block loop, so it must admit exactly the six
     /// carriers over the whole corpus — and not crash on any document. Local-only (tools/titan/runs/ is gitignored).
-    func testCensusExactlyTheFiveCarriers() throws {
+    func testCensusExactlyTheSixCarriers() throws {
         // The corpus run of record (CorpusRun.swift: tools/titan/corpus-run-of-record.txt) — cut on wave52-ship,
         // re-keyed in wave 56 after that run was pruned: three carriers then, four since the flow-root rule (L13),
-        // five since `flow-root list-item` reaches the wire as a flow root (dd4a5235).
+        // five since `flow-root list-item` reaches the wire as a flow root (dd4a5235), six since an inline box of
+        // unbreakable text beside a float has a plan too (wave 58, FloatAvoidInlineTail).
         // Skipped only where the run is absent.
         try CorpusRun.skipUnlessPresent()
         let files = CorpusRun.documents()
@@ -240,6 +241,7 @@ final class FloatAvoidPlanTests: XCTestCase {
             "wpt__css-display__display-flow-root-001.json#wpt__css-display__display-flow-root-001__3",
             "wpt__css-display__display-flow-root-002.json#wpt__css-display__display-flow-root-002__0",
             "wpt__css-display__display-flow-root-list-item-001.json#wpt__css-display__display-flow-root-list-item-001__3",
+            "wpt__css-pseudo__first-letter-001.json#wpt__css-pseudo__first-letter-001__1",
         ])
     }
 

@@ -219,11 +219,12 @@ class FloatAvoidPlanTest {
         com.styleconverter.runtime.core.renderer.ContentsUnboxing.resolve(c).let { r -> listOf(r) + r.children.orEmpty().flatMap(::resolved) }
 
     @Test
-    fun `census - exactly the five carriers over all corpus documents`() {
+    fun `census - exactly the six carriers over all corpus documents`() {
         // Local-only (tools/titan/runs/ is gitignored): skipped where the corpus run of record is absent.
         // The run is CorpusRun's (tools/titan/corpus-run-of-record.txt): cut on wave52-ship, re-keyed in wave 56
         // after that run was pruned — three carriers then, four since the flow-root rule (L13), five
-        // since `flow-root list-item` reaches the wire as a flow root (dd4a5235).
+        // since `flow-root list-item` reaches the wire as a flow root (dd4a5235), six since an inline box of
+        // unbreakable text beside a float has a plan too (wave 58, FloatAvoidInlineTail).
         assumeTrue(CorpusRun.absentReason, CorpusRun.sections != null)
         val files = CorpusRun.documents().sortedBy { it.path }
         val hits = mutableListOf<String>()
@@ -251,6 +252,7 @@ class FloatAvoidPlanTest {
             "wpt__css-display__display-flow-root-001.json#wpt__css-display__display-flow-root-001__3",
             "wpt__css-display__display-flow-root-002.json#wpt__css-display__display-flow-root-002__0",
             "wpt__css-display__display-flow-root-list-item-001.json#wpt__css-display__display-flow-root-list-item-001__3",
+            "wpt__css-pseudo__first-letter-001.json#wpt__css-pseudo__first-letter-001__1",
         ), hits.sorted())
     }
 

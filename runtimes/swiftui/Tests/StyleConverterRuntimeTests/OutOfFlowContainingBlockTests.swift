@@ -208,7 +208,13 @@ final class OutOfFlowContainingBlockTests: XCTestCase {
             "wpt__css-view-transitions__auto-name-from-id-shadow.json",
         ]
         XCTAssertEqual(reExtracted57.subtracting(moved.map(String.init)), [], "every one of them still differs from the base")
-        let known = reExtracted.union(toThePage).union(reExtracted57)
+        // Wave 58 (lane L1, U2): `display: contents` makes no box, so `position` does nothing on it (css-display-3 §2.5):
+        // the relative element of these two is no containing block any more.
+        let contentsHosts: Set<String> = [
+            "wpt__css-display__display-contents-oof-001.json", "wpt__css-display__display-contents-oof-002.json",
+        ]
+        XCTAssertEqual(contentsHosts.subtracting(moved.map(String.init)), [], "both still move")
+        let known = reExtracted.union(toThePage).union(reExtracted57).union(contentsHosts)
         XCTAssertEqual(moved.map(String.init).filter { !known.contains($0) }, [
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__change-insets-inside-strict-containment-nested.json",

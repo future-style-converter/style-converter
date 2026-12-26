@@ -179,7 +179,15 @@ class OutOfFlowContainingBlockTest {
             "wpt__selectors__dir-style-01a.json",
         )
         // Wave 57 (lane L15, U8): an absolute ::after is a child of its host now, so it has a line of its own.
-        val positionedPseudos = setOf("wpt__css-anchor-position__anchor-position-multicol-002.json")
+        // (wave 58: a ::before counts the same way.)
+        val positionedPseudos = setOf(
+            "wpt__css-anchor-position__anchor-name-multicol-003.json", "wpt__css-anchor-position__anchor-position-multicol-002.json",
+        )
+        // Wave 58 (lane L1, U2): `display: contents` makes no box, so `position` does nothing on it (css-display-3 §2.5):
+        // the relative element of these two is no containing block any more.
+        val contentsHosts = setOf(
+            "wpt__css-display__display-contents-oof-001.json", "wpt__css-display__display-contents-oof-002.json",
+        )
         // Not a decision change either: wave 57 re-extracted these documents (twelve levels instead of five, first letters
         // as spans, view transitions with names the browser gives). On wave56-final's documents, which hold the old form,
         // the same code left all of them alone.
@@ -192,7 +200,8 @@ class OutOfFlowContainingBlockTest {
             "wpt__css-view-transitions__auto-name-from-id-shadow.json",
         )
         assertEquals("every document wave 57 re-extracted still differs", emptySet<String>(), reExtracted57 - moved.toSet())
-        assertEquals("the ::after still counts", emptySet<String>(), positionedPseudos - moved.toSet())
+        assertEquals("the generated boxes still count", emptySet<String>(), positionedPseudos - moved.toSet())
+        assertEquals("the contents hosts still turn off", emptySet<String>(), contentsHosts - hostOff.toSet())
         assertEquals(listOf(
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-contain__contain-content-003.json", "wpt__css-contain__contain-content-004.json",
@@ -201,11 +210,11 @@ class OutOfFlowContainingBlockTest {
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
             "wpt__css-position__position-relative-003.json", "wpt__css-position__position-relative-004.json",
             "wpt__filter-effects__backdrop-filter-containing-block.json",
-        ), moved - reExtracted - reExtracted57 - positionedPseudos)
+        ), moved - reExtracted - reExtracted57 - positionedPseudos - contentsHosts)
         assertEquals("every re-extracted document still differs from the base", emptySet<String>(), reExtracted - moved.toSet())
-        assertEquals(moved - reExtracted - reExtracted57 - positionedPseudos - setOf(
+        assertEquals(moved - reExtracted - reExtracted57 - positionedPseudos - contentsHosts - setOf(
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
-        ), hostOff)
+        ), hostOff - contentsHosts)
     }
 }
