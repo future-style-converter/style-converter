@@ -782,6 +782,10 @@ object StyleApplier {
         // 7. Overflow (clipping and scrolling)
         result = OverflowApplier.applyOverflow(result, config.overflow)
 
+        // 7.2. `contain: paint` cuts the content too (wave 58, L28).
+        result = com.styleconverter.runtime.performance.PaintContainmentClip
+            .apply(result, config.performance, config.borders, config.overflow)
+
         // 7.5. Scroll behavior (overscroll, snap)
         if (config.scroll.hasScrollConfig) {
             result = ScrollApplier.applyScroll(result, config.scroll)

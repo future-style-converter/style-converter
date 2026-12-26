@@ -216,6 +216,8 @@ struct ComponentStyle {
     // Wave 56 (lane L12) — layout or paint containment (css-contain-2): the
     // box is a formatting-context root, read by MarginCollapse.hoistAllowed.
     var isContained: Bool       = false
+    /// `overflow-clip-margin` of a box with `contain: paint`; nil without it.
+    var paintContainmentMargin: CGFloat? = nil
     var text: TextConfig        = TextConfig()
     var effect: EffectConfig    = EffectConfig()
     var backgroundColor: Color? = nil
@@ -401,6 +403,7 @@ enum StyleBuilder {
         s.clipPath   = ClipExtractor.extract(from: properties)
         s.visibility = VisibilityExtractor.extract(from: properties)
         s.isContained = OutOfFlowContainingBlock.hasLayoutOrPaintContainment(properties)
+        s.paintContainmentMargin = PaintContainmentClip.margin(properties)
         s.filter     = FilterExtractor.extract(from: properties)
         s.mask       = MaskExtractor.extract(from: properties)
         // Fidelity wave 2 — CSS Motion Path family (motion-1). Extracted
@@ -1146,6 +1149,8 @@ extension View {
             // so backgrounds/borders cover the floored area; top-leading
             // matches the block-flow origin on the other platforms.
             .modifier(MinBoxFloor(size: style.size))
+            // Wave 58 (L28): `contain: paint` cuts the content, not the box's own paint.
+            .enginePaintContainment(PaintContainmentClip.shape(style))
             // Phase 5's bottom layer, attached FIRST — border-image
             // (IOS-BI paint-order fix). The nine-slice Canvas hangs off
             // a `.background`, and SwiftUI stacks `.background` calls so
