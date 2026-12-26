@@ -15,12 +15,13 @@
 //
 // It runs after the live-page passes, which find components by their path.
 
-/** The components buildNode saw as a `<details>` without `open`. A component
- *  that a later pass replaced is not in here and stays as it is. */
-const closed = new WeakSet();
+/** Marks a component buildNode saw as a `<details>` without `open`. A symbol,
+ *  because buildNode puts a COPY (`{ id, ...cmp }`) of every nested component in
+ *  the tree: a spread takes the mark along, and JSON leaves it out. */
+const CLOSED = Symbol('closed <details>');
 
 export function noteDetails(cmp, tag, attrs) {
-  if (tag === 'details' && !(attrs && 'open' in attrs)) closed.add(cmp);
+  if (tag === 'details' && !(attrs && 'open' in attrs)) cmp[CLOSED] = true;
 }
 
 /** The browser's own declarations for the summary; the author's stay. */
@@ -44,7 +45,7 @@ export function closeDetails(components) {
   let n = 0;
   for (const [id, cmp] of Object.entries(components ?? {})) {
     if (!cmp || typeof cmp !== 'object') continue;
-    if (closed.has(cmp)) { closeOne(id, cmp); n += 1; }
+    if (cmp[CLOSED]) { closeOne(id, cmp); n += 1; }
     n += closeDetails(cmp.children);
   }
   return n;

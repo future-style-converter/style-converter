@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { extractFixture } from './extract-fixture.mjs';
+import { buildComponents, extractFixture } from './extract-fixture.mjs';
 import { closeDetails, noteDetails } from './closed-details.mjs';
 
 const WPT = process.env.WPT_DIR ?? join(import.meta.dirname, '..', 'wpt');
@@ -34,4 +34,14 @@ test('an open one and an author marker are left alone', () => {
   const styled = make({ 'list-style': 'none' }); noteDetails(styled, 'details', {});
   closeDetails({ d: styled });
   assert.deepEqual(styled.children.d__0.properties, { 'list-style': 'none', display: 'list-item' });
+});
+
+test('a closed one inside other boxes is closed too', () => {
+  const { components } = buildComponents(
+    '<div><details><summary>A</summary>hidden</details></div><details open><summary>B</summary>shown<details><summary>C</summary>hidden</details></details>', [], 't');
+  assert.equal(closeDetails(components), 2);
+  const wire = JSON.stringify(components);
+  assert.equal(wire.includes('hidden'), false);
+  assert.equal(wire.includes('shown'), true);
+  assert.equal(wire.match(/disclosure-closed/g).length, 2);
 });
