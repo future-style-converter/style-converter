@@ -31,16 +31,18 @@ enum AbsposStaticRehome {
     struct Span: Equatable { var start: Double; var size: Double }
 
     /// `root` with every box this file can answer moved to its positioned ancestor.
-    static func applied(_ root: IRComponent) -> IRComponent { walk(root, plainFlow: true) }
+    static func applied(_ root: IRComponent) -> IRComponent { walk(root, plainFlow: true, isItem: false) }
 
     /// `plainFlow`: no box above declares another writing mode or right-to-left text.
-    private static func walk(_ c: IRComponent, plainFlow: Bool) -> IRComponent {
+    private static func walk(_ c: IRComponent, plainFlow: Bool, isItem: Bool) -> IRComponent {
         let plain = plainFlow && only(c.properties, "WritingMode", ["HORIZONTAL_TB"])
             && only(c.properties, "Direction", ["LTR"])
         guard let children = c.children else { return c }
-        let host = c.withChildren(children.map { walk($0, plainFlow: plain) })
+        let display = keyword(c.properties, "Display")
+        let kidsAreItems = display == "CONTENTS" ? isItem : display == "FLEX" || display == "INLINE_FLEX"
+        let host = c.withChildren(children.map { walk($0, plainFlow: plain, isItem: kidsAreItems) })
         guard plain, let position = keyword(c.properties, "Position"),
-              ["RELATIVE", "ABSOLUTE", "FIXED"].contains(position) else { return host }
+              ["RELATIVE", "ABSOLUTE", "FIXED"].contains(position), !(isItem && position == "RELATIVE") else { return host }
         return moved(host)
     }
 

@@ -39,10 +39,12 @@ object InlineNotTransformable {
      * here: [blockifiedItem] has written it into the component by then.
      */
     internal fun isNonReplacedInline(component: IRComponent, properties: List<IRProperty>): Boolean {
-        if (!InlineTagShrinkToFit.isInlineLevel(component)) return false
         // Last declaration wins, the order the cascade leaves in the list.
         fun keyword(type: String): String? =
             ValueExtractors.extractKeyword(properties.lastOrNull { it.type == type }?.data)?.uppercase()
+        // A state or media query may give the box another display than [component] declares.
+        if ((keyword("Display") ?: "INLINE") != "INLINE") return false
+        if (!InlineTagShrinkToFit.isInlineLevel(component)) return false
         val position = keyword("Position")
         if (position == "ABSOLUTE" || position == "FIXED") return false
         val float = keyword("Float")

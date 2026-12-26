@@ -33,6 +33,8 @@ enum InlineNotTransformable {
     /// Blockification by the PARENT (a flex or grid item) is not visible from
     /// here: `blockifiedItem` has written it into the component by then.
     static func isNonReplacedInline(_ component: IRComponent, _ properties: [IRProperty]) -> Bool {
+        // A state or media query may give the box another display than `component` declares.
+        if let shown = keyword(properties, "Display"), shown != "INLINE" { return false }
         guard InlineTagShrinkToFit.isInlineLevel(component) else { return false }
         let position = keyword(properties, "Position")
         if position == "ABSOLUTE" || position == "FIXED" { return false }

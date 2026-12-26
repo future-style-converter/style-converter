@@ -36,7 +36,7 @@ internal object NegativeBlockMargin {
     /** The height reported for a box [heightPx] high; [topPx] and [bottomPx] are ≤ 0. */
     fun reportedHeight(heightPx: Int, topPx: Int, bottomPx: Int): Int =
         // In Long: two extreme margins must not wrap around Int.
-        (heightPx.toLong() + topPx + bottomPx).coerceIn(0L, MAX_PX).toInt()
+        (heightPx.toLong() + topPx + bottomPx).coerceAtLeast(0L).toInt()
 
     /**
      * What the box itself is offered when its margin box is offered [margin].
@@ -49,8 +49,9 @@ internal object NegativeBlockMargin {
         // No minimum stays no minimum: only a real demand grows.
         val minHeight = if (margin.minHeight == 0) 0 else grow(margin.minHeight)
         val maxHeight = if (margin.hasBoundedHeight) grow(margin.maxHeight) else Constraints.Infinity
-        // Not `copy`: that throws when the two axes together need too many bits.
-        return Constraints.fitPrioritizingWidth(margin.minWidth, margin.maxWidth, minHeight, maxHeight)
+        val fit = Constraints.fitPrioritizingWidth(margin.minWidth, margin.maxWidth, minHeight, maxHeight)
+        val cut = margin.hasBoundedHeight && fit.maxHeight < margin.maxHeight + more
+        return if (cut) fit.copy(maxHeight = Constraints.Infinity) else fit
     }
 
     /** The margin step for the negative parts [top] and [bottom] (both ≤ 0). */

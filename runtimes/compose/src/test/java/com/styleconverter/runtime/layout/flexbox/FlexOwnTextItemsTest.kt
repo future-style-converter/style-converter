@@ -6,7 +6,9 @@ package com.styleconverter.runtime.layout.flexbox
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.ir.IRDecoration
 import com.styleconverter.runtime.core.ir.IRRun
+import com.styleconverter.runtime.PropertyTracker
 import com.styleconverter.runtime.core.renderer.ContentsUnboxing
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -54,6 +56,19 @@ class FlexOwnTextItemsTest {
         // The white space between the contents boxes makes no item.
         assertEquals(listOf("P", "A", "S"), out.children!!.map { it._text })
         assertTrue(out.children!![2].properties.none { it.type == "Display" })
+    }
+
+    @Test
+    fun `a line under some letters is not drawn under the letters of a piece`() {
+        // "Read <b/>this now" with a line under "this".
+        val doc = box("r", listOf(flex), text = "Read this now", children = listOf(box("b")),
+            runs = listOf(IRRun(text = "Read "), IRRun(child = "b"), IRRun(text = "this now")))
+            .copy(decorations = listOf(IRDecoration(line = "underline", start = 5, end = 9), IRDecoration(line = "overline")))
+        val items = FlexOwnTextItems.withTextItems(doc).children!!.filter { it._text != null }
+        assertEquals(listOf("Read", "this now"), items.map { it._text })
+        // The line over the whole text stays.
+        assertEquals(listOf(listOf("overline"), listOf("overline")), items.map { i -> i.decorations!!.map { it.line } })
+        assertTrue(PropertyTracker.isUnhandled("FlexOwnTextItems::ranges-in-runs"))
     }
 
     @Test

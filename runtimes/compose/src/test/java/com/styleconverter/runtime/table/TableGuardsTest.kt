@@ -37,6 +37,8 @@ class TableGuardsTest {
         assertTrue(fills(""",{"type":"Width","data":{"type":"percentage","value":100}}"""))
         assertEquals(listOf(false, false, false), listOf("", """,{"type":"Width","data":"auto"}""",
             """,{"type":"Width","data":{"type":"length","px":300}}""").map(::fills))
+        // The logical name of the same size.
+        assertEquals(listOf(true, false, false), listOf("100", "{\"px\":200}", "\"auto\"").map { fills(""",{"type":"InlineSize","data":$it}""") })
         // What TableSpanLayout then makes of it: columns of 40 and 300 in a room of 400.
         val grid = TableSpanGrid.of(CollapsedBorderConflict.resolve(ruled("")))!!
         assertEquals(400.0, TableSpanGrid.columnWidths(grid.copy(tableWidth = 400.0), listOf(40.0, 300.0), 0.0).sum(), 0.001)
@@ -53,6 +55,27 @@ class TableGuardsTest {
         assertEquals(wide, TableSpanGrid.fitted(grid, wide, listOf(40.0, 60.0), 340.0, 0.0))                 // it fits
         assertEquals(listOf(40.0, 145.0), TableSpanGrid.fitted(grid, wide, listOf(40.0, 60.0), 200.0, 5.0))  // three spacings
         assertEquals(listOf(98.0, 260.0), TableSpanGrid.fitted(grid, listOf(98.0, 600.0), listOf(16.0, 16.0), 358.0, 0.0))   // "Second row"
+    }
+
+    @Test
+    fun `text that cannot wrap keeps its column wide`() {
+        fun fixed(table: IRComponent): List<Boolean> {
+            val grid = TableSpanGrid.of(CollapsedBorderConflict.resolve(table))!!
+            return grid.cells.map { TableSpanGrid.unbreakable(grid, it) }
+        }
+        fun space(value: String) = """{"type":"WhiteSpace","data":"$value"}"""
+        fun page(table: String = "", row: String = "", cell: String = "") = root(
+            part("t", null, "table", """{"type":"BorderCollapse","data":"COLLAPSE"}""" + (if (table == "") "" else ",$table")), part("r", "t", "tr", row),
+            part("a", "r", "td", line, "ada@example.org"), part("b", "r", "td", line + (if (cell == "") "" else ",$cell"), "Two words"))
+        assertEquals(listOf(true, false), fixed(page()))
+        // Declared on the cell, or inherited from the table; the nearest one decides.
+        assertEquals(listOf(true, true), fixed(page(cell = space("NOWRAP"))))
+        assertEquals(listOf(true, true), fixed(page(table = space("NOWRAP"))))
+        assertEquals(listOf(true, false), fixed(page(table = space("NOWRAP"), cell = space("NORMAL"))))
+        // One bold word in a sentence does not hold the sentence together.
+        val bold = root(part("t", null, "table", """{"type":"BorderCollapse","data":"COLLAPSE"}"""), part("r", "t", "tr"),
+            part("c", "r", "td", line, "A long sentence", """"runs":[{"text":"A "},{"child":"w"},{"text":" sentence"}]"""), part("w", "c", "b", text = "long"))
+        assertEquals(listOf(false), fixed(bold))
     }
 
     private fun looseBlock(child: String) = root(

@@ -91,8 +91,17 @@ enum TableSpanGrid {
         // `colspan="1"` everywhere is an ordinary table: leave it to its path.
         guard resolved || grid.cells.contains(where: { $0.rowSpan > 1 || $0.colSpan > 1 }) else { return nil }
         grid.resolved = resolved
-        grid.fills = table.properties.last(where: { $0.type == "Width" })?.data["type"]?.stringValue == "percentage"
+        let width = table.properties.last { $0.type == "Width" || $0.type == "InlineSize" }
+        // The wire writes `width: 100%` as an object and `inline-size: 100%` as a bare number.
+        grid.fills = width?.data["type"]?.stringValue == "percentage" || (width?.type == "InlineSize" && isNumber(width?.data))
         return grid
+    }
+
+    private static func isNumber(_ value: IRValue?) -> Bool {
+        switch value {
+        case .int, .double: return true
+        default: return false
+        }
     }
 
     /// The slot table of any horizontal table whose rows, groups and columns

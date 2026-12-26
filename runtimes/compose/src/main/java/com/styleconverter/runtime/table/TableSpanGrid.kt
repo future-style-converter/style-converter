@@ -14,6 +14,7 @@ package com.styleconverter.runtime.table
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.typography.DecorationOps
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -39,6 +40,8 @@ object TableSpanGrid {
         val resolved: Boolean = false,
         /** The width is a percentage: only the layout knows it, from its constraints. */
         val fills: Boolean = false,
+        /** The table itself says `white-space: nowrap` or `pre`; its rows and cells inherit it. */
+        val noWrap: Boolean = false,
     )
 
     /** HTML §4.9.11: a colspan above 1000 counts as 1000. */
@@ -85,8 +88,34 @@ object TableSpanGrid {
         val grid = slots(table, ::isPlainTrack) ?: return null
         // `colspan="1"` everywhere is an ordinary table: leave it to its path.
         if (!resolved && !hasSpan(grid)) return null
-        val width = table.properties.lastOrNull { it.type == "Width" }?.data
-        return grid.copy(resolved = resolved, fills = ((width as? JsonObject)?.get("type") as? JsonPrimitive)?.content == "percentage")
+        return grid.copy(resolved = resolved, fills = isPercentage(table.properties.lastOrNull { it.type == "Width" || it.type == "InlineSize" }),
+            noWrap = noWrap(table, false))
+    }
+
+    /** The wire writes `width: 100%` as an object and `inline-size: 100%` as a bare number. */
+    private fun isPercentage(p: IRProperty?): Boolean = when (val d = p?.data) {
+        is JsonObject -> (d["type"] as? JsonPrimitive)?.content == "percentage"
+        is JsonPrimitive -> p.type == "InlineSize" && !d.isString && d.content.toDoubleOrNull() != null
+        else -> false
+    }
+
+    /** `white-space` and `text-wrap` inherit (css-text-3 §3): the nearest box that declares one decides. */
+    private fun noWrap(c: IRComponent, inherited: Boolean): Boolean =
+        c.properties.lastOrNull { it.type == "WhiteSpace" || it.type == "TextWrap" }
+            ?.let { ValueExtractors.extractKeyword(it.data)?.uppercase() in setOf("NOWRAP", "PRE") } ?: inherited
+
+    /** Does [cell] of [grid] hold text that is drawn on one line whatever its column's width is? */
+    fun unbreakable(grid: Grid, cell: Cell): Boolean {
+        val row = grid.bands.rows.firstOrNull { cell.row in it.range }?.box
+        return unbreakable(cell.component, row?.let { noWrap(it, grid.noWrap) } ?: grid.noWrap, inLine = false)
+    }
+
+    /** [inLine]: [c] is a piece of its parent's lines, so a line may break around its one word. */
+    private fun unbreakable(c: IRComponent, inherited: Boolean, inLine: Boolean): Boolean {
+        val noWrap = noWrap(c, inherited)
+        val text = c._text
+        if (!text.isNullOrBlank() && (noWrap || !inLine && !DecorationOps.hasSoftWrapOpportunity(text))) return true
+        return c.children.orEmpty().any { unbreakable(it, noWrap, inLine = c.runs != null) }
     }
 
     /** Does a cell of [grid] cover more than one slot? */

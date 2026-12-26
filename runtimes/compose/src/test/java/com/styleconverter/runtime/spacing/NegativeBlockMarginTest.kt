@@ -117,7 +117,7 @@ class NegativeBlockMarginTest {
     fun `a huge negative margin is bounded to what Constraints can hold`() {
         val screen = Constraints(maxWidth = 1080, maxHeight = 2400)
         val offered = NegativeBlockMargin.offered(screen, topPx = 0, bottomPx = -299997)
-        assertEquals(262142, offered.maxHeight)
+        assertEquals(Constraints.Infinity, offered.maxHeight)
         assertEquals(1080, offered.maxWidth)
         // A demand grows the same way, and stays below the maximum.
         val exact = NegativeBlockMargin.offered(Constraints.fixed(1080, 2400), 0, -299997)
@@ -126,18 +126,30 @@ class NegativeBlockMarginTest {
         // Beside a width that needs more bits the height gives way, the width does not.
         val wide = NegativeBlockMargin.offered(Constraints(maxWidth = 9000, maxHeight = 2400), 0, -299997)
         assertEquals(9000, wide.maxWidth)
-        assertTrue(wide.maxHeight in 2400..262142)
+        assertEquals(Constraints.Infinity, wide.maxHeight)
         // Two extreme margins do not wrap around Int.
         val both = NegativeBlockMargin.offered(screen, Int.MIN_VALUE, Int.MIN_VALUE)
-        assertEquals(262142, both.maxHeight)
+        assertEquals(Constraints.Infinity, both.maxHeight)
         assertEquals(0, NegativeBlockMargin.reportedHeight(100, Int.MIN_VALUE, Int.MIN_VALUE))
         // The real modifier, as a parent with a bounded height runs it.
         val pull = NegativeBlockMargin.modifier(0.dp, (-299997).dp)
-        assertEquals(0, measure(pull, 300000, screen).height)
+        assertEquals(3, measure(pull, 300000, screen).height)
         // The ordinary sums are what they were.
         assertEquals(Constraints(maxWidth = 250, minHeight = 35, maxHeight = 715),
             NegativeBlockMargin.offered(Constraints(maxWidth = 250, minHeight = 20, maxHeight = 700), -15, 0))
         assertEquals(Constraints(maxWidth = 250), NegativeBlockMargin.offered(Constraints(maxWidth = 250), -15, 0))
+    }
+
+    @Test
+    fun `equal height columns keep their content height`() {
+        val pull = NegativeBlockMargin.modifier(0.dp, (-299997).dp)
+        assertEquals(100, measure(pull, 299997 + 100, Constraints(maxWidth = 1080, maxHeight = 2400)).height)
+    }
+
+    @Test
+    fun `a long page loses only its margin`() {
+        val pull = NegativeBlockMargin.modifier(0.dp, (-60).dp)
+        assertEquals(399940, measure(pull, 400000, Constraints(maxWidth = 1080)).height)
     }
 
     @Test

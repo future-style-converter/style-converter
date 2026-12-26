@@ -42,16 +42,19 @@ object AbsposStaticRehome {
     data class Span(val start: Double, val size: Double)
 
     /** [root] with every box this file can answer moved to its positioned ancestor. */
-    fun applied(root: IRComponent): IRComponent = walk(root, plainFlow = true)
+    fun applied(root: IRComponent): IRComponent = walk(root, plainFlow = true, isItem = false)
 
     /** [plainFlow]: no box above declares another writing mode or right-to-left text. */
-    private fun walk(c: IRComponent, plainFlow: Boolean): IRComponent {
+    private fun walk(c: IRComponent, plainFlow: Boolean, isItem: Boolean): IRComponent {
         val plain = plainFlow && keyword(c.properties, "WritingMode") in setOf(null, "HORIZONTAL_TB") &&
             keyword(c.properties, "Direction") in setOf(null, "LTR")
         val children = c.children ?: return c
-        val walked = children.map { walk(it, plain) }
+        val display = keyword(c.properties, "Display")
+        val kidsAreItems = if (display == "CONTENTS") isItem else display in setOf("FLEX", "INLINE_FLEX")
+        val walked = children.map { walk(it, plain, kidsAreItems) }
         val host = if (walked.indices.all { walked[it] === children[it] }) c else c.copy(children = walked)
         if (!plain || keyword(c.properties, "Position") !in setOf("RELATIVE", "ABSOLUTE", "FIXED")) return host
+        if (isItem && keyword(c.properties, "Position") == "RELATIVE") return host
         return moved(host)
     }
 

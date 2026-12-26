@@ -55,6 +55,10 @@ final class InlineNotTransformableTests: XCTestCase {
         XCTAssertTrue(kept(p, [rotate]).contains("Transform"))
         // A span with a display that makes a box.
         XCTAssertTrue(kept(try spanWith("Display", "\"INLINE_BLOCK\"")).contains("Transform"))
+        // The same display, but from a state: only the list has it.
+        let span = try XCTUnwrap(div.children?.first)
+        XCTAssertTrue(kept(span, [try prop("Display", "\"INLINE_BLOCK\"")]).contains("Transform"))
+        XCTAssertFalse(kept(span, [try prop("Display", "\"INLINE\"")]).contains("Transform"))
         // Blockified by itself (css-display-3 §2.7).
         XCTAssertTrue(kept(try spanWith("Position", "\"ABSOLUTE\"")).contains("Transform"))
         XCTAssertTrue(kept(try spanWith("Float", "\"LEFT\"")).contains("Transform"))

@@ -57,6 +57,10 @@ class InlineNotTransformableTest {
         assertTrue("Transform" in kept(p, listOf(rotate)))
         // A span with a display that makes a box.
         assertTrue("Transform" in kept(spanWith("Display", "\"INLINE_BLOCK\"")))
+        // The same display, but from a state: only the list has it.
+        val span = div.children!!.first()
+        assertTrue("Transform" in kept(span, listOf(prop("Display", "\"INLINE_BLOCK\""))))
+        assertFalse("Transform" in kept(span, listOf(prop("Display", "\"INLINE\""))))
         // Blockified by itself (css-display-3 §2.7).
         assertTrue("Transform" in kept(spanWith("Position", "\"ABSOLUTE\"")))
         assertTrue("Transform" in kept(spanWith("Float", "\"LEFT\"")))

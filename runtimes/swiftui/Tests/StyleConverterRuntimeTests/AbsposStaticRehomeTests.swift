@@ -103,6 +103,10 @@ final class AbsposStaticRehomeTests: XCTestCase {
         XCTAssertFalse(moves(box: .media))
         // `width: 100px; max-width: 100%`: the used width is not the declared one.
         XCTAssertFalse(moves(host: .limit))
+        let own = boxes[2].properties.filter { $0.type != "Left" && $0.type != "Top" }
+        let tree = copy(composed, .none, composed.properties, [boxes[0], copy(boxes[1], .none, boxes[1].properties, [copy(boxes[2], .none, own, [])])])
+        let outer = IRComponent(id: "o", name: "o", properties: [IRProperty(type: "Display", data: .string("FLEX"))], selectors: nil, media: nil, children: [tree], slot: nil, text: nil, pseudos: nil, meta: nil)
+        XCTAssertEqual(AbsposStaticRehome.applied(outer).children?.first?.children?.count, 2)
     }
 
     /// wave57-final per-test IR, verbatim.

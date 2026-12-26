@@ -49,6 +49,11 @@ final class TableGuardsTests: XCTestCase {
         let filling = try lines(#",{"type":"Width","data":{"type":"percentage","value":100}}"#)
         XCTAssertLessThan(hugging.width, 120, "\(hugging)")
         XCTAssertGreaterThan(filling.width, 2 * hugging.width, "\(filling)")
+        // `inline-size: 100%`, the same size by its logical name, is a bare number on the wire.
+        let logical = { (width: String) in
+            try TableSpanGrid.of(try XCTUnwrap(CollapsedBorderConflict.resolve(try self.ruled(#",{"type":"InlineSize","data":\#(width)}"#))))?.fills
+        }
+        XCTAssertEqual([try logical("100"), try logical(#"{"px":200}"#), try logical(#""auto""#)], [true, false, false])
     }
 
     private func looseBlock(_ child: String) throws -> IRComponent? {

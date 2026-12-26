@@ -18,6 +18,7 @@ import com.styleconverter.runtime.core.types.extractLength
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AbsposStaticRehomeTest {
@@ -113,6 +114,21 @@ class AbsposStaticRehomeTest {
         stays(blockHost(flex = { it.copy(markerText = "1.") }))
         // `width: 100px; max-width: 100%`: the used width is not the declared one.
         stays(blockHost(host = { it.copy(properties = it.properties + limit) }))
+    }
+
+    @Test
+    fun `a host that is a flex item is not as wide as it says`() {
+        val flat = IRDocumentDecoder.decode(CENTER_1).components
+        val moved = flat[2].copy(children = listOf(flat[3], flat[4]))
+        val host = flat[0].copy(children = listOf(flat[1].copy(children = listOf(moved)), flat[5]))
+        // On its own the host is rewritten.
+        assertTrue(AbsposStaticRehome.applied(host) !== host)
+        fun around(display: String, inner: IRComponent) =
+            IRComponent(id = "o", name = "o", properties = listOf(IRProperty("Display", JsonPrimitive(display))), children = listOf(inner))
+        for (outer in listOf(around("FLEX", host), around("FLEX", around("CONTENTS", host)))) assertSame(outer, AbsposStaticRehome.applied(outer))
+        // In a block it is as wide as it says.
+        val block = around("BLOCK", host)
+        assertTrue(AbsposStaticRehome.applied(block) !== block)
     }
 
     private companion object {

@@ -17,6 +17,7 @@ package com.styleconverter.runtime.layout.flexbox
 //
 // iOS paints the text already, through its contentOrPlaceholder path.
 
+import com.styleconverter.runtime.PropertyTracker
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.InlineRunPlan
@@ -51,7 +52,7 @@ object FlexOwnTextItems {
                 is InlineRunPlan.Entry.Child -> children[entry.index]
                 is InlineRunPlan.Entry.Text -> entry.text
                     .takeIf { makesAnItem(it, component.properties) }
-                    ?.let { textItem(component, at, it) }
+                    ?.let { pieceItem(component, at, it) }
             }
         } + plan.unreferenced.map { children[it] }
         return component.copy(children = items, _text = null, runs = null)
@@ -80,6 +81,14 @@ object FlexOwnTextItems {
         val lead = text.indexOf(item._text!!)
         val ranged = TextRanges.moved(item.copy(textStyles = container.textStyles), -lead)
         return TextRanges.cut(ranged, item._text.length)
+    }
+
+    /** The item of one piece of `meta.runs`: only a line under the WHOLE text; a ranged one would name other letters here. */
+    private fun pieceItem(container: IRComponent, at: Int, run: String): IRComponent {
+        val item = textItem(container, at, run)
+        val whole = item.decorations?.filter { it.start == null && it.end == null }
+        if (whole?.size != item.decorations?.size || container.textStyles != null) PropertyTracker.markUnhandled("FlexOwnTextItems::ranges-in-runs")
+        return item.copy(decorations = whole)
     }
 
     /** The anonymous item: no style of its own (css-flexbox-1 §4 — it inherits). */
