@@ -146,6 +146,13 @@ fun extractLength(json: JsonElement?): LengthValue {
     // fixtures/properties/sizing/width-constraints.json → MaxWidth_None.
     if ((json["type"] as? JsonPrimitive)?.content == "none") return LengthValue.None
 
+    // The Max*/Min* sizing serializer's spelling of fit-content:
+    // {"type":"fit-content","maxSize":<length>|null}; null means no argument.
+    if ((json["type"] as? JsonPrimitive)?.content == "fit-content") {
+        val bound = json["maxSize"]?.takeUnless { it is kotlinx.serialization.json.JsonNull }
+        return LengthValue.Intrinsic(LengthValue.IntrinsicKind.FIT_CONTENT, bound?.let { extractLength(it) })
+    }
+
     // Bounded fit-content: {"fit-content": <inner-length>}. The inner element
     // recurses through extractLength so px/em/% shapes all work as bounds.
     // Seen in width-intrinsic.json → Width_FitContent_Bounded_200px.

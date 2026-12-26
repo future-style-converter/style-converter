@@ -13,7 +13,7 @@ sealed interface FlowValue {
 enum class RegionFragmentValue { AUTO, BREAK }
 
 @Serializable
-enum class ContinueValue { AUTO, DISCARD, OVERFLOW }
+enum class ContinueValue { AUTO, DISCARD, OVERFLOW, COLLAPSE }
 
 @Serializable
 enum class WrapFlowValue { AUTO, BOTH, START, END, MAXIMUM, CLEAR }

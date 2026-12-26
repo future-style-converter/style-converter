@@ -254,6 +254,8 @@ export const migratedProperties = new Set<string>([
   'RowRuleStyle', 'RowRuleWidth', 'RowRuleColor',
   'ColumnRuleBreak', 'RowRuleBreak',
   'ColumnRuleInset', 'RowRuleInset', 'RuleOverlap',
+  'ColumnRuleInsetJunctionStart', 'ColumnRuleInsetJunctionEnd', 'ColumnRuleInsetCapStart', 'ColumnRuleInsetCapEnd',
+  'RowRuleInsetJunctionStart', 'RowRuleInsetJunctionEnd', 'RowRuleInsetCapStart', 'RowRuleInsetCapEnd',
   // ── paging (7) ───────────────────────────────────────────────────────
   'BreakBefore', 'BreakAfter', 'BreakInside',
   'PageBreakBefore', 'PageBreakAfter', 'PageBreakInside', 'MarginBreak',

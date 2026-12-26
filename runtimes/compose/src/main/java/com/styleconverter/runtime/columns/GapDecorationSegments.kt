@@ -123,13 +123,16 @@ object GapDecorationSegments {
         if (!spec.paints) return emptyList()
         val cuts = if (spec.breakMode == GapRuleBreak.INTERSECTION) interLineGaps else emptyList()
         val out = mutableListOf<GapSegment>()
-        for (line in lines) {
+        for ((i, line) in lines.withIndex()) {
+            // A line's first/last edge is a cap; an edge facing another line meets that line gap.
+            val startGap = if (i == 0) null else line.cross.start - lines[i - 1].cross.end
+            val endGap = if (i == lines.lastIndex) null else lines[i + 1].cross.start - line.cross.end
             for (gap in line.mainGaps) {
                 // Declared width, centered in the item-to-item gap.
                 val band = GapIntervals.band(gap, spec.effectiveWidthPx)
                 // Length runs along the CROSS axis, over the line's extent.
                 for (piece in GapIntervals.subtract(line.cross, cuts)) {
-                    val len = GapIntervals.inset(piece, spec.insetPx) ?: continue
+                    val len = spec.insetPiece(piece, startGap, endGap) ?: continue
                     // Band is main-axis, length is cross-axis: assemble in
                     // physical (x, y) order according to the main axis.
                     val rect = if (mainHorizontal) GapIntervals.rect(band, len)
@@ -177,7 +180,12 @@ object GapDecorationSegments {
                 // The inset applies to EACH surviving piece's two ends —
                 // WPT 009/034 set it to 0 so the pieces end exactly on the
                 // cut edges, which is what that convention reproduces.
-                val len = GapIntervals.inset(piece, spec.insetPx) ?: continue
+                // An end at the content edge is a cap; one at a cut meets that crossing gap.
+                val merged = GapIntervals.union(cuts)
+                val startGap = merged.firstOrNull { it.end == piece.start && piece.start > span.start }
+                val endGap = merged.firstOrNull { it.start == piece.end && piece.end < span.end }
+                val len = spec.insetPiece(piece, startGap?.let { it.end - it.start }, endGap?.let { it.end - it.start })
+                    ?: continue
                 // Band is cross-axis here, length is main-axis.
                 val rect = if (mainHorizontal) GapIntervals.rect(len, band)
                 else GapIntervals.rect(band, len)

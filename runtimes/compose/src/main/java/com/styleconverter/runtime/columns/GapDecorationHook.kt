@@ -207,7 +207,8 @@ fun Modifier.gapDecorations(sink: GapItemSink?): Modifier {
 /** dp-space rule widths/insets → real pixels for the current density. */
 internal fun scaleToPixels(config: GapDecorationConfig, density: Density): GapDecorationConfig {
     val s = density.density
-    fun spec(x: GapRuleSpec) = x.copy(widthPx = x.effectiveWidthPx * s, insetPx = x.insetPx * s)
+    fun spec(x: GapRuleSpec) =
+        x.copy(widthPx = x.effectiveWidthPx * s, insetPx = x.insetPx * s, ends = x.ends.scaled(s))
     return config.copy(
         column = spec(config.column),
         row = spec(config.row),

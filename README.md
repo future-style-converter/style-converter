@@ -43,8 +43,8 @@ Three coverage numbers, all true — and they mean different things:
 
 | claim | number | source of truth |
 |---|---|---|
-| Registration coverage — a triplet exists + claims the IR type (a string-presence facade; does **not** imply native rendering) | **560 / 560 per platform** (Android 560 / 560 · iOS 560 / 560 · Web 560 / 560) | `node tools/visual/coverage-audit.mjs` (`registered:`) → `tools/visual/COVERAGE.md` |
-| Real-applier floor — a dedicated `<Name>Applier` file exists (under-counts grouped appliers) | **Android 16 / 560 · iOS 70 / 560 · Web 518 / 560** | `coverage-audit.mjs` (`real:` line) |
+| Registration coverage — a triplet exists + claims the IR type (a string-presence facade; does **not** imply native rendering) | **568 / 568 per platform** (Android 568 / 568 · iOS 568 / 568 · Web 568 / 568) | `node tools/visual/coverage-audit.mjs` (`registered:`) → `tools/visual/COVERAGE.md` |
+| Real-applier floor — a dedicated `<Name>Applier` file exists (under-counts grouped appliers) | **Android 16 / 568 · iOS 70 / 568 · Web 518 / 568** | `coverage-audit.mjs` (`real:` line) |
 | Verified rendering coverage — SSIM ≥ 0.95, every variant, every platform pair | **91/550 (~17%)** | [docs/STATUS.md](docs/STATUS.md) |
 
 `registered` is only a string-presence facade — the triplet exists and
@@ -136,7 +136,7 @@ to handle.
 
 ```
 converter/src/main/kotlin/app/
-├── irmodels/            # typed IR: one file per CSS property (560-property catalogue)
+├── irmodels/            # typed IR: one file per CSS property (568-property catalogue)
 └── parsing/css/         # CSS value parsers (longhands, shorthands, primitives)
 
 runtimes/                # ← the three runtime style engines (the product)
@@ -177,7 +177,7 @@ machine-checked, not folklore:
   2020-12): **strict** on the v2 envelope (`irVersion`/`minReaderVersion`,
   flat component list, `slot`/`meta` structures), **permissive** at
   property-data leaves (full leaf strictness is deferred to a future
-  revision — the 560-property surface is still moving). This is what the
+  revision — the 568-property surface is still moving). This is what the
   converter emits by default. `schema/ir-v1.schema.json` is the
   **deprecated** legacy contract for the pre-v2 nested-children wire,
   still emitted byte-for-byte by `--emit-ir v1` for one deprecation window.

@@ -256,7 +256,7 @@ object PropertiesParser {
         }
 
         // Step 3: Parse each longhand property into specific IRProperty
-        for ((name, value) in resolvedProperties) {
+        for ((name, value) in ContinueCollapseClip.apply(resolvedProperties)) {
             val property = PropertyParserRegistry.parse(name, value)
 
             when {

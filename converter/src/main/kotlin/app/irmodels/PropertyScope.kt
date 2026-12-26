@@ -67,7 +67,9 @@ enum class PropertyScope {
             // only an unmodelled `rule: a, b` list ever keeps its own name.
             "rule", "rule-width", "rule-style", "rule-color",
             "column-rule-break", "row-rule-break",
-            "column-rule-inset", "row-rule-inset", "rule-overlap"
+            "column-rule-inset", "row-rule-inset", "rule-overlap",
+            "column-rule-inset-junction-start", "column-rule-inset-junction-end", "column-rule-inset-cap-start", "column-rule-inset-cap-end",
+            "row-rule-inset-junction-start", "row-rule-inset-junction-end", "row-rule-inset-cap-start", "row-rule-inset-cap-end"
         )
 
         // ITEM-scoped CSS properties (design §1.3 list, frozen at v2):
