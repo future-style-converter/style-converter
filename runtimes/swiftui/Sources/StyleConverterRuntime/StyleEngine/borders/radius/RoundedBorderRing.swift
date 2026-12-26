@@ -20,6 +20,10 @@ struct RoundedBorderRing: Shape {
     /// The border width, equal on all sides.
     let width: CGFloat
 
+    /// The corners are physical: left stays left in right-to-left text.
+    @available(iOS 17.0, macCatalyst 17.0, *)
+    var layoutDirectionBehavior: LayoutDirectionBehavior { radius.layoutDirectionBehavior }
+
     func path(in rect: CGRect) -> Path {
         var ring = BorderRadiusShape(radius: radius).path(in: rect)
         // The two bands meet: the border is the whole box.

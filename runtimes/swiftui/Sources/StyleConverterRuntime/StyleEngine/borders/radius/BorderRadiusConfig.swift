@@ -79,6 +79,9 @@ struct BorderRadiusConfig: Equatable {
     var bottomLeft: BorderRadiusCorner = BorderRadiusCorner()
     // css-borders-4 `corner-*-shape`: how each of those corners is bent.
     var shapes = CornerShapes()
+    /// The corners were declared with the flow-relative names only
+    /// (`border-start-start-radius`): they swap sides in right-to-left text.
+    var flowRelative = false
     // Some corner is not a quarter ellipse: no rounded rectangle draws the box.
     var isShaped: Bool { hasAny && !shapes.isRound }
 

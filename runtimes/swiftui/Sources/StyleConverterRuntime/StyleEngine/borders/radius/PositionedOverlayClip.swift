@@ -58,6 +58,10 @@ struct RoundedPaddingEdge: Shape {
     let radius: BorderRadiusConfig
     let bands: EdgeInsets
 
+    /// The corners are physical: left stays left in right-to-left text.
+    @available(iOS 17.0, macCatalyst 17.0, *)
+    var layoutDirectionBehavior: LayoutDirectionBehavior { radius.layoutDirectionBehavior }
+
     func path(in rect: CGRect) -> Path {
         let used = BorderRadiusShape(radius: radius).usedRadius(in: rect.size)
         let inner = CGRect(x: rect.minX + bands.leading, y: rect.minY + bands.top,
