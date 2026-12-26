@@ -7,6 +7,8 @@ import {
   countElements, decorationModifiers, elementRanges, insetOf, ownInsetEntries, wireEntries,
 } from './decoration-ranges.mjs';
 
+import { dropFinalBreaks } from './white-space-modes.mjs';
+
 const plain = (s) => s; // no character references in these fragments
 
 // The heading of a `<div><h1>…</h1></div>` page.
@@ -85,6 +87,25 @@ test('elementRanges: white space stays with the element that wrote it', () => {
   assert.equal(elementRanges('a <u>b</u>', 'something else', false, plain), null);
   // Preserved white space is counted as written.
   assert.deepEqual(elementRanges(' a  <u>b</u>', ' a  b', true, plain), [{ start: 4, end: 5 }]);
+});
+
+test('pre-line: breaks stay, spaces around them go, across tags too (review, wave 58)', () => {
+  const r = (html, text) => elementRanges(html, text, 'pre-line', plain)?.map(({ start, end }) => text.slice(start, end));
+  assert.deepEqual(r('\n    foo   <strong>bar</strong>\n  baz', '\nfoo bar\nbaz'), ['bar']);
+  assert.deepEqual(r('a <b>b </b>\r\n c ', 'a b\nc'), ['b']);
+  assert.deepEqual(r('a<b> </b>\n<i>\t c</i>', 'a\nc'), ['', 'c']);
+  // The decorated run and the bold word, as the page reader writes them.
+  const page = (html) => buildComponents(`<body>${html}</body>`, parseCss(''), 'w').components['w__0'];
+  const run = page('<div style="white-space:pre-line; text-decoration:underline">\n    foo <span style="text-decoration:overline">bar</span>\n  </div>');
+  assert.equal(run._text, '\nfoo bar\n');
+  assert.deepEqual(run._decorations, [{ line: 'underline' }, { line: 'overline', start: 5, end: 8 }]);
+  // The break that ends the block goes later; a range must not stand past the text then.
+  const last = page('<div style="white-space:pre-line">a <b>c\n</b></div>');
+  assert.equal(dropFinalBreaks({ last }), 1);
+  assert.deepEqual([last._text, last._textStyles], ['a c', { of: 'a c', ranges: [{ start: 2, end: 3, fontWeight: 'bolder' }] }]);
+  const bold = page('<div style="white-space:pre-line">\n    foo   <strong>bar</strong>\n  baz</div>');
+  assert.equal(bold._text, '\nfoo bar\nbaz');
+  assert.ok(JSON.stringify(bold._textStyles).includes('"start":5,"end":8,"fontWeight":"bolder"'));
 });
 
 test('offsets count UTF-16 units and decoded references', () => {

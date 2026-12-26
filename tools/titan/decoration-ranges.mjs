@@ -86,7 +86,9 @@ export function elementRanges(html, text, preserveWhitespace, decode) {
     }
     // Text: the same decode and css-text-3 §4.1.1 collapse as the run's own
     // flattening, with the white space kept inside the element that wrote it.
-    for (const ch of decode(token)) {
+    const decoded = decode(token);
+    if (preserveWhitespace === 'pre-line') { out = appendPreLine(out, decoded, ranges); continue; }
+    for (const ch of decoded) {
       const space = !preserveWhitespace && /[ \t\n\r\f]/.test(ch);
       if (!space) out += ch;
       else if (out !== '' && !out.endsWith(' ')) out += ' ';
@@ -94,13 +96,35 @@ export function elementRanges(html, text, preserveWhitespace, decode) {
   }
   if (open.length) return null;                            // an unclosed tag
   // The run drops its trailing space; ranges end with the run.
-  const kept = preserveWhitespace ? out : out.replace(/ $/, '');
+  const kept = preserveWhitespace === true ? out : out.replace(/ $/, '');
   if (kept !== text) return null;
   for (const r of ranges) {
     r.start = Math.min(r.start, kept.length);
     r.end = Math.min(r.end, kept.length);
   }
   return ranges;
+}
+
+/**
+ * `out` with one more text of a `white-space: pre-line` run (css-text-3 §4.1.1):
+ * a line break stays, the spaces around it go, also when another element wrote
+ * them (`<b>b </b>\n`): its range then ends before the space.
+ */
+function appendPreLine(out, text, ranges) {
+  for (const ch of text.replace(/\r\n?|\f/g, '\n')) {
+    if (ch === '\n') {
+      if (out.endsWith(' ')) {
+        out = out.slice(0, -1);
+        for (const r of ranges) {
+          r.start = Math.min(r.start, out.length);
+          r.end = Math.min(r.end, out.length);
+        }
+      }
+      out += '\n';
+    } else if (ch !== ' ' && ch !== '\t') out += ch;
+    else if (out !== '' && !/[ \n]$/.test(out)) out += ' ';
+  }
+  return out;
 }
 
 /** How many elements a fragment holds (its open tags). */

@@ -3085,10 +3085,7 @@ export function flattenInlineText(html, preserveWhitespace = false) {
     i = close < 0 ? n : close + 1;
   }
   const decoded = decodeCharacterReferences(buf);
-  if (preserveWhitespace) return decoded;
-  return decoded
-    .replace(/[ \t\n\r\f]+/g, ' ')
-    .replace(/^[ \t\n\r\f]+|[ \t\n\r\f]+$/g, '');
+  return trimEnd(trimStart(collapseSpaces(decoded, preserveWhitespace), preserveWhitespace), preserveWhitespace);
 }
 
 /**
@@ -3250,7 +3247,7 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
       // text to this run's. That text was trimmed, so a leading space the
       // sub-chain keeps here is stepped over.
       const at = ranges?.[l.element];
-      const lead = at && text[at.start] === ' ' && !preserveWhitespace ? 1 : 0;
+      const lead = at && text[at.start] === ' ' && preserveWhitespace !== true ? 1 : 0;
       for (const e of l.preBoxes) {
         boxes.push(at ? { ...e, start: at.start + lead + e.start, end: at.start + lead + e.end }
           : { ...e, start: 0, end: text.length });
