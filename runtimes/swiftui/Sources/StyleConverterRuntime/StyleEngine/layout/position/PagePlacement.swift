@@ -17,6 +17,7 @@ public enum PagePlacement {
         out = PaintAfterLift.rewrite(out)
         out = ClipEscape.rewrite(out)
         out = FixedFirstInScroller.rewrite(out)
+        out = OutOfFlowAfterLine.rewrite(out)
         return StaticAfterInlineStart.rewrite(out)
     }
 }
