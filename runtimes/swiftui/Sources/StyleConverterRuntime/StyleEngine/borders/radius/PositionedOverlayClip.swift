@@ -19,14 +19,26 @@ struct PositionedOverlayClip: ViewModifier {
     func body(content: Content) -> some View {
         if let r = style.borderRadius, Self.applies(style) {
             // The overlay takes its children's size; the frame gives it the
-            // border box, which the curve is measured on.
+            // border box, which the curve is measured on. The two minimums pin
+            // the frame to that box: a flexible frame without them grows with a
+            // child larger than the box, and the curve was then drawn on the
+            // child's size (a 500px child in a 300px circle: round at the top,
+            // open at the bottom).
             content
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .frame(minWidth: Self.frameMinimum, maxWidth: .infinity,
+                       minHeight: Self.frameMinimum, maxHeight: .infinity,
+                       alignment: .topLeading)
                 .clipShape(RoundedPaddingEdge(radius: r, bands: AllBordersConfig.bandInsets(style.borderSides)))
         } else {
             content
         }
     }
+
+    /// The least size of the clip frame. Zero lets the frame take the size the
+    /// box proposes whatever its children measure (SwiftUI clamps the proposal
+    /// between the minimum and the maximum; with no minimum the child's own
+    /// size is the lower bound).
+    static let frameMinimum: CGFloat? = 0
 
     /// A rounded box that clips on BOTH axes and is the containing block of its
     /// absolute children. A static box is not (CSS 2.1 §10.1), and a box that
