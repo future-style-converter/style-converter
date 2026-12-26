@@ -2561,6 +2561,14 @@ object ComponentRenderer {
                 positioned = { RenderContent(component.copy(children = boxFlow.positioned), textColor, displayConfig) })
             return
         }
+        // Wave 58 (L4): a grid in balanced columns breaks between its rows.
+        val gridRows = com.styleconverter.runtime.columns.MulticolGridRows.remembered(component, LocalWptCaptureMode.current)
+        if (gridRows != null) {
+            com.styleconverter.runtime.columns.MulticolGridRows.Render(component, modifier) {
+                RenderContent(component.copy(children = gridRows), textColor, displayConfig)
+            }
+            return
+        }
         // Empty-container demotion — mirrors the web harness rule in
         // apps/web-harness/src/sdui/ComponentRenderer.tsx ("Render children
         // or placeholder" block): a grid/flex container with ZERO children

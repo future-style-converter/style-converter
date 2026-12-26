@@ -846,6 +846,7 @@ public struct ComponentRenderer: View {
     private var inFlowChildren: [IRComponent] {
         // Wave 57 (L7 U2): a column strip composes children with their used heights.
         if let strip = multicolRunStrip { return strip.children }
+        if let rows = multicolGridRows { return rows }
         let laidOut = (component.children ?? []).filter { !Self.isOutOfFlow($0) }
         // Wave 57 (L7 U3): absolute boxes of a column at their static place.
         let flow = wptCaptureMode ? MulticolPositioned.childBoxes(of: component, laidOut) : laidOut
@@ -1740,6 +1741,11 @@ public struct ComponentRenderer: View {
                 // The column is the containing block, not a box further out with a `max-height`.
                 .environment(\.verticalWrapLimit, nil)
                 .environment(\.inheritedTextProperties, InheritedText.inheritable(from: resolvedProperties))
+        } else if multicolGridRows != nil, let box = multicolBox(style: style) {
+            // Wave 58 (L4): a grid in balanced columns breaks between its rows.
+            MulticolGridRowsLayout(count: box.used.count, gapPx: CGFloat(box.gapPx)) {
+                contentOrPlaceholder(style: style)
+            }
         } else if let kind = gridKind {
             // Grid path — LazyVGrid / LazyHGrid / iOS 16 Grid.
             gridContainer(kind: kind, style: style, gap: gap)
@@ -3373,6 +3379,9 @@ public struct ComponentRenderer: View {
         }
     }
 
+    /// Wave 58 (L4) — the rows of the one grid in this multicol container; WPT capture only.
+    private var multicolGridRows: [IRComponent]? { wptCaptureMode ? MulticolGridRows.of(component) : nil }
+
     private func multicolBoxFlow(style: ComponentStyle) -> MulticolBoxFlowView? {
         guard let tree = multicolBoxTree,
               let width = flexContentSize(style: style, vertical: false) ?? containingBlockWidth else { return nil }
@@ -4426,7 +4435,10 @@ public struct ComponentRenderer: View {
             let multicolColumnCB: CGFloat? = {
                 // Only the distribution branch re-parents to column boxes.
                 // Wave 57 (L7 U2): or a strip, whose blocks sit in columns too.
-                guard multicolDistributes(style: style) || multicolRunStrip != nil, let cb = childCB,
+                // Wave 59 (L2 U2): or the rows of a grid do.
+                let inColumns = multicolDistributes(style: style) || multicolRunStrip != nil
+                    || multicolGridRows != nil
+                guard inColumns, let cb = childCB,
                       // The same §3 fit the layout itself computes — same
                       // inputs (content width, config, used gap), so the
                       // published basis matches the laid-out column width.
@@ -4439,6 +4451,14 @@ public struct ComponentRenderer: View {
                 // The used per-column inline size in px.
                 return CGFloat(used.widthPx)
             }()
+            // Wave 59 (L2 U2): the cell of a grid of equal tracks.
+            let gridCellCB: CGFloat? = wptCaptureMode && style.layout7?.display == .grid
+                && style.size.width != nil
+                ? GridCellBasis.width(
+                    tracks: style.layout7?.gridTemplateColumns, contentWidth: childCB,
+                    gapPx: GapApplier.resolve(style.spacing.gap, context: style.spacing.context).column,
+                    items: inFlowChildren)
+                : nil
             // Wave 43 (lane V4) — the HTML ordinal plan for this container's
             // items, computed ONCE per parent because an item's ordinal
             // depends on its SIBLINGS: `<ol start>` sets the base and
@@ -4870,7 +4890,7 @@ public struct ComponentRenderer: View {
                 // when the distribution branch is active (nil otherwise —
                 // every non-distributing container keeps childCB).
                 .environment(\.containingBlockWidth,
-                             spansColumns ? childCB : multicolColumnCB ?? childCB)
+                             spansColumns ? childCB : multicolColumnCB ?? gridCellCB ?? childCB)
                 // Wave 9 — the height basis: always written (definite
                 // content height or nil), same reset discipline.
                 .environment(\.containingBlockHeight, childCBH)
