@@ -1051,7 +1051,8 @@ object ComponentRenderer {
         // `_text` its own styling gate reads.
         val pseudoTextFold = androidx.compose.runtime.remember(component) {
             com.styleconverter.runtime.content.PseudoTextFold.resolve(
-                ContentsUnboxing.resolve(component)
+                // Wave 58 (L14 U6) — `overflow: auto` does not apply to a table.
+                com.styleconverter.runtime.table.TableOverflow.resolve(ContentsUnboxing.resolve(component))
             )
         }
         // Wave 56 (L14) — read outside the remember below: a CompositionLocal

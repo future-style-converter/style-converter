@@ -910,7 +910,9 @@ public struct ComponentRenderer: View {
     // pseudos-carrying component anyway (its line-68 gate), so unboxing
     // first just lets the fold see the final composed shape.
     public init(component: IRComponent) {
-        self.component = PseudoTextFold.resolve(ContentsUnboxing.resolve(component))
+        // Wave 58 (L14 U6) — `overflow: auto` does not apply to a table.
+        self.component = PseudoTextFold.resolve(
+            TableOverflow.resolve(ContentsUnboxing.resolve(component)))
         // Wave 57 (L12 U2) — read before unboxing strips the declaration.
         self.hasOwnBox = !ContentsUnboxing.isDisplayContents(component.properties)
     }
