@@ -22,6 +22,8 @@ package com.styleconverter.runtime.layout
 //      proves a §9.5.2 clearance plan for the pair;
 //   C. a floated text root + a BFC root of known width, the last two roots of the
 //      page → side by side (FloatAvoidTextPair, wave 57 L10 U2).
+//   D. a run of float-left roots and of roots that only CARRY one left float
+//      → one float row (RootFloatCarrier, wave 58 L8 U2).
 // NOT modelled: in-flow roots after a row still start BELOW the row (today's
 // geometry for a lone float), and right-floated runs stay stacked.
 
@@ -43,12 +45,19 @@ object RootFloatForest {
     /** [roots] with floated body children regrouped, or [roots] itself when nothing qualifies. */
     fun rewrite(roots: List<IRComponent>): List<IRComponent> {
         // Cheap pre-gate: almost every document has no floated root at all.
-        if (roots.none { sideOf(it) != null }) return roots
+        if (roots.none { sideOf(it) != null } && roots.none(RootFloatCarrier::carries)) return roots
         // A vertical body floats along the other axis (css-writing-modes-4 §6): not this row.
         if (roots.any { it.role == "body-root" && (keyword(it, "WritingMode") ?: HORIZONTAL) != HORIZONTAL }) return roots
         val out = mutableListOf<IRComponent>()
         var i = 0
         while (i < roots.size) {
+            // D (wave 58, L8 U2) — boxes that only carry a float share the line with floated roots.
+            val carried = RootFloatCarrier.runEnd(roots, i) { sideOf(it) == FloatValue.LEFT && hasOwnSize(it) }
+            if (carried != null) {
+                out += block(roots.subList(i, carried).map(RootFloatCarrier::member), "#floats", FLOAT_ROW_ROLE)
+                i = carried
+                continue
+            }
             val end = floatRunEnd(roots, i)                       // first index past the left-float run
             val next = roots.getOrNull(i + 1)
             when {

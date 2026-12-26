@@ -25,6 +25,8 @@
 //       proves a §9.5.2 clearance plan for the pair;
 //    C. a floated text root + a BFC root of known width, the last two roots of
 //       the page → side by side (FloatAvoidTextPair, wave 57 L10 U2).
+//    D. a run of float-left roots and of roots that only CARRY one left float
+//       → one float row (RootFloatCarrier, wave 58 L8 U2).
 //  NOT modelled: in-flow roots after a row still start BELOW the row (today's
 //  geometry for a lone float), and right-floated runs stay stacked.
 //
@@ -42,13 +44,19 @@ public enum RootFloatForest {
     /// `roots` with floated body children regrouped, or `roots` unchanged when nothing qualifies.
     public static func rewrite(_ roots: [IRComponent]) -> [IRComponent] {
         // Cheap pre-gate: almost every document has no floated root at all.
-        guard roots.contains(where: { sideOf($0) != nil }) else { return roots }
+        guard roots.contains(where: { sideOf($0) != nil }) || roots.contains(where: RootFloatCarrier.carries) else { return roots }
         // A vertical body floats along the other axis (css-writing-modes-4 §6): not this row.
         if roots.contains(where: { $0.meta?.role == "body-root"
             && (keyword($0, "WritingMode") ?? horizontal) != horizontal }) { return roots }
         var out: [IRComponent] = []
         var i = 0
         while i < roots.count {
+            // D (wave 58, L8 U2) — boxes that only carry a float share the line with floated roots.
+            if let carried = RootFloatCarrier.runEnd(roots, i, isFloat: { sideOf($0) == "LEFT" && hasOwnSize($0) }) {
+                out.append(block(roots[i..<carried].map(RootFloatCarrier.member), "#floats", floatRowRole))
+                i = carried
+                continue
+            }
             let end = floatRunEnd(roots, i)                       // first index past the left-float run
             if end - i >= 2 {
                 // A — a run counts only when EVERY member's size is provable without
