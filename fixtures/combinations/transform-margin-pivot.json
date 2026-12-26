@@ -1,0 +1,215 @@
+{
+  "_comment": "Transform PIVOT of a child with a MARGIN, and the shared 3D space of transform-style: preserve-3d (wave 59, lane L4; the margin twin of transform-abspos-pivot.json). css-transforms-1 §4: transform-origin (default 50% 50%) is the centre of the BORDER box. On Android the transform node also holds the margins (TransformMarginBox.kt takes them out again), so a wrong pivot is the centre of box + margins. ARITHMETIC (fill #e74c3c, mover 40x40 at (60,20) by margins, its own centre (80,40), centre of the margin box (50,30)): TMP_Control_Coincident [40,40]. TMP_Rotate45_Anchored: about (80,40) a 56.57 diamond centred on the anchor -> [57,57]. TMP_ScaleX2_Anchored: x 40..120 -> [80,40]; about x = 50 it would be 70..150, with the anchor 60..150 = [90,40]. TMP_Perspective_RotateY60: css-transforms-2 §8, parent perspective 200px looking at (80,40); edges at x = 80 -+ 10, z = +-17.32, w = 0.9134 / 1.0866 -> 10.95 + 9.20 = 20 wide, 40 / 0.9134 = 44 high; about x = 50 the left edge stands at z = -8.66 -> only 38 high. TMP_Shared3d_SumOfAngles: §4.1.2, a preserve-3d parent at rotateY(-60deg) and its child at rotateY(120deg) make 60deg: 80 * cos 60 = 40 -> [40,40]; two boxes flattened one by one give 80 * 0.5 * 0.5 = [20,40].",
+  "components": {
+    "TMP_Control_Coincident": {
+      "properties": {
+        "width": "160px",
+        "height": "80px",
+        "position": "relative",
+        "display": "flow-root"
+      },
+      "children": {
+        "anchor": {
+          "properties": {
+            "position": "absolute",
+            "left": "60px",
+            "top": "20px",
+            "width": "40px",
+            "height": "40px",
+            "background-color": "#e74c3c"
+          }
+        },
+        "mover": {
+          "properties": {
+            "margin-top": "20px",
+            "margin-left": "60px",
+            "width": "40px",
+            "height": "40px",
+            "background-color": "#e74c3c"
+          }
+        }
+      },
+      "_expect": {
+        "fill": [
+          231,
+          76,
+          60
+        ],
+        "fillTolerance": 2,
+        "box": [
+          40,
+          40
+        ],
+        "boxTolerance": 1,
+        "note": "control: the twins coincide, so the rows below measure the pivot alone"
+      }
+    },
+    "TMP_Rotate45_Anchored": {
+      "properties": {
+        "width": "160px",
+        "height": "80px",
+        "position": "relative",
+        "display": "flow-root"
+      },
+      "children": {
+        "anchor": {
+          "properties": {
+            "position": "absolute",
+            "left": "60px",
+            "top": "20px",
+            "width": "40px",
+            "height": "40px",
+            "background-color": "#e74c3c"
+          }
+        },
+        "mover": {
+          "properties": {
+            "margin-top": "20px",
+            "margin-left": "60px",
+            "width": "40px",
+            "height": "40px",
+            "background-color": "#e74c3c",
+            "transform": "rotate(45deg)"
+          }
+        }
+      },
+      "_expect": {
+        "fill": [
+          231,
+          76,
+          60
+        ],
+        "fillTolerance": 2,
+        "box": [
+          57,
+          57
+        ],
+        "boxTolerance": 6,
+        "note": "about its own centre, not the centre of box + margins; 6 px for the antialiased tips, as in transform-abspos-pivot.json"
+      }
+    },
+    "TMP_ScaleX2_Anchored": {
+      "properties": {
+        "width": "160px",
+        "height": "80px",
+        "position": "relative",
+        "display": "flow-root"
+      },
+      "children": {
+        "anchor": {
+          "properties": {
+            "position": "absolute",
+            "left": "60px",
+            "top": "20px",
+            "width": "40px",
+            "height": "40px",
+            "background-color": "#e74c3c"
+          }
+        },
+        "mover": {
+          "properties": {
+            "margin-top": "20px",
+            "margin-left": "60px",
+            "width": "40px",
+            "height": "40px",
+            "background-color": "#e74c3c",
+            "transform": "scaleX(2)"
+          }
+        }
+      },
+      "_expect": {
+        "fill": [
+          231,
+          76,
+          60
+        ],
+        "fillTolerance": 2,
+        "box": [
+          80,
+          40
+        ],
+        "boxTolerance": 1,
+        "note": "grows to both sides alike"
+      }
+    },
+    "TMP_Perspective_RotateY60": {
+      "properties": {
+        "width": "160px",
+        "height": "80px",
+        "position": "relative",
+        "display": "flow-root",
+        "perspective": "200px"
+      },
+      "children": {
+        "mover": {
+          "properties": {
+            "margin-top": "20px",
+            "margin-left": "60px",
+            "width": "40px",
+            "height": "40px",
+            "background-color": "#e74c3c",
+            "transform": "rotateY(60deg)"
+          }
+        }
+      },
+      "_expect": {
+        "fill": [
+          231,
+          76,
+          60
+        ],
+        "fillTolerance": 2,
+        "box": [
+          20,
+          44
+        ],
+        "boxTolerance": 3,
+        "note": "a trapezoid, 44 px high on its near side; 3 px for its slanted antialiased sides, the wrong pivot is 6 px off"
+      }
+    },
+    "TMP_Shared3d_SumOfAngles": {
+      "properties": {
+        "width": "160px",
+        "height": "80px",
+        "position": "relative",
+        "display": "flow-root"
+      },
+      "children": {
+        "parent": {
+          "properties": {
+            "margin-top": "20px",
+            "margin-left": "40px",
+            "width": "80px",
+            "height": "40px",
+            "transform-style": "preserve-3d",
+            "transform": "rotateY(-60deg)"
+          },
+          "children": {
+            "child": {
+              "properties": {
+                "width": "80px",
+                "height": "40px",
+                "background-color": "#e74c3c",
+                "transform": "rotateY(120deg)"
+              }
+            }
+          }
+        }
+      },
+      "_expect": {
+        "fill": [
+          231,
+          76,
+          60
+        ],
+        "fillTolerance": 2,
+        "box": [
+          40,
+          40
+        ],
+        "boxTolerance": 1,
+        "note": "the matrices of the space are multiplied before they are flattened"
+      }
+    }
+  }
+}

@@ -67,7 +67,9 @@ enum BackdropImageOps {
     /// offset term. CGImage cropping is in image space (origin top-left),
     /// which is also the canvas space's origin, so no y-flip either.
     static func crop(_ plate: BackdropPlate,
-                     elementFrame: CGRect) -> BackdropCrop? {
+                     elementFrame: CGRect,
+                     // The band around the page (backdropPageFrame), in points.
+                     pageFrame: CGFloat = 0) -> BackdropCrop? {
         // Points → plate pixels. `.integral` expands to whole-pixel bounds
         // so a fractional layout frame never drops the edge pixel column
         // that the element actually covers.
@@ -83,7 +85,8 @@ enum BackdropImageOps {
             elemWidth: Int(box.width),
             elemHeight: Int(box.height),
             srcWidth: plate.image.width,
-            srcHeight: plate.image.height
+            srcHeight: plate.image.height,
+            frame: Int((pageFrame * plate.scale).rounded())
         ) else { return nil }
         // Which part of the border box that (clamped) crop actually covers.
         guard let keep = BackdropSampleGeometry.keepRect(
@@ -126,8 +129,9 @@ enum BackdropImageOps {
     /// rather than a partially-filtered one.
     static func filtered(_ crop: BackdropCrop,
                          ops: [BackdropOp],
-                         scale: CGFloat) -> CGImage? {
-        guard let out = apply(ops, to: crop.image, scale: scale) else { return nil }
+                         scale: CGFloat,
+                         opaque: Bool = true) -> CGImage? {
+        guard let out = apply(ops, to: crop.image, scale: scale, opaque: opaque) else { return nil }
         // The common case: the crop IS the kept rect — skip the allocation
         // rather than round-trip a CGImage.
         if Int(crop.keepRect.width) == out.width, Int(crop.keepRect.height) == out.height,
@@ -147,15 +151,20 @@ enum BackdropImageOps {
     /// A failing step returns nil rather than silently yielding a
     /// half-filtered image: the applier then paints no backplate, which is
     /// the pre-lane rendering, instead of an undisclosed partial one.
-    static func apply(_ ops: [BackdropOp], to image: CGImage, scale: CGFloat) -> CGImage? {
+    ///
+    /// `opaque`: false for the picture of a nested backdrop root, whose empty
+    /// parts must stay empty (BackdropPlate.opaque).
+    static func apply(_ ops: [BackdropOp], to image: CGImage, scale: CGFloat,
+                      opaque: Bool = true) -> CGImage? {
         var current = image
         for op in ops {
             switch op {
             case .invert(let amount):
-                guard let next = invert(current, amount: amount) else { return nil }
+                guard let next = invert(current, amount: amount, opaque: opaque) else { return nil }
                 current = next
             case .blur(let sigma):
-                guard let next = BackdropBlur.blur(current, sigmaPixels: sigma * scale)
+                guard let next = BackdropBlur.blur(current, sigmaPixels: sigma * scale,
+                                                   opaque: opaque)
                 else { return nil }
                 current = next
             }
@@ -180,10 +189,17 @@ enum BackdropImageOps {
         return UInt8(min(255.0, max(0.0, v.rounded())))
     }
 
+    /// The same curve on a PREMULTIPLIED channel, where 255 becomes the alpha:
+    /// out = c + (a − 2c)·amount. An empty pixel stays empty.
+    static func invertPremultiplied(_ c: UInt8, alpha: UInt8, amount: Double) -> UInt8 {
+        let v = Double(c) + (Double(alpha) - 2.0 * Double(c)) * amount
+        return UInt8(min(Double(alpha), max(0.0, v.rounded())))
+    }
+
     /// Whole-image invert. Redraws into the straight-RGB working buffer
     /// described in the file header, then walks it byte by byte.
-    static func invert(_ image: CGImage, amount: Double) -> CGImage? {
-        guard let ctx = workingContext(like: image) else { return nil }
+    static func invert(_ image: CGImage, amount: Double, opaque: Bool = true) -> CGImage? {
+        guard let ctx = workingContext(like: image, opaque: opaque) else { return nil }
         // Redraw the source into the known-layout buffer. Identity draw:
         // same pixel dimensions, origin-aligned, no resampling.
         ctx.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
@@ -195,6 +211,14 @@ enum BackdropImageOps {
             let row = y * ctx.bytesPerRow
             for x in 0..<ctx.width {
                 let px = row + x * 4
+                if !opaque {
+                    // Premultiplied bytes: the white of the inversion is the pixel's alpha.
+                    for c in 0..<3 {
+                        bytes[px + c] = invertPremultiplied(bytes[px + c], alpha: bytes[px + 3],
+                                                            amount: amount)
+                    }
+                    continue
+                }
                 // R, G, B. The fourth byte is the skipped alpha slot and is
                 // deliberately left alone — inverting it would turn an
                 // opaque plate transparent on any device whose context
@@ -219,7 +243,8 @@ enum BackdropImageOps {
     /// never DeviceRGB, which would silently re-interpret the values.
     static func workingContext(like image: CGImage,
                                width: Int? = nil,
-                               height: Int? = nil) -> CGContext? {
+                               height: Int? = nil,
+                               opaque: Bool = true) -> CGContext? {
         let space: CGColorSpace = {
             if let cs = image.colorSpace, cs.model == .rgb { return cs }
             return CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
@@ -231,6 +256,7 @@ enum BackdropImageOps {
                          // 0 = let CoreGraphics choose an aligned stride.
                          bytesPerRow: 0,
                          space: space,
-                         bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+                         bitmapInfo: (opaque ? CGImageAlphaInfo.noneSkipLast
+                                             : CGImageAlphaInfo.premultipliedLast).rawValue)
     }
 }

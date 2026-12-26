@@ -14,12 +14,17 @@
 //  backdrop-filter-nested-3d-transform-perspective drew its rotateY(45deg)
 //  card as an upright rectangle where Chrome draws a trapezoid.
 //
+//  Wave 59 (L4): a `transform-style: preserve-3d` box shares ONE 3D space
+//  with its children (§4.1.2). They are drawn by the flattened PRODUCT of the
+//  matrices; before, each matrix was flattened alone (css-transforms/
+//  css-transform-3d-transform-style: a green card half as wide). The boxes of
+//  the space hide each other by depth (Space3D.swift).
+//
 //  LIMITS, named (the Compose twin ParentPerspective.kt has the same):
-//  only children whose own transform has depth take this route; a child
-//  that is itself transformed does not hand the perspective on, even under
-//  preserve-3d (no shared 3D space in this runtime); planes are not cut or
-//  sorted by depth. iOS only: of a matrix3d() only the z translation is kept
-//  (depthOfMatrix3d); other z terms are logged and drawn flat.
+//  only children whose own transform has depth take this route; below a
+//  preserve-3d box seen exactly edge-on nothing is drawn, though a child may
+//  turn back out of it. iOS only: of a matrix3d() only the z translation is
+//  kept (depthOfMatrix3d); other z terms are logged and drawn flat.
 //
 
 import SwiftUI
@@ -32,14 +37,10 @@ final class ParentPerspectiveBox {
     var size: CGSize? = nil
 }
 
-/// Where one projected child sits in the declaring element's box.
-final class ParentPerspectivePlace {
-    var origin: CGPoint? = nil
-}
-
 /// What a parent gives its children.
 struct ParentPerspective {
-    /// Camera distance in px, already clamped to 1 px (§8).
+    /// Camera distance in px, already clamped to 1 px (§8); infinite for a
+    /// preserve-3d box without one.
     let distancePx: CGFloat
     /// `perspective-origin` as fractions of the box (50% 50% by default).
     let origin: UnitPoint
@@ -49,6 +50,15 @@ struct ParentPerspective {
     /// Name of the coordinate space laid on the declaring border box.
     let space: String
     let box: ParentPerspectiveBox
+    /// Set by a preserve-3d box: its own plane, and the space the children share.
+    var place: ParentPerspectivePlace? = nil
+    var sharedSpace: Space3D? = nil
+    /// This box itself leaves the plane it is drawn on, by its own depth or a
+    /// camera further up.
+    var inDepth = false
+
+    /// Do the children need more than their own matrix?
+    var reachesChildren: Bool { distancePx.isFinite || inDepth }
 }
 
 private struct PerspectiveForChildrenKey: EnvironmentKey {
@@ -59,6 +69,9 @@ private struct PerspectiveFromParentKey: EnvironmentKey {
 }
 private struct PerspectiveOwnKey: EnvironmentKey {
     static let defaultValue: ParentPerspective? = nil
+}
+private struct PlaceInSpaceKey: EnvironmentKey {
+    static let defaultValue: ParentPerspectivePlace? = nil
 }
 
 extension EnvironmentValues {
@@ -78,6 +91,11 @@ extension EnvironmentValues {
         get { self[PerspectiveOwnKey.self] }
         set { self[PerspectiveOwnKey.self] = newValue }
     }
+    /// Set only on a box of a shared 3D space (Space3D.swift).
+    var cssPlaceInSpace: ParentPerspectivePlace? {
+        get { self[PlaceInSpaceKey.self] }
+        set { self[PlaceInSpaceKey.self] = newValue }
+    }
 }
 
 /// Pure decisions and matrices, split out for XCTest.
@@ -87,14 +105,6 @@ enum ParentPerspectiveMath {
     static func declared(_ agg: TransformsAggregate?) -> (CGFloat, UnitPoint)? {
         guard let p = agg?.perspective, let d = p.distancePx else { return nil }
         return (max(d, 1), p.origin)                       // §8: below 1px is 1px
-    }
-
-    /// §4.1.2: an untransformed preserve-3d box extends the 3D rendering
-    /// context, so its children are still projected by the ancestor.
-    static func handsOn(_ agg: TransformsAggregate?) -> Bool {
-        guard let a = agg, a.preserve3D else { return false }
-        return a.functions.isEmpty && a.translate == nil && a.rotate == nil
-            && a.scale == nil && !a.transformInherits
     }
 
     /// Does the element's own transform leave the z = 0 plane?
@@ -209,12 +219,13 @@ struct ParentPerspectiveScope: ViewModifier {
     // transformed box is still projected by the grandparent's camera (§8:
     // the perspective reaches the direct children only).
     @Environment(\.cssPerspectiveFromParent) private var stale: ParentPerspective?
-    // One box per declaring element, kept across updates.
+    // One box and one place per element, kept across updates.
     @State private var box = ParentPerspectiveBox()
+    @State private var place = ParentPerspectivePlace()
 
     func body(content: Content) -> some View {
         // Cheap exit: nothing above, nothing left over, nothing declared here.
-        let declares = properties.contains { $0.type == "Perspective" }
+        let declares = properties.contains { $0.type == "Perspective" || $0.type == "TransformStyle" }
         if above == nil && stale == nil && !declares {
             return AnyView(content)
         }
@@ -226,11 +237,32 @@ struct ParentPerspectiveScope: ViewModifier {
                                     originYPx: agg?.perspective?.originYPx,
                                     space: "css-perspective-" + id, box: box)
         }
-        let forChildren = own ?? (ParentPerspectiveMath.handsOn(agg) ? above : nil)
+        // §4.1.2: a preserve-3d box extends the space above it or opens one, and
+        // its children see every camera and turn above them.
+        let shares = Space3D.preserves3d(properties)
+        if shares {
+            let space = above?.sharedSpace ?? place.ownSpace
+            var mine = own ?? ParentPerspective(distancePx: .infinity, origin: .center,
+                                                space: "css-perspective-" + id, box: box)
+            mine.place = place
+            mine.sharedSpace = space
+            let turned = agg.map(ParentPerspectiveMath.hasDepth) ?? false
+            mine.inDepth = turned || (above?.reachesChildren ?? false)
+            own = mine
+        }
+        let member: ParentPerspectivePlace? = shares || above?.sharedSpace != nil ? place : nil
+        if let member {
+            member.above = above
+            member.space = above?.sharedSpace ?? member.ownSpace
+            member.sharesSpace = shares
+            member.opaque = Space3D.isOpaque(properties)
+            member.space?.enter(member)
+        }
         return AnyView(content
             .environment(\.cssPerspectiveFromParent, above)
             .environment(\.cssPerspectiveOwn, own)
-            .environment(\.cssPerspectiveForChildren, forChildren))
+            .environment(\.cssPlaceInSpace, member)
+            .environment(\.cssPerspectiveForChildren, own))
     }
 }
 
@@ -241,6 +273,7 @@ struct ParentProjectionEffect: GeometryEffect {
     let place: ParentPerspectivePlace
 
     func effectValue(size: CGSize) -> ProjectionTransform {
+        if let onSpace = parent.place { return inSpace(onSpace, size: size) }
         let own = ParentPerspectiveMath.ownMatrix(agg, size: size)
         guard let boxSize = parent.box.size, let at = place.origin else {
             // Not measured in this pass: the element's own matrix alone, and say so.
@@ -254,6 +287,27 @@ struct ParentProjectionEffect: GeometryEffect {
         let oy = inBox.y - at.y
         let m = ParentPerspectiveMath.project(own, distancePx: parent.distancePx, origin: CGPoint(x: ox, y: oy))
         return ProjectionTransform(m)
+    }
+
+    /// Below a preserve-3d box: the product of all matrices of the space,
+    /// with the parent's flattened one, which is on the canvas already, taken
+    /// out again.
+    private func inSpace(_ above: ParentPerspectivePlace, size: CGSize) -> ProjectionTransform {
+        place.agg = agg
+        place.size = size
+        place.above = parent
+        guard let m = place.matrix(), let at = place.origin, let parentPlane = above.matrix() else {
+            _ = PropertyTracker.logOnce(
+                key: "Perspective[parent-box-unknown]",
+                message: "perspective of the parent: the boxes were not measured, drawn without it")
+            return ProjectionTransform(ParentPerspectiveMath.ownMatrix(agg, size: size))
+        }
+        let corner = CATransform3DConcat(CATransform3DMakeTranslation(at.x, at.y, 0), parentPlane)
+        guard let onCanvas = PlaneCut.back(PlaneCut.homography(corner)) else {
+            // An edge-on parent hides itself with its content (SingularTransform), see LIMITS.
+            return ProjectionTransform(ParentPerspectiveMath.ownMatrix(agg, size: size))
+        }
+        return onCanvas.after(PlaneCut.homography(m)).projection
     }
 }
 

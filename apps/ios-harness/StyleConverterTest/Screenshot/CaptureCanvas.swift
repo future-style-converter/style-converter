@@ -1120,7 +1120,7 @@ struct ComposedCaptureCanvas: View {
         // named space covers the whole 390-wide composed surface, which is
         // exactly what the pass-A plate is a raster of. Paint-neutral, so
         // documents without a `backdrop-filter` are byte-unchanged.
-        .backdropCanvasRoot()
+        .backdropCanvasRoot(pageFrame: Self.padding)
     }
 }
 

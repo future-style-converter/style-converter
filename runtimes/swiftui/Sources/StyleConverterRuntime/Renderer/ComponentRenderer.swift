@@ -151,6 +151,8 @@ public struct ComponentRenderer: View {
     // nameless-empty leaves (browser-ref parity). Real text still renders.
     // Mirrors the web harness's ?wpt=1 WPT_MODE empty-visible-text path.
     @Environment(\.wptCaptureMode) private var wptCaptureMode
+    /// Wave 59 (L4): which backdrop pass draws this (BackdropPass.swift).
+    @Environment(\.backdropPass) private var backdropPass
     /// Wave 58 (L48) — device pixels per point, for BorderPixelSnap.
     @Environment(\.displayScale) private var displayScale
 
@@ -959,6 +961,9 @@ public struct ComponentRenderer: View {
             // Wave 58 (L11 U5) — CSS 2.1 §10.8.1: a lone inline element is painted
             // around its font, not its line.
             ComponentRenderer(component: lone)
+        } else if wptCaptureMode, let empty = EmptyInlineBox.resolve(component, inherited: inheritedTextProperties) {
+            // Wave 59 (L4) — §9.4.2: an inline box of edges only is one line high.
+            ComponentRenderer(component: empty)
         } else if wptCaptureMode, let line = TextControlLine.resolve(component) {
             // Wave 58 (L29 U3) — a text run and the checkbox after it.
             ComponentRenderer(component: line)
@@ -1555,7 +1560,12 @@ public struct ComponentRenderer: View {
             // containing contexts, css-transforms-1 §3 / css-color-4
             // §2.1), which is why the overlay attaches BETWEEN the
             // halves and not after the finished chain.
-            let groupedBox = AnyView(withOverlay.applyGroupEffects(style))
+            // Wave 59: a backdrop root keeps a picture of the box for the
+            // backdrop filters below it (identity outside the backdrop passes).
+            let groupedBox = AnyView(withOverlay
+                .backdropRoot(backdropPass != .disabled
+                              && BackdropRootRule.establishes(displayProperties(now: now)), id: component.id)
+                .applyGroupEffects(style))
             // Phase 7 step 4: apply per-child positioning after container
             // selection so absolute/relative offsets stack on top of the
             // fully-styled element. Identity when position/zindex unset.

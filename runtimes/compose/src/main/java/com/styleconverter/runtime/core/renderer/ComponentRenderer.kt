@@ -1159,6 +1159,8 @@ object ComponentRenderer {
                     .let { com.styleconverter.runtime.typography.inline.ClampCut.resolve(it, lineInherited, lineWidthPx) }
                     // (L11 U5) — CSS 2.1 §10.6.1: a lone inline element is painted around its font, not its line.
                     .let { com.styleconverter.runtime.typography.inline.LoneInlineBox.resolve(it, lineInherited, lineWidthPx) }
+                    // Wave 59 (L4) — §9.4.2: an inline box of edges only is one line high.
+                    .let { com.styleconverter.runtime.typography.inline.EmptyInlineBox.resolve(it, lineInherited) }
                     // Wave 58 (L29 U3) — a text run and the checkbox after it.
                     .let(com.styleconverter.runtime.layout.TextControlLine::resolve)
                     // Wave 58 (L29 U5) — the native look, or the box the author styled.
