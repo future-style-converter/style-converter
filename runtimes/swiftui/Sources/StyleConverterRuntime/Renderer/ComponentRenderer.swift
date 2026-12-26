@@ -53,6 +53,8 @@ public struct ComponentRenderer: View {
     // percent heights keep degrading to auto (the ScrollView rationale
     // documented in SizeApplier). See ContainingBlock.swift.
     @Environment(\.containingBlockHeight) private var containingBlockHeight
+    // Wave 58 (L1): handed through by an inline box (RelativeInsetBasis).
+    @Environment(\.relativeInsetBasis) private var relativeInsetBasis
     // Wave 57 (L5 U6): where the parent makes a vertical line wrap.
     @Environment(\.verticalWrapLimit) private var verticalWrapLimit
     // Wave 47 (lane Z2) — true only inside a MODELED vertical flow (the
@@ -4616,6 +4618,9 @@ public struct ComponentRenderer: View {
                 // Wave 9 — the height basis: always written (definite
                 // content height or nil), same reset discipline.
                 .environment(\.containingBlockHeight, childCBH)
+                // Wave 58 (L1): the block a relative child's percentages count from.
+                .environment(\.relativeInsetBasis, RelativeInsetBasis.below(
+                    component, width: childCB, height: childCBH, inherited: relativeInsetBasis))
                 // Wave 57 (L5 U6): the same for a parent with a `max-height`.
                 .environment(\.verticalWrapLimit, VerticalWrapLimit.of(style))
                 // Margin collapse (lane IOS-COLLAPSE, §8.3.1): the used
