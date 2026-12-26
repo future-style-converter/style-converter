@@ -793,7 +793,7 @@ public struct ComponentRenderer: View {
         // Only block containers establish the §10.3.3 fill context (a
         // multicol container IS a block container — css-multicol-1 §1).
         guard parentDisplay == .block else { return nil }
-        // Marker rows lay the li out inside an HStack — no fill.
+        // A marker beside the li in an HStack leaves it no known width — no fill.
         guard !isMarkerRow else { return nil }
         // The containing block itself (nil = indefinite parent → no fill).
         guard let contentWidth = parentContentWidth else { return nil }
@@ -4593,6 +4593,10 @@ public struct ComponentRenderer: View {
                         config: cfg)
                 }()
                 let isMarkerRow = !markerText.isEmpty
+                // Wave 59: only a marker that stands beside its item takes width from it.
+                let markerTakesWidth = isMarkerRow && ListMarkerRow.takesWidth(
+                    position: markerConfig?.position, type: markerConfig?.type ?? .disc,
+                    marker: markerText, item: child, listProperties: childInherited)
                 // Wave 56 (L17): a column spanner is as wide as the container.
                 let spansColumns = wptCaptureMode && MulticolCaptureBox.spansColumns(
                     child, columns: style.columns, properties: resolvedProperties)
@@ -4846,7 +4850,7 @@ public struct ComponentRenderer: View {
                                 // Wave 56 (L13 U2) — a member of the body's
                                 // float row is shrink-to-fit (CSS 2.1
                                 // §10.3.5), never the §10.3.3 fill.
-                                isMarkerRow: isMarkerRow || RootFloatForest.isFloatRow(component),
+                                isMarkerRow: markerTakesWidth || RootFloatForest.isFloatRow(component),
                                 // Wave 56 (L13 U4) — the gap, not the container,
                                 // for an auto-width flow-root beside a float.
                                 parentContentWidth: FloatAvoidAutoBfc.fillWidth(
