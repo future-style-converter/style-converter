@@ -101,6 +101,42 @@ final class CornerShapesTests: XCTestCase {
         XCTAssertGreaterThan(inner.boundingRect.minY, 12)
     }
 
+    /// The outline of a box with these radii (top left, top right, bottom
+    /// right, bottom left), all of shape `k`.
+    private func shaped(_ size: CGSize, _ k: Double, _ inset: CGFloat, _ radii: [CGFloat]) -> Path {
+        let corners = radii.map { CGSize(width: $0, height: $0) }
+        let shapes = [Double](repeating: k, count: 4)
+        var path = Path()
+        path.addLines(CornerShapeOutline.points(size, radii: corners, shapes: shapes, inset: inset))
+        path.closeSubpath()
+        return path
+    }
+
+    /// `border-top-left-radius: 20px; corner-shape: scoop` drew a square box:
+    /// the pair without a radius scaled every corner to 0.
+    func testOneScoopedCornerBesideSquareOnesIsCut() {
+        let one = shaped(CGSize(width: 120, height: 80), -1, 0, [20, 0, 0, 0])
+        XCTAssertFalse(one.contains(CGPoint(x: 13, y: 13)))
+        XCTAssertTrue(one.contains(CGPoint(x: 15, y: 15)))
+        XCTAssertTrue(one.contains(CGPoint(x: 119, y: 1)))
+        // border-radius: 40px 0; corner-shape: notch.
+        let two = shaped(CGSize(width: 120, height: 80), -.infinity, 0, [40, 0, 40, 0])
+        XCTAssertFalse(two.contains(CGPoint(x: 39, y: 39)))
+        XCTAssertFalse(two.contains(CGPoint(x: 81, y: 41)))
+        XCTAssertTrue(two.contains(CGPoint(x: 41, y: 41)))
+    }
+
+    /// `height: 0; border-radius: 20px; corner-shape: bevel` with a 10 px
+    /// spread, and the same standing up: 0 / 0 made the outline NaN.
+    func testTheSpreadAroundABoxWithoutAreaHasAnOutline() {
+        let flat = shaped(CGSize(width: 200, height: 0), 0, -10, [20, 20, 20, 20])
+        XCTAssertTrue(flat.contains(CGPoint(x: -9, y: -9)))
+        XCTAssertTrue(flat.contains(CGPoint(x: 209, y: 9)))
+        let thin = shaped(CGSize(width: 0, height: 200), 0, -10, [20, 20, 20, 20])
+        XCTAssertTrue(thin.contains(CGPoint(x: -9, y: -9)))
+        XCTAssertTrue(thin.contains(CGPoint(x: 9, y: 209)))
+    }
+
     func testAnUnknownShapeLeavesItsCornerRound() throws {
         let radius = try XCTUnwrap(try properties("Scoop").first { $0.type == "BorderTopLeftRadius" })
         let shapes = [IRProperty(type: "CornerTopLeftShape", data: .string("ANGLE")),

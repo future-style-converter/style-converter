@@ -69,7 +69,8 @@ internal object CornerShapeOutline {
     /** css-borders-4 "outset-adjusted border radius": a small corner grows by less than the spread. */
     private fun usedInset(radius: Float, inset: Float, both: CornerRadius, w: Float, h: Float): Float {
         val outset = -inset
-        val coverage = 2 * min(both.x / w, both.y / h)
+        // A box without a width or height has no share to take: 0 / 0 would make the whole outline NaN.
+        val coverage = if (w <= 0f || h <= 0f) 0f else 2 * min(both.x / w, both.y / h)
         if (outset <= 0f || radius > outset || coverage > 1f) return inset
         fun cube(v: Float) = v * v * v
         return -outset * (1 - cube(1 - radius / outset) * (1 - cube(coverage)))

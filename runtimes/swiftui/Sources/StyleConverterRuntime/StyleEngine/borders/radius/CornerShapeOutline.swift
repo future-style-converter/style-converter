@@ -91,7 +91,10 @@ enum CornerShapeOutline {
     private static func usedInset(_ radius: CGFloat, _ inset: CGFloat,
                                   _ both: CGSize, _ size: CGSize) -> CGFloat {
         let outset = -inset
-        let coverage = 2 * min(both.width / size.width, both.height / size.height)
+        // A box without a width or height has no share to take: 0 / 0 would
+        // make the whole outline NaN.
+        let hasArea = size.width > 0 && size.height > 0
+        let coverage = hasArea ? 2 * min(both.width / size.width, both.height / size.height) : 0
         if outset <= 0 || radius > outset || coverage > 1 { return inset }
         let ratio = 1 - radius / outset
         let small = ratio * ratio * ratio * (1 - coverage * coverage * coverage)

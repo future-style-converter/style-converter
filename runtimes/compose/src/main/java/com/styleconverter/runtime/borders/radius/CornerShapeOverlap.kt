@@ -18,6 +18,8 @@ internal object CornerShapeOverlap {
     private fun pairScale(w: Float, h: Float, a: CornerRadius, ka: Float, b: CornerRadius, kb: Float): Float {
         // Two half-planes at most: radii that fit side by side only collide when one cut is concave.
         if (ka >= 0f && kb >= 0f) return 1f
+        // A corner without a radius cuts nothing, and its hull has no edge to take a normal from.
+        if (a.x <= 0f || a.y <= 0f || b.x <= 0f || b.y <= 0f) return 1f
         val first = hull(a, ka)
         val second = hull(b, kb)
         // The hulls stay apart as long as ONE direction separates them: the best of all edge normals.
