@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import kotlin.math.roundToInt
 
 /**
  * Extracts multi-column configuration from IR properties.
@@ -95,15 +96,19 @@ object MultiColumnExtractor {
         val obj = data as? JsonObject
         if (obj != null) {
             obj["count"]?.jsonPrimitive?.let { prim ->
-                return prim.content.toIntOrNull()
+                return wholeNumber(prim.content)
             }
             obj["value"]?.jsonPrimitive?.let { prim ->
-                return prim.content.toIntOrNull()
+                return wholeNumber(prim.content)
             }
         }
 
-        return data.jsonPrimitive?.content?.toIntOrNull()
+        return wholeNumber(data.jsonPrimitive?.content)
     }
+
+    /** The converter writes every number as a decimal: a count of two is `2.0`. */
+    private fun wholeNumber(text: String?): Int? =
+        text?.toDoubleOrNull()?.takeIf { it.isFinite() }?.roundToInt()
 
     private fun extractColumnWidth(data: JsonElement?): androidx.compose.ui.unit.Dp? {
         val keyword = ValueExtractors.extractKeyword(data)?.lowercase()
