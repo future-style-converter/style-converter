@@ -115,7 +115,7 @@ struct BoxShadowApplier: ViewModifier {
                         // offset per the layer (blur ≈ CSS/2, see header).
                         // Its corners grow by the rule of RoundedBox.grown
                         // (wave 58, L28): a sharp corner stays sharp.
-                        InsetBoxShape(radius: cornerRadius, bands: Self.spreadBands(layer.spread))
+                        ShadowEdgeShape(radius: cornerRadius, spreadIn: -layer.spread)
                             .fill(colour)
                             .blur(radius: radius)
                             .offset(x: layer.x, y: layer.y)
@@ -162,11 +162,28 @@ struct BoxShadowApplier: ViewModifier {
         }
         return v
     }
+}
 
-    /// The four bands that move a shadow's edge `spread` out.
-    static func spreadBands(_ spread: CGFloat) -> EdgeInsets {
-        EdgeInsets(top: -spread, leading: -spread, bottom: -spread, trailing: -spread)
+/// The edge of a shadow: `spreadIn` px inside (negative: outside) the box that lies
+/// `edge` px inside the border box — 0 for an outer shadow, the border for an inset
+/// one. Two steps, because the spread rule of css-backgrounds-3 §6.1.1 looks at the
+/// corner of the box that casts the shadow: a padding edge that is sharp stays sharp.
+struct ShadowEdgeShape: Shape {
+    let radius: BorderRadiusConfig
+    var edge: CGFloat = 0
+    let spreadIn: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        // css-borders-4 corner shapes have an outline of their own.
+        if radius.isShaped { return BorderRadiusShape(radius: radius, inset: edge + spreadIn).path(in: rect) }
+        return RoundedBox.borderBox(rect, radius: radius).inset(Self.all(edge)).inset(Self.all(spreadIn)).path()
     }
+
+    private static func all(_ px: CGFloat) -> EdgeBands { EdgeBands(top: px, right: px, bottom: px, left: px) }
+
+    /// Left is left in right-to-left text too, as in InsetBoxShape.
+    @available(iOS 17.0, macCatalyst 17.0, *)
+    var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
 }
 
 // Private helper — one inset layer, drawn with punched-hole geometry
@@ -225,8 +242,8 @@ struct InsetShadowShape: Shape {
         // `(radius - spread).coerceAtLeast(0)` hole corners; a NEGATIVE
         // spread grows the hole outward the same way.
         // (wave 58, L28: grows as RoundedBox.grown does, a square hole stays square.)
-        p.addPath(InsetBoxShape(radius: box.radius,
-                                bands: BoxShadowApplier.spreadBands(-g.holeInset)).path(in: g.holeRect))
+        // `box.inset` is the border the hole starts inside of (wave 58, L7).
+        p.addPath(ShadowEdgeShape(radius: box.radius, edge: box.inset, spreadIn: g.holeInset).path(in: g.holeRect))
         return p
     }
 }

@@ -115,7 +115,8 @@ final class BorderSideAbsentStyleTests: XCTestCase {
     /// The shared routing predicate BorderRadiusApplier's clip gate reads:
     /// TRUE iff BorderSideApplier's own stroke follows the rounded shape
     /// (fast path B: uniform solid with explicit width; fast path C:
-    /// uniform dashed/dotted at a non-zero radius). Pinned so the two
+    /// uniform dashed/dotted at a non-zero radius; or the ring painter,
+    /// wave 58). Pinned so the two
     /// appliers can never disagree about which borders are self-rounding.
     func testPaintsAlongRoundedShapeMirrorsBodyRouting() throws {
         var r = BorderRadiusConfig()
@@ -138,13 +139,15 @@ final class BorderSideAbsentStyleTests: XCTestCase {
         XCTAssertTrue(BorderSideApplier.paintsAlongRoundedShape(cfg: uniform(.dashed, width: 2), radius: r))
         // Uniform dashed at radius zero → per-side Canvas (straight edges).
         XCTAssertFalse(BorderSideApplier.paintsAlongRoundedShape(cfg: uniform(.dashed, width: 2), radius: nil))
-        // Style-only uniform solid (no explicit width) → Canvas path.
-        XCTAssertFalse(BorderSideApplier.paintsAlongRoundedShape(cfg: uniform(.solid, width: nil), radius: r))
-        // 3D / double styles → Canvas path.
-        XCTAssertFalse(BorderSideApplier.paintsAlongRoundedShape(cfg: uniform(.double, width: 4), radius: r))
-        // Per-side: only the top declared → straight top stroke.
+        // Wave 58 (L28 U8), css-backgrounds-3 §4.3: every border curves with its box. The ring
+        // painter draws style-only solid (3 px, `medium`), double, and single sides that way.
+        XCTAssertTrue(BorderSideApplier.paintsAlongRoundedShape(cfg: uniform(.solid, width: nil), radius: r))
+        XCTAssertTrue(BorderSideApplier.paintsAlongRoundedShape(cfg: uniform(.double, width: 4), radius: r))
         var perSide = AllBordersConfig()
         perSide.top.width = 3; perSide.top.style = .solid
+        XCTAssertTrue(BorderSideApplier.paintsAlongRoundedShape(cfg: perSide, radius: r))
+        // Not a ring: dashed next to solid keeps the straight strokes, and needs the clip.
+        perSide.end.width = 3; perSide.end.style = .dashed
         XCTAssertFalse(BorderSideApplier.paintsAlongRoundedShape(cfg: perSide, radius: r))
     }
 }

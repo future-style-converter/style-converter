@@ -52,9 +52,13 @@ final class NestedHoistChainTests: XCTestCase {
         XCTAssertNil(plan(try withNested(#"{"id":"x","name":"x","properties":[],"text":"t","slot":{"parent":"n"},"meta":{"sourceTag":"p"}}"#)))
     }
 
-    /// Nothing solid inside: outer margins may meet across it, still refused.
-    func testAnEmptyNestedChainStillBails() throws {
-        XCTAssertNil(plan(try withNested(#"{"id":"x","name":"x","properties":[],"slot":{"parent":"n"}}"#)))
+    /// Nothing solid inside: the paragraph's bottom margin collapses through the
+    /// empty chain and leaves at the open bottom edge (CSS 2.1 §8.3.1; wave 58, L14).
+    func testAnEmptyNestedChainLetsTheParagraphMarginOutAtTheBottom() throws {
+        let p = try XCTUnwrap(plan(try withNested(#"{"id":"x","name":"x","properties":[],"slot":{"parent":"n"}}"#)))
+        XCTAssertEqual(p.hoistTop, 16)
+        XCTAssertEqual(p.hoistBottom, 16)
+        XCTAssertEqual(p.overrides.last, MarginCollapseOverride(top: 0, bottom: 0))
     }
 
     /// A solid first box shields the margin behind it on that edge only.

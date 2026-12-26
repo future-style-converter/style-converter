@@ -100,4 +100,37 @@ final class BoxShadowInsetGeometryTests: XCTestCase {
         XCTAssertTrue(path.contains(CGPoint(x: 97, y: 40), eoFill: true))  // right
         XCTAssertFalse(path.contains(CGPoint(x: 50, y: 40), eoFill: true)) // centre
     }
+
+    // ── The hole starts inside the border (wave 58) ─────────────────
+
+    func testTheHoleStartsAtThePaddingEdge() {
+        // css-tables/box-shadow-001: border 20, `inset 60px 0 0 green` on 100 × 100. The padding
+        // box is 20…80, so the hole is 80…140 across and 20…80 down (css-backgrounds-3 §6.1.1).
+        let box = CGRect(x: 0, y: 0, width: 100, height: 100)
+        let shape = BorderRadiusShape(radius: BorderRadiusConfig()).inset(by: 20)
+        let layer = BoxShadowLayer(x: 60, y: 0, blur: 0, spread: 0, inset: true)
+        let path = InsetShadowShape(box: shape, layer: layer).path(in: box)
+        XCTAssertTrue(path.contains(CGPoint(x: 70, y: 50), eoFill: true))
+        XCTAssertFalse(path.contains(CGPoint(x: 90, y: 50), eoFill: true))
+        XCTAssertTrue(path.contains(CGPoint(x: 90, y: 10), eoFill: true))
+    }
+
+    func testAPaddingEdgeThatIsSharpStaysSharp() {
+        // Radius 10 less a border of 20 is a square corner; a spread of -15 does not round it again.
+        var radius = BorderRadiusConfig()
+        radius.topLeft = BorderRadiusCorner(uniform: 10)
+        let path = ShadowEdgeShape(radius: radius, edge: 20, spreadIn: -15).path(in: bounds)
+        XCTAssertTrue(path.contains(CGPoint(x: 5.5, y: 5.5)))
+    }
+
+    func testASpreadShadowKeepsTheCornerShape() {
+        // `corner-shape: bevel` (0) with radius 40, spread 10: the edge is the bevel moved out by 10,
+        // x + y = 40 - 10 * sqrt(2) = 25.9 (css-borders-4). The round corner would hold (10, 10).
+        var radius = BorderRadiusConfig()
+        radius.topLeft = BorderRadiusCorner(uniform: 40)
+        radius.shapes.topLeft = 0
+        let path = ShadowEdgeShape(radius: radius, spreadIn: -10).path(in: bounds)
+        XCTAssertFalse(path.contains(CGPoint(x: 10, y: 10)))
+        XCTAssertTrue(path.contains(CGPoint(x: 18, y: 18)))
+    }
 }

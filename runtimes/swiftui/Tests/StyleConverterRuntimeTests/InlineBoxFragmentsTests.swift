@@ -21,13 +21,15 @@ final class InlineBoxFragmentsTests: XCTestCase {
 
     @MainActor
     func testOnlyTheOuterEndsAreRound() throws {
-        // 3 px below the top: round at the left (x = 60.5 - sqrt(60.5^2 - 57^2) = 41), square at the line's end.
-        let top = try XCTUnwrap(VerticalDocRaster.runs(span, y: 3, VerticalDocRaster.isGreen).first)
+        // The strip is the font's 121 px, in a line of 125 px: half the leading, 2 px, is above it (CSS 2.1 §10.8.1).
+        let box = try VerticalDocRaster.box(span, VerticalDocRaster.isGreen)
+        XCTAssertEqual(box.minY, 2)
+        // 3 px below its top: round at the left (x = 60.5 - sqrt(60.5^2 - 57^2) = 41), square at the line's end.
+        let top = try XCTUnwrap(VerticalDocRaster.runs(span, y: Int(box.minY) + 3, VerticalDocRaster.isGreen).first)
         XCTAssertEqual(Double(top.lowerBound), 41, accuracy: 3)
         // "Hello " ends at 240: the space hangs outside the box.
         XCTAssertEqual(Double(top.upperBound), 240, accuracy: 4)
         // The second line starts square and ends round.
-        let box = try VerticalDocRaster.box(span, VerticalDocRaster.isGreen)
         let bottom = try XCTUnwrap(VerticalDocRaster.runs(span, y: Int(box.maxY) - 4, VerticalDocRaster.isGreen).first)
         XCTAssertEqual(bottom.lowerBound, 0)
         XCTAssertEqual(Double(bottom.upperBound), Double(box.maxX) - 41, accuracy: 4)

@@ -94,7 +94,9 @@ final class TableContentsFixupTests: XCTestCase {
     }
 
     func testTheMissingPartsAreAdded() throws {
-        XCTAssertEqual(shape(TableContentsFixup.resolve(try table(contentsRows))), "row(PA,SS)")
+        // Two cells: their row is there from composition on (ComposedTreeRules T3), as on Compose.
+        let rows = try table(contentsRows)
+        XCTAssertEqual(shape(TableContentsFixup.resolve(rows) ?? rows), "row(PA,SS)")
         XCTAssertEqual(shape(TableContentsFixup.resolve(try table(contentsCells))), "row(PASS)")
         XCTAssertEqual(shape(TableContentsFixup.resolve(try table(looseText))), "row(a b)")
         XCTAssertEqual(shape(TableContentsFixup.resolve(try table(looseBlocks))), "row(1 boxes) row(1 boxes) row()")
@@ -108,7 +110,8 @@ final class TableContentsFixupTests: XCTestCase {
     }
 
     func testACompleteTableIsLeftAlone() throws {
-        let fixed = try XCTUnwrap(TableContentsFixup.resolve(try table(contentsRows)))
+        XCTAssertNil(TableContentsFixup.resolve(try table(contentsRows)))
+        let fixed = try XCTUnwrap(TableContentsFixup.resolve(try table(contentsCells)))
         XCTAssertNil(TableContentsFixup.resolve(fixed))
         // Cells by `display` alone keep their path.
         XCTAssertNil(TableContentsFixup.resolve(try table(looseCells)))
