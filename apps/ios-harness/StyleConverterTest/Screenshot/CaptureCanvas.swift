@@ -790,12 +790,15 @@ struct ComposedCaptureCanvas: View {
         // margins must keep feeding its pads exactly as before. With no run
         // at all this IS `spacing`, keeping every run-free document's pads
         // byte-identical.
-        let flowSpacing = rootSegments == nil ? spacing :
+        let walkedSpacing = rootSegments == nil ? spacing :
             neutralizedStackedSpacing(
                 split.flow, plans: plans,
                 neutralize: split.flow.indices.map { i in
                     rootSegments!.contains { $0.isRun && $0.indices.contains(i) }
                 })
+        // Wave 58: a negative pad moves every later root up and shortens the
+        // stack (UABlockMargin.splitPulls); all zero for every other document.
+        let flowSpacing = UABlockMargin.splitPulls(walkedSpacing)
         return VStack(alignment: .leading, spacing: 0) {
             if let segments = rootSegments {
                 // wave-34 H1 — the segment walk. A RUN of consecutive
@@ -827,6 +830,7 @@ struct ComposedCaptureCanvas: View {
                                 // strips the identical type set).
                                 rootBody(i, InlineBlockAtom.packedMarginStripped(split.flow[i]),
                                          plans: plans, aboveFlow: aboveFlow)
+                                    .offset(y: flowSpacing.shift[i])
                             }
                         }
                         .padding(.top, flowSpacing.leading[seg.indices[0]])
@@ -839,6 +843,7 @@ struct ComposedCaptureCanvas: View {
                         // them against a short plan.
                         ForEach(seg.indices, id: \.self) { i in
                             rootBody(i, split.flow[i], plans: plans, aboveFlow: aboveFlow)
+                                .offset(y: flowSpacing.shift[i])
                                 .padding(.top, flowSpacing.leading[i])
                                 .padding(.bottom, i == lastIndex ? flowSpacing.trailing : 0)
                         }
@@ -850,6 +855,8 @@ struct ComposedCaptureCanvas: View {
                 // relying on component.id uniqueness across a malformed doc.
                 ForEach(Array(split.flow.enumerated()), id: \.offset) { idx, root in
                     rootBody(idx, root, plans: plans, aboveFlow: aboveFlow)
+                        // Wave 58: moved up by the negative pads above it.
+                        .offset(y: flowSpacing.shift[idx])
                         // GAP 1 — the block margin ABOVE this root: its full
                         // top margin for the first root (the canvas's 16px
                         // padding blocks parent↔child collapse there), or the
@@ -857,14 +864,16 @@ struct ComposedCaptureCanvas: View {
                         // for interior roots. Declared margins contribute here
                         // ONLY when stripped from the host (RC-A4) — never
                         // double-counted.
-                        .padding(.top, spacing.leading[idx])
+                        .padding(.top, flowSpacing.leading[idx])
                         // Only the LAST root carries the trailing bottom margin
                         // (again uncollapsed — the padded bottom edge). Interior
                         // bottoms are folded into the next root's leading gap.
-                        .padding(.bottom, idx == lastIndex ? spacing.trailing : 0)
+                        .padding(.bottom, idx == lastIndex ? flowSpacing.trailing : 0)
                 }
             }
         }
+        // Wave 58: the stack is shorter by its negative pads.
+        .padding(.bottom, flowSpacing.total)
         // Constrain the composed content to the ref content box (358px at the
         // 16px default), anchored at the block-flow origin (top-leading) —
         // same maxWidth rule the per-component canvas applies to its single
