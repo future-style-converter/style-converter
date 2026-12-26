@@ -4607,12 +4607,14 @@ test('wave30 A4: the trigger set is the pinned closed list', () => {
     'quotes',
     // Wave 57 lane L5 (U1): `writing-mode` (css-writing-modes-4 §3.2), for
     // css-writing-modes/img-intrinsic-size-contribution-001 and -002.
-    'writing-mode']) {
+    'writing-mode',
+    // Wave 59 (L9 U2): how the lines are built, for loose body text (root-text-flow.mjs).
+    'white-space', 'text-transform', 'text-indent', 'overflow-wrap', 'word-break', 'hyphens']) {
     assert.equal(bodyDeclaresInheritedProperty({ [p]: 'x' }), true, p);
   }
   // Inherited but deliberately OUTSIDE the list (the documented gap) — and
   // non-inherited properties, which could never matter.
-  for (const p of ['white-space', 'text-indent', 'cursor',
+  for (const p of ['list-style-type', 'cursor',
     'background-color', 'padding', 'height', 'contain']) {
     assert.equal(bodyDeclaresInheritedProperty({ [p]: 'x' }), false, p);
   }
@@ -4637,7 +4639,7 @@ test('wave30 A4: rootInheritedBakeProps copies only declared trigger props', () 
     { 'font-size': '50px', 'caret-color': 'orange' });
   // Non-trigger keys on the root are never handed down, inherited or not.
   assert.equal(
-    rootInheritedBakeProps({ 'background-color': 'red', 'white-space': 'pre' }, {}),
+    rootInheritedBakeProps({ 'background-color': 'red', 'list-style-type': 'square' }, {}),
     null);
   // Nothing to give / nobody to give it to.
   assert.equal(rootInheritedBakeProps({}, {}), null);
