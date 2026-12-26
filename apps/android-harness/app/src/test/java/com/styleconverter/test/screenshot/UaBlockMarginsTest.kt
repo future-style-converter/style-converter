@@ -34,11 +34,11 @@ class UaBlockMarginsTest {
     @Test
     fun headings_scaleWithHeadingFont() {
         assertEquals(UaMargins(21, 21, 0, 0), uaBlockMargins("h1"))
-        assertEquals(UaMargins(19, 19, 0, 0), uaBlockMargins("h2"))
-        assertEquals(UaMargins(16, 16, 0, 0), uaBlockMargins("h3"))
+        assertEquals(UaMargins(20, 20, 0, 0), uaBlockMargins("h2"))
+        assertEquals(UaMargins(19, 19, 0, 0), uaBlockMargins("h3"))
         assertEquals(UaMargins(21, 21, 0, 0), uaBlockMargins("h4"))
-        assertEquals(UaMargins(27, 27, 0, 0), uaBlockMargins("h5"))
-        assertEquals(UaMargins(37, 37, 0, 0), uaBlockMargins("h6"))
+        assertEquals(UaMargins(22, 22, 0, 0), uaBlockMargins("h5"))
+        assertEquals(UaMargins(25, 25, 0, 0), uaBlockMargins("h6"))
     }
 
     @Test

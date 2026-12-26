@@ -386,9 +386,10 @@ struct ComposedCaptureCanvas: View {
         // the body-root and hoisted roots, which it leaves untouched).
         // wave-56 L13 (U2/U3): floated body children get a block parent, so the
         // runtime's float rules (CSS 2.1 §9.5) reach them (RootFloatForest).
+        // wave-57 L10 U4: a one-item grid's used row and column (GridSoleItem).
         FixedHoist.split(roots: UABlockMargin.withCanvasOwnedBodyMargin(
-            RootFloatForest.rewrite(TableBodyForest.rewrite(
-                RootBackgroundPropagation.withCanvasOwnedRootBackground(document.components, rootImagePlan))),
+            GridSoleItem.rewrite(RootFloatForest.rewrite(TableBodyForest.rewrite(
+                RootBackgroundPropagation.withCanvasOwnedRootBackground(document.components, rootImagePlan)))),
             UABlockMargin.canvasBodyMargin(document.components))
             .map(UABlockMargin.withUaBlockMarginOnHoistedRoot))
     }
@@ -751,8 +752,11 @@ struct ComposedCaptureCanvas: View {
         let marginOffset = Self.marginOffset(margin)
         // The body's content-box width: 358 minus its own horizontal margin
         // (027: 158) — what its children block-fill to and resolve % against.
-        let flowWidth = Self.width - pad.leading - pad.trailing
-            - marginInset.leading - marginInset.trailing
+        // Wave 57 (L7 U1): a px `width` on the body is that width itself. The
+        // clip band below stays at the page, so overflow still paints.
+        let flowWidth = UABlockMargin.canvasBodyWidth(document.components)
+            ?? (Self.width - pad.leading - pad.trailing
+                - marginInset.leading - marginInset.trailing)
         // Wave-19 follow-up: the transparency-aware fold — a margin-
         // transparent (zero-flow) root keeps the §8.3.1 adjoining set open,
         // so {prev bottom, transparent margins, next top} emit ONE max() gap

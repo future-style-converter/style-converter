@@ -30,8 +30,6 @@
 // the UA face (0 corpus carriers).
 package com.styleconverter.runtime.typography
 
-// The decoded component whose composed children decide the heading gate.
-import com.styleconverter.runtime.core.ir.IRComponent
 // The typed IR property (type name + raw JSON payload) this rule rewrites.
 import com.styleconverter.runtime.core.ir.IRProperty
 // The resolver's own first-FontSize px read — reused for the em base so the
@@ -111,17 +109,6 @@ object UAElementFontRule {
         DynamicValueResolver.fontSizePxOf(merged)?.toDouble()
             ?: MonospaceUAFontSize.resolveSp(merged)?.toDouble()
             ?: MEDIUM_PX
-
-    /**
-     * The wave-54 GO-SMALL verdict (true for any host of child boxes, iOS's
-     * wave-40 gate). Since wave 55 the seam passes [UAHeadingFoldGate]
-     * instead, once spacing/UaPositionedHeadingMargin gives the abspos heading
-     * its UA margin. Kept while a renderer without seam-3 calls it (rule 2b:
-     * the unit compiles without its seam); its removal is queued (BACKLOG).
-     */
-    fun headingStandsDown(component: IRComponent): Boolean =
-        // Any composed child box ⇒ the heading half is withheld.
-        !component.children.isNullOrEmpty()
 
     /**
      * Apply the UA element-font declarations to one element's merged list.

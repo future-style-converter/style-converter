@@ -16,6 +16,7 @@
 // (pseudo-remap-mismatch) and it stays out of the score; delivering it here would score a wrong picture.
 import { collectStyledTags, extractBodyTreeNested, stripComments } from './extract-fixture.mjs';
 import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
+import { BODY_WALK_MAX_DEPTH } from './walk-depth.mjs';   // compare text as deep as the document ships it
 
 /** The own text of every element a document would ship, as `[element path, text]` in document order. `rules` is the
  *  document's own parsed sheet: it decides which plain inline elements merge into their parent, so it must match. */
@@ -28,7 +29,7 @@ export function documentTexts(html, rules) {
     if (node.ownText) out.push([path.join('.'), node.ownText]);
     visit(node.children ?? [], path);
   });
-  visit(extractBodyTreeNested(cleaned, 5, ctx), []);
+  visit(extractBodyTreeNested(cleaned, BODY_WALK_MAX_DEPTH, ctx), []);
   return out;
 }
 

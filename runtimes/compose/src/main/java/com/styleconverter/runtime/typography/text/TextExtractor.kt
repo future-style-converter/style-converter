@@ -28,7 +28,7 @@ object TextExtractor {
             "TextWrap",
             "TextWrapMode",
             "TextWrapStyle",
-            // Hyphenation tuning (parse-only on Compose)
+            // Hyphenation tuning (typography/wrapping reads the first two; the rest are parse-only)
             "HyphenateCharacter",
             "HyphenateLimitChars",
             "HyphenateLimitLast",

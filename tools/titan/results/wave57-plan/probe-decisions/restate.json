@@ -1,0 +1,23 @@
+{
+ "css-anchor-position/anchor-position-multicol-nested-001.html android": {
+  "direction": "undirected",
+  "directionWhy": "PLAN 10 item 2: looked at on wave57-probe by two readers and traced. WORSE: 12 more boxes now reach the app and it cannot split them across nested columns, so a red bar shows. Failing before and after; web became exact by the same change. The up-or-stay forecast was wrong.",
+  "why": "PLAN 10 item 2: looked at on wave57-probe by two readers and traced. forecast wrong, kept: right document on a still-wrong picture"
+ },
+ "css-break/block-end-aligned-abspos-with-overflow.html android": {
+  "to": "f, no pass forecast",
+  "floor": null,
+  "floorNA": "n/a - stays f",
+  "confidence": "LOW",
+  "gating": false,
+  "kind": "missed forecast",
+  "direction": "undirected",
+  "directionWhy": "PLAN 10 item 2: looked at on wave57-probe by two readers and traced. SAME: the picture did not change, the 10px parent leaves the green box no height.",
+  "why": "PLAN 10 item 2: looked at on wave57-probe by two readers and traced. counted as a MISS of the plan; the lane note itself had called it about even"
+ },
+ "css-break/block-end-aligned-abspos-with-overflow.html ios": {
+  "direction": "undirected",
+  "directionWhy": "PLAN 10 item 2: looked at on wave57-probe by two readers and traced. the green box now shows but in the wrong column and the pink one is missing; it passes by score only (HONEST_FAIL).",
+  "why": "PLAN 10 item 2: looked at on wave57-probe by two readers and traced. false pass, not a corrected picture"
+ }
+}

@@ -14,9 +14,10 @@ package com.styleconverter.runtime.layout.grid
 //   1. partitionOutOfFlow — order-preserving split + the WAVE-8 INDEX
 //      LESSON (placements' childIndex must index the PARTITIONED in-flow
 //      list, not the original children list);
-//   2. absposStaticSpecs — the §9.2 sole-item alignment resolution
-//      (self → container items → start, insets standing the axis down);
-//   3. staticOverlayAlignment — the Base×Base → Compose Alignment fold.
+//   2. the §9.2 sole-item alignment (self → container items → start, insets
+//      standing the axis down), since wave 57 through AbsposGridArea.plan;
+//      grid lines, writing modes and overflow are AbsposGridAreaTest's.
+//   3. (removed in wave 57 with the Alignment fold it pinned.)
 //   4. (wave 52, lane L7) the align-items fold's self-start/self-end arms
 //      and the css-align-3 §4.2 baseline FALLBACK on the block axis, on
 //      VERBATIM wave51-fix per-test IR. MUTATIONS EXECUTED
@@ -25,12 +26,9 @@ package com.styleconverter.runtime.layout.grid
 //      M-K3 drop the LAST_BASELINE arm of baselineFallback → K3a fails;
 //      M-K4 drop the overlay's LocalStaticPositionOwner provider → K4 fails.
 
-import androidx.compose.ui.Alignment
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.ComponentRenderer
-import com.styleconverter.runtime.layout.flexbox.AbsposStaticAlignment
-import com.styleconverter.runtime.layout.flexbox.AbsposStaticAlignment.Base
 import java.io.File
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -106,48 +104,53 @@ class GridAbsposPartitionTest {
 
     // ── 2. §9.2 static-position resolution ──────────────────────────────────
 
-    /** Shorthand: resolve both axes with container defaults (no items claims). */
-    private fun specs(
-        vararg props: IRProperty,
-        justifyItems: ComponentRenderer.JustifySelf? = null,
-        alignItems: ComponentRenderer.AlignItems = ComponentRenderer.AlignItems.STRETCH,
-    ) = GridRenderer.absposStaticSpecs(props.toList(), justifyItems, alignItems)
+    /** Where one axis puts the child: its share of the free space, and `safe`. */
+    private data class Spec(val factor: Double, val safe: Boolean)
+    private object Base { const val START = 0.0; const val CENTER = 0.5; const val END = 1.0 }
+
+    /** Both axes, with the container's `*-items` when given. */
+    private fun specs(vararg props: IRProperty, justifyItems: String? = null, alignItems: String? = null): Pair<Spec, Spec> {
+        val container = listOfNotNull(
+            justifyItems?.let { prop("JustifyItems", "\"$it\"") }, alignItems?.let { prop("AlignItems", "\"$it\"") })
+        val plan = AbsposGridArea.plan(container, props.toList(), columnGap = 0.0, rowGap = 0.0)
+        return Spec(plan.x.factor, plan.x.safe) to Spec(plan.y.factor, plan.y.safe)
+    }
 
     @Test
     fun `nothing declared resolves both axes to start`() {
         // §9.2 sole item under `normal` everything: a non-stretchable abspos
         // box aligns start/start (top-left of the content box).
         val (inline, block) = specs(abspos())
-        assertEquals(AbsposStaticAlignment.Spec(Base.START, safe = false), inline)
-        assertEquals(AbsposStaticAlignment.Spec(Base.START, safe = false), block)
+        assertEquals(Spec(Base.START, safe = false), inline)
+        assertEquals(Spec(Base.START, safe = false), block)
     }
 
     @Test
     fun `child align-self centers the block axis - typed wire`() {
         // align-self: center on the child (typed keyword channel).
         val (inline, block) = specs(abspos(), prop("AlignSelf", "\"CENTER\""))
-        assertEquals(Base.START, inline.base)  // justify axis untouched
-        assertEquals(AbsposStaticAlignment.Spec(Base.CENTER, safe = false), block)
+        assertEquals(Base.START, inline.factor, 0.0)  // justify axis untouched
+        assertEquals(Spec(Base.CENTER, safe = false), block)
     }
 
     @Test
     fun `safe center rides the Generic wire into the block spec`() {
         // css-align-3 §4.4 overflow keyword — ships via the Generic escape
         // hatch (the wave-10 pinned wire shape) and must keep safe=true so
-        // absposOverflowMeasure's overflow fallback still fires.
+        // the overflow fallback still fires.
         val (_, block) = specs(
             abspos(),
             prop("Generic", """{"propertyName":"align-self","rawValue":"safe center","_unmapped":true}""")
         )
-        assertEquals(AbsposStaticAlignment.Spec(Base.CENTER, safe = true), block)
+        assertEquals(Spec(Base.CENTER, safe = true), block)
     }
 
     @Test
     fun `child justify-self drives the inline axis`() {
         // justify-self: end → inline END; block stays start.
         val (inline, block) = specs(abspos(), prop("JustifySelf", "\"END\""))
-        assertEquals(AbsposStaticAlignment.Spec(Base.END, safe = false), inline)
-        assertEquals(Base.START, block.base)
+        assertEquals(Spec(Base.END, safe = false), inline)
+        assertEquals(Base.START, block.factor, 0.0)
     }
 
     @Test
@@ -156,11 +159,11 @@ class GridAbsposPartitionTest {
         // *-items — the sole-item alignment the 4 §9.2 WPT refs exercise.
         val (inline, block) = specs(
             abspos(),
-            justifyItems = ComponentRenderer.JustifySelf.CENTER,
-            alignItems = ComponentRenderer.AlignItems.CENTER,
+            justifyItems = "CENTER",
+            alignItems = "CENTER",
         )
-        assertEquals(Base.CENTER, inline.base)
-        assertEquals(Base.CENTER, block.base)
+        assertEquals(Base.CENTER, inline.factor, 0.0)
+        assertEquals(Base.CENTER, block.factor, 0.0)
     }
 
     @Test
@@ -170,9 +173,9 @@ class GridAbsposPartitionTest {
         // bare grid container never re-centers its abspos children.
         val (_, block) = specs(
             abspos(),
-            alignItems = ComponentRenderer.AlignItems.STRETCH,
+            alignItems = "STRETCH",
         )
-        assertEquals(Base.START, block.base)
+        assertEquals(Base.START, block.factor, 0.0)
     }
 
     @Test
@@ -182,33 +185,16 @@ class GridAbsposPartitionTest {
         // otherwise double with the overlay alignment. top → block axis
         // stands down even though align-self asks for center; the inline
         // axis (no left/right) still honours justify-self.
-        val (inline, block) = specs(
+        val (inline, _) = specs(
             abspos(),
             prop("Top", """{"px":10.0}"""),
             prop("AlignSelf", "\"CENTER\""),
             prop("JustifySelf", "\"CENTER\""),
         )
-        assertEquals(AbsposStaticAlignment.Spec(Base.START, safe = false), block)
-        assertEquals(Base.CENTER, inline.base)
-    }
-
-    // ── 3. Base×Base → Compose Alignment fold ───────────────────────────────
-
-    @Test
-    fun `overlay alignment folds to the canonical Compose alignments`() {
-        // BiasAlignment carries the exact -1/0/+1 biases of the named
-        // Alignment constants — equality pins the whole 3×3 fold's corners
-        // and center.
-        assertEquals(Alignment.TopStart,
-            GridRenderer.staticOverlayAlignment(Base.START, Base.START))
-        assertEquals(Alignment.Center,
-            GridRenderer.staticOverlayAlignment(Base.CENTER, Base.CENTER))
-        assertEquals(Alignment.BottomEnd,
-            GridRenderer.staticOverlayAlignment(Base.END, Base.END))
-        // Mixed axes: center inline / start block = TopCenter (the sole-item
-        // `justify-items: center` WPT shape).
-        assertEquals(Alignment.TopCenter,
-            GridRenderer.staticOverlayAlignment(Base.CENTER, Base.START))
+        // Owned by the inset: at the content box's origin whatever align-self says.
+        val y = AbsposGridArea.plan(emptyList(), listOf(prop("Top", """{"px":10.0}"""), prop("AlignSelf", "\"CENTER\"")), 0.0, 0.0).y
+        assertEquals(0.0, y.low(child = 50.0, content = 100.0), 0.0)
+        assertEquals(Base.CENTER, inline.factor, 0.0)
     }
 
     // ── 4. wave 52 (lane L7): self-end fold + baseline fallback ─────────────
@@ -239,14 +225,12 @@ class GridAbsposPartitionTest {
 
     @Test
     fun `K2b the self-end container ends the verbatim abspos child`() {
-        // Container align-items SELF_END → fold → alignItemsBase END; the
-        // child declares no align-self, so §6.1 auto takes the container's.
-        val folded = GridRenderer.foldAlignItems(selfEndContainerAlignItems)
-        assertEquals(Base.END, GridRenderer.alignItemsBase(folded))
-        val (inline, block) = GridRenderer.absposStaticSpecs(selfEndChild, null, folded)
+        // Container align-items SELF_END; the child declares no align-self,
+        // so §6.1 auto takes the container's.
+        val (inline, block) = specs(*selfEndChild.toTypedArray(), alignItems = selfEndContainerAlignItems)
         // Ref: green y 67..116 in a 100-px content box = END (pre-fix START).
-        assertEquals(AbsposStaticAlignment.Spec(Base.END, safe = false), block)
-        assertEquals(Base.START, inline.base)
+        assertEquals(Spec(Base.END, safe = false), block)
+        assertEquals(Base.START, inline.factor, 0.0)
     }
 
     @Test
@@ -256,10 +240,10 @@ class GridAbsposPartitionTest {
             abspos(),
             prop("Generic", """{"propertyName":"align-self","rawValue":"last baseline","_unmapped":true}""")
         )
-        assertEquals(AbsposStaticAlignment.Spec(Base.END, safe = true), generic)
+        assertEquals(Spec(Base.END, safe = true), generic)
         // … and the post-T3 typed wire (converter pin P3f).
         val (_, typed) = specs(abspos(), prop("AlignSelf", "\"LAST_BASELINE\""))
-        assertEquals(AbsposStaticAlignment.Spec(Base.END, safe = true), typed)
+        assertEquals(Spec(Base.END, safe = true), typed)
     }
 
     @Test
@@ -268,20 +252,19 @@ class GridAbsposPartitionTest {
         // align-items CENTER, child align-self BASELINE. §4.2: an abspos box
         // has no baseline-sharing group → fallback `safe self-start` — the
         // child's OWN claim, so the container's center must not leak in.
+        // (`safe` is not recorded: start is where it would fall back to.)
         val (_, block) = specs(
             abspos(), prop("AlignSelf", "\"BASELINE\""),
-            alignItems = ComponentRenderer.AlignItems.CENTER,
+            alignItems = "CENTER",
         )
-        assertEquals(AbsposStaticAlignment.Spec(Base.START, safe = true), block)
-        // NORMAL stays claim-less — the pre-wave-52 behaviour, kept on
-        // purpose (T3 only adds the baseline arms): §6.1 says an abspos
-        // `normal` behaves as start, so the container's center leaking in
-        // here is a DOCUMENTED GAP (lane note), not the desired answer.
+        assertEquals(Spec(Base.START, safe = false), block)
+        // Wave 57: so is an own `normal`, which §6.1 makes start for an
+        // abspos box. This row used to pin the container's center leaking in.
         val (_, normal) = specs(
             abspos(), prop("AlignSelf", "\"NORMAL\""),
-            alignItems = ComponentRenderer.AlignItems.CENTER,
+            alignItems = "CENTER",
         )
-        assertEquals(Base.CENTER, normal.base)
+        assertEquals(Base.START, normal.factor, 0.0)
     }
 
     @Test

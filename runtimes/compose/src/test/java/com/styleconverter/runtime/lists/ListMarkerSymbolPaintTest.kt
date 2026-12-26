@@ -97,6 +97,45 @@ class ListMarkerSymbolPaintTest {
         assertEquals(10, boxWidth(paint(ListStyleType.SQUARE, "■", hangsOutside = null)))
     }
 
+    /** Every layout node of a chain, outermost first, run around the glyph. */
+    private fun chainWidth(chain: Modifier): Int {
+        val scope = object : MeasureScope {
+            override val density = 1f
+            override val fontScale = 1f
+            override val layoutDirection = LayoutDirection.Ltr
+        }
+        // Innermost node measures the glyph, each outer one the box inside it.
+        val nodes = chain.foldIn(listOf<Modifier.Node>()) { acc, e -> acc + (e as ModifierNodeElement<*>).create() }
+            .filterIsInstance<LayoutModifierNode>()
+        return nodes.foldRight(Glyph() as Measurable) { node, inner ->
+            object : Measurable by inner {
+                override fun measure(constraints: Constraints): Placeable {
+                    val r = with(node) { scope.measure(inner, constraints) }
+                    return object : Placeable() {
+                        init { measuredSize = IntSize(r.width, r.height) }
+                        override fun get(alignmentLine: AlignmentLine) = AlignmentLine.Unspecified
+                        override fun placeAt(
+                            position: IntOffset, zIndex: Float,
+                            layerBlock: (androidx.compose.ui.graphics.GraphicsLayerScope.() -> Unit)?
+                        ) = Unit
+                    }
+                }
+            }
+        }.measure(Constraints()).width
+    }
+
+    @Test
+    fun `an inside symbol and its gap put the text 22px in`() {
+        // Wave 57 (L9 U1): the whole chain, not the paint alone. The gap used to
+        // sit inside the fixed 18px box and vanish (text at 74, reference 78).
+        val square = ListMarkerSymbol.paint(ListStyleType.SQUARE, "■", 16f, Color.Black, hangsOutside = false)
+        assertEquals(22, chainWidth(ListMarkerSuffixGap.insideBox("■", isString = false, symbol = square)))
+        // A text marker has no symbol box: the glyph's own width plus the gap.
+        assertEquals(14, chainWidth(ListMarkerSuffixGap.insideBox("1.", isString = false, symbol = Modifier)))
+        // A string marker carries its own spaces.
+        assertEquals(10, chainWidth(ListMarkerSuffixGap.insideBox("x ", isString = true, symbol = Modifier)))
+    }
+
     @Test
     fun `the ink sits at the box's start edge, mirrored in an rtl list`() {
         // disclosure-styles has both directions, with inside discs on the natives.

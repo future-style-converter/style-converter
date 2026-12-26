@@ -192,7 +192,9 @@ enum InlineAtomFlow {
         availableWidth: Double,
         gapPx: Double,
         strutAscentPx: Double = 0.0,
-        strutDescentPx: Double = 0.0
+        strutDescentPx: Double = 0.0,
+        // Does source whitespace follow atom i? Empty = after every atom.
+        spaceAfter: [Bool] = []
     ) -> FlowLayout {
         // Row assignment + border-box x from the greedy cursor.
         var rowOf = [Int](repeating: 0, count: widths.count)
@@ -204,14 +206,17 @@ enum InlineAtomFlow {
             // Margin-box advance for this atom (P16).
             let outer = marginStarts[i] + w + marginEnds[i]
             // A non-first atom needs the inter-atom gap before it.
-            let lead = x > 0.0 ? gapPx : 0.0
+            // No whitespace in the source after the previous atom: no gap.
+            let spaced = i == 0 || i > spaceAfter.count || spaceAfter[i - 1]
+            let gap = spaced ? gapPx : 0.0
+            let lead = x > 0.0 ? gap : 0.0
             // Wrap when the atom would overrun — never for a row-first.
             if x > 0.0 && x + lead + outer > availableWidth { row += 1; x = 0.0 }
             // Border-box origin = cursor + (gap when mid-row) + margin.
-            xs[i] = x + (x > 0.0 ? gapPx : 0.0) + marginStarts[i]
+            xs[i] = x + (x > 0.0 ? gap : 0.0) + marginStarts[i]
             rowOf[i] = row
             // Advance past the margin box (+ the gap actually consumed).
-            x += (x > 0.0 ? gapPx : 0.0) + outer
+            x += (x > 0.0 ? gap : 0.0) + outer
         }
         // P17 — per-row ascent/descent maxima over the members.
         // P17b — seed every row with the strut metrics (CSS 2.1 §10.8.1:

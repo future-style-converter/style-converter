@@ -71,6 +71,8 @@ enum UAWidgetsGeometry {
     static let RADIUS: CGFloat = 2       // button/checkbox corner radius
     static let FIELD_W: CGFloat = 153    // text/search field width (x87..239)
     static let FIELD_PAD_X: CGFloat = 4  // field text inset (glyphs from x91)
+    static let FIELD_LINE_Y: CGFloat = 3   // top of the field's text line (border 2 + padding 1)
+    static let FIELD_LINE_H: CGFloat = 15  // its height: Chromium's 13.33px control line
     // A-RC4: textarea border box, ref-probed borders at cols x16/x198
     // and rows y38/y73 → 183 × 36 (wave 20 read 184 off the inclusive
     // column count). Mirrors UAWidgetIntrinsics.textarea — same box.
@@ -158,6 +160,10 @@ enum UAWidgetsGeometry {
     enum Kind { case checkbox, radio, button, textfield, textarea, range,
                 progress, meter, color, menulist, listbox, file, image, hidden }
 
+    /// What a text field holds: plain text, one dot per character, or a date
+    /// (wave 57; only UAControlStretch draws the date parts).
+    enum Field { case text, password, date }
+
     /// Resolved paint inputs for one widget instance (twin of the Kotlin
     /// Spec — see that doc for field semantics).
     struct Spec {
@@ -167,6 +173,11 @@ enum UAWidgetsGeometry {
         var label: String = ""
         var options: [String] = []
         var accent: UInt32 = UAWidgetsGeometry.ACCENT
+        /// Wave 57 (L2 U5): a text field's ink and the fill behind its text
+        /// line (UAPlaceholder decides both).
+        var labelInk: UInt32 = UAWidgetsGeometry.BLACK
+        var labelBand: UInt32? = nil
+        var field: Field = .text
     }
 
     /// Intrinsic border-box size — the component box the mount hook
@@ -241,13 +252,13 @@ enum UAWidgetsGeometry {
                        size: FONT, mono: false, color: BLACK),
             ]
         case .textfield:
-            // White field + border + left-aligned value text.
+            // White field + border; the left-aligned value text follows
+            // (wave 57: a password never shows its characters, and a
+            // `::placeholder` may have its own ink and background).
             return [
                 .fillRect(x: 0, y: 0, w: FIELD_W, h: CONTROL_H, color: WHITE),
                 .strokeRect(x: 0.5, y: 0.5, w: FIELD_W - 1, h: CONTROL_H - 1, color: BORDER),
-                .label(text: spec.label, x: FIELD_PAD_X, baseline: LABEL_BASELINE_Y,
-                       size: FONT, mono: false, color: BLACK),
-            ]
+            ] + UAControlStretch.fieldText(spec, width: FIELD_W, baseline: LABEL_BASELINE_Y)
         case .textarea:
             // White area + border + content text + the two grip
             // diagonals hugging the bottom-right corner.

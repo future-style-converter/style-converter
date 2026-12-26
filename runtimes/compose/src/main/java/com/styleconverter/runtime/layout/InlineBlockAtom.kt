@@ -497,6 +497,11 @@ object InlineBlockAtom {
         val marginRightPx: Double = 0.0,
         val marginBottomPx: Double = 0.0,
         val marginLeftPx: Double = 0.0,
+        // Wave 57 (U3) — `vertical-align: top`: the row aligns this box by its
+        // top margin edge. Only margined inline-blocks set it; see [rootBox].
+        val alignTop: Boolean = false,
+        // Does source whitespace follow the box (InlineAtomSpacing)?
+        val spaceAfter: Boolean = true,
     )
 
     /**
@@ -679,13 +684,16 @@ object InlineBlockAtom {
         // css-cascade/scope-pseudo-element's `vertical-align: top` run is
         // admitted today and scores Android 0.9746 PASS (wave48/49-final
         // android-ref; retro A3#12 fixed the transposed 0.9742 here).
-        if (carriesMargins && !verticalAlignIsBaseline(properties)) return null
+        // Wave 57 (U3) — a margined `vertical-align: top` box is admitted too
+        // and carries the fact, because [rootRowPlan] can now align tops.
+        val alignTop = carriesMargins && verticalAlignKeyword(properties) == "TOP"
+        if (carriesMargins && !alignTop && !verticalAlignIsBaseline(properties)) return null
         // B2 — a definite size on BOTH axes, or no atom.
         val w = exactPx(properties, INLINE_SIZE) ?: return null
         val h = exactPx(properties, BLOCK_SIZE) ?: return null
         // B5 (bands half, H2) — the box-sizing-aware outer-box read.
         val (bandX, bandY) = borderBoxBandsPx(properties) ?: return null
-        return RootBox(w + bandX, h + bandY, m[0], m[1], m[2], m[3])
+        return RootBox(w + bandX, h + bandY, m[0], m[1], m[2], m[3], alignTop)
     }
 
     /** Wave-43 V1's replaced tag family, re-mirrored for the ROOT gate —
@@ -740,7 +748,16 @@ object InlineBlockAtom {
     private fun verticalAlignIsBaseline(
         properties: List<com.styleconverter.runtime.core.ir.IRProperty>,
     ): Boolean {
-        val data = properties.lastOrNull { it.type == "VerticalAlign" }?.data ?: return true
+        if (properties.none { it.type == "VerticalAlign" }) return true
+        return verticalAlignKeyword(properties) == "BASELINE"
+    }
+
+    /** The declared `vertical-align` keyword in upper case, or null when it is
+     *  absent or has a shape that is no keyword (a length, a percentage). */
+    private fun verticalAlignKeyword(
+        properties: List<com.styleconverter.runtime.core.ir.IRProperty>,
+    ): String? {
+        val data = properties.lastOrNull { it.type == "VerticalAlign" }?.data ?: return null
         // Three wire spellings: bare string, {"keyword": …}, and the
         // parser's {"type":"keyword","value":…} wrapper (the shape the
         // semi-replaced-stretch corpus carries).
@@ -749,7 +766,7 @@ object InlineBlockAtom {
             ?: (data as? JsonObject)
                 ?.takeIf { ((it["type"] as? JsonPrimitive)?.contentOrNull) == "keyword" }
                 ?.let { (it["value"] as? JsonPrimitive)?.contentOrNull }
-        return s?.uppercase() == "BASELINE"
+        return s?.uppercase()
     }
 
     /**
@@ -935,6 +952,9 @@ object InlineBlockAtom {
         val flags = boxes.map { it != null }
         // The wave-20 greedy segmenter — ≥2 consecutive atoms make a run.
         val segments = InlineAtomFlow.segment(flags).map { RootSegment(it.indices, it.isRun) }
+            // Wave 57 (U3) — one row aligns either every top or every baseline,
+            // so a run ends where the alignment changes.
+            .flatMap { splitByAlignment(it, boxes) }
         // H3 — a run whose interior carries a real block gap refuses; it
         // degrades to singles so the harness stacks it exactly as before.
         val gated = segments.map { seg ->
@@ -951,6 +971,24 @@ object InlineBlockAtom {
         }
         // No surviving run ⇒ no plan ⇒ the harness keeps its frozen loop.
         return if (expanded.any { it.isRun }) expanded else null
+    }
+
+    /**
+     * [seg] cut wherever [RootBox.alignTop] changes; a piece of one box is a
+     * single. A row that mixes the two alignments is not modelled, but the
+     * neighbours of an odd box still share their own row, as they did when a
+     * margined `vertical-align: top` box was no atom at all.
+     */
+    private fun splitByAlignment(seg: RootSegment, boxes: List<RootBox?>): List<RootSegment> {
+        if (!seg.isRun) return listOf(seg)
+        val pieces = mutableListOf<MutableList<Int>>()
+        for (i in seg.indices) {
+            val open = pieces.lastOrNull()
+            // Every member of a run is a box, so the comparison is of two facts.
+            if (open != null && boxes[open.last()]?.alignTop == boxes[i]?.alignTop) open += i
+            else pieces += mutableListOf(i)
+        }
+        return pieces.map { RootSegment(it, isRun = it.size > 1) }
     }
 
     /**
@@ -991,6 +1029,8 @@ object InlineBlockAtom {
         marginRightsPx: List<Double> = emptyList(),
         marginBottomsPx: List<Double> = emptyList(),
         marginLeftsPx: List<Double> = emptyList(),
+        alignTop: Boolean = false,
+        spaceAfter: List<Boolean> = emptyList(),
     ): RootRowPlan {
         // Index-tolerant margin reads: a short (or empty, the default)
         // list means zero — the margin-free wave-34 shape.
@@ -998,17 +1038,23 @@ object InlineBlockAtom {
         fun mR(i: Int) = marginRightsPx.getOrElse(i) { 0.0 }
         fun mB(i: Int) = marginBottomsPx.getOrElse(i) { 0.0 }
         fun mL(i: Int) = marginLeftsPx.getOrElse(i) { 0.0 }
+        // §10.8 — the inline box the row packs is the MARGIN box (see below).
+        val boxHeights = widthsPx.indices.map { mT(it) + heightsPx[it] + mB(it) }
+        // §10.8.1 `top`: "align the top of the aligned subtree with the top of
+        // the line box". A box that hangs entirely BELOW the baseline does
+        // that, and the 20px strut then hangs with it (wave 57, U3).
+        val strut = UAWidgetIntrinsics.STRUT_ASCENT_PX + UAWidgetIntrinsics.STRUT_DESCENT_PX
         val plan = InlineAtomFlow.layout(
             // §10.8 — the inline box the row packs is the MARGIN box on
             // both axes. Signed sums: a negative side legitimately shrinks
             // the advance (t01's -10 left margin overlaps its neighbor's
             // gap exactly like the browser's cursor math).
             widths = widthsPx.indices.map { mL(it) + widthsPx[it] + mR(it) },
-            heights = widthsPx.indices.map { mT(it) + heightsPx[it] + mB(it) },
+            heights = boxHeights,
             // §10.8.1 — baseline at the bottom MARGIN edge ⇒ descent 0
             // from the margin-box bottom, which leaves the strut's 4px
             // under the row exactly as the ref paints it.
-            descents = widthsPx.map { 0.0 },
+            descents = if (alignTop) boxHeights else widthsPx.map { 0.0 },
             // The margin channel is already folded into `widths` above, so
             // the packer's own margin inputs stay zero (its marginStarts
             // channel offsets x by +mS, which would double-count).
@@ -1018,8 +1064,10 @@ object InlineBlockAtom {
             gapPx = gapPx,
             // P17b — the §10.8.1 line-box strut of the composed canvas's
             // 20px line box (the ref's injected `line-height`).
-            strutAscentPx = UAWidgetIntrinsics.STRUT_ASCENT_PX,
-            strutDescentPx = UAWidgetIntrinsics.STRUT_DESCENT_PX,
+            strutAscentPx = if (alignTop) 0.0 else UAWidgetIntrinsics.STRUT_ASCENT_PX,
+            strutDescentPx = if (alignTop) strut else UAWidgetIntrinsics.STRUT_DESCENT_PX,
+            // Two boxes with no whitespace between them touch.
+            spaceAfter = spaceAfter,
         )
         return RootRowPlan(
             // Margin-box origins → BORDER-box origins: +mL/+mT per member.

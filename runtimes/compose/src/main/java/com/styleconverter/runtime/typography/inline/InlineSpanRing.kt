@@ -48,17 +48,11 @@ import kotlinx.serialization.json.jsonPrimitive
  *     rem against the 16px root the harness pins. Any other unit refuses
  *     (no static base — never forge one).
  *   • FontWeight / FontStyle — SpanStyle weight / italic.
- *   • TextDecorationLine underline / line-through — per-range
- *     TextDecoration; `overline` refuses (Compose SpanStyle and SwiftUI
- *     Text both have no per-range overline).
- *   • TextDecorationColor — admitted ONLY when it equals the member's
- *     effective ink (own Color, else the host's): Compose paints span
- *     decorations in the span's TEXT color (no per-range decoration
- *     color API), so an equal wire color renders exactly and a diverging
- *     one would paint a lie — text-decoration-inset-011's blue/green
- *     underlines on black text stay refused (with `TextUnderlineOffset`,
- *     which this ring cannot place either — both walls named).
- *   • TextDecorationStyle — solid only (span decorations are solid).
+ *   • TextDecorationLine / Color / Style / Thickness and
+ *     TextUnderlineOffset — admitted since wave 57 (lane L3): the paragraph
+ *     paints each member's line itself, in its own colour and place
+ *     ([MemberDecorationLines]). Before, the platform's span underline drew
+ *     it in the text colour, so a line of another colour refused.
  *   • Border longhands — a STATED LOSS: a styled member's border box
  *     (block-ellipsis-004's `border: 2px solid blue` around "Line 3
  *     Line 4") cannot be painted by a character-style ring. It is
@@ -131,8 +125,8 @@ object InlineSpanRing {
          *  null, so [PLAIN] comparisons are untouched by construction. */
         val shift: VerticalShift? = null,
         /** Wave 50 (lane B9, the HANGING-WHITESPACE ring): the member's own
-         *  `background-color`, admitted for a GLYPH-LESS member and, since
-         *  wave 56 (lane L19), for a FLAT one (see [admit]) — a solid band
+         *  `background-color`, first admitted for a GLYPH-LESS member, since
+         *  waves 56 / 57 for every member (see [admit]) — a solid band
          *  behind its advance width, which
          *  SpanStyle.background and AttributedString.backgroundColor both
          *  express per-range. Null for every pre-wave-50 shape, so [PLAIN]
@@ -181,8 +175,11 @@ object InlineSpanRing {
 
     /** The glyph-member tags this ring styles: the wave-44 no-UA-ink trio,
      *  `u` (wave 47 — UA underline), and the wave-48 UA-italic +
-     *  UA-shifted families whose UA rules the ring now models per-range. */
-    val STYLED_MEMBER_TAGS = setOf("span", "time", "data", "u") + UA_ITALIC_TAGS + UA_SHIFT_TAGS
+     *  UA-shifted families whose UA rules the ring now models per-range.
+     *  Wave 57 (L4 U4): `a` — nothing to seed, because a link's UA colour and
+     *  underline depend on `href` and `:visited`, which only the producer
+     *  sees; it writes them on the wire as ordinary declarations. */
+    val STYLED_MEMBER_TAGS = setOf("span", "time", "data", "u", "a") + UA_ITALIC_TAGS + UA_SHIFT_TAGS
 
     /**
      * Admit one glyph-bearing member's property bag, or refuse with the
@@ -195,16 +192,12 @@ object InlineSpanRing {
      * @param hostProperties the host's inheritance-merged list — the
      *   effective-ink base for the TextDecorationColor equality gate.
      * @param glyphless true when the member's text is white space only.
-     * @param flat wave 56 (lane L19): true when the member has no nested
-     *   members — the shape whose own background band may ride behind
-     *   glyphs. Defaults false: a caller that does not know refuses.
      */
     fun admit(
         tag: String,
         properties: List<IRProperty>,
         hostProperties: List<IRProperty>,
         glyphless: Boolean = false,
-        flat: Boolean = false,
     ): Admission {
         // The UA <u> underline (HTML rendering §15.3.3) seeds the style.
         var ink: Ink? = null
@@ -237,10 +230,16 @@ object InlineSpanRing {
         // Wave 52 (lane L9) — the member's `hanging-punctuation` keywords,
         // kept only to NAME the stated loss below (null = not declared).
         var hangingKeywords: String? = null
+        // Wave 57 (L1) — the member paints an image behind its glyphs.
+        var imageBehind = false
         // Wave 56 (L15 U2): a declaration that only restates the initial value
         // (static, 0px, `none`, transparent — the post-load extractor pins
         // them on every element) paints and moves nothing: InertInitialValue.
-        for (prop in properties.filterNot(InertInitialValue::holds)) when (prop.type) {
+        // Wave 57 (L15 U6): a browser spelling / grammar marker is a stated
+        // loss, and owns the decoration colour beside it (ErrorMarkerLine).
+        val errorMarker = ErrorMarkerLine.of(properties)
+        val read = properties.filterNot { InertInitialValue.holds(it) || (errorMarker != null && ErrorMarkerLine.owns(it)) }
+        for (prop in read) when (prop.type) {
             // Paragraph policy — the fold's adoption walk owns it.
             "Hyphens" -> {}
             // The member's own text ink (css-color-4 §3.2).
@@ -256,7 +255,10 @@ object InlineSpanRing {
             }
             // css-fonts-4 §2.2 — the wire is pre-normalized 100..900.
             "FontWeight" -> {
-                weight = (prop.data as? JsonObject)?.get("weight")?.jsonPrimitive?.intOrNull
+                // Two wire shapes: `bold` is `{"weight":700,…}`, a number in the
+                // source (`700`, and every computed style) is the bare number.
+                weight = ((prop.data as? JsonObject)?.get("weight") ?: prop.data as? JsonPrimitive)
+                    ?.jsonPrimitive?.intOrNull
                     ?: return Admission.Refused("member-prop:FontWeight-unresolved")
             }
             // css-fonts-4 §2.2 font-style — italic/oblique slant; a
@@ -268,35 +270,27 @@ object InlineSpanRing {
                 "normal" -> italic = false
                 else -> return Admission.Refused("member-prop:FontStyle-unresolved")
             }
-            // css-text-decor-3 §2.1 — underline/line-through only:
-            // per-range overline exists on neither platform's span API.
+            // css-text-decor-3 §2.1 — the flags only record what is
+            // declared; the line itself, `overline` included, is painted by
+            // the paragraph (wave 57, lane L3).
             "TextDecorationLine" -> {
                 val lines = extractDecorationLines(prop.data)
                     ?: return Admission.Refused("member-prop:TextDecorationLine-unresolved")
                 for (line in lines) when (line) {
                     "underline" -> underline = true
                     "line-through" -> lineThrough = true
-                    "none" -> {}
+                    "none", "overline" -> {}
                     else -> return Admission.Refused("member-prop:TextDecorationLine:$line")
                 }
             }
-            // §2.2 — admitted only when it EQUALS the member's effective
-            // ink (see the class banner: span decorations paint in the
-            // span's text color; a diverging wire color would be a lie).
+            // §2.2 — any colour rides: the paragraph's own painter draws the
+            // member's line (wave 57, lane L3 — MemberDecorationLines).
             "TextDecorationColor" -> {
-                val declared = extractInk(prop.data)
+                extractInk(prop.data)
                     ?: return Admission.Refused("member-prop:TextDecorationColor-unresolved")
-                val effective = ink ?: hostProperties.firstOrNull { it.type == "Color" }
-                    ?.let { extractInk(it.data) }
-                if (effective == null || !inkEquals(declared, effective)) {
-                    return Admission.Refused("member-prop:TextDecorationColor-divergence")
-                }
             }
-            // §2.3 — span decorations are solid; only solid may ride.
-            "TextDecorationStyle" -> when (extractKeywordish(prop.data)) {
-                "solid", null -> {}
-                else -> return Admission.Refused("member-prop:TextDecorationStyle-unsolid")
-            }
+            // Read by the same painter (css-text-decor-4 §2.3 to §2.5).
+            "TextDecorationStyle", "TextDecorationThickness", "TextUnderlineOffset" -> {}
             // ── Wave 50 (lane B9) — the HANGING-WHITESPACE ring ────────
             // `white-space` is a PARAGRAPH policy: Compose lays the merged
             // string out under ONE mode, so a member cannot carry its own.
@@ -328,14 +322,14 @@ object InlineSpanRing {
             // layout bounds, which follow the LINE height rather than the
             // font's content area, so a band on a line taller than its own
             // font is up to the leading taller than CSS's.
-            // Wave 56 (lane L19) — a FLAT glyph-bearing member rides the same
+            // Wave 56 (lane L19) — a glyph-bearing member rides the same
             // way: `<span style="background: black">a</span>bc` is one line
             // with a box behind the "a" (the block-caret tests of css-ui),
             // and refusing it stacked "a" and "bc" as two full-width blocks.
-            // A member with nested members, or a nested one, still refuses:
-            // composeNested would drop the outer box behind inner glyphs.
+            // Wave 57 (L4 U4) — also with nested members, or as one:
+            // [composeNested] keeps the outer band behind the inner glyphs
+            // (css-cascade/scope-visited, a painted link around a span).
             "BackgroundColor" -> {
-                if (!glyphless && !flat) return Admission.Refused("member-prop:BackgroundColor")
                 background = extractInk(prop.data)
                     ?: return Admission.Refused("member-prop:BackgroundColor-unresolved")
             }
@@ -374,6 +368,11 @@ object InlineSpanRing {
             }
             // Paint-inert alone; folded into the border loss when styled.
             in BORDER_COLOR_TYPES -> {}
+            // Wave 57 (L1): an image behind a few characters is no span
+            // attribute. The line keeps its glyphs and ink and the image is a
+            // STATED loss, like the border: the refusal broke the line in two
+            // (css-pseudo/first-letter-background-image).
+            "BackgroundImage" -> imageBehind = true
             // Everything else is outside the ring — the fold bails with
             // the property named, the wave-44 contract.
             else -> return Admission.Refused("member-prop:${prop.type}")
@@ -390,6 +389,8 @@ object InlineSpanRing {
             // Wave 52 (lane L9): the un-hung punctuation, named per keyword
             // so logcat can tell `first` from `last` (css-text-3 §8.3).
             hangingKeywords?.let { add("hanging-punctuation($it)") }
+            if (imageBehind) add("background-image")
+            errorMarker?.let { add("error-marker($it)") }
         }
         return Admission.Admitted(
             Style(ink, sizePx, sizeEm, weight, italic, underline, lineThrough, shift, background),
@@ -455,10 +456,26 @@ object InlineSpanRing {
             underline = outer.underline || nested.underline,
             lineThrough = outer.lineThrough || nested.lineThrough,
             shift = shift,
-            // `background-color` does NOT inherit (css-backgrounds-3 §2.1):
-            // only the nested box's own band paints over its own range.
-            background = nested.background,
+            // `background-color` does not inherit (css-backgrounds-3 §2.1), but
+            // the OUTER inline box spans its nested members, so its band is
+            // painted behind theirs (CSS 2.1 Appendix E, step 7.2.1).
+            background = bandOver(nested.background, outer.background),
         )
+    }
+
+    /** Wave 57 (L4 U4): the band one range shows where a nested box lies on its
+     *  outer box — a flat span has one background, so a translucent nested
+     *  colour is composited over the outer one (css-color-4 §11, source-over). */
+    private fun bandOver(top: Ink?, below: Ink?): Ink? {
+        // One of the two alone, or a nested band that hides the outer one.
+        if (top == null) return below
+        if (below == null || top.a >= 1f) return top
+        // Source-over on un-premultiplied sRGB channels.
+        val rest = below.a * (1f - top.a)
+        val alpha = top.a + rest
+        if (alpha <= 0f) return null
+        fun mix(t: Float, b: Float) = (t * top.a + b * rest) / alpha
+        return Ink(mix(top.r, below.r), mix(top.g, below.g), mix(top.b, below.b), alpha)
     }
 
     /**
@@ -489,6 +506,11 @@ object InlineSpanRing {
         // BaselineShift multiplier convention on Compose).
         return if (shift.up) parentPx / 3f + 1f else -(parentPx / 5f + 1f)
     }
+
+    /** [shiftPx] on the pixel row it is painted on: Chromium snaps a raised or
+     *  lowered word to whole rows (wave 57), and so does BaselineShift. */
+    fun paintedShiftPx(shift: VerticalShift, paragraphFontSizePx: Float): Int =
+        Math.round(shiftPx(shift, paragraphFontSizePx))
 
     /** FontSize wire → absolute px or a paragraph-relative factor. */
     private sealed interface FontSizeValue {
@@ -555,6 +577,9 @@ object InlineSpanRing {
         }
         return null
     }
+
+    /** Wave 57 (lane L3): the same colour read, for MemberDecorationLines. */
+    fun inkOf(data: kotlinx.serialization.json.JsonElement): Ink? = extractInk(data)
 
     /** The wire's sRGB color shape ({"srgb":{r,g,b[,a]}}) → [Ink]. */
     private fun extractInk(data: kotlinx.serialization.json.JsonElement): Ink? {

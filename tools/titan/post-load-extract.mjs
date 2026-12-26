@@ -146,7 +146,14 @@ import { EXTRACTION_WALL_TAGS } from './inject-wpt-block.mjs';
 // static walk below must read the same document extractFixture did) and the
 // steady block caret's bake.
 import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
+// The one depth limit the static walk and both in-page walks must agree on.
+import { BODY_WALK_MAX_DEPTH } from './walk-depth.mjs';
+// wave-57: the used place of a generated box that hangs on an anchor.
+import { bakePseudoPlaces } from './post-load-pseudo-insets.mjs';
 import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
+// wave-57 L2 U5: an unstyled text input keeps its native look and its placeholder.
+import { applyPlaceholderInk, bareFieldSuppression, readBareField } from './text-field-bake.mjs';
+import { gradientToKeep } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -300,6 +307,11 @@ export const POST_LOAD_COMPUTED_PROPERTIES = [
   'color',
 ];
 
+// What the walker reads per element: the overlay's own list, plus the computed
+// background image, which overlayComputedOnComponent only consults when it has
+// to delete a gradient shorthand (gradient-shorthand-keep.mjs).
+const WALKED_PROPERTIES = [...POST_LOAD_COMPUTED_PROPERTIES, 'background-image'];
+
 // Per-property write rules for the merge. Default (not listed) = write the
 // computed value unconditionally. The listed exceptions encode "the computed
 // default carries no declaration" — writing them would bloat every component
@@ -433,7 +445,8 @@ export function introducesOverParent(rule, name, cmp, value, opts = {}) {
 // stale pre-mutation shorthand would win over the baked longhand. Documented
 // loss: a `background` shorthand's non-color legs (image/position/…) are
 // dropped; acceptable for the wall corpus (plain-color pass/fail ink) and
-// visible in the fixture diff, not silent.
+// visible in the fixture diff, not silent. Wave 57: a shorthand that is one
+// gradient keeps it as `background-image` (gradient-shorthand-keep.mjs).
 export const SHORTHAND_CONFLICTS = [
   'background', 'margin', 'padding', 'inset',
   'border', 'border-width', 'border-style', 'border-color',
@@ -547,7 +560,7 @@ export function flattenStaticPaths(tree) {
 
 /**
  * Build the static traversal identity for a test's HTML: same comment strip,
- * same stylesheet assembly, same styledTags merge guard, same maxDepth-5
+ * same stylesheet assembly, same styledTags merge guard, same maxDepth
  * nested walk that extractFixture → buildComponents uses. `readLinkedCss`
  * mirrors extractFixture's linked-stylesheet loop (http(s) skipped, missing
  * files tolerated) because styledTags — and therefore the inline-merge
@@ -569,7 +582,7 @@ export async function staticPathsForHtml(html, testAbs) {
   // The SAME mergeCtx filter buildComponents applies (styledTags guard);
   // resolveWhiteSpace only affects text content, never the kept-child
   // filter, so omitting it cannot change traversal identity.
-  const tree = extractBodyTreeNested(cleaned, 5, { styledTags: collectStyledTags(rules) });
+  const tree = extractBodyTreeNested(cleaned, BODY_WALK_MAX_DEPTH, { styledTags: collectStyledTags(rules) });
   return { paths: flattenStaticPaths(tree), rules };
 }
 
@@ -587,7 +600,7 @@ export async function staticPathsForHtml(html, testAbs) {
 //      directly targeted by a rule), with the wave-12 depth-0 nuance: the
 //      LEADING run is absorbed into `__text` (skip), later inline elements
 //      keep the component path (keep once a non-mergeable sibling was kept);
-//   3. depth capped at 5 (the extractBodyTreeNested default buildComponents
+//   3. depth capped at BODY_WALK_MAX_DEPTH (the extractBodyTreeNested default buildComponents
 //      uses).
 // Per kept element it snapshots the enumerated computed properties, the
 // bounding rect (cross-check + stability input), and the element scroll
@@ -666,8 +679,19 @@ function inPageWalker(params) {
           +(parseFloat(cs.left) - paintedLeft).toFixed(2),
         ];
       }
+      // wave-57: where a positioned ::before / ::after ended up. null for an
+      // element without one, so the settle comparison is unaffected.
+      let pseudoPlaces = null;
+      for (const role of ['before', 'after']) {
+        const ps = getComputedStyle(el, `::${role}`);
+        // `content: none|normal` and `display: none` generate no box.
+        if (ps.content === 'none' || ps.content === 'normal' || ps.display === 'none') continue;
+        if (ps.position !== 'absolute' && ps.position !== 'fixed') continue;
+        pseudoPlaces = pseudoPlaces ?? {};
+        pseudoPlaces[role] = { top: ps.top, left: ps.left, width: ps.width, height: ps.height };
+      }
       records.push({
-        path, tag, styles,
+        path, tag, styles, pseudoPlaces,
         rect: { x: +r.x.toFixed(2), y: +r.y.toFixed(2),
                 width: +r.width.toFixed(2), height: +r.height.toFixed(2) },
         // Scroll guard inputs — the IR has no scroll-offset model.
@@ -675,6 +699,11 @@ function inPageWalker(params) {
         // null on every non-anchor-aligned element (the whole pre-wave-29
         // corpus), so the settle-stability JSON comparison is unaffected.
         anchorInsetDelta,
+        // wave-57 L2 U5: a text input also reports its ::placeholder colours.
+        ...(tag === 'input' && el.type === 'text' ? { field: {
+          color: getComputedStyle(el, '::placeholder').color,
+          background: getComputedStyle(el, '::placeholder').backgroundColor,
+        } } : {}),
       });
       // Filter 3: bounded recursion, same cap as the static walk.
       if (depth + 1 < maxDepth) walk(el, path, depth + 1);
@@ -1001,8 +1030,8 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
     headOnly:    [...HEAD_ONLY_TAGS],
     inlineMerge: [...INLINE_MERGE_TAGS],
     styledTags:  [...collectStyledTags(newRules)],
-    maxDepth: 5,
-    propNames: POST_LOAD_COMPUTED_PROPERTIES,
+    maxDepth: BODY_WALK_MAX_DEPTH,
+    propNames: WALKED_PROPERTIES,
   });
   // 4. Defensive remap check: serialized-DOM walk vs live walk SHOULD agree
   //    by construction — any residual drift (regex-parser blind spot on
@@ -1024,10 +1053,11 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
   //    both structure AND state are now from the same settled live page.
   adoptReExtractedFixture(fixture, reResult.fixture);
   const overlaid = mergePostLoadIntoFixture(fixture, stem, snap3.records,
-    { bodyStyles: snap3.bodyStyles });
+    { bodyStyles: snap3.bodyStyles, bareField: await readBareField(page, snap3.records) });
   // Text beside the body has no element record, so it joins last, on the tree that is now final.
   insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
-  return { status: 'extracted', structure: true, overlaid,
+  // `html`: the source later passes must read when the caller rewrote the page (first-fragment-bake.mjs).
+  return { status: 'extracted', structure: true, overlaid, html: syntheticHtml,
            elements: newPaths.length, records: snap3.records };
 }
 
@@ -1414,6 +1444,9 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
   // BEFORE the shorthand strip below, because it has to read the STATIC
   // author bag while it is still intact.
   const barSuppress = barControlAuthorBoxSuppression(cmp, styles, props);
+  // wave-57 L2 U5 — the same rule for a text input, whose defaults are read
+  // from a pristine input in the page (also before the strip).
+  const fieldSuppress = bareFieldSuppression(opts.field, styles, props, opts.bareField);
   // Wave 22 — `onlyMissing` is the collapsed-wrapper fold mode (see
   // mergePostLoadIntoFixture): an absorbed element's record must never
   // overwrite state the absorbing component already carries, and it must
@@ -1421,7 +1454,10 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
   // handles its own conflicts in normal overlay mode).
   if (!opts.onlyMissing) {
     // Shorthand strip — see the SHORTHAND_CONFLICTS doc for the loss note.
+    // Read first: a shorthand that is one gradient lives on as its longhand.
+    const gradient = gradientToKeep(props, styles['background-image']);
     for (const sh of SHORTHAND_CONFLICTS) delete props[sh];
+    if (gradient) props['background-image'] = gradient;
   }
   // Enumerated overlay with delete-not-write defaults.
   for (const name of POST_LOAD_COMPUTED_PROPERTIES) {
@@ -1431,7 +1467,7 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
     // wave-35 lane B9 — skip the manufactured author box (see
     // barControlAuthorBoxSuppression). Nothing to delete: the suppression
     // only fires when the static bag carries no key in these families.
-    if (barSuppress.has(name)) continue;
+    if (barSuppress.has(name) || fieldSuppress.has(name)) continue;
     const v = styles[name];
     const rule = WRITE_RULES[name];
     // Missing value (defensive — walker always supplies all names): skip.
@@ -1461,8 +1497,9 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
   // leading inset + the concrete size, drop the redundant trailing inset.
   // When the leading inset was NOT written (auto → deleted above), the
   // trailing one is the real anchor and stays.
-  if (props.left !== undefined && props.width !== undefined) delete props.right;
-  if (props.top !== undefined && props.height !== undefined) delete props.bottom;
+  // (wave-57 L2 U5: a bare text field's size is concrete too, only not written.)
+  if (props.left !== undefined && (props.width !== undefined || fieldSuppress.has('width'))) delete props.right;
+  if (props.top !== undefined && (props.height !== undefined || fieldSuppress.has('height'))) delete props.bottom;
 }
 
 /**
@@ -1515,7 +1552,10 @@ export function mergePostLoadIntoFixture(fixture, stem, records, opts = {}) {
     // wave-52 lane L11: the parent snapshot + DOM tag feed the colour
     // introduce route (introducesOverParent); nothing else reads them.
     overlayComputedOnComponent(cmp, rec.styles,
-      { parentStyles: parentStylesOf(rec), tag: rec.tag });
+      { parentStyles: parentStylesOf(rec), tag: rec.tag, field: rec.field, bareField: opts.bareField });
+    applyPlaceholderInk(cmp, rec.field, opts.bareField);
+    // wave-57: insets of a generated box that only an anchor layout resolves.
+    bakePseudoPlaces(cmp, rec.pseudoPlaces);
     overlaid++;
   }
   // The delivery stamp (gate contract; see inject-wpt-block.applyNaScoreGate).
@@ -1744,8 +1784,8 @@ async function postLoadAugmentOnce(fixture, testRel) {
       // aligned now rather than after the first mystery bail.
       styledTags: [...collectStyledTags(parseCss(
         extractInlineStyle(stripComments(html)) + await linkedCssTextFor(html, testAbs)))],
-      maxDepth: 5,
-      propNames: POST_LOAD_COMPUTED_PROPERTIES,
+      maxDepth: BODY_WALK_MAX_DEPTH,
+      propNames: WALKED_PROPERTIES,
     };
     // Settle-stability: two snapshots 100 ms apart must be identical.
     const snap1 = await page.evaluate(inPageWalker, params);
@@ -1827,7 +1867,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
     // subdir-encoded fixtureStem() the fixture's ids were built from.
     const stem = fixtureStem(testRel);
     const overlaid = mergePostLoadIntoFixture(fixture, stem, snap2.records,
-      { bodyStyles: snap2.bodyStyles });
+      { bodyStyles: snap2.bodyStyles, bareField: await readBareField(page, snap2.records) });
     // Same as the structure path: text beside the body joins the finished tree.
     insertHtmlText(fixture, stem, await page.evaluate(inPageHtmlText, HTML_TEXT_PROPERTIES));
     // wave-56: a steady block caret is painted by no runtime — bake it as the

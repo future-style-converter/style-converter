@@ -27,6 +27,8 @@ enum FloatAvoidPlan {
     /// The gated shape, or nil (identity). `containerProperties` is the container's EFFECTIVE list (resolvedProperties;
     /// Compose reads the same merged list), so an inherited writing-mode / direction refuses.
     static func shape(_ container: IRComponent, containerProperties: [IRProperty]? = nil) -> Shape? {
+        // Wave 57 (L10 U2) — RootFloatForest already proved this pair; nobody else carries the role.
+        if FloatAvoidTextPair.isPair(container) { return FloatAvoidTextPair.shape(container) }
         let cp = containerProperties ?? container.properties          // the container's wire
         let containerBfc = establishesBfc(cp)                           // read once: G2 and §10.6.7
         // G2 — FloatClearance's attach rule: a composed root or a BFC root, so no outside float intrudes.

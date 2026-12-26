@@ -12,8 +12,10 @@
 //  size bag. css-position/position-absolute-semi-replaced-stretch-button
 //  painted a 53×21 button in the corner of its 144×94 box.
 //
-//  Only buttons, and only this out-of-flow shape: every other control with a
-//  declared size keeps its replica, whose geometry is pinned per control.
+//  Only this out-of-flow shape: a control with a declared size in flow keeps
+//  its natural replica, whose geometry is pinned per control. Since wave 57 the
+//  box is found for every kind UAControlStretch has a plan for; this file keeps
+//  the button's own plan.
 //
 
 import CoreGraphics
@@ -44,7 +46,7 @@ enum UAButtonStretch {
     /// when the button keeps its natural size.
     static func usedBox(_ spec: UAWidgetsGeometry.Spec, _ p: [IRProperty],
                         size: SizeConfig) -> CGSize? {
-        guard case .button = spec.kind, isStretched(p), case .exact(let w)? = size.width,
+        guard UAControlStretch.handles(spec.kind), isStretched(p), case .exact(let w)? = size.width,
               case .exact(let h)? = size.height else { return nil }
         return CGSize(width: w, height: h)
     }

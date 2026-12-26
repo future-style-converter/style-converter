@@ -20,6 +20,7 @@ enum UnsupportedSpacingProperty {
         "BlockEllipsis",
         "LineHeightStep",
         "TextAlignAll",
+        // Read since wave 57 by typography/wrapping/HyphenationLimits; listed for the coverage claim.
         "HyphenateLimitChars",
         "HyphenateLimitLast",
         "HyphenateLimitLines",

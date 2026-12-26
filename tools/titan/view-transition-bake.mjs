@@ -293,6 +293,12 @@ import {
 // The bails that leave a settled page painting in place (wave 56 L3 U1): their
 // measured border colour is owed to the canvas exactly like a solve bail's.
 import { isInPlaceBail } from './vt-in-place-ring.mjs';
+// wave 57: a page that ships after a give-up must not paint the captures whose snapshots are all hidden.
+import { deliverWithoutHiddenCaptures } from './vt-hidden-captures.mjs';
+// wave 57: pages with `view-transition-name: auto` get their own browser and their real group names.
+import {
+  AUTO_NAME_LAUNCH_ARG, declaresAutoName, inPageOpaqueBackdrop, readGroupNames, withGroupNames,
+} from './vt-auto-names.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -1463,10 +1469,12 @@ export function planViewTransitionBake(walk, solved, crossFadeNames = []) {
   // painting and only the named elements drop out — a per-element hide this
   // bake deliberately does not attempt. Both halves are checked: the root
   // element must still hold a name AND that name must have a real group.
-  if (!walk.rootCaptureName) {
+  // `opaqueBackdrop` (set only for pages with browser-made names, wave 57)
+  // says the page is there but nothing of it shows: then hiding it is right.
+  if (!walk.rootCaptureName && !walk.opaqueBackdrop) {
     return { bail: 'root-not-captured (page content paints in place)' };
   }
-  if (!groups.some((g) => g.name === walk.rootCaptureName)) {
+  if (walk.rootCaptureName && !groups.some((g) => g.name === walk.rootCaptureName)) {
     return { bail: `no group for the root capture name '${walk.rootCaptureName}'` };
   }
   if (groups.length > MAX_VT_GROUPS) {
@@ -1885,7 +1893,8 @@ export function inPageVtWalker(params) {
   const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
   // ── Name enumeration, from three independent sources ──────────────────────
-  const names = new Set(['root']);
+  // `groupNames` (wave 57): browser-made names, which no source below can see.
+  const names = new Set(['root', ...(params.groupNames ?? [])]);
   // (a) the UA group animations — the authoritative list while they exist.
   for (const a of document.getAnimations()) {
     const p = a.effect && a.effect.pseudoElement;
@@ -2058,22 +2067,27 @@ export function isolationCss(name, leaf, backdrop, offset = { x: 0, y: 0 }) {
 
 // ── Browser plumbing ────────────────────────────────────────────────────────
 
-// One shared browser per process (a launch per test would dominate wall time).
+// One shared browser per process (a launch per test would dominate wall time),
+// plus a second one for the `view-transition-name: auto` pages (wave 57): their
+// extra switch must not reach any other page. Keyed by that extra switch.
 // Lazily created; callers MUST closeViewTransitionBakeBrowser() before exit.
-let _browser = null;
-async function getBrowser() {
-  if (_browser) return _browser;
-  _browser = await puppeteer.launch({
+const _browsers = new Map();
+async function getBrowser(extraArg) {
+  if (_browsers.has(extraArg)) return _browsers.get(extraArg);
+  const browser = await puppeteer.launch({
     headless: 'new',                 // same mode as browser-ref / post-load
-    args: BROWSER_LAUNCH_ARGS,       // the shared flag contract
+    args: [...BROWSER_LAUNCH_ARGS, ...(extraArg ? [extraArg] : [])],  // the shared flag contract, copied, never extended
     protocolTimeout: 300_000,        // long-run safety margin
   });
-  return _browser;
+  _browsers.set(extraArg, browser);
+  return browser;
 }
 
-/** Close the shared browser (no-op when never launched). */
+/** Close the shared browsers (no-op when never launched). */
 export async function closeViewTransitionBakeBrowser() {
-  if (_browser) { await _browser.close(); _browser = null; }
+  const open = [..._browsers.values()];
+  _browsers.clear();
+  for (const browser of open) await browser.close();
 }
 
 /**
@@ -2087,9 +2101,9 @@ export async function closeViewTransitionBakeBrowser() {
  * Chromium is a bounded cost, a hung batch is not.
  */
 function discardWedgedBrowser() {
-  const dead = _browser;
-  _browser = null;
-  if (dead) dead.close().catch(() => {});
+  const dead = [..._browsers.values()];
+  _browsers.clear();
+  for (const browser of dead) browser.close().catch(() => {});
 }
 
 /** Drive one test page to its frozen transition state under the ref canvas
@@ -2167,7 +2181,9 @@ async function waitForReftestSettle(page, timeoutMs) {
  *                  then ends `(frame-ring rgb(…) stamped)`, and a sampled ring
  *                  that wrote nothing ends `(frame-ring null not stamped)`),
  *                  and that `no-active-transition` may deliver the settled page
- *                  (settled-page-extract.mjs; the reason says which);
+ *                  (settled-page-extract.mjs), and a solve-class bail the live
+ *                  page without its hidden captures (vt-hidden-captures.mjs);
+ *                  the reason says which;
  *   - 'baked'    — the settled pseudo tree was delivered, fixture stamped.
  *
  * THE BOUNDED RE-DRIVE (wave-45 lane X5). Two gates in a row lost exactly one
@@ -2216,7 +2232,7 @@ export async function viewTransitionBakeFixture(fixture, testRel) {
   for (let drive = 0; ; drive++) {
     let outcome;
     try {
-      outcome = await driveViewTransitionBake(fixture, testRel, testAbs, trigger);
+      outcome = await driveViewTransitionBake(fixture, testRel, testAbs, trigger, declaresAutoName(html));
     } catch (err) {
       // TRANSIENT DRIVE FAULT — the wave-44 signature. The drive already
       // recycled the wedged browser (see its catch), so the retry runs on a
@@ -2259,11 +2275,12 @@ export async function viewTransitionBakeFixture(fixture, testRel) {
  * the final synchronous step), on the wave-52 L1 solve-class bail stamp,
  * which is gated on an EMPTY dirty-probe list, and by the wave-56 settled-page
  * delivery at `no-active-transition`, which returns before any solve and so
- * can set no dirty probe — so a re-drive (which only a dirty probe or a thrown
+ * can set no dirty probe, and by the wave-57 delivery without the hidden
+ * captures, which is refused on a dirty ink pass — so a re-drive (which only a dirty probe or a thrown
  * drive triggers) always starts from an unmutated fixture.
  */
-async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
-  const browser = await getBrowser();
+async function driveViewTransitionBake(fixture, testRel, testAbs, trigger, autoNames) {
+  const browser = await getBrowser(autoNames ? AUTO_NAME_LAUNCH_ARG : undefined);
   let page;
   try {
     page = await openFrozenPage(browser, testAbs);
@@ -2279,7 +2296,12 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
     const settled = await waitForReftestSettle(page, VT_SETTLE_TIMEOUT_MS);
     if (!settled) return { status: 'bailed', reason: 'reftest-wait never cleared' };
 
+    // The real names of browser-named groups, null on every other page (wave 57).
+    const groupNames = autoNames ? await readGroupNames(page) : null;
+    const opaqueBackdrop = groupNames ? await page.evaluate(inPageOpaqueBackdrop) : false;
+    const readWalk = async () => withGroupNames(await page.evaluate(inPageVtWalker, walkParams), groupNames, opaqueBackdrop);
     const walkParams = {
+      ...(groupNames ? { groupNames } : {}),
       pseudoKinds: { group: 'group', imagePair: 'image-pair', old: 'old', new: 'new' },
       // The frame's own canvas colour, so the walk can tell an AUTHOR
       // background from the one this pipeline injected. `rgb()` because that
@@ -2289,9 +2311,9 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
     };
     // SETTLE STABILITY — two reads VT_STABILITY_DELAY_MS apart must be
     // IDENTICAL. A transition still interpolating has no state to serialize.
-    const first = await page.evaluate(inPageVtWalker, walkParams);
+    const first = await readWalk();
     await page.evaluate((ms) => new Promise((r) => setTimeout(r, ms)), VT_STABILITY_DELAY_MS);
-    const walk = await page.evaluate(inPageVtWalker, walkParams);
+    const walk = await readWalk();
     // The drift is CLASSIFIED, not merely detected: a tree whose only movement
     // is the UA's complementary cross-fade still has a frozen rendered state
     // (see classifyStabilityDrift / isComplementaryCrossFade). Everything else
@@ -2484,6 +2506,12 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
         // The plan's own refusals (blend, stacking, budget) all apply again.
         if (ink.solved) ink = { ...ink, ...planViewTransitionBake(walk, ink.solved, crossFade) };
       }
+      // Both passes gave up, so the ordinary page ships: take the invisible captures out of it. Not when the ink pass read
+      // dirty: the outer loop may drive again, and a new drive must start from an unchanged fixture.
+      const hiddenNote = ink && !ink.plan && !ink.dirty
+        ? await deliverWithoutHiddenCaptures({
+          page, walk, solved, fixture, testRel, testAbs, rules: { groupExists: groupPseudoExists, leafPainted },
+        }) : null;
       if (ink?.plan) {
         plan = ink.plan;                    // fall through to the baked path below
         inkLeaves = Object.values(ink.solved).filter((s) => s.flat).length;
@@ -2497,7 +2525,7 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger) {
         return {
           status: 'bailed',
           reason: `${bail}${settledNote} (frame-ring ${ringOnBail ?? 'null'} not stamped)`
-            + (ink ? ` (ink pass: ${ink.bail})` : ''),
+            + (ink ? ` (ink pass: ${ink.bail})` : '') + (hiddenNote ? ` (${hiddenNote})` : ''),
           // `frameRing` names the DELIVERED ring on every return (baked and
           // stamped alike); nothing was delivered here, the reason says why.
           frameRing: null,

@@ -45,11 +45,10 @@ enum PaddingExtractor {
         // MAP to. Wave 47 (lane Z2): the target side comes from the
         // css-writing-modes-4 §6.4 table under VERTICAL writing modes
         // (`padding-block-start` on a vertical-lr box is a LEFT padding);
-        // `sides` is nil for every horizontal mode (LogicalSides
-        // .verticalOrNil's blast-radius contract), where the ?? defaults
+        // `sides` is nil for horizontal ltr (LogicalSides.forPadding), where the ?? defaults
         // reproduce the legacy LTR-TB fold byte-identically. Twin of
         // MarginExtractor's fold.
-        let sides = LogicalSides.verticalOrNil(properties)
+        let sides = LogicalSides.forPadding(properties)
         // One side-targeted store, shared by all four logical longhands.
         func assign(_ side: PhysicalSide, _ value: LengthValue) {
             switch side {

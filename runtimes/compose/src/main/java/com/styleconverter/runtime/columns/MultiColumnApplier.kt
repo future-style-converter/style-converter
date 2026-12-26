@@ -636,6 +636,8 @@ object MultiColumnApplier {
         // structuralEqualityPolicy makes equal-value republishing a no-op, so
         // no compare (= no read) is needed to avoid redundant invalidations.
         val fragmentsState = remember { mutableStateOf<List<FragmentGeometry.Fragment>>(emptyList()) }
+        // Wave 57: the container's own config, for its column-height (MulticolColumnHeight).
+        val rowConfig = LocalMultiColumnConfig.current
         Layout(
             content = content,
             modifier = modifier
@@ -746,6 +748,16 @@ object MultiColumnApplier {
             val columnBlockSize = constraints.maxHeight
             val definiteBlockSize =
                 fragmentainerBlockSizePx(containerBlockSizeDefinite, constraints) != null
+            // ---- Wave 57: one row of columns of a declared height (css-multicol-2) ----
+            // First, because every pass below takes the column height from the container.
+            with(MulticolColumnHeight) {
+                measureSingleRow(
+                    measurables = measurables, constraints = constraints, childSpecs = childSpecs,
+                    config = rowConfig, usedCount = used.count, columnWidthPx = columnWidth, gapPx = gapPx,
+                    definiteBlockSize = definiteBlockSize, fragmentsBridge = fragmentsState,
+                    logFallback = ::logFragmentationFallbackOnce
+                )?.let { return@Layout it }
+            }
             // ---- Wave-21 lane MULTICOL: spanner-flow plan (css-multicol-1 §6.1) ----
             // Engages ONLY under composed-WPT capture with aligned roles, for
             // (a) containers with a column-span:all child — content before the
@@ -755,6 +767,14 @@ object MultiColumnApplier {
             // sole-flow-child balance (§7.1). Everything else returns null
             // here and falls through to the frozen paths byte-identically
             // (incl. the wave-10 definite-height branch right below).
+            // Wave 57 (L7 U2): text and blocks as one strip cut per column
+            // (MulticolRunStrip admitted it; null for every other container).
+            with(MulticolRunStripMeasure) {
+                measureRunStrip(
+                    measurables, constraints, childSpecs, used.count, columnWidth, gapPx,
+                    definiteBlockSize, fragmentsState, ::logFragmentationFallbackOnce
+                )?.let { return@Layout it }
+            }
             with(MulticolSpannerFlowMeasure) {
                 measureSpannerFlow(
                     measurables = measurables,

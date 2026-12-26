@@ -17,12 +17,14 @@
 //  under a float that takes no block space at all.
 //
 //  The rewrite gives such roots one synthetic, property-less block as parent and
-//  lets the existing machinery lay it out. Two shapes, every other list comes
+//  lets the existing machinery lay it out. Three shapes, every other list comes
 //  back unchanged:
 //    A. a maximal run of ≥2 consecutive `float: left` roots → one float row
 //       (FloatRowPacking), wrapping at the real body width (§9.5.1 rule 7);
 //    B. a single floated root + the root after it, only when FloatClearance
-//       proves a §9.5.2 clearance plan for the pair.
+//       proves a §9.5.2 clearance plan for the pair;
+//    C. a floated text root + a BFC root of known width, the last two roots of
+//       the page → side by side (FloatAvoidTextPair, wave 57 L10 U2).
 //  NOT modelled: in-flow roots after a row still start BELOW the row (today's
 //  geometry for a lone float), and right-floated runs stay stacked.
 //
@@ -59,6 +61,11 @@ public enum RootFloatForest {
             } else if i + 1 < roots.count, sideOf(roots[i]) != nil, clears(roots[i], roots[i + 1]) {
                 // B — one float and the root it shares the body's formatting context with.
                 out.append(block([roots[i], roots[i + 1]], "#clearance", nil))
+                i += 2
+            } else if i + 2 == roots.count, i == 0 || sideOf(roots[i - 1]) == nil,
+                      FloatAvoidTextPair.qualifies(roots[i], roots[i + 1]) {
+                // C — a text float and the BFC root beside it (§9.5). An earlier float would intrude.
+                out.append(block([roots[i], roots[i + 1]], "#avoid", FloatAvoidTextPair.role))
                 i += 2
             } else {
                 out.append(roots[i])

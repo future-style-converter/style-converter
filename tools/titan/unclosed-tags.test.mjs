@@ -13,6 +13,7 @@ import {
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WPT_DIR = process.env.WPT_DIR ?? join(REPO_ROOT, 'tools', 'wpt');
 const SHARING = 'css/css-values/attr-style-sharing-2.html';
+const STRETCH = 'css/css-position/position-absolute-semi-replaced-stretch-other.html';
 const BORDERS = 'css/CSS2/borders/border-conflict-style-107.html';
 const ready = (t) => existsSync(join(WPT_DIR, t)) && existsSync(join(REPO_ROOT, 'tools', 'titan', 'wpt-buckets.json'));
 
@@ -41,6 +42,7 @@ test('adoptsUnclosedText: phrase elements with text only', () => {
   assert.equal(adoptsUnclosedText('span', '<span> \n', 6), false);     // nothing to adopt
   assert.equal(adoptsUnclosedText('span', '<span>a<b>c</b>', 6), false); // an element follows: the older gate decides
   assert.equal(adoptsUnclosedText('div', '<div>a', 5), false);
+  assert.equal(adoptsUnclosedText('label', '<label>a</output>', 7), true); // wave 57: a label keeps its text too
 });
 
 test('an unclosed plain phrase element merges like a closed one, and its text is never counted twice or lost', () => {
@@ -74,4 +76,12 @@ test(`corpus: ${BORDERS} keeps the cells after </col>`, { skip: !ready(BORDERS) 
   const tables = Object.values(fixture.components).filter((c) => c.children);
   const bare = tables.filter((t) => !flat(t).includes('td'));
   assert.equal(bare.length, 0, `tables without a cell: ${bare.length} of ${tables.length}`);
+});
+
+// Wave 57. SEEN FAILING without the `label` entry: the containing block held the text and the label was empty.
+test(`corpus: ${STRETCH} keeps the word in the unclosed label`, { skip: !ready(STRETCH) }, async () => {
+  const { fixture } = await extractFixture(STRETCH);
+  const holder = Object.values(fixture.components).find((c) => Object.values(c.children ?? {})[0]?._tag === 'label');
+  assert.equal(Object.values(holder.children)[0]._text, 'label');
+  assert.equal(holder._text, undefined, 'the text belongs to the label, not to its parent');
 });

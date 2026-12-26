@@ -1,0 +1,110 @@
+// tools/titan/body-runs.mjs — wave 57 lane L2 unit U3: loose text and inline
+// elements that stand side by side in the body are one line, so they become
+// one component.
+//
+// THE DEFECT, seen in css-text/boundary-shaping/boundary-shaping-001 to -008
+// and -010: `of<span>f</span>ice` directly in the body was written as three
+// top-level components, and every runtime starts a new line for each. The
+// browser wraps such a run in ONE anonymous block (CSS 2.1 §9.2.1.1) and
+// draws "office", ligature included.
+//
+// THE RULE. A run of neighbours that are all texts, inline elements or
+// box-less elements becomes one unnamed block with `_runs`, the shape the
+// extractor already gives `<div>of<span>f</span>ice</div>`. The text state all
+// members share (the body's, baked onto each of them) moves to the block: the
+// native runtimes join only members that say nothing different.
+//
+// A run that touches an inline-level neighbour this module does not model (an
+// image, an inline-block, a line break, a positioned box) stays as it was: the
+// new block would end the line the neighbour still stands on.
+
+import { INHERITED, INLINE_TAGS, displayOf, fillHost, piecesOf, tidy } from './inline-pieces.mjs';
+import { textEdges } from './text-edges.mjs';
+
+/** Keys of the extractor's loose body texts (`__text`, `__text1`, …). */
+const TEXT_KEY = /__text\d*$/;
+const TEXT_ONLY = new Set(['properties', '_text', '_lossy', '_lossyReasons', '_lang']);
+/** Resetting only these changes no glyph, only its spacing against the next. */
+const KERNING = new Set(['font-kerning', 'font-feature-settings']);
+
+/** The pieces of one body child, or null when it is not part of a line. */
+function memberPieces(id, c, allowReset) {
+  if (!TEXT_KEY.test(id)) return piecesOf(id, c, {}, allowReset);
+  const edges = textEdges(c);
+  if (!edges || !c._text?.trim() || Object.keys(c).some((k) => !TEXT_ONLY.has(k))) return null;
+  if (Object.keys(c.properties).some((k) => !INHERITED.has(k))) return null;
+  const space = (on) => (on ? [{ text: ' ', bag: {} }] : []);
+  return [...space(edges.before), { text: c._text, bag: { ...c.properties } }, ...space(edges.after)];
+}
+
+/** Does this body child stand on a line without being a member of the run? */
+function sharesLine(c) {
+  if (!c) return false;                                           // the body's own edge
+  if (c._role === 'line-break') return true;
+  if (/absolute|fixed/.test(c.properties?.position ?? '') || (c.properties?.float ?? 'none') !== 'none') return true;
+  if (/^(inline|contents)/.test(displayOf(c) ?? '')) return true;
+  return !displayOf(c) && (INLINE_TAGS.has(c._tag)
+    || ['img', 'input', 'button', 'select', 'textarea', 'video', 'canvas', 'svg', 'br', 'meter', 'progress', 'embed', 'object', 'iframe'].includes(c._tag));
+}
+
+/** Does this element, or anything in it, hold a visible character? */
+const inked = (c) => !!c && (!!c._text?.trim() || !!c._pseudo || Object.values(c.children ?? {}).some(inked));
+
+/** Move the text state every piece shares onto the block. */
+function liftShared(pieces) {
+  const stated = pieces.filter((p) => p.text !== ' ').map((p) => p.bag ?? p.child.properties ?? {});
+  const shared = Object.fromEntries(Object.entries(stated[0])
+    .filter(([k, v]) => INHERITED.has(k) && stated.every((s) => s[k] === v)));
+  const rest = (props) => Object.fromEntries(Object.entries(props ?? {}).filter(([k]) => !(k in shared)));
+  return { shared, pieces: pieces.map((p) => (p.child
+    ? { ...p, child: { ...p.child, properties: rest(p.child.properties) } }
+    : { ...p, bag: rest(p.bag) })) };
+}
+
+/** Lossy marks and the language of the members, for the block. */
+function carried(members) {
+  const reasons = [...new Set(members.flatMap(([id, c]) => (TEXT_KEY.test(id) || displayOf(c) === 'contents' ? c._lossyReasons ?? [] : [])))];
+  return {
+    ...(reasons.length ? { _lossy: true, _lossyReasons: reasons } : {}),
+    ...(members[0][1]._lang ? { _lang: members[0][1]._lang } : {}),
+  };
+}
+
+/** Wrap every joinable run of the fixture's body, in place. Returns the number
+ *  of blocks made, for the extraction log. */
+export function wrapBodyRuns(fixture) {
+  const all = Object.entries(fixture.components ?? {});
+  const body = all.find(([, c]) => c._role === 'body-root')?.[1];
+  // Only a body that lays out plain horizontal lines.
+  const props = body?.properties ?? {};
+  if (!['block', 'flow-root'].includes(props.display ?? 'block')) return 0;
+  if (Object.keys(props).some((k) => /^(writing-mode|white-space|column)/.test(k))) return 0;
+  // `all: initial` on a member resets the body's text state; harmless while
+  // the body has none that changes a glyph.
+  const allowReset = Object.keys(props).every((k) => KERNING.has(k) || !/^(font|line-height|color|letter|word|text)/.test(k));
+  const parts = all.map(([id, c]) => (c === body ? null : memberPieces(id, c, allowReset)));
+  const out = {};
+  let wrapped = 0;
+  for (let i = 0; i < all.length;) {
+    let end = i;
+    while (end < all.length && parts[end]) end += 1;              // the run is [i, end)
+    if (end === i) { out[all[i][0]] = all[i][1]; i += 1; continue; }
+    const members = all.slice(i, end);
+    const raw = parts.slice(i, end).flat();
+    // Two texts make a line; one alone, or beside an empty element, is drawn
+    // right already.
+    const joinable = raw.filter((p) => p.text?.trim() || inked(p.child)).length > 1;
+    const sameLang = members.every(([, c]) => c._lang === members[0][1]._lang);
+    if (joinable && sameLang && !sharesLine(all[i - 1]?.[1]) && !sharesLine(all[end]?.[1])) {
+      // `__line` cannot collide: the walk's own ids end in digits or `text`.
+      const id = `${members[0][0]}__line`;
+      const { shared, pieces } = liftShared(tidy(raw));
+      out[id] = { properties: shared, ...carried(members) };
+      fillHost(id, out[id], pieces);
+      wrapped += 1;
+    } else for (const [id, c] of members) out[id] = c;
+    i = end;
+  }
+  if (wrapped) fixture.components = out;
+  return wrapped;
+}

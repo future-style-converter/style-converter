@@ -26,6 +26,8 @@ struct BackgroundImageApplier: ViewModifier {
     let config: BackgroundImageConfig?
     // background-clip shrink band; zero == border-box (default).
     var clipInsets: EdgeInsets = EdgeInsets()
+    // Wave 57 (L5 U2) — the clip box follows the physical border and padding.
+    @Environment(\.layoutDirection) private var layoutDirection
     // Per-layer attachment modes; nil/short arrays default to `.scroll`.
     var attachment: BackgroundAttachmentConfig? = nil
     // Wave 8 (#36) — the size/position/repeat knobs, resolved per layer
@@ -85,7 +87,7 @@ struct BackgroundImageApplier: ViewModifier {
             // `.padding(clipInsets)` shrinks the paint rectangle for
             // padding-box / content-box clip modes — applied to the whole
             // stack since every layer shares the same clip box today.
-            return AnyView(content.background(stack.padding(clipInsets)))
+            return AnyView(content.background(stack.padding(clipInsets.physical(layoutDirection))))
         }
 
         // SwiftUI stacks `.background(X).background(Y)` with X on top of
@@ -114,7 +116,7 @@ struct BackgroundImageApplier: ViewModifier {
             // `.padding(clipInsets)` shrinks the paint rectangle for
             // padding-box / content-box clip modes; zero insets are a
             // no-op for the default border-box.
-            view = AnyView(view.background(rendered.padding(clipInsets)))
+            view = AnyView(view.background(rendered.padding(clipInsets.physical(layoutDirection))))
         }
         return view
     }
@@ -159,7 +161,7 @@ struct BackgroundImageApplier: ViewModifier {
                 positionX: position?.x,
                 positionY: position?.y,
                 repeatLayer: repeatLayer,
-                originInsets: originBoxes?.forLayer(index, raster: true)))
+                originInsets: originBoxes?.forLayer(index)))
         }
         // `none` paints Clear regardless of geometry knobs (there is no
         // image to size/position/tile) — keep the stack index math.
@@ -174,8 +176,9 @@ struct BackgroundImageApplier: ViewModifier {
         // Gradient layer: geometry-route only when a knob would change
         // the picture; otherwise the wave-5 full-box path is untouched
         // (every knob-less gradient baseline stays byte-identical).
-        // An authored background-origin off the painted box moves the tile too.
-        let originInsets = originBoxes?.forLayer(index, raster: false)
+        // A positioning area off the painted box moves the tile too: a border
+        // (the default origin is the padding box) or an authored origin.
+        let originInsets = originBoxes?.forLayer(index)
         if originInsets != nil || BackgroundImageApplier.gradientNeedsGeometry(
             size: sizeLayer, positionX: position?.x, positionY: position?.y,
             repeatLayer: repeatLayer) {

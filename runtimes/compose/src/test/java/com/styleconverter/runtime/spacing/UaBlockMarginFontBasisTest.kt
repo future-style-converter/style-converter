@@ -77,11 +77,11 @@ class UaBlockMarginFontBasisTest {
         for (t in listOf("p", "ul", "ol", "blockquote", "figure", "pre", "h4", "div", null)) {
             assertEquals("tag=$t", 13f, UaBlockMarginFontBasis.ownFontSizePx(mono, sourceTag = t))
         }
-        // The margin the gate protects, end to end: the table's 21px, NOT
+        // The margin the gate protects, end to end: the table's 21.44px, NOT
         // the .67 × 13 = 8.71px an unguarded B1 produced (and not the
         // browser's ≈17.4 either — the conservative fallback, stated).
         val h1 = uaVerticalBlockMargins("h1", UaBlockMarginFontBasis.ownFontSizePx(mono, sourceTag = "h1"))
-        assertEquals(21f to 21f, h1)
+        assertEquals(21.44f, h1.first, 1e-3f)
         assertNotEquals(0.67 * 13.0, h1.first.toDouble(), 0.01)
         // A DECLARED size is tag-independent: nothing is left for the UA
         // sheet to scale, so an `<h1>` with font-size: 40px still resolves 40.

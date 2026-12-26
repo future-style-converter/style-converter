@@ -34,6 +34,8 @@ struct ColorApplier: ViewModifier {
     // inside the border band (padding-box) or inside border+padding
     // (content-box). Zero insets == default border-box paint.
     var clipInsets: EdgeInsets = EdgeInsets()
+    // Wave 57 (L5 U2) — the clip box follows the physical border and padding.
+    @Environment(\.layoutDirection) private var layoutDirection
 
     func body(content: Content) -> some View {
         // Fast path: nothing to paint (absent / dynamic / unknown colour
@@ -44,7 +46,7 @@ struct ColorApplier: ViewModifier {
         }
         // `.padding(clipInsets)` shrinks the painted shape for
         // background-clip's non-default boxes (CSS Backgrounds 3 §2.4).
-        return AnyView(content.background(fill.padding(clipInsets)))
+        return AnyView(content.background(fill.padding(clipInsets.physical(layoutDirection))))
     }
 
     /// Shape-aware fill builder — shared by this modifier's body and the

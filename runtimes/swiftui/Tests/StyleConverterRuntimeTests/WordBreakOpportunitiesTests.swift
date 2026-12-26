@@ -46,12 +46,14 @@ final class WordBreakOpportunitiesTests: XCTestCase {
         XCTAssertTrue(w.ops.allSatisfy { !$0.paintsHyphen })
     }
 
-    /// UAX #14 forbids HY × NU (`1-2` stays together); a word-final
-    /// hyphen has no tail to move; a word-initial soft hyphen has no
+    /// A hyphen that starts a number is a minus sign and keeps its digits
+    /// (UAX #14, HY × NU); between two digits Chrome does break (wave 57, L4
+    /// U1: css-text/hyphens/hyphens-auto-min-content); a word-final hyphen has no tail to move; a word-initial soft hyphen has no
     /// head to break off; a shy right after a literal hyphen collapses
     /// into the literal op (one break point, nothing extra painted).
     func testDegenerateMarksProduceNoDuplicateOrUselessOps() {
-        XCTAssertTrue(WordBreakOpportunities.analyze("1-2").ops.isEmpty)
+        XCTAssertTrue(WordBreakOpportunities.analyze("-2").ops.isEmpty)
+        XCTAssertEqual(WordBreakOpportunities.analyze("2020-12-12").ops.map(\.offset), [5, 8])
         XCTAssertTrue(WordBreakOpportunities.analyze("word-").ops.isEmpty)
         XCTAssertTrue(WordBreakOpportunities.analyze("\u{AD}word").ops.isEmpty)
         let merged = WordBreakOpportunities.analyze("foo-\u{AD}bar")
@@ -149,16 +151,17 @@ final class WordBreakOpportunitiesTests: XCTestCase {
             ["fragilisticex-", "piali"])
     }
 
-    /// The wave-40 dictionary contract survives verbatim: no fitting
-    /// dictionary point ⇒ the whole word overflows (no fallback for
-    /// dictionary points — only EXPLICIT marks minimize overflow).
-    func testDictionaryPointsNeverUseTheOverflowFallback() {
-        let dictionary: (String) -> [Int] = { _ in [8] }
+    /// Dictionary points minimize overflow like explicit marks do. Until wave
+    /// 57 this test pinned the opposite (the whole word overflows), without a
+    /// reference; box 1 of hyphenate-limit-chars-001 shows Chromium breaking
+    /// `ex-am-ple` in a 1ch box that holds none of the three.
+    func testDictionaryPointsUseTheOverflowFallback() {
+        let dictionary: (String) -> [Int] = { word in word == "regulation" ? [8] : [] }
         let lines = GreedyLineBreaker.lines(
             text: "regulation", maxWidth: 4,
             measure: charWidth, hyphenate: dictionary, hyphenChar: "-")
-        // "regulat-" (9) does not fit 4; the word stays whole.
-        XCTAssertEqual(lines, ["regulation"])
+        // "regulati-" (9) does not fit 4, yet it sticks out less than the word.
+        XCTAssertEqual(lines, ["regulati-", "on"])
     }
 
     /// A multi-shy word narrower than every head still walks the ops in

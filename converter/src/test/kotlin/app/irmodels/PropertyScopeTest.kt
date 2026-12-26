@@ -27,12 +27,15 @@ class PropertyScopeTest {
             "grid-auto-columns", "grid-auto-rows", "grid-auto-flow",
             "align-tracks", "justify-tracks", "masonry-auto-flow",
             "columns", "column-count", "column-width", "column-fill",
+            "column-height", "column-wrap",
             "column-span", "column-rule", "column-rule-width",
             "column-rule-style", "column-rule-color",
             // CSS Gap Decorations L1 (wave 24): declared on the flex/grid/
             // multicol container, painted in the container's own gutters —
             // never child-carried, so CONTAINER exactly like row-gap.
             "row-rule", "row-rule-width", "row-rule-style", "row-rule-color",
+            // wave 57 L15 U5: the two-axis shorthands of the same family.
+            "rule", "rule-width", "rule-style", "rule-color",
             "column-rule-break", "row-rule-break",
             "column-rule-inset", "row-rule-inset", "rule-overlap"
         )

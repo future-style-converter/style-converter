@@ -83,8 +83,22 @@ internal object ZeroHeightOverflow {
  * without a height limit and is placed at the top edge; the box still reports
  * 0, so siblings do not move. Compose does not clip, so the excess paints.
  */
-internal fun Modifier.zeroHeightOverflow(): Modifier = this.layout { measurable, constraints ->
-    val placeable = measurable.measure(ZeroHeightOverflow.contentConstraints(constraints))
+internal fun Modifier.zeroHeightOverflow(): Modifier =
+    contentOverflow(ZeroHeightOverflow::contentConstraints)
+
+/**
+ * Wave 57 (L7) — the same for a box of ANY height. Only for boxes a multicol
+ * container names (LocalMulticolOverflowingBoxes): their overflow is cut at
+ * the column edges, so it has to exist first.
+ */
+internal fun Modifier.openHeightOverflow(): Modifier =
+    contentOverflow { it.copy(minHeight = 0, maxHeight = Constraints.Infinity) }
+
+/** Measures the content under [content] of the box's limits; the box keeps its size. */
+private fun Modifier.contentOverflow(
+    content: (Constraints) -> Constraints
+): Modifier = this.layout { measurable, constraints ->
+    val placeable = measurable.measure(content(constraints))
     layout(
         placeable.width.coerceIn(constraints.minWidth, constraints.maxWidth),
         placeable.height.coerceIn(constraints.minHeight, constraints.maxHeight),

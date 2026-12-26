@@ -67,6 +67,8 @@ object UAWidgetsGeometry {
     const val RADIUS = 2f       // button/checkbox corner radius (subtle in ref)
     const val FIELD_W = 153f    // text/search field width (ref x87..239)
     const val FIELD_PAD_X = 4f  // field text inset (ref glyphs from x91)
+    const val FIELD_LINE_Y = 3f     // top of the field's text line (border 2 + padding 1)
+    const val FIELD_LINE_H = 15f    // its height: Chromium's 13.33px control line
     // A-RC4: textarea border box, ref-probed borders at cols x16/x198
     // and rows y38/y73 → 183 × 36 (wave 20 read 184 off the inclusive
     // column count). Mirrors UAWidgetIntrinsics.TEXTAREA — same box.
@@ -152,12 +154,18 @@ object UAWidgetsGeometry {
     enum class Kind { CHECKBOX, RADIO, BUTTON, TEXTFIELD, TEXTAREA, RANGE,
                       PROGRESS, METER, COLOR, MENULIST, LISTBOX, FILE, IMAGE, HIDDEN }
 
+    /** What a TEXTFIELD holds: plain text, one dot per character, or a date
+     *  (wave 57; only UAControlStretch draws the date parts). */
+    enum class Field { TEXT, PASSWORD, DATE }
+
     /** Resolved paint inputs for one widget instance. [fraction] is the
      *  value position for range/progress/meter (null = indeterminate
      *  progress → track only); [label] is the visible string (button
      *  label / field value / textarea text / menulist selection / image
      *  alt); [options] are the listbox rows; [accent] the used
-     *  accent-color (css-ui-4 §7.1 widget-accent). */
+     *  accent-color (css-ui-4 §7.1 widget-accent). Wave 57 (L2 U5):
+     *  [labelInk] and [labelBand] are the text field's ink and the fill
+     *  behind its text line (UAPlaceholder decides both). */
     data class Spec(
         val kind: Kind,
         val checked: Boolean = false,
@@ -165,6 +173,9 @@ object UAWidgetsGeometry {
         val label: String = "",
         val options: List<String> = emptyList(),
         val accent: Long = ACCENT,
+        val labelInk: Long = BLACK,
+        val labelBand: Long? = null,
+        val field: Field = Field.TEXT,
     )
 
     /** Intrinsic border-box size — the component box the mount hook sizes
@@ -236,11 +247,12 @@ object UAWidgetsGeometry {
                 UAWidgetOp.Label(spec.label, BUTTON_PAD_X, LABEL_BASELINE_Y, FONT, false, BLACK),
             )
             Kind.TEXTFIELD -> listOf(
-                // White field + border + left-aligned value text.
+                // White field + border; the left-aligned value text follows.
                 UAWidgetOp.FillRect(0f, 0f, FIELD_W, CONTROL_H, WHITE),
                 UAWidgetOp.StrokeRect(0.5f, 0.5f, FIELD_W - 1, CONTROL_H - 1, BORDER),
-                UAWidgetOp.Label(spec.label, FIELD_PAD_X, LABEL_BASELINE_Y, FONT, false, BLACK),
-            )
+                // Wave 57: a password never shows its characters, and a
+                // `::placeholder` may have its own ink and background.
+            ) + UAControlStretch.fieldText(spec, FIELD_W, LABEL_BASELINE_Y)
             Kind.TEXTAREA -> listOf(
                 // White area + border + top-left text + resize grip (two
                 // #767676 diagonals hugging the bottom-right corner).

@@ -74,7 +74,11 @@ enum DecorationWire {
     /// A nil/empty input maps to nil/empty output: the EMPTY list is a
     /// meaningful state ("authoritative, and it says no lines"), never
     /// silently upgraded to "absent".
-    static func decorationLines(from wire: [IRDecoration]?) -> [DecorationColorOps.DecorationLine]? {
+    ///
+    /// `text` is the run the entries' offsets count in (wave 57, lane L3): the
+    /// wire counts UTF-16 units, the label counts Characters.
+    static func decorationLines(from wire: [IRDecoration]?,
+                                text: String? = nil) -> [DecorationColorOps.DecorationLine]? {
         // Absent stays absent — the painter then synthesizes the
         // component's own flags (the pre-wave-22 legacy path).
         guard let wire = wire else { return nil }
@@ -103,7 +107,68 @@ enum DecorationWire {
                             + "'\(token)' — painting currentColor")
                 }
             }
-            return DecorationColorOps.DecorationLine(kind: kind, color: color)
+            return DecorationColorOps.DecorationLine(kind: kind, color: color,
+                                                     extent: extent(entry, text: text ?? ""))
+        }
+    }
+
+    /// Wave 57 (lane L3): the entry's own range, inset, offset, thickness and
+    /// style, or nil when it has none of them (every older document) — the
+    /// label then keeps its whole-paragraph path.
+    private static func extent(_ entry: IRDecoration, text: String) -> DecorationExtent? {
+        let modifiers = [entry.inset, entry.offset, entry.thickness, entry.style]
+        guard entry.start != nil || entry.end != nil || modifiers.contains(where: { $0 != nil }) else { return nil }
+        // §2.6: one value sets both ends.
+        let insets = (entry.inset ?? "").split(separator: " ").map { length("Inset", String($0)) }
+        // An unreadable value counts as `auto`, the initial value.
+        return DecorationExtent(
+            start: entry.start.map { characterOffset($0, in: text) },
+            end: entry.end.map { characterOffset($0, in: text) },
+            insetStart: orZero(insets.first ?? nil),
+            insetEnd: orZero(insets.last ?? nil),
+            style: entry.style.map(style),
+            thickness: entry.thickness.map { length("Thickness", $0) ?? .auto },
+            underlineOffset: entry.offset.map { length("UnderlineOffset", $0) ?? .auto })
+    }
+
+    /// A UTF-16 offset as a Character offset; past the end = the end.
+    static func characterOffset(_ utf16: Int, in text: String) -> Int {
+        let i = text.utf16.index(text.utf16.startIndex, offsetBy: utf16, limitedBy: text.utf16.endIndex)
+            ?? text.utf16.endIndex
+        return text[..<i].count
+    }
+
+    /// `text-decoration-inset: auto` is a small gap of the browser's choice;
+    /// neither runtime models it, so it draws like 0.
+    private static func orZero(_ l: DecorationLength?) -> DecorationLength {
+        guard let l, !l.isAuto else { return .zero }
+        return l
+    }
+
+    /// One length token; what the table cannot read is reported, not guessed.
+    private static func length(_ what: String, _ token: String) -> DecorationLength? {
+        let parsed = DecorationLength.parse(token)
+        if parsed == nil || (what == "Inset" && parsed == .auto) {
+            _ = PropertyTracker.logOnce(
+                key: "decoration-wire-\(what)-\(token)",
+                message: "meta.decorations: TextDecoration\(what) '\(token)' not modelled")
+        }
+        return parsed
+    }
+
+    /// The §2.2 keyword; an unknown one draws solid and is reported.
+    private static func style(_ token: String) -> DecorationOps.LineStyle {
+        switch token.lowercased() {
+        case "solid": return .solid
+        case "double": return .double
+        case "dotted": return .dotted
+        case "dashed": return .dashed
+        case "wavy": return .wavy
+        default:
+            _ = PropertyTracker.logOnce(
+                key: "decoration-wire-style-\(token)",
+                message: "meta.decorations: unknown style '\(token)' — painting solid")
+            return .solid
         }
     }
 }

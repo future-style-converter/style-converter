@@ -83,6 +83,10 @@ package com.styleconverter.runtime.content
 // (display-contents-dynamic-before-after-001 __1__3) has no `_text`, so
 // PseudoTextBridge returns null there and the fold is identity.
 
+//
+// WAVE 57 (L9 U4) — an element whose ONLY content is its ::before is the second
+// ::before folded: BeforeAsOwnText has the reason and the limits.
+
 import com.styleconverter.runtime.PropertyTracker
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRLog
@@ -145,7 +149,9 @@ object PseudoTextFold {
         // No `::after` payload → nothing for this file to do. (`before` and
         // `marker` are deliberately untouched: the wrapper and the list
         // marker path own them — see the SCOPE note in the file banner.)
-        val bucket = pseudos["after"] as? JsonObject ?: return Folded(component, false)
+        // The one exception is a heading made of its ::before alone (wave 57).
+        val bucket = pseudos["after"] as? JsonObject
+            ?: return Folded(BeforeAsOwnText.resolve(component, pseudos), false)
         // A bucket that generates a BLOCK-LEVEL BOX is PseudoBoxFold's, via
         // the SAME claim function PseudoBucketExtractor consults — so the
         // one payload can never render through two paths.

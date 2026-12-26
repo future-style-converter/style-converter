@@ -68,8 +68,8 @@ object PaddingExtractor {
             inlineEnd = inlineEnd,
             // Wave-47 lane Z2 — the §6.4 mapping for the component's used
             // writing mode (same merged-list read as MarginExtractor; null
-            // for every horizontal mode keeps resolve() byte-identical).
-            logicalSides = LogicalSides.verticalOrNull(properties),
+            // for horizontal ltr keeps resolve() byte-identical).
+            logicalSides = LogicalSides.forPadding(properties),
         )
     }
 

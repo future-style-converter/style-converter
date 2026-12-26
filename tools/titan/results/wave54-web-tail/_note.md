@@ -74,7 +74,7 @@ The change:
 - **`runtimes/web/src/renderer/InlineRuns.ts`**:
   - `resolveRuns` takes an optional 4th argument `opts: { hyphensAuto?: boolean } = {}` and applies the join after
     validation. The member stays `claimed`, so rule 4 never paints it twice.
-  - `RunsPlacement.joinedOutOfFlowMembers` counts the reader deviation from spec 03 §4.1 rule 1. It is the web twin of
+  - `RunsPlacement.joinedOutOfFlowMembers` counts the reader deviation from spec 03 §4.1 rule 2. It is the web twin of
     Compose `Folded.droppedOutOfFlowMembers`.
 - **`runtimes/web/src/renderer/NodeRenderer.ts:339`** changes one line: it passes
   `{ hyphensAuto: styles.hyphens === 'auto' }`, the host's OWN computed value.

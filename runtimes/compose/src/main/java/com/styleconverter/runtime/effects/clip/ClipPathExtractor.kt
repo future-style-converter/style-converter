@@ -184,6 +184,7 @@ object ClipPathExtractor {
             "polygon" -> extractPolygon(json)
             "path" -> extractPath(json)
             "xywh" -> extractXywh(json)
+            "rect" -> extractRect(json)
             else -> null
         }
     }
@@ -208,6 +209,21 @@ object ClipPathExtractor {
             corners = ClipCornerRadii.fromWire(json["roundCorners"]),
         )
     }
+
+    /**
+     * Extract `rect(top right bottom left [round r])` (css-shapes-1 §3.1). Same `t/r/b/l`
+     * keys as `inset()`, but a side is the word "auto" or an offset from the box's TOP or
+     * LEFT edge. As on SwiftUI, a side without a px value (a percentage) reads as `auto`.
+     */
+    private fun extractRect(json: JsonObject): ClipShape.Rect = ClipShape.Rect(
+        // "auto" is a plain string, which extractDp answers with null: exactly the `auto` value.
+        top = ValueExtractors.extractDp(json["t"]),
+        right = ValueExtractors.extractDp(json["r"]),
+        bottom = ValueExtractors.extractDp(json["b"]),
+        left = ValueExtractors.extractDp(json["l"]),
+        round = ValueExtractors.extractDp(json["round"]) ?: 0.dp, // no `round`: sharp corners
+        corners = ClipCornerRadii.fromWire(json["roundCorners"]), // several radii
+    )
 
     /**
      * Extract circle shape configuration.

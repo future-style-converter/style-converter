@@ -46,8 +46,8 @@ class SizeContainmentTest {
     @Test
     fun `everything outside the rule keeps its chain`() {
         val contain = """["STRICT"]"""
-        // Layout/paint containment and inline-size do not touch the block size.
-        for (other in listOf("CONTENT", "LAYOUT", "PAINT", "INLINE_SIZE", "NONE")) {
+        // Layout and paint containment do not size the box.
+        for (other in listOf("CONTENT", "LAYOUT", "PAINT", "NONE")) {
             assertNull(other, SizeContainment.axes(div { it.replace(contain, """["$other"]""") }))
         }
         // An intrinsic size or a ratio gives the box a size this file does not know.
@@ -61,6 +61,13 @@ class SizeContainmentTest {
         // Both axes declared: the declaration sizes the box, not the content.
         assertNull(SizeContainment.axes(div { it.replace("""{"type":"Position"""",
             """{"type":"Width","data":{"type":"length","px":9}},{"type":"Height","data":{"type":"length","px":9}},{"type":"Position"""") }))
+    }
+
+    @Test
+    fun `inline-size contains the width of the same box and leaves its height`() {
+        // Wave 57 (L10 U3): this row was pinned as "not handled" until then.
+        assertEquals(SizeContainment.Axes(width = true, height = false),
+            SizeContainment.axes(div { it.replace("""["STRICT"]""", """["INLINE_SIZE"]""") }))
     }
 
     @Test

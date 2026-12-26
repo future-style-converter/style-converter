@@ -177,23 +177,22 @@ class UaChildCollapsePlanTest {
     /** REF-D. Probe `<div><h2></h2><p></p></div>`, measured: div/h2 top
      *  313.90625 (flush — hoisted), h2 bottom 333.90625, p top 353.8125 ⇒
      *  interior gap 19.90625 = max(h2's .83em-of-24px, p's 1em).
-     *  Chromium's exact h2 margin is 19.90625px (LayoutUnit 1/64); the
-     *  Round-4 table pins the integer 19 for BOTH natives, so the pin
-     *  below is 19 and the ~0.9px delta is a table-calibration matter for
-     *  the root-stack lane, deliberately NOT changed here (moving it would
-     *  move every committed Round-4 root pin). */
+     *  Chromium's exact h2 margin is 19.90625px (LayoutUnit 1/64). Since
+     *  wave 57 (L9 U3) both natives compute .83 × 24 = 19.92 as well; the
+     *  Round-4 table had rounded it down to 19. */
     @Test
     fun `REF-D - differing tag defaults collapse to the max`() {
         val r = uaPlan(container(listOf(bar("head", "h2"), bar("body", "p"))))
         assertNull(r.fallbackReason)
         val plan = requireNotNull(r.plan)
         // The h2's larger top margin is what escapes above the parent.
-        assertEquals(19f, plan.hoistTopPx, 0.001f)
+        assertEquals(19.92f, plan.hoistTopPx, 0.001f)
         // The trailing `<p>`'s 1em escapes below.
         assertEquals(16f, plan.hoistBottomPx, 0.001f)
-        // Interior gap = max(h2 bottom 19, p top 16) = 19, carried once.
-        assertEquals(listOf(CollapsedMargin(0f, 0f), CollapsedMargin(19f, 0f)), plan.perChild)
-        assertEquals(59f, contentHeight(plan.perChild), 0.001f)
+        // Interior gap = max(h2 bottom 19.92, p top 16), carried once.
+        assertEquals(CollapsedMargin(0f, 0f), plan.perChild[0])
+        assertEquals(19.92f, plan.perChild[1].topPx, 0.001f)
+        assertEquals(59.92f, contentHeight(plan.perChild), 0.001f)
     }
 
     // ── REF-E: author margins win per edge, then collapse ──────────────

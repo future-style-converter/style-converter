@@ -41,6 +41,8 @@ object FloatAvoidPlan {
 
     /** The gated shape for [container], or null (identity — the frozen rendering). */
     fun shape(container: IRComponent): FloatAvoidShape? {
+        // Wave 57 (L10 U2) — RootFloatForest already proved this pair; nobody else carries the role.
+        if (FloatAvoidTextPair.isPair(container)) return FloatAvoidTextPair.shape(container)
         val cp = pairs(container)                                    // (type, data): the extractors' input
         val containerBfc = establishesBfc(cp)                        // read once: G2 and §10.6.7
         // G2 — FloatClearance's attach rule: a composed root or a BFC root, so no outside float intrudes.

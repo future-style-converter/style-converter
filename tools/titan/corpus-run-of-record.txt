@@ -11,9 +11,10 @@
 # runs eleven tests were keyed to: three failed and eight went quiet (skipped).
 #
 # Moving it (ship time, to the closing gate's run id): run the corpus tests on all three
-# suites (Compose with --rerun-tasks: Gradle does not see this file or runs/ as inputs). They compare ids without their serials, so a bake that only renumbers later
+# suites (Gradle re-runs the Compose tests when this file changes; after re-filling a run under runs/ with
+# the same id, use --rerun-tasks, because runs/ is not a test input). They compare ids without their serials, so a bake that only renumbers later
 # documents does not turn them red; a red census after a move means a document's TREE or a
 # decision changed — read it with tools/titan/results/wave56-corpus-run/census-renumber-check.sh.
 # The opt-in full red-square census needs the new run's line in FULL_BANNERS
 # (tools/titan/red-square-census.test.mjs; it fails, not skips, without one).
-wave56-final
+wave57-final

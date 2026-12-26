@@ -82,10 +82,21 @@ enum VerticalUprightGate {
     /// `text-orientation: upright`; `.none` for every other run. The advance is
     /// the same `ch` basis the box's own lengths resolve against, the column
     /// the line height the label would use.
-    static func metrics(properties: [IRProperty], style: ComponentStyle,
+    static func metrics(properties: [IRProperty], style: ComponentStyle, text: String?,
                         wptCaptureMode: Bool) -> UprightLineMetrics {
         let mode = WritingModeExtractor.extract(from: properties)?.mode ?? .horizontalTb
         let orientation = TextOrientationExtractor.extract(from: properties)?.value ?? .mixed
+        // Wave 57 (L6 U2): glyphs upright by nature advance by 1em. WPT capture
+        // only, like the line height below, which is the reference grid's.
+        if wptCaptureMode, let text, !text.isEmpty, mode != .horizontalTb,
+           let mixed = UprightLineMetrics.ofMixed(
+            writingMode: mode, textOrientation: orientation, text: text,
+            emPx: style.text.fontSize ?? 16,
+            lineHeightPx: ComponentRenderer.effectiveLineHeight(
+                declared: style.text.lineHeight,
+                declaredNormal: style.text.lineHeightIsNormal,
+                fontSizePx: style.text.fontSize ?? 16,
+                wptCaptureMode: true)) { return mixed }
         // Checked here too, so a horizontal label never measures a font.
         guard VerticalInlineAxis.chAdvanceIsVertical(writingMode: mode, textOrientation: orientation)
         else { return .none }
@@ -140,6 +151,8 @@ enum VerticalUprightGate {
     ///     declared border box minus padding and painted borders) is the
     ///     own extent; `spacing.context.containingBlockHeightPx` the
     ///     ancestor's.
+    ///   - parentLimitPx: `\.verticalWrapLimit`, the parent's own height or
+    ///     `max-height` (wave 57, L5 U6); it is the nearer of the two.
     ///   - viewport: the host's `\.styleViewport` (the composed capture
     ///     publishes the ICB height there), or nil.
     ///   - wptCaptureMode: the `\.wptCaptureMode` flag. FALSE ⇒ nil, so
@@ -147,6 +160,7 @@ enum VerticalUprightGate {
     ///     historical decline byte for byte — the app's 844 pt viewport is
     ///     not the ref's ICB and must not become a wrap budget.
     static func budgetPx(style: ComponentStyle,
+                         parentLimitPx: CGFloat?,
                          viewport: StyleViewport?,
                          wptCaptureMode: Bool) -> CGFloat? {
         // Outside a WPT capture there is no ref ICB to stand in for.
@@ -155,7 +169,8 @@ enum VerticalUprightGate {
             // Own definite content height, when the element declares one.
             ownBlockExtentPx: ContainingBlockBasis.contentBox(style: style, vertical: true).map(Double.init),
             // The ancestor-published definite block size, when there is one.
-            containingBlockHeightPx: style.spacing.context.containingBlockHeightPx,
+            containingBlockHeightPx: parentLimitPx.map(Double.init)
+                ?? style.spacing.context.containingBlockHeightPx,
             // The composed capture's ICB height (568 at the defaults).
             icbBlockExtentPx: viewport?.height)
     }

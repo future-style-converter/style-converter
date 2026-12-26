@@ -184,14 +184,52 @@ test('dynamic counters bail the WHOLE fixture, stamping nothing', () => {
   // Wave 52 (lane L6 T7): `<style>@counter-style c{}</style>` LEFT this list
   // — author rules are resolved now (see the T7 block below); a `<script>`
   // the CSSOM recogniser cannot read still bails, as the third entry pins.
-  for (const html of ['<style>li{counter-increment:x}</style>', '<style>li{counter-set:x 3}</style>',
-    '<p>x<script>go()</script>', '<style>li::before{content:counters(x,".")}</style>']) {
+  // Wave 57 (L9 U6): only `list-item` counts. A counter named `x` and a
+  // `counters()` in generated text left the list too; see the test below.
+  for (const html of ['<style>li{counter-increment:list-item 2}</style>', '<style>li{counter-set:x 1 list-item 3}</style>',
+    '<p>x<script>go()</script>', '<style>ol{counter-reset:reversed(list-item)}</style>',
+    '<style>li{counter-reset:var(--c)}</style>', '<style>li{transition-property:counter-set}</style>']) {
     const fx = listFixture(1, 'decimal', 2);
     const out = bakeCounterStyles(fx, html);
     assert.equal(out.status, 'bailed', html);
     assert.equal(fx.components.root.children.li0._markerText, undefined, html);
     assert.deepEqual(fx._wpt.lossyReasons, [COUNTER_STYLE_LOSSY_REASON], html);
   }
+});
+
+test('U6: a counter that is not `list-item` leaves the markers alone', () => {
+  for (const html of ['<style>section{counter-reset:p -3} p{counter-increment:p}</style>',
+    '<style>li::before{content:counters(list-item,".")}</style>', '<style>/* counter-set: list-item 4 */</style>']) {
+    const fx = listFixture(1, 'decimal', 2);
+    assert.equal(bakeCounterStyles(fx, html).status, 'baked', html);
+    assert.deepEqual(Object.values(fx.components.root.children).map((c) => c._markerText), ['1.', '2.'], html);
+  }
+});
+
+test('U9: a ::marker rule stops the bake only when it sets `content`', () => {
+  const run = (html) => bakeCounterStyles(listFixture(1, 'decimal', 2), html).status;
+  assert.equal(run('<title>the ::marker box</title><style>::marker { font-family: inherit; }</style>'), 'baked');
+  assert.equal(run('<style>li::marker { color: red; content: "x" }</style>'), 'bailed');
+  assert.equal(run('<style>a::marker, li::marker {content:none}</style>'), 'bailed');
+});
+
+test('U9: a style that extends a disclosure triangle points with the text', () => {
+  // counter-style-at-rule/disclosure-styles: its reference names each triangle.
+  const css = `<style>@counter-style shut { system: extends disclosure-closed; }
+    @counter-style wide { system: extends disclosure-open; } ::marker { font-family: inherit; }</style>`;
+  const bake = (mode, direction) => {
+    const li = (type) => ({ _tag: 'li', properties: { 'list-style-type': type } });
+    const ul = { _tag: 'ul', properties: { direction }, children: { a: li('shut'), b: li('wide') } };
+    const fx = { _wpt: { lossy: false, lossyReasons: [] }, components: { d: { properties: { 'writing-mode': mode }, children: { ul } } } };
+    bakeCounterStyles(fx, css);
+    return Object.values(ul.children).map((c) => c.properties['list-style-type']).join('');
+  };
+  assert.equal(bake('horizontal-tb', 'ltr'), '"\u25b8 ""\u25be "');
+  assert.equal(bake('horizontal-tb', 'rtl'), '"\u25c2 ""\u25be "');
+  assert.equal(bake('vertical-lr', 'ltr'), '"\u25be ""\u25b8 "');
+  assert.equal(bake('vertical-lr', 'rtl'), '"\u25b4 ""\u25b8 "');
+  assert.equal(bake('vertical-rl', 'ltr'), '"\u25be ""\u25c2 "');
+  assert.equal(bake('vertical-rl', 'rtl'), '"\u25b4 ""\u25c2 "');
 });
 
 test('list-style-type inherited from the container reaches the items', () => {
@@ -364,6 +402,51 @@ test('T7: `cyclic; symbols: A B C; prefix "("; suffix ")"` stamps (A) (B) (C)', 
   const fx = authorListFixture();
   bakeCounterStyles(fx, `<style>@counter-style foo { system: cyclic; symbols: A B C; prefix: '('; suffix: ')'; }</style>`);
   assert.deepEqual(markersOf(fx), ['(A)', '(B)', '(C)']);
+});
+
+/** The items' own `list-style-type`, in document order. */
+const typesOf = (fx) => Object.values(fx.components.root.children).map((c) => c.properties['list-style-type']);
+
+test('U6: a suffix without a space goes out as a <string> only in front of content', () => {
+  // descriptor-suffix: `suffix: ","` prints "1,x"; a marker text gets a gap.
+  const css = `<style>@counter-style foo { system: extends decimal; suffix: ","; }</style>`;
+  const fx = authorListFixture();
+  const { a, b } = fx.components.root.children;
+  a._text = 'x';
+  b.children = { d: { properties: {}, _text: 'x' } };
+  bakeCounterStyles(fx, css);
+  // The third item is empty: no gap to see, so its marker text stays, as in
+  // cssom-prefix-suffix-setter, which that text paints exactly.
+  assert.deepEqual(typesOf(fx), ['"1,"', '"2,"', undefined]);
+  assert.deepEqual(markersOf(fx), [undefined, undefined, '3,']);
+  // Generated content is content as well.
+  const gen = authorListFixture();
+  gen.components.root.children.a._pseudo = { before: { properties: {}, _text: 'x' } };
+  bakeCounterStyles(gen, css);
+  assert.deepEqual(typesOf(gen), ['"1,"', undefined, undefined]);
+});
+
+test('U6: names compare as the spec says: predefined in any case, author names exactly', () => {
+  // The rules of counter-style-at-rule/name-case-sensitivity.
+  const css = `<style>@counter-style decimal-leading-zero { system: extends decimal; pad: 3 '0'; }
+    @counter-style custom-style { system: cyclic; symbols: \\2023; }
+    @counter-style b { system: extends Decimal-leading-ZERO; }
+    @counter-style d { system: extends Custom-Style; }</style>`;
+  const bake = (type) => {
+    const fx = listFixture(1, type, 1);
+    bakeCounterStyles(fx, css);
+    const li = fx.components.root.children.li0;
+    return li._markerText ?? li.properties['list-style-type'] ?? null;
+  };
+  // A redefined predefined name goes out as a <string>: the web runtime would
+  // let the browser paint its own "01." for the plain name.
+  assert.equal(bake('Decimal-Leading-Zero'), '"001. "');
+  assert.equal(bake('Hiragana'), '\u3042\u3001');
+  assert.equal(bake('custom-style'), '\u2023.');
+  // Undefined, so it stays as written: every runtime paints decimal for it.
+  assert.equal(bake('Custom-Style'), 'Custom-Style');
+  assert.equal(bake('b'), '001.');
+  assert.equal(bake('d'), '1.');
 });
 
 test('T7: `negative "(" ")"` on extends decimal with start=-3 stamps (3). (2). (1).', () => {

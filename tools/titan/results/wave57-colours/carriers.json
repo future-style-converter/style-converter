@@ -1,0 +1,105 @@
+{
+ "U1-oklab-default": {
+  "web": [
+   "wpt__css-images__gradient__css-color-4-colors-default-to-oklab-gradient",
+   "wpt__css-images__gradient__gradient-analogous-missing-components-004"
+  ],
+  "ios": [
+   "wpt__css-images__gradient__css-color-4-colors-default-to-oklab-gradient",
+   "wpt__css-images__gradient__gradient-analogous-missing-components-004"
+  ],
+  "android": [
+   "wpt__css-images__gradient__css-color-4-colors-default-to-oklab-gradient",
+   "wpt__css-images__gradient__gradient-analogous-missing-components-004"
+  ],
+  "wire": [
+   "wpt__css-images__gradient__css-color-4-colors-default-to-oklab-gradient",
+   "wpt__css-images__gradient__gradient-analogous-missing-components-004"
+  ]
+ },
+ "U2-none-component": {
+  "web": [
+   "wpt__css-images__gradient__gradient-none-interpolation"
+  ],
+  "ios": [
+   "wpt__css-images__gradient__gradient-none-interpolation"
+  ],
+  "android": [
+   "wpt__css-images__gradient__gradient-none-interpolation"
+  ],
+  "wire": [
+   "wpt__css-images__gradient__gradient-none-interpolation"
+  ]
+ },
+ "U3-body-zoom": {
+  "web": [
+   "wpt__filter-effects__backdrop-filter-clip-radius-zoom",
+   "wpt__filter-effects__backdrop-filter-clip-rect-zoom"
+  ],
+  "ios": [
+   "wpt__filter-effects__backdrop-filter-clip-radius-zoom",
+   "wpt__filter-effects__backdrop-filter-clip-rect-zoom"
+  ],
+  "android": [
+   "wpt__filter-effects__backdrop-filter-clip-radius-zoom",
+   "wpt__filter-effects__backdrop-filter-clip-rect-zoom"
+  ],
+  "wire": [
+   "wpt__filter-effects__backdrop-filter-clip-radius-zoom",
+   "wpt__filter-effects__backdrop-filter-clip-rect-zoom"
+  ]
+ },
+ "U4-circle-percent": {
+  "web": [],
+  "ios": [
+   "wpt__css-transforms__css-scale-of-clip-path",
+   "wpt__css-masking__clip-path__clip-path-filter-radius-clips"
+  ],
+  "android": [],
+  "wire": []
+ },
+ "U5-gradient-origin": {
+  "web": [],
+  "ios": [
+   "wpt__css-break__background-image-004",
+   "wpt__css-break__background-image-005",
+   "wpt__css-break__background-image-006",
+   "wpt__css-color__currentcolor-003",
+   "wpt__css-images__gradient-button",
+   "wpt__css-images__gradient__gradient-analogous-missing-components-001",
+   "wpt__css-images__gradient__gradient-infinity-001",
+   "wpt__css-images__gradient__gradient-infinity-002",
+   "wpt__css-images__gradient__gradient-powerless-hue-hsl",
+   "wpt__css-images__gradient__gradient-powerless-hue-hwb",
+   "wpt__css-images__gradient__gradient-powerless-hue-lch",
+   "wpt__css-images__gradient__gradient-powerless-hue-oklch"
+  ],
+  "android": [
+   "wpt__css-break__background-image-004",
+   "wpt__css-break__background-image-005",
+   "wpt__css-break__background-image-006",
+   "wpt__css-color__currentcolor-003",
+   "wpt__css-images__gradient-button",
+   "wpt__css-images__gradient__gradient-analogous-missing-components-001",
+   "wpt__css-images__gradient__gradient-infinity-001",
+   "wpt__css-images__gradient__gradient-infinity-002",
+   "wpt__css-images__gradient__gradient-powerless-hue-hsl",
+   "wpt__css-images__gradient__gradient-powerless-hue-hwb",
+   "wpt__css-images__gradient__gradient-powerless-hue-lch",
+   "wpt__css-images__gradient__gradient-powerless-hue-oklch"
+  ],
+  "wire": []
+ },
+ "U7-converter-leftovers": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U8-clip-leftovers": {
+  "web": [],
+  "ios": [],
+  "android": [],
+  "wire": []
+ }
+}

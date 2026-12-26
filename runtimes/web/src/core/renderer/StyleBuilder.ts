@@ -110,6 +110,7 @@ import { applyMathPhase10 } from '../../engine/math/_dispatch';
 import { applyExperimentalPhase10 } from '../../engine/experimental/_dispatch';
 import { applyContentPhase10 } from '../../engine/content/_dispatch';
 import { applyGlobalPhase10, applyAllReset } from '../../engine/global/_dispatch';
+import { passesStaticGeneric } from './GenericStaticPassThrough';
 
 export interface CSSStyles {
   [key: string]: string | number | undefined;
@@ -326,8 +327,13 @@ function applyGeneric(styles: CSSStyles, data: unknown): void {
     markHandled('Generic');                                         // coverage bookkeeping
     return;
   }
-  // Static value the parser couldn't type — an honest gap, logged once.
+  // Static value the parser couldn't type — an honest gap, logged once. The
+  // log also covers the short list below: the PARSER gap is still there.
   logUnhandled('Generic', name);
+  // …and the few static values only the browser can draw are handed to it.
+  if (passesStaticGeneric(name, raw)) {
+    styles[name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())] = raw;
+  }
 }
 
 /**

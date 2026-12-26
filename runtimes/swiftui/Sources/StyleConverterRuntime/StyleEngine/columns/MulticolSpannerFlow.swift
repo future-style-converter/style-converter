@@ -73,6 +73,11 @@ enum MulticolSpannerFlow {
         /// on iOS the same gate is realized by ColumnsApplier.fragmentPlan's
         /// explicit-C resolution; the flag keeps the twins byte-parallel.
         var explicitBlockSize: Bool = true
+        /// Wave 57 (L7 U3) — its proven paint, or nil when it paints its box
+        /// only. Read by MulticolSegmentSlices.
+        var paint: MulticolInkExtent.Extent? = nil
+        /// How far down it reaches: flow or paint, whichever ends later.
+        var reachPx: Double { max(0, heightPx, paint?.inkPx ?? 0) }
     }
 
     /// Role plus the declared-block-size flag — what the Android measure

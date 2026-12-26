@@ -154,15 +154,30 @@ object TokenizationUtils {
      * named functions, instead of drifting apart across fourteen files.
      *
      * @param value The CSS value to tokenize
+     * @param keepStrings keep a quoted `<string>` whole; off for the callers that never hold one
      * @return List of space-separated tokens (empty runs collapse)
      */
-    internal fun tokenizeBySpace(value: String): List<String> {
+    internal fun tokenizeBySpace(value: String, keepStrings: Boolean = false): List<String> {
         val tokens = mutableListOf<String>()
         var current = StringBuilder()
         var depth = 0
+        var quote: Char? = null      // the quote that opened the string we are inside
+        var escaped = false          // the previous character was a backslash inside a string
 
         for (char in value) {
+            // Inside a string every character is text, a space or a parenthesis included.
+            // It ends at the same quote, unless that one is escaped (css-syntax-3 §4.3.5).
+            if (quote != null) {
+                current.append(char)
+                if (char == quote && !escaped) quote = null
+                escaped = char == '\\' && !escaped
+                continue
+            }
             when {
+                keepStrings && (char == '"' || char == '\'') -> {
+                    quote = char
+                    current.append(char)
+                }
                 char == '(' -> {
                     depth++
                     current.append(char)

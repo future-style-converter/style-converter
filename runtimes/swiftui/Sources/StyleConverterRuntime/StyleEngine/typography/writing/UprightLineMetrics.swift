@@ -47,6 +47,20 @@ struct UprightLineMetrics: Equatable {
         return UprightLineMetrics(advancePx: whole(emBoxPx), lineBoxPx: whole(lineHeightPx.map(Double.init)))
     }
 
+    /// Wave 57 (L6 U2) — the metrics of a `text-orientation: mixed` run whose
+    /// glyphs are upright by nature (CJK, kana): each advances by 1em, and the
+    /// line is `line-height` wide (css-writing-modes-4 §5.1.2). Nil for any other
+    /// run, and for one with white space in it: that is set sideways and does not
+    /// advance by 1em.
+    static func ofMixed(writingMode: WritingModeValue, textOrientation: TextOrientationValue,
+                        text: String, emPx: CGFloat, lineHeightPx: CGFloat?) -> UprightLineMetrics? {
+        guard textOrientation == .mixed, !text.contains(where: \.isWhitespace),
+              VerticalTextFlow.runOrientation(writingMode: writingMode, textOrientation: .mixed,
+                                              text: text) == .upright else { return nil }
+        return UprightLineMetrics(advancePx: emPx > 0 ? emPx.rounded() : nil,
+                                  lineBoxPx: lineHeightPx.flatMap { $0 > 0 ? $0.rounded() : nil })
+    }
+
     /// The magnitude of a `line-height: <n>ch` wire, or nil for any other
     /// shape. The wire nests the length one level deeper than other
     /// properties: `{"original":{"type":"length","original":{"v":5,"u":"CH"}}}`.

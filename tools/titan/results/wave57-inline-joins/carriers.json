@@ -1,0 +1,144 @@
+{
+ "U1-empty-members": {
+  "web": [],
+  "ios": [
+   "wpt__selectors__invalidation__nth-child-of-has"
+  ],
+  "android": [
+   "wpt__selectors__invalidation__nth-child-of-has"
+  ],
+  "wire": []
+ },
+ "U2-baked-hyphen": {
+  "web": [
+   "wpt__css-text__hyphens__hyphenate-character-005"
+  ],
+  "ios": [
+   "wpt__css-text__hyphens__hyphenate-character-005"
+  ],
+  "android": [
+   "wpt__css-text__hyphens__hyphenate-character-005"
+  ],
+  "wire": [
+   "wpt__css-text__hyphens__hyphenate-character-005"
+  ]
+ },
+ "U3-body-runs": {
+  "web": [
+   "wpt__css-display__display-contents-before-after-001",
+   "wpt__css-display__display-contents-details",
+   "wpt__css-display__display-contents-dynamic-before-after-001",
+   "wpt__css-display__display-contents-dynamic-pseudo-insertion-001",
+   "wpt__css-display__display-contents-fieldset",
+   "wpt__css-text__boundary-shaping__boundary-shaping-001",
+   "wpt__css-text__boundary-shaping__boundary-shaping-002",
+   "wpt__css-text__boundary-shaping__boundary-shaping-003",
+   "wpt__css-text__boundary-shaping__boundary-shaping-004",
+   "wpt__css-text__boundary-shaping__boundary-shaping-005",
+   "wpt__css-text__boundary-shaping__boundary-shaping-006",
+   "wpt__css-text__boundary-shaping__boundary-shaping-007",
+   "wpt__css-text__boundary-shaping__boundary-shaping-008",
+   "wpt__css-text__boundary-shaping__boundary-shaping-010",
+   "wpt__css-values__attr-style-sharing-1"
+  ],
+  "ios": [
+   "wpt__css-display__display-contents-before-after-001",
+   "wpt__css-display__display-contents-details",
+   "wpt__css-display__display-contents-dynamic-before-after-001",
+   "wpt__css-display__display-contents-dynamic-pseudo-insertion-001",
+   "wpt__css-display__display-contents-fieldset",
+   "wpt__css-text__boundary-shaping__boundary-shaping-001",
+   "wpt__css-text__boundary-shaping__boundary-shaping-002",
+   "wpt__css-text__boundary-shaping__boundary-shaping-003",
+   "wpt__css-text__boundary-shaping__boundary-shaping-004",
+   "wpt__css-text__boundary-shaping__boundary-shaping-005",
+   "wpt__css-text__boundary-shaping__boundary-shaping-006",
+   "wpt__css-text__boundary-shaping__boundary-shaping-007",
+   "wpt__css-text__boundary-shaping__boundary-shaping-008",
+   "wpt__css-text__boundary-shaping__boundary-shaping-010",
+   "wpt__css-values__attr-style-sharing-1"
+  ],
+  "android": [
+   "wpt__css-display__display-contents-before-after-001",
+   "wpt__css-display__display-contents-details",
+   "wpt__css-display__display-contents-dynamic-before-after-001",
+   "wpt__css-display__display-contents-dynamic-pseudo-insertion-001",
+   "wpt__css-display__display-contents-fieldset",
+   "wpt__css-text__boundary-shaping__boundary-shaping-001",
+   "wpt__css-text__boundary-shaping__boundary-shaping-002",
+   "wpt__css-text__boundary-shaping__boundary-shaping-003",
+   "wpt__css-text__boundary-shaping__boundary-shaping-004",
+   "wpt__css-text__boundary-shaping__boundary-shaping-005",
+   "wpt__css-text__boundary-shaping__boundary-shaping-006",
+   "wpt__css-text__boundary-shaping__boundary-shaping-007",
+   "wpt__css-text__boundary-shaping__boundary-shaping-008",
+   "wpt__css-text__boundary-shaping__boundary-shaping-010",
+   "wpt__css-values__attr-style-sharing-1"
+  ],
+  "wire": [
+   "wpt__css-display__display-contents-before-after-001",
+   "wpt__css-display__display-contents-details",
+   "wpt__css-display__display-contents-dynamic-before-after-001",
+   "wpt__css-display__display-contents-dynamic-pseudo-insertion-001",
+   "wpt__css-display__display-contents-fieldset",
+   "wpt__css-text__boundary-shaping__boundary-shaping-001",
+   "wpt__css-text__boundary-shaping__boundary-shaping-002",
+   "wpt__css-text__boundary-shaping__boundary-shaping-003",
+   "wpt__css-text__boundary-shaping__boundary-shaping-004",
+   "wpt__css-text__boundary-shaping__boundary-shaping-005",
+   "wpt__css-text__boundary-shaping__boundary-shaping-006",
+   "wpt__css-text__boundary-shaping__boundary-shaping-007",
+   "wpt__css-text__boundary-shaping__boundary-shaping-008",
+   "wpt__css-text__boundary-shaping__boundary-shaping-010",
+   "wpt__css-values__attr-style-sharing-1"
+  ]
+ },
+ "U4-contents-texts": {
+  "web": [
+   "wpt__css-display__display-contents-first-letter-001",
+   "wpt__css-display__display-contents-first-line-002",
+   "wpt__css-display__display-contents-inline-001",
+   "wpt__css-display__display-contents-inline-002"
+  ],
+  "ios": [
+   "wpt__css-display__display-contents-first-letter-001",
+   "wpt__css-display__display-contents-first-line-002",
+   "wpt__css-display__display-contents-inline-001",
+   "wpt__css-display__display-contents-inline-002"
+  ],
+  "android": [
+   "wpt__css-display__display-contents-first-letter-001",
+   "wpt__css-display__display-contents-first-line-002",
+   "wpt__css-display__display-contents-inline-001",
+   "wpt__css-display__display-contents-inline-002"
+  ],
+  "wire": [
+   "wpt__css-display__display-contents-first-letter-001",
+   "wpt__css-display__display-contents-first-line-002",
+   "wpt__css-display__display-contents-inline-001",
+   "wpt__css-display__display-contents-inline-002"
+  ]
+ },
+ "U5-placeholder": {
+  "web": [
+   "wpt__css-cascade__revert-layer-015",
+   "wpt__css-pseudo__first-line-and-placeholder",
+   "wpt__css-display__display-contents-state-change-001"
+  ],
+  "ios": [
+   "wpt__css-cascade__revert-layer-015",
+   "wpt__css-pseudo__first-line-and-placeholder",
+   "wpt__css-display__display-contents-state-change-001"
+  ],
+  "android": [
+   "wpt__css-cascade__revert-layer-015",
+   "wpt__css-pseudo__first-line-and-placeholder",
+   "wpt__css-display__display-contents-state-change-001"
+  ],
+  "wire": [
+   "wpt__css-cascade__revert-layer-015",
+   "wpt__css-pseudo__first-line-and-placeholder",
+   "wpt__css-display__display-contents-state-change-001"
+  ]
+ }
+}

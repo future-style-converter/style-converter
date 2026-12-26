@@ -1,0 +1,670 @@
+{
+ "batch": 2,
+ "cells": [
+  {
+   "sec": "css-color",
+   "test": "css/css-color/color-mix-currentcolor-nested-for-color-property.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Text is now light green rgb(128,191,128) where before it was black; the reference is light blue-green rgb(128,191,191), so the blue of currentColor is still lost."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/color-mix-currentcolor-visited.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The link underline is now drawn; the background is still pink and the text black where the reference is all green."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/color-mix-currentcolor-visited.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Only the underline changed, from thick to the thin reference weight; the background is still pink and the text black where the reference is green."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/currentcolor-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Three separate lines green / red / green now show, before nearly all was one red block; the boxes are still too tall and touch, and the text shadows are black instead of coloured."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/currentcolor-003.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Boxes are now green / red / green on three lines, before all red with the second line missing; the box shadows and text shadows are still grey and the boxes overlap."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/currentcolor-003.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Lines one and three are green and line two is red in boxes, shadows and text, identical to the reference."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/currentcolor-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The link underline is now drawn; the text is still red where the reference is green."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/currentcolor-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Only the underline changed, from thick to the thin reference weight; the text is still red where the reference is green."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-content-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The orange rectangle sits to the right of the blue one without overlap, at the reference position; before it was below."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-content-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The orange rectangle sits to the right of the blue one without overlap, at the reference position; before it was below."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-content-004.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The 2x2 blue grid has equal cells and the green PASS label is at the top left of the lower right cell, no red."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-content-004.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The 2x2 blue grid has equal cells and the green PASS label is at the top left of the lower right cell, no red."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-fieldset.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Narrow black fieldset, blue legend line cutting its top border and pink square overflowing to the right, as in the reference."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-fieldset.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Narrow black fieldset, blue legend line cutting its top border and pink square overflowing to the right, as in the reference."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-fieldset.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The fieldset border is now black and matches the reference exactly; before it was very pale grey."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-flex.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "A single 100x100 green square with no red, as in the reference; before it was a double-width bar with a red middle."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-flex.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "A single 100x100 green square with no red, as in the reference; before it was a double-width bar with a red middle."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid-auto-fit.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green square is drawn at the reference size and place; before it was missing."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid-auto-fit.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The green square is drawn at the reference size and place; before it was missing."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid-indefinite-height-min-height-flex-row.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green square is full height as in the reference; before only its top half was drawn."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid-indefinite-height-min-height-flex-row.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green square is full height as in the reference; before only its top half was drawn."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid-stretches-auto-rows.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green square is full height as in the reference; before only its top half was drawn."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid-stretches-auto-rows.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green square is full height as in the reference; before only its top half was drawn."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "A single 100x100 green square with no red, as in the reference; before it was a double-width bar with a red middle."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "A single 100x100 green square with no red, as in the reference; before it was a double-width bar with a red middle."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-intrinsic.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "A plain 100x100 green square as in the reference; before it was a step shape that was too tall."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-intrinsic.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "A plain 100x100 green square as in the reference; before it was a step shape that was too tall."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-legend.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Blue legend square across the top border, yellow square below it and a thin grey fieldset border, no red, as in the reference."
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-legend.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Blue legend square across the top border, yellow square below it and a thin grey fieldset border, no red, as in the reference."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The A. B. C. markers now start one margin lower, at the reference height; before they sat about 16px too high."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The A. B. C. markers now start one margin lower, at the reference height; before they sat about 16px too high."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/descriptor-suffix.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Suffixes are now \",\" and the ideographic comma, and the last five counter lines -2 to 2 are drawn; before every suffix was \". \" and those five lines were missing."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/descriptor-suffix.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Suffixes are now \",\" and the ideographic comma, and the last five counter lines -2 to 2 are drawn; before every suffix was \". \" and those five lines were missing."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/descriptor-suffix.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Suffixes are now \",\" and the ideographic comma, and the last five counter lines -2 to 2 are drawn; before every suffix was \". \" and those five lines were missing. The minus sign in the list markers still has a slightly wide gap."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Markers are now triangles instead of bullets or nothing; in the last two horizontal rows the triangle sits on its own line above the text, and in the vertical boxes the markers sit beside the text and the rtl texts are at the top instead of the bottom."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Markers are now triangles instead of bullets or nothing; one rtl marker is on the wrong side, several vertical markers stand mid-box or point the wrong way and some are too large, and the boxes are still too short."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All 18 triangle markers have the direction and place of the reference in the three writing modes; before they were numbers or missing."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The marker texts are now right (ideographic comma, 001, triangle, and the counter row あ001▸1 twice), before most were \"1.\"; the list items are still stacked instead of on one line."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The marker texts are now right (ideographic comma, 001, triangle, and the counter row あ001▸1 twice), before most were \"1.\"; the list items are still stacked instead of on one line."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The whole marker sequence with 001, triangles and the counter texts wraps in two lines as in the reference; before it was one line of wrong markers."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The gap between the F. and G. lists is there as in the reference; before the third list was glued to the second."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The gap between the F. and G. lists is there as in the reference; before the third list was glued to the second."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The A. B. C. markers now start one margin lower, at the reference height; before they sat about 16px too high."
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The A. B. C. markers now start one margin lower, at the reference height; before they sat about 16px too high."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-before-after-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line as in the reference; before its letters were stacked on four lines."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-before-after-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line as in the reference; before its letters were stacked on four lines."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-before-after-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line as in the reference; before its letters were stacked on four lines."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-before-after-002.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line as in the reference; before it was split over three lines P / AS / S."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-before-after-003.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The word went from four stacked letters P / A / S / S to three lines P / AS / S; the reference shows PASS on one line, so it is still wrong."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-details.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line as in the reference; before its letters were stacked on four lines."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-details.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line as in the reference; before its letters were stacked on four lines."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-details.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line in one font as in the reference; before P, a serif A and S were stacked and the last S was missing."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-dynamic-before-after-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Green PASS on one line as in the reference; before its green letters were stacked on four lines."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-dynamic-before-after-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Green PASS on one line as in the reference; before its green letters were stacked on four lines."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-dynamic-before-after-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Green PASS on one line as in the reference; before its green letters were stacked on four lines."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-dynamic-fieldset-legend-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Legends now sit in a gap of the top border and LEGEND comes before NOT LEGEND in the row that was reversed; rows drift about 1 to 3px lower than the reference."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-dynamic-fieldset-legend-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All legends sit in a gap of the top border, in the reference order, with the not-legend rows inside their boxes; only 1px text offsets remain."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-dynamic-pseudo-insertion-001.html",
+   "platform": "android",
+   "kind": "unscored",
+   "label": "BETTER",
+   "what": "The wrong red border is gone and ASS is on one line; the leading P is still missing, the reference shows PASS."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-dynamic-pseudo-insertion-001.html",
+   "platform": "ios",
+   "kind": "unscored",
+   "label": "BETTER",
+   "what": "The wrong red border is gone; the leading P is still missing, the reference shows PASS."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-dynamic-pseudo-insertion-001.html",
+   "platform": "web",
+   "kind": "unscored",
+   "label": "BETTER",
+   "what": "ASS is on one line instead of A above SS; the leading P is still missing, the reference shows PASS."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The fieldset top border line now runs on beside the static legends and the lone legend; still wrong: large empty gap in the middle, last rows cut off, the word static outside its legend box, ::after texts missing and black boxes around display:contents legends."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Static legends now sit on the top border at the reference position and are not clipped; ::after texts are still missing and display:contents legends still have black boxes."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset-002.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"static legend\" fits on one line in its box, identical to the reference; before \"legend\" wrapped and overprinted the row below."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset-nested-legend.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Green legend in the gap of the grey fieldset border with green PASS inside, as in the reference; before there was no border and PASS came first."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset-nested-legend.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Green legend in the gap of the grey fieldset border with green PASS inside, as in the reference; before there was no border and PASS came first."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset-nested-legend.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The word legend is now green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line as in the reference; before its letters were stacked on four lines."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line as in the reference; before its letters were stacked on four lines."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line in one font as in the reference; before P and three serif letters were stacked."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-first-letter-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green PASS as in the reference; before only a black P was shown."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-first-letter-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is all green on one line; before a black P stood above a green ASS."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-first-letter-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The P is now green like the rest of PASS; before it was black."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-first-line-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-first-line-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-first-line-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is green as in the reference; before it was black."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-first-line-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Full green PASS as in the reference; before only the P was shown."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-first-line-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Green PASS on one line as in the reference; before P stood above ASS."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-inline-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line as in the reference; before it was split over three lines P / AS / S."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-inline-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line as in the reference; before it was split over three lines P / AS / S."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-inline-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line as in the reference; before it was split over three lines P / AS / S."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-inline-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line as in the reference; before it was split over three lines P / AS / S."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-inline-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line as in the reference; before it was split over three lines P / AS / S."
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-inline-002.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "PASS is on one line as in the reference; before it was split over three lines P / AS / S."
+  }
+ ],
+ "changed": []
+}

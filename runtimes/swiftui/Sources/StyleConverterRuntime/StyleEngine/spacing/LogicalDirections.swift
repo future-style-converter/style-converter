@@ -88,4 +88,15 @@ struct LogicalSides: Equatable {
             .uppercased() == "RTL"
         return of(wm.mode, rtl: rtl)
     }
+
+    /// The mapping for PADDING: the vertical table, plus the horizontal rtl
+    /// row. Wave 57 (L5 U2) made the padding modifier physical, so a logical
+    /// `padding-inline-start` under rtl has to become the right side here;
+    /// before, the mirrored modifier did that by accident (and moved
+    /// `padding-left` with it). Nil stays the ltr answer.
+    static func forPadding(_ properties: [IRProperty]) -> LogicalSides? {
+        if let vertical = verticalOrNil(properties) { return vertical }
+        let rtl = DirectionExtractor.extract(from: properties)?.direction == .rightToLeft
+        return rtl ? of(.horizontalTb, rtl: true) : nil
+    }
 }

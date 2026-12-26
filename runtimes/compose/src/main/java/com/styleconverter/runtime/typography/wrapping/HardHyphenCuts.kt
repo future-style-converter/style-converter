@@ -71,7 +71,7 @@ object HardHyphenCuts {
         lines.sumOf { l -> l.split(' ', '\n').count { it.isNotEmpty() } }
 
     /** Characters with a break opportunity the fold leaves out (its banner names them). */
-    private fun unmodelled(c: Char): Boolean =
+    internal fun unmodelled(c: Char): Boolean =
         // En/em dash, zero-width space, tab, and the Unicode spaces other than U+0020.
         c == '\u2013' || c == '\u2014' || c == '\u200B' || c == '\t' ||
             c == '\u1680' || c in '\u2000'..'\u200A' || c == '\u205F' ||

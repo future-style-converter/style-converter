@@ -18,9 +18,9 @@ package com.styleconverter.runtime.color
 //
 // Parsed here into a closed enum pair so the stop resolver can dispatch
 // on it without re-validating wire text. Mirrors the iOS twin's grammar
-// table exactly; spaces this runtime cannot convert yet (display-p3
-// family, a98, prophoto, rec2020) fall back to [LEGACY] with a
-// GradientLog breadcrumb — never silently.
+// table exactly; a space this runtime cannot convert falls back to
+// [LEGACY] with a GradientLog breadcrumb — never silently. Since wave 57
+// the predefined RGB spaces convert too (PredefinedRgbSpace).
 
 /**
  * One gradient's interpolation recipe. [LEGACY] (no clause) keeps the
@@ -38,6 +38,8 @@ data class GradientInterpolation(val space: Space, val hue: HueMethod) {
         LEGACY,
         // Rectangular spaces (no hue component).
         SRGB, SRGB_LINEAR, LAB, OKLAB, XYZ_D65, XYZ_D50,
+        // The other predefined RGB spaces (css-color-4 §10), see PredefinedRgbSpace.
+        DISPLAY_P3, DISPLAY_P3_LINEAR, A98_RGB, PROPHOTO_RGB, REC2020,
         // Polar spaces (hue arc applies, css-color-4 §13.5).
         HSL, HWB, LCH, OKLCH;
 
@@ -98,6 +100,11 @@ data class GradientInterpolation(val space: Space, val hue: HueMethod) {
             // css-color-4 §10.9: bare `xyz` is an alias of `xyz-d65`.
             "xyz", "xyz-d65" -> Space.XYZ_D65
             "xyz-d50" -> Space.XYZ_D50
+            "display-p3" -> Space.DISPLAY_P3
+            "display-p3-linear" -> Space.DISPLAY_P3_LINEAR
+            "a98-rgb" -> Space.A98_RGB
+            "prophoto-rgb" -> Space.PROPHOTO_RGB
+            "rec2020" -> Space.REC2020
             "hsl" -> Space.HSL
             "hwb" -> Space.HWB
             "lch" -> Space.LCH

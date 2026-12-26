@@ -513,19 +513,27 @@ final class InlineBlockAtomTests: XCTestCase {
     func testB8VerticalAlignGatesTheMarginChannelButNotTheFrozenFamily() throws {
         let va = #"{"type":"VerticalAlign","data":{"type":"keyword","value":"TOP"}}"#
         // css-position/position-absolute-semi-replaced-stretch-input's
-        // shape: a MARGINED inline-block declaring `vertical-align: top`
-        // refuses — the packer models §10.8.1 baseline rows only, and
-        // without this gate those two tests were the only OFF-arm change.
-        XCTAssertNil(InlineBlockAtom.rootBox(
+        // shape: a MARGINED inline-block declaring `vertical-align: top`.
+        // Wave 57 (U3): the packer aligns tops now, so it is admitted and
+        // says so; this pin used to require the refusal.
+        let top = InlineBlockAtom.rootBox(
             properties: try props(kw("Display", "INLINE_BLOCK"), len("Width", 150),
                                   len("Height", 100), len("MarginTop", 5), va),
+            hasOwnText: false, hasOwnRuns: false, containerDeclaresLineHeight: false)
+        XCTAssertEqual(top?.alignTop, true)
+        // Every other alignment still refuses.
+        let middle = #"{"type":"VerticalAlign","data":{"type":"keyword","value":"MIDDLE"}}"#
+        XCTAssertNil(InlineBlockAtom.rootBox(
+            properties: try props(kw("Display", "INLINE_BLOCK"), len("Width", 150),
+                                  len("Height", 100), len("MarginTop", 5), middle),
             hasOwnText: false, hasOwnRuns: false, containerDeclaresLineHeight: false))
         // css-cascade/scope-pseudo-element's shape: the same declaration
         // on a margin-FREE inline-block keeps its frozen wave-34
-        // admission (admitted today, and it passes).
-        XCTAssertNotNil(InlineBlockAtom.rootBox(
+        // admission and its baseline row (admitted today, and it passes).
+        let free = InlineBlockAtom.rootBox(
             properties: try box("INLINE_BLOCK", 100, 100, extra: va),
-            hasOwnText: false, hasOwnRuns: false, containerDeclaresLineHeight: false))
+            hasOwnText: false, hasOwnRuns: false, containerDeclaresLineHeight: false)
+        XCTAssertEqual(free?.alignTop, false)
         // An explicit `baseline` is the modelled value — admitted.
         XCTAssertNotNil(InlineBlockAtom.rootBox(
             properties: try props(kw("Display", "INLINE_BLOCK"), len("Width", 150),

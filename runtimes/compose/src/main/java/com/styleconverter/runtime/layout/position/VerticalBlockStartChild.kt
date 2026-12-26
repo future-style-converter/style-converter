@@ -51,8 +51,13 @@ internal object VerticalBlockStartChild {
         // The child's OWN mode is what makes its flow a separate one; without
         // it the box stays in the container's modeled vertical flow.
         if (child.properties.none { it.type == "WritingMode" }) return null
-        // A declared width, a float or another display keeps its own lane.
+        // A float or another display keeps its own lane.
         if (child.properties.any { it.type in OWN_LANE_TYPES }) return null
+        // A declared size is fine when it covers both axes and nothing in the
+        // child has to be placed AFTER its content, whose extent a sized box
+        // no longer tells (wave 57, L5 U5: abs-pos-border-offset-001 / -002).
+        if (child.properties.any { it.type in WIDTH_TYPES } &&
+            (!VerticalFlowStart.isDefiniteBlock(child.properties) || absoluteAfterContent(child))) return null
         // Text in the child needs an available width this rule does not give.
         if (hasAnyText(child)) return null
         val wm = modeOf(container)
@@ -60,7 +65,16 @@ internal object VerticalBlockStartChild {
     }
 
     // Declarations that size or place the child by other rules.
-    private val OWN_LANE_TYPES = setOf("Width", "InlineSize", "BlockSize", "Float", "Display")
+    private val OWN_LANE_TYPES = setOf("Float", "Display")
+
+    // The sizes that can fix the child's width, by any name.
+    private val WIDTH_TYPES = setOf("Width", "InlineSize", "BlockSize")
+
+    // Does an inset-free absolute box of [c] stand behind in-flow content?
+    private fun absoluteAfterContent(c: IRComponent): Boolean {
+        val children = c.children.orEmpty().map { it.properties }
+        return children.any(VerticalFlowStart::isStatic) && !children.all(VerticalFlowStart::isOutOfFlow)
+    }
 
     // Is there text anywhere in this box?
     private fun hasAnyText(c: IRComponent): Boolean =
@@ -68,7 +82,8 @@ internal object VerticalBlockStartChild {
 
     /** Does the child fill the container's height? Yes when its lines run
      *  vertically too: an auto inline size fills the available one. */
-    fun fillsHeight(child: List<IRProperty>): Boolean = modeOf(child).isVertical
+    fun fillsHeight(child: List<IRProperty>): Boolean =
+        modeOf(child).isVertical && !VerticalFlowStart.declaresHeight(child)
 
     /**
      * Place the child at [corner]: measured without a maximum width, so the
@@ -116,10 +131,17 @@ internal object VerticalBlockStartChild {
         }
     }
 
-    /** The slot for [child] inside [component], or null when [owner] — the
-     *  value of [LocalOwner] — is not this component or an inset is declared. */
-    fun slotFor(owner: String?, component: IRComponent, child: IRComponent): Modifier? =
-        if (owner != null && owner == component.id && VerticalFlowStart.isStatic(child.properties))
-            slot(component.properties)
-        else null
+    /** The slot for [child] inside [component], or null when an inset is
+     *  declared or neither rule covers the pair: an empty sized vertical box
+     *  gives its start corner to anybody; otherwise [owner] — the value of
+     *  [LocalOwner] — has to be this component. */
+    fun slotFor(owner: String?, component: IRComponent, child: IRComponent): Modifier? {
+        if (!VerticalFlowStart.isStatic(child.properties)) return null
+        VerticalFlowStart.staticCorner(
+            component.properties,
+            inFlowChildren = component.children.orEmpty().count { !VerticalFlowStart.isOutOfFlow(it.properties) },
+            hasText = !component._text.isNullOrEmpty(),
+        )?.let { return VerticalFlowStart.flowMount(it) }
+        return if (owner != null && owner == component.id) slot(component.properties) else null
+    }
 }

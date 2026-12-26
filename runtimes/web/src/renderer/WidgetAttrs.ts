@@ -5,7 +5,7 @@
  * The wire (schema/ir-v2.schema.json `meta.attrs`) carries the widget-
  * identity attributes the WPT extractor found in the source markup:
  * present-in-source keys only, among {type, value, checked, multiple,
- * size, alt, min, max, selected, disabled}; booleans are presence-`true`,
+ * size, alt, min, max, selected, disabled, placeholder}; booleans are presence-`true`,
  * min/max — and value on meter/progress — are numbers where numeric,
  * everything else verbatim strings. This module maps that object onto
  * React DOM props so a `<input type=checkbox checked>` on the wire paints
@@ -174,8 +174,14 @@ export function widgetDomProps(
       case 'min':       // range/meter/progress lower bound
       case 'max':       // range/meter/progress upper bound
       case 'disabled':  // grayed widget chrome + inertness
+      case 'placeholder': // wave-57: the hint an empty text field shows
       case 'start':     // wave-27: <ol> counter origin (HTML §4.4.5)
         out[key] = value;
+        break;
+      case 'placeholderColor':
+      case 'placeholderBackground':
+        // wave-57 L2 U5: colours of a pseudo-element — a stylesheet rule
+        // paints them (core/renderer/PlaceholderRule.ts), not a DOM prop.
         break;
       default:
         // A key outside the frozen wire contract — future schema revision

@@ -1,0 +1,86 @@
+// tools/titan/body-runs.test.mjs — wave 57 lane L2 unit U3, on the real pages:
+// each one is extracted from the corpus and then joined, as the batch does.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { extractFixture } from './extract-fixture.mjs';
+import { wrapBodyRuns } from './body-runs.mjs';
+import { noteTextEdges } from './text-edges.mjs';
+
+const CSS = join(fileURLToPath(new URL('.', import.meta.url)), '../wpt/css');
+
+/** The joined top-level components of a corpus page, without the body root;
+ *  null (and a skip) in a checkout without the corpus. */
+async function page(t, rel) {
+  if (!existsSync(join(CSS, rel))) { t.skip(`corpus absent: ${rel}`); return null; }
+  const { fixture } = await extractFixture(`css/${rel}`);
+  const wrapped = wrapBodyRuns(fixture);
+  return { wrapped, list: Object.entries(fixture.components).filter(([, c]) => c._role !== 'body-root') };
+}
+
+test('U3 boundary-shaping-001: of + f + ice is the word "office" in the body font', async (t) => {
+  const p = await page(t, 'css-text/boundary-shaping/boundary-shaping-001.html');
+  if (!p) return;
+  assert.equal(p.list.length, 1);
+  const [[, host]] = p.list;
+  // The span only restates initial values, so it is three more letters.
+  assert.equal(host._text, 'office');
+  assert.equal(host.children, undefined);
+  assert.equal(host.properties['font-family'], 'test');
+  assert.equal(host.properties['font-size'], '36px');
+});
+
+test('U3 boundary-shaping-004: a member with a margin stays an element, on the same line', async (t) => {
+  const p = await page(t, 'css-text/boundary-shaping/boundary-shaping-004.html');
+  if (!p) return;
+  const [[, host]] = p.list;
+  const f = 'boundary-shaping__boundary-shaping-004__0';
+  assert.equal(p.list.length, 1);
+  assert.deepEqual(host._runs, [{ text: 'of' }, { child: f }, { text: 'ice' }]);
+  assert.equal(host._text, 'ofice');
+  // The font sits once, on the block: the native runtimes join only members
+  // that say nothing different.
+  assert.deepEqual(host.children[f].properties, { 'margin-right': '10px' });
+});
+
+test('U3 before-after-001, details and fieldset: box-less elements join the body text', async (t) => {
+  for (const [name, text] of [['before-after-001', 'PASS'], ['details', 'PASS'], ['fieldset', 'PASS']]) {
+    const p = await page(t, `css-display/display-contents-${name}.html`);
+    if (!p) return;
+    const [, last] = p.list.at(-1);
+    // `<details>` holds a real `<span>`, folded into the text by the extractor.
+    assert.equal(last._text, text, name);
+    assert.ok(!last.children, name);
+  }
+});
+
+test('U3 attr-style-sharing-1: the space between two elements is kept', async (t) => {
+  const p = await page(t, 'css-values/attr-style-sharing-1.html');
+  if (!p) return;
+  const [[, host]] = p.list;
+  assert.equal(p.list.length, 1);
+  // `attr()` keeps the first one an element; `not green` follows after a space.
+  assert.deepEqual(host._runs.map((r) => r.text ?? '#'), ['#', ' not green']);
+});
+
+test('U3: a run that touches something else on its line stays as it was', () => {
+  const text = (s) => noteTextEdges({ properties: {}, _text: s }, s);
+  const span = { properties: {}, _text: 'f', _tag: 'span' };
+  const wraps = (rest, body = {}) => wrapBodyRuns({ components: {
+    x__body: { properties: body, _role: 'body-root' }, x__text: text('of'), x__0: span, ...rest } });
+  assert.equal(wraps({}), 1);
+  assert.equal(wraps({ x__1: { properties: {}, _text: 'block' } }), 1);
+  // An inline-block, an image, a line break, a float: the line goes on.
+  assert.equal(wraps({ x__1: { properties: { display: 'inline-block' } } }), 0);
+  assert.equal(wraps({ x__1: { properties: {}, _tag: 'img' } }), 0);
+  assert.equal(wraps({ x__1: { properties: {}, _tag: 'br', _role: 'line-break' } }), 0);
+  assert.equal(wraps({ x__1: { properties: { float: 'left' } } }), 0);
+  // A body whose children are items, or whose lines are vertical.
+  assert.equal(wraps({}, { display: 'flex' }), 0);
+  assert.equal(wraps({}, { 'writing-mode': 'vertical-rl' }), 0);
+  // A text whose cut white space is unknown is never glued to its neighbour.
+  assert.equal(wrapBodyRuns({ components: { x__text: { properties: {}, _text: 'of' }, x__0: span } }), 0);
+});

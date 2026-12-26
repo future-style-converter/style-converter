@@ -1,0 +1,5002 @@
+{
+ "prev": "wave57-open",
+ "cur": "wave57-final",
+ "totals": {
+  "prev": {
+   "web": {
+    "passing": 1326,
+    "measured": 1373
+   },
+   "ios": {
+    "passing": 1252,
+    "measured": 1362
+   },
+   "android": {
+    "passing": 1248,
+    "measured": 1362
+   }
+  },
+  "cur": {
+   "web": {
+    "passing": 1344,
+    "measured": 1373
+   },
+   "ios": {
+    "passing": 1310,
+    "measured": 1362
+   },
+   "android": {
+    "passing": 1295,
+    "measured": 1362
+   }
+  }
+ },
+ "sections": {
+  "CSS2": {
+   "prev": {
+    "web": {
+     "passing": 47,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 43,
+     "measured": 47
+    },
+    "android": {
+     "passing": 43,
+     "measured": 47
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 47,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 44,
+     "measured": 47
+    },
+    "android": {
+     "passing": 44,
+     "measured": 47
+    }
+   }
+  },
+  "css-anchor-position": {
+   "prev": {
+    "web": {
+     "passing": 31,
+     "measured": 32
+    },
+    "ios": {
+     "passing": 25,
+     "measured": 32
+    },
+    "android": {
+     "passing": 28,
+     "measured": 32
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 31,
+     "measured": 32
+    },
+    "ios": {
+     "passing": 28,
+     "measured": 32
+    },
+    "android": {
+     "passing": 28,
+     "measured": 32
+    }
+   }
+  },
+  "css-backgrounds": {
+   "prev": {
+    "web": {
+     "passing": 29,
+     "measured": 29
+    },
+    "ios": {
+     "passing": 28,
+     "measured": 29
+    },
+    "android": {
+     "passing": 28,
+     "measured": 29
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 29,
+     "measured": 29
+    },
+    "ios": {
+     "passing": 28,
+     "measured": 29
+    },
+    "android": {
+     "passing": 28,
+     "measured": 29
+    }
+   }
+  },
+  "css-break": {
+   "prev": {
+    "web": {
+     "passing": 45,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 35,
+     "measured": 48
+    },
+    "android": {
+     "passing": 35,
+     "measured": 48
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 45,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 44,
+     "measured": 48
+    },
+    "android": {
+     "passing": 43,
+     "measured": 48
+    }
+   }
+  },
+  "css-cascade": {
+   "prev": {
+    "web": {
+     "passing": 41,
+     "measured": 42
+    },
+    "ios": {
+     "passing": 40,
+     "measured": 42
+    },
+    "android": {
+     "passing": 40,
+     "measured": 42
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 42,
+     "measured": 42
+    },
+    "ios": {
+     "passing": 42,
+     "measured": 42
+    },
+    "android": {
+     "passing": 42,
+     "measured": 42
+    }
+   }
+  },
+  "css-color": {
+   "prev": {
+    "web": {
+     "passing": 44,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 44,
+     "measured": 48
+    },
+    "android": {
+     "passing": 44,
+     "measured": 48
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 46,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 45,
+     "measured": 48
+    },
+    "android": {
+     "passing": 45,
+     "measured": 48
+    }
+   }
+  },
+  "css-contain": {
+   "prev": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 43,
+     "measured": 48
+    },
+    "android": {
+     "passing": 43,
+     "measured": 48
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 48,
+     "measured": 48
+    },
+    "android": {
+     "passing": 48,
+     "measured": 48
+    }
+   }
+  },
+  "css-counter-styles": {
+   "prev": {
+    "web": {
+     "passing": 46,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 35,
+     "measured": 37
+    },
+    "android": {
+     "passing": 35,
+     "measured": 37
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 35,
+     "measured": 37
+    },
+    "android": {
+     "passing": 35,
+     "measured": 37
+    }
+   }
+  },
+  "css-display": {
+   "prev": {
+    "web": {
+     "passing": 46,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 43,
+     "measured": 47
+    },
+    "android": {
+     "passing": 43,
+     "measured": 47
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 46,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 45,
+     "measured": 47
+    },
+    "android": {
+     "passing": 44,
+     "measured": 47
+    }
+   }
+  },
+  "css-flexbox": {
+   "prev": {
+    "web": {
+     "passing": 46,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 46,
+     "measured": 47
+    },
+    "android": {
+     "passing": 46,
+     "measured": 47
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 46,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 46,
+     "measured": 47
+    },
+    "android": {
+     "passing": 46,
+     "measured": 47
+    }
+   }
+  },
+  "css-gaps": {
+   "prev": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 47,
+     "measured": 48
+    },
+    "android": {
+     "passing": 47,
+     "measured": 48
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 48,
+     "measured": 48
+    },
+    "android": {
+     "passing": 48,
+     "measured": 48
+    }
+   }
+  },
+  "css-grid": {
+   "prev": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 48,
+     "measured": 48
+    },
+    "android": {
+     "passing": 48,
+     "measured": 48
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 48,
+     "measured": 48
+    },
+    "android": {
+     "passing": 48,
+     "measured": 48
+    }
+   }
+  },
+  "css-images": {
+   "prev": {
+    "web": {
+     "passing": 43,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 43,
+     "measured": 47
+    },
+    "android": {
+     "passing": 43,
+     "measured": 47
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 45,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 45,
+     "measured": 47
+    },
+    "android": {
+     "passing": 45,
+     "measured": 47
+    }
+   }
+  },
+  "css-lists": {
+   "prev": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 46,
+     "measured": 48
+    },
+    "android": {
+     "passing": 44,
+     "measured": 48
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 48,
+     "measured": 48
+    },
+    "android": {
+     "passing": 46,
+     "measured": 48
+    }
+   }
+  },
+  "css-masking": {
+   "prev": {
+    "web": {
+     "passing": 47,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 47,
+     "measured": 47
+    },
+    "android": {
+     "passing": 47,
+     "measured": 47
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 47,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 47,
+     "measured": 47
+    },
+    "android": {
+     "passing": 47,
+     "measured": 47
+    }
+   }
+  },
+  "css-multicol": {
+   "prev": {
+    "web": {
+     "passing": 46,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 44,
+     "measured": 48
+    },
+    "android": {
+     "passing": 45,
+     "measured": 48
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 46,
+     "measured": 48
+    },
+    "android": {
+     "passing": 45,
+     "measured": 48
+    }
+   }
+  },
+  "css-overflow": {
+   "prev": {
+    "web": {
+     "passing": 47,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 47,
+     "measured": 47
+    },
+    "android": {
+     "passing": 46,
+     "measured": 47
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 47,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 47,
+     "measured": 47
+    },
+    "android": {
+     "passing": 46,
+     "measured": 47
+    }
+   }
+  },
+  "css-position": {
+   "prev": {
+    "web": {
+     "passing": 39,
+     "measured": 41
+    },
+    "ios": {
+     "passing": 37,
+     "measured": 41
+    },
+    "android": {
+     "passing": 37,
+     "measured": 41
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 39,
+     "measured": 41
+    },
+    "ios": {
+     "passing": 39,
+     "measured": 41
+    },
+    "android": {
+     "passing": 39,
+     "measured": 41
+    }
+   }
+  },
+  "css-pseudo": {
+   "prev": {
+    "web": {
+     "passing": 37,
+     "measured": 42
+    },
+    "ios": {
+     "passing": 36,
+     "measured": 42
+    },
+    "android": {
+     "passing": 37,
+     "measured": 42
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 42,
+     "measured": 42
+    },
+    "ios": {
+     "passing": 41,
+     "measured": 42
+    },
+    "android": {
+     "passing": 41,
+     "measured": 42
+    }
+   }
+  },
+  "css-sizing": {
+   "prev": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 48,
+     "measured": 48
+    },
+    "android": {
+     "passing": 48,
+     "measured": 48
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 48,
+     "measured": 48
+    },
+    "android": {
+     "passing": 48,
+     "measured": 48
+    }
+   }
+  },
+  "css-tables": {
+   "prev": {
+    "web": {
+     "passing": 47,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 42,
+     "measured": 47
+    },
+    "android": {
+     "passing": 42,
+     "measured": 47
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 47,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 44,
+     "measured": 47
+    },
+    "android": {
+     "passing": 44,
+     "measured": 47
+    }
+   }
+  },
+  "css-text": {
+   "prev": {
+    "web": {
+     "passing": 44,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 42,
+     "measured": 48
+    },
+    "android": {
+     "passing": 42,
+     "measured": 48
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 44,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 45,
+     "measured": 48
+    },
+    "android": {
+     "passing": 43,
+     "measured": 48
+    }
+   }
+  },
+  "css-text-decor": {
+   "prev": {
+    "web": {
+     "passing": 46,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 39,
+     "measured": 48
+    },
+    "android": {
+     "passing": 36,
+     "measured": 48
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 46,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 45,
+     "measured": 48
+    },
+    "android": {
+     "passing": 40,
+     "measured": 48
+    }
+   }
+  },
+  "css-transforms": {
+   "prev": {
+    "web": {
+     "passing": 45,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 46,
+     "measured": 47
+    },
+    "android": {
+     "passing": 46,
+     "measured": 47
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 45,
+     "measured": 47
+    },
+    "ios": {
+     "passing": 46,
+     "measured": 47
+    },
+    "android": {
+     "passing": 46,
+     "measured": 47
+    }
+   }
+  },
+  "css-ui": {
+   "prev": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 48,
+     "measured": 48
+    },
+    "android": {
+     "passing": 48,
+     "measured": 48
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 48,
+     "measured": 48
+    },
+    "android": {
+     "passing": 48,
+     "measured": 48
+    }
+   }
+  },
+  "css-values": {
+   "prev": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 47,
+     "measured": 48
+    },
+    "android": {
+     "passing": 47,
+     "measured": 48
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 47,
+     "measured": 48
+    },
+    "android": {
+     "passing": 47,
+     "measured": 48
+    }
+   }
+  },
+  "css-view-transitions": {
+   "prev": {
+    "web": {
+     "passing": 40,
+     "measured": 45
+    },
+    "ios": {
+     "passing": 40,
+     "measured": 45
+    },
+    "android": {
+     "passing": 40,
+     "measured": 45
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 43,
+     "measured": 45
+    },
+    "ios": {
+     "passing": 43,
+     "measured": 45
+    },
+    "android": {
+     "passing": 43,
+     "measured": 45
+    }
+   }
+  },
+  "css-writing-modes": {
+   "prev": {
+    "web": {
+     "passing": 45,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 37,
+     "measured": 48
+    },
+    "android": {
+     "passing": 35,
+     "measured": 48
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 45,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 43,
+     "measured": 48
+    },
+    "android": {
+     "passing": 42,
+     "measured": 48
+    }
+   }
+  },
+  "filter-effects": {
+   "prev": {
+    "web": {
+     "passing": 41,
+     "measured": 46
+    },
+    "ios": {
+     "passing": 38,
+     "measured": 46
+    },
+    "android": {
+     "passing": 37,
+     "measured": 46
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 42,
+     "measured": 46
+    },
+    "ios": {
+     "passing": 39,
+     "measured": 46
+    },
+    "android": {
+     "passing": 38,
+     "measured": 46
+    }
+   }
+  },
+  "selectors": {
+   "prev": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 48,
+     "measured": 48
+    },
+    "android": {
+     "passing": 48,
+     "measured": 48
+    }
+   },
+   "cur": {
+    "web": {
+     "passing": 48,
+     "measured": 48
+    },
+    "ios": {
+     "passing": 48,
+     "measured": 48
+    },
+    "android": {
+     "passing": 48,
+     "measured": 48
+    }
+   }
+  }
+ },
+ "gained": [
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-function-chain-pseudo-elements.html",
+   "platform": "ios",
+   "prev": 0.9489,
+   "cur": 0.9989,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-005.html",
+   "platform": "ios",
+   "prev": 0.9419,
+   "cur": 0.9974,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-multicol-nested-001.html",
+   "platform": "ios",
+   "prev": 0.9704,
+   "cur": 0.9769,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-end-aligned-abspos-with-overflow.html",
+   "platform": "ios",
+   "prev": 0.977,
+   "cur": 0.9662,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-001.html",
+   "platform": "android",
+   "prev": 0.4095,
+   "cur": 0.9928,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-001.html",
+   "platform": "ios",
+   "prev": 0.4489,
+   "cur": 0.9918,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-001b.html",
+   "platform": "android",
+   "prev": 0.4119,
+   "cur": 0.9917,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-001b.html",
+   "platform": "ios",
+   "prev": 0.4672,
+   "cur": 0.9906,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-002.html",
+   "platform": "android",
+   "prev": 0.4095,
+   "cur": 0.9928,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-002.html",
+   "platform": "ios",
+   "prev": 0.4489,
+   "cur": 0.9918,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-002b.html",
+   "platform": "android",
+   "prev": 0.4119,
+   "cur": 0.9917,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-002b.html",
+   "platform": "ios",
+   "prev": 0.4672,
+   "cur": 0.9906,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-003.html",
+   "platform": "android",
+   "prev": 0.4095,
+   "cur": 0.9928,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-003.html",
+   "platform": "ios",
+   "prev": 0.4489,
+   "cur": 0.9918,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-003b.html",
+   "platform": "android",
+   "prev": 0.4119,
+   "cur": 0.9917,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-003b.html",
+   "platform": "ios",
+   "prev": 0.4672,
+   "cur": 0.9906,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-min-height-001.html",
+   "platform": "android",
+   "prev": 0.3856,
+   "cur": 0.992,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-min-height-001.html",
+   "platform": "ios",
+   "prev": 0.4263,
+   "cur": 0.9912,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-min-height-001b.html",
+   "platform": "android",
+   "prev": 0.3571,
+   "cur": 0.9919,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-min-height-001b.html",
+   "platform": "ios",
+   "prev": 0.3982,
+   "cur": 0.9912,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/revert-layer-015.html",
+   "platform": "android",
+   "prev": 0.9663,
+   "cur": 0.9999,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/revert-layer-015.html",
+   "platform": "ios",
+   "prev": 0.9663,
+   "cur": 0.9999,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/revert-layer-015.html",
+   "platform": "web",
+   "prev": 0.9755,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-visited.html",
+   "platform": "android",
+   "prev": 0.7912,
+   "cur": 0.9937,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-visited.html",
+   "platform": "ios",
+   "prev": 0.7929,
+   "cur": 0.9952,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/clip-opacity-out-of-flow.html",
+   "platform": "android",
+   "prev": 0.9271,
+   "cur": 0.9604,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/clip-opacity-out-of-flow.html",
+   "platform": "ios",
+   "prev": 0.9271,
+   "cur": 0.9604,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/clip-opacity-out-of-flow.html",
+   "platform": "web",
+   "prev": 0.9271,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/currentcolor-003.html",
+   "platform": "web",
+   "prev": 1,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-content-001.html",
+   "platform": "android",
+   "prev": 0.8898,
+   "cur": 0.9977,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-content-001.html",
+   "platform": "ios",
+   "prev": 0.8908,
+   "cur": 0.9987,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-content-004.html",
+   "platform": "android",
+   "prev": 0.8344,
+   "cur": 0.9955,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-content-004.html",
+   "platform": "ios",
+   "prev": 0.8263,
+   "cur": 0.997,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-fieldset.html",
+   "platform": "android",
+   "prev": 0.8268,
+   "cur": 0.9926,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-fieldset.html",
+   "platform": "ios",
+   "prev": 0.8686,
+   "cur": 0.9956,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid-auto-fit.html",
+   "platform": "android",
+   "prev": 0.9542,
+   "cur": 0.9984,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid-auto-fit.html",
+   "platform": "ios",
+   "prev": 0.9551,
+   "cur": 0.9992,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-legend.html",
+   "platform": "android",
+   "prev": 0.8427,
+   "cur": 0.9971,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-legend.html",
+   "platform": "ios",
+   "prev": 0.8535,
+   "cur": 0.9982,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html",
+   "platform": "web",
+   "prev": 0.8651,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html",
+   "platform": "web",
+   "prev": 0.9593,
+   "cur": 0.9928,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-dynamic-fieldset-legend-001.html",
+   "platform": "ios",
+   "prev": 0.7224,
+   "cur": 0.9709,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset-nested-legend.html",
+   "platform": "android",
+   "prev": 0.9453,
+   "cur": 0.9996,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset-nested-legend.html",
+   "platform": "ios",
+   "prev": 0.9451,
+   "cur": 0.9997,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-006.html",
+   "platform": "android",
+   "prev": 0.8234,
+   "cur": 0.9921,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-006.html",
+   "platform": "ios",
+   "prev": 0.8226,
+   "cur": 0.9978,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-eval-predefined-color-spaces.html",
+   "platform": "android",
+   "prev": 0.9247,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-eval-predefined-color-spaces.html",
+   "platform": "ios",
+   "prev": 0.9247,
+   "cur": 0.9999,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-eval-predefined-color-spaces.html",
+   "platform": "web",
+   "prev": 0.9247,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-none-interpolation.html",
+   "platform": "android",
+   "prev": 0.8177,
+   "cur": 0.996,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-none-interpolation.html",
+   "platform": "ios",
+   "prev": 0.8175,
+   "cur": 0.9943,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-none-interpolation.html",
+   "platform": "web",
+   "prev": 0.8199,
+   "cur": 0.9999,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/change-list-style-type-001.html",
+   "platform": "android",
+   "prev": 0.9375,
+   "cur": 0.9649,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-list-item.html",
+   "platform": "ios",
+   "prev": 0.7875,
+   "cur": 0.9856,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-reset-increment-overflow-underflow.html",
+   "platform": "android",
+   "prev": 0.8699,
+   "cur": 0.9985,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-reset-increment-overflow-underflow.html",
+   "platform": "ios",
+   "prev": 0.857,
+   "cur": 0.9789,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-balancing-with-span-and-oof-001.html",
+   "platform": "ios",
+   "prev": 0.9452,
+   "cur": 0.9992,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-005.html",
+   "platform": "ios",
+   "prev": 0.9459,
+   "cur": 0.9974,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-005.html",
+   "platform": "web",
+   "prev": 0.9476,
+   "cur": 0.999,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-009.html",
+   "platform": "web",
+   "prev": 0.9092,
+   "cur": 0.9832,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-semi-replaced-stretch-input.html",
+   "platform": "android",
+   "prev": 0.4701,
+   "cur": 0.9952,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-semi-replaced-stretch-input.html",
+   "platform": "ios",
+   "prev": 0.4703,
+   "cur": 0.9972,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-semi-replaced-stretch-other.html",
+   "platform": "android",
+   "prev": 0.4686,
+   "cur": 0.9961,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-position",
+   "test": "css/css-position/position-absolute-semi-replaced-stretch-other.html",
+   "platform": "ios",
+   "prev": 0.4782,
+   "cur": 0.9869,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-digraph.html",
+   "platform": "ios",
+   "prev": 0.932,
+   "cur": 0.9522,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-block-child-marker.html",
+   "platform": "android",
+   "prev": 0.8413,
+   "cur": 0.9935,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-block-child-marker.html",
+   "platform": "ios",
+   "prev": 0.8384,
+   "cur": 0.9971,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-block-child-marker.html",
+   "platform": "web",
+   "prev": 0.838,
+   "cur": 0.9997,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-inline-child-marker.html",
+   "platform": "android",
+   "prev": 0.7549,
+   "cur": 0.9547,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-inline-child-marker.html",
+   "platform": "ios",
+   "prev": 0.737,
+   "cur": 0.9589,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-inline-child-marker.html",
+   "platform": "web",
+   "prev": 0.7354,
+   "cur": 0.9984,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-inline-marker.html",
+   "platform": "android",
+   "prev": 0.8458,
+   "cur": 0.9894,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-inline-marker.html",
+   "platform": "ios",
+   "prev": 0.8329,
+   "cur": 0.9916,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-exclude-inline-marker.html",
+   "platform": "web",
+   "prev": 0.8317,
+   "cur": 0.9992,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-and-marker.html",
+   "platform": "android",
+   "prev": 0.9725,
+   "cur": 0.9955,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-and-marker.html",
+   "platform": "ios",
+   "prev": 0.9739,
+   "cur": 0.9966,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-and-marker.html",
+   "platform": "web",
+   "prev": 0.9679,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-line-height-001.html",
+   "platform": "web",
+   "prev": 0.6812,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/baseline-vertical.html",
+   "platform": "android",
+   "prev": 0.7469,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/baseline-vertical.html",
+   "platform": "ios",
+   "prev": 0.6933,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-conflict-resolution.html",
+   "platform": "android",
+   "prev": 0.8391,
+   "cur": 0.986,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/border-conflict-resolution.html",
+   "platform": "ios",
+   "prev": 0.8539,
+   "cur": 0.9827,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/ruby-text-decoration-01.html",
+   "platform": "android",
+   "prev": 0.9375,
+   "cur": 0.9935,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/ruby-text-decoration-01.html",
+   "platform": "ios",
+   "prev": 0.9289,
+   "cur": 0.9934,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-005.html",
+   "platform": "android",
+   "prev": 0.9444,
+   "cur": 0.9864,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-005.html",
+   "platform": "ios",
+   "prev": 0.9475,
+   "cur": 0.9719,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-006.html",
+   "platform": "android",
+   "prev": 0.9468,
+   "cur": 0.9875,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-006.html",
+   "platform": "ios",
+   "prev": 0.9483,
+   "cur": 0.9731,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-011.html",
+   "platform": "ios",
+   "prev": 0.7865,
+   "cur": 0.98,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-subelements-002.html",
+   "platform": "ios",
+   "prev": 0.7988,
+   "cur": 0.9721,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-subelements-003.html",
+   "platform": "android",
+   "prev": 0.9159,
+   "cur": 0.9818,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-subelements-003.html",
+   "platform": "ios",
+   "prev": 0.9043,
+   "cur": 0.9766,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/bidi/empty-span-001.html",
+   "platform": "ios",
+   "prev": 0.9051,
+   "cur": 0.9859,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-limit-chars-001.html",
+   "platform": "android",
+   "prev": 0.8581,
+   "cur": 0.9816,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphenate-limit-chars-001.html",
+   "platform": "ios",
+   "prev": 0.8926,
+   "cur": 0.9886,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphens-auto-min-content.html",
+   "platform": "ios",
+   "prev": 0.9849,
+   "cur": 0.9968,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name-from-id-shadow.html",
+   "platform": "android",
+   "prev": 0.5621,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name-from-id-shadow.html",
+   "platform": "ios",
+   "prev": 0.5621,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name-from-id-shadow.html",
+   "platform": "web",
+   "prev": 0.5621,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name-from-id.html",
+   "platform": "android",
+   "prev": 0.555,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name-from-id.html",
+   "platform": "ios",
+   "prev": 0.555,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name-from-id.html",
+   "platform": "web",
+   "prev": 0.555,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name.html",
+   "platform": "android",
+   "prev": 0.555,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name.html",
+   "platform": "ios",
+   "prev": 0.555,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name.html",
+   "platform": "web",
+   "prev": 0.555,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-001.html",
+   "platform": "android",
+   "prev": 0.906,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-001.html",
+   "platform": "ios",
+   "prev": 0.9063,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-002.html",
+   "platform": "android",
+   "prev": 0.8395,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-002.html",
+   "platform": "ios",
+   "prev": 0.8368,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html",
+   "platform": "android",
+   "prev": 0.826,
+   "cur": 0.9936,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html",
+   "platform": "ios",
+   "prev": 0.8477,
+   "cur": 0.9959,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html",
+   "platform": "android",
+   "prev": 0.8384,
+   "cur": 0.9936,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html",
+   "platform": "ios",
+   "prev": 0.8477,
+   "cur": 0.9959,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html",
+   "platform": "android",
+   "prev": 0.8196,
+   "cur": 0.9939,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html",
+   "platform": "ios",
+   "prev": 0.8388,
+   "cur": 0.996,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html",
+   "platform": "android",
+   "prev": 0.83,
+   "cur": 0.9939,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html",
+   "platform": "ios",
+   "prev": 0.8388,
+   "cur": 0.996,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/inline-box-border-vlr-001.html",
+   "platform": "android",
+   "prev": 0.9364,
+   "cur": 0.9746,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/cascade/inherit-computed-002.html",
+   "platform": "android",
+   "prev": 0.6853,
+   "cur": 0.9976,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/cascade/inherit-computed-002.html",
+   "platform": "ios",
+   "prev": 0.6866,
+   "cur": 0.9794,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-clip-radius-zoom.html",
+   "platform": "android",
+   "prev": 0.907,
+   "cur": 0.9868,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-clip-radius-zoom.html",
+   "platform": "ios",
+   "prev": 0.907,
+   "cur": 0.9994,
+   "prevPass": false,
+   "curPass": true
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-clip-radius-zoom.html",
+   "platform": "web",
+   "prev": 0.907,
+   "cur": 1,
+   "prevPass": false,
+   "curPass": true
+  }
+ ],
+ "lost": [],
+ "movers": [
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-center-safe.html",
+   "platform": "android",
+   "prev": 0.9534,
+   "cur": 0.9986,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0452
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-fieldset-001.html",
+   "platform": "android",
+   "prev": 0.9629,
+   "cur": 0.9976,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0347
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-fieldset-001.html",
+   "platform": "ios",
+   "prev": 0.9628,
+   "cur": 0.9977,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0349
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-name-005.html",
+   "platform": "ios",
+   "prev": 0.9643,
+   "cur": 0.9991,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0348
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-005.html",
+   "platform": "android",
+   "prev": 0.9889,
+   "cur": 0.9967,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0078
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-grid-001.html",
+   "platform": "android",
+   "prev": 0.9553,
+   "cur": 0.9842,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0289
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-grid-001.html",
+   "platform": "ios",
+   "prev": 0.907,
+   "cur": 0.9331,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0261
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-grid-002.html",
+   "platform": "android",
+   "prev": 0.9603,
+   "cur": 0.996,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0357
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-grid-002.html",
+   "platform": "ios",
+   "prev": 0.962,
+   "cur": 0.9976,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0356
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-multicol-004.html",
+   "platform": "android",
+   "prev": 0.9687,
+   "cur": 0.9591,
+   "prevPass": true,
+   "curPass": true,
+   "delta": -0.0096
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-multicol-nested-001.html",
+   "platform": "android",
+   "prev": 0.9688,
+   "cur": 0.9336,
+   "prevPass": false,
+   "curPass": false,
+   "delta": -0.0352
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-multicol-nested-001.html",
+   "platform": "web",
+   "prev": 0.9742,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0258
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/abspos-in-offset-relpos.html",
+   "platform": "ios",
+   "prev": 0.9706,
+   "cur": 0.9974,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0268
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-end-aligned-abspos-with-overflow.html",
+   "platform": "web",
+   "prev": 0.9784,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0216
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-pseudo-element.html",
+   "platform": "web",
+   "prev": 0.9741,
+   "cur": 0.9959,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0218
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/unset-val-001.html",
+   "platform": "web",
+   "prev": 0.99,
+   "cur": 0.999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.009
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/color-mix-currentcolor-003.html",
+   "platform": "web",
+   "prev": 0.9912,
+   "cur": 0.9988,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0076
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/color-mix-currentcolor-nested-for-color-property.html",
+   "platform": "web",
+   "prev": 0.9873,
+   "cur": 0.9999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0126
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/color-mix-currentcolor-visited.html",
+   "platform": "ios",
+   "prev": 0.9904,
+   "cur": 0.9974,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.007
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/currentcolor-003.html",
+   "platform": "android",
+   "prev": 0.7896,
+   "cur": 0.8227,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0331
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/currentcolor-003.html",
+   "platform": "ios",
+   "prev": 0.7707,
+   "cur": 0.8054,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0347
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/currentcolor-004.html",
+   "platform": "android",
+   "prev": 0.9901,
+   "cur": 0.9987,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0086
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/currentcolor-004.html",
+   "platform": "ios",
+   "prev": 0.9913,
+   "cur": 0.9992,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0079
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-fieldset.html",
+   "platform": "web",
+   "prev": 0.9609,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0391
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-flex.html",
+   "platform": "android",
+   "prev": 0.9528,
+   "cur": 0.9967,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0439
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-flex.html",
+   "platform": "ios",
+   "prev": 0.9535,
+   "cur": 0.9974,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0439
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid-indefinite-height-min-height-flex-row.html",
+   "platform": "android",
+   "prev": 0.9713,
+   "cur": 0.9984,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0271
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid-indefinite-height-min-height-flex-row.html",
+   "platform": "ios",
+   "prev": 0.9721,
+   "cur": 0.9992,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0271
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid-stretches-auto-rows.html",
+   "platform": "android",
+   "prev": 0.9713,
+   "cur": 0.9984,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0271
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid-stretches-auto-rows.html",
+   "platform": "ios",
+   "prev": 0.9721,
+   "cur": 0.9992,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0271
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid.html",
+   "platform": "android",
+   "prev": 0.9528,
+   "cur": 0.9967,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0439
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-grid.html",
+   "platform": "ios",
+   "prev": 0.9535,
+   "cur": 0.9974,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0439
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-intrinsic.html",
+   "platform": "android",
+   "prev": 0.9687,
+   "cur": 0.9967,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.028
+  },
+  {
+   "sec": "css-contain",
+   "test": "css/css-contain/contain-inline-size-intrinsic.html",
+   "platform": "ios",
+   "prev": 0.9694,
+   "cur": 0.9974,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.028
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html",
+   "platform": "android",
+   "prev": 0.9917,
+   "cur": 0.9997,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.008
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html",
+   "platform": "ios",
+   "prev": 0.9916,
+   "cur": 0.9999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0083
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/descriptor-suffix.html",
+   "platform": "android",
+   "prev": 0.9593,
+   "cur": 0.9942,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0349
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/descriptor-suffix.html",
+   "platform": "ios",
+   "prev": 0.9596,
+   "cur": 0.9963,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0367
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/descriptor-suffix.html",
+   "platform": "web",
+   "prev": 0.9533,
+   "cur": 0.9721,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0188
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html",
+   "platform": "android",
+   "prev": 0.7038,
+   "cur": 0.6793,
+   "prevPass": false,
+   "curPass": false,
+   "delta": -0.0245
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/disclosure-styles.html",
+   "platform": "ios",
+   "prev": 0.6305,
+   "cur": 0.6367,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0062
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html",
+   "platform": "android",
+   "prev": 0.9364,
+   "cur": 0.9192,
+   "prevPass": false,
+   "curPass": false,
+   "delta": -0.0172
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html",
+   "platform": "ios",
+   "prev": 0.9354,
+   "cur": 0.9157,
+   "prevPass": false,
+   "curPass": false,
+   "delta": -0.0197
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html",
+   "platform": "android",
+   "prev": 0.9918,
+   "cur": 0.999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0072
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html",
+   "platform": "ios",
+   "prev": 0.9923,
+   "cur": 0.9997,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0074
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html",
+   "platform": "android",
+   "prev": 0.9917,
+   "cur": 0.9997,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.008
+  },
+  {
+   "sec": "css-counter-styles",
+   "test": "css/css-counter-styles/counter-style-at-rule/shadow-dom-part.html",
+   "platform": "ios",
+   "prev": 0.9916,
+   "cur": 0.9999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0083
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-before-after-001.html",
+   "platform": "android",
+   "prev": 0.9692,
+   "cur": 0.9775,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0083
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-before-after-001.html",
+   "platform": "ios",
+   "prev": 0.968,
+   "cur": 0.9767,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0087
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-before-after-001.html",
+   "platform": "web",
+   "prev": 0.9701,
+   "cur": 0.9789,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0088
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-before-after-002.html",
+   "platform": "web",
+   "prev": 0.9712,
+   "cur": 0.9789,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0077
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-details.html",
+   "platform": "android",
+   "prev": 0.9693,
+   "cur": 0.9775,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0082
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-details.html",
+   "platform": "ios",
+   "prev": 0.968,
+   "cur": 0.9767,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0087
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-details.html",
+   "platform": "web",
+   "prev": 0.9724,
+   "cur": 0.9789,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0065
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-dynamic-before-after-001.html",
+   "platform": "android",
+   "prev": 0.988,
+   "cur": 0.9978,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0098
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-dynamic-before-after-001.html",
+   "platform": "ios",
+   "prev": 0.9888,
+   "cur": 0.9987,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0099
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-dynamic-before-after-001.html",
+   "platform": "web",
+   "prev": 0.9898,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0102
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-dynamic-fieldset-legend-001.html",
+   "platform": "android",
+   "prev": 0.5239,
+   "cur": 0.5593,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0354
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset-002.html",
+   "platform": "android",
+   "prev": 0.4785,
+   "cur": 0.4507,
+   "prevPass": false,
+   "curPass": false,
+   "delta": -0.0278
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset-002.html",
+   "platform": "ios",
+   "prev": 0.6092,
+   "cur": 0.7816,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.1724
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset-002.html",
+   "platform": "web",
+   "prev": 0.9733,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0267
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset.html",
+   "platform": "android",
+   "prev": 0.9693,
+   "cur": 0.9775,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0082
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset.html",
+   "platform": "ios",
+   "prev": 0.968,
+   "cur": 0.9767,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0087
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-fieldset.html",
+   "platform": "web",
+   "prev": 0.9708,
+   "cur": 0.9789,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0081
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-first-letter-001.html",
+   "platform": "ios",
+   "prev": 0.9907,
+   "cur": 0.9987,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.008
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-first-line-002.html",
+   "platform": "ios",
+   "prev": 0.9907,
+   "cur": 0.9987,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.008
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-inline-001.html",
+   "platform": "android",
+   "prev": 0.9886,
+   "cur": 0.9979,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0093
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-inline-001.html",
+   "platform": "ios",
+   "prev": 0.9892,
+   "cur": 0.9988,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0096
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-inline-001.html",
+   "platform": "web",
+   "prev": 0.9903,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0097
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-inline-002.html",
+   "platform": "android",
+   "prev": 0.9886,
+   "cur": 0.9979,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0093
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-inline-002.html",
+   "platform": "ios",
+   "prev": 0.9892,
+   "cur": 0.9988,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0096
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-inline-002.html",
+   "platform": "web",
+   "prev": 0.9903,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0097
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-td-001.html",
+   "platform": "web",
+   "prev": 0.9701,
+   "cur": 0.9789,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0088
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-contents-whitespace-inside-inline.html",
+   "platform": "web",
+   "prev": 0.9926,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0074
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-inline-dynamic-001.html",
+   "platform": "android",
+   "prev": 0.9927,
+   "cur": 0.9977,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.005
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-inline-dynamic-001.html",
+   "platform": "ios",
+   "prev": 0.9935,
+   "cur": 0.9989,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0054
+  },
+  {
+   "sec": "css-display",
+   "test": "css/css-display/display-inline-dynamic-001.html",
+   "platform": "web",
+   "prev": 0.9944,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0056
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-003.html",
+   "platform": "web",
+   "prev": 0.9818,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0182
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/abspos/flexbox_absolute-atomic.html",
+   "platform": "android",
+   "prev": 0.984,
+   "cur": 0.9999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0159
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/alignment/flex-align-baseline-column-rtl-direction.html",
+   "platform": "android",
+   "prev": 0.9709,
+   "cur": 0.9984,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0275
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/alignment/flex-align-baseline-column-vert-lr-rtl-wrap-reverse.html",
+   "platform": "android",
+   "prev": 0.9713,
+   "cur": 0.9984,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0271
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/alignment/flex-align-baseline-column-vert-lr-rtl-wrap-reverse.html",
+   "platform": "ios",
+   "prev": 0.9721,
+   "cur": 0.9992,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0271
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/alignment/flex-align-baseline-column-vert-rl-rtl-wrap-reverse.html",
+   "platform": "android",
+   "prev": 0.9713,
+   "cur": 0.9984,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0271
+  },
+  {
+   "sec": "css-flexbox",
+   "test": "css/css-flexbox/alignment/flex-align-baseline-column-vert-rl-rtl-wrap-reverse.html",
+   "platform": "ios",
+   "prev": 0.9721,
+   "cur": 0.9992,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0271
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-031.html",
+   "platform": "android",
+   "prev": 0.9609,
+   "cur": 0.9913,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0304
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-031.html",
+   "platform": "ios",
+   "prev": 0.9607,
+   "cur": 0.9977,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.037
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-032.html",
+   "platform": "android",
+   "prev": 0.9608,
+   "cur": 0.9913,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0305
+  },
+  {
+   "sec": "css-gaps",
+   "test": "css/css-gaps/flex/flex-gap-decorations-032.html",
+   "platform": "ios",
+   "prev": 0.9607,
+   "cur": 0.9977,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.037
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/descendant-static-position-002.html",
+   "platform": "android",
+   "prev": 0.9724,
+   "cur": 0.9991,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0267
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/descendant-static-position-002.html",
+   "platform": "ios",
+   "prev": 0.9616,
+   "cur": 0.9801,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0185
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/descendant-static-position-004.html",
+   "platform": "android",
+   "prev": 0.9736,
+   "cur": 0.9964,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0228
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/descendant-static-position-004.html",
+   "platform": "ios",
+   "prev": 0.9753,
+   "cur": 0.997,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0217
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-001.html",
+   "platform": "android",
+   "prev": 0.9671,
+   "cur": 0.9818,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0147
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-001.html",
+   "platform": "ios",
+   "prev": 0.9671,
+   "cur": 0.9818,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0147
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-img-001.html",
+   "platform": "android",
+   "prev": 0.964,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.036
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-img-001.html",
+   "platform": "ios",
+   "prev": 0.9563,
+   "cur": 0.9802,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0239
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-001.html",
+   "platform": "android",
+   "prev": 0.9645,
+   "cur": 0.9789,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0144
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-001.html",
+   "platform": "ios",
+   "prev": 0.9657,
+   "cur": 0.9789,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0132
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-002.html",
+   "platform": "android",
+   "prev": 0.9645,
+   "cur": 0.9789,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0144
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-rtl-002.html",
+   "platform": "ios",
+   "prev": 0.9657,
+   "cur": 0.9789,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0132
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html",
+   "platform": "android",
+   "prev": 0.9853,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0147
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-safe-001.html",
+   "platform": "ios",
+   "prev": 0.9853,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0147
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html",
+   "platform": "android",
+   "prev": 0.9613,
+   "cur": 0.986,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0247
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-001.html",
+   "platform": "ios",
+   "prev": 0.9613,
+   "cur": 0.986,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0247
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-002.html",
+   "platform": "android",
+   "prev": 0.9615,
+   "cur": 0.9862,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0247
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-002.html",
+   "platform": "ios",
+   "prev": 0.9615,
+   "cur": 0.9862,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0247
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-003.html",
+   "platform": "android",
+   "prev": 0.9669,
+   "cur": 0.9874,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0205
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-003.html",
+   "platform": "ios",
+   "prev": 0.9669,
+   "cur": 0.9874,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0205
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-004.html",
+   "platform": "android",
+   "prev": 0.9683,
+   "cur": 0.9875,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0192
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-align-self-vertWM-004.html",
+   "platform": "ios",
+   "prev": 0.9683,
+   "cur": 0.9875,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0192
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-justify-self-001.html",
+   "platform": "android",
+   "prev": 0.9667,
+   "cur": 0.9862,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0195
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-justify-self-001.html",
+   "platform": "ios",
+   "prev": 0.9662,
+   "cur": 0.9862,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.02
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-justify-self-002.html",
+   "platform": "android",
+   "prev": 0.9823,
+   "cur": 0.9875,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0052
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-justify-self-002.html",
+   "platform": "ios",
+   "prev": 0.9821,
+   "cur": 0.9875,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0054
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-justify-self-img-001.html",
+   "platform": "android",
+   "prev": 0.9657,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0343
+  },
+  {
+   "sec": "css-grid",
+   "test": "css/css-grid/abspos/grid-abspos-staticpos-justify-self-img-001.html",
+   "platform": "ios",
+   "prev": 0.9628,
+   "cur": 0.9783,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0155
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html",
+   "platform": "android",
+   "prev": 0.9924,
+   "cur": 0.9999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0075
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html",
+   "platform": "ios",
+   "prev": 0.9926,
+   "cur": 0.9999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0073
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html",
+   "platform": "web",
+   "prev": 0.9924,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0076
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/display-p3-linear-gradient.html",
+   "platform": "android",
+   "prev": 0.9904,
+   "cur": 0.9998,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0094
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/display-p3-linear-gradient.html",
+   "platform": "ios",
+   "prev": 0.9906,
+   "cur": 0.9999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0093
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-analogous-missing-components-004.html",
+   "platform": "android",
+   "prev": 0.9711,
+   "cur": 0.9934,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0223
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-analogous-missing-components-004.html",
+   "platform": "ios",
+   "prev": 0.9748,
+   "cur": 0.9969,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0221
+  },
+  {
+   "sec": "css-images",
+   "test": "css/css-images/gradient/gradient-analogous-missing-components-004.html",
+   "platform": "web",
+   "prev": 0.9782,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0218
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/change-list-style-position-003.html",
+   "platform": "web",
+   "prev": 0.9941,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0059
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-list-item-slot-order.html",
+   "platform": "android",
+   "prev": 0.9516,
+   "cur": 0.9792,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0276
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-list-item-slot-order.html",
+   "platform": "ios",
+   "prev": 0.9779,
+   "cur": 0.9964,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0185
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-list-item.html",
+   "platform": "android",
+   "prev": 0.7863,
+   "cur": 0.9292,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.1429
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-order-display-contents.html",
+   "platform": "web",
+   "prev": 0.9715,
+   "cur": 0.9907,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0192
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-reset-reversed-pseudo-001.html",
+   "platform": "web",
+   "prev": 0.9867,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0133
+  },
+  {
+   "sec": "css-lists",
+   "test": "css/css-lists/counter-reset-reversed-pseudo-003.html",
+   "platform": "web",
+   "prev": 0.9936,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0064
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/baseline-008.html",
+   "platform": "android",
+   "prev": 0.9798,
+   "cur": 0.9986,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0188
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/baseline-008.html",
+   "platform": "ios",
+   "prev": 0.9804,
+   "cur": 0.9992,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0188
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-balancing-with-span-and-oof-002.html",
+   "platform": "android",
+   "prev": 0.9709,
+   "cur": 0.9984,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0275
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-balancing-with-span-and-oof-002.html",
+   "platform": "ios",
+   "prev": 0.9718,
+   "cur": 0.9992,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0274
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-001.html",
+   "platform": "web",
+   "prev": 0.9559,
+   "cur": 0.999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0431
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-002.html",
+   "platform": "web",
+   "prev": 0.9624,
+   "cur": 0.999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0366
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-003.html",
+   "platform": "web",
+   "prev": 0.9739,
+   "cur": 0.999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0251
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-004.html",
+   "platform": "web",
+   "prev": 0.96,
+   "cur": 0.999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.039
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-007.html",
+   "platform": "web",
+   "prev": 0.9831,
+   "cur": 0.999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0159
+  },
+  {
+   "sec": "css-multicol",
+   "test": "css/css-multicol/column-height-010.html",
+   "platform": "web",
+   "prev": 0.9559,
+   "cur": 0.999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0431
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-007.html",
+   "platform": "web",
+   "prev": 0.9841,
+   "cur": 0.9934,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0093
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-008.html",
+   "platform": "web",
+   "prev": 0.9841,
+   "cur": 0.9934,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0093
+  },
+  {
+   "sec": "css-overflow",
+   "test": "css/css-overflow/line-clamp/block-ellipsis-009.html",
+   "platform": "web",
+   "prev": 0.984,
+   "cur": 0.9934,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0094
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/before-preceding-whitespace-dynamic.html",
+   "platform": "web",
+   "prev": 0.9884,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0116
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-digraph.html",
+   "platform": "android",
+   "prev": 0.9679,
+   "cur": 0.9909,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.023
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-digraph.html",
+   "platform": "web",
+   "prev": 0.9778,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0222
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-punctuation-and-space.html",
+   "platform": "android",
+   "prev": 0.9931,
+   "cur": 0.9766,
+   "prevPass": true,
+   "curPass": true,
+   "delta": -0.0165
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-text-and-display-change.html",
+   "platform": "android",
+   "prev": 0.9905,
+   "cur": 0.9967,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0062
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-text-and-display-change.html",
+   "platform": "ios",
+   "prev": 0.9922,
+   "cur": 0.9984,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0062
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-text-and-display-change.html",
+   "platform": "web",
+   "prev": 0.9934,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0066
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-with-before-after.html",
+   "platform": "web",
+   "prev": 0.9907,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0093
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-letter-with-quote.html",
+   "platform": "ios",
+   "prev": 0.9948,
+   "cur": 0.9999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0051
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-and-placeholder.html",
+   "platform": "android",
+   "prev": 0.9743,
+   "cur": 0.9992,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0249
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-and-placeholder.html",
+   "platform": "ios",
+   "prev": 0.9743,
+   "cur": 0.9995,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0252
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-and-placeholder.html",
+   "platform": "web",
+   "prev": 0.9834,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0166
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-no-transition.html",
+   "platform": "android",
+   "prev": 0.9912,
+   "cur": 0.9991,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0079
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-no-transition.html",
+   "platform": "ios",
+   "prev": 0.9908,
+   "cur": 0.9994,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0086
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-no-transition.html",
+   "platform": "web",
+   "prev": 0.9927,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0073
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-with-transition.html",
+   "platform": "android",
+   "prev": 0.9823,
+   "cur": 0.9996,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0173
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-with-transition.html",
+   "platform": "ios",
+   "prev": 0.9821,
+   "cur": 0.9996,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0175
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-inherited-with-transition.html",
+   "platform": "web",
+   "prev": 0.9853,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0147
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-line-height-001.html",
+   "platform": "android",
+   "prev": 0.6914,
+   "cur": 0.7478,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0564
+  },
+  {
+   "sec": "css-pseudo",
+   "test": "css/css-pseudo/first-line-line-height-001.html",
+   "platform": "ios",
+   "prev": 0.689,
+   "cur": 0.8452,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.1562
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/abspos-021.html",
+   "platform": "android",
+   "prev": 0.9527,
+   "cur": 0.9967,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.044
+  },
+  {
+   "sec": "css-sizing",
+   "test": "css/css-sizing/aspect-ratio/abspos-021.html",
+   "platform": "ios",
+   "prev": 0.9534,
+   "cur": 0.9974,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.044
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-008.tentative.html",
+   "platform": "ios",
+   "prev": 0.9707,
+   "cur": 0.976,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0053
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-008.tentative.html",
+   "platform": "web",
+   "prev": 0.9918,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0082
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-009.tentative.html",
+   "platform": "android",
+   "prev": 0.9913,
+   "cur": 0.9984,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0071
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-009.tentative.html",
+   "platform": "ios",
+   "prev": 0.9915,
+   "cur": 0.9992,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0077
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-009.tentative.html",
+   "platform": "web",
+   "prev": 0.9918,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0082
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-010.tentative.html",
+   "platform": "android",
+   "prev": 0.9913,
+   "cur": 0.9984,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0071
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-010.tentative.html",
+   "platform": "ios",
+   "prev": 0.9707,
+   "cur": 0.976,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0053
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-010.tentative.html",
+   "platform": "web",
+   "prev": 0.9918,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0082
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-011.tentative.html",
+   "platform": "ios",
+   "prev": 0.9707,
+   "cur": 0.976,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0053
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/absolute-tables-011.tentative.html",
+   "platform": "web",
+   "prev": 0.9918,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0082
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/abspos-container-change-dynamic-001.html",
+   "platform": "android",
+   "prev": 0.9654,
+   "cur": 0.9943,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0289
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/caption-relative-positioning.html",
+   "platform": "ios",
+   "prev": 0.9825,
+   "cur": 0.9974,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0149
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/caption-relative-positioning.html",
+   "platform": "web",
+   "prev": 0.9842,
+   "cur": 0.999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0148
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-sideways-rl-rtl-overflow.html",
+   "platform": "android",
+   "prev": 0.8549,
+   "cur": 0.9281,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0732
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-sideways-rl-rtl-overflow.html",
+   "platform": "ios",
+   "prev": 0.8732,
+   "cur": 0.8828,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0096
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-vertical-lr-rtl-overflow.html",
+   "platform": "android",
+   "prev": 0.8578,
+   "cur": 0.9227,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0649
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-vertical-lr-rtl-overflow.html",
+   "platform": "ios",
+   "prev": 0.8675,
+   "cur": 0.8794,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0119
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-vertical-rtl-overflow.html",
+   "platform": "android",
+   "prev": 0.8549,
+   "cur": 0.9281,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0732
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/collapsed-border-vertical-rtl-overflow.html",
+   "platform": "ios",
+   "prev": 0.8732,
+   "cur": 0.8828,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0096
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/colspan-004.html",
+   "platform": "android",
+   "prev": 0.9873,
+   "cur": 0.9967,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0094
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/colspan-004.html",
+   "platform": "ios",
+   "prev": 0.9847,
+   "cur": 0.9974,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0127
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/percentage-sizing-of-table-cell-007.html",
+   "platform": "android",
+   "prev": 0.9558,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0442
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/percentage-sizing-of-table-cell-007.html",
+   "platform": "ios",
+   "prev": 0.9558,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0442
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html",
+   "platform": "android",
+   "prev": 0.9609,
+   "cur": 0.9982,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0373
+  },
+  {
+   "sec": "css-tables",
+   "test": "css/css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html",
+   "platform": "ios",
+   "prev": 0.9638,
+   "cur": 0.9991,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0353
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-color-selection-pseudo-01.html",
+   "platform": "android",
+   "prev": 0.99,
+   "cur": 0.9982,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0082
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-color-selection-pseudo-01.html",
+   "platform": "ios",
+   "prev": 0.9892,
+   "cur": 0.9974,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0082
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-color-selection-pseudo-01.html",
+   "platform": "web",
+   "prev": 0.9896,
+   "cur": 0.998,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0084
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-color.html",
+   "platform": "android",
+   "prev": 0.672,
+   "cur": 0.8152,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.1432
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-color.html",
+   "platform": "ios",
+   "prev": 0.674,
+   "cur": 0.7784,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.1044
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-001.html",
+   "platform": "android",
+   "prev": 0.9849,
+   "cur": 0.9948,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0099
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-001.html",
+   "platform": "ios",
+   "prev": 0.9707,
+   "cur": 0.983,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0123
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-001.html",
+   "platform": "web",
+   "prev": 0.987,
+   "cur": 0.9983,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0113
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-002.html",
+   "platform": "android",
+   "prev": 0.9858,
+   "cur": 0.9941,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0083
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-002.html",
+   "platform": "ios",
+   "prev": 0.9706,
+   "cur": 0.981,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0104
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-002.html",
+   "platform": "web",
+   "prev": 0.989,
+   "cur": 0.9976,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0086
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-003.html",
+   "platform": "android",
+   "prev": 0.984,
+   "cur": 0.9948,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0108
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-003.html",
+   "platform": "ios",
+   "prev": 0.9706,
+   "cur": 0.984,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0134
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-003.html",
+   "platform": "web",
+   "prev": 0.9859,
+   "cur": 0.9986,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0127
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-004.html",
+   "platform": "ios",
+   "prev": 0.9635,
+   "cur": 0.9691,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0056
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-004.html",
+   "platform": "web",
+   "prev": 0.9935,
+   "cur": 0.9986,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0051
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-007.html",
+   "platform": "android",
+   "prev": 0.8652,
+   "cur": 0.8715,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0063
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-007.html",
+   "platform": "ios",
+   "prev": 0.9823,
+   "cur": 0.991,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0087
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-007.html",
+   "platform": "web",
+   "prev": 0.9913,
+   "cur": 0.9977,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0064
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-008.html",
+   "platform": "ios",
+   "prev": 0.9824,
+   "cur": 0.9908,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0084
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-008.html",
+   "platform": "web",
+   "prev": 0.9917,
+   "cur": 0.9984,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0067
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-009.html",
+   "platform": "android",
+   "prev": 0.9639,
+   "cur": 0.9883,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0244
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-009.html",
+   "platform": "ios",
+   "prev": 0.9586,
+   "cur": 0.9691,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0105
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-009.html",
+   "platform": "web",
+   "prev": 0.9715,
+   "cur": 0.9964,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0249
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-011.html",
+   "platform": "android",
+   "prev": 0.6928,
+   "cur": 0.604,
+   "prevPass": false,
+   "curPass": false,
+   "delta": -0.0888
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-012.html",
+   "platform": "android",
+   "prev": 0.9767,
+   "cur": 0.9864,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0097
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-012.html",
+   "platform": "ios",
+   "prev": 0.9736,
+   "cur": 0.9861,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0125
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-012.html",
+   "platform": "web",
+   "prev": 0.9856,
+   "cur": 0.9981,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0125
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-013.html",
+   "platform": "android",
+   "prev": 0.9849,
+   "cur": 0.9947,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0098
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-013.html",
+   "platform": "ios",
+   "prev": 0.9714,
+   "cur": 0.9839,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0125
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-013.html",
+   "platform": "web",
+   "prev": 0.9872,
+   "cur": 0.9984,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0112
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-014.html",
+   "platform": "android",
+   "prev": 0.9867,
+   "cur": 0.9954,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0087
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-015.html",
+   "platform": "android",
+   "prev": 0.9812,
+   "cur": 0.9962,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.015
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-015.html",
+   "platform": "ios",
+   "prev": 0.971,
+   "cur": 0.9896,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0186
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-015.html",
+   "platform": "web",
+   "prev": 0.9806,
+   "cur": 0.9933,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0127
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-016.html",
+   "platform": "android",
+   "prev": 0.9758,
+   "cur": 0.9908,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.015
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-016.html",
+   "platform": "ios",
+   "prev": 0.9659,
+   "cur": 0.9845,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0186
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-016.html",
+   "platform": "web",
+   "prev": 0.9761,
+   "cur": 0.9887,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0126
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-024.html",
+   "platform": "android",
+   "prev": 0.9813,
+   "cur": 0.9947,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0134
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-024.html",
+   "platform": "ios",
+   "prev": 0.9707,
+   "cur": 0.983,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0123
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-024.html",
+   "platform": "web",
+   "prev": 0.9869,
+   "cur": 0.9971,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0102
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-orthogonal-block-001.html",
+   "platform": "android",
+   "prev": 0.7943,
+   "cur": 0.7882,
+   "prevPass": false,
+   "curPass": false,
+   "delta": -0.0061
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-orthogonal-block-001.html",
+   "platform": "ios",
+   "prev": 0.7409,
+   "cur": 0.7075,
+   "prevPass": false,
+   "curPass": false,
+   "delta": -0.0334
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-propagation-02.html",
+   "platform": "ios",
+   "prev": 0.9844,
+   "cur": 0.9994,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.015
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-propagation-03.html",
+   "platform": "ios",
+   "prev": 0.9844,
+   "cur": 0.9994,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.015
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-propagation-05.html",
+   "platform": "android",
+   "prev": 0.9928,
+   "cur": 0.9992,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0064
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-propagation-05.html",
+   "platform": "ios",
+   "prev": 0.9841,
+   "cur": 0.9995,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0154
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-style-multiple.html",
+   "platform": "web",
+   "prev": 0.9901,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0099
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-001.html",
+   "platform": "android",
+   "prev": 0.9791,
+   "cur": 0.9992,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0201
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-001.html",
+   "platform": "ios",
+   "prev": 0.9792,
+   "cur": 0.999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0198
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-001.html",
+   "platform": "web",
+   "prev": 0.9787,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0213
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-002.html",
+   "platform": "web",
+   "prev": 0.9685,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0315
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-003.html",
+   "platform": "web",
+   "prev": 0.9777,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0223
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-004.html",
+   "platform": "web",
+   "prev": 0.9769,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0231
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-005.html",
+   "platform": "android",
+   "prev": 0.9774,
+   "cur": 0.9914,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.014
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-005.html",
+   "platform": "ios",
+   "prev": 0.9774,
+   "cur": 0.9913,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0139
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-005.html",
+   "platform": "web",
+   "prev": 0.9769,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0231
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-006.html",
+   "platform": "web",
+   "prev": 0.9708,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0292
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-007.html",
+   "platform": "web",
+   "prev": 0.976,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.024
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-008.html",
+   "platform": "web",
+   "prev": 0.9785,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0215
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-010.html",
+   "platform": "android",
+   "prev": 0.961,
+   "cur": 0.9684,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0074
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-010.html",
+   "platform": "ios",
+   "prev": 0.965,
+   "cur": 0.9706,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0056
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/boundary-shaping/boundary-shaping-010.html",
+   "platform": "web",
+   "prev": 0.9641,
+   "cur": 0.97,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0059
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hanging-punctuation/hanging-scrollable-001.html",
+   "platform": "android",
+   "prev": 0.9742,
+   "cur": 0.9906,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0164
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphens-auto-min-content.html",
+   "platform": "android",
+   "prev": 0.9697,
+   "cur": 0.9967,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.027
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphens-vertical-001.html",
+   "platform": "android",
+   "prev": 0.9588,
+   "cur": 0.974,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0152
+  },
+  {
+   "sec": "css-text",
+   "test": "css/css-text/hyphens/hyphens-vertical-001.html",
+   "platform": "ios",
+   "prev": 0.9685,
+   "cur": 0.9789,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0104
+  },
+  {
+   "sec": "css-transforms",
+   "test": "css/css-transforms/css-scale-of-clip-path.html",
+   "platform": "ios",
+   "prev": 0.9793,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0207
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/attr-style-sharing-1.html",
+   "platform": "android",
+   "prev": 0.9837,
+   "cur": 0.9985,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0148
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/attr-style-sharing-1.html",
+   "platform": "ios",
+   "prev": 0.9835,
+   "cur": 0.9993,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0158
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/calc-height-table-1.html",
+   "platform": "ios",
+   "prev": 0.8742,
+   "cur": 0.9026,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0284
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/animating-new-content.html",
+   "platform": "android",
+   "prev": 0.9643,
+   "cur": 0.9792,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0149
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/animating-new-content.html",
+   "platform": "ios",
+   "prev": 0.9714,
+   "cur": 0.9996,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0282
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/animating-new-content.html",
+   "platform": "web",
+   "prev": 0.9715,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0285
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/inline-child-with-overflow-shadow.html",
+   "platform": "android",
+   "prev": 0.9849,
+   "cur": 0.9901,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0052
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-003.html",
+   "platform": "android",
+   "prev": 0.9853,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0147
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-003.html",
+   "platform": "ios",
+   "prev": 0.9926,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0074
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-011.html",
+   "platform": "ios",
+   "prev": 0.9356,
+   "cur": 0.9496,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.014
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/direction-upright-001.html",
+   "platform": "android",
+   "prev": 0.4911,
+   "cur": 0.5475,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0564
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/direction-upright-002.html",
+   "platform": "ios",
+   "prev": 0.6063,
+   "cur": 0.589,
+   "prevPass": false,
+   "curPass": false,
+   "delta": -0.0173
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/img-intrinsic-size-contribution-001.html",
+   "platform": "android",
+   "prev": 0.9613,
+   "cur": 0.9973,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.036
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/img-intrinsic-size-contribution-001.html",
+   "platform": "ios",
+   "prev": 0.9613,
+   "cur": 0.9973,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.036
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/img-intrinsic-size-contribution-001.html",
+   "platform": "web",
+   "prev": 0.9623,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0377
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/img-intrinsic-size-contribution-002.html",
+   "platform": "android",
+   "prev": 0.9613,
+   "cur": 0.9973,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.036
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/img-intrinsic-size-contribution-002.html",
+   "platform": "ios",
+   "prev": 0.9613,
+   "cur": 0.9973,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.036
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/img-intrinsic-size-contribution-002.html",
+   "platform": "web",
+   "prev": 0.9623,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0377
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/inline-box-border-vlr-001.html",
+   "platform": "ios",
+   "prev": 0.9688,
+   "cur": 0.9741,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0053
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/abspos/remove-block-between-inline-and-abspos.html",
+   "platform": "ios",
+   "prev": 0.9625,
+   "cur": 0.9974,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0349
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/abspos/table-caption-is-containing-block-001.html",
+   "platform": "ios",
+   "prev": 0.9903,
+   "cur": 0.9974,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0071
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/abspos/table-caption-is-containing-block-001.html",
+   "platform": "web",
+   "prev": 0.992,
+   "cur": 0.999,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.007
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/abspos/table-caption-passes-abspos-up-001.html",
+   "platform": "ios",
+   "prev": 0.9903,
+   "cur": 0.9974,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0071
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-005.html",
+   "platform": "ios",
+   "prev": 0.9543,
+   "cur": 0.9296,
+   "prevPass": false,
+   "curPass": false,
+   "delta": -0.0247
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-inline-positioning.html",
+   "platform": "web",
+   "prev": 0.8814,
+   "cur": 0.8952,
+   "prevPass": false,
+   "curPass": false,
+   "delta": 0.0138
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/dir-style-01a.html",
+   "platform": "android",
+   "prev": 0.9748,
+   "cur": 0.9817,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0069
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/has-style-sharing-001.html",
+   "platform": "ios",
+   "prev": 0.9868,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0132
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/has-style-sharing-002.html",
+   "platform": "ios",
+   "prev": 0.9868,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0132
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/has-visited.html",
+   "platform": "android",
+   "prev": 0.9579,
+   "cur": 0.9935,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0356
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/has-visited.html",
+   "platform": "ios",
+   "prev": 0.9571,
+   "cur": 0.9933,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0362
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html",
+   "platform": "android",
+   "prev": 0.9794,
+   "cur": 0.9977,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0183
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html",
+   "platform": "ios",
+   "prev": 0.9804,
+   "cur": 0.9986,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0182
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html",
+   "platform": "web",
+   "prev": 0.9818,
+   "cur": 1,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0182
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-of-attr-largedom.html",
+   "platform": "android",
+   "prev": 0.9771,
+   "cur": 0.9848,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0077
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-of-has.html",
+   "platform": "android",
+   "prev": 0.9887,
+   "cur": 0.9963,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0076
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-of-has.html",
+   "platform": "ios",
+   "prev": 0.9845,
+   "cur": 0.9977,
+   "prevPass": true,
+   "curPass": true,
+   "delta": 0.0132
+  }
+ ],
+ "newlyMeasured": [],
+ "unmeasuredNow": [],
+ "missingSections": [],
+ "columnShorts": []
+}

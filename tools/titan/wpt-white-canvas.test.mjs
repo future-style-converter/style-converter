@@ -350,10 +350,13 @@ test('corpus-v4.1 web: wpt body classes flip the default ink black; body keeps #
   // The base stage contract stays: body inherits #eee for the 327-pair path.
   assert.match(html, /color: #eee;/, 'the dark-stage body #eee contract must survive');
 
-  // The placeholder span pins its own color, so the body rule alone is not
-  // enough — the WPT_MODE branch must bottom out at opaque black too.
+  // Wave 57 (lane L5, U4): the placeholder span no longer pins that black, it
+  // INHERITS it (css-color-4 §3.1), so that text under `color: transparent`
+  // vanishes. Black is then the end of the chain on both WPT surfaces: the
+  // rule above and the composed canvas.
   const tsx = src('apps/web-harness/src/sdui/ComponentRenderer.tsx');
-  assert.match(tsx, /: WPT_MODE\s*\n\s*\? '#000000'/, 'PlaceholderContent WPT_MODE black ink missing');
+  assert.match(tsx, /const color = explicitColor \|\| WPT_MODE\s*\n\s*\? 'inherit'/, 'PlaceholderContent must inherit its ink in WPT mode');
+  assert.match(src('apps/web-harness/src/ui/ComposedCaptureGallery.tsx'), /\n  color: '#000',/, 'the composed canvas must declare the black ink');
   // …while the dark-stage contrast pick survives verbatim (327 baselines).
   assert.match(tsx, /rgba\(237, 237, 237, 0\.7\)/, 'the dark-stage light contrast pick must survive');
 });

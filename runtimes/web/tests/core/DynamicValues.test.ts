@@ -121,6 +121,31 @@ describe('buildStyles — end-to-end token-fixture shapes', () => {
     ]);
     expect(styles.borderTopLeftRadius).toBeUndefined();
   });
+  // wave 57 L15 U6 — the short list in GenericStaticPassThrough.ts. The three
+  // rows are the exact wire of the corpus tests named beside them.
+  it('hands safe/unsafe alignment and the two error decoration lines to the browser', () => {
+    const one = (propertyName: string, rawValue: string) =>
+      buildStyles([p('Generic', { propertyName, rawValue, _unmapped: true })]) as Record<string, unknown>;
+    // css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-003
+    expect(one('align-self', 'safe end').alignSelf).toBe('safe end');
+    expect(one('align-self', 'unsafe center').alignSelf).toBe('unsafe center');
+    // css-text-decor/text-decoration-line-{grammar,spelling}-error-color-001
+    expect(one('text-decoration-line', 'grammar-error').textDecorationLine).toBe('grammar-error');
+    expect(one('text-decoration-line', 'spelling-error').textDecorationLine).toBe('spelling-error');
+  });
+  it('keeps every other static value of those and other properties out', () => {
+    const one = (propertyName: string, rawValue: string) =>
+      buildStyles([p('Generic', { propertyName, rawValue, _unmapped: true })]);
+    // `display` is never on the list: `inline list-item` would add a browser
+    // marker beside the one this runtime draws, `absolute` tests the drop.
+    expect(one('display', 'inline list-item')).toEqual({});
+    expect(one('display', 'absolute')).toEqual({});
+    // A listed property with an unlisted value stays dropped too.
+    expect(one('align-self', 'left')).toEqual({});
+    expect(one('text-decoration-line', 'blink')).toEqual({});
+    // A name that lives on Object.prototype is not a property.
+    expect(one('constructor', 'safe end')).toEqual({});
+  });
   // wave-39 lane A5 — css-values-5 §11 calc-size(). The `calc(` substring test
   // above cannot see it (the function name continues `calc-size(`), so it fell
   // into the static-drop branch and five depth-48 css-values cells captured an

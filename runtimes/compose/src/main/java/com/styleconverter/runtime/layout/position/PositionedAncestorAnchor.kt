@@ -247,11 +247,16 @@ object PositionedAncestorAnchor {
      * at least one axis anchors from the end, and un-anchored boxes must
      * keep absposOverflowMeasure so the frozen baselines stay byte-stable.
      */
-    fun endAnchoredMeasure(config: PositionConfig): Modifier =
+    fun endAnchoredMeasure(
+        config: PositionConfig,
+        // Wave 57 (L3 U2): the clamp of an auto-width text box; null = none.
+        textWrap: AbsposTextWrap.Spec? = null,
+    ): Modifier =
         Modifier.layout { measurable, constraints ->
             // Unbounded measure — the child's own width/height chain decides
             // its size (wave 8; the ink may legally overflow the parent).
-            val ink = measurable.measure(Constraints())
+            val ink = measurable.measure(
+                with(AbsposTextWrap) { childConstraints(textWrap, measurable, constraints) })
             // The containing block per axis: the incoming max constraint,
             // which for the positioned parent's fillMaxSize overlay Box is
             // its content extent. Unbounded ⇒ null ⇒ A4 start anchor.

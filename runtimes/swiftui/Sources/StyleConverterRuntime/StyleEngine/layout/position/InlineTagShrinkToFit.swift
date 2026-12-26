@@ -51,15 +51,27 @@ enum InlineTagShrinkToFit {
         let collapsible: Set<Unicode.Scalar> = [" ", "\t", "\n", "\r"]
         guard (component.text ?? "").unicodeScalars.contains(where: { !collapsible.contains($0) })
         else { return false }
-        // A forced break only splits lines; any other child is a box whose
-        // own width was resolved against this one (banner).
-        guard (component.children ?? []).allSatisfy({ $0.meta?.sourceTag == "br" }) else { return false }
         return hasVisibleInk(component.properties) && startsAtLineStart(effective)
+            && flowsAsText(component)
+    }
+
+    /// Is the box's whole content one run of text? A forced break only splits
+    /// lines. Wave 57 (L4 U4): inline members the fold merges into the
+    /// paragraph are text too (css-cascade/scope-visited: a painted link
+    /// around a span filled the page). Any other child is a box whose own
+    /// width was resolved against this one (banner).
+    private static func flowsAsText(_ component: IRComponent) -> Bool {
+        let kids = component.children ?? []
+        if kids.allSatisfy({ $0.meta?.sourceTag == "br" }) { return true }
+        return InlineRunFlow.fold(runs: component.meta?.runs, children: kids,
+                                  totalChildCount: kids.count,
+                                  containerProperties: component.properties,
+                                  containerLang: component.meta?.lang) != nil
     }
 
     /// Inline by declaration (`display: inline`), or by tag when the wire
-    /// declares no display at all.
-    private static func isInlineLevel(_ component: IRComponent) -> Bool {
+    /// declares no display at all. Also read by VerticalInlineBox.
+    static func isInlineLevel(_ component: IRComponent) -> Bool {
         // A `display` value the converter could not map rides as Generic
         // (display-flow-root-list-item-001's `flow-root list-item`): the
         // author DID set a display, so the tag default must not be assumed.

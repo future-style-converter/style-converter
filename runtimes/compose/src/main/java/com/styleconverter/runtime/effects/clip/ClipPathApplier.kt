@@ -98,6 +98,7 @@ object ClipPathApplier {
             is ClipShape.Path -> ClipRectShapes.createPathShape(shape, ref)
             is ClipShape.LegacyRect -> ClipRectShapes.createLegacyRectShape(shape, ref)
             is ClipShape.Xywh -> ClipRectShapes.createXywhShape(shape, ref)
+            is ClipShape.Rect -> ClipRectShapes.createRectShape(shape, ref)
             ClipShape.ReferenceBox -> ClipRectShapes.createReferenceBoxShape(ref)
         }
     }

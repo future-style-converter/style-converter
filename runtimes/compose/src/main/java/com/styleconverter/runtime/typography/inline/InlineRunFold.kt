@@ -163,6 +163,10 @@ object InlineRunFold {
              *  [InertOutOfFlowMember]); the seam names the count. 0 for
              *  every pre-wave-53 shape. */
             val droppedOutOfFlowMembers: Int = 0,
+            /** Wave 57 (lane L3): the decoration lines of the members' own
+             *  boxes over [text], outer box first (MemberDecorationLines).
+             *  They replace the line flags in [spans]' styles. */
+            val lines: List<com.styleconverter.runtime.typography.DecorationColorOps.DecorationLine> = emptyList(),
         ) : Outcome
 
         /** Unsupported shape — caller keeps the stacked fallback and logs. */
@@ -181,7 +185,8 @@ object InlineRunFold {
     // still excludes atoms (input/img/…, which paint widget/replaced
     // boxes), br (a forced line break is layout, not nothing), and
     // sub/sup (kept out for symmetry with the text set).
-    private val EMPTY_MEMBER_TAGS = TEXT_MEMBER_TAGS + setOf(
+    // Internal: InertMemberSubtree asks the same question of nested boxes.
+    internal val EMPTY_MEMBER_TAGS = TEXT_MEMBER_TAGS + setOf(
         "em", "strong", "b", "i", "code", "small", "q", "cite", "abbr",
         "mark", "samp", "kbd", "var", "dfn",
     )
@@ -205,7 +210,8 @@ object InlineRunFold {
     // decoration properties cannot paint, so they join the inert set.
     // FontSize/LineHeight stay OUT: an empty inline still contributes its
     // strut to the line box (CSS 2.1 §10.8), which this fold drops.
-    private val EMPTY_MEMBER_INERT_TYPES = TEXT_MEMBER_TYPES + setOf(
+    // Internal for InertMemberSubtree, like the tag set above.
+    internal val EMPTY_MEMBER_INERT_TYPES = TEXT_MEMBER_TYPES + setOf(
         "Color", "TextDecorationLine", "TextDecorationColor", "TextDecorationStyle",
     )
 
@@ -315,7 +321,10 @@ object InlineRunFold {
         // (PlaceholderContent applies it to the WHOLE merged text); a
         // length-changing transform would move member boundaries, and no
         // victim carries one, so the fold declines rather than models it.
-        if (hostProperties.any { it.type == "TextTransform" }) return Outcome.Bailed("host-text-transform")
+        // Wave 57 (L1): `text-transform: none` rewrites nothing.
+        if (hostProperties.any { it.type == "TextTransform" && !InertInitialValue.holds(it) }) {
+            return Outcome.Bailed("host-text-transform")
+        }
         // Host gate 2 — vertical writing modes render through the rotated
         // branch whose swapped-constraint measurement this fold has never
         // been calibrated against (direction-upright-001/002 keep their
@@ -341,6 +350,8 @@ object InlineRunFold {
         // ranges over the merged text (wire order), plus the BR / glyph
         // member counts the stacked-equivalence rule below reads.
         val spans = mutableListOf<Span>()
+        // Wave 57 (lane L3) — see Folded.lines.
+        val lines = mutableListOf<com.styleconverter.runtime.typography.DecorationColorOps.DecorationLine>()
         var breakMembers = 0
         var glyphMembers = 0
         // The css-text-3 §5.3 adoption walk, shared by the EMPTY and the
@@ -425,13 +436,17 @@ object InlineRunFold {
                 }
                 // The decoration / marker wire attaches to the member's
                 // OWN box; folding its glyphs would drop that ink.
-                if (!child.decorations.isNullOrEmpty()) return Outcome.Bailed("member-has-decorations")
+                // Wave 57 (lane L3): except a list that only adds an inset to
+                // the member's own line, which the fold carries (see [lines]).
+                if (!MemberDecorationLines.isWholeBox(child)) return Outcome.Bailed("member-has-decorations")
                 // A member with its own children/runs is a nested inline
                 // tree — foldable (below) ONLY when every nested node is a
                 // BR member; EMPTY means no glyphs AND no structure.
                 val text = child._text
                 val hasNested = !child.children.isNullOrEmpty() || !child.runs.isNullOrEmpty()
-                val emptyMember = text.isNullOrEmpty() && !hasNested
+                // Wave 57 (L2 U1): nested boxes that are themselves empty and
+                // paint nothing leave the member empty too.
+                val emptyMember = text.isNullOrEmpty() && (!hasNested || InertMemberSubtree.holds(child))
                 // Alias guard (wave 45) — same as the Entry.Text gate.
                 if (text != null && text.indexOf(InlineAtomRing.MARKER) >= 0) {
                     return Outcome.Bailed("contains-object-replacement")
@@ -489,9 +504,7 @@ object InlineRunFold {
                     // glyphs live in nodes this test cannot see.
                     val glyphless = !hasNested && text != null && text.isNotEmpty() && text.isBlank()
                     val admission =
-                        // Wave 56 (lane L19): `flat` lets a member without
-                        // nested members keep its own background band.
-                        InlineSpanRing.admit(tag, child.properties, hostProperties, glyphless, flat = !hasNested)
+                        InlineSpanRing.admit(tag, child.properties, hostProperties, glyphless)
                     if (admission is InlineSpanRing.Admission.Refused) {
                         return Outcome.Bailed(admission.reason)
                     }
@@ -504,8 +517,11 @@ object InlineRunFold {
                     // `<i>e = mc<sup>2</sup></i>`), or the flat text — and
                     // record the span(s) over exactly what landed.
                     val start = sb.length
+                    // The nested members' lines; they follow the outer box's,
+                    // which paints underneath (css-text-decor-3 §2.1).
+                    val inner = mutableListOf<com.styleconverter.runtime.typography.DecorationColorOps.DecorationLine>()
                     if (hasNested) {
-                        when (val flat = flattenNestedRuns(child, entry.index, admitted, hostProperties, sb, spans)) {
+                        when (val flat = flattenNestedRuns(child, entry.index, admitted, hostProperties, sb, spans, inner)) {
                             // A named wall — the whole fold bails, as ever.
                             is Flattened.Bail -> return Outcome.Bailed(flat.reason)
                             // Wave 48 (lane W4): a nested glyph member rode —
@@ -532,6 +548,7 @@ object InlineRunFold {
                             spans += Span(entry.index, start, sb.length, admitted.style, admitted.statedLossTypes)
                         }
                     }
+                    lines += MemberDecorationLines.of(child, admitted.style, start, sb.length) + inner
                     glyphMembers++
                 }
             }
@@ -581,7 +598,7 @@ object InlineRunFold {
         // The faithful fold (atoms in marker order — see Atom's contract;
         // spans in wire order — see Span's contract).
         return Outcome.Folded(merged, properties, adopted != null, dropped, atoms, spans,
-            droppedOutOfFlowMembers = droppedOutOfFlow)
+            droppedOutOfFlowMembers = droppedOutOfFlow, lines = lines)
     }
 
     /** The nested-flatten verdict (wave 48, lane W4). [NoNestedGlyphs]
@@ -624,6 +641,7 @@ object InlineRunFold {
         hostProperties: List<IRProperty>,
         sb: StringBuilder,
         spans: MutableList<Span>,
+        lines: MutableList<com.styleconverter.runtime.typography.DecorationColorOps.DecorationLine>,
     ): Flattened {
         // Children without a runs order is a shape the wire never emits
         // for text members — refuse with the wave-44 reason.
@@ -715,6 +733,7 @@ object InlineRunFold {
             val a = sb.length
             if (kidText != null) appendCollapsed(sb, kidText)
             pieces += Piece(a, sb.length, composed, outer.statedLossTypes + kidAdmitted.statedLossTypes)
+            lines += MemberDecorationLines.of(kid, composed, a, sb.length)
             sawNestedGlyph = true
             claimed++
         }

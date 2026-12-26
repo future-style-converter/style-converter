@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.Dp
  * - column-rule-color: Rule line color
  * - column-span: Span all columns
  * - column-fill: How to fill columns
+ * - column-height, column-wrap: one row of columns of a declared height (MulticolColumnHeight)
  *
  * ## Compose Mapping
  * Compose doesn't have native multi-column layout. This config can be used
@@ -62,7 +63,11 @@ data class MultiColumnConfig(
      * spanner-flow plan (MulticolSpannerFlow.plan's discardOverflow);
      * default false keeps every other caller byte-identical.
      */
-    val continueDiscard: Boolean = false
+    val continueDiscard: Boolean = false,
+    /** css-multicol-2 `column-height`; null = `auto`, or a length without a px value. */
+    val columnHeight: Dp? = null,
+    /** True for `column-wrap: nowrap` only: further columns overflow instead of starting a row. */
+    val columnNowrap: Boolean = false
 ) {
     val hasMultiColumn: Boolean
         get() = columnCount != null || columnWidth != null

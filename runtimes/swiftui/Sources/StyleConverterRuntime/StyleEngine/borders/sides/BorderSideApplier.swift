@@ -63,6 +63,10 @@ struct BorderSideApplier: ViewModifier {
     // dark-stage/327-pair side on #eee byte-identically.
     @Environment(\.wptCaptureMode) private var wptCaptureMode: Bool
 
+    // Wave 57 — the CSS `zoom` this border is magnified by; the dash rhythm
+    // goes by the width on the page (dashedIntervals).
+    @Environment(\.usedZoom) private var usedZoom: CGFloat
+
     // The resolved fallback for colourless sides — pure static (XCTest
     // pins the split in WPTCaptureModeTests) shared with OutlineApplier
     // so border and outline ink can never diverge. Chain: element
@@ -119,14 +123,20 @@ struct BorderSideApplier: ViewModifier {
         if Self.usesRoundedDashPerimeter(cfg: cfg, radius: radius),
            let w = cfg.top.effectiveWidth, let s = cfg.top.style {
             let colour = cfg.top.color ?? inheritedColor
+            let shape = BorderRadiusShape(radius: radius ?? BorderRadiusConfig())
+            let zoom = usedZoom
             return AnyView(
-                content.overlay(
-                    BorderRadiusShape(radius: radius ?? BorderRadiusConfig())
-                        // strokeBorder insets by half the width so the
-                        // pattern band sits inside the border box, same
-                        // as the solid fast path above.
-                        .strokeBorder(colour, style: Self.roundedDashStrokeStyle(s, width: w))
-                )
+                // Wave 57: the reader gives the box size, which the closed
+                // line's length (and so its dash fit) depends on.
+                content.overlay(GeometryReader { geo in
+                    // strokeBorder insets by half the width so the
+                    // pattern band sits inside the border box, same
+                    // as the solid fast path above.
+                    let line = shape.inset(by: w / 2).path(in: CGRect(origin: .zero, size: geo.size))
+                    let style = Self.roundedDashStrokeStyle(s, width: w, zoom: zoom,
+                                                            lineLength: ClosedDashFit.length(of: line))
+                    shape.strokeBorder(colour, style: style)
+                })
             )
         }
 
@@ -196,19 +206,23 @@ struct BorderSideApplier: ViewModifier {
 
     // StrokeStyle for the continuous rounded perimeter (fast path C).
     // Dashed reuses the shared width-conditional nominal rhythm
-    // (dashedIntervals) — the per-EDGE fit is meaningless on one
-    // continuous closed path, so the nominal on:off ratio is the best
-    // available match to Chromium's rhythm. Dotted approximates circles
+    // (dashedIntervals), fitted to the closed line's `lineLength` when the
+    // caller knows it (ClosedDashFit); the per-EDGE fit does not apply to
+    // one continuous path. Dotted approximates circles
     // with a near-zero dash + round cap at a 2w pitch — the pre-wave-2
     // perimeter recipe: the cap swells each 0.01pt dash into a ~w-long
     // rounded dot that follows the curve, which beats square dots
     // painted off the rounded edge. Internal static so XCTest pins both
     // recipes alongside the routing.
     static func roundedDashStrokeStyle(_ style: BorderStyleValue,
-                                       width w: CGFloat) -> StrokeStyle {
-        style == .dotted
-            ? StrokeStyle(lineWidth: w, lineCap: .round, dash: [0.01, w * 2])
-            : StrokeStyle(lineWidth: w, dash: dashedIntervals(width: w))
+                                       width w: CGFloat, zoom: CGFloat = 1,
+                                       lineLength: CGFloat? = nil) -> StrokeStyle {
+        if style == .dotted {
+            return StrokeStyle(lineWidth: w, lineCap: .round, dash: [0.01, w * 2])
+        }
+        let nominal = dashedIntervals(width: w, zoom: zoom)
+        let dash = lineLength.map { ClosedDashFit.intervals(nominal: nominal, length: $0) } ?? nominal
+        return StrokeStyle(lineWidth: w, dash: dash)
     }
 
     // Dash intervals [on, off] in points for CSS `border-style: dashed`.
@@ -224,8 +238,14 @@ struct BorderSideApplier: ViewModifier {
     // fit below preserves this on:off ratio. `static` internal so
     // XCTest (@testable) can pin the interval choice; the Android
     // applier mirrors this rule (BorderSideApplier.kt).
-    static func dashedIntervals(width w: CGFloat) -> [CGFloat] {
-        w >= 3 ? [w * 2, w] : [w * 6, w * 4]
+    // `zoom` (wave 57) is the CSS zoom the drawing is magnified by: the
+    // threshold is one of the USED width, so a 2px border under zoom 5 is a
+    // thick one (filter-effects/backdrop-filter-clip-radius-zoom). A zoom
+    // below 1 keeps the plain reading: the thin rhythm is itself too long
+    // (Chrome 155, the browser of the reference pictures, paints 6px on / 4px
+    // off at w=2), so no box is moved onto it.
+    static func dashedIntervals(width w: CGFloat, zoom: CGFloat = 1) -> [CGFloat] {
+        w * max(1, zoom) >= 3 ? [w * 2, w] : [w * 6, w * 4]
     }
 
     // Fit the nominal dashed rhythm to one edge of length `len` so the
@@ -239,9 +259,10 @@ struct BorderSideApplier: ViewModifier {
     // single factor len / (n·dash + (n-1)·gap) so n dashes + (n-1) gaps
     // == len exactly. floor(x+0.5) rounding matches the Android helper
     // (kotlin.math.round is ties-to-even and disagreed on exact halves).
-    static func fittedDashIntervals(length len: CGFloat, width w: CGFloat) -> [CGFloat] {
+    static func fittedDashIntervals(length len: CGFloat, width w: CGFloat,
+                                    zoom: CGFloat = 1) -> [CGFloat] {
         // Nominal rhythm for this width — the ratio the fit preserves.
-        let nominal = dashedIntervals(width: w)
+        let nominal = dashedIntervals(width: w, zoom: zoom)
         let dash = nominal[0]
         let gap = nominal[1]
         // Degenerate edge — nothing to fit against; keep the nominal.
@@ -418,7 +439,7 @@ struct BorderSideApplier: ViewModifier {
                        style: StrokeStyle(lineWidth: w,
                                           dash: Self.fittedDashIntervals(
                                               length: edgeLength(side: side, size: size),
-                                              width: w)))
+                                              width: w, zoom: usedZoom)))
         case .dotted:
             // True spaced circles fitted per edge — the old near-zero
             // dash + round cap painted 2w-long oblongs whose phase never
@@ -540,7 +561,8 @@ extension View {
         // Shared band computation (see AllBordersConfig.bandInsets) —
         // zero insets keep the modifier cost-free when no border is
         // declared, because `.padding(EdgeInsets())` is layout-identity.
-        padding(AllBordersConfig.bandInsets(config))
+        // Wave 57 (L5 U2): on the physical side the stroke is painted on.
+        physicalPadding(AllBordersConfig.bandInsets(config))
     }
 }
 
@@ -555,8 +577,10 @@ extension AllBordersConfig {
     ///     positioned-descendant ZStack from the border box down to the
     ///     PADDING box — the containing block css-position-3 §3.1
     ///     assigns to absolutely positioned boxes.
-    /// `start`→leading / `end`→trailing keeps the extractor's logical
-    /// sides mapped exactly like the content-inset path always did.
+    /// `start` is the LEFT side and `end` the RIGHT one, as the painter draws
+    /// them; `physicalPadding` keeps them there under rtl. A logical
+    /// `border-inline-*` still lands on its left-to-right side on both
+    /// (no recorded document has one under rtl).
     static func bandInsets(_ config: AllBordersConfig?) -> EdgeInsets {
         EdgeInsets(
             // Each edge contributes only when it actually paints a band

@@ -10,7 +10,7 @@ import app.irmodels.properties.typography.FontSize.FontSizeOriginal
 import app.irmodels.properties.typography.FontSizeProperty
 
 /**
- * Computes the two border widths a single declaration cannot settle: `em` lengths and `inherit`.
+ * Computes the border widths a single declaration cannot settle: `em` and `rem` lengths, `inherit`.
  *
  * The wire carries border widths as a plain pixel number that every runtime trusts
  * ([BorderWidthValue.pixels] is not nullable). A parser that sees one declaration has no font
@@ -26,7 +26,7 @@ import app.irmodels.properties.typography.FontSizeProperty
  *   really drawn are listed (see [computedWidths])
  */
 class BorderWidthContext private constructor(
-    private val fontSizePx: Double?,
+    val fontSizePx: Double?,
     private val widths: Map<Side, BorderWidthValue>
 ) {
     /** The four physical sides. Logical sides need a writing mode and are not inherited here. */
@@ -89,10 +89,13 @@ class BorderWidthContext private constructor(
         when (val o = width.original) {
             // css-values-4 §6.1.1: `em` is the element's OWN font size. The author's unit stays
             // on the wire beside the number, as it does for pt or cm.
-            is BorderWidthOriginal.Length ->
-                if (o.length.originalUnit == IRLength.LengthUnit.EM && fontPx != null)
-                    width.copy(pixels = o.length.originalValue * fontPx)
-                else null
+            is BorderWidthOriginal.Length -> when (o.length.originalUnit) {
+                IRLength.LengthUnit.EM -> fontPx?.let { width.copy(pixels = o.length.originalValue * it) }
+                // `rem` counts from the ROOT element's font size, which is no component of its
+                // own: the initial 16px, the same number both native runtimes use for `rem`.
+                IRLength.LengthUnit.REM -> width.copy(pixels = o.length.originalValue * ROOT_FONT_PX)
+                else -> null                                        // vw, ch, …: not known here
+            }
             // css-cascade-4 §7.3.2: `inherit` takes the parent's COMPUTED value, so 1em on a 16px
             // parent stays 16px on a 32px child. `this` is the parent's context.
             is BorderWidthOriginal.Keyword ->
@@ -101,8 +104,11 @@ class BorderWidthContext private constructor(
         }
 
     companion object {
+        /** The root element's font size: `medium`, the initial value. */
+        private const val ROOT_FONT_PX = 16.0
+
         /** The document root: the initial `medium` font size (16px) and no border. */
-        val ROOT = BorderWidthContext(16.0, emptyMap())
+        val ROOT = BorderWidthContext(ROOT_FONT_PX, emptyMap())
 
         /** Tags whose default sheet declares a font-size (HTML §15.3), plus the form controls. */
         private val UA_SIZED_TAGS: Set<String?> = setOf(

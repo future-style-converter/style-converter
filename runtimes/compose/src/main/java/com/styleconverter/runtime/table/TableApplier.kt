@@ -130,17 +130,17 @@ object TableApplier {
      * `css-text-decor/text-decoration-propagation-05` 0.9712 → 0.9471 —
      * five frozen Android passes lost to one fabricated rectangle.
      *
-     * ONLY the separated model is switched: the COLLAPSE branch's
-     * right/bottom strokes stand for §17.6.2's table-owned collapsed
-     * border, which is a real (if still placeholder-coloured) box-model
-     * feature, and the wave-38 collapsed-border gains
-     * (`collapsed-border-positioned-tr-td` f→P, `border-conflict-resolution`
-     * 0.6453 → 0.8007, `border-collapse-empty-cell` 0.9073 → 0.9290) were
-     * measured WITH those strokes.
+     * Wave 57 (lane L11, U1): it switches the COLLAPSE model's right and
+     * bottom lines too. Those were kept in wave 38 as a stand-in for
+     * §17.6.2's shared border, but the cells carry that border on the wire
+     * and paint it themselves; the extra line only drew grey or black
+     * hairlines nobody declared (css-tables/background-clip-001,
+     * collapsed-border-remove-row-group, extra-height-given-to-all-row-groups).
+     * The three wave-38 gains named there came from the layout, not from the
+     * lines (border-conflict-resolution scores higher without them).
      *
-     * Default `true` keeps every existing call site — the demo API and
-     * every declared-`display: table` box in the frozen corpus — byte
-     * identical.
+     * Default `true` keeps the demo API as it was; the renderer passes
+     * `false` for every table in WPT capture.
      */
     val LocalTableFabricatedCellBorder = compositionLocalOf { true }
 
@@ -479,26 +479,20 @@ object TableApplier {
             TableLayout.AUTO -> Modifier
         }
 
-        val borderModifier = when (config.borderCollapse) {
-            BorderCollapse.SEPARATE -> {
-                // CSS 2.1 §17.6.1: in the separated model a cell paints only
-                // its OWN declared borders, which the wire carries and
-                // `RenderComponent` applies to the cell component itself.
-                // This stroke is the applier's demo default; a caller that
-                // owns real cell styling opts out through
-                // `TableApplier.Table(fabricatedCellBorder = false)`. See
-                // LocalTableFabricatedCellBorder for the measured captures.
-                if (LocalTableFabricatedCellBorder.current) {
-                    Modifier.border(borderWidth, borderColor)
-                } else {
-                    Modifier
-                }
-            }
-            BorderCollapse.COLLAPSE -> if (LocalTableCollapsedOverlap.current > 0.dp) {
-                // The cells carry the real shared border: the demo grid lines
-                // below would be drawn half a pixel beside it.
-                Modifier
-            } else {
+        // CSS 2.1 §17.6: a cell paints only its OWN declared borders, which
+        // the wire carries and `RenderComponent` applies to the cell component
+        // itself. These strokes are the applier's demo default; a caller that
+        // owns real cell styling opts out (LocalTableFabricatedCellBorder).
+        val borderModifier = when (
+            TableCellHug.demoStroke(
+                fabricated = LocalTableFabricatedCellBorder.current,
+                collapse = config.borderCollapse == BorderCollapse.COLLAPSE,
+                bordersShared = LocalTableCollapsedOverlap.current > 0.dp,
+            )
+        ) {
+            TableCellHug.DemoStroke.NONE -> Modifier
+            TableCellHug.DemoStroke.BOX -> Modifier.border(borderWidth, borderColor)
+            TableCellHug.DemoStroke.RIGHT_AND_BOTTOM -> {
                 // Draw only right and bottom borders to avoid double borders
                 Modifier.drawBehind {
                     val strokeWidth = borderWidth.toPx()

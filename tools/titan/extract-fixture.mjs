@@ -113,6 +113,8 @@ import { framesFor, settledAnimationBake } from './settled-animation.mjs';
 import * as counterBake from './counter-style-bake.mjs';
 // wave-56 L6 (U3): a root or body with a visible border holds the content.
 import { bodyDeclaresVisibleBorder, borderedBodyBox } from './body-border-slot.mjs';
+// wave-57 L14: a root `zoom` multiplies into the body's children, which the wire makes its siblings.
+import { ROOT_ZOOM_REASON, rootZoomFor, scrollsThePage } from './root-zoom-bake.mjs';
 // wave-36 lane M3 THE GENERATED-CONTENT TEXT BAKE: a pseudo bag's `content`
 // declaration reaches the web renderer as an INLINE STYLE on a real <span>,
 // and Blink paints nothing for a <string> there (css-content-3 §2.1 element
@@ -134,6 +136,13 @@ import * as generatedContentBake from './generated-content-bake.mjs';
 import * as counterTreeBake from './counter-bake.mjs';
 // wave-56 lane L4 (U2): a row of style-less counter spans becomes one text.
 import { foldCounterSpans } from './counter-span-fold.mjs';
+// wave-57 L2 U4: texts of `display: contents` elements join the line around them.
+import { joinContentsTexts } from './contents-texts.mjs';
+// wave-57 L2 U3: neighbouring loose texts and inline elements of the body are one line.
+import { wrapBodyRuns } from './body-runs.mjs';
+import { noteTextEdges, passTextEdges } from './text-edges.mjs';
+// wave-57 probe repair: the word space between ::before / ::after text and the element's own text.
+import { keepGeneratedSpaces } from './generated-space.mjs';
 // wave-56 lane L4: a `::marker` content string, written as the item's list-style-type.
 import { bakeMarkerStrings } from './marker-string-bake.mjs';
 // wave-36 THE WIDGET-APPEARANCE BAKE (the sixth bake): the css-ui
@@ -160,6 +169,14 @@ import { uaHeadingPropsForMode, usedWritingMode } from './ua-heading-axis.mjs';
 import { rowInheritedProps, ROW_LINE_HEIGHT_DROPPED_REASON } from './table-row-inherit-bake.mjs';
 // wave-56: a quoted `>` in a <meta> value must not end the tag for the scans.
 import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
+// Wave 57 (lane L3, U3): the part of a run each decorating box draws over.
+import {
+  countElements, decorationModifiers, elementRanges, isEmptyRange, ownInsetEntries, wireEntries,
+} from './decoration-ranges.mjs';
+// Wave 57 (lane L5, U1): the style attribute of <html> and <body>.
+import { withRootInlineStyles } from './root-inline-style.mjs';
+// wave57 L8: the depth limit every body walk shares, and the note for a page that is deeper than it.
+import { BODY_WALK_MAX_DEPTH, cutNote } from './walk-depth.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -2101,7 +2118,7 @@ const AUTO_CLOSE_TRIGGERS = {
 // tag is closed by its PARENT's close, i.e. its body runs to end-of-
 // fragment, full stop. Applying that unconditionally was MEASURED over all
 // 10681 bucket-A tests: 115 fixtures drift, and 15 of them LOSE content —
-// because the tree walk is depth-capped at 5, and a document like
+// because the tree walk is depth-capped (then at 5), and a document like
 // css-text/text-transform/text-transform-capitalize-035.html (six
 // `<div lang=…>` blocks each terminated by a typo'd `<div>` instead of
 // `</div>`, so TWELVE unclosed divs nest 12 deep) pushes half its text past
@@ -2823,6 +2840,9 @@ export function isPureInlineMergeable(tag, attrs, innerHtml, styledTags = null) 
 //     Omitted when the run resolves to `currentColor`, which is the CSS
 //     initial value (css-text-decor-3 §2.2) — absence means "use the text
 //     colour", it is never a silent drop.
+//   * `start`/`end`, `inset`, `offset`, `thickness`, `style` (wave 57) say
+//     which part of the run ONE box decorates and how, omitted when they add
+//     nothing to the flat bag — the list is in decoration-ranges.mjs.
 //   * AUTHORITATIVE when present: `meta.decorations` is the complete set of
 //     lines for the run. The flat `text-decoration*` longhands that survive
 //     on the component are the merged bag old readers already understood
@@ -2855,6 +2875,13 @@ const UA_DECORATION_LINE = {
 // is in the grammar but paints nothing static; `none` is handled as the
 // explicit "this element contributes no line" answer, not as a keyword.
 const DECORATION_LINE_KEYWORDS = new Set(['underline', 'overline', 'line-through']);
+
+// css-text-decor-4 §2.1: the user agent's own spelling / grammar markers.
+// They have no `_decorations` entry, so a link that declares one must keep
+// its own box: folded into the flat bag, the marker of ONE misspelt word was
+// declared on the whole line (css-text-decor/text-decoration-line-grammar-
+// error-color-001 and its spelling twin).
+const ERROR_DECORATION_LINE = /\b(spelling|grammar)-error\b/i;
 
 // css-text-decor-3 §2.3 `text-decoration-style` keywords — recognised only
 // so the shorthand tokeniser can tell a style token from a COLOUR token.
@@ -3066,7 +3093,10 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
   // collapse — partial collapses would lose declarations silently.
   const links = [];
   let ok = true;
-  const visit = (d) => {
+  // Wave 57 (L3 U3): each link's place among the fragment's open tags, and
+  // the link around it (`text-underline-offset` inherits down that chain).
+  let elementIndex = 0;
+  const visit = (d, parent) => {
     if (!ok) return;
     // 1. Tag must be a decoration-only inline wrapper (see INLINE_CHAIN_TAGS).
     if (!INLINE_CHAIN_TAGS.has(d.tag)) { ok = false; return; }
@@ -3096,12 +3126,15 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
     const p = resolved.props ?? {};
     for (const key of Object.keys(p)) {
       if (!DECORATION_FAMILY_PROPS.has(key)) { ok = false; return; }
+      // An error marker belongs to exactly its own text (ERROR_DECORATION_LINE).
+      if (ERROR_DECORATION_LINE.test(String(p[key]))) { ok = false; return; }
     }
     // 5. A wrapper carrying ::before/::after/::marker generated content is
     //    NOT a bare inline run — flattening would drop the content the
     //    test is about (CSS Generated Content L3 §3.2). Refuse.
     if (resolved.pseudo && Object.keys(resolved.pseudo).length > 0) { ok = false; return; }
-    links.push({ node: d, props: p });
+    const link = { node: d, props: p, parent, element: elementIndex++ };
+    links.push(link);
     // A wrapper the inner recursion already collapsed carries its whole
     // sub-chain's answer (`decorations` outermost-first, starting with its
     // OWN entry) plus the declarations it already folded. Splice those in
@@ -3110,11 +3143,14 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
       links[links.length - 1].preDecorations = d.decorations ?? [];
       links[links.length - 1].preExtras = d.collapsedProps ?? {};
       links[links.length - 1].prePartial = d.inlineChainCollapsed === true;
+      // Wave 57 (L3 U3): the full answer, and the open tags it already spent.
+      link.preBoxes = d.decorationBoxes ?? [];
+      elementIndex += countElements(innerMarkupOf(d.raw));
       return;
     }
-    d.children.forEach(visit);
+    d.children.forEach((c) => visit(c, link));
   };
-  node.children.forEach(visit);
+  node.children.forEach((c) => visit(c, null));
   if (!ok || links.length === 0) return null;
   // The run's single text string, in document order.
   const text = flattenInlineText(innerHtml, preserveWhitespace);
@@ -3132,17 +3168,29 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
   // Build the outermost-first entry list. `covers` records whether the
   // decorating element contains the WHOLE run — when it does not, painting
   // its line over the whole run is an approximation and must be marked.
-  const decorations = [];
+  const boxes = [];
   let partial = false;
-  const pushEntry = (contrib, covers) => {
+  // Wave 57 (L3 U3): the part of the run each element holds; null = the
+  // markup could not be followed, and a partial box still paints the whole
+  // run (the marker below then says so).
+  const ranges = elementRanges(innerHtml, text, preserveWhitespace, decodeCharacterReferences);
+  const pushEntry = (contrib, covers, link = null) => {
+    const own = link ? link.props : rootProps;
+    const range = (link && ranges?.[link.element]) || { start: 0, end: text.length };
+    const modifiers = decorationModifiers(own);
+    // The offset inherits: the nearest enclosing declaration counts.
+    for (let up = link?.parent; modifiers.offset == null && up; up = up.parent) {
+      modifiers.offset = decorationModifiers(up.props).offset;
+    }
+    modifiers.offset ??= decorationModifiers(rootProps).offset;
     for (const line of contrib.lines) {
-      const entry = { line };
+      const entry = { line, ...modifiers, ...range };
       // Omit the colour when it resolves to currentColor (the CSS initial
       // value) — absence is the documented "use the text colour" answer.
       const c = contrib.color ?? rootProps.color ?? null;
       if (c && String(c).trim().toLowerCase() !== 'currentcolor') entry.color = c;
-      decorations.push(entry);
-      if (!covers) partial = true;
+      boxes.push(entry);
+      if (!covers && !ranges) partial = true;
     }
   };
   pushEntry(rootContrib, true); // the root contains the whole run by definition
@@ -3158,13 +3206,21 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
       // already carry their colours. Re-stamping the colour here would
       // overwrite a descendant's own text-decoration-color with this
       // link's, so the entries pass through verbatim.
-      for (const e of l.preDecorations) decorations.push({ ...e });
+      // Wave 57 (L3 U3): only their ranges move, from the sub-chain's own
+      // text to this run's. That text was trimmed, so a leading space the
+      // sub-chain keeps here is stepped over.
+      const at = ranges?.[l.element];
+      const lead = at && text[at.start] === ' ' && !preserveWhitespace ? 1 : 0;
+      for (const e of l.preBoxes) {
+        boxes.push(at ? { ...e, start: at.start + lead + e.start, end: at.start + lead + e.end }
+          : { ...e, start: 0, end: text.length });
+      }
       // The sub-chain is an approximation if it already was one, or if it
-      // covers only part of THIS (larger) run.
-      if (l.prePartial || (!covers && l.preDecorations.length > 0)) partial = true;
+      // covers only part of THIS (larger) run and its place is unknown.
+      if (l.prePartial || (!covers && !ranges && l.preDecorations.length > 0)) partial = true;
       continue;
     }
-    pushEntry(decorationContribution(l.node.tag, l.props), covers);
+    pushEntry(decorationContribution(l.node.tag, l.props), covers, l);
   }
   // Fold the links' AUTHORED decoration declarations into a flat bag the
   // pre-wave-22 readers still understand. Precedence is OUTERMOST-WINS all
@@ -3177,20 +3233,18 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
   // this bag only exists so a reader that ignores the new key still paints
   // a SUBSET of the correct lines rather than nothing.
   const extraProps = {};
-  // wave-22 EX2 SKEPTIC: the outermost-wins fold DROPS a link's declaration
-  // whenever an outer box already wrote that key. For `text-decoration-line`
-  // and `text-decoration-color` that loses nothing — `_decorations` carries
-  // both per entry. But `_decorations` entries are `{line, color?}` ONLY, so
-  // a dropped STYLE / THICKNESS / INSET / OFFSET has no channel at all and
-  // vanished silently (measured on css/css-text-decor/
-  // text-decoration-style-multiple.html: three nested spans declaring
-  // `underline solid coral` / `overline dashed skyblue` / `line-through wavy
-  // green` collapsed to a flat `underline solid coral` + three colourful
-  // `_decorations` entries, with `dashed` and `wavy` — the whole subject of
-  // that test — gone and `_lossyReasons: []`). That is exactly the silent
-  // fallthrough the repo's hard rules forbid, so the drop is now LOUD.
+  // The outermost-wins fold DROPS a link's declaration whenever an outer box
+  // already wrote that key. For line, colour and, since wave 57, style,
+  // thickness, inset and offset that loses nothing: `_decorations` carries
+  // them per entry. A dropped skip / skip-ink / position has no channel at
+  // all, so that drop is LOUD (css-text-decor/text-decoration-style-multiple
+  // once lost its `dashed` and `wavy` here without a word).
   let declDropped = false;
   for (const l of links) {
+    // Wave 57 (L3 U3): an element without text decorates nothing and has no
+    // entry on the list, so its line must not reach the flat bag either: with
+    // no list at all the runtimes would paint that line over the whole run.
+    if (isEmptyRange(ranges?.[l.element])) continue;
     // Does THIS link establish a decoration of its own? A link that declares
     // no line (css-text-decor-3 §1.3's decorating box is then an ancestor)
     // contributes no decoration for its sub-properties to modify, so its
@@ -3211,7 +3265,7 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
         // from the winner (an identical redeclaration loses nothing).
         const winner = (k in rootProps) ? rootProps[k] : extraProps[k];
         if (linkBearsLine && String(v) !== String(winner) &&
-            carriesUnexpressibleDecoration(k, v)) declDropped = true;
+            carriesUnexpressibleDecoration(k)) declDropped = true;
         continue;
       }
       extraProps[k] = v;
@@ -3242,46 +3296,27 @@ export function collapseInlineRun(node, innerHtml, rootProps, resolveProps, pres
   if (node.tag === 'h1' && !UA_H1_GUARD_PROPS.some((k) => k in rootProps)) {
     uaHeading = { ...UA_H1_PROPS };
   }
-  return { text, decorations, extraProps, uaHeading, partial, declDropped };
+  // Wave 57 (L3 U3): the wire form, read against the merged flat bag.
+  const decorations = wireEntries(boxes, text.length, decorationModifiers({ ...rootProps, ...extraProps }));
+  return { text, decorations, boxes, extraProps, uaHeading, partial, declDropped };
 }
 
-// wave-22 EX2 SKEPTIC: the css-text-decor-3 sub-properties that MODIFY an
-// established decoration (§2.3 style, §2.4 thickness, §2.5/§3 offsets and
-// skips). None of them has a slot in a `_decorations` entry (`{line, color}`),
-// so when the outermost-wins fold displaces one it is gone from the fixture
-// entirely — hence the loud marker. `text-decoration-line` / `-color` are
-// deliberately ABSENT from this set: both survive per entry, so displacing
-// them in the flat bag is the documented lossless subset, not a loss.
+// The css-text-decor sub-properties that modify an established decoration and
+// have NO slot in a `_decorations` entry: when the outermost-wins fold drops
+// one, it is gone from the fixture, hence the loud marker. Wave 57 (L3 U3):
+// style, thickness, inset and offset left this set (and the shorthand's style
+// and thickness tokens with them), because an entry now carries each of them
+// where it matters — see decoration-ranges.mjs.
 const DECORATION_MODIFIER_PROPS = new Set([
-  'text-decoration-style', 'text-decoration-thickness', 'text-decoration-inset',
-  'text-decoration-skip', 'text-decoration-skip-ink',
-  'text-underline-offset', 'text-underline-position',
+  'text-decoration-skip', 'text-decoration-skip-ink', 'text-underline-position',
 ]);
 
 /**
  * Does this displaced declaration carry decoration state `_decorations`
- * cannot express? True for the modifier longhands above, and for a
- * `text-decoration` shorthand whose token list holds a STYLE keyword
- * (css-text-decor-3 §2.3) or a css-text-decor-4 thickness token — the two
- * shorthand components with no entry field. A shorthand that is only
- * line + colour keywords is fully re-expressed by the entry list.
- *
- * Exported so the unit tests can pin the predicate.
+ * cannot express? Exported so the unit tests can pin the predicate.
  */
-export function carriesUnexpressibleDecoration(key, value) {
-  if (DECORATION_MODIFIER_PROPS.has(key)) return true;
-  if (key !== 'text-decoration' && key !== '-webkit-text-decoration') return false;
-  return splitValueTokens(value).some((t) => {
-    const lt = t.toLowerCase();
-    // Line keywords + the two no-paint keywords: expressible (or inert).
-    if (DECORATION_LINE_KEYWORDS.has(lt) || lt === 'none' || lt === 'blink') return false;
-    // Style keyword — no entry field.
-    if (DECORATION_STYLE_KEYWORDS.has(lt)) return true;
-    // Thickness slot (a length/number, `auto`, or `from-font`) — no field.
-    if (/^-?[\d.]/.test(lt) || lt === 'auto' || lt === 'from-font') return true;
-    // Anything else is the colour token, which every entry carries.
-    return false;
-  });
+export function carriesUnexpressibleDecoration(key) {
+  return DECORATION_MODIFIER_PROPS.has(key);
 }
 
 /**
@@ -4147,12 +4182,12 @@ export function extractLeadingBodyTextInfo(html, mergeCtx = null, preserveWhites
   // Collapse ASCII whitespace only — same CSS Text §4.1 rule (and the same
   // U+3000-preserving rationale) as extractOwnText above. The merge count
   // rides alongside so buildComponents can lossy-mark the __text component.
-  return {
+  return noteTextEdges({
     text: decodedLeading
       .replace(/[ \t\n\r\f]+/g, ' ')
       .replace(/^[ \t\n\r\f]+|[ \t\n\r\f]+$/g, ''),
     merged,
-  };
+  }, decodedLeading); // wave-57 L2 U3: ends of the untrimmed text, side note only
 }
 
 /**
@@ -4213,7 +4248,8 @@ export function extractBodyTextRuns(html, mergeCtx = null, preserveWhitespace = 
     const text = preserveWhitespace
       ? (/[^ \t\n\r\f]/.test(decoded) ? decoded : '')
       : decoded.replace(/[ \t\n\r\f]+/g, ' ').replace(/^[ \t\n\r\f]+|[ \t\n\r\f]+$/g, '');
-    if (text) runs.push({ afterElemIndex: keptCount, text });
+    // wave-57 L2 U3: the white space the trim removed is kept as a side note.
+    if (text) runs.push(noteTextEdges({ afterElemIndex: keptCount, text }, decoded));
   };
   for (const it of items) {
     // Text item — accumulate; the run may continue across head-only
@@ -4253,13 +4289,10 @@ export function extractBodyTextRuns(html, mergeCtx = null, preserveWhitespace = 
  *   - extractBodyTree returns a FLAT array (depth ≤ 3) and is consumed by
  *     the legacy unit tests + the matched-rule logic that wants every
  *     descendant with its ancestor chain. Keep it back-compat.
- *   - extractBodyTreeNested returns a TREE (depth ≤ 5 per the swarm-001
- *     fix-A spec) and is consumed only by buildComponents to emit
- *     IRComponent.children. Higher cap (5) covers the deeper nesting
- *     patterns documented in css-grid abspos + css-overflow + css-contain
- *     (e.g. `body > section > div > p > span`) without unbounded blow-up
- *     on pathological fixtures. Empirically the WPT corpus uses ≤4 deep
- *     for 99% of tests; 5 is a safety margin without being absurd.
+ *   - extractBodyTreeNested returns a TREE, down to BODY_WALK_MAX_DEPTH
+ *     (walk-depth.mjs: why 12, and why one number for every walker), and is
+ *     consumed by buildComponents to emit IRComponent.children. An element
+ *     at the limit that still holds element children carries `pos.cut`.
  *
  * Returns Array<NestedNode> where NestedNode is:
  *   { tag, attrs, raw, ownText: string,
@@ -4286,7 +4319,7 @@ export function extractBodyTextRuns(html, mergeCtx = null, preserveWhitespace = 
  *     'inline-run-merged' lossy marker.
  * Null (legacy callers/tests) keeps the pre-wave-12 behaviour exactly.
  */
-export function extractBodyTreeNested(html, maxDepth = 5, mergeCtx = null) {
+export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, mergeCtx = null) {
   // Same body-locator + implicit-<html>/<head> unwrap as every other walker
   // — wave-21 A-RC1: the four sites now share the ONE locateBodyContent
   // (closed <head> keeps the content AFTER </head>; see the helper banner).
@@ -4473,6 +4506,10 @@ export function extractBodyTreeNested(html, maxDepth = 5, mergeCtx = null) {
       } else if (!k.innerHtml) {
         // Empty element — "no children" is a FACT here, not a truncation.
         walkedKids = true;
+      } else if (walkChildren(k.innerHtml).some((c) => !HEAD_ONLY_TAGS.has(c.tag)
+          && !(mergeCtx && isPureInlineMergeable(c.tag, c.attrs, c.innerHtml, mergeCtx.styledTags ?? null)))) {
+        // The limit really drops elements here (not just inline runs whose text the parent took over): say so.
+        pos.cut = true;
       }
       // The DOM-truthful list the recursion just filled (see the domKids
       // banner): every element child, merged-away ones included.
@@ -4485,6 +4522,9 @@ export function extractBodyTreeNested(html, maxDepth = 5, mergeCtx = null) {
         children,
         pos,
       };
+      // wave-57 probe repair: what the trim above took off the ends, for the
+      // passes that put something else on the same line (text-edges.mjs).
+      if (!preserve && k.innerHtml) noteTextEdges(node, k.innerHtml);
       // wave-26 lane WWS: carry the walker's inter-sibling whitespace fact
       // onto the tree node so buildNode can stamp the `ws-after` marker
       // (see the WS_AFTER_ROLE banner). Set only when true, so every node
@@ -4552,6 +4592,8 @@ export function extractBodyTreeNested(html, maxDepth = 5, mergeCtx = null) {
         // Fields buildComponents consumes (see buildNode). All
         // omit-when-absent so non-collapsed nodes keep their exact shape.
         node.decorations = collapsed.decorations;
+        // The same list before omissions, for an outer collapse to splice.
+        node.decorationBoxes = collapsed.boxes;
         node.collapsedProps = collapsed.extraProps;
         // Marks the node as "already proven a decoration-only inline run"
         // so an OUTER collapse one recursion level up can splice this
@@ -4768,11 +4810,17 @@ export { DOCUMENT_SENTINEL_ANCESTORS };
  * other omit-when-empty channel does. Exported for unit pins.
  */
 export function documentBodyAttrs(html) {
+  return documentTagAttrs(html, 'body');
+}
+
+/** The same harvest for either root tag; `<html>` is read for its `style`
+ *  (wave 57, root-inline-style.mjs). */
+export function documentTagAttrs(html, tag) {
   // Non-string input (defensive: unit tests feed edge shapes) → nothing.
   if (typeof html !== 'string') return null;
-  // Locate the one real <body …> start tag on the masked copy (see above).
+  // Locate the one real start tag on the masked copy (see above).
   const masked = maskNonMarkupForBodyScan(html);
-  const m = /<body\b[^>]*>/i.exec(masked);
+  const m = new RegExp(`<${tag}\\b[^>]*>`, 'i').exec(masked);
   if (!m) return null;
   // Same span, original bytes — the mask is length-preserving by contract.
   const tagOpen = html.slice(m.index, m.index + m[0].length);
@@ -5014,12 +5062,14 @@ export const WIDGET_ATTR_TAGS = new Set([
 
 // The attribute allow-list: the identity-bearing attributes that change
 // WHICH chrome the browser paints (input `type`), its state (`checked`,
-// `selected`, `disabled`), its content (`value`, `alt`), or its geometry
+// `selected`, `disabled`), its content (`value`, `alt`, `placeholder`), or its geometry
 // (`size`, `multiple`, `min`/`max`). Everything else (id/class/style) is
 // selector fuel already consumed by propsForElement — never forwarded.
 export const WIDGET_ATTR_KEYS = [
   'type', 'value', 'checked', 'multiple', 'size', 'alt',
   'min', 'max', 'selected', 'disabled',
+  // wave-57 L2 U5: the hint an empty text field shows (HTML §4.10.5.3.10).
+  'placeholder',
 ];
 
 // HTML boolean attributes (HTML §2.3.2): PRESENCE means true — '', the
@@ -9867,6 +9917,13 @@ const ROOT_INHERITED_TRIGGER_PROPS = [
   // declaration can decide it other than by naming it, which the generic
   // `childProps[prop] !== undefined` guard already honours.
   'quotes',          // css-content-3 §2.2
+  // Wave 57 (lane L5, U1): `writing-mode` (css-writing-modes-4 §3.2 —
+  // inherited, initial `horizontal-tb`). It decides which axis a child's auto
+  // size fills, so a root value that stays on the root bag lays the page out
+  // sideways: img-intrinsic-size-contribution-001 declares it on <html>, and
+  // its grid stretched to 358 px instead of hugging the image at 204.
+  // No shorthand sets it, so it needs no INHERITED_COVERING_SHORTHANDS entry.
+  'writing-mode',    // css-writing-modes-4 §3.2
 ];
 
 /**
@@ -11078,7 +11135,11 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   //    block.
   // The root bag itself is never rewritten by either path — the composed
   // canvases read background/padding straight off it.
-  const root = propsForBodyRoot(rules);
+  // Wave 57 (lane L5, U1): a style attribute on <html> or <body> joins them.
+  const root = propsForBodyRoot(withRootInlineStyles(rules, [
+    ['html', documentTagAttrs(cleaned, 'html')],
+    ['body', effectiveCtx.bodyAttrs],
+  ], parseCss));
 
   // wave-39 lane A5 — THE dir-ATTRIBUTE BODY ROOT. `<body dir=rtl>` /
   // `<html dir=rtl>` is HTML §15.3.4's presentational hint for `direction`,
@@ -11290,7 +11351,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
       // emits NO empty `children` key — the omit-when-empty rule EXTFIX-A
       // pins for minimal fixture diffs.
       bodyCmp.children ??= {};
-      bodyCmp.children[id] = { id, ...cmp }; // child shape: id + component
+      bodyCmp.children[id] = passTextEdges(cmp, { id, ...cmp }); // child shape: id + component
     } else {
       // wave-30 A4 bake-down: THIS is the missing hop. A top-level body child
       // is the one level CSS inheritance cannot reach on the sibling wire, so
@@ -11312,6 +11373,18 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
           lossyOverall = true;
           lossyReasonsOverall.add(ROOT_INHERITED_REASON);
         }
+      }
+      // wave-57 L14: the same missing hop for `zoom`, which multiplies instead of
+      // inheriting. Null on every page without a root zoom; marked like the copy above.
+      // Asked in this order so that a page without a root zoom is never searched for scripts.
+      const factor = bodyCmp === undefined ? null : rootZoomFor(root.props, cmp.properties);
+      const zoom = factor !== null && scrollsThePage(cleaned) ? null : factor;
+      if (zoom !== null) {
+        cmp.properties.zoom = zoom;
+        cmp._lossy = true;
+        cmp._lossyReasons = [...(cmp._lossyReasons ?? []), ROOT_ZOOM_REASON];
+        lossyOverall = true;
+        lossyReasonsOverall.add(ROOT_ZOOM_REASON);
       }
       components[id] = cmp; // legacy sibling shape, byte-for-byte
     }
@@ -11341,7 +11414,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
   const leadingPreserve = WHITESPACE_PRESERVING.has(root.props['white-space']);
   const leading = extractLeadingBodyTextInfo(cleaned, mergeCtx, leadingPreserve);
   if (leading.text) {
-    const cmp = { properties: {}, _text: leading.text };
+    const cmp = passTextEdges(leading, { properties: {}, _text: leading.text });
     if (leading.merged > 0) {
       // Honest lossy marker — the absorbed runs' default styling (bold
       // for <strong>, italic for <em>, …) is dropped by the merge.
@@ -11357,11 +11430,14 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     emitTopLevel(`${idPrefix}__text`, cmp);
   }
 
-  // EXTFIX-A: walk subtree as a NESTED tree (not flat). depth ≤ 5 covers
+  // EXTFIX-A: walk subtree as a NESTED tree (not flat). The shared depth limit covers
   // the css-grid abspos / css-overflow / css-contain patterns documented
   // in swarm-001 without unbounded blow-up. wave-12: the mergeCtx switches
   // on pure-inline run merging (see extractBodyTreeNested's doc comment).
-  const tree = extractBodyTreeNested(cleaned, 5, mergeCtx);
+  const tree = extractBodyTreeNested(cleaned, BODY_WALK_MAX_DEPTH, mergeCtx);
+  // A page deeper than the limit still loses content, so the extract log names it.
+  const depthNote = cutNote(tree, idPrefix);
+  if (depthNote) console.warn(depthNote);
 
   // wave-21 B-RC2: body-level bare text BETWEEN/AFTER elements — each run
   // becomes an ordered `__text<k>` component (run k renders after tree
@@ -11724,6 +11800,8 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
       for (const peName of Object.keys(pseudo)) {
         const peProps = pseudo[peName];
         if (!peProps || Object.keys(peProps).length === 0) continue;
+        // wave-57 L1: this generated box is a real element of the page by now (first-fragment-page.mjs marks its host).
+        if (`data-first-fragment-${peName}` in (node.attrs ?? {})) continue;
         // wave-21 A-RC6: pseudo bags bake with the HOST's sibling index —
         // per css-values-5 §10 tree-counting resolves against the
         // originating element for pseudo-elements.
@@ -11767,6 +11845,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // §17.2.1 turns each repeat into a phantom anonymous cell.
     const tableDupText = isDuplicatedTableText(node);
     if (node.ownText && !tableDupText) cmp._text = node.ownText;
+    passTextEdges(node, cmp);
     // wave-22 EX2 B-RC4a: the merged decoration list for a collapsed
     // inline chain — `_decorations` on the fixture wire, forwarded by the
     // converter as IR v2 `meta.decorations` (the additive omit-when-absent
@@ -11778,6 +11857,11 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // does not collapse stays byte-identical.
     if (node.decorations && node.decorations.length > 0) {
       cmp._decorations = node.decorations;
+    } else if (node.ownText) {
+      // Wave 57 (L3 U3): an element that keeps its own box and declares
+      // `text-decoration-inset` — null (no key) for every other element.
+      const own = ownInsetEntries(props, decorationContribution(node.tag, props));
+      if (own) cmp._decorations = own;
     }
     // Bug 1 fix (css3-counter-styles-101): carry forward the originating
     // HTML element identity so the renderer can branch on it (e.g. wrap
@@ -11902,7 +11986,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
         }
         const childCmp = buildNode(child, childId, childLineCtx);
         stampWsAfter(childCmp, child, i < lastChildIdx);
-        childMap[childId] = { id: childId, ...childCmp };
+        childMap[childId] = passTextEdges(childCmp, { id: childId, ...childCmp });
       });
       cmp.children = childMap;
     }
@@ -11942,7 +12026,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     for (const run of bodyRuns) {
       if (run.afterElemIndex !== idx + 1) continue;
       emitTopLevel(`${idPrefix}__text${run.afterElemIndex}`,
-        { properties: {}, _text: run.text });
+        passTextEdges(run, { properties: {}, _text: run.text }));
     }
   });
 
@@ -12231,6 +12315,8 @@ async function main() {
   // wave-56 L2: shadow trees are flattened from the same live browser, so the
   // pass shares post-load's switch, its lazy import and its close().
   const shadow = postLoadEnabled ? await import('./shadow-flatten.mjs') : null;
+  // wave-57 L1: `::first-letter` / `::first-line` written as spans, from the same browser and behind the same switch.
+  const firstFragment = postLoadEnabled ? await import('./first-fragment-bake.mjs') : null;
   // Same lazy-import discipline for the bidi bake: it pulls puppeteer, and
   // the default static path must never pay that cost.
   const bidiBake = bidiBakeEnabled ? await import('./bidi-bake.mjs') : null;
@@ -12257,9 +12343,13 @@ async function main() {
         // succeeds, structure and computed state are both delivered, so the
         // passes that re-open the AUTHORED page (post-load overlay, bidi bake)
         // have nothing to add and could only map the two trees wrongly.
-        const flat = shadow ? await shadow.shadowFlattenFixture(result.fixture, rel) : null;
-        const flattened = flat?.status === 'flattened';
-        if (flat) postLoadNote = ` [shadow: ${flat.status}${flat.reason ? ` — ${flat.reason}` : ''}]`;
+        const tree = shadow ? await shadow.shadowFlattenFixture(result.fixture, rel) : null;
+        // wave-57 L1: a page whose first letters or lines are written as elements is delivered whole, like a flat tree.
+        const piece = firstFragment && !tree ? await firstFragment.firstFragmentFixture(result.fixture, rel) : null;
+        const flat = tree ?? piece;
+        const flattened = flat?.status === 'flattened' || flat?.status === 'baked';
+        if (tree) postLoadNote = ` [shadow: ${tree.status}${tree.reason ? ` — ${tree.reason}` : ''}]`;
+        if (piece) postLoadNote = ` [first-fragment: ${piece.status}${piece.reason ? ` — ${piece.reason}` : ''}]`;
         // wave-30 A3: activation now has TWO routes — the bucketer's
         // extraction-wall tags (wave-16) OR a static rule pass that dropped
         // ≥1 rule as unsupported (countUnsupportedRules above, surfaced on
@@ -12321,6 +12411,14 @@ async function main() {
           : ` [counter-bake: ${counterOutcome.status} — ${counterOutcome.stamped} markers` +
             `${counterOutcome.declined ? `, ${counterOutcome.declined} declined` : ''}` +
             `${counterOutcome.reason ? ` (${counterOutcome.reason})` : ''}]`;
+        // wave-57 L2: line joins. They move components, so they run after every
+        // pass that finds a component by its path in the page.
+        const bodyWrapped = wrapBodyRuns(result.fixture);
+        const contentsJoined = joinContentsTexts(result.fixture);
+        const spacesKept = keepGeneratedSpaces(result.fixture.components);
+        const joinNote = (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
+          + (contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '')
+          + (spacesKept ? ` [spaces beside generated text kept: ${spacesKept}]` : '');
         // wave-38 VIEW-TRANSITION BAKE, after every other pass. It is the one
         // bake that RETIRES the tree the others built (a captured document is
         // painted into the root snapshot, not in place — see that module's
@@ -12390,7 +12488,7 @@ async function main() {
           : '';
         console.log(`extracted ${rel} → ${relative(REPO_ROOT, written.testPath)}` +
                     (written.refPath ? ` (+ ref)` : ' (ref skipped)')
-                    + postLoadNote + bidiNote + counterNote + vtNote + validityNote);
+                    + postLoadNote + bidiNote + counterNote + joinNote + vtNote + validityNote);
         ok++;
       } catch (err) {
         console.error(`FAIL ${rel}: ${err.message ?? err}`);

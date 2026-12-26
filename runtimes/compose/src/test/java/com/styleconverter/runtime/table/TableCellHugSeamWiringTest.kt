@@ -49,18 +49,26 @@ class TableCellHugSeamWiringTest {
     }
 
     @Test
-    fun `the arm computes the chrome from today's stroke expression, verbatim`() {
+    fun `the arm computes the chrome, and no captured table asks for the demo stroke`() {
         val b = branch()
         // The pure decision (TableCellHug.chrome) is computed BEFORE the call.
         val decide = b.indexOf("val chrome = com.styleconverter.runtime.table.TableCellHug.chrome(")
         assertTrue("the arm does not compute TableCellHug.chrome", decide >= 0)
         assertTrue("chrome is not computed before TableApplier.Table(", decide < b.indexOf("TableApplier.Table("))
-        // The wave-38 predicate rides in as fabricatedDefault, unchanged —
-        // the byte-identity argument for every non-anonymous table.
-        assertTrue(b.contains("fabricatedDefault = !(LocalWptCaptureMode.current &&"))
-        assertTrue(b.contains("component.properties.none { it.type == \"Display\" } &&"))
-        assertTrue(b.contains(".uaRoleOf(component._tag) =="))
-        assertTrue(b.contains("com.styleconverter.runtime.table.TableBoxTree.Role.TABLE)"))
+        // Wave 57 (L11-U1): the capture flag alone decides. The wave-38
+        // predicate this replaced kept the stroke on declared tables.
+        assertTrue(b.contains("component, fabricatedDefault = !LocalWptCaptureMode.current)"))
+    }
+
+    @Test
+    fun `a cell draws the stroke TableCellHug picks and nothing else`() {
+        // TableApplier.TableCell: the border modifier is chosen by demoStroke, not by the border model alone.
+        val applier = File(renderer.parentFile.parentFile.parentFile, "table/TableApplier.kt").readText()
+        val cell = applier.substringAfter("fun RowScope.TableCell(").substringBefore("fun RowScope.TableHeaderCell(")
+        assertTrue(cell.contains("TableCellHug.demoStroke("))
+        assertTrue(cell.contains("fabricated = LocalTableFabricatedCellBorder.current,"))
+        assertTrue(cell.contains("TableCellHug.DemoStroke.NONE -> Modifier\n"))
+        assertFalse("the border model still picks a stroke by itself", cell.contains("BorderCollapse.SEPARATE ->"))
     }
 
     @Test

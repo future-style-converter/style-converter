@@ -5,6 +5,7 @@ package com.styleconverter.runtime.typography.inline
 // Blink's round-half-up and the registered face's two ratios live there.
 import com.styleconverter.runtime.typography.HalfLeadingBaseline
 import com.styleconverter.runtime.typography.ComposedLinePitch
+import kotlin.math.ceil
 import kotlin.math.floor
 
 /**
@@ -32,6 +33,12 @@ object ShiftedSpanLineGrowth {
 
     /** The line that nothing sticks out of. */
     val NONE = Edge(0f, 0f)
+
+    // How far the bundled Inter's ink reaches from the baseline, in em: "(" and
+    // "f" up, "g" down (glyf bounds of Regular and Bold). Accented capitals
+    // pass the first value; see [cut] for what then happens.
+    private const val INK_UP_EM = 0.7725f
+    private const val INK_DOWN_EM = 0.2158f
 
     /** One shifted member in the FINAL string's coordinates. */
     data class Range(val start: Int, val end: Int, val style: InlineSpanRing.Style)
@@ -94,6 +101,45 @@ object ShiftedSpanLineGrowth {
     }
 
     /**
+     * The row where line i's draw band ends and the next one starts.
+     *
+     * The run is drawn once per line, clipped to the line's band and moved by
+     * the line's own amount, so every pixel row must belong to exactly one
+     * line, and to the line whose ink is on it. The platform's line edge does
+     * that for plain text. A lowered word hangs below it and a raised word
+     * reaches above it: their letters were cut there and the rest was drawn
+     * with the neighbour, away from the word (wave 57 probe, text-decoration-
+     * inset-005, -006 and -subelements-003). The edge therefore moves just far
+     * enough to leave the shifted word's ink on its own line.
+     *
+     * Limit: the inks of two lines can share rows, and the cut then goes
+     * through the middle of what they share. That happens where a lowered word
+     * stands over a raised one, and also in tight text, where a raised word
+     * reaches the descenders of the line above (32 px letters on a 32 px
+     * line-height share 8 rows; on 40 px the raised word just fits).
+     */
+    private fun cut(
+        edgePx: Float, above: List<InlineSpanRing.Style>, below: List<InlineSpanRing.Style>,
+        aboveBaselinePx: Float, belowBaselinePx: Float, fontSizePx: Float,
+    ): Float {
+        // No shifted word on either side: the platform's edge is right.
+        if (above.isEmpty() && below.isEmpty()) return edgePx
+        // Ink of the host's own text and of every shifted word, at the row
+        // InlineSpanContent paints it on (positive = up).
+        fun reach(styles: List<InlineSpanRing.Style>, em: Float, sign: Int): Float =
+            styles.fold(em * fontSizePx) { far, style ->
+                val size = style.fontSizePx ?: ((style.fontSizeEm ?: 1f) * fontSizePx)
+                val raise = style.shift?.let { InlineSpanRing.paintedShiftPx(it, fontSizePx) } ?: 0
+                maxOf(far, em * size + sign * raise)
+            }
+        // Whole rows, so that no row is drawn half by each line.
+        val inkEnd = ceil(aboveBaselinePx + reach(above, INK_DOWN_EM, -1))
+        val inkStart = floor(belowBaselinePx - reach(below, INK_UP_EM, 1))
+        return if (inkEnd <= inkStart) edgePx.coerceIn(inkEnd, inkStart)
+            else Math.round((inkEnd + inkStart) / 2f).toFloat()
+    }
+
+    /**
      * The fold's shifted members mapped into the final string, or an empty
      * list when none is shifted. An unalignable rewrite also answers empty —
      * InlineSpanContent logged it and drew the run without any member style,
@@ -141,11 +187,11 @@ object ShiftedSpanLineGrowth {
         // Nothing shifted, or not laid out yet: the untouched path.
         val n = lineStarts.size
         if (ranges.isEmpty() || n == 0) return null
-        val edges = List(n) { i ->
+        val shifted = List(n) { i ->
             // A member split over two lines grows both (each has a fragment).
-            edge(ranges.filter { it.start < lineEnds[i] && it.end > lineStarts[i] }
-                .map { it.style }, fontSizePx, lineHeightPx, lineHeightScales)
+            ranges.filter { it.start < lineEnds[i] && it.end > lineStarts[i] }.map { it.style }
         }
+        val edges = shifted.map { edge(it, fontSizePx, lineHeightPx, lineHeightScales) }
         // Shifted members that all fit inside the strut change nothing either.
         if (edges.all { it == NONE }) return null
         // The block is the sum of its line boxes, in whole pixels for Compose.
@@ -154,6 +200,10 @@ object ShiftedSpanLineGrowth {
         val placement = (height - naturalHeightPx) / 2
         // Every baseline sits this far under its line's un-grown top.
         val strutUp = box(fontSizePx, lineHeightPx).first
+        // Where each line's band ends and the next begins.
+        val cuts = List(n - 1) { i ->
+            cut(lineBottomsPx[i], shifted[i], shifted[i + 1], baselinesPx[i], baselinesPx[i + 1], fontSizePx)
+        }
         // Kept fractional: rounding per line would add up over the lines.
         var boxTop = 0f
         val bands = List(n) { i ->
@@ -162,13 +212,10 @@ object ShiftedSpanLineGrowth {
             // The next box starts under this one's full grown height.
             boxTop += edges[i].top + lineHeightPx + edges[i].bottom
             ComposedLinePitch.Band(
-                // The first band is open upwards: ink may pass the box there.
-                clipTopPx = lineTopsPx[i] - if (i == 0) ComposedLinePitch.OPEN_BAND_PX else 0f,
-                // A lowered member's descenders hang below the platform's line
-                // box by up to the growth, so the band reaches that far down
-                // (the next line's ink starts lower than that).
-                clipBottomPx = lineBottomsPx[i] +
-                    if (i == n - 1) ComposedLinePitch.OPEN_BAND_PX else edges[i].bottom,
+                // Open upwards and downwards at the run's two ends: ink may
+                // pass the box there.
+                clipTopPx = if (i == 0) lineTopsPx[0] - ComposedLinePitch.OPEN_BAND_PX else cuts[i - 1],
+                clipBottomPx = if (i == n - 1) lineBottomsPx[i] + ComposedLinePitch.OPEN_BAND_PX else cuts[i],
                 // From where Compose will paint it to where it belongs.
                 deltaYPx = target - (placement + baselinesPx[i]),
             )

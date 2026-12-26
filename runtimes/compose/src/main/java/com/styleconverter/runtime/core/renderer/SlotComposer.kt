@@ -34,7 +34,12 @@ object SlotComposer {
      * @return the root components, with `children` populated from slot
      *   refs (v2) or passed through untouched (v1 nested / Mode B flat).
      */
-    fun compose(document: IRDocument): List<IRComponent> {
+    fun compose(document: IRDocument): List<IRComponent> =
+        // A positioned generated box is an ordinary child from here on.
+        composeSlots(document).map(com.styleconverter.runtime.content.PositionedPseudo::mounted)
+
+    /** The slot half: flat entries to trees (see [compose]). */
+    private fun composeSlots(document: IRDocument): List<IRComponent> {
         val components = document.components
         // Fast path: no slot refs anywhere → nothing to compose. Covers
         // BOTH v1 nested documents (children already in place) and v2

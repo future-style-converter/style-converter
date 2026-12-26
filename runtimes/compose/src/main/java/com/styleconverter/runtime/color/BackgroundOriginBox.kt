@@ -35,20 +35,15 @@ data class BackgroundOriginBoxes(
     /**
      * Insets for layer [index], or null when the image keeps the whole border box.
      *
-     * With no authored value the padding box applies to [raster] (url) layers only. A
-     * gradient on a bordered box keeps the full-box fill it always had: that is a wider
-     * change with its own carriers (css-break background-image-004/005/006,
-     * gradient-button) and belongs to its own unit.
+     * With no authored value it is the padding box, for a gradient as for a url() image. A
+     * gradient used to start at the border box (wave 57): on css-break/background-image-004
+     * the 10px border pushed its red stop back into view at the bottom of both columns.
      */
-    fun forLayer(index: Int, raster: Boolean): BackgroundClipInsets? {
+    fun forLayer(index: Int): BackgroundClipInsets? {
         // §2.5: the origin has no effect on a `fixed` layer (its area is the viewport). Only
         // that layer is exempt; the attachment list cycles like every other (§2.3).
         if (fixed.isNotEmpty() && fixed[index % fixed.size]) return null
-        val insets = when {
-            authored.isNotEmpty() -> authored[index % authored.size]   // §2.3 lists cycle
-            raster -> paddingBox
-            else -> return null
-        }
+        val insets = if (authored.isEmpty()) paddingBox else authored[index % authored.size] // §2.3 lists cycle
         return insets.takeIf { it.hasInsets }
     }
 }

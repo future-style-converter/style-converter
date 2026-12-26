@@ -33,6 +33,12 @@ enum MulticolInkExtent {
         /// holding 350px of children). Fragmentation follows the paint,
         /// because css-break-3 §4 breaks the overflow too.
         let inkPx: Double
+        /// Where its paint starts: below 0 for a child placed above the box
+        /// top, above 0 for a box moved down by `top`.
+        var topPx: Double = 0
+        /// A `position: relative` box in it is moved: it breaks at its flow
+        /// place and paints at another, which one strip cannot show.
+        var shifted = false
     }
 
     /// Properties that cannot change a box's block-axis geometry (paint,
@@ -60,11 +66,19 @@ enum MulticolInkExtent {
     ///     child of the container); its own width may narrow the lines more.
     ///   - fontSizePx: the inherited font size (a box that declares its own
     ///     is refused by the allow-list, so the inherited one is the used one).
-    static func extent(of box: IRComponent, lineWidthPx: Double, fontSizePx: Double) -> Extent? {
+    ///   - positioned: also admit relative boxes and the absolute boxes inside
+    ///     them (MulticolPositioned has the rules).
+    ///   - outOfFlow: `box` is such an absolute box, placed by its parent.
+    static func extent(of box: IRComponent, lineWidthPx: Double, fontSizePx: Double,
+                       positioned: Bool = false, outOfFlow: Bool = false) -> Extent? {
         // The allow-list — any other property (position, float, transform,
         // margin, overflow, min/max sizes, contain, breaks …) ends the proof.
-        guard box.properties.allSatisfy({ inert.contains($0.type) || measured.contains($0.type) })
-        else { return nil }
+        guard box.properties.allSatisfy({
+            inert.contains($0.type) || measured.contains($0.type)
+                || (positioned && MulticolPositioned.properties.contains($0.type))
+        }) else { return nil }
+        // How far a relative box paints from its flow place.
+        guard let shiftPx = MulticolPositioned.shiftPx(of: box, outOfFlow: outOfFlow) else { return nil }
         // Generated content and forced line breaks add boxes the property
         // list does not show; both runtimes size a `<br>` specially.
         guard box.pseudos == nil, box.meta?.role != "line-break" else { return nil }
@@ -96,17 +110,36 @@ enum MulticolInkExtent {
                   Double(box.text?.count ?? 0) * fontSizePx <= innerPx else { return nil }
         }
         // CSS 2.1 §9.4.1: children stack flush (margins were refused above).
-        var stackPx = 0.0, childInkPx = 0.0
+        var stackPx = 0.0, childInkPx = 0.0, childTopPx = 0.0, shifted = shiftPx != 0
         for child in children {
-            guard let c = extent(of: child, lineWidthPx: innerPx, fontSizePx: fontSizePx)
+            let absolute = positioned && MulticolPositioned.isAbsolute(child)
+            guard let c = extent(of: child, lineWidthPx: innerPx, fontSizePx: fontSizePx,
+                                 positioned: positioned, outOfFlow: absolute)
             else { return nil }
+            var startPx = stackPx
+            if absolute {
+                // Its own place, and no room in the flow (CSS 2.1 §9.6).
+                guard let y = MulticolPositioned.startPx(of: child, in: box) else { return nil }
+                startPx = y
+            }
             // Paint reach first: it starts where this child starts.
-            childInkPx = max(childInkPx, stackPx + c.inkPx)
-            stackPx += c.flowPx
+            childInkPx = max(childInkPx, startPx + c.inkPx)
+            childTopPx = min(childTopPx, startPx + c.topPx + bandsPx.top)
+            shifted = shifted || c.shifted
+            if !absolute { stackPx += c.flowPx }
         }
         // The border box: declared content height, else the children's sum.
         let flowPx = bandsPx.top + (declaredPx ?? stackPx) + bandsPx.bottom
-        return Extent(flowPx: flowPx, inkPx: max(flowPx, bandsPx.top + childInkPx))
+        return Extent(flowPx: flowPx, inkPx: shiftPx + max(flowPx, bandsPx.top + childInkPx),
+                      topPx: shiftPx + childTopPx, shifted: shifted)
+    }
+
+    /// The CONTENT height of `box`: its extent without its own border and
+    /// padding. MulticolRunStrip clamps it by `min-height` / `max-height`.
+    static func contentHeightPx(of box: IRComponent, lineWidthPx: Double, fontSizePx: Double) -> Double? {
+        guard let e = extent(of: box, lineWidthPx: lineWidthPx, fontSizePx: fontSizePx),
+              let bandsPx = bands(box.properties) else { return nil }
+        return e.flowPx - bandsPx.top - bandsPx.bottom
     }
 
     /// The paint reach of a child that declares NO height — the input the
@@ -195,7 +228,7 @@ enum MulticolInkExtent {
     /// The px of an absolute length, or nil for anything relative. The wire
     /// keeps the authored unit beside the px (`3in` is 288px, `original` IN),
     /// which the length reader reports as a relative value with a px hint.
-    private static func absolutePx(_ value: LengthValue) -> Double? {
+    static func absolutePx(_ value: LengthValue) -> Double? {
         switch value {
         case .exact(let px): return px
         // css-values-4 §6.2: the physical units are fixed ratios of px.

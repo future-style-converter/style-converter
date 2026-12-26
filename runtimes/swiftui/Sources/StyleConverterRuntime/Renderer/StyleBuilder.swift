@@ -166,6 +166,9 @@ struct TextConfig {
     // `spentHyphen` the overflow check strips (css-text-3 §5.5). nil keeps
     // the UA U+2010 and no strip — byte-identical.
     var hyphenateCharacter: String? = nil
+    // Wave 57 (L4 U6) — css-text-4 §6.4 `hyphenate-limit-chars`, for the
+    // same pre-break: which dictionary points the author allows. nil = all.
+    var hyphenationLimits: HyphenationLimits? = nil
     // Lane IOS wave 5 (finding 4) — `text-decoration-line: overline`
     // (css-text-decor-3 §2.1). SwiftUI Text has no overline API, so
     // PlaceholderLabel overlays one Rectangle per rendered line at the
@@ -194,6 +197,8 @@ struct TextConfig {
     var decorationThicknessPx: CGFloat? = nil
     // `text-underline-offset` as a length (wave 56, lane L18); nil = auto.
     var underlineOffsetPx: CGFloat? = nil
+    // `text-decoration-skip-ink` (wave 57); false = declared `none`.
+    var decorationSkipsInk: Bool = true
 }
 
 struct EffectConfig {
@@ -510,6 +515,8 @@ enum StyleBuilder {
             s.text.hyphensMode = agg.hyphensMode
             // Wave 54 (lane L3, U2-ios) — the hyphenate-character string, mirrored like hyphensMode (last write wins).
             s.text.hyphenateCharacter = agg.hyphenateCharacter
+            // Wave 57 (L4 U6) — the limits on its break points.
+            s.text.hyphenationLimits = HyphenationLimits.extract(from: properties)
             // Lane IOS wave 5 (finding 4) — overline flag + decoration
             // color for the label's per-line Rectangle overlay
             // (css-text-decor-3 §2.1/§2.2).
@@ -529,6 +536,8 @@ enum StyleBuilder {
             s.text.decorationThicknessPx = agg.decorationThicknessPx
             // Wave 56 (lane L18): css-text-decor-4 §2.5, read by the same overlay.
             s.text.underlineOffsetPx = agg.underlineOffsetPx
+            // Wave 57: css-text-decor-4 §2.8, read by the same overlay.
+            s.text.decorationSkipsInk = DecorationInkSkip.isOn(properties)
             // Generic-family bridge. Ordering mirrors FontMod.design(for:):
             // rounded > monospaced > serif > default. PlaceholderLabel uses
             // this to call `.system(size:design:)` so the design survives

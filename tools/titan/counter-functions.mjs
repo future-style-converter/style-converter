@@ -187,17 +187,13 @@ export function findCounterCalls(content) {
       if (args.length < 2 || args.length > 3) return null;
       sep = readCssString(args[1]);
       if (sep === null) return null;
-      // <counter-style-name> is a custom-ident and CASE-SENSITIVE
-      // (css-counter-styles-3 §3): `Hiragana` is NOT `hiragana`, which is the
-      // whole assertion of counter-style-at-rule/name-case-sensitivity.html.
-      // An unmatched spelling therefore reaches counterRepresentation as-is
-      // and is REFUSED there rather than silently resolving to the lowercase
-      // style the author did not name.
+      // The spelling is passed on untouched: which names ignore letter case is
+      // decided in one place, counter-style-names.mjs.
       if (args.length === 3) style = args[2].trim();
     } else {
       // `counter(name, <style>?)`
       if (args.length > 2) return null;
-      if (args.length === 2) style = args[1].trim();   // case-sensitive, see above
+      if (args.length === 2) style = args[1].trim();   // spelling untouched, see above
     }
     if (!IDENT_RX.test(style)) return null;
     out.push({ start: m.index, end: i, fn, name, sep, style });

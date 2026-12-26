@@ -1568,7 +1568,9 @@ internal fun composedCanvasRoots(
     val tabled = com.styleconverter.runtime.table.TableBodyForest.rewrite(owned)
     // wave-56 L13 (U2/U3): floated body children get a block parent, so the
     // runtime's float rules (CSS 2.1 §9.5) reach them (identity otherwise).
-    return com.styleconverter.runtime.layout.RootFloatForest.rewrite(tabled)
+    val floated = com.styleconverter.runtime.layout.RootFloatForest.rewrite(tabled)
+    // wave-57 L10 U4: a one-item grid's used row and column (identity otherwise).
+    return com.styleconverter.runtime.layout.grid.GridSoleItem.rewrite(floated)
 }
 
 /**
@@ -1735,6 +1737,11 @@ private fun ComposedCaptureCanvas(
     // concrete body margin (1427 of 1435), so those captures are byte-identical.
     val canvasMargin = androidx.compose.runtime.remember(roots) {
         resolveComposedCanvasMargin(roots)
+    }
+    // Wave 57 (L7 U1): the body's declared px width, null for all but the
+    // documents that size their body and keep its children as sibling roots.
+    val canvasBodyWidthPx = androidx.compose.runtime.remember(roots) {
+        resolveComposedCanvasBodyWidthPx(roots)
     }
     // wave-52 lane L2 (M1) — ONE OWNER for the body margin: from here on the
     // canvas composes the roots with the body-root's owned margin sides
@@ -2007,7 +2014,9 @@ private fun ComposedCaptureCanvas(
                     // margin as well — the ref's body content box is
                     // 358 − margins (027: 158), which is what its children's
                     // percentages resolve against.
-                    widthPx = (canvasWidth - canvasPadding.horizontal - canvasMargin.insetHorizontal).value
+                    // Wave 57 (L7 U1): or the width the body declares.
+                    widthPx = canvasBodyWidthPx
+                        ?: (canvasWidth - canvasPadding.horizontal - canvasMargin.insetHorizontal).value
                 ),
             // wave-26 (lane RES residual 2): the runtime-v1 media width basis
             // is the ref's RENDER viewport (358 at the 390 default), not the
@@ -2116,7 +2125,9 @@ private fun ComposedCaptureCanvas(
                     top    = canvasPadding.top + canvasMargin.insetTop,
                     end    = canvasPadding.right + canvasMargin.insetRight,
                     bottom = canvasPadding.bottom + canvasMargin.insetBottom,
-                ).offset(x = canvasMargin.offsetX, y = canvasMargin.offsetY)) {
+                ).offset(x = canvasMargin.offsetX, y = canvasMargin.offsetY)
+                    // Wave 57 (L7 U1): the body's own width; identity without one.
+                    .canvasBodyWidth(canvasBodyWidthPx)) {
                     // wave-34 lane H (H1) — the per-root inline-block boxes and
                     // the ROOT segment plan. `rootSegments` is null for every
                     // document with no ≥2 run of declared inline-block roots,

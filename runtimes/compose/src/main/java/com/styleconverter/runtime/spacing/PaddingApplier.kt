@@ -40,7 +40,7 @@ package com.styleconverter.runtime.spacing
 //
 // Call sites: LayoutFacade.applyToModifier, SpacingApplier (back-compat shim).
 
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.unit.Dp
@@ -110,7 +110,9 @@ object PaddingApplier {
         val right = resolveToDp(r.right, ctx).coerceAtLeast0()
         val bottom = resolveToDp(r.bottom, ctx).coerceAtLeast0()
         val left = resolveToDp(r.left, ctx).coerceAtLeast0()
-        return Modifier.padding(start = left, top = top, end = right, bottom = bottom)
+        // Wave 57 (L5 U2): the resolved sides are physical, so the modifier
+        // must be too — `padding(start = left)` swapped them under rtl.
+        return Modifier.absolutePadding(left = left, top = top, right = right, bottom = bottom)
     }
 
     /**

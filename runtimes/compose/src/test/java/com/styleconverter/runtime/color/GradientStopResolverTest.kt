@@ -290,8 +290,11 @@ class GradientStopResolverTest {
             GradientInterpolation.parse("in lch decreasing hue"))
         // Hue method on a rectangular space is ungrammatical (§13.2).
         assertEquals(legacy, GradientInterpolation.parse("in oklab longer hue"))
-        // Unsupported-but-valid space degrades to legacy (with a breadcrumb).
-        assertEquals(legacy, GradientInterpolation.parse("in display-p3-linear"))
+        // A space this runtime has no conversion for degrades to legacy (with a breadcrumb).
+        assertEquals(legacy, GradientInterpolation.parse("in jzazbz"))
+        // The predefined RGB spaces convert since wave 57 (PredefinedRgbSpaceTest).
+        assertEquals(interp(GradientInterpolation.Space.DISPLAY_P3_LINEAR),
+            GradientInterpolation.parse("in display-p3-linear"))
     }
 
     @Test

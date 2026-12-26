@@ -76,7 +76,7 @@ extension AbsposStaticPosition {
     ///   (b) the shift starts at the padding-box anchor, so the padding-
     ///       START edge joins on every axis the static position owns —
     ///       the same term the grid twin adds
-    ///       (AbsposGridStaticPosition.axisOffset);
+    ///       (AbsposGridStaticPosition.staticOffset);
     ///   (c) a child with NO own align-self claim (absent or `auto`) falls
     ///       back to the container's `align-items` (css-align-3 §6.1:
     ///       `auto` computes to the parent's align-items) — the Compose

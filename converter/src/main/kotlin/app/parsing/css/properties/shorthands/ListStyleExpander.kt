@@ -30,7 +30,8 @@ object ListStyleExpander : ShorthandExpander {
             )
         }
 
-        val tokens = TokenizationUtils.tokenizeBySpace(trimmed)
+        // A `<string>` marker is one token however many spaces it holds: `list-style: "* " inside`.
+        val tokens = TokenizationUtils.tokenizeBySpace(trimmed, keepStrings = true)
         var type: String? = null
         var position: String? = null
         var image: String? = null

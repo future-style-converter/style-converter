@@ -1,0 +1,9 @@
+# wave 57, phase 3: decisions taken while planning.
+expectations['planDecisions'] = [
+  {'id': 'D1', 'conflict': 'lanes share large files (both ComponentRenderers, extract-fixture.mjs)', 'resolution': 'each lane works on its own branch wave57/<lane> with one commit per revert unit; the commits are cherry-picked in lane order, so a unit can still be taken out alone.'},
+  {'id': 'D2', 'conflict': 'the carriers of the units cannot all be known before the code exists', 'resolution': 'the plan pre-registers the predicted cells; after the builders finish, carriers.json adds the measured carriers as non-gating may-move rows and the plan is rebuilt before any probe is read.'},
+  {'id': 'D3', 'conflict': 'no geometry probes', 'resolution': 'every changed picture gets a review by a reader and a second reader; a pass with a wrong picture is recorded as such.'},
+  {'id': 'D4', 'conflict': 'item 57.33 changes the scoring instrument (reference window height)', 'resolution': 'left out: this wave changes no scoring rule.'},
+  {'id': 'D5', 'conflict': 'one owner per picture, but several lanes can change the same picture', 'resolution': 'the picture belongs to the lane with a prediction for it, else to the first lane in order; sharers are listed in shared-carriers.json and a moved shared picture is attributed by looking.'},
+  {'id': 'D6', 'conflict': 'about 400 cells pass with a wrong picture and cannot show as gained', 'resolution': 'units that only correct such pictures are built too; the picture review counts them as corrected, separately from gained cells.'},
+]

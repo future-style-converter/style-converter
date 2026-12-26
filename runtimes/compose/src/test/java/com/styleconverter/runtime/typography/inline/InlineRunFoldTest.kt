@@ -316,17 +316,13 @@ class InlineRunFoldTest {
     }
 
     @Test
-    fun `text-decoration-inset-014 - the trimmed wire (no inherited Color) refuses on decoration-color divergence`() {
-        // Wave 47 (lane Z6): <u> now joins the styled tag ring — but this
-        // TRIMMED wire carries no host Color (the runtime seam passes the
-        // inheritance-MERGED list, where black arrives from the body), so
-        // the member's TextDecorationColor cannot be proven equal to the
-        // effective ink and the equality gate refuses (span decorations
-        // paint in the span's text color — a divergence would be a lie).
-        val outcome = foldOf(root(INSET_014_HOST, 0))
+    fun `text-decoration-inset-014 - the trimmed wire (no inherited Color) folds with a black line`() {
+        // The line's colour no longer has to equal the text's (wave 57, lane
+        // L3): the paragraph paints it from the member's own declaration.
+        val outcome = foldOf(root(INSET_014_HOST, 0)) as InlineRunFold.Outcome.Folded
         assertEquals(
-            "member-prop:TextDecorationColor-divergence",
-            (outcome as InlineRunFold.Outcome.Bailed).reason
+            listOf(com.styleconverter.runtime.typography.DecorationColorOps.Rgba(0f, 0f, 0f, 1f)),
+            outcome.lines.map { it.color },
         )
     }
 
@@ -944,20 +940,14 @@ class InlineRunFoldTest {
     }
 
     @Test
-    fun `a glyph-bearing member still refuses white-space and background`() {
-        // `white-space` rides only on a glyph-less member (a paragraph lays
-        // out under ONE white-space mode), and a band behind real glyphs only
-        // when the caller vouches that the member is flat (wave 56 —
-        // BlockCaretBandTest). These calls do neither, so both props refuse.
+    fun `a glyph-bearing member still refuses white-space`() {
+        // `white-space` rides only on a glyph-less member: a paragraph lays
+        // out under ONE white-space mode. Its background rides since waves
+        // 56 / 57 (BlockCaretBandTest, LinkBackgroundTest).
         val ws = listOf(IRProperty("WhiteSpace", JsonPrimitive("PRE_WRAP")))
         assertEquals(
             InlineSpanRing.Admission.Refused("member-prop:WhiteSpace"),
             InlineSpanRing.admit("span", ws, emptyList(), glyphless = false),
-        )
-        val bg = listOf(IRProperty("BackgroundColor", Json.parseToJsonElement("""{"srgb":{"r":1,"g":0,"b":0}}""")))
-        assertEquals(
-            InlineSpanRing.Admission.Refused("member-prop:BackgroundColor"),
-            InlineSpanRing.admit("span", bg, emptyList(), glyphless = false),
         )
     }
 

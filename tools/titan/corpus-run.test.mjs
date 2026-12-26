@@ -161,3 +161,16 @@ test('presence: on a machine that carries gate runs, the run of record is one of
   // The two readers agree: present means the sections dir exists.
   assert.equal(corpusRunPresent(), true);
 });
+
+// ── 5. Gradle sees the pointer ──────────────────────────────────────────────
+
+test('the Compose build names the pointer file as a test input', () => {
+  // Without the declaration Gradle calls the suite up to date after the pointer
+  // moves, and the corpus tests report the previous run's result.
+  const gradle = readFileSync(join(HERE, '..', '..', 'runtimes', 'compose', 'build.gradle.kts'), 'utf8');
+  const code = gradle.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+  const declared = /inputs\.file\(projectDir\.resolve\("([^"]+)"\)/.exec(code);
+  assert.ok(declared, 'no inputs.file(...) declaration');
+  // The declared path, resolved from the module folder, IS the pointer.
+  assert.equal(resolve(HERE, '..', '..', 'runtimes', 'compose', declared[1]), CORPUS_RUN_POINTER);
+});

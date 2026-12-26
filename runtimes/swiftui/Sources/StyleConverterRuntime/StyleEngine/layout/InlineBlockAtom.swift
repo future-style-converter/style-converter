@@ -452,16 +452,25 @@ public enum InlineBlockAtom {
         public let marginRightPx: Double
         public let marginBottomPx: Double
         public let marginLeftPx: Double
+        // Wave 57 (U3) — `vertical-align: top`: the row aligns this box by its
+        // top margin edge. Only margined inline-blocks set it; see `rootBox`.
+        public let alignTop: Bool
+        // Does source whitespace follow the box (InlineAtomSpacing)? Set by
+        // the harness, which knows the box's siblings.
+        public var spaceAfter: Bool
         // public: the harness constructs these in its own unit pins.
         public init(widthPx: Double, heightPx: Double,
                     marginTopPx: Double = 0, marginRightPx: Double = 0,
-                    marginBottomPx: Double = 0, marginLeftPx: Double = 0) {
+                    marginBottomPx: Double = 0, marginLeftPx: Double = 0,
+                    alignTop: Bool = false, spaceAfter: Bool = true) {
             self.widthPx = widthPx
             self.heightPx = heightPx
             self.marginTopPx = marginTopPx
             self.marginRightPx = marginRightPx
             self.marginBottomPx = marginBottomPx
             self.marginLeftPx = marginLeftPx
+            self.alignTop = alignTop
+            self.spaceAfter = spaceAfter
         }
     }
 
@@ -652,7 +661,10 @@ public enum InlineBlockAtom {
         // keeps the frozen wave-34 (VA-ignorant) admission, because
         // css-cascade/scope-pseudo-element's `vertical-align: top` run is
         // admitted today and passes.
-        if carriesMargins && !verticalAlignIsBaseline(properties) { return nil }
+        // Wave 57 (U3) — a margined `vertical-align: top` box is admitted too
+        // and carries the fact, because `rootRowPlan` can now align tops.
+        let alignTop = carriesMargins && verticalAlignKeyword(properties) == "TOP"
+        if carriesMargins && !alignTop && !verticalAlignIsBaseline(properties) { return nil }
         // B2 — a definite size on BOTH axes, or no atom.
         guard let w = exactPx(properties, inlineSize),
               let h = exactPx(properties, blockSize) else { return nil }
@@ -660,7 +672,8 @@ public enum InlineBlockAtom {
         guard let bands = borderBoxBandsPx(properties) else { return nil }
         return RootBox(widthPx: w + bands.x, heightPx: h + bands.y,
                        marginTopPx: m[0], marginRightPx: m[1],
-                       marginBottomPx: m[2], marginLeftPx: m[3])
+                       marginBottomPx: m[2], marginLeftPx: m[3],
+                       alignTop: alignTop)
     }
 
     /// Wave-43 V1's replaced tag family, re-mirrored for the ROOT gate —
@@ -725,15 +738,22 @@ public enum InlineBlockAtom {
     /// margin channel changed with the pre-raster OFF; with it the
     /// OFF-arm blast radius is exactly zero.
     private static func verticalAlignIsBaseline(_ properties: [IRProperty]) -> Bool {
+        guard properties.contains(where: { $0.type == "VerticalAlign" }) else { return true }
+        return verticalAlignKeyword(properties) == "BASELINE"
+    }
+
+    /// The declared `vertical-align` keyword in upper case, or nil when it is
+    /// absent or has a shape that is no keyword (a length, a percentage).
+    private static func verticalAlignKeyword(_ properties: [IRProperty]) -> String? {
         guard let data = properties.last(where: { $0.type == "VerticalAlign" })?.data
-        else { return true }
+        else { return nil }
         // Three wire spellings: bare string, {"keyword": …}, and the
         // parser's {"type":"keyword","value":…} wrapper (the shape the
         // semi-replaced-stretch corpus carries).
         let s = data.stringValue
             ?? data["keyword"]?.stringValue
             ?? (data["type"]?.stringValue == "keyword" ? data["value"]?.stringValue : nil)
-        return s?.uppercased() == "BASELINE"
+        return s?.uppercased()
     }
 
     /// One sizing axis as the replaced gate reads it: a definite exact
@@ -900,6 +920,9 @@ public enum InlineBlockAtom {
         // The wave-20 greedy segmenter — ≥2 consecutive atoms make a run.
         let segments = InlineAtomFlow.segment(flags)
             .map { RootSegment(indices: $0.indices, isRun: $0.isRun) }
+            // Wave 57 (U3) — one row aligns either every top or every baseline,
+            // so a run ends where the alignment changes.
+            .flatMap { splitByAlignment($0, boxes) }
         // H3 — a run whose interior carries a real block gap refuses; it
         // degrades to singles so the harness stacks it exactly as before.
         let gated = segments.map { seg -> RootSegment in
@@ -917,6 +940,24 @@ public enum InlineBlockAtom {
         }
         // No surviving run ⇒ no plan ⇒ the harness keeps its frozen loop.
         return expanded.contains(where: { $0.isRun }) ? expanded : nil
+    }
+
+    /// `seg` cut wherever `RootBox.alignTop` changes; a piece of one box is a
+    /// single. A row that mixes the two alignments is not modelled, but the
+    /// neighbours of an odd box still share their own row, as they did when a
+    /// margined `vertical-align: top` box was no atom at all.
+    private static func splitByAlignment(_ seg: RootSegment, _ boxes: [RootBox?]) -> [RootSegment] {
+        guard seg.isRun else { return [seg] }
+        var pieces: [[Int]] = []
+        for i in seg.indices {
+            // Every member of a run is a box, so the comparison is of two facts.
+            if let last = pieces.last?.last, boxes[last]?.alignTop == boxes[i]?.alignTop {
+                pieces[pieces.count - 1].append(i)
+            } else {
+                pieces.append([i])
+            }
+        }
+        return pieces.map { RootSegment(indices: $0, isRun: $0.count > 1) }
     }
 
     /// H1 — pack one run into §9.4.2 rows. Pure delegation to the wave-20
@@ -954,7 +995,9 @@ public enum InlineBlockAtom {
         marginTopsPx: [Double] = [],
         marginRightsPx: [Double] = [],
         marginBottomsPx: [Double] = [],
-        marginLeftsPx: [Double] = []
+        marginLeftsPx: [Double] = [],
+        alignTop: Bool = false,
+        spaceAfter: [Bool] = []
     ) -> RootRowPlan {
         // Index-tolerant margin reads: a short (or empty, the default)
         // array means zero — the margin-free wave-34 shape.
@@ -962,17 +1005,24 @@ public enum InlineBlockAtom {
         func mR(_ i: Int) -> Double { i < marginRightsPx.count ? marginRightsPx[i] : 0 }
         func mB(_ i: Int) -> Double { i < marginBottomsPx.count ? marginBottomsPx[i] : 0 }
         func mL(_ i: Int) -> Double { i < marginLeftsPx.count ? marginLeftsPx[i] : 0 }
+        // §10.8 — the inline box the row packs is the MARGIN box (see below).
+        let boxHeights = widthsPx.indices.map { mT($0) + heightsPx[$0] + mB($0) }
+        // §10.8.1 `top`: "align the top of the aligned subtree with the top of
+        // the line box". A box that hangs entirely BELOW the baseline does
+        // that, and the 20px strut then hangs with it (wave 57, U3).
+        let ascentPx = UAWidgetIntrinsics.strutAscentPx
+        let descentPx = UAWidgetIntrinsics.strutDescentPx
         let plan = InlineAtomFlow.layout(
             // §10.8 — the inline box the row packs is the MARGIN box on
             // both axes. Signed sums: a negative side legitimately shrinks
             // the advance (t01's -10 left margin overlaps its neighbor's
             // gap exactly like the browser's cursor math).
             widths: widthsPx.indices.map { mL($0) + widthsPx[$0] + mR($0) },
-            heights: widthsPx.indices.map { mT($0) + heightsPx[$0] + mB($0) },
+            heights: boxHeights,
             // §10.8.1 — baseline at the bottom MARGIN edge ⇒ descent 0
             // from the margin-box bottom, which leaves the strut's 4px
             // under the row exactly as the ref paints it.
-            descents: widthsPx.map { _ in 0.0 },
+            descents: alignTop ? boxHeights : widthsPx.map { _ in 0.0 },
             // The margin channel is already folded into `widths` above, so
             // the packer's own margin inputs stay zero (its marginStarts
             // channel offsets x by +mS, which would double-count).
@@ -982,8 +1032,10 @@ public enum InlineBlockAtom {
             gapPx: gapPx,
             // P17b — the §10.8.1 line-box strut of the composed canvas's
             // 20px line box (the ref's injected `line-height`).
-            strutAscentPx: UAWidgetIntrinsics.strutAscentPx,
-            strutDescentPx: UAWidgetIntrinsics.strutDescentPx
+            strutAscentPx: alignTop ? 0 : ascentPx,
+            strutDescentPx: alignTop ? ascentPx + descentPx : descentPx,
+            // Two boxes with no whitespace between them touch.
+            spaceAfter: spaceAfter
         )
         return RootRowPlan(
             // Margin-box origins → BORDER-box origins: +mL/+mT per member.

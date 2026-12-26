@@ -1,0 +1,12 @@
+{
+ "prev": "tools/titan/results/corpus-v6-22.json",
+ "snapshot": "corpus-v6.23",
+ "run": "wave57-final",
+ "base": "wave57-open",
+ "exp": "tools/titan/results/wave57-plan/expectations.json",
+ "gate": "tools/titan/results/wave57-gate",
+ "date": "2026-12-26",
+ "devSha": "f7de2bb7+wave57 (gate tree 9310feb8; code of c75e53a1)",
+ "against": "wave57-open (the code of wave 56: against wave56-final 0 gained, 0 lost, every picture and every document byte-identical)",
+ "reproduceAdjudicate": "node tools/titan/adjudicate.mjs tools/titan/results/wave57-gate/score-final.json --exp tools/titan/results/wave57-plan/expectations.json"
+}

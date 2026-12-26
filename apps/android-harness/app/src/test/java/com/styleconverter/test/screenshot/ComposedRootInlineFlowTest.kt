@@ -39,14 +39,15 @@ class ComposedRootInlineFlowTest {
         val boxes = composedRootInlineBoxes(
             listOf(
                 prose("Test passes if there is a filled green square and no red."),
-                inlineBlock(100.0, 100.0),
-                inlineBlock(100.0, 100.0),
+                // The wire marks the newline between the boxes (wave 57 U4).
+                inlineBlock(100.0, 100.0).copy(role = "ws-after"),
+                inlineBlock(100.0, 100.0).copy(role = "ws-after"),
                 inlineBlock(100.0, 100.0),
             )
         )
         assertNull("the prose root is not an atom", boxes[0])
         for (i in 1..3) {
-            assertEquals("root $i", InlineBlockAtom.RootBox(100.0, 100.0), boxes[i])
+            assertEquals("root $i", InlineBlockAtom.RootBox(100.0, 100.0, spaceAfter = i < 3), boxes[i])
         }
         // …and they segment into [<p>] + one 3-member run.
         val segs = InlineBlockAtom.rootSegments(boxes, listOf(16.0, 16.0, 0.0, 0.0))
@@ -145,7 +146,8 @@ class ComposedRootInlineFlowTest {
             ),
         )
         assertEquals(
-            InlineBlockAtom.RootBox(70.0, 70.0, marginBottomPx = 30.0),
+            // A lone root: nothing, so no space, follows it (wave 57 U4).
+            InlineBlockAtom.RootBox(70.0, 70.0, marginBottomPx = 30.0, spaceAfter = false),
             composedRootInlineBoxes(listOf(div))[0],
         )
     }
@@ -262,7 +264,8 @@ class ComposedRootInlineFlowTest {
             )
             // 100px content + 1px borders per side, margin-free: the exact
             // pre-wave-44 box, so the committed capture cannot move.
-            assertEquals(InlineBlockAtom.RootBox(102.0, 102.0), b)
+            // The wire has a space after all but the last (wave 57 U4).
+            assertEquals(InlineBlockAtom.RootBox(102.0, 102.0, spaceAfter = i < 2), b)
         }
         // The canvas's H3 probe for an all-atom document: every plan entry
         // is atomNeutralPlan's (placeholder plans are never read when all

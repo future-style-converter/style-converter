@@ -1,0 +1,1434 @@
+[
+ {
+  "id": "I57.5a",
+  "title": "em margin on the body is ignored (picture 60 or 80 px too far left)",
+  "mechanism": "In the converter, resolve em margins to px for the component with role body-root only, using the font size BorderWidthContext already carries. All three canvas-margin readers take concrete px, so no renderer change is needed.",
+  "files": [
+   "converter/src/main/kotlin/app/parsing/css/CssParsing.kt",
+   "converter/src/main/kotlin/app/parsing/css/properties/BorderWidthContext.kt",
+   "converter/src/test/kotlin (new test)"
+  ],
+  "confidence": "high",
+  "effort": "small",
+  "risk": "Low. Must use the body's own font size, not the root's.",
+  "falsePassesFixed": 0,
+  "brief": "mine-inline-pseudo.md",
+  "verdict": "take"
+ },
+ {
+  "id": "I57.17a",
+  "title": "::first-letter is dropped; bake the styled letter as an inline run",
+  "mechanism": "New extractor module that runs in the settled live page: find hosts from the CSS rules, read getComputedStyle(el,'::first-letter'), and write the css-pseudo-4 letter range as a flat span run (punctuation, IJ digraph, letter in a nested span or in ::before text, opacity as alpha, transformed text written out). No wire or runtime change. Keep counting the rule as unsupported: that count is what triggers the live-page data for these documents.",
+  "files": [
+   "tools/titan/first-fragment-bake.mjs (new)",
+   "tools/titan/first-fragment-bake.test.mjs (new)",
+   "tools/titan/post-load-extract.mjs",
+   "tools/titan/extract-fixture.mjs"
+  ],
+  "confidence": "low",
+  "effort": "medium",
+  "risk": "Medium-low. Splitting a word loses kerning at the split. Natives refuse runs in some hosts (vertical writing, tabs). Adding the pseudo to SUPPORTED_PSEUDO_ELEMENTS instead would remove the live-data trigger.",
+  "falsePassesFixed": 55,
+  "brief": "mine-inline-pseudo.md",
+  "verdict": "take"
+ },
+ {
+  "id": "I57.17b",
+  "title": "::first-line is dropped; bake the measured first line as inline runs plus a break",
+  "mechanism": "Same module as 57.17a: measure line 1 with per-character rectangles, split the host text and partly covered inline children into first-line pieces, a br and the rest, and put the first-line colour, decoration and background on the innermost flat pieces. Read currentcolor children with the first-line values set on the host for a moment. Write an inside marker into the first-line run.",
+  "files": [
+   "tools/titan/first-fragment-bake.mjs (new)",
+   "tools/titan/first-fragment-bake.test.mjs (new)",
+   "tools/titan/post-load-extract.mjs"
+  ],
+  "confidence": "high",
+  "effort": "medium",
+  "risk": "Medium. The baked break uses the browser's font; a wider native font could wrap the first piece early. Depends on 57.17a's host finder and run writer.",
+  "falsePassesFixed": 12,
+  "brief": "mine-inline-pseudo.md",
+  "verdict": "take"
+ },
+ {
+  "id": "I57.25",
+  "title": "Web harness stacks before text, own text and after text",
+  "mechanism": "In renderEmptyContent, under WPT_MODE only, return bare text (or nothing if textless) when the component has before/after text, computes to a list item, or is display: contents or inline. Today it falls to PlaceholderContent, a block span.",
+  "files": [
+   "apps/web-harness/src/sdui/ComponentRenderer.tsx"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low to medium. The placeholder's own black colour and height disappear for perfect cells. Overlaps 57.21.",
+  "falsePassesFixed": 14,
+  "brief": "mine-inline-pseudo.md",
+  "verdict": "take"
+ },
+ {
+  "id": "M57.7b",
+  "title": "Web: text of a display:list-item div falls on its own line (new finding)",
+  "mechanism": "In renderEmptyContent, return bare text when the box's computed display is a list item, as is already done for li. Capture mode only.",
+  "files": [
+   "apps/web-harness/src/sdui/ComponentRenderer.tsx"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low. Check that display-flow-root-list-item-001 stays at 1.0.",
+  "falsePassesFixed": 2,
+  "brief": "mine-lists-margins-floats.md",
+  "verdict": "take"
+ },
+ {
+  "id": "I57.5b",
+  "title": "display: inline list-item and inline flow-root list-item are not applied; nested list items miscounted",
+  "mechanism": "Add the two display values to the converter enum, parser and schema; the web writes them as they are. Natives treat the element as an inline span with an inside marker string in front and log an outside marker. ListOrdinal (both twins) also counts nested list items that have no list of their own.",
+  "files": [
+   "converter/src/main/kotlin/app/irmodels/properties/layout/flexbox/DisplayProperty.kt",
+   "converter/src/main/kotlin/app/parsing/css/properties/longhands/layout/flexbox/DisplayPropertyParser.kt",
+   "schema/ir-v2.schema.json",
+   "tools/titan/extract-fixture.mjs",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/InlineRunFold.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/InlineRunFlow.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/lists/ListOrdinal.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/lists/ListOrdinal.swift"
+  ],
+  "confidence": "medium",
+  "effort": "medium",
+  "risk": "Medium. A wire enum grows, and the cells need 57.5a, 57.25 (web) and 57.17a (green letter) as well.",
+  "falsePassesFixed": 0,
+  "brief": "mine-inline-pseudo.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "I57.12",
+  "title": "An inline member that holds only empty children stops its line from being joined",
+  "mechanism": "In InlineRunFold.fold and InlineRunFlow.swift, treat a member as empty when no descendant at any depth has text or paint. Today any child sends it to the text path, which gives up. Keep members with size, background, border or column-span out.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/InlineRunFold.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/InlineRunFlow.swift",
+   "runtimes/compose/src/test/java/com/styleconverter/runtime/typography/inline/InlineRunFoldTest.kt",
+   "runtimes/swiftui/Tests/StyleConverterRuntimeTests/InlineRunFlowTests.swift"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low with a strict paint test.",
+  "falsePassesFixed": 2,
+  "brief": "mine-inline-pseudo.md",
+  "verdict": "take"
+ },
+ {
+  "id": "I57.11",
+  "title": "hyphenate-character string is lost when the bidi bake rewrites a broken line",
+  "mechanism": "In bidi-bake, read the computed hyphenate-character. When a baked run ends in a used soft hyphen, replace it with that string (default hyphen for auto) plus a zero-width joiner for joining scripts, and widen the run's box by the string's width.",
+  "files": [
+   "tools/titan/bidi-bake.mjs",
+   "tools/titan/bidi-bake.test.mjs"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low, but native margins are thin (.0154 and .0164 above the line). Not simulated with native fonts.",
+  "falsePassesFixed": 3,
+  "brief": "mine-inline-pseudo.md",
+  "verdict": "take"
+ },
+ {
+  "id": "I57.20",
+  "title": "Loose body text and its inline neighbours are stacked as separate roots",
+  "mechanism": "In the extractor, wrap a run of body text and plain inline elements in one unnamed host component with inline runs, and move the inherited body font values from the members to the host. Do not wrap inline-blocks or positioned elements.",
+  "files": [
+   "tools/titan/extract-fixture.mjs",
+   "tools/titan/extract-fixture.test.mjs",
+   "tools/titan/post-load-extract.mjs",
+   "tools/titan/bidi-bake.mjs"
+  ],
+  "confidence": "low",
+  "effort": "medium",
+  "risk": "Medium. Component ids and the path mapping of live data and the bidi bake must change together.",
+  "falsePassesFixed": 17,
+  "brief": "mine-inline-pseudo.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "I57.21",
+  "title": "display: contents with before/after text stacks the letters on natives",
+  "mechanism": "Do it in the extractor: when a display: contents element has plain-text before/after and a block parent, replace it by its text pieces in the parent's inline runs, after the live-data merge. Relaxing ContentsUnboxing.isUnboxable alone would not join the letters, because splice makes separate text components.",
+  "files": [
+   "tools/titan/extract-fixture.mjs",
+   "tools/titan/extract-fixture.test.mjs"
+  ],
+  "confidence": "low",
+  "effort": "medium",
+  "risk": "Medium-low. Must not apply under flex, grid or table parents. Overlaps 57.25 on the web pictures.",
+  "falsePassesFixed": 16,
+  "brief": "mine-inline-pseudo.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "I57.46",
+  "title": "Text input: default chrome baked as author border, placeholder text missing",
+  "mechanism": "(a) In the live overlay, do not write border, padding and background on an unstyled text input when they equal those of a pristine input. (b) Forward the placeholder attribute and its computed style; web writes a ::placeholder rule, natives use it as the field label when value is empty. Ship both together.",
+  "files": [
+   "tools/titan/post-load-extract.mjs",
+   "tools/titan/extract-fixture.mjs",
+   "schema/ir-v2.schema.json",
+   "converter (meta model)",
+   "runtimes/web/src/renderer/WidgetAttrs.ts",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/ir/IRDocumentDecoder.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/widgets/UAWidgetsResolve.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/widgets/UAWidgetsGeometry.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/widgets/UAWidgetsResolve.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/widgets/UAWidgetsGeometry.swift"
+  ],
+  "confidence": "high",
+  "effort": "medium",
+  "risk": "Medium. Part (a) without the text makes first-line-and-placeholder fail the coverage check (.9925), losing 3 passing cells. New attribute on the wire.",
+  "falsePassesFixed": 3,
+  "brief": "mine-inline-pseudo.md",
+  "verdict": "take"
+ },
+ {
+  "id": "T57.27a",
+  "title": "iOS ignores em and rem in top/left/right/bottom",
+  "mechanism": "Resolve em and rem insets in DynamicValueResolver against the element's own computed font size, as is already done for font-size and line-height. Leave ch, ex and cap alone.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/core/variables/DynamicValueResolver.swift"
+  ],
+  "confidence": "medium",
+  "effort": "small",
+  "risk": "Very low. The simulation gave .9452 with Android's thinner glyphs; Android itself passes at .9776.",
+  "falsePassesFixed": 0,
+  "brief": "mine-text-lines.md",
+  "verdict": "take"
+ },
+ {
+  "id": "T57.39",
+  "title": "Absolute text does not wrap (Android)",
+  "mechanism": "In RenderAbsoluteChild, measure auto-width text or all-inline children with a maximum width (containing block minus the given left or right, never below the longest word) instead of unbounded constraints. Exclude tables, box subtrees and left+right pairs.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ],
+  "confidence": "high",
+  "effort": "small",
+  "risk": "Low. Simulated .9611 and .963 with the wrap alone; a second line 6 px off would drop 005 to .9507. Intrinsic measuring crashes on subcomposed layouts, hence the text-only limit.",
+  "falsePassesFixed": 1,
+  "brief": "mine-text-lines.md",
+  "verdict": "take"
+ },
+ {
+  "id": "T57.19",
+  "title": "Underlines cover the whole sentence, ignore text-decoration-inset, and follow raised or lowered words",
+  "mechanism": "Give each meta.decorations entry an optional text range plus its own inset, offset, thickness and style, and add the text-decoration-inset property. Draw folded-span lines on both natives with one band painter: one y per decorating box and line, across sup/sub. The two likely flips need only the native painter, so land that first.",
+  "files": [
+   "tools/titan/extract-fixture.mjs",
+   "converter (new text-decoration-inset irmodel, parser, registry, CssPropertyValidator.kt)",
+   "runtimes/web/src/renderer/DecorationSpans.ts",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/decoration/DecorationWire.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/decoration/DecorationMetrics.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/InlineSpanRing.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/DecorationWire.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/UnderlineOffset.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/InlineSpanContent.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/InlineSpanRing.kt"
+  ],
+  "confidence": "high",
+  "effort": "large",
+  "risk": "Medium to large: a wire change across three runtimes. The web share of the honest passes depends on Chrome 156 having text-decoration-inset on by default, which could not be checked (no browser allowed); the right range works regardless. Android 011 cannot pass (ceiling .8959).",
+  "falsePassesFixed": 39,
+  "brief": "mine-text-lines.md",
+  "verdict": "take"
+ },
+ {
+  "id": "T57.27b",
+  "title": "A parent's lines do not reach child blocks; a member with its own line colour does not fold",
+  "mechanism": "Pass a parent's line, colour and thickness to in-flow block children on both natives, stopping at floats, absolute boxes, inline-block/flex/grid and tables. Let InlineSpanRing admit a line colour that differs from the text once the 57.19 painter draws it. Leave out the unclosed-div extractor part (propagation-04) and the script change (propagation-dynamic-001).",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/InlineSpanRing.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/InlineSpanRing.swift"
+  ],
+  "confidence": "medium",
+  "effort": "medium",
+  "risk": "Medium. Needs the 57.19 painter first, and text-decoration-color also needs the h3 margin from 57.48c.",
+  "falsePassesFixed": 5,
+  "brief": "mine-text-lines.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "T57.50b",
+  "title": "width: min-content collapses for text without a space",
+  "mechanism": "Use the widest piece between two places where a line may break as the smallest width. iOS computes it with the existing breaker instead of offering one pixel; Android uses it instead of the one-em cap, in WPT capture only.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/sizing/MinContentWidthLayout.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/sizing/SizeApplier.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ],
+  "confidence": "high",
+  "effort": "small",
+  "risk": "Low. The fixture baseline PW_Sizing_Spacing_02 pins today's answer, so gate on WPT capture on both platforms.",
+  "falsePassesFixed": 1,
+  "brief": "mine-text-lines.md",
+  "verdict": "take"
+ },
+ {
+  "id": "T57.50a",
+  "title": "empty-span-001: rows 4 px too high because vertical-align: top lifts child text (iOS)",
+  "mechanism": "Stop mapping vertical-align top and bottom to an 8 px baseline offset: they align a box in its line, not its glyphs. Also keep any baseline offset from reaching child elements, since vertical-align is not inherited.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/writing/VerticalAlignExtractor.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/TypographyApplier.swift"
+  ],
+  "confidence": "high",
+  "effort": "small",
+  "risk": "Low. Simulated .9859. Fixture baselines that use vertical-align: top need a check.",
+  "falsePassesFixed": 1,
+  "brief": "mine-text-lines.md",
+  "verdict": "take"
+ },
+ {
+  "id": "K57.51c",
+  "title": "Android cuts an unbreakable inline box at its parent's width",
+  "mechanism": "Where InlineTagShrinkToFit.hugs is true, measure with the larger of the available width and the text's minimum intrinsic width, and report that width without centring.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/position/InlineTagShrinkToFit.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low. The box stays 4 px too tall on both natives.",
+  "falsePassesFixed": 1,
+  "brief": "mine-colour-images-transitions.md",
+  "verdict": "take"
+ },
+ {
+  "id": "T57.48d",
+  "title": "Links with a background break onto their own lines and fill the page width",
+  "mechanism": "Add <a> to InlineSpanRing's member tags, and let a member with nested members keep its background, painted behind inner words that have none. Let InlineTagShrinkToFit hug a painted inline element whose content folds into one text.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/InlineSpanRing.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/inline/InlineRunFlow.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/position/InlineTagShrinkToFit.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/InlineSpanRing.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/inline/InlineRunFold.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/position/InlineTagShrinkToFit.kt"
+  ],
+  "confidence": "high",
+  "effort": "medium",
+  "risk": "Low to medium; shares InlineSpanRing with 57.19. Simulated .988 and .9885 from the platforms' own rows. has-visited gets the right lines but keeps wrong link colours, as on web.",
+  "falsePassesFixed": 2,
+  "brief": "mine-text-lines.md",
+  "verdict": "take"
+ },
+ {
+  "id": "T57.48b",
+  "title": "Ruby text is stacked under its base (both natives)",
+  "mechanism": "Add a small ruby layout on each native for Display RUBY: pair each base with the text after it, reading text at half size centred on top, pairs side by side on one baseline, each as wide as its wider part. Draw the inherited underline once under the bases inside this layout, and refuse vertical text.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/ruby/ (new RubyLayout)",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/ruby/ (new RubyLayout)",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ],
+  "confidence": "medium",
+  "effort": "medium",
+  "risk": "Low. Simulated .9905 to .9937 from each platform's own glyphs.",
+  "falsePassesFixed": 0,
+  "brief": "mine-text-lines.md",
+  "verdict": "take"
+ },
+ {
+  "id": "T57.48a",
+  "title": "hyphenate-limit-chars not applied; dictionary words in a too-narrow box break letter by letter",
+  "mechanism": "Filter dictionary break points by the limit, take the first point even when nothing fits, and let the rest overflow instead of handing the run back to the platform breaker. Android must first read the dictionary points from an off-screen StaticLayout. Take Android first; take iOS only if the honest loss below is accepted.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/wrapping/PreBreakPipeline.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/wrapping/GreedyLineBreaker.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/wrapping/AutoHyphenation.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/GreedyLineBreaker.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/wrapping/AutoHyphenation.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "medium",
+  "effort": "medium",
+  "risk": "Medium. On iOS, hyphenate-character-002 would then match Chrome and fall to about .932 (web already fails it), so iOS is about zero net. Simulated .9855 in place, .9475 one pixel off both ways.",
+  "falsePassesFixed": 0,
+  "brief": "mine-text-lines.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "V57.38",
+  "title": "writing-mode written on the html tag is lost",
+  "mechanism": "Merge the html tag's style attribute as the last declaration of the html scope in the extractor, and add writing-mode to ROOT_INHERITED_TRIGGER_PROPS. Compose already lets a box with its own vertical mode hug its content; iOS is not checked.",
+  "files": [
+   "tools/titan/extract-fixture.mjs",
+   "tools/titan/extract-fixture.test.mjs"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "The natives sit about .011 above the line and can fall if they draw the grid wrong in the new mode. The documents need a new wire.",
+  "falsePassesFixed": 6,
+  "brief": "mine-vertical.md",
+  "verdict": "take"
+ },
+ {
+  "id": "V57.24b",
+  "title": "Physical left and right borders swap under rtl",
+  "mechanism": "Keep the space for borders by physical side: absolutePadding on Compose, leading and trailing swapped under rtl on iOS. Only sides declared logically follow the direction. The same fault is in PaddingApplier on Compose.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/StyleApplier.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/spacing/PaddingApplier.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/borders/sides/BorderSideApplier.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low to medium: a widely used function, but it changes only for rtl with unequal sides. LineClampCap.kt reads the same band.",
+  "falsePassesFixed": 8,
+  "brief": "mine-vertical.md",
+  "verdict": "take"
+ },
+ {
+  "id": "V57.10",
+  "title": "Short words stand at the wrong side of a vertical-rl box",
+  "mechanism": "For rl modes in a box with a declared width, the rotated text run reports the offered width and places its text at the right edge. Intrinsic sizes stay as they are. Change only the rotated layout, not the upright one.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/VerticalRunIntrinsics.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/VerticalTextFlowLayout.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/VerticalRotatedRunLayout.swift"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low.",
+  "falsePassesFixed": 4,
+  "brief": "mine-vertical.md",
+  "verdict": "take"
+ },
+ {
+  "id": "V57.22b",
+  "title": "Inherited text colour is not painted (new finding, all platforms)",
+  "mechanism": "In WPT capture mode, paint the inherited colour on a text leaf instead of the default black: inherit on web, the inherited value where colorIsInheritedOnly gives none on the natives. The old fixture stage keeps its behaviour.",
+  "files": [
+   "apps/web-harness/src/sdui/ComponentRenderer.tsx",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low. Passing cells within .01 of the line: selectors/has-visited iOS .9571 and Android .9579, anchor-center-safe Android .9534.",
+  "falsePassesFixed": 18,
+  "brief": "mine-vertical.md",
+  "verdict": "take"
+ },
+ {
+  "id": "V57.24a",
+  "title": "Start corner of inset-free absolute boxes and of sized vertical boxes",
+  "mechanism": "VerticalBlockStartChild.corner must accept a single child with its own writing mode and a declared size, and isDefiniteBlock must accept logical sizes. An inset-free absolute child of a static vertical block with a declared size and no in-flow content takes the start corner. Both halves are needed: one alone scores .9452 at most in the simulation.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/position/VerticalBlockStartChild.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/position/VerticalFlowStart.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/position/VerticalBlockStartChild.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/position/VerticalFlowStart.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "high",
+  "effort": "medium",
+  "risk": "Low. Horizontal rtl containers that are right today must stay right, and the iOS slot puts such a child after the content instead of at the start corner.",
+  "falsePassesFixed": 0,
+  "brief": "mine-vertical.md",
+  "verdict": "take"
+ },
+ {
+  "id": "V57.22a",
+  "title": "Wrap limit of vertical text from max-height, min-height and the scroller",
+  "mechanism": "Publish the parent's max-height with min-height as floor, else the nearest scroller's height or max-height, to orthogonalBudget, with ch units resolved. Never use the max-height of a further ancestor that does not scroll. iOS must also apply top and padding given in ch.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/text/VerticalInlineAxis.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/writing/VerticalInlineAxis.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/VerticalTextFlowLayout.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "low",
+  "effort": "medium",
+  "risk": "Low for other tests, real work for no flips, and the 16 become right only together with 57.22b. Web shows red in four of them too, not traced.",
+  "falsePassesFixed": 16,
+  "brief": "mine-vertical.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "V57.26a",
+  "title": "Border of an inline box in vertical text, and the page-wide first box on Android",
+  "mechanism": "Android: a bare inline text leaf in a vertical mode never fills the page width (blockFlowWidth). Both natives: left and right borders and padding of a childless inline leaf in a vertical mode are painted outside its measured size. The first part wins the cell, not the second as the queue says.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "high",
+  "effort": "small",
+  "risk": "Low. Look at the two select-appearance pictures, they are about .01 above the line.",
+  "falsePassesFixed": 1,
+  "brief": "mine-vertical.md",
+  "verdict": "take"
+ },
+ {
+  "id": "V57.31",
+  "title": "Checkbox or radio button and its label on one vertical line",
+  "mechanism": "Add a small inline line layout for vertical containers whose in-flow children are all inline and include a native control: children run downwards, top and bottom margins count (negative too), one space after a ws-after child, line-height as line width. Let upright glyphs in text-orientation mixed advance by 1em instead of by their line box.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/VerticalInlineLine.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/text/UprightLineMetrics.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/VerticalInlineLine.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography (UprightLineMetrics twin)"
+  ],
+  "confidence": "medium",
+  "effort": "medium",
+  "risk": "The second paragraph must land within 1 px: 2 px off fails in the simulation. The four cells of one platform succeed or fail together, so read the paragraph position in a probe first.",
+  "falsePassesFixed": 0,
+  "brief": "mine-vertical.md",
+  "verdict": "take"
+ },
+ {
+  "id": "V57.48-flex",
+  "title": "A flex box in a vertical writing mode keeps its horizontal axis",
+  "mechanism": "Before the flex code reads the container, exchange row and column in flex-direction, the two gaps and the two gap rules when its mode is vertical, with reverse where a start side is at the far edge. Only for containers with in-flow items; absolute children keep the original properties. For the two baseline tests, baseline falls back to the inline start, which is the bottom under rtl.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/flexbox/FlexboxApplier.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/flexbox/FlexboxExtractor.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "medium",
+  "effort": "medium",
+  "risk": "Low. The 4 false passes are uncertain and need the extra baseline rule.",
+  "falsePassesFixed": 4,
+  "brief": "mine-vertical.md",
+  "verdict": "take"
+ },
+ {
+  "id": "V57.30a",
+  "title": "Vertical tables: exchange rows and cells",
+  "mechanism": "iOS tableTrackPlan and Compose RenderTableContent fix the axes without reading the writing mode. Exchange them when the table's used mode is vertical, first row at the right for rl modes, cells from the bottom for rtl. In vertical tables also ignore border and padding of a row, and drop the demo grid lines on Android.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/TableSeparatedLayout.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableApplier.kt"
+  ],
+  "confidence": "medium",
+  "effort": "medium",
+  "risk": "Low to medium. That passing pair is about .011 above the line and must come out fully right. Why the second cell leaves the table on Android is not traced.",
+  "falsePassesFixed": 2,
+  "brief": "mine-vertical.md",
+  "verdict": "take"
+ },
+ {
+  "id": "V57.26c",
+  "title": "Text whose only children are line breaks in vertical text",
+  "mechanism": "Fold a text whose only child elements are br into one text with newlines before the vertical text check, so it uses the vertical path. Build it only with 57.26b and 57.10; the two false passes are counted under 57.26b.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low, but useless alone.",
+  "falsePassesFixed": 0,
+  "brief": "mine-vertical.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "V57.26b",
+  "title": "Soft hyphens in vertical text",
+  "mechanism": "Let the soft hyphen step run for vertical text and give it the wrap limit along the inline axis, the box height. On Compose the limit is recorded only by the horizontal text path today. The picture is right only together with 57.26c and 57.10.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/typography/wrapping/SoftHyphenPolicy.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/wrapping/PreBreakPipeline.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ],
+  "confidence": "low",
+  "effort": "medium",
+  "risk": "The Android cell is within .01 of the line and can fall if only a part is built.",
+  "falsePassesFixed": 2,
+  "brief": "mine-vertical.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "C57.23a",
+  "title": "Body width twin on the natives",
+  "mechanism": "Port web's resolveCanvasBodyWidth unchanged to both native canvases: a px Width on the body-root, no slotted children, not a table box, border-box minus padding. Keep the page clip at 16 to 374 px. It is a precondition of 57.23b and turns no cell alone.",
+  "files": [
+   "apps/android-harness/app/src/main/java/com/styleconverter/test/screenshot/ScreenshotCaptureScreen.kt",
+   "apps/ios-harness/StyleConverterTest/Screenshot/CaptureCanvas.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/spacing/ComposedRootStack.swift"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Very low if the rule is not widened beyond web's.",
+  "falsePassesFixed": 0,
+  "brief": "mine-columns-break.md",
+  "verdict": "take"
+ },
+ {
+  "id": "C57.23b",
+  "title": "Text, block, text in balanced columns as one strip cut per column",
+  "mechanism": "Admit single-line text runs and blocks with proven min/max-height as one run in the existing column plans, in meta.runs order, and balance with the painted overflow included; allow overflow columns when content is longer than N columns. On Android also make the normal gap 1em instead of 16 dp and let the declared-height child overflow its max-height inside the strip.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MultiColumnApplier.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MulticolRunFragmentMeasure.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MulticolRunFragment.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MulticolSpannerFlow.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/sizing/ZeroHeightOverflow.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/MulticolSlicePlan.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/MulticolInkExtent.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/MulticolOverfullColumns.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "medium",
+  "effort": "large",
+  "risk": "The 16 cells are one correlated bet. Simulated .998 when right, .956 to .965 with a 1 px shift. Needs 57.23a. block-max-height-004 android is not covered and stays failing.",
+  "falsePassesFixed": 0,
+  "brief": "mine-columns-break.md",
+  "verdict": "take"
+ },
+ {
+  "id": "C57.37a",
+  "title": "Columns balance and cut by painted extent",
+  "mechanism": "Let the extent proof admit a relative child with px offsets and an absolute child with px height; such a box adds to the painted extent only, never to the flow. Balance with the larger of the two. Android needs a twin of MulticolInkExtent.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/MulticolInkExtent.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/MulticolSlicePlan.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MulticolInkExtent.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MulticolSegmentSlices.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MulticolRunFragmentMeasure.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/sizing/ZeroHeightOverflow.kt"
+  ],
+  "confidence": "medium",
+  "effort": "medium",
+  "risk": "Medium: shared column plan. Admit explicit shapes only and pin abspos-in-opacity-001 to 003 and the other listed documents as unchanged. The two abspos-in-offset-relpos pictures are the least certain.",
+  "falsePassesFixed": 4,
+  "brief": "mine-columns-break.md",
+  "verdict": "take"
+ },
+ {
+  "id": "C57.4",
+  "title": "Raise the extractor depth limit",
+  "mechanism": "Replace the separate depth limits of 5 in the static walk, the bidi bake and the post-load bake with one shared constant of 12. Log a note whenever a document is still cut.",
+  "files": [
+   "tools/titan/extract-fixture.mjs",
+   "tools/titan/bidi-bake.mjs",
+   "tools/titan/post-load-extract.mjs"
+  ],
+  "confidence": "high",
+  "effort": "small",
+  "risk": "Medium. selectors/dir-style-01a (passes on all three) shows its deep text through a flattened run today and may be drawn differently with real nodes. block-end-aligned on the natives may pass with a green square that is still not cut.",
+  "falsePassesFixed": 2,
+  "brief": "mine-columns-break.md",
+  "verdict": "take"
+ },
+ {
+  "id": "C57.32a",
+  "title": "column-height and column-wrap in the converter and on web",
+  "mechanism": "Add two IR properties with parsers, validator and registry entries, and pass both through on web with a triplet each. First check CSS.supports in the capture Chrome: its binary contains both names, but no browser could be run here.",
+  "files": [
+   "converter/src/main/kotlin/app/irmodels/properties/columns/ColumnHeightProperty.kt",
+   "converter/src/main/kotlin/app/irmodels/properties/columns/ColumnWrapProperty.kt",
+   "converter/src/main/kotlin/app/irmodels/PropertyScope.kt",
+   "converter/src/main/kotlin/app/parsing/css/properties/longhands/columns/ColumnHeightPropertyParser.kt",
+   "converter/src/main/kotlin/app/parsing/css/properties/longhands/columns/ColumnWrapPropertyParser.kt",
+   "converter/src/main/kotlin/app/parsing/css/properties/longhands/PropertyParserRegistry.kt",
+   "CssPropertyValidator.kt",
+   "runtimes/web/src/engine/columns/_dispatch.ts",
+   "runtimes/web/src/engine/PropertyRegistry.ts",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/columns/ColumnsRegistration.kt"
+  ],
+  "confidence": "high",
+  "effort": "medium",
+  "risk": "Low for pictures. The property catalogue grows by two, so census tests, coverage tables and goldens move. No gain if the capture browser does not support the properties.",
+  "falsePassesFixed": 10,
+  "brief": "mine-columns-break.md",
+  "verdict": "take"
+ },
+ {
+  "id": "C57.32b",
+  "title": "column-height on the natives (one row only)",
+  "mechanism": "With column-wrap: nowrap use column-height as the column height and let extra columns overflow sideways; build it on 57.23b's overflow columns. Leave rows of columns out: every other test in the family needs them.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/MulticolSlicePlan.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/columns/ColumnsExtractor.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MulticolRunFragmentMeasure.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MultiColumnExtractor.kt"
+  ],
+  "confidence": "medium",
+  "effort": "medium",
+  "risk": "Low for the part to take. Depends on 57.32a and 57.23b. 001 and 010 look right by accident and must not change path.",
+  "falsePassesFixed": 1,
+  "brief": "mine-columns-break.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "M57.1",
+  "title": "Android: the gap after an inside symbol marker is lost",
+  "mechanism": "In RenderListItemMarker's inside Row, chain the suffix-gap padding right after markerBaselineClaim and before markerSymbolPaint, whose fixed-width layout swallows it today. Text markers do not change.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ],
+  "confidence": "high",
+  "effort": "small",
+  "risk": "Low. Simulated .9649 at the right 4 px and .9561 with 1 px of error.",
+  "falsePassesFixed": 0,
+  "brief": "mine-lists-margins-floats.md",
+  "verdict": "take"
+ },
+ {
+  "id": "M57.2",
+  "title": "Browser default margins ignore the element's own font size",
+  "mechanism": "Fill the unused ownFontSizePx input of uaChildBlockEdges / childBlockEdges from UaBlockMarginFontBasis in blockCollapsePlanFor, NestedHoistChain and both Swift twins. The page-level band must use the same value.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/spacing/NestedHoistChain.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/spacing/UaBlockChildMargins.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/spacing/MarginCollapsePlanner.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/spacing/NestedHoistChain.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/spacing/UABlockChildMargin.swift"
+  ],
+  "confidence": "high",
+  "effort": "small",
+  "risk": "Low. Simulated .9794 (iOS) and .9976 (Android).",
+  "falsePassesFixed": 0,
+  "brief": "mine-lists-margins-floats.md",
+  "verdict": "take"
+ },
+ {
+  "id": "M57.40c",
+  "title": "Exact browser margins for headings (new finding)",
+  "mechanism": "Replace the rounded or wrong heading table (h2 19, h3 16, h5 27, h6 37) with em factor times font size (19.92, 18.72, 22.18, 24.98). Keep fractions and round once, at placement.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/spacing/UaBlockChildMargins.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/spacing/UABlockMargin.swift"
+  ],
+  "confidence": "high",
+  "effort": "small",
+  "risk": "Low. Unit tests that pin the old table must change. Simulated .9856.",
+  "falsePassesFixed": 0,
+  "brief": "mine-lists-margins-floats.md",
+  "verdict": "take"
+ },
+ {
+  "id": "T57.48c",
+  "title": "Heading whose only content is a ::before text, and wrong default margins for h2 to h6",
+  "mechanism": "Correct the h2 to h6 margin tables on both natives to factor times the heading's own font size (h3 is 18.72, not 16); leave h1. In Compose PseudoTextFold, make an unstyled ::before text the heading's own text when it has no other content, limited to h1 to h6.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/spacing/UABlockMargin.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/spacing/UaBlockChildMargins.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/content/PseudoTextFold.kt",
+   "runtimes/swiftui/Tests/StyleConverterRuntimeTests/UABlockMarginTests.swift",
+   "runtimes/compose/src/test/java/com/styleconverter/runtime/spacing/UaBlockChildMarginsTest.kt"
+  ],
+  "confidence": "high",
+  "effort": "small",
+  "risk": "Low with the tag limit; without it 28 mostly passing Android documents would move. iOS simulated .9856, .9746 with a pixel of jitter.",
+  "falsePassesFixed": 0,
+  "brief": "mine-text-lines.md",
+  "verdict": "take"
+ },
+ {
+  "id": "M57.40a",
+  "title": "A nested list must have no margins, and a painted marker must count as a line",
+  "mechanism": "Give a list inside a list 0 block margins, and let a painted marker or ::before text separate margins in NestedHoistChain.separatesEdges. Ship both together: the second rule alone gives counter-list-item-2 and -3 a wrong 16 px.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/spacing/UaBlockChildMargins.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/spacing/NestedHoistChain.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/spacing/UABlockChildMargin.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/spacing/NestedHoistChain.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/spacing/MarginCollapsePlanner.swift"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low, provided both rules land together.",
+  "falsePassesFixed": 8,
+  "brief": "mine-lists-margins-floats.md",
+  "verdict": "take"
+ },
+ {
+  "id": "M57.42a",
+  "title": "Author counter styles in documents that also use counter() (new finding, extractor only)",
+  "mechanism": "counter-style-bake gives up on any counter() text or property; make it give up only when the list-item counter is touched. Pass the author counter-style table to counterRepresentation in counter-bake resolveBag, which already accepts it.",
+  "files": [
+   "tools/titan/counter-style-bake.mjs",
+   "tools/titan/counter-bake.mjs"
+  ],
+  "confidence": "medium",
+  "effort": "small",
+  "risk": "Low to medium: the thin descriptor-suffix cells should rise, but the natives add a gap after a bare comma suffix. Not simulated; measure before shipping.",
+  "falsePassesFixed": 3,
+  "brief": "mine-lists-margins-floats.md",
+  "verdict": "take"
+ },
+ {
+  "id": "M57.40b",
+  "title": "Text and lists in one block: blank lines and missing list margins",
+  "mechanism": "Drop white-space-only runs whose neighbours are block-level or the container's edge. Let the collapse plan treat a real text run as a barrier without margins, instead of giving up on any container with its own text. Needs 57.40a and 57.40c first.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/InlineRunPlan.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/InlineRunPlan.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/spacing/MarginCollapsePlanner.swift"
+  ],
+  "confidence": "medium",
+  "effort": "medium",
+  "risk": "Medium. iOS simulated .9856, but .9339 with 1 px of error; Android reaches .9292 at best.",
+  "falsePassesFixed": 0,
+  "brief": "mine-lists-margins-floats.md",
+  "verdict": "take"
+ },
+ {
+  "id": "M57.7a",
+  "title": "Natives: markers for every box that is a list item by display",
+  "mechanism": "ListItemMarkerGate accepts FLOW_ROOT_LIST_ITEM too, and outside markers hang with the existing outside-hang code instead of being skipped. No marker with ::marker content none, list-style-type none, or clipping overflow.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/lists/ListItemMarkerGate.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/lists/ListItemMarkerGate.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "low",
+  "effort": "medium",
+  "risk": "Medium: a wrong guard adds a bullet to a passing page.",
+  "falsePassesFixed": 2,
+  "brief": "mine-lists-margins-floats.md",
+  "verdict": "take"
+ },
+ {
+  "id": "M57.42b",
+  "title": "Disclosure markers: web part only",
+  "mechanism": "Let the bake continue when no ::marker rule sets content, and resolve disclosure-open/-closed to the triangle for the item's writing mode and direction, in markers and in counter(). Skip the natives, whose vertical columns are also wrong.",
+  "files": [
+   "tools/titan/counter-style-bake.mjs",
+   "tools/titan/counter-style-author.mjs",
+   "tools/titan/counter-bake.mjs"
+  ],
+  "confidence": "medium",
+  "effort": "medium",
+  "risk": "Low for other tests. The web layout already matches the reference; only the marker glyphs differ. Not simulated.",
+  "falsePassesFixed": 0,
+  "brief": "mine-lists-margins-floats.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "B57.48a",
+  "title": "Fixed table height and columns (contain-content-004)",
+  "mechanism": "A pure rewrite before layout for a separated, fixed-layout table with px width and height and only auto cells. Columns share the width and rows share the free height (CSS 2.1 sections 17.5.2.1 and 17.5.3).",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/ (new file)",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ (new file)",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "high",
+  "effort": "small",
+  "risk": "Low. The rewrite must decline when a row has a height or a cell has a width.",
+  "falsePassesFixed": 0,
+  "brief": "mine-tables-fieldset-grid.md",
+  "verdict": "take"
+ },
+ {
+  "id": "M57.29a",
+  "title": "Page-level float beside a formatting-context box (contain-content-001)",
+  "mechanism": "Add a third shape to RootFloatForest: one float, then an in-flow formatting-context box with a definite width and no clear. Let FloatAvoidPlan accept a float with text, margins, padding and an em width by using its measured margin box, and keep the float's top margin out of the page margin fold.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/RootFloatForest.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/FloatAvoidPlan.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/FloatAvoidLayout.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/RootFloatForest.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/FloatAvoidPlan.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/FloatBlockLayout.swift"
+  ],
+  "confidence": "medium",
+  "effort": "medium",
+  "risk": "Medium: the float layouts plus the page margin fold. Simulated .9987 (iOS) and .9977 (Android).",
+  "falsePassesFixed": 0,
+  "brief": "mine-lists-margins-floats.md",
+  "verdict": "take"
+ },
+ {
+  "id": "B57.34a",
+  "title": "contain: inline-size as a width axis",
+  "mechanism": "In SizeContainment on both natives, make inline-size report an inline content size of 0, or the px contain-intrinsic-inline-size. Apply it only to boxes that shrink to fit, and on the height for a vertical writing mode. Do it together with 57.36.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/performance/SizeContainment.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/performance/SizeContainment.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "contain-inline-size-bfc-floats-001/-002 and -flexitem are right today and must not move. The intrinsic test has a vertical box and is the least sure.",
+  "falsePassesFixed": 6,
+  "brief": "mine-tables-fieldset-grid.md",
+  "verdict": "take"
+ },
+ {
+  "id": "B57.34b",
+  "title": "Auto-fit columns, and an auto grid row that takes the grid height",
+  "mechanism": "On both natives, read repeat(auto-fit, minmax(0, 1fr)) as one fr column per in-flow item and treat a block-level grid with fr columns as having a definite width in the composed capture. Let a single auto or fr row take the container's px height or min-height (css-grid-1 section 11.8). Leave the converter alone, because a change there moves wire goldens.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/grid/GridRenderer.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/grid/GridLayoutExtractor.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/grid/GridExtractor.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/grid/GridTrackMath.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/grid/CSSGridLayout.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "medium",
+  "effort": "medium",
+  "risk": "The row rule must respect align-content and must not touch grids with several auto rows.",
+  "falsePassesFixed": 4,
+  "brief": "mine-tables-fieldset-grid.md",
+  "verdict": "take"
+ },
+ {
+  "id": "B57.51",
+  "title": "Percent-height scroller in a table cell without a height",
+  "mechanism": "In a table cell without a height, a scroll container with a percent height counts as its px min-height, or 0, when the row is sized. Do it as a small rewrite beside AnonymousTableFixup on both natives.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/ (new file)",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ (new file)",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low.",
+  "falsePassesFixed": 2,
+  "brief": "mine-tables-fieldset-grid.md",
+  "verdict": "take"
+ },
+ {
+  "id": "B57.48b",
+  "title": "Table with calc() heights (calc-height-table-1)",
+  "mechanism": "On iOS, treat the height of a row group and row as a minimum. On Android, let cells of an auto-layout table hug their content so the second column appears. On both, apply the UA vertical-align: middle for cells; leave the missing grey UA border colour in the extractor alone.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/TableSeparatedLayout.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableApplier.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableCellHug.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ],
+  "confidence": "low",
+  "effort": "medium",
+  "risk": "Centring could move passing tables. Check first: collapsed-border-paint-phase-002 android 0.9534, ch-units-vrl-005/-006 android 0.9602, abspos-container-change-dynamic-001 android 0.9654.",
+  "falsePassesFixed": 0,
+  "brief": "mine-tables-fieldset-grid.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "B57.53a",
+  "title": "Compose demo grid lines painted in WPT captures",
+  "mechanism": "In WPT capture, never paint the demo cell stroke, in the separated branch (also for a declared display: table) or in the collapsed branch. The product default stays as it is.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableApplier.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low. A comment in TableApplier says two tests were measured with the collapsed lines: border-conflict-resolution improves without them (0.8391 to 0.8416); check border-collapse-empty-cell.",
+  "falsePassesFixed": 10,
+  "brief": "mine-tables-fieldset-grid.md",
+  "verdict": "take"
+ },
+ {
+  "id": "M57.51c-web",
+  "title": "Web: caption is missing from the tag list and renders as a div (new finding)",
+  "mechanism": "Add 'caption' to TAG_ALLOWLIST so that Chrome lays out a real caption outside the grid box. Correct the comment in UaBoxlessDisplay.ts that says it is already there.",
+  "files": [
+   "apps/web-harness/src/sdui/ComponentRenderer.tsx",
+   "apps/web-harness/src/sdui/UaBoxlessDisplay.ts"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Very low.",
+  "falsePassesFixed": 6,
+  "brief": "mine-lists-margins-floats.md",
+  "verdict": "take"
+ },
+ {
+  "id": "M57.51c-native",
+  "title": "Natives: the table's overflow clip and spacing band must leave the caption out",
+  "mechanism": "Before layout, split a table with a caption into a wrapper block holding the caption and the table without it. Margin and position go to the wrapper; clip, border, background and size stay on the grid. A grid without rows gets no border-spacing band.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableCaptionWrapper.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/table/TableCaptionWrapper.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "low",
+  "effort": "medium",
+  "risk": "Medium. Three Android caption tests are right today and must not move; the caption must stay the containing block of absolute boxes inside it.",
+  "falsePassesFixed": 9,
+  "brief": "mine-lists-margins-floats.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "M57.51a",
+  "title": "iOS: the fill width of an auto-width block forgets its own margins",
+  "mechanism": "In the wptBlockFlowFillWidth fold of styledContent, subtract the resolved left and right margins (px, em, percent; auto is 0; negative widens), as CSS 2.1 section 10.3.3 asks. The box is 32 px too wide today and the page clip hides half, so it looked like a missing em right margin.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low. Watch absolute-tables-010.tentative (negative margin, .9707) and text-decoration-dotted-001/-002.",
+  "falsePassesFixed": 2,
+  "brief": "mine-lists-margins-floats.md",
+  "verdict": "take"
+ },
+ {
+  "id": "B57.18",
+  "title": "Absolute child of a grid: grid area, safe, writing mode, normal/stretch",
+  "mechanism": "On both natives, compute the child's grid area from the px tracks and numeric lines and use it for the static position and for insets; with no lines, keep today's box. Then read the raw 'safe end' value, swap the axes for vertical boxes, and let normal and stretch mean start. GridAbsposPartitionTest K3b pins the wrong normal and must turn.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/grid/GridRenderer.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/grid/ItemPlacementExtractor.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/grid/AbsposGridStaticPosition.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/flexbox/AbsposStaticAlignment.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "low",
+  "effort": "medium",
+  "risk": "Low outside those 28 documents. The one failing cell also needs the box split over two columns: with the area fix alone it simulates at 0.9331. Image children on iOS stay unaligned because their size is unknown there.",
+  "falsePassesFixed": 50,
+  "brief": "mine-tables-fieldset-grid.md",
+  "verdict": "take"
+ },
+ {
+  "id": "B57.35a",
+  "title": "Cell spans, column widths, and border conflicts between cells, rows and table",
+  "mechanism": "Read colspan and rowspan, build one column plan, and decide each shared edge by CSS 2.1 section 17.6.2.1. On Android, first let cells of a real auto-layout table hug their content; today the first cell fills the row. 57.48b needs that hug rule too.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableApplier.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/TableCellHug.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/table/CollapsedTableGeometry.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/TableSeparatedLayout.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/CollapsedTableGeometry.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "low",
+  "effort": "large",
+  "risk": "High: this is the shared collapsed-table code. border-collapse-rowspan-cell and collapsed-border-color-change-with-compositing pass today.",
+  "falsePassesFixed": 2,
+  "brief": "mine-tables-fieldset-grid.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "B57.36w",
+  "title": "Web: fieldset with a border shorthand and no colour is drawn pale grey",
+  "mechanism": "A border shorthand resets its colour to currentcolor, but the IR carries no colour, so the browser's own fieldset colour wins. In the web renderer, write currentcolor for a fieldset with declared border styles and no border colour.",
+  "files": [
+   "apps/web-harness/src/sdui/ComponentRenderer.tsx"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low. New finding, not in the queue.",
+  "falsePassesFixed": 1,
+  "brief": "mine-tables-fieldset-grid.md",
+  "verdict": "take"
+ },
+ {
+  "id": "B57.36",
+  "title": "Fieldset frame with the legend cut into its top border",
+  "mechanism": "Add a fieldset box to both natives: UA margin, padding and groove border where the author set none, and the first legend child (after flattening display: contents) drawn first and shrunk to its content. The top border runs through the middle of the legend with a gap as wide as the legend. Build it together with 57.34a, which four of the cells also need.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/borders/ (new fieldset file)",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/borders/ (new fieldset file)",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/ComponentRenderer.swift"
+  ],
+  "confidence": "medium",
+  "effort": "large",
+  "risk": "The eight cells stand or fall together on one frame. UA values must yield to authored and baked values. display-contents-fieldset-002 has more faults and is not predicted.",
+  "falsePassesFixed": 2,
+  "brief": "mine-tables-fieldset-grid.md",
+  "verdict": "take"
+ },
+ {
+  "id": "X57.3",
+  "title": "Stretched form controls: rows of vertical-align:top roots plus stretched control drawings (natives)",
+  "mechanism": "Let vertical-align:top root boxes with margins (and with own text when the size is definite) into the row packer. Make UAButtonStretch.usedBox answer for every control kind when all four insets are set, and draw colour, range, text, progress, meter, select and textarea in the stretched box. Add the default labels Submit and Reset and dots for passwords; the date input can be left out. The queue's claim that layout is most of the score is wrong: layout alone reaches only .84 to .86.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/InlineBlockAtom.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/layout/InlineBlockAtom.swift",
+   "apps/android-harness ComposedRootInlineFlow.kt and iOS twin",
+   "UAButtonStretch, UAWidgetsResolve, UAWidgetsGeometry, UAWidgets on both natives"
+  ],
+  "confidence": "medium",
+  "effort": "large",
+  "risk": "Medium: turns nothing unless nearly the whole list is done; seven control drawings per platform.",
+  "falsePassesFixed": 0,
+  "brief": "mine-position-flex-forms.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "K57.45",
+  "title": "Gradients set by a script are deleted during extraction",
+  "mechanism": "Keep the computed background-image when overlayComputedOnComponent strips a background shorthand holding a pure gradient (it is recorded today, then deleted). Resolve single-length calc() stops in the converter. Teach both natives display-p3, display-p3-linear, a98-rgb, prophoto-rgb and rec2020 interpolation, otherwise the page would pass with wrong colours.",
+  "files": [
+   "tools/titan/post-load-extract.mjs",
+   "converter/src/main/kotlin (DegenerateCalcRewriter)",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime (GradientInterpolation, GradientColorMath)",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/background/GradientInterpolation.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/background/GradientColorMath.swift"
+  ],
+  "confidence": "high",
+  "effort": "medium",
+  "risk": "Low to medium: Swift and Kotlin colour code must stay twins, and stop positions of 1e8 px must not break the native ramps.",
+  "falsePassesFixed": 2,
+  "brief": "mine-colour-images-transitions.md",
+  "verdict": "take"
+ },
+ {
+  "id": "K57.6",
+  "title": "Elements whose view-transition snapshots are all hidden are still painted",
+  "mechanism": "When planViewTransitionBake gives up (non-uniform snapshot) while the transition is active, set visibility:hidden on every live element whose group has no painted leaf, then hand the live page to deliverSettledPage. Deliver only when all painted leaves are 'new', or when the settled page equals the fixture before hiding.",
+  "files": [
+   "tools/titan/view-transition-bake.mjs",
+   "tools/titan/settled-page-extract.mjs"
+  ],
+  "confidence": "low",
+  "effort": "medium",
+  "risk": "Low to medium: a wrongly hidden element would blank a passing page. The two Android animating cells keep misplaced text (separate, untraced fault).",
+  "falsePassesFixed": 10,
+  "brief": "mine-colour-images-transitions.md",
+  "verdict": "take"
+ },
+ {
+  "id": "K57.51a",
+  "title": "Closed shadow roots are refused by the shadow-tree reader",
+  "mechanism": "Before the page loads, wrap attachShadow to remember each root in a private map, and let the page reader use it where el.shadowRoot is null. Keep refusing closed roots the map does not know.",
+  "files": [
+   "tools/titan/shadow-flatten.mjs",
+   "tools/titan/shadow-flatten-live.mjs",
+   "tools/titan/shadow-flatten-page.mjs"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Very low.",
+  "falsePassesFixed": 3,
+  "brief": "mine-colour-images-transitions.md",
+  "verdict": "take"
+ },
+ {
+  "id": "K57.28",
+  "title": "view-transition-name: auto is unknown to the bake browser",
+  "mechanism": "First run the ten-minute trial described in the report: the bake's launch arguments plus --enable-blink-features=CSSViewTransitionAutoName, checking the picture, whether group names can be listed, and their pixel sizes. Only if all three hold, add the flag to the bake browser alone, accept readable generated names, and allow a bake without a root group under an opaque ::view-transition background.",
+  "files": [
+   "tools/titan/view-transition-bake.mjs",
+   "tools/titan/shadow-flatten.mjs"
+  ],
+  "confidence": "low",
+  "effort": "medium",
+  "risk": "Low if that comparison is made; wave 41 already met a wall with match-element names, so the trial may end the item. Three give-ups stand in a row, not one.",
+  "falsePassesFixed": 0,
+  "brief": "mine-colour-images-transitions.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "K57.8",
+  "title": "Gradients with modern colours should interpolate in Oklab by default",
+  "mechanism": "In a helper shared by the linear, radial and conic parsers: with no 'in' clause and at least one stop in a non-legacy colour syntax, set the interpolation to 'in oklab'. Detect on the raw stop text; no wire change.",
+  "files": [
+   "converter/src/main/kotlin/app/parsing/css/properties/longhands/background/BackgroundImagePropertyParser.kt",
+   "converter/src/main/kotlin/app/parsing/css/properties/longhands/background/GradientValueParsers.kt"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low. A few converter tests with color-mix() stops and no clause may need a corrected expectation. Same files as 57.43.",
+  "falsePassesFixed": 6,
+  "brief": "mine-colour-images-transitions.md",
+  "verdict": "take"
+ },
+ {
+  "id": "K57.43",
+  "title": "A none colour component in a gradient is lost or read as zero",
+  "mechanism": "Resolve it in the converter with no wire change: when a stop says none and the interpolation space is the same or analogous, take the component from the neighbouring stop, splitting a middle stop into two at one position when its sides differ. Also let ColorParser accept none inside color().",
+  "files": [
+   "converter/src/main/kotlin/app/parsing/css/properties/longhands/background/BackgroundImagePropertyParser.kt",
+   "converter/src/main/kotlin/app/parsing/css/properties/longhands/background/GradientValueParsers.kt",
+   "converter/src/main/kotlin/app/parsing/css/properties/primitiveParsers/ColorParser.kt"
+  ],
+  "confidence": "high",
+  "effort": "medium",
+  "risk": "Low. A half-right build could pass at about .955, so check every row of the picture.",
+  "falsePassesFixed": 0,
+  "brief": "mine-colour-images-transitions.md",
+  "verdict": "take"
+ },
+ {
+  "id": "K57.49a",
+  "title": "Zoom on the body never reaches the page content (backdrop-filter-clip-radius-zoom)",
+  "mechanism": "Beside rootInheritedBakeProps in the extractor, multiply a body or html zoom into each top-level child's own zoom. All three runtimes already draw zoom on an element.",
+  "files": [
+   "tools/titan/extract-fixture.mjs"
+  ],
+  "confidence": "high",
+  "effort": "small",
+  "risk": "Very low. Unknown: how the native backdrop filter samples inside a zoomed box; the backdrop here is plain white.",
+  "falsePassesFixed": 0,
+  "brief": "mine-colour-images-transitions.md",
+  "verdict": "take"
+ },
+ {
+  "id": "K57.15",
+  "title": "iOS percentage circle radius uses the short side instead of the diagonal",
+  "mechanism": "In CircleClip.path use sqrt((w*w + h*h) / 2) times the percentage, as Compose already does.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/effects/clip/ClipShapes.swift"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Very low.",
+  "falsePassesFixed": 1,
+  "brief": "mine-colour-images-transitions.md",
+  "verdict": "take"
+ },
+ {
+  "id": "K57.53a",
+  "title": "Gradient on a bordered box starts at the border box instead of the padding box",
+  "mechanism": "In BackgroundOriginBoxes.forLayer apply the padding box to gradients too, not only to image files, on both natives. Leave the Compose background-blend-mode half: no scored document uses it.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/color/BackgroundOriginBox.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/background/BackgroundOriginBox.swift"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low. One pinned test per native must be turned round; check rounded corners on gradient-button.",
+  "falsePassesFixed": 2,
+  "brief": "mine-colour-images-transitions.md",
+  "verdict": "take"
+ },
+ {
+  "id": "K57.48",
+  "title": "background-attachment: local is ignored on both natives",
+  "mechanism": "For a local image layer on a box whose overflow is not visible, position the image against the measured content size and clip it to the box. Each native needs a small new content-measuring hook, limited to that combination. Take only if a native background lane has room.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/color/ColorApplier.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/color/BackgroundOriginBox.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/background/BackgroundImageApplier.swift",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/StyleBuilder.swift"
+  ],
+  "confidence": "low",
+  "effort": "medium",
+  "risk": "Medium for two cells: new measuring code on both natives.",
+  "falsePassesFixed": 0,
+  "brief": "mine-colour-images-transitions.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "K57.53b",
+  "title": "Converter leftovers: rem border widths, quoted list markers, background-size pairs",
+  "mechanism": "Resolve rem in BorderWidthContext.settle, keep a quoted marker string whole in ListStyleExpander, and optionally read auto X% and mixed pairs in background-size. Leave the CSS-wide display/position/vertical-align keywords, two-value caret-color and '6 2 auto'.",
+  "files": [
+   "converter/src/main/kotlin/app/parsing/css/properties/BorderWidthContext.kt",
+   "converter/src/main/kotlin/app/parsing/css/properties/shorthands/ListStyleExpander.kt",
+   "converter/src/main/kotlin/app/parsing/css/properties/longhands/background/BackgroundSizePropertyParser.kt"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low. The parts left alone sit on documents that all pass today.",
+  "falsePassesFixed": 0,
+  "brief": "mine-colour-images-transitions.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "K57.53c",
+  "title": "Clip path leftovers: rect() missing on Android, corner radii on web",
+  "mechanism": "Add the rect case to Compose ClipPathExtractor.extractShape, turned into the same insets as inset(). Leave the web resolveCornerRadii limits.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/effects/clip/ClipPathExtractor.kt"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Very low.",
+  "falsePassesFixed": 0,
+  "brief": "mine-colour-images-transitions.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "X57.9a",
+  "title": "Android: an absolutely positioned child takes room in the flex line",
+  "mechanism": "The queue's cause is wrong: the absolute child is placed correctly and the normal child gets 0 px. absposStaticMeasure and absposOverflowMeasure report the child's own size into the Row or Column. When the flex box also has normal children, report 0 on the main axis, leave absolute children out of the arrangement and mount them in an overlay Box.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "new helper under runtimes/compose/src/main/java/com/styleconverter/runtime/layout/flexbox/"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low; watch calc-size-flex-007 (wrap-reverse row).",
+  "falsePassesFixed": 2,
+  "brief": "mine-position-flex-forms.md",
+  "verdict": "take"
+ },
+ {
+  "id": "X57.14",
+  "title": "Android: a container height in ch is unknown to its absolute children",
+  "mechanism": "DynamicValueResolver.childContainingBlock reads px and percentages only, so a 10ch height publishes null and top:0/bottom:0 children do not stretch. Resolve ch with ChUnitMetrics.measure and fitSafePx before publishing.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/variables/DynamicValueResolver.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low; the score does not move (.9742), so the picture must be looked at.",
+  "falsePassesFixed": 1,
+  "brief": "mine-position-flex-forms.md",
+  "verdict": "take"
+ },
+ {
+  "id": "X57.13",
+  "title": "abspos-021: max-height is not carried through aspect-ratio to the stretched width",
+  "mechanism": "AbsposInsetStretch.resolve has no min or max sizes, so it stretches to 200 px wide and only the height is cut later. Pass the limits in and cap the stretched width at max-height times ratio before the height is derived, on both natives.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/position/AbsposInsetStretch.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime AbsposInsetStretch.swift"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Very low.",
+  "falsePassesFixed": 2,
+  "brief": "mine-position-flex-forms.md",
+  "verdict": "take"
+ },
+ {
+  "id": "X57.50b",
+  "title": "Inline packer adds a 4.5 px space between boxes that touch; Android row ignores RTL",
+  "mechanism": "Use a gap per pair: 0 after a box whose meta.role is not ws-after, because the document already says where white space is. On Android also mirror the row under RTL.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/layout/InlineFlowLayout.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/InlineAtomBlockLayout.swift",
+   "apps/android-harness ComposedRootInlineFlow.kt and iOS twin"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low.",
+  "falsePassesFixed": 3,
+  "brief": "mine-position-flex-forms.md",
+  "verdict": "take"
+ },
+ {
+  "id": "X57.55b",
+  "title": "rule-color, rule-width and rule-style are thrown away",
+  "mechanism": "Add expanders that set both the column-rule and the row-rule longhand, and add the names to the validator. All three renderers already draw both families.",
+  "files": [
+   "converter/src/main/kotlin/app/parsing/css/properties/shorthands/ShorthandRegistry.kt",
+   "converter/src/main/kotlin/app/parsing/css/properties/CssPropertyValidator.kt",
+   "new expander file beside RowRuleExpander.kt"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Very low.",
+  "falsePassesFixed": 3,
+  "brief": "mine-position-flex-forms.md",
+  "verdict": "take"
+ },
+ {
+  "id": "X57.55c",
+  "title": "Web drops align-self with safe/unsafe and the two error decoration lines",
+  "mechanism": "applyGeneric in the web StyleBuilder passes only var() and calc values. Let it also pass align-self with safe or unsafe, and text-decoration-line grammar-error or spelling-error, and keep logging. Do not open it for display, which would add a second list marker.",
+  "files": [
+   "runtimes/web/src/core/renderer/StyleBuilder.ts"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Low; that Chrome paints the two decoration lines from inline style was not tested.",
+  "falsePassesFixed": 3,
+  "brief": "mine-position-flex-forms.md",
+  "verdict": "take"
+ },
+ {
+  "id": "X57.50a",
+  "title": "iOS: a nested absolute box with only static ancestors stays in its parent instead of the page",
+  "mechanism": "FixedHoist lifts fixed boxes only. Use the Compose rule from CanvasRootHoist: absolute, some inset, no positioned or transformed ancestor and no clipping ancestor. The clip test has no Swift twin and must be ported. Ship together with 57.50b, or the cell passes with red still visible.",
+  "files": [
+   "runtimes/swiftui/Sources/StyleConverterRuntime/Renderer/FixedHoist.swift",
+   "runtimes/swiftui FixedHoistTests.swift"
+  ],
+  "confidence": "high",
+  "effort": "medium",
+  "risk": "Medium-low; the clip rule is what protects a passing cell.",
+  "falsePassesFixed": 2,
+  "brief": "mine-position-flex-forms.md",
+  "verdict": "take"
+ },
+ {
+  "id": "X57.48a",
+  "title": "Generated boxes with a position are never drawn (natives)",
+  "mechanism": "In the post-load extractor, read the used top, left, width and height of an absolute or fixed ::before or ::after and write them as px. In both pseudo bridges accept position absolute or fixed with px insets, treat it as block-level, and pass the box through the normal absolute path. A pseudo without content or with display:none must still draw nothing.",
+  "files": [
+   "tools/titan/post-load-extract.mjs",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/content/PseudoGeneratedBox.kt",
+   "runtimes/swiftui/Sources/StyleConverterRuntime/StyleEngine/content/PseudoBoxBridge.swift",
+   "PseudoBoxFold on both natives"
+  ],
+  "confidence": "medium",
+  "effort": "medium",
+  "risk": "Medium-low: the extractor half is new. If display:none is ignored, the word FAIL appears on two passing cells.",
+  "falsePassesFixed": 0,
+  "brief": "mine-position-flex-forms.md",
+  "verdict": "take"
+ },
+ {
+  "id": "X57.9b",
+  "title": "Natives: normal item of a flex column in vertical RTL writing sits at the wrong end",
+  "mechanism": "FlexAxes and FlexboxApplier.decide read flex-direction only. Place the single normal item of a vertical-writing flex box with the axis map AbsposStaticPosition.axisMap already has. Best done with the general vertical flex repair in 57.48.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt",
+   "runtimes/compose FlexboxApplier / FlexAxes",
+   "runtimes/swiftui FlexboxApplier / FlexAxes"
+  ],
+  "confidence": "low",
+  "effort": "medium",
+  "risk": "Low if kept to the single-item shape.",
+  "falsePassesFixed": 4,
+  "brief": "mine-position-flex-forms.md",
+  "verdict": "take-part"
+ },
+ {
+  "id": "X57.55a",
+  "title": "Tool: report per test what the converter throws away",
+  "mechanism": "Match each 'Parsed N properties' line of gradle-convert.log with the component at the same place in out/tmpOutput.json, and list removed names, dropped declarations and Generic values per test with scores. The method was tried on all 30 sections and N matched for every component. Run it in the opening run and mark what is new.",
+  "files": [
+   "tools/titan/dropped-properties.mjs",
+   "tools/titan/dropped-properties.test.mjs"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "None; it must stop if the counts differ.",
+  "falsePassesFixed": 0,
+  "brief": "mine-position-flex-forms.md",
+  "verdict": "take"
+ },
+ {
+  "id": "X57.16",
+  "title": "Tidy-ups that are still true today",
+  "mechanism": "Still true: headingStandsDown without caller, gray column rule on Android, TODO(wave-55+), the three stale texts, and the wave-54 comments. Out of date: PreBreakPipeline.kt is 239 lines now, PercentContentBoxBandTest does check numbers, and line 352 of the web-tail note cites CSS correctly. Seven large files are missing from the size list. The six fixtures without baseline and the items carried from wave 55 were not re-checked.",
+  "files": [
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/typography/UAElementFontRule.kt",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/columns/MultiColumnApplier.kt",
+   "apps/web-harness/src/ui/ComposedRootSeparator.ts",
+   "runtimes/compose/src/main/java/com/styleconverter/runtime/color/ColorApplier.kt",
+   "tools/titan/results/wave54-web-tail/_note.md"
+  ],
+  "confidence": "low",
+  "effort": "small",
+  "risk": "Very low; do not split large files in a wave whose lanes edit them.",
+  "falsePassesFixed": 0,
+  "brief": "mine-position-flex-forms.md",
+  "verdict": "take-part"
+ }
+]

@@ -1,0 +1,686 @@
+{
+ "batch": 7,
+ "cells": [
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline now covers only \"brown\", extended at both ends as in the reference, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline now covers only \"brown\", extended at both ends as in the reference, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-002.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline is now only under \"brown\" instead of the whole sentence, but it is not extended at the ends."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline now covers only \"brown\", trimmed at both ends as in the reference, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-003.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline now covers only \"brown\", trimmed at both ends as in the reference, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-003.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline is now only under \"brown\" instead of the whole sentence, but it is not trimmed at the ends."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"the\" and \"fox\" are no longer underlined, and the line is extended at the outer ends but not at the line break, as in the reference."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"the\" and \"fox\" are no longer underlined, and the line is extended at the outer ends but not at the line break, as in the reference."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-004.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"the\" and \"fox\" are no longer underlined, but the line is not extended at its outer ends."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-005.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The single extended underline is right, but the subscript \"row\" is damaged: a cut-off copy of the bottoms of its letters floats below it, and the line strikes through the word."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-005.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One continuous underline, extended at both ends, with raised \"quick\" and lowered \"row\" intact; it only runs across \"row\" where the reference leaves a gap."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-006.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The single trimmed underline is right, but the subscript \"ro\" is damaged: a cut-off copy of the bottoms of its letters floats below it, and the line strikes through it."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-006.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One continuous underline, trimmed at both ends, with raised \"quick\" and lowered \"ro\" intact; it only runs across \"ro\" where the reference leaves a gap."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-007.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline now covers only the Arabic word and \"brown\", shifted 10px to the right without a break, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-007.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline now covers only the Arabic word and \"brown\", shifted 10px to the right without a break, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-007.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline now covers only the Arabic word and \"brown\" instead of the whole sentence, but it is not shifted to the right."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-008.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline now covers only \"quick\" and the Arabic word, trimmed at both ends, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-008.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline now covers only \"quick\" and the Arabic word, trimmed at both ends, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-008.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline now covers only \"quick\" and the Arabic word instead of the whole sentence, but it is not trimmed."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-009.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The trimmed black underline and the lower extended green one are now both there and \"fox\" wraps to line two; before there was one green line under everything and the text was cut off."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-009.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The trimmed black underline and the lower extended green one are now both there, instead of one green line under everything."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-009.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "A black underline and a separate green one under \"quick\" replace the single green line, but they are neither trimmed nor extended."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-011.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The Arabic text now has heading size and the blue and green offset underlines, which were missing; it breaks lines at a different word than the reference."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-011.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The Arabic text has heading size, the right line breaks and the blue and green shifted underlines; the lines reach about 8px further left at the line breaks than in the reference."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-012.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "In the vertical text the underline now covers only \"brown\", shifted 10px down, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-012.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "In the vertical text the underline now covers only \"brown\", shifted 10px down, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-012.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "In the vertical text only \"brown\" is underlined now instead of the whole sentence, but the line is not shifted down."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-013.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "In the upward-running text the underline now covers only \"brown\", shifted 10px up, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-013.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "In the upward-running text the underline now covers only \"brown\", shifted 10px up, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-013.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "In the upward-running text only \"brown\" is underlined now instead of the whole sentence, but the line is not shifted up."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-014.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline is now extended by half a character at each end on both lines, as in the reference; the small gap at the tail of the \"q\" is lost."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-014.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline is now extended by half a character at each end on both lines, as in the reference; the small gap at the tail of the \"q\" is lost."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-015.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline is now gone altogether as the test demands, instead of running under the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-015.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline is now gone altogether as the test demands, instead of running under the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-015.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline shrank from the whole sentence to \"brown\", but it should not be there at all."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-016.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The wrong underline under the whole sentence is gone; the short shifted line that the reference shows at the right is not drawn."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-016.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The wrong underline under the whole sentence is gone; the short shifted line that the reference shows at the right is not drawn."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-016.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline shrank from the whole sentence to \"brown\", but it is not shifted away to the right."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-024.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline now covers only \"brown\", shifted 20px to the right, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-024.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline now covers only \"brown\", shifted 20px to the right, instead of the whole sentence."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-024.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline now covers only \"brown\" instead of the whole sentence, but it is not shifted to the right."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-025.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The text is now silver and the blue overlines are there, both missing before; the lines still do not wrap and the two columns still overlap."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-orthogonal-block-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"vertical\" and \"horizontal\" now have the underlines that were missing, but the lines run past the words into the indent; \"horizontal\" still sits in the wrong place."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-inset-orthogonal-block-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"horizontal\" now has its underline; \"vertical\" is still drawn horizontally and without a line."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-line-grammar-error-color-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green grammar markers under both \"quikc\" now appear; before there were none."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-line-spelling-error-color-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red spelling markers under both \"quikc\" now appear; before there were none."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-propagation-02.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline that must not be there is gone."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-propagation-03.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline that must not be there is gone."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-propagation-04.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underlines of \"ipsum\", \"sit\" and \"amet\" now appear; the strike through \"amet\", the overline of \"consectetur\" and the underline of \"adipiscing\" are still missing."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-propagation-04.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underlines of \"ipsum\", \"sit\" and \"amet\" now have the thin weight of the reference instead of double; the strike through \"amet\", the overline of \"consectetur\" and the underline of \"adipiscing\" are still missing."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-propagation-05.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The required underline now appears; before there was none."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-propagation-05.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The underline is now thin and close to the text as in the reference, instead of too thick and too low."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-style-multiple.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The letters are now grey and the blue overline is dashed as in the reference; the green line is still straight instead of wavy."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-style-multiple.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The letters are now grey and the blue overline is dashed as in the reference; the green line is still straight instead of wavy."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-style-multiple.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green line is now wavy and the blue overline dashed, exactly as in the reference."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-subelements-002.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The two sentences are now on separate lines, each with one uniform underline that ignores the raised letters."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-subelements-003.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The blue and green underlines are right, but the raised word \"underlined\" is damaged: the tops of its tall letters and the dot of the \"i\" are cut off and float above it."
+  },
+  {
+   "sec": "css-text-decor",
+   "test": "css/css-text-decor/text-decoration-subelements-003.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The blue underline is continuous under all the text and the raised word has its extra green underline, as in the reference."
+  },
+  {
+   "sec": "css-transforms",
+   "test": "css/css-transforms/css-scale-of-clip-path.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The two circles now have the size of the reference, with the flat cut at the right edge that was missing."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/attr-style-sharing-1.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"not green\" is now on the same line as the green word instead of below it."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/attr-style-sharing-1.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"not green\" is now on the same line as the green word instead of below it."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/calc-height-table-1.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The table now has two columns with the text centred vertically, instead of one wide column with the text at the top; borders are still darker than the reference."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/calc-height-table-1.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The table is now drawn in full height with the text centred vertically, instead of cut off with the text at the top; borders are still darker than the reference."
+  },
+  {
+   "sec": "css-values",
+   "test": "css/css-values/ch-unit-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Most of the red square is now covered by green, but a red strip stays at the top right and the green right half hangs below the square."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/animating-new-content-subset.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The inner square is now grey and the stray grey box is gone; the first and last lines of the text are still cut off and the rest sits too high."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/animating-new-content-subset.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The inner square is now grey instead of green and the stray grey box is gone, matching the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/animating-new-content-subset.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The inner square is now grey instead of green and the stray grey box is gone, matching the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/animating-new-content.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The outer square is now grey and the stray grey box is gone; the first and last lines of the text are still cut off and the rest sits too high."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/animating-new-content.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The outer square is now grey instead of blue and the stray grey box is gone, matching the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/animating-new-content.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The outer square is now grey instead of blue and the stray grey box is gone, matching the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name-from-id-shadow.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name-from-id-shadow.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name-from-id-shadow.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name-from-id.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name-from-id.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name-from-id.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/auto-name.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Purple page with the green and yellow squares side by side half-way through the move, exactly as in the reference."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-transform-new-image.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray small grey box on the blue area is gone; nothing else changed."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-transform-new-image.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray small grey box on the blue area is gone; nothing else changed."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-transform-new-image.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray small grey box on the blue area is gone; nothing else changed."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-transform-old-image.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray small grey box on the blue area is gone; nothing else changed."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-transform-old-image.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray small grey box on the blue area is gone; nothing else changed."
+  },
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/content-with-transform-old-image.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray small grey box on the blue area is gone; nothing else changed."
+  }
+ ],
+ "changed": []
+}

@@ -354,7 +354,7 @@ final class UAWidgetsTests: XCTestCase {
         XCTAssertThrowsError(try JSONDecoder().decode(IRDocument.self, from: Data("""
         {"irVersion":2,"minReaderVersion":2,"components":[
           {"id":"a","name":"a","properties":[],
-           "meta":{"sourceTag":"input","attrs":{"placeholder":"x"}}}]}
+           "meta":{"sourceTag":"input","attrs":{"pattern":"x"}}}]}
         """.utf8)))
     }
 

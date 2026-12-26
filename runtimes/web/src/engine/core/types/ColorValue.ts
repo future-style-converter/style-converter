@@ -19,6 +19,7 @@ export type DynamicKind =
   | 'color-mix'        // mix of two colors in a given color space
   | 'light-dark'       // chooses between two colors based on color-scheme
   | 'relative'         // rgb(from red ...) relative color syntax
+  | 'initial'          // `color: initial` — the canvas text colour, NOT the parent's (set by ColorExtractor only)
   | 'var';             // CSS variable reference — kept here for completeness
 
 // Discriminated-union result of parsing a color shape.

@@ -1,0 +1,80 @@
+{
+ "U1-script-gradients": {
+  "web": [
+   "wpt__css-images__gradient__gradient-eval-predefined-color-spaces"
+  ],
+  "ios": [
+   "wpt__css-images__gradient__display-p3-linear-gradient",
+   "wpt__css-images__gradient__gradient-eval-predefined-color-spaces"
+  ],
+  "android": [
+   "wpt__css-images__gradient__display-p3-linear-gradient",
+   "wpt__css-images__gradient__gradient-eval-predefined-color-spaces"
+  ],
+  "wire": [
+   "wpt__css-images__gradient__gradient-eval-predefined-color-spaces"
+  ]
+ },
+ "U2-hidden-snapshots": {
+  "web": [
+   "wpt__css-view-transitions__animating-new-content",
+   "wpt__css-view-transitions__animating-new-content-subset",
+   "wpt__css-view-transitions__content-with-transform-new-image",
+   "wpt__css-view-transitions__content-with-transform-old-image"
+  ],
+  "ios": [
+   "wpt__css-view-transitions__animating-new-content",
+   "wpt__css-view-transitions__animating-new-content-subset",
+   "wpt__css-view-transitions__content-with-transform-new-image",
+   "wpt__css-view-transitions__content-with-transform-old-image"
+  ],
+  "android": [
+   "wpt__css-view-transitions__animating-new-content",
+   "wpt__css-view-transitions__animating-new-content-subset",
+   "wpt__css-view-transitions__content-with-transform-new-image",
+   "wpt__css-view-transitions__content-with-transform-old-image"
+  ],
+  "wire": [
+   "wpt__css-view-transitions__animating-new-content",
+   "wpt__css-view-transitions__animating-new-content-subset",
+   "wpt__css-view-transitions__content-with-transform-new-image",
+   "wpt__css-view-transitions__content-with-transform-old-image"
+  ]
+ },
+ "U3-closed-shadow": {
+  "web": [
+   "wpt__selectors__i18n__lang-pseudo-class-across-shadow-boundaries"
+  ],
+  "ios": [
+   "wpt__selectors__i18n__lang-pseudo-class-across-shadow-boundaries"
+  ],
+  "android": [
+   "wpt__selectors__i18n__lang-pseudo-class-across-shadow-boundaries"
+  ],
+  "wire": [
+   "wpt__selectors__i18n__lang-pseudo-class-across-shadow-boundaries"
+  ]
+ },
+ "U4-auto-names": {
+  "web": [
+   "wpt__css-view-transitions__auto-name",
+   "wpt__css-view-transitions__auto-name-from-id",
+   "wpt__css-view-transitions__auto-name-from-id-shadow"
+  ],
+  "ios": [
+   "wpt__css-view-transitions__auto-name",
+   "wpt__css-view-transitions__auto-name-from-id",
+   "wpt__css-view-transitions__auto-name-from-id-shadow"
+  ],
+  "android": [
+   "wpt__css-view-transitions__auto-name",
+   "wpt__css-view-transitions__auto-name-from-id",
+   "wpt__css-view-transitions__auto-name-from-id-shadow"
+  ],
+  "wire": [
+   "wpt__css-view-transitions__auto-name",
+   "wpt__css-view-transitions__auto-name-from-id",
+   "wpt__css-view-transitions__auto-name-from-id-shadow"
+  ]
+ }
+}

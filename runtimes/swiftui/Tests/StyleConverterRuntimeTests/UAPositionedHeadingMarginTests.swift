@@ -210,8 +210,9 @@ final class UAPositionedHeadingMarginTests: XCTestCase {
                                    containerProperties: p, containerLang: s.component.meta?.lang)
             }
             XCTAssertEqual(fold(s.preUA), fold(step(s, faceHeld: true)), id)
-            // 005 / 006 / 014 fold, 011 refuses (its diverging decoration colours).
-            XCTAssertEqual(fold(s.preUA) != nil, id != inset011.1, id)
+            // All four fold; 011 since wave 57, when the ring let in lines of
+            // another colour than the text (lane L3).
+            XCTAssertNotNil(fold(s.preUA), id)
         }
     }
 

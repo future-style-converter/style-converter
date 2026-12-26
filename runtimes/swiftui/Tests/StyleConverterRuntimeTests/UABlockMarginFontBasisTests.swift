@@ -218,9 +218,10 @@ final class UABlockMarginFontBasisTests: XCTestCase {
             let two = UABlockMargin.vertical(forTag: tag, ownFontSizePx: nil)
             XCTAssertEqual(one.top, two.top, "tag=\(String(describing: tag)) top")
             XCTAssertEqual(one.bottom, two.bottom, "tag=\(String(describing: tag)) bottom")
-            // And the rounded ROOT table is the same identity there.
+            // The ROOT table is the same number rounded to a whole pixel (wave 57
+            // L9 U3: a heading's margin is a fraction now, h1 21.44 -> root 21).
             let root = UABlockMargin.rootVertical(forTag: tag, ownFontSizePx: nil)
-            XCTAssertEqual(one.top, root.top, "tag=\(String(describing: tag)) root")
+            XCTAssertEqual(one.top.rounded(), root.top, "tag=\(String(describing: tag)) root")
         }
         // The default parameter on the merge is the same identity.
         let merged = UABlockMargin.childBlockEdges(tag: "p", properties: [],
@@ -293,7 +294,8 @@ final class UABlockMarginFontBasisTests: XCTestCase {
             tag: "p", properties: [], ownFontSizePx: UABlockMarginFontBasis.ownFontSizePx([]))
         XCTAssertEqual(plain.top, 16); XCTAssertEqual(plain.bottom, 16)
         let h2 = UABlockMargin.rootVertical(forTag: "h2", ownFontSizePx: nil)
-        XCTAssertEqual(h2.top, UABlockMargin.vertical(forTag: "h2").top)
+        // Wave 57 (L9 U3): the table keeps 19.92; the ROOT path rounds it.
+        XCTAssertEqual(h2.top, 20)
         let plan = UABlockMargin.rootStackMargin(
             tag: "p", declaresTop: false, declaresBottom: false,
             staticDeclaredEdges: (top: 0, bottom: 0), ownFontSizePx: nil)

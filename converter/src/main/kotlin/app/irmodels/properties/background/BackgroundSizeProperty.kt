@@ -18,6 +18,15 @@ data class BackgroundSizeProperty(
         @Serializable data class Keyword(val value: SizeKeyword) : BackgroundSize
         @Serializable data class LengthValue(val width: IRLength, val height: IRLength?) : BackgroundSize
         @Serializable data class PercentageValue(val width: IRPercentage, val height: IRPercentage?) : BackgroundSize
+        /**
+         * A pair the two classes above cannot hold: `auto 50%`, `100px 50%`. Each axis is an
+         * [IRLength], an [IRPercentage] or null for `auto`, and is written as those classes
+         * write it: no new key, and `auto` is the absent one, as it is for `h`. The two new
+         * combinations are pinned by the golden `v2/background-size-mixed.json`.
+         */
+        @Serializable data class MixedValue(
+            val width: IRLengthPercentage?, val height: IRLengthPercentage?
+        ) : BackgroundSize
         @Serializable data class GlobalKeyword(val keyword: String) : BackgroundSize // inherit, initial, unset, revert
         enum class SizeKeyword { COVER, CONTAIN, AUTO }
     }
@@ -34,6 +43,11 @@ object BackgroundSizeSerializer : KSerializer<BackgroundSizeProperty.BackgroundS
             is BackgroundSizeProperty.BackgroundSize.LengthValue -> buildJsonObject {
                 put("w", json.encodeToJsonElement(IRLength.serializer(), value.width))
                 value.height?.let { put("h", json.encodeToJsonElement(IRLength.serializer(), it)) }
+            }
+            is BackgroundSizeProperty.BackgroundSize.MixedValue -> buildJsonObject {
+                // A percentage writes a bare number and a length its px object, as below.
+                value.width?.let { put("w", json.encodeToJsonElement(IRLengthPercentage.serializer(), it)) }
+                value.height?.let { put("h", json.encodeToJsonElement(IRLengthPercentage.serializer(), it)) }
             }
             is BackgroundSizeProperty.BackgroundSize.PercentageValue -> buildJsonObject {
                 put("w", json.encodeToJsonElement(IRPercentage.serializer(), value.width))
@@ -55,6 +69,13 @@ object BackgroundSizeSerializer : KSerializer<BackgroundSizeProperty.BackgroundS
                     else -> BackgroundSizeProperty.BackgroundSize.SizeKeyword.AUTO
                 }
                 BackgroundSizeProperty.BackgroundSize.Keyword(keyword)
+            }
+            // One axis is `auto` (absent `w`), or the axes differ in kind (number next to object).
+            element is JsonObject && element.containsKey("h") &&
+                (element["w"] == null || (element["w"] is JsonPrimitive) != (element["h"] is JsonPrimitive)) -> {
+                fun axis(key: String) = element[key]
+                    ?.let { decoder.json.decodeFromJsonElement(IRLengthPercentage.serializer(), it) }
+                BackgroundSizeProperty.BackgroundSize.MixedValue(axis("w"), axis("h"))
             }
             element is JsonObject && element.containsKey("w") -> {
                 val width = element["w"]!!.jsonObject

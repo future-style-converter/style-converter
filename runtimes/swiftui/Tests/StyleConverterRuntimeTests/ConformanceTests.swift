@@ -197,6 +197,19 @@ final class ConformanceTests: XCTestCase {
         XCTAssertNil(try byName(doc, "Decor_Container").meta?.decorations)
     }
 
+    /// Wave 57 (lane L3): an entry's range and modifiers reach the model —
+    /// text-decoration-inset-009, converter output.
+    func testV2MetaDecorationRanges() throws {
+        let doc = try loadV2("decoration-ranges.json")
+        let entries = try byName(doc, "text-decoration-inset-009__1__0").meta?.decorations ?? []
+        XCTAssertEqual(entries.map(\.start), [4, 10])
+        XCTAssertEqual(entries.map(\.end), [21, 15])
+        XCTAssertEqual(entries.map(\.inset), ["0.25em", "-0.5em"])
+        XCTAssertEqual(entries.map(\.offset), ["auto", "10px"])
+        // Not written = the component's flat value holds.
+        XCTAssertEqual(entries.map(\.thickness), [nil, nil])
+    }
+
     func testV2MetaDecorationsStrictness() {
         let head = """
         { "irVersion": 2, "minReaderVersion": 2, "components": [
@@ -205,7 +218,11 @@ final class ConformanceTests: XCTestCase {
         // Not an array / empty array / non-object entry / unknown entry key
         // / missing `line` / non-string colour — all writer bugs.
         for bad in ["{\"line\":\"underline\"}", "[]", "[\"underline\"]",
-                    "[{\"line\":\"underline\",\"style\":\"wavy\"}]",
+                    // `style` became a legal key in wave 57 (lane L3).
+                    "[{\"line\":\"underline\",\"blink\":\"yes\"}]",
+                    "[{\"line\":\"underline\",\"start\":3}]",
+                    "[{\"line\":\"underline\",\"start\":-1,\"end\":4}]",
+                    "[{\"line\":\"underline\",\"inset\":10}]",
                     "[{\"color\":\"blue\"}]", "[{\"line\":\"underline\",\"color\":7}]"] {
             XCTAssertThrowsError(try decodeDoc(head + bad + " } } ] }"),
                                  "meta.decorations \(bad) must be a hard decode error")
@@ -749,6 +766,18 @@ final class ConformanceTests: XCTestCase {
         XCTAssertThrowsError(
             try decodeDoc(head + #""fontFaces":[{"family":"x","src":"a.woff","format":"woff"}]}"#),
             "unknown fontFaces entry key must fail (additionalProperties false)")
+    }
+
+    /// `background-size: auto 50%, 100px 50%, 50% 10px`, through the runtime's own extractor:
+    /// each axis keeps its kind and an absent `w` is `auto`. Twin of the Compose case.
+    func testV2BackgroundSizeMixedAxes() throws {
+        let box = try byName(try loadV2("background-size-mixed.json"), "SizeMixed")
+        let layers = try XCTUnwrap(BackgroundSizeExtractor.extract(from: box.properties)).layers
+        // One line per layer keeps the type checker's work small.
+        let first = BackgroundSizeLayer.explicit(w: .auto, h: .percent(50))
+        let second = BackgroundSizeLayer.explicit(w: .px(100), h: .percent(50))
+        let third = BackgroundSizeLayer.explicit(w: .percent(50), h: .px(10))
+        XCTAssertEqual(layers, [first, second, third])
     }
 
     func testFontWeightKeywords() throws {

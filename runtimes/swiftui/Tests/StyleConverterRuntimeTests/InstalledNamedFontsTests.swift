@@ -66,6 +66,12 @@ final class InstalledNamedFontsTests: XCTestCase {
         let u = DecorationColorOps.DecorationLine(kind: .underline, color: nil)
         XCTAssertEqual(DecorationMetrics.ownedUnderlineOffset(10, requests: [u]), 10)
         XCTAssertNil(DecorationMetrics.ownedUnderlineOffset(10, requests: [u, u]))
+        // The ranged overlay: the same rule, until a box has a range (and then
+        // an offset) of its own.
+        XCTAssertNil(DecorationMetrics.rangedUnderlineOffset(10, requests: [u, u]))
+        let ranged = DecorationColorOps.DecorationLine(
+            kind: .underline, color: nil, extent: DecorationExtent(start: 0, end: 1))
+        XCTAssertEqual(DecorationMetrics.rangedUnderlineOffset(10, requests: [u, ranged]), 10)
     }
 
     func testADroppedOffsetIsReportedOnlyForTheBuiltInUnderline() {

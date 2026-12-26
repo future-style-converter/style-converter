@@ -138,6 +138,8 @@ import {
 import { fixtureStem } from './safe-name.mjs';
 // Source reads without the byte order mark, like the static pass.
 import { readSource } from './read-source.mjs';
+// The one depth limit the static walk and this file's in-page walk must agree on.
+import { BODY_WALK_MAX_DEPTH } from './walk-depth.mjs';
 // Wave-54 L1 unit M′: a list item's ::marker inside a bake root, baked as
 // positioned runs (that module's banner: the walker sees text nodes only, so
 // the marker's direction-dependent SIDE used to be dropped silently).
@@ -149,6 +151,8 @@ import { markerPaintLoss } from './bidi-marker-paint.mjs';
 import { isInlineBakeRoot, inlineRootProperties } from './bidi-inline-root.mjs';
 // Wave-56 L5 U2: an RTL run without any letter leaves glyph by glyph.
 import { splitWeakRtlRun } from './bidi-weak-rtl-run.mjs';
+// Wave-57 L2 U2: the hyphen drawn at a used soft hyphen, and its joined letters.
+import { endsInSoftHyphen, restoreUsedHyphens, measureHyphens } from './bidi-used-hyphen.mjs';
 // Wave-56 L5 U4: several client rects on ONE line are one box, not a split.
 import { isOneLineInline } from './bidi-one-line-inline.mjs';
 // Wave-56 L5 U3: a nested box's margin is already inside its baked `left`/`top`.
@@ -323,7 +327,8 @@ export function groupCharRuns(chars) {
   // or trailing space is not ink, and engines are free to hang or collapse
   // it — dropping it keeps the baked box exactly the ink box), recompute the
   // union box from what survives, and emit only if something is left.
-  const flush = () => {
+  // `atLineEnd` says the next character sits on another line (wave-57 L2 U2).
+  const flush = (atLineEnd = false) => {
     if (!cur) return;
     const { items, dir } = cur;
     cur = null;                      // reset FIRST: no half-open run can leak
@@ -353,6 +358,9 @@ export function groupCharRuns(chars) {
       // ordered by its own strong characters) — the unit pins assert it.
       dir,
       x: r2(x), y: r2(y), width: r2(x2 - x), height: r2(y2 - y),
+      // Wave-57 L2 U2: the break used this soft hyphen (restoreUsedHyphens
+      // consumes the mark; it never reaches the plan).
+      ...(atLineEnd && endsInSoftHyphen(kept.at(-1)) ? { hyphenated: true } : {}),
     });
   };
   // Start a fresh run from one boxed character.
@@ -390,7 +398,9 @@ export function groupCharRuns(chars) {
     // Same line? Line identity is the box's top edge and height — a bidi
     // level change never changes either, a line break always does.
     if (Math.abs(b.y - cur.y) > RUN_ADJACENCY_EPS || Math.abs(b.h - cur.h) > RUN_ADJACENCY_EPS) {
-      flush(); open(c, b); continue;
+      // Another line, not a taller box beside this one: the top edge moved by
+      // at least half a line.
+      flush(Math.abs(b.y - cur.y) > cur.h / 2); open(c, b); continue;
     }
     // Adjacency decides the direction: attaching on the right continues an
     // LTR level, attaching on the left continues an RTL one.
@@ -723,7 +733,7 @@ export function runProperties(run, style, origin) {
 // the serialized params object. It replicates post-load-extract's
 // inPageWalker filters ELEMENT FOR ELEMENT (head-only tags skipped at every
 // depth; pure-inline mergeable children skipped with the wave-12 depth-0
-// leading-run nuance; depth capped at 5) so `mappingMismatch` can cross-check
+// leading-run nuance; depth capped at BODY_WALK_MAX_DEPTH) so `mappingMismatch` can cross-check
 // its output against the SAME static path list the state bake uses. On top of
 // that it collects, per kept element:
 //   - the layout facts a box bake needs (border-box rect, client-rect COUNT,
@@ -801,7 +811,11 @@ function inPageBidiWalker(params) {
       if (node.nodeType === 3) {                        // Node.TEXT_NODE
         if (!node.nodeValue.trim()) continue;           // whitespace-only: no ink
         if (!owner) { if (isRtlText(node.nodeValue)) bodyTextIsBidi = true; continue; }
-        owner.texts.push({ style: textStyle(parent), chars: charBoxes(node) });
+        owner.texts.push({ style: textStyle(parent), chars: charBoxes(node),
+          // Wave-57 L2 U2: only a horizontal text with a soft hyphen can need
+          // the mark (a vertical line advances in y, like a line change does).
+          ...(node.nodeValue.includes('\u00ad') && getComputedStyle(parent).writingMode === 'horizontal-tb'
+            ? { hyphen: { character: getComputedStyle(parent).hyphenateCharacter, font: getComputedStyle(parent).font } } : {}) });
         continue;
       }
       if (node.nodeType !== 1) continue;                // comments / PIs
@@ -930,7 +944,7 @@ export function planBidiBake(walk) {
   const runsByPath = new Map();
   for (const e of inScopeOf(candidates.map((r) => r.path))) {
     const grouped = [];
-    for (const t of e.texts) for (const run of groupCharRuns(t.chars)) grouped.push({ run, style: t.style });
+    for (const t of e.texts) for (const run of restoreUsedHyphens(groupCharRuns(t.chars), t.hyphen ?? null)) grouped.push({ run, style: t.style });
     if (grouped.length) runsByPath.set(e.path.join('.'), grouped);
   }
 
@@ -1246,10 +1260,11 @@ export async function bidiBakeFixture(fixture, testRel) {
       headOnly:    [...HEAD_ONLY_TAGS],
       inlineMerge: [...INLINE_MERGE_TAGS],
       styledTags:  [...collectStyledTags(parseCss(extractInlineStyle(stripComments(html))))],
-      maxDepth: 5,
+      maxDepth: BODY_WALK_MAX_DEPTH,
       rtlRanges: RTL_CODEPOINT_RANGES,
       authorUnicodeBidi: AUTHOR_UNICODE_BIDI_VALUES,
     });
+    await measureHyphens(page, walk, groupCharRuns);   // wave-57 L2 U2, a no-op without a soft hyphen
     // Element-mapping cross-check: the browser walk must agree with the
     // static walk path-for-path and tag-for-tag, or every baked rect would
     // land on the wrong component.

@@ -3,8 +3,8 @@ package com.styleconverter.runtime.typography
 // Wave 54 (lane L5, U1-android) — pins UAHeadingFoldGate on the VERBATIM
 // wave53-final per-test IR. PLAN §2 L5 "Unit pins":
 //   • inset-005 / -006 / -014 hosts → applies (the fold returns Folded);
-//   • inset-011 → stands down (Bailed member-prop:TextDecorationColor-
-//     divergence) — the control whose capture must stay byte-identical;
+//   • inset-011 → applies since wave 57 (lane L3), when the ring let lines of
+//     any colour in; the control is that document with a refused member property;
 //   • a leaf heading → applies.
 // Mutation: return the old `hasChildren` gate → the inset-005 pin is red.
 // Plus the soundness pin of brief §4 D: the fold verdict on the PRE-UA list
@@ -23,7 +23,7 @@ import org.junit.Test
 
 class UAHeadingFoldGateTest {
 
-    /** The three folded hosts the lane targets, plus the bailing control. */
+    /** The folded hosts. */
     private val inset005 = UAHeadingFaceWire.INSET_005 to "text-decoration-inset-005__1__0-069"
     private val inset006 = UAHeadingFaceWire.INSET_006 to "text-decoration-inset-006__1__0-076"
     private val inset014 = UAHeadingFaceWire.INSET_014 to "text-decoration-inset-014__1__0-110"
@@ -43,8 +43,7 @@ class UAHeadingFoldGateTest {
         val s = site(inset005)
         // The verbatim host hosts a <u> child — the old gate stood down here.
         assertFalse(s.component.children.isNullOrEmpty())
-        // The fold engages on the merged list (inherited Color black is the
-        // ink base that admits the u's TextDecorationColor black).
+        // The fold engages on the merged list.
         val outcome = foldOf(s.component, s.mergedPreUa)
         assertTrue("fold must engage, got $outcome", outcome is InlineRunFold.Outcome.Folded)
         assertEquals("the ultra-quick brown fox", (outcome as InlineRunFold.Outcome.Folded).text)
@@ -67,11 +66,20 @@ class UAHeadingFoldGateTest {
     }
 
     @Test
-    fun `inset-011 - the bailing h1 host stands down (the control)`() {
+    fun `inset-011 - the h1 with blue and green lines folds since wave 57, so the face applies`() {
         val s = site(inset011)
-        // Blue / green decoration over black ink: the span ring refuses.
+        // One line per <u>, 20 px down; the ring refused them before.
+        val outcome = foldOf(s.component, s.mergedPreUa) as InlineRunFold.Outcome.Folded
+        assertEquals(listOf(20f, 20f), outcome.lines.map { it.extent?.underlineOffset?.px })
+        assertFalse(UAHeadingFoldGate.standsDown(s.component, s.mergedPreUa))
+    }
+
+    @Test
+    fun `a heading whose runs do not fold stands down (the control)`() {
+        // inset-011 with a member property the ring does not model.
+        val s = UAHeadingFaceReplay.site(inset011.first.replace("TextUnderlineOffset", "WordSpacing"), inset011.second)
         val outcome = foldOf(s.component, s.mergedPreUa) as InlineRunFold.Outcome.Bailed
-        assertEquals("member-prop:TextDecorationColor-divergence", outcome.reason)
+        assertEquals("member-prop:WordSpacing", outcome.reason)
         assertTrue(UAHeadingFoldGate.standsDown(s.component, s.mergedPreUa))
     }
 

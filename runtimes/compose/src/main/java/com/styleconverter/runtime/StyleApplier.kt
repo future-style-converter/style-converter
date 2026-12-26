@@ -1,7 +1,7 @@
 package com.styleconverter.runtime
 
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import com.styleconverter.runtime.core.ir.IRProperty
@@ -905,7 +905,14 @@ object StyleApplier {
         if (start.value <= 0f && top.value <= 0f && end.value <= 0f && bottom.value <= 0f) {
             return Modifier
         }
-        return Modifier.padding(start = start, top = top, end = end, bottom = bottom)
+        // Wave 57 (L5 U2): PHYSICAL sides. `border-left` stays left under
+        // `direction: rtl` (css-logical-1 §4) and the stroke painter draws it
+        // there; `padding(start = …)` mirrored the reserved room to the right
+        // (css-flexbox/abspos/abspos-autopos-*-rtl: a 10-px red strip).
+        // A logical `border-inline-*` shares these fields and keeps its
+        // left-to-right side, like the painter; no recorded document has one
+        // under rtl. Swift twin: borders/sides/PhysicalInsets.swift.
+        return Modifier.absolutePadding(left = start, top = top, right = end, bottom = bottom)
     }
 
     /**

@@ -2,7 +2,8 @@
 // OPEN test page besides reading its flat tree: bring it to the settled state,
 // refuse what the flat document could not say, and ask the DevTools protocol
 // the two questions page script gets no honest answer to (closed shadow roots,
-// :visited colours).
+// :visited colours). Closed roots that a script attached are remembered from
+// document start and read like open ones (wave 57).
 
 import { CANVAS_FRAME_STYLE_ID } from './post-load-extract.mjs';
 import { canvasFrameCss } from './capture-browser-ref.mjs';
@@ -51,16 +52,50 @@ async function withProtocol(page, work) {
   }
 }
 
-/** Is any shadow root of the page closed? `el.shadowRoot` is null then, so the
- *  page functions would take the never-drawn light children for the content.
- *  The source check in shadowFlattenTrigger only sees a literal mode; the
- *  protocol names the type of every root, however it was made. */
-export async function hasClosedRoot(page) {
+/** Runs INSIDE the page before its first script: remember every CLOSED root a
+ *  script attaches. The wrapper hands back the same root, and `el.shadowRoot`
+ *  stays null, so the page's own scripts still meet a closed root. */
+export function rememberClosedRoots() {
+  const roots = new WeakMap();                     // host element -> its closed root
+  const attach = Element.prototype.attachShadow;
+  Element.prototype.attachShadow = function (...args) {
+    const root = attach.apply(this, args);         // throws exactly as the original does
+    if (root.mode === 'closed') roots.set(this, root);
+    return root;
+  };
+  // Not enumerable and not writable: a page listing its globals sees nothing new.
+  Object.defineProperty(window, '__closedRoots', { value: roots });
+}
+
+/** Runs INSIDE the settled page: from now on `el.shadowRoot` also answers for the
+ *  remembered closed roots, so every page function of this pass reads them like
+ *  open ones. Returns how many closed roots can be reached that way. */
+export function revealClosedRoots() {
+  const own = Object.getOwnPropertyDescriptor(Element.prototype, 'shadowRoot').get;
+  Object.defineProperty(Element.prototype, 'shadowRoot', {
+    configurable: true,
+    // A page that opened without rememberClosedRoots has no such list. It then
+    // reads as it always did, and its closed roots are refused by the count.
+    get() { return own.call(this) ?? window.__closedRoots?.get(this) ?? null; },
+  });
+  // Tree by tree, because a closed root may hold the host of another one.
+  const count = (tree) => [...tree.querySelectorAll('*')].reduce(
+    (n, el) => n + (el.shadowRoot ? (el.shadowRoot.mode === 'closed') + count(el.shadowRoot) : 0), 0);
+  return count(document);
+}
+
+/** Does the page hold a closed shadow root that stays unreadable? No script
+ *  attaches a declarative one (`<template shadowrootmode=closed>`), so it is not
+ *  remembered, and the page functions would take the never-drawn light children
+ *  for the content. The protocol names the type of every root, however made. */
+export async function hasUnreadableRoot(page) {
+  const readable = await page.evaluate(revealClosedRoots);
   return withProtocol(page, async (cdp) => {
     const { root } = await cdp.send('DOM.getDocument', { depth: -1, pierce: true });
     // The browser's own roots (inside <input>, …) are type 'user-agent'.
-    const closed = (n) => n.shadowRootType === 'closed' || [...(n.shadowRoots ?? []), ...(n.children ?? [])].some(closed);
-    return closed(root);
+    const closed = (n) => (n.shadowRootType === 'closed' ? 1 : 0)
+      + [...(n.shadowRoots ?? []), ...(n.children ?? [])].reduce((sum, c) => sum + closed(c), 0);
+    return closed(root) !== readable;
   });
 }
 

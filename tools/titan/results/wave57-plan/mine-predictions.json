@@ -1,0 +1,1773 @@
+[
+ {
+  "id": "I57.5a",
+  "cells": [
+   {
+    "cell": "css-pseudo/first-letter-exclude-block-child-marker.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   },
+   {
+    "cell": "css-pseudo/first-letter-exclude-block-child-marker.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.9"
+   },
+   {
+    "cell": "css-pseudo/first-letter-exclude-block-child-marker.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.9"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "I57.17a",
+  "cells": [
+   {
+    "cell": "css-pseudo/first-letter-digraph.html ios",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.35"
+   }
+  ],
+  "mustWatch": [
+   "css-pseudo/first-letter-004.html android",
+   "css-pseudo/first-letter-004.html ios",
+   "css-pseudo/first-letter-004.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "I57.17b",
+  "cells": [
+   {
+    "cell": "css-pseudo/first-line-and-marker.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.9"
+   },
+   {
+    "cell": "css-pseudo/first-line-and-marker.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   },
+   {
+    "cell": "css-pseudo/first-line-and-marker.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   },
+   {
+    "cell": "css-pseudo/first-line-line-height-001.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.8"
+   },
+   {
+    "cell": "css-color/currentcolor-003.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   }
+  ],
+  "mustWatch": [
+   "css-overflow/line-clamp/block-ellipsis-007.html android",
+   "css-overflow/line-clamp/block-ellipsis-007.html ios",
+   "css-overflow/line-clamp/block-ellipsis-007.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "I57.25",
+  "cells": [],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "M57.7b",
+  "cells": [],
+  "mustWatch": [
+   "css-cascade/all-prop-001.html android",
+   "css-cascade/all-prop-001.html ios",
+   "css-cascade/all-prop-001.html web",
+   "css-display/display-flow-root-list-item-001.html android",
+   "css-display/display-flow-root-list-item-001.html ios",
+   "css-display/display-flow-root-list-item-001.html web",
+   "css-lists/change-list-style-position-002.html android",
+   "css-lists/change-list-style-position-002.html ios",
+   "css-lists/change-list-style-position-002.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "I57.5b",
+  "cells": [
+   {
+    "cell": "css-pseudo/first-letter-exclude-inline-child-marker.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.65"
+   },
+   {
+    "cell": "css-pseudo/first-letter-exclude-inline-child-marker.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.5"
+   },
+   {
+    "cell": "css-pseudo/first-letter-exclude-inline-child-marker.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.5"
+   },
+   {
+    "cell": "css-pseudo/first-letter-exclude-inline-marker.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.65"
+   },
+   {
+    "cell": "css-pseudo/first-letter-exclude-inline-marker.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.5"
+   },
+   {
+    "cell": "css-pseudo/first-letter-exclude-inline-marker.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.5"
+   }
+  ],
+  "mustWatch": [
+   "css-cascade/all-prop-001.html android",
+   "css-cascade/all-prop-001.html ios",
+   "css-cascade/all-prop-001.html web",
+   "css-lists/change-list-style-position-002.html android",
+   "css-lists/change-list-style-position-002.html ios",
+   "css-lists/change-list-style-position-002.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "I57.12",
+  "cells": [],
+  "mustWatch": [
+   "css-multicol/baseline-005.html android",
+   "css-multicol/baseline-005.html ios",
+   "css-multicol/baseline-005.html web",
+   "selectors/invalidation/nth-child-of-has.html android",
+   "selectors/invalidation/nth-child-of-has.html ios",
+   "selectors/invalidation/nth-child-of-has.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "I57.11",
+  "cells": [],
+  "mustWatch": [
+   "css-text/hyphens/hyphenate-character-005.html android",
+   "css-text/hyphens/hyphenate-character-005.html ios",
+   "css-text/hyphens/hyphenate-character-005.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "I57.20",
+  "cells": [],
+  "mustWatch": [
+   "css-text/boundary-shaping/boundary-shaping-002.html android",
+   "css-text/boundary-shaping/boundary-shaping-002.html ios",
+   "css-text/boundary-shaping/boundary-shaping-002.html web",
+   "css-text/boundary-shaping/boundary-shaping-010.html android",
+   "css-text/boundary-shaping/boundary-shaping-010.html ios",
+   "css-text/boundary-shaping/boundary-shaping-010.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "I57.21",
+  "cells": [],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "I57.46",
+  "cells": [
+   {
+    "cell": "css-cascade/revert-layer-015.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   },
+   {
+    "cell": "css-cascade/revert-layer-015.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.8"
+   },
+   {
+    "cell": "css-cascade/revert-layer-015.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.8"
+   }
+  ],
+  "mustWatch": [
+   "css-display/display-contents-state-change-001.html android",
+   "css-display/display-contents-state-change-001.html ios",
+   "css-display/display-contents-state-change-001.html web",
+   "css-pseudo/first-line-and-placeholder.html android",
+   "css-pseudo/first-line-and-placeholder.html ios",
+   "css-pseudo/first-line-and-placeholder.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "T57.27a",
+  "cells": [
+   {
+    "cell": "css-text-decor/text-decoration-subelements-002.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.55"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "T57.39",
+  "cells": [
+   {
+    "cell": "css-text-decor/text-decoration-inset-005.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.8"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-006.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.8"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "T57.19",
+  "cells": [
+   {
+    "cell": "css-text-decor/text-decoration-inset-005.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-006.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-inset-011.html ios",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.25"
+   }
+  ],
+  "mustWatch": [
+   "css-cascade/all-prop-001.html android",
+   "css-cascade/all-prop-001.html ios",
+   "css-cascade/all-prop-001.html web",
+   "css-text-decor/line-through-vertical.html android",
+   "css-text-decor/line-through-vertical.html ios",
+   "css-text-decor/line-through-vertical.html web",
+   "selectors/has-visited.html android",
+   "selectors/has-visited.html ios",
+   "selectors/has-visited.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "T57.27b",
+  "cells": [
+   {
+    "cell": "css-text-decor/text-decoration-subelements-003.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.65"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-subelements-003.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.55"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-color.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.45"
+   },
+   {
+    "cell": "css-text-decor/text-decoration-color.html ios",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.25"
+   }
+  ],
+  "mustWatch": [
+   "css-cascade/scope-visited.html web",
+   "css-color/color-mix-currentcolor-visited.html android",
+   "css-color/color-mix-currentcolor-visited.html ios",
+   "css-color/color-mix-currentcolor-visited.html web",
+   "css-color/currentcolor-004.html android",
+   "css-color/currentcolor-004.html ios",
+   "css-color/currentcolor-004.html web",
+   "css-text-decor/ruby-text-decoration-01.html web",
+   "css-text-decor/text-decoration-color.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "T57.50b",
+  "cells": [
+   {
+    "cell": "css-text/hyphens/hyphens-auto-min-content.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   }
+  ],
+  "mustWatch": [
+   "css-values/calc-size/calc-size-grid-repeat.html android",
+   "css-values/calc-size/calc-size-grid-repeat.html ios",
+   "css-values/calc-size/calc-size-grid-repeat.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "T57.50a",
+  "cells": [
+   {
+    "cell": "css-text/bidi/empty-span-001.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.9"
+   }
+  ],
+  "mustWatch": [
+   "css-cascade/scope-pseudo-element.html android",
+   "css-cascade/scope-pseudo-element.html ios",
+   "css-cascade/scope-pseudo-element.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "K57.51c",
+  "cells": [],
+  "mustWatch": [
+   "css-view-transitions/inline-child-with-overflow-shadow.html android",
+   "css-view-transitions/inline-child-with-overflow-shadow.html ios",
+   "css-view-transitions/inline-child-with-overflow-shadow.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "T57.48d",
+  "cells": [
+   {
+    "cell": "css-cascade/scope-visited.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.8"
+   },
+   {
+    "cell": "css-cascade/scope-visited.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.8"
+   }
+  ],
+  "mustWatch": [
+   "css-cascade/revert-val-002.html android",
+   "css-cascade/revert-val-002.html ios",
+   "css-cascade/revert-val-002.html web",
+   "css-cascade/scope-visited.html web",
+   "css-pseudo/first-line-inherited-with-transition.html android",
+   "css-pseudo/first-line-inherited-with-transition.html ios",
+   "css-pseudo/first-line-inherited-with-transition.html web",
+   "selectors/has-visited.html android",
+   "selectors/has-visited.html ios",
+   "selectors/has-visited.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "T57.48b",
+  "cells": [
+   {
+    "cell": "css-text-decor/ruby-text-decoration-01.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.7"
+   },
+   {
+    "cell": "css-text-decor/ruby-text-decoration-01.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.7"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "T57.48a",
+  "cells": [
+   {
+    "cell": "css-text/hyphens/hyphenate-limit-chars-001.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.4"
+   },
+   {
+    "cell": "css-text/hyphens/hyphenate-limit-chars-001.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.5"
+   }
+  ],
+  "mustWatch": [
+   "css-text/hyphens/hyphenate-character-002.html android",
+   "css-text/hyphens/hyphenate-character-002.html ios",
+   "css-text/hyphens/hyphens-punctuation-001.html android",
+   "css-text/hyphens/hyphens-punctuation-001.html ios",
+   "css-text/hyphens/hyphens-punctuation-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "V57.38",
+  "cells": [],
+  "mustWatch": [
+   "css-writing-modes/dynamic-offset-vrl-001.html android",
+   "css-writing-modes/dynamic-offset-vrl-001.html ios",
+   "css-writing-modes/dynamic-offset-vrl-001.html web",
+   "css-writing-modes/img-intrinsic-size-contribution-001.html android",
+   "css-writing-modes/img-intrinsic-size-contribution-001.html ios",
+   "css-writing-modes/img-intrinsic-size-contribution-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "V57.24b",
+  "cells": [],
+  "mustWatch": [
+   "css-grid/abspos/descendant-static-position-002.html android",
+   "css-grid/abspos/descendant-static-position-002.html ios",
+   "css-grid/abspos/descendant-static-position-002.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "V57.10",
+  "cells": [],
+  "mustWatch": [
+   "css-gaps/flex/flex-gap-decorations-031.html android",
+   "css-gaps/flex/flex-gap-decorations-031.html ios",
+   "css-gaps/flex/flex-gap-decorations-031.html web",
+   "css-text/hyphens/hyphens-vertical-001.html android",
+   "css-text/hyphens/hyphens-vertical-001.html ios",
+   "css-text/hyphens/hyphens-vertical-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "V57.22b",
+  "cells": [],
+  "mustWatch": [
+   "css-anchor-position/anchor-center-safe.html android",
+   "css-anchor-position/anchor-center-safe.html ios",
+   "css-anchor-position/anchor-center-safe.html web",
+   "css-writing-modes/available-size-002.html android",
+   "css-writing-modes/available-size-002.html ios",
+   "css-writing-modes/available-size-002.html web",
+   "selectors/has-visited.html android",
+   "selectors/has-visited.html ios",
+   "selectors/has-visited.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "V57.24a",
+  "cells": [
+   {
+    "cell": "css-writing-modes/abs-pos-border-offset-001.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   },
+   {
+    "cell": "css-writing-modes/abs-pos-border-offset-002.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   },
+   {
+    "cell": "css-writing-modes/abs-pos-border-offset-001.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.8"
+   },
+   {
+    "cell": "css-writing-modes/abs-pos-border-offset-002.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.8"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "V57.22a",
+  "cells": [],
+  "mustWatch": [
+   "css-writing-modes/available-size-001.html android",
+   "css-writing-modes/available-size-001.html ios",
+   "css-writing-modes/available-size-001.html web",
+   "css-writing-modes/available-size-011.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "V57.26a",
+  "cells": [
+   {
+    "cell": "css-writing-modes/inline-box-border-vlr-001.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "V57.31",
+  "cells": [
+   {
+    "cell": "css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.55"
+   },
+   {
+    "cell": "css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.55"
+   },
+   {
+    "cell": "css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.55"
+   },
+   {
+    "cell": "css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.55"
+   },
+   {
+    "cell": "css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.5"
+   },
+   {
+    "cell": "css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.5"
+   },
+   {
+    "cell": "css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.5"
+   },
+   {
+    "cell": "css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.5"
+   }
+  ],
+  "mustWatch": [
+   "css-writing-modes/available-size-011.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "V57.48-flex",
+  "cells": [
+   {
+    "cell": "css-gaps/flex/flex-gap-decorations-006.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.7"
+   },
+   {
+    "cell": "css-gaps/flex/flex-gap-decorations-006.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.65"
+   }
+  ],
+  "mustWatch": [
+   "css-writing-modes/forms/input-range-zero-inline-size.html android",
+   "css-writing-modes/forms/input-range-zero-inline-size.html ios",
+   "css-writing-modes/forms/input-range-zero-inline-size.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "V57.30a",
+  "cells": [
+   {
+    "cell": "css-tables/baseline-vertical.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   },
+   {
+    "cell": "css-tables/baseline-vertical.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.5"
+   }
+  ],
+  "mustWatch": [
+   "css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html android",
+   "css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html ios",
+   "css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "V57.26c",
+  "cells": [],
+  "mustWatch": [
+   "css-text/hyphens/hyphens-vertical-001.html android",
+   "css-text/hyphens/hyphens-vertical-001.html ios",
+   "css-text/hyphens/hyphens-vertical-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "V57.26b",
+  "cells": [],
+  "mustWatch": [
+   "css-text/hyphens/hyphens-vertical-001.html android",
+   "css-text/hyphens/hyphens-vertical-001.html ios",
+   "css-text/hyphens/hyphens-vertical-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "C57.23a",
+  "cells": [],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "C57.23b",
+  "cells": [
+   {
+    "cell": "css-break/block-max-height-001.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.65"
+   },
+   {
+    "cell": "css-break/block-max-height-001.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   },
+   {
+    "cell": "css-break/block-max-height-001b.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.65"
+   },
+   {
+    "cell": "css-break/block-max-height-001b.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   },
+   {
+    "cell": "css-break/block-max-height-002.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.65"
+   },
+   {
+    "cell": "css-break/block-max-height-002.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   },
+   {
+    "cell": "css-break/block-max-height-002b.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.65"
+   },
+   {
+    "cell": "css-break/block-max-height-002b.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   },
+   {
+    "cell": "css-break/block-max-height-003.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.65"
+   },
+   {
+    "cell": "css-break/block-max-height-003.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   },
+   {
+    "cell": "css-break/block-max-height-003b.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.65"
+   },
+   {
+    "cell": "css-break/block-max-height-003b.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   },
+   {
+    "cell": "css-break/block-min-height-001.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.65"
+   },
+   {
+    "cell": "css-break/block-min-height-001.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   },
+   {
+    "cell": "css-break/block-min-height-001b.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.65"
+   },
+   {
+    "cell": "css-break/block-min-height-001b.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   }
+  ],
+  "mustWatch": [
+   "css-break/block-max-height-004.html ios",
+   "css-break/block-max-height-004.html web",
+   "css-multicol/baseline-000.html android",
+   "css-multicol/baseline-000.html ios",
+   "css-multicol/baseline-000.html web",
+   "css-multicol/baseline-005.html android",
+   "css-multicol/baseline-005.html ios",
+   "css-multicol/baseline-005.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "C57.37a",
+  "cells": [
+   {
+    "cell": "css-multicol/column-balancing-with-span-and-oof-001.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   },
+   {
+    "cell": "css-multicol/column-balancing-with-span-and-oof-001.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.5"
+   }
+  ],
+  "mustWatch": [
+   "css-anchor-position/anchor-name-multicol-003.html android",
+   "css-anchor-position/anchor-name-multicol-003.html ios",
+   "css-anchor-position/anchor-name-multicol-003.html web",
+   "css-anchor-position/anchor-position-grid-001.html android",
+   "css-anchor-position/anchor-position-grid-001.html web",
+   "css-break/abspos-in-offset-relpos.html android",
+   "css-break/abspos-in-offset-relpos.html ios",
+   "css-break/abspos-in-offset-relpos.html web",
+   "css-break/abspos-in-opacity-001.html android",
+   "css-break/abspos-in-opacity-001.html ios",
+   "css-break/abspos-in-opacity-001.html web",
+   "css-multicol/column-balancing-with-span-and-oof-002.html android",
+   "css-multicol/column-balancing-with-span-and-oof-002.html ios",
+   "css-multicol/column-balancing-with-span-and-oof-002.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "C57.4",
+  "cells": [
+   {
+    "cell": "css-color/clip-opacity-out-of-flow.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   },
+   {
+    "cell": "css-color/clip-opacity-out-of-flow.html ios",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.35"
+   },
+   {
+    "cell": "css-color/clip-opacity-out-of-flow.html android",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.25"
+   },
+   {
+    "cell": "css-break/block-end-aligned-abspos-with-overflow.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.4"
+   },
+   {
+    "cell": "css-break/block-end-aligned-abspos-with-overflow.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.4"
+   },
+   {
+    "cell": "css-anchor-position/anchor-position-multicol-nested-001.html ios",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.15"
+   },
+   {
+    "cell": "css-anchor-position/anchor-position-multicol-nested-001.html android",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.15"
+   }
+  ],
+  "mustWatch": [
+   "css-anchor-position/anchor-name-multicol-003.html android",
+   "css-anchor-position/anchor-name-multicol-003.html ios",
+   "css-anchor-position/anchor-name-multicol-003.html web",
+   "selectors/dir-style-01a.html android",
+   "selectors/dir-style-01a.html ios",
+   "selectors/dir-style-01a.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "C57.32a",
+  "cells": [
+   {
+    "cell": "css-multicol/column-height-005.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.9"
+   },
+   {
+    "cell": "css-multicol/column-height-009.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   }
+  ],
+  "mustWatch": [
+   "css-multicol/column-height-001.html android",
+   "css-multicol/column-height-001.html ios",
+   "css-multicol/column-height-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "C57.32b",
+  "cells": [
+   {
+    "cell": "css-multicol/column-height-005.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.55"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "M57.1",
+  "cells": [
+   {
+    "cell": "css-lists/change-list-style-type-001.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.88"
+   }
+  ],
+  "mustWatch": [
+   "css-lists/change-list-style-position-001.html android",
+   "css-lists/change-list-style-position-001.html ios",
+   "css-lists/change-list-style-position-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "M57.2",
+  "cells": [
+   {
+    "cell": "CSS2/cascade/inherit-computed-002.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.88"
+   },
+   {
+    "cell": "CSS2/cascade/inherit-computed-002.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.9"
+   }
+  ],
+  "mustWatch": [
+   "css-overflow/line-clamp/block-ellipsis-011.html android",
+   "css-overflow/line-clamp/block-ellipsis-011.html ios",
+   "css-overflow/line-clamp/block-ellipsis-011.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "M57.40c",
+  "cells": [
+   {
+    "cell": "css-lists/counter-reset-increment-overflow-underflow.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.8"
+   }
+  ],
+  "mustWatch": [
+   "css-text-decor/text-decoration-color.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "T57.48c",
+  "cells": [
+   {
+    "cell": "css-lists/counter-reset-increment-overflow-underflow.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.9"
+   },
+   {
+    "cell": "css-lists/counter-reset-increment-overflow-underflow.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.75"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "M57.40a",
+  "cells": [],
+  "mustWatch": [
+   "css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html android",
+   "css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html ios",
+   "css-counter-styles/counter-style-at-rule/access-from-shadow-dom.html web",
+   "css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html android",
+   "css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html ios",
+   "css-counter-styles/counter-style-at-rule/override-in-shadow-dom.html web",
+   "css-counter-styles/counter-style-at-rule/shadow-dom-part.html android",
+   "css-counter-styles/counter-style-at-rule/shadow-dom-part.html ios",
+   "css-counter-styles/counter-style-at-rule/shadow-dom-part.html web",
+   "css-lists/counter-list-item-slot-order.html android",
+   "css-lists/counter-list-item-slot-order.html ios",
+   "css-lists/counter-list-item-slot-order.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "M57.42a",
+  "cells": [
+   {
+    "cell": "css-counter-styles/counter-style-at-rule/name-case-sensitivity.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   }
+  ],
+  "mustWatch": [
+   "css-counter-styles/counter-style-at-rule/descriptor-suffix.html android",
+   "css-counter-styles/counter-style-at-rule/descriptor-suffix.html ios",
+   "css-counter-styles/counter-style-at-rule/descriptor-suffix.html web",
+   "css-lists/counter-list-item-2.html android",
+   "css-lists/counter-list-item-2.html ios",
+   "css-lists/counter-list-item-2.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "M57.40b",
+  "cells": [
+   {
+    "cell": "css-lists/counter-list-item.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.55"
+   },
+   {
+    "cell": "css-lists/counter-list-item.html android",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.08"
+   }
+  ],
+  "mustWatch": [
+   "css-lists/counter-reset-reversed-nested.html android",
+   "css-lists/counter-reset-reversed-nested.html ios",
+   "css-lists/counter-reset-reversed-nested.html web",
+   "css-text-decor/text-decoration-propagation-04.html android",
+   "css-text-decor/text-decoration-propagation-04.html ios",
+   "css-text-decor/text-decoration-propagation-04.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "M57.7a",
+  "cells": [],
+  "mustWatch": [
+   "css-anchor-position/anchor-position-multicol-011.html android",
+   "css-anchor-position/anchor-position-multicol-011.html ios",
+   "css-anchor-position/anchor-position-multicol-011.html web",
+   "css-cascade/all-prop-001.html android",
+   "css-cascade/all-prop-001.html ios",
+   "css-cascade/all-prop-001.html web",
+   "css-lists/change-list-style-position-003.html android",
+   "css-lists/change-list-style-position-003.html ios",
+   "css-lists/change-list-style-position-003.html web",
+   "css-lists/counter-reset-reversed-list-item.html android",
+   "css-lists/counter-reset-reversed-list-item.html ios",
+   "css-lists/counter-reset-reversed-list-item.html web",
+   "css-pseudo/first-letter-list-item-dynamic-001.html android",
+   "css-pseudo/first-letter-list-item-dynamic-001.html ios",
+   "css-pseudo/first-letter-list-item-dynamic-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "M57.42b",
+  "cells": [
+   {
+    "cell": "css-counter-styles/counter-style-at-rule/disclosure-styles.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.5"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "B57.48a",
+  "cells": [
+   {
+    "cell": "css-contain/contain-content-004.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.8"
+   },
+   {
+    "cell": "css-contain/contain-content-004.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.8"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "M57.29a",
+  "cells": [
+   {
+    "cell": "css-contain/contain-content-001.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.65"
+   },
+   {
+    "cell": "css-contain/contain-content-001.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.65"
+   }
+  ],
+  "mustWatch": [
+   "CSS2/floats-clear/adjoining-float-nested-forced-clearance-004.html android",
+   "CSS2/floats-clear/adjoining-float-nested-forced-clearance-004.html ios",
+   "CSS2/floats-clear/adjoining-float-nested-forced-clearance-004.html web",
+   "CSS2/floats-clear/clear-after-top-margin.html android",
+   "CSS2/floats-clear/clear-after-top-margin.html ios",
+   "CSS2/floats-clear/clear-after-top-margin.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "B57.34a",
+  "cells": [],
+  "mustWatch": [
+   "css-contain/contain-inline-size-bfc-floats-001.html android",
+   "css-contain/contain-inline-size-bfc-floats-001.html ios",
+   "css-contain/contain-inline-size-bfc-floats-001.html web",
+   "css-contain/contain-inline-size-flex.html android",
+   "css-contain/contain-inline-size-flex.html ios",
+   "css-contain/contain-inline-size-flex.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "B57.34b",
+  "cells": [
+   {
+    "cell": "css-contain/contain-inline-size-grid-auto-fit.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.75"
+   },
+   {
+    "cell": "css-contain/contain-inline-size-grid-auto-fit.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.75"
+   }
+  ],
+  "mustWatch": [
+   "css-multicol/balance-grid-container.html web",
+   "css-writing-modes/img-intrinsic-size-contribution-001.html android",
+   "css-writing-modes/img-intrinsic-size-contribution-001.html ios",
+   "css-writing-modes/img-intrinsic-size-contribution-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "B57.51",
+  "cells": [],
+  "mustWatch": [
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-007.html android",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-007.html ios",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-007.html web",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-003.html android",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-003.html ios",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-003.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "B57.48b",
+  "cells": [
+   {
+    "cell": "css-values/calc-height-table-1.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.45"
+   },
+   {
+    "cell": "css-values/calc-height-table-1.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.45"
+   }
+  ],
+  "mustWatch": [
+   "css-tables/abspos-container-change-dynamic-001.html android",
+   "css-tables/abspos-container-change-dynamic-001.html ios",
+   "css-tables/abspos-container-change-dynamic-001.html web",
+   "css-tables/collapsed-border-paint-phase-002.html android",
+   "css-tables/collapsed-border-paint-phase-002.html ios",
+   "css-tables/collapsed-border-paint-phase-002.html web",
+   "css-writing-modes/ch-units-vrl-005.html android",
+   "css-writing-modes/ch-units-vrl-005.html ios",
+   "css-writing-modes/ch-units-vrl-005.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "B57.53a",
+  "cells": [],
+  "mustWatch": [
+   "css-tables/border-collapse-empty-cell.html android",
+   "css-tables/border-collapse-empty-cell.html ios",
+   "css-tables/border-collapse-empty-cell.html web",
+   "css-tables/border-conflict-resolution.html web",
+   "css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html android",
+   "css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html ios",
+   "css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "M57.51c-web",
+  "cells": [],
+  "mustWatch": [
+   "CSS2/css21-errata/s-11-1-1b-001.html android",
+   "CSS2/css21-errata/s-11-1-1b-001.html ios",
+   "CSS2/css21-errata/s-11-1-1b-001.html web",
+   "CSS2/css21-errata/s-11-1-1b-002.html android",
+   "CSS2/css21-errata/s-11-1-1b-002.html ios",
+   "CSS2/css21-errata/s-11-1-1b-002.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "M57.51c-native",
+  "cells": [],
+  "mustWatch": [
+   "CSS2/css21-errata/s-11-1-1b-001.html android",
+   "CSS2/css21-errata/s-11-1-1b-001.html ios",
+   "CSS2/css21-errata/s-11-1-1b-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "M57.51a",
+  "cells": [],
+  "mustWatch": [
+   "css-tables/absolute-tables-010.tentative.html android",
+   "css-tables/absolute-tables-010.tentative.html ios",
+   "css-tables/absolute-tables-010.tentative.html web",
+   "css-text-decor/text-decoration-dotted-001.html ios",
+   "selectors/has-style-sharing-001.html android",
+   "selectors/has-style-sharing-001.html ios",
+   "selectors/has-style-sharing-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "B57.18",
+  "cells": [
+   {
+    "cell": "css-anchor-position/anchor-position-grid-001.html ios",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.15"
+   }
+  ],
+  "mustWatch": [
+   "css-anchor-position/anchor-position-grid-001.html android",
+   "css-anchor-position/anchor-position-grid-001.html web",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-img-001.html android",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-img-001.html ios",
+   "css-grid/abspos/grid-abspos-staticpos-align-self-img-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "B57.35a",
+  "cells": [
+   {
+    "cell": "css-tables/border-conflict-resolution.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.45"
+   },
+   {
+    "cell": "css-tables/border-conflict-resolution.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.45"
+   }
+  ],
+  "mustWatch": [
+   "css-tables/baseline-empty-cell-001.html android",
+   "css-tables/baseline-empty-cell-001.html ios",
+   "css-tables/baseline-empty-cell-001.html web",
+   "css-tables/border-collapse-rowspan-cell.html android",
+   "css-tables/border-collapse-rowspan-cell.html ios",
+   "css-tables/border-collapse-rowspan-cell.html web",
+   "css-tables/collapsed-border-color-change-with-compositing.html android",
+   "css-tables/collapsed-border-color-change-with-compositing.html ios",
+   "css-tables/collapsed-border-color-change-with-compositing.html web",
+   "css-tables/colspan-004.html android",
+   "css-tables/colspan-004.html ios",
+   "css-tables/colspan-004.html web",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-006.html android",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-006.html ios",
+   "css-tables/height-distribution/percentage-sizing-of-table-cell-children-006.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "B57.36w",
+  "cells": [],
+  "mustWatch": [
+   "css-contain/contain-inline-size-fieldset.html web",
+   "css-position/position-absolute-fieldset.html android",
+   "css-position/position-absolute-fieldset.html ios",
+   "css-position/position-absolute-fieldset.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "B57.36",
+  "cells": [
+   {
+    "cell": "css-contain/contain-inline-size-fieldset.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   },
+   {
+    "cell": "css-contain/contain-inline-size-fieldset.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   },
+   {
+    "cell": "css-contain/contain-inline-size-legend.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   },
+   {
+    "cell": "css-contain/contain-inline-size-legend.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.55"
+   },
+   {
+    "cell": "css-display/display-contents-fieldset-nested-legend.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.7"
+   },
+   {
+    "cell": "css-display/display-contents-fieldset-nested-legend.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.7"
+   },
+   {
+    "cell": "css-display/display-contents-dynamic-fieldset-legend-001.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.45"
+   },
+   {
+    "cell": "css-display/display-contents-dynamic-fieldset-legend-001.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.4"
+   }
+  ],
+  "mustWatch": [
+   "css-anchor-position/anchor-fieldset-001.html android",
+   "css-anchor-position/anchor-fieldset-001.html ios",
+   "css-anchor-position/anchor-fieldset-001.html web",
+   "css-display/display-contents-fieldset-002.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "X57.3",
+  "cells": [
+   {
+    "cell": "css-position/position-absolute-semi-replaced-stretch-input.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.5"
+   },
+   {
+    "cell": "css-position/position-absolute-semi-replaced-stretch-input.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.45"
+   },
+   {
+    "cell": "css-position/position-absolute-semi-replaced-stretch-other.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.45"
+   },
+   {
+    "cell": "css-position/position-absolute-semi-replaced-stretch-other.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.45"
+   }
+  ],
+  "mustWatch": [
+   "css-cascade/scope-pseudo-element.html android",
+   "css-cascade/scope-pseudo-element.html ios",
+   "css-cascade/scope-pseudo-element.html web",
+   "css-gaps/flex/flex-gap-decorations-023.html android",
+   "css-gaps/flex/flex-gap-decorations-023.html ios",
+   "css-gaps/flex/flex-gap-decorations-023.html web",
+   "css-text/bidi/empty-span-001.html android",
+   "css-text/bidi/empty-span-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "K57.45",
+  "cells": [
+   {
+    "cell": "css-images/gradient/gradient-eval-predefined-color-spaces.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   },
+   {
+    "cell": "css-images/gradient/gradient-eval-predefined-color-spaces.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.75"
+   },
+   {
+    "cell": "css-images/gradient/gradient-eval-predefined-color-spaces.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.75"
+   }
+  ],
+  "mustWatch": [
+   "css-images/gradient/display-p3-linear-gradient.html android",
+   "css-images/gradient/display-p3-linear-gradient.html ios",
+   "css-images/gradient/display-p3-linear-gradient.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "K57.6",
+  "cells": [],
+  "mustWatch": [
+   "css-view-transitions/animating-new-content.html android",
+   "css-view-transitions/animating-new-content.html ios",
+   "css-view-transitions/animating-new-content.html web",
+   "css-view-transitions/break-inside-avoid-child.html android",
+   "css-view-transitions/break-inside-avoid-child.html ios",
+   "css-view-transitions/break-inside-avoid-child.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "K57.51a",
+  "cells": [],
+  "mustWatch": [
+   "selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html android",
+   "selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html ios",
+   "selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "K57.28",
+  "cells": [
+   {
+    "cell": "css-view-transitions/auto-name.html web",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.25"
+   },
+   {
+    "cell": "css-view-transitions/auto-name.html ios",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.25"
+   },
+   {
+    "cell": "css-view-transitions/auto-name.html android",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.25"
+   },
+   {
+    "cell": "css-view-transitions/auto-name-from-id.html web",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.25"
+   },
+   {
+    "cell": "css-view-transitions/auto-name-from-id.html ios",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.25"
+   },
+   {
+    "cell": "css-view-transitions/auto-name-from-id.html android",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.25"
+   },
+   {
+    "cell": "css-view-transitions/auto-name-from-id-shadow.html web",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.12"
+   },
+   {
+    "cell": "css-view-transitions/auto-name-from-id-shadow.html ios",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.12"
+   },
+   {
+    "cell": "css-view-transitions/auto-name-from-id-shadow.html android",
+    "to": "f, no pass forecast",
+    "why": "mined probability 0.12"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "K57.8",
+  "cells": [],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "K57.43",
+  "cells": [
+   {
+    "cell": "css-images/gradient/gradient-none-interpolation.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   },
+   {
+    "cell": "css-images/gradient/gradient-none-interpolation.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.8"
+   },
+   {
+    "cell": "css-images/gradient/gradient-none-interpolation.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.8"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "K57.49a",
+  "cells": [
+   {
+    "cell": "filter-effects/backdrop-filter-clip-radius-zoom.html web",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   },
+   {
+    "cell": "filter-effects/backdrop-filter-clip-radius-zoom.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   },
+   {
+    "cell": "filter-effects/backdrop-filter-clip-radius-zoom.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.6"
+   }
+  ],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "K57.15",
+  "cells": [],
+  "mustWatch": [
+   "css-masking/clip-path/clip-path-circle-002.html android",
+   "css-masking/clip-path/clip-path-circle-002.html ios",
+   "css-masking/clip-path/clip-path-circle-002.html web",
+   "css-masking/clip-path/clip-path-filter-radius-clips.html android",
+   "css-masking/clip-path/clip-path-filter-radius-clips.html ios",
+   "css-masking/clip-path/clip-path-filter-radius-clips.html web",
+   "css-transforms/css-scale-of-clip-path.html android",
+   "css-transforms/css-scale-of-clip-path.html ios",
+   "css-transforms/css-scale-of-clip-path.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "K57.53a",
+  "cells": [],
+  "mustWatch": [
+   "css-break/background-image-004.html android",
+   "css-break/background-image-004.html ios",
+   "css-break/background-image-004.html web",
+   "css-break/background-image-006.html android",
+   "css-break/background-image-006.html ios",
+   "css-break/background-image-006.html web",
+   "css-images/gradient-button.html android",
+   "css-images/gradient-button.html ios",
+   "css-images/gradient-button.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "K57.48",
+  "cells": [
+   {
+    "cell": "css-backgrounds/background-attachment-350.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.45"
+   },
+   {
+    "cell": "css-backgrounds/background-attachment-350.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.45"
+   }
+  ],
+  "mustWatch": [
+   "css-backgrounds/background-attachment-local-hidden.html android",
+   "css-backgrounds/background-attachment-local-hidden.html ios",
+   "css-backgrounds/background-attachment-local-hidden.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "K57.53b",
+  "cells": [],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "K57.53c",
+  "cells": [],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "X57.9a",
+  "cells": [],
+  "mustWatch": [
+   "css-flexbox/abspos/flexbox_absolute-atomic.html android",
+   "css-flexbox/abspos/flexbox_absolute-atomic.html ios",
+   "css-flexbox/abspos/flexbox_absolute-atomic.html web",
+   "css-position/position-absolute-dynamic-relayout-003.html android",
+   "css-position/position-absolute-dynamic-relayout-003.html ios",
+   "css-position/position-absolute-dynamic-relayout-003.html web",
+   "css-values/calc-size/calc-size-flex-007.html android",
+   "css-values/calc-size/calc-size-flex-007.html ios",
+   "css-values/calc-size/calc-size-flex-007.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "X57.14",
+  "cells": [],
+  "mustWatch": [
+   "css-values/ch-unit-001.html android",
+   "css-values/ch-unit-001.html ios",
+   "css-values/ch-unit-001.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "X57.13",
+  "cells": [],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "X57.50b",
+  "cells": [],
+  "mustWatch": [
+   "css-anchor-position/anchor-position-005.html android",
+   "css-anchor-position/anchor-position-005.html web",
+   "css-multicol/baseline-008.html android",
+   "css-multicol/baseline-008.html ios",
+   "css-multicol/baseline-008.html web",
+   "css-ui/appearance-auto-non-html-namespace-001.html android",
+   "css-ui/appearance-auto-non-html-namespace-001.html ios",
+   "css-ui/appearance-auto-non-html-namespace-001.html web",
+   "selectors/has-style-sharing-003.html android",
+   "selectors/has-style-sharing-003.html ios",
+   "selectors/has-style-sharing-003.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "X57.55b",
+  "cells": [],
+  "mustWatch": [
+   "css-gaps/flex/flex-gap-decorations-019.html android",
+   "css-gaps/flex/flex-gap-decorations-019.html ios",
+   "css-gaps/flex/flex-gap-decorations-019.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "X57.55c",
+  "cells": [],
+  "mustWatch": [
+   "css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-003.html android",
+   "css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-003.html ios",
+   "css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-003.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "X57.50a",
+  "cells": [
+   {
+    "cell": "css-anchor-position/anchor-position-005.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.85"
+   }
+  ],
+  "mustWatch": [
+   "CSS2/abspos/remove-block-between-inline-and-abspos.html android",
+   "CSS2/abspos/remove-block-between-inline-and-abspos.html ios",
+   "CSS2/abspos/remove-block-between-inline-and-abspos.html web",
+   "css-anchor-position/anchor-name-005.html android",
+   "css-anchor-position/anchor-name-005.html ios",
+   "css-anchor-position/anchor-name-005.html web",
+   "css-masking/clip-path/clip-path-blending-offset.html android",
+   "css-masking/clip-path/clip-path-blending-offset.html ios",
+   "css-masking/clip-path/clip-path-blending-offset.html web",
+   "css-transforms/backface-visibility-hidden-003.html android",
+   "css-transforms/backface-visibility-hidden-003.html ios"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "X57.48a",
+  "cells": [
+   {
+    "cell": "css-anchor-position/anchor-function-chain-pseudo-elements.html ios",
+    "to": "P 0.95",
+    "why": "mined probability 0.75"
+   },
+   {
+    "cell": "css-anchor-position/anchor-function-chain-pseudo-elements.html android",
+    "to": "P 0.95",
+    "why": "mined probability 0.75"
+   }
+  ],
+  "mustWatch": [
+   "css-anchor-position/anchor-fieldset-001.html android",
+   "css-anchor-position/anchor-fieldset-001.html ios",
+   "css-anchor-position/anchor-fieldset-001.html web",
+   "css-anchor-position/anchor-name-multicol-003.html android",
+   "css-anchor-position/anchor-name-multicol-003.html ios",
+   "css-anchor-position/anchor-name-multicol-003.html web",
+   "css-anchor-position/anchor-position-multicol-002.html web",
+   "css-pseudo/before-dynamic-display-none.html android",
+   "css-pseudo/before-dynamic-display-none.html ios",
+   "css-pseudo/before-dynamic-display-none.html web"
+  ],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "X57.9b",
+  "cells": [],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "X57.55a",
+  "cells": [],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ },
+ {
+  "id": "X57.16",
+  "cells": [],
+  "mustWatch": [],
+  "dependsOn": [],
+  "badWatch": []
+ }
+]

@@ -22,6 +22,8 @@ struct VerticalRotatedRun: Equatable {
     let degrees: Double
     /// The available inline size, which is the box's height, or nil.
     let budgetPx: CGFloat?
+    /// Wave 57 (L5 U3): the run stands at the right edge of its box.
+    var atRight = false
 
     /// The turn for this run, or nil when it stays as it is.
     ///
@@ -41,7 +43,8 @@ struct VerticalRotatedRun: Equatable {
             textOrientation: TextOrientationExtractor.extract(from: properties)?.value ?? .mixed,
             text: text), glyphs != .upright else { return nil }
         // Only `sideways-lr` reads bottom to top (css-writing-modes-4 §3.1).
-        return VerticalRotatedRun(degrees: mode == .sidewaysLr ? -90 : 90, budgetPx: budgetPx)
+        return VerticalRotatedRun(degrees: mode == .sidewaysLr ? -90 : 90, budgetPx: budgetPx,
+                                  atRight: VerticalRunEdge.standsAtRight(mode: mode, properties: properties))
     }
 }
 
@@ -88,6 +91,8 @@ struct VerticalRotatedRunModifier: ViewModifier {
                     .environment(\.layoutDirection, direction)
                     .rotationEffect(.degrees(run.degrees))
             }
+            // Wave 57 (L5 U3): the first line of an `*-rl` run is at the right.
+            .modifier(VerticalRunEdgeModifier(atRight: run.atRight))
             // … but the turn is physical: `direction` does not change which
             // way sideways glyphs face (css-writing-modes-4 §5.1), and SwiftUI
             // mirrors a rotation under rtl, which stood the line on its head.

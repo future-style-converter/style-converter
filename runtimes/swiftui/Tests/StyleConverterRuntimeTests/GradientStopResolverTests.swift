@@ -283,8 +283,11 @@ final class GradientStopResolverTests: XCTestCase {
                        GradientInterpolation(space: .lch, hue: .decreasing))
         // Hue method on a rectangular space is ungrammatical (§13.2).
         XCTAssertEqual(GradientInterpolation.parse("in oklab longer hue"), .legacy)
-        // Unsupported-but-valid space degrades to legacy (with a breadcrumb).
-        XCTAssertEqual(GradientInterpolation.parse("in display-p3-linear"), .legacy)
+        // A space this runtime has no conversion for degrades to legacy (with a breadcrumb).
+        XCTAssertEqual(GradientInterpolation.parse("in jzazbz"), .legacy)
+        // The predefined RGB spaces convert since wave 57 (PredefinedRgbSpaceTests).
+        XCTAssertEqual(GradientInterpolation.parse("in display-p3-linear"),
+                       GradientInterpolation(space: .displayP3Linear, hue: .shorter))
     }
 
     func testExtractorReadsPositionLengthAndInterp() {

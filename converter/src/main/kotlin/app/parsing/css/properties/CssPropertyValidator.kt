@@ -192,12 +192,16 @@ object CssPropertyValidator {
         "columns", "column-count", "column-width", "column-gap", "column-rule",
         "column-rule-width", "column-rule-style", "column-rule-color",
         "column-span", "column-fill",
+        // css-multicol-2: rows of columns
+        "column-height", "column-wrap",
 
         // Gap decorations (CSS Gap Decorations Level 1). The validator runs
         // FIRST in the pipeline, so every name registered in
         // PropertyParserRegistry must appear here or the declaration is
         // silently dropped (pinned by ValidatorRegistryParityTest).
         "row-rule", "row-rule-width", "row-rule-style", "row-rule-color",
+        // the two-axis shorthands (BothAxesRuleExpander.kt)
+        "rule", "rule-width", "rule-style", "rule-color",
         "column-rule-break", "row-rule-break",
         "column-rule-inset", "row-rule-inset", "rule-overlap",
 

@@ -41,6 +41,8 @@ package com.styleconverter.runtime.lists
 // cannot be told from ", " on the wire — the author bake trims both — so it
 // keeps the stand-in gap.
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -68,4 +70,17 @@ object ListMarkerSuffixGap {
         else if (marker.isNotEmpty() && marker.codePointBefore(marker.length) == IDEOGRAPHIC_COMMA) 0.dp
         // Every other suffix stood for a trimmed U+0020: keep the stand-in.
         else ListMarkerRow.gapDp
+
+    /**
+     * The width half of an INSIDE marker's modifier chain: the gap, then the
+     * symbol's own box ([ListMarkerSymbol.paint]; a no-op for text markers).
+     *
+     * Wave 57 (L9 U1): the ORDER is the point. The symbol reports a fixed
+     * width, so a gap chained inside it is swallowed; chained outside, it adds
+     * up as ListMarkerSymbolMetrics.boxWidth expects (18 + 4 = Chrome's 22px at
+     * 16px). It sat inside, and css-lists/change-list-style-type-001's text
+     * started at x 74 where the reference has 78.
+     */
+    fun insideBox(marker: String, isString: Boolean, symbol: Modifier): Modifier =
+        Modifier.padding(end = gapDp(marker, isString)).then(symbol)
 }

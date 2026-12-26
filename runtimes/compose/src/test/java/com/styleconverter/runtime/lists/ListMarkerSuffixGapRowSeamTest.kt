@@ -43,10 +43,11 @@ class ListMarkerSuffixGapRowSeamTest {
     @Test
     fun `the inside marker Row pads by the string-keyed suffix gap`() {
         val src = code()
-        // The seam: the Row marker Text's end padding is the marker's gap.
+        // The seam: the Row marker Text's end padding is the marker's gap, and
+        // (wave 57, L9 U1) the symbol box sits inside it: insideBox adds both.
         assertTrue(
-            "the Row marker padding does not read ListMarkerSuffixGap.gapDp(marker)",
-            Regex("""\.padding\(end\s*=\s*com\.styleconverter\.runtime\.lists\.ListMarkerSuffixGap\.gapDp\(marker, markerIsString\)\)""")
+            "the Row marker does not go through ListMarkerSuffixGap.insideBox",
+            Regex("""\.then\(com\.styleconverter\.runtime\.lists\.ListMarkerSuffixGap\s*\.insideBox\(marker, markerIsString, markerSymbolPaint\)\)""")
                 .containsMatchIn(src)
         )
         // …and the bare 4dp stand-in is gone from that padding.

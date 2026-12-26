@@ -86,14 +86,17 @@ enum WordBreakOpportunities {
                 continue
             }
             // A pending literal-hyphen op is confirmed by its successor —
-            // unless that successor is a digit (UAX #14 forbids HY × NU:
-            // `1-2` ranges keep their halves together). A soft hyphen
-            // recorded at the same offset (authored right after the
-            // literal one) is REPLACED: the break lands in one place and
-            // the literal glyph is already there, so nothing extra may be
-            // painted.
+            // unless that successor is a digit and the hyphen may be a minus
+            // sign (UAX #14 HY × NU). Chromium narrows that rule: after an
+            // ASCII letter or digit the hyphen joins two halves (`ABCD-1234`)
+            // and the break is allowed — WPT hyphens-auto-min-content breaks
+            // `2020-12-12` after `2020-` (wave 57). A soft hyphen recorded at
+            // the same offset (authored right after the literal one) is
+            // REPLACED: the break lands in one place and the literal glyph is
+            // already there, so nothing extra may be painted.
             if pendingHyphen {
-                if !(scalar.value >= 0x30 && scalar.value <= 0x39) {
+                let digit = scalar.value >= 0x30 && scalar.value <= 0x39
+                if !digit || joinsDigits(text) {
                     if ops.last?.offset == utf16Len { ops.removeLast() }
                     ops.append(Op(offset: utf16Len, paintsHyphen: false))
                 }
@@ -108,6 +111,14 @@ enum WordBreakOpportunities {
             }
         }
         return Word(text: String(text), ops: ops)
+    }
+
+    /// Does `text` end in U+002D right after an ASCII letter or digit
+    /// (Chromium's exception to HY × NU)?
+    private static func joinsDigits(_ text: String.UnicodeScalarView) -> Bool {
+        let last = text.suffix(2)
+        guard last.count == 2, last.last?.value == 0x2D, let before = last.first else { return false }
+        return before.isASCII && before.properties.isAlphabetic || (0x30...0x39).contains(before.value)
     }
 
     /// The remainder of `word` after a split at UTF-16 offset `offset`:
@@ -130,9 +141,8 @@ enum WordBreakOpportunities {
     /// (`prefix` empty), take the FIRST op anyway: CSS still breaks at the
     /// earliest opportunity to MINIMIZE the overflow (the Chromium ref for
     /// hyphens-none-012 wraps `imple-menta-tion` as `imple-`/`menta-`/
-    /// `tion` even where `imple-` alone overflows the 6ch box). Callers
-    /// pass true only for EXPLICIT ops — the wave-40 dictionary contract
-    /// (no point fits ⇒ the whole word overflows) is preserved.
+    /// `tion` even where `imple-` alone overflows the 6ch box, and the one
+    /// for hyphenate-limit-chars-001 breaks `ex-` in a 1ch box).
     static func split(_ word: Word,
                       ops: [Op],
                       after prefix: String,

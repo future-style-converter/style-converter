@@ -88,6 +88,10 @@ object AbsposInsetStretch {
      *    insets, `height: 100px; aspect-ratio: 1/1` → 100×100, not
      *    500×100). Ordered FIRST inside S3 because the case fell through
      *    every other branch; nothing S3 already handled changes.
+     *  - S7 (wave 57, css-sizing-4 §4.4): the box's own px min/max sizes
+     *    ([limits]) act on a STRETCHED axis, on both axes through the
+     *    ratio, before the other axis is derived from it (abspos-021).
+     *    Without a ratio nothing changes: the sizing step cuts each axis.
      *
      * All parameters are px in the runtime's px==dp space; `ratio` is
      * CSS width/height (> 0), null when absent or auto-only. `isTable`
@@ -102,6 +106,7 @@ object AbsposInsetStretch {
         hasExplicitW: Boolean, hasExplicitH: Boolean,
         ratio: Double?,
         isTable: Boolean = false,
+        limits: AbsposRatioLimits = AbsposRatioLimits.NONE,
     ): Resolved {
         // S1 — per-axis stretch candidates. coerceAtLeast(0): a box whose
         // insets exceed the containing block clamps to zero, never
@@ -148,12 +153,18 @@ object AbsposInsetStretch {
                 outW = explicitH * ratio
             } else if (wKnown != null && !hasExplicitH) {
                 // Inline determined → block derives from the ratio, even
-                // over a block stretch (the abspos-003 100×100 pin).
-                outH = wKnown / ratio
+                // over a block stretch (the abspos-003 100×100 pin). S7: a
+                // STRETCHED width is limited first; an author width is not
+                // automatic, so no limit is carried over to it.
+                val w = if (explicitW == null && stretchW != null) limits.limitWidth(wKnown, ratio) else wKnown
+                if (stretchW != null) outW = w
+                outH = w / ratio
             } else if (hKnown != null && !hasExplicitW && wKnown == null) {
                 // Block determined, inline fully auto → inline derives
-                // (the abspos-004 50×2 → 100 pin).
-                outW = hKnown * ratio
+                // (the abspos-004 50×2 → 100 pin), S7 limits first.
+                val h = if (explicitH == null && stretchH != null) limits.limitHeight(hKnown, ratio) else hKnown
+                if (stretchH != null) outH = h
+                outW = h * ratio
             }
         }
         return Resolved(outW, outH)
@@ -299,6 +310,8 @@ object AbsposInsetStretch {
             // S5 — the css-tables-3 available-space ceiling applies to
             // table boxes only; every other box keeps S1 verbatim.
             isTable = isTableBox(properties, tag),
+            // S7 — px min/max sizes, carried through the ratio.
+            limits = AbsposRatioLimits.read(properties),
         )
         // Identity out when nothing resolved (S4) — keeps remember{} keys
         // and every downstream fast path stable.

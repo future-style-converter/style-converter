@@ -58,9 +58,33 @@ internal object VerticalFlowStart {
      * @param hasText its own text would do the same
      */
     fun containerCorner(properties: List<IRProperty>, inFlowChildren: Int, hasText: Boolean): Corner? {
+        if (!isRelative(properties)) return null
+        return emptyCorner(properties, inFlowChildren, hasText)
+    }
+
+    /**
+     * The same corner for a container that is NOT positioned. Its absolute
+     * child belongs to an ancestor's containing block, but a static position
+     * is a place in THIS box's flow (css-position-3 §3.5.3).
+     * css-writing-modes/abs-pos-border-offset-001 and -002 (wave 57, L5 U5):
+     * 80 orange boxes, each holding one absolute pink box without insets.
+     */
+    fun staticCorner(properties: List<IRProperty>, inFlowChildren: Int, hasText: Boolean): Corner? {
+        val type = PositionExtractor.extractPositionConfig(properties.map { it.type to it.data }).type
+        // Absolute, fixed and sticky containers have PositionedParentSlotGate.
+        if (type != PositionType.STATIC) return null
+        return emptyCorner(properties, inFlowChildren, hasText)
+    }
+
+    /** [containerCorner] or [staticCorner]: the two exclude each other, and
+     *  both hosts of absolute children ask the same question. */
+    fun hostCorner(properties: List<IRProperty>, inFlowChildren: Int, hasText: Boolean): Corner? =
+        containerCorner(properties, inFlowChildren, hasText) ?: staticCorner(properties, inFlowChildren, hasText)
+
+    // The corner of a definite block container with nothing in its flow.
+    private fun emptyCorner(properties: List<IRProperty>, inFlowChildren: Int, hasText: Boolean): Corner? {
         // Only an empty flow leaves the static position at the very start.
-        if (inFlowChildren > 0 || hasText) return null
-        if (!isRelative(properties) || !isDefiniteBlock(properties)) return null
+        if (inFlowChildren > 0 || hasText || !isDefiniteBlock(properties)) return null
         val wm = TextExtractor.extractWritingModeConfig(properties.map { it.type to it.data })
         return corner(wm.writingMode, wm.isRtl)
     }
@@ -76,18 +100,38 @@ internal object VerticalFlowStart {
         val display = properties.lastOrNull { it.type == "Display" }
             ?.let { ValueExtractors.extractKeyword(it.data) }?.uppercase()?.replace('-', '_')
         if (display != null && display !in BLOCK_DISPLAYS) return false
-        // `auto` is a keyword on this wire; anything else is a length.
-        return listOf("Width", "Height").all { type ->
+        return declaresWidth(properties) && declaresHeight(properties)
+    }
+
+    /** A declared width, by its physical or its flow-relative name. */
+    fun declaresWidth(properties: List<IRProperty>): Boolean =
+        declaresOneOf(properties, "Width", if (isVertical(properties)) "BlockSize" else "InlineSize")
+
+    /** A declared height, by its physical or its flow-relative name. */
+    fun declaresHeight(properties: List<IRProperty>): Boolean =
+        declaresOneOf(properties, "Height", if (isVertical(properties)) "InlineSize" else "BlockSize")
+
+    // Which axis a flow-relative size names depends on the used mode.
+    private fun isVertical(properties: List<IRProperty>): Boolean =
+        TextExtractor.extractWritingModeConfig(properties.map { it.type to it.data }).isVertical
+
+    // `auto` is a keyword on this wire; anything else is a length.
+    private fun declaresOneOf(properties: List<IRProperty>, vararg types: String): Boolean =
+        types.any { type ->
             properties.lastOrNull { it.type == type }
                 ?.let { ValueExtractors.extractKeyword(it.data)?.lowercase() != "auto" } ?: false
         }
-    }
 
     /** Is this child absolute with every inset `auto`? One declared inset and
      *  the ordinary inset anchoring owns the box. */
     fun isStatic(child: List<IRProperty>): Boolean =
         PositionExtractor.extractPositionConfig(child.map { it.type to it.data }).type == PositionType.ABSOLUTE &&
             !OutOfFlowContainingBlock.declaresAnyInset(child)
+
+    /** Does this child take part in no flow at all, insets or not? */
+    fun isOutOfFlow(child: List<IRProperty>): Boolean =
+        PositionExtractor.extractPositionConfig(child.map { it.type to it.data }).type
+            .let { it == PositionType.ABSOLUTE || it == PositionType.FIXED }
 
     /** The left edge of a [size]-px box in a [container]-px one. */
     fun originPx(container: Int, size: Int, atEnd: Boolean): Int = if (atEnd) container - size else 0
@@ -99,14 +143,23 @@ internal object VerticalFlowStart {
      * [corner]. Margins are part of the measured child, so they push it away
      * from the corner exactly as they do in flow.
      */
-    fun mount(corner: Corner): Modifier = Modifier.layout { measurable, constraints ->
+    fun mount(corner: Corner): Modifier = placed(corner, takesRoom = true)
+
+    /**
+     * [mount] for a container whose children stand in a Column: the box takes
+     * the container's width, so that the Column cannot align it, but no
+     * height, so that a second absolute box starts from the same corner.
+     */
+    fun flowMount(corner: Corner): Modifier = placed(corner, takesRoom = false)
+
+    private fun placed(corner: Corner, takesRoom: Boolean): Modifier = Modifier.layout { measurable, constraints ->
         val placeable = measurable.measure(
             Constraints(maxHeight = if (constraints.hasBoundedHeight) constraints.maxHeight else Constraints.Infinity))
         // The overlay fills the container, so its maximum IS the container;
         // an unbounded axis has no far edge and falls back to the child.
         val w = if (constraints.hasBoundedWidth) constraints.maxWidth else placeable.width
         val h = if (constraints.hasBoundedHeight) constraints.maxHeight else placeable.height
-        layout(w, h) {
+        layout(w, if (takesRoom) h else 0) {
             // Physical sides on purpose: `place` never mirrors under rtl.
             placeable.place(
                 x = originPx(w, placeable.width, corner.right),

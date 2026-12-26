@@ -1,0 +1,687 @@
+{
+ "batch": 1,
+ "cells": [
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/abspos/remove-block-between-inline-and-abspos.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red patch and the misplaced green half are gone; one full 200px green square as in the reference."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/abspos/table-caption-is-containing-block-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red line at the top and left edge is gone and the green square sits exactly on its place."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/abspos/table-caption-is-containing-block-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red line at the top and left edge is gone and the green square sits exactly on its place."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/abspos/table-caption-passes-abspos-up-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red line at the top and left edge is gone and the green square sits exactly on its place."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/abspos/table-caption-passes-abspos-up-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red line at the top and left edge is gone and the green square sits exactly on its place."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/borders/border-conflict-style-107.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still a tall stack of red and green blocks instead of one green square; only a 1px grey line beside the first small square disappeared."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/cascade/inherit-computed-002.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both nested frames have the reference size and position, all borders equally thick, text on the same three lines."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/cascade/inherit-computed-002.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both nested frames have the reference size and position, all borders equally thick, text on the same three lines."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red strip above the black square is gone; a clean 20px black square at the reference place."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red strip above the black square is gone; a clean 20px black square at the reference place."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "The red strip under the black block is still there and the whole block moved 10px up, further from the reference place (it was already about 34px too high)."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "The red strip under the black block is still there and the whole block moved 10px up, further from the reference place (it was already about 34px too high)."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-005.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The instruction sentence is now readable (before only a few pixels of it showed); the black square is still missing and the text sits 16px too high."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-008.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red strip above the black square is gone; a clean 20px black square at the reference place."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-008.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red strip above the black square is gone; a clean 20px black square at the reference place."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-009.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red strip above the black square is gone; a clean 20px black square at the reference place."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-009.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red strip above the black square is gone; a clean 20px black square at the reference place."
+  },
+  {
+   "sec": "CSS2",
+   "test": "css/CSS2/css21-errata/s-11-1-1b-009.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "The 5px red strip is still on top of the black block and the block is still 25px tall instead of a 20px square; it only moved 6px up so its bottom edge meets the reference."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-center-overflow-005.html",
+   "platform": "android",
+   "kind": "unscored",
+   "label": "BETTER",
+   "what": "The black boxes now touch each other as in the reference; the purple and pink squares are still all in the wrong places."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-center-overflow-005.html",
+   "platform": "ios",
+   "kind": "unscored",
+   "label": "BETTER",
+   "what": "The black boxes now touch each other as in the reference; the purple and pink squares are still all in the wrong places."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-center-safe.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The sentence is now dark blue as in the reference; it still wraps onto two lines instead of one."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-center-safe.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The sentence is now dark blue as in the reference instead of black."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-center-safe.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The sentence is now dark blue as in the reference instead of black."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-center-scroll-003.html",
+   "platform": "ios",
+   "kind": "unscored",
+   "label": "SAME",
+   "what": "Still only a red block and no green square; the red block is half as tall and further down."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-fieldset-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The legend now sits in the gap of the top border as in the reference; the small purple anchored square at the lower right corner is still missing."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-fieldset-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The legend now sits in the gap of the top border as in the reference; the small purple anchored square at the lower right corner is still missing."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-function-chain-pseudo-elements.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All five boxes are there in one row, in increasing green, inside the frame."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-name-005.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red part is gone and the green square covers its place exactly."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-name-multicol-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Two corners of the three red bars are now covered in green, but it is still mostly red, not one green rectangle, and too far left."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-name-multicol-003.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Two corners of the three red bars are now covered in green, but it is still mostly red bars instead of one green rectangle."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-name-multicol-003.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red edges are gone; one solid green rectangle identical to the reference."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-005.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red upper half is gone; one full green square."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-005.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "One full green 100px square at the reference place, no red."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-grid-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The lime frame now lies on the green box in both columns, but 8px too low, so red strips still show above and below."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-grid-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The lime frame now lies over the green box instead of beside it, 8px too low with red strips; the box is still not split over two columns."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-grid-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green square now covers the red one completely, at the reference place."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-grid-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green square now covers the red one completely, at the reference place."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-multicol-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "The wrong picture (red, yellow, green blocks) is unchanged and an extra small red square appeared far below it."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-multicol-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "The wrong picture (red, yellow, green blocks) is unchanged and an extra small red square appeared at the lower yellow/green edge."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-multicol-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Both red bars remain uncovered; a green bar is now drawn, but far to the right of the reference place."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-multicol-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red bar is now almost completely covered in green (5px of red left); it is still in the wrong place."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-multicol-008.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The left half of the square is now green, less red than before; the right half is still red and a green block still hangs below."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-multicol-nested-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "WORSE",
+   "what": "A large red bar with green scraps appeared at the left and red edges at the middle bar; before there was no red, only missing green parts."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-multicol-nested-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "Red strips are visible in three places although the page says no red; the middle column has a small green hook instead of the tall bar and the right bar runs unbroken."
+  },
+  {
+   "sec": "css-anchor-position",
+   "test": "css/css-anchor-position/anchor-position-multicol-nested-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "All green bars and squares are now there, identical to the reference."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/abspos-in-offset-relpos.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red right half is gone; one full green square."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/abspos-in-offset-relpos.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red right half and the green overhang below are gone; one full green square."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/background-image-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The two red strips inside the square are gone; it is fully green."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/background-image-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The two red strips inside the square are gone; it is fully green."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/background-image-005.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "The square still has the same large red areas; only one thin red stripe became 10px shorter."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/background-image-005.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "The square still has the same large red areas; only one thin red stripe became 10px shorter."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/background-image-006.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still a broken red and green square with a long tail below; only the thin red stripe in the tail differs slightly."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-end-aligned-abspos-with-overflow.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "The small hotpink square is missing and the green square is in the first column 80px too low, so nothing was split into the second column."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-end-aligned-abspos-with-overflow.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green square and the hotpink square are now both there, identical to the reference."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over three columns with the frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over three columns with the frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-001b.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick top and bottom borders, frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-001b.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick top and bottom borders, frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-002.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over three columns with the frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-002.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over three columns with the frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-002b.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick top and bottom borders, frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-002b.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick top and bottom borders, frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-003.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over three columns with the frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-003.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over three columns with the frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-003b.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick top and bottom borders, frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-max-height-003b.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick top and bottom borders, frame, BEFORE and AFTER in place, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-min-height-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over the columns, the frame ending before the box does, AFTER below it, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-min-height-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the yellow box split over the columns, the frame ending before the box does, AFTER below it, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-min-height-001b.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick borders, the frame ending before the box does, AFTER below it, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-break",
+   "test": "css/css-break/block-min-height-001b.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All four groups show the split yellow box with thick borders, the frame ending before the box does, AFTER below it, and the overflow pieces at the right."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/revert-layer-015.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The input shows the green placeholder background with the grey word \"placeholder\" and a thin grey border; only the slightly rounded corners are square."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/revert-layer-015.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The input shows the green placeholder background with the grey word \"placeholder\" and a thin grey border; only the slightly rounded corners are square."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/revert-layer-015.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "The input with green placeholder background and grey word is identical to the reference."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-pseudo-element.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The words now sit at the right height inside their blue lines; the red B and A boxes are still missing and the list is still too high."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-pseudo-element.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The red B and A boxes are now on the same line as Foo; only the space between word and box is missing."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-visited.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Nine lines as in the reference with the right words marked orange and blue, right link colours; only a hairline of colour round \"Span\" in the first two lines."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/scope-visited.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Nine lines as in the reference with the right words marked orange and blue, right link colours; only a hairline of colour round \"Span\" in the first two lines."
+  },
+  {
+   "sec": "css-cascade",
+   "test": "css/css-cascade/unset-val-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The black letters XX on the green square are gone; a clean green square."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/clip-opacity-out-of-flow.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "The green and blue areas are cut off at 200px although the test checks that they reach out of the clip (250px in the reference)."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/clip-opacity-out-of-flow.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "HONEST_FAIL",
+   "what": "The green and blue areas are cut off at 200px although the test checks that they reach out of the clip (250px in the reference)."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/clip-opacity-out-of-flow.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Green, blue and yellow areas are identical to the reference, with the parts outside the inner clip."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/color-layers-no-blend-mode.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still a completely blank page instead of the rows of coloured squares; only the height of the empty page changed."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/color-layers-no-blend-mode.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Still a completely blank page instead of the rows of coloured squares; only the height of the empty page changed."
+  },
+  {
+   "sec": "css-color",
+   "test": "css/css-color/color-mix-currentcolor-003.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The text is now half as dark (grey) instead of black, but it is still not green as it should be."
+  }
+ ],
+ "changed": [
+  {
+   "test": "css/CSS2/css21-errata/s-11-1-1b-009.html",
+   "platform": "web",
+   "from": "BETTER",
+   "to": "SAME",
+   "why": "Full-size crop: the red strip (5px) still sits on top of a black block that is still 25px tall, not a 20px square; the only change is that the whole block moved 6px up. The failure mark a person sees is unchanged."
+  }
+ ],
+ "secondReader": true
+}

@@ -118,6 +118,8 @@ struct ZoomLayout: Layout {
 /// view tree.
 struct ZoomApplier: ViewModifier {
     let config: ZoomConfig?
+    /// The factor of the boxes around this one; nested zooms multiply.
+    @Environment(\.usedZoom) private var outerZoom
 
     func body(content: Content) -> some View {
         if let c = config, c.hasZoom, c.factor.isFinite, c.factor > 0,
@@ -127,10 +129,27 @@ struct ZoomApplier: ViewModifier {
                 // size-transparent: ZoomLayout measures the unscaled
                 // content and owns the reported size.
                 content.scaleEffect(c.factor, anchor: .topLeading)
+                    // Wave 57: for rules that go by the USED width in px.
+                    .environment(\.usedZoom, outerZoom * c.factor)
             }
         } else {
             content
         }
+    }
+}
+
+private struct UsedZoomKey: EnvironmentKey {
+    /// No zoomed box around: lengths are drawn as they are.
+    static let defaultValue: CGFloat = 1
+}
+
+extension EnvironmentValues {
+    /// Wave 57 — how much the paint of this subtree is magnified by CSS `zoom`.
+    /// Everything inside is laid out unzoomed, so a rule with a px threshold
+    /// (the dash rhythm of a border) must multiply before it compares.
+    var usedZoom: CGFloat {
+        get { self[UsedZoomKey.self] }
+        set { self[UsedZoomKey.self] = newValue }
     }
 }
 

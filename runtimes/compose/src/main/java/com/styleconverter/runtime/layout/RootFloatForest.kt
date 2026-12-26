@@ -14,12 +14,14 @@ package com.styleconverter.runtime.layout
 // under a float that takes no block space at all.
 //
 // The rewrite gives such roots one synthetic, property-less block as parent and
-// lets the existing machinery lay it out. Two shapes, everything else returns
+// lets the existing machinery lay it out. Three shapes, everything else returns
 // the SAME list instance:
 //   A. a maximal run of ≥2 consecutive `float: left` roots → one float row
 //      (FloatRowPacking), wrapping at the real body width (§9.5.1 rule 7);
 //   B. a single floated root + the root after it, only when FloatClearance
-//      proves a §9.5.2 clearance plan for the pair.
+//      proves a §9.5.2 clearance plan for the pair;
+//   C. a floated text root + a BFC root of known width, the last two roots of the
+//      page → side by side (FloatAvoidTextPair, wave 57 L10 U2).
 // NOT modelled: in-flow roots after a row still start BELOW the row (today's
 // geometry for a lone float), and right-floated runs stay stacked.
 
@@ -61,6 +63,12 @@ object RootFloatForest {
                 // B — one float and the root it shares the body's formatting context with.
                 next != null && sideOf(roots[i]) != null && clears(roots[i], next) -> {
                     out += block(listOf(roots[i], next), "#clearance", null)
+                    i += 2
+                }
+                // C — a text float and the BFC root beside it (§9.5). An earlier float would intrude.
+                next != null && i + 2 == roots.size && (i == 0 || sideOf(roots[i - 1]) == null) &&
+                    FloatAvoidTextPair.qualifies(roots[i], next) -> {
+                    out += block(listOf(roots[i], next), "#avoid", FloatAvoidTextPair.ROLE)
                     i += 2
                 }
                 else -> { out += roots[i]; i += 1 }

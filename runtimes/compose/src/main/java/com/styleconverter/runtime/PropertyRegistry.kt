@@ -22,7 +22,7 @@ package com.styleconverter.runtime
  * names the objects.
  *
  * Consequence for coverage: `allRegistered()` is NOT the source of Compose's
- * "registered 558/558" — `tools/visual/coverage-audit.mjs` scrapes the IR type
+ * "registered 560/560" — `tools/visual/coverage-audit.mjs` scrapes the IR type
  * name as a quoted STRING anywhere under the engine root, which is why a
  * registration claim can outlive the applier it named. iOS and web do consult
  * their registries at render time (StyleBuilder.swift's

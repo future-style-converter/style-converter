@@ -43,31 +43,43 @@ object NestedHoistChain {
      * @param container a child already classified as an open-edged block
      *   container (ComponentRenderer.isNestedHoistChainChild).
      * @param edgeIsTop which edge touches the outer container.
+     * @param within the context [container] sits in, for its UA margins' em.
      * @param isOpenContainer the renderer's own classifier, passed in so the
      *   two can never disagree about what "open-edged container" means.
      */
     fun edgeCarriesMargin(
         container: IRComponent,
         edgeIsTop: Boolean,
+        within: UaBlockEdgeContext,
         isOpenContainer: (IRComponent, Boolean) -> Boolean,
     ): Boolean {
+        // The children inherit from the container, not from what is above it.
+        val inner = within.inside(container)
         // Walk inwards from the edge: only boxes with nothing solid between
         // them and the edge have margins adjoining it.
-        val ordered = container.children.orEmpty().let { if (edgeIsTop) it else it.reversed() }
-        for (child in ordered) {
+        val children = container.children.orEmpty()
+        // The container's own text ends the walk where it stands (wave 57, L9
+        // U7): a line box. Null cannot happen here, isOpenContainer asked first.
+        val textAt = TextAmongBlocks.breaks(container) ?: return true
+        for (i in if (edgeIsTop) children.indices else children.indices.reversed()) {
+            // Text on the edge's side of this child: nothing further adjoins.
+            if ((if (edgeIsTop) i else i + 1) in textAt) return false
+            val child = children[i]
             // A removed or out-of-flow box has no margin in this chain (§8.3.1
             // is about in-flow boxes) and separates nothing: look past it.
             if (hasNoFlowBox(child)) continue
             // The child's own two margins, UA defaults included. A value the
             // static fold cannot read (auto / negative / %) is unprovable.
-            val own = edges(child) ?: return true
+            // enabled = true: this is only asked in WPT capture, where the plan
+            // folds the same UA defaults.
+            val own = inner.edges(child, enabled = true) ?: return true
             if ((if (edgeIsTop) own.topPx else own.bottomPx) > 0f) return true
             // Follow the chain down through a further open-edged container.
             if (isOpenContainer(child, edgeIsTop) &&
-                edgeCarriesMargin(child, edgeIsTop, isOpenContainer)
+                edgeCarriesMargin(child, edgeIsTop, inner, isOpenContainer)
             ) return true
             // A solid child ends the walk: nothing beyond it touches the edge.
-            if (separatesEdges(child)) return false
+            if (separatesEdges(child, container)) return false
             // A box that may be empty lets its far margin through as well.
             if (own.topPx > 0f || own.bottomPx > 0f) return true
         }
@@ -78,27 +90,19 @@ object NestedHoistChain {
     }
 
     /** `display: none`, a float, or an absolutely / fixed positioned box. */
-    private fun hasNoFlowBox(c: IRComponent): Boolean {
+    internal fun hasNoFlowBox(c: IRComponent): Boolean {
         val float = keyword(c, "Float")
         return keyword(c, "Display") == "NONE" ||
             (float != null && float != "NONE") ||
             keyword(c, "Position") in setOf("ABSOLUTE", "FIXED")
     }
 
-    /** The child's block margins merged with its UA defaults, or null. */
-    private fun edges(c: IRComponent): CollapsedMargin? {
-        val declared = BlockMarginCollapse.blockMarginsOrNull(
-            MarginExtractor.extract(c.properties.map { it.type to it.data })
-        ) ?: return null
-        // enabled = true: the caller only asks this in WPT capture, where the
-        // plan folds the same UA defaults.
-        return uaChildBlockEdges(c._tag, c.properties.map { it.type }, declared, enabled = true)
-    }
-
     /** True when [c] provably has something between its top and bottom edge. */
-    private fun separatesEdges(c: IRComponent): Boolean =
+    private fun separatesEdges(c: IRComponent, parent: IRComponent?): Boolean =
         // A line of text is a line box, which ends adjacency (§8.3.1).
         !c._text.isNullOrEmpty() ||
+            // So is a list marker or generated text (wave 57, L9 U5).
+            GeneratedLineBox.isIn(c, parent) ||
             // Replaced content and form controls have a box of their own.
             c._tag?.lowercase() in REPLACED_TAGS ||
             // A positive definite height or min-height.
@@ -108,7 +112,7 @@ object NestedHoistChain {
             // above, while the gate reads their mere presence.
             closesAnEdge(c) ||
             // Any in-flow descendant that does so.
-            c.children.orEmpty().any { !hasNoFlowBox(it) && separatesEdges(it) }
+            c.children.orEmpty().any { !hasNoFlowBox(it) && separatesEdges(it, c) }
 
     /** One of the two hoist gates is shut for a reason other than height. */
     private fun closesAnEdge(c: IRComponent): Boolean {

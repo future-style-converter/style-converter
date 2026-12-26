@@ -40,14 +40,15 @@ final class UABlockMarginTests: XCTestCase {
     }
 
     func testHeadingMarginsMatchResolvedEmValues() {
-        // Task-pinned resolved px (each hN's em over its OWN font size).
+        // Each hN's em over its OWN font size, fractions kept (wave 57, L9 U3:
+        // the old pins 21 19 16 21 27 37 were wrong for h3, h5 and h6).
         let expected: [String: CGFloat] = [
-            "h1": 21, "h2": 19, "h3": 16, "h4": 21, "h5": 27, "h6": 37,
+            "h1": 21.44, "h2": 19.92, "h3": 18.72, "h4": 21.28, "h5": 22.1776, "h6": 24.9776,
         ]
         for (tag, px) in expected {
             let m = UABlockMargin.vertical(forTag: tag)
-            XCTAssertEqual(m.top, px, "\(tag) top")
-            XCTAssertEqual(m.bottom, px, "\(tag) bottom")
+            XCTAssertEqual(m.top, px, accuracy: 1e-3, "\(tag) top")
+            XCTAssertEqual(m.bottom, px, accuracy: 1e-3, "\(tag) bottom")
         }
     }
 
@@ -67,7 +68,7 @@ final class UABlockMarginTests: XCTestCase {
 
     func testTagMatchIsCaseInsensitive() {
         XCTAssertEqual(UABlockMargin.vertical(forTag: "P").top, 16)
-        XCTAssertEqual(UABlockMargin.vertical(forTag: "H1").bottom, 21)
+        XCTAssertEqual(UABlockMargin.vertical(forTag: "H1").bottom, 21.44, accuracy: 1e-3)
     }
 
     // MARK: - IR-margin declaration detection (deferral triggers)

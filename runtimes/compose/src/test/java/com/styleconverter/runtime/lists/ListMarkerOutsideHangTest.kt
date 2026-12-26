@@ -86,7 +86,7 @@ class ListMarkerOutsideHangTest {
         assertEquals(0, hang(aligns = true, mb = 18, ib = null).markerY)
     }
 
-    // ── RTL: the inline-END side ─────────────────────────────────────────
+    // ── RTL: the inline-START side, on the physical right ────────────────
 
     @Test
     fun `under rtl the marker hangs after the item's end edge`() {

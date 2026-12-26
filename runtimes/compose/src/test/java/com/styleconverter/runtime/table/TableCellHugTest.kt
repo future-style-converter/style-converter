@@ -21,12 +21,11 @@ import org.junit.Test
  * tools/titan/results/wave54-table-body-cell/gen-pins.py — decoded and
  * slot-composed exactly as the harness does.
  *
- * WHY each row: the synthetic table is the ONLY box whose chrome changes
- * (no demo stroke, cells hug); every other Compose table — a declared
- * `display: table` (006's own body-root, percentage-sizing-003: the 396-px
- * rim the general fix would remove, queued), a UA `<table>` (baseline-empty-
- * cell-001, contain-content-004: L4's carrier, PLAN §9 D15) — keeps today's
- * stroke expression and hug = false, so it renders byte-identically.
+ * WHY each row: the synthetic table is the only box whose cells hug. Since
+ * wave 57 (L11-U1) no table paints the demo stroke in WPT capture — a declared
+ * `display: table` (006's own body-root, percentage-sizing-003 with its 396-px
+ * rim) no more than a UA `<table>` (baseline-empty-cell-001,
+ * contain-content-004) — and outside capture all but the synthetic one do.
  *
  * EXECUTED MUTATIONS (lane note §"Pins and executed mutations"; each source
  * restored byte-exact, sha256 logged):
@@ -47,14 +46,11 @@ class TableCellHugTest {
             com.styleconverter.runtime.core.ir.IRDocumentDecoder.decode(
                 """{"irVersion":2,"minReaderVersion":2,"components":[$componentsJson]}"""))
 
-    /**
-     * ComponentRenderer.kt's frozen `fabricatedCellBorder` expression (the
-     * `DisplayType.TABLE ->` arm, wave 38) under WPT capture — what the seam
-     * passes as `fabricatedDefault`, verbatim (TableCellHugSeamWiringTest).
-     */
-    private fun todaysStroke(c: IRComponent): Boolean = !(true &&           // LocalWptCaptureMode.current
-        c.properties.none { it.type == "Display" } &&                       // no declared display
-        TableBoxTree.uaRoleOf(c._tag) == TableBoxTree.Role.TABLE)          // a UA <table>
+    /** What the renderer passes as `fabricatedDefault` outside WPT capture: the demo stroke is on. */
+    private val demoHost = true
+
+    /** …and inside it, for every table (wave 57 L11-U1; TableCellHugSeamWiringTest pins the call). */
+    private val captureHost = false
 
     /** CSS2/css21-errata/s-11-1-1b-006 — all four roots (`body { display: table }`). */
     private val s006 = """
@@ -100,12 +96,11 @@ class TableCellHugTest {
 
     @Test
     fun anonymousTable_noStroke_cellsHug() {
-        // The forest's synthetic box — today's expression says "stroke" (it
-        // declares Display and has no _tag); §17.2.1 says no border.
+        // The forest's synthetic box: even a host that shows the demo stroke
+        // must not draw it here — §17.2.1 says no border.
         val t = syntheticTable
         assertEquals("wpt__css2__css21-errata__s-11-1-1b-006__0-141#table", t.id)
-        assertTrue(todaysStroke(t))
-        assertEquals(TableCellHug.Chrome(stroke = false, hug = true), TableCellHug.chrome(t, todaysStroke(t)))
+        assertEquals(TableCellHug.Chrome(stroke = false, hug = true), TableCellHug.chrome(t, demoHost))
     }
 
     @Test
@@ -120,38 +115,33 @@ class TableCellHugTest {
                 com.styleconverter.runtime.core.renderer.ContentsUnboxing.resolve(syntheticTable)).component)
         val merged = folded.copy(properties = folded.properties)          // the mergedComponent shape
         assertTrue(TableBodyForest.isAnonymous(merged))
-        assertEquals(TableCellHug.Chrome(stroke = false, hug = true), TableCellHug.chrome(merged, todaysStroke(merged)))
+        assertEquals(TableCellHug.Chrome(stroke = false, hug = true), TableCellHug.chrome(merged, demoHost))
     }
 
     @Test
-    fun declaredTableBodyRoot_keepsTodaysStroke_noHug() {
-        // 006's own body-root (an empty declared TABLE): not anonymous.
-        val body = rootsOf(s006)[0]
-        assertEquals("body-root", body.role)
-        assertEquals(TableCellHug.Chrome(stroke = true, hug = false), TableCellHug.chrome(body, todaysStroke(body)))
+    fun everyRealTable_followsItsHost_noHug() {
+        // 006's own body-root (an empty declared TABLE), a declared `display: table` box, two UA `<table>`s:
+        // none is anonymous, so the host alone decides the stroke and none hugs.
+        val body = rootsOf(s006)[0].also { assertEquals("body-root", it.role) }
+        val declared = rootsOf(pct003).single { it.id.endsWith("__2-281") }
+        val ua = listOf(bec001, cc004).map { doc -> rootsOf(doc).single { it._tag == "table" } }
+        for (table in listOf(body, declared) + ua) {
+            assertEquals(table.id, TableCellHug.Chrome(stroke = false, hug = false), TableCellHug.chrome(table, captureHost))
+            assertEquals(table.id, TableCellHug.Chrome(stroke = true, hug = false), TableCellHug.chrome(table, demoHost))
+        }
     }
 
     @Test
-    fun declaredTable_percentageSizing003_keepsTodaysStroke_noHug() {
-        // The declared `display: table` box (2-281) — the D1 rim stays (queued).
-        val table = rootsOf(pct003).single { it.id.endsWith("__2-281") }
-        assertEquals(TableCellHug.Chrome(stroke = true, hug = false), TableCellHug.chrome(table, todaysStroke(table)))
-    }
-
-    @Test
-    fun uaTable_baselineEmptyCell001_noStroke_noHug() {
-        // A UA `<table>`: today's expression is already false; no hug (the D2 shape stays, queued).
-        val table = rootsOf(bec001).single { it._tag == "table" }
-        assertEquals(false, todaysStroke(table))
-        assertEquals(TableCellHug.Chrome(stroke = false, hug = false), TableCellHug.chrome(table, todaysStroke(table)))
-    }
-
-    @Test
-    fun uaTable_containContent004_isTodaysExpression_noHug() {
-        // L4's carrier: chrome must return (today's expression, false) — the pin behind PLAN §9 D15.
-        val table = rootsOf(cc004).single { it._tag == "table" }
-        assertEquals(TableCellHug.Chrome(stroke = todaysStroke(table), hug = false),
-            TableCellHug.chrome(table, todaysStroke(table)))
+    fun capturedCells_getNoDemoStroke_inEitherBorderModel() {
+        // percentage-sizing-003 (separated) had a black frame round its green square; a collapsed table without a
+        // shared border (background-clip-001's shape) a grey line right and below. Reference: neither.
+        for (collapse in listOf(false, true)) for (shared in listOf(false, true)) {
+            assertEquals(TableCellHug.DemoStroke.NONE, TableCellHug.demoStroke(captureHost, collapse, shared))
+        }
+        // The demo API draws what it always drew.
+        assertEquals(TableCellHug.DemoStroke.BOX, TableCellHug.demoStroke(demoHost, collapse = false, bordersShared = false))
+        assertEquals(TableCellHug.DemoStroke.RIGHT_AND_BOTTOM, TableCellHug.demoStroke(demoHost, collapse = true, bordersShared = false))
+        assertEquals(TableCellHug.DemoStroke.NONE, TableCellHug.demoStroke(demoHost, collapse = true, bordersShared = true))
     }
 
     @Test

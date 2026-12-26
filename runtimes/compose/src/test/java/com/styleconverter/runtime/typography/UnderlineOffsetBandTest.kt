@@ -58,6 +58,11 @@ class UnderlineOffsetBandTest {
         assertNull(UnderlineOffset.forLabel(properties, two))
         assertNull(UnderlineOffset.forLabel(emptyList(), two))
         assertEquals(tops(two, null), tops(two, offsetPx))
+        // The ranged painter, taken for a lowered word: the same rule, until a
+        // box has a range (and then an offset) of its own.
+        assertNull(UnderlineOffset.forRanges(properties, two))
+        val ranged = two.take(1) + two[1].copy(extent = DecorationExtent(start = 0, end = 1))
+        assertEquals(offsetPx, UnderlineOffset.forRanges(properties, ranged)!!, 0f)
     }
 
     /** The label hands the property to the band painter (source-level pin: a

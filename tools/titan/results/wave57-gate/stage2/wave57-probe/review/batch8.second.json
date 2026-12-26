@@ -1,0 +1,654 @@
+{
+ "batch": 8,
+ "cells": [
+  {
+   "sec": "css-view-transitions",
+   "test": "css/css-view-transitions/inline-child-with-overflow-shadow.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The yellow and green boxes have the reference width again (they were about 40px too narrow); both are still about 2px off vertically."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Every pink square sits in the same corner of its orange box, and every orange box in the same corner of its cell, as in the reference; no pixel differs."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-001.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Every pink square sits in the same corner of its orange box, and every orange box in the same corner of its cell, as in the reference; no pixel differs."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-002.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All pink and orange boxes are in the reference positions down to the last row below the fold; no pixel differs."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-002.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "All pink and orange boxes are in the reference positions down to the last row below the fold; no pixel differs."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The last two blue boxes moved about 10px right to their reference place; no pixel differs now."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/abs-pos-border-offset-003.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The fifth blue box moved about 10px right to its reference place; no pixel differs now."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" that should be transparent is gone from the rectangle, but the rectangle is still red where the reference is green."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\"s are gone from both rectangles, but a red rectangle still stands above a misplaced green one."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" on the green rectangle is gone; the picture now shows the plain green rectangle of the reference."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" on the green rectangle and the second one below it are gone; only the plain green rectangle remains, as in the reference."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-002.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" on the green rectangle is gone; the picture now shows the plain green rectangle of the reference."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" that should be transparent is gone from the rectangle, but the rectangle is still red where the reference is green."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-003.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\"s are gone from both rectangles, but a red rectangle still stands above a misplaced green one."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-003.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" is gone, but the rectangle in place is still red and the green one is still about 95px too low."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" on the green rectangle is gone; the picture now shows the plain green rectangle of the reference."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-004.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" on the green rectangle and the second one below it are gone; only the plain green rectangle remains, as in the reference."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-004.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" on the green rectangle is gone; the picture now shows the plain green rectangle of the reference."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-005.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" is gone, but the rectangle is still red (and about 12px too high) where the reference is green."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-005.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\"s are gone from both rectangles, but a red rectangle still stands above a misplaced green one."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-005.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" is gone, but the rectangle is still red where the reference is green."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-011.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The word now reads \"P A S S\" left to right on one line; before it was S, S, A, P stacked down the page."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-012.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" that should be transparent is gone from the rectangle, but the rectangle is still red where the reference is green."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-012.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\"s are gone from both rectangles, but a red rectangle still stands above a misplaced green one."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-013.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" that should be transparent is gone from the rectangle, but the rectangle is still red where the reference is green."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-013.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\"s are gone from both rectangles, but a red rectangle still stands above a misplaced green one."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-013.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" is gone, but the rectangle in place is still red and the green one is still about 95px too low."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-014.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" is gone, but the rectangle is still red (and about 12px too high) where the reference is green."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-014.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\"s are gone from both rectangles, but a red rectangle still stands above a misplaced green one."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-014.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" is gone, but the rectangle is still red where the reference is green."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-017.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" is gone, but the rectangle is still red where the reference is green."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-017.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\"s are gone, but a red rectangle still sits where the green one belongs, and the green one is below it."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-018.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\" is gone, but the rectangle is still red where the reference is green."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/available-size-018.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The stray black \"0\"s are gone, but a red rectangle still sits where the green one belongs, and the green one is below it."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The grey 1px line on the right edge of the green square is gone, so green and blue are equally wide, as in the reference."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The grey 1px line on the right edge of the green square is gone, so green and blue are equally wide, as in the reference."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-003.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The grey 1px line on the right edge of the green square is gone, so green and blue are equally wide, as in the reference."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-004.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The grey 1px line on the right edge of the green square is gone, so green and blue are equally wide, as in the reference."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-005.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The grey 1px line on the right edge of the small green square is gone; the squares match the reference within 1px."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-006.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The grey 1px line on the right edge of the small green square is gone; the squares match the reference within 1px."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-007.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The grey 1px line on the right edge of the green shape is gone, but that shape is still a tall rectangle instead of a square."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/ch-units-vrl-008.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The grey 1px line on the right edge of the green shape is gone, but that shape is still a tall rectangle instead of a square."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/direction-upright-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Four boxes of the first row shrank from page-wide to narrow columns, as narrow boxes in the reference; the text is still one mixed column and the boxes are still stacked."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/direction-upright-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The right border of one wide box far down the page is now drawn on the page instead of cut off; everything else is unchanged and still wrong."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/direction-upright-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The C, B, A letters are stacked in a column instead of spread along a row, so the boxes have about the reference width; order, magenta and purple backgrounds and box arrangement are still wrong."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/direction-upright-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The C, B, A letters are stacked in a column and the wide boxes are no longer cut off at the right; order, magenta and purple backgrounds and box arrangement are still wrong."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place and cover the checkbox, as in the reference; before, blue checkboxes stood beside bars that ran over the text."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-lr-baseline.optional.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place, with no checkbox visible, as in the reference; before, they were too high and the first one was too narrow and too long."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place and cover the checkbox, as in the reference; before, blue checkboxes stood beside bars that ran over the text."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/checkbox-appearance-native-vertical-rl-baseline.optional.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place, with no checkbox visible, as in the reference; before, they were too high and the first one was too narrow and too long."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place and cover the radio button, as in the reference; before, blue radio buttons stood beside bars that ran over the text."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-lr-baseline.optional.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place, with no radio button visible, as in the reference; before, they were too high and the first one was too narrow and too long."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place and cover the radio button, as in the reference; before, blue radio buttons stood beside bars that ran over the text."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/forms/radio-appearance-native-vertical-rl-baseline.optional.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both red label bars have the reference size and place, with no radio button visible, as in the reference; before, they were too high and the first one was too narrow and too long."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/img-intrinsic-size-contribution-001.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The outer blue frame now closes tightly around the 200px image instead of filling the page; the orange frame still ends at the image bottom instead of reaching the bottom of the outer frame."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/img-intrinsic-size-contribution-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The outer blue frame now closes tightly around the 200px image instead of filling the page; the orange frame still ends at the image bottom instead of reaching the bottom of the outer frame."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/img-intrinsic-size-contribution-001.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Both frames now close tightly around the 200px image instead of filling the page; no pixel differs from the reference."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/img-intrinsic-size-contribution-002.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The outer blue frame now closes tightly around the 200px image instead of filling the page; the orange frame still ends at the image bottom instead of reaching the bottom of the outer frame."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/img-intrinsic-size-contribution-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The outer blue frame now closes tightly around the 200px image instead of filling the page; the orange frame still ends at the image bottom instead of reaching the bottom of the outer frame."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/img-intrinsic-size-contribution-002.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Both frames now close tightly around the 200px image instead of filling the page; no pixel differs from the reference."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/inline-box-border-vlr-001.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both boxes have the reference width with the \"a\" at the left (before, the first was page-wide and the second 20px too wide); the outer blue frame still closes about 20px above the page bottom where the reference frame runs off it, unchanged."
+  },
+  {
+   "sec": "css-writing-modes",
+   "test": "css/css-writing-modes/inline-box-border-vlr-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The second box now has the same width as the first with its \"a\" at the left; before, it was 20px too wide."
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-clip-radius-zoom.html",
+   "platform": "android",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The boxes are now zoomed, but they are squeezed to the page width: rounded right ends show where the reference runs off the edge, and the green dashes are about three times too long."
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-clip-radius-zoom.html",
+   "platform": "ios",
+   "kind": "gained",
+   "label": "DEGENERATE",
+   "what": "The boxes are now zoomed, but the second one sits about 20px too high, almost touching the first, the green dashes are about three times too long, and the top-left corner of the first box has no dashes."
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-clip-radius-zoom.html",
+   "platform": "web",
+   "kind": "gained",
+   "label": "FAITHFUL",
+   "what": "Both zoomed black boxes with rounded corners and green dashes match the reference in size, place and dash pattern."
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-clip-rect-zoom.html",
+   "platform": "android",
+   "kind": "unscored",
+   "label": "WORSE",
+   "what": "The page is now completely blank; the reference shows a large black shape with a blue border at the right edge, and before a small unzoomed version of the scene was at least drawn."
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-clip-rect-zoom.html",
+   "platform": "ios",
+   "kind": "unscored",
+   "label": "SAME",
+   "what": "Both are wrong: the black shape now has the zoomed size and thick blue border of the reference but is 200px too far left, over a large green area and a pink area the reference does not show; before, the whole scene was unzoomed."
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-clip-rect-zoom.html",
+   "platform": "web",
+   "kind": "unscored",
+   "label": "WORSE",
+   "what": "The page is now completely blank; the reference shows a large black shape with a blue border at the right edge, and before a small unzoomed version of the scene was at least drawn."
+  },
+  {
+   "sec": "filter-effects",
+   "test": "css/filter-effects/backdrop-filter-inline-positioning.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "Box 4 is now a blue square around its number like the other three, instead of a page-wide block with a broken border; the page ends too early and cuts off its bottom edge."
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/dir-style-01a.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Some words in the two \"Every word\" lines moved by 1px or less; colours, order and full stops are the same."
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/dir-style-01a.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "SAME",
+   "what": "Only the smoothing of a few letters in the \"Every word ... ltr.\" line changed; nothing a person would see."
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/has-style-sharing-001.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green and blue bars now stop at the reference right margin instead of running 16px too far; no pixel differs."
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/has-style-sharing-002.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green and blue bars now stop at the reference right margin instead of running 16px too far; no pixel differs."
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/has-visited.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The links now follow in the sentence with their full stops, and \"visited link\" is no longer missing; the links have the colour of the sentence instead of purple and blue."
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/has-visited.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The links now follow in the sentence, and \"visited link\" no longer overprints the next line; the links have the colour of the sentence instead of purple and blue."
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green box is one full 100px square; the white stripe across it is gone."
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green box is one full 100px square; the white stripe across it is gone."
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/i18n/lang-pseudo-class-across-shadow-boundaries.html",
+   "platform": "web",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The green box is one full 100px square; the white stripe across it is gone."
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-of-attr-largedom.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "The right and bottom edges of the cells are now a lighter grey than the left and top edges, the sunken look of the reference, though all lines are still too dark and \"#\" is still not bold and centred."
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-of-has.html",
+   "platform": "android",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"Selectively ignored\" is complete on one line; before, the word \"ignored\" was missing."
+  },
+  {
+   "sec": "selectors",
+   "test": "css/selectors/invalidation/nth-child-of-has.html",
+   "platform": "ios",
+   "kind": "mover",
+   "label": "BETTER",
+   "what": "\"Selectively ignored\" stands on one line; before, \"ignored\" wrapped and ran into the green line below."
+  }
+ ],
+ "changed": []
+}

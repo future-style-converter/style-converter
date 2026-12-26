@@ -2049,6 +2049,10 @@ object TextStyleApplier {
             }
         }
 
+        // `overline` alone has no Compose flag, and returning null here lost its
+        // colour, thickness and style (css-text-decor/text-decoration-color drew
+        // a green overline instead of a black one; wave 57, lane L3).
+        if (decorationLine == null && extractHasOverline(properties)) decorationLine = TextDecoration.None
         if (decorationLine == null) return null
 
         return TextDecorationConfig(

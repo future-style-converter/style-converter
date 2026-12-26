@@ -147,6 +147,11 @@ enum ColumnsApplier {
                 && ValueExtractors.extractKeyword($0.data)?.uppercased() == "ALL" }) {
             return nil
         }
+        // Wave 57: the two exits below come before the column-height pass.
+        if wptCaptureMode {
+            MulticolColumnHeight.logOutOfReach(columns, vertical: verticalWritingMode,
+                                               widthKnown: contentWidthPx != nil)
+        }
         // Wave-47 lane Z2: VERTICAL writing modes now route into their own
         // fragment plan (columns stacked vertically, bands sliced along the
         // horizontal block axis — VerticalFragmentGeometry's V-table).
@@ -189,6 +194,16 @@ enum ColumnsApplier {
         // the flex main plan uses); auto/content-sized children bail to
         // identity (their laid-out size is not statically knowable).
         let childSize = SizeExtractor.extract(from: childProperties)
+        // Wave 57: one row of columns of a declared height (css-multicol-2).
+        // Before the rest, because everything below takes H from the container.
+        if wptCaptureMode, let row = MulticolColumnHeight.plan(
+            columns: columns, used: used, siblingCount: siblingCount,
+            childHeightPx: SizeApplierResolve.exact(childSize.height, ctx: ctx, parent: 0, allowPercent: false),
+            childIsLeaf: childIsLeaf,
+            childDeclaresClone: MulticolCloneDecoration.declaresClone(childProperties),
+            gapPx: gapPx) {
+            return row
+        }
         let h: CGFloat
         let c: CGFloat
         if let hh = contentHeightPx, hh > 0 {

@@ -116,13 +116,15 @@ final class UABlockChildMarginTests: XCTestCase {
     /// about what a `<p>` margin is worth.
     func testU1_uaVerticalTablePerTag() {
         let expected: [String: CGFloat] = [
-            "p": 16, "h1": 21, "h2": 19, "h3": 16, "h4": 21, "h5": 27, "h6": 37,
+            // Wave 57 (L9 U3): em times the heading's own size, not Round 4's
+            // rounded table (21 19 16 21 27 37).
+            "p": 16, "h1": 21.44, "h2": 19.92, "h3": 18.72, "h4": 21.28, "h5": 22.1776, "h6": 24.9776,
             "ul": 16, "ol": 16, "blockquote": 16, "pre": 16, "figure": 16,
         ]
         for (tag, px) in expected {
             let v = UABlockMargin.childVertical(forTag: tag)
-            XCTAssertEqual(v.top, px, "tag=\(tag) top")
-            XCTAssertEqual(v.bottom, px, "tag=\(tag) bottom")
+            XCTAssertEqual(v.top, px, accuracy: 1e-3, "tag=\(tag) top")
+            XCTAssertEqual(v.bottom, px, accuracy: 1e-3, "tag=\(tag) bottom")
         }
     }
 
@@ -226,15 +228,15 @@ final class UABlockChildMarginTests: XCTestCase {
     }
 
     /// U10 — heading tags feed their OWN (larger/smaller) em, so an `<h1>`
-    /// child contributes 21px where a `<p>` contributes 16px; the §8.3.1
+    /// child contributes 21.44px where a `<p>` contributes 16px; the §8.3.1
     /// fold then takes the max of the two adjoining values.
     func testU10_headingChildrenContributeTheirOwnEm() {
         let h1 = UABlockMargin.childBlockEdges(tag: "h1", properties: [],
                                                declared: (0, 0), enabled: true)
-        XCTAssertEqual(h1.top, 21); XCTAssertEqual(h1.bottom, 21)
+        XCTAssertEqual(h1.top, 21.44, accuracy: 1e-3)
         let h6 = UABlockMargin.childBlockEdges(tag: "h6", properties: [],
                                                declared: (0, 0), enabled: true)
-        XCTAssertEqual(h6.top, 37); XCTAssertEqual(h6.bottom, 37)
+        XCTAssertEqual(h6.bottom, 24.9776, accuracy: 1e-3)
     }
 
     // MARK: - REF-A: unpadded, unbordered parent — collapse THROUGH
@@ -306,19 +308,18 @@ final class UABlockChildMarginTests: XCTestCase {
     /// REF-D. Probe `<div><h2></h2><p></p></div>`, measured: div/h2 top
     /// 313.90625 (flush — hoisted), h2 bottom 333.90625, p top 353.8125 ⇒
     /// interior gap 19.90625 = max(h2's .83em-of-24px, p's 1em).
-    /// Chromium's exact h2 margin is 19.90625px (LayoutUnit 1/64); the
-    /// Round-4 table pins the integer 19 for BOTH natives, so the pin here
-    /// is 19 and the ~0.9px delta is a table-calibration matter for the
-    /// root-stack lane, deliberately NOT changed (moving it would move
-    /// every committed Round-4 root pin).
+    /// Chromium's exact h2 margin is 19.90625px (LayoutUnit 1/64). Since
+    /// wave 57 (L9 U3) both natives compute .83 x 24 = 19.92 as well; the
+    /// Round-4 table had rounded it down to 19.
     func testREF_D_differingTagDefaultsCollapseToTheMax() throws {
         let tree = try component(containerJSON(children: [barJSON(id: "head", tag: "h2"),
                                                           barJSON(id: "body", tag: "p")]))
         let plan = try XCTUnwrap(uaPlan(tree))
-        XCTAssertEqual(plan.hoistTop, 19)
+        XCTAssertEqual(plan.hoistTop, 19.92, accuracy: 1e-3)
         XCTAssertEqual(plan.hoistBottom, 16)
-        XCTAssertEqual(plan.overrides, [ov(0, 0), ov(19, 0)])
-        XCTAssertEqual(contentHeight(plan.overrides), 59)
+        XCTAssertEqual(plan.overrides[0], ov(0, 0))
+        XCTAssertEqual(plan.overrides[1].top, 19.92, accuracy: 1e-3)
+        XCTAssertEqual(contentHeight(plan.overrides), 59.92, accuracy: 1e-3)
         XCTAssertNil(legacyPlan(tree))
     }
 

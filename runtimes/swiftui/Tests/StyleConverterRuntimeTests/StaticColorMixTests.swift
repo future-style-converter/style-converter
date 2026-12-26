@@ -170,11 +170,28 @@ final class StaticColorMixTests: XCTestCase {
             currentColor: nil))
     }
 
+    func testTheFiveWideRgbSpacesMixAsChromeDoes() {
+        // Wave 57 (L13 U1) gave the gradient bars these spaces, and a mix reads
+        // the same table. Chrome 155's pixels of color-mix(in <space>, purple,
+        // plum); in srgb it would be (175, 80, 175).
+        let chrome: [(String, (Int, Int, Int))] = [
+            ("display-p3", (176, 87, 175)),
+            ("display-p3-linear", (182, 116, 182)),
+            ("a98-rgb", (179, 77, 175)),
+            ("prophoto-rgb", (178, 99, 177)),
+            ("rec2020", (177, 92, 175)),
+        ]
+        for (space, rgb) in chrome {
+            let call = #"{"type":"color-mix","colorSpace":"\#(space)","color1":"purple","color2":"plum"}"#
+            assertBytes(rgb, StaticColorMix.resolve(mix(call), currentColor: nil))
+        }
+    }
+
     func testUnsupportedSpaceIsRefused() {
-        // display-p3 is grammatical but outside GradientColorMath's table;
-        // mixing in sRGB instead would paint a plausible wrong colour.
+        // A space outside GradientColorMath's table (display-p3 joined it in
+        // wave 57): mixing in sRGB instead would paint a plausible wrong colour.
         XCTAssertNil(StaticColorMix.resolve(
-            mix(#"{"type":"color-mix","colorSpace":"display-p3","color1":"red","color2":"blue"}"#),
+            mix(#"{"type":"color-mix","colorSpace":"jzazbz","color1":"red","color2":"blue"}"#),
             currentColor: nil))
     }
 

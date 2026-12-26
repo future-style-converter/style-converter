@@ -113,16 +113,16 @@ final class InlineSpanRingTests: XCTestCase {
                                     data: .array([.string("LINE_THROUGH")]))],
             hostProperties: [])
         XCTAssertEqual(admitted(strike)?.0.lineThrough, true)
-        // Per-range overline exists on neither platform — refuse, named.
+        // Wave 57 (L3): the paragraph paints it, so no span API is needed.
         let over = InlineSpanRing.admit(
             tag: "span",
             properties: [IRProperty(type: "TextDecorationLine",
                                     data: .array([.string("overline")]))],
             hostProperties: [])
-        XCTAssertEqual(refusal(over), "member-prop:TextDecorationLine:overline")
+        XCTAssertNotNil(admitted(over))
     }
 
-    func testDecorationColorMustEqualTheEffectiveInk() {
+    func testALineOfAnyColourStyleThicknessAndOffsetRides() {
         // inset-014's shape: decoration black over host-inherited black —
         // equal, so the segment-colored underline is exact.
         let equal = InlineSpanRing.admit(
@@ -130,21 +130,24 @@ final class InlineSpanRingTests: XCTestCase {
             properties: [IRProperty(type: "TextDecorationColor", data: srgb(0, 0, 0))],
             hostProperties: [IRProperty(type: "Color", data: srgb(0, 0, 0))])
         XCTAssertNotNil(admitted(equal))
-        // inset-011's shape: blue decoration over black text — the
-        // built-in underline would paint the wrong color; refuse (kept
-        // byte-parallel with Compose, whose spans CANNOT color it).
+        // inset-011's shape: blue 20 px below black text. Until wave 57 the
+        // segment's own underline drew the line, so this refused.
         let diverging = InlineSpanRing.admit(
             tag: "u",
-            properties: [IRProperty(type: "TextDecorationColor", data: srgb(0, 0, 1))],
+            properties: [
+                IRProperty(type: "TextDecorationColor", data: srgb(0, 0, 1)),
+                IRProperty(type: "TextUnderlineOffset", data: .object(["px": .double(20)])),
+                IRProperty(type: "TextDecorationStyle", data: .string("WAVY")),
+                IRProperty(type: "TextDecorationThickness", data: .object(["px": .double(3)])),
+            ],
             hostProperties: [IRProperty(type: "Color", data: srgb(0, 0, 0))])
-        XCTAssertEqual(refusal(diverging), "member-prop:TextDecorationColor-divergence")
-        // Unknown effective ink (no member Color, no host Color) cannot
-        // prove equality — refuse rather than guess.
+        XCTAssertNotNil(admitted(diverging))
+        // A colour the wire could not resolve still refuses by name.
         let unknown = InlineSpanRing.admit(
             tag: "u",
-            properties: [IRProperty(type: "TextDecorationColor", data: srgb(0, 0, 0))],
+            properties: [IRProperty(type: "TextDecorationColor", data: .object(["original": .string("LinkText")]))],
             hostProperties: [])
-        XCTAssertEqual(refusal(unknown), "member-prop:TextDecorationColor-divergence")
+        XCTAssertEqual(refusal(unknown), "member-prop:TextDecorationColor-unresolved")
     }
 
     func testBordersAreAStatedLossStylelessBordersInertUnknownPropsRefuse() {
@@ -224,21 +227,15 @@ final class InlineSpanRingTests: XCTestCase {
         }
     }
 
-    func testGlyphBearingMemberStillRefusesWhiteSpaceAndBackground() {
-        // `white-space` rides only on a glyph-less member (a paragraph lays
-        // out under ONE white-space mode), and a band behind real glyphs only
-        // when the caller vouches that the member is flat (wave 56 —
-        // BlockCaretBandTests). These calls do neither, so both props refuse.
+    func testGlyphBearingMemberStillRefusesWhiteSpace() {
+        // `white-space` rides only on a glyph-less member: a paragraph lays
+        // out under ONE white-space mode. Its background rides since waves
+        // 56 / 57 (BlockCaretBandTests, LinkBackgroundTests).
         let ws = InlineSpanRing.admit(
             tag: "span",
             properties: [IRProperty(type: "WhiteSpace", data: .string("PRE_WRAP"))],
             hostProperties: [], glyphless: false)
         XCTAssertEqual(refusal(ws), "member-prop:WhiteSpace")
-        let bg = InlineSpanRing.admit(
-            tag: "span",
-            properties: [IRProperty(type: "BackgroundColor", data: srgb(1, 0, 0))],
-            hostProperties: [], glyphless: false)
-        XCTAssertEqual(refusal(bg), "member-prop:BackgroundColor")
     }
 
     func testCollapsingWhiteSpaceKeywordRefusesEvenWhenGlyphless() {

@@ -55,6 +55,22 @@ internal data class UprightLineMetrics(val advancePx: Int? = null, val lineBoxPx
         }
 
         /**
+         * Wave 57 (L6 U2) — the metrics of a `text-orientation: mixed` run whose
+         * glyphs are upright by nature (CJK, kana): each advances by 1em, and
+         * the line is `line-height` wide (css-writing-modes-4 §5.1.2). Null for
+         * any other run, and for one with white space in it: that is set
+         * sideways and does not advance by 1em. The caller has already
+         * established that the run is upright.
+         */
+        fun ofMixed(config: WritingModeConfig, text: String, emPx: Float, lineHeightPx: Float): UprightLineMetrics? {
+            if (config.textOrientation != TextOrientationValue.MIXED || text.any(Char::isWhitespace)) return null
+            return UprightLineMetrics(
+                advancePx = emPx.takeIf { it.isFinite() && it > 0f }?.let { Math.round(it) },
+                lineBoxPx = lineHeightPx.takeIf { it.isFinite() && it > 0f }?.let { Math.round(it) },
+            )
+        }
+
+        /**
          * The magnitude of a `line-height: <n>ch` wire, or null for any other
          * shape. The wire nests the length one level deeper than other
          * properties: `{"original":{"type":"length","original":{"v":5,"u":"CH"}}}`.

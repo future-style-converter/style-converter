@@ -93,8 +93,10 @@ object ColorParser {
     // color-mix: color-mix(in srgb, red 50%, blue)
     private val colorMixRegex = """^color-mix\s*\(\s*in\s+(\w+)\s*,\s*(.+)\s*\)$""".toRegex()
 
-    // color(): color(display-p3 0.9 0.5 0.3) or color(srgb 1 0.5 0.2 / 0.8)
-    private val colorFunctionRegex = """^color\s*\(\s*([\w-]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:/\s*([\d.]+%?))?\s*\)$""".toRegex(RegexOption.IGNORE_CASE)
+    // color(): color(display-p3 0.9 0.5 0.3) or color(srgb 1 0.5 0.2 / 0.8).
+    // `none` is a valid component here as in every other colour function (css-color-4 §4.4);
+    // without it `color(srgb none 0.5 0.5)` had no sRGB value and nothing painted it.
+    private val colorFunctionRegex = """^color\s*\(\s*([\w-]+)\s+([\d.]+|none)\s+([\d.]+|none)\s+([\d.]+|none)\s*(?:/\s*([\d.]+%?))?\s*\)$""".toRegex(RegexOption.IGNORE_CASE)
 
     fun parse(value: String): IRColor? {
         val trimmed = value.trim()
@@ -234,9 +236,10 @@ object ColorParser {
         // Check for color() function (display-p3, srgb, etc.)
         colorFunctionRegex.find(trimmed)?.let { match ->
             val colorSpace = match.groupValues[1].lowercase()
-            val v1 = match.groupValues[2].toDoubleOrNull() ?: return null
-            val v2 = match.groupValues[3].toDoubleOrNull() ?: return null
-            val v3 = match.groupValues[4].toDoubleOrNull() ?: return null
+            // A bare number as it is, `none` as 0 (a gradient resolves its own `none` earlier).
+            val v1 = parseLabValue(match.groupValues[2]) ?: return null
+            val v2 = parseLabValue(match.groupValues[3]) ?: return null
+            val v3 = parseLabValue(match.groupValues[4]) ?: return null
             val alpha = parseAlpha(match.groupValues.getOrNull(5))
             val repr = IRColor.ColorRepresentation.ColorFunction(colorSpace, listOf(v1, v2, v3), alpha)
             // Compute the normalized sRGB per predefined color space (CSS Color 4 §16).

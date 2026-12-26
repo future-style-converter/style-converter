@@ -181,13 +181,15 @@ object UAWidgetsResolve {
         val options = component.children.orEmpty()
             .filter { it._tag?.lowercase() == "option" }
             .map { it._text.orEmpty() }
+        // Wave 57 (L2 U5): what a text field shows — value or placeholder.
+        val field = UAPlaceholder.shown(a.takeIf { kind == UAWidgetsGeometry.Kind.TEXTFIELD })
         // Visible label per widget family (doc on Spec.label).
         val label = when (kind) {
             // <button> label is its element text; input buttons use the
-            // value attr (Chromium defaults "Submit"/"Reset" only matter
-            // off-corpus — the tests always set value).
-            UAWidgetsGeometry.Kind.BUTTON -> component._text ?: a?.value.orEmpty()
-            UAWidgetsGeometry.Kind.TEXTFIELD -> a?.value.orEmpty()
+            // value attr, or the default label of their type.
+            UAWidgetsGeometry.Kind.BUTTON -> component._text ?: a?.value
+                ?: defaultLabel(component._tag, a?.type)
+            UAWidgetsGeometry.Kind.TEXTFIELD -> field.text
             UAWidgetsGeometry.Kind.TEXTAREA -> component._text.orEmpty()
             // Menulist shows the SELECTED option (first as UA default).
             UAWidgetsGeometry.Kind.MENULIST -> {
@@ -205,8 +207,28 @@ object UAWidgetsResolve {
             fraction = fraction,
             label = label,
             options = options,
-            accent = accentFor(component.properties)
+            accent = accentFor(component.properties),
+            labelInk = field.ink,
+            labelBand = field.band,
+            // Wave 57: the two text-like types whose content is not the text.
+            field = when (a?.type.takeIf { kind == UAWidgetsGeometry.Kind.TEXTFIELD }) {
+                // A password's placeholder is readable text, only its value is dots.
+                "password" -> if (a?.value.isNullOrEmpty()) UAWidgetsGeometry.Field.TEXT
+                    else UAWidgetsGeometry.Field.PASSWORD
+                "date" -> UAWidgetsGeometry.Field.DATE
+                else -> UAWidgetsGeometry.Field.TEXT
+            },
         )
+    }
+
+    /** HTML §4.10.5.1.18/.20: a submit or reset button WITHOUT a value
+     *  attribute shows a default label (an empty value stays empty). The rule
+     *  is about `<input>`: an empty `<button type=submit>` is drawn empty. */
+    private fun defaultLabel(tag: String?, type: String?): String = when {
+        tag?.lowercase() != "input" -> ""
+        type == "submit" -> "Submit"
+        type == "reset" -> "Reset"
+        else -> ""                                               // type=button has no default
     }
 
     /** One-shot latch for the zero-box breadcrumb in [resolve] (process-wide). */

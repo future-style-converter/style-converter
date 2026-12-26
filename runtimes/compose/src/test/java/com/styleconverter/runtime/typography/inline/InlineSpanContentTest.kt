@@ -13,7 +13,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -66,16 +65,19 @@ class InlineSpanContentTest {
             base = base,
             original = "aaa bbb",
             spans = listOf(
-                InlineRunFold.Span(1, 4, 7, InlineSpanRing.Style(underline = true))
+                InlineRunFold.Span(1, 4, 7, InlineSpanRing.Style(fontWeight = 700, underline = true))
             ),
             paragraphFontSizePx = 16f,
         )!!
         assertEquals(2, out.spanStyles.size)
         // The base paragraph span survives verbatim…
         assertEquals(FontWeight(300), out.spanStyles[0].item.fontWeight)
-        // …and the member underline lands after it (added LAST = wins on
+        // …and the member's own lands after it (added LAST = wins on
         // overlap, the CSS inner-box order), at the remapped range.
-        assertEquals(TextDecoration.Underline, out.spanStyles[1].item.textDecoration)
+        assertEquals(FontWeight(700), out.spanStyles[1].item.fontWeight)
+        // Wave 57 (lane L3): its underline is no span attribute any more; the
+        // paragraph's painter draws it (InlineRunFold.Outcome.Folded.lines).
+        assertNull(out.spanStyles[1].item.textDecoration)
         assertEquals(4, out.spanStyles[1].start)
         assertEquals(7, out.spanStyles[1].end)
     }
@@ -108,15 +110,19 @@ class InlineSpanContentTest {
         assertTrue(out.spanStyles.isEmpty())
     }
 
-    // ── wave 48 (fix lane F5): the sup/sub BaselineShift round trip ──────
-    // S5 must-fix 4: the seam converts the pinned shiftPx (InlineSpanRing
-    // .shiftPx — Blink's parent/3+1 / −(parent/5+1)) into a Compose
-    // BaselineShift MULTIPLIER via multiplier = shiftPx / (ASCENT_EM ×
-    // spanPx), because BaselineShiftSpan applies ascent × multiplier and
-    // the registered Inter's ascent is ASCENT_EM × spanPx
-    // (HalfLeadingBaseline's pinned 1984/2048). These pins run the REAL
-    // overlay and assert the round trip multiplier × ASCENT_EM × spanPx
-    // == shiftPx, so a drift in EITHER the rule or the conversion fails.
+    // ── the sup/sub BaselineShift round trip (wave 48, corrected wave 57) ─
+    // BaselineShiftSpan adds ceil(paint.ascent() × multiplier), and the paint
+    // still has the PARAGRAPH's size then: Compose sets the shift span before
+    // the font-size span. These pins run the REAL overlay and replay that
+    // arithmetic, so a drift in the rule or in the conversion fails. The old
+    // pins multiplied by the member's size, which the device does not do.
+
+    /** The rows Compose moves the word by: positive = up. */
+    private fun rows(multiplier: Float, paragraphPx: Float): Int {
+        // TextPaint.ascent() is negative, as in android.text.
+        val ascent = -com.styleconverter.runtime.typography.HalfLeadingBaseline.ASCENT_EM * paragraphPx
+        return -kotlin.math.ceil((ascent * multiplier).toDouble()).toInt()
+    }
 
     /** The overlay's emitted BaselineShift multiplier for one styled span
      *  over "e = mc2." (subelements-002's shape), or null when none. */
@@ -133,51 +139,47 @@ class InlineSpanContentTest {
     }
 
     @Test
-    fun `spanStyle - the sup multiplier round-trips to the pinned shiftPx at every probe size`() {
-        // A direct UA sup: span size = paragraph/1.2 (the UA smaller
-        // seed), shift parent = the paragraph (factor 1).
-        val sup = (InlineSpanRing.admit("sup", emptyList(), emptyList())
-            as InlineSpanRing.Admission.Admitted).style
-        for (paragraphPx in listOf(16f, 32f, 48f, 96f)) {
-            val m = overlayShiftMultiplier(sup, paragraphPx)!!
-            // The px the span ACTUALLY realizes: ascent × multiplier.
-            val realized = m * com.styleconverter.runtime.typography.HalfLeadingBaseline.ASCENT_EM *
-                (paragraphPx / 1.2f)
-            // Must equal the one pinned rule — parent/3 + 1, positive.
-            assertEquals(InlineSpanRing.shiftPx(sup.shift!!, paragraphPx), realized, 1e-3f)
-            assertTrue("super must RAISE (positive multiplier)", m > 0f)
+    fun `spanStyle - inset-005's words move by the reference's rows`() {
+        // css-text-decor/text-decoration-inset-005, the converter's document:
+        // at 32 px Chromium raises "quick" by 12 rows and lowers "row" by 7.
+        val s = com.styleconverter.runtime.typography.UAHeadingFaceReplay.site(
+            com.styleconverter.runtime.typography.UAHeadingFaceWire.INSET_005, "text-decoration-inset-005__1__0-069")
+        val children = s.component.children!!
+        val plan = com.styleconverter.runtime.core.renderer.InlineRunPlan.resolve(s.component.runs, children)!!
+        val folded = InlineRunFold.fold(plan.entries, children, s.mergedPreUa, s.component.lang)
+            as InlineRunFold.Outcome.Folded
+        val out = InlineSpanContent.overlay(AnnotatedString(folded.text), folded.text, folded.spans, 32f)!!
+        val moved = out.spanStyles.mapNotNull { r ->
+            r.item.baselineShift?.let { folded.text.substring(r.start, r.end) to rows(it.multiplier, 32f) }
         }
+        assertEquals(listOf("quick" to 12, "row" to -7), moved)
     }
 
     @Test
-    fun `spanStyle - the sub multiplier round-trips negative and a shift-less span emits none`() {
-        // The sub rows: realized px must equal −(parent/5 + 1).
-        val sub = (InlineSpanRing.admit("sub", emptyList(), emptyList())
-            as InlineSpanRing.Admission.Admitted).style
-        for (paragraphPx in listOf(16f, 32f, 96f)) {
-            val m = overlayShiftMultiplier(sub, paragraphPx)!!
-            val realized = m * com.styleconverter.runtime.typography.HalfLeadingBaseline.ASCENT_EM *
-                (paragraphPx / 1.2f)
-            assertEquals(InlineSpanRing.shiftPx(sub.shift!!, paragraphPx), realized, 1e-3f)
-            assertTrue("sub must LOWER (negative multiplier)", m < 0f)
+    fun `spanStyle - sup and sub land on the rounded shift at every probe size`() {
+        for (tag in listOf("sup", "sub")) {
+            val style = (InlineSpanRing.admit(tag, emptyList(), emptyList())
+                as InlineSpanRing.Admission.Admitted).style
+            for (paragraphPx in listOf(16f, 32f, 48f, 96f)) {
+                val m = overlayShiftMultiplier(style, paragraphPx)!!
+                // The one pinned rule: parent/3 + 1 up, parent/5 + 1 down.
+                assertEquals("$tag at $paragraphPx", Math.round(InlineSpanRing.shiftPx(style.shift!!, paragraphPx)),
+                    rows(m, paragraphPx))
+            }
         }
-        // Byte-identity guard: a shift-less span carries NO baselineShift
-        // (pre-wave-48 SpanStyles stay byte-identical by construction).
+        // A span without a shift carries no BaselineShift at all.
         assertNull(overlayShiftMultiplier(InlineSpanRing.Style(italic = true), 32f))
     }
 
     @Test
     fun `spanStyle - a nested sup under a 30px outer rebases the shift on the OUTER size`() {
-        // subelements-002's `<i>e = mc<sup>2</sup></i>` with a 30px i:
-        // composed size is absolute 30/1.2 = 25px, shift parent 30px →
-        // realized px must be 30/3+1 = 11 (the paragraph's 16 irrelevant).
+        // subelements-002's `<i>e = mc<sup>2</sup></i>` with a 30px i: the
+        // shift parent is 30px, so 30/3 + 1 = 11 rows, whatever the paragraph.
         val outer = (InlineSpanRing.admit("i", emptyList(), emptyList())
             as InlineSpanRing.Admission.Admitted).style.copy(fontSizePx = 30f)
         val nested = (InlineSpanRing.admit("sup", emptyList(), emptyList())
             as InlineSpanRing.Admission.Admitted).style
         val composed = InlineSpanRing.composeNested(outer, nested)!!
-        val m = overlayShiftMultiplier(composed, 16f)!!
-        val realized = m * com.styleconverter.runtime.typography.HalfLeadingBaseline.ASCENT_EM * 25f
-        assertEquals(11.0f, realized, 1e-3f)
+        assertEquals(11, rows(overlayShiftMultiplier(composed, 16f)!!, 16f))
     }
 }

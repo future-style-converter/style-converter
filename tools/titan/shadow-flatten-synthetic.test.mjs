@@ -13,7 +13,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
 import { flattenLivePage } from './shadow-flatten.mjs';
-import { closePostLoadBrowser } from './post-load-extract.mjs';
+import { hasUnreadableRoot } from './shadow-flatten-live.mjs';
+import { closePostLoadBrowser, getBrowser } from './post-load-extract.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const TMP = mkdtempSync(join(tmpdir(), 'shadow-flatten-'));
@@ -90,11 +91,34 @@ test('pseudo-elements the extraction cannot carry refuse the page by name', live
   assert.equal(await reasonOf({ shadow: '<style>@media print { p::first-line { color: red } }</style><p>x</p>' }), undefined);
 });
 
-test('a closed root is refused however its mode is written', live, async () => {
-  const closed = (light) => flatten(`<!DOCTYPE html><div id="h">${light}</div><script>
-    const m = 'clo' + 'sed'; h.attachShadow({ mode: m }).innerHTML = '<p>drawn</p>';</script>`);
-  assert.equal((await closed('light text')).reason, 'closed-shadow-root');
-  assert.equal((await closed('<b>light element</b>')).reason, 'closed-shadow-root');
+test('a closed root a script attached is read, nested ones too, and stays closed for the page', live, async () => {
+  const { body } = await flatten(`<!DOCTYPE html><div id="h">light text</div><script>
+    const m = 'clo' + 'sed', root = h.attachShadow({ mode: m }); root.innerHTML = '<p id="in"></p>';
+    root.firstChild.attachShadow({ mode: m }).innerHTML = '<b>' + h.shadowRoot + '</b>';</script>`);
+  assert.match(body, /<p id="in"[^>]*><b>null<\/b><\/p>/, 'the page script itself reads null');
+  assert.doesNotMatch(body, /light text/);
+});
+
+test('a page opened without the document-start hook reads as before it: open roots yes, closed roots refused', live, async () => {
+  const tab = await (await getBrowser()).newPage();   // no rememberClosedRoots on this one
+  try {
+    const attach = (mode) => tab.setContent(`<!DOCTYPE html><div id="h">light</div><p>no root</p><script>
+      h.attachShadow({ mode: '${mode}' }).innerHTML = '<b>drawn</b>';</script>`);
+    await attach('open');
+    assert.equal(await hasUnreadableRoot(tab), false);
+    // An element without a root answers null; it threw here when the list was read unguarded.
+    assert.deepEqual(await tab.evaluate(() => [h.shadowRoot.textContent, document.querySelector('p').shadowRoot]), ['drawn', null]);
+    await attach('closed');
+    assert.equal(await hasUnreadableRoot(tab), true);
+  } finally {
+    await tab.close();
+  }
+});
+
+test('a declarative closed root is refused, also when a script wrote it', live, async () => {
+  // Written by the parser: no attachShadow call, so nothing was remembered.
+  const src = '<div><te\' + \'mplate shadowrootm\' + \'ode="closed"><p>drawn</p></template>light</div>';
+  assert.equal((await flatten(`<!DOCTYPE html><body><script>document.write('${src}');</script>`)).reason, 'closed-shadow-root');
 });
 
 test('reftest-wait: the finished page is read, an unfinished one is refused', live, async () => {

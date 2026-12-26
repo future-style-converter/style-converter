@@ -59,6 +59,9 @@ struct InlineAtomBlockLayout: Layout {
     /// index-aligned with the sorted child list (NOT with subviews —
     /// the leading text shifts subview indices by `leadingCount`).
     let specs: [UAWidgetIntrinsics.AtomSpec]
+    /// Per child, aligned with `specs`: does source whitespace follow it?
+    /// Empty = after every child (InlineAtomSpacing).
+    var spaceAfter: [Bool] = []
     /// Leading non-child subviews (the mixed-content text label the
     /// renderer prepends) — stacked before segment 0, like the VStack.
     let leadingCount: Int
@@ -142,7 +145,9 @@ struct InlineAtomBlockLayout: Layout {
                     // re-solve), matching
                     // the ref's row pitches.
                     strutAscentPx: UAWidgetIntrinsics.strutAscentPx,
-                    strutDescentPx: UAWidgetIntrinsics.strutDescentPx
+                    strutDescentPx: UAWidgetIntrinsics.strutDescentPx,
+                    // Two boxes with no whitespace between them touch.
+                    spaceAfter: seg.indices.map { $0 < spaceAfter.count ? spaceAfter[$0] : true }
                 )
                 out.append(Item(size: CGSize(width: plan.width, height: plan.height),
                                 subviewIndices: idxs,

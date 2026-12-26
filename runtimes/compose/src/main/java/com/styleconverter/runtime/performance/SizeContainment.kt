@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
+import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.ComponentRenderer
@@ -13,7 +14,8 @@ import com.styleconverter.runtime.core.types.ValueExtractors
 
 /**
  * SizeContainment — css-contain-2 §3.1 "Size Containment" for `contain: size`
- * and `contain: strict` (wave-56 lane L19, unit U3).
+ * and `contain: strict` (wave-56 lane L19, unit U3), and css-contain-3 §2.2
+ * for `contain: inline-size` (wave-57 lane L10, unit U3).
  *
  * The spec: a size-contained box is sized "as if it had no contents". The
  * contents are still laid out and still painted (they may overflow); they just
@@ -27,19 +29,33 @@ import com.styleconverter.runtime.core.types.ValueExtractors
  * smallest size its constraints allow — 0 for a shrink-wrapped axis, and still
  * the full size for an axis the chain has already fixed or stretched.
  *
+ * `contain: inline-size` does the same on the inline axis alone: a
+ * `width: fit-content` flex box with 50px side borders is a 100px square however
+ * wide its item is (css-contain/contain-inline-size-flex, -grid). In a vertical
+ * writing mode that axis is the HEIGHT. `contain-intrinsic-inline-size` replaces
+ * the 0 (css-sizing-4 §5.1): contain-inline-size-intrinsic's two boxes are 100
+ * and 50 px long whatever is in them.
+ *
  * Byte-parallel twin of Swift StyleEngine/performance/SizeContainment.swift.
  *
  * Deliberately NOT handled here, so those boxes keep their old behaviour:
- *  - `contain: inline-size` — two passing css-contain tests show a wrong
- *    picture that this would change; it needs its own measurement;
- *  - `contain-intrinsic-*` and `aspect-ratio` — both give a contained box a
- *    size other than 0 (css-sizing-4 §5.1, §4), which this file does not know;
+ *  - `contain-intrinsic-*` with `size`, and `aspect-ratio` — both give a
+ *    contained box a size other than 0 (css-sizing-4 §5.1, §4);
+ *  - the line breaks of inline-size-contained TEXT: the content is measured with
+ *    the room it had before, not re-broken at the contained width;
+ *  - an INHERITED vertical writing mode: only the box's own is read;
  *  - the width of a box that is not shrink-to-fit (see [shrinksToFit]).
  */
 object SizeContainment {
 
-    /** Which axes ignore the content. Never both false: [axes] answers null. */
-    data class Axes(val width: Boolean, val height: Boolean)
+    /** Which axes ignore the content, and the size (css px) each reports in its
+     *  place. Never both false: [axes] answers null. */
+    data class Axes(
+        val width: Boolean,
+        val height: Boolean,
+        val widthPx: Double = 0.0,
+        val heightPx: Double = 0.0,
+    )
 
     /** Properties that give a contained box a non-zero automatic size. */
     private val SIZE_GIVING_TYPES = setOf(
@@ -67,7 +83,8 @@ object SizeContainment {
         // One owner for the token table (strict → size + layout + paint + style).
         val contain = PerformanceExtractor
             .extractPerformanceConfig(props.map { it.type to it.data }).contain
-        if (!contain.size) return null
+        // `size` already covers the inline axis, so the narrower token is asked second.
+        if (!contain.size) return if (contain.inlineSize) inlineAxis(component) else null
         if (component._text.isNullOrEmpty() && component.children.isNullOrEmpty()) return null
         if (props.any { it.type in SIZE_GIVING_TYPES }) return null
         // A definite axis is sized by its declaration, not by its content.
@@ -76,28 +93,56 @@ object SizeContainment {
         return if (width || height) Axes(width, height) else null
     }
 
+    /**
+     * css-contain-3 §2.2 — the one axis `contain: inline-size` contains.
+     * A horizontal box: its width, when that is shrink-to-fit. A vertical box:
+     * its height, when that is a content keyword (an auto height is the
+     * orthogonal flow's fill, not a content size).
+     */
+    private fun inlineAxis(component: IRComponent): Axes? {
+        val props = component.properties
+        if (props.any { it.type == "AspectRatio" || it.type == "ContainIntrinsicSize" }) return null
+        val vertical = (keyword(props, "WritingMode") ?: "HORIZONTAL_TB") != "HORIZONTAL_TB"
+        val contained = if (vertical) keyword(props, "Height", "BlockSize") in CONTENT_WIDTHS
+            else !ComponentRenderer.hasDefiniteSize(props, widthAxis = true) && shrinksToFit(props)
+        if (!contained) return null
+        // §5.1: the declared intrinsic size stands in for the content; without one, 0.
+        val physical = if (vertical) "ContainIntrinsicHeight" else "ContainIntrinsicWidth"
+        val declared = props.lastOrNull { it.type == "ContainIntrinsicInlineSize" || it.type == physical }
+        val px = if (declared == null) 0.0
+            else ValueExtractors.extractDp(declared.data)?.value?.toDouble() ?: return null
+        // An empty box is 0 long already: no node, so its capture cannot move.
+        val empty = component._text.isNullOrEmpty() && component.children.isNullOrEmpty()
+        if (empty && px == 0.0) return null
+        return if (vertical) Axes(width = false, height = true, heightPx = px)
+            else Axes(width = true, height = false, widthPx = px)
+    }
+
+    /** The LAST declaration of any of [types] as an upper-case, underscore keyword. */
+    private fun keyword(props: List<IRProperty>, vararg types: String): String? =
+        props.lastOrNull { it.type in types }
+            ?.let { ValueExtractors.extractKeyword(it.data)?.uppercase()?.replace('-', '_') }
+
     /** Is the automatic width of this box taken from its content? A block-level
      *  box in normal flow fills its container instead (CSS 2.1 §10.3.3), so its
      *  width must not be contained. Covers out-of-flow boxes (§10.3.7), floats
      *  (§10.3.5), atomic inlines (§10.3.9) and the content-sizing keywords; a
      *  flex or grid ITEM is not recognised and keeps its content width. */
-    private fun shrinksToFit(props: List<IRProperty>): Boolean {
-        // The LAST declaration wins, as in the rest of the runtime.
-        fun kw(vararg types: String): String? = props.lastOrNull { it.type in types }
-            ?.let { ValueExtractors.extractKeyword(it.data)?.uppercase()?.replace('-', '_') }
-        return kw("Position") in setOf("ABSOLUTE", "FIXED") ||
-            (kw("Float") ?: "NONE") != "NONE" ||
-            kw("Display") in ATOMIC_INLINE ||
-            kw("Width", "InlineSize") in CONTENT_WIDTHS
-    }
+    private fun shrinksToFit(props: List<IRProperty>): Boolean =
+        keyword(props, "Position") in setOf("ABSOLUTE", "FIXED") ||
+            (keyword(props, "Float") ?: "NONE") != "NONE" ||
+            keyword(props, "Display") in ATOMIC_INLINE ||
+            keyword(props, "Width", "InlineSize") in CONTENT_WIDTHS
 
     /** The size the box is told its content has. `constrain*` lifts 0 to the
      *  axis minimum, which is what keeps a stretched or floored axis at its
-     *  size. Split out of the modifier so the JVM suite can pin it. */
-    internal fun reportedSize(axes: Axes, constraints: Constraints, contentW: Int, contentH: Int): IntSize =
+     *  size. [containedW] / [containedH] are the contained sizes in device px.
+     *  Split out of the modifier so the JVM suite can pin it. */
+    internal fun reportedSize(axes: Axes, constraints: Constraints, contentW: Int, contentH: Int,
+                              containedW: Int = 0, containedH: Int = 0): IntSize =
         IntSize(
-            if (axes.width) constraints.constrainWidth(0) else contentW,
-            if (axes.height) constraints.constrainHeight(0) else contentH,
+            if (axes.width) constraints.constrainWidth(containedW) else contentW,
+            if (axes.height) constraints.constrainHeight(containedH) else contentH,
         )
 
     /** The modifier for [component]'s content end; the empty [Modifier] — no
@@ -108,7 +153,9 @@ object SizeContainment {
             // The content is laid out exactly as before; only the REPORTED size
             // changes.
             val placeable = measurable.measure(constraints)
-            val size = reportedSize(axes, constraints, placeable.width, placeable.height)
+            val size = reportedSize(axes, constraints, placeable.width, placeable.height,
+                // One css px is one dp in this runtime.
+                axes.widthPx.dp.roundToPx(), axes.heightPx.dp.roundToPx())
             // Content starts at the box's top-left corner and may overflow.
             layout(size.width, size.height) { placeable.place(0, 0) }
         }

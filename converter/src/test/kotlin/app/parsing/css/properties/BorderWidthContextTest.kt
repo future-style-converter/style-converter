@@ -56,6 +56,16 @@ class BorderWidthContextTest {
     }
 
     @Test
+    fun `rem counts from the root and not from the element`() {
+        // fixtures/properties/borders/border-widths.json, Width_Rem_0_25: 4px, was 0 (wave 57).
+        val a = roots(""""a":{"properties":{"font-size":"40px","border-width":"0.25rem","border-style":"solid"}}""").single()
+        sides.forEach { assertEquals(4.0, px(a, it), it) }
+        assertEquals("""{"original":{"v":0.25,"u":"REM"}}""", data(a, "BorderTopWidth")["original"].toString())
+        // The font size of an h1 is not known here, but `rem` does not need it.
+        assertEquals(8.0, px(roots(""""a":{"properties":{"border-top-width":"0.5rem"},"_tag":"h1"}""").single()))
+    }
+
+    @Test
     fun `an unknown font size or an undrawn parent border leaves the parser's value`() {
         // `larger` and a UA-sized tag are not decidable here; nothing is guessed.
         assertEquals(0.0, px(roots(""""a":{"properties":{"font-size":"larger","border-top-width":"1em"}}""").single()))

@@ -55,6 +55,7 @@ enum class PropertyScope {
             "align-tracks", "justify-tracks", "masonry-auto-flow",
             // multicol container policy (design: "column-* (multicol)")
             "columns", "column-count", "column-width", "column-fill",
+            "column-height", "column-wrap",
             "column-span", "column-rule", "column-rule-width",
             "column-rule-style", "column-rule-color",
             // gap decorations (CSS Gap Decorations L1): every one of these is
@@ -62,6 +63,9 @@ enum class PropertyScope {
             // container's own gutters — it never mentions or travels with a
             // child, so the whole family is CONTAINER-scoped like row-gap.
             "row-rule", "row-rule-width", "row-rule-style", "row-rule-color",
+            // the two-axis shorthands: they expand into the names above, and
+            // only an unmodelled `rule: a, b` list ever keeps its own name.
+            "rule", "rule-width", "rule-style", "rule-color",
             "column-rule-break", "row-rule-break",
             "column-rule-inset", "row-rule-inset", "rule-overlap"
         )

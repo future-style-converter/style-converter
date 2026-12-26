@@ -16,7 +16,8 @@
 // that, because no selector is left.
 //
 // REFUSALS. Every one leaves the fixture exactly as the older paths make it:
-//   closed-shadow-root   the page cannot read it (el.shadowRoot is null)
+//   closed-shadow-root   a declarative closed root: no script attached it, so
+//                        rememberClosedRoots never saw it
 //   view-transition      the snapshot tree is view-transition-bake's business
 //   reftest-wait-never-cleared   the test never said it was finished
 //   pseudo-element-undeliverable one the extraction cannot carry is styled
@@ -42,7 +43,7 @@ import {
 } from './post-load-extract.mjs';
 import { REF_RENDER_WIDTH, REF_RENDER_MIN_HEIGHT } from './capture-browser-ref.mjs';
 import { scopeCounterStyles } from './shadow-counter-scope.mjs';
-import { frameAndSettle, hasClosedRoot, undeliverablePseudo, readVisitedColours } from './shadow-flatten-live.mjs';
+import { frameAndSettle, hasUnreadableRoot, rememberClosedRoots, undeliverablePseudo, readVisitedColours } from './shadow-flatten-live.mjs';
 import { snapshotFlatTree, pinFlatTree } from './shadow-flatten-page.mjs';
 
 // Same corpus root (and test override) as the sibling extraction modules.
@@ -74,9 +75,10 @@ export const EMPTY_BY_TAG = [
 export function shadowFlattenTrigger(html) {
   const src = stripComments(String(html ?? ''));
   if (!/\.attachShadow\s*\(|<template\b[^>]*\bshadowrootmode\b/i.test(src)) return null;
-  // `mode: 'closed'` in script, `shadowrootmode=closed` in markup. This spares
-  // the page load; hasClosedRoot catches a mode that is not a literal.
-  if (/\bmode\s*:\s*["'`]closed|\bshadowrootmode\s*=\s*["']?closed/i.test(src)) return { decline: 'closed-shadow-root' };
+  // Only the declarative kind cannot be read (a script's closed root is
+  // remembered at attachShadow). This spares the page load; hasUnreadableRoot
+  // catches a declarative root that a script wrote.
+  if (/\bshadowrootmode\s*=\s*["']?closed/i.test(src)) return { decline: 'closed-shadow-root' };
   if (viewTransitionBakeTrigger(src)) return { decline: 'view-transition' };
   return { decline: postLoadDecline(src) }; // top layer: same wall as post-load
 }
@@ -119,6 +121,7 @@ async function withPage(url, work) {
   const page = await (await getBrowser()).newPage();
   try {
     await page.setViewport({ width: REF_RENDER_WIDTH, height: REF_RENDER_MIN_HEIGHT, deviceScaleFactor: 1 });
+    await page.evaluateOnNewDocument(rememberClosedRoots); // before the page's own scripts
     await page.goto(url, { waitUntil: 'load', timeout: 30_000 });
     return await work(page);
   } finally {
@@ -130,7 +133,7 @@ async function withPage(url, work) {
 export async function flattenLivePage(testAbs) {
   const snap = await withPage('file://' + encodeURI(testAbs), async (page) => {
     const refused = await frameAndSettle(page)
-      ?? (await hasClosedRoot(page) ? 'closed-shadow-root' : null)
+      ?? (await hasUnreadableRoot(page) ? 'closed-shadow-root' : null)
       ?? await page.evaluate(undeliverablePseudo)
       ?? await page.evaluate(scopeCounterStyles);
     if (refused) return { error: refused };

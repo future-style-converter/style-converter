@@ -97,8 +97,9 @@
  *   above imply six measured entries.
  *
  * Deliberately NOT listed: `caption`, `thead`, `tbody`, `tfoot`, `tr`,
- * `td`, `th` — all of those ARE in TAG_ALLOWLIST already, so the browser
- * applies their UA display from the real tag.
+ * `td`, `th` — all of those ARE in TAG_ALLOWLIST (`caption` since wave 57,
+ * the rest from the start), so the browser applies their UA display from the
+ * real tag.
  */
 export const UA_BOXLESS_DISPLAY: ReadonlyMap<string, string> = new Map([
   ['colgroup', 'table-column-group'],

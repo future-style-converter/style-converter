@@ -222,7 +222,7 @@ object DynamicValueResolver {
     fun childContainingBlock(
         properties: List<IRProperty>,
         parent: ContainingBlock,
-        // Wave 54 (lane L4, CBB-android) — the composed WPT capture draws an
+        // Wave 54 (lane L4, CBB-android; re-landed in wave 55) — the composed WPT capture draws an
         // unset box-sizing as content-box, whose content box IS the declared
         // size (ContainingBlockBands). Default false keeps the frozen
         // border-box subtraction on the dark stage and at every other caller.
@@ -252,7 +252,7 @@ object DynamicValueResolver {
         }
         val w = sizeOf(parent.widthPx, "Width", "InlineSize")
         val h = sizeOf(parent.heightPx, "Height", "BlockSize")
-        // Wave 54 (CBB-android): an effective content-box keeps its bands
+        // Wave 54 (CBB-android; re-landed in wave 55): an effective content-box keeps its bands
         // outside the declared size — the children see it unsubtracted.
         if (!ContainingBlockBands.subtracts(properties, wptCaptureMode)) return ContainingBlock(widthPx = w, heightPx = h)
         // Border-band widths: raw px reads. A border with style:none would

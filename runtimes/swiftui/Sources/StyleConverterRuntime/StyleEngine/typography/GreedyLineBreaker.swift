@@ -412,9 +412,7 @@ enum GreedyLineBreaker {
     /// gives characters inside the word priority over the hyphenation
     /// resource. Only a mark-free word under `hyphens: auto` consults
     /// `hyphenate`, whose offsets become paint-a-hyphen points exactly as
-    /// in wave 40. The overflow fallback is confined to explicit ops so
-    /// the wave-40 dictionary contract (no fitting point ⇒ whole-word
-    /// overflow) is preserved byte for byte.
+    /// in wave 40. The overflow fallback serves both kinds since wave 57.
     private static func split(
         _ word: WordBreakOpportunities.Word,
         after prefix: String,
@@ -438,8 +436,10 @@ enum GreedyLineBreaker {
         return WordBreakOpportunities.split(
             word, ops: ops, after: prefix, maxWidth: maxWidth,
             measure: measure, hyphenChar: hyphenChar,
-            // Dictionary points never use the fallback — wave-40 contract.
-            overflowFallback: false)
+            // Wave 57 (L4 U6): an opening word breaks at its first dictionary
+            // point even when that head overflows, exactly like an explicit
+            // one (hyphenate-limit-chars-001: `ex-` in a 1ch box).
+            overflowFallback: overflowFallback)
     }
 
     /// Wave 37 (lane W7, rule B) — does any committed line overflow the

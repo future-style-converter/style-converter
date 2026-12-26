@@ -1,4 +1,5 @@
 // _dispatch.ts — Phase-10 columns long-tail dispatch (7 properties)
+// + the css-multicol-2 pair column-height / column-wrap
 // + the wave-24 CSS Gap Decorations Level 1 family (8 properties).
 import type { CSSProperties } from 'react';
 import { extractColumnCount } from './ColumnCountExtractor';
@@ -15,6 +16,11 @@ import { extractColumnSpan } from './ColumnSpanExtractor';
 import { applyColumnSpan } from './ColumnSpanApplier';
 import { extractColumnFill } from './ColumnFillExtractor';
 import { applyColumnFill } from './ColumnFillApplier';
+// ── css-multicol-2: rows of columns ──
+import { extractColumnHeight } from './ColumnHeightExtractor';
+import { applyColumnHeight } from './ColumnHeightApplier';
+import { extractColumnWrap } from './ColumnWrapExtractor';
+import { applyColumnWrap } from './ColumnWrapApplier';
 // ── gap decorations (css-gaps-1): row-axis twins + the four axis knobs ──
 import { extractRowRuleStyle } from './RowRuleStyleExtractor';
 import { applyRowRuleStyle } from './RowRuleStyleApplier';
@@ -42,6 +48,8 @@ export function applyColumnsPhase10(properties: IRPropertyLike[]): CSSProperties
   Object.assign(out, applyColumnRuleColor(extractColumnRuleColor(properties)));
   Object.assign(out, applyColumnSpan(extractColumnSpan(properties)));
   Object.assign(out, applyColumnFill(extractColumnFill(properties)));
+  Object.assign(out, applyColumnHeight(extractColumnHeight(properties)));
+  Object.assign(out, applyColumnWrap(extractColumnWrap(properties)));
   // Gap decorations. Order inside the object is irrelevant to CSS — these are
   // all longhands and no shorthand in this set resets another — so the three
   // row-axis twins are grouped first, then the two break knobs, the two

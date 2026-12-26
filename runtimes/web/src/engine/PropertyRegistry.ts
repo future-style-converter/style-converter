@@ -16,8 +16,8 @@
  *
  * THIS SET IS THE SINGLE SOURCE OF TRUTH for the web claim list, and it is
  * written as string literals on purpose (finding A6#13 asked us to choose):
- * the alternative — importing the ~558 `<NAME>_PROPERTY_TYPE` constants the
- * Config files exported — would have meant a 558-line import block in a file
+ * the alternative — importing the ~560 `<NAME>_PROPERTY_TYPE` constants the
+ * Config files exported — would have meant a 560-line import block in a file
  * with a 200-line target and would have destroyed the category grouping and
  * the per-entry "why this is claimed" comments that make the list auditable.
  * The 312 of those constants (and their `<Name>PropertyType` aliases) that no
@@ -245,6 +245,8 @@ export const migratedProperties = new Set<string>([
   'ColumnCount', 'ColumnWidth',
   'ColumnRuleStyle', 'ColumnRuleWidth', 'ColumnRuleColor',
   'ColumnSpan', 'ColumnFill',
+  // ── css-multicol-2 (2) — rows of columns, native in Chrome 155 ─────────
+  'ColumnHeight', 'ColumnWrap',
   // ── gap decorations (8) — CSS Gap Decorations Level 1, wave 24 ────────
   // Chromium paints these natively in flex containers, so Web's recovery is
   // pure pass-through: parse the IR leaf, re-emit the CSS declaration.

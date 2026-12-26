@@ -200,8 +200,9 @@ class UaPositionedHeadingMarginTest {
             // appended margins put back on the pre side: everything else is equal.
             val expected = if (pre is InlineRunFold.Outcome.Folded) pre.copy(properties = pre.properties + after.drop(s.mergedPreUa.size)) else pre
             assertEquals(pair.second, expected, post)
-            // 005 / 006 / 014 fold, 011 bails (its diverging decoration colours).
-            assertEquals(pair != inset011, pre is InlineRunFold.Outcome.Folded)
+            // All four fold; 011 since wave 57, when the ring let in lines of
+            // another colour than the text (lane L3).
+            assertTrue(pair.second, pre is InlineRunFold.Outcome.Folded)
         }
     }
 

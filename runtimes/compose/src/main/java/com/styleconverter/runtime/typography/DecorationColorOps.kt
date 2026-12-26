@@ -82,7 +82,15 @@ object DecorationColorOps {
     /** One requested decoration line: which kind, in which colour. A null
      *  [color] means `currentColor` (css-text-decor-3 §2.2 initial) — the
      *  painter substitutes the run's resolved text colour. */
-    data class DecorationLine(val kind: LineKind, val color: Rgba?)
+    data class DecorationLine(
+        val kind: LineKind,
+        val color: Rgba?,
+        /** Wave 57 (lane L3): the decorating box's own range, inset, offset,
+         *  thickness and style; null = the whole paragraph with its flat
+         *  values. A line WITH an extent and no [color] paints the text's own
+         *  colour, not the paragraph's `text-decoration-color`. */
+        val extent: DecorationExtent? = null,
+    )
 
     /** One placed band, now carrying the colour of the line that owns it
      *  (the wave-21 LineBand plus the §2.2 colour). */

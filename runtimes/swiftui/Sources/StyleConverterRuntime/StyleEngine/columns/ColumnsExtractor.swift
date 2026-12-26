@@ -6,10 +6,12 @@
 import Foundation
 
 enum ColumnsProperty {
-    /// 6 entries — ColumnGap deliberately omitted (owned by GapExtractor).
+    /// 9 entries — ColumnGap deliberately omitted (owned by GapExtractor).
     static let names: [String] = [
         "ColumnCount", "ColumnWidth", "ColumnFill", "ColumnSpan",
         "ColumnRuleStyle", "ColumnRuleWidth", "ColumnRuleColor",
+        // css-multicol-2: rows of columns.
+        "ColumnHeight", "ColumnWrap",
     ]
     static var set: Set<String> { Set(names) }
 }
@@ -45,6 +47,20 @@ enum ColumnsExtractor {
             if p.type == "ColumnFill" {
                 cfg.fillAuto = ValueExtractors
                     .extractKeyword(p.data)?.uppercased() == "AUTO"
+            }
+            // Wave 57 — css-multicol-2. Same wire shape as column-width:
+            // "auto" or a length object; zero makes no usable column.
+            if p.type == "ColumnHeight" {
+                switch extractLength(p.data) {
+                case .exact(let px) where px > 0: cfg.columnHeightPx = px
+                case .relative(_, _, .some(let px)) where px > 0: cfg.columnHeightPx = px
+                // `auto`, or no px value: the last declaration still wins.
+                default: cfg.columnHeightPx = nil
+                }
+            }
+            // `auto` and `wrap` both make rows once there is a column height.
+            if p.type == "ColumnWrap" {
+                cfg.columnNowrap = ValueExtractors.extractKeyword(p.data)?.uppercased() == "NOWRAP"
             }
             // Wave-9 regression fix — typed `column-width` (css-multicol-1
             // §3.2: `auto | <length [0,∞]>`). Wire shape (converter

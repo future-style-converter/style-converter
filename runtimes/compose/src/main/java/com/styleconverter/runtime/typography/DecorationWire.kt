@@ -94,7 +94,51 @@ object DecorationWire {
                     DecorationColorOps.Rgba(parsed.red, parsed.green, parsed.blue, parsed.alpha)
                 }
             }
-            DecorationColorOps.DecorationLine(kind, color)
+            DecorationColorOps.DecorationLine(kind, color, extent(entry))
         }
     }
+
+    /**
+     * Wave 57 (lane L3): the entry's own range, inset, offset, thickness and
+     * style, or null when it has none of them (every older document) — the
+     * painter then keeps its whole-paragraph path.
+     */
+    private fun extent(entry: IRDecoration): DecorationExtent? {
+        if (entry.start == null && entry.end == null && entry.inset == null &&
+            entry.offset == null && entry.thickness == null && entry.style == null
+        ) return null
+        // §2.6: one value sets both ends.
+        val insets = entry.inset?.trim()?.split(Regex("\\s+")).orEmpty().map { length("Inset", it) }
+        return DecorationExtent(
+            start = entry.start,
+            end = entry.end,
+            insetStart = insets.firstOrNull().orZero(),
+            insetEnd = insets.lastOrNull().orZero(),
+            style = entry.style?.let(::style),
+            // An unreadable value counts as `auto`, the initial value.
+            thickness = entry.thickness?.let { length("Thickness", it) ?: DecorationLength.AUTO },
+            underlineOffset = entry.offset?.let { length("UnderlineOffset", it) ?: DecorationLength.AUTO },
+        )
+    }
+
+    /** `text-decoration-inset: auto` is a small gap of the browser's choice;
+     *  neither runtime models it, so it draws like 0. */
+    private fun DecorationLength?.orZero(): DecorationLength =
+        if (this == null || isAuto) DecorationLength.ZERO else this
+
+    /** One length token; what the table cannot read is reported, not guessed. */
+    private fun length(what: String, token: String): DecorationLength? {
+        val parsed = DecorationLength.parse(token)
+        if (parsed == null || (what == "Inset" && parsed.isAuto)) {
+            PropertyTracker.markUnhandled("TextDecoration$what(meta.decorations '$token')")
+        }
+        return parsed
+    }
+
+    /** The §2.2 keyword; an unknown one draws solid and is reported. */
+    private fun style(token: String): DecorationOps.LineStyle =
+        DecorationOps.LineStyle.entries.firstOrNull { it.name.equals(token, ignoreCase = true) }
+            ?: DecorationOps.LineStyle.SOLID.also {
+                PropertyTracker.markUnhandled("TextDecorationStyle(meta.decorations '$token')")
+            }
 }

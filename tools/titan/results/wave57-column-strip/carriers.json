@@ -1,0 +1,68 @@
+{
+  "U1-body-width": {
+    "web": [],
+    "ios": [
+      "wpt__css-break__block-max-height-001",
+      "wpt__css-break__block-max-height-001b",
+      "wpt__css-break__block-max-height-002",
+      "wpt__css-break__block-max-height-002b",
+      "wpt__css-break__block-max-height-003",
+      "wpt__css-break__block-max-height-003b",
+      "wpt__css-break__block-min-height-001",
+      "wpt__css-break__block-min-height-001b"
+    ],
+    "android": [
+      "wpt__css-break__block-max-height-001",
+      "wpt__css-break__block-max-height-001b",
+      "wpt__css-break__block-max-height-002",
+      "wpt__css-break__block-max-height-002b",
+      "wpt__css-break__block-max-height-003",
+      "wpt__css-break__block-max-height-003b",
+      "wpt__css-break__block-min-height-001",
+      "wpt__css-break__block-min-height-001b"
+    ],
+    "wire": []
+  },
+  "U2-strip-per-column": {
+    "web": [],
+    "ios": [
+      "wpt__css-break__block-max-height-001",
+      "wpt__css-break__block-max-height-001b",
+      "wpt__css-break__block-max-height-002",
+      "wpt__css-break__block-max-height-002b",
+      "wpt__css-break__block-max-height-003",
+      "wpt__css-break__block-max-height-003b",
+      "wpt__css-break__block-min-height-001",
+      "wpt__css-break__block-min-height-001b"
+    ],
+    "android": [
+      "wpt__css-break__block-max-height-001",
+      "wpt__css-break__block-max-height-001b",
+      "wpt__css-break__block-max-height-002",
+      "wpt__css-break__block-max-height-002b",
+      "wpt__css-break__block-max-height-003",
+      "wpt__css-break__block-max-height-003b",
+      "wpt__css-break__block-min-height-001",
+      "wpt__css-break__block-min-height-001b"
+    ],
+    "wire": []
+  },
+  "U3-painted-extent": {
+    "web": [],
+    "ios": [
+      "wpt__css-break__abspos-in-offset-relpos",
+      "wpt__css-multicol__column-balancing-with-span-and-oof-001",
+      "wpt__css-multicol__column-balancing-with-span-and-oof-002",
+      "wpt__css-break__background-image-003",
+      "wpt__css-break__block-in-inline-001",
+      "wpt__css-break__block-in-inline-002",
+      "wpt__css-break__block-in-inline-003"
+    ],
+    "android": [
+      "wpt__css-break__abspos-in-offset-relpos",
+      "wpt__css-multicol__column-balancing-with-span-and-oof-001",
+      "wpt__css-multicol__column-balancing-with-span-and-oof-002"
+    ],
+    "wire": []
+  }
+}

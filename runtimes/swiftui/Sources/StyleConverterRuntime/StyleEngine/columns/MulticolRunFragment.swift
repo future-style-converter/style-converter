@@ -77,12 +77,16 @@ enum MulticolRunFragment {
                         columnWidth: Double,
                         gapPx: Double,
                         columnCount: Int,
-                        monolithic: [Bool] = []) -> RunPlan {
+                        monolithic: [Bool] = [],
+                        inkPx: [Double] = []) -> RunPlan {
         // Cumulative stacking: child i starts where child i-1 ended (block
         // flow; margins already inside the measured heights on this path).
         var offsets: [Double] = []
         offsets.reserveCapacity(childHeightsPx.count)
         var y = 0.0
+        // Wave 57 (L7 U3): the end of the paint, which the columns follow
+        // (`inkPx`, per child from its top; css-break-3 §4).
+        var inkEnd = 0.0
         for (index, raw) in childHeightsPx.enumerated() {
             // Negative measured heights are impossible boxes — floor at 0.
             let h = max(0, raw)
@@ -103,8 +107,11 @@ enum MulticolRunFragment {
             }
             // The child's strip offset BEFORE its own extent.
             offsets.append(y)
+            if index < inkPx.count { inkEnd = max(inkEnd, y + inkPx[index]) }
             y += h
         }
+        // Without overflow the paint ends with the flow.
+        y = max(y, inkEnd)
         // T ≤ H (or degenerate H): the run fits column 0 whole — no slices
         // (FragmentGeometry.fragments already answers nil for both, which
         // maps to the empty list here — same decision as the Kotlin twin).

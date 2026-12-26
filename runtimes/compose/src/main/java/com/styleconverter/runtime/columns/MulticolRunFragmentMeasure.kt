@@ -20,6 +20,7 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.unit.Constraints
 // The guarded intrinsic query (some subtrees refuse one).
 import com.styleconverter.runtime.layout.IntrinsicChannel
+import kotlin.math.roundToInt
 
 /**
  * Measures + places a definite-height `column-fill: auto` multicol
@@ -205,7 +206,8 @@ internal object MulticolRunFragmentMeasure {
         }
         // The pure run plan from MEASURED heights: strip offsets + slices
         // (empty slices when the run fits column 0 — §7.2 sequential fill).
-        val plan = MulticolRunFragment.runPlan(
+        fun planWith(inkPx: List<Int>) = MulticolRunFragment.runPlan(
+            inkPx = inkPx,
             childHeightsPx = placeables.map { it.height },
             columnBlockSizePx = columnBlockSizePx,
             columnWidthPx = columnWidthPx,
@@ -221,6 +223,17 @@ internal object MulticolRunFragmentMeasure {
             monolithic = if (overfullCount != null) emptyList()
                 else childSpecs.map { it.monolithicContent }
         )
+        // Wave 57 (L7 U3): the proven overflow, when the measured boxes are the
+        // proven ones and the strip shows them where the browser does.
+        val paints = childSpecs.mapIndexed { index, spec ->
+            spec.paint?.scaledBy(density)?.takeIf { it.flowPx.roundToInt() == placeables[index].height }
+        }
+        val plan = planWith(paints.map { it?.inkPx?.roundToInt() ?: 0 }).takeIf { painted ->
+            paints.withIndex().all { (index, e) ->
+                e == null || MulticolPositioned.stripShows(
+                    e, painted.yOffsetsPx[index].toDouble(), columnBlockSizePx.toDouble())
+            }
+        } ?: planWith(emptyList())
         // The container stays exactly H tall (min==max==H under the
         // definite gate) and full width — like the wave-10 branch.
         return layout(constraints.maxWidth, columnBlockSizePx) {

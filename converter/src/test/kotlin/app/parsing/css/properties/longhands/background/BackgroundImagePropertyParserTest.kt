@@ -348,7 +348,9 @@ class BackgroundImagePropertyParserTest {
         // paren-aware tokenizer guards the CARRY path as the strip path.
         val g = layer("linear-gradient(color-mix(in srgb, red, blue), green)")
         assertIs<BackgroundImageProperty.BackgroundImage.LinearGradient>(g)
-        assertNull(g.interp)
+        // Not `in srgb`. A color-mix() is a modern colour, so the blend space is the css-color-4
+        // §13 default for those, Oklab (wave 57; this line used to pin null, i.e. sRGB).
+        assertEquals("in oklab", g.interp)
     }
 
     // ---- position keyword axes (skeptic follow-up) -------------------

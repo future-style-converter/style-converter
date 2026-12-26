@@ -32,6 +32,38 @@ enum VerticalDocRaster {
     @MainActor
     static func box(_ components: String, side: CGFloat = 360,
                     _ matches: (_ r: UInt8, _ g: UInt8, _ b: UInt8) -> Bool) throws -> CGRect {
+        let (buf, w, h) = try pixels(components, side: side)
+        var minX = w, minY = h, maxX = -1, maxY = -1
+        for y in 0..<h {
+            for x in 0..<w where matches(buf[(y * w + x) * 4], buf[(y * w + x) * 4 + 1], buf[(y * w + x) * 4 + 2]) {
+                minX = min(minX, x); maxX = max(maxX, x)
+                minY = min(minY, y); maxY = max(maxY, y)
+            }
+        }
+        guard maxX >= 0 else { return .zero }
+        return CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1)
+    }
+
+    /// The coloured stretches along ONE pixel row (`y`) or column (`x`): where
+    /// each starts and how long it is. For the rhythm of a dashed line.
+    @MainActor
+    static func runs(_ components: String, side: CGFloat = 360, x: Int? = nil, y: Int? = nil,
+                     _ matches: (_ r: UInt8, _ g: UInt8, _ b: UInt8) -> Bool) throws -> [Range<Int>] {
+        let (buf, w, h) = try pixels(components, side: side)
+        var out: [Range<Int>] = []
+        var from: Int?
+        for i in 0...(y != nil ? w : h) {
+            let at = y.map { $0 * w + i } ?? (i * w + (x ?? 0))
+            let ink = i < (y != nil ? w : h) && matches(buf[at * 4], buf[at * 4 + 1], buf[at * 4 + 2])
+            if ink, from == nil { from = i }
+            if !ink, let start = from { out.append(start..<i); from = nil }
+        }
+        return out
+    }
+
+    /// The RGBA8 pixels of the drawn document and their size.
+    @MainActor
+    private static func pixels(_ components: String, side: CGFloat) throws -> ([UInt8], Int, Int) {
         let doc = try JSONDecoder().decode(IRDocument.self, from: Data(
             #"{"irVersion":2,"minReaderVersion":2,"components":[\#(components)]}"#.utf8))
         let view = ComponentRenderer(component: try XCTUnwrap(doc.components.first))
@@ -54,15 +86,7 @@ enum VerticalDocRaster {
             space: CGColorSpaceCreateDeviceRGB(),
             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
-        var minX = w, minY = h, maxX = -1, maxY = -1
-        for y in 0..<h {
-            for x in 0..<w where matches(buf[(y * w + x) * 4], buf[(y * w + x) * 4 + 1], buf[(y * w + x) * 4 + 2]) {
-                minX = min(minX, x); maxX = max(maxX, x)
-                minY = min(minY, y); maxY = max(maxY, y)
-            }
-        }
-        guard maxX >= 0 else { return .zero }
-        return CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1)
+        return (buf, w, h)
     }
 
     /// The three inks the fixtures use.

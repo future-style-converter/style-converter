@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Constraints
 // MultiColumnApplier), so the natural-height probe below can meet
 // NoIntrinsicsMeasurePolicy's throw (see IntrinsicChannel's banner).
 import com.styleconverter.runtime.layout.IntrinsicChannel
+import kotlin.math.roundToInt
 
 /**
  * Measures + places a multicol container per [MulticolSpannerFlow.plan]
@@ -163,7 +164,12 @@ internal object MulticolSpannerFlowMeasure {
         // Plan from MEASURED heights (the probe only gated entry) — the
         // same discipline as the wave-10 branch's measured-C geometry.
         val children = roles.indices.map {
-            MulticolSpannerFlow.Child(placeables[it].height, roles[it], childSpecs[it].explicitBlockSize)
+            MulticolSpannerFlow.Child(
+                placeables[it].height, roles[it], childSpecs[it].explicitBlockSize,
+                // Wave 57 (L7 U3): only when the measured box is the proven one.
+                childSpecs[it].paint?.scaledBy(density)
+                    ?.takeIf { e -> e.flowPx.roundToInt() == placeables[it].height }
+            )
         }
         // Wave-42: the discard flag rides into the plan — slots past the
         // first overflow column come back marked discarded (skipped below).
@@ -218,7 +224,9 @@ internal object MulticolSpannerFlowMeasure {
         // The container: full available inline size (like the legacy
         // paths), auto block-size from the plan (§6.3 balanced segments
         // + spanner heights).
-        return layout(constraints.maxWidth, plan.containerBlockSizePx) {
+        // The sliced segments know the painted extent, the plan only the flow.
+        val blockSizePx = segments?.containerBlockSizePx ?: plan.containerBlockSizePx
+        return layout(constraints.maxWidth, blockSizePx) {
             // Placement-phase publish (B-RC6 contract, see above):
             // placement is skipped by intrinsic measurement and runs once
             // per layout pass; mutableStateOf's structuralEqualityPolicy

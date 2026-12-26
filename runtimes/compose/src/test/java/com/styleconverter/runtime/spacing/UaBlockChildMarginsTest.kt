@@ -42,12 +42,15 @@ class UaBlockChildMarginsTest {
     @Test
     fun `U1 - ua vertical table per tag`() {
         assertEquals(16f to 16f, uaVerticalBlockMargins("p"))
-        assertEquals(21f to 21f, uaVerticalBlockMargins("h1"))
-        assertEquals(19f to 19f, uaVerticalBlockMargins("h2"))
-        assertEquals(16f to 16f, uaVerticalBlockMargins("h3"))
-        assertEquals(21f to 21f, uaVerticalBlockMargins("h4"))
-        assertEquals(27f to 27f, uaVerticalBlockMargins("h5"))
-        assertEquals(37f to 37f, uaVerticalBlockMargins("h6"))
+        // Wave 57 (L9 U3): the headings are the sheet's em times the heading's
+        // own font size, fractions kept. The old pins (21 19 16 21 27 37) were
+        // the Round-4 table, wrong for h3, h5 and h6.
+        for ((tag, px) in mapOf("h1" to 21.44f, "h2" to 19.92f, "h3" to 18.72f,
+                                "h4" to 21.28f, "h5" to 22.1776f, "h6" to 24.9776f)) {
+            val (top, bottom) = uaVerticalBlockMargins(tag)
+            assertEquals("$tag top", px, top, 1e-3f)
+            assertEquals("$tag bottom", px, bottom, 1e-3f)
+        }
         assertEquals(16f to 16f, uaVerticalBlockMargins("ul"))
         assertEquals(16f to 16f, uaVerticalBlockMargins("ol"))
         assertEquals(16f to 16f, uaVerticalBlockMargins("blockquote"))
@@ -139,12 +142,12 @@ class UaBlockChildMarginsTest {
     }
 
     /** U10 — heading tags feed their OWN (larger/smaller) em, so an
-     *  `<h1>` child contributes 21px where a `<p>` contributes 16px; the
+     *  `<h1>` child contributes 21.44px where a `<p>` contributes 16px; the
      *  §8.3.1 fold then takes the max of the two adjoining values. */
     @Test
     fun `U10 - heading children contribute their own em`() {
-        assertEquals(CollapsedMargin(21f, 21f), on("h1", emptyList(), none))
-        assertEquals(CollapsedMargin(37f, 37f), on("h6", emptyList(), none))
+        assertEquals(21.44f, on("h1", emptyList(), none).topPx, 1e-3f)
+        assertEquals(24.9776f, on("h6", emptyList(), none).bottomPx, 1e-3f)
     }
 
     // ── U13-U15 (wave 46, lane Y8): the own-font basis ──────────────────

@@ -1,0 +1,20 @@
+A/B  exclude=wave57-probe  include=wave57-final  sections=CSS2,css-anchor-position,css-backgrounds,css-break,css-cascade,css-color,css-contain,css-counter-styles,css-display,css-flexbox,css-gaps,css-grid,css-images,css-lists,css-masking,css-multicol,css-overflow,css-position,css-pseudo,css-sizing,css-tables,css-text,css-text-decor,css-transforms,css-ui,css-values,css-view-transitions,css-writing-modes,filter-effects,selectors  platforms=web,ios,android
+compared 4097 cells: 18 differ (flip, or |Δ| ≥ 0.002), 4079 within threshold
+  mover        android  P 0.9537  → P 0.9986  Δ+0.0449  css/css-anchor-position/anchor-center-safe.html
+  mover        ios      P 0.9663  → P 0.9994  Δ+0.0331  css/filter-effects/backdrop-filter-clip-radius-zoom.html
+  mover        android  P 0.9676  → P 0.9943  Δ+0.0267  css/css-tables/abspos-container-change-dynamic-001.html
+  mover        ios      f 0.7237  → f 0.7075  Δ-0.0162  css/css-text-decor/text-decoration-inset-orthogonal-block-001.html
+  mover        android  P 0.9829  → P 0.9967  Δ+0.0138  css/css-pseudo/first-letter-text-and-display-change.html
+  mover        android  P 0.9645  → P 0.9742  Δ+0.0097  css/css-values/ch-unit-001.html
+  mover        android  f 0.7786  → f 0.7882  Δ+0.0096  css/css-text-decor/text-decoration-inset-orthogonal-block-001.html
+  mover        android  P 0.9786  → P 0.9864  Δ+0.0078  css/css-text-decor/text-decoration-inset-005.html
+  mover        android  P 0.981   → P 0.9875  Δ+0.0065  css/css-text-decor/text-decoration-inset-006.html
+  mover        android  P 0.9756  → P 0.9818  Δ+0.0062  css/css-text-decor/text-decoration-subelements-003.html
+  mover        web      P 0.9961  → P 1       Δ+0.0039  css/css-pseudo/before-preceding-whitespace-dynamic.html
+  mover        ios      P 0.9949  → P 0.9987  Δ+0.0038  css/css-pseudo/before-preceding-whitespace-dynamic.html
+  mover        web      P 0.997   → P 1       Δ+0.003  css/css-display/display-contents-whitespace-inside-inline.html
+  mover        ios      P 0.9959  → P 0.9989  Δ+0.003  css/css-display/display-contents-whitespace-inside-inline.html
+  mover        android  P 0.9643  → P 0.9673  Δ+0.003  css/css-text/hyphens/hyphenate-character-005.html
+  mover        android  P 0.9947  → P 0.9975  Δ+0.0028  css/css-display/display-contents-whitespace-inside-inline.html
+  mover        android  P 0.9776  → P 0.9804  Δ+0.0028  css/css-text-decor/text-decoration-subelements-002.html
+  mover        android  P 0.9931  → P 0.9957  Δ+0.0026  css/css-pseudo/before-preceding-whitespace-dynamic.html

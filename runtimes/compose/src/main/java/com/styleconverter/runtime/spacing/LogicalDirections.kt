@@ -111,5 +111,19 @@ data class LogicalSides(
             if (!cfg.isVertical) return null
             return of(cfg.writingMode, cfg.direction)
         }
+
+        /**
+         * The mapping for PADDING: the vertical table, plus the horizontal
+         * rtl row. Wave 57 (L5 U2) made the padding modifier physical, so a
+         * logical `padding-inline-start` under rtl has to become the right
+         * side here; before, the mirrored modifier did that by accident (and
+         * moved `padding-left` with it). Null stays the ltr answer.
+         */
+        fun forPadding(properties: List<Pair<String, JsonElement?>>): LogicalSides? {
+            val cfg: WritingModeConfig = TextExtractor.extractWritingModeConfig(properties)
+            // Horizontal ltr: the configs' own left-to-right fold is the same.
+            if (!cfg.isVertical && !cfg.isRtl) return null
+            return of(cfg.writingMode, cfg.direction)
+        }
     }
 }

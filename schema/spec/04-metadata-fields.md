@@ -161,6 +161,18 @@ one droppable string instead of three new channels.
   which draws a real cell — lets the browser lay the span out. The native
   runtimes do not implement spans and ignore the keys.
 
+- **`meta.attrs` gained `placeholder`, `placeholderColor` and
+  `placeholderBackground` in wave 57.** `placeholder` joins the widget lane
+  as a verbatim string: the hint a text field shows while its `value` is
+  empty (HTML §4.10.5.3.10). The two colours are the computed `color` and
+  `background-color` of the field's `::placeholder` pseudo-element
+  (css-pseudo-4 §4.2). They live here because the pseudo-element is inside
+  the browser's own control, so no component on the wire stands for it. They
+  are CSS colour tokens, like `decorations[].color`, and are present only
+  beside `placeholder` and only when the page changed them; absent means the
+  reader's own placeholder colour (Chromium: `#757575`, no background). A
+  reader that shows a non-empty `value` ignores all three.
+
 ## `meta.attrs.src` — the replaced-element source (wave-36)
 
 A third *disjoint* attr lane: `img`, `embed`, `object`, `video`. These
@@ -190,7 +202,8 @@ describes a scaling of nothing. `src` closes that.
 
 ## `meta.decorations` — why the colour token is NOT normalized
 
-`meta.decorations` is `[{line, color?}, …]`, ordered **outermost-first**
+`meta.decorations` is `[{line, color?, start?, end?, inset?, offset?,
+thickness?, style?}, …]`, ordered **outermost-first**
 (css-text-decor-3 §2.1 propagation order), one line keyword per entry.
 It is **authoritative when present**: it is the complete line set for the
 run, so a reader that honours it must ignore the component's own
@@ -201,6 +214,24 @@ neither reader double-paints. **Present-but-empty is still
 authoritative**: a reader that filters the list down to nothing (every
 entry an unknown keyword) must paint **nothing**, not fall back to the
 flat flags.
+
+**Range and modifiers (wave 57).** The first version said only which lines
+paint, so `the quick <u>brown</u> fox` came out underlined from end to end.
+Six optional keys say what each decorating box does itself:
+
+- `start` / `end` — the part of the component's `text` the box covers, in
+  UTF-16 offsets, `end` exclusive. Always written together. Absent = the whole
+  text. A box is followed by the boxes inside it; siblings do not overlap.
+- `inset` — `text-decoration-inset` as authored, one or two values. Absent = 0.
+  It has no flat property on the wire, so an element that keeps its own box
+  (`<u>ultra-<sup>quick</sup></u>`) carries an entry of its own for it.
+- `offset` (underlines only), `thickness`, `style` — the box's own
+  `text-underline-offset`, `text-decoration-thickness` and
+  `text-decoration-style`. A run writes each of them on **every** line it
+  applies to or on **none**; none means the component's flat longhands hold.
+
+A reader that ignores them paints the pre-wave-57 picture: the right lines,
+too long.
 
 Unlike every CSS *property* value, `color` here is the **authored CSS
 token** (`"blue"`, `"#00f"`, `"rgb(0, 0, 255)"`), not the normalized sRGB

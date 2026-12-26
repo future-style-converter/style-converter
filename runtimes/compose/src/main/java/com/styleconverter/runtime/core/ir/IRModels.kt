@@ -161,7 +161,18 @@ data class IRAttrs(
     // the wave-43 css-lists-3 §4.4.2 countdown whose wiring this closes.
     // Appended LAST for the same positional-construction reason as `start`
     // and `src`. Twin of Swift IRAttrs.reversed.
-    val reversed: Boolean? = null
+    val reversed: Boolean? = null,
+    // wave-57 lane L2 (U5): the hint an empty text field shows (HTML
+    // §4.10.5.3.10) and its `::placeholder` colours, CSS colour tokens that
+    // are present only when the page changed them. Read by UAPlaceholder.
+    // Appended LAST like the rest. Twins of the Swift fields.
+    val placeholder: String? = null,
+    val placeholderColor: String? = null,
+    val placeholderBackground: String? = null,
+    // wave-57 lane L11: the td/th spans (HTML §4.9.11), verbatim strings; read
+    // by table/TableSpanGrid.kt. Twin of Swift IRAttrs.colspan / .rowspan.
+    val colspan: String? = null,
+    val rowspan: String? = null,
 )
 
 /**
@@ -193,7 +204,17 @@ data class IRAttrs(
 @Serializable
 data class IRDecoration(
     val line: String,
-    val color: String? = null
+    val color: String? = null,
+    // Wave 57 (lane L3): the part of the component's text this box covers, in
+    // UTF-16 offsets, end exclusive; both null = all of it.
+    val start: Int? = null,
+    val end: Int? = null,
+    // The box's own values as authored; null = the component's flat ones
+    // (inset has no flat form: null = 0).
+    val inset: String? = null,
+    val offset: String? = null,
+    val thickness: String? = null,
+    val style: String? = null
 )
 
 /**

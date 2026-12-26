@@ -271,10 +271,15 @@ object BackgroundImagePropertyParser : PropertyParser {
 
         // Parse color stops — flatMap because a double-position stop
         // (`red 25% 50%`, css-images-3 §3.4.3 / css-images-4 §3.5.3) expands into TWO entries.
-        val colorStops = parts.drop(colorStopStart).flatMap { GradientValueParsers.parseColorStops(it.trim()) }
+        val segments = parts.drop(colorStopStart).map { it.trim() }
+        // No clause but a modern colour: the blend space is Oklab, not sRGB (wave 57).
+        val space = GradientDefaultSpace.of(interp, segments)
+        // A `none` component is borrowed from the neighbouring stop first (css-color-4 §13.2).
+        val colorStops = GradientMissingComponents.resolve(segments, space)
+            .flatMap { GradientValueParsers.parseColorStops(it) }
         if (colorStops.isEmpty()) return null
 
-        return BackgroundImageProperty.BackgroundImage.LinearGradient(angle, colorStops, repeating, interp)
+        return BackgroundImageProperty.BackgroundImage.LinearGradient(angle, colorStops, repeating, space)
     }
 
     private fun parseRadialGradient(value: String, repeating: Boolean): BackgroundImageProperty.BackgroundImage? {
@@ -345,10 +350,15 @@ object BackgroundImagePropertyParser : PropertyParser {
         }
 
         // flatMap — double-position stops expand to two entries (§3.4.3).
-        val colorStops = parts.drop(stopStart).flatMap { GradientValueParsers.parseColorStops(it.trim()) }
+        val segments = parts.drop(stopStart).map { it.trim() }
+        // Same default as the linear case: Oklab once a stop is a modern colour.
+        val space = GradientDefaultSpace.of(interp, segments)
+        // A `none` component is borrowed from the neighbouring stop first (css-color-4 §13.2).
+        val colorStops = GradientMissingComponents.resolve(segments, space)
+            .flatMap { GradientValueParsers.parseColorStops(it) }
         if (colorStops.isEmpty()) return null
 
-        return BackgroundImageProperty.BackgroundImage.RadialGradient(shape, size, position, colorStops, repeating, interp)
+        return BackgroundImageProperty.BackgroundImage.RadialGradient(shape, size, position, colorStops, repeating, space)
     }
 
     // The first comma-segment of a radial-gradient is a prefix when it
@@ -411,10 +421,15 @@ object BackgroundImagePropertyParser : PropertyParser {
         }
 
         // flatMap — double-position stops expand to two entries (§3.4.3).
-        val colorStops = parts.drop(colorStopStart).flatMap { GradientValueParsers.parseColorStops(it.trim()) }
+        val segments = parts.drop(colorStopStart).map { it.trim() }
+        // Same default as the linear case: Oklab once a stop is a modern colour.
+        val space = GradientDefaultSpace.of(interp, segments)
+        // A `none` component is borrowed from the neighbouring stop first (css-color-4 §13.2).
+        val colorStops = GradientMissingComponents.resolve(segments, space)
+            .flatMap { GradientValueParsers.parseColorStops(it) }
         if (colorStops.isEmpty()) return null
 
-        return BackgroundImageProperty.BackgroundImage.ConicGradient(fromAngle, position, colorStops, repeating, interp)
+        return BackgroundImageProperty.BackgroundImage.ConicGradient(fromAngle, position, colorStops, repeating, space)
     }
 
 }

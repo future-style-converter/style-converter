@@ -46,7 +46,13 @@
 //     PINNED BY counter-001/-002/-003: `#test { counter-reset: c }` with a
 //     mid-list `<span style="counter-reset: c 98">`; the reference prints
 //     …12, 99, 13, 14 — the span's own 99, then the OUTER counter resuming.
-//   • …and that exception does NOT apply to `reversed()`.
+//   • A reset on a FOLLOWING SIBLING of the element that made the counter
+//     REPLACES it (§4.5 "instantiate counter": remove the innermost counter
+//     when a previous sibling, or the element itself, created it).
+//     PINNED BY counter-style-at-rule/name-case-sensitivity: `#counter` and
+//     its sibling `#counters` both reset `a`, and `counters(a, '')` in the
+//     second one prints one number, not two (wave 57, L9 U6).
+//   • …and the nested exception does NOT apply to `reversed()`.
 //     PINNED BY counter-reset-reversed-siblings-003: `counter-reset: foo 10`
 //     on the outer div, `reversed(foo)` on an inner one, and the reference
 //     numbers the inner div's child 4 and the OUTER div's next child 2 —
@@ -113,14 +119,18 @@
 //
 // NOT MODELLED, and left as a refusal or an untouched declaration rather than
 // an approximation:
-//   • counter styles outside counter-style-table.mjs's §6 transcription
-//     (including author `@counter-style` rules) — refused, not defaulted to
+//   • predefined counter styles outside counter-style-table.mjs's §6
+//     transcription, and author `@counter-style` names when the source does not
+//     show every rule (counter-style-scope.mjs) — refused, not defaulted to
 //     decimal, so a fixture never claims a number the document didn't ask for.
 //   • `counter-reset` inside a `display: none` subtree — such elements are
 //     skipped whole (css-lists-3 §4.6 "counters without boxes"), which the
 //     reversed-display-none reference confirms is what Blink does.
 
 import { counterRepresentation } from './counter-style-bake.mjs';
+import { canonicalStyleName, isPredefinedStyleName } from './counter-style-names.mjs';
+import { documentAuthorTable } from './counter-style-scope.mjs';
+import { disclosureSymbol, flowsOf, isDisclosure } from './disclosure-symbols.mjs';
 import {
   parseCounterReset, parseCounterPairs, findCounterCalls, asCssString,
 } from './counter-functions.mjs';
@@ -139,7 +149,7 @@ export const COUNTER_BAKED_REASON = 'counter-tree-baked';
 // passing cell (28→41 became 28→40); refusing it restores the cell and is
 // the honest answer — the numbering is not computable from this input.
 //
-// Same shape as counter-style-bake.mjs's DYNAMIC_SIGNAL_RX / MARKER_OVERRIDE_RX
+// Same shape as counter-style-bake.mjs's touchesListItemCounter / REVERSED_LIST_RX
 // bails: recognise the idiom in the AUTHORED source, refuse the whole
 // document, leave every declaration byte-identical.
 // `slot=` (the ASSIGNMENT side) is in the alternation as well as `<slot>` and
@@ -253,6 +263,10 @@ function setCounter(set, name, value, who = null) {
   inst.value = value;
 }
 
+/** The integers a browser's counter can hold (css-values-4 §5.2 lets it choose;
+ *  Chrome keeps 32 bits). */
+const COUNTER_MIN = -(2 ** 31), COUNTER_MAX = 2 ** 31 - 1;
+
 /** Apply a counter-increment; `who` as for setCounter. */
 function bumpCounter(set, name, delta, who = null) {
   let inst = innermost(set, name);
@@ -260,7 +274,11 @@ function bumpCounter(set, name, delta, who = null) {
     inst = newInstance(name, 0, false);
     (set[name] ??= []).push(inst);
   }
-  inst.value += delta;
+  // css-lists-3 §4.2: a step that would leave the range is not taken. The
+  // reference of counter-reset-increment-overflow-underflow shows 2100000000
+  // twice, where we counted on to 2150000000.
+  const next = inst.value + delta;
+  if (next >= COUNTER_MIN && next <= COUNTER_MAX) inst.value = next;
   // §4.4.2 accumulation for the reversed pre-pass; a forward counter and a
   // walk already stopped by a counter-set both ignore it.
   if (inst.reversed && !inst.stopped) {
@@ -329,9 +347,13 @@ function walk(components, implied, onUse) {
   const created = [];
   let nodeSeq = 0;
   let ok = true;
+  let groupSeq = 0;
 
   const visit = (map, inherited) => {
     let cur = inherited;
+    // One number per set of siblings, to tell a sibling's counter from an
+    // ancestor's when a reset finds one in scope.
+    const group = groupSeq++;
     for (const node of Object.values(map ?? {})) {
       if (!node || typeof node !== 'object') continue;
       // A non-generated box neither counts nor lets its subtree count.
@@ -352,6 +374,8 @@ function walk(components, implied, onUse) {
       const entries = [...uaResetsFor(node), ...authored];
       for (let e = 0; e < entries.length; e++) {
         const entry = entries[e];
+        // A counter a previous sibling (or this element) made is replaced.
+        if (innermost(own, entry.name)?.group === group) own[entry.name].pop();
         const outer = innermost(own, entry.name);
         const key = `${nodeIdx}#${entry.name}#${e}`;
         const inst = newInstance(
@@ -361,6 +385,7 @@ function walk(components, implied, onUse) {
           entry.reversed,
           key,
         );
+        inst.group = group;
         (own[entry.name] ??= []).push(inst);
         created.push(inst);
         // The nested-pop: see the SCOPE MODEL banner. Reversed instantiations
@@ -452,9 +477,14 @@ function walk(components, implied, onUse) {
  * so a refusal three bags later still leaves the fixture byte-identical.
  * `queue` null means "measure only" (pass 1).
  *
+ * `author` is the document's `@counter-style` table, null when the source does
+ * not show it whole (counter-style-scope.mjs documentAuthorTable).
+ *
+ * `flow` is the element's writing mode and direction (disclosure-symbols.mjs).
+ *
  * @returns false on a refusal.
  */
-function resolveBag(bag, set, queue) {
+function resolveBag(bag, set, queue, author = null, flow = undefined) {
   if (!bag || typeof bag !== 'object') return true;
   const content = bag.properties?.content;
   if (typeof content !== 'string' || !/counters?\s*\(/i.test(content)) return true;
@@ -473,9 +503,16 @@ function resolveBag(bag, set, queue) {
     // reads the innermost one only.
     const parts = call.fn === 'counters' ? values : [values[values.length - 1]];
     const texts = [];
+    // A name that no rule and no spec defines is `decimal` (css-counter-styles-3
+    // §2), which can only be said of a document whose rules are all in view.
+    const named = canonicalStyleName(call.style);
+    const style = author && !author[named] && !isPredefinedStyleName(named) ? 'decimal' : named;
     for (const v of parts) {
-      const rep = counterRepresentation(call.style, v);
-      if (rep === null) return false;          // style outside the §6 table
+      // The two disclosure styles show a triangle whatever the number is.
+      const disclosure = [author?.[style]?.bullet, style].find(isDisclosure);
+      const rep = disclosure ? disclosureSymbol(disclosure, flow)
+        : counterRepresentation(style, v, 0, author ?? {});
+      if (rep === null) return false;          // a style we cannot compute
       texts.push(rep);
     }
     out += content.slice(cursor, call.start) + asCssString(texts.join(call.sep ?? ''));
@@ -523,9 +560,11 @@ export function bakeCounters(fixture, html = '') {
   }
   // ── PASS 2 — resolve with the implied values in hand ─────────────────
   const queue = [];
+  const author = documentAuthorTable(html);
+  const flows = flowsOf(components);
   let refused = false;
   const pass2 = walk(components, implied, (bag, set) => {
-    if (resolveBag(bag, set, queue) === false) refused = true;
+    if (resolveBag(bag, set, queue, author, flows.get(bag)) === false) refused = true;
   });
   if (!pass2.ok || refused) return refuse(fixture);
   // All-or-nothing: only now does anything get written.

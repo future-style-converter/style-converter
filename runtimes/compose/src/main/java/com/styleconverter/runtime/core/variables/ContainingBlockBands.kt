@@ -1,6 +1,7 @@
 package com.styleconverter.runtime.core.variables
 
-// Wave 54 (lane L4, unit CBB-android) — does the containing block a box
+// Wave 54 (lane L4, unit CBB-android; reverted at that wave's probe, re-landed
+// in wave 55) — does the containing block a box
 // publishes for its children exclude its padding and border bands?
 //
 // CSS 2.1 §10.1 / §10.2: a child's percentage resolves against the containing

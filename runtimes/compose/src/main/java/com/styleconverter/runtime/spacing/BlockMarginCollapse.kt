@@ -214,36 +214,52 @@ object BlockMarginCollapse {
      * [parentOwn] is the parent's own plain block-axis margins (needed for
      * the max() composition above); callers pass (0,0) when the parent has
      * no margin of its own.
+     *
+     * [breaks] (wave 57, L9 U7) are the child indices with a line of the
+     * parent's own text right before them (TextAmongBlocks.breaks). Such a line
+     * keeps both margins at full size, and at an end it closes the edge.
      */
     fun computePlan(
         children: List<CollapsedMargin>,
         parentOwn: CollapsedMargin,
         gates: HoistGates,
+        breaks: Set<Int> = emptySet(),
     ): BlockCollapsePlan {
+        // A line box at an edge separates the margins there like a border.
+        val open = HoistGates(
+            top = gates.top && 0 !in breaks,
+            bottom = gates.bottom && children.size !in breaks,
+        )
         // Applied margins per child, per the rules documented above.
         val applied = children.mapIndexed { i, m ->
             val top = when {
                 // First child: hoisted edges apply 0 inside the parent (the
                 // margin re-appears as wrapper spacing); closed gate keeps it.
-                i == 0 -> if (gates.top) 0f else m.topPx
+                i == 0 -> if (open.top) 0f else m.topPx
+                // A line of text above: nothing to collapse with.
+                i in breaks -> m.topPx
                 // Interior sibling: §8.3.1 max() of the two adjoining margins.
                 else -> maxOf(children[i - 1].bottomPx, m.topPx)
             }
             // Bottom margins apply 0 everywhere except a non-hoisted last
             // child: interior bottoms are carried by the NEXT child's max().
-            val bottom =
-                if (i == children.lastIndex && !gates.bottom) m.bottomPx else 0f
+            val bottom = when {
+                i == children.lastIndex -> if (open.bottom) 0f else m.bottomPx
+                // A line of text below: this child carries its own margin.
+                i + 1 in breaks -> m.bottomPx
+                else -> 0f
+            }
             CollapsedMargin(top, bottom)
         }
         // Hoisted amounts: the collapsed parent-edge margin is
         // max(parent own, child edge); the parent's own share is already
         // rendered by its MarginApplier, so only the excess is added.
         val hoistTop =
-            if (gates.top && children.isNotEmpty())
+            if (open.top && children.isNotEmpty())
                 (maxOf(parentOwn.topPx, children.first().topPx) - parentOwn.topPx)
             else 0f
         val hoistBottom =
-            if (gates.bottom && children.isNotEmpty())
+            if (open.bottom && children.isNotEmpty())
                 (maxOf(parentOwn.bottomPx, children.last().bottomPx) - parentOwn.bottomPx)
             else 0f
         return BlockCollapsePlan(hoistTop, hoistBottom, applied)

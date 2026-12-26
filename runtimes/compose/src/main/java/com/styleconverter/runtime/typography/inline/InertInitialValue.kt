@@ -46,7 +46,15 @@ object InertInitialValue {
         // css-backgrounds-3 §3.2: a `none` side paints nothing.
         "BorderTopStyle" to "NONE", "BorderRightStyle" to "NONE",
         "BorderBottomStyle" to "NONE", "BorderLeftStyle" to "NONE",
+        // css-text-3 §2.1: `none` leaves every character as it is.
+        "TextTransform" to "NONE",
     )
+
+    /** Wave 57 (L1): these paint a list item's marker and nothing else
+     *  (css-lists-3 §3), whatever their value. A page rule on the item, or
+     *  inheritance, puts them on every inline element inside it; a member
+     *  that IS a list item is refused by its `Display`. */
+    private val LIST_ITEM_ONLY = setOf("ListStyleType", "ListStylePosition", "ListStyleImage")
 
     /** Length properties whose zero adds no space around an inline box
      *  (CSS 2.1 §8.3 margins, §8.4 padding, §8.5.1 border widths). */
@@ -60,6 +68,8 @@ object InertInitialValue {
      *  change what the member paints or where. Anything unreadable answers
      *  false — the fold then refuses with the property named. */
     fun holds(prop: IRProperty): Boolean {
+        // List-item family — inert by type, see the set's note.
+        if (prop.type in LIST_ITEM_ONLY) return true
         // Keyword family — compare the normalised keyword exactly.
         INITIAL_KEYWORDS[prop.type]?.let { initial ->
             return ValueExtractors.extractKeyword(prop.data)?.uppercase()?.replace('-', '_') == initial

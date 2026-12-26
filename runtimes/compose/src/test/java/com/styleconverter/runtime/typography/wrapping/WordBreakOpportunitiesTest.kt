@@ -60,14 +60,24 @@ class WordBreakOpportunitiesTest {
         )
     }
 
-    /** UAX #14 forbids HY × NU — a numeric range like `1-2` keeps its
-     *  halves together — and a word-final hyphen has no tail to move. A
+    /** A hyphen that starts a number is a minus sign and keeps its digits
+     *  (UAX #14, HY × NU), and a word-final hyphen has no tail to move. A
      *  word-initial soft hyphen has no head to break off. */
     @Test
-    fun digitsFinalHyphensAndInitialShysDoNotBreak() {
-        assertTrue(WordBreakOpportunities.analyze("1-2").ops.isEmpty())
+    fun minusSignsFinalHyphensAndInitialShysDoNotBreak() {
+        assertTrue(WordBreakOpportunities.analyze("-2").ops.isEmpty())
+        assertTrue(WordBreakOpportunities.analyze("(-2)").ops.isEmpty())
         assertTrue(WordBreakOpportunities.analyze("word-").ops.isEmpty())
         assertTrue(WordBreakOpportunities.analyze("­word").ops.isEmpty())
+    }
+
+    /** Wave 57 (L4 U1) — between two digits Chrome does break: the reference
+     *  of css-text/hyphens/hyphens-auto-min-content puts `2020-` on one line. */
+    @Test
+    fun aHyphenBetweenDigitsBreaks() {
+        val w = WordBreakOpportunities.analyze("2020-12-12")
+        assertEquals(listOf(5, 8), w.ops.map { it.offset })
+        assertTrue(w.ops.none { it.paintsHyphen })
     }
 
     /** A soft hyphen authored right after a literal one collapses into

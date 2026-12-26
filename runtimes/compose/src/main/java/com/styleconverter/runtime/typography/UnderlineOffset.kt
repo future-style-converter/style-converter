@@ -21,6 +21,14 @@ object UnderlineOffset {
             ?.let { ValueExtractors.extractDp(it.data)?.value }
 
     /**
+     * The paragraph's offset for the ranged painter. Once a box brings its own
+     * range it also brings its own offset, so the declaration is the
+     * paragraph's alone; without such a box [forLabel]'s rule stays.
+     */
+    fun forRanges(properties: List<IRProperty>, lines: List<DecorationColorOps.DecorationLine>): Float? =
+        if (lines.any { it.extent != null }) declaredPx(properties) else forLabel(properties, lines)
+
+    /**
      * The offset the band painter gets for the resolved [lines]. An offset that
      * DecorationColorOps cannot attribute to one underline is dropped, by name.
      */

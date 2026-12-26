@@ -37,7 +37,7 @@ final class BackgroundOriginBoxTests: XCTestCase {
     private func all(_ n: CGFloat) -> EdgeInsets { EdgeInsets(top: n, leading: n, bottom: n, trailing: n) }
 
     func testGradientContentBoxTilesA200pxGradientFromThePaddingEdge() {
-        let insets = boxes([origin("content-box"), gradient] + padding(40))?.forLayer(0, raster: false)
+        let insets = boxes([origin("content-box"), gradient] + padding(40))?.forLayer(0)
         XCTAssertEqual(insets, all(40))
         let box = CGSize(width: 280, height: 280)
         let area = BackgroundOriginBox.area(box: box, insets: insets)
@@ -54,24 +54,37 @@ final class BackgroundOriginBoxTests: XCTestCase {
 
     func testBackground334ImageFillsThePaddingBox() {
         let url = p("BackgroundImage", #"[{"url":"data:image/png,x"}]"#)
-        let insets = boxes([url] + border(5) + padding(25))?.forLayer(0, raster: true)
+        let insets = boxes([url] + border(5) + padding(25))?.forLayer(0)
         // `background-size: 100% auto` of a square image: 150px wide at 5px in.
         XCTAssertEqual(BackgroundOriginBox.area(box: CGSize(width: 160, height: 160), insets: insets),
                        CGRect(x: 5, y: 5, width: 150, height: 150))
     }
 
-    func testAGradientWithoutAnAuthoredOriginKeepsTheWholeBox() {
-        XCTAssertNil(boxes([gradient] + border(5))?.forLayer(0, raster: false))
+    func testAGradientWithoutAnAuthoredOriginStartsAtThePaddingBox() {
+        // Pinned the other way round until wave 57. One 50x100pt column
+        // fragment of css-break/background-image-004: 10px border,
+        // `linear-gradient(green 80px, red 80px)`. The page shows no red: the
+        // area is 80pt high and the red stop lies at its very end.
+        let g = p("BackgroundImage", """
+        [{"type":"linear-gradient","stops":[
+        {"color":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"},"position":null,"positionLength":{"px":80}},
+        {"color":{"srgb":{"r":1,"g":0,"b":0},"original":"red"},"position":null,"positionLength":{"px":80}}]}]
+        """)
+        let insets = boxes([g] + border(10) + padding(10))?.forLayer(0)
+        XCTAssertEqual(BackgroundOriginBox.area(box: CGSize(width: 50, height: 100), insets: insets),
+                       CGRect(x: 10, y: 10, width: 30, height: 80))
+        // Without a border the two boxes are one, and the plain fill stays.
+        XCTAssertNil(boxes([g] + padding(10))?.forLayer(0))
     }
 
     func testAnAuthoredBorderBoxIsTheWholeBox() {
-        XCTAssertNil(boxes([origin("border-box"), gradient] + border(40))?.forLayer(0, raster: false))
+        XCTAssertNil(boxes([origin("border-box"), gradient] + border(40))?.forLayer(0))
     }
 
     func testFixedAttachmentIgnoresTheOriginOnItsOwnLayerOnly() {
         func insets(_ attachment: String) -> [EdgeInsets?] {
             let b = boxes([origin("content-box"), gradient, p("BackgroundAttachment", attachment)] + padding(40))
-            return (0..<3).map { b?.forLayer($0, raster: false) }
+            return (0..<3).map { b?.forLayer($0) }
         }
         XCTAssertEqual(insets(#"[{"type":"fixed"}]"#), [nil, nil, nil])
         // The verbatim wire of background-attachment-margin-root-001; layer 2 cycles to `scroll`.
@@ -83,7 +96,7 @@ final class BackgroundOriginBoxTests: XCTestCase {
         // The paint view is already inset by background-clip, so only the rest remains.
         let clip = p("BackgroundClip", #"["PADDING_BOX"]"#)
         XCTAssertEqual(boxes([origin("content-box"), clip, gradient] + border(5) + padding(25))?
-            .forLayer(0, raster: false), all(25))
+            .forLayer(0), all(25))
     }
 
     func testRoundAndSpaceFitTheAreaAndContinueToTheBoxEdges() {

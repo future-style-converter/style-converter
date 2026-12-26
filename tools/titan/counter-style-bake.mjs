@@ -44,8 +44,8 @@
 //     them would move every bullet baseline in the corpus for no gain, so
 //     they are skipped as OUT OF SCOPE (distinct from "unsupported").
 //   • STATIC COUNTERS ONLY. Anything that makes a marker depend on
-//     document state the fixture does not carry — counter-increment /
-//     counter-reset / counter() / counters() / a <script> the CSSOM
+//     document state the fixture does not carry — a declaration that changes
+//     the `list-item` counter (counter-style-scope.mjs), a <script> the CSSOM
 //     recogniser cannot read — bails the WHOLE fixture with the
 //     `counter-style-unsupported` reason. (A readable setter that takes
 //     effect is applied to its rule first: counter-style-setters.mjs.)
@@ -63,21 +63,14 @@ import {
   cyclicRepresentation, fixedRepresentation, symbolicRepresentation,
 } from './counter-style-author.mjs';
 import { applyCssomSetters } from './counter-style-setters.mjs';
+import { canonicalStyleName, isPredefinedStyleName } from './counter-style-names.mjs';
+import { touchesListItemCounter, markerContentReplaced } from './counter-style-scope.mjs';
+import { asCssString } from './counter-functions.mjs';
+import { disclosureSymbol, flowsOf, isDisclosure } from './disclosure-symbols.mjs';
 
 /** The single lossy reason this bake ever pushes. One string, so the
  *  aggregate roll-up can count declines without parsing prose. */
 export const COUNTER_STYLE_LOSSY_REASON = 'counter-style-unsupported';
-
-/** Source-level signals that a marker depends on document state we do not
- *  carry. `counter-increment`/`counter-reset` retarget the counter a
- *  marker reads (css-lists-3 §4.2); `counter()`/`counters()` place counter
- *  text outside the marker entirely. Any hit ⇒ bail the fixture.
- *  Wave 52 (lane L6 T7) REMOVED two members: `@counter-style` (its
- *  descriptors are static and now resolved — counter-style-author.mjs) and
- *  `<script` (now judged by cssomScriptVerdict: a script the recogniser
- *  cannot read still bails; one made only of CSSOM counter-style setters
- *  is replayed onto the rules). */
-const DYNAMIC_SIGNAL_RX = /counter-increment|counter-reset|counter-set|counters?\s*\(/i;
 
 /** The second lossy reason this bake can push (beside
  *  COUNTER_STYLE_LOSSY_REASON): a document whose CSSCounterStyleRule setter
@@ -99,7 +92,7 @@ const SIGNED_SYSTEMS = new Set(['numeric', 'alphabetic', 'symbolic', 'additive']
  *  theoretical one, and each one used to be stamped SILENTLY with a wrong
  *  string that both natives then preferred over their own table:
  *
- *   • `::marker` — css-pseudo-4 §4.2: a `content` declaration on the marker
+ *   • `::marker` with `content` (counter-style-scope.mjs) — css-pseudo-4 §4.2: a `content` declaration on the marker
  *     pseudo REPLACES the counter text outright. Measured: css-pseudo/
  *     marker-content-003 paints "X X X" (bake stamped "1. 2. 3."), -006
  *     paints "ab ab ab", and -019 (`::marker { content: none }`) paints NO
@@ -115,7 +108,7 @@ const SIGNED_SYSTEMS = new Set(['numeric', 'alphabetic', 'symbolic', 'additive']
  *  Both are BAILS, not per-item declines: a `::marker` rule is document-wide
  *  and a reversed list re-anchors its whole run, so no subset of the fixture
  *  is safe to stamp. Modelling either properly is a separate lane. */
-const MARKER_OVERRIDE_RX = /::marker|<ol\b[^>]*\breversed\b/i;
+const REVERSED_LIST_RX = /<ol\b[^>]*\breversed\b/i;
 
 /** A `display: … list-item` declaration means SOME box other than the plain
  *  `<li>` elements this pass walks may be a list item — and every list item
@@ -273,11 +266,10 @@ export function markerStringFor(name, value, author = {}) {
  *  else the inherited value the caller carries down. */
 export function resolvedListStyleType(props, inherited, author = {}) {
   const own = props?.['list-style-type'];
-  // An AUTHOR name is matched CASE-SENSITIVELY on the raw token (§3: a
-  // `<counter-style-name>` is a custom-ident; name-case-sensitivity.html
-  // asserts `Custom-Style` is NOT `custom-style`); predefined keywords are
-  // ASCII case-insensitive, hence the lowercase path after it.
-  if (typeof own === 'string' && own.trim()) return author[own.trim()] ? own.trim() : own.trim().toLowerCase();
+  // An author name is case-sensitive, a predefined one is not
+  // (counter-style-names.mjs). `Custom-Style` used to be lowercased here and
+  // then found the author's `custom-style`, which it is not.
+  if (typeof own === 'string' && own.trim()) return canonicalStyleName(own.trim());
   const short = props?.['list-style'];
   if (typeof short === 'string' && short.trim()) {
     let sawTypeToken = false;
@@ -287,8 +279,8 @@ export function resolvedListStyleType(props, inherited, author = {}) {
       // shorthand — skipping them says nothing about the type.
       if (LIST_STYLE_POSITIONS.has(token) || LIST_STYLE_IMAGE_RX.test(token)) continue;
       sawTypeToken = true;
-      if (author[raw]) return raw;                                // `list-style: my-disc inside`
-      if (PREDEFINED[token] || BULLET_STYLES.has(token)) return token;
+      const name = canonicalStyleName(raw);                       // `list-style: my-disc inside`
+      if (author[name] || PREDEFINED[name] || BULLET_STYLES.has(name)) return name;
     }
     // A shorthand RESETS list-style-type; it never inherits (css-cascade-5
     // §2.1). So the two remaining outcomes are both terminal:
@@ -328,11 +320,33 @@ export function ordinalFor(liAttrs, running) {
   return Number.isFinite(parsed) ? parsed : running;
 }
 
+/** The marker as a CSS <string>, for the two author styles whose marker text
+ *  alone would be painted wrong (wave 57, L9 U6); null for every other:
+ *   • a `tight` suffix in front of content: every runtime adds the space the
+ *     tables trim, and `suffix: ","` never had one ("-2,-2", descriptor-suffix).
+ *     With nothing after the marker that space cannot be seen, and the marker
+ *     text stays: it already paints cssom-prefix-suffix-setter's "(A)" exactly;
+ *   • a redefined predefined name: the web runtime leaves those to the
+ *     browser, which never sees the `@counter-style` rule and paints "01."
+ *     for "001." (name-case-sensitivity).
+ *  css-lists-3 §3.3: a <string> is the whole marker, spaces included. */
+function markerAsString(type, marker, author, item) {
+  const style = author[type];
+  if (!style || !((style.tight && !isEmptyItem(item)) || isPredefinedStyleName(type))) return null;
+  return asCssString(style.tight ? marker : `${marker} `);
+}
+
+/** Nothing on the wire that could stand after the item's marker: no text, no
+ *  boxes, no generated content. */
+function isEmptyItem(item) {
+  return !item._text && !item._runs && !item._pseudo && Object.keys(item.children ?? {}).length === 0;
+}
+
 /** Walk a fixture component subtree, stamping `_markerText` on every `<li>`
  *  under a list container. `inherited` is the list-style-type in force from
  *  ancestors (list-style-* are Inherited: yes, css-lists-3 §3.1).
  *  Mutates in place; returns `{ stamped, declined }` counts. */
-export function bakeNode(node, inherited, tally = { stamped: 0, declined: 0 }, author = {}) {
+export function bakeNode(node, inherited, tally = { stamped: 0, declined: 0 }, author = {}, flows = new Map()) {
   const tag = typeof node?._tag === 'string' ? node._tag.toLowerCase() : null;
   // The container's own declaration (or the UA default for a list tag)
   // becomes the value its children inherit.
@@ -342,6 +356,7 @@ export function bakeNode(node, inherited, tally = { stamped: 0, declined: 0 }, a
   let running = Number.parseInt(String(node?._attrs?.start ?? ''), 10);
   if (!Number.isFinite(running)) running = 1;
   for (const child of children) {
+    let asString = null;                                          // set below, applied after the walk
     const childTag = typeof child?._tag === 'string' ? child._tag.toLowerCase() : null;
     // A non-list-item `<li>` neither paints a marker nor increments the
     // list-item counter (css-lists-3 §4.1), so it is skipped WITHOUT
@@ -360,12 +375,24 @@ export function bakeNode(node, inherited, tally = { stamped: 0, declined: 0 }, a
       // A quoted type is a `<string>` marker (css-lists-3 §3.3): it carries its own
       // text, so there is no counter to resolve and nothing was declined.
       const isString = typeof type === 'string' && /^["']/.test(type);
-      if (!BULLET_STYLES.has(type) && !author[type]?.bullet && !hasImage && !isString) {
+      // One bullet needs help: a style that `extends` a disclosure triangle. No
+      // runtime knows the author's name, and the web one painted "1." for it.
+      if (isDisclosure(author[type]?.bullet) && !hasImage) {
+        asString = asCssString(`${disclosureSymbol(author[type].bullet, flows.get(child))} `);
+        tally.stamped++;
+      } else if (!BULLET_STYLES.has(type) && !author[type]?.bullet && !hasImage && !isString) {
         const marker = markerStringFor(type, ordinal, author);
-        if (marker) { child._markerText = marker; tally.stamped++; } else { tally.declined++; }
+        asString = marker && markerAsString(type, marker, author, child);
+        if (marker) { if (!asString) child._markerText = marker; tally.stamped++; } else { tally.declined++; }
       }
     }
-    bakeNode(child, here, tally, author);
+    bakeNode(child, here, tally, author, flows);
+    // After the walk, so nothing inside the item inherits its marker's text; and
+    // re-inserted last, so it also wins over a `list-style` shorthand.
+    if (asString) {
+      delete child.properties?.['list-style-type'];
+      child.properties = { ...child.properties, 'list-style-type': asString };
+    }
   }
   return tally;
 }
@@ -389,7 +416,7 @@ export function bakeCounterStyles(fixture, html = '') {
   if (!fixtureHasList(fixture)) return { status: 'skipped', stamped: 0, declined: 0 };
   // Dynamic markers are out of contract — bail the whole fixture LOUDLY
   // rather than baking a subset that a counter-reset would have moved.
-  if (DYNAMIC_SIGNAL_RX.test(html)) {
+  if (touchesListItemCounter(html)) {
     markLossy(fixture);
     return { status: 'bailed', stamped: 0, declined: 0, reason: 'dynamic counters' };
   }
@@ -418,9 +445,9 @@ export function bakeCounterStyles(fixture, html = '') {
   const author = buildAuthorTable(settled);
   // Same discipline for the two MEASURED marker-override signals: a
   // `::marker { content }` rule replaces the counter text and `<ol reversed>`
-  // re-anchors the whole run downward. See MARKER_OVERRIDE_RX for the tests
+  // re-anchors the whole run downward. See REVERSED_LIST_RX for the tests
   // each one was silently mis-stamping.
-  if (MARKER_OVERRIDE_RX.test(html)) {
+  if (markerContentReplaced(html) || REVERSED_LIST_RX.test(html)) {
     markLossy(fixture);
     return { status: 'bailed', stamped: 0, declined: 0, reason: 'marker override (::marker / reversed)' };
   }
@@ -431,7 +458,7 @@ export function bakeCounterStyles(fixture, html = '') {
     return { status: 'bailed', stamped: 0, declined: 0, reason: 'non-<li> list items' };
   }
   const tally = { stamped: 0, declined: 0 };
-  for (const root of Object.values(fixture.components ?? {})) bakeNode(root, null, tally, author);
+  for (const root of Object.values(fixture.components ?? {})) bakeNode(root, null, tally, author, flowsOf(fixture.components));
   // Declines are the honest record that some item kept a marker we could
   // not resolve; stamps alone never make a fixture lossy (the string is
   // the spec's own answer, computed, not approximated).

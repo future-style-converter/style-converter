@@ -74,12 +74,16 @@ object MulticolRunFragment {
         columnWidthPx: Int,
         columnGapPx: Int,
         columnCount: Int,
-        monolithic: List<Boolean> = emptyList()
+        monolithic: List<Boolean> = emptyList(),
+        inkPx: List<Int> = emptyList()
     ): RunPlan {
         // Cumulative stacking: child i starts where child i-1 ended (block
         // flow, margins already inside the measured heights on this path).
         val offsets = ArrayList<Int>(childHeightsPx.size)
         var y = 0
+        // Wave 57 (L7 U3): the end of the paint, which the columns follow
+        // ([inkPx], per child from its top; css-break-3 §4).
+        var inkEnd = 0
         childHeightsPx.forEachIndexed { index, raw ->
             // Negative measured heights are impossible boxes — floor at 0.
             val h = maxOf(0, raw)
@@ -120,8 +124,11 @@ object MulticolRunFragment {
             }
             // The child's strip offset BEFORE its own extent.
             offsets.add(y)
+            inkEnd = maxOf(inkEnd, y + inkPx.getOrElse(index) { 0 })
             y += h
         }
+        // Without overflow the paint ends with the flow.
+        y = maxOf(y, inkEnd)
         // T ≤ H: the run fits column 0 whole — sequential fill, no slices
         // (an empty fragment list = the plain drawContent identity).
         val fragments = if (y > columnBlockSizePx && columnBlockSizePx > 0) {

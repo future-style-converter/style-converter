@@ -18,7 +18,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 // Wave 48 (lane W4): the registered face's ascent ratio — the sup/sub
 // baseline shift converts px → BaselineShift through it (see spanStyle).
@@ -93,20 +92,21 @@ object InlineSpanContent {
         // super/sub keywords as PIXELS off the PARENT's computed size
         // (LayoutBoxModelObject::VerticalPosition: super raises size/3+1,
         // sub lowers size/5+1 — ref-verified in VerticalShift's banner).
-        // Compose's BaselineShiftSpan applies `ceil(ascent × multiplier)`
-        // to TextPaint.baselineShift, ascent being the SPAN face's signed
-        // ascent (−ASCENT_EM × span size for the registered Inter —
-        // HalfLeadingBaseline's pinned 1984/2048), so the px shift maps to
-        // multiplier = shiftPx / (ASCENT_EM × spanSizePx); the span's ceil
-        // rounds within 1px, the same granularity Blink's LayoutUnit snap
-        // leaves. Positive multiplier raises (BaselineShift.Superscript
-        // is +0.5), so `up` keeps the sign and sub negates it.
+        // Compose's BaselineShiftSpan adds `ceil(ascent × multiplier)` to
+        // TextPaint.baselineShift. The ascent there is the PARAGRAPH face's,
+        // not the member's smaller one: SpannableExtensions.setSpanStyle sets
+        // the shift span before the font-size span, and spans run in that
+        // order (ui-text 1.13.1). Dividing by the member's size moved words
+        // 1.2 times too far (wave 57 probe, inset-005 at 32 px: "quick" 14
+        // rows up and "row" 9 down, against Chromium's 12 and 7).
+        // The half row lands `ceil` on the whole row wanted for both signs:
+        // ceil(−12.5) = −12 raises by 12, ceil(6.5) = 7 lowers by 7.
         val baselineShift = style.shift?.let { s ->
             // The pixel rule lives in ONE pinned helper (fix lane F5 —
             // InlineSpanRing.shiftPx: parentPx ?? parentEm × paragraph,
             // then super parent/3+1 / sub −(parent/5+1)), shared with the
             // iOS twin so the two seams cannot drift.
-            val shiftPx = InlineSpanRing.shiftPx(s, paragraphFontSizePx)
+            val rows = InlineSpanRing.paintedShiftPx(s, paragraphFontSizePx) + 0.5f
             // NAMED LIMITATION (fix lane F5): the px → multiplier
             // conversion below hard-codes the registered Inter face's
             // ascent ratio (HalfLeadingBaseline.ASCENT_EM = 1984/2048 —
@@ -125,20 +125,11 @@ object InlineSpanContent {
             // change (and Compose's PropertyTracker has no logOnce; this
             // file also runs under plain-JVM tests where android.util.Log
             // throws). Stated here instead — not silent.
-            // The span renders at ITS resolved size — that face's ascent
-            // is the multiplier's base.
-            BaselineShift(shiftPx / (HalfLeadingBaseline.ASCENT_EM * (sizePx ?: paragraphFontSizePx)))
+            BaselineShift(rows / (HalfLeadingBaseline.ASCENT_EM * paragraphFontSizePx))
         }
-        // underline / line-through per css-text-decor-3 §2.1; Compose
-        // paints them in the span's text color (the ring's admission gate
-        // only let an equal decoration color through, so this is exact).
-        val decoration = when {
-            style.underline && style.lineThrough ->
-                TextDecoration.combine(listOf(TextDecoration.Underline, TextDecoration.LineThrough))
-            style.underline -> TextDecoration.Underline
-            style.lineThrough -> TextDecoration.LineThrough
-            else -> null
-        }
+        // No textDecoration: a member's lines are drawn by the paragraph's own
+        // painter, with their colour, inset and box (wave 57, lane L3 —
+        // MemberDecorationLines, InlineRunFold.Outcome.Folded.lines).
         return SpanStyle(
             // The member's own `color`, or unspecified = inherit.
             color = style.ink?.let { Color(it.r, it.g, it.b, it.a) } ?: Color.Unspecified,
@@ -149,7 +140,6 @@ object InlineSpanContent {
             // Wave 48 (lane W4): null for every shift-less span keeps the
             // pre-wave-48 SpanStyle byte-identical.
             baselineShift = baselineShift,
-            textDecoration = decoration,
             // Wave 50 (lane B9): a glyph-less member's own background band,
             // and since wave 56 (lane L19) a flat glyph-bearing member's
             // (css-backgrounds-3 §2.1) — Unspecified, hence byte-identical,

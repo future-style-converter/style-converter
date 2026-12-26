@@ -38,6 +38,7 @@
  * buildStyles. The engine never sees composition.
  */
 
+import type { ReactNode } from 'react';
 import type { IRProperty } from '@style-converter/web/core/ir/IRModels';
 import type { CSSStyles } from '@style-converter/web/core/renderer/StyleBuilder';
 // Forced-state validation (spec 06 §6): the URL param must be one of the
@@ -50,6 +51,7 @@ import type { RenderContext, RendererOptions } from '@style-converter/web/render
 // below must stay byte-parallel with the extractor's WIDGET_ATTR_TAGS
 // and the core's attrs-application policy (WidgetAttrs.ts).
 import { WIDGET_TAGS } from '@style-converter/web/renderer/WidgetAttrs';
+import { isLineBreak, ownTextStaysBare } from './bareOwnText';
 // Wave-19 lane FLOAT — the float-run segmentation twin (pins P1/P2/P6)
 // behind the planChildRuns hook below (WPT capture only).
 import {
@@ -747,6 +749,12 @@ const TAG_ALLOWLIST = new Set([
   'p',
   'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
   'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th',
+  // wave-57 L11-U2: as a <div>, a caption was wrapped in an anonymous CELL of
+  // the grid (CSS 2.1 §17.2.1), so the table's border spacing covered it: the
+  // red frame of css-tables/caption-relative-positioning. A real <caption>
+  // sits outside the grid box (§17.4). (Chrome's own overflow clip still takes
+  // it in, so CSS2/css21-errata/s-11-1-1b-001 keeps the red it has in Chrome.)
+  'caption',
   'details', 'summary',
   // wave-35 lane B9 — the FIELDSET/LEGEND pair. These are form-ASSOCIATED
   // but not form CONTROLS: neither takes input, neither acquires a focus
@@ -928,7 +936,8 @@ const HARNESS_OPTIONS: RendererOptions = {
       ? 'img'
       : (WPT_MODE && tag && REPLACED_IMG_SOURCE_TAGS.has(tag) && wptImageSrc(ctx.component) !== undefined)
         ? 'img'
-        : (WPT_MODE && tag && WIDGET_TAGS.has(tag))
+        // Wave 57 lane L1 U4: `br` with the browser's own display is a real <br> (bareOwnText.ts, isLineBreak).
+        : (WPT_MODE && tag && (WIDGET_TAGS.has(tag) || isLineBreak(tag, declaredDisplayKeyword(ctx.component.properties))))
           ? tag
           : (tag && TAG_ALLOWLIST.has(tag) ? tag : 'div'),
   // wave-20 W1: the last word on element props — WPT-mode widgets get
@@ -989,9 +998,11 @@ const HARNESS_OPTIONS: RendererOptions = {
   // the raw `styles` in the context is the same pre-decoration engine
   // output the pre-#41 renderer read. The explicit `color` passthrough
   // mirrors iOS/Android's `textColor` parameter (see PlaceholderContent).
-  renderEmptyContent: ({ component, styles }) => {
-    const text = component.text;
-    const hasText = typeof text === 'string' && text.length > 0;
+  renderEmptyContent: ({ component, styles, textContent }) => {
+    // wave-57 lane L3: the text with its partial underlines built in, when
+    // the core supplies it (RenderContext.textContent); else the plain text.
+    const text = textContent ?? component.text;
+    const hasText = typeof component.text === 'string' && component.text.length > 0;
     // wave-20 W1: WPT-mode widget passthrough renders REAL content — the
     // bare text node, exactly the source markup shape
     // (`<button>button</button>`, `<option>select</option>`). The
@@ -1043,6 +1054,9 @@ const HARNESS_OPTIONS: RendererOptions = {
     if (WPT_MODE && wTag && (WIDGET_TAGS.has(wTag) || wTag === 'li' || INLINE_ALLOWLISTED_TAGS.has(wTag))) {
       return hasText ? text : null;
     }
+    // Wave 57 lane L1 U4: the same bare node when the component's own styles or generated
+    // text put the text on a line with something else (bareOwnText.ts has the cases).
+    if (WPT_MODE && ownTextStaysBare(component, styles.display)) return hasText ? text : null;
     // Forward the component's IR-resolved line-height (if any) so the
     // composed-mode line-height pin can DEFER to it — a test that declares
     // its own line-height keeps it; only bare text (no declaration) gets the
@@ -1222,8 +1236,10 @@ interface PlaceholderContentProps {
    * tag those captures show is the canvas's LabelChrome, not this span).
    *
    * See tools/titan/investigations/swarm-001/css-color__color-001.json.
+   * A node rather than a string since wave 57: decorating boxes that cover
+   * part of the text arrive as inline spans inside it.
    */
-  text?: string;
+  text?: ReactNode;
   /** Resolved CSS color of the parent element (e.g. "rgb(255,255,255)"). */
   backgroundColor?: string;
   /**
@@ -1333,13 +1349,18 @@ function PlaceholderContent({ text, backgroundColor, explicitColor, irLineHeight
   // luminance contrast pick below is the 327-pair stage contract (mirrors
   // iOS PlaceholderLabel.resolvedColor) and stays byte-identical — WPT_MODE
   // is only ever true under `?wpt=1`, which no baseline capture sets.
-  const color = explicitColor
+  //
+  // Wave 57 (lane L5, U4) — in WPT mode the span INHERITS instead of pinning
+  // that black. `color` is inherited (css-color-4 §3.1): text inside an
+  // element with `color: transparent` has to vanish (css-tables/
+  // absolute-tables-008), and the chain still ends in black, because the WPT
+  // stage and the composed canvas declare it (index.html `body.wpt-mode`,
+  // ComposedCaptureGallery). Native twins: InheritedInk.
+  const color = explicitColor || WPT_MODE
     ? 'inherit'
-    : WPT_MODE
-      ? '#000000'                  // WPT default ink — spec CanvasText black
-      : (luminance > 0.6
-        ? 'rgba(51, 51, 51, 0.7)'    // dark on light
-        : 'rgba(237, 237, 237, 0.7)'); // light on dark (and the no-bg fallback)
+    : (luminance > 0.6
+      ? 'rgba(51, 51, 51, 0.7)'    // dark on light
+      : 'rgba(237, 237, 237, 0.7)'); // light on dark (and the no-bg fallback)
   // Visible-text resolution priority — see
   // tools/titan/investigations/swarm-001/css-color__color-001.json
   //

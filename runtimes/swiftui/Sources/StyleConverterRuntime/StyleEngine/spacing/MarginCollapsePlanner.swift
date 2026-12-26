@@ -50,10 +50,13 @@ extension MarginCollapse {
     ///   and pushed every later sibling 20px down (css-break/
     ///   background-image-001 and -002). So no plan, exactly like the Compose
     ///   twin, whose vertical branch returns before it asks for one.
+    /// - Parameter above: wave 57 (L9 U2): what `component`'s ancestors
+    ///   contribute to its UA margins; the default is a page root.
     static func containerPlan(component: IRComponent,
                               style: ComponentStyle,
                               uaBlockMargins: Bool = false,
-                              verticalFlow: Bool = false) -> Plan? {
+                              verticalFlow: Bool = false,
+                              above: UABlockEdgeContext = UABlockEdgeContext()) -> Plan? {
         // Vertical block flow: §8.3.1 along the horizontal axis is not modeled.
         if verticalFlow { return nil }
         // GATE 1 — block containers only. §8.3.1 collapsing exists in
@@ -67,11 +70,18 @@ extension MarginCollapse {
         // container through CSSGridLayout (flowContainer's gridKind
         // branch), where children are grid items: no collapsing.
         if let agg = style.layout7, GridApplier.containerKind(for: agg) != nil { return nil }
-        // GATE 3 — leading element text renders as an anonymous box
-        // between the parent's top edge and the first child, breaking
-        // §8.3.1 adjacency ("adjoining" forbids line boxes between the
-        // margins). Legacy behaviour is honest there.
-        if component.text?.isEmpty == false { return nil }
+        // GATE 3 — the element's own text renders as line boxes between or
+        // around the children, and "adjoining" (§8.3.1) forbids those between
+        // two margins. In WPT capture the fold steps around them (wave 57, L9
+        // U7); everywhere else such a container has no plan, as before.
+        var textAt: Set<Int> = []
+        if component.text?.isEmpty == false {
+            // A relative container has none on Compose either (its children
+            // render in another branch there).
+            guard uaBlockMargins, LayoutExtractor.extract(from: component.properties)?.position != .relative,
+                  let breaks = TextAmongBlocks.breaks(component) else { return nil }
+            textAt = breaks
+        }
         // GATE 4 — a non-zero row gap means the VStack already inserts
         // spacing between children; folding collapsed margins on top
         // would double-count (gap isn't CSS-valid on block containers,
@@ -107,6 +117,8 @@ extension MarginCollapse {
         // Classify every child; ONE ineligible child bails the whole
         // container (partial plans would mis-place every later sibling).
         var edges: [(top: CGFloat, bottom: CGFloat)] = []
+        // Wave 57 (L9 U2): the ancestors' part, one level further in.
+        let within = above.inside(component)
         for child in children {
             // Raw display keyword (uppercased, hyphen→underscore) — read
             // directly so INLINE_BLOCK/-FLEX/-GRID stay distinguishable
@@ -150,19 +162,16 @@ extension MarginCollapse {
             // B8 — static non-negative px on both vertical edges, else
             // bail: negative margins (§8.3.1's deduction rule) and auto /
             // relative / calc values fall back to the legacy sum path.
-            guard let e = staticVerticalEdges(child.properties) else {
+            guard let e = within.edges(child, enabled: uaBlockMargins) else {
                 logFallback(component, reason: "negative/auto/relative child margin")
                 return nil
             }
-            // Eligible — record the edges for the fold, MERGED with the
+            // Eligible — record the edges for the fold; `within` MERGED them with the
             // child's UA defaults (lane UAM): author declarations win per
             // edge, undeclared edges take the UA value. With
             // uaBlockMargins false the merge is the identity, so every
             // pre-wave-25 plan keeps its exact numbers.
-            edges.append(UABlockMargin.childBlockEdges(tag: child.meta?.sourceTag,
-                                                       properties: child.properties,
-                                                       declared: e,
-                                                       enabled: uaBlockMargins))
+            edges.append(e)
         }
         // B10 — nested-hoist chain: a FIRST or LAST child that is itself
         // an eligible unpadded/unbordered block container with children
@@ -174,12 +183,12 @@ extension MarginCollapse {
         // Wave 56 (lane L12): both bails now ask NestedHoistChain, which in
         // WPT capture lets a provably margin-free chain through.
         if let first = children.first,
-           NestedHoistChain.needsBail(first, edgeIsTop: true, wpt: uaBlockMargins) {
+           NestedHoistChain.needsBail(first, edgeIsTop: true, wpt: uaBlockMargins, within: within) {
             logFallback(component, reason: "nested-hoist chain")
             return nil
         }
         if let last = children.last,
-           NestedHoistChain.needsBail(last, edgeIsTop: false, wpt: uaBlockMargins) {
+           NestedHoistChain.needsBail(last, edgeIsTop: false, wpt: uaBlockMargins, within: within) {
             logFallback(component, reason: "nested-hoist chain")
             return nil
         }
@@ -191,8 +200,8 @@ extension MarginCollapse {
         // conservatism B10 applies at the edges. Skipped entirely when UA
         // injection is off, so no pre-wave-25 plan changes shape.
         if uaBlockMargins, children.contains(where: {
-            NestedHoistChain.needsBail($0, edgeIsTop: true, wpt: uaBlockMargins)
-                || NestedHoistChain.needsBail($0, edgeIsTop: false, wpt: uaBlockMargins)
+            NestedHoistChain.needsBail($0, edgeIsTop: true, wpt: uaBlockMargins, within: within)
+                || NestedHoistChain.needsBail($0, edgeIsTop: false, wpt: uaBlockMargins, within: within)
         }) {
             logFallback(component, reason: "nested-hoist chain (ua)")
             return nil
@@ -205,19 +214,16 @@ extension MarginCollapse {
         // px from the DECLARED base properties (NOT the override-folded
         // style — reading declared margins is the double-count fix); a
         // non-static own margin bails the whole container.
-        guard let parentDeclared = staticVerticalEdges(component.properties) else {
-            logFallback(component, reason: "negative/auto/relative parent margin")
-            return nil
-        }
+        //
         // Lane UAM: the parent's OWN margin must carry its UA default too,
         // or the hoist band double-counts. A `<blockquote>` parent's 16px
         // top is painted one level up (its own parent's plan, or the
         // composed root stack), so the band it adds for a `<p>` first
         // child must be max(16, 16) − 16 = 0, not the full 16.
-        let parentOwn = UABlockMargin.childBlockEdges(tag: component.meta?.sourceTag,
-                                                      properties: component.properties,
-                                                      declared: parentDeclared,
-                                                      enabled: uaBlockMargins)
+        guard let parentOwn = above.edges(component, enabled: uaBlockMargins) else {
+            logFallback(component, reason: "negative/auto/relative parent margin")
+            return nil
+        }
         // Fold with the parent-edge hoist gates (§8.3.1 adjoining
         // conditions — padding/border/BFC/definite-height, gates G1-G5)
         // and the declared parent-own margins for the hoist composition.
@@ -225,10 +231,15 @@ extension MarginCollapse {
         // list-item`): a BFC root's margins never collapse with its children's
         // (css-display-3 §2.5). Read off the wire here because the extracted
         // style folds the keyword into `.block`; Compose reads it in hoistGates.
-        let flowRoot = FlowRoot.isDeclared(component.properties)
+        // Wave 57 (L9 U7): a float starts a formatting context of its own as
+        // well (§9.4.1). WPT capture only, like the plans of text containers,
+        // the shape that needs it.
+        let floats = uaBlockMargins && childIsFloated(component)
+        let flowRoot = FlowRoot.isDeclared(component.properties) || floats
         return fold(edges: edges,
                     parentOwn: parentOwn,
                     hoistTopAllowed: !flowRoot && hoistAllowed(style: style, topEdge: true),
-                    hoistBottomAllowed: !flowRoot && hoistAllowed(style: style, topEdge: false))
+                    hoistBottomAllowed: !flowRoot && hoistAllowed(style: style, topEdge: false),
+                    breaks: textAt)
     }
 }

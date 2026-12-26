@@ -20,6 +20,9 @@ package com.styleconverter.runtime.schema
 // is CLOSED for v2: unknown envelope keys are a loud error (spec 05
 // tolerance rule 2) and meta.role now round-trips — both pinned below.
 
+import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.color.BackgroundSizeConfig
+import com.styleconverter.runtime.color.ColorExtractor
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocument
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
@@ -216,6 +219,20 @@ class SchemaConformanceTest {
     }
 
     @Test
+    fun `v2 — a decoration entry's range and modifiers land on the runtime model`() {
+        // Wave 57 (lane L3): text-decoration-inset-009, converter output.
+        val doc = loadV2("decoration-ranges.json")
+        val (outer, inner) = doc.components
+            .first { it.name == "text-decoration-inset-009__1__0" }.decorations!!
+        assertEquals(listOf(4, 21), listOf(outer.start, outer.end))
+        assertEquals(listOf("0.25em", "auto"), listOf(outer.inset, outer.offset))
+        assertEquals(listOf("green", "-0.5em", "10px"), listOf(inner.color, inner.inset, inner.offset))
+        // Not written = the component's flat value holds.
+        assertNull(inner.thickness)
+        assertNull(inner.style)
+    }
+
+    @Test
     fun `v2 — meta_runs lands on the runtime model in document order`() {
         // Wave-32 lane R. `_text` is ONE string and the child list has ONE
         // order, so the wire could say `run + children` or `children + run`
@@ -247,6 +264,22 @@ class SchemaConformanceTest {
         // Absence stays null — that is what keeps every other component on
         // the pre-wave-32 leading-text path.
         assertNull(underlined.runs)
+    }
+
+    @Test
+    fun `v2 background-size-mixed — each axis keeps its own kind and auto is null`() {
+        // `background-size: auto 50%, 100px 50%, 50% 10px`, through the runtime's own extractor.
+        val box = byName(loadV2("background-size-mixed.json"), "SizeMixed")
+        val sizes = ColorExtractor.extractColorConfig(pairs(box)).backgroundSizes
+        // Percentages are fractions here; an axis with neither value is `auto`.
+        assertEquals(
+            listOf(
+                BackgroundSizeConfig.Dimensions(heightPercent = 0.5f),
+                BackgroundSizeConfig.Dimensions(width = 100.dp, heightPercent = 0.5f),
+                BackgroundSizeConfig.Dimensions(widthPercent = 0.5f, height = 10.dp),
+            ),
+            sizes,
+        )
     }
 
     @Test

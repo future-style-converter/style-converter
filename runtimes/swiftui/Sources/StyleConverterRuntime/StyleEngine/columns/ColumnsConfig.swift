@@ -57,6 +57,13 @@ struct ColumnsConfig: Equatable {
     // Compose twin threads into its strip halves (MultiColumnApplier).
     var fillAuto: Bool = false
 
+    // Wave 57 — css-multicol-2 `column-height` in px; nil = `auto`, or a
+    // length without a px value. Read by MulticolColumnHeight only.
+    var columnHeightPx: Double? = nil
+    // True for `column-wrap: nowrap` only: further columns overflow
+    // instead of starting a row.
+    var columnNowrap: Bool = false
+
     // True when either typed multicol input is non-auto — css-multicol-1
     // §2: an element whose computed column-width OR column-count is not
     // `auto` establishes a multicol formatting context. Rule properties

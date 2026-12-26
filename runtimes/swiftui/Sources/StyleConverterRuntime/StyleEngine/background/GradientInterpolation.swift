@@ -17,9 +17,10 @@
 //  Parsed here into a closed enum pair so the stop resolver can dispatch
 //  on it without re-validating wire text. Mirrors the web runtime's
 //  `interpClause` validation table (BackgroundImageExtractor.ts) so the
-//  two runtimes accept the same grammar; spaces this runtime cannot
-//  convert yet (display-p3 family, a98, prophoto, rec2020) fall back to
-//  `.legacy` with a PropertyTracker breadcrumb — never silently.
+//  two runtimes accept the same grammar; a space this runtime cannot
+//  convert falls back to `.legacy` with a PropertyTracker breadcrumb —
+//  never silently. Since wave 57 the predefined RGB spaces convert too
+//  (PredefinedRgbSpace.swift).
 //
 
 import Foundation
@@ -37,6 +38,8 @@ struct GradientInterpolation: Equatable {
         case legacy
         /// Rectangular spaces (no hue component).
         case srgb, srgbLinear, lab, oklab, xyzD65, xyzD50
+        /// The other predefined RGB spaces (css-color-4 §10), see PredefinedRgbSpace.
+        case displayP3, displayP3Linear, a98Rgb, prophotoRgb, rec2020
         /// Polar spaces (hue arc applies, css-color-4 §13.5).
         case hsl, hwb, lch, oklch
 
@@ -95,6 +98,11 @@ struct GradientInterpolation: Equatable {
         // css-color-4 §10.9: bare `xyz` is an alias of `xyz-d65`.
         case "xyz", "xyz-d65": return .xyzD65
         case "xyz-d50":       return .xyzD50
+        case "display-p3":    return .displayP3
+        case "display-p3-linear": return .displayP3Linear
+        case "a98-rgb":       return .a98Rgb
+        case "prophoto-rgb":  return .prophotoRgb
+        case "rec2020":       return .rec2020
         case "hsl":           return .hsl
         case "hwb":           return .hwb
         case "lch":           return .lch

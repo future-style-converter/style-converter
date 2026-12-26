@@ -11,8 +11,13 @@
 //  transition and -with-transition). CSS 2.1 §9.4.2: a forced break ends the
 //  line box.
 //
-//  SCOPE. Break-only hosts whose fold SUCCEEDS. Every other inline host keeps
-//  the HStack exactly as it was, so no calibrated inline row moves.
+//  Wave 57 (lane L1, U2): the HStack also mounts the host's own text FIRST and
+//  its elements behind it. `<span><i>F</i>irst letter</span>` came out as
+//  "irst letter F" (css-pseudo/first-letter-skip-empty-span).
+//
+//  SCOPE. Hosts of text and breaks, and hosts with text BEHIND an element, whose
+//  fold SUCCEEDS. Every other inline host keeps the HStack exactly as it was, so
+//  no calibrated inline row moves.
 //
 //  Compose needs no twin of this file: its Row host calls the fold with
 //  `hostIsRow` directly (ComponentRenderer.kt), and a folded paragraph is
@@ -22,20 +27,27 @@
 import Foundation
 
 enum RowHostBreaks {
-    /// True when `component`'s only children are `<br>` breaks and its runs
+    /// True when the HStack cannot say what `component`'s runs say and the runs
     /// fold into one paragraph, so the renderer can drop the HStack.
     ///   - effective: the inheritance-merged list the fold reads its host
     ///     gates from — the same list `contentOrPlaceholder` passes, so this
     ///     answer and the render-time fold cannot disagree.
     static func folds(_ component: IRComponent, effective: [IRProperty]) -> Bool {
         // The cheap refusals first: almost every inline host has no children.
-        guard let children = component.children, !children.isEmpty,
-              children.allSatisfy({ $0.meta?.sourceTag == "br" }) else { return false }
+        guard let children = component.children, !children.isEmpty else { return false }
+        let breaksOnly = children.allSatisfy { $0.meta?.sourceTag == "br" }
+        guard breaksOnly || textFollowsAnElement(component.meta?.runs ?? []) else { return false }
         return InlineRunFlow.fold(runs: component.meta?.runs,
                                   children: children,
                                   totalChildCount: children.count,
                                   containerProperties: effective,
                                   containerLang: component.meta?.lang,
                                   hostIsRow: true) != nil
+    }
+
+    /// A run of real text somewhere behind a child element.
+    private static func textFollowsAnElement(_ runs: [IRRun]) -> Bool {
+        guard let element = runs.firstIndex(where: { $0.child != nil }) else { return false }
+        return runs[element...].contains { !($0.text ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
     }
 }

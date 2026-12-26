@@ -40,31 +40,46 @@ enum NestedHoistChain {
     /// nested container whose edge may let a margin out? Outside WPT capture
     /// the mere shape bails, exactly as before wave 56, so no committed
     /// baseline can move; in WPT capture the walk clears margin-free chains.
-    static func needsBail(_ child: IRComponent, edgeIsTop: Bool, wpt: Bool) -> Bool {
+    /// `within` is the context `child` itself sits in (wave 57, L9 U2).
+    static func needsBail(_ child: IRComponent, edgeIsTop: Bool, wpt: Bool,
+                          within: UABlockEdgeContext) -> Bool {
         MarginCollapse.isNestedHoistChainChild(child, edgeIsTop: edgeIsTop)
-            && (!wpt || edgeCarriesMargin(child, edgeIsTop: edgeIsTop))
+            && (!wpt || edgeCarriesMargin(child, edgeIsTop: edgeIsTop, within: within))
     }
 
     /// True unless every margin that could leave `container` through the
-    /// given edge is provably zero.
-    static func edgeCarriesMargin(_ container: IRComponent, edgeIsTop: Bool) -> Bool {
+    /// given edge is provably zero. `within` is the context `container` sits
+    /// in, for its UA margins' em.
+    static func edgeCarriesMargin(_ container: IRComponent, edgeIsTop: Bool,
+                                  within: UABlockEdgeContext) -> Bool {
+        // The children inherit from the container, not from what is above it.
+        let inner = within.inside(container)
         // Walk inwards from the edge: only boxes with nothing solid between
         // them and the edge have margins adjoining it. Render order, like the
         // planner's own first / last child.
         let sorted = FlexboxApplier.sorted(container.children ?? [])
-        for child in edgeIsTop ? sorted : sorted.reversed() {
+        // The container's own text ends the walk where it stands (wave 57, L9
+        // U7): a line box. Nil cannot happen here, the open-container test asked.
+        guard let textAt = TextAmongBlocks.breaks(container) else { return true }
+        let order = edgeIsTop ? Array(sorted.indices) : Array(sorted.indices.reversed())
+        for i in order {
+            // Text on the edge's side of this child: nothing further adjoins.
+            if textAt.contains(edgeIsTop ? i : i + 1) { return false }
+            let child = sorted[i]
             // A removed or out-of-flow box has no margin in this chain (§8.3.1
             // is about in-flow boxes) and separates nothing: look past it.
             if hasNoFlowBox(child) { continue }
             // The child's own two margins, UA defaults included. A value the
             // static fold cannot read (auto / negative / %) is unprovable.
-            guard let own = edges(child) else { return true }
+            // enabled: this is only asked in WPT capture, where the plan folds
+            // the same UA defaults.
+            guard let own = inner.edges(child, enabled: true) else { return true }
             if (edgeIsTop ? own.top : own.bottom) > 0 { return true }
             // Follow the chain down through a further open-edged container.
             if MarginCollapse.isNestedHoistChainChild(child, edgeIsTop: edgeIsTop),
-               edgeCarriesMargin(child, edgeIsTop: edgeIsTop) { return true }
+               edgeCarriesMargin(child, edgeIsTop: edgeIsTop, within: inner) { return true }
             // A solid child ends the walk: nothing beyond it touches the edge.
-            if separatesEdges(child) { return false }
+            if separatesEdges(child, parent: container) { return false }
             // A box that may be empty lets its far margin through as well.
             if own.top > 0 || own.bottom > 0 { return true }
         }
@@ -75,25 +90,18 @@ enum NestedHoistChain {
     }
 
     /// `display: none`, a float, or an absolutely / fixed positioned box.
-    private static func hasNoFlowBox(_ c: IRComponent) -> Bool {
+    static func hasNoFlowBox(_ c: IRComponent) -> Bool {
         MarginCollapse.rawDisplayKeyword(c) == "NONE"
             || MarginCollapse.childIsFloated(c)
             || ComponentRenderer.isOutOfFlow(c)
     }
 
-    /// The child's block margins merged with its UA defaults, or nil.
-    /// `enabled: true`: this is only asked in WPT capture, where the plan
-    /// folds the same UA defaults.
-    private static func edges(_ c: IRComponent) -> (top: CGFloat, bottom: CGFloat)? {
-        guard let declared = MarginCollapse.staticVerticalEdges(c.properties) else { return nil }
-        return UABlockMargin.childBlockEdges(tag: c.meta?.sourceTag, properties: c.properties,
-                                             declared: declared, enabled: true)
-    }
-
     /// True when `c` provably has something between its top and bottom edge.
-    private static func separatesEdges(_ c: IRComponent) -> Bool {
+    private static func separatesEdges(_ c: IRComponent, parent: IRComponent?) -> Bool {
         // A line of text is a line box, which ends adjacency (§8.3.1).
         if c.text?.isEmpty == false { return true }
+        // So is a list marker or generated text (wave 57, L9 U5).
+        if GeneratedLineBox.isIn(c, parent: parent) { return true }
         // Replaced content and form controls have a box of their own.
         if let tag = c.meta?.sourceTag?.lowercased(), replacedTags.contains(tag) { return true }
         // A positive definite height or min-height.
@@ -108,7 +116,7 @@ enum NestedHoistChain {
         if !MarginCollapse.hoistAllowed(style: style, topEdge: true)
             || !MarginCollapse.hoistAllowed(style: style, topEdge: false) { return true }
         // Any in-flow descendant that does so.
-        return (c.children ?? []).contains { !hasNoFlowBox($0) && separatesEdges($0) }
+        return (c.children ?? []).contains { !hasNoFlowBox($0) && separatesEdges($0, parent: c) }
     }
 
     /// An exact length above zero (percentages and calc prove nothing here).

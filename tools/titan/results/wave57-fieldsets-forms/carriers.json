@@ -1,0 +1,56 @@
+{
+ "U1-fieldset-web-colour": {
+  "web": [
+   "wpt__css-contain__contain-inline-size-fieldset"
+  ],
+  "ios": [],
+  "android": [],
+  "wire": []
+ },
+ "U2-legend-frame": {
+  "web": [],
+  "ios": [
+   "wpt__css-anchor-position__anchor-fieldset-001",
+   "wpt__css-contain__contain-inline-size-fieldset",
+   "wpt__css-contain__contain-inline-size-legend",
+   "wpt__css-display__display-contents-dynamic-fieldset-legend-001",
+   "wpt__css-display__display-contents-dynamic-generated-content-fieldset-001",
+   "wpt__css-display__display-contents-fieldset",
+   "wpt__css-display__display-contents-fieldset-002",
+   "wpt__css-display__display-contents-fieldset-nested-legend",
+   "wpt__css-position__position-absolute-fieldset",
+   "wpt__css-position__position-absolute-semi-replaced-stretch-other"
+  ],
+  "android": [
+   "wpt__css-anchor-position__anchor-fieldset-001",
+   "wpt__css-contain__contain-inline-size-fieldset",
+   "wpt__css-contain__contain-inline-size-legend",
+   "wpt__css-display__display-contents-dynamic-fieldset-legend-001",
+   "wpt__css-display__display-contents-dynamic-generated-content-fieldset-001",
+   "wpt__css-display__display-contents-fieldset",
+   "wpt__css-display__display-contents-fieldset-002",
+   "wpt__css-display__display-contents-fieldset-nested-legend",
+   "wpt__css-position__position-absolute-fieldset",
+   "wpt__css-position__position-absolute-semi-replaced-stretch-other"
+  ],
+  "wire": []
+ },
+ "U3-stretched-controls": {
+  "web": [
+   "wpt__css-position__position-absolute-semi-replaced-stretch-other"
+  ],
+  "ios": [
+   "wpt__css-position__position-absolute-semi-replaced-stretch-button",
+   "wpt__css-position__position-absolute-semi-replaced-stretch-input",
+   "wpt__css-position__position-absolute-semi-replaced-stretch-other"
+  ],
+  "android": [
+   "wpt__css-position__position-absolute-semi-replaced-stretch-button",
+   "wpt__css-position__position-absolute-semi-replaced-stretch-input",
+   "wpt__css-position__position-absolute-semi-replaced-stretch-other"
+  ],
+  "wire": [
+   "wpt__css-position__position-absolute-semi-replaced-stretch-other"
+  ]
+ }
+}

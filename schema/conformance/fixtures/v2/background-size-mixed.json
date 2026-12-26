@@ -1,0 +1,32 @@
+{
+    "irVersion": 2,
+    "minReaderVersion": 2,
+    "components": [
+        {
+            "id": "sizemixed-001",
+            "name": "SizeMixed",
+            "properties": [
+                {
+                    "type": "BackgroundSize",
+                    "data": [
+                        {
+                            "h": 50.0
+                        },
+                        {
+                            "w": {
+                                "px": 100.0
+                            },
+                            "h": 50.0
+                        },
+                        {
+                            "w": 50.0,
+                            "h": {
+                                "px": 10.0
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -122,7 +122,7 @@ class CollapsedTableGeometryTest {
         val root = File(requireNotNull(dir) { "repo root not found" }, base)
         val renderer = File(root, "core/renderer/ComponentRenderer.kt").readText()
         assertTrue(renderer.contains("table.CollapsedTableGeometry.overlapPx(component).dp"))
-        assertTrue(renderer.contains("table.CollapsedTableGeometry.withHalvedOwnBorder(folded)"))
+        assertTrue(renderer.contains("table.CollapsedTableGeometry.withHalvedOwnBorder("))
         val applier = File(root, "table/TableApplier.kt").readText()
         assertTrue(applier.contains("Arrangement.spacedBy(-collapsedOverlap)"))
         assertTrue(applier.contains("Arrangement.spacedBy(-LocalTableCollapsedOverlap.current)"))
