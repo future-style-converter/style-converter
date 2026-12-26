@@ -47,6 +47,12 @@ enum FloatRowPacking {
         // P14: the §9.5.2 mirror of `clearBreaksLeft` — childless +
         // Float=NONE + Clear ∈ {BOTH, RIGHT, INLINE_END} (ltr).
         let clearBreaksRight: Bool
+        /// Wave 58 (L30, 58.26): a `<br>` marker, whose line box is as high as
+        /// a line of text; a cleared empty block has none.
+        var lineBreak = false
+        /// Wave 58: a float with a declared width, which the unbounded measure
+        /// of a run cannot change.
+        var fixedWidth = false
 
         // Explicit init with wave-20 defaults so every wave-19 call site
         // (and its pinned constructors) is byte-compatible — Swift's
@@ -119,12 +125,12 @@ enum FloatRowPacking {
     }
 
     /// One segment of the child list, in sibling order: either a float
-    /// RUN (≥2 consecutive same-side floats, rendered side-by-side by
-    /// the adapter) or a SINGLE child that keeps the block-flow path.
+    /// RUN (≥2 consecutive same-side floats, or one before a
+    /// `<br clear>`, by the adapter) or a SINGLE child that keeps the block-flow path.
     struct Segment: Equatable {
         // Child indices (into the original sibling list) in order.
         let indices: [Int]
-        // True for a packable float run (always ≥2 indices then).
+        // True for a packable float run.
         let isRun: Bool
         // P2/P6: the sibling immediately after the run is a clear-break
         // marker — the adapter applies the line-box strut to this run.
@@ -161,13 +167,17 @@ enum FloatRowPacking {
         // `next` is the index AFTER the streak (or nil at the end) —
         // it decides the strut (P2/P14: a trailing same-side clear-break).
         func flush(next: Int?) {
-            if streak.count >= 2 {
-                // The strut fires only when the run is terminated by a
-                // SAME-SIDE clear-break sibling (§9.5.2's same-side rule;
-                // the `<br clear>` line box, P6).
-                let strut = next.map {
-                    streakRight ? children[$0].clearBreaksRight : children[$0].clearBreaksLeft
-                } ?? false
+            // The strut fires only when the run is terminated by a
+            // SAME-SIDE clear-break sibling (§9.5.2's same-side rule;
+            // the `<br clear>` line box, P6).
+            let strut = next.map {
+                streakRight ? children[$0].clearBreaksRight : children[$0].clearBreaksLeft
+            } ?? false
+            // Wave 58: the line of a `<br>` is there after ONE float too
+            // (css-grid/abspos/grid-abspos-staticpos-*: one 11-px box, then 20).
+            let breaksLine = strut && (next.map { children[$0].lineBreak } ?? false)
+            let loneOnLine = breaksLine && streak.count == 1 && children[streak[0]].fixedWidth
+            if streak.count >= 2 || loneOnLine {
                 out.append(Segment(indices: streak, isRun: true, strutted: strut, rightRun: streakRight))
             } else {
                 // 0 or 1 floats — each keeps the plain block path.

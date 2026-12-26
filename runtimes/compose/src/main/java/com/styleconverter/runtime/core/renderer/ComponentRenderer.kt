@@ -5646,7 +5646,7 @@ object ComponentRenderer {
                 hasChildren = !child.children.isNullOrEmpty(),
                 // css-logical mapping per the container's direction.
                 rtl = rtl,
-            )
+            ).copy(lineBreak = child.role == "line-break", fixedWidth = child.properties.any { it.type == "Width" })
         }
         // Segment once; only return a plan when a run actually exists so
         // run-free containers never leave the frozen loop.

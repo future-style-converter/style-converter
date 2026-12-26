@@ -3451,10 +3451,13 @@ public struct ComponentRenderer: View {
         }
         // Per-sibling facts: float side + the `<br clear>` break shape
         // (childless Clear-only marker — pin P2).
-        let facts = children.map {
-            FloatRowPacking.facts(from: $0.properties,
-                                  hasChildren: $0.children?.isEmpty == false,
-                                  rtl: rtl)
+        let facts = children.map { child -> FloatRowPacking.ChildFacts in
+            var fact = FloatRowPacking.facts(from: child.properties,
+                                             hasChildren: child.children?.isEmpty == false,
+                                             rtl: rtl)
+            fact.lineBreak = child.meta?.role == "line-break"
+            fact.fixedWidth = child.properties.contains { $0.type == "Width" }
+            return fact
         }
         // Segment once; only a plan with an actual run leaves the VStack.
         let segments = FloatRowPacking.segment(facts)

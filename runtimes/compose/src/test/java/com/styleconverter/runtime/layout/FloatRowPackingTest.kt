@@ -359,4 +359,21 @@ class FloatRowPackingTest {
         assertTrue(rtlPlan!![0].isRun)
         assertTrue(rtlPlan[0].rightRun)
     }
+
+    // ── wave 58 (L30, 58.26): one float before a <br clear> ──
+
+    /** grid-abspos-staticpos-align-self-001's small baseline row: one box, then a `<br>`. */
+    @Test
+    fun `the line of a br is there after a single float too`() {
+        val marker = IRComponent("br", "br", listOf(kw("Clear", "BOTH")), role = "line-break")
+        val plan = ComponentRenderer.blockFloatSegments(listOf(floatChild("a"), marker))!!
+        assertEquals(FloatRowPacking.Segment(listOf(0), isRun = true, strutted = true), plan[0])
+        // 11 px of box, 20 px of line: the next row starts 20 px down.
+        assertEquals(20.0, FloatRowPacking.layout(listOf(15.0), listOf(11.0),
+            Double.POSITIVE_INFINITY, FloatRowPacking.STRUT_PX).height, 0.0)
+        // A cleared empty block has no line, and a float without a width is not measured unbounded.
+        assertNull(ComponentRenderer.blockFloatSegments(listOf(floatChild("a"), brChild("b"))))
+        assertNull(ComponentRenderer.blockFloatSegments(
+            listOf(IRComponent("a", "a", listOf(kw("Float", "LEFT"))), marker)))
+    }
 }
