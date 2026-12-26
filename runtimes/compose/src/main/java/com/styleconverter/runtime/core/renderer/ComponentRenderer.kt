@@ -631,8 +631,6 @@ object ComponentRenderer {
         // top is painted one level up (its own parent's plan, or the
         // composed root stack), so the band it adds for a `<p>` first
         // child must be max(16, 16) − 16 = 0, not the full 16.
-        val parentOwn = above.edges(component, enabled = uaBlockMargins)
-            ?: return CollapsePlanResult(null, "auto/negative/relative parent margin")
         // Edge gates (§8.3.1 adjoining conditions: padding/border/BFC/height).
         // Wave 57 (L9 U7): a float starts a formatting context of its own, so
         // its children's margins stay inside it (§8.3.1, §9.4.1). WPT capture
@@ -642,6 +640,11 @@ object ComponentRenderer {
         }
         val gates = if (floats) com.styleconverter.runtime.spacing.BlockMarginCollapse.HoistGates(false, false)
             else com.styleconverter.runtime.spacing.BlockMarginCollapse.hoistGates(parentPairs)
+        // Wave 58 (L9 U6) — read by the hoist bands alone: with both edges closed
+        // no child margin meets the parent's, whatever its value is.
+        val parentOwn = above.edges(component, enabled = uaBlockMargins)
+            ?: com.styleconverter.runtime.spacing.CollapsedMargin(0f, 0f).takeIf { !gates.top && !gates.bottom }
+            ?: return CollapsePlanResult(null, "auto/negative/relative parent margin")
         // Pure collapse math — max rule between siblings + edge hoisting.
         return CollapsePlanResult(
             com.styleconverter.runtime.spacing.BlockMarginCollapse

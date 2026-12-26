@@ -220,10 +220,6 @@ extension MarginCollapse {
         // top is painted one level up (its own parent's plan, or the
         // composed root stack), so the band it adds for a `<p>` first
         // child must be max(16, 16) − 16 = 0, not the full 16.
-        guard let parentOwn = above.edges(component, enabled: uaBlockMargins) else {
-            logFallback(component, reason: "negative/auto/relative parent margin")
-            return nil
-        }
         // Fold with the parent-edge hoist gates (§8.3.1 adjoining
         // conditions — padding/border/BFC/definite-height, gates G1-G5)
         // and the declared parent-own margins for the hoist composition.
@@ -236,10 +232,22 @@ extension MarginCollapse {
         // the shape that needs it.
         let floats = uaBlockMargins && childIsFloated(component)
         let flowRoot = FlowRoot.isDeclared(component.properties) || floats
+        let topOpen = !flowRoot && hoistAllowed(style: style, topEdge: true)
+        let bottomOpen = !flowRoot && hoistAllowed(style: style, topEdge: false)
+        // Wave 58 (L9 U6) — `parentOwn` is read by the hoist bands alone. With
+        // both edges closed no child margin meets the parent's, so an `em` or
+        // `auto` one no longer costs the children theirs: css-counter-styles/
+        // disclosure-styles has `div { margin: 1em; border: 1px solid }` around
+        // lists and paragraphs that lost their 1em gaps.
+        guard let parentOwn = above.edges(component, enabled: uaBlockMargins)
+            ?? (topOpen || bottomOpen ? nil : (top: 0, bottom: 0)) else {
+            logFallback(component, reason: "negative/auto/relative parent margin")
+            return nil
+        }
         return fold(edges: edges,
                     parentOwn: parentOwn,
-                    hoistTopAllowed: !flowRoot && hoistAllowed(style: style, topEdge: true),
-                    hoistBottomAllowed: !flowRoot && hoistAllowed(style: style, topEdge: false),
+                    hoistTopAllowed: topOpen,
+                    hoistBottomAllowed: bottomOpen,
                     breaks: textAt)
     }
 }
