@@ -287,9 +287,12 @@ sealed interface ClipShape {
      * implementation that may not support all path commands.
      *
      * @param svgPath SVG path data string
+     * @param evenOdd the function's own `evenodd` fill rule (css-shapes-1
+     *   §3.1 path()): a point inside an even number of rings is outside.
      */
     data class Path(
-        val svgPath: String
+        val svgPath: String,
+        val evenOdd: Boolean = false
     ) : ClipShape
 }
 

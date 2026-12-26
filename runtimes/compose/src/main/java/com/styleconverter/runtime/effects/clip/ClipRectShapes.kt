@@ -228,6 +228,9 @@ internal object ClipRectShapes {
                 val parsedPath = SvgPathParser.parse(pathShape.svgPath)
 
                 if (parsedPath != null) {
+                    if (pathShape.evenOdd) {
+                        parsedPath.fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd
+                    }
                     // css-shapes-1 §3.1 path(): user units are CSS px from
                     // the reference box's top-left. Translate only when the
                     // box is displaced so the frozen no-margin renders keep
