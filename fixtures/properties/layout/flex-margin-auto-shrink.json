@@ -1,0 +1,116 @@
+{
+  "components": {
+    "FMS_Float": {
+      "properties": { "width": "300px", "height": "60px", "background-color": "#e5e7eb" },
+      "children": {
+        "box": {
+          "properties": { "display": "flex", "height": "24px", "float": "left", "background-color": "#1f2937" },
+          "children": {
+            "a": { "properties": { "width": "50px", "height": "20px", "background-color": "#ef4444" } },
+            "b": { "properties": { "width": "50px", "height": "20px", "margin-left": "auto", "background-color": "#10b981" } },
+            "c": { "properties": { "width": "50px", "height": "20px", "background-color": "#3b82f6" } }
+          }
+        }
+      }
+    },
+    "FMS_InlineFlex": {
+      "properties": { "width": "300px", "height": "60px", "background-color": "#e5e7eb" },
+      "children": {
+        "box": {
+          "properties": { "display": "inline-flex", "height": "24px", "background-color": "#1f2937" },
+          "children": {
+            "a": { "properties": { "width": "50px", "height": "20px", "background-color": "#ef4444" } },
+            "b": { "properties": { "width": "50px", "height": "20px", "margin-left": "auto", "background-color": "#10b981" } },
+            "c": { "properties": { "width": "50px", "height": "20px", "background-color": "#3b82f6" } }
+          }
+        }
+      }
+    },
+    "FMS_InFloat": {
+      "properties": { "width": "300px", "height": "60px", "background-color": "#e5e7eb" },
+      "children": {
+        "box": {
+          "properties": { "float": "left", "background-color": "#8b5cf6" },
+          "children": {
+            "line": {
+              "properties": { "display": "flex", "height": "24px", "background-color": "#1f2937" },
+              "children": {
+                "a": { "properties": { "width": "50px", "height": "20px", "background-color": "#ef4444" } },
+                "b": { "properties": { "width": "50px", "height": "20px", "margin-left": "auto", "background-color": "#10b981" } },
+                "c": { "properties": { "width": "50px", "height": "20px", "background-color": "#3b82f6" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "FMS_MaxWidth": {
+      "properties": { "width": "300px", "height": "60px", "background-color": "#e5e7eb" },
+      "children": {
+        "box": {
+          "properties": { "display": "flex", "height": "24px", "max-width": "200px", "background-color": "#1f2937" },
+          "children": {
+            "a": { "properties": { "width": "50px", "height": "20px", "background-color": "#ef4444" } },
+            "b": { "properties": { "width": "50px", "height": "20px", "margin-left": "auto", "background-color": "#10b981" } },
+            "c": { "properties": { "width": "50px", "height": "20px", "background-color": "#3b82f6" } }
+          }
+        }
+      }
+    },
+    "FMS_FloatMinWidth": {
+      "properties": { "width": "300px", "height": "60px", "background-color": "#e5e7eb" },
+      "children": {
+        "box": {
+          "properties": { "display": "flex", "height": "24px", "float": "left", "min-width": "200px", "background-color": "#1f2937" },
+          "children": {
+            "a": { "properties": { "width": "50px", "height": "20px", "background-color": "#ef4444" } },
+            "b": { "properties": { "width": "50px", "height": "20px", "margin-left": "auto", "background-color": "#10b981" } },
+            "c": { "properties": { "width": "50px", "height": "20px", "background-color": "#3b82f6" } }
+          }
+        }
+      }
+    },
+    "FMS_Fills": {
+      "properties": { "width": "300px", "height": "60px", "background-color": "#e5e7eb" },
+      "children": {
+        "box": {
+          "properties": { "background-color": "#8b5cf6" },
+          "children": {
+            "line": {
+              "properties": { "display": "flex", "height": "24px", "background-color": "#1f2937" },
+              "children": {
+                "a": { "properties": { "width": "50px", "height": "20px", "background-color": "#ef4444" } },
+                "b": { "properties": { "width": "50px", "height": "20px", "margin-left": "auto", "background-color": "#10b981" } },
+                "c": { "properties": { "width": "50px", "height": "20px", "background-color": "#3b82f6" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "FMS_FloatColumn": {
+      "properties": { "width": "300px", "height": "60px", "background-color": "#e5e7eb" },
+      "children": {
+        "box": {
+          "properties": { "display": "flex", "flex-direction": "column", "float": "left", "background-color": "#1f2937" },
+          "children": {
+            "a": { "properties": { "width": "80px", "height": "20px", "background-color": "#ef4444" } },
+            "b": { "properties": { "width": "50px", "height": "20px", "margin-left": "auto", "background-color": "#10b981" } }
+          }
+        }
+      }
+    },
+    "FMS_ColumnMinHeight": {
+      "properties": { "width": "300px", "height": "60px", "background-color": "#e5e7eb" },
+      "children": {
+        "box": {
+          "properties": { "display": "flex", "flex-direction": "column", "width": "100px", "min-height": "60px", "background-color": "#1f2937" },
+          "children": {
+            "a": { "properties": { "width": "50px", "height": "20px", "background-color": "#ef4444" } },
+            "b": { "properties": { "width": "50px", "height": "20px", "margin-top": "auto", "background-color": "#10b981" } }
+          }
+        }
+      }
+    }
+  }
+}

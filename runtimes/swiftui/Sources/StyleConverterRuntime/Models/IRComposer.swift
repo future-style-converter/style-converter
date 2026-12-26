@@ -87,7 +87,8 @@ public enum IRComposer {
             roots.append(build(i))
         }
         // Wave 58 (L30): the box-tree rules, then the absolute boxes of plain flex boxes.
-        return roots.map(ComposedTreeRules.applied).map(AbsposStaticRehome.applied)
+        // Wave 59 (L8 U2): between them, flex lines with auto margins in boxes that shrink to fit.
+        return roots.map(ComposedTreeRules.applied).map(FlexAutoMarginHug.applied).map(AbsposStaticRehome.applied)
     }
 
     /// Composer warnings go to stderr — same channel as the converter's

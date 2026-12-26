@@ -24,6 +24,31 @@ final class GridFewestRepeatTests: XCTestCase {
         XCTAssertEqual((0..<300).last { img.rgb($0, 50) == ComposedRaster.green }, 99)
     }
 
+    /// A px minimum of the box is a width the grid fills; a percentage is not known before the layout.
+    func testAMinimumOfTheBoxIsFilled() throws {
+        func grid(_ least: String) throws -> IRComponent {
+            let min = #""data":"fit-content"},{"type":"MinWidth","data":"# + least + "}"
+            let doc = fitContent
+                .replacingOccurrences(of: #""data":"fit-content"}"#, with: min)
+                .replacingOccurrences(of: #",\{"type":"MaxWidth".*?\)"\}\}"#, with: "", options: .regularExpression)
+            let box = try XCTUnwrap(ComposedRaster.roots(doc).last)
+            return try XCTUnwrap(GridFewestRepeat.resolve(box).children?.first)
+        }
+        func tracks(_ c: IRComponent) -> Int? {
+            guard case .array(let a)? = c.properties.last(where: { $0.type == "GridTemplateColumns" })?.data else { return nil }
+            return a.count
+        }
+        func width(_ c: IRComponent) -> Double? { c.properties.last { $0.type == "Width" }?.data["px"]?.doubleValue }
+        // 200 px less 10 of padding hold two tracks of 90 px; 100 px are one repetition.
+        let wide = try grid(#"{"type":"length","px":200}"#)
+        XCTAssertEqual(width(wide), 200)
+        XCTAssertEqual(tracks(wide), 2)
+        let narrow = try grid(#"{"type":"length","px":100}"#)
+        XCTAssertEqual(width(narrow), 100)
+        XCTAssertEqual(tracks(narrow), 1)
+        XCTAssertNil(width(try grid(#"{"type":"percentage","percentage":100}"#)))
+    }
+
     func testAnUnknownCaseKeepsTheRepeat() throws {
         func same(_ from: String, _ to: String, line: UInt = #line) throws {
             let box = try XCTUnwrap(ComposedRaster.roots(fitContent.replacingOccurrences(of: from, with: to)).last)

@@ -279,6 +279,10 @@ struct CSSFlexLayout: Layout {
     var definiteMain: Bool = false
     /// Same for the cross axis — decides the stretch line size source.
     var definiteCross: Bool = false
+    /// Wave 59 (L8 U2): the px minimum of a content-sized axis; what it adds
+    /// is free space for auto margins (FlexAutoMargins).
+    var leastMain: CGFloat? = nil
+    var leastCross: CGFloat? = nil
 
     /// Split a size into (main, cross) per our axis.
     private func mc(_ s: CGSize) -> (main: CGFloat, cross: CGFloat) {
@@ -373,13 +377,16 @@ struct CSSFlexLayout: Layout {
         let sizes = zip(flexed, frameExtra).map { $0 + $1 }
         // Offsets advance by flexed + outer (box extras + negative margins).
         let outers = inputs.map(\.outer)
-        let offsets = FlexAutoMargins.mainOffsets(sizes: flexed, outers: outers, ends: autoMain,
-                                                  available: available, gap: gap)
+        let autoOffsets = FlexAutoMargins.mainOffsets(sizes: flexed, outers: outers, ends: autoMain,
+                                                      available: available ?? leastMain, gap: gap)
+        let offsets = autoOffsets
             ?? CSSFlexMath.mainOffsets(sizes: flexed, available: available,
                                        gap: gap, justify: justify, outers: outers)
         // Hug size of an indefinite container: the OUTER sizes + gaps,
         // floored at 0 (a large negative margin cannot make it negative).
-        let totalMain = available
+        // Auto margins that shared out the minimum's space have used all of it.
+        let filled: CGFloat? = autoOffsets == nil ? available : (available ?? leastMain)
+        let totalMain = filled
             ?? max(0, zip(flexed, outers).reduce(0) { $0 + $1.0 + $1.1 }
                        + gap * CGFloat(max(0, flexed.count - 1)))
 
@@ -401,7 +408,9 @@ struct CSSFlexLayout: Layout {
         // whose cross size is the max hypothetical cross, §9.4).
         let lineCross: CGFloat = {
             if definiteCross, let c = pCross, c.isFinite { return c }
-            return CSSFlexBaseline.lineCross(crossSizes, shifts: shifts)
+            let content = CSSFlexBaseline.lineCross(crossSizes, shifts: shifts)
+            guard let least = leastCross, autoCross.contains(where: { $0.count > 0 }) else { return content }
+            return max(content, least)
         }()
         return (sizes, offsets, crossSizes, lineCross, aligns, stretchable, totalMain, shifts, autoCross)
     }

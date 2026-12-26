@@ -7,8 +7,9 @@
 //  area. The renderer gave an item the HEIGHT of its px rows only, so an item
 //  without content was as wide as its borders and padding; in a right-to-left grid
 //  that box hugged the right edge and its left border was hidden under its own
-//  content (css-grid/abspos/descendant-static-position-002 and -004). Compose's
-//  GridRenderer fills the cell already.
+//  content (css-grid/abspos/descendant-static-position-002 and -004). Compose
+//  draws those two pages right; an empty bordered item can still be as narrow as
+//  its borders there.
 //
 //  The width is known before layout only for px columns, and the plan covers empty
 //  items only: one with content is measured by CSSGridLayout as before.
