@@ -9,7 +9,8 @@ import app.parsing.css.properties.primitiveParsers.ExpressionDetector
 
 object BackgroundPositionYPropertyParser : PropertyParser {
     override fun parse(value: String): IRProperty? {
-        val trimmed = value.trim()
+        // `left 10px` is a plain length; only an offset from the far edge stays an edge offset.
+        val trimmed = BackgroundPositionSyntax.normalized(BackgroundPositionSyntax.withoutCalc(value.trim(), "bottom"))
         val lowered = trimmed.lowercase()
 
         // Handle calc(), var() as raw

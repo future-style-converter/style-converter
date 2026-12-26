@@ -184,18 +184,27 @@ object BackgroundExpander : ShorthandExpander {
             val repeats = mutableListOf<String>()
             val sizes = mutableListOf<String>()
 
-            for (layer in layers) {
-                val layerResult = parseSingleLayerBackground(layer)
+            // The lists are matched to the images by their place (css-backgrounds-3 §2.1), so a layer
+            // that says nothing takes the initial value; without it `url(a) no-repeat, url(b)`
+            // stopped the second image from repeating too. A position list stays as it is: every
+            // runtime reads its first entry only.
+            val parsed = layers.map { parseSingleLayerBackground(it) }
+            val anyRepeat = parsed.any { "background-repeat" in it }
+            val anySize = parsed.any { "background-size" in it }
+            for (layerResult in parsed) {
                 layerResult["background-image"]?.let { images.add(it) }
                 layerResult["background-position"]?.let { positions.add(it) }
-                layerResult["background-repeat"]?.let { repeats.add(it) }
-                layerResult["background-size"]?.let { sizes.add(it) }
+                if ("background-image" !in layerResult) continue          // the colour alone
+                if (anyRepeat) repeats.add(layerResult["background-repeat"] ?: "repeat")
+                if (anySize) sizes.add(layerResult["background-size"] ?: "auto")
             }
 
             if (images.isNotEmpty()) result["background-image"] = images.joinToString(", ")
             if (positions.isNotEmpty()) result["background-position"] = positions.joinToString(", ")
             if (repeats.isNotEmpty()) result["background-repeat"] = repeats.joinToString(", ")
             if (sizes.isNotEmpty()) result["background-size"] = sizes.joinToString(", ")
+            // Only the last layer may hold a colour (§2.10); it lies under all images.
+            parsed.last()["background-color"]?.let { result["background-color"] = it }
 
             return result
         }

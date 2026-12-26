@@ -5,6 +5,7 @@ package app.parsing.css.properties.shorthands
 //   — its 1 call site now calls the shared utility instead.
 // One tokenizer rule, one body: a per-expander copy is exactly how the
 // wave-47 border-shorthand defect (fix one, miss six) became possible.
+import app.parsing.css.properties.longhands.background.BackgroundPositionSyntax
 import app.parsing.css.properties.primitiveParsers.TokenizationUtils
 
 /**
@@ -20,6 +21,7 @@ import app.parsing.css.properties.primitiveParsers.TokenizationUtils
  * - "bottom right" → background-position-x: right, background-position-y: bottom
  * - "right 10px bottom 20px" → (4-value syntax, each edge keeps its offset)
  * - "bottom 20px right 10px" → same as above, the vertical pair may come first
+ * - "right 10px top" → x: right 10px, y: top (3-value syntax, one edge without an offset)
  * - "calc(100% - 20px) calc(100% - 10px)" → (preserves calc expressions)
  */
 object BackgroundPositionExpander : ShorthandExpander {
@@ -50,9 +52,12 @@ object BackgroundPositionExpander : ShorthandExpander {
                         "background-position-x" to "center",
                         "background-position-y" to v
                     )
+                    // One length or percentage is the horizontal one, the other axis is centred
+                    // (css-backgrounds-3 §2.6). A global keyword goes to both.
                     else -> mapOf(
                         "background-position-x" to v,
-                        "background-position-y" to v
+                        "background-position-y" to
+                            (if (v[0].isLetter() && !v.contains('(')) v else "center")
                     )
                 }
             }
@@ -66,18 +71,10 @@ object BackgroundPositionExpander : ShorthandExpander {
                     "background-position-y" to (if (verticalFirst) parts[0] else parts[1])
                 )
             }
-            4 -> {
-                // 4-value syntax: e.g., "right 10px bottom 20px"
-                // Edge + offset pairs. Same either-order rule as the 2-value form, decided on
-                // the two edge keywords; each offset travels with its own edge.
-                val first = "${parts[0]} ${parts[1]}"
-                val second = "${parts[2]} ${parts[3]}"
-                val verticalFirst = isVerticalFirst(parts[0], parts[2])
-                mapOf(
-                    "background-position-x" to (if (verticalFirst) second else first),
-                    "background-position-y" to (if (verticalFirst) first else second)
-                )
-            }
+            3, 4 -> BackgroundPositionSyntax.axes(parts)?.let { (x, y) ->
+                // Edge + offset pairs, each offset travels with its own edge.
+                mapOf("background-position-x" to x, "background-position-y" to y)
+            } ?: emptyMap()
             else -> emptyMap()
         }
     }

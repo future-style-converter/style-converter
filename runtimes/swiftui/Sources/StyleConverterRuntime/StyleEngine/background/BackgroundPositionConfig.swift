@@ -9,6 +9,7 @@
 //    keyword  (TOP / RIGHT / BOTTOM / LEFT / CENTER)
 //    length   ({px: N})
 //    percent  (0..100)
+//    farEdge  (`right 10px`: px inwards from the right or bottom edge)
 //
 
 import Foundation
@@ -21,6 +22,8 @@ enum BackgroundAxisPosition: Equatable {
     case px(Double)
     // Percent 0..100; applier divides by 100 for UnitPoint math.
     case percent(Double)
+    // Pixels inwards from the far edge: `right 10px`, `bottom 10px`.
+    case farEdge(Double)
 }
 
 struct BackgroundPositionConfig: Equatable {
