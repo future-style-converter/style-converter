@@ -2201,7 +2201,10 @@ private fun ComposedCaptureCanvas(
                                     hosted()
                                 }
                             } else {
-                                hosted()
+                                // Wave 59: below a heading the page goes on where Chromium has it.
+                                val end = HeadingRootEnd.of(roots, flowGaps, i)
+                                if (end == null) hosted()
+                                else Box(Modifier.endsLike(end), propagateMinConstraints = true) { hosted() }
                             }
                         }
                         // Wave 58: moved up by the negative gaps above it.
