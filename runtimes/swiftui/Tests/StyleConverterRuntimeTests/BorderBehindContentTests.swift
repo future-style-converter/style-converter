@@ -76,7 +76,8 @@ final class BorderBehindContentTests: XCTestCase {
         ]}
         """#
 
-    /// Fails (the second half) with `borderStaysOnTop` never set.
+    /// Tables whose borders CollapsedBorderConflict resolves are drawn in layers:
+    /// fails with `TableCellLayers.isBackgroundOnly` always false.
     @MainActor func testACollapsedBorderLiesBetweenBlocksAndInlines() throws {
         let first = try ComposedRaster(try ComposedRaster.roots(inlineOver)[0], height: 120)
         XCTAssertEqual(first.span(ComposedRaster.green, row: 50), 0...99)
@@ -84,5 +85,20 @@ final class BorderBehindContentTests: XCTestCase {
         let second = try ComposedRaster(try ComposedRaster.roots(blockUnder)[0], height: 120)
         XCTAssertEqual(second.span(ComposedRaster.green, row: 50), 0...99)
         XCTAssertNil(second.span(ComposedRaster.red, row: 50))
+    }
+
+    /// The rule for a cell that draws its own border: over a painted block, under an inline-block.
+    /// The picture above does not reach it. Fails with `holdsPaintedBlock` always false.
+    func testOnlyAPaintedBlockGoesUnderTheBorderOfItsCell() throws {
+        func staysOnTop(_ page: String) throws -> Bool {
+            let table = try ComposedRaster.roots(page)[0]
+            let cell = try XCTUnwrap(table.children?.first)
+            let inherited = table.properties.filter { $0.type == "BorderCollapse" }
+            // Without the table's `collapse` the border is an ordinary one.
+            XCTAssertFalse(CollapsedBorderPaint.staysOnTop(cell, effective: cell.properties))
+            return CollapsedBorderPaint.staysOnTop(cell, effective: cell.properties + inherited)
+        }
+        XCTAssertTrue(try staysOnTop(blockUnder))
+        XCTAssertFalse(try staysOnTop(inlineOver))
     }
 }
