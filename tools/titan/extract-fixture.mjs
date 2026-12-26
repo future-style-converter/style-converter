@@ -140,6 +140,8 @@ import { foldCounterSpans } from './counter-span-fold.mjs';
 import { joinContentsTexts } from './contents-texts.mjs';
 // wave-57 L2 U3: neighbouring loose texts and inline elements of the body are one line.
 import { wrapBodyRuns } from './body-runs.mjs';
+// wave-58 L12 U5: inline children without text of the parent between them share one line too.
+import { markInlineOnlyParents } from './inline-only-runs.mjs';
 import { noteTextEdges, passTextEdges } from './text-edges.mjs';
 // wave-57 probe repair: the word space between ::before / ::after text and the element's own text.
 import { keepGeneratedSpaces } from './generated-space.mjs';
@@ -12420,9 +12422,11 @@ async function main() {
         const bodyWrapped = wrapBodyRuns(result.fixture);
         const contentsJoined = joinContentsTexts(result.fixture);
         const spacesKept = keepGeneratedSpaces(result.fixture.components);
+        const inlineOnly = markInlineOnlyParents(result.fixture.components);
         const joinNote = (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
           + (contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '')
-          + (spacesKept ? ` [spaces beside generated text kept: ${spacesKept}]` : '');
+          + (spacesKept ? ` [spaces beside generated text kept: ${spacesKept}]` : '')
+          + (inlineOnly ? ` [inline-only parents: ${inlineOnly}]` : '');
         // wave-38 VIEW-TRANSITION BAKE, after every other pass. It is the one
         // bake that RETIRES the tree the others built (a captured document is
         // painted into the root snapshot, not in place — see that module's

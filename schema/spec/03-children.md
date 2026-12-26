@@ -197,7 +197,10 @@ would make the converter a co-owner of an otherwise opaque hint (see
    pre-wave-32 concatenation, so a reader that ignores `meta.runs`
    behaves exactly as it did before the key existed — the same lossy
    result, no decode failure. This is why the key rides `meta`
-   (droppable hints) and not the structural envelope.
+   (droppable hints) and not the structural envelope. A component whose
+   whole content is two or more inline elements has `runs` and no `text`
+   (wave 58): they share one line, and a `{"text": " "}` entry stands
+   where the source has white space between them.
 4. **Unreferenced children still render**, after the runs, in flat-list
    sibling order. The emitter references every kept child today; the
    rule exists so a partial `runs` can never make a box disappear.
