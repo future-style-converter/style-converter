@@ -1051,7 +1051,9 @@ const HARNESS_OPTIONS: RendererOptions = {
     // `?wpt=1`, so every committed capture keeps the placeholder
     // byte-for-byte — same gate wave-27 and wave-31 shipped behind.
     const wTag = component.meta?.sourceTag?.toLowerCase();
-    if (WPT_MODE && wTag && (WIDGET_TAGS.has(wTag) || wTag === 'li' || INLINE_ALLOWLISTED_TAGS.has(wTag))) {
+    // wave 58 L20 — `<summary>` too: it is a list item (HTML §15.3.10) whose
+    // triangle is an inside marker, so a block after it started a second line.
+    if (WPT_MODE && wTag && (WIDGET_TAGS.has(wTag) || wTag === 'li' || wTag === 'summary' || INLINE_ALLOWLISTED_TAGS.has(wTag))) {
       return hasText ? text : null;
     }
     // Wave 57 lane L1 U4: the same bare node when the component's own styles or generated

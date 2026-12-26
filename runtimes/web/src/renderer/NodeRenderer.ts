@@ -28,6 +28,7 @@ import { defaultMapTag, VOID_ELEMENTS } from './TagMapping';
 // wave-20 W1: the wire `meta.attrs` → DOM-prop policy (checked/value/
 // multiple/… onto real widget elements; no-op for non-widget elements).
 import { widgetDomProps } from './WidgetAttrs';
+import { inertAppearance } from '../engine/appearance/InertAppearance';
 // wave-22 lane DECOR: the wire `meta.decorations` → nested decorating-box
 // spans (per-line colours a single element cannot express).
 import { decorationHostStyle, rangedDecorationText, withDecorationSpans } from './DecorationSpans';
@@ -433,7 +434,8 @@ export function NodeRenderer(
     'data-component-name': component.name,
     className,
     ...widgetDomProps(elementName, component.meta?.attrs),
-    style: styleProp,
+    // wave 58 L20: `appearance: auto` off a control says nothing, and costs an <li> its marker in Chrome.
+    style: { ...styleProp, ...(inertAppearance(elementName, styles.appearance) ?? {}) },
     // wave-56 L7-U6: `continue: discard` needs a measured pass (the browser
     // has no such property); absent for every other box, so no prop appears.
     ...(needsOverflowDiscard(styleProp as Record<string, unknown>) ? { ref: discardOverflowRef }
