@@ -407,7 +407,14 @@ enum InlineRunFlow {
             lastIndex = index
             // The member gate (tag ring, structure, property admission,
             // hyphens adoption) — refusals are logged inside.
-            let member = children[index]
+            // Wave 58 (L10): a chain of wrappers is its innermost box with
+            // every wrapper's declarations (MemberChain).
+            var member = children[index]
+            switch MemberChain.unwrap(member) {
+            case .same: break
+            case .merged(let inner): member = inner
+            case .refused(let reason): return bail("member-chain", reason)
+            }
             switch classify(member, hostHyphens: hostHyphens,
                             containerLang: containerLang,
                             containerProperties: containerProperties,

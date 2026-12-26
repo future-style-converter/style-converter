@@ -419,8 +419,15 @@ object InlineRunFold {
             is InlineRunPlan.Entry.Child -> {
                 // resolve() only emits valid indices; guard anyway so a
                 // future caller cannot make this throw.
-                val child = children.getOrNull(entry.index)
+                val listed = children.getOrNull(entry.index)
                     ?: return Outcome.Bailed("member-index-out-of-range")
+                // Wave 58 (L10): a chain of wrappers is its innermost box
+                // with every wrapper's declarations (MemberChain).
+                val child = when (val chain = MemberChain.unwrap(listed)) {
+                    MemberChain.Result.Same -> listed
+                    is MemberChain.Result.Merged -> chain.member
+                    is MemberChain.Result.Refused -> return Outcome.Bailed(chain.reason)
+                }
                 // Tag first: unknown/none is not an inline text tag.
                 // Wave 48 (lane W4) MEASURED this wall before keeping it:
                 // the converter omits sourceTag exactly for `<div>`s, so
