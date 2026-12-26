@@ -125,10 +125,16 @@ enum WordBreakOpportunities {
     /// the suffix string plus the surviving ops REBASED into it. Soft-
     /// hyphen positions cannot be recomputed from the suffix (the marks
     /// were removed by `analyze`), which is why rebase — not re-analyze —
-    /// is the only correct tail constructor. The same goes for the points of a
-    /// dictionary: `implementation` breaks before `tion`, its rest `tation`
-    /// looked up as a word does not (css-text-3 §5.3 hyphenates words). Only a
-    /// rest without a point left is looked up (GreedyLineBreaker.split).
+    /// is the only correct tail constructor.
+    ///
+    /// The points of a dictionary are kept in the same way, and that is NOT what
+    /// Chrome does: Chrome 155 looks every rest up again as a word of its own.
+    /// `implementation` in 4.5ch is im/ple/men/tation there, because `tation` has
+    /// no point; here it is im/ple/men/ta/tion. Of 634 cases (317 words, 4.5ch and
+    /// 7.5ch) 46 differ from Chrome in this way. The rule stays because the
+    /// reference of WPT css-text/hyphens/hyphenate-character-002 writes the lines
+    /// im/ple/men/ta/tion. A rest without a point left is looked up again
+    /// (GreedyLineBreaker.split), as in Chrome.
     static func tail(_ word: Word, splitAt offset: Int, suffix: String) -> Word {
         Word(text: suffix,
              ops: word.ops.filter { $0.offset > offset }

@@ -456,6 +456,8 @@ enum GreedyLineBreaker {
         // The rest of a cut word comes here only when no point is left on it, and is
         // looked up again: for some words Apple's dictionary names the first point
         // only (in/ternational) and has the others for the rest (ter/na/tion/al).
+        // Chrome looks EVERY rest up again; why a rest keeps its points here:
+        // WordBreakOpportunities.tail.
         guard let hyphenate = hyphenate else { return nil }
         let ops = hyphenate(word.text)
             .map { WordBreakOpportunities.Op(offset: $0, paintsHyphen: true) }
