@@ -25,3 +25,18 @@ extension BorderRadiusConfig {
     /// For a shape that has these corners and no other left or right.
     var layoutDirectionBehavior: LayoutDirectionBehavior { flowRelative ? .mirrors : .fixed }
 }
+
+extension BorderRadiusConfig {
+    /// The corners where they are on the screen, for a shape that is fixed because
+    /// something else in it is physical (the offset of an inset shadow).
+    func physical(isRTL: Bool) -> BorderRadiusConfig {
+        guard flowRelative, isRTL else { return self }
+        var turned = self
+        swap(&turned.topLeft, &turned.topRight)
+        swap(&turned.bottomLeft, &turned.bottomRight)
+        turned.shapes = CornerShapes(topLeft: shapes.topRight, topRight: shapes.topLeft,
+                                     bottomRight: shapes.bottomLeft, bottomLeft: shapes.bottomRight)
+        turned.flowRelative = false
+        return turned
+    }
+}

@@ -202,12 +202,16 @@ struct ShadowEdgeShape: Shape {
 private struct InsetShadow: View {
     let layer: BoxShadowLayer
     let shape: BorderRadiusShape
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         // Nil colour → CSS `currentColor` fallback, matching the outset
         // path's default translucent black.
         let colour = layer.color ?? .black.opacity(0.35)
-        InsetShadowShape(box: shape, layer: layer)
+        // The hole is not mirrored (its offset is physical), so it takes corners
+        // that are already on their sides; the mask below turns by itself.
+        let corners = shape.radius.physical(isRTL: direction == .rightToLeft)
+        InsetShadowShape(box: BorderRadiusShape(radius: corners, inset: shape.inset), layer: layer)
             // Even-odd fill is what turns the two subpaths (outer rect +
             // offset/inset hole) into "everything BUT the hole".
             .fill(colour, style: FillStyle(eoFill: true))

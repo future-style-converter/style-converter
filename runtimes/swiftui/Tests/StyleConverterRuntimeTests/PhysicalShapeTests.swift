@@ -81,4 +81,26 @@ final class PhysicalShapeTests: XCTestCase {
         XCTAssertLessThanOrEqual(abs(span.lowerBound - 180), 1)
         XCTAssertLessThanOrEqual(abs(span.upperBound - 219), 1)
     }
+
+    /// The start-start box with `box-shadow: inset <x>px 4px rgb(255 128 0)`.
+    @MainActor private func shadowed(_ x: Int) throws -> ComposedRaster {
+        let start = #"{"type":"BorderStartStartRadius","data":{"px":30.0}}"#
+        XCTAssertTrue(startStart.contains(start))
+        let shadow = #",{"type":"BoxShadow","data":[{"x":{"px":\#(x)},"y":{"px":4},"c":{"srgb":{"r":1,"g":0.5,"b":0},"original":"rgb(255 128 0)"},"inset":true}]}"#
+        return try page(startStart.replacingOccurrences(of: start, with: start + shadow))
+    }
+
+    /// The offset of an inset shadow is physical, the corner of its hole is the one
+    /// of the box: at the right in this text.
+    @MainActor func testAnInsetShadowTurnsItsCornerAndNotItsOffset() throws {
+        let left = try shadowed(8)
+        XCTAssertNotEqual(left.rgb(183, 20), fill)    // the 8px at the left
+        XCTAssertNotEqual(left.rgb(200, 1), fill)     // the 4px at the top
+        XCTAssertEqual(left.rgb(192, 8), fill)        // no curve in the left corner
+        // Moved to the left, the hole ends at 291 and its own curve leaves (285, 14) out.
+        let right = try shadowed(-8)
+        XCTAssertNotEqual(right.rgb(285, 14), fill)
+        XCTAssertNotEqual(right.rgb(285, 14), ComposedRaster.white)
+        XCTAssertEqual(right.rgb(183, 20), fill)
+    }
 }
