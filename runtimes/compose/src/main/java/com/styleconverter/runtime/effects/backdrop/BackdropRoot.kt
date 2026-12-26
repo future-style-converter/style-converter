@@ -27,7 +27,7 @@ import kotlinx.serialization.json.contentOrNull
 // Behind that ancestor's own paint there is nothing: transparent, not the page.
 //
 // In pass A such an element records its own finished content, without its own
-// effects and its own transform, into a transparent
+// effects (its opacity too, see [mark]) and its own transform, into a transparent
 // layer that holds what the page shows of it (BackdropRootPlace). The host turns the
 // layers into pictures (captureRoots), and the backdrop elements below read that
 // picture instead of the page.
@@ -69,8 +69,11 @@ internal object BackdropRoot {
     }
 
     /**
-     * Installed INSIDE the element's own filter, clip and mask, which are not
-     * part of the picture its descendants see.
+     * Installed INSIDE the element's own filter, clip, mask and opacity, which
+     * are not part of the picture its descendants see: they are applied to the
+     * finished group, filtered patches included. EffectsFacade chains it for the
+     * first three; an element with an opacity gets it from ColorApplier, whose
+     * group lies further in (StyleApplier passes it to one of the two).
      */
     fun mark(modifier: Modifier, coordinator: BackdropPassCoordinator): Modifier {
         val slot = BackdropRootSlot()

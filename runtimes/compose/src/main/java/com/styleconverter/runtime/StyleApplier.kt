@@ -654,6 +654,15 @@ object StyleApplier {
             result = WritingModeApplier.applyWritingMode(result, config.writingMode)
         }
 
+        // Wave 59 (L4): a backdrop root keeps a picture of itself inside all its own
+        // effects. Its opacity group is made by step 6, the others by step 3.
+        val fades = (paint.colors.opacity ?: 1f) < 1f
+        val keepPicture: (Modifier) -> Modifier = {
+            if (!isBackdropRoot || !fades) it
+            else com.styleconverter.runtime.effects.backdrop.BackdropRoot.mark(
+                it, com.styleconverter.runtime.effects.backdrop.BackdropPassCoordinator.current)
+        }
+
         // 3. Effects (filters, clip-path, shadows) — clip/filter the element.
         //    The border-radius config rides along so the box-shadow painter
         //    can shape its perimeter like the border box (spread ring on a
@@ -752,7 +761,7 @@ object StyleApplier {
             // then clipped a zero-height border box and rendered empty).
             collapsed = collapsedMargin,
             backdropSlot = backdropSlot,
-            isBackdropRoot = isBackdropRoot,
+            isBackdropRoot = isBackdropRoot && !fades,
         )
 
         // 3.5. Mask — applied INSIDE EffectsFacade.apply (step 3), which
@@ -833,7 +842,7 @@ object StyleApplier {
             // border box): there the band stays over the clipped content.
             result = BordersFacade.apply(result, paint.borders, sidesBehindContent = !config.overflow.shouldClip)
             result = ColorApplier.applyColors(result, paint.colors, paint.borders.radius,
-                cutImages = config.overflow.shouldClip)
+                cutImages = config.overflow.shouldClip, insideOpacity = keepPicture)
             if (!config.overflow.shouldClip) result = BordersFacade.applySidesBehindContent(result, paint.borders)
         }
 

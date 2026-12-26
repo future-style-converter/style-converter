@@ -6,9 +6,11 @@ package com.styleconverter.runtime.effects.backdrop
 // backdrop-filter-transform, -image-size-filter-size-mismatch and
 // -backdrop-root-clip-path-2, verbatim. Twin: BackdropPlaceTests.swift.
 
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.StyleApplier
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
 import com.styleconverter.runtime.core.renderer.SlotComposer
@@ -18,6 +20,8 @@ import com.styleconverter.runtime.sizing.SizingExtractor
 import com.styleconverter.runtime.transforms.TransformExtractor
 import com.styleconverter.runtime.transforms.TransformFunction
 import com.styleconverter.runtime.transforms.TransformMatrixComposer
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -132,6 +136,35 @@ class BackdropPlaceTest {
         }
         // No area, or seen edge-on: as if it stood on the page.
         assertTrue(place(null, 0.0, 0.0, 5.0, 6.0).onPage)
+    }
+
+    /** The modifiers StyleApplier chains for an element while a backdrop document is drawn, outer first. */
+    private fun chain(properties: List<Pair<String, JsonElement?>>): List<String> {
+        val coordinator = BackdropPassCoordinator.current
+        coordinator.beginDocument(declaresBackdropFilter = true)
+        try {
+            val config = StyleApplier.extractConfig(properties)
+            return StyleApplier.applyConfig(
+                Modifier, config, isBackdropRoot = BackdropRoot.establishes(properties, config.effects),
+            ).foldIn(listOf<String>()) { acc, e -> acc + e.javaClass.simpleName }
+        } finally {
+            coordinator.reset()
+        }
+    }
+
+    @Test fun `a root by opacity keeps its picture inside its opacity group`() {
+        val magenta = pairs(roots(CLIPPED).single().children!!.single())
+        val picture = "DrawWithCacheElement"
+        // By its clip-path alone the picture is taken in the step of the effects, outside the background.
+        val clipped = chain(magenta)
+        assertEquals(1, clipped.count { it == picture })
+        assertTrue("$clipped", clipped.indexOf(picture) < clipped.indexOf("BackgroundElement"))
+        // With an opacity: once, after the group (a DrawWithContent node) and before the background.
+        val faded = chain(magenta + ("Opacity" to Json.parseToJsonElement("""{"alpha":0.8}""")))
+        assertEquals("$faded", 1, faded.count { it == picture })
+        val at = faded.indexOf(picture)
+        assertEquals("$faded", at - 2, faded.indexOf("DrawWithContentElement"))
+        assertTrue("$faded", at < faded.indexOf("BackgroundElement"))
     }
 
     private companion object {
