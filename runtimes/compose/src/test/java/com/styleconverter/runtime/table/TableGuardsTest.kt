@@ -52,18 +52,23 @@ class TableGuardsTest {
         val grid = TableSpanGrid.of(table)!!
         // "Name" is one word of 40, the sentence 300 with a longest word of 60.
         val wide = TableSpanGrid.columnWidths(grid, listOf(40.0, 300.0), 0.0)
-        assertEquals(listOf(40.0, 160.0), TableSpanGrid.fitted(grid, wide, listOf(40.0, 60.0), 200.0, 0.0))
-        assertEquals(listOf(40.0, 60.0), TableSpanGrid.fitted(grid, wide, listOf(40.0, 60.0), 50.0, 0.0))    // it overflows
-        assertEquals(wide, TableSpanGrid.fitted(grid, wide, listOf(40.0, 60.0), 340.0, 0.0))                 // it fits
-        assertEquals(listOf(40.0, 145.0), TableSpanGrid.fitted(grid, wide, listOf(40.0, 60.0), 200.0, 5.0))  // three spacings
-        assertEquals(listOf(98.0, 260.0), TableSpanGrid.fitted(grid, listOf(98.0, 600.0), listOf(16.0, 16.0), 358.0, 0.0))   // "Second row"
+        fun fitted(natural: List<Double>, least: List<Double>, available: Double, spacing: Double) = shared(grid, natural, least, available - 3 * spacing, spacing)
+        assertEquals(listOf(40.0, 160.0), fitted(wide, listOf(40.0, 60.0), 200.0, 0.0))
+        assertEquals(listOf(40.0, 60.0), fitted(wide, listOf(40.0, 60.0), 50.0, 0.0))    // it overflows
+        assertEquals(wide, fitted(wide, listOf(40.0, 60.0), 340.0, 0.0))                 // it fits
+        assertEquals(listOf(40.0, 145.0), fitted(wide, listOf(40.0, 60.0), 200.0, 5.0))  // three spacings
+        assertEquals(listOf(56.14, 301.86), fitted(listOf(98.0, 600.0), listOf(16.0, 16.0), 358.0, 0.0))   // both give way by one share (wave 59)
     }
+
+    /** What TableSpanLayout does with the measured widths, to 1/100 px. */
+    private fun shared(grid: TableSpanGrid.Grid, natural: List<Double>, least: List<Double>, room: Double, spacing: Double = 0.0) =
+        TableFittedColumns.widths(TableFittedColumns.columns(grid, natural, least, spacing), room, null).map { Math.round(it * 100) / 100.0 }
 
     /** The columns of a one-row ruled table: [natural] one-line widths in a room of [room]; the intrinsic query says 16. */
     private fun columns(table: IRComponent, natural: List<Double>, room: Double, inherited: List<IRProperty> = emptyList()): List<Double> {
         val grid = TableSpanGrid.of(CollapsedBorderConflict.resolve(table), inherited)!!
         val least = grid.cells.mapIndexed { i, cell -> TableLeastWidths.of(grid, cell, natural[i], 16.0) }
-        return TableSpanGrid.fitted(grid, TableSpanGrid.columnWidths(grid, natural, 0.0), least, room, 0.0).map { Math.round(it * 100) / 100.0 }
+        return shared(grid, natural, least, room)
     }
 
     private fun space(value: String) = """{"type":"WhiteSpace","data":"$value"}"""
@@ -118,12 +123,12 @@ class TableGuardsTest {
         // <td><h3>Title</h3><p>A long …</p></td>
         val blocks = root(table, part("r", "t", "tr"), part("c", "r", "td", line), part("h", "c", "h3", text = "Title"),
             part("p", "c", "p", text = "A long text that wraps on a phone"), part("d", "r", "td", line, "Two words"))
-        assertEquals(listOf(270.0, 90.0), columns(blocks, listOf(700.0, 90.0), 360.0))
+        assertEquals(listOf(297.13, 62.87), columns(blocks, listOf(700.0, 90.0), 360.0))
         // <td><a>View the report</a> <a>Edit</a></td>, and a row of one-word links.
-        for (links in listOf(listOf("View the report", "Edit"), listOf("Open", "Edit", "Copy", "Move"))) {
+        for ((links, wide) in listOf(listOf("View the report", "Edit") to 303.14, listOf("Open", "Edit", "Copy", "Move") to 300.44)) {
             val parts = links.mapIndexed { i, s -> part("a$i", "c", "a", text = s) }
             val row = root(table, part("r", "t", "tr"), part("c", "r", "td", line), *parts.toTypedArray(), part("d", "r", "td", line, "Two words"))
-            assertEquals(listOf(270.0, 90.0), columns(row, listOf(700.0, 90.0), 360.0))
+            assertEquals(wide, columns(row, listOf(700.0, 90.0), 360.0)[0], 0.001)
         }
     }
 

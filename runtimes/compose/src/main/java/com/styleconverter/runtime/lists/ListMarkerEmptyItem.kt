@@ -64,6 +64,16 @@ object ListMarkerEmptyItem {
             item.properties.none { it.type in DECLARED_BLOCK_SIZE }
 
     /**
+     * Wave 59: nothing follows the marker of an EMPTY item, so the space its suffix ends in,
+     * or that a `<string>` marker carries itself, ends the line and takes no room there:
+     * `001.‣.1.` and not `001. ‣. 1.` for three floated items (counter-style-at-rule/
+     * name-case-sensitivity). A disc, circle or square is a box of its
+     * own width, whose margin is no space, and keeps it.
+     */
+    fun endsLineAfterMarker(item: IRComponent, type: ListStyleType?, marker: String): Boolean =
+        isEmpty(item) && (type == null || ListMarkerSymbol.shapeFor(type, marker) == null)
+
+    /**
      * The inside-overlay decision with emptiness folded in: the overlay
      * (ListMarkerRow.rendersInsideOverlay) only when the item is NOT empty;
      * an empty item takes the row, where the marker sizes the line.

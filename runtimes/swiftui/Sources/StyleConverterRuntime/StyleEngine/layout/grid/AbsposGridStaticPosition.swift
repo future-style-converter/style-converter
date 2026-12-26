@@ -140,10 +140,10 @@ enum AbsposGridStaticPosition {
     /// start edge of its area, and AbsposGridMeasured adds the rest in layout.
     static func staticOffset(parentStyle: ComponentStyle,
                              containerProperties: [IRProperty],
-                             childProperties: [IRProperty]) -> CGSize {
+                             childProperties: [IRProperty], hasItems: Bool = true) -> CGSize {
         guard parentStyle.layout7?.display == .grid else { return .zero }
         let plan = areaPlan(parentStyle: parentStyle, containerProperties: containerProperties,
-                            childProperties: childProperties)
+                            childProperties: childProperties, hasItems: hasItems)
         let size = SizeExtractor.extract(from: childProperties)
         // SwiftUI mirrors the overlay under `direction: rtl`: its leading edge
         // is the right one, and an x offset runs to the left.
@@ -158,10 +158,19 @@ enum AbsposGridStaticPosition {
     }
 
     /// The child's area and alignment, with the container's own gaps.
+    /// `hasItems`: is there an item in the flow, which could size an `auto` track?
     static func areaPlan(parentStyle: ComponentStyle, containerProperties: [IRProperty],
-                         childProperties: [IRProperty]) -> AbsposGridArea.Plan {
+                         childProperties: [IRProperty], hasItems: Bool = true) -> AbsposGridArea.Plan {
         let gap = GapApplier.resolve(parentStyle.spacing.gap, context: parentStyle.spacing.context)
-        return AbsposGridArea.plan(container: containerProperties, child: childProperties,
+        // Wave 59 (L8 U7): `fr` and `auto` tracks and named lines, as px and numbers.
+        let mode = containerProperties.last { $0.type == "WritingMode" }
+        let vertical = ValueExtractors.extractKeyword(mode?.data)?.uppercased().hasPrefix("VERTICAL") == true
+        let container = AbsposGridTracks.container(
+            containerProperties, inline: contentExtent(parentStyle, vertical: vertical).map(Double.init),
+            block: contentExtent(parentStyle, vertical: !vertical).map(Double.init),
+            columnGap: Double(gap.column), rowGap: Double(gap.row), hasItems: hasItems)
+        return AbsposGridArea.plan(container: container,
+                                   child: AbsposGridTracks.child(containerProperties, childProperties),
                                    columnGap: Double(gap.column), rowGap: Double(gap.row))
     }
 

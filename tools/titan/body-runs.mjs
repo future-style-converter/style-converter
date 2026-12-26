@@ -14,27 +14,66 @@
 // members share (the body's, baked onto each of them) moves to the block: the
 // native runtimes join only members that say nothing different.
 //
+// An inline-block, inline-flex or inline-grid box beside a text is a member too
+// (wave 59, css-display/display-contents-before-after-003: `P<div>…</div>S`).
+// It is one piece whatever it holds (CSS 2.1 §9.2.2), so it moves in unread.
+//
 // A run that touches an inline-level neighbour this module does not model (an
-// image, an inline-block, a line break, a positioned box) stays as it was: the
+// image, a line break, a positioned box) stays as it was: the
 // new block would end the line the neighbour still stands on.
 
 import { INHERITED, INLINE_TAGS, displayOf, fillHost, piecesOf, tidy } from './inline-pieces.mjs';
+import { ROOT_TEXT_FLOW_PROPS } from './root-text-flow.mjs';
 import { textEdges } from './text-edges.mjs';
 
 /** Keys of the extractor's loose body texts (`__text`, `__text1`, …). */
 const TEXT_KEY = /__text\d*$/;
-const TEXT_ONLY = new Set(['properties', '_text', '_lossy', '_lossyReasons', '_lang']);
+const TEXT_ONLY = new Set(['properties', '_text', '_textStyles', '_lossy', '_lossyReasons', '_lang']);
+/** What a loose text may state: its letters, and how the body builds its lines (wave 59, root-text-flow.mjs). */
+const STATED = new Set([...INHERITED, ...ROOT_TEXT_FLOW_PROPS.filter((p) => p !== 'white-space')]);
 /** Resetting only these changes no glyph, only its spacing against the next. */
 const KERNING = new Set(['font-kerning', 'font-feature-settings']);
 
+/** A box that stands on the line as one piece. */
+const isAtomic = (c) => /^inline-(block|flex|grid)$/.test(displayOf(c) ?? '') && !c._role?.startsWith('body')
+  && !/absolute|fixed/.test(c.properties.position ?? '') && (c.properties.float ?? 'none') === 'none';
+
+/** The box with its own text spelled out, when all it holds is generated text
+ *  without a box (`display: contents`): that text is one anonymous item
+ *  (css-flexbox-1 §4), and the native runtimes read it only as a text. */
+function spelledOut(c) {
+  const parts = ['before', 'after'].map((k) => c._pseudo?.[k]).filter(Boolean);
+  const bare = (p) => p._text && Object.keys(p.properties ?? {}).every((k) => k === 'content' || k === 'display') && p.properties.display === 'contents';
+  if (c._text || c.children || !parts.length || parts.length !== Object.keys(c._pseudo).length || !parts.every(bare)) return c;
+  const { _pseudo, ...rest } = c;
+  return { ...rest, _text: parts.map((p) => p._text).join('') };
+}
+
+/** A loose text cut at its bold and slanted words (phrase-styles.mjs), which are spans of the joined line. */
+function styledPieces(c) {
+  const ranges = c._textStyles?.of === c._text ? c._textStyles.ranges : [];
+  const out = [];
+  let at = 0;
+  const plain = (end) => { if (end > at) out.push({ text: c._text.slice(at, end), bag: { ...c.properties } }); };
+  for (const r of ranges) {
+    plain(r.start);
+    const style = { ...(r.fontWeight ? { 'font-weight': r.fontWeight } : {}), ...(r.fontStyle ? { 'font-style': r.fontStyle } : {}) };
+    out.push({ text: c._text.slice(r.start, r.end), bag: { ...c.properties, ...style } });
+    at = r.end;
+  }
+  plain(c._text.length);
+  return out;
+}
+
 /** The pieces of one body child, or null when it is not part of a line. */
 function memberPieces(id, c, allowReset) {
+  if (isAtomic(c)) return [{ id, child: spelledOut(c) }, ...(c._role === 'ws-after' ? [{ text: ' ', bag: {} }] : [])];
   if (!TEXT_KEY.test(id)) return piecesOf(id, c, {}, allowReset);
   const edges = textEdges(c);
   if (!edges || !c._text?.trim() || Object.keys(c).some((k) => !TEXT_ONLY.has(k))) return null;
-  if (Object.keys(c.properties).some((k) => !INHERITED.has(k))) return null;
+  if (Object.keys(c.properties).some((k) => !STATED.has(k))) return null;
   const space = (on) => (on ? [{ text: ' ', bag: {} }] : []);
-  return [...space(edges.before), { text: c._text, bag: { ...c.properties } }, ...space(edges.after)];
+  return [...space(edges.before), ...styledPieces(c), ...space(edges.after)];
 }
 
 /** Does this body child stand on a line without being a member of the run? */
@@ -54,7 +93,7 @@ const inked = (c) => !!c && (!!c._text?.trim() || !!c._pseudo || Object.values(c
 function liftShared(pieces) {
   const stated = pieces.filter((p) => p.text !== ' ').map((p) => p.bag ?? p.child.properties ?? {});
   const shared = Object.fromEntries(Object.entries(stated[0])
-    .filter(([k, v]) => INHERITED.has(k) && stated.every((s) => s[k] === v)));
+    .filter(([k, v]) => STATED.has(k) && stated.every((s) => s[k] === v)));
   const rest = (props) => Object.fromEntries(Object.entries(props ?? {}).filter(([k]) => !(k in shared)));
   return { shared, pieces: pieces.map((p) => (p.child
     ? { ...p, child: { ...p.child, properties: rest(p.child.properties) } }
@@ -93,9 +132,14 @@ export function wrapBodyRuns(fixture) {
     const raw = parts.slice(i, end).flat();
     // Two texts make a line; one alone, or beside an empty element, is drawn
     // right already.
-    const joinable = raw.filter((p) => p.text?.trim() || inked(p.child)).length > 1;
+    const visible = (list) => list.filter((p) => p.text?.trim() || inked(p.child)).length;
+    // A text with bold words is one text all the same: it keeps them as ranges.
+    const lone = members.filter((_, n) => visible(parts[i + n])).length === 1 && members.some(([id]) => TEXT_KEY.test(id));
+    const joinable = visible(raw) > 1 && !lone;
     const sameLang = members.every(([, c]) => c._lang === members[0][1]._lang);
-    if (joinable && sameLang && !sharesLine(all[i - 1]?.[1]) && !sharesLine(all[end]?.[1])) {
+    // Boxes alone already share a row on every runtime.
+    const hasText = !members.some(([, c]) => isAtomic(c)) || raw.some((p) => p.text?.trim());
+    if (joinable && hasText && sameLang && !sharesLine(all[i - 1]?.[1]) && !sharesLine(all[end]?.[1])) {
       // `__line` cannot collide: the walk's own ids end in digits or `text`.
       const id = `${members[0][0]}__line`;
       const { shared, pieces } = liftShared(tidy(raw));

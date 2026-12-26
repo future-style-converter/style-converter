@@ -491,6 +491,8 @@ fun ScreenshotCaptureScreen(
                     val passA = layer?.let { captureComposedLayer(it) }
                     if (passA != null) {
                         Log.i(TAG, "Backdrop pass A captured: ${passA.width}x${passA.height}")
+                        // wave 59: one picture per nested backdrop root, read before the flip.
+                        backdropCoordinator.captureRoots { captureComposedLayer(it)?.asImageBitmap() }
                         backdropCoordinator.beginCompositePass(passA.asImageBitmap())
                         // One settle for the repaint, same order of magnitude
                         // as the pre-capture settle above.
@@ -1980,6 +1982,10 @@ private fun ComposedCaptureCanvas(
                 // that already reports the outer rect, so the origin and the
                 // capture geometry can never disagree.
                 BackdropPassCoordinator.current.publishCanvasOrigin(pos)
+                // wave 59: and its size with the frame, where the page ends.
+                BackdropPassCoordinator.current.publishCanvasSize(
+                    coords.size, with(canvasDensity) { CaptureCanvasFrame.roundToPx() },
+                )
                 // wave-26 (lane RES residual 1): the SAME laid-out height the
                 // capture snapshots, in dp, threaded into the ICB extents
                 // computed above. Frozen after the first non-degenerate
@@ -2201,7 +2207,10 @@ private fun ComposedCaptureCanvas(
                                     hosted()
                                 }
                             } else {
-                                hosted()
+                                // Wave 59: below a heading the page goes on where Chromium has it.
+                                val end = HeadingRootEnd.of(roots, flowGaps, i)
+                                if (end == null) hosted()
+                                else Box(Modifier.endsLike(end), propagateMinConstraints = true) { hosted() }
                             }
                         }
                         // Wave 58: moved up by the negative gaps above it.

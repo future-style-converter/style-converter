@@ -57,6 +57,59 @@ final class MulticolBoxFlowTests: XCTestCase {
     50 2 10 100 - - 0 auto | (auto (65) (auto (45) (20)) (60)) (auto cols:2:2:45:5:auto (65) (35) (50)) | 0,0,20,100 30,0,20,90; 0,0,20,65; 0,65,20,35 30,0,20,30; 0,65,20,35 30,0,20,10; 30,10,20,20; 30,30,20,60; 30,90,20,10 60,0,20,85; 30,90,9,10 41,90,9,10 60,0,9,35 71,0,9,10; 71,10,9,25 60,40,9,10; 60,50,9,35 71,40,9,15 | 100
     80 4 0 55 - - 0 auto | (auto cols:3:2:40:5:auto (auto (20)) (80 (70) (10)) (auto (5))) | 0,0,20,40; 0,0,5.33,20; 0,0,5.33,20; 0,20,5.33,20 7.33,0,5.33,40 14.67,0,5.33,20; 0,20,5.33,20 7.33,0,5.33,40 14.67,0,5.33,10; 14.67,10,5.33,10; 14.67,20,5.33,5; 14.67,20,5.33,5 | 55
     80 4 0 120 - - 0 auto | (auto cols:2:0:30:5:auto (auto (45) (65))) | 0,0,20,65; 0,0,10,30 10,0,10,30 0,35,10,30 10,35,10,20; 0,0,10,30 10,0,10,15; 10,15,10,15 0,35,10,30 10,35,10,20 | 120
+    80 4 0 60 - - 0 auto | (45) (auto rel (45 wp:50 abs:-20:-:-)) | 0,0,20,45; ; 0,25,10,35 20,0,10,10 | 60
+    30 1 10 100 - - 0 balance | (45 rel (30) (75 w:50 abs:-100:-:-)) | 0,0,30,45; 0,0,30,30; 0,-100,50,75 | 100
+    20 1 10 60 - - 0 auto | (10) (45 rel (75 w:10 abs:-40:-:0)) | 0,0,20,10; 0,10,20,45; 0,-30,10,75 | 60
+    80 3 10 - - - 0 balance | (75) (auto rel (10 w:50 abs:10:-:-)) | 0,0,20,31.67 30,0,20,31.67 60,0,20,11.65; ; 60,21.65,50,10 | 31.67
+    70 2 10 75 - - 0 balance | (50) (45 rel (40) (45 wp:100 abs:-:-:5)) | 0,0,30,50; 0,50,30,17.5 40,0,30,27.5; 0,50,30,17.5 40,0,30,22.5; 45,22.5,30,45 | 75
+    60 3 0 100 - - 0 auto | (5 rel (50 wp:50 abs:-:-:- (100 whole) (60 whole))) (50) | 0,0,20,5; 0,0,10,50; 0,0,10,100; 20,0,10,60; 0,5,20,50 | 100
+    20 1 10 100 - - 0 auto | (5) (40 rel (80 whole wp:50 abs:-:-:-) (5)) | 0,0,20,5; 0,5,20,40; 0,5,10,80; 0,5,20,5 | 100
+    20 1 0 - - - 0 auto | (auto rel (30) (auto (50) (25 whole wp:50 abs:-:-:-))) | 0,0,20,80; 0,0,20,30; 0,30,20,50; 0,30,20,50; 0,80,10,25 | 105
+    150 4 10 40 - - 0 balance | (20 rel (20 w:50 abs:-:-:10) (25) (20 wp:100 abs:70:-:-)) | 0,0,30,20; 10,0,50,20; 0,0,30,22.5 40,0,30,2.5; 120,2.5,30,20 | 40
+    70 2 10 60 - - 0 auto | (auto float wp:100 (10) (5 whole)) | 0,0,30,15; 0,0,30,10; 0,10,30,5 | 60
+    80 4 0 75 - - 0 auto | (auto float wp:100 (30 whole) (50)) | 0,0,20,75 20,0,20,5; 0,0,20,30; 0,30,20,45 20,0,20,5 | 75
+    20 1 0 75 - - 0 auto | (25 b5 (120 whole)) (40) | 0,0,20,30; 0,0,20,120; 0,30,20,40 | 75
+    90 3 0 40 - - 0 auto | (100) (50 whole) (10) | 0,0,30,40 30,0,30,40 60,0,30,20; 90,0,30,50; 120,0,30,10 | 40
+    110 4 10 100 - - 0 auto | (20 t5 (80 whole (75)) (10)) (60) | 0,0,20,25; 0,5,20,80; 0,5,20,75; 0,85,20,10; 0,25,20,60 | 100
+    150 4 10 - - - 0 auto | (75) (40 (50) (10 t5)) | 0,0,30,75; 0,75,30,40; 0,75,30,50; 0,125,30,15 | 140
+    120 4 0 100 - - 0 auto | (50 (20) (40 whole)) | 0,0,30,50; 0,0,30,20; 0,20,30,40 | 100
+    120 4 0 75 - - 0 auto | (80 (50) (60 avoid)) (10) | 0,0,30,75 30,0,30,5; 0,0,30,50; 30,0,30,60; 30,5,30,10 | 75
+    150 4 10 - - - 0 auto | (25 (130) (130 whole) (100 b5)) (130) | 0,0,30,25; 0,0,30,130; 0,130,30,130; 0,260,30,105; 0,25,30,130 | 365
+    90 3 0 60 - - 0 auto | (30) (auto rel (25 whole w:50 abs:30:-:-)) (100) | 0,0,30,30; ; 30,0,50,25; 0,30,30,30 30,0,30,60 60,0,30,10 | 60
+    110 3 10 40 - - 0 auto | (80) (auto rel (130 whole w:20 abs:0:-:-)) (60) | 0,0,30,40 40,0,30,40; ; 80,0,20,130; 80,0,30,40 120,0,30,20 | 40
+    80 4 0 60 - - 0 balance | (auto (80 whole) (25)) | 0,0,20,80 20,0,20,25; 0,0,20,80; 20,0,20,25 | 60
+    110 4 10 100 - - 0 auto | (80) (auto (120 whole (40)) (80)) (50) | 0,0,20,80; 30,0,20,120 60,0,20,80; 30,0,20,120; 30,0,20,40; 60,0,20,80; 60,80,20,20 90,0,20,30 | 100
+    30 1 10 60 - - 0 balance | (45) (auto b5 (80 whole) (40)) (25) | 0,0,30,45; 40,0,30,80 80,0,30,45; 40,0,30,80; 80,0,30,40; 80,45,30,15 120,0,30,10 | 60
+    110 3 10 60 - - 0 auto | (auto float wp:100 (100 whole) (75 b5) (45 whole)) | 0,0,30,100 40,0,30,60 80,0,30,60 120,0,30,45; 0,0,30,100; 40,0,30,60 80,0,30,20; 120,0,30,45 | 60
+    20 1 0 60 - - 0 auto | (5) (45 rel (auto wp:50 abs:30:-:- (50 whole))) | 0,0,20,5; 0,5,20,45; 0,35,10,50; 0,35,10,50 | 60
+    20 1 0 75 - - 0 auto | (10 rel (auto w:20 abs:70:-:- (30 whole))) | 0,0,20,10; 0,70,20,30; 0,70,20,30 | 75
+    30 1 10 40 - - 0 auto | (30) (10 (130 whole)) (75) | 0,0,30,30; 0,30,30,10; 0,30,30,130; 40,0,30,40 80,0,30,35 | 40
+    120 4 0 40 - - 0 auto | (auto rel (auto avoid w:10 abs:0:-:- (75 avoid))) | ; 0,0,10,40 30,0,10,35; 0,0,10,40 30,0,10,35 | 40
+    60 2 0 100 - - 0 auto | (auto rel (auto wp:50 abs:70:-:- (130 avoid))) | ; 0,70,15,30 30,0,15,100; 0,70,15,30 30,0,15,100 | 100
+    100 2 0 100 - - 0 auto | (100 t15 b15 clone (155)) | 0,0,50,100 50,0,50,60; 0,15,50,70 50,15,50,85 | 100
+    60 2 0 60 - - 0 auto | (auto rel (80 whole) (50 wp:100 abs:-:-:-)) | 0,0,30,80; 0,0,30,80; 30,20,30,40 60,0,30,10 | 60
+    60 2 0 60 - - 0 auto | (130 rel (100 wp:50 abs:-:10:-) (100 whole)) (30) | 0,0,30,100 30,0,30,30; 0,20,15,40 30,0,15,60; 0,0,30,100; 30,30,30,30 | 60
+    120 4 0 75 - - 0 auto | (auto t10 (auto t10 (120 whole))) | 0,0,30,75 30,0,30,120; 0,10,30,65 30,0,30,120; 30,0,30,120 | 75
+    120 4 0 75 - - 0 auto | (auto t10 (auto t10 (120 whole) (60))) | 0,0,30,75 30,0,30,120 60,0,30,60; 0,10,30,65 30,0,30,120 60,0,30,60; 30,0,30,120; 60,0,30,60 | 75
+    20 1 10 40 - - 0 auto | (45 whole) (50 (20 break)) | 0,0,20,45; 30,0,20,40 60,0,20,10; 30,0,20,20 | 40
+    80 3 10 100 - - 0 auto | (25) (10 rel (45 wp:100 abs:-:-:-) (10 break)) (30) | 0,0,20,25; 30,0,20,10; 30,0,20,45; 30,0,20,10; 30,10,20,30 | 100
+    50 2 10 60 - - 0 auto | (30) (5 rel (auto break) (20 avoid wp:100 abs:-:-:-)) | 0,0,20,30; 30,0,20,5; ; 30,0,20,20 | 60
+    20 1 10 60 - - 0 auto | (auto) (80 break) (40) | ; 30,0,20,60 60,0,20,20; 60,20,20,40 | 60
+    20 1 0 100 - - 0 auto | (25) (100 (25 break)) (80) | 0,0,20,25; 20,0,20,100; 20,0,20,25; 40,0,20,80 | 100
+    40 2 0 40 - - 0 auto | (35) (auto (40 t5 (100))) | 0,0,20,35; 20,0,20,40 40,0,20,5; 20,0,20,40 40,0,20,5; 20,5,20,35 40,0,20,40 60,0,20,25 | 40
+    40 2 0 40 - - 0 auto | (75) (75 (40 t5 (100) (10 b5) (45)) (auto (45))) (5) | 0,0,20,40 20,0,20,35; 40,0,20,40 60,0,20,35; 40,0,20,40 60,0,20,5; 40,5,20,35 60,0,20,40 80,0,20,25; 80,25,20,15; 100,0,20,40 120,0,20,5; 60,5,20,35 80,0,20,10; 60,5,20,35 80,0,20,10; 60,35,20,5 | 40
+    60 3 0 40 - - 0 auto | (30) (auto t10 (auto) (30)) | 0,0,20,30; 0,30,20,10 20,0,20,30; ; 20,0,20,30 | 40
+    150 4 10 75 - - 0 balance | (5) (30 t10) | 0,0,30,5; 0,5,30,12.5 40,0,30,17.5 80,0,30,10 | 75
+    120 4 0 100 - - 0 balance | (80) (40 t10 b10) (30 t5 whole) | 0,0,30,51.25 30,0,30,28.75; 30,28.75,30,22.5 60,0,30,37.5; 90,0,30,35 | 100
+    30 1 10 - - - 0 balance | (100) (auto) (80 t10 b5 break) (75) | 0,0,30,100; ; 40,0,30,95; 40,95,30,75 | 170
+    80 4 0 50 - - 0 balance | (110) (auto break) | 0,0,20,36.67 20,0,20,36.67 40,0,20,36.66;  | 50
+    90 3 0 40 - - 0 auto | (45 float wp:100 (5 break)) | 0,0,30,40 30,0,30,5; 0,0,30,5 | 40
+    120 4 0 100 - - 0 auto | (50 float wp:100 (80 t5 break)) | 0,0,30,50; 0,0,30,85 | 100
+    120 4 0 - - - 0 balance | (30 float wp:100 (130 break)) (30) | 0,0,30,30; 0,0,30,32.5 30,0,30,32.5 60,0,30,32.5 90,0,30,32.5; 0,0,30,30 | 32.5
+    90 3 0 40 - - 0 auto | (10) (45 float break wp:100 (20 (5))) | 0,0,30,10; 0,10,30,30 30,0,30,15; 0,10,30,20; 0,10,30,5 | 40
+    90 3 0 40 - - 0 auto | (10) (30 rel (15) (25 wp:50 abs:5:-:- (5 (5 break)) (5 break))) | 0,0,30,10; 0,10,30,30; 0,10,30,15; 0,15,15,25; 0,15,15,5; 0,15,15,5; 30,0,15,5 | 40
+    60 3 0 75 - - 0 auto | (120 (60 whole) (auto rel (45 whole wp:50 abs:10:10:-)) (120 whole)) (45 b10 avoid float wp:100) | 0,0,20,75 20,0,20,45; 0,0,20,60; ; 0,70,10,45; 20,0,20,120; 40,0,20,55 | 75
+    20 1 0 40 - - 0 auto | (auto t5 (5) (80 rel (60 b10 whole wp:100 abs:0:-:-))) | 0,0,20,40 20,0,20,40 40,0,20,10; 0,5,20,5; 0,10,20,30 20,0,20,40 40,0,20,10; 0,10,20,70 | 40
     """.split(separator: "\n").map(String.init)
     /// Chrome reports 64ths, and the rows are written with two digits.
     private let tolerance = 0.05
@@ -89,6 +142,16 @@ final class MulticolBoxFlowTests: XCTestCase {
                     case "clone": box.clone = true
                     case "span": box.spanner = true
                     case "break": box.breakBefore = true
+                    case "rel": box.relative = true
+                    case "float": box.floats = true
+                    case _ where word.hasPrefix("w:") || word.hasPrefix("wp:"):
+                        box.width = Double(word.split(separator: ":")[1])
+                        box.widthIsPercent = word.hasPrefix("wp:")
+                    case _ where word.hasPrefix("abs:"):
+                        let v = word.split(separator: ":").map { Double($0) }
+                        // An absolute box is the containing block of the boxes in it.
+                        box.relative = true
+                        box.insets = MulticolBoxFlow.Insets(top: v[1], bottom: v[2], left: v[3])
                     case _ where word.hasPrefix("cols:"): box.columns = inner(word)
                     default: band(word, &box)
                     }
@@ -133,7 +196,7 @@ final class MulticolBoxFlowTests: XCTestCase {
     }
 
     func testB1EveryRowIsLaidOutAsChromeDoesIt() throws {
-        XCTAssertEqual(chrome.count, 39)
+        XCTAssertEqual(chrome.count, 92)
         for row in chrome {
             let parts = row.components(separatedBy: " | ")
             var reader = Reader(parts[1])
@@ -148,6 +211,26 @@ final class MulticolBoxFlowTests: XCTestCase {
                     for k in 0..<4 { XCTAssertEqual(e[k], a[k], accuracy: tolerance, "\(row): box \(i + 1)") }
                 }
             }
+        }
+    }
+
+    /// Pages that the planner once laid out in another way than Chrome, or whose
+    /// rule in Chrome is not known: no plan, and the caller keeps its old path.
+    func testB5ShapesThatDifferFromChromeAreRefused() throws {
+        let rows = """
+        110 3 10 - - - 0 balance | (60) (auto t10 (30 float wp:100))
+        50 2 10 60 - - 0 auto | (10) (50 (auto float wp:100 (45 whole)) (120 whole)) (75)
+        80 3 10 40 - - 0 auto | (0 rel (auto w:50 abs:-:-:- (45 whole) (100 t5 (80 whole))))
+        30 1 10 40 - - 0 auto | (auto rel (auto (65 whole) (45)) (50 wp:50 abs:0:-:10))
+        110 4 10 90 - - 0 auto | (50) (70 avoid (7) (auto break)) (7)
+        110 4 10 90 - - 0 auto | (90) (125 (7)) (70 avoid (7) (auto t5 b10 break)) (7)
+        150 4 10 60 - - 0 auto | (80 whole) (45 rel (80 whole (20 whole) (50)) (60 rel (5) (25) (80 t5 wp:50 abs:0:-:-)) (45 t10 avoid wp:100 abs:-:-:-))
+        """.split(separator: "\n").map(String.init)
+        for row in rows {
+            let parts = row.components(separatedBy: " | ")
+            var reader = Reader(parts[1])
+            let root = Box(id: "root", children: reader.boxes())
+            XCTAssertThrowsError(try MulticolBoxFlow.plan(root, in: columns(parts[0])), row)
         }
     }
 
@@ -197,7 +280,9 @@ final class MulticolBoxFlowTests: XCTestCase {
         func refused(_ columns: Columns, _ box: Box, line: UInt = #line) {
             XCTAssertThrowsError(try MulticolBoxFlow.plan(Box(id: "root", children: [box]), in: columns), line: line)
         }
-        refused(auto, Box(id: "1", height: 60, whole: true))                       // taller than a column
+        // Taller than a column: a whole box runs out of it, but this one has a break to choose.
+        let halves = [Box(id: "2", height: 30), Box(id: "3", height: 30)]
+        refused(auto, Box(id: "1", children: halves, avoid: true))
         refused(auto, Box(id: "1", height: 45, bottom: 10))                        // an edge in the closing border
         refused(balanced, Box(id: "1", height: 20, top: 5, clone: true))
         refused(auto, Box(id: "1", children: [Box(id: "2", height: 9, spanner: true)], top: 5))

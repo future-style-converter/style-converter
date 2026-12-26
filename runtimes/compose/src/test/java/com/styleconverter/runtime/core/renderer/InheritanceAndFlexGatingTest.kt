@@ -94,7 +94,9 @@ class InheritanceAndFlexGatingTest {
             "CaptionSide", "BorderCollapse", "BorderSpacing", "EmptyCells",
             "Orphans", "Widows",
             // Wave 56: the two vertical-text properties inherit.
-            "WritingMode", "TextOrientation"
+            "WritingMode", "TextOrientation",
+            // Wave 59: css-text-4 §5.
+            "TextWrap"
         )) {
             assertTrue("$t must inherit (wave 9)", t in ComponentRenderer.INHERITED_PROPERTY_TYPES)
         }

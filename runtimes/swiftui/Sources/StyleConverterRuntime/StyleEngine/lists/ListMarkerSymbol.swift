@@ -128,6 +128,9 @@ struct ListMarkerSymbolPaint: ViewModifier {
     /// false = leading the line; nil = alone on its line (nothing follows it, so
     /// the box keeps its width). Wave 56 (L4 U5).
     var hangsOutside: Bool? = nil
+    /// Wave 59: the face of the item's text when it is not the bundled Inter
+    /// (SystemUiLine); the marker inherits it (css-lists-3 §3.2).
+    var faceName: String? = nil
 
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -175,7 +178,15 @@ struct ListMarkerSymbolPaint: ViewModifier {
             // size, the same container-scope limitation
             // ListMarkerTextStyle documents on both natives; every corpus
             // marker is regular-weight.
-            content.font(.custom("Inter", size: markerFontPt))
+            if let faceName, hangsOutside == false {
+                // Wave 59: on the item's line, in the item's font and line-height, the
+                // marker adds nothing to the line box (CSS 2.1 §10.8.1). SwiftUI would
+                // take the taller line of the fallback face its glyph comes from.
+                content.font(SystemUiLine.font(name: faceName, size: markerFontPt))
+                    .frame(height: 0, alignment: Alignment(horizontal: .leading, vertical: .firstTextBaseline))
+            } else {
+                content.font(SystemUiLine.font(name: faceName ?? "Inter", size: markerFontPt))
+            }
         } else {
             // Unresolvable font size — keep the pre-wave-41 render rather
             // than painting at .custom's size-0 degenerate.
@@ -217,13 +228,14 @@ extension View {
     func listMarkerSymbol(type: ListMarkerType,
                           markerText: String,
                           fontSizePx: CGFloat,
-                          hangsOutside: Bool? = nil) -> some View {
+                          hangsOutside: Bool? = nil,
+                          faceName: String? = nil) -> some View {
         modifier(ListMarkerSymbolPaint(
             shape: ListMarkerSymbol.shape(for: type, markerText: markerText),
             strokePt: ListMarkerSymbol.strokePt(fontSizePx: fontSizePx),
             // The text branch paints at the SAME resolved size the shape
             // is derived from — one input, two consumers, no drift.
             markerFontPt: fontSizePx,
-            hangsOutside: hangsOutside))
+            hangsOutside: hangsOutside, faceName: faceName))
     }
 }

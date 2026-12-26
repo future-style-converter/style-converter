@@ -365,19 +365,20 @@ fun rootStackMargin(
     ownFontSizePx: Float? = null,
 ): RootStackMargin {
     // UA defaults for this tag (per-side deferral handled below), resolved
-    // against the root's own font basis when it has one.
-    val ua = uaBlockMargins(sourceTag, ownFontSizePx)
+    // against the root's own font basis when it has one. Wave 59: with their
+    // fraction, which HeadingRootEnd needs; each gap is rounded by its Spacer.
+    val (uaTop, uaBottom) = uaVerticalBlockMargins(sourceTag, ownFontSizePx)
     // R1 — no declared block margin: pure UA contribution, FIX 1 unchanged.
     if (!declaresTop && !declaresBottom) {
-        return RootStackMargin(ua.top.toFloat(), ua.bottom.toFloat(), stripDeclared = false)
+        return RootStackMargin(uaTop, uaBottom, stripDeclared = false)
     }
     // R4/R5 — declared but not statically resolvable (or out-of-flow root):
     // today's behavior — declared sides render via MarginApplier (UA zeroed,
     // stacking uncorrected), undeclared sides keep the UA default.
     if (staticDeclaredPx == null) {
         return RootStackMargin(
-            if (declaresTop) 0f else ua.top.toFloat(),
-            if (declaresBottom) 0f else ua.bottom.toFloat(),
+            if (declaresTop) 0f else uaTop,
+            if (declaresBottom) 0f else uaBottom,
             stripDeclared = false,
         )
     }
@@ -385,8 +386,8 @@ fun rootStackMargin(
     // DECLARED px to the gap fold (author > UA, css-cascade-4 §6.1) and the
     // root's block margins are stripped; undeclared sides keep the UA default.
     return RootStackMargin(
-        if (declaresTop) staticDeclaredPx.first else ua.top.toFloat(),
-        if (declaresBottom) staticDeclaredPx.second else ua.bottom.toFloat(),
+        if (declaresTop) staticDeclaredPx.first else uaTop,
+        if (declaresBottom) staticDeclaredPx.second else uaBottom,
         stripDeclared = true,
     )
 }

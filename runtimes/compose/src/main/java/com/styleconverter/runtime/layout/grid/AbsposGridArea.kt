@@ -12,7 +12,8 @@ package com.styleconverter.runtime.layout.grid
 // css-grid/abspos/grid-abspos-staticpos-* stood in the whole grid.
 //
 // Only plain numeric lines over px tracks are read; anything else keeps the
-// whole box, as before. All numbers are CSS px measured from the content box's
+// whole box, as before. AbsposGridTracks (wave 59) turns `fr` and `auto` tracks
+// and the names of areas into those first. All numbers are CSS px measured from the content box's
 // start edges, so they can be compared 1:1 with the twin,
 // AbsposGridArea.swift (AbsposGridAreaTest / AbsposGridAreaTests).
 
@@ -210,6 +211,8 @@ object AbsposGridArea {
     /** A px length, 0 for every other unit (none of the area pages uses one). */
     private fun pixels(data: JsonElement?): Double = ((data as? JsonObject)?.get("px") as? JsonPrimitive)?.doubleOrNull ?: 0.0
 
+    internal fun isVertical(container: List<IRProperty>): Boolean = isVertical(keyword(container, "WritingMode"))
+
     private fun isVertical(mode: String?): Boolean = mode?.startsWith("VERTICAL") == true
 
     /** UPPER_SNAKE keyword of the last declaration of [type]. */
@@ -236,10 +239,14 @@ object AbsposGridArea {
      * the box this modifier fills (the container's content box). It reports
      * that box, so the child cannot size its containing block.
      */
-    fun measure(plan: Plan): Modifier = Modifier.layout { measurable, constraints ->
+    fun measure(plan: Plan): Modifier = measure { _, _ -> plan }
+
+    /** The same for a plan that depends on the content box's width and height, in CSS px. */
+    fun measure(planFor: (Double, Double) -> Plan): Modifier = Modifier.layout { measurable, constraints ->
         val placeable = measurable.measure(Constraints())            // css-position-3 §2.1: own size, may overflow
         val w = constraints.maxWidth; val h = constraints.maxHeight
         val scale = 1.dp.toPx().toDouble()                           // the plan is in CSS px
+        val plan = planFor(w / scale, h / scale)
         layout(w, h) {
             placeable.place(                                         // physical: not mirrored under rtl
                 x = (plan.x.low(placeable.width / scale, w / scale) * scale).roundToInt(),

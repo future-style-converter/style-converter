@@ -69,6 +69,16 @@ describe('BackgroundPosition', () => {
     expect(applyBackgroundPosition(cfg).backgroundPosition).toBe('20px 30%');
   });
 
+  it('counts from the far edge (golden background-position-edges)', () => {
+    const golden = JSON.parse(readFileSync(
+      new URL('../../../../schema/conformance/fixtures/v2/background-position-edges.json', import.meta.url), 'utf8'));
+    const css = (i: number) => applyBackgroundPosition(extractBackgroundPosition(golden.components[i].properties)).backgroundPosition;
+    expect(css(0)).toBe('calc(100% - 10px) top');          // right 10px top
+    expect(css(1)).toBe('20px calc(100% - 5px)');          // the shorthand: bottom 5px left 20px
+    expect(css(2)).toBe('calc(100% - 10px) 50%');          // calc(100% - 10px) center
+    expect(css(3)).toBe('90% bottom');                     // right 10% bottom
+  });
+
   it('emits per-axis longhand when only X is set', () => {
     const cfg = extractBackgroundPosition([
       p('BackgroundPositionX', { type: 'keyword', value: 'RIGHT' }),

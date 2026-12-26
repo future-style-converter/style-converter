@@ -155,6 +155,12 @@ object EffectsFacade {
         // CompositionLocal read here always sees null while the margin step
         // uses the real override. Defaulted, so nothing else changes.
         collapsed: com.styleconverter.runtime.spacing.CollapsedMargin? = null,
+        // Wave 59 (L4) — where a transformed element with a backdrop filter
+        // stands on the page (BackdropSlot), and whether this element is the
+        // backdrop root of its descendants (BackdropRoot.establishes) by one
+        // of the effects of this step alone.
+        backdropSlot: com.styleconverter.runtime.effects.backdrop.BackdropSlot? = null,
+        isBackdropRoot: Boolean = false,
     ): Modifier {
         var result = modifier
 
@@ -204,7 +210,7 @@ object EffectsFacade {
         // filtered backdrop, never in the Backdrop Root Image.
         result = FilterApplier.applyBackdropFilters(
             result, config.filters, radiusConfig, elementAlpha, marginInsets,
-            positionOffset,
+            positionOffset, backdropSlot,
         )
 
         // Apply shadows (they render behind the content, shaped by the
@@ -232,6 +238,15 @@ object EffectsFacade {
         // pins that go with them) is untouched. Only the colour-matrix half
         // moved out above — the minimal reorder the plus-filter ref demands.
         result = FilterApplier.applyForegroundFilters(result, config.filters)
+
+        // Innermost: the picture the descendants' backdrop filters read has
+        // none of this element's own effects in it (filter-effects-2 §2.1).
+        // Its `opacity` is still further in: StyleApplier then asks ColorApplier.
+        if (isBackdropRoot) {
+            result = com.styleconverter.runtime.effects.backdrop.BackdropRoot.mark(
+                result, com.styleconverter.runtime.effects.backdrop.BackdropPassCoordinator.current,
+            )
+        }
 
         return result
     }

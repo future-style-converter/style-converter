@@ -354,13 +354,23 @@ object GridRenderer {
                 outOfFlowChildren.forEach { child ->
                     // Its grid area and its alignment there (§9.1, §9.2),
                     // safe-aware, on both axes: see AbsposGridArea.
-                    val plan = AbsposGridArea.plan(
-                        component.properties, child.properties,
-                        columnGap = horizontalSpacing.value.toDouble(),
-                        rowGap = verticalSpacing.value.toDouble(),
+                    // Wave 59 (L8 U7): `fr` and `auto` tracks wait for the content size.
+                    val hostRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                    val childLines = AbsposGridTracks.child(component.properties, child.properties)
+                    val columnGapPx = horizontalSpacing.value.toDouble()
+                    val rowGapPx = verticalSpacing.value.toDouble()
+                    val plan = { container: List<com.styleconverter.runtime.core.ir.IRProperty> ->
                         // The in-flow grid above mirrors in an rtl host app too.
-                        hostRtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
-                    )
+                        AbsposGridArea.plan(container, childLines, columnGapPx, rowGapPx, hostRtl)
+                    }
+                    val measured = if (!AbsposGridTracks.needsSize(component.properties)) {
+                        AbsposGridArea.measure(plan(component.properties))
+                    } else AbsposGridArea.measure { width, height ->
+                        val vertical = AbsposGridArea.isVertical(component.properties)
+                        plan(AbsposGridTracks.container(
+                            component.properties, inline = if (vertical) height else width, block = if (vertical) width else height,
+                            columnGapPx, rowGapPx, hasItems = placements.isNotEmpty()))
+                    }
                     Box(
                         // matchParentSize: span the content box WITHOUT
                         // participating in the wrapper Box's sizing — the
@@ -390,7 +400,7 @@ object GridRenderer {
                                 child,
                                 // Measured at its own size (css-position-3 §2.1)
                                 // and drawn at the plan's place; it may overflow.
-                                itemModifier = AbsposGridArea.measure(plan)
+                                itemModifier = measured
                             )
                         }
                     }

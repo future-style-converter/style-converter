@@ -47,7 +47,9 @@ object GridSoleItem {
     /** One subtree. A vertical writing mode is inherited and turns the axes round: [upright] owns all below it. */
     private fun deep(c: IRComponent): IRComponent {
         val turned = (keyword(c, "WritingMode") ?: "HORIZONTAL_TB") != "HORIZONTAL_TB"
-        return withKids(c, if (turned) ::deepUpright else ::deep).let { if (turned) upright(it) else resolve(it) }
+        // Wave 59 (L8 U6): `repeat(auto-fill, …)` in a box as wide as its content.
+        val known = if (turned) c else GridFewestRepeat.resolve(c)
+        return withKids(known, if (turned) ::deepUpright else ::deep).let { if (turned) upright(it) else resolve(it) }
     }
 
     /** The same below a vertical box; a box that turns back to horizontal is left alone, as before. */

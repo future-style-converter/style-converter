@@ -78,17 +78,33 @@ final class BackdropMathTests: XCTestCase {
     /// BackdropChain.of admits — the names survive for the refusal log.
     func testOutOfScopeFunctionRefusesTheWholeChain() {
         let plan = BackdropPlan.plan(from: [
-            .blur(radius: 6), .brightness(pct: 110), .invert(pct: 100),
-            .saturate(pct: 150), .dropShadow(x: 1, y: 1, blur: 2, color: nil),
+            .blur(radius: 6), .opacity(pct: 50), .invert(pct: 100),
+            .url(id: "f"), .dropShadow(x: 1, y: 1, blur: 2, color: nil),
         ])
         XCTAssertEqual(plan.ops, [], "a mixed chain must execute NO prefix")
-        XCTAssertEqual(plan.unsupported, ["brightness", "saturate", "drop-shadow"])
+        XCTAssertEqual(plan.unsupported, ["opacity", "url", "drop-shadow"])
         XCTAssertTrue(plan.isRefused)
         XCTAssertTrue(plan.isIdentity, "a refused chain draws no backplate at all")
         // The minimal case: one recognised op plus one that is not.
-        let mixed = BackdropPlan.plan(from: [.invert(pct: 100), .sepia(pct: 100)])
+        let mixed = BackdropPlan.plan(from: [.invert(pct: 100), .opacity(pct: 50)])
         XCTAssertEqual(mixed.ops, [])
-        XCTAssertEqual(mixed.unsupported, ["sepia"])
+        XCTAssertEqual(mixed.unsupported, ["opacity"])
+    }
+
+    /// The frosted bar of a real page, and the arithmetic of its second half
+    /// (filter-effects-1 §6.1). Twin: BackdropChainTest.
+    func testColourFunctionsRunInTheChain() throws {
+        let plan = BackdropPlan.plan(from: [.blur(radius: 20), .saturate(pct: 400)])
+        XCTAssertEqual(plan.ops.count, 2)
+        guard case .recolour(let saturate) = plan.ops[1] else { return XCTFail("no matrix") }
+        // saturate(4) of (120, 100, 90): 4c - 310.62.
+        XCTAssertEqual(BackdropRecolour.recolour([120, 100, 90], saturate), [169, 89, 49])
+        // contrast(2) has an offset: 2c - 127.5, clamped.
+        let contrast = try XCTUnwrap(BackdropRecolour.matrix(.contrast(pct: 200)))
+        XCTAssertEqual(BackdropRecolour.recolour([16, 128, 240], contrast), [0, 129, 255])
+        // A full turn of the hue is no change.
+        let turn = try XCTUnwrap(BackdropRecolour.matrix(.hueRotate(deg: 360)))
+        XCTAssertEqual(BackdropRecolour.recolour([10, 130, 250], turn), [10, 130, 250])
     }
 
     /// Identity arguments cost no pass: invert(0%) and blur(0) are exact

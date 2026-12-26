@@ -7,8 +7,8 @@ package com.styleconverter.runtime.table
 // css-tables/colspan-004 was 5 px too wide.
 //
 // Pure: numbers in, numbers out. TableSpanLayout measures and places.
-// Only a table with a real span gets a plan, and since wave 58 a collapsing table
-// whose borders CollapsedBorderConflict resolved; every other table keeps its path.
+// A table gets a plan when it has a real span, when CollapsedBorderConflict resolved its
+// borders (wave 58), or when its texts make its columns (TableSharedColumns, wave 59).
 // Twin of the iOS TableSpanGrid.swift.
 
 import com.styleconverter.runtime.core.ir.IRComponent
@@ -28,6 +28,7 @@ object TableSpanGrid {
         val row: Int, val col: Int,             // its first slot
         val rowSpan: Int, val colSpan: Int,     // clamped to the table
         val fixedWidth: Boolean,                // declares a px width: its column does not take spare room
+        val percent: Double? = null,            // `width: 30%` as 30
     )
 
     /** The slot table of HTML §4.9.12. [tableWidth] is the declared px width, if any. */
@@ -81,23 +82,27 @@ object TableSpanGrid {
     /** The slot table of [table], or null: no span and no resolved borders, or a shape this path does not model.
      *  [inherited]: what the table hands down to its children, its own declarations and those above it. */
     fun of(table: IRComponent, inherited: List<IRProperty> = emptyList()): Grid? {
-        // The cheap tests first: nearly every box asked has neither.
-        val children = table.children ?: return null
         val resolved = CollapsedBorderConflict.isResolved(table)
-        if (!resolved && !spansBelow(children)) return null
-        val grid = slots(table, ::isPlainTrack) ?: return null
-        // `colspan="1"` everywhere is an ordinary table: leave it to its path.
-        if (!resolved && !hasSpan(grid)) return null
-        return grid.copy(resolved = resolved, fills = isPercentage(table.properties.lastOrNull { it.type == "Width" || it.type == "InlineSize" }),
+        val grid = slots(TableRowStyles.onCells(table), ::isPlainTrack) ?: return null
+        // Equal collapsed borders overlap between the rows; resolve() took the tables of text.
+        if (!resolved && !hasSpan(grid) &&
+            !(TableSharedColumns.fromText(table, grid) && CollapsedTableGeometry.overlapPx(table) == 0.0)) return null
+        return grid.copy(resolved = resolved, fills = percentage(widthOf(table)) != null,
             noWrap = TableLeastWidths.noWrap(table.properties, TableLeastWidths.noWrap(inherited, false)))
     }
 
     /** The wire writes `width: 100%` as an object and `inline-size: 100%` as a bare number. */
-    private fun isPercentage(p: IRProperty?): Boolean = when (val d = p?.data) {
-        is JsonObject -> (d["type"] as? JsonPrimitive)?.content == "percentage"
-        is JsonPrimitive -> p.type == "InlineSize" && !d.isString && d.content.toDoubleOrNull() != null
-        else -> false
+    fun percentage(p: IRProperty?): Double? = when (val d = p?.data) {
+        is JsonObject -> d.takeIf { (it["type"] as? JsonPrimitive)?.content == "percentage" }
+            ?.let { ((it["value"] ?: it["percentage"]) as? JsonPrimitive)?.content?.toDoubleOrNull() }
+        is JsonPrimitive -> if (d.isString || p.type !in BARE_PERCENT) null else d.content.toDoubleOrNull()
+        else -> null
     }
+
+    /** The logical sizes, whose percentage is a bare number on the wire. */
+    private val BARE_PERCENT = setOf("InlineSize", "BlockSize")
+
+    private fun widthOf(c: IRComponent) = c.properties.lastOrNull { it.type == "Width" || it.type == "InlineSize" }
 
     /** Does a cell of [grid] cover more than one slot? */
     fun hasSpan(grid: Grid): Boolean = grid.cells.any { it.rowSpan > 1 || it.colSpan > 1 }
@@ -136,14 +141,6 @@ object TableSpanGrid {
         return place(rows, groupEnd, widthPx(table), bands)
     }
 
-    /** Does any cell below declare a span? Groups are one level deeper. */
-    private fun spansBelow(boxes: List<IRComponent>): Boolean = boxes.any { box ->
-        box.children.orEmpty().any { c ->
-            c.attrs?.colspan != null || c.attrs?.rowspan != null ||
-                (role(box) == TableBoxTree.Role.ROW_GROUP && spansBelow(listOf(c)))
-        }
-    }
-
     /** HTML §4.9.12: each cell takes the first free slot of its row. */
     private fun place(rows: List<IRComponent>, groupEnd: List<Int>, tableWidth: Double?, bands: CollapsedTableBands): Grid? {
         val taken = HashSet<Pair<Int, Int>>()
@@ -156,7 +153,7 @@ object TableSpanGrid {
                 val cs = span(cell.attrs?.colspan, zero = 1)
                 val rs = minOf(span(cell.attrs?.rowspan, zero = MAX_SPAN), groupEnd[r] - r)
                 for (y in r until r + rs) for (x in c until c + cs) taken += y to x
-                cells += Cell(cell, r, c, rs, cs, widthPx(cell) != null)
+                cells += Cell(cell, r, c, rs, cs, widthPx(cell) != null, percentage(widthOf(cell)))
                 c += cs
             }
         }
@@ -168,8 +165,8 @@ object TableSpanGrid {
      * CSS 2.1 §17.5.2.2 with room to spare: each column takes the max-content
      * width of its one-column cells ([natural], per cell), a spanning cell widens
      * the columns it covers, and what a declared table width leaves over goes to
-     * the columns without a width. Shares are equal; browsers weigh them by
-     * content, which no test of this corpus shows.
+     * the columns without a width. Shares go by content, as in browsers
+     * (css-tables-3 §3.9.3). TableSpanLayout asks without a table width (TableFittedColumns).
      */
     fun columnWidths(grid: Grid, natural: List<Double>, spacing: Double): List<Double> {
         val w = DoubleArray(grid.cols)
@@ -188,33 +185,12 @@ object TableSpanGrid {
         return w.toList()
     }
 
-    /**
-     * CSS 2.1 §17.5.2.2: a table is no wider than [available], but every column keeps its
-     * min-content width ([least], per cell: TableLeastWidths). [widths] are the max-content ones. How the room
-     * is shared is left open there: here a column that wants no more than an equal share
-     * gets what it wants, the wide ones divide the rest, and none takes the room that the
-     * others need for their least width.
-     */
-    fun fitted(grid: Grid, widths: List<Double>, least: List<Double>, available: Double, spacing: Double): List<Double> {
-        var room = available - spacing * (grid.cols + 1)
-        if (widths.sum() <= room) return widths
-        val min = columnWidths(grid.copy(tableWidth = null), least, spacing)
-        val out = DoubleArray(grid.cols)
-        var needed = min.sum()                                          // by the columns not done yet
-        widths.indices.sortedBy { widths[it] }.forEachIndexed { n, c ->
-            needed -= min[c]
-            // The least width wins: a spanning cell may ask more of a column than the column's own cells want.
-            out[c] = maxOf(min[c], minOf(widths[c], room / (grid.cols - n), room - needed))
-            room -= out[c]
-        }
-        return out.toList()
-    }
-
-    /** Share [lack] between the columns of [cols] that have no width, else all of them. */
+    /** Share [lack] by content between the columns of [cols] that have no width, else all of them. */
     private fun widen(w: DoubleArray, fixed: BooleanArray, cols: IntRange, lack: Double) {
         if (lack <= 0) return
         val open = cols.filterNot { fixed[it] }.ifEmpty { cols.toList() }
-        for (c in open) w[c] += lack / open.size
+        val sum = open.sumOf { w[it] }
+        for (c in open) w[c] += if (sum > 0) lack * w[c] / sum else lack / open.size
     }
 
     /** §17.5.3: the highest one-row cell; a row span's excess goes to its last row. */
@@ -250,11 +226,31 @@ object TableSpanGrid {
     fun contentLayer(cell: IRComponent): IRComponent = cell.copy(
         // Wave 58: an inset shadow lies on the background too (css-backgrounds-3 §6.1).
         properties = cell.properties.filterNot {
+            // A percentage of the table is the column's width already (wave 59).
+            ((it.type == "Width" || it.type == "InlineSize") && percentage(it) != null) ||
             it.type == "BackgroundColor" || it.type == "BoxShadow" || BORDER_COLOR.matches(it.type) } +
             listOf("Top", "Right", "Bottom", "Left")
                 .filter { side -> cell.properties.any { it.type == "Border${side}Style" } }
-                .map { IRProperty("Border${it}Color", TRANSPARENT) }
+                .map { IRProperty("Border${it}Color", TRANSPARENT) } + ownWidth(cell)
     )
+
+    /**
+     * Wave 59 (L9): a cell's own text is laid out in the width of its column. Only a box with a width
+     * gives its text the whole line (placeholderFillsParentWidth), so a centred `<th>` stood at the left.
+     * That width is the border box, so a cell with a height of its own, which it would change too, is left out.
+     */
+    private fun ownWidth(cell: IRComponent): List<IRProperty> {
+        val sized = cell.properties.any { it.type in SIZES && ("Height" in it.type || it.type == "BlockSize" || percentage(it) == null) }
+        return if (sized || cell._text.isNullOrBlank()) emptyList()
+        else listOf(IRProperty("Width", FULL), IRProperty("BoxSizing", JsonPrimitive("BORDER_BOX")))
+    }
+
+    private val SIZES = setOf("Width", "InlineSize", "Height", "BlockSize", "MinHeight", "MaxHeight")
+
+    private val FULL = kotlinx.serialization.json.buildJsonObject {
+        put("type", JsonPrimitive("percentage"))
+        put("value", JsonPrimitive(100))
+    }
 
     /** One side's border colour. */
     private val BORDER_COLOR = Regex("^Border(Top|Right|Bottom|Left)Color$")

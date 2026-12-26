@@ -16,9 +16,17 @@ import kotlin.math.floor
  * (column, y) as a browser does; [MulticolBoxPass] is that walk, this file
  * splits the content at its spanners, stacks the rows and balances.
  *
- * Every rule was compared with Chrome 155 on several thousand random boxes. A
- * shape where the two differed is refused ([Refused]), so a plan is either the
- * browser's or absent. SwiftUI twin: MulticolBoxFlow.swift, same test rows.
+ * Every rule was compared with Chrome 155 on random pages, and a shape where
+ * the two were seen to differ is refused ([Refused]). A plan can still differ:
+ * - now and then in the height of balanced columns, which Chrome finds by
+ *   steps of its own;
+ * - for an absolute box in a containing block with a border above or below:
+ *   beside content that is cut, Chrome counts the insets from the border's
+ *   outer edge. The planner counts from the padding edge (CSS 2.1 §10.1).
+ * Seen in 9 of 2489 and in 15 of 3106 plans of random pages with floats,
+ * absolute boxes and forced breaks; nothing says that no other shape differs.
+ *
+ * SwiftUI twin: MulticolBoxFlow.swift, same test rows.
  */
 internal object MulticolBoxFlow {
 
@@ -60,14 +68,42 @@ internal object MulticolBoxFlow {
         /** Lines of text directly in the box, all [linePx] high. */
         val lineCount: Int = 0, val linePx: Double = 0.0,
         /** The box is a multicol container itself. */
-        val columns: Inner? = null
+        val columns: Inner? = null,
+        /** `position: relative`: the containing block of the [insets] boxes in it. */
+        val relative: Boolean = false,
+        /**
+         * An absolute box whose containing block lies in the columns: it is cut
+         * like any other box (css-break-3 §2, [MulticolBoxFrame]).
+         */
+        val insets: Insets? = null,
+        /** A float that fills its column: it takes no room, but counts as content. */
+        val floats: Boolean = false
     ) {
-        val inFlow: List<Box> get() = children.filter { !it.absolute }
+        val takesRoom: Boolean get() = !absolute && insets == null && !floats
+        val inFlow: List<Box> get() = children.filter { it.takesRoom }
 
         /** The height of the border box when nothing cuts it. */
         val blockSize: Double get() = top + bottom + (height ?: contentSize)
 
         val contentSize: Double get() = lineCount * linePx + inFlow.sumOf { it.blockSize }
+
+        /**
+         * css-break-3 §3.1: a forced break before a first child is a break
+         * before its parent, and before the first box of all it does nothing.
+         * A float or an absolute box does not move for one, its own or a lifted
+         * one: break-before is for boxes in flow (§3.1).
+         */
+        fun liftingBreaks(): Box = lifted().copy(breakBefore = breakBefore)
+
+        private fun lifted(): Box {
+            val own = breakBefore && takesRoom
+            if (whole) return copy(breakBefore = own)
+            val inner = children.map { it.lifted() }
+            val first = inner.indexOfFirst { it.takesRoom }
+            if (first < 0 || !inner[first].breakBefore) return copy(breakBefore = own, children = inner)
+            return copy(breakBefore = takesRoom,
+                children = inner.mapIndexed { i, b -> if (i == first) b.copy(breakBefore = false) else b })
+        }
 
         /** The border-box width in a containing block of [available] px. */
         fun usedWidth(available: Double): Double = when {
@@ -75,6 +111,9 @@ internal object MulticolBoxFlow {
             else -> (if (widthIsPercent) width * available / 100 else width) + left + right
         }
     }
+
+    /** The px insets of an absolute box; null is `auto`. */
+    data class Insets(val top: Double? = null, val bottom: Double? = null, val left: Double? = null)
 
     /** A multicol container of `auto` height in a column; [MulticolBoxNested] places it. */
     data class Inner(
@@ -119,8 +158,9 @@ internal object MulticolBoxFlow {
     /** Content between two spanners, or one spanner. */
     private class Segment(val root: Box?, val spanner: Box?)
 
-    /** The plan of the boxes in [root]; [root] itself is the container and paints nothing here. */
-    fun plan(root: Box, columns: Columns): Plan {
+    /** The plan of the boxes in [given]; [given] itself is the container and paints nothing here. */
+    fun plan(given: Box, columns: Columns): Plan {
+        val root = given.liftingBreaks()
         val definite = columns.heightPx
         val asked = columns.rowHeightPx ?: if (columns.wraps) definite else null
         // A balanced row is never taller than the container.
@@ -131,7 +171,10 @@ internal object MulticolBoxFlow {
         // row: a row of no height (`column-height: 0`, `height: 0`) or a period
         // of none (a gap that cancels the height) would never get there.
         if (rowPx != null && (rowPx <= EPS || periodPx <= EPS)) throw Refused("rows of no height")
-        val segments = split(root).map { Segment(it.takeIf { b -> !b.spanner }, it.takeIf { b -> b.spanner }) }
+        // A break right behind a spanner has nothing before it either.
+        val segments = split(root).map {
+            if (it.spanner) Segment(null, it) else Segment(it.liftingBreaks(), null)
+        }
         MulticolBoxGate.check(root, columns, rowPx, segments.any { it.spanner != null },
             endsWithSpanner = segments.size > 1 && segments.last().root!!.blockSize == 0.0)
         val used = segments.filter { it.spanner != null || segments.size == 1 || it.root!!.children.isNotEmpty() }
@@ -171,6 +214,7 @@ internal object MulticolBoxFlow {
                 heights[if (rowPx == null) 0 else minOf(c / columns.count, heights.lastIndex)]
             }
             val placed = pass.run(segment.root)
+            if (pass.borderFills) throw Refused("a border as high as its column")
             fun topOf(row: Int) = if (row == 0) y else rowTop + row * periodPx
             for (p in placed) {
                 val row = if (rowPx == null) 0 else p.column / columns.count
@@ -212,14 +256,19 @@ internal object MulticolBoxFlow {
             val fits = pass(full).columnsUsed <= limit
             if (!fits && wraps) continue
             val isOpen = full.last().isInfinite()
-            if (isOpen && !balanceOpen) return listOf(pass(full).tallestPx)
+            // Forced breaks can fill more columns than there are, without any height limit.
+            if (isOpen && (!balanceOpen || !fits)) return listOf(pass(full).tallestPx)
             if (!fits || !(balance || isOpen)) return full
             // How tall the runs of the last row are when nothing cuts them.
             val before = full.dropLast(1)
             val open = pass(before + Double.POSITIVE_INFINITY)
             val from = before.size * count
             return before + balanced(open.runsFrom(from), count, open.wholeFrom(from), full.last()) { h ->
-                pass(before + h).let { if (it.columnsUsed <= limit) null else it.shortagePx }
+                pass(before + h).let {
+                    if (it.columnsUsed <= limit) return@let null
+                    if (it.isUnsure) throw Refused("a border at the end of a column that is balanced")
+                    it.shortagePx
+                }
             }
         }
         throw Refused("more than $MAX_ROWS rows")

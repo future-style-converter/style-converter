@@ -59,7 +59,7 @@ struct BoxShadowApplier: ViewModifier {
             // silhouette and casts exactly ONE shadow.
             v = AnyView(v.compositingGroup())
         }
-        for layer in outset {
+        for (n, layer) in outset.enumerated() {
             let colour = layer.color ?? .black.opacity(0.25)
             // CSS blur ≈ 2× SwiftUI radius.
             let radius = layer.blur / 2
@@ -70,7 +70,9 @@ struct BoxShadowApplier: ViewModifier {
             // expected square) or a shadow of its text. A box that is not
             // opaque takes the drawn silhouette instead; an opaque one keeps
             // `.shadow`, and with it every committed baseline.
-            if layer.spread != 0 || !opaqueFill {
+            // Wave 59 (L9): so does every layer after the first. `.shadow` would cast the
+            // shadow of the box WITH the shadows it already has: too large and too strong.
+            if layer.spread != 0 || !opaqueFill || n > 0 {
                 // NEGATIVE spread contracts the silhouette
                 // (css-backgrounds-3 §6.1: "Negative values cause the
                 // shadow to shrink") — Tailwind's entire default scale
@@ -98,6 +100,9 @@ struct BoxShadowApplier: ViewModifier {
                 // size beyond my parent's bounds" — the shape paints
                 // across the inflated frame, producing the spread halo.
                 let cornerRadius = self.radius ?? BorderRadiusConfig()
+                // Wave 59 (L9): a box of zero height or width casts a shadow too, but a view
+                // of that size draws none of its layers. So both shapes stand in a larger frame.
+                let room = ShadowRoom<ShadowEdgeShape>.px(layer)
                 // Fidelity wave 1: CSS Backgrounds 3 §7.1.1 — an OUTER
                 // shadow "is clipped out" over the border-box area: it
                 // must never paint UNDER the element. The old negative-
@@ -115,20 +120,21 @@ struct BoxShadowApplier: ViewModifier {
                         // offset per the layer (blur ≈ CSS/2, see header).
                         // Its corners grow by the rule of RoundedBox.grown
                         // (wave 58, L28): a sharp corner stays sharp.
-                        ShadowEdgeShape(radius: cornerRadius, spreadIn: -layer.spread)
+                        ShadowRoom(shape: ShadowEdgeShape(radius: cornerRadius, spreadIn: -layer.spread), room: room)
                             .fill(colour)
                             .blur(radius: radius)
                             .offset(x: layer.x, y: layer.y)
                         // §7.1.1 clip: erase the border-box region so
                         // nothing of the shadow survives under the
                         // (possibly translucent) element itself.
-                        BorderRadiusShape(radius: cornerRadius)
+                        ShadowRoom(shape: BorderRadiusShape(radius: cornerRadius), room: room)
                             .fill(Color.black)
                             .blendMode(.destinationOut)
                     }
                     // The punch-out only composites against THIS pair —
                     // without the group it would erase the canvas too.
                     .compositingGroup()
+                    .padding(-room)
                 ))
             } else {
                 // Pure blur (or zero) shadow of an OPAQUE box — keep the lightweight
@@ -151,7 +157,8 @@ struct BoxShadowApplier: ViewModifier {
             let shape = thin > 0 ? outer.inset(by: thin) : outer
             v = AnyView(v.overlay(
                 ZStack {
-                    ForEach(Array(inset.enumerated()), id: \.offset) { _, layer in
+                    // §6.1: the first shadow of the list is on top, so it is painted last.
+                    ForEach(Array(inset.reversed().enumerated()), id: \.offset) { _, layer in
                         InsetShadow(layer: layer, shape: shape)
                     }
                 }

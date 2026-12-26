@@ -130,4 +130,13 @@ object DocumentFontTypefaces {
         synchronized(typefaces) { typefaces[fam] = loaded }
         return loaded
     }
+
+    /** The ascent of a registered family over its em, as TextPaint.ascent() has it,
+     *  or null when [family] is not a font of the document. */
+    fun ascentEm(family: FontFamily?): Float? = typefaceFor(family)?.let { face ->
+        android.graphics.Paint().apply { typeface = face; textSize = ASCENT_PROBE_PX }.ascent() / -ASCENT_PROBE_PX
+    }
+
+    /** Large enough that hinting and rounding do not show in the ratio. */
+    private const val ASCENT_PROBE_PX = 1000f
 }

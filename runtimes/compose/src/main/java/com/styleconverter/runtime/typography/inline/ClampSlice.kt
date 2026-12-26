@@ -13,7 +13,9 @@ object ClampSlice {
     /** The end edge of a left-to-right box, physical and logical longhands. */
     private val END_EDGE = setOf(
         "MarginRight", "PaddingRight", "BorderRightWidth", "BorderRightStyle", "BorderRightColor",
-        "MarginInlineEnd", "PaddingInlineEnd", "BorderInlineEndWidth", "BorderInlineEndStyle", "BorderInlineEndColor")
+        "MarginInlineEnd", "PaddingInlineEnd", "BorderInlineEndWidth", "BorderInlineEndStyle", "BorderInlineEndColor",
+        // A cut edge has no round corners either.
+        "BorderTopRightRadius", "BorderBottomRightRadius")
 
     /**
      * [head], the kept part of the inline element [kid] inside a line that is right-to-left when [hostIsRtl], without its end edge when [rest] (what

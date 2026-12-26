@@ -43,9 +43,8 @@ final class MemberChainTests: XCTestCase {
     func testWrappersAddTheirPaddingAndMarginUp() throws {
         let f = try XCTUnwrap(fold(try host(wrappedSpace007)))
         XCTAssertEqual(f.text, "office")
-        let strip = MemberSideSpace.Spacer(widthPx: 10, ink: nil)
-        XCTAssertEqual(f.spans.first?.style.lead, [strip])
-        XCTAssertEqual(f.spans.first?.style.trail, [strip])
+        XCTAssertEqual(f.spans.first?.style.leadPx, 10)
+        XCTAssertEqual(f.spans.first?.style.trailPx, 10)
     }
 
 

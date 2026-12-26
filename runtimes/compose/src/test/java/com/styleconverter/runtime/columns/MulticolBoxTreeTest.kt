@@ -176,7 +176,7 @@ class MulticolBoxTreeTest {
         assertNull(tree(with("OverflowY", "HIDDEN")))
         assertNull(tree(with("Continue", "DISCARD")))
         assertNull(tree(child("Float", "LEFT")))
-        assertNull(tree(child("Position", "RELATIVE")))
+        assertNull(tree(child("Position", "STICKY")))
         assertNull(tree(child("BreakInside", "AVOID_PAGE")))
         // Orphans and widows of 2: the text cannot be split line by line.
         assertNull(tree(container(text, "LineHeight")))

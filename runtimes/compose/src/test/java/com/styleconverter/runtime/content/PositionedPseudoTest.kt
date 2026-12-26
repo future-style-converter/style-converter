@@ -54,6 +54,22 @@ class PositionedPseudoTest {
         assertNull(claim(chain.replace("absolute", "relative") + ",\"display\":\"block\""))
     }
 
+    /** Wave 59: the pink strip of anchor-fixed-pos-descendant. SEEN FAILING without the `inset` case. */
+    @Test
+    fun `the inset shorthand is four sides`() {
+        val strip = """"content":"\"\"","position":"absolute","inset":"0","anchor-name":"--anchor",
+            "width":"10px","background-color":"pink""""
+        val p = claim(strip)!!.properties.associate { it.type to it.data.toString() }
+        for (side in listOf("Top", "Right", "Bottom", "Left")) assertEquals(side, """{"px":0.0}""", p[side])
+        val three = PositionedPseudo.insets("1px 2px 3px")!!.associate { it.type to it.data.toString() }
+        assertEquals(mapOf("Top" to 1.0, "Right" to 2.0, "Bottom" to 3.0, "Left" to 2.0)
+            .mapValues { """{"px":${it.value}}""" }, three)
+        assertNull(PositionedPseudo.insets("0 auto"))
+        assertNull(PositionedPseudo.insets("0 0 0 0 0"))
+        // Which of the two is later is not on the wire: no box, on both runtimes.
+        for (clash in listOf("$strip,\"bottom\":\"10px\"", "\"top\":\"7px\",$strip")) assertNull(claim(clash))
+    }
+
     @Test
     fun `the box is a child of its host before anything is rendered`() {
         val host = compose(chain, ""","after":{"properties":{"background-color":"#99cf99"}}""")

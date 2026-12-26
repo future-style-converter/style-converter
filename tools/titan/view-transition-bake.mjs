@@ -300,7 +300,7 @@ import { isInPlaceBail } from './vt-in-place-ring.mjs';
 import { deliverWithoutHiddenCaptures } from './vt-hidden-captures.mjs';
 // wave 57: pages with `view-transition-name: auto` get their own browser and their real group names.
 import {
-  AUTO_NAME_LAUNCH_ARG, declaresAutoName, inPageOpaqueBackdrop, readGroupNames, withGroupNames,
+  AUTO_NAME_LAUNCH_ARG, declaresAutoName, inPageOpaqueBackdrop, inPaintOrder, readGroupNames, withGroupNames,
 } from './vt-auto-names.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1485,9 +1485,10 @@ export function planViewTransitionBake(walk, solved, crossFadeNames = []) {
   }
 
   // Paint order: `root` first — `:root` is the first element in tree order and
-  // therefore the first captured — then the rest in their named elements'
-  // document order. `documentIndex` is -1 for a name whose element the
-  // callback removed; those sort last and are flagged for the overlap test.
+  // therefore the first captured — then the rest by `documentIndex`, the
+  // browser's own group order since wave 59 (inPaintOrder), else the document
+  // order of their elements, with -1 for a name whose element the callback
+  // removed; those sort last and are flagged for the overlap test.
   const ordered = [...groups].sort((x, y) => {
     if (x.name === walk.rootCaptureName) return -1;
     if (y.name === walk.rootCaptureName) return 1;
@@ -2312,7 +2313,10 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger, autoN
     // The real names of browser-named groups, null on every other page (wave 57).
     const groupNames = autoNames ? await readGroupNames(page) : null;
     const opaqueBackdrop = groupNames ? await page.evaluate(inPageOpaqueBackdrop) : false;
-    const readWalk = async () => withGroupNames(await page.evaluate(inPageVtWalker, walkParams), groupNames, opaqueBackdrop);
+    // Wave 59 (L6): everywhere else the list only gives the paint order.
+    const paintOrder = autoNames ? null : await readGroupNames(page);
+    const readWalk = async () => inPaintOrder(
+      withGroupNames(await page.evaluate(inPageVtWalker, walkParams), groupNames, opaqueBackdrop), paintOrder);
     const walkParams = {
       ...(groupNames ? { groupNames } : {}),
       pseudoKinds: { group: 'group', imagePair: 'image-pair', old: 'old', new: 'new' },

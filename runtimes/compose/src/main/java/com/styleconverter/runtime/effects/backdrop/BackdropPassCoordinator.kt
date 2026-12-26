@@ -10,6 +10,8 @@ import androidx.compose.ui.geometry.Offset
 // The pass-A snapshot travels as a Compose ImageBitmap (what
 // GraphicsLayer.toImageBitmap()/Bitmap.asImageBitmap() hand us).
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.unit.IntSize
 
 /**
  * Which of the two backdrop passes the current frame is painting.
@@ -58,11 +60,9 @@ enum class BackdropPass { DISABLED, SAMPLE, COMPOSITE }
  * ONE bitmap serves every backdrop element on the canvas, and pass A hides
  * ALL of them. That is exact when the backdrop elements do not overlap each
  * other and nothing paints above them; it is an approximation when they do
- * (a stacked pair should see each other's paint bottom-up). Nested/scoped
- * backdrop roots (`backdrop-filter-backdrop-root-*.html`: an ancestor with
- * filter/opacity/mask/clip-path creating its own root) are NOT modelled —
- * those tests stay out of scope and are documented as such rather than
- * silently mis-rendered.
+ * (a stacked pair should see each other's paint bottom-up). Nested backdrop
+ * roots (an ancestor with a filter, opacity, mask, clip-path or blend mode)
+ * have a picture of their own since wave 59 — see [BackdropRoot].
  */
 class BackdropPassCoordinator {
 
@@ -102,6 +102,42 @@ class BackdropPassCoordinator {
     var canvasOriginInWindow: Offset by mutableStateOf(Offset.Zero)
         private set
 
+    /** The composed canvas in px (the size of the pass-A bitmap); zero until layout published it. */
+    var canvasSize: IntSize by mutableStateOf(IntSize.Zero)
+        private set
+
+    /**
+     * Wave 59: the frame around the page, in px. The bitmap is the page plus
+     * this band. Nothing lies left of or above the page, so no backdrop reaches
+     * into the band there (BackdropSampleGeometry.sample).
+     */
+    var framePx: Int by mutableStateOf(0)
+        private set
+
+    /** Layout publishes the canvas size and the width of the frame here. */
+    fun publishCanvasSize(size: IntSize, framePx: Int) {
+        if (canvasSize != size) canvasSize = size
+        if (this.framePx != framePx) this.framePx = framePx
+    }
+
+    /** Wave 59: the backdrop roots that recorded themselves during pass A (BackdropRoot). */
+    internal val roots = mutableListOf<BackdropRootSlot>()
+
+    /**
+     * One slot per element. A recomposition during pass A builds the element's modifiers again, with a new
+     * slot; the old one stands at the same coordinates, and its layer was released: an empty picture.
+     */
+    internal fun register(slot: BackdropRootSlot) {
+        if (slot in roots) return
+        roots.removeAll { it.coordinates === slot.coordinates }
+        roots.add(slot)
+    }
+
+    /** Turn the recorded layers into pictures; the host does it between the passes. */
+    suspend fun captureRoots(snapshot: suspend (GraphicsLayer) -> ImageBitmap?) {
+        for (slot in roots) slot.plate = slot.layer?.let { snapshot(it) }
+    }
+
     /** Layout publishes the canvas origin here; see [canvasOriginInWindow]. */
     fun publishCanvasOrigin(origin: Offset) {
         // Cheap guard: writing an unchanged value would still invalidate every
@@ -118,6 +154,7 @@ class BackdropPassCoordinator {
     fun beginDocument(declaresBackdropFilter: Boolean) {
         enabled = declaresBackdropFilter
         backdrop = null
+        roots.clear()
         pass = if (declaresBackdropFilter) BackdropPass.SAMPLE else BackdropPass.DISABLED
     }
 
@@ -139,6 +176,7 @@ class BackdropPassCoordinator {
     fun reset() {
         enabled = false
         backdrop = null
+        roots.clear()
         pass = BackdropPass.DISABLED
         canvasOriginInWindow = Offset.Zero
     }

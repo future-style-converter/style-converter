@@ -5,8 +5,11 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
@@ -14,6 +17,10 @@ import com.styleconverter.runtime.borders.radius.CornerShapeOutline
 // The resolved margin bands this node has to strip back off — see the
 // marginInsets parameter and BackdropSampleGeometry.borderBox.
 import com.styleconverter.runtime.spacing.MarginInsets
+import com.styleconverter.runtime.effects.filter.FilterConfig
+import com.styleconverter.runtime.transforms.TransformConfig
+import com.styleconverter.runtime.transforms.TransformMatrixComposer
+import com.styleconverter.runtime.transforms.TransformPivot
 
 /**
  * Per-element scratch state for the two-pass render: where this element's
@@ -24,10 +31,81 @@ import com.styleconverter.runtime.spacing.MarginInsets
  * SAMPLE→COMPOSITE flip. That flip only invalidates draw, so the modifier
  * chain instance (and therefore this holder) is the same object in both
  * passes, still carrying the position layout measured during pass A.
+ *
+ * Wave 59: a transformed element gets its slot from StyleApplier, which reads
+ * the coordinates OUTSIDE the transform ([track]) and hands the transform over
+ * as values. Half of the transform routes draw through a canvas matrix that
+ * layout coordinates do not know, so the element's own matrix is always taken
+ * from TransformMatrixComposer, the one all routes agree with.
  */
-internal class BackdropSlot {
-    /** Border-box origin in window space; Unspecified until layout runs. */
-    var originInWindow: Offset = Offset.Unspecified
+class BackdropSlot internal constructor(
+    private val transform: TransformConfig? = null,
+    private val pivotShift: DpOffset = DpOffset.Zero,
+    /** The border-box width the sizing step paints when it may be wider than the node, else null. */
+    private val declaredWidth: Dp? = null,
+    /** Painted over reported width of a `width` above 100% (PercentWidthOverflow). */
+    private val widthFactor: Float = 1f,
+) {
+    /** The position reader sits outside the element's transform (chained by StyleApplier). */
+    internal val isOutside: Boolean get() = transform != null
+
+    /**
+     * The width of the margin box as painted. A box wider than its parent
+     * reports the parent's width to this draw node but paints its own.
+     */
+    internal fun paintedWidth(node: Float, bands: Float, density: Density): Float {
+        val declared = with(density) { declaredWidth?.toPx() } ?: return node * widthFactor
+        return maxOf(node, declared + bands)
+    }
+
+    /** Layout coordinates of the draw node (outside its own transform); null until layout runs. */
+    internal var coordinates: LayoutCoordinates? = null
+
+    /** The position reader; for a transformed element chained before the transform. */
+    internal fun track(modifier: Modifier): Modifier = modifier.onGloballyPositioned { coordinates = it }
+
+    /**
+     * The draw node's plane on the plate: the canvas, or the picture of [root]
+     * (BackdropRootPlace). Null before layout.
+     * LIMIT, named: a `perspective` of the parent (ParentPerspective) is not in it.
+     */
+    internal fun mapping(scope: DrawScope, coordinator: BackdropPassCoordinator, root: BackdropRootSlot?): BackdropMapping? {
+        val own = coordinates?.takeIf { it.isAttached } ?: return null
+        val above = root?.coordinates?.takeIf { it.isAttached }
+        val place = root?.place
+        val w = scope.size.width
+        val h = scope.size.height
+        val q = DoubleArray(8)
+        listOf(Offset.Zero, Offset(w, 0f), Offset(0f, h), Offset(w, h)).forEachIndexed { i, corner ->
+            // localToWindow and not boundsInWindow: the latter CUTS at the
+            // window, and the canvas is routinely taller than the 844 px window.
+            if (above != null && place != null) {
+                val p = above.localPositionOf(own, corner)
+                q[i * 2] = (p.x + place.left) * place.scale
+                q[i * 2 + 1] = (p.y + place.top) * place.scale
+            } else {
+                val p = own.localToWindow(corner) - coordinator.canvasOriginInWindow
+                q[i * 2] = p.x.toDouble()
+                q[i * 2 + 1] = p.y.toDouble()
+            }
+        }
+        val outer = BackdropMapping.fromCorners(w.toDouble(), h.toDouble(), q) ?: return null
+        val config = transform ?: return outer
+        val pivX = TransformPivot.axisPx(config.originXDp?.value, scope.density, config.originX, w, with(scope) { pivotShift.x.toPx() })
+        val pivY = TransformPivot.axisPx(config.originYDp?.value, scope.density, config.originY, h, with(scope) { pivotShift.y.toPx() })
+        val plane = TransformMatrixComposer.ctm(config, scope.density, w, h, pivX, pivY).planeHomography()
+        return outer.after(BackdropMapping(DoubleArray(9) { plane[it].toDouble() }))
+    }
+
+    companion object {
+        /** The slot of an element with a backdrop filter in the two-pass render, else null. */
+        fun of(
+            filters: FilterConfig, transform: TransformConfig, pivotShift: DpOffset,
+            widthFactor: Float, declaredWidth: () -> Dp?,
+        ): BackdropSlot? =
+            if (!filters.hasBackdropFilters || !BackdropPassCoordinator.current.enabled) null
+            else BackdropSlot(transform.takeIf { it.hasTransform }, pivotShift, declaredWidth(), widthFactor)
+    }
 }
 
 /**
@@ -51,12 +129,10 @@ internal class BackdropSlot {
  *    `drawContent()`, i.e. the historical no-op this lane replaced.
  *
  * ## Declared boundaries (lane scope)
- *  - ONE backdrop root: the composed canvas. Elements that establish their own
- *    backdrop root (ancestor filter/opacity/mask/clip-path — the
- *    `backdrop-filter-backdrop-root-*.html` family) are not modelled.
- *  - The sample is axis-aligned in canvas space, so an element under a
- *    rotation/scale would sample the wrong rectangle; the 3D-transform tests
- *    are out of scope for the same reason.
+ *  - The backdrop comes from the nearest backdrop root ([BackdropRoot]) or the
+ *    canvas; one picture per root serves all elements below it.
+ *  - A turned or scaled box reads the page under its upright bounds, and the
+ *    filtered picture is drawn back unturned ([BackdropMapping], wave 59).
  */
 internal fun Modifier.backdropFilterTwoPass(
     chain: BackdropChain,
@@ -96,38 +172,40 @@ internal fun Modifier.backdropFilterTwoPass(
     // to be threaded here or the patch paints at full strength and turns a
     // test that passed under the old no-op into a failure.
     elementAlpha: Float = 1f,
+    // Wave 59 — the slot StyleApplier made (BackdropSlot.of); a transformed
+    // element's is already chained outside the transform.
+    trackedSlot: BackdropSlot? = null,
 ): Modifier {
     // opacity: 0 → the element contributes nothing at all; installing the
     // draw node would only cost a pass-A suppression with no pass-B paint.
     if (elementAlpha <= 0f) return this
     // One holder per modifier-chain instance, captured by both lambdas below.
-    val slot = BackdropSlot()
-    return this
-        // Layout publishes the UN-OFFSET MARGIN box's origin (this node is
-        // outer of BOTH halves of step 4 — see marginInsets and
-        // positionOffset); the border box's origin is that plus the top/left
-        // bands plus the position offset, all added at draw time where Dp→px
-        // is legal.
-        // positionInWindow() (not boundsInWindow()) because the latter CLIPS
-        // to the window, and the composed canvas is routinely taller than the
-        // 844px window — a clipped origin would mis-place every patch below
-        // the fold.
-        .onGloballyPositioned { coords -> slot.originInWindow = coords.positionInWindow() }
+    val slot = trackedSlot ?: BackdropSlot()
+    // Layout publishes the UN-OFFSET MARGIN box (this node is outer of BOTH
+    // halves of step 4 — see marginInsets and positionOffset); the border box
+    // is that plus the bands and the offset, added at draw time where Dp→px
+    // is legal.
+    return (if (slot.isOutside) this else slot.track(this))
         .drawWithContent {
             // Snapshot reads. Both happen inside draw, so a coordinator flip
             // repaints this node without recomposing or re-laying it out.
             val pass = coordinator.pass
-            val backdrop = coordinator.backdrop
+            val canvasPlate = coordinator.backdrop
             if (pass == BackdropPass.SAMPLE) {
                 // Pass A: contribute nothing to the backdrop root image.
                 return@drawWithContent
             }
-            val origin = slot.originInWindow
+            // The nearest backdrop root's own picture, else the page.
+            val root = slot.coordinates?.let { BackdropRoot.above(it, coordinator.roots) }
+            val backdrop = canvasPlate?.let { root?.plate ?: it }
+            val mapping = if (backdrop == null) null else slot.mapping(this, coordinator, root)
             // Margin box → border box. Null means the bands ate the whole node
             // (see borderBox): nothing honest to sample, so no patch — the
             // element still paints itself via drawContent() below.
             val box = BackdropSampleGeometry.borderBox(
-                nodeWidth = size.width,
+                nodeWidth = slot.paintedWidth(
+                    size.width, marginInsets.left.toPx() + marginInsets.right.toPx(), this,
+                ),
                 nodeHeight = size.height,
                 marginLeftPx = marginInsets.left.toPx(),
                 marginTopPx = marginInsets.top.toPx(),
@@ -139,20 +217,22 @@ internal fun Modifier.backdropFilterTwoPass(
                 positionOffsetXPx = positionOffset.x.toPx(),
                 positionOffsetYPx = positionOffset.y.toPx(),
             )
-            if (backdrop != null && box != null && origin != Offset.Unspecified) {
-                // Window space → backdrop-image space: the pass-A bitmap's
-                // origin is the canvas's own top-left. The border box's own
-                // origin is the node's plus `box.localLeft/localTop` — which
-                // now carries the left/top margin bands AND the position
-                // offset (BackdropBorderBox), so the sampled rectangle and
-                // the painted patch move together and stay under the pixels
-                // the element actually covers.
-                val canvasOrigin = coordinator.canvasOriginInWindow
+            if (backdrop != null && box != null && mapping != null) {
+                // Draw node → plate pixels. The border box's own origin is the
+                // node's plus `box.localLeft/localTop` — which carries the
+                // left/top margin bands AND the position offset
+                // (BackdropBorderBox), so the sampled rectangle and the painted
+                // patch move together and stay under the element's own pixels.
+                val moved = mapping.onlyMoves(size.width.toDouble(), size.height.toDouble())
+                val at = mapping.map(box.localLeft.toDouble(), box.localTop.toDouble())
                 BackdropPainter.paint(
                     scope = this,
                     backdrop = backdrop,
-                    elemLeftPx = Math.round(origin.x - canvasOrigin.x + box.localLeft),
-                    elemTopPx = Math.round(origin.y - canvasOrigin.y + box.localTop),
+                    elemLeftPx = Math.round((at?.get(0) ?: 0.0).toFloat()),
+                    elemTopPx = Math.round((at?.get(1) ?: 0.0).toFloat()),
+                    // The picture of a turned root starts where the page does, without the frame.
+                    framePx = if (root?.place?.onPage == false) 0 else coordinator.framePx,
+                    mapping = if (moved) null else mapping,
                     box = box,
                     chain = chain,
                     radii = BackdropClipGeometry.resolve(

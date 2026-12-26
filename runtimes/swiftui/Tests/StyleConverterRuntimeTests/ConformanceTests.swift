@@ -780,6 +780,27 @@ final class ConformanceTests: XCTestCase {
         XCTAssertEqual(layers, [first, second, third])
     }
 
+    /// `right 10px top` and the shorthand's `bottom 5px left 20px`: pixels inwards from the far
+    /// edge, through the runtime's own extractor and tile geometry. Twin of the Compose case.
+    func testV2BackgroundPositionEdges() throws {
+        let doc = try loadV2("background-position-edges.json")
+        func position(_ name: String) throws -> BackgroundPositionConfig {
+            let properties = try byName(doc, name).properties
+            return try XCTUnwrap(BackgroundPositionExtractor.extract(from: properties))
+        }
+        XCTAssertEqual(try position("FarEdges").x, .farEdge(10))
+        XCTAssertEqual(try position("CalcEdge").x, .farEdge(10))
+        XCTAssertEqual(try position("FarEdgesShorthand").x, .px(20))
+        XCTAssertEqual(try position("FarEdgesShorthand").y, .farEdge(5))
+        XCTAssertEqual(try position("PercentEdge").x, .percent(90))
+        // A 40x20 tile in a 100x60 box: 100 - 40 - 10 from the left.
+        let tile = CGSize(width: 40, height: 20)
+        let box = CGSize(width: 100, height: 60)
+        let far = try position("FarEdges")
+        let origin = BackgroundImageGeometry.origin(tile: tile, box: box, x: far.x, y: far.y)
+        XCTAssertEqual(origin.x, 50, accuracy: 0.01)
+    }
+
     func testFontWeightKeywords() throws {
         let doc = try load("font-weight-keywords.json")
         let bold = try byName(doc, "FontWeight_BoldKeyword").properties[0]

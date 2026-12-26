@@ -51,7 +51,7 @@ enum LineBoxMetrics {
         // Same UIFont probe as the Inter branch below; an unresolvable name
         // (face-free document, cleared registry, unit-test bundle) falls
         // through to the pre-wave-47 answer byte-for-byte.
-        if let name = faceName, let f = UIFont(name: name, size: fontSizePx) {
+        if let name = faceName, let f = SystemUiLine.uiFont(name: name, size: fontSizePx) {
             return f.lineHeight
         }
         if design == .default {

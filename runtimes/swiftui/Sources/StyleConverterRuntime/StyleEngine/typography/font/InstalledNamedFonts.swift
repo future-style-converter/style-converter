@@ -45,6 +45,8 @@ enum InstalledNamedFonts {
         for entry in walk {
             // Family names match case-insensitively (css-fonts-4 §5.1).
             let key = entry.lowercased()
+            // Wave 59: the system font itself, where the list reaches it first.
+            if SystemUiLine.names.contains(key) { return SystemUiLine.faceName }
             guard let candidates = families[key] else {
                 // A generic always matches; its own branch paints it.
                 if FontFamilyExtractor.isGeneric(key) { return nil }

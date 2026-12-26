@@ -155,6 +155,18 @@ class InlineSpanContentTest {
         assertEquals(listOf("quick" to 12, "row" to -7), moved)
     }
 
+    /** Wave 59: css-text/boundary-shaping-002, a letter raised by 1em in a document font
+     *  (Linux Libertine, ascent 1832 / 2048). Fails with Inter's ascent in the conversion. */
+    @Test
+    fun `spanStyle - a raised letter moves by the ascent of its own face`() {
+        val style = InlineSpanRing.Style(shift = InlineSpanRing.VerticalShift(up = true, lengthEm = 1f))
+        val ascentEm = 1832f / 2048f
+        val out = InlineSpanContent.overlay(AnnotatedString("office"), "office",
+            listOf(InlineRunFold.Span(0, 2, 3, style)), 36f, ascentEm)!!
+        val m = out.spanStyles.firstNotNullOf { it.item.baselineShift?.multiplier }
+        assertEquals(36, -kotlin.math.ceil((-ascentEm * 36f * m).toDouble()).toInt())
+    }
+
     @Test
     fun `spanStyle - sup and sub land on the rounded shift at every probe size`() {
         for (tag in listOf("sup", "sub")) {

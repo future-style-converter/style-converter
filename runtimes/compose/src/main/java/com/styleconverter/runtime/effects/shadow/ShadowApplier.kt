@@ -160,8 +160,12 @@ object ShadowApplier {
 
         // Apply inset shadows (drawn over content, clipped to bounds)
         if (insetShadows.isNotEmpty()) {
+            // The legacy single radius counts only when no per-corner config came.
+            val same = cornerRadius to cornerRadius
+            val radius = if (radiusConfig.hasRadius) radiusConfig else
+                com.styleconverter.runtime.borders.radius.BorderRadiusConfig(same, same, same, same)
             resultModifier = InsetShadowPainter.paint(
-                resultModifier, insetShadows, cornerRadius, positionOffset, marginInsets,
+                resultModifier, insetShadows, radius, positionOffset, marginInsets,
                 config.borderBands,
             )
         }

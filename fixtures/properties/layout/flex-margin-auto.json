@@ -1,0 +1,41 @@
+{
+  "components": {
+    "FMA_Row_AllSides": {
+      "properties": { "width": "300px", "height": "60px", "display": "flex", "background-color": "#1f2937" },
+      "children": {
+        "a": { "properties": { "width": "50px", "height": "20px", "margin": "auto", "background-color": "#ef4444" } }
+      }
+    },
+    "FMA_Row_MiddleLeft_Gap": {
+      "properties": { "width": "300px", "height": "60px", "display": "flex", "column-gap": "10px", "justify-content": "center", "background-color": "#1f2937" },
+      "children": {
+        "a": { "properties": { "width": "50px", "height": "20px", "background-color": "#ef4444" } },
+        "b": { "properties": { "width": "50px", "height": "20px", "margin-left": "auto", "background-color": "#10b981" } },
+        "c": { "properties": { "width": "50px", "height": "20px", "background-color": "#3b82f6" } }
+      }
+    },
+    "FMA_Row_ThreeShares": {
+      "properties": { "width": "300px", "height": "60px", "display": "flex", "background-color": "#1f2937" },
+      "children": {
+        "a": { "properties": { "width": "50px", "height": "20px", "margin-left": "auto", "margin-right": "auto", "background-color": "#ef4444" } },
+        "b": { "properties": { "width": "50px", "height": "20px", "margin-left": "auto", "background-color": "#10b981" } }
+      }
+    },
+    "FMA_Row_Cross": {
+      "properties": { "width": "300px", "height": "60px", "display": "flex", "background-color": "#1f2937" },
+      "children": {
+        "a": { "properties": { "width": "50px", "height": "20px", "margin-top": "auto", "background-color": "#ef4444" } },
+        "b": { "properties": { "width": "50px", "height": "20px", "margin-top": "auto", "margin-bottom": "auto", "background-color": "#10b981" } },
+        "c": { "properties": { "width": "50px", "height": "20px", "margin-bottom": "auto", "align-self": "flex-end", "background-color": "#3b82f6" } }
+      }
+    },
+    "FMA_Column": {
+      "properties": { "width": "160px", "height": "120px", "display": "flex", "flex-direction": "column", "background-color": "#1f2937" },
+      "children": {
+        "a": { "properties": { "width": "50px", "height": "20px", "margin-left": "auto", "margin-right": "auto", "background-color": "#ef4444" } },
+        "b": { "properties": { "width": "50px", "height": "20px", "margin-left": "auto", "background-color": "#10b981" } },
+        "c": { "properties": { "width": "50px", "height": "20px", "margin-top": "auto", "background-color": "#3b82f6" } }
+      }
+    }
+  }
+}

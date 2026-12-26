@@ -30,15 +30,22 @@ export function skipStrayEndTag(html, at) {
   return close < 0 ? -1 : close + 1;   // unterminated tail: nothing left to read
 }
 
+/** An attribute-less phrase element: the extractor folds its text into the parent, so it is text here too. */
+const PLAIN_PHRASE_TAG = new RegExp(`<(?:${[...UNCLOSED_TEXT_TAGS].join('|')})\\s*>`, 'gi');
+
 /**
- * Does an unclosed `tagName` whose body would start at `from` own the rest of the fragment? Yes when it is a phrase
- * element or a `label` and only non-blank TEXT follows (stray end tags aside: they close nothing, see above, and the
- * parent's own end tag is already cut off). With an element inside, the older adoptsUnclosedBody gate decides: adopting elements costs
- * nesting depth there, text costs none.
+ * Does an unclosed `tagName` whose body would start at `from` own the rest of the fragment? Yes when only non-blank TEXT
+ * follows (stray end tags aside: they close nothing, see above, and the parent's own end tag is already cut off): for a
+ * phrase element or a `label` text alone, for a `div` also text with plain phrase elements in it (wave 59: css-text/
+ * boundary-shaping-010 ends in `<div dir=rtl>` and a word cut by a `<span>`, and lost the centring of the div). With any
+ * other element inside, the older adoptsUnclosedBody gate decides: adopting elements costs nesting depth there, text
+ * costs none.
  */
 export function adoptsUnclosedText(tagName, html, from) {
-  if (!UNCLOSED_OWNER_TAGS.has(tagName)) return false;
-  const rest = html.slice(from).replace(/<\/[a-z][^>]*>/gi, '');
+  const block = tagName === 'div';
+  if (!block && !UNCLOSED_OWNER_TAGS.has(tagName)) return false;
+  let rest = html.slice(from).replace(/<\/[a-z][^>]*>/gi, '');
+  if (block) rest = rest.replace(PLAIN_PHRASE_TAG, '');
   return !rest.includes('<') && /[^ \t\n\r\f]/.test(rest);
 }
 

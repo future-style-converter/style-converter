@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.placement.ItemPlacementExtractor
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.layout.FloatLooseText
 import com.styleconverter.runtime.lists.ListStyleExtractor
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -46,7 +47,9 @@ internal object PositionedBoxStack {
         if (inFlow.count { it._tag?.lowercase() != "br" } < 2) return Mode.OVERLAY
         // A negative z-index child sinks below the overlay's own backdrop layer.
         if (inFlow.any { (ItemPlacementExtractor.zIndex(it.properties) ?: 0) < 0 }) return Mode.OVERLAY
-        if (!clearanceCovers && !floatsAreCleared(inFlow)) return Mode.OVERLAY
+        // Wave 59 (L9): text that FloatLooseText put behind a row of floats stands below that row.
+        val belowRow = inFlow.any { FloatLooseText.MARK in it.id }
+        if (!clearanceCovers && !belowRow && !floatsAreCleared(inFlow)) return Mode.OVERLAY
         if (inFlow.size == children.size) return Mode.FLOW
         // Declined with absolute children beside them: markers and runs count
         // the original child list, an own marker would be drawn twice, a

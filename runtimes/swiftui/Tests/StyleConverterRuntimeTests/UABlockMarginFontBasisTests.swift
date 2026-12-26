@@ -91,12 +91,12 @@ final class UABlockMarginFontBasisTests: XCTestCase {
             XCTAssertEqual(UABlockMarginFontBasis.ownFontSizePx(mono, sourceTag: t), 13,
                            "tag=\(String(describing: t))")
         }
-        // The margin the gate protects, end to end: the table's 21px, NOT
+        // The margin the gate protects, end to end: the table's 21.44px, NOT
         // the .67 × 13 = 8.71px an unguarded B1 produced (and not the
         // browser's ≈17.4 either — the conservative fallback, stated).
         let h1 = UABlockMargin.rootVertical(
             forTag: "h1", ownFontSizePx: UABlockMarginFontBasis.ownFontSizePx(mono, sourceTag: "h1"))
-        XCTAssertEqual(h1.top, 21); XCTAssertEqual(h1.bottom, 21)
+        XCTAssertEqual(h1.top, 21.44, accuracy: 1e-3); XCTAssertEqual(h1.bottom, 21.44, accuracy: 1e-3)
         XCTAssertNotEqual(h1.top, 0.67 * 13)
         // A DECLARED size is tag-independent: nothing is left for the UA
         // sheet to scale, so an `<h1>` with font-size: 40px still resolves 40.
@@ -218,10 +218,9 @@ final class UABlockMarginFontBasisTests: XCTestCase {
             let two = UABlockMargin.vertical(forTag: tag, ownFontSizePx: nil)
             XCTAssertEqual(one.top, two.top, "tag=\(String(describing: tag)) top")
             XCTAssertEqual(one.bottom, two.bottom, "tag=\(String(describing: tag)) bottom")
-            // The ROOT table is the same number rounded to a whole pixel (wave 57
-            // L9 U3: a heading's margin is a fraction now, h1 21.44 -> root 21).
+            // The ROOT table is the same number, fraction and all (wave 59).
             let root = UABlockMargin.rootVertical(forTag: tag, ownFontSizePx: nil)
-            XCTAssertEqual(one.top.rounded(), root.top, "tag=\(String(describing: tag)) root")
+            XCTAssertEqual(one.top, root.top, "tag=\(String(describing: tag)) root")
         }
         // The default parameter on the merge is the same identity.
         let merged = UABlockMargin.childBlockEdges(tag: "p", properties: [],
@@ -268,22 +267,23 @@ final class UABlockMarginFontBasisTests: XCTestCase {
     /// The inherit-computed-001 root: `<p>` + `font-size: larger`, no margins.
     private var largerParagraph: [IRProperty] { [larger] }
 
-    /// Y1: 1em × 19.2 = 19.2 → 19 whole px (the canvas pad is placed at
-    /// integer px; 16 + 19 = row 35, the ref's row). Both edges; R1 shape
-    /// (no declared block margin, never strips).
-    func testY1_largerParagraphRootUaMarginIs19px() {
+    /// Y1: 1em × 19.2 = 19.2, both edges; R1 shape (no declared block margin,
+    /// never strips). Text is painted on row 16 + 19 = 35, the ref's row: the
+    /// fraction is kept until something is painted (wave 59).
+    func testY1_largerParagraphRootUaMarginIs19Point2px() {
         let ua = UABlockMargin.rootVertical(forTag: "p", ownFontSizePx: 19.2)
-        XCTAssertEqual(ua.top, 19); XCTAssertEqual(ua.bottom, 19)
+        XCTAssertEqual(ua.top, 19.2, accuracy: 1e-3); XCTAssertEqual(ua.bottom, 19.2, accuracy: 1e-3)
         let eff = UABlockMargin.effectiveVertical(
             tag: "p", properties: largerParagraph,
             ownFontSizePx: UABlockMarginFontBasis.ownFontSizePx(largerParagraph))
-        XCTAssertEqual(eff.top, 19); XCTAssertEqual(eff.bottom, 19)
+        XCTAssertEqual(eff.top, 19.2, accuracy: 1e-3); XCTAssertEqual(eff.bottom, 19.2, accuracy: 1e-3)
         // The root-stack plan the rootPlans fold builds for this root.
         let plan = UABlockMargin.rootStackMargin(
             tag: "p", declaresTop: false, declaresBottom: false,
             staticDeclaredEdges: (top: 0, bottom: 0),
             ownFontSizePx: UABlockMarginFontBasis.ownFontSizePx(largerParagraph))
-        XCTAssertEqual(plan, .init(top: 19, bottom: 19, stripDeclared: false))
+        XCTAssertEqual(plan.top, 19.2, accuracy: 1e-3); XCTAssertEqual(plan.bottom, 19.2, accuracy: 1e-3)
+        XCTAssertFalse(plan.stripDeclared)
     }
 
     /// Y2: every root WITHOUT an own font signal resolves a nil basis and
@@ -294,8 +294,9 @@ final class UABlockMarginFontBasisTests: XCTestCase {
             tag: "p", properties: [], ownFontSizePx: UABlockMarginFontBasis.ownFontSizePx([]))
         XCTAssertEqual(plain.top, 16); XCTAssertEqual(plain.bottom, 16)
         let h2 = UABlockMargin.rootVertical(forTag: "h2", ownFontSizePx: nil)
-        // Wave 57 (L9 U3): the table keeps 19.92; the ROOT path rounds it.
-        XCTAssertEqual(h2.top, 20)
+        // The ROOT path keeps the table's fraction (wave 59): two whole-pixel
+        // margins around an h3 put the page 0.56 px low, which is one row.
+        XCTAssertEqual(h2.top, 19.92, accuracy: 1e-3)
         let plan = UABlockMargin.rootStackMargin(
             tag: "p", declaresTop: false, declaresBottom: false,
             staticDeclaredEdges: (top: 0, bottom: 0), ownFontSizePx: nil)
@@ -309,10 +310,11 @@ final class UABlockMarginFontBasisTests: XCTestCase {
         let eff = UABlockMargin.effectiveVertical(
             tag: "p", properties: [prop("MarginTop", #"{"type":"length","px":5.0}"#)],
             ownFontSizePx: 19.2)
-        XCTAssertEqual(eff.top, 0); XCTAssertEqual(eff.bottom, 19)
+        XCTAssertEqual(eff.top, 0); XCTAssertEqual(eff.bottom, 19.2, accuracy: 1e-3)
         let plan = UABlockMargin.rootStackMargin(
             tag: "p", declaresTop: true, declaresBottom: false,
             staticDeclaredEdges: (top: 20, bottom: 0), ownFontSizePx: 19.2)
-        XCTAssertEqual(plan, .init(top: 20, bottom: 19, stripDeclared: true))
+        XCTAssertEqual(plan.top, 20); XCTAssertEqual(plan.bottom, 19.2, accuracy: 1e-3)
+        XCTAssertTrue(plan.stripDeclared)
     }
 }

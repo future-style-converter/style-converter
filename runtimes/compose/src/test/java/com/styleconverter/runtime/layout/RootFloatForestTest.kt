@@ -62,8 +62,11 @@ class RootFloatForestTest {
 
     @Test
     fun `a vertical auto-size float leaves its whole run stacked`() {
-        val before = roots(UPRIGHT_001)
+        // Blocks in it: how long the lines get is not known here.
+        val before = roots(UPRIGHT_001).map { it.copy(runs = null) }
         assertSame(before, RootFloatForest.rewrite(before))
+        // Wave 59: words with upright spans have a length of their own.
+        assertTrue(RootFloatForest.isFloatRow(RootFloatForest.rewrite(roots(UPRIGHT_001)).single()))
     }
 
     // ── B. one float and the root that clears it ──

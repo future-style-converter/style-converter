@@ -84,24 +84,18 @@ public enum UABlockMargin {
         properties.contains { bottomNames.contains($0.type) }
     }
 
-    /// wave-46 lane H1 (Y8's iOS twin) — the composed ROOT's UA vertical
-    /// margins resolved against the root's OWN computed font-size, in WHOLE
-    /// px. Twin of the vertical half of the Kotlin harness table
-    /// `uaBlockMargins(sourceTag, ownFontSizePx)` (apps/android-harness
-    /// UaBlockMargins.kt), which `roundToInt()`s the product: Chromium
-    /// snaps the box edge, and inherit-computed-001's 1em × 19.2 = 19.2
-    /// lands on row 35 (16 pad + 19) exactly as the frozen ref does — the
-    /// canvas's gap pads are placed at integer px anyway. Nil basis = the
-    /// one-arg table, rounded too (whole for every 1em tag; the headings'
-    /// fractions, h2 19.92, h3 18.72, …, round here like Kotlin's do).
+    /// wave-46 lane H1 (Y8's iOS twin) — the composed ROOT's UA vertical margins
+    /// resolved against the root's OWN computed font-size (nil = the 16px table).
+    ///
+    /// Wave 59: the fraction is kept, as Chromium keeps it (LayoutUnit, 1/64 px): only
+    /// the place where something is painted is a whole pixel. Rounding the margin moved
+    /// all that follows: an h3's 18.72 taken as 19 twice put the page below it at 100.8
+    /// and not at 100.24, one row low (css-text-decor/text-decoration-color). The Kotlin
+    /// harness keeps the fraction too (`rootStackMargin`); its canvas is laid out in
+    /// whole pixels, so `HeadingRootEnd` there makes the sum come out right.
     public static func rootVertical(forTag tag: String?,
                                     ownFontSizePx: CGFloat?) -> (top: CGFloat, bottom: CGFloat) {
-        // The unrounded basis-aware table (shared with the child fold).
-        let ua = vertical(forTag: tag, ownFontSizePx: ownFontSizePx)
-        // Whole px, ties away from zero — Kotlin's roundToInt on the same
-        // non-negative products gives the same integer.
-        return (ua.top.rounded(.toNearestOrAwayFromZero),
-                ua.bottom.rounded(.toNearestOrAwayFromZero))
+        vertical(forTag: tag, ownFontSizePx: ownFontSizePx)
     }
 
     /// The EFFECTIVE UA vertical margins for one root: the tag's UA default

@@ -28,6 +28,7 @@ fixtures/properties/effects/filter-sepia-amounts.json
 fixtures/combinations/nested-transforms.json
 fixtures/combinations/radius-overflow-transform.json
 fixtures/combinations/transform-abspos-pivot.json   # retro F3: the A11#0 abspos-pivot pin (4 TAP_* rows, no waivers; no committed baseline yet -> gate-only + oracle until seeded)
+fixtures/combinations/transform-margin-pivot.json   # wave 59 L4: the margin-pivot and shared-3D-space pin (5 TMP_* rows, no waivers; no committed baseline yet -> gate-only + oracle until seeded)
 fixtures/combinations/blend-isolation.json
 fixtures/combinations/opacity-blend.json
 fixtures/combinations/all-then-color.json   # wave 52 L11: the order-aware `all` reset pin (4 ATC_* rows + 2 child canvases, no waivers). Baselines COMMITTED in wave 54 (L7 U2-seed: 18 PNGs, looked at; the three container / text-root canvases carry no harness label by the capture contract — tools/visual/label-chrome-exempt.json), so BASELINE=1 compares them and the net can go stale on it: expect 18 pairs / 0 unexpected, 12 oracle checks / 0 violations, `no regressions vs baseline (18 platform-comparisons ran)`, exit 0.

@@ -45,9 +45,10 @@ class ListMarkerSuffixGapRowSeamTest {
         val src = code()
         // The seam: the Row marker Text's end padding is the marker's gap, and
         // (wave 57, L9 U1) the symbol box sits inside it: insideBox adds both.
+        // Wave 59: an empty item's marker has no gap (ListMarkerEmptyItem.endsLineAfterMarker).
         assertTrue(
             "the Row marker does not go through ListMarkerSuffixGap.insideBox",
-            Regex("""\.then\(com\.styleconverter\.runtime\.lists\.ListMarkerSuffixGap\s*\.insideBox\(marker, markerIsString, markerSymbolPaint\)\)""")
+            Regex("""\.then\(com\.styleconverter\.runtime\.lists\.ListMarkerSuffixGap\s*\.insideBox\(marker, markerIsString \|\| endsLine, markerSymbolPaint\)\)""")
                 .containsMatchIn(src)
         )
         // …and the bare 4dp stand-in is gone from that padding.

@@ -16,6 +16,8 @@ package com.styleconverter.runtime.typography
 // (ScriptFallbackFonts) and never need any of it.
 
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.font.FontFamily
+import com.styleconverter.runtime.typography.font.DocumentFontRegistry
 import com.styleconverter.runtime.typography.font.ScriptRunSegmenter
 import com.styleconverter.runtime.typography.font.ScriptRunSegmenter.TextScript
 import kotlin.math.abs
@@ -28,19 +30,37 @@ internal object SystemFaceLine {
      * [centred]: the caller centres the text in its CSS line boxes.
      */
     fun deltaY(layout: TextLayoutResult, fontSizePx: Float, lineHeightPx: Float, centred: Boolean = true): Float {
-        val family = layout.layoutInput.style.fontFamily
+        val first = firstFont(layout.layoutInput.style.fontFamily)
         return deltaY(
-            // Another first font has other metrics than HalfLeadingBaseline assumes.
-            if (family == null || family == InterFontFamily) layout.layoutInput.text.text else "",
+            // The metrics of any other first font are not known here.
+            if (first != null) layout.layoutInput.text.text else "",
             fontSizePx, lineHeightPx, List(layout.lineCount) { layout.getLineBaseline(it) - layout.getLineTop(it) },
-            if (centred) layout.size.height else null)
+            if (centred) layout.size.height else null, first ?: INTER)
+    }
+
+    /** Ascent and descent of a font, in em. */
+    internal data class Metrics(val ascentEm: Float, val descentEm: Float)
+
+    private val INTER = Metrics(HalfLeadingBaseline.ASCENT_EM, HalfLeadingBaseline.DESCENT_EM)
+
+    /** DejaVu Sans Mono, which Chrome draws `monospace` with, and the Droid Sans Mono of a device. */
+    private val MONOSPACE = Metrics(MonospaceFace.ASCENT_EM, MonospaceFace.DESCENT_EM)
+
+    /** The metrics of an element's first font, null when they are not known here. */
+    internal fun firstFont(family: FontFamily?): Metrics? = when (family) {
+        null, InterFontFamily -> INTER
+        // Under its own name, or as the font a document gives that name to.
+        FontFamily.Monospace, DocumentFontRegistry.resolve("monospace") -> MONOSPACE
+        else -> null
     }
 
     /**
      * [baselines]: of every line, from the top of that line. [heightPx]: of the
      * text that is centred in its line boxes, null when it starts at their top.
+     * [font]: the metrics of the first font.
      */
-    fun deltaY(text: String, fontSizePx: Float, lineHeightPx: Float, baselines: List<Float>, heightPx: Int?): Float {
+    fun deltaY(text: String, fontSizePx: Float, lineHeightPx: Float, baselines: List<Float>, heightPx: Int?,
+               font: Metrics = INTER): Float {
         val first = baselines.firstOrNull() ?: return 0f
         val plain = HalfLeadingBaseline.deltaY(fontSizePx, lineHeightPx, first)
         if (first <= 0f || !needsSystemFace(text)) return plain
@@ -48,8 +68,10 @@ internal object SystemFaceLine {
         // One translation moves all lines. It fits none but the first when the others
         // have another baseline, or are further apart than their CSS boxes.
         if (baselines.any { abs(it - first) >= 1f } || (baselines.size > 1 && up != 0)) return plain
-        val step = (HalfLeadingBaseline.refBaselineFromLineTopPx(fontSizePx, lineHeightPx) ?: return 0f) - (first + up)
-        // No face differs from Inter by half the font size.
+        val wanted = HalfLeadingBaseline.refBaselineFromLineTopPx(
+            fontSizePx, lineHeightPx, font.ascentEm, font.descentEm) ?: return 0f
+        val step = wanted - (first + up)
+        // No face differs from the first font by half the font size.
         return if (abs(step) < fontSizePx / 2f) step else 0f
     }
 

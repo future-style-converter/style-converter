@@ -187,6 +187,11 @@ object BackdropSampleGeometry {
         elemHeight: Int,
         srcWidth: Int,
         srcHeight: Int,
+        // Wave 59: the frame around the page inside the image. Nothing lies
+        // left of or above the page origin (css-overflow-3 §2.2, unreachable),
+        // so the blur mirrors there. To the right and below the page goes on:
+        // the frame shows its canvas, and is read.
+        framePx: Int = 0,
     ): BackdropSample? {
         // Degenerate inputs: no box to filter, or no backdrop to read.
         if (elemWidth <= 0 || elemHeight <= 0) return null
@@ -196,8 +201,8 @@ object BackdropSampleGeometry {
         // clamp is what makes an element at the canvas edge legal: we read the
         // pixels that exist and let TileMode.MIRROR extend them, per the
         // spec's edge behaviour.
-        val left = max(0, elemLeft)
-        val top = max(0, elemTop)
+        val left = max(framePx, elemLeft)
+        val top = max(framePx, elemTop)
         val right = min(srcWidth, elemLeft + elemWidth)
         val bottom = min(srcHeight, elemTop + elemHeight)
 

@@ -373,7 +373,9 @@ object SizingApplier {
             // % on width resolves against parent width — Compose has a direct
             // modifier for that. We clamp to [0,1] since fillMaxWidth rejects
             // values outside that range at runtime.
-            m.fillMaxWidth((v.value.toFloat() / 100f).coerceIn(0f, 1f))
+            // Wave 59: over 100% the box overflows its parent (PercentWidthOverflow).
+            if (v.value > 100.0) m.percentWidthOverflow(v.value.toFloat() / 100f)
+            else m.fillMaxWidth((v.value.toFloat() / 100f).coerceIn(0f, 1f))
         } else if (wptCaptureMode) {
             // RC-B6b (WPT capture only): a non-% relative width resolves to
             // a FIXED px value here (ch via the measured ChUnitMetrics

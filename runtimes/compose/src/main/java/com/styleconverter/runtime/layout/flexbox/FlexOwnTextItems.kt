@@ -15,7 +15,8 @@ package com.styleconverter.runtime.layout.flexbox
 // `<div class="inline">S<div>0</div></div>` is a block box, so its "0" stands
 // under the "S", not beside it.
 //
-// iOS paints the text already, through its contentOrPlaceholder path.
+// Twin: StyleEngine/layout/flexbox/FlexOwnTextItems.swift, which leaves a text that only leads to
+// the renderer: iOS paints that one already, through its contentOrPlaceholder path.
 
 import com.styleconverter.runtime.PropertyTracker
 import com.styleconverter.runtime.core.ir.IRComponent

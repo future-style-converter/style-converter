@@ -16,13 +16,55 @@ struct DecorationRunMeasurer {
     /// Character ranges with their own face; the rest uses `base`.
     let pieces: [(range: Range<Int>, measure: (String) -> CGFloat)]
     let base: (String) -> CGFloat
+    /// The strips beside members with side space (MemberSideSpace): `lead` in
+    /// front of the letters at an offset, `trail` behind the letters before it.
+    let strips: [(at: Int, lead: CGFloat, trail: CGFloat)]
     private let chars: [Character]
 
     init(drawn: String, pieces: [(range: Range<Int>, measure: (String) -> CGFloat)],
+         strips: [(at: Int, lead: CGFloat, trail: CGFloat)] = [],
          base: @escaping (String) -> CGFloat) {
         self.chars = Array(drawn)
         self.pieces = pieces
+        self.strips = strips
         self.base = base
+    }
+
+    /// The strips of `spans`, their offsets mapped into the drawn string.
+    static func strips(of spans: [InlineRunFlow.Span], mapOffset: (Int) -> Int) -> [(at: Int, lead: CGFloat, trail: CGFloat)] {
+        var out: [(at: Int, lead: CGFloat, trail: CGFloat)] = []
+        for span in spans {
+            if span.style.leadPx > 0 { out.append((mapOffset(span.start), span.style.leadPx, 0)) }
+            if span.style.trailPx > 0 { out.append((mapOffset(span.end), 0, span.style.trailPx)) }
+        }
+        return out
+    }
+
+    /// Left edge of the letter at `at`, from the left edge of its line.
+    func x(_ lineStart: Int, _ at: Int) -> CGFloat {
+        var total = width(lineStart, at)
+        for s in strips {
+            if s.at >= lineStart, s.at <= at { total += s.lead }
+            if s.at > lineStart, s.at <= at { total += s.trail }
+        }
+        return total
+    }
+
+    /// From the left edge of the letter at `from` to the right edge of the one before `to`.
+    func advance(_ from: Int, _ to: Int) -> CGFloat {
+        var total = width(from, to)
+        for s in strips where s.at > from && s.at < to { total += s.lead + s.trail }
+        return total
+    }
+
+    /// The whole line, the strips at its ends included.
+    func lineWidth(_ start: Int, _ end: Int) -> CGFloat {
+        var total = width(start, end)
+        for s in strips {
+            if s.at >= start, s.at < end { total += s.lead }
+            if s.at > start, s.at <= end { total += s.trail }
+        }
+        return total
     }
 
     /// The characters of from..<to.
@@ -73,13 +115,13 @@ struct DecorationRangeOverlay: View {
     /// The width of a whole line, spaces at its ends included.
     private func lineWidth(_ i: Int) -> CGFloat {
         let end = i + 1 < lines.count ? lines[i + 1].start - 1 : measurer.count
-        return measurer.width(lines[i].start, end)
+        return measurer.lineWidth(lines[i].start, end)
     }
 
     /// Left and right edge of from..<to, from the left edge of its line.
     private func spanX(_ line: Int, _ from: Int, _ to: Int) -> (left: CGFloat, right: CGFloat) {
-        let before = measurer.width(lines[line].start, from)
-        let own = measurer.width(from, to)
+        let before = measurer.x(lines[line].start, from)
+        let own = measurer.advance(from, to)
         guard direction == .rightToLeft else { return (before, before + own) }
         // The text starts at the right edge.
         let right = lineWidth(line) - before
@@ -110,7 +152,7 @@ struct DecorationRangeOverlay: View {
         return DecorationInkGaps.gaps(
             line: measurer.text(start, lines[band.line].to), span: (band.left, band.left + band.width),
             top: band.top - paragraph.ascentPx.rounded(), thickness: band.thickness, style: band.style,
-            font: { inkFont(start + $0) }, width: { measurer.width(start + $0, start + $1) })
+            font: { inkFont(start + $0) }, width: { $0 == 0 ? measurer.x(start, start + $1) : measurer.advance(start + $0, start + $1) })
     }
 
     private func row(_ band: DecorationRanges.Band, color: Color) -> some View {

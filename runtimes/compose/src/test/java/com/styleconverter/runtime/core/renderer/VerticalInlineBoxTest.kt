@@ -57,7 +57,7 @@ class VerticalInlineBoxTest {
         while (dir != null && !File(dir, anchor).exists()) dir = dir.parentFile
         val source = File(requireNotNull(dir), anchor).readText()
         val asked = source.indexOf("!VerticalInlineBox.hugsLine(component, verticalWm) &&")
-        assertTrue(asked in 1 until source.indexOf("                !hugsText)\n                Modifier.fillMaxWidth()\n"))
+        assertTrue(asked in 1 until source.indexOf("                !hugsText)\n                // Wave 59 (L8 U2)"))
         assertTrue(source.contains("if (composedWpt) VerticalInlineBox.overhang(component, verticalWm) else null)"))
     }
 

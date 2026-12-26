@@ -57,6 +57,8 @@ object ListMarkerLinePlacement {
         // `inside`, and a marker that is not `none`.
         if (!ListItemMarkerGate.rendersOwnLeadingMarker(sourceTag, properties)) return ""
         val marker = ListItemMarkerGate.ownMarkerText(properties)
+        // The shape is painted over the room it needs (wave 59).
+        if (DisclosureTriangle.isPainted(marker, properties)) return DisclosureTriangle.ROOM
         val isString = ListItemMarkerGate.ownMarkerConfig(properties).listStyleType == ListStyleType.CUSTOM
         // A counter marker lost its suffix's trailing space on the way here
         // (ListMarkerSuffixGap); a string marker carries its own spaces.

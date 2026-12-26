@@ -118,11 +118,17 @@ enum InlineSpanRing {
         /// every pre-wave-52 shape, so `isPlain` is untouched by
         /// construction. Twin: InlineSpanRing.kt `Style.background`.
         var background: Ink? = nil
-        /// Wave 58 (L10): the strips of the member's side margin, border and
+        /// Wave 58 (L10): the width of the member's side margin, border and
         /// padding, before and after its glyphs (MemberSideSpace). The label
         /// writes them as pieces of the line.
-        var lead: [MemberSideSpace.Spacer] = []
-        var trail: [MemberSideSpace.Spacer] = []
+        var leadPx: CGFloat = 0
+        var trailPx: CGFloat = 0
+        /// Wave 59 (lane L3): the member is drawn in the monospaced face
+        /// (a `<code>`: PhraseMember).
+        var mono = false
+        /// Wave 59: an empty inline-block that stands here on the baseline
+        /// (LineStrut); it paints nothing and makes the line taller.
+        var strut: LineStrut.Size? = nil
 
         /// True when no attribute differs from plain inherited text.
         var isPlain: Bool { self == Style() }
@@ -136,6 +142,9 @@ enum InlineSpanRing {
         /// Outside the ring — the fold bails with this reason verbatim.
         case refused(String)
     }
+
+    /// Name of the stated loss of a border no `MemberBox` paints.
+    static let borderLoss = "border-box-ink"
 
     /// Wave 48 (lane W4) — the UA-ITALIC family (HTML rendering §15.3.4:
     /// `cite, dfn, em, i, var { font-style: italic }`). Their one UA rule
@@ -157,6 +166,7 @@ enum InlineSpanRing {
     /// producer sees; it writes them on the wire as ordinary declarations.
     static let styledMemberTags: Set<String> =
         Set(["span", "time", "data", "u", "a"]).union(uaItalicTags).union(uaShiftTags)
+            .union(PhraseMember.tags)
 
     /// The border-box longhands a styled member may carry as a STATED
     /// loss (banner). Colors are paint-inert without a style
@@ -223,6 +233,12 @@ enum InlineSpanRing {
         for prop in properties where !InertInitialValue.holds(prop) {
             if errorMarker != nil, ErrorMarkerLine.owns(prop) { continue }
             switch prop.type {
+            // Wave 59: `font-family` of a phrase tag (PhraseMember).
+            case "FontFamily":
+                guard PhraseMember.isMono(tag), PhraseMember.namesMono(prop) else {
+                    return .refused("member-prop:FontFamily")
+                }
+                style.mono = true
             // Paragraph policy — the fold's adoption walk owns it.
             case "Hyphens":
                 continue
@@ -383,7 +399,8 @@ enum InlineSpanRing {
                 // Paint-inert alone; folded into the loss when styled.
                 if borderColorTypes.contains(prop.type) { continue }
                 // Wave 58 (L10): side space, read by the fold's member arm.
-                if foldOwned, MemberSideSpace.ownedTypes.contains(prop.type) { continue }
+                if foldOwned, MemberSideSpace.ownedTypes.contains(prop.type)
+                    || MemberBox.radiusTypes.contains(prop.type) || prop.type == "BackdropFilter" { continue }
                 // Everything else is outside the ring — named refusal.
                 return .refused("member-prop:\(prop.type)")
             }
@@ -393,6 +410,11 @@ enum InlineSpanRing {
         // FontSizeFunctions::SmallerFontSize), the ring's existing
         // `smaller` factor — unless the author declared a size (§6.1).
         if uaShiftTags.contains(tag), !declaredFontSize { style.fontSizeEm = 1.0 / 1.2 }
+        if PhraseMember.isMono(tag), style.fontSizePx == nil {
+            let family = properties.last { $0.type == "FontFamily" }
+            let step = PhraseMember.sizeFactor(family: family, host: hostProperties)
+            if step != 1 { style.fontSizeEm = (style.fontSizeEm ?? 1) * step }
+        }
         // Wave 58 (L10): a declaration replaces the tag's shift.
         if let align {
             style.shift = MemberVerticalAlign.shift(align, sizePx: style.fontSizePx, sizeEm: style.fontSizeEm)
@@ -401,7 +423,7 @@ enum InlineSpanRing {
         let picture = imageBehind ? OnePixelPicture.ink(properties) : nil
         if let picture { style.background = bandOver(picture, style.background) }
         // A styleless border never paints — only report a REAL box.
-        var stated: [String] = borderStyleSeen ? ["border-box-ink(\(losses.joined(separator: ",")))"] : []
+        var stated: [String] = borderStyleSeen ? ["\(borderLoss)(\(losses.joined(separator: ",")))"] : []
         // Wave 52 (lane L9): the un-hung punctuation, named per keyword so
         // the breadcrumb can tell `first` from `last` (css-text-3 §8.3).
         if let hangingKeywords { stated.append("hanging-punctuation(\(hangingKeywords))") }
@@ -466,6 +488,7 @@ enum InlineSpanRing {
         }
         composed.ink = nested.ink ?? outer.ink
         composed.fontWeight = nested.fontWeight ?? outer.fontWeight
+        composed.mono = outer.mono || nested.mono
         // OR is the §6.1 approximation: a nested `font-style: normal`
         // cannot un-slant an italic outer here — no corpus member
         // declares one, and modeling it needs a tri-state the ring does

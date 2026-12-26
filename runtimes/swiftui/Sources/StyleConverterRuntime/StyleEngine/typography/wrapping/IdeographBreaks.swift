@@ -67,7 +67,7 @@ enum IdeographBreaks {
         case .nonspacingMark, .spacingMark, .enclosingMark, .format: return false
         default: break
         }
-        if a.value == 0x200D || a.value == 0x2060 { return false }
+        if a.value == 0x200D || a.value == 0x2060 || a.value == 0xFEFF { return false }
         // LB21: no break before a space of class BA, one after it.
         if HangingSpaces.isOtherSpace(b) { return false }
         if HangingSpaces.isOtherSpace(a) { return true }

@@ -70,5 +70,10 @@ data class BackgroundPositionProperty(
         @Serializable
         @SerialName("percentage")
         data class Percentage(val percentage: IRPercentage) : EdgeValue
+
+        /** `right 10px`: [offset] inwards from the far edge, in the shape of BackgroundPositionX/Y. */
+        @Serializable
+        @SerialName("edge-offset")
+        data class EdgeOffset(val edge: String, val offset: IRLength) : EdgeValue
     }
 }

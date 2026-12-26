@@ -1,0 +1,133 @@
+{
+    "irVersion": 2,
+    "minReaderVersion": 2,
+    "components": [
+        {
+            "id": "faredges-001",
+            "name": "FarEdges",
+            "properties": [
+                {
+                    "type": "BackgroundPositionX",
+                    "data": {
+                        "type": "edge-offset",
+                        "edge": "RIGHT",
+                        "offset": {
+                            "px": 10.0
+                        }
+                    }
+                },
+                {
+                    "type": "BackgroundPositionY",
+                    "data": {
+                        "type": "keyword",
+                        "value": "TOP"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "faredgesshorthand-002",
+            "name": "FarEdgesShorthand",
+            "properties": [
+                {
+                    "type": "BackgroundImage",
+                    "data": [
+                        "a.png"
+                    ]
+                },
+                {
+                    "type": "BackgroundPosition",
+                    "data": [
+                        {
+                            "type": "two-value",
+                            "x": {
+                                "type": "length",
+                                "px": 20.0
+                            },
+                            "y": {
+                                "type": "edge-offset",
+                                "edge": "BOTTOM",
+                                "offset": {
+                                    "px": 5.0
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "BackgroundRepeat",
+                    "data": [
+                        "no-repeat"
+                    ]
+                },
+                {
+                    "type": "BackgroundSize",
+                    "data": [
+                        {
+                            "w": {
+                                "px": 40.0
+                            },
+                            "h": {
+                                "px": 20.0
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "BackgroundColor",
+                    "data": {
+                        "srgb": {
+                            "r": 0.9333333333333333,
+                            "g": 0.9333333333333333,
+                            "b": 0.9333333333333333
+                        },
+                        "original": "#eeeeee"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "calcedge-003",
+            "name": "CalcEdge",
+            "properties": [
+                {
+                    "type": "BackgroundPositionX",
+                    "data": {
+                        "type": "edge-offset",
+                        "edge": "RIGHT",
+                        "offset": {
+                            "px": 10.0
+                        }
+                    }
+                },
+                {
+                    "type": "BackgroundPositionY",
+                    "data": {
+                        "type": "percentage",
+                        "percentage": 50.0
+                    }
+                }
+            ]
+        },
+        {
+            "id": "percentedge-004",
+            "name": "PercentEdge",
+            "properties": [
+                {
+                    "type": "BackgroundPositionX",
+                    "data": {
+                        "type": "percentage",
+                        "percentage": 90.0
+                    }
+                },
+                {
+                    "type": "BackgroundPositionY",
+                    "data": {
+                        "type": "keyword",
+                        "value": "BOTTOM"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -208,7 +208,7 @@ final class MulticolBoxTreeTests: XCTestCase {
         XCTAssertNil(with("OverflowY", "HIDDEN"))
         XCTAssertNil(with("Continue", "DISCARD"))
         XCTAssertNil(child("Float", "LEFT"))
-        XCTAssertNil(child("Position", "RELATIVE"))
+        XCTAssertNil(child("Position", "STICKY"))
         XCTAssertNil(child("BreakInside", "AVOID_PAGE"))
         // Orphans and widows of 2: the text cannot be split line by line.
         XCTAssertNil(MulticolBoxTree.of(try container(text), inherited: try inherited(text, ["LineHeight"])))

@@ -144,6 +144,18 @@ object BorderSideApplier {
         return target.drawWithContent { if (behindContent) drawInOrder({ paintSides() }, { drawContent() }) else { drawContent(); paintSides() } }
     }
 
+    /** The border of a box as large as this scope, in every style: what [applyBorders]
+     *  adds as a modifier, for a box that is no node (wave 59, MemberBoxPaint). */
+    internal fun DrawScope.drawSides(config: AllBordersConfig, radius: BorderRadiusConfig) {
+        if (!config.hasBorders) return
+        if (BorderRingPlan.handles(config, radius.hasRadius)) return drawBorderRing(config, radius, outerIsClipped = false)
+        if (RoundedDashedBorder.applies(config, radius)) {
+            return with(RoundedDashedBorder) { strokeRing(config.top.width!!.toPx(), config.top.color ?: Color.Black, radius, 1f) }
+        }
+        fun side(at: Side, s: BorderSideConfig) = paintSide(at, s.width?.toPx() ?: 0f, s.style, s.color)
+        side(Side.TOP, config.top); side(Side.END, config.end); side(Side.BOTTOM, config.bottom); side(Side.START, config.start)
+    }
+
     // Enum identifying which side is currently being painted — drives
     // the 3D-shading decision for inset/outset/groove/ridge. Internal
     // (not private) so JVM tests can pin the per-side band order.

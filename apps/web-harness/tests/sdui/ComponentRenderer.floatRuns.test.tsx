@@ -66,6 +66,14 @@ describe('wave-19 float runs — WPT mode wraps clear-delimited runs', () => {
     vi.unstubAllGlobals();
   });
 
+  it('leaves the floats of a nested container direct children (css-flexbox/align-self-016)', () => {
+    const item = makeNode(makeComp({ id: 'item' }), [floatChild('f1'), floatChild('f2')]);
+    const page = makeNode(makeComp({ id: 'root', properties: [prop('Display', 'FLEX')] }), [item]);
+    expect(renderToStaticMarkup(<ComponentRenderer node={page} />)).not.toContain('data-float-run');
+    // The same box as a page root keeps its run together.
+    expect(renderToStaticMarkup(<ComponentRenderer node={item} />)).toContain('data-float-run');
+  });
+
   it('wraps a br-terminated run in a strutted flow-root max-content div', () => {
     // Two floats + the br marker — the smallest strutted run (pin P6).
     const parent = makeNode(makeComp({ id: 'root' }), [

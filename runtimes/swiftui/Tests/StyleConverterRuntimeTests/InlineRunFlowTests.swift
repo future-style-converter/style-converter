@@ -218,9 +218,9 @@ final class InlineRunFlowTests: XCTestCase {
             children: [styled], totalChildCount: 1, containerProperties: [],
             containerLang: nil)
         XCTAssertEqual(styledFold?.text, "x alpha")
-        XCTAssertEqual(styledFold?.spans.count, 1)
-        XCTAssertEqual(styledFold?.spans.first?.statedLossTypes.first?
-            .hasPrefix("border-box-ink("), true)
+        // Wave 59: the border is painted by the member's box, no loss left.
+        XCTAssertEqual(styledFold?.spans.count, 0)
+        XCTAssertEqual(styledFold?.boxes.first?.borders.top.hasBorder, true)
     }
 
     func testCrossBoundarySpaceCollapse() {
@@ -234,17 +234,19 @@ final class InlineRunFlowTests: XCTestCase {
         XCTAssertEqual(folded?.text, "a b")
     }
 
-    func testUAStyledTagWithGlyphsStillRefuses() {
-        // Wave 48 (lane W4) models the UA italic family and sup/sub, but
-        // `strong`'s UA `font-weight: bolder` (HTML rendering §15.3.4) is
-        // RELATIVE to the inherited weight — machinery the ring does not
-        // carry (zero corpus presence) — so a glyph-bearing strong still
-        // refuses rather than fold without its bolding.
-        let strong = member("a", tag: "strong", text: "important")
-        XCTAssertNil(InlineRunFlow.fold(
-            runs: [IRRun(text: "x "), IRRun(child: "a")],
-            children: [strong], totalChildCount: 1, containerProperties: [],
-            containerLang: nil))
+    func testStrongFoldsWithItsBoldingAndAnUnknownTagRefuses() {
+        // Wave 59 (lane L3): `strong`'s UA `font-weight: bolder` (HTML
+        // rendering §15.3.4) is resolved against the line's weight
+        // (PhraseMember). A tag whose sheet no ring models still refuses
+        // rather than fold without it: `<q>` brings quotation marks.
+        func folded(_ tag: String) -> InlineRunFlow.Folded? {
+            InlineRunFlow.fold(
+                runs: [IRRun(text: "x "), IRRun(child: "a")],
+                children: [member("a", tag: tag, text: "important")], totalChildCount: 1,
+                containerProperties: [], containerLang: nil)
+        }
+        XCTAssertEqual(folded("strong")?.spans.map(\.style.fontWeight), [700])
+        XCTAssertNil(folded("q"))
     }
 
     func testItalicFamilyMemberFoldsWithTheUASlant() {
@@ -625,9 +627,10 @@ final class InlineRunFlowTests: XCTestCase {
         XCTAssertTrue(span0.style.italic)
         XCTAssertEqual(span0.style.fontSizeEm, 1.5)
         XCTAssertEqual(span0.style.ink?.r ?? 0, 0.50196, accuracy: 1e-4)
-        // The border box is the ring's STATED loss — reported, never silent.
-        XCTAssertEqual(span0.statedLossTypes.count, 1)
-        XCTAssertTrue(span0.statedLossTypes[0].hasPrefix("border-box-ink("))
+        // Wave 59: the border is painted by the member's box, no loss left.
+        XCTAssertEqual(span0.statedLossTypes, [])
+        XCTAssertEqual(folded?.boxes.map(\.start), [span0.start])
+        XCTAssertEqual(folded?.boxes.map(\.end), [span0.end])
     }
 
     func testInset014ShapeUMemberFoldsWithUnderlineSpan() {

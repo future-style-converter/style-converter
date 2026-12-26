@@ -38,15 +38,15 @@ final class PowerlessHueLabelTests: XCTestCase {
         XCTAssertEqual(agg?.functions, [.translate(x: 0, y: 0, z: 0, xFrac: 1)])
     }
 
-    /// The one carrier with a backdrop-filter keeps its earlier reading
-    /// (filter-effects/backdrop-filter-image-size-filter-size-mismatch).
-    func testPercentageIsHeldBackUnderBackdropFilter() throws {
+    /// filter-effects/backdrop-filter-image-size-filter-size-mismatch. Held at 0 until wave 59, because the
+    /// blur then read the frame beside the page; the backdrop ends at the page now.
+    func testPercentageCountsUnderBackdropFilterToo() throws {
         let agg = TransformsExtractor.extract(from: try props("""
         {"type":"BackdropFilter","data":[{"fn":"blur","r":{"px":10}}]},
         {"type":"Transform","data":{"type":"functions","list":[{"fn":"translate",
           "x":{"original":{"v":-25,"u":"PERCENT"}},"y":{"px":0}}]}}
         """))
-        XCTAssertEqual(agg?.functions, [.translate(x: 0, y: 0, z: 0)])
+        XCTAssertEqual(agg?.functions, [.translate(x: 0, y: 0, z: 0, xFrac: -0.25)])
     }
 
     /// The plan exists only for an auto-height child with no vertical inset

@@ -5,6 +5,7 @@ import androidx.compose.ui.layout.Layout
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.typography.inline.LineStrut
 import com.styleconverter.runtime.typography.inline.TextRanges
 import kotlin.math.abs
 import kotlinx.serialization.json.JsonElement
@@ -41,7 +42,9 @@ object InsideMarkerText {
         if (ListMarkerSymbol.shapeFor(config.listStyleType, marker) != null) return null
         // A `<string>` marker carries its own spaces: the one added below would be extra.
         if (config.listStyleType == ListStyleType.CUSTOM) return null
-        if (!item.children.isNullOrEmpty() || !item.runs.isNullOrEmpty() ||
+        // Wave 59: empty boxes that only make the line taller stay behind the text.
+        val struts = LineStrut.followsOneText(item)
+        if (!struts && (!item.children.isNullOrEmpty() || !item.runs.isNullOrEmpty()) ||
             !item.pseudos.isNullOrEmpty() || !item.decorations.isNullOrEmpty()) return null
         // The marker is a box that isolates its direction (css-lists-3 §3.1.1); one string
         // cannot, and `١. ١` would change places.
@@ -55,6 +58,9 @@ object InsideMarkerText {
         // The bold and slanted words stand behind the marker now.
         return TextRanges.moved(item, prefix.length).copy(
             _text = prefix + text, _tag = null, markerText = null,
+            runs = if (struts) item.runs.orEmpty().mapIndexed { i, run ->
+                if (i == 0) run.copy(text = prefix + run.text.orEmpty()) else run
+            } else item.runs,
             // The marker is spent: `display: list-item` may not make another.
             properties = item.properties.map {
                 if (it.type == "Display") IRProperty("Display", JsonPrimitive("BLOCK")) else it

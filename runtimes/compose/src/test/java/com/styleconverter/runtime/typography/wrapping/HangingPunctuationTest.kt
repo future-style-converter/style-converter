@@ -7,6 +7,9 @@ package com.styleconverter.runtime.typography.wrapping
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.ir.IRRun
+import com.styleconverter.runtime.typography.inline.InlineAtomRing
+import com.styleconverter.runtime.typography.inline.InlineRunFold
+import com.styleconverter.runtime.typography.inline.MemberSideSpace
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -85,5 +88,24 @@ class HangingPunctuationTest {
         assertEquals(listOf("まだよくています。", "しかし特"), IdeographBreaks.lines(kana, 240f, "", wide, keepAll = true))
         // The stop hangs only where the line may break: here it ends a line that is too long anyway.
         assertNull(HangingPunctuation(end = true).lines(kana, 240f, "", wide, keepAll = true))
+    }
+
+    @Test
+    fun `a stop inside a bordered span hangs, and the border's strips are measured`() {
+        // hanging-punctuation-inline-bound-001, wave 59 lane L3: a 3px border on
+        // each side of the span, 245px of room. Before, any strip turned the
+        // hanging off: "ていま" / "す。しか".
+        val strip = InlineRunFold.Atom(0, MemberSideSpace.atom(3f))
+        val run = "\uFFFC\uFEFFまだよくています。しかし特\uFEFF\uFFFC"
+        val strips = StripMarks.of(listOf(strip, strip), run, 1f)!!
+        // The joiner has no width; the marker's own must not count.
+        val plain = { piece: String -> piece.count { it != '\uFEFF' } * 60f }
+        val lines = HangingPunctuation(end = true).lines(strips.mark(run), 245f, "", strips.measuring(plain))
+        assertEquals(listOf("\uFFFC\uFEFFまだよく", "ています。", "しかし特\uFEFF\uFFFC"), lines?.map(strips::unmark))
+        // At 242px the first strip leaves room for three letters, and no stop comes to stand at an end.
+        assertNull(HangingPunctuation(end = true).lines(strips.mark(run), 242f, "", strips.measuring(plain)))
+        // An atom with a box of its own is not a strip.
+        val box = strip.copy(spec = strip.spec.copy(top = InlineAtomRing.Side(2f, "SOLID", InlineAtomRing.Paint.Concrete(0f, 0f, 0f, 1f))))
+        assertNull(StripMarks.of(listOf(strip, box), run, 1f))
     }
 }

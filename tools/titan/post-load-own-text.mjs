@@ -10,20 +10,23 @@
 // DOM's strings with the extracted ones instead would trip over every difference between a browser and our text rules
 // (merged inline runs, collapsed white space); here those differences are on both sides and cancel out.
 //
-// NOT COMPARED: text that is a direct child of the BODY. It ships as components of its own, so a change there adds or
-// removes a component, and the one corpus test that does it (css-display/display-contents-dynamic-pseudo-insertion-001,
-// "P" before a display:contents box) then draws its one word as three stacked lines. The post-load pass refuses that test
-// (pseudo-remap-mismatch) and it stays out of the score; delivering it here would score a wrong picture.
-import { collectStyledTags, extractBodyTreeNested, stripComments } from './extract-fixture.mjs';
+// The BODY's own text is compared too since wave 59. It ships as components of its own, and css-display/
+// display-contents-dynamic-pseudo-insertion-001 (a script puts "P" before a box that shows "ASS") would have drawn its
+// one word as three lines; body-runs.mjs and contents-texts.mjs now join such a line.
+import {
+  collectStyledTags, extractBodyTextRuns, extractBodyTreeNested, extractLeadingBodyTextInfo, stripComments,
+} from './extract-fixture.mjs';
 import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
 import { BODY_WALK_MAX_DEPTH } from './walk-depth.mjs';   // compare text as deep as the document ships it
 
-/** The own text of every element a document would ship, as `[element path, text]` in document order. `rules` is the
+/** The body's own text and that of every element a document would ship, as `[path, text]`. `rules` is the
  *  document's own parsed sheet: it decides which plain inline elements merge into their parent, so it must match. */
 export function documentTexts(html, rules) {
   const cleaned = escapeQuotedGtInMeta(stripComments(html));             // the same first steps extractFixture takes
   const ctx = { styledTags: collectStyledTags(rules) };                  // the same merge guard buildComponents uses
-  const out = [];
+  const lead = extractLeadingBodyTextInfo(cleaned, ctx).text;
+  const out = lead ? [['the body start', lead]] : [];
+  for (const { afterElemIndex, text } of extractBodyTextRuns(cleaned, ctx)) out.push([`the body behind ${afterElemIndex}`, text]);
   const visit = (nodes, prefix) => nodes.forEach((node, i) => {          // pre-order, like the component ids
     const path = [...prefix, i];
     if (node.ownText) out.push([path.join('.'), node.ownText]);

@@ -16,6 +16,8 @@ object PagePlacement {
         out = PaintAfterLift.rewrite(out)
         out = ClipEscape.rewrite(out)
         out = FixedFirstInScroller.rewrite(out)
+        out = OutOfFlowAfterLine.rewrite(out)
+        out = com.styleconverter.runtime.layout.KnownFloatContext.rewrite(out)
         return StaticAfterInlineStart.rewrite(out)
     }
 }

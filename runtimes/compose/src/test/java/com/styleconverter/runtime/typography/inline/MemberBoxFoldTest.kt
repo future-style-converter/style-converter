@@ -4,6 +4,7 @@
 // line block and its members, verbatim).
 package com.styleconverter.runtime.typography.inline
 
+import androidx.compose.ui.graphics.Color
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
 import com.styleconverter.runtime.core.ir.IRProperty
@@ -37,10 +38,13 @@ class MemberBoxFoldTest {
 
     private val mark = InlineAtomRing.MARKER
 
+    /** Keeps a strip on the line of the letters it touches. */
+    private val wj = MemberSideSpace.JOINER
+
     @Test
     fun `left padding is one transparent strip before the letter`() {
         val f = folded(PADDING_003)
-        assertEquals("of${mark}fice", f.text)
+        assertEquals("of$wj$mark${wj}fice", f.text)
         assertEquals(listOf(10f), f.atoms.map { it.spec.left.widthPx })
         assertEquals(0f, (f.atoms[0].spec.left.paint as InlineAtomRing.Paint.Concrete).a)
     }
@@ -48,14 +52,14 @@ class MemberBoxFoldTest {
     @Test
     fun `right margin is one strip after the letter`() {
         val f = folded(MARGIN_004)
-        assertEquals("off${mark}ice", f.text)
+        assertEquals("off$wj$mark${wj}ice", f.text)
         assertEquals(listOf(10f), f.atoms.map { it.spec.left.widthPx })
     }
 
     @Test
     fun `a transparent right border keeps its width`() {
         val f = folded(BORDER_005)
-        assertEquals("off${mark}ice", f.text)
+        assertEquals("off$wj$mark${wj}ice", f.text)
         assertEquals(listOf(10f), f.atoms.map { it.spec.left.widthPx })
     }
 
@@ -84,18 +88,12 @@ class MemberBoxFoldTest {
     fun `what cannot be a strip or a shift still refuses`() {
         for ((type, json, reason) in listOf(
             Triple("MarginLeft", """{"px":-4}""", "member-prop:MarginLeft-unresolved"),
-            Triple("PaddingRight", """{"original":{"v":1,"u":"EM"}}""", "member-prop:PaddingRight-unresolved"),
+            Triple("PaddingRight", """{"original":{"v":1,"u":"VW"}}""", "member-prop:PaddingRight-unresolved"),
             Triple("VerticalAlign", """{"type":"keyword","value":"TOP"}""", "member-prop:VerticalAlign"),
             Triple("UnicodeBidi", "\"BIDI_OVERRIDE\"", "member-prop:UnicodeBidi"),
         )) {
             assertEquals(type, InlineRunFold.Outcome.Bailed(reason), fold(withMember(ISOLATE_008, type, json)))
         }
-        // Top padding behind a painted box grows the paint: refused, named.
-        val painted = withMember(PADDING_003, "BackgroundColor", """{"srgb":{"r":1,"g":0,"b":0,"a":1}}""")
-        val grown = painted.copy(children = listOf(painted.children!![0].let {
-            it.copy(properties = it.properties + IRProperty("PaddingTop", Json.parseToJsonElement("""{"px":4}""")))
-        }))
-        assertEquals(InlineRunFold.Outcome.Bailed("member-prop:PaddingTop-painted"), fold(grown))
         // A right-to-left line: the left side is not the leading side.
         val h = host(PADDING_003)
         val rtl = h.copy(properties = h.properties + IRProperty("Direction", Json.parseToJsonElement("\"RTL\"")))
@@ -115,9 +113,10 @@ class MemberBoxFoldTest {
 
     @Test
     fun `padding behind a background is painted with it`() {
+        // Wave 59: by the member's box, over a transparent strip.
         val f = fold(withMember(PADDING_003, "BackgroundColor", """{"srgb":{"r":1,"g":0,"b":0,"a":1}}""")) as InlineRunFold.Outcome.Folded
-        val paint = f.atoms.single().spec.left.paint as InlineAtomRing.Paint.Concrete
-        assertEquals(listOf(1f, 0f, 0f, 1f), listOf(paint.r, paint.g, paint.b, paint.a))
+        assertEquals(0f, (f.atoms.single().spec.left.paint as InlineAtomRing.Paint.Concrete).a)
+        assertEquals(Color.Red, f.boxes.single().background)
         // Top and bottom margins never move an inline box (CSS 2.1 §8.3).
         assertTrue(fold(withMember(PADDING_003, "MarginTop", """{"px":20}""")) is InlineRunFold.Outcome.Folded)
     }

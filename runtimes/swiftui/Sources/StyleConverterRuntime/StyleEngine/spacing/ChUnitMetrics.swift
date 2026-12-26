@@ -182,7 +182,7 @@ enum ChUnitMetrics {
         // declared face outranks Inter and every system design), so the ch
         // basis and the paint share one set of glyph advances. A name that no
         // longer resolves falls through to the design below.
-        if let name = documentFaceName, let f = UIFont(name: name, size: size) {
+        if let name = documentFaceName, let f = SystemUiLine.uiFont(name: name, size: size) {
             return f as CTFont
         }
         // UIFont is toll-free bridged to CTFont, so the explicit `as`
