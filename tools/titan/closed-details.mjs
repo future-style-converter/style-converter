@@ -27,12 +27,24 @@ export function noteDetails(cmp, tag, attrs) {
 /** The browser's own declarations for the summary; the author's stay. */
 const SUMMARY = { display: 'list-item', 'list-style-type': 'disclosure-closed', 'list-style-position': 'inside' };
 
-function closeOne(id, cmp) {
+/** The bake put the summary's text into boxes of their own (bidi-bake.mjs), so no
+ *  line is left for a triangle. Android gave a list item a line for it anyway,
+ *  and the text stood one line too low. The missing triangle is stamped. */
+const BAKED = 'baked-bidi-visual-order';
+const isBaked = (cmp) => cmp._lossyReasons?.includes(BAKED) ?? false;
+
+function stampNoTriangle(summary) {
+  summary._lossy = true;
+  summary._lossyReasons = [...new Set([...(summary._lossyReasons ?? []), 'marker-not-baked'])];
+}
+
+function closeOne(id, cmp, baked) {
   const first = Object.entries(cmp.children ?? {}).find(([, c]) => c._tag === 'summary');
   const [key, summary] = first ?? [`${id}__0`, { id: `${id}__0`, _tag: 'summary', properties: {}, _text: 'Details' }];
   const own = summary.properties ?? {};
   summary.properties = { ...own };
-  for (const [name, value] of Object.entries(SUMMARY)) {
+  if (first && (baked || isBaked(summary))) stampNoTriangle(summary);
+  else for (const [name, value] of Object.entries(SUMMARY)) {
     if (!(name in own) && !(name !== 'display' && 'list-style' in own)) summary.properties[name] = value;
   }
   cmp.children = { [key]: summary };
@@ -40,13 +52,15 @@ function closeOne(id, cmp) {
   for (const k of ['_text', '_runs', '_textStyles']) delete cmp[k];
 }
 
-/** Reduce every closed `<details>` to its summary, in place. Returns how many. */
-export function closeDetails(components) {
+/** Reduce every closed `<details>` to its summary, in place. Returns how many.
+ *  `baked`: a box around these components was baked, and they with it. */
+export function closeDetails(components, baked = false) {
   let n = 0;
   for (const [id, cmp] of Object.entries(components ?? {})) {
     if (!cmp || typeof cmp !== 'object') continue;
-    if (cmp[CLOSED]) { closeOne(id, cmp); n += 1; }
-    n += closeDetails(cmp.children);
+    const inBake = baked || isBaked(cmp);
+    if (cmp[CLOSED]) { closeOne(id, cmp, inBake); n += 1; }
+    n += closeDetails(cmp.children, inBake);
   }
   return n;
 }

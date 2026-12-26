@@ -45,3 +45,13 @@ test('a closed one inside other boxes is closed too', () => {
   assert.equal(wire.includes('shown'), true);
   assert.equal(wire.match(/disclosure-closed/g).length, 2);
 });
+
+test('a summary the bidi bake took apart gets a stamp and no list item', () => {
+  // `<details dir="rtl"><summary>Rtl</summary>`: its text is a box of its own.
+  const baked = { _tag: 'details', properties: {}, _lossyReasons: ['baked-bidi-visual-order'], children: { d__0: {
+    _tag: 'summary', properties: { position: 'absolute' }, children: { d__0__0: { properties: { position: 'absolute' }, _text: 'Rtl' } } } } };
+  noteDetails(baked, 'details', {});
+  assert.equal(closeDetails({ box: { children: { d: baked } } }), 1);
+  assert.deepEqual(baked.children.d__0.properties, { position: 'absolute' });
+  assert.deepEqual(baked.children.d__0._lossyReasons, ['marker-not-baked']);
+});
