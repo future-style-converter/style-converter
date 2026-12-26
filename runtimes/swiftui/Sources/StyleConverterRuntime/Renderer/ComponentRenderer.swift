@@ -944,7 +944,9 @@ public struct ComponentRenderer: View {
         // caption, so this does not recurse twice.
         // (L11 U6) — a collapsing table with spans gets its winning borders
         // (§17.6.2.1); the result is a separated table, so this stops there too.
-        if wptCaptureMode, let table = TableCaptionWrapper.wrap(component)
+        // Wave 58 (L7 U6): first of all, a table gets the rows and cells it lacks.
+        if wptCaptureMode, let table = TableContentsFixup.resolve(component)
+            ?? TableCaptionWrapper.wrap(component)
             ?? CollapsedBorderConflict.resolve(component)
             // Wave 58 (L7 U4): an absolute table is no wider than its containing block.
             ?? AbsposTableLimit.resolve(component, em: Double(inheritedFontSizePx)) {

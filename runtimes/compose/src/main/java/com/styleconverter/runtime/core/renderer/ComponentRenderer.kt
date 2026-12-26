@@ -1080,7 +1080,8 @@ object ComponentRenderer {
             // child list.
             com.styleconverter.runtime.content.PseudoBoxFold.resolve(
                 pseudoTextFold.component
-            ).let { folded ->
+            // Wave 58 (L7 U6) — first of all, a table gets the rows and cells it lacks.
+            ).let { if (tableRulesActive) com.styleconverter.runtime.table.TableContentsFixup.resolve(it) else it }.let { folded ->
                 // Wave 56 (L14 U2) — §17.6.2: half of a collapsing table's own
                 // border lies inside its width. Same instance for all others.
                 // (L14 U3) — §17.2.1: table parts without a table get one.
