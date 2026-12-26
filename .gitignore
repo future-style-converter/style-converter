@@ -32,6 +32,8 @@ out_probe/
 # SwiftPM build artifacts (repo root is the StyleConverterRuntime package root)
 .build/
 .swiftpm/
+# xcodebuild's -derivedDataPath in the test recipes, and mac-replay.sh's default build folder
+.dd/
 
 # Testing artefacts
 # ─ per-platform capture folders: regenerated each run by test-all.sh

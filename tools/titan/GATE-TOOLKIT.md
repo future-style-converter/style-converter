@@ -393,15 +393,16 @@ interpreter has PIL and numpy, so only environment 2b shows what CI will run.
 - **The per-wave folders are history.** No file under `tools/titan/results/wave5*-*/` was edited or replaced, and the
   frozen per-wave copies must not be run from where they are (many write beside themselves or run git on their repo).
 
-## (h) Lane trees, web probes and the build queue
+## (h) Lane trees, web probes, the build queue and the Mac replay
 
-Three scripts for the build phase of a wave, when several lanes work side by side on one host.
+Four scripts for the build phase of a wave, when several lanes work side by side on one host.
 
 ```bash
 export TITAN_LANE_DIR=<folder outside the repository> TITAN_LANE_PREFIX=<branch prefix>
 W=$(bash tools/titan/lane-tree.sh L1 <base-commit>)       # or --dir D --prefix P
 bash tools/titan/web-probe.sh "$W" <run-id> <tests-file>  # one "css/<section>/...html" per line
 bash tools/titan/build-queue.sh gradle bash -c 'cd <tree> && ./gradlew ...'
+bash tools/titan/mac-replay.sh "$W" <out> <stems-file|ALL> --run <run folder>   # iOS pictures without a simulator
 ```
 
 - **`lane-tree.sh <lane> <base>`** makes `<dir>/<lane>` on branch `<prefix>/<lane>` and prints its path (an existing one is
@@ -413,3 +414,19 @@ bash tools/titan/build-queue.sh gradle bash -c 'cd <tree> && ./gradlew ...'
 - **`build-queue.sh <kind> <command…>`** runs one job per kind at a time across every tree of this user, waits while
   `gate-driver.sh` runs, and refuses to start with less than 24 GB free. Exit is the command's, 2 usage, 3 disk.
   `TITAN_QUEUE_DIR`, `TITAN_GATE_PATTERN`, `TITAN_MIN_FREE_GB`, `TITAN_QUEUE_POLL` change those defaults.
+- **`mac-replay.sh <tree> <out> <stems|ALL> --run <run folder>`** draws the run's per-test documents with the tree's
+  SwiftUI runtime and the iOS harness's own `ComposedCaptureCanvas` on Mac Catalyst and writes `<out>/cap/<stem>.png` (a
+  stem is `wpt__css-lists__counter-001`). `--ir DIR` takes newer documents, for example a web probe's. Documents, fonts
+  and images are prepared by the tree's own `feed-lib`, `svg-preraster` and `mono-pin` rules, as `feed-ios.mjs` does.
+  Missing assets, documents that do not decode and documents that kill the process are named. Runtime messages are in
+  `<out>/draw.log`. 0 all drawn, 1 some missing, 2 usage, 3 build failed or refused.
+  - It copies the sources into a package of its own, so the tree stays clean and its unit tests need not compile. Give
+    several trees one `--build` folder to compile only what differs between them. Only the build waits in the queue (kind
+    `xcode`), and code that was built before is not built again.
+  - The drawing file is `mac-replay/MacReplayTests.swift`. It is not in the package's test target, because it needs the
+    harness's canvas, which that target does not have.
+  - **How close it is to the simulator** (1435 documents of wave57-final): 333 pictures identical, 1212 within 8/255 on
+    every pixel, 1329 without a clearly visible pixel (more than 48/255). The other 106 are: text whose
+    baseline lands one pixel lower or higher (list counters, DejaVu Sans Mono pages, decorated large text), glyphs from
+    the Mac's system fonts, sideways text. Compare a change with a replay of the unchanged code, never with a simulator
+    capture, and do not promise a score from it. Two replays of the same code differ by a few pixels at 1/255 at most.
