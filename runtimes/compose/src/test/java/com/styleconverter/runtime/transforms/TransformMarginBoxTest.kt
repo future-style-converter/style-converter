@@ -36,13 +36,14 @@ class TransformMarginBoxTest {
     }
 
     @Test
-    fun `a negative margin moves the pivot with the box`() {
-        // backface-visibility-hidden-005: 100 wide, margin-top -100.
+    fun `a negative top margin of a corpus box does not move the pivot`() {
+        // backface-visibility-hidden-005: 100 wide, margin-top -100. The pull is
+        // outside the transform node (MarginApplier.applyBlockPull).
         val pairs = carrier("css-transforms", "backface-visibility-hidden-005")
         val margins = MarginApplier.signedInsets(MarginExtractor.extract(pairs))
         val (c, shift) = TransformMarginBox.conjugate(
             TransformExtractor.extractTransformConfig(pairs), DpOffset.Zero, margins, width = 100.dp)
-        assertEquals(-50f, pivot(c.originYDp?.value, c.originY, 100f, shift.y.value), 0.01f)
+        assertEquals(50f, pivot(c.originYDp?.value, c.originY, 100f, shift.y.value), 0.01f)
     }
 
     @Test
@@ -59,8 +60,11 @@ class TransformMarginBoxTest {
     /** MarginApplier.applyBlockPull applies a negative top or bottom margin outside the transform node. */
     @Test
     fun `a negative block margin does not move the pivot`() {
+        // The margins of backface-visibility-hidden-005 again, written out so that
+        // the rule is checked without the corpus run; -20 below for the other side.
+        // MarginInsets is (left, top, right, bottom).
         val turn = TransformConfig(rotate = 90f)
-        val (c, shift) = TransformMarginBox.conjugate(turn, DpOffset.Zero, MarginInsets((-30).dp, 0.dp, (-20).dp, 0.dp), width = null)
+        val (c, shift) = TransformMarginBox.conjugate(turn, DpOffset.Zero, MarginInsets(0.dp, (-100).dp, 0.dp, (-20).dp), width = null)
         assertEquals(50f, pivot(c.originYDp?.value, c.originY, 100f, shift.y.value), 0.01f)
     }
 
