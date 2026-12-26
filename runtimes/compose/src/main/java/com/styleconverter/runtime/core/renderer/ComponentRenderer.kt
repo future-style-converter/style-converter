@@ -1044,8 +1044,12 @@ object ComponentRenderer {
         // the decision cannot be recomputed there: the fold rewrites the
         // `_text` its own styling gate reads.
         val pseudoTextFold = androidx.compose.runtime.remember(component) {
+            // Wave 58 (L25 U1): a flex or grid box's own text becomes its items.
+            val flexItems = com.styleconverter.runtime.layout.flexbox.FlexOwnTextItems
+            @Suppress("NAME_SHADOWING")
+            val component = flexItems.withTextItems(component)
             com.styleconverter.runtime.content.PseudoTextFold.resolve(
-                ContentsUnboxing.resolve(component)
+                flexItems.blockified(ContentsUnboxing.resolve(component))
             )
         }
         // Wave 56 (L14) — read outside the remember below: a CompositionLocal
