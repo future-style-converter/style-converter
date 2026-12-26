@@ -1,6 +1,6 @@
 package com.styleconverter.runtime.layout.position
 
-// Wave 56 (lane L10, U6) — an auto-height, transformed box with only
+// Wave 56 (lane L10, U6), wave 58 (L2 U2) — an auto-height box with only
 // out-of-flow children is 0 tall (CSS 2.1 §10.6.3). Property lists are
 // verbatim from the converted corpus documents each test names.
 
@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.renderer.ComponentRenderer
 import java.io.File
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -44,22 +45,34 @@ class OutOfFlowOnlyBoxTest {
         assertFalse(OutOfFlowOnlyBox.collapses(tall, false, listOf(true)))
     }
 
-    @Test fun `without a used transform nothing changes`() {
-        // The 27 other scored auto-height relative boxes; `transform: none`
-        // is an empty list on the wire.
+    /** Wave 58 (L2 U2): the wave 56 pin said the opposite, for want of a measurement. */
+    @Test fun `a box without a transform collapses too`() {
         val plain = scaled.filterNot { it.type == "Transform" }
-        assertFalse(OutOfFlowOnlyBox.collapses(plain, false, listOf(true)))
-        assertFalse(OutOfFlowOnlyBox.collapses(
-            plain + p("Transform", """{"type":"functions","list":[]}"""), false, listOf(true)))
+        assertTrue(OutOfFlowOnlyBox.collapses(plain, false, listOf(true)))
+        assertTrue(OutOfFlowOnlyBox.collapses(plain + p("Height", "\"auto\""), false, listOf(true)))
         // backface-visibility-hidden-001's `.card` is not relative.
         assertFalse(OutOfFlowOnlyBox.collapses(
             listOf(p("TransformStyle", "\"PRESERVE_3D\"")), false, listOf(true, true)))
     }
 
+    /** column-balancing-with-span-and-oof-001: 100 px of flow beside a 200 px
+     *  absolute box. Seen failing with `reportsNoHeight` ignored. */
+    @Test fun `an absolute child adds no height to an auto-height box`() {
+        assertTrue(OutOfFlowOnlyBox.autoHeight(listOf(p("Position", "\"RELATIVE\""))))
+        assertFalse(OutOfFlowOnlyBox.autoHeight(
+            listOf(p("Position", "\"RELATIVE\""), p("Height", """{"type":"length","px":100}"""))))
+        fun height(flat: Boolean) = measureThrough(
+            ComponentRenderer.absposOverflowMeasure(reportsNoHeight = flat), scope, content()).height
+        assertEquals(0 to 671, height(true) to height(false))
+    }
+
     @Test fun `the modifier reports zero height and keeps the content at the top`() {
-        // The content is as tall as the first 671 px circle.
-        var placedAt: IntOffset? = null // placement needs a coordinator; only the size is asserted
-        val content = object : Measurable, Placeable() {
+        val result = measureThrough(OutOfFlowOnlyBox.zeroHeight(), scope, content())
+        assertEquals(374 to 0, result.width to result.height)
+    }
+
+    /** Content as tall as the first 671 px circle; only its size is asserted. */
+    private fun content() = object : Measurable, Placeable() {
             override val parentData: Any? = null
             override fun measure(constraints: Constraints): Placeable {
                 measuredSize = IntSize(374, 671)
@@ -74,17 +87,14 @@ class OutOfFlowOnlyBoxTest {
             override fun placeAt(
                 position: IntOffset, zIndex: Float,
                 layerBlock: (androidx.compose.ui.graphics.GraphicsLayerScope.() -> Unit)?,
-            ) { placedAt = position }
+            ) = Unit
         }
-        val scope = object : MeasureScope {
+
+    private val scope = object : MeasureScope {
             override val density = 1f
             override val fontScale = 1f
             override val layoutDirection = LayoutDirection.Ltr
         }
-        val node = OutOfFlowOnlyBox.zeroHeight()
-        val result = measureThrough(node, scope, content)
-        assertEquals(374 to 0, result.width to result.height)
-    }
 
     /** Runs the modifier's measure block, whichever node type carries it. */
     private fun measureThrough(
@@ -104,5 +114,6 @@ class OutOfFlowOnlyBoxTest {
             .readText().replace(Regex("\\s+"), " ")
         assertTrue(src.contains("OutOfFlowOnlyBox.collapses( component.properties,"))
         assertTrue(src.contains("Box(modifier = heightModifier.fillMaxSize())"))
+        assertTrue(src.contains("RenderAbsoluteChild(child, verticalFlowStart, outOfFlowIsFlat"))
     }
 }

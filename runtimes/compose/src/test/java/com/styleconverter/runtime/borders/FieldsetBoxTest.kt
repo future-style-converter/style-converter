@@ -105,7 +105,9 @@ class FieldsetBoxTest {
     fun `a legend without a box is no rendered legend`() {
         // display-contents-fieldset-002: `legend { display: contents }` with an ::after.
         val drawn = requireNotNull(resolve(fieldset(FieldsetIR.contentsLegend)))
-        assertEquals("legend", drawn.children!!.single()._tag)
+        // Wave 58 (L2 U5): nor any other box; its text stands in the fieldset.
+        val text = drawn.children!!.single()
+        assertEquals(listOf(null, "legend", 0), listOf(text._tag, text._text, text.properties.size))
     }
 
     @Test

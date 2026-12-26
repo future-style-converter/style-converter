@@ -1739,6 +1739,9 @@ object ComponentRenderer {
                     containerRtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
             else null)
         val sizedModifier = itemModifier
+            // Wave 58 (L2 U4) — a fractional height fills whole-pixel edges.
+            .then(com.styleconverter.runtime.layout.FractionalStack.modifier(
+                com.styleconverter.runtime.layout.FractionalStack.LocalSlots.current[component.id]?.height))
             // Wave 57 (L6 U1) — an inline box's side borders stay outside its
             // vertical line (CSS 2.1 §10.8.1); composed WPT capture only.
             .verticalInlineOverhang(
@@ -1810,8 +1813,8 @@ object ComponentRenderer {
         // as static styles — including the CAPTURE_ANIMATION_TIME seize
         // (spec 07 §5) whose "no live clock" invariant the deleted branch's
         // second guard existed to protect.
-        // Wave 56 (U5): a 0px-high block does not clamp its sized children to
-        // 0; they overflow. Innermost, so the box itself still reports 0.
+        // Wave 56 (U5), 58 (L2 U3): a block does not clamp higher content to
+        // its own height; it overflows. Innermost, so the box keeps its size.
         val zeroHeightOverflow = LocalWptCaptureMode.current &&
             com.styleconverter.runtime.sizing.ZeroHeightOverflow.applies(
                 effectiveProperties, component,
@@ -2381,14 +2384,12 @@ object ComponentRenderer {
                 inheritanceWrappedContent
             }
 
-        // Wave 57 (L5 U5): a box that turns an rtl ancestor back to ltr has to
-        // say so, or its children are still laid out from the right
-        // (css-writing-modes/abs-pos-border-offset-001: ltr boxes in an rtl
-        // one). Containers in WPT capture only; a text leaf carries its
-        // direction in its own style.
-        val turnsBackToLtr = direction == TextStyleApplier.DirectionMode.LTR &&
-            LocalWptCaptureMode.current && !component.children.isNullOrEmpty() &&
-            LocalLayoutDirection.current == LayoutDirection.Rtl
+        // Wave 57 (L5 U5), 58 (L2 U6): a box that turns an rtl ancestor back to
+        // ltr has to say so. WPT capture only.
+        val turnsBackToLtr = LocalWptCaptureMode.current &&
+            com.styleconverter.runtime.typography.LtrInsideRtl.applies(component,
+                ltr = direction == TextStyleApplier.DirectionMode.LTR,
+                insideRtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
         if (direction == TextStyleApplier.DirectionMode.RTL || turnsBackToLtr) {
             CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
                 selfAlignedContent()
@@ -3852,8 +3853,10 @@ object ComponentRenderer {
                         hasText = !component._text.isNullOrEmpty())
                 else null
                 // Render with Box to support absolute positioning.
-                // Wave 56 (L10 U6): out-of-flow children give a TRANSFORMED
-                // auto-height box no height, so its origin is the top edge.
+                // Wave 56 (L10 U6), 58 (L2 U2): out-of-flow children give an
+                // auto-height box no height, alone or beside in-flow ones.
+                val outOfFlowIsFlat = com.styleconverter.runtime.layout.position.OutOfFlowOnlyBox
+                    .autoHeight(component.properties)
                 val heightModifier: Modifier =
                     if (com.styleconverter.runtime.layout.position.OutOfFlowOnlyBox.collapses(
                             component.properties,
@@ -3878,7 +3881,7 @@ object ComponentRenderer {
                         val childPosition = extractPositionType(child.properties)
                         if (childPosition == PositionType.ABSOLUTE || childPosition == PositionType.FIXED) {
                             // Render absolutely positioned child with offset
-                            RenderAbsoluteChild(child, verticalFlowStart)
+                            RenderAbsoluteChild(child, verticalFlowStart, outOfFlowIsFlat, component.properties)
                         } else if (isListParent && child._tag?.lowercase() == "li" && liKeepsItsMarker(child)) {
                             // Wave 43 (lane V4): the marker numbers from the
                             // HTML ordinal plan, not the raw loop index —
@@ -5177,6 +5180,10 @@ object ComponentRenderer {
         // Wave 56 (L16 U5a): the corner a vertical container's flow starts
         // from, for a child whose insets are all auto; null = top left.
         flowStart: com.styleconverter.runtime.layout.position.VerticalFlowStart.Corner? = null,
+        // Wave 58 (L2 U2): the container's height is its in-flow content's.
+        flat: Boolean = false,
+        // Wave 58 (L2 U10): the box whose padding box the insets count from.
+        container: List<IRProperty> = emptyList(),
     ) {
         // Read the insets through the SAME extractor the child's own style
         // chain will use, so the mount and the offset can never disagree
@@ -5210,9 +5217,11 @@ object ComponentRenderer {
             } else {
                 // The wave-8 mount, verbatim (A2/A3/A4 and every in-flow-
                 // anchored box).
-                absposOverflowMeasure(textWrap = textWrap)
+                absposOverflowMeasure(textWrap = textWrap, reportsNoHeight = flat)
             }
-        RenderComponent(child, absposPaintOrder(child).then(mount))
+        val toPaddingBox = com.styleconverter.runtime.layout.position.PaddingBoxOrigin.mount(
+            container, child.properties, positionConfig, LocalLayoutDirection.current == LayoutDirection.Rtl)
+        RenderComponent(child, absposPaintOrder(child).then(toPaddingBox).then(mount))
     }
 
     /**
@@ -5377,6 +5386,9 @@ object ComponentRenderer {
         // Wave 57 (L3 U2): the shrink-to-fit clamp of an auto-width text box
         // (AbsposTextWrap); null = the wave-8 unbounded measure.
         textWrap: com.styleconverter.runtime.layout.position.AbsposTextWrap.Spec? = null,
+        // Wave 58 (L2 U2): true inside a box that is as high as its in-flow
+        // content (CSS 2.1 §10.6.3), see OutOfFlowOnlyBox.autoHeight.
+        reportsNoHeight: Boolean = false,
     ): Modifier = Modifier.layout { measurable, constraints ->
         // Unbounded measure: min 0 / max ∞ both axes — the child's own
         // size chain (width/height/padding/border modifiers) decides.
@@ -5388,7 +5400,7 @@ object ComponentRenderer {
         // envelope); the flow geometry is byte-identical to the clamped
         // behaviour, only the drawn ink now overflows.
         val reportedW = absposReportedAxis(placeable.width, constraints.minWidth, constraints.maxWidth)
-        val reportedH = absposReportedAxis(placeable.height, constraints.minHeight, constraints.maxHeight)
+        val reportedH = absposReportedAxis(if (reportsNoHeight) 0 else placeable.height, constraints.minHeight, constraints.maxHeight)
         layout(reportedW, reportedH) {
             // Cross-axis static-position shift for the overflow case —
             // the shared safe-fallback math (identically pinned on iOS).
@@ -5584,7 +5596,10 @@ object ComponentRenderer {
         if (!leftAuto) return null
         // §10.3.3 precondition: auto margins only absorb space when the
         // box's width is definite; with width:auto the width absorbs it.
-        val hasDefiniteWidth = properties.any { it.type == "Width" || it.type == "InlineSize" }
+        // Wave 58 (L2 U7): so is one that an aspect ratio makes of a px height.
+        val hasDefiniteWidth = properties.any { it.type == "Width" || it.type == "InlineSize" } ||
+            (properties.any { it.type == "AspectRatio" && (it.data as? JsonObject)?.get("normalizedRatio") != null } &&
+                com.styleconverter.runtime.sizing.ContentHeightFloor.px(properties, "Height") != null)
         if (!hasDefiniteWidth) return null
         return if (rightAuto) Alignment.TopCenter else Alignment.TopEnd
     }

@@ -105,6 +105,15 @@ enum UAWidgetsResolve {
         return ch(a) << 24 | ch(r) << 16 | ch(g) << 8 | ch(b)
     }
 
+    /// Wave 58 (lane L2, U11): is this `<button>` a box with elements in it? The
+    /// widget draws only a label, so the elements were lost (css-position/
+    /// containing-block-change-button). Such a button is drawn as a plain box
+    /// when its own background says how it looks; without one it stays a widget.
+    static func holdsBoxes(_ component: IRComponent, _ properties: [IRProperty]) -> Bool {
+        let hasChildren = !(component.children ?? []).isEmpty
+        return hasChildren && properties.contains { $0.type == "BackgroundColor" }
+    }
+
     /// Full resolve: nil unless (a) the tag+attrs identify a widget AND
     /// (b) appearance computes to a native look (non-widget input types
     /// skip the appearance gate — no widget to devolve). The caller (the
@@ -121,6 +130,7 @@ enum UAWidgetsResolve {
         // not appearance-controlled (see kindFor).
         let special = kind == .hidden || kind == .image || kind == .file
         if !special && !appearanceIsNative(properties) { return nil }
+        if kind == .button && holdsBoxes(component, properties) { return nil }
         // Wave 52 lane L8 (M-G) — the ZERO-BOX gate. css-sizing-3 §5.1 / CSS
         // 2.1 §10.2: a used `width` or `height` of 0px is a real box of zero
         // extent, and a replaced element's content is painted INSIDE that

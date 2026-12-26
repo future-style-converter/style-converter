@@ -11,15 +11,16 @@ package com.styleconverter.runtime.layout.position
 // around two 671 px tall absolute circles) scaled about y = 335.5 instead of
 // y = 0 and drew everything 251 px too low.
 //
-// Deliberately NOT applied without a transform. 27 other scored tests have
-// an auto-height relative box with only absolute children; for them the
-// change would move following siblings, which nobody has measured.
+// Wave 58 (L2 U2) — every relative box, not only a transformed one, and also
+// the box that has in-flow children beside the absolute ones: there the
+// absolute child is taller than the flow and the box grew to it (css-multicol/
+// column-balancing-with-span-and-oof-001: 200 px for 100 px of flow, so the
+// proof of its painted extent no longer matched). See [autoHeight].
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
-import com.styleconverter.runtime.transforms.TransformExtractor
 
 object OutOfFlowOnlyBox {
 
@@ -27,6 +28,24 @@ object OutOfFlowOnlyBox {
     private val HEIGHT_TYPES = setOf(
         "Height", "BlockSize", "MinHeight", "MinBlockSize", "AspectRatio",
     )
+
+    /**
+     * Is the height of this relative box the height of its in-flow content?
+     * Then an absolute child must report no height to it.
+     */
+    fun autoHeight(properties: List<IRProperty>): Boolean {
+        // `auto` is the one height keyword that leaves the box content-sized.
+        if (properties.any { p ->
+                p.type in HEIGHT_TYPES &&
+                    ValueExtractors.extractKeyword(p.data)?.lowercase() != "auto"
+            }
+        ) return false
+        // `position: relative` only: an out-of-flow container can also be
+        // sized by its insets, a static one never reaches this branch unless
+        // it is a 3D context (backface-visibility-hidden-001, passing).
+        return properties.lastOrNull { it.type == "Position" }
+            ?.let { ValueExtractors.extractKeyword(it.data)?.uppercase() } == "RELATIVE"
+    }
 
     /**
      * Must this container report a zero content height?
@@ -39,24 +58,9 @@ object OutOfFlowOnlyBox {
         properties: List<IRProperty>,
         hasText: Boolean,
         childrenOutOfFlow: List<Boolean>,
-    ): Boolean {
+    ): Boolean =
         // Only in-flow content makes an auto height non-zero.
-        if (hasText || childrenOutOfFlow.isEmpty() || childrenOutOfFlow.any { !it }) return false
-        // `auto` is the one height keyword that leaves the box content-sized.
-        if (properties.any { p ->
-                p.type in HEIGHT_TYPES &&
-                    ValueExtractors.extractKeyword(p.data)?.lowercase() != "auto"
-            }
-        ) return false
-        // `position: relative` only: an out-of-flow container can also be
-        // sized by its insets, a static one never reaches this branch unless
-        // it is a 3D context (backface-visibility-hidden-001, passing).
-        if (properties.lastOrNull { it.type == "Position" }
-                ?.let { ValueExtractors.extractKeyword(it.data)?.uppercase() } != "RELATIVE"
-        ) return false
-        // A used transform is what makes the wrong height visible.
-        return TransformExtractor.extractTransformConfig(properties.map { it.type to it.data }).hasTransform
-    }
+        !hasText && childrenOutOfFlow.isNotEmpty() && childrenOutOfFlow.all { it } && autoHeight(properties)
 
     /** Measures as usual, reports height 0, paints unclipped from the top. */
     fun zeroHeight(): Modifier = Modifier.layout { measurable, constraints ->

@@ -67,7 +67,7 @@ enum PositionedPseudo {
     }
 
     /// Does this box or anything below it carry a pseudo bucket?
-    private static func carriesPseudos(_ c: IRComponent) -> Bool {
+    static func carriesPseudos(_ c: IRComponent) -> Bool {
         c.pseudos != nil || (c.children ?? []).contains(where: carriesPseudos)
     }
 

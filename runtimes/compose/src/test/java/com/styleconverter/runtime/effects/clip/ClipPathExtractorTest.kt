@@ -33,6 +33,19 @@ class ClipPathExtractorTest {
         assertTrue(circle.radius is ClipRadius.Percentage)
     }
 
+    /** css-masking/clip-path/clip-path-path-002: a frame, not a full square. Wave 58
+     *  (L2 U8). Must fail when extractPath leaves the rule out. */
+    @Test
+    fun `an evenodd path keeps its hole`() {
+        fun path(rule: String) = ClipPathExtractor.extractClipPathConfig(listOf(pair("ClipPath",
+            """{"type":"path","d":"M10,10h80v80h-80zM25,25h50v50h-50z"$rule}"""))).shape as ClipShape.Path
+        assertEquals(true, path(""","rule":"evenodd"""").evenOdd)
+        assertEquals(false, path(""","rule":"nonzero"""").evenOdd)
+        assertEquals(false, path("").evenOdd)
+        val source = java.io.File("src/main/java/com/styleconverter/runtime/effects/clip/ClipRectShapes.kt").readText()
+        assertTrue(source.contains("if (pathShape.evenOdd) parsedPath.fillType"))
+    }
+
     @Test
     fun `ellipse clip-path extracts Ellipse with dual radii`() {
         val cfg = ClipPathExtractor.extractClipPathConfig(

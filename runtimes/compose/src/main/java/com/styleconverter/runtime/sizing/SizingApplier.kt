@@ -141,8 +141,17 @@ object SizingApplier {
         // height would have gone (the slot pair is exclusive: the extractor
         // never fills width AND widthCalc together), so the background
         // chained inside paints at the resolved target.
-        config.widthCalc?.let { r = r.calcSizePreferred(rowAxis = true, spec = it) }
-        config.heightCalc?.let { r = r.calcSizePreferred(rowAxis = false, spec = it) }
+        // Wave 58 (L2 U7): `auto` in it is the size the aspect ratio gives.
+        fun calcSize(m: Modifier, spec: CalcSizeValue, other: LengthValue?, horizontal: Boolean): Modifier {
+            val auto = if (spec.basis != CalcSizeBasis.AUTO) null
+                else RatioCalcSize.transferred(other, config.aspectRatio?.ratio ?: 0.0, horizontal)
+            if (auto == null) return m.calcSizePreferred(rowAxis = horizontal, spec = spec)
+            val px = maxOf(0.0, spec.factor * auto + spec.offsetPx).toFloat() +
+                if (horizontal) config.contentBoxInflateX else config.contentBoxInflateY
+            return if (horizontal) m.exactWidth(px.dp) else m.height(px.dp)
+        }
+        config.widthCalc?.let { r = calcSize(r, it, rawH, horizontal = true) }
+        config.heightCalc?.let { r = calcSize(r, it, rawW, horizontal = false) }
         // Min/max constraints — kept for the case where no explicit
         // width/height was set (then clamp short-circuits to null and
         // widthIn/heightIn carry the intent). Retro R2: an axis the percent

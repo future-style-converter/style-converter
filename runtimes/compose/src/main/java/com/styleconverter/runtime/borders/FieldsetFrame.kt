@@ -23,6 +23,7 @@ import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.ComponentRenderer
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.layout.FractionalStack
 import com.styleconverter.runtime.spacing.BlockMarginCollapse
 import kotlin.math.roundToInt
 
@@ -78,6 +79,8 @@ internal object FieldsetFrame {
         val sides = BorderSideExtractor.extractBorderConfig(merged.map { it.type to it.data }, wptCaptureMode = true)
         val fill = ValueExtractors.extractColor(props.lastOrNull { it.type == "BackgroundColor" }?.data) ?: Color.Transparent
         val legendWidth = FieldsetValues.staticWidth(legend)
+        // Wave 58 (L2 U4): fractional edges, already rounded in place.
+        val edges = FractionalStack.LocalSlots.current[component.id]
         Layout(
             modifier = modifier,
             content = {
@@ -113,9 +116,9 @@ internal object FieldsetFrame {
             val room = maxOf(inner, px(legendWidth ?: 0.0))
             val label = boxes[4].measure(Constraints(maxWidth = room))
             val body = boxes[5].measure(Constraints(minWidth = inner, maxWidth = inner))
-            val row = maxOf(px(metrics.top), label.height)
-            val top = px(metrics.borderTop(label.height.toDp().value.toDouble()))
-            val height = metrics.height?.let { px(it) } ?: (row + body.height + px(metrics.bottom))
+            val row = edges?.contentTop ?: maxOf(px(metrics.top), label.height)
+            val top = edges?.borderTop ?: px(metrics.borderTop(label.height.toDp().value.toDouble()))
+            val height = edges?.height ?: metrics.height?.let { px(it) } ?: (row + body.height + px(metrics.bottom))
             val gapEnd = inset + label.width                                    // the border resumes here
             fun fixed(w: Int, h: Int) = Constraints.fixed(maxOf(0, w), maxOf(0, h))
             val ground = boxes[0].measure(fixed(width, height - top))
@@ -127,7 +130,7 @@ internal object FieldsetFrame {
                 lead.place(before, top)
                 trail.place(before + gapEnd, top)
                 below.place(before, row)
-                label.place(before + inset, px(metrics.legendTop(label.height.toDp().value.toDouble())))
+                label.place(before + inset, edges?.legendTop ?: px(metrics.legendTop(label.height.toDp().value.toDouble())))
                 body.place(before + left, row)
             }
         }

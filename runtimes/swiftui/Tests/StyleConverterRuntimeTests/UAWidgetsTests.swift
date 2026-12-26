@@ -211,6 +211,19 @@ final class UAWidgetsTests: XCTestCase {
             [try prop("Width", #"{"type":"length","original":{"v":0,"u":"PERCENT"}}"#)]))
     }
 
+    /// Wave 58 (L2 U11), css-position/containing-block-change-button: a button
+    /// around a green square. Must fail with `holdsBoxes` answering false.
+    func testAButtonWithElementsIsABox() throws {
+        let purple = try prop("BackgroundColor",
+                              #"{"srgb":{"r":0.5,"g":0,"b":0.5},"original":{"r":128,"g":0,"b":128}}"#)
+        let box = try comp(#"{"id":"b","name":"b","meta":{"sourceTag":"button"},"children":[{"id":"o","name":"o"}]}"#)
+        XCTAssertNil(UAWidgetsResolve.resolve(component: box, properties: [purple]))
+        // A label alone, and a button whose look the page leaves open, stay widgets.
+        let label = try comp(#"{"id":"l","name":"l","text":"b","meta":{"sourceTag":"button"}}"#)
+        XCTAssertEqual(UAWidgetsResolve.resolve(component: label, properties: [purple])?.kind, .button)
+        XCTAssertEqual(UAWidgetsResolve.resolve(component: box, properties: [])?.kind, .button)
+    }
+
     func testKindTableFromWireShapes() throws {
         // <a> is no widget — normal text path (appearance-checkbox-001's
         // first child renders plain "a" even with appearance: checkbox).

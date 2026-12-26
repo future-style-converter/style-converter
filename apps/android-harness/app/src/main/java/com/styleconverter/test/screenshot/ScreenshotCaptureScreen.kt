@@ -2043,6 +2043,11 @@ private fun ComposedCaptureCanvas(
                     canvasWidthDp = canvasWidth.value,
                     measuredCanvasHeightDp = measuredCanvasHeightDp,
                 ),
+            // Wave 58 (L2 U4): whole-pixel edges for fractional heights.
+            com.styleconverter.runtime.layout.FractionalStack.LocalSlots provides
+                remember(roots, canvasDensity) {
+                    com.styleconverter.runtime.layout.FractionalStack.slots(roots, canvasDensity.density)
+                },
             com.styleconverter.runtime.core.states.DynamicStyleResolver.LocalForcedStates provides
                 (forceState?.let { setOf(it) } ?: emptySet()),
             com.styleconverter.runtime.animations.KeyframeAnimationDriver.LocalDocumentKeyframes provides

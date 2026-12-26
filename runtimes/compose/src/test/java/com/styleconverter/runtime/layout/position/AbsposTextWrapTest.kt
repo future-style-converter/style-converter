@@ -81,7 +81,7 @@ class AbsposTextWrapTest {
     fun `both nested mounts pass the clamp on`() {
         val renderer = source("core/renderer/ComponentRenderer.kt")
         assertTrue(renderer.contains("endAnchoredMeasure(positionConfig, textWrap)"))
-        assertTrue(renderer.contains("absposOverflowMeasure(textWrap = textWrap)"))
+        assertTrue(renderer.contains("absposOverflowMeasure(textWrap = textWrap,"))
         assertTrue(renderer.contains("childConstraints(textWrap, measurable, constraints)"))
         assertTrue(source("layout/position/PositionedAncestorAnchor.kt")
             .contains("childConstraints(textWrap, measurable, constraints)"))
