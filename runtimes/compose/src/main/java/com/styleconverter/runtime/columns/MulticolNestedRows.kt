@@ -63,8 +63,12 @@ internal object MulticolNestedRows {
     /**
      * The cuts an [outer] container makes in its only child, from the
      * document alone: a px content height is the column height. Empty when
-     * that is not proven (the Swift twin reads its fragment plan instead; a
-     * recorded cut needs a child taller than a column, so both agree).
+     * that is not proven. The Swift twin reads its fragment plan instead,
+     * which exists only when the child is taller than a column; so the child's
+     * proven height must be greater than the column height here too. Without
+     * that the outer container is not fragmented, no slice cuts the inner one,
+     * and a short child whose inner container overflows it (in flow or
+     * absolute) would still record a cut.
      */
     fun cutsOf(outer: IRComponent): Map<String, Cuts> {
         val only = outer.children.orEmpty().singleOrNull() ?: return emptyMap()
@@ -72,7 +76,8 @@ internal object MulticolNestedRows {
         if (!MulticolNestedProof.isPlainBlock(outer) || MulticolNestedProof.declares(outer, "ColumnHeight") ||
             MulticolNestedProof.keyword(outer, "BoxSizing") == "BORDER_BOX") return emptyMap()
         val height = MulticolNestedProof.px(outer, "Height") ?: return emptyMap()
-        return cuts(only, height)
+        val strip = MulticolNestedProof.flowHeightPx(only) ?: return emptyMap()
+        return if (strip > height) cuts(only, height) else emptyMap()
     }
 
     /** What a cut [inner] container hands to its layout, or null. */
@@ -81,8 +86,21 @@ internal object MulticolNestedRows {
         // The strip is the only child; its height must be proven.
         val content = inner.children.orEmpty().singleOrNull()?.let { MulticolNestedProof.flowHeightPx(it) }
         // No silent fallthrough: cut by an outer edge, drawn as before.
-        if (content == null) PropertyTracker.markUnhandled(UNPLANNED)
+        if (!drawsRows(inner, content)) PropertyTracker.markUnhandled(UNPLANNED)
         return content?.let { Input(cuts, it) }
+    }
+
+    /**
+     * Does a cut [inner] container with a strip of [contentPx] get its rows?
+     * Not without a proven strip height, and not when the strip fits the
+     * container's own px height: the layout then takes its path for content
+     * that does not overflow, which never reads the rows (the Swift twin logs
+     * the same case in noteCutWithoutPlan).
+     */
+    fun drawsRows(inner: IRComponent, contentPx: Double?): Boolean {
+        if (contentPx == null) return false
+        val own = MulticolNestedProof.px(inner, "Height") ?: return true
+        return contentPx > own
     }
 
     /**

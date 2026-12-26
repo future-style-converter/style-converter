@@ -105,6 +105,39 @@ class MulticolNestedRowsTest {
     }
 
     @Test
+    fun `P7 a child that is not taller than a column is not fragmented - no cuts`() {
+        fun outer(childHeight: Int, absolute: Boolean): IRComponent {
+            val position = if (absolute) listOf(IRProperty("Position", JsonPrimitive("ABSOLUTE"))) else emptyList()
+            val inner = IRComponent("v-in", "i",
+                position + listOf(IRProperty("ColumnCount", JsonPrimitive(2)), px("Height", 200)))
+            val relative = if (absolute) listOf(IRProperty("Position", JsonPrimitive("RELATIVE"))) else emptyList()
+            val only = IRComponent("v-only", "o", relative + px("Height", childHeight), children = listOf(inner))
+            return IRComponent("v-out", "c",
+                listOf(IRProperty("ColumnCount", JsonPrimitive(4)), px("Height", 100)), children = listOf(only))
+        }
+        for (absolute in listOf(false, true)) {
+            // 50px or exactly one column: the outer container has one piece, nothing is cut.
+            assertEquals(emptyMap<String, Cuts>(), MulticolNestedRows.cutsOf(outer(50, absolute)))
+            assertEquals(emptyMap<String, Cuts>(), MulticolNestedRows.cutsOf(outer(100, absolute)))
+            // The same document with a child of 390px is cut at the first edge.
+            assertEquals(mapOf("v-in" to Cuts(100.0, 100.0)), MulticolNestedRows.cutsOf(outer(390, absolute)))
+            // The walk alone would record the short one: the gate is in cutsOf.
+            assertEquals(1, MulticolNestedRows.cuts(outer(50, absolute).children!!.single(), 100.0).size)
+        }
+    }
+
+    @Test
+    fun `P8 a cut container whose strip fits its own height draws no rows and says so`() {
+        val inner = IRComponent("v-in", "i", listOf(IRProperty("ColumnCount", JsonPrimitive(2)), px("Height", 200)))
+        // Fits (200 of 200), overflows (201), strip height not proven.
+        assertEquals(false, MulticolNestedRows.drawsRows(inner, 200.0))
+        assertEquals(true, MulticolNestedRows.drawsRows(inner, 201.0))
+        assertEquals(false, MulticolNestedRows.drawsRows(inner, null))
+        // nested-001: 304px in a container of 200px.
+        assertEquals(true, MulticolNestedRows.drawsRows(box(NESTED001, "-776"), 304.0))
+    }
+
+    @Test
     fun `N5 to N7 rows follow the outer edges`() {
         // nested-001: 304px of content in 2 columns, rows of 84 and 100.
         val rows = MulticolNestedRows.rows(Cuts(84.0, 100.0), 200.0, 304.0, 2)

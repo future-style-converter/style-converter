@@ -36,6 +36,18 @@ final class BorderBehindContentTests: XCTestCase {
         XCTAssertEqual(page.rgb(28, 50), [0, 0, 0])
     }
 
+    /// One side of another colour: the ring painter draws this border, not the
+    /// canvas. Fails when that path lays the ring over the content.
+    @MainActor func testARingBorderLiesBehindTheContentToo() throws {
+        let blue = #"{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"Width","data":{"type":"length","px":20}},{"type":"PaddingTop""#
+        let plain = #"{"type":"Width","data":{"type":"length","px":20}},{"type":"PaddingTop""#
+        XCTAssertEqual(grid.components(separatedBy: plain).count, 2)
+        let page = try ComposedRaster(
+            try ComposedRaster.roots(grid.replacingOccurrences(of: plain, with: blue))[0], height: 80)
+        XCTAssertEqual(page.rgb(28, 20), [128, 128, 128])   // the grey box, over the border
+        XCTAssertEqual(page.rgb(28, 50), [0, 0, 255])       // the border itself, below the boxes
+    }
+
     private func behind(_ extra: String) throws -> Bool {
         let props = """
             [{"type":"BorderTopWidth","data":{"px":2}},{"type":"BorderTopStyle","data":"SOLID"}\(extra)]
