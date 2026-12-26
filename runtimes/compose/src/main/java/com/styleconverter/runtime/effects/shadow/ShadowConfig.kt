@@ -3,6 +3,9 @@ package com.styleconverter.runtime.effects.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.styleconverter.runtime.borders.sides.AllBordersConfig
+import com.styleconverter.runtime.borders.sides.BorderSideConfig
+import com.styleconverter.runtime.spacing.MarginInsets
 
 /**
  * Configuration for CSS box-shadow properties.
@@ -31,13 +34,28 @@ import androidx.compose.ui.unit.dp
  * - Custom implementation uses `drawBehind` for full CSS shadow compatibility
  */
 data class ShadowConfig(
-    val shadows: List<ShadowData> = emptyList()
+    val shadows: List<ShadowData> = emptyList(),
+    /**
+     * Wave 58 (L7 U1): the element's painted border widths. An inset shadow is
+     * "drawn inside the padding edge only" (css-backgrounds-3 §6.1.1), and the
+     * painter only knows the border box. Written by [withBorderBands].
+     */
+    val borderBands: MarginInsets = MarginInsets.NONE,
 ) {
     /** True if there are any shadows to apply. */
     val hasShadow: Boolean get() = shadows.isNotEmpty()
 
     /** True if any shadow is an inset shadow. */
     val hasInsetShadow: Boolean get() = shadows.any { it.inset }
+
+    /** This config with the border widths of [borders], when an inset layer needs them; else the same instance. */
+    fun withBorderBands(borders: AllBordersConfig): ShadowConfig {
+        if (!hasInsetShadow || !borders.hasBorders) return this
+        fun band(side: BorderSideConfig) = if (side.hasBorder) side.width ?: 0.dp else 0.dp
+        return copy(borderBands = MarginInsets(
+            left = band(borders.start), top = band(borders.top),
+            right = band(borders.end), bottom = band(borders.bottom)))
+    }
 
     /** True if any shadow uses spread radius. */
     val hasSpread: Boolean get() = shadows.any { it.spreadRadius != 0.dp }

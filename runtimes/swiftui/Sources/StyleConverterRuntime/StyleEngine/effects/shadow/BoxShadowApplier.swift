@@ -31,6 +31,9 @@ struct BoxShadowApplier: ViewModifier {
     /// of a view, cast the border-box shadow css-backgrounds-3 §6.1 asks
     /// for. False sends every outer layer through the silhouette path.
     var opaqueFill: Bool = true
+    /// Wave 58 (L7 U1): the painted border widths. An inset shadow is "drawn
+    /// inside the padding edge only" (css-backgrounds-3 §6.1.1).
+    var borderBands: EdgeInsets = EdgeInsets()
 
     func body(content: Content) -> some View {
         guard let cfg = config, cfg.hasAny else { return AnyView(content) }
@@ -140,13 +143,19 @@ struct BoxShadowApplier: ViewModifier {
         // InsetShadow below): a colour slab with the offset/inset border
         // box subtracted, blurred so the edge leaks into the interior.
         if !inset.isEmpty {
-            let shape = BorderRadiusShape(radius: radius ?? BorderRadiusConfig())
+            let outer = BorderRadiusShape(radius: radius ?? BorderRadiusConfig())
+            // §5.2: the padding edge's corner is the outer radius less the border.
+            // One number for unequal borders: the thinnest side, plus the rest as padding.
+            let thin = min(min(borderBands.top, borderBands.bottom), min(borderBands.leading, borderBands.trailing))
+            let shape = thin > 0 ? outer.inset(by: thin) : outer
             v = AnyView(v.overlay(
                 ZStack {
                     ForEach(Array(inset.enumerated()), id: \.offset) { _, layer in
                         InsetShadow(layer: layer, shape: shape)
                     }
                 }
+                .physicalPadding(EdgeInsets(top: borderBands.top - thin, leading: borderBands.leading - thin,
+                                            bottom: borderBands.bottom - thin, trailing: borderBands.trailing - thin))
                 .allowsHitTesting(false)
             ))
         }
@@ -256,8 +265,9 @@ struct InsetShadowGeometry: Equatable {
 extension View {
     func engineBoxShadow(_ config: BoxShadowConfig?,
                          radius: BorderRadiusConfig? = nil,
-                         opaqueFill: Bool = true) -> some View {
+                         opaqueFill: Bool = true,
+                         borderBands: EdgeInsets = EdgeInsets()) -> some View {
         modifier(BoxShadowApplier(config: config, radius: radius,
-                                  opaqueFill: opaqueFill))
+                                  opaqueFill: opaqueFill, borderBands: borderBands))
     }
 }

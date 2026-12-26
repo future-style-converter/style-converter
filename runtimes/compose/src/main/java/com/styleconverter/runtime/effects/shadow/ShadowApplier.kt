@@ -162,6 +162,7 @@ object ShadowApplier {
         if (insetShadows.isNotEmpty()) {
             resultModifier = InsetShadowPainter.paint(
                 resultModifier, insetShadows, cornerRadius, positionOffset, marginInsets,
+                config.borderBands,
             )
         }
 
