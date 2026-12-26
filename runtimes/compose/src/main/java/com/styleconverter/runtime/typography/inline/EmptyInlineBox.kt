@@ -36,23 +36,27 @@ internal object EmptyInlineBox {
         "MaskImage", "Filter", "BackdropFilter", "MixBlendMode",
     )
 
-    private val INSETS = setOf("Top", "Right", "Bottom", "Left")
-
     /** What a box without a line does not paint or take up. */
     private val INK = listOf("Padding", "Border", "Background", "Outline", "BoxShadow")
 
-    /** [parent] with its only child, such a box, as a block; the same instance for every other parent. */
-    fun resolve(parent: IRComponent, inherited: List<IRProperty>, face: LoneInlineBox.Face = LoneInlineBox.REGISTERED): IRComponent {
+    /**
+     * [parent] with its only child, such a box, as a block; the same instance for every other parent.
+     * [toPage]: is this absolute box drawn over the page and not here (CanvasRootHoist)?
+     */
+    fun resolve(
+        parent: IRComponent, inherited: List<IRProperty>, face: LoneInlineBox.Face = LoneInlineBox.REGISTERED,
+        toPage: (IRComponent) -> Boolean = { false },
+    ): IRComponent {
         val c = parent.children?.singleOrNull() ?: return parent
         if (!parent._text.isNullOrEmpty() || !c._text.isNullOrEmpty() || c._tag in REPLACED || c.pseudos != null) return parent
         if (!InlineTagShrinkToFit.isInlineLevel(c) || leavesFlow(c) || !c.children.orEmpty().all { leavesFlow(it) }) return parent
         val display = LineBoxChildMetrics.keyword(parent.properties, "Display")
         if (display != null && display !in setOf("block", "flow_root", "list_item")) return parent   // no line boxes
-        val box = boxed(c, inherited.filter { i -> parent.properties.none { it.type == i.type } } + parent.properties, face) ?: return parent
+        val box = boxed(c, inherited.filter { i -> parent.properties.none { it.type == i.type } } + parent.properties, face, toPage) ?: return parent
         return parent.copy(children = listOf(box))
     }
 
-    private fun boxed(c: IRComponent, down: List<IRProperty>, face: LoneInlineBox.Face): IRComponent? {
+    private fun boxed(c: IRComponent, down: List<IRProperty>, face: LoneInlineBox.Face, toPage: (IRComponent) -> Boolean): IRComponent? {
         val style = down.filter { i -> c.properties.none { it.type == i.type } } + c.properties
         if (LineHeightNormal.isDeclaredNormal(style)) return null
         fun edge(side: String): Float? = listOf("Padding$side", "Border${side}Width").map { type ->
@@ -86,7 +90,7 @@ internal object EmptyInlineBox {
             else c.properties.filter { it.type in ComponentRenderer.INHERITED_PROPERTY_TYPES }
         return IRComponent(
             id = c.id + "-line", name = c.name + "-line", slot = c.slot,
-            children = if (lifted.isEmpty()) listOf(inner) else lifted.map(::overTheLine) + inner.copy(children = kept.ifEmpty { null }),
+            children = if (lifted.isEmpty()) listOf(inner) else lifted.map { if (toPage(it)) it else overTheLine(it) } + inner.copy(children = kept.ifEmpty { null }),
             properties = listOf(IRProperty("Display", JsonPrimitive("FLOW_ROOT"))) + handed,
         )
     }
@@ -111,12 +115,17 @@ internal object EmptyInlineBox {
         (LineBoxChildMetrics.keyword(c.properties, "Position") ?: "static") != "static" || c.properties.any { it.type in HOLDING }
 
     /**
-     * A box without an inset stays in this block (one with an inset goes to the page, CanvasRootHoist) and is
-     * painted over it (Appendix E step 8), though it stands before it. The order counts inside the block alone.
+     * [c] in a positioned box of its own at the start of the line. A block gives an absolute child a line of its
+     * height unless it is positioned itself; this one has nothing else in it and is 0 high (OutOfFlowOnlyBox).
+     * It is painted over the block (Appendix E step 8), though it stands before it; the order counts in here alone.
      */
-    private fun overTheLine(c: IRComponent): IRComponent =
-        if (c.properties.any { it.type in INSETS || it.type == "ZIndex" }) c
-        else c.copy(properties = c.properties + IRProperty("ZIndex", buildJsonObject { put("value", JsonPrimitive(1)) }))
+    private fun overTheLine(c: IRComponent): IRComponent = IRComponent(
+        id = c.id + "-place", name = c.name + "-place", children = listOf(c),
+        properties = listOf(
+            IRProperty("Display", JsonPrimitive("BLOCK")), IRProperty("Position", JsonPrimitive("RELATIVE")),
+            c.properties.lastOrNull { it.type == "ZIndex" } ?: IRProperty("ZIndex", buildJsonObject { put("value", JsonPrimitive(1)) }),
+        ),
+    )
 
     private fun isAbsolute(c: IRComponent): Boolean =
         LineBoxChildMetrics.keyword(c.properties, "Position") in setOf("absolute", "fixed")

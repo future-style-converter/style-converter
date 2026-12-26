@@ -27,7 +27,8 @@
 //      The runtimes give every element a block of its own and stacked them
 //      (css-cascade/all-prop-002, two inline boxes of 50 px each).
 //  T5  An item of a wrapping column keeps the height it had in the container's
-//      width when its line turns out wider (ColumnWrapItemSize).
+//      width when its line turns out wider, and is as wide as the line when it
+//      stretches (ColumnWrapItemSize).
 //
 //  T6  The text a flex or grid box holds behind or between its children is one
 //      item per piece (FlexOwnTextItems).

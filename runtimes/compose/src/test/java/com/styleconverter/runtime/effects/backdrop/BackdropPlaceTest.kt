@@ -7,6 +7,8 @@ package com.styleconverter.runtime.effects.backdrop
 // -backdrop-root-clip-path-2, verbatim. Twin: BackdropPlaceTests.swift.
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -165,6 +167,25 @@ class BackdropPlaceTest {
         val at = faded.indexOf(picture)
         assertEquals("$faded", at - 2, faded.indexOf("DrawWithContentElement"))
         assertTrue("$faded", at < faded.indexOf("BackgroundElement"))
+    }
+
+    /** An object of an interface that answers [answers] by getter name; only its identity counts. */
+    private inline fun <reified T> stub(answers: Map<String, Any?> = emptyMap()): T = java.lang.reflect.Proxy
+        .newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, _ -> answers[method.name] } as T
+
+    @Test fun `a root that was composed again is read from its new slot`() {
+        val root = stub<LayoutCoordinates>()
+        val element = stub<LayoutCoordinates>(mapOf("getParentLayoutCoordinates" to root))
+        val coordinator = BackdropPassCoordinator()
+        // The old slot was drawn first; its layer is released with its modifier, so its picture is empty.
+        val (old, new) = List(2) { BackdropRootSlot().apply { coordinates = root; plate = stub<ImageBitmap>() } }
+        coordinator.register(old)
+        coordinator.register(new)
+        coordinator.register(new)
+        assertTrue(BackdropRoot.above(element, coordinator.roots) === new)
+        // The root of another element stays.
+        coordinator.register(BackdropRootSlot().apply { coordinates = stub<LayoutCoordinates>() })
+        assertEquals(2, coordinator.roots.size)
     }
 
     private companion object {

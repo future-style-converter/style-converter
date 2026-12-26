@@ -123,8 +123,14 @@ class BackdropPassCoordinator {
     /** Wave 59: the backdrop roots that recorded themselves during pass A (BackdropRoot). */
     internal val roots = mutableListOf<BackdropRootSlot>()
 
+    /**
+     * One slot per element. A recomposition during pass A builds the element's modifiers again, with a new
+     * slot; the old one stands at the same coordinates, and its layer was released: an empty picture.
+     */
     internal fun register(slot: BackdropRootSlot) {
-        if (slot !in roots) roots.add(slot)
+        if (slot in roots) return
+        roots.removeAll { it.coordinates === slot.coordinates }
+        roots.add(slot)
     }
 
     /** Turn the recorded layers into pictures; the host does it between the passes. */
