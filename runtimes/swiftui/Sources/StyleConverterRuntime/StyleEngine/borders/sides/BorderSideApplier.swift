@@ -110,7 +110,11 @@ struct BorderSideApplier: ViewModifier {
         // `?? .solid` default (retro A11#5: that default painted width-
         // only borders as solid bands on iOS while web/Android painted
         // nothing). Routing is mirrored by paintsAlongRoundedShape below.
-        if cfg.isUniform, let w = cfg.top.width, w > 0, cfg.top.style == .solid {
+        // Oval corners go to the ring below: a stroke's inner edge keeps its distance
+        // from the outer one, where css-backgrounds-3 §4.2 wants the oval of the two
+        // smaller radii (wave 58, L28).
+        if cfg.isUniform, let w = cfg.top.width, w > 0, cfg.top.style == .solid,
+           radius?.hasOvalCorner != true {
             let colour = cfg.top.color ?? inheritedColor
             if let r = radius, r.isShaped {
                 // A corner shape's inner edge is not a stroke's width away
@@ -160,6 +164,13 @@ struct BorderSideApplier: ViewModifier {
                 }, to: content)
         }
 
+        // Wave 58 (L28): a rounded border, or one whose sides differ, is painted as a
+        // ring that follows the radius, with mitred corners.
+        if BorderRingPlan.handles(cfg, rounded: radius?.hasAny == true, ink: inheritedColor) {
+            return AnyView(content.overlay(BorderRingView(
+                edges: BorderRingPlan.edges(cfg, ink: inheritedColor), radius: radius)))
+        }
+
         // General path — Canvas draws each side independently. Covers
         // per-side widths/colours/styles AND every uniform non-solid
         // style at radius zero. Uniform dotted/dashed used to take a
@@ -179,11 +190,10 @@ struct BorderSideApplier: ViewModifier {
     // to look rounded. This is exactly body()'s routing: fast path B
     // (uniform solid with an explicit width → `strokeBorder` on
     // BorderRadiusShape) or fast path C (uniform dashed/dotted at a
-    // non-zero radius → the rounded strokeBorder perimeter). Everything
-    // else — per-side widths/colours/styles, double/groove/ridge/inset/
-    // outset, and a style-only uniform solid (Canvas path) — paints
-    // STRAIGHT full-length edges that today only look rounded because
-    // BorderRadiusApplier's clip cuts their corners. Consumed by
+    // non-zero radius → the rounded strokeBorder perimeter), or a border the
+    // ring painter draws (wave 58). Only a border that mixes dashed or dotted
+    // sides with others paints STRAIGHT full-length edges that look rounded
+    // because BorderRadiusApplier's clip cuts their corners. Consumed by
     // BorderRadiusApplier.clipsDescendants (retro R4) so the two appliers
     // can never disagree about which borders are self-rounding — the iOS
     // twin of Compose's BorderRadiusApplier.isUniformSolid gate. Internal
@@ -194,6 +204,8 @@ struct BorderSideApplier: ViewModifier {
         guard let cfg = cfg, cfg.hasAny else { return true }
         // Fast path B's exact predicate (explicit width, declared solid).
         if cfg.isUniform, let w = cfg.top.width, w > 0, cfg.top.style == .solid { return true }
+        // The ring painter follows the radii (wave 58, L28).
+        if radius?.hasAny == true, BorderRingPlan.handles(cfg, rounded: true) { return true }
         // Fast path C's exact predicate (declared dashed/dotted + radius).
         return usesRoundedDashPerimeter(cfg: cfg, radius: radius)
     }

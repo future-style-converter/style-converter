@@ -1,5 +1,7 @@
 package com.styleconverter.runtime.effects.shadow
 
+import com.styleconverter.runtime.borders.radius.RoundedBox
+
 // Retro round-2 F1 (skeptic S3 must-fix) — the box-shadow painters' MARGIN-box
 // correction. StyleApplier installs the effects step (3) OUTER of the layout
 // step (4), whose MarginApplier emits positive margins as `absolutePadding`,
@@ -141,10 +143,10 @@ class ShadowMarginBoxTest {
     fun `corner radius percentages resolve against the border box dimension`() {
         // css-backgrounds-3 §4.1: `border-radius: 50%` on the 10px border box
         // is 5px, grown by the 20px spread → 25 — NOT 50% of the 58px node.
-        assertEquals(25f, ShadowGeometry.cornerRadiusPx(0f, 0.5f, 10f, 20f), 0f)
+        assertEquals(25f, RoundedBox.grown(ShadowGeometry.cornerRadiusPx(0f, 0.5f, 10f), 20f, coverage = 1f), 0f)
         // A Dp radius is already resolved; the fraction wins when present.
-        assertEquals(8f, ShadowGeometry.cornerRadiusPx(8f, null, 10f, 0f), 0f)
-        assertEquals(5f, ShadowGeometry.cornerRadiusPx(8f, 0.5f, 10f, 0f), 0f)
+        assertEquals(8f, ShadowGeometry.cornerRadiusPx(8f, null, 10f), 0f)
+        assertEquals(5f, ShadowGeometry.cornerRadiusPx(8f, 0.5f, 10f), 0f)
     }
 
     // ── (2) facade → painter threading ────────────────────────────────────

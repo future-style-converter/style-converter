@@ -113,8 +113,9 @@ struct BoxShadowApplier: ViewModifier {
                     ZStack {
                         // The spread-expanded silhouette, blurred and
                         // offset per the layer (blur ≈ CSS/2, see header).
-                        BorderRadiusShape(radius: cornerRadius)
-                            .inset(by: -layer.spread)
+                        // Its corners grow by the rule of RoundedBox.grown
+                        // (wave 58, L28): a sharp corner stays sharp.
+                        InsetBoxShape(radius: cornerRadius, bands: Self.spreadBands(layer.spread))
                             .fill(colour)
                             .blur(radius: radius)
                             .offset(x: layer.x, y: layer.y)
@@ -160,6 +161,11 @@ struct BoxShadowApplier: ViewModifier {
             ))
         }
         return v
+    }
+
+    /// The four bands that move a shadow's edge `spread` out.
+    static func spreadBands(_ spread: CGFloat) -> EdgeInsets {
+        EdgeInsets(top: -spread, leading: -spread, bottom: -spread, trailing: -spread)
     }
 }
 
@@ -214,11 +220,13 @@ struct InsetShadowShape: Shape {
         // outer edge (Android uses the same blur+spread+50 padding).
         p.addRect(g.outerRect)
         // Subpath 2 — the hole: the border-box shape shifted by the CSS
-        // offset and shrunk by spread. BorderRadiusShape.inset(by:) also
+        // offset and shrunk by spread. The shape of the smaller box also
         // shrinks each corner radius (clamped at 0), matching Android's
         // `(radius - spread).coerceAtLeast(0)` hole corners; a NEGATIVE
         // spread grows the hole outward the same way.
-        p.addPath(box.inset(by: g.holeInset).path(in: g.holeRect))
+        // (wave 58, L28: grows as RoundedBox.grown does, a square hole stays square.)
+        p.addPath(InsetBoxShape(radius: box.radius,
+                                bands: BoxShadowApplier.spreadBands(-g.holeInset)).path(in: g.holeRect))
         return p
     }
 }

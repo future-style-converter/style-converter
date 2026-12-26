@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 // The resolved margin bands ride in as a value too (retro round-2 F1) — see
 // the marginInsets param KDoc on paint and ShadowGeometry's class KDoc.
+import com.styleconverter.runtime.borders.radius.RoundedBox
 import com.styleconverter.runtime.spacing.MarginInsets
 // The perimeter of a box with css-borders-4 corner shapes.
 import com.styleconverter.runtime.borders.radius.CornerShapeOutline
@@ -131,25 +132,23 @@ internal object OutsetShadowPainter {
             // css-backgrounds-3 §6.1.1: a shadow perimeter takes the border
             // box's corner shape (per-corner radii, percentages resolved
             // against the BORDER box's size — ShadowGeometry.cornerRadiusPx)
-            // grown by [grow] — the spread for a shadow layer (each corner
-            // radius grows by the spread too, which is what turns
-            // `border-radius: 50%` + a spread ring into a concentric ELLIPSE
-            // ring instead of a rectangle — Borders_Decorated web/iOS vs old
-            // Android), ZERO for the knockout box.
+            // grown by [grow] — the spread for a shadow layer, by the rule of
+            // RoundedBox.spread (a full circle grows evenly, a small radius
+            // slowly, a sharp corner not at all), ZERO for the knockout box.
             fun corner(
                 dp: Pair<Dp, Dp>,
                 frac: Pair<Float?, Float?>,
                 grow: Float,
             ): CornerRadius {
-                val rx = ShadowGeometry.cornerRadiusPx(dp.first.toPx(), frac.first, box.width, grow)
-                val ry = ShadowGeometry.cornerRadiusPx(dp.second.toPx(), frac.second, box.height, grow)
-                return CornerRadius(rx, ry)
+                val rx = ShadowGeometry.cornerRadiusPx(dp.first.toPx(), frac.first, box.width)
+                val ry = ShadowGeometry.cornerRadiusPx(dp.second.toPx(), frac.second, box.height)
+                return RoundedBox.spread(CornerRadius(rx, ry), grow, box)
             }
             // Legacy single-Dp radius keeps working when no per-corner
             // config was supplied.
             val useConfig = radiusConfig.hasRadius
             fun perimeter(rect: Rect, grow: Float): RoundRect {
-                val legacy = CornerRadius(cornerRadius.toPx() + grow, cornerRadius.toPx() + grow)
+                val legacy = RoundedBox.spread(CornerRadius(cornerRadius.toPx()), grow, box)
                 return RoundRect(
                     rect = rect,
                     topLeft = if (useConfig) corner(radiusConfig.topStart, radiusConfig.topStartFraction, grow) else legacy,
@@ -213,9 +212,6 @@ internal object OutsetShadowPainter {
                         val offsetX = shadowData.offsetX.toPx()
                         val offsetY = shadowData.offsetY.toPx()
                         val spread = shadowData.spreadRadius.toPx()
-                        // Corner growth clamps at 0 (a negative spread
-                        // contracts the perimeter but never the radii).
-                        val spreadGrow = spread.coerceAtLeast(0f)
 
                         val shadowShape = perimeter(
                             // Perimeter = border box (node minus margin bands)
@@ -237,7 +233,8 @@ internal object OutsetShadowPainter {
                                 marginRightPx = mrPx,
                                 marginBottomPx = mbPx,
                             ),
-                            grow = spreadGrow,
+                            // A negative spread takes the same length off the radii.
+                            grow = spread,
                         )
                         // Path-based draw so per-corner (and elliptical) radii
                         // render exactly; Skia clamps overlapping radii for us.

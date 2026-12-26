@@ -226,6 +226,8 @@ struct ComponentStyle {
     // Wave 56 (lane L12) — layout or paint containment (css-contain-2): the
     // box is a formatting-context root, read by MarginCollapse.hoistAllowed.
     var isContained: Bool       = false
+    /// `overflow-clip-margin` of a box with `contain: paint`; nil without it.
+    var paintContainmentMargin: CGFloat? = nil
     var text: TextConfig        = TextConfig()
     var effect: EffectConfig    = EffectConfig()
     var backgroundColor: Color? = nil
@@ -413,6 +415,7 @@ enum StyleBuilder {
         s.clipPath   = ClipExtractor.extract(from: properties)
         s.visibility = VisibilityExtractor.extract(from: properties)
         s.isContained = OutOfFlowContainingBlock.hasLayoutOrPaintContainment(properties)
+        s.paintContainmentMargin = PaintContainmentClip.margin(properties)
         s.filter     = FilterExtractor.extract(from: properties)
         s.mask       = MaskExtractor.extract(from: properties)
         // Fidelity wave 2 — CSS Motion Path family (motion-1). Extracted
@@ -812,6 +815,10 @@ enum StyleBuilder {
     static func backgroundClipInsets(_ style: ComponentStyle) -> EdgeInsets {
         // Which band? border-box / text / absent → no shrink.
         let mode = style.backgroundClip?.mode
+        // Wave 58 (L28): a background that scrolls with the content ends at the padding edge.
+        if mode == nil || mode == .borderBox, BackgroundClipBox.localEndsAtPaddingBox(style) {
+            return backgroundBoxInsets(style, contentBox: false)
+        }
         guard mode == .paddingBox || mode == .contentBox else { return EdgeInsets() }
         return backgroundBoxInsets(style, contentBox: mode == .contentBox)
     }
@@ -1029,6 +1036,18 @@ enum StyleBuilder {
             || OverflowClipRules.axisClips(OverflowClipRules.usedOverflow(oy, other: ox))
     }
 
+    /// True when the own overflow clip follows the border radius (wave 58, L28). A
+    /// box that clips one axis only is cut along two straight edges and its radius
+    /// does not cut the content at all (WPT css-overflow/clip-008: a circle that
+    /// clips sideways lets its child run on below).
+    static func ownOverflowClipIsRounded(_ cfg: VisibilityConfig?) -> Bool {
+        guard let c = cfg, c.touched else { return false }
+        let ox = c.overflowX ?? OverflowKind.visible
+        let oy = c.overflowY ?? OverflowKind.visible
+        return OverflowClipRules.axisClips(OverflowClipRules.usedOverflow(ox, other: oy))
+            && OverflowClipRules.axisClips(OverflowClipRules.usedOverflow(oy, other: ox))
+    }
+
     /// The legacy in-chain outline slot: identity (nil) when the outline
     /// is hoisted past the element's own clip instead.
     static func inChainOutline(_ style: ComponentStyle) -> OutlineConfig? {
@@ -1166,6 +1185,8 @@ extension View {
             // so backgrounds/borders cover the floored area; top-leading
             // matches the block-flow origin on the other platforms.
             .modifier(MinBoxFloor(size: style.size))
+            // Wave 58 (L28): `contain: paint` cuts the content, not the box's own paint.
+            .enginePaintContainment(PaintContainmentClip.shape(style))
             // Wave 58 — the border, as the TOPMOST background layer: above every
             // background, below the content (CSS 2.1 Appendix E steps 1-2 come
             // before the descendants). Boxes that must keep it on top are drawn
@@ -1291,7 +1312,7 @@ extension View {
                                 clipsDescendants: BorderRadiusApplier.clipsDescendants(
                                     radius: style.borderRadius,
                                     sides: style.borderSides,
-                                    overflowClips: StyleBuilder.ownOverflowClips(style.visibility),
+                                    overflowClips: StyleBuilder.ownOverflowClipIsRounded(style.visibility),
                                     // Exactly when engineBackgroundImage above paints a
                                     // rectangular layer (clip:text routes the gradient
                                     // through the label instead, see that call).

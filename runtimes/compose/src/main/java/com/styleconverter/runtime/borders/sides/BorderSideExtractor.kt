@@ -171,6 +171,20 @@ object BorderSideExtractor {
         bottom = applyMediumDefault(bottom)
         start = applyMediumDefault(start)
 
-        return AllBordersConfig(top, end, bottom, start)
+        return AllBordersConfig(
+            snapWidth(top), snapWidth(end), snapWidth(bottom), snapWidth(start)
+        )
+    }
+
+    /**
+     * css-backgrounds-3 §3.3 / css-values-4 §6.1.1 "snap a length as a border width": a
+     * border is a whole number of pixels, rounded DOWN, but never thinner than one pixel.
+     * WPT css-backgrounds/background-clip-padding-box-001 declares 49.75px and the page
+     * draws 49px, so the padding box inside it is 102px wide and not 100.5px.
+     */
+    internal fun snapWidth(side: BorderSideConfig): BorderSideConfig {
+        val width = side.width?.value ?: return side
+        if (width <= 0f || width == kotlin.math.floor(width)) return side
+        return side.copy(width = kotlin.math.floor(width).coerceAtLeast(1f).dp)
     }
 }

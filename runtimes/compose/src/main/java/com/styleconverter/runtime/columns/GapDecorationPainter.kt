@@ -72,13 +72,10 @@ object GapDecorationPainter {
             ColumnRuleStyle.DASHED -> dashed(scope, r, color, vertical, thickness, length)
             // none/hidden never reach here (GapRuleSpec.paints gates them).
             ColumnRuleStyle.NONE, ColumnRuleStyle.HIDDEN -> Unit
-            // 3D styles need a two-band shade that no css-gaps ref pins
-            // for rules. Paint the flat colour so the rule still occupies
-            // its band, and report so the gap is visible in coverage.
-            ColumnRuleStyle.GROOVE, ColumnRuleStyle.RIDGE,
-            ColumnRuleStyle.INSET, ColumnRuleStyle.OUTSET -> {
-                PropertyTracker.markUnhandled("GapRuleStyle3D:$style"); fill(scope, r, color)
-            }
+            // 3D styles (wave 58, L28): css-gaps-1 "column-row-rule-style": `inset`
+            // paints as `ridge` and `outset` as `groove`, both in two half bands.
+            ColumnRuleStyle.GROOVE, ColumnRuleStyle.OUTSET, ColumnRuleStyle.RIDGE, ColumnRuleStyle.INSET ->
+                carvedBands(r, color, vertical, thickness, style).forEach { (band, shade) -> fill(scope, band, shade) }
         }
     }
 
@@ -105,6 +102,27 @@ object GapDecorationPainter {
     /** Fill a whole segment rectangle. */
     private fun fill(scope: DrawScope, r: GapRect, color: Color) {
         scope.drawRect(color, Offset(r.left, r.top), Size(r.width, r.height))
+    }
+
+    /**
+     * `groove` / `ridge`: the bands a top border (row rule) or a left border
+     * (column rule) of that style has, so 017 and 018 show a light and a dark
+     * half instead of one flat bar. Too thin for two halves: one flat bar.
+     */
+    internal fun carvedBands(
+        r: GapRect, color: Color, vertical: Boolean, thickness: Float, style: ColumnRuleStyle
+    ): List<Pair<GapRect, Color>> {
+        if (thickness < 2f) return listOf(r to color)
+        val groove = style == ColumnRuleStyle.GROOVE || style == ColumnRuleStyle.OUTSET
+        val side = if (vertical) BorderSideApplier.Side.START else BorderSideApplier.Side.TOP
+        val (first, second) = BorderSideApplier.grooveRidgeBandShades(color, side, groove)
+        val half = kotlin.math.ceil(thickness / 2f)
+        return if (vertical) listOf(
+            GapRect(r.left, r.top, r.left + half, r.bottom) to first,
+            GapRect(r.left + half, r.top, r.right, r.bottom) to second)
+        else listOf(
+            GapRect(r.left, r.top, r.right, r.top + half) to first,
+            GapRect(r.left, r.top + half, r.right, r.bottom) to second)
     }
 
     /**

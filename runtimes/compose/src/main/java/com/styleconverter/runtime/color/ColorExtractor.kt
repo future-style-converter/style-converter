@@ -197,7 +197,10 @@ object ColorExtractor {
                     properties, contentBox = clipKeyword.startsWith("content")
                 ).takeIf { it.hasInsets }
             }
-            else -> null
+            // Wave 58 (L28): a background that scrolls with the content ends at the padding edge.
+            else -> if (BackgroundClipBox.localEndsAtPaddingBox(backgroundAttachment, properties))
+                BackgroundOriginBox.boxInsets(properties, contentBox = false).takeIf { it.hasInsets }
+            else null
         }
 
         return ColorConfig(

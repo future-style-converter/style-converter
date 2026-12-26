@@ -34,19 +34,21 @@ struct ColorApplier: ViewModifier {
     // inside the border band (padding-box) or inside border+padding
     // (content-box). Zero insets == default border-box paint.
     var clipInsets: EdgeInsets = EdgeInsets()
-    // Wave 57 (L5 U2) — the clip box follows the physical border and padding.
-    @Environment(\.layoutDirection) private var layoutDirection
 
     func body(content: Content) -> some View {
         // Fast path: nothing to paint (absent / dynamic / unknown colour
         // — the fillView helper returns nil for all three, keeping the
         // "degrade gracefully: skip > crash" rule from the header).
-        guard let fill = ColorApplier.fillView(config: config, radius: radius) else {
+        // A clip box smaller than the border box has corners of its own (§4.2:
+        // the radius less the band outside it), cut by backgroundClipBox.
+        let fillRadius = clipInsets == EdgeInsets() ? radius : nil
+        guard let fill = ColorApplier.fillView(config: config, radius: fillRadius) else {
             return AnyView(content)
         }
-        // `.padding(clipInsets)` shrinks the painted shape for
-        // background-clip's non-default boxes (CSS Backgrounds 3 §2.4).
-        return AnyView(content.background(fill.padding(clipInsets.physical(layoutDirection))))
+        // Shrinks the painted shape for background-clip's non-default
+        // boxes (CSS Backgrounds 3 §2.4).
+        return AnyView(content.background(
+            fill.backgroundClipBox(clipInsets, radius: radius)))
     }
 
     /// Shape-aware fill builder — shared by this modifier's body and the

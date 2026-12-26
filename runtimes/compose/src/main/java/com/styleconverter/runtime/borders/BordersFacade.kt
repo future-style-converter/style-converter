@@ -95,7 +95,9 @@ object BordersFacade {
         result = BorderRadiusApplier.applyRadius(result, config.radius)
 
         // Then apply borders (unless the caller paints them behind content)
-        if (!sidesBehindContent) result = BorderSideApplier.applyBorders(result, config.sides, radius = config.radius)
+        // The ring follows the radius the clip above just cut at (wave 58, L28).
+        if (!sidesBehindContent) result = BorderSideApplier.applyBorders(
+            result, config.sides, radius = config.radius, outerIsClipped = config.radius.hasRadius)
 
         // Apply outline (drawn outside the element)
         result = OutlineApplier.applyOutline(result, config.outline)
@@ -119,7 +121,8 @@ object BordersFacade {
      */
     fun applySidesBehindContent(modifier: Modifier, config: BordersConfig): Modifier =
         // Same side painter, band first (BorderSideApplier's behindContent).
-        BorderSideApplier.applyBorders(modifier, config.sides, behindContent = true, radius = config.radius)
+        BorderSideApplier.applyBorders(modifier, config.sides, behindContent = true,
+            radius = config.radius, outerIsClipped = config.radius.hasRadius)
 
     /**
      * Check if a property type is a border-related property.

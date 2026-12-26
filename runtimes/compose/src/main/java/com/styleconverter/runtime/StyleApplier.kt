@@ -761,7 +761,8 @@ object StyleApplier {
                 sides = paint.borders.sides,
                 // css-overflow-3 §3 used values: any clipping axis keeps the
                 // legacy children-clipping mode (that clip IS the spec then).
-                overflowClips = config.overflow.shouldClip,
+                // One clipping axis is a straight cut, never the rounded one (wave 58, L28).
+                overflowClips = config.overflow.clipsBothAxes,
                 // Rectangular layer paints (gradients/url layers, clip
                 // insets) would lose their rounding without the clip.
                 hasBackgroundLayers = paint.colors.backgroundImages.isNotEmpty(),
@@ -797,12 +798,17 @@ object StyleApplier {
             // edge, never reaching the band, while step 7's clip sits at the
             // border box): there the band stays over the clipped content.
             result = BordersFacade.apply(result, paint.borders, sidesBehindContent = !config.overflow.shouldClip)
-            result = ColorApplier.applyColors(result, paint.colors)
+            result = ColorApplier.applyColors(result, paint.colors, paint.borders.radius,
+                cutImages = config.overflow.shouldClip)
             if (!config.overflow.shouldClip) result = BordersFacade.applySidesBehindContent(result, paint.borders)
         }
 
         // 7. Overflow (clipping and scrolling)
         result = OverflowApplier.applyOverflow(result, config.overflow)
+
+        // 7.2. `contain: paint` cuts the content too (wave 58, L28).
+        result = com.styleconverter.runtime.performance.PaintContainmentClip
+            .apply(result, config.performance, config.borders, config.overflow)
 
         // 7.5. Scroll behavior (overscroll, snap)
         if (config.scroll.hasScrollConfig) {

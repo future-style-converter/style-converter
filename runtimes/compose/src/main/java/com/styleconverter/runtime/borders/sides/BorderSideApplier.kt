@@ -66,13 +66,14 @@ object BorderSideApplier {
      * default false keeps every other caller's chain exactly as it was.
      */
     fun applyBorders(
-        modifier: Modifier,
-        config: AllBordersConfig,
-        behindContent: Boolean = false,
-        /** The box's radius: a uniform dashed border then runs round it in one line. */
-        radius: BorderRadiusConfig? = null,
+        modifier: Modifier, config: AllBordersConfig, behindContent: Boolean = false,
+        // Wave 58 (L28): a rounded border, or one whose sides differ, is painted as a ring
+        // that follows [radius] (BorderRingPlan). [outerIsClipped]: the caller cuts at it.
+        radius: BorderRadiusConfig = BorderRadiusConfig.NONE, outerIsClipped: Boolean = false,
     ): Modifier {
         if (!config.hasBorders) return modifier
+        if (BorderRingPlan.handles(config, radius.hasRadius))
+            return modifier.borderRing(config, radius, outerIsClipped, behindContent)
 
         // Fast path: every side identical + DECLARED SOLID — delegates to
         // Compose's highly optimized native Modifier.border. No `?: SOLID`
