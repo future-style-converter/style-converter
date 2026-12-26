@@ -8,7 +8,8 @@ package com.styleconverter.runtime.table
 //
 // Pure: numbers in, numbers out. TableSpanLayout measures and places.
 // Only a table with a real span gets a plan, and since wave 58 a collapsing table
-// whose borders CollapsedBorderConflict resolved; every other table keeps its path.
+// whose borders CollapsedBorderConflict resolved, and since wave 59 one whose rows
+// must agree on automatic columns (TableSharedColumns); every other table keeps its path.
 // Twin of the iOS TableSpanGrid.swift.
 
 import com.styleconverter.runtime.core.ir.IRComponent
@@ -84,10 +85,11 @@ object TableSpanGrid {
         // The cheap tests first: nearly every box asked has neither.
         val children = table.children ?: return null
         val resolved = CollapsedBorderConflict.isResolved(table)
-        if (!resolved && !spansBelow(children)) return null
+        val spans = spansBelow(children)
+        if (!resolved && !spans && !TableSharedColumns.mayNeed(table)) return null
         val grid = slots(table, ::isPlainTrack) ?: return null
         // `colspan="1"` everywhere is an ordinary table: leave it to its path.
-        if (!resolved && !hasSpan(grid)) return null
+        if (!resolved && !hasSpan(grid) && !TableSharedColumns.needs(table, grid)) return null
         return grid.copy(resolved = resolved, fills = isPercentage(table.properties.lastOrNull { it.type == "Width" || it.type == "InlineSize" }),
             noWrap = TableLeastWidths.noWrap(table.properties, TableLeastWidths.noWrap(inherited, false)))
     }
