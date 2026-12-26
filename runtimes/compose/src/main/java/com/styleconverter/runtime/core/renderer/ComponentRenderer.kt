@@ -638,7 +638,9 @@ object ComponentRenderer {
         val floats = uaBlockMargins && component.properties.any {
             it.type == "Float" && ValueExtractors.extractKeyword(it.data)?.uppercase() != "NONE"
         }
-        val gates = if (floats) com.styleconverter.runtime.spacing.BlockMarginCollapse.HoistGates(false, false)
+        // Wave 58 (L9 U7): an inline-block (css-display-3 §2.4, `inline flow-root`) does too.
+        val gates = if (floats || (uaBlockMargins && isInlineBlock(component)))
+            com.styleconverter.runtime.spacing.BlockMarginCollapse.HoistGates(false, false)
             else com.styleconverter.runtime.spacing.BlockMarginCollapse.hoistGates(parentPairs)
         // Wave 58 (L9 U6) — read by the hoist bands alone: with both edges closed
         // no child margin meets the parent's, whatever its value is.
@@ -652,6 +654,11 @@ object ComponentRenderer {
             null
         )
     }
+
+    /** Wave 58 (L9 U7): does [component] declare `display: inline-block`? */
+    private fun isInlineBlock(component: IRComponent): Boolean =
+        component.properties.lastOrNull { it.type == "Display" }?.data
+            ?.let { ValueExtractors.extractKeyword(it)?.uppercase()?.replace('-', '_') } == "INLINE_BLOCK"
 
     // Inline-level display keywords for bail B2 (css-display-3 §2.1's
     // inline-level outer display values), normalized to underscore form.
@@ -3041,7 +3048,22 @@ object ComponentRenderer {
                 }
             }
             DisplayType.INLINE -> {
-                Row(
+                // Wave 58 (L9 U7) — an inline-block's children are block flow
+                // with margins (`<ul>` 1em in css-cascade/scope-pseudo-element):
+                // when a plan has some to give, it is the block branch's Column.
+                // Its edges are closed, so there is no hoist band.
+                val inlineBlockPlan = if (LocalWptCaptureMode.current && isInlineBlock(component))
+                    blockCollapsePlanFor(component, uaBlockMargins = true,
+                        com.styleconverter.runtime.spacing.UaBlockEdgeContext.above(component,
+                            com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth.current)).plan
+                    else null
+                if (inlineBlockPlan != null) {
+                    Column(modifier = modifier) {
+                        CompositionLocalProvider(LocalBlockCollapsePlan provides inlineBlockPlan) {
+                            RenderContent(component, textColor, displayConfig)
+                        }
+                    }
+                } else Row(
                     modifier = modifier,
                     horizontalArrangement = displayConfig.toRowArrangement()
                 ) {

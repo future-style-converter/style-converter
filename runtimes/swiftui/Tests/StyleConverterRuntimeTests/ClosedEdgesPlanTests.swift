@@ -35,4 +35,14 @@ final class ClosedEdgesPlanTests: XCTestCase {
     func testWithOneOpenEdgeTheUnknownMarginStillBails() throws {
         XCTAssertNil(try plan("\(margins),\(border("Top"))", "\(list),\(paragraph)"))
     }
+
+    /// css-cascade/scope-pseudo-element, the third box: a list in an inline-block.
+    func testAnInlineBlockKeepsItsChildrensMarginsInside() throws {
+        let display = #"{"type":"Display","data":"INLINE_BLOCK"}"#
+        let p = try XCTUnwrap(plan(display, list))
+        XCTAssertEqual(p.overrides, [MarginCollapseOverride(top: 16, bottom: 16)])
+        XCTAssertEqual(p.hoistTop, 0)
+        XCTAssertEqual(p.hoistBottom, 0)
+        XCTAssertNil(try plan(display, list, wpt: false))
+    }
 }

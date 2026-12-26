@@ -44,4 +44,14 @@ class ClosedEdgesPlanTest {
         assertNull(open.plan)
         assertNotNull(open.fallbackReason)
     }
+
+    /** css-cascade/scope-pseudo-element, the third box: a list in an inline-block. */
+    @Test
+    fun `an inline-block keeps its children's margins inside`() {
+        val list = prose.substringBeforeLast(",\n        {\"id\":\"p\"")
+        val plan = requireNotNull(plan("""{"type":"Display","data":"INLINE_BLOCK"}""", list).plan)
+        assertEquals(listOf(CollapsedMargin(16f, 16f)), plan.perChild)
+        assertEquals(0f, plan.hoistTopPx, 0f)
+        assertEquals(0f, plan.hoistBottomPx, 0f)
+    }
 }

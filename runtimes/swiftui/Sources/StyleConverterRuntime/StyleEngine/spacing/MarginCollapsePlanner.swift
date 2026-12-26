@@ -65,7 +65,12 @@ extension MarginCollapse {
         // renderer's VStack path; inline/flex/grid/none all bail here.
         // (CSS tables aren't a DisplayKeyword case — a `display: table`
         // declaration never reaches `.block`, so tables are covered.)
-        guard style.layout.display == .block else { return nil }
+        // Wave 58 (L9 U7) — an inline-block is a block container too (css-display-3
+        // §2.4: `inline flow-root`), whose children stack and collapse like any
+        // other's; only its own edges are closed, further down. WPT capture only,
+        // like every wave-56 / 57 widening of this plan.
+        let inlineBlock = uaBlockMargins && rawDisplayKeyword(component) == "INLINE_BLOCK"
+        guard style.layout.display == .block || inlineBlock else { return nil }
         // GATE 2 — a grid-template on a block-ish aggregate routes the
         // container through CSSGridLayout (flowContainer's gridKind
         // branch), where children are grid items: no collapsing.
@@ -231,7 +236,7 @@ extension MarginCollapse {
         // well (§9.4.1). WPT capture only, like the plans of text containers,
         // the shape that needs it.
         let floats = uaBlockMargins && childIsFloated(component)
-        let flowRoot = FlowRoot.isDeclared(component.properties) || floats
+        let flowRoot = FlowRoot.isDeclared(component.properties) || floats || inlineBlock
         let topOpen = !flowRoot && hoistAllowed(style: style, topEdge: true)
         let bottomOpen = !flowRoot && hoistAllowed(style: style, topEdge: false)
         // Wave 58 (L9 U6) — `parentOwn` is read by the hoist bands alone. With
