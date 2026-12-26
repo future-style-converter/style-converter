@@ -961,6 +961,9 @@ public struct ComponentRenderer: View {
             // Wave 58 (L11 U5) — CSS 2.1 §10.8.1: a lone inline element is painted
             // around its font, not its line.
             ComponentRenderer(component: lone)
+        } else if wptCaptureMode, let empty = EmptyInlineBox.resolve(component, inherited: inheritedTextProperties) {
+            // Wave 59 (L4) — §9.4.2: an inline box of edges only is one line high.
+            ComponentRenderer(component: empty)
         } else if wptCaptureMode, let line = TextControlLine.resolve(component) {
             // Wave 58 (L29 U3) — a text run and the checkbox after it.
             ComponentRenderer(component: line)

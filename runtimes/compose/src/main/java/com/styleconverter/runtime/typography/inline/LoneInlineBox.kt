@@ -29,7 +29,7 @@ internal object LoneInlineBox {
     fun interface Face { fun measure(style: List<IRProperty>, fontPx: Float): Pair<Float, Float>? }
 
     /** The registered face: Blink's rounded ascent + descent; a monospace cell, else a bound no glyph passes. */
-    private val REGISTERED = Face { style, fontPx ->
+    internal val REGISTERED = Face { style, fontPx ->
         val family = TypographyExtractor.extractTypographyConfig(style.map { it.type to it.data }).fontFamily
         val area = ChUnitMetrics.measure(family, fontPx, inlineAxisUpright = true)
         val cell = if (ClampReads.isMono(style)) ChUnitMetrics.measure(family, fontPx) else fontPx * 1.15f
