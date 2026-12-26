@@ -31,6 +31,21 @@ final class ComposedTreeRulesTests: XCTestCase {
         XCTAssertEqual(display(try XCTUnwrap(wrapper.children?.first)), "BLOCK")
     }
 
+    /// Wave 58 (L47) — SEEN FAILING without the `variables` clause of `opened`.
+    func testAnInlineBoxWithCustomPropertiesStaysAroundItsInlineBlocks() {
+        func box(_ id: String, _ display: String?, _ kids: [IRComponent]?, _ variables: [String: String]? = nil) -> IRComponent {
+            let own = display.map { [IRProperty(type: "Display", data: .string($0))] } ?? []
+            return IRComponent(id: id, name: id, properties: own, selectors: nil, media: nil, children: kids, slot: nil,
+                               text: nil, pseudos: nil, meta: nil, variables: variables)
+        }
+        let chips = ["a", "b"].map { box($0, "INLINE_BLOCK", nil) }
+        func ids(_ variables: [String: String]?) -> [String]? {
+            ComposedTreeRules.applied(box("p", nil, [box("span", "INLINE", chips, variables)])).children?.map(\.id)
+        }
+        XCTAssertEqual(ids(["--accent": "#c00"]), ["span"])
+        XCTAssertEqual(ids(nil), ["a", "b"])
+    }
+
     func testCellsOfContentsRowsShareOneRow() throws {
         let children = try XCTUnwrap(root(Self.rows).children)
         XCTAssertEqual(children.count, 1)

@@ -61,6 +61,7 @@ enum ComposedTreeRules {
         let atoms = box.children ?? []
         guard display(box) == "INLINE", box.pseudos == nil, box.meta?.role == nil, (box.text ?? "").allSatisfy(\.isWhitespace),
               (box.selectors ?? []).isEmpty, (box.media ?? []).isEmpty,
+              (box.variables ?? [:]).isEmpty,                    // its custom properties are for the children
               box.properties.allSatisfy({ $0.type == "Display" || $0.type == "All" }) else { return [box] }
         let onlyBlocks = !atoms.isEmpty && atoms.allSatisfy { display($0) == "INLINE_BLOCK" }
         return onlyBlocks ? atoms : [box]
