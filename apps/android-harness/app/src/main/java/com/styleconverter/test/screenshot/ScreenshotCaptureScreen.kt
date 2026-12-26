@@ -1570,7 +1570,9 @@ internal fun composedCanvasRoots(
     // runtime's float rules (CSS 2.1 §9.5) reach them (identity otherwise).
     val floated = com.styleconverter.runtime.layout.RootFloatForest.rewrite(tabled)
     // wave-57 L10 U4: a one-item grid's used row and column (identity otherwise).
-    return com.styleconverter.runtime.layout.grid.GridSoleItem.rewrite(floated)
+    val soled = com.styleconverter.runtime.layout.grid.GridSoleItem.rewrite(floated)
+    // wave-58 L29 U4: form controls next to each other share a line (identity otherwise).
+    return com.styleconverter.runtime.layout.RootControlLine.rewrite(soled)
 }
 
 /**
