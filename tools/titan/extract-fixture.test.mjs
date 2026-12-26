@@ -7374,3 +7374,10 @@ test('wave52-L5 F-E: a rule-less empty <li> keeps an EMPTY bag, not the 100x100 
   assert.equal(sec._tag, 'section');
   assert.deepEqual(sec.properties, { width: '100px', height: '100px' });
 });
+
+// ── wave 58 L17: an empty paragraph is not a placeholder box ─────────────────
+
+test('css-transforms-3d-on-anonymous-block-001: an empty paragraph has no size of its own', () => {
+  const c = buildComponents('<body><p>three lines<p>\n<div style="transform-style: preserve-3d;"><span>Test</span></div></body>', [], 't').components;
+  assert.deepEqual(c.t__1, { properties: {}, _tag: 'p' });
+});

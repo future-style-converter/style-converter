@@ -11762,6 +11762,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
                && !(node.children && node.children.length > 0)
                && !NON_BOX_GENERATING_TAGS.has(node.tag)
                && !LIST_ITEM_TAGS.has(node.tag)
+               && node.tag !== 'p' // an empty paragraph is an empty block, 0 px high (wave 58 L17)
                && !(INTRINSIC_WIDGET_TAGS.has(node.tag)
                     && !(node.attrs && FOREIGN_NS_MARKER_ATTR in node.attrs))) {
       // wave-24 B-RC2: the `!node.children` guard above keeps rule-less
