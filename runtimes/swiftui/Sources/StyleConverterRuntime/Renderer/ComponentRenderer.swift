@@ -5939,7 +5939,7 @@ private struct PlaceholderLabel: View {
                     wordSpacedText($0).font(font).foregroundColor(resolvedColor)
                 }
             } else {
-                textView.foregroundColor(resolvedColor)
+                textView.foregroundColor(textConfig.glyphInk?.fill.map(GlyphInk.color) ?? resolvedColor)
             }
         }
             // Lane IOS wave 5 (finding 1) — suppress the box-level
@@ -5993,6 +5993,11 @@ private struct PlaceholderLabel: View {
             // coordinate space is the text's own bounds, and painted
             // AFTER the glyphs like the browser's decoration paint
             // order (over-position lines paint over ink).
+            // Wave 58 (lane L12): the outline lies over the letters, under a
+            // line-through.
+            .overlay(alignment: .topLeading) {
+                glyphOutline(displayText: displayText, lineSpacing: leading.spacing)
+            }
             .overlay(alignment: .topLeading) {
                 decorationOverlay(displayText: displayText,
                                   lineSpacing: leading.spacing,
@@ -6721,7 +6726,7 @@ private struct PlaceholderLabel: View {
             // This is the CURRENTCOLOR SUBSTITUTE: a request whose own
             // colour is nil (legacy path, or a wire entry the extractor
             // left uncoloured) paints in it, exactly as before wave 22.
-            let color = textConfig.decorationColor ?? resolvedColor
+            let color = textConfig.decorationColor ?? decorationCurrentColor
             // The ordered per-line list — ancestor-first, each with its
             // own §2.2 colour (see decorationRequests).
             let requests = decorationRequests
@@ -6764,6 +6769,34 @@ private struct PlaceholderLabel: View {
                             textWidth: seg.width, alignment: decorationRowAlignment)
                     }
                 }
+            }
+        }
+    }
+
+    /// `currentColor` of this text's own decoration lines (GlyphInk).
+    private var decorationCurrentColor: Color {
+        textConfig.glyphInk?.lineColor(textColor: resolvedColor) ?? resolvedColor
+    }
+
+    /// Wave 58 (lane L12) — the outline of `-webkit-text-stroke`.
+    @ViewBuilder
+    private func glyphOutline(displayText: String, lineSpacing: CGFloat) -> some View {
+        if let ink = textConfig.glyphInk, ink.strokePx > 0 {
+            // One face and plain word spaces only: a member with its own face
+            // would get the outline of other letters.
+            if inlineSpans?.isEmpty == false || textConfig.wordSpacingPx != nil {
+                let _ = PropertyTracker.logOnce(
+                    key: "text-stroke:mixed-run",
+                    message: "-webkit-text-stroke: not drawn on a text with styled members or word-spacing")
+            } else {
+                let font = measurementUIFont
+                let measure = GreedyLineBreaker.measurer(font: font, letterSpacingPx: textConfig.letterSpacing,
+                                                         wordSpacingPx: nil, scriptFallback: wptCaptureMode)
+                GlyphOutlineCanvas(
+                    lines: displayText.components(separatedBy: "\n").map { ($0, measure($0)) },
+                    font: font, letterSpacingPx: textConfig.letterSpacing, advance: font.lineHeight + lineSpacing,
+                    strokePx: ink.strokePx, color: ink.stroke.map(GlyphInk.color) ?? resolvedColor,
+                    alignment: decorationRowAlignment)
             }
         }
     }
@@ -6858,7 +6891,7 @@ private struct PlaceholderLabel: View {
             lineTop: { CGFloat($0) * advance + ShiftedSpanLineGrowth.baselineDrop(lineGrowth, line: $0) },
             alignment: decorationRowAlignment,
             textColor: resolvedColor,
-            paragraphColor: textConfig.decorationColor ?? resolvedColor)
+            paragraphColor: textConfig.decorationColor ?? decorationCurrentColor)
     }
 
     /// The overlay-row alignment mirroring CSS text-align — the same

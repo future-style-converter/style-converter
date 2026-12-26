@@ -7980,6 +7980,8 @@ object ComponentRenderer {
             overline = ownedDecorations.overline,
             lineThrough = ownedDecorations.lineThrough
         ) + memberDecorations
+        // Wave 58 (lane L12): letters with an outline or a fill of their own.
+        val glyphInk = com.styleconverter.runtime.typography.GlyphInk.of(properties, effectiveFontSize.value)
         val decorationModifier = if (decorationRequests.isNotEmpty()) {
             // Full decoration config: color + style + explicit thickness.
             val decorationConfig = try {
@@ -7987,7 +7989,7 @@ object ComponentRenderer {
             } catch (e: Exception) {
                 null
             }
-            val ownedDecorationColor = decorationConfig?.color ?: effectiveColor
+            val ownedDecorationColor = decorationConfig?.color ?: glyphInk?.lineColor(effectiveColor) ?: effectiveColor
             // Map the applier's style enum onto the pure twin's own enum
             // (same member set — DecorationOps stays dependency-free so
             // the JVM pin suite compiles it standalone).
@@ -8125,9 +8127,12 @@ object ComponentRenderer {
         // `styledTextStyle` still carried TextDecoration.Underline from
         // the component's merged flat bag — the wire would say "no lines"
         // and Compose would paint one anyway.
-        val paintedTextStyle = if (decorations != null || decorationRequests.isNotEmpty())
+        val undecoratedTextStyle = if (decorations != null || decorationRequests.isNotEmpty())
             styledTextStyle.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.None)
         else styledTextStyle
+        val paintedTextStyle = glyphInk?.fill?.let { undecoratedTextStyle.copy(color = it) } ?: undecoratedTextStyle
+        // Innermost of the painters: a line-through lies over the outline.
+        val outlineModifier = glyphInk?.outline(effectiveColor) { layoutResult.value } ?: Modifier
 
         // Block-level width fill — the web placeholder is a `display:block`
         // <span>, which spans the parent's content box whenever the parent
@@ -8511,7 +8516,7 @@ object ComponentRenderer {
                     // 4 dp when composed WPT capture dropped the other to 0,
                     // so every rotated run sat 4 px in and was 8 px too big.
                     modifier = Modifier.padding(placeholderPad).then(composedLineBoxSnap)
-                        .then(emphasisModifier).then(decorationModifier)
+                        .then(emphasisModifier).then(decorationModifier).then(outlineModifier)
                 )
             }
             // Wave 35 (lane B5) — css-writing-modes-4 §5.1 `text-orientation`.
@@ -8622,7 +8627,7 @@ object ComponentRenderer {
                 // Wave 46 (lane Y5): the per-line re-pitch sits between the
                 // whole-run graphicsLayer and the per-line painters (see
                 // linePitchRepitch's banner for why exactly here).
-                .then(linePitchRepitch).then(emphasisModifier).then(decorationModifier)
+                .then(linePitchRepitch).then(emphasisModifier).then(decorationModifier).then(outlineModifier)
         )
     }
 
