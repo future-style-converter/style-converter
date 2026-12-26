@@ -99,6 +99,27 @@ object DecorationWire {
     }
 
     /**
+     * The element's own lines for ONE of its runs, when its text is painted in
+     * pieces (one label per `meta.runs` text run). Twin of iOS
+     * `DecorationWire.runLines` (RunDecorations.swift), same rule: a range
+     * counts in the WHOLE text and a run does not know its place in it, so a
+     * wire that carries a start or end is not drawn on a run. The label then
+     * paints the component's own flags, exactly as iOS does. No recorded
+     * document reaches this branch today.
+     */
+    fun runLines(wire: List<IRDecoration>?, ownerId: String): List<DecorationColorOps.DecorationLine>? {
+        // Absent stays absent: nothing to draw on a run, same as the whole-text path.
+        if (wire == null) return null
+        // Any range on the wire refuses the whole wire here, as the iOS guard does.
+        if (wire.any { it.start != null || it.end != null }) {
+            PropertyTracker.markUnhandled(
+                "TextDecorationRange(meta.decorations partial line on a run in '$ownerId' — not drawn)")
+            return null
+        }
+        return toDecorationLines(wire)
+    }
+
+    /**
      * Wave 57 (lane L3): the entry's own range, inset, offset, thickness and
      * style, or null when it has none of them (every older document) — the
      * painter then keeps its whole-paragraph path.

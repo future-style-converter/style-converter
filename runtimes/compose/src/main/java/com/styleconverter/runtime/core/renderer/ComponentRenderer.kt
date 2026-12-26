@@ -4379,7 +4379,7 @@ object ComponentRenderer {
                                 // Each run is a block of its own there, so each
                                 // one's line is inset at both ends.)
                                 decorations = com.styleconverter.runtime.typography.DecorationWire
-                                    .toDecorationLines(component.decorations)
+                                    .runLines(component.decorations, component.id)
                             )
                             is InlineRunPlan.Entry.Child ->
                                 renderBlockChild(entry.index, component.children[entry.index])
