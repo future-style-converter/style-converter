@@ -205,7 +205,10 @@ const WPT_IMAGE_ROUTE = '/wpt-image/';
  */
 function wptImageSrc(component: { meta?: { attrs?: Record<string, unknown> | null } | null }): string | undefined {
   const raw = component.meta?.attrs?.src;
-  if (typeof raw !== 'string' || raw.length === 0) return undefined;
+  // `<img src="">` asks for a picture and gets none (wave 59, css-break/block-max-height-004): the browser shows its
+  // broken-image icon. React drops an empty `src`, so it gets one that never loads. Without `src` there is no icon.
+  if (raw === '') return 'data:,';
+  if (typeof raw !== 'string') return undefined;
   if (/^(?:data:|https?:|\/\/)/i.test(raw)) return raw;
   return WPT_IMAGE_ROUTE + raw.split('/').map(encodeURIComponent).join('/');
 }

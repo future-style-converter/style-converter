@@ -103,6 +103,12 @@ describe('wave-36 M1 — replaced-element source (WPT mode)', () => {
     expect(render(node(withSrc('img', remote)))).not.toContain('/wpt-image/https');
   });
 
+  // Wave 59, css-break/block-max-height-004. SEEN FAILING without the '' arm of wptImageSrc: no `src` at all.
+  it('an empty source becomes one that never loads, an absent one stays absent', () => {
+    expect(render(node(withSrc('img', '')))).toContain('src="data:,"');
+    expect(render(node(withSrc('img')))).not.toContain('src=');
+  });
+
   it('path segments are percent-encoded but separators are not', () => {
     // The corpus has spaces and parentheses in some support paths; the vite
     // route decodes with decodeURIComponent, so both halves must agree.

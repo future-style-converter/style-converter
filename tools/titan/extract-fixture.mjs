@@ -5447,8 +5447,9 @@ export function replacedSrcFor(tag, attrs) {
   if (typeof raw !== 'string') return null;   // absent attribute ⇒ absent wire key
   const v = raw.trim();
   // A bare `src=""` names the document itself (HTML §4.8.4.1) — never an
-  // image. Omit-when-empty, same rule as every other renderer-hint field.
-  return v ? { src: v } : null;
+  // image. An <img> still says that it asked for one (wave 59): the browser
+  // draws its broken-image icon there, and nothing for an <img> without `src`.
+  return v || tag === 'img' ? { src: v } : null;
 }
 
 /** Image formats the replaced-source lane will deliver, as a CLOSED table —
@@ -8841,7 +8842,7 @@ export async function inlineFixtureAssets(fixture, baseDir) {
     // harness then falls back to its documented placeholder instead of
     // painting a broken-image glyph.
     let unresolvedSrcHere = 0;
-    if (cmp._attrs && typeof cmp._attrs.src === 'string') {
+    if (cmp._attrs?.src) {
       const resolved = await resolveReplacedSrc(cmp._attrs.src, baseDir);
       if (resolved === null) {
         delete cmp._attrs.src;
