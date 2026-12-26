@@ -2222,8 +2222,11 @@ object ComponentRenderer {
         }
         val listDepth = com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth.current +
             (if (com.styleconverter.runtime.spacing.UaBlockEdgeContext.isList(component)) 1 else 0)
+        // Wave 58 (L5 U1) — §7.3.1: which height limits count for vertical lines.
+        val lineLimitScope = VerticalLineLimit.publish(component.properties, VerticalLineLimit.LocalScope.current)
         val inheritanceWrappedContent: @Composable () -> Unit = {
             CompositionLocalProvider(
+                VerticalLineLimit.LocalScope provides lineLimitScope,
                 com.styleconverter.runtime.typography.DecorationPropagation.LocalReceived provides
                     receivedDecorations + com.styleconverter.runtime.typography.DecorationPropagation.uaLine(component),
                 com.styleconverter.runtime.typography.DecorationPropagation.LocalHandedDown provides
@@ -3054,6 +3057,24 @@ object ComponentRenderer {
                 // keep the Box for leaf/placeholder rendering where
                 // contentAlignment still matters.
                 if (!component.children.isNullOrEmpty()) {
+                    // Wave 58 (L5 U1) — a vertical line made of words and
+                    // inline blocks, wrapped at the available inline size.
+                    // Only where the height constraint is the CSS limit
+                    // (VerticalLineLimit.usable); else the old flow below.
+                    val boxLine =
+                        if (LocalWptCaptureMode.current && VerticalLineLimit.usable(
+                                component.properties, VerticalLineLimit.LocalScope.current.own)
+                        ) VerticalBoxLine.rewrite(component) else null
+                    if (boxLine != null) {
+                        VerticalBoxLineLayout(
+                            VerticalBoxLine.plan(boxLine).orEmpty(),
+                            rightToLeft = VerticalBoxLine.startsAtRight(component),
+                            modifier = modifier,
+                        ) {
+                            RenderContent(boxLine, textColor, displayConfig)
+                        }
+                        return
+                    }
                     // Wave 57 (L6 U2) — a check box / radio and its label on
                     // one vertical line (VerticalInlineLine owns the shape).
                     val controlLine =
