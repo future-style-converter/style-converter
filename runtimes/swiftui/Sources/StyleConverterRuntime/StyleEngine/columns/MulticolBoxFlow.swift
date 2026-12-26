@@ -133,6 +133,10 @@ enum MulticolBoxFlow {
         if let asked, let definite, !columns.fillAuto { rowPx = min(asked, definite) }
         // Row tops keep the asked distance, whatever the used row height is.
         let periodPx = asked.map { $0 + columns.rowGapPx } ?? 0
+        // The row loops below step by the period until the cursor is inside a
+        // row: a row of no height (`column-height: 0`, `height: 0`) or a period
+        // of none (a gap that cancels the height) would never get there.
+        if let rowPx, rowPx <= eps || periodPx <= eps { throw Refused(reason: "rows of no height") }
         let segments = split(root)
         let endsWithSpanner = segments.count > 1 && segments[segments.count - 1].blockSize == 0
         try MulticolBoxGate.check(root, columns: columns, rowPx: rowPx,

@@ -156,6 +156,30 @@ class MulticolBoxFlowTest {
         refused(auto.copy(fillAuto = false), Box("1", content, columns = inner.copy(rowHeightPx = 20.0)))
     }
 
+    /**
+     * Wave 58 review: a row of no height never takes the cursor in, so the row
+     * loops did not end. MUST FAIL (by the timeout) without the "rows of no
+     * height" refusal in plan.
+     */
+    @Test(timeout = 10_000)
+    fun `B4 rows of no height are refused, not walked for ever`() {
+        fun refused(columns: Columns) {
+            assertThrows(MulticolBoxFlow.Refused::class.java) {
+                MulticolBoxFlow.plan(Box("root", listOf(Box("1", height = 10.0))), columns)
+            }
+        }
+        // column-count:2; column-height:0; row-gap:0 — the reviewer's page.
+        refused(Columns(100.0, 2, rowHeightPx = 0.0, wraps = true, rowGapPx = 0.0, fillAuto = true))
+        // The default row gap (1em) does not help: the cursor follows the row top.
+        refused(Columns(100.0, 2, rowHeightPx = 0.0, wraps = true, rowGapPx = 16.0, fillAuto = true))
+        // column-height:100px; height:0, balanced: the used row is min(100, 0).
+        refused(Columns(100.0, 2, heightPx = 0.0, rowHeightPx = 100.0, wraps = true))
+        // column-wrap:wrap; height:0.
+        refused(Columns(100.0, 2, heightPx = 0.0, wraps = true, fillAuto = true))
+        // A negative gap that cancels the height: no period.
+        refused(Columns(100.0, 2, rowHeightPx = 20.0, wraps = true, rowGapPx = -20.0, fillAuto = true))
+    }
+
     private companion object {
         const val ROWS = 39
         /** Chrome reports 64ths, and the rows are written with two digits. */

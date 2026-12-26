@@ -165,6 +165,29 @@ final class MulticolBoxFlowTests: XCTestCase {
         XCTAssertEqual(plan.rows.map(\.filled), [3])
     }
 
+    /// Wave 58 review: a row of no height never takes the cursor in, so the row
+    /// loops did not end. MUST FAIL (it does not return) without the "rows of no
+    /// height" refusal in plan. Same cases as Compose B4.
+    func testB4RowsOfNoHeightAreRefusedNotWalkedForEver() {
+        func refused(_ change: (inout Columns) -> Void, line: UInt = #line) {
+            var c = Columns(widthPx: 100, count: 2)
+            c.wraps = true
+            change(&c)
+            let root = Box(id: "root", children: [Box(id: "1", height: 10)])
+            XCTAssertThrowsError(try MulticolBoxFlow.plan(root, in: c), line: line)
+        }
+        // column-count:2; column-height:0; row-gap:0 — the reviewer's page.
+        refused { $0.rowHeightPx = 0; $0.fillAuto = true }
+        // The default row gap (1em) does not help: the cursor follows the row top.
+        refused { $0.rowHeightPx = 0; $0.rowGapPx = 16; $0.fillAuto = true }
+        // column-height:100px; height:0, balanced: the used row is min(100, 0).
+        refused { $0.heightPx = 0; $0.rowHeightPx = 100 }
+        // column-wrap:wrap; height:0.
+        refused { $0.heightPx = 0; $0.fillAuto = true }
+        // A negative gap that cancels the height: no period.
+        refused { $0.rowHeightPx = 20; $0.rowGapPx = -20; $0.fillAuto = true }
+    }
+
     func testB3ShapesThatNobodyComparedWithABrowserAreRefused() {
         var auto = Columns(widthPx: 100, count: 2)
         auto.heightPx = 50
