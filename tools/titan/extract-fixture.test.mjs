@@ -4609,12 +4609,13 @@ test('wave30 A4: the trigger set is the pinned closed list', () => {
     // css-writing-modes/img-intrinsic-size-contribution-001 and -002.
     'writing-mode',
     // Wave 59 (L9 U2): how the lines are built, for loose body text (root-text-flow.mjs).
-    'white-space', 'text-transform', 'text-indent', 'overflow-wrap', 'word-break', 'hyphens']) {
+    'white-space', 'text-transform', 'overflow-wrap', 'word-break', 'hyphens']) {
     assert.equal(bodyDeclaresInheritedProperty({ [p]: 'x' }), true, p);
   }
   // Inherited but deliberately OUTSIDE the list (the documented gap) — and
   // non-inherited properties, which could never matter.
-  for (const p of ['list-style-type', 'cursor',
+  // `text-indent` too: a copy would indent every text, not the body's first line (root-text-flow.mjs).
+  for (const p of ['list-style-type', 'cursor', 'text-indent',
     'background-color', 'padding', 'height', 'contain']) {
     assert.equal(bodyDeclaresInheritedProperty({ [p]: 'x' }), false, p);
   }

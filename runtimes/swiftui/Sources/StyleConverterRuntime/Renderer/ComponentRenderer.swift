@@ -1041,6 +1041,9 @@ public struct ComponentRenderer: View {
                   let flow = VerticalTextAmongBlocks.rewrite(component, effective: resolvedProperties) {
             // Wave 58 (L5 U7) — text beside block children of a vertical box.
             ComponentRenderer(component: flow)
+        } else if wptCaptureMode, let floats = FloatLooseText.rewrite(component, effective: resolvedProperties) {
+            // Wave 59 (L9) — the box's own text behind its floats stands in blocks of its own.
+            ComponentRenderer(component: floats)
         } else if hasMotion {
             TimelineView(.animation(minimumInterval: nil,
                                     paused: animationCaptureTime != nil)) { timeline in
@@ -6847,9 +6850,8 @@ private struct PlaceholderLabel: View {
     }
 
     /// Wave 59 (L9) — the least and the one-line width of this label's text
-    /// (TableCellExtents), or nil for a run whose spaces are kept.
-    func extents() -> TableFittedColumns.Want? {
-        guard textConfig.noWrap || !textConfig.preservesSpaces else { return nil }
+    /// (TableCellExtents).
+    func extents() -> TableFittedColumns.Want {
         let cased = TextTransformApplier.renderString(
             rawText ?? name, textCase: textConfig.textCase, capitalize: textConfig.capitalizeWords)
         let shown = SoftHyphenPolicy.displayString(cased, mode: textConfig.hyphensMode)
@@ -6861,7 +6863,9 @@ private struct PlaceholderLabel: View {
         guard !textConfig.noWrap else { return .init(least: line, line: line) }
         let hyphen = textConfig.hyphenateCharacter ?? AutoHyphenation.defaultHyphenCharacter
         // Without a model of its breaks the words between spaces are the pieces.
-        let least = MinContentText.lines(text: marked, hyphenChar: hyphen, measure: measure)
+        let modelled = textConfig.preservesSpaces ? nil
+            : MinContentText.lines(text: marked, hyphenChar: hyphen, measure: measure)
+        let least = modelled
             ?? marked.split(whereSeparator: \.isWhitespace).map(String.init)
         return .init(least: min(widest(least), line), line: line)
     }

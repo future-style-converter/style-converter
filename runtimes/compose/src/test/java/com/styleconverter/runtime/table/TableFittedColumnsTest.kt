@@ -39,6 +39,24 @@ class TableFittedColumnsTest {
         assertEquals("30 % of the table", listOf(90.0, 210.0), widths(listOf(two[0].copy(percent = 30.0), two[1]), 358.0, 300.0))
     }
 
+    /** `<tr><td>One<td>Two words<td>Three little words</tr><tr><td colspan=3>a long sentence</tr>` on a page of 340 px. */
+    @Test
+    fun `a cell over all columns widens them by their content`() {
+        fun cell(row: Int, col: Int, span: Int = 1) = TableSpanGrid.Cell(IRComponent(id = "$row$col", name = "c"), row, col, 1, span, false)
+        val grid = TableSpanGrid.Grid(listOf(cell(0, 0), cell(0, 1), cell(0, 2), cell(1, 0, 3)), 2, 3, null)
+        val columns = TableFittedColumns.columns(grid, listOf(40.0, 80.0, 130.0, 1000.0), listOf(40.0, 50.0, 50.0, 70.0), 0.0)
+        assertEquals(listOf(160.0, 320.0, 520.0), columns.map { it.line })
+        assertEquals(listOf(40.0, 50.0, 50.0), columns.map { it.least })
+        // No column falls below its own text, as the third did with equal shares.
+        val used = widths(columns, 340.0)
+        assertTrue("$used", used.zip(listOf(40.0, 80.0, 130.0)).all { (px, line) -> px >= line })
+        // The one-line widths of a table that fits go by the same shares.
+        assertEquals(listOf(160.0, 320.0, 520.0), TableSpanGrid.columnWidths(grid, listOf(40.0, 80.0, 130.0, 1000.0), 0.0))
+        // A long word in it: the least widths grow toward the lines, each by its difference.
+        val word = TableFittedColumns.columns(grid, listOf(40.0, 110.0, 170.0, 240.0), listOf(40.0, 50.0, 50.0, 240.0), 0.0)
+        assertEquals(listOf(40L, 83L, 117L), word.map { Math.round(it.least) })
+    }
+
     private fun part(id: String, parent: String?, tag: String, properties: String = "", text: String? = null) =
         """{"id":"$id","name":"$id","properties":[$properties],"meta":{"sourceTag":"$tag"}""" +
             (parent?.let { ""","slot":{"parent":"$it"}""" } ?: "") + (text?.let { ""","text":"$it"""" } ?: "") + "}"

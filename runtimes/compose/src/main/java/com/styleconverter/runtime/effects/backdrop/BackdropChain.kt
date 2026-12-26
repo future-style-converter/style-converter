@@ -47,6 +47,14 @@ data class BackdropChain(val ops: List<BackdropOp>) {
     val hasBlur: Boolean get() = ops.any { it is BackdropOp.Blur }
 
     /**
+     * Must a value be clamped to 0..255 between two of the ops (filter-effects-1 §5: each function
+     * has an image as its result)? The platform multiplies neighbouring colour matrices into one
+     * and clamps at the end only: `brightness(0.5) contrast(2)` lost its cut at black. An invert
+     * stays in range, so a chain of nothing else needs none.
+     */
+    val clampsBetween: Boolean get() = ops.dropLast(1).any { it is BackdropOp.Recolour }
+
+    /**
      * Effective Gaussian σ (px) of the whole chain, for sizing the sample
      * padding only. Successive Gaussians compose as σ = √(Σσᵢ²), so that is
      * what we use; with the single blur every in-scope test carries it is

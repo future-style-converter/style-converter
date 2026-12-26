@@ -82,16 +82,29 @@ enum TableFittedColumns {
         return max(widest, rest * 100 / (100 - percent))
     }
 
-    /// The columns' wants from the cells'. A spanning cell widens the columns it covers (§3.9.2).
+    /// The columns' wants from the cells'. A cell over several columns widens them, narrow
+    /// spans first, and Chrome shares its width out by the rule above, as if the columns it
+    /// covers were the table (§3.9.2): a wide column takes more of a long line than a narrow one.
     static func columns(_ grid: TableSpanGrid.Grid, cells: [Want], spacing: Double) -> [Want] {
-        var plain = grid
-        plain.tableWidth = nil
-        let least = TableSpanGrid.columnWidths(plain, natural: cells.map(\.least), spacing: spacing)
-        let line = TableSpanGrid.columnWidths(plain, natural: cells.map { max($0.least, $0.line) }, spacing: spacing)
-        return (0..<grid.cols).map { c in
-            let own = grid.cells.indices.filter { grid.cells[$0].col == c && grid.cells[$0].colSpan == 1 }
-            return Want(least: least[c], line: line[c], fixed: own.contains { cells[$0].fixed },
-                        percent: own.compactMap { cells[$0].percent }.max())
+        var out = [Want](repeating: Want(), count: grid.cols)
+        for (cell, want) in zip(grid.cells, cells) where cell.colSpan == 1 {
+            var column = out[cell.col]
+            column.least = max(column.least, want.least)
+            column.line = max(column.line, want.least, want.line)
+            column.fixed = column.fixed || want.fixed
+            column.percent = [column.percent, want.percent].compactMap { $0 }.max()
+            out[cell.col] = column
         }
+        let spanning = grid.cells.indices.filter { grid.cells[$0].colSpan > 1 }
+            .sorted { (grid.cells[$0].colSpan, $0) < (grid.cells[$1].colSpan, $1) }
+        for i in spanning {
+            let covered = grid.cells[i].col..<(grid.cells[i].col + grid.cells[i].colSpan)
+            let gaps = spacing * Double(covered.count - 1)
+            let least = widths(Array(out[covered]), room: 0, width: cells[i].least - gaps)
+            for (c, px) in zip(covered, least) { out[c].least = max(out[c].least, px) }
+            let line = widths(Array(out[covered]), room: 0, width: max(cells[i].least, cells[i].line) - gaps)
+            for (c, px) in zip(covered, line) { out[c].line = max(out[c].line, px) }
+        }
+        return out
     }
 }

@@ -143,8 +143,9 @@ internal object BackdropPainter {
         // — the two tables in BackdropSoftBlur's header, with the off-device
         // model check that separates kernel shape from pipeline error.
         // A blurred chain therefore convolves here instead, with the same
-        // MIRROR edge model the hardware path asks for. Returns null (→ the
-        // hardware path below, unchanged) for every chain WITHOUT a blur, for
+        // MIRROR edge model the hardware path asks for. So does a chain with a
+        // clamp between two colour functions (wave 59). Returns null (→ the
+        // hardware path below, unchanged) for every other chain, for
         // a degenerate σ/crop, and for a plate software cannot read, so
         // every invert-only fixture keeps its frozen render byte-for-byte.
         BackdropImageOps.render(backdrop, sample, chain) { it.toPx() }?.let { patch ->

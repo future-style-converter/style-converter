@@ -165,8 +165,8 @@ object TableSpanGrid {
      * CSS 2.1 §17.5.2.2 with room to spare: each column takes the max-content
      * width of its one-column cells ([natural], per cell), a spanning cell widens
      * the columns it covers, and what a declared table width leaves over goes to
-     * the columns without a width, in equal shares. TableSpanLayout asks without a
-     * table width: TableFittedColumns shares its room by content, as browsers do.
+     * the columns without a width. Shares go by content, as in browsers
+     * (css-tables-3 §3.9.3). TableSpanLayout asks without a table width (TableFittedColumns).
      */
     fun columnWidths(grid: Grid, natural: List<Double>, spacing: Double): List<Double> {
         val w = DoubleArray(grid.cols)
@@ -185,11 +185,12 @@ object TableSpanGrid {
         return w.toList()
     }
 
-    /** Share [lack] between the columns of [cols] that have no width, else all of them. */
+    /** Share [lack] by content between the columns of [cols] that have no width, else all of them. */
     private fun widen(w: DoubleArray, fixed: BooleanArray, cols: IntRange, lack: Double) {
         if (lack <= 0) return
         val open = cols.filterNot { fixed[it] }.ifEmpty { cols.toList() }
-        for (c in open) w[c] += lack / open.size
+        val sum = open.sumOf { w[it] }
+        for (c in open) w[c] += if (sum > 0) lack * w[c] / sum else lack / open.size
     }
 
     /** §17.5.3: the highest one-row cell; a row span's excess goes to its last row. */

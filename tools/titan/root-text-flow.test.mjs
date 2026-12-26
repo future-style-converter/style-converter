@@ -41,3 +41,10 @@ test('the bold words of loose text are bold, alone and on a line with an element
   const bold = Object.values(line.children).find((c) => c._text === 'wet');
   assert.equal(bold.properties['font-weight'], 'bolder');
 });
+
+test('text-indent of the body is not copied: loose text behind a block is not the first line', () => {
+  const all = page('First loose text.<div>A div.</div>Second loose text.<p>A paragraph.</p><p class="own">Own.</p>',
+    'body { text-indent: 30px; text-transform: uppercase } .own { text-indent: 10px }');
+  assert.deepEqual(all.map((c) => c.properties['text-indent']), [undefined, undefined, undefined, undefined, '10px']);
+  assert.equal(all[2].properties['text-transform'], 'uppercase');
+});

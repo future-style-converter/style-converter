@@ -88,6 +88,24 @@ class BackdropChainTest {
         assertEquals(0xFF000000.toInt(), grey[1])
     }
 
+    /** Chrome over #e74c3c and #16a085: (0,45,45) and (47,15,43) under the box's own white tenth. */
+    @Test
+    fun `a value is clamped between two colour functions`() {
+        val dim = FilterFunction.Brightness(0.5f)
+        val hard = FilterFunction.Contrast(2f)
+        val chain = BackdropChain.of(listOf(dim, hard, FilterFunction.HueRotate(180f)))!!
+        // The platform multiplies the three into one matrix, so this chain is not its to draw.
+        assertTrue(BackdropImageOps.takes(chain, 160, 50, 0f))
+        val pixels = intArrayOf(0xFFE74C3C.toInt(), 0xFF16A085.toInt())
+        for (op in chain.ops) BackdropRecolour.apply(pixels, op as BackdropOp.Recolour)
+        for ((got, chrome) in pixels.zip(listOf(listOf(0, 45, 45), listOf(47, 15, 43))))
+            listOf(16, 8, 0).forEachIndexed { i, shift -> assertEquals(chrome[i].toFloat(), ((got ushr shift) and 0xFF).toFloat(), 2f) }
+        // One function, and inverts alone, stay in range and with the platform.
+        assertTrue(!BackdropImageOps.takes(BackdropChain.of(listOf(hard))!!, 160, 50, 0f))
+        assertTrue(!BackdropImageOps.takes(BackdropChain.of(listOf(FilterFunction.Invert(1f), hard))!!, 160, 50, 0f))
+        assertTrue(BackdropImageOps.takes(BackdropChain.of(listOf(hard, FilterFunction.Invert(1f)))!!, 160, 50, 0f))
+    }
+
     @Test
     fun `empty and none chains carry no work`() {
         // `backdrop-filter: none` is the identity — no ops, so no suppression

@@ -19,7 +19,10 @@ enum TableSharedColumns {
         guard !table.properties.contains(where: { heights.contains($0.type) || isFixed($0) }) else { return false }
         guard grid.cols > 1, grid.cells.contains(where: { !$0.fixedWidth && holdsText($0.component) }) else { return false }
         // A percentage height counts from the row's, which the tracks do not hand down.
-        return !grid.cells.contains { hasPercentHeight($0.component) }
+        guard !grid.cells.contains(where: { hasPercentHeight($0.component) }) else { return false }
+        // Only a table whose cells can all be measured gets its columns fitted to the page
+        // (TableColumnPlan). Compose asks the cells themselves and needs no such rule.
+        return grid.cells.allSatisfy { TableCellExtents.measurable($0.component) }
     }
 
     private static func holdsText(_ c: IRComponent) -> Bool {

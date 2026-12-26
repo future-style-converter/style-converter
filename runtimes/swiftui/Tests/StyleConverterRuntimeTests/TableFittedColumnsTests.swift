@@ -36,6 +36,24 @@ final class TableFittedColumnsTests: XCTestCase {
         XCTAssertEqual(TableFittedColumns.widths(columns, room: 400, width: 400), [100, 300])
     }
 
+    /// `<tr><td>One<td>Two words<td>Three little words</tr><tr><td colspan=3>a long sentence</tr>` on a page of 340 px.
+    func testACellOverAllColumnsWidensThemByTheirContent() {
+        func cell(_ row: Int, _ col: Int, _ span: Int = 1) -> TableSpanGrid.Cell {
+            .init(component: box("td"), row: row, col: col, rowSpan: 1, colSpan: span, fixedWidth: false)
+        }
+        let grid = TableSpanGrid.Grid(cells: [cell(0, 0), cell(0, 1), cell(0, 2), cell(1, 0, 3)], rows: 2, cols: 3)
+        let wants = [Want(least: 40, line: 40), Want(least: 50, line: 80), Want(least: 50, line: 130), Want(least: 70, line: 1000)]
+        let columns = TableFittedColumns.columns(grid, cells: wants, spacing: 0)
+        for (column, chrome) in zip(columns, [160.0, 320, 520]) { XCTAssertEqual(column.line, chrome, accuracy: 0.01) }
+        XCTAssertEqual(columns.map(\.least), [40, 50, 50])
+        // No column falls below its own text, as the third did with equal shares.
+        for (px, want) in zip(TableFittedColumns.widths(columns, room: 340, width: nil), wants) { XCTAssertGreaterThanOrEqual(px, want.line) }
+        // The one-line widths of a table that fits go by the same shares.
+        for (px, chrome) in zip(TableSpanGrid.columnWidths(grid, natural: wants.map(\.line), spacing: 0), [160.0, 320, 520]) {
+            XCTAssertEqual(px, chrome, accuracy: 0.01)
+        }
+    }
+
     // MARK: - Documents
 
     private func length(_ px: Double) -> IRValue { .object(["type": .string("length"), "px": .double(px)]) }
@@ -86,12 +104,41 @@ final class TableFittedColumnsTests: XCTestCase {
         XCTAssertEqual(widths[1] / widths[0], 5.0 / 3.0, accuracy: 0.01)
     }
 
-    func testATableThatFitsAndAnUnknownCellKeepTheWidthsTheyMeasure() throws {
+    func testATableThatFitsKeepsTheWidthsItsCellsMeasure() throws {
         // On shared columns, but not solved before the layout.
         let fits = try XCTUnwrap(plan(box("table", [box("tr", [box("td", text: "Tea"), box("td", text: "Beans")])])))
         XCTAssertNil(fits.widths)
+    }
+
+    /// Without the width of a picture that did not load no column is known: the rows are laid out one by one, as before.
+    func testATableWithAnUnknownCellKeepsItsLayout() {
         let picture = box("td", [box("img")])
-        XCTAssertNil(try XCTUnwrap(plan(box("table", [box("tr", [picture, box("td", text: sentence)])]))).widths)
+        XCTAssertNil(plan(box("table", [box("tr", [picture, box("td", text: sentence)])])))
+        let float = box("div", text: "aside", [IRProperty(type: "Float", data: .string("LEFT"))])
+        XCTAssertNil(plan(box("table", [box("tr", [box("td", [float]), box("td", text: sentence)])])))
+    }
+
+    /// A table in a cell is as wide as its columns, and the table around it stays inside the page.
+    func testATableInACellCountsWithItsColumns() throws {
+        let inner = box("table", [box("tr", [box("td", text: "in 1"), box("td", text: "inner two")]),
+                                  box("tr", [box("td", text: "in three long"), box("td", text: "4")])])
+        let table = box("table", [box("tr", [box("td", text: "outer left"), box("td", [inner]), box("td", text: "outer right")])])
+        let widths = try XCTUnwrap(plan(table)?.widths)
+        XCTAssertEqual(widths.reduce(0, +), 358, accuracy: 0.1)
+        // Least 50 and 50 ("three", "inner"), on one line 130 and 90, and three gaps of 2 px (the browser's own spacing).
+        let want = TableCellExtents { text, _, _, _ in
+            Want(least: (text.split(separator: " ").map { Double($0.count * 10) }.max() ?? 0), line: Double(text.count * 10))
+        }.of(box("td", [inner]), inherited: [])
+        XCTAssertEqual(want.map { $0.line - $0.least }, 120)
+        XCTAssertGreaterThanOrEqual(widths[1], try XCTUnwrap(want).least)
+    }
+
+    /// `<td>Name</td><td><input></td>`: a form control has the width UAWidgetView draws.
+    func testAFormControlInACellIsMeasured() throws {
+        let form = box("table", [box("tr", [box("td", text: sentence), box("td", [box("input")])])])
+        let widths = try XCTUnwrap(plan(form)?.widths)
+        XCTAssertEqual(widths.reduce(0, +), 358, accuracy: 0.1)
+        XCTAssertEqual(widths[1], Double(UAWidgetsGeometry.FIELD_W), accuracy: 0.1)
     }
 
     /// `table{border-collapse:collapse} td,th{border:1px solid}`: equal borders, but the texts make the columns.

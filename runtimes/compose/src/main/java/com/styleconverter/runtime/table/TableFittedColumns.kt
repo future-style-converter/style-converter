@@ -70,19 +70,25 @@ object TableFittedColumns {
     }
 
     /**
-     * The columns' wants from the cells' one-line widths and least widths. A spanning cell widens
-     * the columns it covers (§3.9.2, TableSpanGrid.columnWidths).
+     * The columns' wants from the cells' one-line widths and least widths. A cell over several columns
+     * widens them, narrow spans first, and Chrome shares its width out by the rule above, as if the
+     * columns it covers were the table (§3.9.2): a wide column takes more of a long line than a narrow one.
      */
     fun columns(grid: TableSpanGrid.Grid, natural: List<Double>, least: List<Double>, spacing: Double): List<Want> {
-        val plain = grid.copy(tableWidth = null)
-        val min = TableSpanGrid.columnWidths(plain, least, spacing)
-        val line = TableSpanGrid.columnWidths(plain, natural.zip(least, ::maxOf), spacing)
-        val fixed = BooleanArray(grid.cols)
-        val percent = arrayOfNulls<Double>(grid.cols)
-        for (cell in grid.cells) if (cell.colSpan == 1) {
-            if (cell.fixedWidth) fixed[cell.col] = true
-            cell.percent?.let { percent[cell.col] = maxOf(percent[cell.col] ?: 0.0, it) }
+        val out = MutableList(grid.cols) { Want(0.0, 0.0) }
+        for ((i, cell) in grid.cells.withIndex()) if (cell.colSpan == 1) {
+            val c = out[cell.col]
+            out[cell.col] = Want(maxOf(c.least, least[i]), maxOf(c.line, least[i], natural[i]), c.fixed || cell.fixedWidth,
+                listOfNotNull(c.percent, cell.percent).maxOrNull())
         }
-        return List(grid.cols) { Want(min[it], line[it], fixed[it], percent[it]) }
+        for ((i, cell) in grid.cells.withIndex().sortedBy { it.value.colSpan }) if (cell.colSpan > 1) {
+            val covered = cell.col until cell.col + cell.colSpan
+            val gaps = spacing * (cell.colSpan - 1)
+            val min = widths(out.slice(covered), 0.0, least[i] - gaps)
+            covered.forEachIndexed { n, c -> out[c] = out[c].copy(least = maxOf(out[c].least, min[n])) }
+            val line = widths(out.slice(covered), 0.0, maxOf(least[i], natural[i]) - gaps)
+            covered.forEachIndexed { n, c -> out[c] = out[c].copy(line = maxOf(out[c].line, line[n])) }
+        }
+        return out
     }
 }
