@@ -1742,7 +1742,7 @@ public struct ComponentRenderer: View {
                 .environment(\.verticalWrapLimit, nil)
                 .environment(\.inheritedTextProperties, InheritedText.inheritable(from: resolvedProperties))
         } else if multicolGridRows != nil, let box = multicolBox(style: style) {
-            // Wave 58 (L4): a grid in balanced columns breaks between its rows.
+            // Wave 59 (L2): a grid in balanced columns breaks between its rows.
             MulticolGridRowsLayout(count: box.used.count, gapPx: CGFloat(box.gapPx)) {
                 contentOrPlaceholder(style: style)
             }
@@ -3379,7 +3379,7 @@ public struct ComponentRenderer: View {
         }
     }
 
-    /// Wave 58 (L4) — the rows of the one grid in this multicol container; WPT capture only.
+    /// Wave 59 (L2) — the rows of the one grid in this multicol container; WPT capture only.
     private var multicolGridRows: [IRComponent]? { wptCaptureMode ? MulticolGridRows.of(component) : nil }
 
     private func multicolBoxFlow(style: ComponentStyle) -> MulticolBoxFlowView? {

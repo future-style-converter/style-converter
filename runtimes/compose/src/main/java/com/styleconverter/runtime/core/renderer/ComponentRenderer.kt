@@ -2561,7 +2561,7 @@ object ComponentRenderer {
                 positioned = { RenderContent(component.copy(children = boxFlow.positioned), textColor, displayConfig) })
             return
         }
-        // Wave 58 (L4): a grid in balanced columns breaks between its rows.
+        // Wave 59 (L2): a grid in balanced columns breaks between its rows.
         val gridRows = com.styleconverter.runtime.columns.MulticolGridRows.remembered(component, LocalWptCaptureMode.current)
         if (gridRows != null) {
             com.styleconverter.runtime.columns.MulticolGridRows.Render(component, modifier) {
