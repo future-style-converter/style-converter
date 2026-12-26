@@ -42,9 +42,6 @@ object InsideMarkerText {
         if (config.listStyleType == ListStyleType.CUSTOM) return null
         if (!item.children.isNullOrEmpty() || !item.runs.isNullOrEmpty() ||
             !item.pseudos.isNullOrEmpty() || !item.decorations.isNullOrEmpty()) return null
-        // `、` has no space after it, so its row has no gap to get wrong. A joined run of
-        // ideographs must be broken between them, which the iOS line breaker cannot do yet.
-        if (ListMarkerSuffixGap.gapDp(marker) != ListMarkerRow.gapDp) return null
         // The marker is a box that isolates its direction (css-lists-3 §3.1.1); one string
         // cannot, and `١. ١` would change places.
         if ((marker + text).codePoints().anyMatch(::isRightToLeft)) return null
@@ -54,13 +51,21 @@ object InsideMarkerText {
         if (marker.any { it in '0'..'9' } &&
             type?.let { ValueExtractors.extractKeyword(it) }?.lowercase()?.replace('_', '-') in DECIMAL) return null
         return item.copy(
-            // The bake cut the space of the suffix off.
-            _text = "$marker $text", _tag = null, markerText = null,
+            _text = marker + separatorAfter(marker) + text, _tag = null, markerText = null,
             // The marker is spent: `display: list-item` may not make another.
             properties = item.properties.map {
                 if (it.type == "Display") IRProperty("Display", JsonPrimitive("BLOCK")) else it
             })
     }
+
+    /**
+     * What stands between the marker and the text. The bake cut the space of the suffix off;
+     * `、` (the suffix of the cjk-decimal family, css-counter-styles-3 §6.2) never had one.
+     * Wave 58 (L37): such a marker is joined too; in its own box it left the text a column
+     * one or two characters wide (cjk-earthly-branch/css3-counter-styles-202).
+     */
+    internal fun separatorAfter(marker: String): String =
+        if (ListMarkerSuffixGap.gapDp(marker) == ListMarkerRow.gapDp) " " else ""
 
     /** The styles whose markers are `::marker` digits; null is the `<ol>` default. */
     private val DECIMAL = setOf(null, "decimal", "decimal-leading-zero")

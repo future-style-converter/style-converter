@@ -42,10 +42,6 @@ enum InsideMarkerText {
         if ListMarkerSymbol.shape(for: type, markerText: marker) != nil { return nil }
         // A `<string>` marker carries its own spaces: the one added below would be extra.
         if type == .custom { return nil }
-        // `、` has no space after it, so its row has no gap to get wrong. A joined run of
-        // ideographs must be broken between them, which GreedyLineBreaker cannot do yet:
-        // the text wrapped under a box one line high.
-        if marker.hasSuffix("\u{3001}") { return nil }
         // The marker is a box that isolates its direction (css-lists-3 §3.1.1); one string
         // cannot, and `١. ١` would change places.
         if (marker + text).unicodeScalars.contains(where: isRightToLeft) { return nil }
@@ -56,8 +52,7 @@ enum InsideMarkerText {
             guard let keyword = declared.flatMap({ ValueExtractors.extractKeyword($0.data) }),
                   !decimal.contains(ValueExtractors.normalize(keyword)) else { return nil }
         }
-        // The bake cut the space of the suffix off.
-        let joined = marker + " " + text
+        let joined = marker + separator(after: marker) + text
         // The marker is spent: neither the tag nor `display: list-item` may make another.
         let own = item.properties.map { property -> IRProperty in
             guard property.type == "Display" else { return property }
@@ -68,6 +63,15 @@ enum InsideMarkerText {
                            children: nil, slot: item.slot, text: joined, pseudos: nil,
                            meta: IRMeta(role: meta.role, attrs: meta.attrs, lang: meta.lang),
                            variables: item.variables)
+    }
+
+    /// What stands between the marker and the text. The bake cut the space of the suffix
+    /// off; `、` (the suffix of the cjk-decimal family, css-counter-styles-3 §6.2) never had
+    /// one. Wave 58 (L37): such a marker is joined too, now that IdeographBreaks breaks the
+    /// run between ideographs; in its own box it left the text a column one or two
+    /// characters wide (cjk-earthly-branch/css3-counter-styles-202).
+    static func separator(after marker: String) -> String {
+        marker.hasSuffix("\u{3001}") ? "" : " "
     }
 
     /// Hebrew, Arabic and their neighbours, by block like the Kotlin twin. The bidi class

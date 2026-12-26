@@ -44,11 +44,19 @@ final class InsideMarkerTextTests: XCTestCase {
         XCTAssertNil(item.meta?.markerText)
     }
 
+    /// Wave 58 (L37) — cjk-earthly-branch/css3-counter-styles-202, row 100: `、` has no space
+    /// after it, and the text wraps under the marker (IdeographBreaks breaks the run).
+    /// Fails with the `、` clause back in `join`, and with `separator` always a space.
+    func testAnIdeographicCommaMarkerJoinsWithoutASpace() throws {
+        let row = [(marker, #""markerText":"一〇〇、""#), (text, #""text":"一〇〇""#)]
+        XCTAssertEqual(try joined(row)?.text, "一〇〇、一〇〇")
+        XCTAssertEqual(InsideMarkerText.separator(after: "一〇〇、"), "")
+        XCTAssertEqual(InsideMarkerText.separator(after: "Ժ."), " ")
+    }
+
     func testEveryOtherItemKeepsItsMarkerRow() throws {
         XCTAssertNil(try joined(.outside))
         XCTAssertNil(try joined([(marker, #""role":"ws-after""#)]))
-        // cjk-decimal/004: no space, and ideographs break between any two.
-        XCTAssertNil(try joined([(marker, #""markerText":"一〇〇、""#), (text, #""text":"一〇〇""#)]))
         // arabic-indic/102: in one string the two numbers would change places.
         XCTAssertNil(try joined([(marker, #""markerText":"١.""#), (text, #""text":"١""#)]))
         // The same in persian, whose digits are not of a right-to-left class.

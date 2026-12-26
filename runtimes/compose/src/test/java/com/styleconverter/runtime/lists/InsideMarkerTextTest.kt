@@ -39,14 +39,23 @@ class InsideMarkerTextTest {
         assertEquals(item.properties, joined.properties)
     }
 
+    /**
+     * Wave 58 (L37) — cjk-earthly-branch/css3-counter-styles-202, row 100: `、` has no space
+     * after it, and the text wraps under the marker. Fails with the `、` clause back in `join`.
+     */
+    @Test
+    fun `an ideographic comma marker joins without a space`() {
+        assertEquals("一〇〇、一〇〇", join(item.copy(markerText = "一〇〇、", _text = "一〇〇"))?._text)
+        assertEquals("", InsideMarkerText.separatorAfter("一〇〇、"))
+        assertEquals(" ", InsideMarkerText.separatorAfter("Ժ."))
+    }
+
     @Test
     fun `every other item keeps its marker row`() {
         assertNull(join(position = ListStylePosition.OUTSIDE))
         assertNull(join(item.copy(markerText = null)))
         assertNull(join(item.copy(_text = null)))
         assertNull(join(item.copy(children = listOf(item))))
-        // cjk-decimal/004: no space, and ideographs break between any two.
-        assertNull(join(item.copy(markerText = "一〇〇、", _text = "一〇〇")))
         // arabic-indic/102: in one string the two numbers would change places.
         assertNull(join(item.copy(markerText = "١.", _text = "١")))
         // The same in persian, whose digits are not of a right-to-left class.
