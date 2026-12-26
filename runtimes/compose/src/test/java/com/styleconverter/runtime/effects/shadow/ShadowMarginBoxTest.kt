@@ -168,6 +168,20 @@ class ShadowMarginBoxTest {
         assertEquals(listOf(m24, MarginInsets.NONE), capturedMarginInsets(threaded))
     }
 
+    /** css-tables/box-shadow-001, the cell: a 20 px border on every side and an inset shadow. */
+    @Test
+    fun `the live chain hands the inset painter the border band`() {
+        fun side(s: String) = listOf("Border${s}Width" to """{"px":20}""", "Border${s}Style" to "\"SOLID\"",
+            "Border${s}Color" to """{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}""")
+        val cell = listOf("Top", "Right", "Bottom", "Left").flatMap(::side) + ("BoxShadow" to
+            """[{"x":{"px":60},"y":{"px":0},"c":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"},"inset":true}]""")
+        val config = StyleApplier.extractConfig(
+            cell.map { (type, data) -> type to Json.parseToJsonElement(data) }, wptCaptureMode = true)
+        val captured = capturedMarginInsets(StyleApplier.applyConfig(Modifier, config, wptCaptureMode = true))
+        // css-backgrounds-3 §7.1.1: an inset shadow is drawn inside the padding box.
+        assertTrue(captured.toString(), MarginInsets(20.dp, 20.dp, 20.dp, 20.dp) in captured)
+    }
+
     @Test
     fun `margin bands keep the single draw node per painter`() {
         // The bands ride INSIDE the existing lambdas — no new node, so the
