@@ -46,9 +46,12 @@ final class BordersTests: XCTestCase {
 
     // A dashed outline's sides span the whole outer rectangle, like a border's.
     func testDashedOutlineSides() {
-        let top = OutlineDashedView.sides(in: CGSize(width: 114, height: 54), width: 5)[0]
-        XCTAssertEqual(top.0, CGPoint(x: 0, y: 2.5))
-        XCTAssertEqual(top.1, CGPoint(x: 114, y: 2.5))
+        let sides = OutlineDashedView.sides(in: CGSize(width: 114, height: 54), width: 5)
+        // Top, right, bottom, left, each half a line inside its edge.
+        let starts = [CGPoint(x: 0, y: 2.5), CGPoint(x: 111.5, y: 0), CGPoint(x: 0, y: 51.5), CGPoint(x: 2.5, y: 0)]
+        let ends = [CGPoint(x: 114, y: 2.5), CGPoint(x: 111.5, y: 54), CGPoint(x: 114, y: 51.5), CGPoint(x: 2.5, y: 54)]
+        XCTAssertEqual(sides.map(\.0), starts)
+        XCTAssertEqual(sides.map(\.1), ends)
     }
 
     // Per-edge dash fitting — the edge must start AND end on a full dash
