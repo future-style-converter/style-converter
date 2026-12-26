@@ -73,4 +73,14 @@ final class ListMarkerEmptyItemTests: XCTestCase {
                                                gap: 4, alignsByBaseline: false)
         XCTAssertEqual(full.height, 0)
     }
+
+    func testAnEmptyItemsLineEndsAfterItsMarkerUnlessThatIsAPaintedSymbol() throws {
+        // name-case-sensitivity `__0__3` ("‣.") and a list of bullets.
+        let floated = try li("[{\"type\":\"Float\",\"data\":\"LEFT\"}]")
+        XCTAssertTrue(ListMarkerEmptyItem.endsLineAfterMarker(floated, type: .custom, marker: "‣."))
+        XCTAssertFalse(ListMarkerEmptyItem.endsLineAfterMarker(try li(text: "foo"), type: .custom, marker: "‣."))
+        let disc = ListMarkerText.marker(index: 0, config: ListMarkerConfig(type: .disc))
+        XCTAssertFalse(ListMarkerEmptyItem.endsLineAfterMarker(floated, type: .disc, marker: disc))
+        XCTAssertEqual(ListMarkerEmptyItem.lineEnd("001. "), "001.")
+    }
 }

@@ -4755,6 +4755,11 @@ public struct ComponentRenderer: View {
                                         // spells ListMarkerLineBox
                                         // .DEFAULT_FONT_SIZE_SP.
                                         markerFontSizePx: style.text.fontSize ?? 16,
+                                        markerLineHeightPx: Self.effectiveLineHeight(
+                                            declared: style.text.lineHeight,
+                                            declaredNormal: style.text.lineHeightIsNormal,
+                                            fontSizePx: style.text.fontSize ?? 16,
+                                            wptCaptureMode: wptCaptureMode),
                                         isCSSFlex: isCSSFlex,
                                         childAgg: childAgg, parentAgg: parentAgg)
                     } else if isCSSFlex {
@@ -5405,6 +5410,7 @@ public struct ComponentRenderer: View {
                                  exposesBaseline: Bool,
                                  markerType: ListMarkerType,
                                  markerFontSizePx: CGFloat,
+                                 markerLineHeightPx: CGFloat?,
                                  isCSSFlex: Bool,
                                  childAgg: LayoutAggregate?,
                                  parentAgg: LayoutAggregate?) -> some View {
@@ -5511,6 +5517,7 @@ public struct ComponentRenderer: View {
                                childAgg: childAgg, parentAgg: parentAgg)
             }
         } else {
+            let endsLine = ListMarkerEmptyItem.endsLineAfterMarker(child, type: markerType, marker: markerText)
             // An `inside` item whose in-flow text the marker must push
             // along the line, or an unknown position (a baked marker under
             // a non-list parent): the leading-inline-box row. Its
@@ -5521,12 +5528,12 @@ public struct ComponentRenderer: View {
                         itemExposesTextBaseline: exposesBaseline),
                    // Wave 55 (lane L5, U2i-ios): the same string-keyed
                    // stand-in gap as the hang (ListMarkerSuffixGap).
-                   spacing: ListMarkerSuffixGap.points(forMarker: markerText,
-                                                 isString: markerType == .custom)) {
+                   spacing: endsLine ? 0 : ListMarkerSuffixGap.points(
+                        forMarker: markerText, isString: markerType == .custom)) {
                 // Wave 34 (lane F1) — per-script font runs, same rule as the
                 // inside-overlay branch above. This is the OUTSIDE marker row,
                 // the branch the armenian / bengali / cambodian documents take.
-                Text(ScriptFallbackFonts.annotate(painted,
+                Text(ScriptFallbackFonts.annotate(endsLine ? ListMarkerEmptyItem.lineEnd(painted) : painted,
                                                   enabled: wptCaptureMode,
                                                   size: markerFontSizePx))
                     .listMarkerDigits()
@@ -5536,6 +5543,8 @@ public struct ComponentRenderer: View {
                                       fontSizePx: markerFontSizePx,
                                       // Symbol box width: 22px advance at 16px.
                                       hangsOutside: false)
+                    // Wave 59: with no text beside it the marker IS the line.
+                    .frame(height: ListMarkerEmptyItem.isEmpty(child) ? markerLineHeightPx : nil)
                 markerItemView(child: child, isCSSFlex: isCSSFlex,
                                childAgg: childAgg, parentAgg: parentAgg)
             }

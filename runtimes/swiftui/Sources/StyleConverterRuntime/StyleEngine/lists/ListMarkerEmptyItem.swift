@@ -62,6 +62,22 @@ enum ListMarkerEmptyItem {
         return !item.properties.contains { declaredBlockSize.contains($0.type) }
     }
 
+    /// Wave 59: nothing follows the marker of an EMPTY item, so the space its suffix
+    /// ends in, or that a `<string>` marker carries itself, ends the line and takes no
+    /// room there: `001.‣.1.` and not `001. ‣. 1.` for three floated items
+    /// (counter-style-at-rule/name-case-sensitivity). A disc, circle or
+    /// square is a box of its own width, whose margin is no space, and keeps it.
+    static func endsLineAfterMarker(_ item: IRComponent, type: ListMarkerType, marker: String) -> Bool {
+        isEmpty(item) && ListMarkerSymbol.shape(for: type, markerText: marker) == nil
+    }
+
+    /// The marker without the spaces that end its line.
+    static func lineEnd(_ marker: String) -> String {
+        var line = Substring(marker)
+        while line.last == " " { line.removeLast() }
+        return String(line)
+    }
+
     /// The inside-overlay decision with emptiness folded in: the overlay
     /// only for a NON-empty item; an empty one takes the HStack, where the
     /// marker sizes the line.
