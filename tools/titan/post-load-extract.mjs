@@ -155,6 +155,7 @@ import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
 import { applyPlaceholderInk, bareFieldSuppression, readBareField } from './text-field-bake.mjs';
 // wave 58: declarations a script changed outside the computed list below (text-decoration, gap rules, …).
 import { adoptLiveBags } from './post-load-live-bags.mjs';
+import { obeyedInsets } from './used-inset-side.mjs';       // wave 58: which inset an over-constrained box obeys
 import { gradientToKeep } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
 
 const __filename = fileURLToPath(import.meta.url);
@@ -692,8 +693,16 @@ function inPageWalker(params) {
         pseudoPlaces = pseudoPlaces ?? {};
         pseudoPlaces[role] = { top: ps.top, left: ps.left, width: ps.width, height: ps.height };
       }
+      // wave 58: where layout put a positioned box in its containing block
+      // (used-inset-side.mjs). Nothing is claimed for a static offsetParent (a
+      // table part or the body) and in a grid, whose AREA contains the box.
+      const cb = oof ? el.offsetParent : null;
+      const cbs = cb ? getComputedStyle(cb) : null;
+      const place = cbs && cbs.position !== 'static' && !/grid/.test(cbs.display) ? {
+        left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight,
+        cbWidth: cb.clientWidth, cbHeight: cb.clientHeight } : null;
       records.push({
-        path, tag, styles, pseudoPlaces,
+        path, tag, styles, pseudoPlaces, place,
         rect: { x: +r.x.toFixed(2), y: +r.y.toFixed(2),
                 width: +r.width.toFixed(2), height: +r.height.toFixed(2) },
         // Scroll guard inputs — the IR has no scroll-offset model.
@@ -1510,8 +1519,14 @@ export function overlayComputedOnComponent(cmp, styles, opts = {}) {
   // When the leading inset was NOT written (auto → deleted above), the
   // trailing one is the real anchor and stays.
   // (wave-57 L2 U5: a bare text field's size is concrete too, only not written.)
-  if (props.left !== undefined && (props.width !== undefined || fieldSuppress.has('width'))) delete props.right;
-  if (props.top !== undefined && (props.height !== undefined || fieldSuppress.has('height'))) delete props.bottom;
+  // wave 58: rtl and vertical pages ignore the LEADING one; the walker measured which (used-inset-side.mjs).
+  const obeyed = obeyedInsets(styles, opts.place);
+  if (props.left !== undefined && (props.width !== undefined || fieldSuppress.has('width'))) {
+    delete props[obeyed.x === 'right' ? 'left' : 'right'];
+  }
+  if (props.top !== undefined && (props.height !== undefined || fieldSuppress.has('height'))) {
+    delete props[obeyed.y === 'bottom' ? 'top' : 'bottom'];
+  }
 }
 
 /**
@@ -1564,7 +1579,8 @@ export function mergePostLoadIntoFixture(fixture, stem, records, opts = {}) {
     // wave-52 lane L11: the parent snapshot + DOM tag feed the colour
     // introduce route (introducesOverParent); nothing else reads them.
     overlayComputedOnComponent(cmp, rec.styles,
-      { parentStyles: parentStylesOf(rec), tag: rec.tag, field: rec.field, bareField: opts.bareField });
+      { parentStyles: parentStylesOf(rec), tag: rec.tag, field: rec.field, bareField: opts.bareField,
+        place: rec.place });
     applyPlaceholderInk(cmp, rec.field, opts.bareField);
     // wave-57: insets of a generated box that only an anchor layout resolves.
     bakePseudoPlaces(cmp, rec.pseudoPlaces);
