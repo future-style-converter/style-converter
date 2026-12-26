@@ -44,7 +44,7 @@ object UnbrokenMembers {
         if (kid.properties.any { it.type in OTHER_BOX }) return null
         val mode = LineBoxChildMetrics.keyword(kid.properties, "WhiteSpace")?.takeIf { it == "nowrap" || it == "pre" }
             ?: return null
-        if (text.any(::breaksWithoutSpace)) {
+        if (text.codePoints().anyMatch(::breaksWithoutSpace)) {
             // No silent fallthrough: the stacked drawing stays for this piece.
             runCatching { android.util.Log.i("UnbrokenMembers", "${kid.name}: a $mode piece with a break opportunity that is no space; not folded") }
             return null
@@ -55,18 +55,20 @@ object UnbrokenMembers {
     /** A character the line may break at or after although it is no space
      *  (UAX #14 classes HY, BA, ZW, ID, SA and the Hangul ones): making the
      *  spaces unbreakable would not keep such a piece on one line. U+2011
-     *  NON-BREAKING HYPHEN is none. */
-    internal fun breaksWithoutSpace(ch: Char): Boolean {
-        val c = ch.code
+     *  NON-BREAKING HYPHEN is none. [c] is a code point. Same table in the
+     *  Swift twin and in the tests of both. */
+    internal fun breaksWithoutSpace(c: Int): Boolean {
         if (c == 0x2D || c == 0xAD || c == 0x200B || c == 0x058A) return true
         if (c in 0x2010..0x2014 && c != 0x2011) return true
         // Thai, Lao, Myanmar, Khmer (SA).
         if (c in 0x0E00..0x0EFF || c in 0x1000..0x109F || c in 0x1780..0x17FF) return true
         // Hangul Jamo; CJK radicals to the unified ideographs; Hangul
-        // syllables; compatibility ideographs; full-width forms; and the
-        // surrogate halves of the supplementary ideographs.
-        return c in 0x1100..0x11FF || c in 0x2E80..0x9FFF || c in 0xAC00..0xD7AF ||
-            c in 0xF900..0xFAFF || c in 0xFF00..0xFFEF || c in 0xD800..0xDFFF
+        // syllables; compatibility ideographs; full-width forms.
+        if (c in 0x1100..0x11FF || c in 0x2E80..0x9FFF || c in 0xAC00..0xD7AF ||
+            c in 0xF900..0xFAFF || c in 0xFF00..0xFFEF) return true
+        // Tangut to Nushu and the kana supplements; emoji and the other
+        // pictographs (class ID by default); the supplementary ideographs.
+        return c in 0x16FE0..0x18DFF || c in 0x1AFF0..0x1B2FF || c in 0x1F000..0x1FAFF || c in 0x20000..0x3FFFF
     }
 
     /** The text of the piece with its unbreakable spaces written as such. */

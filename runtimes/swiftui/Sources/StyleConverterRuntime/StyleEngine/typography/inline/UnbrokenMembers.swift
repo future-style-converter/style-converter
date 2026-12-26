@@ -57,7 +57,8 @@ enum UnbrokenMembers {
     /// A character the line may break at or after although it is no space
     /// (UAX #14 classes HY, BA, ZW, ID, SA and the Hangul ones): making the
     /// spaces unbreakable would not keep such a piece on one line. U+2011
-    /// NON-BREAKING HYPHEN is none.
+    /// NON-BREAKING HYPHEN is none. Same table in the Compose twin and in the
+    /// tests of both.
     static func breaksWithoutSpace(_ scalar: Unicode.Scalar) -> Bool {
         let c = scalar.value
         if c == 0x2D || c == 0xAD || c == 0x200B || c == 0x058A { return true }
@@ -73,7 +74,11 @@ enum UnbrokenMembers {
         if (0xAC00...0xD7AF).contains(c) { return true }
         if (0xF900...0xFAFF).contains(c) { return true }
         if (0xFF00...0xFFEF).contains(c) { return true }
-        // The supplementary ideographic planes.
+        // Tangut to Nushu and the kana supplements; emoji and the other
+        // pictographs (class ID by default); the supplementary ideographs.
+        if (0x16FE0...0x18DFF).contains(c) { return true }
+        if (0x1AFF0...0x1B2FF).contains(c) { return true }
+        if (0x1F000...0x1FAFF).contains(c) { return true }
         return (0x20000...0x3FFFF).contains(c)
     }
 

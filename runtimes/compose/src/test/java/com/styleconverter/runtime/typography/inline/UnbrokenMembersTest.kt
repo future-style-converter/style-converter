@@ -83,12 +83,22 @@ class UnbrokenMembersTest {
         // after the hyphen once the declaration is gone, so the piece stays.
         val hyphened = root(e027.replace("uncharacteristically", "well-known"))
         assertSame(hyphened, UnbrokenMembers.resolve(hyphened))
-        assertTrue(UnbrokenMembers.breaksWithoutSpace('\u00AD'))
-        assertTrue(UnbrokenMembers.breaksWithoutSpace('\u200B'))
-        assertTrue(UnbrokenMembers.breaksWithoutSpace('\u4E2D'))
-        assertTrue(UnbrokenMembers.breaksWithoutSpace('\u0E01'))
-        // U+2011 NON-BREAKING HYPHEN and the no-break space are no breaks.
-        assertTrue(!UnbrokenMembers.breaksWithoutSpace('\u2011') && !UnbrokenMembers.breaksWithoutSpace(nb))
+    }
+
+    /** The same table as in UnbrokenMembersTests.swift. */
+    @Test fun `the characters a line may break at without a space`() {
+        val breaks = listOf(0x2D, 0xAD, 0x058A, 0x200B, 0x2010, 0x2012, 0x2013, 0x2014, 0x0E01, 0x0E81, 0x1000, 0x1780,
+            0x1100, 0x3042, 0x4E2D, 0xAC00, 0xF900, 0xFF21, 0x17000, 0x1B000, 0x1F1E6, 0x1F600, 0x1F9D1, 0x1FAE0, 0x20000, 0x30000)
+        // U+2011 NON-BREAKING HYPHEN and the no-break space are no breaks; nor are
+        // the letters beyond the basic plane: Gothic, mathematical bold A, Adlam.
+        val none = listOf(0x20, 0x41, 0xA0, 0x2011, 0x2015, 0x05D0, 0x0E00 - 1, 0x10330, 0x1D400, 0x1E900, 0x1FB00)
+        for (c in breaks) assertTrue(c.toString(16), UnbrokenMembers.breaksWithoutSpace(c))
+        for (c in none) assertTrue(c.toString(16), !UnbrokenMembers.breaksWithoutSpace(c))
+        // Read by code point: a piece with an emoji stays, one with mathematical letters is rewritten.
+        val smile = root(e027.replace("uncharacteristically", "smile \uD83D\uDE00"))
+        assertSame(smile, UnbrokenMembers.resolve(smile))
+        val bold = root(e027.replace("uncharacteristically", "bold \uD835\uDC00"))
+        assertTrue(UnbrokenMembers.resolve(bold) !== bold)
     }
 
     @Test fun `015 - a wbr in a pre line is nothing, and the text is one run again`() {
