@@ -53,12 +53,15 @@ class InertInitialValueTest {
         fun with(p: IRProperty) = fold(host.copy(children = host.children!!.map { it.copy(properties = it.properties + p) }))
         for (p in listOf(
             prop("Position", "\"RELATIVE\""),
-            prop("MarginLeft", """{"type":"length","px":1}"""),
             prop("Display", "\"BLOCK\""),
         )) {
             assertFalse(p.type, InertInitialValue.holds(p))
             assertTrue(p.type, with(p) is InlineRunFold.Outcome.Bailed)
         }
+        // Nor is a side margin, but since wave 58 (L10) the fold keeps it as space in the line.
+        val margin = prop("MarginLeft", """{"type":"length","px":1}""")
+        assertFalse(InertInitialValue.holds(margin))
+        assertTrue(with(margin) is InlineRunFold.Outcome.Folded)
         // A painted background is not inert either, but since lane L19 a member without nested members keeps it: the
         // fold succeeds and the red band rides behind the member's own glyphs.
         val red = prop("BackgroundColor", """{"srgb":{"r":1,"g":0,"b":0},"original":"red"}""")

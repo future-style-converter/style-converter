@@ -12,8 +12,7 @@ import com.styleconverter.runtime.core.ir.IRComponent
 object PagePlacement {
     /** Called on the document's own roots, before the canvas takes the body's margins. */
     fun rewrite(roots: List<IRComponent>): List<IRComponent> {
-        var out = ContentsPosition.rewrite(roots)
-        out = LiftedBoxStart.rewrite(out)
+        var out = LiftedBoxStart.rewrite(roots)
         out = PaintAfterLift.rewrite(out)
         out = ClipEscape.rewrite(out)
         out = FixedFirstInScroller.rewrite(out)

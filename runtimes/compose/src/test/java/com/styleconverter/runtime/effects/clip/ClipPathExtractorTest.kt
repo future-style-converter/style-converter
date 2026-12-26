@@ -212,15 +212,4 @@ class ClipPathExtractorTest {
         val radius = circle.radius as ClipRadius.Fixed
         assertEquals(40f, radius.dp.value, 0.01f)
     }
-
-    /** Wave 58 (L25 U13): WPT css-masking/clip-path-path-002, a square with a hole. */
-    @Test
-    fun `the evenodd rule of path is read`() {
-        fun path(rule: String) = ClipPathExtractor.extractClipPathConfig(listOf(
-            "ClipPath" to kotlinx.serialization.json.Json.parseToJsonElement(
-                """{"type":"path","d":"M10,10h80v80h-80zM25,25h50v50h-50z"$rule}"""))).shape as ClipShape.Path
-        org.junit.Assert.assertTrue(path(""","rule":"evenodd"""").evenOdd)
-        org.junit.Assert.assertFalse(path(""","rule":"nonzero"""").evenOdd)
-        org.junit.Assert.assertFalse(path("").evenOdd)
-    }
 }

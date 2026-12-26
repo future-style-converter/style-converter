@@ -113,7 +113,7 @@ class NegativeBlockMarginTest {
         var dir: File? = File(System.getProperty("user.dir") ?: ".").absoluteFile
         while (dir != null && !File(dir, path).exists()) dir = dir.parentFile
         val source = File(requireNotNull(dir) { "repo root not found" }, path).readText()
-        val zoom = source.indexOf("ZoomApplier.applyZoom(result")
+        val zoom = source.indexOf("result = ZoomApplier.applyZoom(")
         val pull = source.indexOf("MarginApplier.applyBlockPull(")
         assertTrue(zoom in 1 until pull && pull < source.indexOf("TransformApplier.applyTransforms("))
     }

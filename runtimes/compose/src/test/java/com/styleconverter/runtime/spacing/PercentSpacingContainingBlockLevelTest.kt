@@ -130,7 +130,10 @@ class PercentSpacingContainingBlockLevelTest {
     @Test fun `S3 - both spacing appliers read the element-level channel inside their composed lane`() {
         val base = "runtimes/compose/src/main/java/com/styleconverter/runtime/spacing/"
         for ((file, name) in listOf("MarginApplier.kt" to "MarginApplier", "PaddingApplier.kt" to "PaddingApplier")) {
-            val lane = composedLane(source(base + file))
+            val src = source(base + file)
+            // Wave 58 (L14): the margin lane's read sits in a helper that the negative margins share.
+            val helper = src.substringAfter("private fun percentContext(", "").substringBefore("\n    }\n")
+            val lane = composedLane(src).let { if ("percentContext(ctx)" in it) it + helper else it }
             // The read goes through the level selector…
             assertTrue("$name's composed lane must read the element-level channel", lane.contains("ElementContainingBlock.containingBlockFor("))
             assertTrue("$name must pass the element channel", lane.contains("element = ElementContainingBlock.LocalElementContainingBlock.current"))
