@@ -36,6 +36,12 @@ struct TransformsApplier: ViewModifier {
     // carries the measured defect and the channel's contract.
     @Environment(\.cssInheritedTransform) private var inheritedTransform: [TransformFn]
 
+    // Wave 58 (L32 U2) — the parent's `perspective` (css-transforms-2 §8) and
+    // this element's own, for its children. ParentPerspective.swift.
+    @Environment(\.cssPerspectiveFromParent) private var perspectiveAbove: ParentPerspective?
+    @Environment(\.cssPerspectiveOwn) private var perspectiveOwn: ParentPerspective?
+    @State private var perspectivePlace = ParentPerspectivePlace()
+
     func body(content: Content) -> some View {
         // Short-circuit: nothing to do, return content as-is.
         guard let raw = config, raw.touched else { return AnyView(content) }
@@ -61,7 +67,16 @@ struct TransformsApplier: ViewModifier {
         // THE canonical pairing). Track the pending distance and feed it
         // to the next 3D rotate, which renders the true keystone via
         // Rotate3DEffect instead of the old flat scale approximation.
-        var v: AnyView = AnyView(content)
+        // Wave 58 (L32 U2): the declaring element marks its border box, inside
+        // its own transform.
+        var v: AnyView = perspectiveOwn.map { AnyView(content.cssPerspectiveBox($0)) } ?? AnyView(content)
+        // …and a child with depth under a parent's perspective is drawn by ONE
+        // projected matrix; `draw` then carries no transform for the steps below.
+        var draw = c
+        if let above = perspectiveAbove, ParentPerspectiveMath.hasDepth(c) {
+            v = AnyView(v.cssProjected(c, by: above, place: perspectivePlace))
+            draw.functions = []; draw.translate = nil; draw.rotate = nil; draw.scale = nil
+        }
         // NO seed from the `perspective` PROPERTY (retro F3, skeptic S2):
         // css-transforms-2 §4.1.1 names two ways a perspective reaches an
         // element — a perspective() FUNCTION in its own list ("computes
@@ -100,7 +115,7 @@ struct TransformsApplier: ViewModifier {
         // list order first, then emit the pairs in reverse.
         var pendingPerspective: CGFloat? = nil                 // §8: the property is the children's, never this list's seed
         var ordered: [(fn: TransformFn, perspectivePx: CGFloat?)] = []
-        for fn in c.functions {
+        for fn in draw.functions {
             if case .perspective(let d) = fn {
                 // Stash for the following 3D rotation; nothing to draw
                 // for the function itself (identity on the z = 0 plane).
@@ -125,9 +140,9 @@ struct TransformsApplier: ViewModifier {
         // function list above: css-transforms-2 §6 composes the individual
         // properties as translate · rotate · scale, so `scale` maps the
         // point first and must be the INNERMOST SwiftUI modifier.
-        if let s = c.scale     { v = AnyView(applyFunction(s, to: v, anchor: anchor)) }
-        if let r = c.rotate    { v = AnyView(applyFunction(r, to: v, anchor: anchor)) }
-        if let t = c.translate { v = AnyView(applyFunction(t, to: v, anchor: anchor)) }
+        if let s = draw.scale     { v = AnyView(applyFunction(s, to: v, anchor: anchor)) }
+        if let r = draw.rotate    { v = AnyView(applyFunction(r, to: v, anchor: anchor)) }
+        if let t = draw.translate { v = AnyView(applyFunction(t, to: v, anchor: anchor)) }
 
         // Step 2b — NON-INVERTIBLE used transform (wave 35, lane B1).
         // css-transforms-1 §8: "If a transform function causes the current

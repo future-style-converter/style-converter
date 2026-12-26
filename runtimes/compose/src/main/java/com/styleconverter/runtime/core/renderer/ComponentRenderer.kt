@@ -1531,12 +1531,19 @@ object ComponentRenderer {
             if (com.styleconverter.runtime.transforms.BackfaceAncestry.concerns(effectiveProperties))
                 com.styleconverter.runtime.transforms.BackfaceAncestry.Local.current
             else com.styleconverter.runtime.transforms.BackfaceAncestry.NONE
+        // Wave 58 (L32 U2) — the parent's `perspective` and what this element
+        // gives its own children (css-transforms-2 §8); kept across
+        // recompositions because it holds the placed border box.
+        val perspectiveAbove = com.styleconverter.runtime.transforms.ParentPerspective.Local.current
+        val perspectiveLink = androidx.compose.runtime.remember(effectiveProperties, perspectiveAbove) {
+            com.styleconverter.runtime.transforms.ParentPerspective.link(effectiveProperties, perspectiveAbove)
+        }
         val baseModifier = try {
             StyleApplier.applyProperties(
                 // Wave 58 (L32 U1): an inline box is not transformable (css-transforms-1 §2).
                 com.styleconverter.runtime.transforms.InlineNotTransformable.strip(component, effectiveProperties),
                 collapsedMargin, wptCaptureModeForSizing, lineClampCapPx,
-                backfaceAncestry,
+                backfaceAncestry, perspectiveLink,
             )
         } catch (e: Exception) {
             android.util.Log.w("StyleApplier", "applyProperties threw for ${component.id}: ${e.message}", e)
@@ -2287,6 +2294,10 @@ object ComponentRenderer {
                 com.styleconverter.runtime.transforms.BackfaceAncestry.Local provides
                     com.styleconverter.runtime.transforms.BackfaceAncestry
                         .published(effectiveProperties, backfaceAncestry),
+                // Wave 58 (L32 U2) — the perspective this element's children
+                // are projected through; null below every other element.
+                com.styleconverter.runtime.transforms.ParentPerspective.Local provides
+                    perspectiveLink.forChildren,
                 // Wave 57 (L9 U5): how many lists enclose the content, this
                 // element included (UaBlockEdgeContext.above reads it).
                 com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth provides listDepth,
