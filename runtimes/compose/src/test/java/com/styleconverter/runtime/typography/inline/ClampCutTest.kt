@@ -26,6 +26,10 @@ class ClampCutTest {
         assertEquals("Line 1| Line 2 [<Line 3>…]", Docs.drawn(cut(Docs.blockEllipsis009)))
     }
 
+    @Test fun `line N may end at a break inside an inline element`() {
+        assertEquals("Line 1| Line 2| <Line 3>…", Docs.drawn(cut(Docs.blockEllipsis004)))
+    }
+
     @Test fun `text makes room for the marker at a place where the line may break`() {
         // 38 characters and "…" in 38.1ch: the last word goes.
         assertEquals("[This line should have an ellipsis…]", Docs.drawn(cut(Docs.blockEllipsis012)))
@@ -45,7 +49,8 @@ class ClampCutTest {
     }
 
     @Test fun `a document that does not prove its lines keeps the height cap`() {
-        val c = Docs.root(Docs.blockEllipsis004)                   // an element with a break inside
+        val c = Docs.root(Docs.blockEllipsis012.replace("\"CH\"", "\"VW\""))
+        assertTrue(c.toString().contains("VW"))
         assertSame(c, ClampCut.resolve(c, emptyList(), 358f))
         // No line behind line N: no marker either.
         val short = Docs.root(Docs.blockEllipsis003.replace("\"count\":3", "\"count\":4"))

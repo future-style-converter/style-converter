@@ -49,8 +49,12 @@ final class ClampCutTests: XCTestCase {
         XCTAssertEqual(try drawn(Docs.blockEllipsis032), "This text is <left-aligned>…")
     }
 
+    func testLineNMayEndAtABreakInsideAnInlineElement() throws {
+        XCTAssertEqual(try drawn(Docs.blockEllipsis004), "Line 1| Line 2| <Line 3>…")
+    }
+
     func testADocumentThatDoesNotProveItsLinesKeepsTheHeightCap() throws {
-        XCTAssertNil(try drawn(Docs.blockEllipsis004))                          // an element with a break inside
+        XCTAssertNil(try drawn(Docs.blockEllipsis012.replacingOccurrences(of: "\"CH\"", with: "\"VW\"")))
         // No line behind line N: no marker either.
         XCTAssertNil(try drawn(Docs.blockEllipsis003.replacingOccurrences(of: "\"count\":3", with: "\"count\":4")))
     }

@@ -97,7 +97,7 @@ struct ClampCut {
     }
 
     private mutating func text(_ s: String, _ entry: Int, _ ctx: Context, _ out: inout [ClampLines.Glyph],
-                      atomic: Bool = false) throws {
+                      atomic: Bool = false, from: Int = 0) throws {
         let ws = ctx.whiteSpace
         let keepsBreaks = ws.hasPrefix("pre") || ws == "break-spaces"
         let keepsSpaces = keepsBreaks && ws != "pre-line"
@@ -115,7 +115,8 @@ struct ClampCut {
             if words.contains(where: { CGFloat($0.count) > ctx.room }) { throw ClampRefused("a word that breaks") }
         }
         let chars = Array(s)
-        for (at, ch) in chars.enumerated() {
+        for (index, ch) in chars.enumerated() {
+            let at = from + index
             if hangs {
                 out.append(.init(entry: entry, offset: at, width: cell(ctx), space: true, wraps: wraps, hangs: true))
             } else if ch == "\n", keepsBreaks {
@@ -128,7 +129,7 @@ struct ClampCut {
                 else { throw ClampRefused("a character of unknown width") }
                 let softHyphen = scalar.value == 0xAD
                 // UAX #14 HY: a hyphen between letters is a place to break; one in front of a digit is not.
-                let inWord = at > 0 && at + 1 < chars.count && chars[at - 1].isLetter && chars[at + 1].isLetter
+                let inWord = index > 0 && index + 1 < chars.count && chars[index - 1].isLetter && chars[index + 1].isLetter
                 let hyphen = ch == "-" && inWord
                 // More places to break than the spaces: UAX #14 decides, not this count.
                 if exact, wraps, !hyphen, softHyphen || "-/?%|".contains(ch) { throw ClampRefused("a break inside a word") }
@@ -146,12 +147,22 @@ struct ClampCut {
             if ctx.whiteSpace == "pre" || ctx.whiteSpace == "nowrap" { return }
             throw ClampRefused("wbr")
         }
-        guard (kid.children ?? []).isEmpty, let content = kid.text else { throw ClampRefused("a nested inline element") }
+        guard kid.text != nil, (kid.children ?? []).allSatisfy(ClampReads.isBreak) else { throw ClampRefused("a nested inline element") }
         let own = try nested(kid, ctx)
         let atomic = ClampReads.keyword(kid.properties, "Display") == "inline-block"
         if atomic, let last = out.last, !last.space { throw ClampRefused("an inline block inside a word") }
         let first = out.count
-        try text(content, entry, own, &out, atomic: atomic)
+        // Its text, or its texts between breaks: offsets run through all of them.
+        var from = 0
+        for piece in try ClampReads.pieces(of: kid) {
+            if case .text(let content) = piece {
+                try text(content, entry, own, &out, atomic: atomic, from: from)
+                from += content.count
+            } else {
+                out.append(.init(entry: entry, offset: from, width: 0, brk: true))
+                from += 1
+            }
+        }
         // The box's own edges take room on the line as well (nested() refused an unknown one).
         if let edges = ClampReads.inlineBands(kid.properties), edges > 0, first < out.count { out[first].width += edges }
     }

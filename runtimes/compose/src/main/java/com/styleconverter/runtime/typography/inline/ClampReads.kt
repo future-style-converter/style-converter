@@ -42,7 +42,9 @@ internal object ClampReads {
         c.properties.forEach { if (it.type in UNCOUNTED && !inert(it)) throw ClampRefused(it.type) }
     }
 
-    fun isInline(c: IRComponent) = c._tag == "br" || c._tag == "wbr" || c.role == "line-break" ||
+    fun isBreak(c: IRComponent) = c._tag == "br" || c.role == "line-break"
+
+    fun isInline(c: IRComponent) = isBreak(c) || c._tag == "wbr" ||
         InlineTagShrinkToFit.isInlineLevel(c) || LineBoxChildMetrics.keyword(c.properties, "Display") == "inline_block"
 
     /** Text and children in document order; a list that does not name every child is not provable. */

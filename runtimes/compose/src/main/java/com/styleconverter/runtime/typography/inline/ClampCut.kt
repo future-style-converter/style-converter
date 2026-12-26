@@ -69,7 +69,7 @@ internal class ClampCut private constructor(private val n: Int, private val exac
         }
     }
 
-    private fun text(s: String, entry: Int, ctx: Context, out: MutableList<ClampLines.Glyph>, atomic: Boolean = false) {
+    private fun text(s: String, entry: Int, ctx: Context, out: MutableList<ClampLines.Glyph>, atomic: Boolean = false, from: Int = 0) {
         val ws = ctx.whiteSpace
         val keepsBreaks = ws.startsWith("pre") || ws == "break-spaces"
         val keepsSpaces = keepsBreaks && ws != "pre-line"
@@ -79,10 +79,11 @@ internal class ClampCut private constructor(private val n: Int, private val exac
         val hangs = ws == "pre-wrap" && s.all { it == ' ' }                             // the one preserved text counted here
         if (exact && wraps && keepsBreaks && !hangs) throw ClampRefused("white-space: $ws")
         if (exact && wraps && breaksWords && s.split(' ', '\n').any { it.length > ctx.room }) throw ClampRefused("a word that breaks")
-        s.forEachIndexed { at, ch ->
+        s.forEachIndexed { index, ch ->
+            val at = from + index
             val softHyphen = ch == '\u00AD'
             // UAX #14 HY: a hyphen between letters is a place to break; one in front of a digit is not.
-            val hyphen = ch == '-' && s.getOrNull(at - 1)?.isLetter() == true && s.getOrNull(at + 1)?.isLetter() == true
+            val hyphen = ch == '-' && s.getOrNull(index - 1)?.isLetter() == true && s.getOrNull(index + 1)?.isLetter() == true
             when {
                 hangs -> out.add(ClampLines.Glyph(ch, entry, at, ctx.cell(exact), space = true, wraps = wraps, hangs = true))
                 ch == '\n' && keepsBreaks -> out.add(ClampLines.Glyph(ch, entry, at, 0f, brk = true))
@@ -96,15 +97,22 @@ internal class ClampCut private constructor(private val n: Int, private val exac
     }
 
     private fun inlineChild(kid: IRComponent, entry: Int, ctx: Context, out: MutableList<ClampLines.Glyph>) {
-        if (kid._tag == "br" || kid.role == "line-break") { out.add(ClampLines.Glyph('\n', entry, 0, 0f, brk = true)); return }
+        if (ClampReads.isBreak(kid)) { out.add(ClampLines.Glyph('\n', entry, 0, 0f, brk = true)); return }
         if (kid._tag == "wbr") { if (ctx.whiteSpace == "pre" || ctx.whiteSpace == "nowrap") return else throw ClampRefused("wbr") }
-        if (!kid.children.isNullOrEmpty() || kid._text == null) throw ClampRefused("a nested inline element")
+        if (kid._text == null || kid.children.orEmpty().any { !ClampReads.isBreak(it) }) throw ClampRefused("a nested inline element")
         val own = nested(kid, ctx)
         val edges = ClampReads.inlineBands(kid.properties)!!                   // nested() refused an unknown one
         val atomic = LineBoxChildMetrics.keyword(kid.properties, "Display") == "inline_block"
         if (atomic && out.lastOrNull()?.space == false) throw ClampRefused("an inline block inside a word")
         val first = out.size
-        text(kid._text, entry, own, out, atomic)
+        // Its text, or its texts between breaks: offsets run through all of them.
+        var from = 0
+        for (piece in ClampReads.piecesOf(kid)) {
+            if (piece is InlineRunPlan.Entry.Text) {
+                text(piece.text, entry, own, out, atomic, from)
+                from += piece.text.length
+            } else out.add(ClampLines.Glyph('\n', entry, from++, 0f, brk = true))
+        }
         // The box's own edges take room on the line as well.
         if (edges > 0f && first < out.size) out[first] = out[first].let { it.copy(width = it.width + edges) }
     }
@@ -146,7 +154,7 @@ internal class ClampCut private constructor(private val n: Int, private val exac
                 i == stop && depth < at.path.size -> add(rebuilt(kid!!, at, depth + 1))
                 i == stop && at.keep < 0 -> return@forEachIndexed
                 s != null -> add(if (i == stop) s.take(at.keep) else s)
-                else -> add(unbroken(if (i == stop && kid!!._text != null) kid.copy(_text = kid._text.take(at.keep)) else kid!!))
+                else -> add(unbroken(if (i == stop && kid!!._text != null) head(kid, at.keep) else kid!!))
             }
         }
         if (depth == at.path.size) {
@@ -162,6 +170,15 @@ internal class ClampCut private constructor(private val n: Int, private val exac
             if (fold !is InlineRunFold.Outcome.Folded) throw ClampRefused("a line that does not fold")
         }
         return cut
+    }
+
+    /** The first [keep] characters of an inline element. */
+    private fun head(kid: IRComponent, keep: Int): IRComponent {
+        if (kid.children.isNullOrEmpty()) return kid.copy(_text = kid._text!!.take(keep))
+        // It holds breaks: line N must end in front of the first one, for a break inside an element does not fold.
+        val first = (ClampReads.piecesOf(kid).first() as? InlineRunPlan.Entry.Text)?.text
+        if (first == null || keep > first.length) throw ClampRefused("a break inside an inline element")
+        return kid.copy(_text = first.take(keep), children = null, runs = null)
     }
 
     /**
