@@ -48,6 +48,36 @@ final class EmptyInlineBoxTests: XCTestCase {
         XCTAssertNil(EmptyInlineBox.resolve(page.withChildren([block]), inherited: [], face: face))
     }
 
+    /// The document's box without its edges on the given sides.
+    private func page(without sides: [String]) throws -> IRComponent {
+        let page = try root()
+        let box = try XCTUnwrap(page.children?.first)
+        let gone = sides.map { "Padding" + $0 }
+        return page.withChildren([box.withProperties(box.properties.filter { !gone.contains($0.type) })])
+    }
+
+    func testEdgesAboveAndBelowAloneMakeNoLineAndDrawNothing() throws {
+        let done = try XCTUnwrap(EmptyInlineBox.resolve(try page(without: ["Left", "Right"]), inherited: [], face: face))
+        let box = try XCTUnwrap(done.children?.first)
+        XCTAssertEqual(try px(box, "Height"), 0)
+        XCTAssertEqual(try px(box, "Width"), 0)
+        XCTAssertFalse(box.properties.contains { $0.type.hasPrefix("Padding") || $0.type == "BackgroundColor" })
+        // Its absolute child is still there, and it is still the box that child is placed in.
+        XCTAssertEqual(box.children?.count, 1)
+        XCTAssertEqual(ClampReads.keyword(box.properties, "Position"), "relative")
+    }
+
+    func testOneEdgeAlongTheLineMakesTheLineBeItAMargin() throws {
+        let left = try page(without: ["Top", "Bottom", "Right"])
+        let one = try XCTUnwrap(EmptyInlineBox.resolve(left, inherited: [], face: face)?.children?.first?.children?.first)
+        XCTAssertEqual(try px(one, "Height"), 20)
+        let none = try page(without: ["Top", "Bottom", "Left", "Right"])
+        let box = try XCTUnwrap(none.children?.first)
+        let margin = IRProperty(type: "MarginLeft", data: .object(["px": .double(30)]))
+        let moved = none.withChildren([box.withProperties(box.properties + [margin])])
+        XCTAssertNotNil(EmptyInlineBox.resolve(moved, inherited: [], face: face)?.children?.first?.children?.first)
+    }
+
     private static let clipPath2 = #"""
 {"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2__0-003","name":"wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2__0","properties":[{"type":"Display","data":"BLOCK"},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":0},"original":"yellow"}},{"type":"PaddingTop","data":{"px":100}},{"type":"PaddingRight","data":{"px":100}},{"type":"PaddingBottom","data":{"px":100}},{"type":"PaddingLeft","data":{"px":100}}]},{"id":"backdrop-filter-backdrop-root-clip-path-2__0__0-004","name":"backdrop-filter-backdrop-root-clip-path-2__0__0","properties":[{"type":"Position","data":"RELATIVE"},{"type":"ClipPath","data":{"type":"inset","t":{"px":-50},"r":{"px":-50},"b":{"px":-50},"l":{"px":-50}}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":1},"original":{"r":255,"g":0,"b":255}}},{"type":"PaddingTop","data":{"px":100}},{"type":"PaddingRight","data":{"px":100}},{"type":"PaddingBottom","data":{"px":100}},{"type":"PaddingLeft","data":{"px":100}},{"type":"Display","data":"INLINE"}],"slot":{"parent":"wpt__filter-effects__backdrop-filter-backdrop-root-clip-path-2__0-003"}},{"id":"backdrop-filter-backdrop-root-clip-path-2__0__0__0-005","name":"backdrop-filter-backdrop-root-clip-path-2__0__0__0","properties":[{"type":"BackdropFilter","data":[{"fn":"invert","v":100}]},{"type":"Position","data":"ABSOLUTE"},{"type":"Top","data":{"px":-50}},{"type":"Left","data":{"px":-50}},{"type":"Width","data":{"type":"length","px":400}},{"type":"Height","data":{"type":"length","px":400}},{"type":"Display","data":"INLINE"}],"slot":{"parent":"backdrop-filter-backdrop-root-clip-path-2__0__0-004"}}]}
 """#
