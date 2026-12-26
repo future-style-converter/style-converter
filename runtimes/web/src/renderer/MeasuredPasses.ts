@@ -11,7 +11,7 @@ import type { IRProperty } from '../core/ir/IRModels';
 export function measuredPassProps(
   style: Record<string, unknown>, properties: IRProperty[], elementName: string,
 ): { ref?: (box: HTMLElement | null) => void | (() => void) } {
-  if (needsOverflowDiscard(style)) return { ref: discardOverflowRef };
+  if (needsOverflowDiscard(style)) return { ref: discardOverflowRef(style.blockEllipsis) };
   if (needsCaptionClip(style, elementName)) return { ref: captionClipRef };
   const clamp = clampRequest(style, properties);
   return clamp ? { ref: lineClampRef(clamp) } : {};
