@@ -58,14 +58,21 @@ object TableCellLayers {
         val own = grid.cells.mapIndexed { i, cell ->
             natural[i] - if (grid.resolved) bottomLine(cell.component) * px / 2 else 0.0
         }
+        // The highest one-row cell of every row, once for all cells.
+        val highest = DoubleArray(grid.rows) { Double.NEGATIVE_INFINITY }
+        val highestOwn = DoubleArray(grid.rows) { Double.NEGATIVE_INFINITY }
+        grid.cells.forEachIndexed { i, cell ->
+            if (cell.rowSpan != 1) return@forEachIndexed
+            highest[cell.row] = maxOf(highest[cell.row], natural[i])
+            highestOwn[cell.row] = maxOf(highestOwn[cell.row], own[i])
+        }
         return grid.cells.mapIndexed { i, cell ->
             val share = share(cell.component)
             if (share == 0.0) return@mapIndexed 0.0
             val free = if (cell.rowSpan == 1) {
-                val row = grid.cells.indices.filter { grid.cells[it].row == cell.row && grid.cells[it].rowSpan == 1 }
                 // A row that a row span made higher than all its cells: the rest is free as well.
-                val extra = heights[cell.row] - row.maxOf { natural[it] }
-                row.maxOf { own[it] } - own[i] + extra
+                val extra = heights[cell.row] - highest[cell.row]
+                highestOwn[cell.row] - own[i] + extra
             } else {
                 (cell.row until cell.row + cell.rowSpan).sumOf { heights[it] } + spacing * (cell.rowSpan - 1) - natural[i]
             }

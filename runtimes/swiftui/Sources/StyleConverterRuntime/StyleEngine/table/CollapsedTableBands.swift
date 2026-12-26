@@ -76,27 +76,58 @@ struct CollapsedTableBands {
     /// `line` in column `col`, strongest first (§17.6.2.1 rule 4; the upper box
     /// before the lower one). `last` is the table's last line.
     func onHorizontal(_ line: Int, col: Int, last: Int) -> [(box: IRComponent, side: CollapsedBorderConflict.Side)] {
-        along(rows, line, .bottom, .top) + along(groups, line, .bottom, .top)
-            + ends(columns, col, line, last, .top, .bottom) + ends(columnGroups, col, line, last, .top, .bottom)
+        let by = index ?? Index(self)
+        return along(by.rows, line, .bottom, .top) + along(by.groups, line, .bottom, .top)
+            + ends(by.columns, col, line, last, .top, .bottom) + ends(by.columnGroups, col, line, last, .top, .bottom)
     }
 
     /// The same for the vertical line left of column `line` in row `row`.
     func onVertical(_ line: Int, row: Int, last: Int) -> [(box: IRComponent, side: CollapsedBorderConflict.Side)] {
-        ends(rows, row, line, last, .left, .right) + ends(groups, row, line, last, .left, .right)
-            + along(columns, line, .right, .left) + along(columnGroups, line, .right, .left)
+        let by = index ?? Index(self)
+        return ends(by.rows, row, line, last, .left, .right) + ends(by.groups, row, line, last, .left, .right)
+            + along(by.columns, line, .right, .left) + along(by.columnGroups, line, .right, .left)
     }
 
+    /// Bands by the lines they touch and the tracks they cover: every side of every cell asks.
+    private struct Tracks {
+        var ending: [Int: [IRComponent]] = [:]
+        var starting: [Int: [IRComponent]] = [:]
+        var covering: [Int: [IRComponent]] = [:]
+        init(_ bands: [Band]) {
+            for band in bands {
+                ending[band.range.upperBound, default: []].append(band.box)
+                starting[band.range.lowerBound, default: []].append(band.box)
+                for i in band.range { covering[i, default: []].append(band.box) }
+            }
+        }
+    }
+
+    private struct Index {
+        let rows: Tracks, groups: Tracks, columns: Tracks, columnGroups: Tracks
+        init(_ bands: CollapsedTableBands) {
+            rows = Tracks(bands.rows)
+            groups = Tracks(bands.groups)
+            columns = Tracks(bands.columns)
+            columnGroups = Tracks(bands.columnGroups)
+        }
+    }
+
+    /// Made by `settle`; without it every question builds its own.
+    private var index: Index?
+
+    /// Call once all bands are in.
+    mutating func settle() { index = Index(self) }
+
     /// Bands that end or start at `line`.
-    private func along(_ bands: [Band], _ line: Int, _ end: CollapsedBorderConflict.Side,
+    private func along(_ bands: Tracks, _ line: Int, _ end: CollapsedBorderConflict.Side,
                        _ start: CollapsedBorderConflict.Side) -> [(box: IRComponent, side: CollapsedBorderConflict.Side)] {
-        bands.filter { $0.range.upperBound == line }.map { ($0.box, end) }
-            + bands.filter { $0.range.lowerBound == line }.map { ($0.box, start) }
+        (bands.ending[line] ?? []).map { ($0, end) } + (bands.starting[line] ?? []).map { ($0, start) }
     }
 
     /// Bands across the line: they ask only for the table's first and last one.
-    private func ends(_ bands: [Band], _ at: Int, _ line: Int, _ last: Int, _ first: CollapsedBorderConflict.Side,
+    private func ends(_ bands: Tracks, _ at: Int, _ line: Int, _ last: Int, _ first: CollapsedBorderConflict.Side,
                       _ end: CollapsedBorderConflict.Side) -> [(box: IRComponent, side: CollapsedBorderConflict.Side)] {
         guard line == 0 || line == last else { return [] }
-        return bands.filter { $0.range.contains(at) }.map { ($0.box, line == 0 ? first : end) }
+        return (bands.covering[at] ?? []).map { ($0, line == 0 ? first : end) }
     }
 }
