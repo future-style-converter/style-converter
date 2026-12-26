@@ -280,6 +280,7 @@ import { readSource } from './read-source.mjs';
 // The second measuring pass for snapshots whose ink leaves their box (wave 56
 // L3 U2): whole viewport, group left in place, exact flat rectangles.
 import { solveInk } from './vt-ink-snapshots.mjs';
+import { cornerOffset, leadingInk } from './vt-leading-overflow.mjs'; // wave 58
 import { deliverOverPage } from './vt-over-page.mjs'; // wave 58
 import { installPointerActions } from './pointer-actions-shim.mjs'; // wave 58
 // The browser-ref rendering contract: same launch flags, same 358×568 UNPADDED
@@ -2357,6 +2358,7 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger, autoN
     }
     const viewport = page.viewport();
     const solved = {};
+    const leading = {};                     // leaves with ink above or left of their window (vt-leading-overflow.mjs)
     // Dirty-probe channel (wave-45 X5): overflow readings the classifier
     // calls "un-isolated composite" rather than ink. The first one is enough
     // — one dirty read already proves the measurement session raced the
@@ -2448,11 +2450,36 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger, autoN
         };
       }
       solved[key] = s;
+      // wave 58: the window shows no ink above or left of itself; one more look at it from the far corner.
+      const corner = cornerOffset(win, viewport);
+      const ahead = corner && !s.error
+        ? leadingInk(...await shootIsolated(item.name, item.which, corner), win, VT_PAINT_EPSILON) : 0;
+      if (ahead > VT_OVERFLOW_INK_TOLERANCE_PX) leading[key] = { error: `${ahead}px of ink above or left of the box` };
     }
     await clearIsolation();
 
     let inkLeaves = 0;                      // leaves the ink pass delivered (log only)
     let { bail, plan } = planViewTransitionBake(walk, solved, crossFade);
+    // The in-place pass (vt-ink-snapshots.mjs) over the given first answers; its plan is held to the same refusals.
+    const measureInPlace = async (answers) => {
+      const ink = await solveInk({
+        walk, wanted, solved: answers, crossFade, viewport, parseUsedMatrix,
+        shoot: (name, which) => shootIsolated(name, which, null),
+        tolerances: { paintEpsilon: VT_PAINT_EPSILON, colourTolerance: VT_COLOR_TOLERANCE },
+      });
+      await clearIsolation();
+      return ink.solved ? { ...ink, ...planViewTransitionBake(walk, ink.solved, crossFade) } : ink;
+    };
+    if (plan && Object.keys(leading).length > 0) {
+      const ink = await measureInPlace({ ...solved, ...leading });
+      if (ink.plan) {
+        plan = ink.plan;
+        inkLeaves = Object.values(ink.solved).filter((s) => s.flat).length;
+      } else {
+        console.warn(`view-transition-bake: ${testRel} — ${Object.values(leading).map((l) => l.error).join('; ')}, ` +
+          `not delivered (ink pass: ${ink.bail})`);
+      }
+    }
     // The dirty-probe channel rides the BAIL return only. It cannot ride the
     // baked one: a dirty leaf's solve is an error, `wanted` and the plan
     // consult the same painted/cross-fade predicates over the same walk, so
@@ -2508,14 +2535,7 @@ async function driveViewTransitionBake(fixture, testRel, testAbs, trigger, autoN
       // serves keeps its document byte-for-byte, and never on a dirty drive.
       let ink = null;
       if (ringSampled && isSolveClassBail(bail)) {
-        ink = await solveInk({
-          walk, wanted, solved, crossFade, viewport, parseUsedMatrix,
-          shoot: (name, which) => shootIsolated(name, which, null),
-          tolerances: { paintEpsilon: VT_PAINT_EPSILON, colourTolerance: VT_COLOR_TOLERANCE },
-        });
-        await clearIsolation();
-        // The plan's own refusals (blend, stacking, budget) all apply again.
-        if (ink.solved) ink = { ...ink, ...planViewTransitionBake(walk, ink.solved, crossFade) };
+        ink = await measureInPlace(solved);
       }
       // Both passes gave up, so the ordinary page ships: take the invisible captures out of it. Not when the ink pass read
       // dirty: the outer loop may drive again, and a new drive must start from an unchanged fixture.
