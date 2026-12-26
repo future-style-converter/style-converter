@@ -224,6 +224,8 @@ struct ComponentStyle {
     // carried no matching property, which lets every applier short-
     // circuit to identity.
     var borderSides: AllBordersConfig?    = nil
+    // Wave 58: a collapsed border over painted blocks (CollapsedBorderPaint).
+    var borderStaysOnTop = false
     var borderRadius: BorderRadiusConfig? = nil
     var borderImage: BorderImageConfig?   = nil
     var outline: OutlineConfig?           = nil
@@ -982,6 +984,21 @@ enum StyleBuilder {
     //     for the committed corpus, which never combines outline + clip;
     //   • own clip → the hoisted slot AFTER engineVisibility's clip.
 
+    /// May the border lie behind the content, its place in CSS (2.1 Appendix E)?
+    /// Not where this runtime clips the content at the BORDER edge instead of the
+    /// padding edge — a box that clips its overflow, or a rounded one whose
+    /// corners need the subtree clip: there clipped content would cover the band
+    /// that CSS keeps free of it, and drawing the band on top gives the same
+    /// picture as the right clip. Nor where a collapsed border must cover the
+    /// blocks of its cell.
+    static func borderBehindContent(_ style: ComponentStyle) -> Bool {
+        if style.borderStaysOnTop || ownOverflowClips(style.visibility) { return false }
+        let hasLayers = style.backgroundClip?.mode != .text && style.backgroundImage?.hasAny == true
+        return !BorderRadiusApplier.clipsDescendants(
+            radius: style.borderRadius, sides: style.borderSides,
+            overflowClips: false, hasBackgroundLayers: hasLayers)
+    }
+
     /// True when this element's own overflow config clips either axis —
     /// the same §3.1-coerced decision VisibilityApplier.body makes, so the
     /// hoist can never disagree with the clip that motivates it.
@@ -1130,6 +1147,13 @@ extension View {
             // so backgrounds/borders cover the floored area; top-leading
             // matches the block-flow origin on the other platforms.
             .modifier(MinBoxFloor(size: style.size))
+            // Wave 58 — the border, as the TOPMOST background layer: above every
+            // background, below the content (CSS 2.1 Appendix E steps 1-2 come
+            // before the descendants). Boxes that must keep it on top are drawn
+            // further down, at the old place.
+            .engineBorderSides(StyleBuilder.borderBehindContent(style) ? style.borderSides : nil,
+                               radius: style.borderRadius,
+                               currentColor: style.text.color, behindContent: true)
             // Phase 5's bottom layer, attached FIRST — border-image
             // (IOS-BI paint-order fix). The nine-slice Canvas hangs off
             // a `.background`, and SwiftUI stacks `.background` calls so
@@ -1258,7 +1282,9 @@ extension View {
             // style but no colour inherits the element's own `color` —
             // threaded here so dotted/solid colourless sides stop
             // defaulting to black (borders/003_C04).
-            .engineBorderSides(style.borderSides, radius: style.borderRadius,
+            // Wave 58: only the boxes borderBehindContent excepts.
+            .engineBorderSides(StyleBuilder.borderBehindContent(style) ? nil : style.borderSides,
+                               radius: style.borderRadius,
                                currentColor: style.text.color)
             // Wave 5: outline-color initial = currentColor (css-ui-4
             // §4.3) — same threading as border sides above.

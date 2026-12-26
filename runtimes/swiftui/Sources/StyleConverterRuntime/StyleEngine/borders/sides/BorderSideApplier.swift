@@ -5,9 +5,9 @@
 //  Paints the border box. Three render paths, cheapest first:
 //
 //    1. No border          → identity.
-//    2. Uniform solid       → SwiftUI `.overlay(RoundedRectangle.stroke)`
-//                             — indistinguishable from `.border()` but
-//                             honours the border-radius overlay chain.
+//    2. Uniform solid       → a stroke of the square box, or the ring
+//                             between the two rounded edges
+//                             (RoundedBorderRing) when a radius is set.
 //    3. Uniform dashed/dotted WITH border-radius
 //                           → continuous strokeBorder perimeter along the
 //                             rounded shape (see usesRoundedDashPerimeter
@@ -25,6 +25,10 @@
 //                             from BOTH web and Android — per-side
 //                             strokes reset the pattern at every corner
 //                             like they do.
+//
+//  Since wave 58 each path can lie behind the content (`behindContent`), its
+//  place in CSS; see StyleBuilder.borderBehindContent for the boxes that keep
+//  the drawing on top.
 //
 //  Border-radius is forwarded via a BorderRadiusConfig so the stroke
 //  follows the rounded shape. Mixed per-side radii on a per-side border
@@ -51,6 +55,10 @@ struct BorderSideApplier: ViewModifier {
     // `.primary` (which painted the dots BLACK on iOS while web/Android
     // rendered them light — borders/003_C04 divergence).
     var currentColor: Color? = nil
+    // Wave 58 — paint the border BEHIND the content (CSS 2.1 Appendix E: a
+    // box's border is step 2, its descendants come later). StyleBuilder sets
+    // it wherever the content may lie over the band (borderBehindContent).
+    var behindContent = false
 
     // RC-B1 (wave 19, lane INK) — the corpus-v4.1 ink mode-split reaches
     // the border bottom-out: on the WPT white canvas a real page's inherit
@@ -83,6 +91,11 @@ struct BorderSideApplier: ViewModifier {
         Self.fallbackInk(currentColor: currentColor, wptCaptureMode: wptCaptureMode)
     }
 
+    /// Attach the border drawing on the side of the content the caller chose.
+    private func attach<Border: View>(_ border: Border, to content: Content) -> AnyView {
+        behindContent ? AnyView(content.background(border)) : AnyView(content.overlay(border))
+    }
+
     func body(content: Content) -> some View {
         // Fast path A — absent or empty.
         guard let cfg = config, cfg.hasAny else { return AnyView(content) }
@@ -103,16 +116,12 @@ struct BorderSideApplier: ViewModifier {
             // stroke: one large corner leaves no room for the stroke's middle line.
             if let r = radius, r.hasAny {
                 let ring = RoundedBorderRing(radius: r, width: w)
-                return AnyView(content.overlay(ring.fill(colour, style: FillStyle(eoFill: true))))
+                return attach(ring.fill(colour, style: FillStyle(eoFill: true)), to: content)
             }
-            return AnyView(
-                content.overlay(
-                    BorderRadiusShape(radius: radius ?? BorderRadiusConfig())
-                        // `.stroke` centres on the path; inset by half so
-                        // the stroke lands on the inside edge (matches CSS).
-                        .strokeBorder(colour, lineWidth: w)
-                )
-            )
+            // `.stroke` centres on the path; inset by half so
+            // the stroke lands on the inside edge (matches CSS).
+            let shape = BorderRadiusShape(radius: BorderRadiusConfig())
+            return attach(shape.strokeBorder(colour, lineWidth: w), to: content)
         }
 
         // Fast path C — uniform dashed/dotted WITH a border-radius:
@@ -131,10 +140,10 @@ struct BorderSideApplier: ViewModifier {
             let colour = cfg.top.color ?? inheritedColor
             let shape = BorderRadiusShape(radius: radius ?? BorderRadiusConfig())
             let zoom = usedZoom
-            return AnyView(
-                // Wave 57: the reader gives the box size, which the closed
-                // line's length (and so its dash fit) depends on.
-                content.overlay(GeometryReader { geo in
+            // Wave 57: the reader gives the box size, which the closed
+            // line's length (and so its dash fit) depends on.
+            return attach(
+                GeometryReader { geo in
                     // strokeBorder insets by half the width so the
                     // pattern band sits inside the border box, same
                     // as the solid fast path above.
@@ -142,8 +151,7 @@ struct BorderSideApplier: ViewModifier {
                     let style = Self.roundedDashStrokeStyle(s, width: w, zoom: zoom,
                                                             lineLength: ClosedDashFit.length(of: line))
                     shape.strokeBorder(colour, style: style)
-                })
-            )
+                }, to: content)
         }
 
         // General path — Canvas draws each side independently. Covers
@@ -154,13 +162,10 @@ struct BorderSideApplier: ViewModifier {
         // corners (the pattern never resets), so the three corners after
         // the start drifted vs web/Android — both of which paint
         // per-side patterns that restart at each corner.
-        return AnyView(
-            content.overlay(
-                Canvas { ctx, size in
-                    drawPerSide(ctx: &ctx, size: size, cfg: cfg)
-                }
-            )
-        )
+        return attach(
+            Canvas { ctx, size in
+                drawPerSide(ctx: &ctx, size: size, cfg: cfg)
+            }, to: content)
     }
 
     // TRUE when this applier's OWN stroke already follows the rounded
@@ -548,16 +553,17 @@ struct BorderSideApplier: ViewModifier {
 extension View {
     func engineBorderSides(_ config: AllBordersConfig?,
                            radius: BorderRadiusConfig? = nil,
-                           currentColor: Color? = nil) -> some View {
+                           currentColor: Color? = nil,
+                           behindContent: Bool = false) -> some View {
         modifier(BorderSideApplier(config: config, radius: radius,
-                                   currentColor: currentColor))
+                                   currentColor: currentColor,
+                                   behindContent: behindContent))
     }
 
     /// CSS box model: content sits INSIDE the border band. The border
-    /// itself is painted as an `.overlay` stroke on the border box, so
-    /// without this inset the text/children start at the border box's
-    /// edge and the stroke paints OVER the first `width` points of
-    /// content — web/Android shift content inward by exactly the border
+    /// itself is painted on the border box, so without this inset the
+    /// text/children start at the border box's edge, on top of (or under)
+    /// the band — web/Android shift content inward by exactly the border
     /// width (CSS 2.1 §8.1: content edge = border edge + border width +
     /// padding). Attached innermost in applyStyle (before the CSS
     /// padding) so the total border-box width is unchanged when an

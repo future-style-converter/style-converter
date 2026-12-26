@@ -982,6 +982,9 @@ public struct ComponentRenderer: View {
             // Roman) beats the generic behind it (css-fonts-4 §5.2).
             InstalledNamedFonts.apply(to: &s.text, properties: displayProperties(now: now),
                                       enabled: wptCaptureMode)
+            // Wave 58 — collapsed table borders are painted after the cell's blocks.
+            s.borderStaysOnTop = s.borderSides != nil
+                && CollapsedBorderPaint.staysOnTop(component, effective: resolvedProperties)
             // Wave 46 (lane Y1) — a MARKER-LESS clamp (`line-clamp: 4
             // no-ellipsis` / `4 ""`, css-overflow-4 §5.1) cannot ride the
             // leaf's inner `.lineLimit`: SwiftUI tail truncation always
