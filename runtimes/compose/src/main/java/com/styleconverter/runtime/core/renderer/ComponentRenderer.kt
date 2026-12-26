@@ -5721,6 +5721,7 @@ object ComponentRenderer {
      * and are decoded into [IRComponent.attrs] by lane W2's capsule —
      * an absent capsule (pre-wave-20 wires, non-widget tags) folds to
      * the TEXT_FIELD/menulist defaults exactly like the HTML parser's
+            isEmpty = child.children.isNullOrEmpty() && child.pseudos == null,
      * missing-attribute states.
      */
     internal fun atomKindOf(child: IRComponent): com.styleconverter.runtime.layout.UAWidgetIntrinsics.Kind =

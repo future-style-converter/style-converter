@@ -12,7 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -69,7 +72,7 @@ internal fun InlineFlowLayout(
         // below aligns to it — is unchanged.
         content = { CompositionLocalProvider(LocalInlineAtomRunMember provides true) { content() } },
         modifier = Modifier,
-    ) { measurables, constraints ->
+        measurePolicy = AtomRowMeasurePolicy(atoms) { measurables, constraints ->
         // P18 — per-atom measurement under the table's fixed axes. CSS
         // px == dp at the capture density (the FloatRowLayout precedent).
         val placeables = measurables.mapIndexed { i, m ->
@@ -131,5 +134,26 @@ internal fun InlineFlowLayout(
                 p.placeRelative(plan.x[i].roundToInt(), plan.y[i].roundToInt())
             }
         }
-    }
+    })
+}
+
+/**
+ * Wave 58 (L27): the row can break between any two atoms, so its min-content
+ * width is its widest atom, not the whole row, which Compose's default answer
+ * (measure with unbounded width) would be. calc-size-min-max-sizes-001 needs
+ * both numbers: 20 and 40 for its two 20px boxes. The SwiftUI layout answers a
+ * narrow proposal and needs no twin.
+ */
+private class AtomRowMeasurePolicy(
+    private val atoms: List<UAWidgetIntrinsics.AtomSpec>,
+    private val row: MeasurePolicy,
+) : MeasurePolicy by row {
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>, height: Int,
+    ): Int = measurables.indices.maxOfOrNull { i ->
+        val spec = atoms.getOrNull(i)
+        // An atom without a fixed width is measured unbounded in the row too.
+        val width = spec?.fixedWpx?.dp?.roundToPx() ?: measurables[i].maxIntrinsicWidth(height)
+        width + ((spec?.marginStartPx ?: 0.0) + (spec?.marginEndPx ?: 0.0)).dp.roundToPx()
+    } ?: 0
 }
