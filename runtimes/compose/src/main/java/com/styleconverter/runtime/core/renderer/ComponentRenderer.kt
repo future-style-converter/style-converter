@@ -1810,8 +1810,8 @@ object ComponentRenderer {
         // as static styles — including the CAPTURE_ANIMATION_TIME seize
         // (spec 07 §5) whose "no live clock" invariant the deleted branch's
         // second guard existed to protect.
-        // Wave 56 (U5): a 0px-high block does not clamp its sized children to
-        // 0; they overflow. Innermost, so the box itself still reports 0.
+        // Wave 56 (U5), 58 (L2 U3): a block does not clamp higher content to
+        // its own height; it overflows. Innermost, so the box keeps its size.
         val zeroHeightOverflow = LocalWptCaptureMode.current &&
             com.styleconverter.runtime.sizing.ZeroHeightOverflow.applies(
                 effectiveProperties, component,
