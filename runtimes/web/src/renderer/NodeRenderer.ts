@@ -28,6 +28,7 @@ import { defaultMapTag, VOID_ELEMENTS } from './TagMapping';
 // wave-20 W1: the wire `meta.attrs` → DOM-prop policy (checked/value/
 // multiple/… onto real widget elements; no-op for non-widget elements).
 import { widgetDomProps } from './WidgetAttrs';
+import { reversedListStart } from './ReversedListStart';
 import { inertAppearance } from '../engine/appearance/InertAppearance';
 // wave-22 lane DECOR: the wire `meta.decorations` → nested decorating-box
 // spans (per-line colours a single element cannot express).
@@ -434,6 +435,8 @@ export function NodeRenderer(
     'data-component-name': component.name,
     className,
     ...widgetDomProps(elementName, component.meta?.attrs),
+    // wave 58 L20: the css-lists number of a reversed list whose items set the counter.
+    ...reversedListStart(elementName, node),
     // wave 58 L20: `appearance: auto` off a control says nothing, and costs an <li> its marker in Chrome.
     style: { ...styleProp, ...(inertAppearance(elementName, styles.appearance) ?? {}) },
     // wave-56 L7-U6: `continue: discard` needs a measured pass (the browser
