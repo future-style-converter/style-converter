@@ -95,6 +95,24 @@ class TableGuardsTest {
     }
 
     @Test
+    fun `an address over two columns gets its width from them`() {
+        val table = root(part("t", null, "table", """{"type":"BorderCollapse","data":"COLLAPSE"}"""), part("r", "t", "tr"),
+            part("a", "r", "td", line, "averyveryverylongaddress@example.org", """"attrs":{"colspan":2}"""), part("b", "r", "td", line, "one two three four"),
+            part("q", "t", "tr"), part("c", "q", "td", line, "one two three four"), part("d", "q", "td", line, "x"), part("e", "q", "td", line, "one two three four"))
+        // The address needs 300, the sentence beside it "three", 5/18 of 500: together 439.
+        val out = columns(table, listOf(300.0, 500.0, 280.0, 10.0, 500.0), 440.0)
+        assertTrue("$out", out[0] + out[1] >= 299.98 && out[2] >= 138.88 && out.sum() <= 440.02)
+    }
+
+    @Test
+    fun `a number with fixed spaces or hyphens is one piece`() {
+        for (number in listOf("12\u202F345\u202F€", "12\u2007345\u00A0€", "555-123-4567", "2026-12-26"))
+            assertEquals(number, listOf(80.0, 100.0), columns(texts(number, "a b c d e f g h i j"), listOf(80.0, 100.0), 90.0).let { listOf(it[0], 100.0) })
+        // A word with a hyphen still breaks: "well-" is 5 of 10.
+        assertEquals(50.0, columns(texts("well-known", "address@example.org"), listOf(100.0, 90.0), 100.0)[0], 0.0)
+    }
+
+    @Test
     fun `one short word in a cell does not keep its long text on one line`() {
         val table = part("t", null, "table", """{"type":"BorderCollapse","data":"COLLAPSE"}""")
         // <td><h3>Title</h3><p>A long …</p></td>

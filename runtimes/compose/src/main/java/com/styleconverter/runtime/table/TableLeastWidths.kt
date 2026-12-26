@@ -53,12 +53,17 @@ internal object TableLeastWidths {
         return Extent(if (noWrap) maxOf(piece, line) else piece, maxOf(line, block))
     }
 
+    /** Figure space and narrow no-break space, the one inside "12 345 €". */
+    private const val FIXED_SPACES = "\u2007\u202F"
+
     private fun longestPiece(text: String): Int {
         var longest = 0
         var piece = 0
-        for (ch in text) {
+        for ((i, ch) in text.withIndex()) {
             // A line may break at this character, or behind a hyphen and an ideograph, which still take room.
-            val breaks = DecorationOps.hasSoftWrapOpportunity(ch.toString())
+            // UAX #14: not at the other fixed spaces (GL), and not inside "555-1234" (LB25).
+            val breaks = DecorationOps.hasSoftWrapOpportunity(ch.toString()) && ch !in FIXED_SPACES &&
+                !(ch == '-' && text.getOrNull(i + 1)?.isDigit() == true)
             if (!breaks || !ch.isWhitespace()) piece++
             longest = maxOf(longest, piece)
             if (breaks) piece = 0
