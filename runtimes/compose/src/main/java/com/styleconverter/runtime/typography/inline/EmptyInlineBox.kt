@@ -13,6 +13,7 @@ package com.styleconverter.runtime.typography.inline
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
+import com.styleconverter.runtime.core.renderer.ComponentRenderer
 import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.layout.position.InlineTagShrinkToFit
 import com.styleconverter.runtime.typography.LineHeightNormal
@@ -29,6 +30,13 @@ internal object EmptyInlineBox {
     private val DROPPED = setOf(
         "Display", "Width", "Height", "MinWidth", "MinHeight", "MaxWidth", "MaxHeight", "BoxSizing", "MarginTop", "MarginBottom",
     )
+
+    private val HOLDING = setOf(
+        "Transform", "Translate", "Rotate", "Scale", "Perspective", "WillChange", "Contain", "Opacity", "ClipPath",
+        "MaskImage", "Filter", "BackdropFilter", "MixBlendMode",
+    )
+
+    private val INSETS = setOf("Top", "Right", "Bottom", "Left")
 
     /** What a box without a line does not paint or take up. */
     private val INK = listOf("Padding", "Border", "Background", "Outline", "BoxShadow")
@@ -71,9 +79,15 @@ internal object EmptyInlineBox {
         val inner = c.copy(slot = null, properties = c.properties.filterNot { it.type in DROPPED } + listOf(
             block, px("Width", 0f), px("Height", area), px("MarginTop", half - top), px("MarginBottom", line - area - half - bottom),
         ))
+        // The margins move the box, not what is placed elsewhere: absolute children it does not hold go before it,
+        // where the line starts, with what they inherit from it.
+        val (lifted, kept) = c.children.orEmpty().partition { !holdsChildren(c) && isAbsolute(it) }
+        val handed = if (lifted.isEmpty()) emptyList()
+            else c.properties.filter { it.type in ComponentRenderer.INHERITED_PROPERTY_TYPES }
         return IRComponent(
-            id = c.id + "-line", name = c.name + "-line", slot = c.slot, children = listOf(inner),
-            properties = listOf(IRProperty("Display", JsonPrimitive("FLOW_ROOT"))),
+            id = c.id + "-line", name = c.name + "-line", slot = c.slot,
+            children = if (lifted.isEmpty()) listOf(inner) else lifted.map(::overTheLine) + inner.copy(children = kept.ifEmpty { null }),
+            properties = listOf(IRProperty("Display", JsonPrimitive("FLOW_ROOT"))) + handed,
         )
     }
 
@@ -92,7 +106,22 @@ internal object EmptyInlineBox {
 
     private fun px(type: String, v: Float) = IRProperty(type, buildJsonObject { put("px", JsonPrimitive(v)) })
 
+    /** Is the box the containing block of its absolute children, or drawn as one picture with them? */
+    private fun holdsChildren(c: IRComponent): Boolean =
+        (LineBoxChildMetrics.keyword(c.properties, "Position") ?: "static") != "static" || c.properties.any { it.type in HOLDING }
+
+    /**
+     * A box without an inset stays in this block (one with an inset goes to the page, CanvasRootHoist) and is
+     * painted over it (Appendix E step 8), though it stands before it. The order counts inside the block alone.
+     */
+    private fun overTheLine(c: IRComponent): IRComponent =
+        if (c.properties.any { it.type in INSETS || it.type == "ZIndex" }) c
+        else c.copy(properties = c.properties + IRProperty("ZIndex", buildJsonObject { put("value", JsonPrimitive(1)) }))
+
+    private fun isAbsolute(c: IRComponent): Boolean =
+        LineBoxChildMetrics.keyword(c.properties, "Position") in setOf("absolute", "fixed")
+
     private fun leavesFlow(c: IRComponent): Boolean =
-        LineBoxChildMetrics.keyword(c.properties, "Position") in setOf("absolute", "fixed") ||
+        isAbsolute(c) ||
             (LineBoxChildMetrics.keyword(c.properties, "Float") ?: "none") != "none"
 }

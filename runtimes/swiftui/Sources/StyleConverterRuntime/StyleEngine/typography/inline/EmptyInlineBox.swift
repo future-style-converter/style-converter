@@ -28,6 +28,13 @@ enum EmptyInlineBox {
         "MarginTop", "MarginBottom",
     ]
 
+    private static let holding: Set<String> = [
+        "Transform", "Translate", "Rotate", "Scale", "Perspective", "WillChange", "Contain", "Opacity", "ClipPath",
+        "MaskImage", "Filter", "BackdropFilter", "MixBlendMode",
+    ]
+
+    private static let insets: Set<String> = ["Top", "Right", "Bottom", "Left"]
+
     /// What a box without a line does not paint or take up.
     private static let ink = ["Padding", "Border", "Background", "Outline", "BoxShadow"]
 
@@ -64,9 +71,20 @@ enum EmptyInlineBox {
                     px("Width", 0), px("Height", area),
                     px("MarginTop", half - top), px("MarginBottom", line - area - half - bottom)]
         let inner = c.withProperties(c.properties.filter { !dropped.contains($0.type) } + used)
+        // The margins move the box, not what is placed elsewhere: absolute children it does not hold go before it,
+        // where the line starts, with what they inherit from it.
+        let lifted = holdsChildren(c) ? [] : (c.children ?? []).filter(isAbsolute)
+        var boxes = [inner]
+        var handed = [IRProperty(type: "Display", data: .string("FLOW_ROOT"))]
+        if !lifted.isEmpty {
+            let kept = (c.children ?? []).filter { !isAbsolute($0) }
+            boxes = lifted.map(overTheLine)
+            boxes.append(inner.withChildren(kept.isEmpty ? nil : kept))
+            handed.append(contentsOf: InheritedText.inheritable(from: c.properties))
+        }
         return IRComponent(id: c.id + "-line", name: c.name + "-line",
-                           properties: [IRProperty(type: "Display", data: .string("FLOW_ROOT"))],
-                           selectors: nil, media: nil, children: [inner], slot: c.slot, text: nil, pseudos: nil, meta: nil)
+                           properties: handed,
+                           selectors: nil, media: nil, children: boxes, slot: c.slot, text: nil, pseudos: nil, meta: nil)
     }
 
     /// The place of a box that made no line: nothing high, nothing wide, no ink.
@@ -86,9 +104,27 @@ enum EmptyInlineBox {
         return ClampReads.keyword(c.properties, type) != "auto"
     }
 
-    private static func leavesFlow(_ c: IRComponent) -> Bool {
+    /// Is the box the containing block of its absolute children, or drawn as one picture with them?
+    private static func holdsChildren(_ c: IRComponent) -> Bool {
+        if (ClampReads.keyword(c.properties, "Position") ?? "static") != "static" { return true }
+        return c.properties.contains { holding.contains($0.type) }
+    }
+
+    /// A box without an inset stays in this block (one with an inset goes to the page) and is painted over it
+    /// (Appendix E step 8), though it stands before it. The order counts inside the block alone.
+    private static func overTheLine(_ c: IRComponent) -> IRComponent {
+        if c.properties.contains(where: { insets.contains($0.type) || $0.type == "ZIndex" }) { return c }
+        let over = IRProperty(type: "ZIndex", data: .object(["value": .double(1)]))
+        return c.withProperties(c.properties + [over])
+    }
+
+    private static func isAbsolute(_ c: IRComponent) -> Bool {
         let position = ClampReads.keyword(c.properties, "Position")
-        if position == "absolute" || position == "fixed" { return true }
+        return position == "absolute" || position == "fixed"
+    }
+
+    private static func leavesFlow(_ c: IRComponent) -> Bool {
+        if isAbsolute(c) { return true }
         return (ClampReads.keyword(c.properties, "Float") ?? "none") != "none"
     }
 

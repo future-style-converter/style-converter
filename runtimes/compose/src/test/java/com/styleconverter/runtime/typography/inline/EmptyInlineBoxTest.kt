@@ -63,6 +63,22 @@ class EmptyInlineBoxTest {
         assertEquals("relative", LineBoxChildMetrics.keyword(box.properties, "Position"))
     }
 
+    @Test fun `an absolute child the box does not hold stands before it, where the line starts`() {
+        val root = Docs.root(CLIP_PATH_2)
+        val box = root.children!!.single()
+        val font = IRProperty("FontSize", Json.parseToJsonElement("""{"px":16}"""))
+        val plain = box.copy(properties = box.properties.filterNot { it.type == "Position" || it.type == "ClipPath" } + font)
+        val line = EmptyInlineBox.resolve(root.copy(children = listOf(plain)), emptyList(), face).children!!.single()
+        // The box is pulled up by 100 px; its child must not go with it.
+        assertEquals(listOf(box.children!!.single().id, box.id), line.children!!.map { it.id })
+        assertEquals(null, line.children!!.last().children)
+        assertTrue("what the child inherits from the box", font in line.properties)
+        // Without an inset it stays in the block, and is painted over the box that comes after it.
+        val child = box.children!!.single().let { c -> c.copy(properties = c.properties.filterNot { it.type in setOf("Top", "Left") }) }
+        val stays = EmptyInlineBox.resolve(root.copy(children = listOf(plain.copy(children = listOf(child)))), emptyList(), face)
+        assertTrue(stays.children!!.single().children!!.first().properties.any { it.type == "ZIndex" })
+    }
+
     @Test fun `one edge along the line makes the line, be it a margin`() {
         val left = EmptyInlineBox.resolve(without("Top", "Bottom", "Right"), emptyList(), face).children!!.single().children!!.single()
         assertEquals(20f, px(left, "Height"))
