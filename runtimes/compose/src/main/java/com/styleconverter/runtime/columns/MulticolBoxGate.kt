@@ -52,7 +52,7 @@ internal object MulticolBoxGate {
     /** Forced breaks and cloned borders beside overflow were not compared. */
     private fun breaks(box: Box): Boolean = box.breakBefore || box.clone || box.children.any(::breaks)
 
-    private fun bordered(box: Box): Boolean = box.top + box.bottom > 0 || box.children.any(::bordered)
+    fun bordered(box: Box): Boolean = box.top + box.bottom > 0 || box.children.any(::bordered)
 
     private fun walk(box: Box, around: Around, columns: Columns, spanners: Boolean) {
         val overflows = box.height != null && box.contentSize > box.height

@@ -108,7 +108,7 @@ enum MulticolBoxGate {
         box.breakBefore || box.clone || box.children.contains(where: breaks)
     }
 
-    private static func bordered(_ box: Box) -> Bool {
+    static func bordered(_ box: Box) -> Bool {
         box.top + box.bottom > 0 || box.children.contains(where: bordered)
     }
 
