@@ -75,6 +75,18 @@ final class CollapsedTablePaintTests: XCTestCase {
         {"id":"c11","name":"c11","properties":[{"type":"BorderTopWidth","data":{"px":2}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"original":"black"}},{"type":"BorderRightWidth","data":{"px":2}},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderRightColor","data":{"original":"black"}},{"type":"BorderBottomWidth","data":{"px":2}},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderBottomColor","data":{"original":"black"}},{"type":"BorderLeftWidth","data":{"px":2}},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderLeftColor","data":{"original":"black"}}],"slot":{"parent":"r1"},"meta":{"sourceTag":"td"}}
     """#
 
+    /// css-tables/border-conflict-resolution — four `td`s with different borders below them.
+    private let unequalLines = #"""
+        {"id":"wpt__css-tables__border-conflict-resolution__1-136","name":"wpt__css-tables__border-conflict-resolution__1","properties":[{"type":"FontSize","data":{"original":{"type":"length","original":{"v":2,"u":"EM"}}}},{"type":"BorderCollapse","data":"COLLAPSE"},{"type":"BorderTopWidth","data":{"px":5}},{"type":"BorderRightWidth","data":{"px":5}},{"type":"BorderBottomWidth","data":{"px":5}},{"type":"BorderLeftWidth","data":{"px":5}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"meta":{"sourceTag":"table"}},
+        {"id":"border-conflict-resolution__1__0-137","name":"border-conflict-resolution__1__0","properties":[],"slot":{"parent":"wpt__css-tables__border-conflict-resolution__1-136"},"meta":{"sourceTag":"tr","role":"ws-after"}},
+        {"id":"border-conflict-resolution__1__0__0-138","name":"border-conflict-resolution__1__0__0","properties":[{"type":"BorderTopWidth","data":{"px":5}},{"type":"BorderRightWidth","data":{"px":5}},{"type":"BorderBottomWidth","data":{"px":5}},{"type":"BorderLeftWidth","data":{"px":5}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0.5019607843137255,"g":0,"b":0.5019607843137255},"original":"purple"}},{"type":"BorderRightColor","data":{"srgb":{"r":0.5019607843137255,"g":0,"b":0.5019607843137255},"original":"purple"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0.5019607843137255,"g":0,"b":0.5019607843137255},"original":"purple"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0.5019607843137255,"g":0,"b":0.5019607843137255},"original":"purple"}},{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":1}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":1}}],"slot":{"parent":"border-conflict-resolution__1__0-137"},"text":"hello","meta":{"sourceTag":"td","attrs":{"colspan":"4"}}},
+        {"id":"border-conflict-resolution__1__1-139","name":"border-conflict-resolution__1__1","properties":[],"slot":{"parent":"wpt__css-tables__border-conflict-resolution__1-136"},"meta":{"sourceTag":"tr"}},
+        {"id":"border-conflict-resolution__1__1__0-140","name":"border-conflict-resolution__1__1__0","properties":[{"type":"BorderTopWidth","data":{"px":5}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"BorderRightWidth","data":{"px":5}},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"BorderBottomWidth","data":{"px":9}},{"type":"BorderBottomStyle","data":"HIDDEN"},{"type":"BorderBottomColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}},{"type":"BorderLeftWidth","data":{"px":9}},{"type":"BorderLeftStyle","data":"NONE"},{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":1}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":1}}],"slot":{"parent":"border-conflict-resolution__1__1-139"},"text":"one","meta":{"sourceTag":"td","role":"ws-after"}},
+        {"id":"border-conflict-resolution__1__1__1-141","name":"border-conflict-resolution__1__1__1","properties":[{"type":"BorderTopWidth","data":{"px":5}},{"type":"BorderTopStyle","data":"DASHED"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"BorderRightWidth","data":{"px":5}},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"BorderBottomWidth","data":{"px":5}},{"type":"BorderBottomStyle","data":"OUTSET"},{"type":"BorderBottomColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}},{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":1}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":1}}],"slot":{"parent":"border-conflict-resolution__1__1-139"},"text":"two","meta":{"sourceTag":"td","role":"ws-after"}},
+        {"id":"border-conflict-resolution__1__1__2-142","name":"border-conflict-resolution__1__1__2","properties":[{"type":"BorderTopWidth","data":{"px":5}},{"type":"BorderTopStyle","data":"RIDGE"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"BorderRightWidth","data":{"px":5}},{"type":"BorderRightStyle","data":"RIDGE"},{"type":"BorderRightColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}},{"type":"BorderBottomWidth","data":{"px":5}},{"type":"BorderBottomStyle","data":"INSET"},{"type":"BorderBottomColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}},{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":1}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":1}}],"slot":{"parent":"border-conflict-resolution__1__1-139"},"text":"three","meta":{"sourceTag":"td","role":"ws-after"}},
+        {"id":"border-conflict-resolution__1__1__3-143","name":"border-conflict-resolution__1__1__3","properties":[{"type":"BorderLeftWidth","data":{"px":5}},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"BorderBottomWidth","data":{"px":5}},{"type":"BorderBottomStyle","data":"DOTTED"},{"type":"BorderBottomColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}},{"type":"PaddingTop","data":{"px":1}},{"type":"PaddingRight","data":{"px":1}},{"type":"PaddingBottom","data":{"px":1}},{"type":"PaddingLeft","data":{"px":1}}],"slot":{"parent":"border-conflict-resolution__1__1-139"},"text":"four","meta":{"sourceTag":"td"}}
+    """#
+
     private func isRed(_ r: UInt8, _ g: UInt8, _ b: UInt8) -> Bool { r > 180 && g < 90 && b < 90 }
     private let square = CGRect(x: 0, y: 0, width: 100, height: 100)
 
@@ -129,6 +141,26 @@ final class CollapsedTablePaintTests: XCTestCase {
             "c10: Right 8 purple, Bottom 7 green, Left 3 grey",
             "c11: Right 5 orange, Bottom 7 green",
         ])
+    }
+
+    /// CSS 2.1 §17.5.3: a `td` is centred in its row; half of the line below it is no
+    /// free room. Fails with every `share` 0, and with the whole line counted.
+    func testACellWithAThinnerLineBelowIsCentredInItsRow() throws {
+        let table = try XCTUnwrap(try roots(unequalLines).first)
+        let grid = try XCTUnwrap(TableSpanGrid.of(try XCTUnwrap(CollapsedBorderConflict.resolve(table))))
+        // Contents of 48 px, each with the line it owns below.
+        let lines = grid.cells.map { cell in
+            ValueExtractors.extractPx(cell.component.properties.last(where: { $0.type == "BorderBottomWidth" })?.data) ?? 0
+        }
+        let natural = lines.map { 48 + Double($0) }
+        let heights = (0..<grid.rows).map { row in
+            grid.cells.indices.filter { grid.cells[$0].row == row }.map { natural[$0] }.max() ?? 0
+        }
+        // The first `td` of the second row has a `hidden` border below: no line.
+        XCTAssertEqual(lines, [5, 0, 5, 5, 5])
+        // Its row counts 48 + 5 / 2, so half of 2.5 px is above it.
+        let offsets = TableCellLayers.offsets(grid, natural: natural, heights: heights, spacing: 0)
+        XCTAssertEqual(offsets, [0, 1.25, 0, 0, 0])
     }
 
     /// Letters too large for the limit, from an ancestor or from the containing block: not judged.
