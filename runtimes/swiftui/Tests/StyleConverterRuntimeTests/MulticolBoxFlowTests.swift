@@ -207,6 +207,25 @@ final class MulticolBoxFlowTests: XCTestCase {
         }
     }
 
+    /// Pages that the planner once laid out in another way than Chrome, or whose
+    /// rule in Chrome is not known: no plan, and the caller keeps its old path.
+    func testB5ShapesThatDifferFromChromeAreRefused() throws {
+        let rows = """
+        110 3 10 - - - 0 balance | (60) (auto t10 (30 float wp:100))
+        50 2 10 60 - - 0 auto | (10) (50 (auto float wp:100 (45 whole)) (120 whole)) (75)
+        80 3 10 40 - - 0 auto | (0 rel (auto w:50 abs:-:-:- (45 whole) (100 t5 (80 whole))))
+        30 1 10 40 - - 0 auto | (auto rel (auto (65 whole) (45)) (50 wp:50 abs:0:-:10))
+        110 4 10 90 - - 0 auto | (50) (70 avoid (7) (auto break)) (7)
+        110 4 10 90 - - 0 auto | (90) (125 (7)) (70 avoid (7) (auto t5 b10 break)) (7)
+        """.split(separator: "\n").map(String.init)
+        for row in rows {
+            let parts = row.components(separatedBy: " | ")
+            var reader = Reader(parts[1])
+            let root = Box(id: "root", children: reader.boxes())
+            XCTAssertThrowsError(try MulticolBoxFlow.plan(root, in: columns(parts[0])), row)
+        }
+    }
+
     func testB2ALineOfTextIsNeverCut() throws {
         var text = Box(id: "text")
         text.lineCount = 5
