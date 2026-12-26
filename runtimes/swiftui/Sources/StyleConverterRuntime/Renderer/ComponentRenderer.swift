@@ -5178,6 +5178,7 @@ public struct ComponentRenderer: View {
                     Text(ScriptFallbackFonts.annotate(painted,
                                                       enabled: wptCaptureMode,
                                                       size: markerFontSizePx))
+                        .listMarkerDigits()
                         .fixedSize(horizontal: true, vertical: true)
                         .listMarkerSymbol(type: markerType,
                                           markerText: markerText,
@@ -5206,6 +5207,7 @@ public struct ComponentRenderer: View {
                 Text(ScriptFallbackFonts.annotate(painted,
                                                   enabled: wptCaptureMode,
                                                   size: markerFontSizePx))
+                    .listMarkerDigits()
                     .fixedSize(horizontal: true, vertical: true)
                     .listMarkerSymbol(type: markerType,
                                       markerText: markerText,
@@ -5235,6 +5237,7 @@ public struct ComponentRenderer: View {
                 Text(ScriptFallbackFonts.annotate(painted,
                                                   enabled: wptCaptureMode,
                                                   size: markerFontSizePx))
+                    .listMarkerDigits()
                     .fixedSize(horizontal: true, vertical: true)
                     .listMarkerSymbol(type: markerType,
                                       markerText: markerText,
@@ -5305,6 +5308,7 @@ public struct ComponentRenderer: View {
         Text(ScriptFallbackFonts.annotate(painted,
                                           enabled: wptCaptureMode,
                                           size: fontSizePx))
+            .listMarkerDigits()
             // Shrink-to-fit ::marker box (css-lists-3 §3.5) — the same
             // rule both row placements above carry.
             .fixedSize(horizontal: true, vertical: true)
