@@ -179,8 +179,10 @@ class OutOfFlowContainingBlockTest {
             "wpt__selectors__dir-style-01a.json",
         )
         // Wave 57 (lane L15, U8): an absolute ::after is a child of its host now, so it has a line of its own.
-        // (wave 58: a ::before counts the same way.)
+        // (wave 58: a ::before counts the same way.) Wave 59 (lane L6): so does one that is placed by `inset`
+        // (anchor-fixed-pos-descendant, its pink strip).
         val positionedPseudos = setOf(
+            "wpt__css-anchor-position__anchor-fixed-pos-descendant.json",
             "wpt__css-anchor-position__anchor-name-multicol-003.json", "wpt__css-anchor-position__anchor-position-multicol-002.json",
         )
         // Wave 58 (lane L1, U2): `display: contents` makes no box, so `position` does nothing on it (css-display-3 §2.5):
