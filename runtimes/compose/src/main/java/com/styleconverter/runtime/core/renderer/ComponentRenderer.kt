@@ -1076,9 +1076,14 @@ object ComponentRenderer {
         // the decision cannot be recomputed there: the fold rewrites the
         // `_text` its own styling gate reads.
         val pseudoTextFold = androidx.compose.runtime.remember(component) {
+            // Wave 58 (L25 U1): a flex or grid box's own text becomes its items.
+            val flexItems = com.styleconverter.runtime.layout.flexbox.FlexOwnTextItems
+            @Suppress("NAME_SHADOWING")
+            val component = flexItems.withTextItems(component)
             com.styleconverter.runtime.content.PseudoTextFold.resolve(
                 // Wave 58 (L14 U6) — `overflow: auto` does not apply to a table.
-                com.styleconverter.runtime.table.TableOverflow.resolve(ContentsUnboxing.resolve(component))
+                flexItems.blockified(
+                    com.styleconverter.runtime.table.TableOverflow.resolve(ContentsUnboxing.resolve(component)))
             )
         }
         // Wave 56 (L14) — read outside the remember below: a CompositionLocal
@@ -2543,7 +2548,8 @@ object ComponentRenderer {
         // Grid_FixedTracks all diverged structurally (SSIM 0.80-0.90 on the
         // visual-test fixture). Box's default contentAlignment is TopStart,
         // matching CSS block flow (align-items is ignored in block layout).
-        if (demotesEmptyContainer(displayConfig.type, component.children.isNullOrEmpty()) ||
+        if (demotesEmptyContainer(displayConfig.type, component.children.isNullOrEmpty(),
+                hasText = !component._text.isNullOrEmpty()) ||
             (component.children.isNullOrEmpty() && flexDecision != null &&
                 engineDecision.kind == com.styleconverter.runtime.layout.ContainerKind.Flex)
         ) {
@@ -2598,8 +2604,10 @@ object ComponentRenderer {
                     // toRowArrangement path. Hoisted so the intrinsic flex
                     // path inside RenderRowContent re-uses the same values.
                     val rowArrangement = axes.mainHorizontal
+                    // Wave 58 (L25 U3): an auto-height row measures its line for the items to fill.
+                    val autoLine = androidx.compose.runtime.remember(component) { autoLineStretch(component) }
                     Row(
-                        modifier = modifier,
+                        modifier = autoLine?.lineHeight(modifier) ?: modifier,
                         // Wave 57: out-of-flow children leave the line.
                         horizontalArrangement = com.styleconverter.runtime.layout.flexbox.OutOfFlowInLine
                             .horizontal(rowArrangement, linePlaces(component, rowAxis = true)),
@@ -2608,7 +2616,8 @@ object ComponentRenderer {
                         RenderRowContent(
                             component, textColor,
                             mainArrangement = rowArrangement,
-                            crossAlignment = flexDecision.verticalAlignment
+                            crossAlignment = flexDecision.verticalAlignment,
+                            autoLine = autoLine
                         )
                     }
                     return
@@ -5161,10 +5170,11 @@ object ComponentRenderer {
             // The same per-item baseline decision the Row makes (wave 28 /
             // wave 47 table on ListMarkerRow.alignsByBaseline): the Layout
             // reads both FirstBaselines only when it is true.
-            // Wave 58: tops are one line only for an `<li>` without margin,
-            // border and padding, so the own marker always reads the baselines.
+            // Wave 58 (L25 U5): tops are one line only for an item that starts with
+            // its first line, so the own marker always reads the baselines.
             val hangAligns = ListMarkerRow.alignsByBaseline(
-                exposesBaseline && own?.onText != false, markerSharesSnappedLineGrid && own == null)
+                exposesBaseline && own?.onText != false,
+                markerSharesSnappedLineGrid && own == null && ListMarkerRow.firstLineIsAtTop(child))
             com.styleconverter.runtime.lists.ListMarkerOutsideHang.Hang(
                 // The Row's end padding becomes the hang's offset. Wave 55
                 // (lane L5, U2o-android): it is the stand-in for the
@@ -6065,7 +6075,9 @@ object ComponentRenderer {
         component: IRComponent,
         textColor: Color?,
         mainArrangement: Arrangement.Horizontal = Arrangement.Start,
-        crossAlignment: Alignment.Vertical = Alignment.Top
+        crossAlignment: Alignment.Vertical = Alignment.Top,
+        // Wave 58 (L25 U3): set when the Row's height is its measured line.
+        autoLine: com.styleconverter.runtime.layout.flexbox.FlexAutoLineStretch? = null
     ) {
         if (!component.children.isNullOrEmpty()) {
             // css-flexbox-1 §9.7: flex-grow distributes the container's FREE
@@ -6094,7 +6106,8 @@ object ComponentRenderer {
             val containerItemsStretch = com.styleconverter.runtime.layout.flexbox
                 .FlexCrossStretch.containerAlignItemsStretches(component.properties)
             // Row cross axis = vertical → the container's HEIGHT is the gate.
-            val containerCrossDefinite = hasDefiniteSize(component.properties, widthAxis = false)
+            val containerCrossDefinite = autoLine != null ||
+                hasDefiniteSize(component.properties, widthAxis = false)
             // Sort children by order property
             val sortedChildren = sortByOrder(component.children)
             // Extract the line inputs once; run the static §9.7 pass when
@@ -6282,7 +6295,8 @@ object ComponentRenderer {
                     AlignSelf.CENTER -> childModifier.align(Alignment.CenterVertically)
                     // Definite-height stretch = flex-start (see above). The
                     // auto-height case fills below instead of aligning.
-                    AlignSelf.STRETCH -> if (stretches) childModifier.fillMaxHeight()
+                    AlignSelf.STRETCH -> if (stretches)
+                            autoLine?.fillLine(childModifier) ?: childModifier.fillMaxHeight()
                         else childModifier.align(Alignment.Top)
                     // Wave 47 (lane Z3): `auto` may now resolve to stretch
                     // through the container's align-items (composed-WPT arm
@@ -6290,7 +6304,13 @@ object ComponentRenderer {
                     // arm above; BASELINE also lands here and never
                     // stretches (positional per §8.3), so `stretches` is
                     // false for it by construction.
-                    else -> if (stretches) childModifier.fillMaxHeight() else childModifier
+                    // Wave 58 (L25 U2): baseline items meet on their first lines.
+                    else -> if (stretches)
+                            autoLine?.fillLine(childModifier) ?: childModifier.fillMaxHeight()
+                        else with(com.styleconverter.runtime.layout.flexbox.FlexBaselineItem) {
+                            if (aligns(component.properties, alignSelf, childIsOutOfFlow))
+                                alignFirstBaseline(childModifier) else childModifier
+                        }
                 }
 
                 // LAST-RESORT legacy weight: only reachable when the line is
@@ -6932,8 +6952,11 @@ object ComponentRenderer {
         return plan.takeIf {
             // Wave 47: a positioning-keyword caller takes the plan as-is
             // (its LINES need the wrap layout, stretch or not).
-            !requireStretch ||
-                it.contains(com.styleconverter.runtime.layout.flexbox.FlexCrossPlacement.STRETCH)
+            // Wave 58 (L25 U4): an item off its line's start needs the lines too.
+            !requireStretch || com.styleconverter.runtime.layout.flexbox.FlexWrapLines.itemsNeedLines(
+                it, plainWrap = displayConfig.flexWrap == FlexWrap.WRAP,
+                containerOffStart = displayConfig.alignItems == AlignItems.CENTER ||
+                    displayConfig.alignItems == AlignItems.FLEX_END)
         }
     }
 
@@ -6990,8 +7013,11 @@ object ComponentRenderer {
             }
         }
         return plan.takeIf {
-            !requireStretch ||
-                it.contains(com.styleconverter.runtime.layout.flexbox.FlexCrossPlacement.STRETCH)
+            // Wave 58 (L25 U4): an item off its line's start needs the lines too.
+            !requireStretch || com.styleconverter.runtime.layout.flexbox.FlexWrapLines.itemsNeedLines(
+                it, plainWrap = displayConfig.flexWrap == FlexWrap.WRAP,
+                containerOffStart = displayConfig.alignItems == AlignItems.CENTER ||
+                    displayConfig.alignItems == AlignItems.FLEX_END)
         }
     }
 
@@ -7104,6 +7130,20 @@ object ComponentRenderer {
     fun extractJustifySelf(properties: List<IRProperty>): JustifySelf =
         com.styleconverter.runtime.core.placement.ItemPlacementExtractor.justifySelf(properties)
 
+    /** Wave 58 (L25 U3): the stretch of an auto-height row's items, or null when nothing
+     *  stretches or FlexIntrinsicRow lays the line out, which stretches its items itself. */
+    private fun autoLineStretch(
+        component: IRComponent
+    ): com.styleconverter.runtime.layout.flexbox.FlexAutoLineStretch? =
+        com.styleconverter.runtime.layout.flexbox.FlexAutoLineStretch().takeIf {
+            com.styleconverter.runtime.layout.flexbox.FlexAutoLineStretch.engages(
+                component, hasDefiniteSize(component.properties, widthAxis = false),
+                isOutOfFlow = ::isOutOfFlowChild,
+                hasDefiniteHeight = { hasDefiniteSize(it, widthAxis = false) },
+            ) && flexLineSpec(component, sortByOrder(component.children!!), rowAxis = true)
+                ?.items?.any { it.basisPx == null } != true
+        }
+
     /**
      * Sort children by their order property.
      * Items with lower order values appear first.
@@ -7129,8 +7169,14 @@ object ComponentRenderer {
      * layout is meaningless around a lone placeholder label. Pure function
      * (no Compose deps) so the JVM unit suite can pin the rule.
      */
-    internal fun demotesEmptyContainer(type: DisplayType, childrenEmpty: Boolean): Boolean {
+    internal fun demotesEmptyContainer(
+        type: DisplayType, childrenEmpty: Boolean,
+        // Wave 58 (L25 U11): a table's own text is an anonymous cell (CSS 2.1
+        // §17.2.1), and one cell is a block; the rows below draw children only.
+        hasText: Boolean = false
+    ): Boolean {
         if (!childrenEmpty) return false
+        if (type == DisplayType.TABLE) return hasText
         return type == DisplayType.FLEX_ROW ||
             type == DisplayType.FLEX_COLUMN ||
             type == DisplayType.GRID
@@ -7986,7 +8032,11 @@ object ComponentRenderer {
             { com.styleconverter.runtime.spacing.ChUnitMetrics.measure(styledTextStyle.fontFamily, effectiveFontSize.value) },
             lineAdvance
         ) else null
-        val ownLines = minContentLines ?: dictionaryLines ?: hangingLines ?: roundedLines
+        // Wave 58 (L25 U10): the marker on the last line `continue: discard` keeps.
+        val discardLines = if (wptComposedWrap && wrapConfig.softWrap && inlineAtoms.isNullOrEmpty())
+            com.styleconverter.runtime.columns.MulticolDiscardEllipsis
+                .lines(properties, displayText, wrapWidthPx.toFloat(), lineAdvance) else null
+        val ownLines = minContentLines ?: dictionaryLines ?: discardLines ?: hangingLines ?: roundedLines
         val folded = if (ownLines != null) {
             com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.Result(ownLines.joinToString("\n"), true)
         } else com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.preBreak(
@@ -9008,7 +9058,12 @@ object ComponentRenderer {
      * neither property, which is all of them outside css-overflow.
      */
     internal fun placeholderMaxLines(properties: List<IRProperty>): Int =
-        TextStyleApplier.extractMaxLines(properties) ?: Int.MAX_VALUE
+        // Wave 58 (L25 U9): `max-lines` counts the lines of the box's own block
+        // formatting context (css-overflow-4), and each column is one of its own.
+        TextStyleApplier.extractMaxLines(
+            if (com.styleconverter.runtime.columns.MulticolDiscardEllipsis.isMulticol(properties))
+                properties.filterNot { it.type == "MaxLines" } else properties
+        ) ?: Int.MAX_VALUE
 
     /**
      * The placeholder Text's overflow policy (pure + internal for the JVM

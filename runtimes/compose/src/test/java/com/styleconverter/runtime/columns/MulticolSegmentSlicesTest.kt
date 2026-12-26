@@ -198,6 +198,15 @@ class MulticolSegmentSlicesTest {
             listOf(IntOffset(0, 0), IntOffset(0, 288), IntOffset(0, 480)), placedAt)
     }
 
+    // Wave 58 (L25 U2): css-multicol/baseline-006, a 99px box over three columns
+    // and then the spanner with the word, 20px high, its baseline 15px down.
+    @Test
+    fun `the first baseline is where the replay paints the line`() {
+        val p = plan(flow(99), spanner(20), columns = 3)!!
+        assertEquals("33px of columns, then the line", 48, MulticolSegmentSlices.firstBaseline(p, listOf(null, 15)))
+        assertNull("no line, no baseline", MulticolSegmentSlices.firstBaseline(p, listOf(null, null)))
+    }
+
     @Test
     fun `a definite height keeps the whole-child placement`() {
         val (_, fragments, placedAt) = measure(definiteHeight = true)!!

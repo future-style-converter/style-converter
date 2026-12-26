@@ -288,4 +288,17 @@ class FlexWrapLinesTest {
         assertFalse(FlexWrapLines.routesForLineStretch(
             plainWrap = true, alignContentStretches = true, hasDefiniteCross = false))
     }
+
+    /** Wave 58 (L25 U4). */
+    @Test
+    fun `flex-gap-decorations-007 puts its short items at the line's end`() {
+        // align-items: flex-end; no item says anything itself.
+        val plan = listOf(FlexCrossPlacement.DEFAULT, FlexCrossPlacement.DEFAULT, FlexCrossPlacement.DEFAULT)
+        assertTrue(FlexWrapLines.itemsNeedLines(plan, plainWrap = true, containerOffStart = true))
+        assertFalse(FlexWrapLines.itemsNeedLines(plan, plainWrap = true, containerOffStart = false))
+        // No reverse line order in the wrap layout.
+        assertFalse(FlexWrapLines.itemsNeedLines(plan, plainWrap = false, containerOffStart = true))
+        assertTrue(FlexWrapLines.itemsNeedLines(listOf(FlexCrossPlacement.START, FlexCrossPlacement.END), plainWrap = true, containerOffStart = false))
+        assertTrue(FlexWrapLines.itemsNeedLines(listOf(FlexCrossPlacement.STRETCH), plainWrap = false, containerOffStart = false))
+    }
 }
