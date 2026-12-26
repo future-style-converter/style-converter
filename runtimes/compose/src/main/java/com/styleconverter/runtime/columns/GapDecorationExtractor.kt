@@ -19,6 +19,8 @@ import com.styleconverter.runtime.PropertyRegistry
 import com.styleconverter.runtime.PropertyTracker
 import com.styleconverter.runtime.core.types.ValueExtractors
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * Decodes the eight gap-decoration IR properties (plus the three shared
@@ -37,6 +39,14 @@ object GapDecorationExtractor {
             "ColumnRuleBreak", "RowRuleBreak",
             "ColumnRuleInset", "RowRuleInset",
             "RuleOverlap",
+            owner = "columns"
+        )
+        // Literals, not GapRuleEndInsets.WIRE_TYPES: the coverage audit reads quoted names.
+        PropertyRegistry.migrated(
+            "ColumnRuleInsetCapStart", "ColumnRuleInsetCapEnd",
+            "ColumnRuleInsetJunctionStart", "ColumnRuleInsetJunctionEnd",
+            "RowRuleInsetCapStart", "RowRuleInsetCapEnd",
+            "RowRuleInsetJunctionStart", "RowRuleInsetJunctionEnd",
             owner = "columns"
         )
     }
@@ -75,13 +85,23 @@ object GapDecorationExtractor {
                 "ColumnRuleWidth" -> column = column.copy(widthPx = width(data))
                 "ColumnRuleColor" -> column = column.copy(color = ValueExtractors.extractColor(data))
                 "ColumnRuleBreak" -> column = column.copy(breakMode = breakMode(data, type))
-                "ColumnRuleInset" -> column = column.copy(insetPx = inset(data, type))
+                "ColumnRuleInset" -> column = shorthandInset(column, data, type)
                 // ── row family (identical shapes) ────────────────────────
                 "RowRuleStyle" -> row = row.copy(style = style(data))
                 "RowRuleWidth" -> row = row.copy(widthPx = width(data))
                 "RowRuleColor" -> row = row.copy(color = ValueExtractors.extractColor(data))
                 "RowRuleBreak" -> row = row.copy(breakMode = breakMode(data, type))
-                "RowRuleInset" -> row = row.copy(insetPx = inset(data, type))
+                "RowRuleInset" -> row = shorthandInset(row, data, type)
+                // ── per-end inset longhands, both families ───────────────
+                in GapRuleEndInsets.WIRE_TYPES -> {
+                    val value = inset(data, type)
+                    val end = type.substringAfter("RuleInset")
+                    if (value != null && type.startsWith("Column")) {
+                        column = column.copy(ends = column.ends.with(end, value))
+                    } else if (value != null) {
+                        row = row.copy(ends = row.ends.with(end, value))
+                    }
+                }
                 // ── shared ───────────────────────────────────────────────
                 "RuleOverlap" -> overlap = overlapMode(data)
                 // ── container facts (NOT gap-decoration properties) ──────
@@ -205,10 +225,21 @@ object GapDecorationExtractor {
      * differs per end (cap vs junction, css-gap-decorations-1 §4.3) and
      * this lane has no fresh ref pinning it.
      */
-    private fun inset(data: JsonElement?, type: String): Float {
-        val dp = ValueExtractors.extractDp(data)
-        if (dp != null) return dp.value
+    /** A length or a percentage of the crossing gap; anything else is logged and ignored. */
+    private fun inset(data: JsonElement?, type: String): GapRuleInset? {
+        ValueExtractors.extractDp(data)?.let { return GapRuleInset(px = it.value) }
+        val original = (data as? JsonObject)?.get("original") as? JsonObject
+        val percent = original?.takeIf { (it["u"] as? JsonPrimitive)?.content == "PERCENT" }
+            ?.let { (it["v"] as? JsonPrimitive)?.content?.toFloatOrNull() }
+        if (percent != null) return GapRuleInset(percent = percent)
         PropertyTracker.markUnhandled("$type:non-length")
-        return 0f
+        return null
+    }
+
+    /** The shorthand resets all four ends: a length through [GapRuleSpec.insetPx]. */
+    private fun shorthandInset(spec: GapRuleSpec, data: JsonElement?, type: String): GapRuleSpec {
+        val value = inset(data, type) ?: return spec.copy(insetPx = 0f, ends = GapRuleEndInsets())
+        return if (value.percent == 0f) spec.copy(insetPx = value.px, ends = GapRuleEndInsets())
+        else spec.copy(insetPx = 0f, ends = GapRuleEndInsets.all(value))
     }
 }

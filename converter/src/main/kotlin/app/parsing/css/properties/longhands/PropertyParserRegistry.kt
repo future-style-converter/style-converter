@@ -8,6 +8,14 @@ import app.irmodels.properties.scrolling.*
 import app.irmodels.properties.typography.TextDecorationColorProperty
 import app.irmodels.properties.typography.TextEmphasisColorProperty
 import app.irmodels.properties.columns.ColumnRuleColorProperty
+import app.irmodels.properties.columns.ColumnRuleInsetJunctionStartProperty
+import app.irmodels.properties.columns.ColumnRuleInsetJunctionEndProperty
+import app.irmodels.properties.columns.ColumnRuleInsetCapStartProperty
+import app.irmodels.properties.columns.ColumnRuleInsetCapEndProperty
+import app.irmodels.properties.columns.RowRuleInsetJunctionStartProperty
+import app.irmodels.properties.columns.RowRuleInsetJunctionEndProperty
+import app.irmodels.properties.columns.RowRuleInsetCapStartProperty
+import app.irmodels.properties.columns.RowRuleInsetCapEndProperty
 // Gap-decorations row-axis colour twin — constructed through the same
 // colorParser factory, so its IR class must be visible here too.
 import app.irmodels.properties.columns.RowRuleColorProperty
@@ -473,6 +481,14 @@ object PropertyParserRegistry {
         "row-rule-break" to RowRuleBreakPropertyParser,
         "column-rule-inset" to ColumnRuleInsetPropertyParser,
         "row-rule-inset" to RowRuleInsetPropertyParser,
+        "column-rule-inset-junction-start" to RuleInsetEndPropertyParser(::ColumnRuleInsetJunctionStartProperty),
+        "column-rule-inset-junction-end" to RuleInsetEndPropertyParser(::ColumnRuleInsetJunctionEndProperty),
+        "column-rule-inset-cap-start" to RuleInsetEndPropertyParser(::ColumnRuleInsetCapStartProperty),
+        "column-rule-inset-cap-end" to RuleInsetEndPropertyParser(::ColumnRuleInsetCapEndProperty),
+        "row-rule-inset-junction-start" to RuleInsetEndPropertyParser(::RowRuleInsetJunctionStartProperty),
+        "row-rule-inset-junction-end" to RuleInsetEndPropertyParser(::RowRuleInsetJunctionEndProperty),
+        "row-rule-inset-cap-start" to RuleInsetEndPropertyParser(::RowRuleInsetCapStartProperty),
+        "row-rule-inset-cap-end" to RuleInsetEndPropertyParser(::RowRuleInsetCapEndProperty),
         "rule-overlap" to RuleOverlapPropertyParser,
 
         // Misc (8 parsers)

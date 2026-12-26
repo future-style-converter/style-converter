@@ -38,6 +38,10 @@ enum GapDecorationsProperty {
         "RowRuleColor", "RowRuleStyle", "RowRuleWidth",
         "ColumnRuleBreak", "RowRuleBreak",
         "ColumnRuleInset", "RowRuleInset",
+        "ColumnRuleInsetCapStart", "ColumnRuleInsetCapEnd",
+        "ColumnRuleInsetJunctionStart", "ColumnRuleInsetJunctionEnd",
+        "RowRuleInsetCapStart", "RowRuleInsetCapEnd",
+        "RowRuleInsetJunctionStart", "RowRuleInsetJunctionEnd",
         "RuleOverlap",
     ]
     /// Set form for the registry union.
@@ -87,8 +91,13 @@ enum GapDecorationsExtractor {
             // ── insets ─────────────────────────────────────────────────
             // Signed px — NEGATIVE IS LEGAL and extends the rule past the
             // line edge (flex-gap-decorations-011). No clamping here.
-            case "ColumnRuleInset": cfg.column.insetPx = inset(p.data, on: p.type)
-            case "RowRuleInset":    cfg.row.insetPx = inset(p.data, on: p.type)
+            case "ColumnRuleInset": shorthandInset(&cfg.column, p.data, on: p.type)
+            case "RowRuleInset":    shorthandInset(&cfg.row, p.data, on: p.type)
+            case let type where GapRuleEndInsets.wireTypes.contains(type):
+                if let value = inset(p.data, on: type) {
+                    if type.hasPrefix("Column") { cfg.column.ends.set(type, value) }
+                    else { cfg.row.ends.set(type, value) }
+                }
             // ── crossing order ─────────────────────────────────────────
             case "RuleOverlap":
                 // Same unknown-keyword policy as the breaks.
@@ -207,21 +216,26 @@ enum GapDecorationsExtractor {
         return max(0, px)
     }
 
-    /// `<gap-rule-inset>` as a LENGTH, negatives allowed. Percentages
-    /// (`-100%` / `-25%` / `50%` all appear in wpt/css/css-gaps) and the
-    /// `overlap-join` ident are outside the wave-24 wire contract, so the
-    /// reader leaves them unresolved and extractPx answers nil. Report
-    /// them rather than silently treating them as 0 — CLAUDE.md's
-    /// no-silent-fallthrough rule, and the Compose twin logs the same
-    /// case (GapDecorationExtractor.inset → markUnhandled).
-    private static func inset(_ v: IRValue?, on name: String) -> CGFloat {
-        // A resolved length is the whole of the supported contract.
-        if let px = ValueExtractors.extractPx(v) { return px }
-        // Anything else: 0, but on the record.
+    /// `<gap-rule-inset>`: a length (negatives allowed) or a percentage of the
+    /// crossing gap. `overlap-join` stays unread and is reported, not zeroed silently.
+    private static func inset(_ v: IRValue?, on name: String) -> GapRuleInset? {
+        if let px = ValueExtractors.extractPx(v) { return GapRuleInset(px: px) }
+        if case .object(let o)? = v, case .object(let original)? = o["original"],
+           original["u"]?.stringValue == "PERCENT",
+           let percent = original["v"]?.doubleValue {
+            return GapRuleInset(percent: CGFloat(percent))
+        }
         _ = PropertyTracker.logOnce(
             key: "gapdec.inset.nonlength." + name,
-            message: "\(name): non-length inset (percentage/overlap-join) — used 0")
-        return 0
+            message: "\(name): inset is neither a length nor a percentage — ignored")
+        return nil
+    }
+
+    /// The shorthand resets all four ends: a length through `insetPx`.
+    private static func shorthandInset(_ spec: inout GapRuleSpec, _ v: IRValue?, on name: String) {
+        let value = inset(v, on: name) ?? GapRuleInset()
+        spec.insetPx = value.percent == 0 ? value.px : 0
+        spec.ends = value.percent == 0 ? GapRuleEndInsets() : GapRuleEndInsets.all(value)
     }
 
     /// Keyword → GapRuleBreak with the CSS initial as the safe default.

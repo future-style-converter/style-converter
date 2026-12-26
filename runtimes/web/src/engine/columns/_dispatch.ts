@@ -34,6 +34,7 @@ import { extractRowRuleBreak } from './RowRuleBreakExtractor';
 import { applyRowRuleBreak } from './RowRuleBreakApplier';
 import { extractColumnRuleInset } from './ColumnRuleInsetExtractor';
 import { applyColumnRuleInset } from './ColumnRuleInsetApplier';
+import { applyRuleInsetEnds } from './RuleInsetEnds';
 import { extractRowRuleInset } from './RowRuleInsetExtractor';
 import { applyRowRuleInset } from './RowRuleInsetApplier';
 import { extractRuleOverlap } from './RuleOverlapExtractor';
@@ -61,6 +62,8 @@ export function applyColumnsPhase10(properties: IRPropertyLike[]): CSSProperties
   Object.assign(out, applyRowRuleBreak(extractRowRuleBreak(properties)));
   Object.assign(out, applyColumnRuleInset(extractColumnRuleInset(properties)));
   Object.assign(out, applyRowRuleInset(extractRowRuleInset(properties)));
+  // Per-end longhands after the shorthands, so they override them as keys.
+  Object.assign(out, applyRuleInsetEnds(properties));
   Object.assign(out, applyRuleOverlap(extractRuleOverlap(properties)));
   return out;
 }

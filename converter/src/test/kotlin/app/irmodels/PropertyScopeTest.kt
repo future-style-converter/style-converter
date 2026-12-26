@@ -37,7 +37,11 @@ class PropertyScopeTest {
             // wave 57 L15 U5: the two-axis shorthands of the same family.
             "rule", "rule-width", "rule-style", "rule-color",
             "column-rule-break", "row-rule-break",
-            "column-rule-inset", "row-rule-inset", "rule-overlap"
+            "column-rule-inset", "row-rule-inset", "rule-overlap",
+            "column-rule-inset-junction-start", "column-rule-inset-junction-end",
+            "column-rule-inset-cap-start", "column-rule-inset-cap-end",
+            "row-rule-inset-junction-start", "row-rule-inset-junction-end",
+            "row-rule-inset-cap-start", "row-rule-inset-cap-end"
         )
         assertEquals(expected, PropertyScope.containerProperties())
         expected.forEach { assertEquals(PropertyScope.CONTAINER, PropertyScope.of(it), it) }

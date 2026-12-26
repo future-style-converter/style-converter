@@ -110,11 +110,17 @@ enum GapDecorationSegments {
         // the line gaps a per-line run already stops at. Named, not
         // silently dropped — grid will need the distinction.
         _ = spec.breakMode
-        return lines.flatMap { line -> [(main: GapSpan, cross: GapSpan)] in
+        return lines.indices.flatMap { i -> [(main: GapSpan, cross: GapSpan)] in
+            let line = lines[i]
             let extent = GapSpan(start: line.crossStart, end: line.crossEnd)
+            // A line's first/last edge is a cap; an edge facing another line
+            // meets that line gap.
+            let startGap: CGFloat? = i == 0 ? nil : line.crossStart - lines[i - 1].crossEnd
+            let isLast = i == lines.count - 1
+            let endGap: CGFloat? = isLast ? nil : lines[i + 1].crossStart - line.crossEnd
             // The inset moves both ends; negative EXTENDS them past the
             // line edge (ref 011's `column-rule-inset: -2px`).
-            guard let cross = GapIntervals.inset(extent, insetPx: spec.insetPx) else {
+            guard let cross = spec.insetPiece(extent, startGap: startGap, endGap: endGap) else {
                 return []
             }
             return line.gapBands.map {
@@ -157,13 +163,41 @@ enum GapDecorationSegments {
             // the LINE gap; a flex item can never span two flex lines
             // (css-flexbox-1 §5.2), so there is nothing to cut. Stated
             // rather than silently skipped.
+            // An end at the content edge is a cap; one at a cut meets that gap.
+            let bands = lines[i].gapBands + lines[i + 1].gapBands
             for r in runs {
-                if let main = GapIntervals.inset(r, insetPx: spec.insetPx) {
+                let startGap = crossingWidth(bands, at: r.start, leading: false,
+                                             inside: r.start > contentMain.start)
+                let endGap = crossingWidth(bands, at: r.end, leading: true,
+                                           inside: r.end < contentMain.end)
+                if let main = spec.insetPiece(r, startGap: startGap, endGap: endGap) {
                     out.append((main, cross))
                 }
             }
         }
         return out
+    }
+
+    /// Width of the merged crossing gap that ends (or, `leading`, starts) at `edge`;
+    /// nil when the end is a cap.
+    private static func crossingWidth(_ bands: [GapSpan], at edge: CGFloat,
+                                      leading: Bool, inside: Bool) -> CGFloat? {
+        guard inside else { return nil }
+        var from = edge
+        var to = edge
+        // Touching or overlapping bands of the two lines are one gap.
+        for band in bands.sorted(by: { $0.start < $1.start })
+        where band.start <= to && band.end >= from {
+            from = min(from, band.start)
+            to = max(to, band.end)
+        }
+        // `edge` is the gap's far side from the run: extend until stable.
+        for band in bands where band.start <= to && band.end >= from {
+            from = min(from, band.start)
+            to = max(to, band.end)
+        }
+        let width = leading ? to - edge : edge - from
+        return width > 0 ? width : nil
     }
 
     // MARK: - (f) assembly + paint order

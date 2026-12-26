@@ -97,6 +97,8 @@ struct GapRuleSpec: Equatable {
     /// column-rule-inset:-2px grows each 50px line segment to 54px,
     /// spilling 2px into the row gap at each end).
     var insetPx: CGFloat = 0
+    /// The per-end longhands; they override `insetPx` end by end.
+    var ends = GapRuleEndInsets()
 
     /// CSS `medium` as Chromium resolves `<line-width>` — verified by
     /// reading `getComputedStyle(el).rowRuleWidth` on a bare element:
