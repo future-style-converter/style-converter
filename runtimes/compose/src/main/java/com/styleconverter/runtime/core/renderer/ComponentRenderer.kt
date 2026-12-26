@@ -4942,8 +4942,10 @@ object ComponentRenderer {
             // The same per-item baseline decision the Row makes (wave 28 /
             // wave 47 table on ListMarkerRow.alignsByBaseline): the Layout
             // reads both FirstBaselines only when it is true.
+            // Wave 58 (L25 U5): one shared grid means equal tops only for an
+            // item that starts with its first line.
             val hangAligns = ListMarkerRow.alignsByBaseline(
-                exposesBaseline, markerSharesSnappedLineGrid)
+                exposesBaseline, markerSharesSnappedLineGrid && ListMarkerRow.firstLineIsAtTop(child))
             com.styleconverter.runtime.lists.ListMarkerOutsideHang.Hang(
                 // The Row's end padding becomes the hang's offset. Wave 55
                 // (lane L5, U2o-android): it is the stand-in for the
