@@ -963,9 +963,9 @@ enum StyleBuilder {
     static func minFloor(for size: SizeConfig) -> (width: CGFloat?, height: CGFloat?) {
         // Inline axis: a declared width or min-width disables it. maxWidth is
         // deliberately absent — see the parity note above.
-        let w: CGFloat? = (size.width == nil && size.minWidth == nil) ? 50 : nil
+        let w: CGFloat? = (size.width == nil && size.minWidth == nil && size.minWidthCalc == nil) ? 50 : nil
         // Block axis: same rule with the height family.
-        let h: CGFloat? = (size.height == nil && size.minHeight == nil) ? 30 : nil
+        let h: CGFloat? = (size.height == nil && size.minHeight == nil && size.minHeightCalc == nil) ? 30 : nil
         return (w, h)
     }
 

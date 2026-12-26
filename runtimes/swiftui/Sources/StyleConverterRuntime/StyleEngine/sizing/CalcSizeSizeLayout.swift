@@ -9,18 +9,12 @@
 //  pattern (same folder) is the direct precedent — propose narrow to read
 //  a min-content, propose nil to read the ideal (max-content-ish) size.
 //
-//  Basis approximation (recorded, not silent): SwiftUI has ONE intrinsic
-//  channel (the ideal size) where CSS has two (min-/max-content) — the
-//  standing SizeApplier banner note ("SwiftUI doesn't differentiate").
-//  This layout resolves auto / fit-content / min-content via the
-//  zero-width-probe measure (min-content flavour) and max-content via the
-//  nil proposal (ideal). For the corpus that choice is what the refs
-//  reward: calc-size-min-max-sizes-001/004 need the min-content basis
-//  (20 + 80 = the ref's exact 100px square); 002/005 come out 80px and
-//  003/006 90px vs the ref's 100 — the SAME 80-to-100 green-square gap the
-//  six calc-size-flex cells already PASS with on iOS (0.9751..0.9819), so
-//  the approximation lands inside the gate's demonstrated tolerance,
-//  against today's ~20px sliver (0.9619 FAIL, all six).
+//  The basis (wave 58, L27): SwiftUI asks a view for its size with a proposal,
+//  and the two extreme proposals give CSS's two content sizes: 1px the
+//  min-content size, none the max-content size. `auto` and `fit-content` lie
+//  between them, see CalcSizeValue.preferredBasis. Until wave 58 both read the
+//  1px answer only, so calc-size-min-max-sizes-002/003/005/006 came out 80 and
+//  90px wide where the browser paints 100.
 //
 
 // SwiftUI for the Layout protocol + ProposedViewSize.
@@ -40,24 +34,17 @@ struct CalcSizeSizeLayout: Layout {
     private let minProbe: CGFloat = 1
 
     /// Resolve the basis by measuring [sub] under the basis's proposal.
-    /// Pure per-basis decision; the WIDTH axis distinguishes min-vs-max
-    /// flavour, the HEIGHT axis always measures under the container's
+    /// The WIDTH axis measures both content sizes, the HEIGHT axis always measures under the container's
     /// width (a block's content height IS its height basis either way).
     private func basisPx(_ sub: LayoutSubview,
                          proposal: ProposedViewSize) -> CGFloat {
         if isWidth {
-            switch value.basis {
-            case .maxContent:
-                // Ideal (unconstrained) width — SwiftUI's max-content.
-                return sub.sizeThatFits(
-                    ProposedViewSize(width: nil, height: proposal.height)).width
-            case .auto, .minContent, .fitContent, .stretch, .content:
-                // Min-content flavour: the near-zero probe wraps the
-                // content to its narrowest extent (see the banner note for
-                // why fit-content/auto take this flavour on iOS).
-                return sub.sizeThatFits(
-                    ProposedViewSize(width: minProbe, height: proposal.height)).width
-            }
+            let minContent = sub.sizeThatFits(
+                ProposedViewSize(width: minProbe, height: proposal.height)).width
+            let maxContent = sub.sizeThatFits(
+                ProposedViewSize(width: nil, height: proposal.height)).width
+            return value.preferredBasis(min: minContent, max: maxContent,
+                                        available: proposal.width)
         } else {
             // Height basis: the content's natural height under the width
             // the container proposes (nil height = ideal height).

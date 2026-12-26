@@ -1164,6 +1164,10 @@ public struct ComponentRenderer: View {
                     if autoMargin.clearsBottomMargin { s.spacing.margin?.bottom = .exact(px: 0) }
                 }
             }
+            // Wave 58 (L27): see SizeConfig.clampsFitContentWidth.
+            s.size.clampsFitContentWidth = (component.children ?? []).contains { child in
+                child.properties.contains { $0.type == "Width" && CalcSizeValue.decode($0.data) != nil }
+            }
             if let h = gridStretchHeight, s.size.height == nil {
                 // The injected row height is a border-box FRAME extent
                 // from the parent's stretch plan (css-align-3 §9 sizes
@@ -2846,6 +2850,8 @@ public struct ComponentRenderer: View {
             // Wave 52 (lane L10): the percent arm is new, so it takes the
             // paint chain's own rule — no harness floor in WPT capture
             // (StyleBuilder drops it there); the px / explicit arms keep
+            // Wave 58 (L27): nor is a calc-size() minimum (CalcSizeMinLayout).
+            guard (column ? cs.minHeightCalc : cs.minWidthCalc) == nil else { return nil }
             // their pre-wave-52 floor byte-identically.
             let minMain = (pct != nil && wptCaptureMode) ? 0
                 : ((column ? floor.height : floor.width) ?? 0)
@@ -3515,7 +3521,8 @@ public struct ComponentRenderer: View {
             // B7 — the strut pins are solved for the harness's default line
             // box; a declared container line-height invalidates them
             // (absolute-tables-013's `line-height: 0` <td>).
-            containerDeclaresLineHeight: container.contains { $0.type == "LineHeight" }
+            containerDeclaresLineHeight: container.contains { $0.type == "LineHeight" },
+            isEmpty: component.children?.isEmpty != false && component.pseudos == nil
         )
     }
 

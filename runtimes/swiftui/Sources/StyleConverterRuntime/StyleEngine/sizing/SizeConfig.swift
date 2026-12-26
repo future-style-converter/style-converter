@@ -50,11 +50,17 @@ struct SizeConfig: Equatable {
     // css-values-5 calc-size() typed values (wave 42 lane W3) — the two
     // slots iOS consumes (preferred width/height). A slot carries EITHER
     // its LengthValue OR its calc value, never both (SizeExtractor routes
-    // exclusively). Min*/Max* calc-size deliberately has NO slot here —
-    // see SizeExtractor's calc-size comment for the measured record (the
-    // flex family PASSES on the intrinsic fallback those slots keep).
+    // exclusively).
     var widthCalc: CalcSizeValue? = nil
     var heightCalc: CalcSizeValue? = nil
+    // Wave 58 (L27): the minimum slots, resolved by CalcSizeMinLayout. Max*
+    // calc-size still has no slot (as on Compose).
+    var minWidthCalc: CalcSizeValue? = nil
+    var minHeightCalc: CalcSizeValue? = nil
+
+    // Wave 58 (L27): this box holds a calc-size() width, so its `fit-content`
+    // must be the real clamp (FitContentWidthLayout). Set by the renderer.
+    var clampsFitContentWidth: Bool = false
 
     // css-sizing-3 §3 `box-sizing`. Nil = the IR never declared it (the
     // border-box status quo must not change); `.contentBox` makes the
@@ -76,6 +82,7 @@ struct SizeConfig: Equatable {
         // calc-size slots size the box too — without these the applier's
         // fast path would skip a component whose ONLY sizing is a typed
         // calc-size width (exactly the calc-size-min-max inner-div shape).
-        widthCalc != nil || heightCalc != nil
+        widthCalc != nil || heightCalc != nil ||
+        minWidthCalc != nil || minHeightCalc != nil
     }
 }
