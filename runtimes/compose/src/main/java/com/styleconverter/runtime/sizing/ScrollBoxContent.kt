@@ -23,7 +23,7 @@ internal object ScrollBoxContent {
 
     /**
      * Must the content of [box] be measured without the height limit? True only
-     * when the px heights of its children alone go past its own px height.
+     * when the px heights and margins of its children go past its own px height.
      * [insideMulticol]: fragmentation places overflowing content there.
      */
     fun applies(properties: List<IRProperty>, box: IRComponent, insideMulticol: Boolean): Boolean {
@@ -41,7 +41,9 @@ internal object ScrollBoxContent {
         val content = inFlow.sumOf { c ->
             val own = px(c.properties, "Height") ?: 0.0
             if (keyword(c.properties, "BoxSizing") == "BORDER_BOX") own else own + bands(c.properties)
-        }
+            // Margins are scrolled over too: 250px above and below a 100px box in
+            // 300px left it no height (WPT css-anchor-position/anchor-scroll-chained-fallback).
+        } + ContentHeightFloor.marginsPx(inFlow)
         val inner = if (keyword(properties, "BoxSizing") == "BORDER_BOX") height - bands(properties) else height
         // Half a px is rounding, not overflow.
         return content > inner + 0.5

@@ -72,7 +72,7 @@ internal object ZeroHeightOverflow {
                     listOf("Left", "Top").all { side -> px(c.properties, side) != null }
             } == true
         // Half a px is rounding, not overflow.
-        return (ContentHeightFloor.of(properties, component.children!!) ?: 0.0) > height + 0.5
+        return (ContentHeightFloor.withMargins(properties, component.children!!) ?: 0.0) > height + 0.5
     }
 
     /** The content's constraints: no height limit. */
