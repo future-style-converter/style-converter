@@ -16,7 +16,8 @@
 //  LIMITS, named: only a box with an opaque background and square corners hides
 //  others (`Space3D.isOpaque`); a box that is itself preserve-3d is not cut,
 //  because its children would be cut with it; what overflows a box hides
-//  nothing. iOS only: the painting order is the order of the document.
+//  nothing. iOS only: the painting order is the order of the document (z-index
+//  is not in it).
 //
 //  THIS FILE IS A TWIN of transforms/Space3D.kt (Compose).
 //
@@ -24,21 +25,36 @@
 import SwiftUI
 import QuartzCore
 
-/// The boxes of one shared space, in the order they are painted.
+/// The boxes of one shared space.
 final class Space3D {
     private struct Member { weak var place: ParentPerspectivePlace? }
     private var members: [Member] = []
 
-    /// Called when the element's scope is built: parents before children,
-    /// siblings in document order. A second call changes nothing.
+    /// Called when the element's scope is built. SwiftUI builds level by level:
+    /// siblings come in document order, but a box's children after all of the
+    /// box's siblings. A second call changes nothing.
     func enter(_ place: ParentPerspectivePlace) {
         members.removeAll { $0.place == nil }
         if !members.contains(where: { $0.place === place }) { members.append(Member(place: place)) }
     }
 
-    /// The boxes painted before `place`.
+    /// The boxes painted before `place`: a box, then its children with all that
+    /// is in them, then its next sibling.
     func before(_ place: ParentPerspectivePlace) -> [ParentPerspectivePlace] {
-        members.prefix { $0.place !== place }.compactMap(\.place)
+        let own = path(place)
+        return members.compactMap(\.place).filter { $0 !== place && path($0).lexicographicallyPrecedes(own) }
+    }
+
+    /// The numbers in `members` from the box that opened the space down to `place`.
+    /// The box above a member is itself one: only a preserve-3d box hands the space on.
+    private func path(_ place: ParentPerspectivePlace) -> [Int] {
+        var out: [Int] = []
+        var at: ParentPerspectivePlace? = place
+        while let box = at, let k = members.firstIndex(where: { $0.place === box }) {
+            out.append(k)
+            at = box.above?.place
+        }
+        return out.reversed()
     }
 
     /// Properties that leave holes in the box or hide it: such a box hides nothing here.
