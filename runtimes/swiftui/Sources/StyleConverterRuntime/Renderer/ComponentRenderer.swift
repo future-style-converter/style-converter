@@ -485,7 +485,10 @@ public struct ComponentRenderer: View {
         ctx.percentBasisPx = containingBlockWidth.map(Double.init)
             ?? styleViewport?.rootContainingBlock
             ?? (ctx.viewportWidth - 32)
-        return DynamicValueResolver.resolve(properties: mergedProperties(now: now),
+        // Wave 58 (L28): a table box ignores `overflow: auto | scroll` (CSS 2.1 §11.1.1).
+        let boxProperties = TableBoxOverflow.resolve(mergedProperties(now: now),
+                                                     sourceTag: component.meta?.sourceTag)
+        return DynamicValueResolver.resolve(properties: boxProperties,
                                             variables: mergedVariables,
                                             calc: ctx,
                                             inheritedFontSizePx: inheritedFs)

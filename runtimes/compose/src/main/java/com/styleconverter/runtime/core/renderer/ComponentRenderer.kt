@@ -1253,7 +1253,9 @@ object ComponentRenderer {
         )
         // The `all` reset already ran above (AllReset, before the merge); the
         // post-merge drop-everything it replaced is gone.
+        // Wave 58 (L28): a table box ignores `overflow: auto | scroll` (CSS 2.1 §11.1.1).
         val unresolvedProperties = uaMarginProperties
+            .let { com.styleconverter.runtime.table.TableBoxOverflow.resolve(it, component._tag) }
 
         // ── Wave-6 dynamic-value resolution ────────────────────────────
         // Merge this component's custom-property definitions (the decoded
