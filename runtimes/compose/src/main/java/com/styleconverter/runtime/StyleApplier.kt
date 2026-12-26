@@ -500,7 +500,10 @@ object StyleApplier {
         //     outside the three Zoom_* fixtures is byte-identical.
         //     See rendering/ZoomApplier.kt for the measure-then-scale
         //     mechanism and its byte-parallel SwiftUI twin.
-        result = ZoomApplier.applyZoom(result, config.zoom)
+        result = ZoomApplier.applyZoom(
+            result, config.zoom,
+            if (config.zoom.hasZoom) com.styleconverter.runtime.rendering.ZoomDeclaredBox.of(config.layout) else null,
+        )
 
         // 0. Isolation — `isolation: isolate` creates a new stacking/blending
         //    context. We apply it as the outermost modifier so the offscreen

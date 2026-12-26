@@ -34,14 +34,21 @@ final class BordersTests: XCTestCase {
     // pairs as the Android test (BorderFidelityWave2Test) so the two
     // natives cannot diverge without a test failing on each side.
     func testDashedIntervals() {
-        // Thin branch (w < 3): the w=2 Chromium-measured tuning must stay
-        // byte-identical so committed thin-dash baselines don't shift.
-        XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 2), [12, 8])
+        // Under 3px Chrome draws 3w on 2w off (BlinkDashRhythm).
+        XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 1), [3, 2])
+        XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 2), [6, 4])
         // Thick branch: at the fixture's w=5 Chromium paints ~10px on /
         // 5px off (~11 dashes on a 160px edge) — a 2w:1w rhythm.
         XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 5), [10, 5])
         // Boundary: w=3 (CSS `medium`) is the first thick width — 2w:1w.
         XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 3), [6, 3])
+    }
+
+    // A dashed outline's sides span the whole outer rectangle, like a border's.
+    func testDashedOutlineSides() {
+        let top = OutlineDashedView.sides(in: CGSize(width: 114, height: 54), width: 5)[0]
+        XCTAssertEqual(top.0, CGPoint(x: 0, y: 2.5))
+        XCTAssertEqual(top.1, CGPoint(x: 114, y: 2.5))
     }
 
     // Per-edge dash fitting — the edge must start AND end on a full dash
@@ -53,13 +60,18 @@ final class BordersTests: XCTestCase {
         // Exact fit: 160pt edge at w=5 → 11 dashes + 10 gaps = 160
         // exactly with the nominal [10, 5]; scale stays 1.0.
         XCTAssertEqual(BorderSideApplier.fittedDashIntervals(length: 160, width: 5), [10, 5])
-        // Non-exact: 97pt edge at w=5 → n = round-half-up(102/15) = 7
-        // dashes; nominal span 100 shrinks by 0.97 → [9.7, 4.85].
+        // Non-exact: the dash keeps its length, only the gap stretches.
         let fitted = BorderSideApplier.fittedDashIntervals(length: 97, width: 5)
-        XCTAssertEqual(fitted[0], 9.7, accuracy: 0.001)
-        XCTAssertEqual(fitted[1], 4.85, accuracy: 0.001)
-        // The invariant the fit exists for: 7 dashes + 6 gaps == edge.
-        XCTAssertEqual(7 * fitted[0] + 6 * fitted[1], 97, accuracy: 0.001)
+        XCTAssertEqual(fitted[0], 10, accuracy: 0.001)
+        XCTAssertEqual(fitted[1], 4.5, accuracy: 0.001)
+        // css-writing-modes/inline-box-orthogonal-child-with-margins: the 1px
+        // dashed frame, 200px tall, is 40 dashes of 3.
+        let frame = BorderSideApplier.fittedDashIntervals(length: 200, width: 1)
+        XCTAssertEqual(frame[0], 3, accuracy: 0.001)
+        XCTAssertEqual(frame[1], 2.0513, accuracy: 0.001)
+        // Short sides, as Chrome 155 paints them.
+        XCTAssertEqual(BorderSideApplier.fittedDashIntervals(length: 40, width: 10), [40, 0])
+        XCTAssertEqual(BorderSideApplier.fittedDashIntervals(length: 40, width: 8), [16, 8])
         // Edge shorter than one dash → the lone dash spans it (solid).
         XCTAssertEqual(BorderSideApplier.fittedDashIntervals(length: 8, width: 5)[0],
                        8, accuracy: 0.001)

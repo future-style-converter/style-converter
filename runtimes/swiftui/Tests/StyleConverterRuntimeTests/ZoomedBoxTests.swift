@@ -64,8 +64,8 @@ final class ZoomedBoxTests: XCTestCase {
 
     func testDashRhythmThreshold() {
         XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 2, zoom: 5), [4, 2])
-        XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 2, zoom: 1.2), [12, 8])       // 2.4 px: still thin
-        XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 3, zoom: 0.5), [6, 3])        // never moved to thin
+        XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 2, zoom: 1.2), [6, 4])        // 2.4 px: still thin
+        XCTAssertEqual(BorderSideApplier.dashedIntervals(width: 3, zoom: 0.5), [9, 6])        // 1.5 px used: thin
     }
 
     private static let absolute = #"""

@@ -10,6 +10,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.modifier.modifierLocalConsumer
+import com.styleconverter.runtime.rendering.ModifierLocalUsedZoom
 
 /**
  * Applies CSS outline styling to Compose modifiers.
@@ -63,7 +65,12 @@ object OutlineApplier {
     fun applyOutline(modifier: Modifier, config: OutlineConfig): Modifier {
         if (!config.hasOutline) return modifier
 
-        return modifier.drawWithContent {
+        // The CSS zoom around this box, read before the first draw (dash rhythm).
+        var usedZoom = 1f
+        val target = if (config.style == OutlineStyle.DASHED)
+            modifier.modifierLocalConsumer { usedZoom = ModifierLocalUsedZoom.current } else modifier
+
+        return target.drawWithContent {
             // Element content (background, borders, text) first — the CSS
             // painting order puts the outline above all of it.
             drawContent()
@@ -74,6 +81,8 @@ object OutlineApplier {
                 OutlineStyle.GROOVE -> drawShadedRing(config, groove = true)
                 OutlineStyle.INSET -> drawFlatShadedRing(config, inset = true)
                 OutlineStyle.OUTSET -> drawFlatShadedRing(config, inset = false)
+                // Dashed: four fitted sides, as Chrome paints them.
+                OutlineStyle.DASHED -> with(OutlineDashedSides) { drawDashedOutline(config, usedZoom) }
                 // Uniform-color styles keep the single-stroke painter.
                 else -> drawStrokeRing(config)
             }
@@ -81,7 +90,7 @@ object OutlineApplier {
     }
 
     /**
-     * Uniform-color ring (solid / dashed / dotted / double) drawn as a
+     * Uniform-color ring (solid / dotted / double) drawn as a
      * native stroke. Stroke center sits at offset + width/2 outside the
      * border box, so the band covers [offset, offset+width] — matching the
      * css-ui-4 geometry (band grows OUTWARD from the inflated outline rect).
@@ -96,9 +105,8 @@ object OutlineApplier {
             strokeWidth = widthPx
             color = config.color.toArgb()
             isAntiAlias = true
-            // Dash patterns follow the border-side painter's ratios.
+            // Dots follow the border-side painter's 1:1 ratio.
             pathEffect = when (config.style) {
-                OutlineStyle.DASHED -> DashPathEffect(floatArrayOf(widthPx * 3, widthPx * 2), 0f)
                 OutlineStyle.DOTTED -> DashPathEffect(floatArrayOf(widthPx, widthPx), 0f)
                 else -> null
             }
