@@ -181,6 +181,41 @@ function isDisplayNone(node) {
   return String(node?.properties?.display ?? '').trim().toLowerCase() === 'none';
 }
 
+/** The bags of `::before` and `::after`, told from elements by identity. */
+const pseudoBoxes = new WeakSet();
+const pseudoOwner = (node) => pseudoBoxes.has(node);
+
+/** An element's inside in tree order: `::before`, the children, `::after`. A
+ *  pseudo-element whose `content` is `none` or `normal` makes no box. */
+function childBoxes(node) {
+  const pseudo = (bag) => {
+    if (!bag || typeof bag !== 'object') return [];
+    if (/^\s*(none|normal)\s*(!important\s*)?$/i.test(String(bag.properties?.content ?? ''))) return [];
+    pseudoBoxes.add(bag);
+    return [bag];
+  };
+  return [...pseudo(node._pseudo?.before), ...Object.values(node.children ?? {}), ...pseudo(node._pseudo?.after)];
+}
+
+/** The BOXES of one set of siblings. css-lists-3 §4.6 "counters without boxes":
+ *  `display: none` drops out with everything inside, and a `display: contents`
+ *  element drops out ALONE — its own counter properties do nothing and its
+ *  inside takes its place among its siblings (counter-order-display-contents
+ *  counts 1, 2, 3 through three such parents; a reset to 666 on one is ignored
+ *  in counter-reset-increment-set-display-contents). */
+function siblingBoxes(map) {
+  return Object.values(map ?? {}).flatMap((node) => {
+    if (!node || typeof node !== 'object' || isDisplayNone(node)) return [];
+    // (A pseudo-element with `display: contents` stays a box here, so that its text is still written.)
+    return isDisplayContents(node) && !pseudoOwner(node) ? siblingBoxes(childBoxes(node)) : [node];
+  });
+}
+
+/** `display: contents`: the element makes no box, its children do. */
+function isDisplayContents(node) {
+  return String(node?.properties?.display ?? '').trim().toLowerCase() === 'contents';
+}
+
 /** wave-44 lane H2 — HTML §4.4.5 boolean-attribute semantics for
  *  `<ol reversed>`: PRESENCE is the whole value (`reversed="false"` still
  *  reverses). The v2 wire carries it as a literal `true`
@@ -241,7 +276,7 @@ function newInstance(name, value, reversed, key = null) {
 }
 
 /** Apply a counter-set. `who` names the box doing it (the walk's node index,
- *  or `"<index>::<pseudo>"` inside a pseudo bag) so the §4.4.2 step-4 term can
+ *  or `"<index>::marker"` inside a marker bag) so the §4.4.2 step-4 term can
  *  tell a self-stepping setter from one whose step came from another box. */
 function setCounter(set, name, value, who = null) {
   const inst = innermost(set, name);
@@ -251,10 +286,6 @@ function setCounter(set, name, value, who = null) {
   // step 4 then adds the last non-zero incrementNegated — unless THIS setter
   // made that step itself, whose −increment `negSum` already holds (on an
   // ELEMENT the bake steps before it sets; see the IMPLIED VALUE banner).
-  // KNOWN GAP (L1 skeptic D4 P2; 0 corpus carriers): inside a PSEUDO bag
-  // pseudoSet applies the bag's set BEFORE its increment (pre-existing order),
-  // so a ::before that both steps and sets a reversed counter takes the
-  // PREVIOUS box's step as its term (11, 8, 7 where §4.4.2 gives 14, …).
   // Recorded before the assignment because `negSum` must not include anything after.
   if (inst.reversed && !inst.stopped) {
     inst.implied = inst.negSum + value + (inst.lastNegBy === who ? 0 : inst.lastNeg);
@@ -354,10 +385,7 @@ function walk(components, implied, onUse) {
     // One number per set of siblings, to tell a sibling's counter from an
     // ancestor's when a reset finds one in scope.
     const group = groupSeq++;
-    for (const node of Object.values(map ?? {})) {
-      if (!node || typeof node !== 'object') continue;
-      // A non-generated box neither counts nor lets its subtree count.
-      if (isDisplayNone(node)) continue;
+    for (const node of siblingBoxes(map)) {
       const nodeIdx = nodeSeq++;
       // Copy-on-write: each element gets its own name→stack map, but the
       // INSTANCES inside are shared by reference, which is what keeps a
@@ -437,26 +465,18 @@ function walk(components, implied, onUse) {
       // hint. No corpus reference exercises the pair.
       if (!applyPairs(own, node.properties?.['counter-set'], 0, 'set', nodeIdx)) { ok = false; return; }
       // ── uses, in css-content-3 §2.1 document order ──────────────────
-      // A pseudo-element is a real box in the counter tree: it may carry its
-      // own counter-reset/-set/-increment, and its INCREMENTS are visible to
-      // everything after it (counter-reset-reversed-pseudo-001 numbers a
-      // ::before and an ::after of the same element 7 then 5). A reset there
-      // is scoped to the pseudo alone, which is why each gets its own map
-      // copy while the instances inside stay shared.
-      const usePseudo = (name) => {
-        const bag = node._pseudo?.[name];
-        if (!bag) return;
-        // The pseudo is its OWN box for the step-4 attribution (wave 53).
-        const scoped = pseudoSet(bag, own, `${nodeIdx}::${name}`);
+      // `::before` and `::after` are the first and last BOXES among the
+      // children (siblingBoxes): a counter `::before` makes is still in scope
+      // for the children and for `::after`. The marker keeps a scope of its own.
+      if (pseudoOwner(node)) onUse(node, own);
+      const marker = node._pseudo?.marker;
+      if (marker) {
+        // The marker is its OWN box for the step-4 attribution (wave 53).
+        const scoped = pseudoSet(marker, own, `${nodeIdx}::marker`);
         if (scoped === null) { ok = false; return; }
-        onUse(bag, scoped);
-      };
-      usePseudo('marker');
-      usePseudo('before');
-      if (!ok) return;
-      visit(node.children, own);
-      if (!ok) return;
-      usePseudo('after');
+        onUse(marker, scoped);
+      }
+      visit(childBoxes(node), own);
       if (!ok) return;
       // What the FOLLOWING SIBLING inherits: this element's own set, minus
       // the nested non-reversed instantiations.
