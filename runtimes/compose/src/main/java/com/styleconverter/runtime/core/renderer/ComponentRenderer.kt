@@ -5076,12 +5076,12 @@ object ComponentRenderer {
                 // browser default size / to "no CSS box", both of which the
                 // helper already treats as nothing-to-correct.
                 translationY = if (ml == null || ml.lineCount <= 0) 0f
-                else com.styleconverter.runtime.typography.HalfLeadingBaseline.deltaY(
+                else com.styleconverter.runtime.typography.SystemFaceLine.deltaY(
+                    ml,
                     fontSizePx = if (markerStyle.fontSize.isSp) markerStyle.fontSize.toPx()
                         else ListMarkerLineBox.DEFAULT_FONT_SIZE_SP,
                     lineHeightPx = if (markerStyle.lineHeight.isSp)
                         markerStyle.lineHeight.toPx() else 0f,
-                    platformBaselineFromLineTopPx = ml.getLineBaseline(0) - ml.getLineTop(0)
                 )
             }
         } else Modifier
@@ -8888,16 +8888,15 @@ object ComponentRenderer {
                     // integral px out of StaticLayout, so the delta below is
                     // a whole pixel and the translation never resamples the
                     // glyph raster.
-                    val platformBaseline =
-                        layout.getLineBaseline(0) - layout.getLineTop(0)
-                    dy = com.styleconverter.runtime.typography.HalfLeadingBaseline.deltaY(
+                    // (SystemFaceLine reads it, and the box of a fallback face.)
+                    dy = com.styleconverter.runtime.typography.SystemFaceLine.deltaY(
+                        layout,
                         // `refLineBoxPx` is already density-converted above;
                         // the font size is converted here (the layer block is
                         // a Density scope). `isSp` guards the same throw the
                         // refLineBoxPx conversion guards against.
                         fontSizePx = if (effectiveFontSize.isSp) effectiveFontSize.toPx() else 0f,
                         lineHeightPx = refLineBoxPx,
-                        platformBaselineFromLineTopPx = platformBaseline
                     )
                 }
             }
