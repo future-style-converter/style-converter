@@ -32,6 +32,28 @@ class GridFewestRepeatTest {
         assertEquals(0, grid.properties.count { it.type == "MaxWidth" })
     }
 
+    /** The document with a minimum of its box, and without the maximum of its grid. */
+    private fun withLeast(min: String) = fitContent
+        .replace("\"data\":\"fit-content\"}", "\"data\":\"fit-content\"},{\"type\":\"MinWidth\",\"data\":$min}")
+        .replace(Regex(",\\{\"type\":\"MaxWidth\".*?\\)\"\\}\\}"), "")
+
+    @Test
+    fun `a px minimum of the box is a width the grid fills`() {
+        fun grid(min: Int) = GridFewestRepeat.resolve(roots(withLeast("{\"type\":\"length\",\"px\":$min}")).single()).children!!.single()
+        fun tracks(c: IRComponent) = c.properties.single { it.type == "GridTemplateColumns" }.data.toString()
+        // 200 px less 10 of padding hold two tracks of 90 px; 100 px are one repetition.
+        assertEquals(200f, width(grid(200)))
+        assertEquals("[{\"px\":90},{\"px\":90}]", tracks(grid(200)))
+        assertEquals(100f, width(grid(100)))
+        assertEquals("[{\"px\":90}]", tracks(grid(100)))
+        // A percentage is not known before the layout, as a gap or as the minimum.
+        val gap = roots(withLeast("{\"type\":\"length\",\"px\":200}").replace("{\"type\":\"Display\"",
+            "{\"type\":\"ColumnGap\",\"data\":{\"type\":\"percentage\",\"percentage\":5}},{\"type\":\"Display\"")).single()
+        assertSame(gap, GridFewestRepeat.resolve(gap))
+        val percent = roots(withLeast("{\"type\":\"percentage\",\"percentage\":100}")).single()
+        assertSame(percent, GridFewestRepeat.resolve(percent))
+    }
+
     @Test
     fun `a wider minimum, a px maximum or a box with a width of its own keeps the repeat`() {
         fun same(from: String, to: String) {
