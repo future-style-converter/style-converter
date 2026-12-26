@@ -23,7 +23,11 @@ object BackdropRecolour {
         return BackdropOp.Recolour(matrix.values.toList())
     }
 
-    /** [step] over an ARGB patch, in place. Each function clamps its result (§5), so the next one starts in range. */
+    /**
+     * [step] over an ARGB patch, in place. Each function clamps its result (§5), so the next one starts in range.
+     * A chain that needs this between two functions is drawn here ([BackdropChain.clampsBetween]), a single one may
+     * be a platform colour filter.
+     */
     fun apply(pixels: IntArray, step: BackdropOp.Recolour) {
         val m = step.matrix
         for (i in pixels.indices) {
