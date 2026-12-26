@@ -11,8 +11,7 @@
 //  -005, -013, -014). A sized box that does not scroll ends the search
 //  (available-size-002, -004).
 //
-//  Compose twin: core/renderer/VerticalLineLimit.kt, which says whether the
-//  height constraint counts instead of handing the length.
+//  Compose twin: core/renderer/VerticalLineLimit.kt, which is both files in one.
 //
 
 import SwiftUI

@@ -10,6 +10,8 @@ import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.ir.IRRun
 import java.io.File
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -79,59 +81,45 @@ class VerticalBoxLineTest {
         assertTrue(at < source.indexOf("VerticalInlineLine.of(component)"))
     }
 
-    /** [VerticalLineLimit.usable] for the paragraph of [wire], as the renderer asks it. */
-    private fun usable(wire: String): Boolean {
+    /** The limit the paragraph of [wire] reads, folded down from the test's root box. */
+    private fun limit(wire: String): VerticalLineLimit.Limit {
         var box = SlotComposer.compose(IRDocumentDecoder.decode(
             """{"irVersion":2,"minReaderVersion":2,"components":[$wire]}""")).first()
-        var flags = VerticalLineLimit.Flags()
+        var limit = VerticalLineLimit.Limit()
         while (box.runs == null) {
-            flags = VerticalLineLimit.forChildren(box.properties, flags)
+            limit = VerticalLineLimit.forChildren(
+                VerticalLineLimit.contentLimitPx(box.properties), VerticalLineLimit.isScroller(box.properties), limit)
             box = box.children!!.last()
         }
-        return VerticalLineLimit.usable(box.properties, flags)
-    }
-
-    @Test
-    fun `Compose wraps only where its height constraint is the CSS limit`() {
-        // 018: the parent has a max-height and a min-height, no padding: exact.
-        assertTrue(usable(SIZE_018))
-        // 002 and 004: no limit but the page's, which is not read from the constraint.
-        assertTrue(usable(SIZE_002))
-        assertTrue(usable(SIZE_004))
-        // 001: the parent's padding is taken off its max-height (72 px for 96).
-        assertTrue(!usable(SIZE_001))
-        // 003: the limit is a scroller's, further up than the parent.
-        assertTrue(!usable(SIZE_003))
-        // hyphens-vertical-001: the paragraph's own height.
-        val own = SlotComposer.compose(IRDocumentDecoder.decode(
-            """{"irVersion":2,"minReaderVersion":2,"components":[$HYPHENS_BR]}""")).first()
-        assertTrue(usable(HYPHENS_BR) && VerticalLineLimit.declaresLength(own.properties, "Height"))
-    }
-
-    /** The flags the paragraph of [wire] reads, folded down from the test's root box. */
-    private fun flags(wire: String): VerticalLineLimit.Flags {
-        var box = SlotComposer.compose(IRDocumentDecoder.decode(
-            """{"irVersion":2,"minReaderVersion":2,"components":[$wire]}""")).first()
-        var flags = VerticalLineLimit.Flags()
-        while (box.runs == null) {
-            flags = VerticalLineLimit.forChildren(box.properties, flags)
-            box = box.children!!.last()
-        }
-        return flags
+        return limit
     }
 
     @Test
     fun `only the containing block and the nearest scroller limit the lines`() {
         // 001: the parent has a max-height. 003: a scroller's height, one auto box between.
-        assertEquals(VerticalLineLimit.Flags(parent = true, scroller = true), flags(SIZE_001))
-        assertEquals(VerticalLineLimit.Flags(parent = false, scroller = true), flags(SIZE_003))
+        // 8ch at 20 px; without a device `ch` is half an em.
+        assertEquals(80.0, limit(SIZE_001).px!!, 0.01)
+        assertNull(limit(SIZE_003).parentPx)
+        assertEquals(80.0, limit(SIZE_003).scrollerPx!!, 0.01)
+        // 018: max-height 4ch under min-height 8ch (CSS 2.1 §10.7).
+        assertEquals(80.0, limit(SIZE_018).px!!, 0.01)
         // 002 and 004: the sized box above does not scroll, so its limit is not the lines'.
-        assertEquals(VerticalLineLimit.Flags(), flags(SIZE_002))
-        assertEquals(VerticalLineLimit.Flags(), flags(SIZE_004))
-        // A box reads what its parent published for its children.
-        val above = VerticalLineLimit.Scope(children = VerticalLineLimit.Flags(parent = true))
-        assertTrue(VerticalLineLimit.publish(emptyList(), above).own.counts)
-        assertTrue(!VerticalLineLimit.publish(emptyList(), above).children.counts)
+        assertNull(limit(SIZE_002).px)
+        assertNull(limit(SIZE_004).px)
+    }
+
+    @Test
+    fun `the limit is the content height`() {
+        fun px(type: String, v: Int) = IRProperty(type, buildJsonObject { put("px", v) })
+        val sized = listOf(px("Height", 100), px("PaddingTop", 12), px("PaddingBottom", 8))
+        // The padding stands outside a content-box height, inside a border-box one.
+        assertEquals(100.0, VerticalLineLimit.contentLimitPx(sized)!!, 0.01)
+        assertEquals(80.0, VerticalLineLimit.contentLimitPx(
+            sized + IRProperty("BoxSizing", JsonPrimitive("BORDER_BOX")))!!, 0.01)
+        // Outside a capture nothing is computed: the scope goes on unchanged.
+        val above = VerticalLineLimit.Scope(children = VerticalLineLimit.Limit(parentPx = 7.0))
+        assertEquals(above, VerticalLineLimit.publish(sized, above, capture = false))
+        assertEquals(7.0, VerticalLineLimit.publish(sized, above, capture = true).own.px!!, 0.01)
     }
 
     @Test

@@ -74,23 +74,22 @@ private fun whole(v: Double): Int = floor(v + 0.5).toInt()
 internal fun VerticalBoxLineLayout(
     atoms: List<VerticalBoxLine.Atom>,
     rightToLeft: Boolean,
-    /** The box declares its own height or max-height: that is its lines' limit. */
-    ownSized: Boolean,
+    /** The box's own content height or max-height in CSS px, which comes first. */
+    ownLimitPx: Double?,
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
-    val counts = ownSized || VerticalLineLimit.LocalScope.current.own.counts
-    // The initial containing block's height, in CSS px.
-    val pagePx = LocalComposedViewport.current?.heightPx?.toDouble()
-    VerticalBoxLineMeasure(atoms, rightToLeft, counts, pagePx, modifier, content)
+    // §7.3.1: own size, the containing block, the nearest scroller, the page.
+    val limitPx = ownLimitPx ?: VerticalLineLimit.LocalScope.current.own.px
+        ?: LocalComposedViewport.current?.heightPx?.toDouble()
+    VerticalBoxLineMeasure(atoms, rightToLeft, limitPx, modifier, content)
 }
 
 @Composable
 private fun VerticalBoxLineMeasure(
     atoms: List<VerticalBoxLine.Atom>,
     rightToLeft: Boolean,
-    counts: Boolean,
-    pagePx: Double?,
+    limit: Double?,
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) = Layout(content = content, modifier = modifier) { measurables, constraints ->
@@ -100,9 +99,7 @@ private fun VerticalBoxLineMeasure(
     val n = atoms.size
     // One space = "n n" minus "nn", measured by the text machinery itself.
     val space = if (placed.size >= n + 2) max(0, placed[n].height - placed[n + 1].height) / density else 0.0
-    // The available inline size (§7.3.1): the height this box may take when
-    // it comes from the containing block or a scroller, else the page's.
-    val limit = if (counts && constraints.hasBoundedHeight) constraints.maxHeight / density else pagePx
+    // (The height constraint is not the available inline size: VerticalLineLimit.)
     val at = VerticalBoxLine.place(
         atoms, placed.take(n).map { it.width / density }, placed.take(n).map { it.height / density },
         space, limit, rightToLeft)
