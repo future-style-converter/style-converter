@@ -1042,7 +1042,7 @@ public struct ComponentRenderer: View {
                 flowProperties(displayProperties(now: now))))
             // Wave 56 (lane L18) — a named installed family (Arial, Times New
             // Roman) beats the generic behind it (css-fonts-4 §5.2).
-            InstalledNamedFonts.apply(to: &s.text, properties: displayProperties(now: now),
+            InstalledNamedFonts.apply(to: &s, properties: displayProperties(now: now),
                                       enabled: wptCaptureMode)
             // Wave 58 — collapsed table borders are painted after the cell's blocks.
             s.borderStaysOnTop = s.borderSides != nil

@@ -208,6 +208,9 @@ object PropertiesParser {
             declarationOrdinal++
         }
 
+        // Step 2.1: a later `all` overrides what was declared before it.
+        AllShorthandReset.apply(expandedProperties, declarationIndex)
+
         // Step 2.25 (base declarations only): collapse logical/physical alias
         // pairs by cascade order. css-logical-1 §4: paired longhands "share a
         // computed value … derived from the specified value of the property

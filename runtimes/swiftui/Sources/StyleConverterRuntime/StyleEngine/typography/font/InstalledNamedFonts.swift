@@ -13,9 +13,8 @@
 //  same fonts (version and metrics) on iOS as on the reference machine. `times`
 //  is an APPROXIMATION: that machine draws the Mac's separate Times face, iOS
 //  has none and gets Times New Roman (one corpus document, css-text-decor/
-//  line-through-vertical). `courier new`
-//  is left out on purpose: its one corpus document (hyphens-auto-control)
-//  passes on the monospace fallback.
+//  line-through-vertical). Courier New (wave 58) is on both systems too; its
+//  one corpus document is css-text/hyphens/hyphens-auto-control.
 //
 //  WPT capture only: outside it every platform paints text without a declared
 //  face in Inter so the three runtimes agree, and Android ships neither family.
@@ -33,6 +32,7 @@ enum InstalledNamedFonts {
         "arial": ["Arial"],
         "times new roman": ["Times New Roman"],
         "times": ["Times", "Times New Roman"],
+        "courier new": ["Courier New"],
     ]
 
     /// The PostScript name of the face for the declared family list, or nil
@@ -77,14 +77,30 @@ enum InstalledNamedFonts {
         return nil
     }
 
-    /// The renderer's step after StyleBuilder: fill the label's face when no
-    /// document face already did.
+    /// The renderer's step: the label's face, and with it the `ch` unit
+    /// (css-values-4 §6.1.1: the advance of the element's OWN `0`), which
+    /// StyleBuilder measured in the generic face.
+    static func apply(to s: inout ComponentStyle, properties: [IRProperty], enabled: Bool) {
+        let before = s.text.fontFaceName
+        apply(to: &s.text, properties: properties, enabled: enabled)
+        // Only a style that uses `ch` carries an advance.
+        guard let face = s.text.fontFaceName, face != before,
+              s.spacing.context.chAdvancePx != nil,
+              let ch = StyleBuilder.chPx(s, properties, installedFace: face) else { return }
+        s.spacing.context.chAdvancePx = ch
+    }
+
+    /// Fill the label's face. A face the document defined wins only when its
+    /// name comes first in the list: §5.2 walks the names in order, and the
+    /// capture host defines `monospace`, which ends most such lists.
     static func apply(to text: inout TextConfig, properties: [IRProperty], enabled: Bool) {
-        // A document's own @font-face was matched by StyleBuilder and wins:
-        // §5.2 looks at defined faces before installed ones.
-        guard enabled, text.fontFaceName == nil,
-              let cfg = FontFamilyExtractor.extract(from: properties) else { return }
-        // nil leaves the face unset, i.e. the generic / Inter path as before.
-        text.fontFaceName = faceName(walk: cfg.walk, weight: text.fontWeightNumeric)
+        guard enabled, let cfg = FontFamilyExtractor.extract(from: properties) else { return }
+        let defined = cfg.walk.firstIndex { DocumentFontRegistry.shared.resolvedName(for: $0) != nil }
+        // A face this walk cannot explain is left alone.
+        if text.fontFaceName != nil && defined == nil { return }
+        let names = Array(cfg.walk[..<(defined ?? cfg.walk.endIndex)])
+        // nil leaves the face as it was, i.e. the generic / Inter path.
+        guard let face = faceName(walk: names, weight: text.fontWeightNumeric) else { return }
+        text.fontFaceName = face
     }
 }

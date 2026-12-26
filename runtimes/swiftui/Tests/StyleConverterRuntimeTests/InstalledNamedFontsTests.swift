@@ -30,7 +30,10 @@ final class InstalledNamedFontsTests: XCTestCase {
                        "Arial-BoldMT")
         XCTAssertNil(InstalledNamedFonts.faceName(walk: ["serif", "arial"], weight: 400))
         // Installed in front of ours, but not a checked family: left alone.
-        XCTAssertNil(InstalledNamedFonts.faceName(walk: ["Courier New", "arial"], weight: 400))
+        XCTAssertNil(InstalledNamedFonts.faceName(walk: ["Georgia", "arial"], weight: 400))
+        // css-text/hyphens/hyphens-auto-control's own list.
+        XCTAssertEqual(InstalledNamedFonts.faceName(walk: ["Courier New", "Courier", "monospace"], weight: nil),
+                       "CourierNewPSMT")
         XCTAssertNil(InstalledNamedFonts.faceName(walk: ["sans-serif"], weight: 400))
     }
 
@@ -46,6 +49,49 @@ final class InstalledNamedFontsTests: XCTestCase {
         text.fontFaceName = "Declared"
         InstalledNamedFonts.apply(to: &text, properties: p, enabled: true)
         XCTAssertEqual(text.fontFaceName, "Declared")
+    }
+
+    /// css-fonts-4 §5.2 walks the names in order. The capture host defines
+    /// `monospace`, which stands last in hyphens-auto-control's list: the
+    /// installed Courier New in front of it wins, and loses behind it.
+    func testADocumentFaceWinsOnlyWhenItsNameComesFirst() throws {
+        let source = "/System/Library/Fonts/Supplemental/Arial.ttf"
+        guard FileManager.default.fileExists(atPath: source) else { throw XCTSkip("no \(source)") }
+        let base = FileManager.default.temporaryDirectory
+            .appendingPathComponent("w58-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(atPath: source, toPath: base.appendingPathComponent("Face.ttf").path)
+        defer {
+            DocumentFontRegistry.shared.clear()
+            try? FileManager.default.removeItem(at: base)
+        }
+        DocumentFontRegistry.shared.register(
+            [IRFontFace(family: "monospace", src: "Face.ttf")], baseDirectory: base)
+        let documentFace = try XCTUnwrap(DocumentFontRegistry.shared.resolvedName(for: "monospace"))
+
+        func face(_ list: String) throws -> String? {
+            let json = "[{\"type\": \"FontFamily\", \"data\": \(list)}]"
+            let p = try JSONDecoder().decode([IRProperty].self, from: Data(json.utf8))
+            var text = TextConfig()
+            text.fontFaceName = documentFace             // StyleBuilder's match
+            InstalledNamedFonts.apply(to: &text, properties: p, enabled: true)
+            return text.fontFaceName
+        }
+        XCTAssertEqual(try face(#"["Courier New", "Courier", "monospace"]"#), "CourierNewPSMT")
+        XCTAssertEqual(try face(#"["monospace", "Courier New"]"#), documentFace)
+    }
+
+    /// css-text/hyphens/hyphens-auto-control: a `12ch` box is as wide as
+    /// twelve zeros of the face the label paints (Courier New: 0.6001 em).
+    func testTheChUnitMeasuresTheNamedFace() throws {
+        let p = try JSONDecoder().decode([IRProperty].self, from: Data(#"""
+        [{"type": "FontFamily", "data": ["Courier New", "Courier", "monospace"]},
+         {"type": "Width", "data": {"type": "length", "original": {"v": 12, "u": "CH"}}}]
+        """#.utf8))
+        var style = StyleBuilder.build(from: p)
+        InstalledNamedFonts.apply(to: &style, properties: p, enabled: true)
+        XCTAssertEqual(style.text.fontFaceName, "CourierNewPSMT")
+        XCTAssertEqual(try XCTUnwrap(style.spacing.context.chAdvancePx), 9.6016, accuracy: 0.001)
     }
 
     func testALengthOffsetReplacesTheThicknessGap() {

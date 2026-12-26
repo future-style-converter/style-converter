@@ -16,7 +16,15 @@
 // §2.4, css-writing-modes-4 §2.2). So its content can be laid out alone and
 // the result put back as one atom — which is what an inline-block is (CSS 2.1
 // §9.2.2). Any other `unicode-bidi` lets the content reorder with the text
-// around it, and still declines (all-prop-001: `bidi-override`).
+// around it, and declines — unless there is no text around it.
+//
+// WAVE 58 (L34 U1), AN INLINE ALONE IN ITS PARAGRAPH. css-cascade/all-prop-001:
+// `<p>…</p> <div>…</div>` with the div `display: inline; direction: rtl;
+// unicode-bidi: bidi-override`. The div is the whole paragraph, so nothing can
+// reorder with it and it is an atom whatever its `unicode-bidi`. Neither native
+// runtime applies an override: iOS drew the digits backwards, and Android drew
+// them backwards and lost the last three. `isAloneInParagraph` is the fact the
+// in-page walker records.
 //
 // WHAT CHANGES ON THE COMPONENT. The bake's root needs a used width and
 // height; neither applies to an inline box (CSS 2.1 §10.2, §10.5), so the root
@@ -33,7 +41,7 @@ import { isOneLineInline } from './bidi-one-line-inline.mjs';
  * May this walk record serve as a bake root although it is inline? The walker
  * fills `inlineRoot: { unicodeBidi, edges }` for depth-0 `display: inline`
  * elements only; without it (nested, block-level, an older walk) → false.
- *  - isolate: see the banner;
+ *  - isolate, or alone in its paragraph: see the banner;
  *  - one client rect, or several tiling one line (`eps`: the caller's
  *    RUN_ADJACENCY_EPS): a wrapped inline has no single box to size;
  *  - every margin, border and padding edge zero: block-axis edges do not move
@@ -41,12 +49,63 @@ import { isOneLineInline } from './bidi-one-line-inline.mjs';
  *    the same box after the conversion.
  */
 export function isInlineBakeRoot(el, eps) {
-  return el?.inlineRoot?.unicodeBidi === 'isolate'
+  return (el?.inlineRoot?.unicodeBidi === 'isolate' || el?.inlineRoot?.alone === true)
     && (el.rectCount === 1 || isOneLineInline(el.lineRects, eps))
     && el.inlineRoot.edges.every((v) => v === 0);
 }
 
 /** The extra declarations such a root carries on top of rootProperties. */
 export function inlineRootProperties(el, eps) {
-  return isInlineBakeRoot(el, eps) ? { display: 'inline-block', 'vertical-align': 'top' } : {};
+  if (!isInlineBakeRoot(el, eps)) return {};
+  // `top` alignment puts the box at the top of its line. An inline in another
+  // face than the line's own stands lower (all-prop-001: 18 px of Times in a
+  // 20 px line, 2 px down); the root is relative, so `top` says that.
+  const down = el.inlineRoot.offsetInLine ?? 0;
+  return { display: 'inline-block', 'vertical-align': 'top', ...(down && el.position === 'static' ? { top: `${down}px` } : {}) };
+}
+
+/**
+ * Is this inline element the only inline content between two block boxes (CSS
+ * 2.1 §9.2.1.1: an anonymous block box of its own)? Runs INSIDE the page (the
+ * bake passes its source text), so it uses the DOM only. White space, comments
+ * and `display: none` are skipped; anything else that is not a block-level box
+ * in flow — text, a `<br>`, a float — counts as company.
+ */
+export function isAloneInParagraph(el) {
+  const blocks = ['block', 'flow-root', 'flex', 'grid', 'table', 'list-item'];
+  return ['previousSibling', 'nextSibling'].every((side) => {
+    for (let n = el[side]; n; n = n[side]) {
+      if (n.nodeType === 3 && n.nodeValue.trim()) return false;
+      if (n.nodeType !== 1) continue;
+      const cs = getComputedStyle(n);
+      if (cs.display === 'none') continue;
+      return blocks.includes(cs.display) && cs.float === 'none' && ['static', 'relative'].includes(cs.position);
+    }
+    return true;                                  // the edge of the parent
+  });
+}
+
+/** How far this inline's box starts below the top of its line box, in px. Runs
+ *  inside the page: an empty `vertical-align: top` box marks the line's top. */
+export function offsetInLine(el) {
+  const mark = document.createElement('span');
+  mark.style.cssText = 'all: initial; display: inline-block; width: 0; height: 0; vertical-align: top';
+  el.before(mark);
+  const down = el.getBoundingClientRect().top - mark.getBoundingClientRect().top;
+  mark.remove();
+  return Math.round(down * 100) / 100;
+}
+
+/**
+ * A bake writes its values over the authored ones, and a key that already
+ * exists keeps its place. One that stands before an `all` would then be reset by
+ * it (css-cascade-4 §3.1; all-prop-001: `width: 0.5em … all: initial`), so every
+ * declaration before `all` leaves first, except the two `all` never touches.
+ */
+export function dropWhatAllResets(properties) {
+  if (!properties || !('all' in properties)) return;
+  for (const k of Object.keys(properties)) {
+    if (k === 'all') return;
+    if (k !== 'direction' && k !== 'unicode-bidi') delete properties[k];
+  }
 }
