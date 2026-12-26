@@ -1051,8 +1051,11 @@ object ComponentRenderer {
         // Wave 56 (L14) — read outside the remember below: a CompositionLocal
         // read is a composable call and its lambda is not.
         val tableRulesActive = LocalWptCaptureMode.current
+        // Wave 58 (L11) — what the clamp and lone-inline rewrites below read.
+        val lineInherited = LocalInheritedProperties.current
+        val lineWidthPx = com.styleconverter.runtime.core.variables.LocalContainingBlock.current.widthPx
         @Suppress("NAME_SHADOWING")
-        val component = androidx.compose.runtime.remember(pseudoTextFold, tableRulesActive) {
+        val component = androidx.compose.runtime.remember(pseudoTextFold, tableRulesActive, lineInherited, lineWidthPx) {
             // ── Wave-49 lane A2: the ordinary-element generated-BOX seam ──
             // CSS 2.1 §12.1 / css-pseudo-4 §4.1 ("Generated Content
             // Pseudo-elements: ::before and ::after", a TREE-ABIDING
@@ -1095,6 +1098,8 @@ object ComponentRenderer {
                     .let(com.styleconverter.runtime.table.CellScrollerHeight::resolve)
                     // (L10 U6) — cells of one line under a calc() height.
                     .let(com.styleconverter.runtime.table.CalcHeightCells::resolve)
+                    // Wave 58 (L11 U4) — css-overflow-4 §5: "…" behind line N of a clamped element, nothing after it.
+                    .let { com.styleconverter.runtime.typography.inline.ClampCut.resolve(it, lineInherited, lineWidthPx) }
             }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)

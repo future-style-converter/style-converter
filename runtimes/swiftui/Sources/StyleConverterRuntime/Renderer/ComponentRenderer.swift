@@ -924,6 +924,11 @@ public struct ComponentRenderer: View {
             FieldsetFrame(component: component)
         } else if wptCaptureMode, let boxed = FieldsetBox.resolve(component, hasBox: hasOwnBox) {
             ComponentRenderer(component: boxed)
+        } else if wptCaptureMode, let cut = ClampCut.resolve(component, inherited: inheritedTextProperties,
+                                                             containingWidth: containingBlockWidth) {
+            // Wave 58 (L11 U4) — css-overflow-4 §5: "…" behind line N of a clamped
+            // element and nothing after it, where the document proves the lines.
+            ComponentRenderer(component: cut)
         } else {
             motionBody
         }
