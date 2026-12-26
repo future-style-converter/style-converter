@@ -9026,6 +9026,10 @@ object ComponentRenderer {
             return
         }
 
+        // Wave 58 (L40): backgrounds stand on the baseline, not on the line box.
+        val spanFills = com.styleconverter.runtime.typography.inline.SpanFills
+        val (unfilledText, fills) = if (!spanFills.applies(wptComposedActive, refLineBoxPx, properties)) spanOverlaidText to emptyList()
+            else spanFills.take(spanOverlaidText, effectiveFontSize.value)
         Text(
             // scriptedText = runAnnotated(the run string) = small caps +
             // word-spacing spans (identity when word-spacing is
@@ -9037,7 +9041,7 @@ object ComponentRenderer {
             // the fold seam passed inlineAtoms (see the mount block above).
             // Wave 47 (lane Z6): spanOverlaidText === atomAnnotatedText
             // unless the fold seam passed inlineSpans (styled-span mount).
-            text = spanOverlaidText,
+            text = unfilledText,
             // Wave 45 (lane X2): the atom rings' InlineTextContent map —
             // material3 Text's own default (empty map) for every other call.
             inlineContent = atomInlineContent ?: emptyMap(),
@@ -9081,7 +9085,8 @@ object ComponentRenderer {
                 // Wave 46 (lane Y5): the per-line re-pitch sits between the
                 // whole-run graphicsLayer and the per-line painters (see
                 // linePitchRepitch's banner for why exactly here).
-                .then(linePitchRepitch).then(emphasisModifier).then(decorationModifier)
+                .then(linePitchRepitch).then(spanFills.behind(fills, layoutResult))
+                .then(emphasisModifier).then(decorationModifier)
                 .then(fragments?.behind(layoutResult) ?: Modifier).then(outlineModifier)
         )
     }
