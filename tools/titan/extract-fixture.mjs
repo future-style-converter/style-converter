@@ -112,6 +112,7 @@ import { nestedSelector, splitNestedRules } from './nested-rules.mjs';
 // wave 58 (L17): `pre-line`, what a `<br>` clears and how high its line is, the browser's style for `<th>`.
 import { collapseSpaces, dropFinalBreaks, trimEnd, trimStart, whiteSpaceMode } from './white-space-modes.mjs';
 import { brClearHint, inheritedLineBoxPx, standsInColumns } from './br-line-box.mjs';
+import { uaHeaderCellProps } from './ua-header-cell.mjs';
 // wave-27 THE COUNTER-STYLE BAKE (the fifth bake): a list marker is a pure
 // function of (resolved list-style-type, <ol start>, item position) and
 // css-counter-styles-3 §6 is a closed table, so — like the attr bake and
@@ -11566,6 +11567,8 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     // branch below, which is the whole repair.
     const uaHr = uaHrProps(node.tag, props);
     if (uaHr?.props) Object.assign(props, uaHr.props);
+    // wave 58 (L17): the browser's bold and centred header cell (ua-header-cell.mjs).
+    if (node.tag === 'th') Object.assign(props, uaHeaderCellProps(node.tag, props, boxChain(node.ancestors).map((b) => b.bag)));
     // wave-36 M6: HTML §15.3.3 table presentational attributes (see the
     // htmlTablePresentationProps banner). Folded in the SAME slot and for
     // the same reason as the two UA bakes above — before every later pass —
