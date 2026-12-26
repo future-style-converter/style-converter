@@ -28,7 +28,9 @@ enum TableSpanGrid {
     struct Grid {
         let cells: [Cell]
         let rows: Int, cols: Int
-        let tableWidth: Double?
+        var tableWidth: Double?
+        /// The width is a percentage: only the layout knows it, as its proposal.
+        var fills = false
         /// Rows, row groups and columns with borders of their own (§17.6.2.1).
         var bands = CollapsedTableBands()
         /// CollapsedBorderConflict resolved this table: its borders are whole lines
@@ -89,6 +91,7 @@ enum TableSpanGrid {
         // `colspan="1"` everywhere is an ordinary table: leave it to its path.
         guard resolved || grid.cells.contains(where: { $0.rowSpan > 1 || $0.colSpan > 1 }) else { return nil }
         grid.resolved = resolved
+        grid.fills = table.properties.last(where: { $0.type == "Width" })?.data["type"]?.stringValue == "percentage"
         return grid
     }
 
@@ -124,6 +127,7 @@ enum TableSpanGrid {
         close()
         guard !rows.isEmpty, rows.allSatisfy({ role($0) == .row && accepts($0) }) else { return nil }
         bands.rows = rows.enumerated().map { .init(box: $1, range: $0..<($0 + 1)) }
+        bands.settle()
         return place(rows, groupEnd, widthPx(table), bands)
     }
 

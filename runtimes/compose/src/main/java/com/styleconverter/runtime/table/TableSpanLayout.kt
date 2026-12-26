@@ -70,8 +70,9 @@ object TableSpanLayout {
             }
         },
     ) { measurables, constraints ->
-        val contents = grid.cells.indices.map {
-            measurables[layers.indexOf(TableCellLayers.Layer(TableCellLayers.Part.CONTENT, it))] }
+        val at = IntArray(grid.cells.size)                                      // where each cell's content is
+        layers.forEachIndexed { k, (part, i) -> if (part == TableCellLayers.Part.CONTENT) at[i] = k }
+        val contents = at.map { measurables[it] }
         val h = spacing.horizontalPx.dp.toPx().toDouble()
         val v = spacing.verticalPx.dp.toPx().toDouble()
         // An unreadable cell gets an equal share of what is there, never a crash (IntrinsicChannel).
@@ -80,8 +81,15 @@ object TableSpanLayout {
             (IntrinsicChannel.probe("TableSpanLayout", WIDTH_REFUSAL) { m.maxIntrinsicWidth(Constraints.Infinity) }
                 ?: (share * grid.cells[i].colSpan)).toDouble()
         }
-        val inPx = grid.copy(tableWidth = grid.tableWidth?.dp?.toPx()?.toDouble())
-        val widths = TableSpanGrid.columnWidths(inPx, natural, h)
+        // `width: 100%`: the table's own modifier has turned it into constraints.
+        val used = if (grid.fills && constraints.hasBoundedWidth) constraints.maxWidth.toDouble() else grid.tableWidth?.dp?.toPx()?.toDouble()
+        val inPx = grid.copy(tableWidth = used)
+        val wanted = TableSpanGrid.columnWidths(inPx, natural, h)
+        // Too wide for its place: long texts wrap (§17.5.2.2). Half a pixel is rounding.
+        val widths = if (!constraints.hasBoundedWidth || TableSpanGrid.starts(wanted, h).second <= constraints.maxWidth + 0.5) wanted
+        else TableSpanGrid.fitted(grid, wanted, contents.mapIndexed { i, m ->
+            IntrinsicChannel.probe("TableSpanLayout", WIDTH_REFUSAL) { m.minIntrinsicWidth(Constraints.Infinity) }?.toDouble() ?: natural[i]
+        }, constraints.maxWidth.toDouble(), h)
         val (xs, width) = TableSpanGrid.starts(widths, h)
         // Edges are rounded, not sizes: neighbours then meet without a gap.
         fun left(c: TableSpanGrid.Cell) = xs[c.col].roundToInt()
