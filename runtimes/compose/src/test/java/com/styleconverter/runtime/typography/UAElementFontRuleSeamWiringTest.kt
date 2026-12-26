@@ -14,7 +14,7 @@ package com.styleconverter.runtime.typography
 // assumes: (1) the UA step reads the ListStyleUaRule output, (2) with the
 // element's tag and post-reset OWN list, (3) with `standsDown =
 // UAHeadingFoldGate.standsDown(component, listUaProperties)` (wave 55, lane L4
-// seam-3; it was UAElementFontRule.headingStandsDown), and (4) its result is the
+// seam-3; the wave-54 gate in UAElementFontRule was deleted in wave 57), and (4) its result is the
 // list DynamicValueResolver resolves — the step runs BEFORE the resolver, so
 // `em` / `ch` on a heading read the UA face. Wave 55 (lane L4, seam-1): (4)
 // now passes through UaPositionedHeadingMargin, which only APPENDS the UA

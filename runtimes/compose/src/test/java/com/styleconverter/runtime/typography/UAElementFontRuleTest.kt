@@ -9,8 +9,9 @@ package com.styleconverter.runtime.typography
 //     mutation: drop the own-declaration guard;
 //   • the folded inset-005/-006 hosts → 32 / 700 and -014 → 26 / 700, the
 //     inset-011 with a refused member → the SAME list (UAHeadingFoldGate) — mutations: the
-//     gate always false / always true, and the replay on headingStandsDown
-//     (seam-3 absent);
+//     gate always false / always true, and the replay on the wave-54 gate
+//     (deleted in wave 57) instead of UAHeadingFoldGate.standsDown, i.e.
+//     seam-3 absent;
 //   • inset-014's 2em on the monospace base → 26 — mutation: base 16
 //     instead of MonospaceUAFontSize;
 //   • the text-decoration-color `sup` → 13.333; an untagged component → identity;
