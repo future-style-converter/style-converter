@@ -90,7 +90,7 @@ import { LATIN1_CHARACTER_REFS } from './html-latin1-entities.mjs';
 // calc() inside a media feature's length.
 import { calcLengthPx } from './mq-calc.mjs';
 // Stray end tags and unclosed text-only phrase elements, shared by the walker and the text scanners.
-import { adoptsUnclosedText, skipStrayEndTag } from './unclosed-tags.mjs';
+import { adoptsUnclosedText, endTagIsTheChilds, skipStrayEndTag } from './unclosed-tags.mjs';
 // wave-25 THE ATTR BAKE (the fourth bake): css-values-5 §7 attr() reads the
 // element's OWN attributes, which this extractor already parses — so the
 // substitution is statically resolvable HERE and nowhere downstream. Static
@@ -152,6 +152,8 @@ import { foldCounterSpans } from './counter-span-fold.mjs';
 import { joinContentsTexts } from './contents-texts.mjs';
 // wave-57 L2 U3: neighbouring loose texts and inline elements of the body are one line.
 import { wrapBodyRuns } from './body-runs.mjs';
+// wave-58 L12 U5: inline children without text of the parent between them share one line too.
+import { markInlineOnlyParents } from './inline-only-runs.mjs';
 import { noteTextEdges, passTextEdges } from './text-edges.mjs';
 // wave-57 probe repair: the word space between ::before / ::after text and the element's own text.
 import { keepGeneratedSpaces } from './generated-space.mjs';
@@ -1939,6 +1941,8 @@ function walkChildren(html, opts = {}) {
           cursor = c.index + c[0].length;
         }
       }
+      // wave 58 — fewer end tags than start tags: the last one ends a child, this element runs on.
+      if (!triggers && endTagIsTheChilds(depth, lastCloseStart)) cursor = lastCloseStart = n;
       // Bug 2b: if an implicit-close trigger appears before any real close
       // (or the real close is the parent's, which never showed up at this
       // depth=1 frame), prefer the implicit position. lastCloseStart === -1
@@ -3715,6 +3719,8 @@ function scanOwnText(innerHtml, mergeCtx, preserveWhitespace = false) {
         cursor = c.index + c[0].length;
       }
     }
+    // wave 58 — the same rule as in walkChildren, or this scan would read the child's tail as the parent's own text.
+    if (!AUTO_CLOSE_TRIGGERS[tagName] && endTagIsTheChilds(depth, lastCloseStart)) cursor = lastCloseStart = n;
     // ── wave-50 lane B4: the SECOND half of the same agreement ────────────
     //
     // walkChildren has honoured HTML's OPTIONAL END TAGS (HTML Living
@@ -12488,11 +12494,13 @@ async function main() {
         dropFinalBreaks(result.fixture.components);                           // wave 58 (L17): white-space-modes.mjs
         const breaksHoisted = hoistClearingBreaks(result.fixture.components); // wave 58 (L17): clearing-break.mjs
         const floatsPlaced = placeWrappedFloats(result.fixture.components);   // wave 58 (L17): settled-float-rows.mjs
+        const inlineOnly = markInlineOnlyParents(result.fixture.components);
         const joinNote = (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
           + (contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '')
           + (spacesKept ? ` [spaces beside generated text kept: ${spacesKept}]` : '')
           + (breaksHoisted ? ` [clearing breaks moved to a box: ${breaksHoisted}]` : '')
-          + (floatsPlaced ? ` [float rows placed: ${floatsPlaced}]` : '');
+          + (floatsPlaced ? ` [float rows placed: ${floatsPlaced}]` : '')
+          + (inlineOnly ? ` [inline-only parents: ${inlineOnly}]` : '');
         // wave-38 VIEW-TRANSITION BAKE, after every other pass. It is the one
         // bake that RETIRES the tree the others built (a captured document is
         // painted into the root snapshot, not in place — see that module's

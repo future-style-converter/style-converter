@@ -148,28 +148,28 @@ class DecorationOpsTest {
 
     @Test
     fun `dashed two-dash window scales dash and gap proportionally`() {
-        // t=10 → dash 20, gap 20; 40 < W=50 ≤ 60 → mult 50/60: two
-        // dashes of 16.667 with the second flush at the end.
-        val ops = DecorationOps.dashedOps(0f, 0f, 50f, 10f)
+        // t=10 → dash 20, gap 10; 40 < W=45 ≤ 50 → mult 45/50: two
+        // dashes of 18 with the second flush at the end.
+        val ops = DecorationOps.dashedOps(0f, 0f, 45f, 10f)
         assertEquals(2, ops.size)
         val a = ops[0] as DecorationOps.Op.Band
         val b = ops[1] as DecorationOps.Op.Band
-        assertEquals(16.666666f, a.width, 1e-3f)
-        // Second dash starts at (dash+gap)·m = 33.333, ends at 50.
-        assertEquals(33.333332f, b.left, 1e-3f)
-        assertEquals(50f, b.left + b.width, 1e-3f)
+        assertEquals(18f, a.width, 1e-3f)
+        // Second dash starts at (dash+gap)·m = 27, ends at 45.
+        assertEquals(27f, b.left, 1e-3f)
+        assertEquals(45f, b.left + b.width, 1e-3f)
     }
 
     @Test
     fun `dashed long run refits the gap and stays flush`() {
-        // t=10 → dash 20, ideal gap 20 over W=460: refit keeps gap 20
-        // (perfect fit) → dashes at 0,40,…,440 — twelve of width 20.
+        // t=10 → dash 20, ideal gap 10 over W=460: 16 dashes need a gap
+        // of 9.33, 15 of them 11.43; 9.33 is nearer.
         val ops = DecorationOps.dashedOps(0f, 0f, 460f, 10f)
-        assertEquals(12, ops.size)
+        assertEquals(16, ops.size)
         val last = ops.last() as DecorationOps.Op.Band
         assertEquals(440f, last.left, 1e-3f)
         assertEquals(20f, last.width, 1e-3f)
-        // Flush pin: at W=450 the REFIT gap (19.09) spreads 12 dashes so
+        // Flush pin: at W=450 the REFIT gap (10.71) spreads 15 dashes so
         // the last one ends exactly at the run end — SelectBestDashGap
         // always lands the final dash flush (the min() clip in the
         // emitter only fires for the thin-dotted FIXED-gap pattern).
@@ -178,105 +178,25 @@ class DecorationOpsTest {
         assertEquals(450f, refitLast.left + refitLast.width, 1e-2f)
     }
 
-    // ---- solid identity + honest double/wavy fallback ----
+    @Test
+    fun `dashes have Chrome's length and pitch`() {
+        // Chrome 155, "HHHHHHHH" at 32 and 50 px (css-text-decor/text-decoration-style-recalc is 50 px): dashes of 6 and
+        // 10 px, 21 and 20 of them, 9.2 and 15.1 px apart. Before wave 58 the ideal gap was a dash long.
+        for ((width, thickness, wanted) in listOf(Triple(190f, 3.2f, Triple(21, 6f, 9.2f)), Triple(297f, 5f, Triple(20, 10f, 15.1f)))) {
+            val dashes = DecorationOps.dashedOps(0f, 0f, width, thickness).map { it as DecorationOps.Op.Band }
+            assertEquals(wanted.first, dashes.size)
+            assertEquals(wanted.second, dashes[0].width, 0f)
+            assertEquals(wanted.third, dashes[1].left - dashes[0].left, 0.01f)
+        }
+    }
+
+    // ---- solid identity + the rest in DecorationLineRulesTest ----
 
     @Test
     fun `solid emits the band itself byte-for-byte`() {
         // The legacy draw call — auto-path captures cannot move.
         val ops = DecorationOps.styleOps(20f, 43f, 212f, 2f, LineStyle.SOLID)
         assertEquals(listOf<DecorationOps.Op>(DecorationOps.Op.Band(20f, 43f, 212f, 2f)), ops)
-    }
-
-    @Test
-    fun `double and wavy fall back to solid and are flagged lossy`() {
-        // Fallback is the same solid band…
-        assertEquals(
-            listOf<DecorationOps.Op>(DecorationOps.Op.Band(0f, 0f, 100f, 2f)),
-            DecorationOps.styleOps(0f, 0f, 100f, 2f, LineStyle.DOUBLE)
-        )
-        // …and the caller-visible lossy flag names exactly those two.
-        assertTrue(DecorationOps.isLossyFallback(LineStyle.DOUBLE))
-        assertTrue(DecorationOps.isLossyFallback(LineStyle.WAVY))
-        assertFalse(DecorationOps.isLossyFallback(LineStyle.SOLID))
-        assertFalse(DecorationOps.isLossyFallback(LineStyle.DOTTED))
-        assertFalse(DecorationOps.isLossyFallback(LineStyle.DASHED))
-    }
-
-    // ---- explicit-thickness placement (css-text-decor-4 §2.4) ----
-
-    @Test
-    fun `explicit underline gap is Blink's ceil-half rule`() {
-        // Ref-pinned: band top − ink bottom = 5/10/15 for T=10/20/30.
-        assertEquals(5f, DecorationOps.explicitUnderlineGapPx(10f), 0f)
-        assertEquals(10f, DecorationOps.explicitUnderlineGapPx(20f), 0f)
-        assertEquals(15f, DecorationOps.explicitUnderlineGapPx(30f), 0f)
-        // Thin floors: max(1, ceil(T/2)).
-        assertEquals(1f, DecorationOps.explicitUnderlineGapPx(1f), 0f)
-        assertEquals(1f, DecorationOps.explicitUnderlineGapPx(2f), 0f)
-        assertEquals(2f, DecorationOps.explicitUnderlineGapPx(3f), 0f)
-    }
-
-    @Test
-    fun `explicit underline bands land on the ref band tops`() {
-        // Ref -001: text ink bottoms (snapped baselines) 202/353/504 →
-        // band tops 207/363/519 for T = 10/20/30 at 92px.
-        for ((baseline, t, expectedTop) in listOf(
-            Triple(202f, 10f, 207f), Triple(353f, 20f, 363f), Triple(504f, 30f, 519f)
-        )) {
-            val band = DecorationOps.explicitBands(
-                lineCount = 1, fontSizePx = 92f, thicknessPx = t,
-                underline = true, overline = false, lineThrough = false,
-                lineBaseline = { baseline }, lineLeft = { 62f }, lineRight = { 522f }
-            ).single()
-            assertEquals(expectedTop, band.top, 0f)
-            // Band carries the EXPLICIT thickness (the B-RC8 fix) and
-            // the line's inked extent.
-            assertEquals(t, band.thickness, 0f)
-            assertEquals(460f, band.width, 0f)
-        }
-    }
-
-    @Test
-    fun `explicit overline and strike keep the auto anchors with T swapped`() {
-        val bands = DecorationOps.explicitBands(
-            lineCount = 1, fontSizePx = 92f, thicknessPx = 10f,
-            underline = false, overline = true, lineThrough = true,
-            lineBaseline = { 202f }, lineLeft = { 0f }, lineRight = { 100f }
-        )
-        // Overline: bottom flush with baseline − round(92·1984/2048)=89
-        // → top = 202 − 89 − 10 = 103.
-        assertEquals(103f, bands[0].top, 0f)
-        // Strike: center at 202 − 92·671/2048 = 171.86; top =
-        // round(171.86 − 5) = 167 (center-anchored, T-independent mid).
-        assertEquals(167f, bands[1].top, 0f)
-    }
-
-    @Test
-    fun `explicit T=2 intentionally diverges from the auto gap==T rule`() {
-        // AUTO at 22px pins top = baseline + 2 (wave-5 oracle, rows
-        // 43-44, TypographyTextPipelineFixTest). An EXPLICIT 2px
-        // thickness uses Blink's gap = max(1, ceil(2/2)) = 1 → top 42.
-        // Documented seam: the auto path keeps the capture-pinned rows.
-        val band = DecorationOps.explicitBands(
-            lineCount = 1, fontSizePx = 22f, thicknessPx = 2f,
-            underline = true, overline = false, lineThrough = false,
-            lineBaseline = { 41f }, lineLeft = { 20f }, lineRight = { 232f }
-        ).single()
-        assertEquals(42f, band.top, 0f)
-    }
-
-    @Test
-    fun `explicit bands skip empty visual lines and nothing-flagged calls`() {
-        // Zero inked extent → no band (browser paints nothing).
-        assertTrue(DecorationOps.explicitBands(
-            1, 92f, 10f, underline = true, overline = false, lineThrough = false,
-            lineBaseline = { 100f }, lineLeft = { 50f }, lineRight = { 50f }
-        ).isEmpty())
-        // No flags → total no-op.
-        assertTrue(DecorationOps.explicitBands(
-            1, 92f, 10f, underline = false, overline = false, lineThrough = false,
-            lineBaseline = { 100f }, lineLeft = { 0f }, lineRight = { 100f }
-        ).isEmpty())
     }
 
     // ---- B-RC7: unbreakable-run detection (UAX #14 approximation) ----

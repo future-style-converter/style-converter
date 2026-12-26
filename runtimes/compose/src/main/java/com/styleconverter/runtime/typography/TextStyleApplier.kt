@@ -605,7 +605,7 @@ object TextStyleApplier {
                     // "overline" is NOT dropped: Compose's TextDecoration has
                     // no overline flag, so it renders through the OWNED draw
                     // pass instead — [extractDecorationLineFlags] +
-                    // [decorationSegments], painted by PlaceholderContent over
+                    // [DecorationLineRules], painted by PlaceholderContent over
                     // the laid-out lines (css-text-decor-3 §2.1). Note the
                     // owned pass also re-draws underline/line-through with
                     // Chromium geometry on the label path; this TextStyle
@@ -867,37 +867,7 @@ object TextStyleApplier {
     // at different offsets — Underline pair 0.809, UnderOver 0.740,
     // Triple 0.737 vs the fixture's no-decoration floor 0.8695.
     //
-    // THE GEOMETRY ORACLE IS EMPIRICAL — measured off the archived web
-    // captures (wave5-gate/typography_text-decoration-line/images/web,
-    // 22px Inter, #111 ink on #ecf0f1, two wrapped lines, alphabetic
-    // baselines at integer rows y=41 and y=67):
-    //   overline     rows [18,20) line 1 · [44,46) line 2
-    //   line-through rows [33,35) line 1 · [59,61) line 2
-    //   underline    rows [43,45) line 1 · (line 2's clipped by the box)
-    // All three are EXACTLY 2 fully-opaque pixel rows — no anti-aliasing
-    // — so Chromium places decorations at integral device rows with an
-    // integral thickness. The em-fractions below reproduce those rows
-    // exactly and come from the bundled Inter face's own tables
-    // (apps/web-harness/public/fonts/Inter-Regular.ttf, unitsPerEm 2048),
-    // which is what Blink consults for `text-decoration-thickness: auto`
-    // and the strike position.
-
-    /** Inter post.underlineThickness = 140/2048 em. At 22px → 1.504 →
-     *  rounds to the measured 2px; at 16px → 1.094 → the 1px Chrome
-     *  draws at body size (prior wave evidence). One thickness feeds all
-     *  three lines — the captures show identical 2px for each. */
-    private const val DECORATION_THICKNESS_EM = 140f / 2048f
-
-    /** Inter hhea.ascender = 1984/2048 em. Chromium rounds the ascent to
-     *  an integer (21 at 22px) and hangs the overline ABOVE that ascent
-     *  edge: measured bottom of the overline is flush with
-     *  baseline − round(ascent) (row 20 = 41 − 21), the line box top. */
-    private const val DECORATION_ASCENT_EM = 1984f / 2048f
-
-    /** Inter OS/2.yStrikeoutPosition = 671/2048 em above the baseline —
-     *  the strike CENTER. At 22px: 41 − 7.208 − 2/2 = 32.79 → snaps to
-     *  the measured top row 33. */
-    private const val STRIKEOUT_POSITION_EM = 671f / 2048f
+    // The rows and the thickness are in DecorationLineRules.
 
     /**
      * Which of the three css-text-decor-3 §2.1 line keywords the
@@ -978,110 +948,6 @@ object TextStyleApplier {
      */
     fun extractHasOverline(properties: List<IRProperty>): Boolean =
         extractDecorationLineFlags(properties).overline
-
-    /**
-     * One horizontal decoration rect in text-layout coordinates:
-     * top-left (left, top), extent (width, thickness). Same shape for
-     * all three lines — only `top` differs per line kind.
-     */
-    data class DecorationSegment(
-        val left: Float,      // line's leftmost painted x (TextLayoutResult.getLineLeft)
-        val top: Float,       // snapped top row of the rect (Chromium-matched, see decorationSegments)
-        val width: Float,     // getLineRight − getLineLeft, the inked extent of the visual line
-        val thickness: Float  // shared auto thickness (Inter underlineThickness em, ≥1px)
-    )
-
-    /**
-     * The shared `text-decoration-thickness: auto` in device px: the
-     * face's underlineThickness em-fraction × font-size, rounded to an
-     * integer like Chromium's device-row snapping, floored at 1px so tiny
-     * sizes still paint. 22px → 2 (measured), 16px → 1 (Chrome at body
-     * size), 8px → 1 (floor).
-     */
-    fun decorationThicknessPx(fontSizePx: Float): Float =
-        maxOf(1f, Math.round(fontSizePx * DECORATION_THICKNESS_EM).toFloat())
-
-    /**
-     * Compute the owned decoration rects for a laid-out paragraph — one
-     * segment per flagged line kind per VISUAL line (css-text-decor-3
-     * §2.1: each line box gets its own decoration), spanning that line's
-     * inked extent. Pure function over the TextLayoutResult accessors
-     * (lineCount / getLineBaseline / getLineLeft / getLineRight passed as
-     * lambdas) so the JVM suite can pin the geometry without an Android
-     * canvas.
-     *
-     * Geometry — Chromium-matched, all anchored on the ALPHABETIC
-     * BASELINE (the one anchor Android's layout reports identically to
-     * Blink for the same face+size), with the baseline snapped to an
-     * integer row first because every measured web row is integral:
-     *   T          = decorationThicknessPx            (2px at 22px)
-     *   underline  top = round(baseline) + T          (43 = 41+2 ✓ rows 43-44)
-     *   overline   top = round(baseline) − round(ascent·fs) − T
-     *                                                 (18 = 41−21−2 ✓ rows 18-19)
-     *   line-through top = round(round(baseline) − strikePos·fs − T/2)
-     *                                                 (33 = round(32.79) ✓ rows 33-34)
-     * Line 2 of the capture confirms the parameterization at a second
-     * baseline (67): overline 44 ✓, strike 59 ✓, underline 69 (clipped
-     * by the 50px fixture box, consistent).
-     *
-     * Known remaining divergence (documented, not silent): Chromium's
-     * `text-decoration-skip-ink: auto` gaps the underline around
-     * descenders (~11px of the 212px run at 22px); the owned pass paints
-     * the full run — Compose exposes no per-glyph outline geometry to
-     * carve the gaps without a platform canvas.
-     *
-     * Empty visual lines (right ≤ left, e.g. a trailing blank line) paint
-     * no decoration — the browser draws nothing over zero inked extent.
-     */
-    fun decorationSegments(
-        lineCount: Int,
-        fontSizePx: Float,
-        flags: DecorationLineFlags,
-        lineBaseline: (Int) -> Float,
-        lineLeft: (Int) -> Float,
-        lineRight: (Int) -> Float
-    ): List<DecorationSegment> {
-        // Nothing flagged → nothing owned (callers gate on flags.any, but
-        // stay total anyway — no silent surprises).
-        if (!flags.any) return emptyList()
-        // One shared thickness for all lines of all kinds (oracle: all
-        // three captures show identical 2px at 22px).
-        val thickness = decorationThicknessPx(fontSizePx)
-        // Chromium's integral rounded ascent (21 at 22px Inter).
-        val roundedAscent = Math.round(fontSizePx * DECORATION_ASCENT_EM)
-        return (0 until lineCount).flatMap { i ->
-            val left = lineLeft(i)
-            val right = lineRight(i)
-            // Zero inked extent → no decoration on this visual line.
-            if (right <= left) return@flatMap emptyList<DecorationSegment>()
-            val width = right - left
-            // Integral baseline row — web rows are pixel-snapped, and
-            // Android baselines can land on fractions; snapping here is
-            // what makes the three tops integral like the capture.
-            val baseline = Math.round(lineBaseline(i)).toFloat()
-            // Build only the flagged kinds, in under→through→over paint
-            // order (matches Blink: line-through paints last, over ink).
-            buildList {
-                if (flags.underline) add(DecorationSegment(
-                    // Gap below baseline == the thickness (measured: 2px
-                    // gap rows 41-42 clean, ink starts at 43 = 41+2).
-                    left, baseline + thickness, width, thickness
-                ))
-                if (flags.overline) add(DecorationSegment(
-                    // Bottom edge flush with baseline − rounded ascent
-                    // (the line box top): top = that edge − thickness.
-                    left, baseline - roundedAscent - thickness, width, thickness
-                ))
-                if (flags.lineThrough) add(DecorationSegment(
-                    // Strike CENTER at baseline − yStrikeoutPosition·fs;
-                    // the rect straddles it (±T/2) then snaps to a row.
-                    left,
-                    Math.round(baseline - fontSizePx * STRIKEOUT_POSITION_EM - thickness / 2f).toFloat(),
-                    width, thickness
-                ))
-            }
-        }
-    }
 
     /**
      * Fix (wave 7, REWORKED wave 8): fractional X compensation for

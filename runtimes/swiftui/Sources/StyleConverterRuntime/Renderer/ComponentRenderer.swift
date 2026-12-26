@@ -5988,11 +5988,6 @@ private struct PlaceholderLabel: View {
                                              // is declared (see
                                              // LineBoxMetrics.contentHeight).
                                              faceName: textConfig.fontFaceName)
-        // Wave 56 (lane L18) — a length `text-underline-offset` is lost when the
-        // built-in underline draws the line; say so (no silent drop).
-        let _ = DecorationMetrics.reportBuiltInUnderline(
-            offsetPx: textConfig.underlineOffsetPx, underline: textConfig.underline,
-            overlayOwnsIt: overlayOwns(.underline))
         let pinnedBoxHeight = LineBoxMetrics.pinnedBoxHeight(
             lineHeightPx: usedLineHeight,
             // `line-clamp` truncates the block to N line boxes (css-overflow-4
@@ -6093,7 +6088,7 @@ private struct PlaceholderLabel: View {
                     wordSpacedText($0).font(font).foregroundColor(resolvedColor)
                 }
             } else {
-                textView.foregroundColor(resolvedColor)
+                textView.foregroundColor(textConfig.glyphInk?.fill.map(GlyphInk.color) ?? resolvedColor)
             }
         }
             // Lane IOS wave 5 (finding 1) — suppress the box-level
@@ -6126,7 +6121,7 @@ private struct PlaceholderLabel: View {
             // (overlayOwns) instead of this component's own flags, so a
             // merged run that inherited an ancestor's underline silences
             // the built-in too. With no merged wire the predicate is
-            // identical to ownsUnderline / ownsStrikethrough.
+            // identical to the component's own flags.
             .modifier(OwnedDecorationSuppressor(
                 underline: overlayOwns(.underline),
                 strikethrough: overlayOwns(.lineThrough)))
@@ -6138,17 +6133,20 @@ private struct PlaceholderLabel: View {
             .modifier(GlyphShadows(layers: textConfig.shadows))
             // Lane IOS wave 5 (finding 4) + wave-5 gate follow-up —
             // `text-decoration-line` (css-text-decor-3 §2.1). The owned
-            // decoration pass: one Rectangle per rendered line per
-            // declared line (underline / overline / line-through), with
-            // Chromium-measured geometry (DecorationMetrics header for
-            // the capture-derived rows): width = the line's measured
-            // advance (the SAME measurer the greedy fit test used),
-            // y offsets = the empirical baseline-relative fractions,
-            // thickness = max(1, round(fontSize/11)). Attached HERE —
+            // decoration pass: one DecorationLineCanvas per rendered line
+            // per declared line (underline / overline / line-through):
+            // width = the line's measured advance (the SAME measurer the
+            // greedy fit test used), rows and thickness =
+            // DecorationLineRules. Attached HERE —
             // before padding/frame modifiers — so the overlay's
             // coordinate space is the text's own bounds, and painted
             // AFTER the glyphs like the browser's decoration paint
             // order (over-position lines paint over ink).
+            // Wave 58 (lane L12): the outline lies over the letters, under a
+            // line-through.
+            .overlay(alignment: .topLeading) {
+                glyphOutline(displayText: displayText, lineSpacing: leading.spacing)
+            }
             .overlay(alignment: .topLeading) {
                 decorationOverlay(displayText: displayText,
                                   lineSpacing: leading.spacing,
@@ -6748,37 +6746,15 @@ private struct PlaceholderLabel: View {
         }
     }
 
-    /// Wave 21 (lane TEXTDECOR, B-RC8) — the pure op emitter's style
-    /// for this label's decorations, or nil for the two styles the
-    /// overlay does NOT own (`double`/`wavy` — SwiftUI's built-in
-    /// pattern rendering still beats what we can hand-paint for them,
-    /// so underline/line-through keep the platform built-ins there).
-    /// solid/dotted/dashed are owned: DecorationOps paints solid bands,
-    /// Chromium round-cap dot runs, and Blink-fitted dash runs
-    /// (wave-5's solid-only gate let SwiftUI's `.dot` pattern draw the
-    /// dotted tests at built-in geometry — thickness and rhythm both
-    /// wrong vs the ref; see DecorationOps' measured pin table).
-    private var ownedDecorationStyle: DecorationOps.LineStyle? {
+    /// The op emitter's name for the declared `text-decoration-style`.
+    private var ownedDecorationStyle: DecorationOps.LineStyle {
         switch textConfig.decorationStyle {
         case .solid:  return .solid
         case .dotted: return .dotted
         case .dashed: return .dashed
-        // Built-ins keep double/wavy underline/line-through.
-        case .double, .wavy: return nil
+        case .double: return .double
+        case .wavy:   return .wavy
         }
-    }
-
-    /// Wave-5 gate follow-up (extended wave 21) — does the owned
-    /// overlay draw the underline for this label? Requires the flag
-    /// AND an owned style (solid/dotted/dashed — see
-    /// ownedDecorationStyle for the double/wavy carve-out).
-    private var ownsUnderline: Bool {
-        textConfig.underline && ownedDecorationStyle != nil
-    }
-
-    /// Same ownership rule for line-through (see ownsUnderline).
-    private var ownsStrikethrough: Bool {
-        textConfig.strikethrough && ownedDecorationStyle != nil
     }
 
     /// Wave 22 (lane DECOR, B-RC4b) — the ORDERED per-line decoration
@@ -6792,9 +6768,9 @@ private struct PlaceholderLabel: View {
     /// the dark-stage 327 captures cannot move.
     private var decorationRequests: [DecorationColorOps.DecorationLine] {
         let own = DecorationColorOps.resolve(wire: decorations,
-                                             underline: ownsUnderline,
+                                             underline: textConfig.underline,
                                              overline: textConfig.overline,
-                                             lineThrough: ownsStrikethrough)
+                                             lineThrough: textConfig.strikethrough)
         // Outermost box first, as the browser paints them.
         return receivedDecorations + own + memberDecorations
     }
@@ -6803,31 +6779,14 @@ private struct PlaceholderLabel: View {
     /// this label's decoration is owned by something other than SwiftUI's
     /// `.underline`/`.strikethrough` modifiers.
     ///
-    /// TWO regimes, and conflating them was a latent double-draw:
-    ///
-    ///  • A PRESENT wire owns EVERYTHING, unconditionally. The wire is
-    ///    authoritative for the whole run, so no built-in may add to it or
-    ///    survive it. Before wave 22's seam landed, this method was gated
-    ///    on `ownedDecorationStyle != nil` alone, which meant a merged wire
-    ///    combined with `text-decoration-style: double|wavy` (the two
-    ///    styles the overlay does not own) left the gate FALSE while the
-    ///    overlay's own gate — `!decorationRequests.isEmpty`, and the wire
-    ///    makes that non-empty — was TRUE: SwiftUI painted its double
-    ///    underline AND the overlay painted a solid one over it. The same
-    ///    misalignment swallowed the empty-wire contract: an authoritative
-    ///    "no lines" would leave the built-in painting from the merged
-    ///    flat bag. Returning true for every kind fixes both at once.
-    ///
-    ///  • No wire (the legacy path) → unchanged, byte-for-byte: the
-    ///    overlay owns a kind only when it is requested AND the style is
-    ///    one it can draw (solid/dotted/dashed). double/wavy keep
-    ///    SwiftUI's pattern rendering, and `decorationRequests` already
-    ///    excludes those kinds there (ownsUnderline/ownsStrikethrough fold
-    ///    the style test in), so the overlay never draws them either.
+    /// A PRESENT wire owns EVERYTHING, the empty list included: it is
+    /// authoritative for the whole run, so no built-in may add to it or survive
+    /// it. Without a wire the overlay owns the kinds this label requests, in
+    /// every style (wave 58: `double` and `wavy` too).
     private func overlayOwns(_ kind: DecorationColorOps.LineKind) -> Bool {
         // Authoritative wire ⇒ total ownership, empty list included.
         if decorations != nil { return true }
-        return ownedDecorationStyle != nil && decorationRequests.contains { $0.kind == kind }
+        return decorationRequests.contains { $0.kind == kind }
     }
 
     /// One IR colour leaf → a SwiftUI colour in the sRGB space the IR
@@ -6860,8 +6819,7 @@ private struct PlaceholderLabel: View {
                                    lineSpacing: CGFloat,
                                    lineGrowth: [ShiftedSpanLineGrowth.Edge]) -> some View {
         // Wave 22 (B-RC4b): the gate is now the RESOLVED request list —
-        // identical to the old `overline || ownsUnderline ||
-        // ownsStrikethrough` disjunction whenever no merged wire arrived
+        // the component's own three flags whenever no merged wire arrived
         // (DecorationColorOps.resolve synthesizes exactly those flags),
         // and non-empty for a collapsed run whose lines came from
         // ancestors this component never declared itself.
@@ -6926,39 +6884,20 @@ private struct PlaceholderLabel: View {
             // number TextKit lays glyphs out with, so the empirical
             // baseline-relative offsets track any font/size.
             let ascent = measurementUIFont.ascender
-            // The decoration fractions scale with the declared size
-            // (16 = the label's web-body default, see `font`).
-            let fontSize = textConfig.fontSize ?? 16
             // §2.2: decoration-color, initial currentColor → text color.
             // This is the CURRENTCOLOR SUBSTITUTE: a request whose own
             // colour is nil (legacy path, or a wire entry the extractor
             // left uncoloured) paints in it, exactly as before wave 22.
-            let color = textConfig.decorationColor ?? resolvedColor
+            let color = textConfig.decorationColor ?? decorationCurrentColor
             // The ordered per-line list — ancestor-first, each with its
             // own §2.2 colour (see decorationRequests).
             let requests = decorationRequests
             // Wave 56 (lane L18) — the declared `text-underline-offset`.
             let underlineOffset = DecorationMetrics.ownedUnderlineOffset(
                 textConfig.underlineOffsetPx, requests: requests)
-            // The op emitter's style: owned solid/dotted/dashed, or
-            // solid for the overline-only double/wavy path (underline/
-            // strike keep the built-ins there; an overline in those
-            // styles has NO built-in, so paint it solid and SAY so —
-            // no silent fallthrough).
-            let opStyle = ownedDecorationStyle ?? .solid
-            // No silent fallthrough, in BOTH regimes where the overlay
-            // draws a style it does not own:
-            //   • overline in double/wavy (no built-in exists at all), and
-            //   • ANY line of a collapsed run in double/wavy — the wire is
-            //     authoritative, so `overlayOwns` suppressed the built-ins
-            //     and this pass is the only painter left.
-            let _ = (ownedDecorationStyle == nil && (textConfig.overline || decorations != nil))
-                && PropertyTracker.logOnce(
-                    key: "decoration-overline-style-\(name)",
-                    message: "text-decoration-style double/wavy painted solid "
-                        + "(no built-in available for an overline, and a "
-                        + "collapsed-run wire owns every line — no "
-                        + "DecorationOps emitter for double/wavy yet)")
+                ?? (textConfig.underlineUnderEmBox
+                    ? DecorationLineRules.verticalUnderlineGap(fontSizePx: textConfig.fontSize ?? 16) : nil)
+            let opStyle = ownedDecorationStyle
             ZStack(alignment: .topLeading) {
                 ForEach(segs, id: \.index) { seg in
                     // This line box's top edge in the text's own space.
@@ -6977,26 +6916,67 @@ private struct PlaceholderLabel: View {
                     // one kind is the extractor's emission order, which
                     // this ForEach preserves. NOT §2.5 — that section is
                     // `text-underline-position`; the stale citation
-                    // survived the wave-22 sweep.) Row selection is
-                    // DecorationMetrics.top — a pure dispatch over the
-                    // same four rules the three `if` blocks used before
-                    // (wave-5 auto rows, wave-21 explicit-thickness rows).
+                    // survived the wave-22 sweep.)
                     // `offset` is the id because the same KIND may legally
                     // appear twice in a merged chain (two nested boxes
                     // both underlining) — keying on kind would drop one.
                     ForEach(Array(requests.enumerated()), id: \.offset) { _, req in
-                        decorationRow(
-                            seg, style: opStyle,
+                        let top = DecorationMetrics.top(
+                            kind: req.kind, ascentPx: ascent, thickness: seg.thickness,
+                            underlineOffsetPx: underlineOffset)
+                        DecorationLineCanvas(
+                            left: seg.inkLeadInset, width: seg.inkWidth,
+                            gaps: req.kind == .underline ? inkGaps(lines[seg.index], seg: seg, top: top - ascent.rounded()) : [],
+                            top: lineTop + top,
+                            thickness: seg.thickness, style: opStyle, kind: req.kind,
                             color: req.color.map(Self.decorationColor) ?? color,
-                            y: lineTop + DecorationMetrics.top(
-                                kind: req.kind, ascentPx: ascent,
-                                fontSizePx: fontSize,
-                                explicitThicknessPx: explicitT,
-                                underlineOffsetPx: underlineOffset))
+                            textWidth: seg.width, alignment: decorationRowAlignment)
                     }
                 }
             }
         }
+    }
+
+    /// `currentColor` of this text's own decoration lines (GlyphInk).
+    private var decorationCurrentColor: Color {
+        textConfig.glyphInk?.lineColor(textColor: resolvedColor) ?? resolvedColor
+    }
+
+    /// Wave 58 (lane L12) — the outline of `-webkit-text-stroke`.
+    @ViewBuilder
+    private func glyphOutline(displayText: String, lineSpacing: CGFloat) -> some View {
+        if let ink = textConfig.glyphInk, ink.strokePx > 0 {
+            // One face and plain word spaces only: a member with its own face
+            // would get the outline of other letters.
+            if inlineSpans?.isEmpty == false || textConfig.wordSpacingPx != nil {
+                let _ = PropertyTracker.logOnce(
+                    key: "text-stroke:mixed-run",
+                    message: "-webkit-text-stroke: not drawn on a text with styled members or word-spacing")
+            } else {
+                let font = measurementUIFont
+                let measure = GreedyLineBreaker.measurer(font: font, letterSpacingPx: textConfig.letterSpacing,
+                                                         wordSpacingPx: nil, scriptFallback: wptCaptureMode)
+                GlyphOutlineCanvas(
+                    lines: displayText.components(separatedBy: "\n").map { ($0, measure($0)) },
+                    font: font, letterSpacingPx: textConfig.letterSpacing, advance: font.lineHeight + lineSpacing,
+                    strokePx: ink.strokePx, color: ink.stroke.map(GlyphInk.color) ?? resolvedColor,
+                    alignment: decorationRowAlignment)
+            }
+        }
+    }
+
+    /// Wave 58 (lane L12) — the gaps around the descenders of one whole line.
+    private func inkGaps(_ line: String, seg: DecorationMetrics.Segment, top: CGFloat) -> [DecorationInkGaps.Edges] {
+        guard textConfig.decorationSkipsInk else { return [] }
+        let chars = Array(line)
+        let font = measurementUIFont
+        let measure = GreedyLineBreaker.measurer(font: font, letterSpacingPx: textConfig.letterSpacing,
+                                                 wordSpacingPx: textConfig.wordSpacingPx,
+                                                 scriptFallback: wptCaptureMode)
+        return DecorationInkGaps.gaps(
+            line: chars, span: (seg.inkLeadInset, seg.inkLeadInset + seg.inkWidth), top: top,
+            thickness: seg.thickness, style: ownedDecorationStyle,
+            font: { _ in font }, width: { measure(String(chars[$0..<$1])) })
     }
 
     /// Wave 57 (lane L3) — true when a line covers part of the text or brings
@@ -7044,6 +7024,17 @@ private struct PlaceholderLabel: View {
         // `text-decoration-skip-ink` (wave 57): the lowered words stay free.
         let lowered = textConfig.decorationSkipsInk ? DecorationInkSkip.words(
             spans: inlineSpans ?? [], original: original, drawn: displayText, fontSizePx: size) : []
+        // The face a letter is drawn in, for the gaps around descenders; a
+        // raised or lowered word has none (DecorationInkSkip).
+        let faces = (inlineSpans ?? []).map { span in
+            (range: mapOffset(span.start)..<max(mapOffset(span.start), mapOffset(span.end)),
+             font: span.style.shift == nil ? measurementFont(for: segmentConfig(for: span.style)) : nil)
+        }
+        let skips = textConfig.decorationSkipsInk
+        let inkFont = { (at: Int) -> UIFont? in
+            guard skips else { return nil }
+            return faces.last { $0.range.contains(at) }.map { $0.font } ?? base
+        }
         // The same row pitch as the pass above: content height + leading.
         let advance = base.lineHeight + lineSpacing
         return DecorationRangeOverlay(
@@ -7051,70 +7042,21 @@ private struct PlaceholderLabel: View {
             lines: DecorationRanges.visualLines(displayText),
             paragraph: DecorationRanges.Paragraph(
                 fontSizePx: size, ascentPx: base.ascender, chPx: baseMeasure("0"),
-                style: ownedDecorationStyle ?? .solid,
+                style: ownedDecorationStyle,
                 thicknessPx: textConfig.decorationThicknessPx,
                 underlineOffsetPx: DecorationMetrics.rangedUnderlineOffset(
-                    textConfig.underlineOffsetPx, requests: decorationRequests)),
+                    textConfig.underlineOffsetPx, requests: decorationRequests),
+                members: DecorationMembers.of(original: original, drawn: displayText, spans: inlineSpans ?? [],
+                                              fontSizePx: size),
+                underEmBox: textConfig.underlineUnderEmBox),
             measurer: DecorationRunMeasurer(drawn: displayText, pieces: pieces, base: baseMeasure),
             lowered: lowered,
+            inkFont: inkFont,
             mapOffset: mapOffset,
             lineTop: { CGFloat($0) * advance + ShiftedSpanLineGrowth.baselineDrop(lineGrowth, line: $0) },
             alignment: decorationRowAlignment,
             textColor: resolvedColor,
-            paragraphColor: textConfig.decorationColor ?? resolvedColor)
-    }
-
-    /// One decoration band: the segment's inked advance × its resolved
-    /// thickness, expanded through DecorationOps into the style's op
-    /// list (solid → one rect byte-identical to the legacy Rectangle;
-    /// dotted → Chromium circle runs; dashed → Blink dash runs), then
-    /// aligned to its line by the CSS text-align keyword and offset to
-    /// the kind's row (y is relative to the text's top-leading corner;
-    /// negative for a first-line overline, which hangs above the line
-    /// box like Chromium's ink-overflow paint).
-    private func decorationRow(_ seg: DecorationMetrics.Segment,
-                               style: DecorationOps.LineStyle,
-                               color: Color, y: CGFloat) -> some View {
-        // Band-local ops: top=0 → the emitter's midY lands at
-        // ~thickness/2 inside a (width × thickness) canvas. Wave 47
-        // (lane Z7, css-text-decor-4 §2.6 skip-spaces): the ink starts
-        // at the segment's lead inset and spans only its trimmed core —
-        // both are the 0/full-width identity for every line without
-        // edge spacers (DecorationMetrics.segments' fast path), so the
-        // committed corpus paints byte-identically.
-        let ops = DecorationOps.styleOps(left: seg.inkLeadInset, top: 0,
-                                         width: seg.inkWidth,
-                                         thicknessPx: seg.thickness,
-                                         style: style)
-        // SwiftUI Canvas (iOS 16 floor, matches Package.swift): fill
-        // each op — antialiased like the browser's decoration paint.
-        return Canvas { context, _ in
-            for op in ops {
-                switch op {
-                case let .band(left, top, width, height):
-                    // Dash/solid rect run.
-                    context.fill(Path(CGRect(x: left, y: top, width: width, height: height)),
-                                 with: .color(color))
-                case let .dot(centerX, centerY, radius):
-                    // Round-cap dot (diameter = thickness).
-                    context.fill(Path(ellipseIn: CGRect(x: centerX - radius,
-                                                        y: centerY - radius,
-                                                        width: radius * 2,
-                                                        height: radius * 2)),
-                                 with: .color(color))
-                }
-            }
-        }
-        // The band frame: this line's inked advance × the resolved
-        // thickness — same frame the legacy Rectangle occupied, so
-        // alignment/offset behavior is unchanged.
-        .frame(width: seg.width, height: seg.thickness)
-        // Horizontal placement: shorter lines sit where
-        // `.multilineTextAlignment` puts them, so each row spans
-        // the text bounds and aligns its rect by the same keyword.
-        .frame(maxWidth: .infinity, alignment: decorationRowAlignment)
-        // Vertical placement: the kind's row.
-        .offset(y: y)
+            paragraphColor: textConfig.decorationColor ?? decorationCurrentColor)
     }
 
     /// The overlay-row alignment mirroring CSS text-align — the same

@@ -161,29 +161,44 @@ final class DecorationOpsTests: XCTestCase {
     }
 
     func testDashedTwoDashWindowScalesDashAndGapProportionally() {
-        // t=10 → dash 20, gap 20; 40 < W=50 ≤ 60 → mult 50/60: two
-        // dashes of 16.667 with the second flush at the end.
-        let ops = bands(DecorationOps.dashedOps(left: 0, top: 0, width: 50, thicknessPx: 10))
+        // t=10 → dash 20, gap 10; 40 < W=45 ≤ 50 → mult 45/50: two
+        // dashes of 18 with the second flush at the end.
+        let ops = bands(DecorationOps.dashedOps(left: 0, top: 0, width: 45, thicknessPx: 10))
         XCTAssertEqual(ops.count, 2)
-        XCTAssertEqual(ops[0].w, 16.666666, accuracy: 1e-3)
-        // Second dash starts at (dash+gap)·m = 33.333, ends at 50.
-        XCTAssertEqual(ops[1].l, 33.333332, accuracy: 1e-3)
-        XCTAssertEqual(ops[1].l + ops[1].w, 50, accuracy: 1e-3)
+        XCTAssertEqual(ops[0].w, 18, accuracy: 1e-3)
+        // Second dash starts at (dash+gap)·m = 27, ends at 45.
+        XCTAssertEqual(ops[1].l, 27, accuracy: 1e-3)
+        XCTAssertEqual(ops[1].l + ops[1].w, 45, accuracy: 1e-3)
     }
 
     func testDashedLongRunRefitsTheGapAndStaysFlush() {
-        // t=10 → dash 20, ideal gap 20 over W=460: refit keeps gap 20
-        // (perfect fit) → dashes at 0,40,…,440 — twelve of width 20.
+        // t=10 → dash 20, ideal gap 10 over W=460: 16 dashes need a gap
+        // of 9.33, 15 of them 11.43; 9.33 is nearer.
         let ops = bands(DecorationOps.dashedOps(left: 0, top: 0, width: 460, thicknessPx: 10))
-        XCTAssertEqual(ops.count, 12)
-        XCTAssertEqual(ops[11].l, 440, accuracy: 1e-3)
-        XCTAssertEqual(ops[11].w, 20, accuracy: 1e-3)
-        // Flush pin: at W=450 the REFIT gap (19.09) spreads 12 dashes so
+        XCTAssertEqual(ops.count, 16)
+        XCTAssertEqual(ops[15].l, 440, accuracy: 1e-3)
+        XCTAssertEqual(ops[15].w, 20, accuracy: 1e-3)
+        // Flush pin: at W=450 the REFIT gap (10.71) spreads 15 dashes so
         // the last one ends exactly at the run end — SelectBestDashGap
         // always lands the final dash flush (the min() clip in the
         // emitter only fires for the thin-dotted FIXED-gap pattern).
         let refit = bands(DecorationOps.dashedOps(left: 0, top: 0, width: 450, thicknessPx: 10))
         XCTAssertEqual(refit[refit.count - 1].l + refit[refit.count - 1].w, 450, accuracy: 1e-2)
+    }
+
+    func testDashesHaveChromesLengthAndPitch() {
+        // Chrome 155, "HHHHHHHH" at 32 and 50 px (css-text-decor/text-
+        // decoration-style-recalc is 50 px): dashes of 6 and 10 px, 21 and 20
+        // of them, 9.2 and 15.1 px apart. Before wave 58 the ideal gap was a
+        // dash long.
+        let cases: [(w: CGFloat, t: CGFloat, n: Int, dash: CGFloat, pitch: CGFloat)] =
+            [(190, 3.2, 21, 6, 9.2), (297, 5, 20, 10, 15.1)]
+        for c in cases {
+            let dashes = bands(DecorationOps.dashedOps(left: 0, top: 0, width: c.w, thicknessPx: c.t))
+            XCTAssertEqual(dashes.count, c.n)
+            XCTAssertEqual(dashes[0].w, c.dash)
+            XCTAssertEqual(dashes[1].l - dashes[0].l, c.pitch, accuracy: 0.01)
+        }
     }
 
     // MARK: - solid identity + honest double/wavy fallback
@@ -192,61 +207,6 @@ final class DecorationOpsTests: XCTestCase {
         // The legacy Rectangle frame — auto-path captures cannot move.
         let ops = DecorationOps.styleOps(left: 20, top: 43, width: 212, thicknessPx: 2, style: .solid)
         XCTAssertEqual(ops, [.band(left: 20, top: 43, width: 212, height: 2)])
-    }
-
-    func testDoubleAndWavyFallBackToSolidAndAreFlaggedLossy() {
-        // Fallback is the same solid band…
-        XCTAssertEqual(
-            DecorationOps.styleOps(left: 0, top: 0, width: 100, thicknessPx: 2, style: .double),
-            [.band(left: 0, top: 0, width: 100, height: 2)]
-        )
-        // …and the caller-visible lossy flag names exactly those two.
-        XCTAssertTrue(DecorationOps.isLossyFallback(.double))
-        XCTAssertTrue(DecorationOps.isLossyFallback(.wavy))
-        XCTAssertFalse(DecorationOps.isLossyFallback(.solid))
-        XCTAssertFalse(DecorationOps.isLossyFallback(.dotted))
-        XCTAssertFalse(DecorationOps.isLossyFallback(.dashed))
-    }
-
-    // MARK: - explicit-thickness placement (css-text-decor-4 §2.4)
-
-    func testExplicitUnderlineGapIsBlinksCeilHalfRule() {
-        // Ref-pinned: band top − ink bottom = 5/10/15 for T=10/20/30.
-        XCTAssertEqual(DecorationOps.explicitUnderlineGapPx(thicknessPx: 10), 5)
-        XCTAssertEqual(DecorationOps.explicitUnderlineGapPx(thicknessPx: 20), 10)
-        XCTAssertEqual(DecorationOps.explicitUnderlineGapPx(thicknessPx: 30), 15)
-        // Thin floors: max(1, ceil(T/2)).
-        XCTAssertEqual(DecorationOps.explicitUnderlineGapPx(thicknessPx: 1), 1)
-        XCTAssertEqual(DecorationOps.explicitUnderlineGapPx(thicknessPx: 2), 1)
-        XCTAssertEqual(DecorationOps.explicitUnderlineGapPx(thicknessPx: 3), 2)
-    }
-
-    func testExplicitUnderlineTopAnchorsOnTheSnappedAscent() {
-        // iOS anchors per-line offsets on the LINE-BOX TOP; the snapped
-        // baseline is the rounded ascent. With the ref-derived Arial
-        // ascents the same gap rule reproduces the Compose twin's tops:
-        // ascent 92·0.905 = 83.3 → round 83; T=10 → 83 + 5 = 88 from
-        // the line top (Compose pins the identical band via baseline
-        // 202 → top 207: 202 − 83 = 119 line top; 119 + 88 = 207 ✓).
-        XCTAssertEqual(DecorationOps.explicitUnderlineTop(ascentPx: 83.26, thicknessPx: 10), 88)
-        // The wave-5 oracle face (22px Inter, ascent 21.3125): explicit
-        // T=2 → round(21.3125) + max(1, ceil(1)) = 21 + 1 = 22 —
-        // INTENTIONALLY 1px above the auto rule's 22 + gap==T… i.e. the
-        // auto row is underlineTop = round(21.3125 + 2) = 23; explicit
-        // T=2 gives 22. Documented seam: auto keeps the capture-pinned
-        // rows (DecorationMetrics), explicit uses Blink's ceil-half gap
-        // — same divergence the Compose twin pins at T=2.
-        XCTAssertEqual(DecorationOps.explicitUnderlineTop(ascentPx: 21.3125, thicknessPx: 2), 22)
-    }
-
-    func testExplicitStrikeStraddlesTheAutoCenterAndOverlineHangsAbove() {
-        // Strike (22px Inter, ascent 21.3125): auto top = round(21.3125
-        // − 8) = 13, auto thickness 2 → center 14. Explicit T=10 →
-        // round(14 − 5) = 9.
-        XCTAssertEqual(
-            DecorationOps.explicitLineThroughTop(ascentPx: 21.3125, fontSizePx: 22, thicknessPx: 10), 9)
-        // Overline: bottom flush with the line top → top = −T.
-        XCTAssertEqual(DecorationOps.explicitOverlineTop(thicknessPx: 10), -10)
     }
 
     // MARK: - B-RC8 wire pin: the LIVE thickness envelope must survive

@@ -51,16 +51,12 @@ final class InstalledNamedFontsTests: XCTestCase {
     func testALengthOffsetReplacesTheThicknessGap() {
         // Times New Roman bold 32: ascent 29 -> baseline row 160 on the page,
         // the reference's first underline row is 170.
-        XCTAssertEqual(DecorationMetrics.top(kind: .underline, ascentPx: 29, fontSizePx: 32,
-                                             explicitThicknessPx: nil, underlineOffsetPx: 10), 39)
-        XCTAssertEqual(DecorationMetrics.top(kind: .underline, ascentPx: 29, fontSizePx: 32,
-                                             explicitThicknessPx: 10, underlineOffsetPx: 10), 39)
+        XCTAssertEqual(DecorationMetrics.top(kind: .underline, ascentPx: 29, thickness: 3.2, underlineOffsetPx: 10), 39)
+        XCTAssertEqual(DecorationMetrics.top(kind: .underline, ascentPx: 29, thickness: 10, underlineOffsetPx: 10), 39)
         // The other kinds do not know the property.
         for kind in [DecorationColorOps.LineKind.overline, .lineThrough] {
-            XCTAssertEqual(DecorationMetrics.top(kind: kind, ascentPx: 29, fontSizePx: 32,
-                                                 explicitThicknessPx: nil, underlineOffsetPx: 10),
-                           DecorationMetrics.top(kind: kind, ascentPx: 29, fontSizePx: 32,
-                                                 explicitThicknessPx: nil))
+            XCTAssertEqual(DecorationMetrics.top(kind: kind, ascentPx: 29, thickness: 3.2, underlineOffsetPx: 10),
+                           DecorationMetrics.top(kind: kind, ascentPx: 29, thickness: 3.2))
         }
         // inset-009: two underlines, one offset, no owner on the wire.
         let u = DecorationColorOps.DecorationLine(kind: .underline, color: nil)
@@ -72,19 +68,6 @@ final class InstalledNamedFontsTests: XCTestCase {
         let ranged = DecorationColorOps.DecorationLine(
             kind: .underline, color: nil, extent: DecorationExtent(start: 0, end: 1))
         XCTAssertEqual(DecorationMetrics.rangedUnderlineOffset(10, requests: [u, ranged]), 10)
-    }
-
-    func testADroppedOffsetIsReportedOnlyForTheBuiltInUnderline() {
-        // A double / wavy underline: SwiftUI draws it and has no offset.
-        XCTAssertTrue(DecorationMetrics.reportBuiltInUnderline(
-            offsetPx: 10, underline: true, overlayOwnsIt: false))
-        // Our own overlay row, no underline, or no offset: nothing is lost.
-        XCTAssertFalse(DecorationMetrics.reportBuiltInUnderline(
-            offsetPx: 10, underline: true, overlayOwnsIt: true))
-        XCTAssertFalse(DecorationMetrics.reportBuiltInUnderline(
-            offsetPx: 10, underline: false, overlayOwnsIt: false))
-        XCTAssertFalse(DecorationMetrics.reportBuiltInUnderline(
-            offsetPx: nil, underline: true, overlayOwnsIt: false))
     }
 
     /// Both halves at the seam, on pixels.

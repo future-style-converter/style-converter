@@ -142,16 +142,6 @@ object ComponentRenderer {
         java.util.concurrent.atomic.AtomicBoolean(false)
 
     /**
-     * One-shot gate for the decoration-style solid fallback log (wave
-     * 21, lane TEXTDECOR): `text-decoration-style: double | wavy` have
-     * no op emitters yet and paint solid — the repo's no-silent-
-     * fallthrough rule requires the loss to be surfaced, once per
-     * process (the emitting site recomposes per frame).
-     */
-    private val decorationStyleFallbackLogged =
-        java.util.concurrent.atomic.AtomicBoolean(false)
-
-    /**
      * CSS-inherited properties (css-cascade-4 / per-property "Inherited:
      * yes" tables) that our IR carries. These — and ONLY these — flow from
      * parent to child when the child doesn't declare them itself.
@@ -8136,8 +8126,7 @@ object ComponentRenderer {
         // decoration per spec). Color: text-decoration-color when
         // declared, else currentColor == the text color (§2.2 initial).
         // drawWithContent paints AFTER the glyphs — Blink's order for the
-        // through/over lines; the underline difference (skip-ink) is
-        // documented on decorationSegments.
+        // through line; the gaps around descenders are DecorationInkSkip's.
         //
         // Wave 21 (lane TEXTDECOR, B-RC8): the extractor's STYLE and
         // THICKNESS are no longer dropped on the floor.
@@ -8145,19 +8134,13 @@ object ComponentRenderer {
         //     `text-decoration-thickness` overrides the font-derived
         //     auto default (Blink underline gap = max(1, ceil(T/2)),
         //     ref-pinned to the dotted-001 band tops 207/363/519); the
-        //     AUTO path keeps TextStyleApplier.decorationSegments' rows
-        //     byte-for-byte (its 22px oracle + the 327-pair baseline pin
-        //     those rows). Wave 22 folded BOTH rules into
-        //     DecorationColorOps.bandTop — the two former emitters
-        //     (decorationSegments / DecorationOps.explicitBands) survive
-        //     as the pinned reference implementations that
-        //     DecorationWirePinTest compares this pass against.
+        //     rows and both thicknesses are DecorationLineRules'.
         //   • style (css-text-decor-3 §2.3): every band is expanded via
         //     DecorationOps.styleOps — DOTTED paints Chromium round-cap
         //     circle runs (≤3px: square dashes), DASHED paints
         //     Blink-fitted rect runs, SOLID emits the band unchanged
-        //     (legacy captures byte-identical). DOUBLE/WAVY still paint
-        //     solid — surfaced ONCE via logcat below, never silent.
+        //     (legacy captures byte-identical), DOUBLE and WAVY come from
+        //     DecorationLineRules.
         val ownedDecorations = TextStyleApplier.extractDecorationLineFlags(properties)
         // Wave 22 (lane DECOR, B-RC4b) — the ORDERED per-line request
         // list this pass paints, each entry carrying ITS OWN color
@@ -8177,6 +8160,8 @@ object ComponentRenderer {
             overline = ownedDecorations.overline,
             lineThrough = ownedDecorations.lineThrough
         ) + memberDecorations
+        // Wave 58 (lane L12): letters with an outline or a fill of their own.
+        val glyphInk = com.styleconverter.runtime.typography.GlyphInk.of(properties, effectiveFontSize.value)
         val decorationModifier = if (decorationRequests.isNotEmpty()) {
             // Full decoration config: color + style + explicit thickness.
             val decorationConfig = try {
@@ -8184,7 +8169,7 @@ object ComponentRenderer {
             } catch (e: Exception) {
                 null
             }
-            val ownedDecorationColor = decorationConfig?.color ?: effectiveColor
+            val ownedDecorationColor = decorationConfig?.color ?: glyphInk?.lineColor(effectiveColor) ?: effectiveColor
             // Map the applier's style enum onto the pure twin's own enum
             // (same member set — DecorationOps stays dependency-free so
             // the JVM pin suite compiles it standalone).
@@ -8200,30 +8185,25 @@ object ComponentRenderer {
                 // SOLID and "no config extracted" both paint solid.
                 else -> com.styleconverter.runtime.typography.DecorationOps.LineStyle.SOLID
             }
-            // Honest limitation, logged once per process (no silent
-            // fallthrough): double/wavy render as solid until they get
-            // their own op emitters.
-            if (com.styleconverter.runtime.typography.DecorationOps.isLossyFallback(decorationLineStyle) &&
-                decorationStyleFallbackLogged.compareAndSet(false, true)
-            ) {
-                android.util.Log.i(
-                    "ComponentRenderer",
-                    "text-decoration-style ${decorationLineStyle.name.lowercase()} " +
-                        "not implemented: painting solid (DecorationOps TODO)"
-                )
-            }
             val explicitThicknessPx = decorationConfig?.thickness
             // Wave 56 (lane L18): the declared `text-underline-offset` length;
             // null keeps the thickness-derived gap.
             val underlineOffsetPx = com.styleconverter.runtime.typography.UnderlineOffset
                 .forLabel(properties, decorationRequests)
+            val underEmBox = com.styleconverter.runtime.typography.UnderlineOffset.isUnderEmBox(properties)
             // Wave 57 (lane L3) — boxes that cover part of the text, or bring
             // their own inset, offset, thickness or style. Null (no such box)
             // keeps the whole-paragraph pass below as it was.
             // The words an underline leaves free need that pass too.
             val loweredWords = com.styleconverter.runtime.typography.DecorationInkSkip
                 .forLabel(properties, decorationRequests, rawText, spanOverlaidText.text, inlineSpans, effectiveFontSize.value)
-            val rangedParagraph = if (loweredWords.isEmpty() && decorationRequests.none { it.extent != null }) null else
+            // Wave 58: an overline and a line-through follow a raised or resized word.
+            val decorationMembers = com.styleconverter.runtime.typography.DecorationMembers
+                .of(rawText.orEmpty(), spanOverlaidText.text, inlineSpans.orEmpty(), effectiveFontSize.value)
+            val followsWords = decorationMembers.isNotEmpty() &&
+                decorationRequests.any { it.kind != com.styleconverter.runtime.typography.DecorationColorOps.LineKind.UNDERLINE }
+            val skipsInk = com.styleconverter.runtime.typography.DecorationInkSkip.isOn(properties)
+            val rangedParagraph = if (loweredWords.isEmpty() && !followsWords && decorationRequests.none { it.extent != null }) null else
                 com.styleconverter.runtime.typography.DecorationRanges.Paragraph(
                     fontSizePx = effectiveFontSize.value,
                     // 0.5em is css-values-4 §6.1.1's fallback for `ch`.
@@ -8232,7 +8212,8 @@ object ComponentRenderer {
                     style = decorationLineStyle,
                     thicknessPx = explicitThicknessPx,
                     underlineOffsetPx = com.styleconverter.runtime.typography.UnderlineOffset.forRanges(properties, decorationRequests),
-                    autoThickness = TextStyleApplier::decorationThicknessPx,
+                    members = decorationMembers,
+                    underEmBox = underEmBox,
                 )
             Modifier.drawWithContent {
                 drawContent()
@@ -8241,7 +8222,7 @@ object ComponentRenderer {
                     with(com.styleconverter.runtime.typography.DecorationRangePaint) {
                         drawRanges(layout, decorationRequests, rangedParagraph,
                             offsetMap(rawText.orEmpty(), layout.layoutInput.text.text, leadingMarker), effectiveColor,
-                            ownedDecorationColor, loweredWords)
+                            ownedDecorationColor, loweredWords, skipsInk)
                     }
                     return@drawWithContent
                 }
@@ -8278,21 +8259,13 @@ object ComponentRenderer {
                 // per visual line, line-major then request order — which
                 // for the legacy (no-wire) request list is exactly the
                 // old underline → overline → line-through sequence.
-                // DecorationColorOps.bandTop carries BOTH thickness
-                // rules: auto reproduces decorationSegments' wave-5
-                // capture rows byte-for-byte, explicit swaps in Blink's
-                // ref-pinned underline gap (the wave-21 explicitBands
-                // rule) — the two former branches, now one call.
                 val bands = com.styleconverter.runtime.typography.DecorationColorOps.bands(
                     lineCount = layout.lineCount,
                     // px==dp==sp space (density 1 harness) — same
                     // convention as the emphasis radius above.
                     fontSizePx = effectiveFontSize.value,
-                    // `text-decoration-thickness: auto` (css-text-decor-4
-                    // §2.4 initial) — the face-derived rule the wave-5
-                    // captures pinned; passed IN so DecorationColorOps
-                    // stays dependency-free of TextStyleApplier.
-                    autoThicknessPx = TextStyleApplier.decorationThicknessPx(effectiveFontSize.value),
+                    // `text-decoration-thickness: auto` (css-text-decor-4 §2.4).
+                    autoThicknessPx = com.styleconverter.runtime.typography.DecorationLineRules.autoThickness(effectiveFontSize.value),
                     explicitThicknessPx = explicitThicknessPx,
                     lines = decorationRequests,
                     lineBaseline = { layout.getLineBaseline(it) },
@@ -8300,38 +8273,21 @@ object ComponentRenderer {
                     // spacers-only line = the zero-extent drop above.
                     lineLeft = { trimmedExtent(it)?.first ?: layout.getLineLeft(it) },
                     lineRight = { trimmedExtent(it)?.second ?: layout.getLineLeft(it) },
-                    underlineOffsetPx = underlineOffsetPx
+                    underlineOffsetPx = underlineOffsetPx,
+                    underEmBox = underEmBox,
                 )
-                // Expand every band into its style's ops, each op TAGGED
-                // with its own line's color, and paint. A dotted
-                // underline in color A and a solid overline in color B
-                // compose for free — style expansion is per band.
-                com.styleconverter.runtime.typography.DecorationColorOps
-                    .ops(bands, decorationLineStyle).forEach { colored ->
-                        // §2.2: a null wire color means `currentColor` →
-                        // the same substitute the pass used before
-                        // (declared text-decoration-color, else the text
-                        // color). IR colors are normalized sRGB 0..1
-                        // (schema/spec/02-values.md), which is exactly
-                        // Compose's Color(r,g,b,a) space — no conversion.
-                        val paint = colored.color?.let {
-                            androidx.compose.ui.graphics.Color(it.r, it.g, it.b, it.a)
-                        } ?: ownedDecorationColor
-                        when (val op = colored.op) {
-                            is com.styleconverter.runtime.typography.DecorationOps.Op.Band ->
-                                drawRect(
-                                    color = paint,
-                                    topLeft = androidx.compose.ui.geometry.Offset(op.left, op.top),
-                                    size = androidx.compose.ui.geometry.Size(op.width, op.height)
-                                )
-                            is com.styleconverter.runtime.typography.DecorationOps.Op.Dot ->
-                                drawCircle(
-                                    color = paint,
-                                    radius = op.radius,
-                                    center = androidx.compose.ui.geometry.Offset(op.centerX, op.centerY)
-                                )
-                        }
+                bands.forEach { band ->
+                    // §2.2: a null wire color means `currentColor` → the
+                    // declared text-decoration-color, else the text color.
+                    // IR colors are normalized sRGB 0..1
+                    // (schema/spec/02-values.md): Compose's own space.
+                    val paint = band.color?.let {
+                        androidx.compose.ui.graphics.Color(it.r, it.g, it.b, it.a)
+                    } ?: ownedDecorationColor
+                    with(com.styleconverter.runtime.typography.DecorationOpPaint) {
+                        drawBand(layout, band, decorationLineStyle, paint, skipsInk)
                     }
+                }
             }
         } else Modifier
         // Suppress the platform built-ins ONLY where the owned pass draws
@@ -8354,9 +8310,12 @@ object ComponentRenderer {
         // `styledTextStyle` still carried TextDecoration.Underline from
         // the component's merged flat bag — the wire would say "no lines"
         // and Compose would paint one anyway.
-        val paintedTextStyle = if (decorations != null || decorationRequests.isNotEmpty())
+        val undecoratedTextStyle = if (decorations != null || decorationRequests.isNotEmpty())
             styledTextStyle.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.None)
         else styledTextStyle
+        val paintedTextStyle = glyphInk?.fill?.let { undecoratedTextStyle.copy(color = it) } ?: undecoratedTextStyle
+        // Innermost of the painters: a line-through lies over the outline.
+        val outlineModifier = glyphInk?.outline(effectiveColor) { layoutResult.value } ?: Modifier
 
         // Block-level width fill — the web placeholder is a `display:block`
         // <span>, which spans the parent's content box whenever the parent
@@ -8744,7 +8703,7 @@ object ComponentRenderer {
                     // 4 dp when composed WPT capture dropped the other to 0,
                     // so every rotated run sat 4 px in and was 8 px too big.
                     modifier = Modifier.padding(placeholderPad).then(composedLineBoxSnap)
-                        .then(emphasisModifier).then(decorationModifier)
+                        .then(emphasisModifier).then(decorationModifier).then(outlineModifier)
                 )
             }
             // Wave 35 (lane B5) — css-writing-modes-4 §5.1 `text-orientation`.
@@ -8855,7 +8814,7 @@ object ComponentRenderer {
                 // Wave 46 (lane Y5): the per-line re-pitch sits between the
                 // whole-run graphicsLayer and the per-line painters (see
                 // linePitchRepitch's banner for why exactly here).
-                .then(linePitchRepitch).then(emphasisModifier).then(decorationModifier)
+                .then(linePitchRepitch).then(emphasisModifier).then(decorationModifier).then(outlineModifier)
         )
     }
 

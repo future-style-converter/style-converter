@@ -181,11 +181,10 @@ class DecorationColorOpsTest {
     @Test
     fun `the oracle chain lands on the measured web rows in its own colors`() {
         // fontSize 16 (the capture's default face) → auto thickness
-        // TextStyleApplier.decorationThicknessPx(16) = max(1, round(16 ×
-        // 140/2048)) = 1 (the capture's 1px rows). Baseline 236 is the row
-        // the three measured rows solve to (underline = baseline + T).
+        // max(1, 1.6), painted as 1 row. Baseline 236 is the row the three
+        // measured rows solve to (underline = baseline + 1).
         val bands = DecorationColorOps.bands(
-            lineCount = 1, fontSizePx = 16f, autoThicknessPx = 1f, explicitThicknessPx = null,
+            lineCount = 1, fontSizePx = 16f, autoThicknessPx = 1.6f, explicitThicknessPx = null,
             lines = chain, lineBaseline = { 236f }, lineLeft = { 0f }, lineRight = { 74f }
         )
         // One band per request, request order preserved (underline first).
@@ -197,12 +196,13 @@ class DecorationColorOpsTest {
         // → the measured GRAY row.
         assertEquals(219f, bands[1].top, 0f)
         assertEquals(gray, bands[1].color)
-        // Line-through: round(236 − 16 × 671/2048 − 0.5) = round(230.258)
-        // = 230 → the measured GREEN row.
-        assertEquals(230f, bands[2].top, 0f)
+        // Line-through: 236 − 16/3 − 0.8 = 229.87, painted from row 230 →
+        // the measured GREEN row.
+        val strikeRow = Math.round(bands[2].top)
+        assertEquals(230, strikeRow)
         assertEquals(green, bands[2].color)
         // The row DELTAS the capture shows: gray→green 11, gray→blue 18.
-        assertEquals(11f, bands[2].top - bands[1].top, 0f)
+        assertEquals(11f, strikeRow - bands[1].top, 0f)
         assertEquals(18f, bands[0].top - bands[1].top, 0f)
     }
 
@@ -242,10 +242,9 @@ class DecorationColorOpsTest {
         assertEquals(207f, bands[0].top, 0f)
         // Overline 202 − round(92 × 1984/2048) − 10 = 202 − 89 − 10 = 103.
         assertEquals(103f, bands[1].top, 0f)
-        // Strike: round(202 − 92 × 671/2048 − 10/2)
-        //       = round(202 − 30.14 − 5) = round(166.86) = 167
+        // Strike: 202 − 89/3 − 10/2 = 167.33, painted from row 167
         // (the center is thickness-independent; the band straddles ±T/2).
-        assertEquals(167f, bands[2].top, 0f)
+        assertEquals(167, Math.round(bands[2].top))
         // Every band carries the EXPLICIT thickness, not the auto one.
         bands.forEach { assertEquals(10f, it.thickness, 0f) }
     }
@@ -267,10 +266,10 @@ class DecorationColorOpsTest {
             lines = chain, lineBaseline = { 236f }, lineLeft = { 0f }, lineRight = { 74f }
         )
         // Underline 236 + max(1, ceil(30/2)) = 251; overline
-        // 236 − 16 − 30 = 190; strike round(236 − 5.242 − 15) = 216.
+        // 236 − 16 − 30 = 190; strike 236 − 16/3 − 15 = 215.67, row 216.
         assertEquals(251f, bands[0].top, 0f)
         assertEquals(190f, bands[1].top, 0f)
-        assertEquals(216f, bands[2].top, 0f)
+        assertEquals(216, Math.round(bands[2].top))
         fun overlaps(a: DecorationColorOps.ColoredBand, b: DecorationColorOps.ColoredBand) =
             a.top < b.top + b.thickness && b.top < a.top + a.thickness
         // THE counter-example: strike [216,246) ∩ overline [190,220) ≠ ∅,

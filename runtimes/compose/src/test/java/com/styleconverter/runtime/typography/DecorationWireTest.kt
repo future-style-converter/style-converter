@@ -67,7 +67,7 @@ class DecorationWireTest {
             lines = DecorationColorOps.resolve(lines, false, false, true),
             lineBaseline = { 236f }, lineLeft = { 0f }, lineRight = { 74f }
         )
-        assertEquals(listOf(237f, 219f, 230f), bands.map { it.top })
+        assertEquals(listOf(237, 219, 230), bands.map { Math.round(it.top) })
         assertEquals(listOf(blue, gray, green), bands.map { it.color })
     }
 

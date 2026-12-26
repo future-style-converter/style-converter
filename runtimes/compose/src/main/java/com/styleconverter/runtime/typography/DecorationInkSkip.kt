@@ -17,9 +17,8 @@ import com.styleconverter.runtime.typography.inline.ShiftedSpanLineGrowth
  * its letters are smaller than the clearance (css-text-decor/text-decoration-
  * inset-005 and -006).
  *
- * Only those words are modelled. The short gaps around a "g" or "p" standing on
- * the baseline need glyph outlines, which neither native text API hands out;
- * they stay undrawn, as before.
+ * The short gaps around a "g" or "p" standing on the baseline are
+ * [DecorationInkGaps]'s.
  */
 object DecorationInkSkip {
 
@@ -44,15 +43,17 @@ object DecorationInkSkip {
         if (lines.none { it.kind == DecorationColorOps.LineKind.UNDERLINE }) emptyList()
         else words(properties, ShiftedSpanLineGrowth.ranges(runText.orEmpty(), drawn, spans.orEmpty()), fontSizePx)
 
+    /** False when the author asked for an uninterrupted line. */
+    fun isOn(properties: List<IRProperty>): Boolean {
+        val declared = properties.lastOrNull { it.type == "TextDecorationSkipInk" }
+        return declared == null || !ValueExtractors.extractKeyword(declared.data).equals("none", ignoreCase = true)
+    }
+
     /** The lowered words of a paragraph; none with `skip-ink: none`. */
     fun words(
         properties: List<IRProperty>, members: List<ShiftedSpanLineGrowth.Range>, fontSizePx: Float,
     ): List<Word> {
-        // The author asked for an uninterrupted line.
-        val declared = properties.lastOrNull { it.type == "TextDecorationSkipInk" }
-        if (declared != null && ValueExtractors.extractKeyword(declared.data).equals("none", ignoreCase = true)) {
-            return emptyList()
-        }
+        if (!isOn(properties)) return emptyList()
         return members.mapNotNull { m ->
             // Raised words stand clear of the line. The rows are whole ones, as
             // Android paints them; iOS keeps the fraction (`baselineOffset`).

@@ -56,10 +56,11 @@ final class DecorationRangesTests: XCTestCase {
 
     /// Bands over `drawn`, 22 px font with its baseline at 15.
     private func place(_ lines: [Line], _ drawn: String, rtl: Bool = false,
-                       lowered: [DecorationInkSkip.Word] = []) -> [DecorationRanges.Band] {
+                       lowered: [DecorationInkSkip.Word] = [], ascent: CGFloat = 15,
+                       members: [DecorationMembers.Member] = []) -> [DecorationRanges.Band] {
         let visual = DecorationRanges.visualLines(drawn)
-        let paragraph = DecorationRanges.Paragraph(fontSizePx: 22, ascentPx: 15, chPx: 10, style: .solid,
-                                                   thicknessPx: nil, underlineOffsetPx: nil)
+        let paragraph = DecorationRanges.Paragraph(fontSizePx: 22, ascentPx: ascent, chPx: 10, style: .solid,
+                                                   thicknessPx: nil, underlineOffsetPx: nil, members: members)
         return lines.flatMap { line in
             DecorationRanges.bands(request: line, lines: visual, paragraph: paragraph, rtl: rtl, lowered: lowered,
                                    mapOffset: { $0 }, spanX: { i, from, to in
@@ -139,6 +140,29 @@ final class DecorationRangesTests: XCTestCase {
         XCTAssertEqual(bands[0].left, 34.5, accuracy: 0.01)
         XCTAssertEqual(bands[0].width, 181, accuracy: 0.01)
         XCTAssertEqual(bands[0].top, 17)
+    }
+
+    func testAnOverlineAndALineThroughFollowTheRaisedAndTheLoweredWord() throws {
+        // inset-005's heading with the two lines Chrome 155 moves along
+        // (text-decoration-color has them on a sub and a sup).
+        let folded = try inset005()
+        let members = DecorationMembers.of(original: folded.text, drawn: folded.text, spans: folded.spans, fontSizePx: 22)
+        func bands(_ kind: DecorationColorOps.LineKind) -> [DecorationRanges.Band] {
+            place(folded.lines.map { Line(kind: kind, color: nil, extent: $0.extent) }, folded.text,
+                  ascent: 21.31, members: members)
+        }
+        func tops(_ all: [DecorationRanges.Band]) -> Set<Int> { Set(all.map { Int(($0.top * 10).rounded()) }) }
+        let strike = bands(.lineThrough)
+        // The outer ends keep the inset, the parts touch.
+        XCTAssertEqual(strike[0].left, 34.5, accuracy: 0.01)
+        XCTAssertEqual(strike[strike.count - 1].left + strike[strike.count - 1].width, 215.5, accuracy: 0.01)
+        for (a, b) in zip(strike, strike.dropFirst()) { XCTAssertEqual(a.left + a.width, b.left, accuracy: 0.01) }
+        // Tenths of a pixel under the line box's top. The baseline is 21; an
+        // 18.33 px word (ascent 18) is raised by 8.33 or lowered by 5.4.
+        XCTAssertEqual(tops(strike), [129, 79, 219])
+        XCTAssertEqual(tops(bands(.overline)), [-20, -70, 70])
+        // The underline stays level.
+        XCTAssertEqual(bands(.underline).count, 1)
     }
 
     private func line(_ start: Int, _ end: Int, inset: CGFloat = 0, clone: Bool = false) -> Line {

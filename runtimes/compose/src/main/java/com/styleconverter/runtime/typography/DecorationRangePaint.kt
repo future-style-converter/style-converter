@@ -3,8 +3,6 @@
 // the pieces instead (DecorationRangeOverlay.swift).
 package com.styleconverter.runtime.typography
 
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.TextLayoutResult
@@ -70,6 +68,7 @@ object DecorationRangePaint {
         textColor: Color,
         paragraphColor: Color,
         lowered: List<DecorationInkSkip.Word>,
+        skipsInk: Boolean,
     ) {
         if (mapOffset == null) PropertyTracker.markUnhandled("meta.decorations range (text rewritten)")
         // One request at a time: the band does not know which box it is from.
@@ -77,14 +76,7 @@ object DecorationRangePaint {
             val color = request.color?.let { Color(it.r, it.g, it.b, it.a) }
                 ?: if (request.extent == null) paragraphColor else textColor
             for ((band, style) in bands(layout, listOf(request), paragraph, mapOffset, lowered)) {
-                // DOUBLE and WAVY have no emitter yet and draw solid.
-                if (DecorationOps.isLossyFallback(style)) PropertyTracker.markUnhandled("TextDecorationStyle($style)")
-                DecorationOps.styleOps(band.left, band.top, band.width, band.thickness, style).forEach { op ->
-                    when (op) {
-                        is DecorationOps.Op.Band -> drawRect(color, Offset(op.left, op.top), Size(op.width, op.height))
-                        is DecorationOps.Op.Dot -> drawCircle(color, op.radius, Offset(op.centerX, op.centerY))
-                    }
-                }
+                with(DecorationOpPaint) { drawBand(layout, band, style, color, skipsInk) }
             }
         }
     }

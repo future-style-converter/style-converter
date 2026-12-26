@@ -43,7 +43,7 @@ object MemberDecorationLines {
         // the wire; it repeats the member's lines and wins over them.
         val listed = DecorationWire.toDecorationLines(member.decorations) ?: return declared
         val (color, box) = box(member.properties, style, start, end)
-        return listed.map {
+        return ErrorMarkerLine.lines(member.properties, box) + listed.map {
             it.copy(
                 color = it.color ?: color,
                 extent = box.copy(
@@ -60,7 +60,8 @@ object MemberDecorationLines {
         tag: String?, properties: List<IRProperty>, style: InlineSpanRing.Style, start: Int? = null, end: Int? = null,
     ): List<DecorationColorOps.DecorationLine> {
         val (color, box) = box(properties, style, start, end)
-        return kinds(tag, properties).map { DecorationColorOps.DecorationLine(it, color, box) }
+        // The marker is the whole `text-decoration-line` of its box, a `u`'s too.
+        return ErrorMarkerLine.lines(properties, box).ifEmpty { kinds(tag, properties).map { DecorationColorOps.DecorationLine(it, color, box) } }
     }
 
     /** Colour and extent every line of one box shares. */

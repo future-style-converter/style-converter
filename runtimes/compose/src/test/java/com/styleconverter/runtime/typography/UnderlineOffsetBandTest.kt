@@ -41,8 +41,8 @@ class UnderlineOffsetBandTest {
         // The reference's row; with and without a declared thickness.
         assertEquals(listOf(170f), tops(underline, offsetPx))
         assertEquals(listOf(170f), tops(underline, offsetPx, thickness = 10f))
-        // `auto` keeps the thickness-derived gap.
-        assertEquals(listOf(163f), tops(underline, null))
+        // `auto` keeps the thickness-derived gap: half of it, rounded up.
+        assertEquals(listOf(162f), tops(underline, null))
         // Overline and line-through do not know the property.
         val others = listOf(DecorationLine(LineKind.OVERLINE, null), DecorationLine(LineKind.LINE_THROUGH, null))
         assertEquals(tops(others, null), tops(others, offsetPx))
@@ -63,6 +63,25 @@ class UnderlineOffsetBandTest {
         assertNull(UnderlineOffset.forRanges(properties, two))
         val ranged = two.take(1) + two[1].copy(extent = DecorationExtent(start = 0, end = 1))
         assertEquals(offsetPx, UnderlineOffset.forRanges(properties, ranged)!!, 0f)
+    }
+
+    /** text-decoration-inset-012: 32 px letters in vertical text. Chrome's line starts 5 px under their baseline, at any
+     *  thickness; at 16, 22, 50 and 64 px 3, 4, 8 and 9 px. */
+    @Test
+    fun verticalTextIsUnderlinedUnderTheEmBox() {
+        val gaps = listOf(16f, 22f, 32f, 50f, 64f).map(DecorationLineRules::verticalUnderlineGap)
+        assertEquals(listOf(3f, 4f, 5f, 8f, 9f), gaps)
+        fun top(thickness: Float?, offset: Float?) = DecorationColorOps.bands(
+            lineCount = 1, fontSizePx = 32f, autoThicknessPx = 3.2f, explicitThicknessPx = thickness,
+            lines = listOf(DecorationLine(LineKind.UNDERLINE, null)), lineBaseline = { 160f }, lineLeft = { 16f },
+            lineRight = { 268f }, underlineOffsetPx = offset, underEmBox = true).single().top
+        assertEquals(listOf(165f, 165f, 170f), listOf(top(null, null), top(10f, null), top(null, 10f)))
+        fun flow(vararg p: Pair<String, String>) =
+            UnderlineOffset.isUnderEmBox(p.map { IRProperty(it.first, Json.parseToJsonElement("\"${it.second}\"")) })
+        assertTrue(flow("WritingMode" to "VERTICAL_RL"))
+        assertEquals(false, flow("WritingMode" to "SIDEWAYS_RL"))
+        assertEquals(false, flow("WritingMode" to "VERTICAL_LR", "TextOrientation" to "SIDEWAYS"))
+        assertEquals(false, flow())
     }
 
     /** The label hands the property to the band painter (source-level pin: a
