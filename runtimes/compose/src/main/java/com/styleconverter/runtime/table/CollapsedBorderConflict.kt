@@ -1,9 +1,10 @@
 package com.styleconverter.runtime.table
 
 // Wave 57 (lane L11, U6) — border conflict resolution of the collapsing model
-// (CSS 2.1 §17.6.2.1) for the tables TableSpanGrid places.
+// (CSS 2.1 §17.6.2.1) for the tables TableSpanGrid places. Wave 58 (L7 U2): also
+// for a table without a span, and with the borders of rows, groups and columns.
 //
-// Two neighbours and, on the outside, the table compete for every grid line.
+// All boxes that touch a line and, on the outside, the table compete for it.
 // Each box used to draw its own: css-tables/border-conflict-resolution showed
 // the red, dotted and dashed borders that lose. The rewrite hands every cell the
 // WINNER of each side and turns the table into a separated one with no spacing
@@ -17,6 +18,7 @@ import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -63,66 +65,116 @@ object CollapsedBorderConflict {
     }
 
     /**
-     * [table] with resolved borders, or the same instance: not collapsing, no
-     * span, or a case one border per cell side cannot express.
+     * Did [resolve] write this table? Its zero spacing says so, and nothing on the
+     * wire does: TableSpanGrid then places it without a span.
      */
-    fun resolve(table: IRComponent): IRComponent {
+    fun isResolved(table: IRComponent): Boolean =
+        ((table.properties.lastOrNull { it.type == "BorderSpacing" }?.data as? JsonObject)
+            ?.get("lines") as? JsonPrimitive)?.content == "resolved"
+
+    /**
+     * May the row, group or column box [c] be reduced to its borders? Anything that
+     * paints, positions or sizes would be lost with the box.
+     */
+    private fun isBorderBand(c: IRComponent): Boolean {
+        if (c.selectors.isNotEmpty() || c.media.isNotEmpty()) return false
+        // A row height counts when no cell says its own (§17.5.3): not modelled.
+        val cells = c.children.orEmpty().flatMap { child ->
+            if (TableBoxTree.roleOf(child, useUaTagDefaults = true) == TableBoxTree.Role.ROW) child.children.orEmpty()
+            else listOf(child)
+        }
+        val sized = cells.isNotEmpty() && cells.all { cell -> cell.properties.any { it.type == "Height" } }
+        return c.properties.all { p ->
+            val word by lazy { ValueExtractors.extractKeyword(p.data)?.uppercase() }
+            when (p.type) {
+                "Width", "Height" -> sized                                  // a baked copy of what the cells say
+                "Position" -> word == "STATIC"
+                "OverflowX", "OverflowY" -> word == "VISIBLE"
+                "BackgroundColor" -> ValueExtractors.extractColor(p.data)?.alpha == 0f  // surely transparent
+                "Display", "BoxSizing", "WillChange", "VerticalAlign" -> true
+                // Neither padding nor margin applies to these boxes (§8.3, §8.4).
+                else -> BORDER.matches(p.type) || p.type.startsWith("Padding") || p.type.startsWith("Margin")
+            }
+        }
+    }
+
+    /**
+     * [source] with resolved borders, or the same instance: not collapsing, borders
+     * that CollapsedTableGeometry already shares, or a case one border per cell side
+     * cannot express. The result is a separated table, so it is never resolved twice.
+     */
+    fun resolve(source: IRComponent): IRComponent {
         val collapse = ValueExtractors.extractKeyword(
-            table.properties.lastOrNull { it.type == "BorderCollapse" }?.data)?.uppercase()
-        if (collapse != "COLLAPSE") return table                                        // the cheap test first
-        val grid = TableSpanGrid.of(table) ?: return table
+            source.properties.lastOrNull { it.type == "BorderCollapse" }?.data)?.uppercase()
+        if (collapse != "COLLAPSE") return source                                       // the cheap test first
+        val table = CollapsedTableBands.withRows(source)
+        val grid = TableSpanGrid.slots(table, ::isBorderBand) ?: return source
+        // One border everywhere and no span: the overlap draws that already.
+        val spans = TableSpanGrid.hasSpan(grid)
+        if (!spans && CollapsedTableGeometry.overlapPx(table) > 0.0) return source
         val own = SIDES.associateWith { edge(table, it) }
+        // A baked `0px none` is no frame.
+        val framed = own.values.any { it != null && it.px > 0 && it.style != "NONE" }
         // The table border lies half outside the declared width; that sum is not made here.
-        if (grid.tableWidth != null && own.values.any { it != null }) return table
+        if (grid.tableWidth != null && framed) return source
         val at = HashMap<Pair<Int, Int>, TableSpanGrid.Cell>()                          // slot → cell
         for (c in grid.cells) for (y in c.row until c.row + c.rowSpan)
             for (x in c.col until c.col + c.colSpan) at[y to x] = c
         // An empty slot at the edge would leave a gap in the table's own border.
-        if (own.values.any { it != null } && at.size != grid.rows * grid.cols) return table
+        if (framed && at.size != grid.rows * grid.cols) return source
         val resolved = grid.cells.associate { c ->
             c.component.id to SIDES.associateWith { side ->
-                side(grid, at, c, side, own.getValue(side)) ?: return table
+                line(grid, at, c, side, own.getValue(side)) ?: return source
             }
         }
+        // No line at all: nothing collapses, and the table keeps its ordinary path.
+        if (!spans && resolved.values.none { edges -> edges.values.any { it.px > 0 } }) return source
         // Cells stand on one left and one upper line: unequal outer borders would shift them.
         if (grid.cells.filter { it.col == 0 }.distinctBy { resolved.getValue(it.component.id).getValue("Left").px }.size > 1 ||
-            grid.cells.filter { it.row == 0 }.distinctBy { resolved.getValue(it.component.id).getValue("Top").px }.size > 1) return table
+            grid.cells.filter { it.row == 0 }.distinctBy { resolved.getValue(it.component.id).getValue("Top").px }.size > 1) return source
         return table.copy(
             properties = table.properties.filterNot { BORDER.matches(it.type) || it.type in SPACING } +
-                IRProperty("BorderSpacing", buildJsonObject { put("type", "single"); put("px", 0.0) }),
-            children = table.children?.map { withBorders(it, resolved) },
+                IRProperty("BorderSpacing", buildJsonObject {
+                    put("type", "single"); put("px", 0.0); put("lines", "resolved") }),
+            children = table.children
+                ?.filter { TableBoxTree.roleOf(it, useUaTagDefaults = true) != TableBoxTree.Role.NONE }  // a column has no box (§17.2)
+                ?.map { withBorders(it, resolved, align = null) },
         )
     }
 
     /** The border [cell] draws on [side]: the winner, if this cell owns the line; null when the line is not uniform. */
-    private fun side(
+    private fun line(
         grid: TableSpanGrid.Grid, at: Map<Pair<Int, Int>, TableSpanGrid.Cell>,
         cell: TableSpanGrid.Cell, side: String, tableEdge: Edge?,
     ): Edge? {
         val rows = cell.row until cell.row + cell.rowSpan
         val cols = cell.col until cell.col + cell.colSpan
-        val beyond = when (side) {                                                      // the slots across the line
-            "Top" -> cols.map { cell.row - 1 to it }
-            "Bottom" -> cols.map { cell.row + cell.rowSpan to it }
-            "Left" -> rows.map { it to cell.col - 1 }
-            else -> rows.map { it to cell.col + cell.colSpan }
+        val horizontal = side == "Top" || side == "Bottom"
+        val last = if (horizontal) grid.rows else grid.cols                             // the table's far line
+        val n = when (side) {                                                           // the line's number
+            "Top" -> cell.row
+            "Bottom" -> cell.row + cell.rowSpan
+            "Left" -> cell.col
+            else -> cell.col + cell.colSpan
         }
-        val outer = when (side) {
-            "Top" -> cell.row == 0
-            "Bottom" -> cell.row + cell.rowSpan == grid.rows
-            "Left" -> cell.col == 0
-            else -> cell.col + cell.colSpan == grid.cols
-        }
-        val mine = edge(cell.component, side)
-        if (outer) return winner(mine, tableEdge) ?: NOTHING                            // the whole line is this cell's
         val leads = side == "Right" || side == "Bottom"                                 // this cell is left of / above the line
         val across = SIDES[(SIDES.indexOf(side) + 2) % 4]                               // the neighbour's facing side
-        val winners = beyond.map { slot ->
-            val other = at[slot]?.let { edge(it.component, across) }
-            (if (leads) winner(mine, other) else winner(other, mine)) ?: NOTHING
+        val mine = edge(cell.component, side)
+        val beyond = if (leads) n else n - 1                                            // the track across the line
+        var owned = true                                                                // no neighbour draws it
+        val winners = (if (horizontal) cols else rows).map { i ->
+            val other = at[if (horizontal) beyond to i else i to beyond]
+            if (other != null) owned = false
+            val facing = other?.let { edge(it.component, across) }
+            // Rule 4: cells, rows, row groups, columns, column groups, the table.
+            var best = if (leads) winner(mine, facing) else winner(facing, mine)
+            val bands = if (horizontal) grid.bands.onHorizontal(n, i, last) else grid.bands.onVertical(n, i, last)
+            for ((box, face) in bands) best = winner(best, edge(box, face))
+            if (n == 0 || n == last) best = winner(best, tableEdge)
+            best ?: NOTHING
         }.distinct()
         val line = winners.singleOrNull() ?: return null
-        if (beyond.none { it in at }) return line                                       // no neighbour owns it
+        if (owned) return line                                                          // the whole line is this cell's
         return if (leads) line else NOTHING                                             // one owner per line
     }
 
@@ -132,10 +184,16 @@ object CollapsedBorderConflict {
     /** The declarations of the collapsing model that end with this rewrite. */
     private val SPACING = setOf("BorderCollapse", "BorderSpacing")
 
-    /** [box] with the borders of [resolved] on every cell below it. */
-    private fun withBorders(box: IRComponent, resolved: Map<String, Map<String, Edge>>): IRComponent {
+    /**
+     * [box] with the borders of [resolved] on every cell below it. The boxes between
+     * table and cell keep their display only; their `vertical-align` goes to the
+     * cells (HTML §15.3.8: `td { vertical-align: inherit }`).
+     */
+    private fun withBorders(box: IRComponent, resolved: Map<String, Map<String, Edge>>, align: IRProperty?): IRComponent {
+        val own = box.properties.lastOrNull { it.type == "VerticalAlign" } ?: align
         val edges = resolved[box.id]
-            ?: return box.copy(children = box.children?.map { withBorders(it, resolved) })
+            ?: return box.copy(properties = box.properties.filter { it.type == "Display" },
+                children = box.children?.map { withBorders(it, resolved, own) })
         val borders = edges.filterValues { it.px > 0 }.flatMap { (side, e) ->
             listOfNotNull(
                 IRProperty("Border${side}Width", buildJsonObject { put("px", e.px) }),
@@ -143,6 +201,7 @@ object CollapsedBorderConflict {
                 e.color?.let { IRProperty("Border${side}Color", it) },                  // absent: currentColor
             )
         }
-        return box.copy(properties = box.properties.filterNot { BORDER.matches(it.type) } + borders)
+        return box.copy(properties = box.properties.filterNot { BORDER.matches(it.type) || it.type == "VerticalAlign" } +
+            listOfNotNull(own) + borders)
     }
 }

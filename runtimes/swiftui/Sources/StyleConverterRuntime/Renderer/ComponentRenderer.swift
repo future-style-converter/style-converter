@@ -3277,10 +3277,14 @@ public struct ComponentRenderer: View {
     private func spannedTable(_ grid: TableSpanGrid.Grid) -> some View {
         let spacing = TableSeparatedTracks.usedSpacing(
             properties: resolvedProperties, sourceTag: component.meta?.sourceTag) ?? .zero
-        return TableSpanLayout(grid: grid, spacing: spacing) {
-            ForEach(grid.cells.indices, id: \.self) { TableCellBox(cell: grid.cells[$0].component) }
-            ForEach(grid.cells.indices, id: \.self) {
-                ComponentHost(component: TableSpanGrid.contentLayer(grid.cells[$0].component))
+        let layers = TableCellLayers.order(grid)
+        return TableSpanLayout(grid: grid, spacing: spacing, layers: layers) {
+            ForEach(layers.indices, id: \.self) { n in
+                switch layers[n] {
+                case .box(let i): TableCellBox(cell: grid.cells[i].component, borders: !grid.resolved)
+                case .lines(let i): TableCellBox(cell: grid.cells[i].component, ground: false)
+                case .content(let i): ComponentHost(component: TableSpanGrid.contentLayer(grid.cells[i].component))
+                }
             }
         }
         // A cell's containing block is the cell area, not this table's: no
