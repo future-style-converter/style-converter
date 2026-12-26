@@ -187,9 +187,8 @@ const PLACEHOLDER_IMG_SRC =
 // 10.1% (those tags are outside TAG_ALLOWLIST and painted nothing at all).
 //
 // The placeholder STAYS as the fallback: the legacy 327-pair fixtures carry
-// no `meta.attrs.src`, so their captures are byte-identical, and a wire whose
-// src the extractor declined to deliver still gets stable bytes rather than a
-// broken-image glyph.
+// no `meta.attrs.src`, so their captures are byte-identical. Under `?wpt=1` a
+// missing source is left missing since wave 58 (see resolveImageSource).
 const WPT_IMAGE_ROUTE = '/wpt-image/';
 
 /**
@@ -1089,7 +1088,11 @@ const HARNESS_OPTIONS: RendererOptions = {
   // source-less <img> at fixed bytes → fixed pixels → stable captures. The
   // hook is still the ONE place a src is chosen, so the core stays free of
   // harness routing knowledge.
-  resolveImageSource: (ctx) => wptImageSrc(ctx.component) ?? PLACEHOLDER_IMG_SRC,
+  //
+  // Wave 58 L20: not under `?wpt=1`. There the page is compared with a real one,
+  // which shows the image's own background and no picture (css-break/
+  // block-max-height-004, `<img src="">`: a grey disc covered the salmon box).
+  resolveImageSource: (ctx) => wptImageSrc(ctx.component) ?? (WPT_MODE ? undefined : PLACEHOLDER_IMG_SRC),
   // Forced-state capture hook (spec 06 §6) — validated URL param.
   //
   // DEFERRED when a clock is also pinned (spec 07 §4). A transition's

@@ -13,7 +13,7 @@
 //     object-fit produces the same pixels, without giving third-party
 //     corpus content a nested browsing context inside the capture page
 //     (those two tags are on the production renderer's DENYLISTED_TAGS).
-//   - Absent wire src ⇒ the wave-9 placeholder, byte-for-byte. The
+//   - Absent wire src ⇒ the wave-9 placeholder, byte-for-byte, outside `?wpt=1` (there: no source at all, wave 58). The
 //     327-pair baseline fixtures carry no `meta.attrs.src`, so their DOM
 //     must not move.
 //
@@ -110,10 +110,11 @@ describe('wave-36 M1 — replaced-element source (WPT mode)', () => {
     expect(out).toContain('src="/wpt-image/css/x/a%20b(1).png"');
   });
 
-  it('a source-less <img> still gets the deterministic placeholder', () => {
-    // The fallback is what keeps a capture stable when the extractor
-    // declined to deliver (remote URL, non-image format, missing file).
-    expect(render(node(withSrc('img')))).toContain('src="data:image/svg+xml,');
+  it('a source-less <img> stays without a source: no picture the page does not have', () => {
+    // css-break/block-max-height-004: `<img src="">` over a salmon background.
+    const out = render(node(withSrc('img')));
+    expect(out).toContain('<img');
+    expect(out).not.toContain('src=');
   });
 });
 
