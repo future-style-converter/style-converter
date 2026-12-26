@@ -1576,6 +1576,8 @@ public struct ComponentRenderer: View {
                             positionedChildren(style: style,
                                                children: negativeZChildren)
                         }
+                        // Wave 59 (L1): from the padding edge, like the overlay (css-position-3 §3.1).
+                        .physicalPadding(AllBordersConfig.bandInsets(style.borderSides))
                     })
             // Lane IOS-COLLAPSE (CSS 2.1 §8.3.1) — the hoisted bands: a
             // first-top / last-bottom child margin that collapses THROUGH
