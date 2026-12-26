@@ -1614,7 +1614,10 @@ private fun ComposedCaptureView(
         contentAlignment = Alignment.TopStart
     ) {
         ComposedCaptureCanvas(
-            roots = roots,
+            // wave-58 L1: what only the tree can say about a lifted box (PagePlacement).
+            roots = androidx.compose.runtime.remember(roots) {
+                com.styleconverter.runtime.layout.position.PagePlacement.rewrite(roots)
+            },
             forceState = forceState,
             animationTime = animationTime,
             keyframes = keyframes,
