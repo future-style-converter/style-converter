@@ -16,7 +16,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 
 import {
   monoPinEnabled,
@@ -191,4 +192,46 @@ test('a mis-set FONTS override cannot pass quietly: every face warns, naming the
   const w = monoPinMissingWarnings(badOverride, { existsSync: () => false });
   assert.equal(w.length, MONO_PIN_FACES.length);
   assert.match(w[0], /\/nowhere\/DejaVuSansMono-Bold\.ttf/);
+});
+
+// ── wave 58 — the hyphen ink is Menlo's ─────────────────────────────────────
+
+/** `[xMin, yMin, xMax, yMax]` of the glyph a BMP code point maps to (TrueType
+ *  `cmap` format 4 → `loca` → the `glyf` header), font units. */
+function glyphBox(buf, cp) {
+  const tables = {};
+  for (let i = 0; i < buf.readUInt16BE(4); i++) {
+    const at = 12 + i * 16;
+    tables[buf.toString('latin1', at, at + 4)] = buf.readUInt32BE(at + 8);
+  }
+  let sub = null;
+  for (let i = 0; i < buf.readUInt16BE(tables.cmap + 2); i++) {
+    const at = tables.cmap + buf.readUInt32BE(tables.cmap + 8 + i * 8);
+    if (buf.readUInt16BE(at) === 4) sub = at;
+  }
+  const segX2 = buf.readUInt16BE(sub + 6);
+  let gid = null;
+  for (let s = 0; s < segX2 && gid === null; s += 2) {
+    const end = sub + 14 + s, start = end + segX2 + 2, delta = start + segX2, range = delta + segX2;
+    if (cp > buf.readUInt16BE(end) || cp < buf.readUInt16BE(start)) continue;
+    const offset = buf.readUInt16BE(range);
+    const raw = offset ? buf.readUInt16BE(range + offset + 2 * (cp - buf.readUInt16BE(start))) : cp;
+    gid = (raw + buf.readInt16BE(delta)) & 0xffff;
+  }
+  const long = buf.readInt16BE(tables.head + 50) === 1;
+  const off = long ? buf.readUInt32BE(tables.loca + gid * 4) : buf.readUInt16BE(tables.loca + gid * 2) * 2;
+  return [2, 4, 6, 8].map((k) => buf.readInt16BE(tables.glyf + off + k));
+}
+
+test('the committed faces draw U+002D and U+2010 with Menlo\'s ink boxes', () => {
+  // The frozen refs are Menlo's: its hyphen-minus is 0.52 em wide, DejaVu's
+  // own was 0.25 em (css-text/hyphens/hyphenate-character-004).
+  const want = {
+    'DejaVuSansMono.ttf': [[102, 555, 1162, 724], [300, 552, 933, 723]],
+    'DejaVuSansMono-Bold.ttf': [[102, 455, 1162, 724], [301, 444, 932, 735]],
+  };
+  for (const [file, boxes] of Object.entries(want)) {
+    const buf = readFileSync(path.join(MONO_PIN_DEFAULT_FONTS_DIR, file));
+    assert.deepEqual([glyphBox(buf, 0x2d), glyphBox(buf, 0x2010)], boxes, file);
+  }
 });
