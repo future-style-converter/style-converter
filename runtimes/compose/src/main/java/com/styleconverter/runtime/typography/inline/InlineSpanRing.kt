@@ -235,8 +235,8 @@ object InlineSpanRing {
         // Wave 56 (L15 U2): a declaration that only restates the initial value
         // (static, 0px, `none`, transparent — the post-load extractor pins
         // them on every element) paints and moves nothing: InertInitialValue.
-        // Wave 57 (L15 U6): a browser spelling / grammar marker is a stated
-        // loss, and owns the decoration colour beside it (ErrorMarkerLine).
+        // Wave 57 (L15 U6): a browser spelling / grammar marker is a line
+        // of its own, and owns the decoration colour beside it (ErrorMarkerLine).
         val errorMarker = ErrorMarkerLine.of(properties)
         val read = properties.filterNot { InertInitialValue.holds(it) || (errorMarker != null && ErrorMarkerLine.owns(it)) }
         for (prop in read) when (prop.type) {
@@ -390,7 +390,6 @@ object InlineSpanRing {
             // so logcat can tell `first` from `last` (css-text-3 §8.3).
             hangingKeywords?.let { add("hanging-punctuation($it)") }
             if (imageBehind) add("background-image")
-            errorMarker?.let { add("error-marker($it)") }
         }
         return Admission.Admitted(
             Style(ink, sizePx, sizeEm, weight, italic, underline, lineThrough, shift, background),

@@ -1,13 +1,16 @@
 package com.styleconverter.runtime.typography.inline
 
 // Wave 57 L15 U6 — a word with a browser spelling / grammar marker stays inside
-// its line. The document is the converter's own output for css-text-decor/
+// its line; wave 58: and the paragraph draws the marker. The document is the converter's own output for css-text-decor/
 // text-decoration-line-grammar-error-color-001 (second block), verbatim.
 
 import com.styleconverter.runtime.core.ir.IRDocumentDecoder
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.InlineRunPlan
 import com.styleconverter.runtime.core.renderer.SlotComposer
+import com.styleconverter.runtime.typography.DecorationColorOps
+import com.styleconverter.runtime.typography.DecorationOps
+import com.styleconverter.runtime.typography.DecorationRanges
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -19,7 +22,7 @@ class ErrorMarkerLineTest {
     private fun prop(type: String, json: String) = IRProperty(type, Json.parseToJsonElement(json))
 
     @Test
-    fun `the marked word folds into one line and the marker is a named loss`() {
+    fun `the marked word folds into one line and the marker is a line of its own`() {
         val host = SlotComposer.compose(IRDocumentDecoder.decode(GRAMMAR_ERROR)).single()
         val outcome = InlineRunFold.fold(
             entries = InlineRunPlan.resolve(host.runs, host.children)!!.entries,
@@ -30,11 +33,22 @@ class ErrorMarkerLineTest {
         val folded = outcome as InlineRunFold.Outcome.Folded
         assertEquals("The quikc brown fox.", folded.text)
         // The word paints nothing of its own: the author colour beside the
-        // marker is inert (the assertion of the test) — but the loss is named.
-        val span = folded.spans.single()
-        assertTrue(span.style.isPlain)
-        assertEquals("quikc", folded.text.substring(span.start, span.end))
-        assertEquals(listOf("error-marker(grammar-error)"), span.statedLossTypes)
+        // marker is inert (the assertion of the test).
+        assertEquals(emptyList<InlineRunFold.Span>(), folded.spans)
+        val line = folded.lines.single()
+        assertEquals(DecorationColorOps.Rgba(83f / 255, 195f / 255, 101f / 255, 1f), line.color)
+        // Chrome 155 draws the word from 33.6 to 74.7 px of the line: eleven squares, the last one cut to 1 px, on the
+        // first two rows under the baseline. The reference has them at 49..90 from the page's edge.
+        val band = DecorationRanges.bands(
+            folded.lines, listOf(DecorationRanges.VisualLine(0, folded.text.length, 15f)),
+            DecorationRanges.Paragraph(16f, 9f, DecorationOps.LineStyle.SOLID, null, 7f), folded.text.length, { it },
+            { _, from, to -> assertEquals("quikc", folded.text.substring(from, to)); 33.6f to 74.7f }, { false },
+        ).single()
+        val squares = DecorationOps.styleOps(band.band.left, band.band.top, band.band.width, band.band.thickness, band.style)
+            .map { it as DecorationOps.Op.Band }
+        assertEquals((33..73 step 4).map { it.toFloat() }, squares.map { it.left })
+        assertEquals(listOf(2f, 1f), squares.takeLast(2).map { it.width })
+        assertTrue(squares.all { it.top == 16f && it.height == 2f })
     }
 
     @Test

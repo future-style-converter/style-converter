@@ -200,8 +200,8 @@ enum InlineSpanRing {
         // Wave 56 (L15 U2): a declaration that only restates the initial value
         // (static, 0px, `none`, transparent — the post-load extractor pins
         // them on every element) paints and moves nothing: InertInitialValue.
-        // Wave 57 (L15 U6): a browser spelling / grammar marker is a stated
-        // loss, and owns the decoration colour beside it (ErrorMarkerLine).
+        // Wave 57 (L15 U6): a browser spelling / grammar marker is a line
+        // of its own, and owns the decoration colour beside it (ErrorMarkerLine).
         let errorMarker = ErrorMarkerLine.of(properties)
         for prop in properties where !InertInitialValue.holds(prop) {
             if errorMarker != nil, ErrorMarkerLine.owns(prop) { continue }
@@ -368,7 +368,6 @@ enum InlineSpanRing {
         // the breadcrumb can tell `first` from `last` (css-text-3 §8.3).
         if let hangingKeywords { stated.append("hanging-punctuation(\(hangingKeywords))") }
         if imageBehind { stated.append("background-image") }
-        if let errorMarker { stated.append("error-marker(\(errorMarker))") }
         return .admitted(style, statedLossTypes: stated)
     }
 
