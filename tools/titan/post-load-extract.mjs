@@ -1760,11 +1760,17 @@ async function postLoadAugmentOnce(fixture, testRel) {
     // wave-20: injected via evaluate (not addStyleTag) so the tag carries
     // CANVAS_FRAME_STYLE_ID — the structure serializer must strip it, since
     // the canvas frame belongs to the CAPTURE pipeline, never the fixture.
-    await page.evaluate(({ id, css }) => {
+    const bodyGone = await page.evaluate(({ id, css }) => {
+      // A script may have removed the body or moved the head away (css-pseudo/first-letter-of-html-root-refcrash,
+      // wave 58 L17). Empty ones paint nothing, and everything below reads the page through them.
+      const root = document.documentElement, bodyGone = !document.body;
+      if (!document.head) root.prepend(document.querySelector('head') ?? document.createElement('head'));
+      if (bodyGone) root.append(document.createElement('body'));
       const s = document.createElement('style'); // same effect as addStyleTag
       s.id = id;                                 // …but identifiable later
       s.textContent = css;                       // the shared frame contract
       document.head.appendChild(s);              // head, like addStyleTag did
+      return bodyGone;
     }, {
       id: CANVAS_FRAME_STYLE_ID,
       // wave-25 round 3: the SHARED factory, not a copy. Identical bytes to
@@ -1828,6 +1834,8 @@ async function postLoadAugmentOnce(fixture, testRel) {
     if (anchorGap && !placeAnchoredBoxes(snap2.records)) {
       return { status: 'bailed', reason: `anchor-inset-undeliverable (${anchorGap})` };
     }
+    // The static tree is that of a body the page no longer has, so none of it stands.
+    if (bodyGone) return await structureExtractFromLivePage(page, fixture, testRel, testAbs, fixtureStem(testRel));
     // Element-mapping cross-check: static walk vs live walk.
     const mismatch = mappingMismatch(staticPaths, snap2.records);
     if (mismatch) {
