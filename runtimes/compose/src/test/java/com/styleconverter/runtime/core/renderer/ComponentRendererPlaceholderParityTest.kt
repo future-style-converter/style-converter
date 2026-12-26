@@ -127,4 +127,15 @@ class ComponentRendererPlaceholderParityTest {
             )
         )))
     }
+
+    @Test
+    fun `a table without children but with text draws as a block`() {
+        // Wave 58 (L25 U11), WPT css-tables/anonymous-table-ws-001: display: table, "a b".
+        assertTrue(ComponentRenderer.demotesEmptyContainer(
+            ComponentRenderer.DisplayType.TABLE, childrenEmpty = true, hasText = true))
+        assertFalse(ComponentRenderer.demotesEmptyContainer(
+            ComponentRenderer.DisplayType.TABLE, childrenEmpty = true, hasText = false))
+        assertFalse(ComponentRenderer.demotesEmptyContainer(
+            ComponentRenderer.DisplayType.TABLE, childrenEmpty = false, hasText = true))
+    }
 }

@@ -2450,7 +2450,8 @@ object ComponentRenderer {
         // Grid_FixedTracks all diverged structurally (SSIM 0.80-0.90 on the
         // visual-test fixture). Box's default contentAlignment is TopStart,
         // matching CSS block flow (align-items is ignored in block layout).
-        if (demotesEmptyContainer(displayConfig.type, component.children.isNullOrEmpty()) ||
+        if (demotesEmptyContainer(displayConfig.type, component.children.isNullOrEmpty(),
+                hasText = !component._text.isNullOrEmpty()) ||
             (component.children.isNullOrEmpty() && flexDecision != null &&
                 engineDecision.kind == com.styleconverter.runtime.layout.ContainerKind.Flex)
         ) {
@@ -6905,8 +6906,14 @@ object ComponentRenderer {
      * layout is meaningless around a lone placeholder label. Pure function
      * (no Compose deps) so the JVM unit suite can pin the rule.
      */
-    internal fun demotesEmptyContainer(type: DisplayType, childrenEmpty: Boolean): Boolean {
+    internal fun demotesEmptyContainer(
+        type: DisplayType, childrenEmpty: Boolean,
+        // Wave 58 (L25 U11): a table's own text is an anonymous cell (CSS 2.1
+        // §17.2.1), and one cell is a block; the rows below draw children only.
+        hasText: Boolean = false
+    ): Boolean {
         if (!childrenEmpty) return false
+        if (type == DisplayType.TABLE) return hasText
         return type == DisplayType.FLEX_ROW ||
             type == DisplayType.FLEX_COLUMN ||
             type == DisplayType.GRID
