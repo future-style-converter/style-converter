@@ -32,6 +32,10 @@ final class ClampCutTests: XCTestCase {
     func testTextMakesRoomForTheMarker() throws {
         // 38 characters and "…" in 38.1ch: the last word goes.
         XCTAssertEqual(try drawn(Docs.blockEllipsis012), "[This line should have an ellipsis…]")
+        // The renderer runs ClampHandoff first; the clamp it gives to the first block would draw a second marker.
+        let handed = try XCTUnwrap(ClampHandoff.resolve(try Docs.root(Docs.blockEllipsis012)))
+        let twice = try XCTUnwrap(ClampCut.resolve(handed, inherited: [], containingWidth: nil))
+        for box in [twice] + (twice.children ?? []) { XCTAssertFalse(box.properties.contains { $0.type == "LineClamp" }) }
         // Preserved lines break nowhere: the whole of line 2 goes.
         XCTAssertEqual(try drawn(Docs.blockEllipsis013),
                        "This time, Mark, who had always been the center of attention in\n…")

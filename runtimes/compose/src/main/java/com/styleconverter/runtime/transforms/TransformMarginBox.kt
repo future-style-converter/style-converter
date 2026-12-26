@@ -29,7 +29,9 @@ internal object TransformMarginBox {
     ): Pair<TransformConfig, DpOffset> {
         if (margins.isZero || !pivots(config)) return config to shift
         val x = axis(config.originXDp, config.originX, margins.left, margins.right, width)
-        val y = axis(config.originYDp, config.originY, margins.top, margins.bottom, null)
+        // A negative BLOCK margin lies outside the transform node (MarginApplier.applyBlockPull): only positive ones count.
+        val top = margins.top.coerceAtLeast(0.dp)
+        val y = axis(config.originYDp, config.originY, top, margins.bottom.coerceAtLeast(0.dp), null)
         return config.copy(originXDp = x.first, originYDp = y.first) to
             DpOffset(shift.x + x.second, shift.y + y.second)
     }

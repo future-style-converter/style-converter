@@ -3,9 +3,8 @@ package app.parsing.css.properties
 /**
  * `continue: collapse` discards everything after the clamp point (css-overflow-4 §5.1). With a
  * `max-height` of a whole number of `lh` the clamp point is that height exactly, so it is also
- * written as `overflow-y: clip`. Web and SwiftUI then show the first lines. KNOWN GAP: Compose
- * centres overfull text in the max-height box, so it still shows the middle lines (continue-001:
- * 2-4). Any other max-height could cut a line in half, so nothing is added there.
+ * written as `overflow-y: clip`. The natives also cut the text there (ClampReads.collapsedLines).
+ * Any other max-height could cut a line in half, so nothing is added there.
  */
 object ContinueCollapseClip {
     private val WHOLE_LINES = Regex("""[1-9]\d*lh""")

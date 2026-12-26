@@ -59,7 +59,7 @@ internal object FirstLetterLaneDocs {
 
     /** css-overflow/line-clamp/continue-001 */
     const val continue001 = """{"irVersion":2,"minReaderVersion":2,"components":[
-{"id":"n1","name":"n1","properties":[{"type":"WhiteSpace","data":"PRE"},{"type":"Generic","data":{"propertyName":"continue","rawValue":"collapse","_unmapped":true}},{"type":"MaxHeight","data":{"type":"length","original":{"v":3,"u":"LH"}}}],"text":"Line 1\nLine 2\nLine 3\nLine 4\nLine 5"}]}"""
+{"id":"n1","name":"n1","properties":[{"type":"WhiteSpace","data":"PRE"},{"type":"Continue","data":"COLLAPSE"},{"type":"OverflowY","data":"CLIP"},{"type":"MaxHeight","data":{"type":"length","original":{"v":3,"u":"LH"}}}],"text":"Line 1\nLine 2\nLine 3\nLine 4\nLine 5"}]}"""
 
     /** css-overflow/line-clamp/block-ellipsis-016 */
     const val blockEllipsis016 = """{"irVersion":2,"minReaderVersion":2,"components":[

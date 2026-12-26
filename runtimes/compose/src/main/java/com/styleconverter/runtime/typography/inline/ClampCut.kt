@@ -166,7 +166,9 @@ internal class ClampCut private constructor(
             add(marker)
         }
         val whole = texts.mapNotNull { it.text }.joinToString("")
-        val cut = c.copy(_text = whole.ifEmpty { null }, children = kids.ifEmpty { null }, runs = if (kids.isEmpty()) null else texts)
+        val cut = c.copy(_text = whole.ifEmpty { null }, children = kids.ifEmpty { null }, runs = if (kids.isEmpty()) null else texts,
+            // The marker is written here: a clamp that ClampHandoff gave to a block on the way would draw a second one.
+            properties = c.properties.filterNot { it.type == "LineClamp" })
         // The marker shares the line with an element: only a folded paragraph draws that (InlineRunFold).
         if (depth == at.path.size && kids.any { it._tag != "br" && it.role != "line-break" && ClampReads.isInline(it) }) {
             val fold = InlineRunFold.fold(InlineRunPlan.resolve(texts, kids)!!.entries, kids, c.properties, c.lang)
@@ -215,6 +217,8 @@ internal class ClampCut private constructor(
             if (LineClampWire.markerSuppressed(p)) return component             // `no-ellipsis`: the cap does it
             return try {
                 val own = inherited.filter { i -> p.none { it.type == i.type } } + p
+                // A justified line is stretched where it is drawn, and only while the clamp says that text follows it (BrokenRunJustify).
+                if (clamped && ClampReads.keywordOf(own, "TextAlign") == "justify") throw ClampRefused("text-align: justify")
                 ClampReads.guard(component)
                 if (component.selectors.isNotEmpty() || component.media.isNotEmpty()) throw ClampRefused("states")
                 own.forEach { if (it.type in ClampReads.UNCOUNTED && !ClampReads.inert(it)) throw ClampRefused(it.type) }
@@ -233,7 +237,7 @@ internal class ClampCut private constructor(
                 cut.walk(component, Context(font, room, ClampReads.keywordOf(own, "WhiteSpace") ?: "normal", mono), emptyList())
                 val at = cut.end
                 if (at == null || !cut.more) return component                   // nothing behind line N: no marker
-                cut.rebuilt(component, at, 0).let { c -> c.copy(properties = c.properties.filterNot { it.type == "LineClamp" }) }
+                cut.rebuilt(component, at, 0)
             } catch (r: ClampRefused) {
                 runCatching { android.util.Log.i("ClampCut", "${component.name}: ${r.message} — height cap only") }
                 component

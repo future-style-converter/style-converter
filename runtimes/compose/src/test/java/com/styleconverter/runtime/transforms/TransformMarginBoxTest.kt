@@ -56,6 +56,14 @@ class TransformMarginBoxTest {
         assertEquals(80f, pivot(c.originYDp?.value, c.originY, 140f, shift.y.value), 0.01f)
     }
 
+    /** MarginApplier.applyBlockPull applies a negative top or bottom margin outside the transform node. */
+    @Test
+    fun `a negative block margin does not move the pivot`() {
+        val turn = TransformConfig(rotate = 90f)
+        val (c, shift) = TransformMarginBox.conjugate(turn, DpOffset.Zero, MarginInsets((-30).dp, 0.dp, (-20).dp, 0.dp), width = null)
+        assertEquals(50f, pivot(c.originYDp?.value, c.originY, 100f, shift.y.value), 0.01f)
+    }
+
     @Test
     fun `a pure translation and a box without margins are left alone`() {
         val margins = MarginInsets(20.dp, 20.dp, 20.dp, 20.dp)

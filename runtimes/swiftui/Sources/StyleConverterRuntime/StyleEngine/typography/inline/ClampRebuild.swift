@@ -57,8 +57,10 @@ enum ClampRebuild {
                                      containerProperties: c.properties, containerLang: c.meta?.lang) != nil
             else { throw ClampRefused("a line that does not fold") }
         }
+        // The marker is written here: a clamp that ClampHandoff gave to a block on the way would draw a second one.
+        let rest = c.properties.filter { $0.type != "LineClamp" }
         return c.withContent(text: whole.isEmpty ? nil : whole, children: kids.isEmpty ? nil : kids,
-                             runs: kids.isEmpty ? nil : runs)
+                             runs: kids.isEmpty ? nil : runs).withProperties(rest)
     }
 
     /// The first `keep` characters of an inline element with the text `text`.

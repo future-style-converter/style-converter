@@ -33,21 +33,23 @@ describe('line-clamp on an element with a display of its own', () => {
 });
 
 describe('continue: collapse', () => {
-  // The clamped element of css-overflow/line-clamp/continue-001.
-  const collapsing = (value: unknown): IRProperty[] => [
+  // The clamped element of css-overflow/line-clamp/continue-001: the converter adds the
+  // clip when the max-height is a whole number of lines (ContinueCollapseClip.kt).
+  const collapsing = (value: unknown, clip: IRProperty[]): IRProperty[] => [
     { type: 'WhiteSpace', data: 'PRE' },
-    { type: 'Generic', data: { propertyName: 'continue', rawValue: 'collapse', _unmapped: true } },
+    { type: 'Continue', data: 'COLLAPSE' },
     { type: 'MaxHeight', data: { type: 'length', original: value } },
+    ...clip,
   ] as unknown as IRProperty[];
 
   it('hides the lines behind a max-height of whole lines', () => {
-    const s = buildStyles(collapsing({ v: 3, u: 'LH' })) as Record<string, unknown>;
+    const s = buildStyles(collapsing({ v: 3, u: 'LH' }, [{ type: 'OverflowY', data: 'CLIP' } as unknown as IRProperty])) as Record<string, unknown>;
     expect(s.maxHeight).toBe('3lh');
     expect(s.overflowY).toBe('clip');
   });
 
   it('cuts no line in half', () => {
-    const s = buildStyles(collapsing({ v: 2.5, u: 'LH' })) as Record<string, unknown>;
+    const s = buildStyles(collapsing({ v: 2.5, u: 'LH' }, [])) as Record<string, unknown>;
     expect(s.overflowY).toBeUndefined();
   });
 });

@@ -221,6 +221,8 @@ struct ClampCut {
                             _ containingWidth: CGFloat?) throws -> IRComponent? {
         let p = component.properties
         let own = inherited.filter { i in !p.contains { $0.type == i.type } } + p
+        // A justified line is stretched where it is drawn, and only while the clamp says that text follows it (JustifiedLines).
+        if !marker.isEmpty, ClampReads.keyword(own, "TextAlign") == "justify" { throw ClampRefused("text-align: justify") }
         try ClampReads.check(component)
         if !(component.selectors ?? []).isEmpty || !(component.media ?? []).isEmpty { throw ClampRefused("states") }
         for q in own where ClampReads.uncounted.contains(q.type) && !ClampReads.inert(q) { throw ClampRefused(q.type) }

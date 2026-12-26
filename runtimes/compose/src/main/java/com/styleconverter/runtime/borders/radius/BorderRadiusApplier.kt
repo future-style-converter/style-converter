@@ -210,7 +210,8 @@ object BorderRadiusApplier {
         // is the uniform-solid kind this primitive renders exactly.
         // Oval corners go to the ring as well: a stroke's inner edge keeps its distance from the
         // outer one, where §4.2 wants the oval of the two smaller radii (wave 58, L28).
-        val circular = radius.isCircular && !radius.hasFraction
+        // It knows round corners only: a shaped corner keeps the band of behindContentBorder (CornerShapedBox).
+        val circular = radius.isShaped || (radius.isCircular && !radius.hasFraction)
         if (sides.hasBorders && !(isUniformSolid(sides) && circular)) {
             result = BorderSideApplier.applyBorders(result, sides, behindContent = true, radius = radius)
         } else if (sides.hasBorders && isUniformSolid(sides)) {

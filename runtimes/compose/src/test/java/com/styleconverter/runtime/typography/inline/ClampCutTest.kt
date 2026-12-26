@@ -37,6 +37,9 @@ class ClampCutTest {
     @Test fun `text makes room for the marker at a place where the line may break`() {
         // 38 characters and "…" in 38.1ch: the last word goes.
         assertEquals("[This line should have an ellipsis…]", Docs.drawn(cut(Docs.blockEllipsis012)))
+        // The renderer runs ClampHandoff first; the clamp it gives to the first block would draw a second marker.
+        val handed = ClampCut.resolve(ClampHandoff.resolve(Docs.root(Docs.blockEllipsis012)), emptyList(), null)
+        assertTrue((listOf(handed) + handed.children.orEmpty()).none { c -> c.properties.any { it.type == "LineClamp" } })
         // Preserved lines break nowhere: the whole of line 2 goes.
         assertEquals("This time, Mark, who had always been the center of attention in\n…", Docs.drawn(cut(Docs.blockEllipsis013)))
         // The only word of line 3 goes: the marker stands on that line alone.
