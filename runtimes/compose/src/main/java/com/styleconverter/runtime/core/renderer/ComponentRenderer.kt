@@ -1872,11 +1872,7 @@ object ComponentRenderer {
             //     child array, which is why the guard is Compose-only and the
             //     iOS half of lane N2 needs no change.
             val uaTable = tableRole == com.styleconverter.runtime.table.TableBoxTree.Role.TABLE
-            if (uaTable && cfg.type == DisplayType.BLOCK &&
-                effectiveProperties.none { it.type == "Display" } &&
-                com.styleconverter.runtime.table.TableBoxTree.consumableRowList(
-                    component.children, useUaTagDefaults = true
-                )
+            if (uaTable && com.styleconverter.runtime.table.UaTableFold.folds(cfg.type, effectiveProperties, component)
             ) cfg.copy(type = DisplayType.TABLE) else cfg
         }
 
