@@ -89,7 +89,7 @@ start_vite() {
     set -m
     # --strictPort: vite must bind $WEB_PORT or exit — never drift to the next
     # port while the poll below (and both probes) talk to whoever holds it.
-    ( cd apps/web-harness && exec npx vite --port "$WEB_PORT" --strictPort > /tmp/smoke-vite.log 2>&1 ) &
+    ( cd apps/web-harness && HARNESS_NO_WATCH=1 exec npx vite --port "$WEB_PORT" --strictPort > /tmp/smoke-vite.log 2>&1 ) &
     VITE_PID=$!
     set +m
     # Poll until vite responds or 30s elapses. Faster than a fixed sleep,

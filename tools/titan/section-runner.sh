@@ -502,7 +502,7 @@ mkdir -p "$WEB_SHOTS_DIR"
 # --wpt-dir flag threaded to the two feeders in Step 5b.)
 export WPT_DIR
 set +m
-( cd "$WEB_ROOT" && exec npx vite --port "$PORT" >"$WORK_DIR/vite.log" 2>&1 ) &
+( cd "$WEB_ROOT" && HARNESS_NO_WATCH=1 exec npx vite --port "$PORT" >"$WORK_DIR/vite.log" 2>&1 ) &
 VITE_PID=$!
 _cleanup_vite() {
   if [[ -n "${VITE_PID:-}" ]]; then

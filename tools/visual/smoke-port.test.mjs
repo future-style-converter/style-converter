@@ -159,6 +159,23 @@ test('the web harness server never opens a browser tab', async () => {
   const cfg = await resolveConfig({ root: join(REPO, 'apps', 'web-harness'), logLevel: 'silent' }, 'serve');
   assert.equal(Boolean(cfg.server.open), false, 'vite.config.ts server.open must stay off (opt in with `npx vite --open`)');
 });
+// Wave 58: a capture server that watches its sources reloaded the gallery on late change events, and lost the pictures.
+// NEGATIVE CONTROLS, EXECUTED: the `watch` line taken out turns the first pin red, the variable taken off one start the second.
+test('a pipeline start of the web harness does not watch its sources', async () => {
+  const { resolveConfig } = await import('vite');
+  const watch = async (value) => {
+    const before = process.env.HARNESS_NO_WATCH;
+    if (value) process.env.HARNESS_NO_WATCH = value; else delete process.env.HARNESS_NO_WATCH;
+    try {
+      return (await resolveConfig({ root: join(REPO, 'apps', 'web-harness'), logLevel: 'silent' }, 'serve')).server.watch;
+    } finally { if (before === undefined) delete process.env.HARNESS_NO_WATCH; else process.env.HARNESS_NO_WATCH = before; }
+  };
+  assert.equal(await watch('1'), null, 'HARNESS_NO_WATCH=1 must turn the watcher off');
+  assert.notEqual(await watch(''), null, 'a plain `npx vite` keeps live reload');
+  for (const f of ['test-all.sh', 'tools/visual/smoke.sh', 'tools/visual/probe-text-metrics.sh', 'tools/titan/section-runner.sh'])
+    for (const l of readFileSync(join(REPO, f), 'utf8').split('\n').filter((s) => /exec npx vite/.test(s)))
+      assert.match(l, /HARNESS_NO_WATCH=1 exec npx vite/, f);
+});
 test('no pipeline script opens a tab or a headed browser', () => {
   // The scripts that start vite, then every tracked script that launches Chromium.
   for (const f of ['test-all.sh', 'tools/visual/smoke.sh', 'tools/titan/section-runner.sh']) {
