@@ -107,6 +107,7 @@ import {
 import { framesFor, settledAnimationBake } from './settled-animation.mjs';
 // wave 58 (L17): `[type=range]` in selectors, and rules nested in rules.
 import { attributeSelectorMatches, readAttributeSelector } from './selector-attributes.mjs';
+import { nestedSelector, splitNestedRules } from './nested-rules.mjs';
 // wave-27 THE COUNTER-STYLE BAKE (the fifth bake): a list marker is a pure
 // function of (resolved list-style-type, <ol start>, item position) and
 // css-counter-styles-3 §6 is a closed table, so — like the attr bake and
@@ -1386,7 +1387,16 @@ export function parseCss(css) {
         else if (ch === '}') depth--;
         i++;
       }
-      const body = src.slice(bodyStart, i - 1);
+      // Rules nested in this one follow it, written out for each parent selector (nested-rules.mjs).
+      const { own: body, nested } = splitNestedRules(src.slice(bodyStart, i - 1));
+      const scanNested = () => {
+        for (const rule of nested) {
+          for (const parent of selectorList.split(',').map((s) => s.trim()).filter(Boolean)) {
+            const list = rule.selectors.split(',').map((s) => nestedSelector(s, parent)).filter(Boolean);
+            if (list.length) scanRules(`${list.join(', ')} { ${rule.body} }`, ctx);
+          }
+        }
+      };
       // Parse declarations.
       const props = {};
       // Which of them carried `!important`. Recorded (not just stripped)
@@ -1422,7 +1432,7 @@ export function parseCss(css) {
         // propsForElement is the one with a carrier).
         collapseDeclaration(props, important, k, v, bang);
       }
-      if (Object.keys(props).length === 0) continue;
+      if (Object.keys(props).length === 0) { scanNested(); continue; }
       const hasImportant = Object.keys(important).length > 0;
       const layerName = ctx.layerPath.length ? ctx.layerPath.join('.') : null;
       // One rule per selector in the comma-list, so each element maps cleanly
@@ -1443,6 +1453,7 @@ export function parseCss(css) {
         if (hasImportant) rule.important = important;
         rules.push(rule);
       }
+      scanNested();
     }
   }
 }
