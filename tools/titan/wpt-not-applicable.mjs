@@ -76,9 +76,11 @@
 
 const RX = {
     // Rule 1 — requires-tree-nesting:
-    //   The IR is a flat component list; the WPT extractor only preserves
-    //   the first ~5 levels of DOM nesting (FIX-A is widening this to 5;
-    //   tests that need MORE than 5-level nesting still can't be evaluated).
+    //   The IR is a flat component list; the WPT extractor keeps the first
+    //   twelve levels of DOM nesting (BODY_WALK_MAX_DEPTH in
+    //   tools/titan/walk-depth.mjs). The chained-open proxy below still stops
+    //   at six opens, so this rule is stricter than the extractor: tests
+    //   nested deeper than twelve levels still can't be evaluated.
     //   Heuristic: count `<div`/`<span`/etc. depth-pushing tags in the
     //   source. We can't actually walk the DOM with a regex, so the proxy
     //   is "more than 5 nested opens of a flow tag with no matching close
@@ -1842,7 +1844,7 @@ export function needsHyphenationDictionary(html) {
 export const RULES = [
     {
         tag: 'requires-tree-nesting',
-        description: 'DOM nesting depth >5 — beyond what FIX-A flat extractor preserves',
+        description: 'DOM nesting depth >5 (six chained opens) — the extractor keeps twelve levels (walk-depth.mjs), so this rule is conservative',
         swarm001Source: [
             'css-transforms__3d-rendering-context-and-inline.json',
             'css-grid__grid-abspos-staticpos-align-items-center.json',
