@@ -8,6 +8,7 @@ import androidx.compose.ui.text.font.FontFamily
 import com.styleconverter.runtime.CorpusTree
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -34,18 +35,31 @@ class SystemFaceLineTest {
         assertEquals(0f, delta(item, 0f), 0f)
     }
 
+    /** Wave 59: css-text/hanging-punctuation/hanging-punctuation-block-bound-001, 60px in
+     *  90px lines. Must fail with `firstFont` back to null for monospace. */
+    @Test
+    fun `a CJK line of a monospace element stands on the baseline of the monospace font`() {
+        val text = CorpusTree.of("css-text", "hanging-punctuation__hanging-punctuation-block-bound-001")
+            .first { it._text?.startsWith("ま") == true }._text!!
+        val mono = SystemFaceLine.firstFont(FontFamily.Monospace)!!
+        // Android's baselines stand 72px down their 90px lines, Chrome's 66px.
+        assertEquals(-6f, SystemFaceLine.deltaY(text, 60f, 90f, listOf(72f, 72f, 72f), 270, mono), 0f)
+        assertNull(SystemFaceLine.firstFont(FontFamily.Serif))
+    }
+
     @Test
     fun `a paragraph in the monospaced face takes that face's baseline`() {
         // Wave 59 (lane L3), css-text/hanging-punctuation/hanging-punctuation-block-bound-001:
         // 60px text in lines of 90px. Android's baseline is 71px down, Chrome's 66px.
         val text = "まだよく\nています。\nしかし特"
         val lines = listOf(71f, 71f, 71f)
-        assertEquals(-5f, SystemFaceLine.deltaY(text, 60f, 90f, lines, 270, mono = true), 0f)
+        val mono = SystemFaceLine.firstFont(FontFamily.Monospace)!!
+        assertEquals(-5f, SystemFaceLine.deltaY(text, 60f, 90f, lines, 270, mono), 0f)
         assertEquals(56f to 14f, MonospaceFace.contentArea(60f))
         assertTrue(MonospaceFace.isFirst(FontFamily.Monospace))
         assertFalse(MonospaceFace.isFirst(InterFontFamily))
         // Latin text there keeps the small step it had.
-        assertEquals(0f, SystemFaceLine.deltaY("Test passes", 60f, 90f, lines, 270, mono = true), 0f)
+        assertEquals(0f, SystemFaceLine.deltaY("Test passes", 60f, 90f, lines, 270, mono), 0f)
     }
 
     @Test

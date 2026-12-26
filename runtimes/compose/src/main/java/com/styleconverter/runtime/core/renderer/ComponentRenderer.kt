@@ -5335,6 +5335,8 @@ object ComponentRenderer {
             )
             return
         }
+        val endsLine = com.styleconverter.runtime.lists.ListMarkerEmptyItem
+            .endsLineAfterMarker(child, listConfig?.listStyleType, marker)
         Row(verticalAlignment = Alignment.Top) {
             // Wave 28 (lane MC) — whether a baseline claim means anything
             // for THIS item. See repair 2 below.
@@ -5424,7 +5426,7 @@ object ComponentRenderer {
                 // marker row (`list-style-position: outside`), the branch the
                 // armenian / bengali / cambodian documents take.
                 text = com.styleconverter.runtime.typography.font
-                    .ScriptFallbackFonts.annotate(marker, LocalWptCaptureMode.current),
+                    .ScriptFallbackFonts.annotate(if (endsLine) marker.trimEnd(' ') else marker, LocalWptCaptureMode.current),
                 style = markerStyle,
                 // Wave 30 (lane 3, fix B2) — the one-line ::marker run
                 // (css-lists-3 §3.5 wants the box shrink-to-fit). THIS is
@@ -5474,7 +5476,7 @@ object ComponentRenderer {
                     // (target − natural) / 2 — so the shape and the ink it
                     // replaces stay centred on the same line box either way.
                     .then(com.styleconverter.runtime.lists.ListMarkerSuffixGap
-                        .insideBox(marker, markerIsString, markerSymbolPaint))
+                        .insideBox(marker, markerIsString || endsLine, markerSymbolPaint))
                     // Wave 29 (lane MP) — the composed-WPT line-box snap the
                     // ITEM's text run has always had. Without it the marker
                     // box keeps its FACE's natural line (measured h=34 for a
@@ -8328,6 +8330,9 @@ object ComponentRenderer {
                 // px == sp == dp (density-1 harness): the resolved
                 // paragraph size the member em/% factors multiply.
                 paragraphFontSizePx = effectiveFontSize.value,
+                ascentEm = com.styleconverter.runtime.typography.font.DocumentFontTypefaces
+                    .ascentEm(textStyle.fontFamily)
+                    ?: com.styleconverter.runtime.typography.HalfLeadingBaseline.ASCENT_EM,
             ) ?: atomAnnotatedText.also {
                 androidx.compose.runtime.remember("spanAlign|$rawText") {
                     runCatching {

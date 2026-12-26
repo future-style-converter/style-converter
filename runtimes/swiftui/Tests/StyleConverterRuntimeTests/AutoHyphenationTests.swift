@@ -53,28 +53,6 @@ final class AutoHyphenationTests: XCTestCase {
         XCTAssertNil(AutoHyphenation.localeTag("auto", nil))
     }
 
-    // MARK: - the per-line breakability half (rule B's veto)
-
-    func testLetterRunsOfFivePlusAreHyphenatable() {
-        XCTAssertTrue(AutoHyphenation.hasDictionaryOpportunity("example"))
-        XCTAssertTrue(AutoHyphenation.hasDictionaryOpportunity("implementation"))
-        XCTAssertTrue(AutoHyphenation.hasDictionaryOpportunity("00000 example"))
-    }
-
-    /// css-text/hyphens-punctuation-001's `00000` runs: nowhere to break,
-    /// so the §5.2 overflow rule must keep claiming them.
-    func testDigitRunsAndShortWordsAreNot() {
-        XCTAssertFalse(AutoHyphenation.hasDictionaryOpportunity("00000"))
-        XCTAssertFalse(AutoHyphenation.hasDictionaryOpportunity("1234"))
-        XCTAssertFalse(AutoHyphenation.hasDictionaryOpportunity("high"))
-        XCTAssertFalse(AutoHyphenation.hasDictionaryOpportunity(""))
-    }
-
-    func testTheLetterRunMustBeContiguous() {
-        XCTAssertFalse(AutoHyphenation.hasDictionaryOpportunity("ab-cd-ef"))
-        XCTAssertFalse(AutoHyphenation.hasDictionaryOpportunity("a1b2c3d4e5"))
-    }
-
     // MARK: - the dictionary itself (iOS-only half)
 
     /// The availability probe must ANSWER, not crash, for a tag the

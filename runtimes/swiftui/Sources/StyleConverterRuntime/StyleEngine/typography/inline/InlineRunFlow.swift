@@ -230,6 +230,8 @@ enum InlineRunFlow {
         case forcedBreak
         /// An admitted EMPTY member — no glyphs, counted and reported.
         case droppedEmpty
+        /// Admitted empty inline-block (LineStrut).
+        case strut(LineStrut.Size)
         /// Outside the ring — the named wall was already logged.
         case refused
     }
@@ -467,6 +469,13 @@ enum InlineRunFlow {
                 appendBreak(&out)
                 breakMembers += 1
                 claimed += 1
+            case .strut(let size):
+                // Wave 59 (L7): an empty inline-block makes its line taller.
+                var style = InlineSpanRing.Style()
+                style.strut = size
+                spans.append(Span(start: out.count, end: out.count + 1, style: style, statedLossTypes: []))
+                out.append(LineStrut.mark)
+                claimed += 1
             case .droppedEmpty:
                 // No glyphs; the slot is still consumed by the plan.
                 dropped += 1
@@ -502,19 +511,6 @@ enum InlineRunFlow {
                         "text-and-br-only host — the stacked fallback already " +
                         "renders the forced-break line structure")
         }
-        // Wave 58 (L10), SwiftUI only: a member RAISED by a declared length
-        // needs a taller line (CSS 2.1 §10.8.1). The label grows a line only
-        // in the bundled face (ShiftedSpanLineGrowth knows Inter's metrics);
-        // in a declared family the raised glyphs were cut off at the top
-        // (boundary-shaping-002, seen), so that line stays stacked here. The
-        // Compose twin grows the line in any face and folds it.
-        let raised = spans.contains { span in
-            guard let shift = span.style.shift else { return false }
-            return (shift.lengthPx ?? shift.lengthEm ?? 0) > 0
-        }
-        if raised, containerProperties.contains(where: { $0.type == "FontFamily" }) {
-            return bail("member-raise-unbundled-face", "raised member in a declared font family")
-        }
         // Wave 58 (L10): `unicode-bidi` only reorders or isolates when the
         // line has right-to-left content (UAX 9 X1-X8: with every level even
         // nothing moves). Any such content keeps the refusal.
@@ -541,7 +537,7 @@ enum InlineRunFlow {
         // A glyphless fold says nothing the empty container does not —
         // the stacked fallback's empty boxes are the established shape
         // (breaks-only counts as glyphless too, wave 47).
-        guard out.contains(where: { $0 != "\n" }) else {
+        guard out.contains(where: { $0 != "\n" && $0 != LineStrut.mark }) else {
             return bail("empty-merge", "merged paragraph is empty")
         }
         // The faithful fold (spans in wire order — see Span's contract).
@@ -817,6 +813,7 @@ enum InlineRunFlow {
                 _ = bail("member-tag", "unsupported member tag '\(tag)'")
                 return .refused
             }
+            if let size = LineStrut.of(member, hostProperties: containerProperties) { return .strut(size) }
             if let offending = member.properties.first(where: { !emptyMemberInertTypes.contains($0.type) && !InertInitialValue.holds($0) }) {
                 _ = bail("member-prop", "member declares '\(offending.type)' — " +
                          "styled-span / atom ring deferred")

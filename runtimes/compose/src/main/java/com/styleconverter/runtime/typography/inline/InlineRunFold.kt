@@ -473,6 +473,14 @@ object InlineRunFold {
                 if (emptyMember) {
                     // ── The wave-44/45 EMPTY / ATOM arm, unchanged ──────
                     if (tag !in EMPTY_MEMBER_TAGS) return Outcome.Bailed("member-tag:$tag")
+                    // Wave 59 (L7): an empty inline-block makes its line taller.
+                    LineStrut.of(child, hostProperties)?.let { strut ->
+                        val at = sb.length
+                        sb.append(InlineAtomRing.MARKER)
+                        atoms += Atom(entry.index, MemberSideSpace.atom(MemberSideSpace.Spacer(strut.widthPx, null)))
+                        spans += Span(entry.index, at, sb.length, InlineSpanRing.Style(strutPx = strut.heightPx))
+                        continue
+                    }
                     // Wave 45 (lane X2) — the ATOM RING gate: a PAINTED
                     // empty member (visible borders once the `border:
                     // inherit` wire dialect is decoded against the host —

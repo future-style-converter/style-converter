@@ -56,14 +56,8 @@ final class MemberBoxFoldTests: XCTestCase {
     }
 
     func testLengthRaisesTheLetterByItsOwnFontSize() throws {
-        // The corpus line declares a font family: SwiftUI cannot grow that
-        // line for the raised letter, so it stays stacked (the Compose twin
-        // folds it).
-        let declared = try host(raised002)
-        XCTAssertNil(fold(declared))
-        // The same line in the bundled face folds.
-        let h = copy(declared, properties: declared.properties.filter { $0.type != "FontFamily" })
-        let f = try XCTUnwrap(fold(h))
+        // Wave 59: also in the document font the corpus line declares.
+        let f = try XCTUnwrap(fold(try host(raised002)))
         XCTAssertEqual(f.text, "office")
         let shift = try XCTUnwrap(f.spans.first?.style.shift)
         // 1em of a member without a size of its own: one paragraph size.

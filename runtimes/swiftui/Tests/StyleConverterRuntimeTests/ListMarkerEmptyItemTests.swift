@@ -73,4 +73,29 @@ final class ListMarkerEmptyItemTests: XCTestCase {
                                                gap: 4, alignsByBaseline: false)
         XCTAssertEqual(full.height, 0)
     }
+
+    func testAnEmptyItemsLineEndsAfterItsMarkerUnlessThatIsAPaintedSymbol() throws {
+        // name-case-sensitivity `__0__3` ("‣.") and a list of bullets.
+        let floated = try li("[{\"type\":\"Float\",\"data\":\"LEFT\"}]")
+        XCTAssertTrue(ListMarkerEmptyItem.endsLineAfterMarker(floated, type: .custom, marker: "‣."))
+        XCTAssertFalse(ListMarkerEmptyItem.endsLineAfterMarker(try li(text: "foo"), type: .custom, marker: "‣."))
+        let disc = ListMarkerText.marker(index: 0, config: ListMarkerConfig(type: .disc))
+        XCTAssertFalse(ListMarkerEmptyItem.endsLineAfterMarker(floated, type: .disc, marker: disc))
+        XCTAssertEqual(ListMarkerEmptyItem.lineEnd("001. "), "001.")
+    }
+
+    /// css-cascade/scope-pseudo-element's `<li>One</li>`: its marker "M" hangs in the
+    /// margin, so the item is as wide as the list. Fails with `takesWidth` always true.
+    func testOnlyAMarkerBesideItsItemTakesWidthFromIt() throws {
+        let one = try li(text: "One")
+        func takes(_ position: ListMarkerPosition?, _ item: IRComponent, _ type: ListMarkerType = .custom) -> Bool {
+            ListMarkerRow.takesWidth(position: position, type: type, marker: "M", item: item, listProperties: [])
+        }
+        XCTAssertFalse(takes(.outside, one))
+        XCTAssertTrue(takes(.inside, one))
+        // Drawn over the item, which keeps its own size.
+        XCTAssertFalse(takes(.inside, try li(placeholder)))
+        // Nothing but the marker in it: a row of its own.
+        XCTAssertTrue(takes(.inside, try li()))
+    }
 }

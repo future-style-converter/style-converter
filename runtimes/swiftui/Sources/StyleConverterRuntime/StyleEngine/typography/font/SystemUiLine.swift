@@ -39,8 +39,11 @@ enum SystemUiLine {
     }
 
     /// `Font.custom` that also knows the system font.
-    static func font(name: String, size: CGFloat) -> Font {
-        name == faceName ? .system(size: size) : .custom(name, size: size)
+    /// With the reader's `textSize` a named face is drawn at exactly `size` (ExactFontSize).
+    static func font(name: String, size: CGFloat, textSize: DynamicTypeSize? = nil) -> Font {
+        if name == faceName { return .system(size: size) }
+        guard let textSize else { return .custom(name, size: size) }
+        return .css(name, size: size, textSize: textSize)
     }
 
     /// Is the system font the FIRST choice of `properties`? Only then is the

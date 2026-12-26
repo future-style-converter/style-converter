@@ -140,6 +140,9 @@ object InlineSpanRing {
         /** Wave 59 (lane L3): the member is drawn in the monospaced face
          *  (a `<code>`: PhraseMember). */
         val mono: Boolean = false,
+        /** Wave 59: the height of an empty inline-block that stands here on the
+         *  baseline ([LineStrut]); it paints nothing and makes the line taller. */
+        val strutPx: Float? = null,
     ) {
         /** True when no attribute differs from plain inherited text. */
         val isPlain: Boolean get() = this == PLAIN

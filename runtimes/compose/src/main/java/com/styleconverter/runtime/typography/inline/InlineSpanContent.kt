@@ -53,12 +53,14 @@ object InlineSpanContent {
      * @param paragraphFontSizePx the paragraph's RESOLVED font size — the
      *   base a member's em/% font-size factor multiplies (css-values-4
      *   §6.1.1: the fold host is the member's CSS parent).
+     * @param ascentEm the ascent of the paragraph's face, Inter's unless given.
      */
     fun overlay(
         base: AnnotatedString,
         original: String,
         spans: List<InlineRunFold.Span>,
         paragraphFontSizePx: Float,
+        ascentEm: Float = HalfLeadingBaseline.ASCENT_EM,
     ): AnnotatedString? {
         // One alignment for all spans — null the moment the final string
         // cannot be explained by the modeled op set (caller falls back).
@@ -77,7 +79,7 @@ object InlineSpanContent {
                 // A range fully consumed by the surgery (all its chars
                 // deleted) styles nothing — skip the empty overlay.
                 if (start >= end) continue
-                addStyle(spanStyle(span.style, paragraphFontSizePx), start, end)
+                addStyle(spanStyle(span.style, paragraphFontSizePx, ascentEm), start, end)
             }
         }
     }
@@ -101,7 +103,9 @@ object InlineSpanContent {
     /** One member [InlineSpanRing.Style] → the Compose SpanStyle the
      *  range renders with. Unset fields stay null/unspecified so the
      *  paragraph's own style shows through — the CSS inheritance model. */
-    private fun spanStyle(style: InlineSpanRing.Style, paragraphFontSizePx: Float): SpanStyle {
+    private fun spanStyle(
+        style: InlineSpanRing.Style, paragraphFontSizePx: Float, ascentEm: Float = HalfLeadingBaseline.ASCENT_EM
+    ): SpanStyle {
         // Member font-size: absolute px, or the em/% factor against the
         // paragraph's resolved size (px == sp in the density-1 harness).
         val sizePx = style.fontSizePx ?: style.fontSizeEm?.let { it * paragraphFontSizePx }
@@ -124,25 +128,10 @@ object InlineSpanContent {
             // then super parent/3+1 / sub −(parent/5+1)), shared with the
             // iOS twin so the two seams cannot drift.
             val rows = InlineSpanRing.paintedShiftPx(s, paragraphFontSizePx) + 0.5f
-            // NAMED LIMITATION (fix lane F5): the px → multiplier
-            // conversion below hard-codes the registered Inter face's
-            // ascent ratio (HalfLeadingBaseline.ASCENT_EM = 1984/2048 —
-            // the same repo-pinned constant DecorationOps and
-            // TextStyleApplier's decoration math already assume). If the
-            // paragraph resolves to a DIFFERENT face — a host
-            // `font-family: monospace/serif` through CssFontFamilyResolver,
-            // a document @font-face via DocumentFontRegistry, or a
-            // script-fallback face over these glyphs — the realized px is
-            // off by the ratio of that face's real ascent to Inter's.
-            // Why no PropertyTracker breadcrumb here: this seam receives
-            // only the resolved paragraph SIZE — the face is picked in the
-            // renderer's TextStyle (ComponentRenderer/TextStyleApplier),
-            // outside overlay's inputs, so the divergence is not
-            // detectable from this module without a cross-module signature
-            // change (and Compose's PropertyTracker has no logOnce; this
-            // file also runs under plain-JVM tests where android.util.Log
-            // throws). Stated here instead — not silent.
-            BaselineShift(rows / (HalfLeadingBaseline.ASCENT_EM * paragraphFontSizePx))
+            // `ascentEm` is that of the face the paragraph is drawn in (wave 59): with
+            // Inter's, a letter of css-text/boundary-shaping-002 in a document font
+            // whose ascent is .894em went up 34 rows of its 36.
+            BaselineShift(rows / (ascentEm * paragraphFontSizePx))
         }
         // No textDecoration: a member's lines are drawn by the paragraph's own
         // painter, with their colour, inset and box (wave 57, lane L3 —

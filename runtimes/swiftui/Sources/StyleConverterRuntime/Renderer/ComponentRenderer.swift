@@ -796,7 +796,7 @@ public struct ComponentRenderer: View {
         // Only block containers establish the §10.3.3 fill context (a
         // multicol container IS a block container — css-multicol-1 §1).
         guard parentDisplay == .block else { return nil }
-        // Marker rows lay the li out inside an HStack — no fill.
+        // A marker beside the li in an HStack leaves it no known width — no fill.
         guard !isMarkerRow else { return nil }
         // The containing block itself (nil = indefinite parent → no fill).
         guard let contentWidth = parentContentWidth else { return nil }
@@ -4664,6 +4664,10 @@ public struct ComponentRenderer: View {
                         config: cfg)
                 }()
                 let isMarkerRow = !markerText.isEmpty
+                // Wave 59: only a marker that stands beside its item takes width from it.
+                let markerTakesWidth = isMarkerRow && ListMarkerRow.takesWidth(
+                    position: markerConfig?.position, type: markerConfig?.type ?? .disc,
+                    marker: markerText, item: child, listProperties: childInherited)
                 // Wave 56 (L17): a column spanner is as wide as the container.
                 let spansColumns = wptCaptureMode && MulticolCaptureBox.spansColumns(
                     child, columns: style.columns, properties: resolvedProperties)
@@ -4826,6 +4830,11 @@ public struct ComponentRenderer: View {
                                         // spells ListMarkerLineBox
                                         // .DEFAULT_FONT_SIZE_SP.
                                         markerFontSizePx: style.text.fontSize ?? 16,
+                                        markerLineHeightPx: Self.effectiveLineHeight(
+                                            declared: style.text.lineHeight,
+                                            declaredNormal: style.text.lineHeightIsNormal,
+                                            fontSizePx: style.text.fontSize ?? 16,
+                                            wptCaptureMode: wptCaptureMode),
                                         isCSSFlex: isCSSFlex,
                                         childAgg: childAgg, parentAgg: parentAgg)
                     } else if isCSSFlex {
@@ -4912,7 +4921,7 @@ public struct ComponentRenderer: View {
                                 // Wave 56 (L13 U2) — a member of the body's
                                 // float row is shrink-to-fit (CSS 2.1
                                 // §10.3.5), never the §10.3.3 fill.
-                                isMarkerRow: isMarkerRow || RootFloatForest.isFloatRow(component),
+                                isMarkerRow: markerTakesWidth || RootFloatForest.isFloatRow(component),
                                 // Wave 56 (L13 U4) — the gap, not the container,
                                 // for an auto-width flow-root beside a float.
                                 parentContentWidth: FloatAvoidAutoBfc.fillWidth(
@@ -5482,6 +5491,7 @@ public struct ComponentRenderer: View {
                                  exposesBaseline: Bool,
                                  markerType: ListMarkerType,
                                  markerFontSizePx: CGFloat,
+                                 markerLineHeightPx: CGFloat?,
                                  isCSSFlex: Bool,
                                  childAgg: LayoutAggregate?,
                                  parentAgg: LayoutAggregate?) -> some View {
@@ -5590,6 +5600,7 @@ public struct ComponentRenderer: View {
                                childAgg: childAgg, parentAgg: parentAgg)
             }
         } else {
+            let endsLine = ListMarkerEmptyItem.endsLineAfterMarker(child, type: markerType, marker: markerText)
             // An `inside` item whose in-flow text the marker must push
             // along the line, or an unknown position (a baked marker under
             // a non-list parent): the leading-inline-box row. Its
@@ -5600,12 +5611,12 @@ public struct ComponentRenderer: View {
                         itemExposesTextBaseline: exposesBaseline),
                    // Wave 55 (lane L5, U2i-ios): the same string-keyed
                    // stand-in gap as the hang (ListMarkerSuffixGap).
-                   spacing: ListMarkerSuffixGap.points(forMarker: markerText,
-                                                 isString: markerType == .custom)) {
+                   spacing: endsLine ? 0 : ListMarkerSuffixGap.points(
+                        forMarker: markerText, isString: markerType == .custom)) {
                 // Wave 34 (lane F1) — per-script font runs, same rule as the
                 // inside-overlay branch above. This is the OUTSIDE marker row,
                 // the branch the armenian / bengali / cambodian documents take.
-                Text(ScriptFallbackFonts.annotate(painted,
+                Text(ScriptFallbackFonts.annotate(endsLine ? ListMarkerEmptyItem.lineEnd(painted) : painted,
                                                   enabled: wptCaptureMode,
                                                   size: markerFontSizePx))
                     .listMarkerDigits()
@@ -5615,6 +5626,8 @@ public struct ComponentRenderer: View {
                                       fontSizePx: markerFontSizePx,
                                       // Symbol box width: 22px advance at 16px.
                                       hangsOutside: false, faceName: markerFace)
+                    // Wave 59: with no text beside it the marker IS the line.
+                    .frame(height: ListMarkerEmptyItem.isEmpty(child) ? markerLineHeightPx : nil)
                 markerItemView(child: child, isCSSFlex: isCSSFlex,
                                childAgg: childAgg, parentAgg: parentAgg)
             }
@@ -5722,6 +5735,8 @@ public struct ComponentRenderer: View {
 /// child). Absent rawText → existing placeholder behaviour (component
 /// name with underscores → spaces), preserving the 327-pair baseline.
 private struct PlaceholderLabel: View {
+    /// The reader's text size (ExactFontSize).
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let name: String
     var rawText: String? = nil
     // Wave 56 (R1) — the `inside` ::marker on this text's first line, or "".
@@ -6125,9 +6140,6 @@ private struct PlaceholderLabel: View {
             }
             let overlong = fillsUnit || GreedyLineBreaker.hasUnbreakableOverflowingLine(
                 lines, maxWidth: avail,
-                // Wave 57 (L4 U6): the limits left no point unspent, so TextKit may
-                // not cut what still overflows (css-text-3 §5.5).
-                dictionaryHyphenation: hyphenLocale != nil && limited == nil,
                 // Wave 54 (lane L3, U2-ios): a line overflowing only by the hyphen
                 // string its own break painted has no opportunity left (css-text-3
                 // §5.5, SpentHyphen) — so TextKit must not re-wrap `tial/-/`.
@@ -6251,19 +6263,6 @@ private struct PlaceholderLabel: View {
             || wptUnbreakableRun || broken.preBroken) && !uprightPlans
         let renderedLines = LineBoxMetrics.renderedLineCount(
             displayText, clampLimit: textConfig.lineClampLimit)
-        // Wave 56 (lane L18) — raised / lowered members make their own line
-        // box taller (ShiftedSpanLineGrowth; CSS 2.1 §10.8.1). [] for every
-        // run without a sup / sub member, i.e. the pin below is unchanged.
-        // Bundled Inter only: its metrics are the ones that module knows.
-        let lineGrowth = textConfig.fontFaceName == nil && textConfig.fontDesign == .default
-            ? ShiftedSpanLineGrowth.perLine(
-                displayText: displayText, original: rawText, spans: inlineSpans,
-                fontSizePx: textConfig.fontSize ?? 16,
-                lineHeightPx: effectiveLineHeight,
-                // A number is inherited as a factor; undeclared is the
-                // reference's unitless 1.25, a length is inherited as is.
-                lineHeightScales: textConfig.lineHeight == nil || textConfig.lineHeightIsNumber)
-            : []
         // Wave 55 (lane L1, NB-ios) — the line box this run lays out on:
         // `effectiveLineHeight` VERBATIM for every declared / calibrated run;
         // for a declared `normal` under WPT capture with an exact line count
@@ -6283,6 +6282,21 @@ private struct PlaceholderLabel: View {
             fontSizePx: textConfig.fontSize ?? 16,
             design: textConfig.fontDesign,
             faceName: textConfig.fontFaceName)
+        // Wave 56 (lane L18) — raised / lowered members make their own line
+        // box taller (ShiftedSpanLineGrowth; CSS 2.1 §10.8.1). [] for every
+        // run without a sup / sub member, i.e. the pin below is unchanged.
+        // Wave 59 (L7): in any face, and on the line of a `normal` too.
+        let lineGrowth = ShiftedSpanLineGrowth.perLine(
+            displayText: displayText, original: rawText, spans: inlineSpans,
+            fontSizePx: textConfig.fontSize ?? 16,
+            lineHeightPx: usedLineHeight,
+            // A number is inherited as a factor; undeclared is the reference's
+            // unitless 1.25, a length is inherited as is. `normal` comes from
+            // the font size of the member as well.
+            lineHeightScales: textConfig.lineHeight == nil || textConfig.lineHeightIsNumber
+                || textConfig.lineHeightIsNormal,
+            face: inlineSpans == nil ? .inter
+                : .of(name: textConfig.fontFaceName, design: textConfig.fontDesign))
         // Fidelity wave 3 — CSS line-box leading split (CSS 2.1 §10.8):
         // `spacing` makes each line ADVANCE exactly line-height px;
         // `halfLeading` restores the band above the first / below the
@@ -6358,6 +6372,17 @@ private struct PlaceholderLabel: View {
                 naturalHeight: LineBoxMetrics.contentHeight(
                     fontSizePx: textConfig.fontSize ?? 16, design: textConfig.fontDesign,
                     faceName: textConfig.fontFaceName))
+        // Wave 59 (L7) — the row of the first line in a pinned box; the other
+        // placements above count their own rows.
+        let baselineTarget: CGFloat? = pinnedBoxHeight == nil || !horizontalWritingMode
+            || verticalUprightStack != nil || tightLines != nil
+            ? nil
+            : usedLineHeight.map {
+                LineBaseline.target(
+                    fontSizePx: textConfig.fontSize ?? 16, lineHeightPx: $0,
+                    growth: lineGrowth.first,
+                    face: .of(name: textConfig.fontFaceName, design: textConfig.fontDesign))
+            }
         // SwiftUI's `.foregroundStyle` accepts ANY ShapeStyle including
         // LinearGradient, so when bg-clip:text is on we replace the
         // foreground colour with the gradient.
@@ -6580,6 +6605,7 @@ private struct PlaceholderLabel: View {
             // verified). Exactly 0 for every L ≥ natural render —
             // byte-stable for the whole non-sub-natural corpus.
             .offset(x: -hangingLead, y: subNaturalShift)
+            .modifier(LineBaselineModifier(target: baselineTarget))
             // CSS `text-indent` — push the text right by the indent
             // amount. SwiftUI lacks a first-line-only API, so we use
             // leading padding which inherits to wrapped lines too. For
@@ -6668,7 +6694,7 @@ private struct PlaceholderLabel: View {
         // it via DocumentFontRegistry); nil for every face-free document, so
         // the Inter/system branches below are untouched in the normal case.
         if let declaredFace = textConfig.fontFaceName {
-            f = SystemUiLine.font(name: declaredFace, size: size)
+            f = SystemUiLine.font(name: declaredFace, size: size, textSize: dynamicTypeSize)
             // Weight is NOT baked: the declared file provides one concrete
             // face, so a `font-weight` on the element still has to be applied
             // by CoreText's synthesis path below — the same treatment the
@@ -6687,13 +6713,13 @@ private struct PlaceholderLabel: View {
             if let n = textConfig.fontWeightNumeric,
                let face = FontFaceMatcher.faceName(family: "Inter",
                                                    desiredWeight: n) {
-                f = .custom(face, size: size)
+                f = .css(face, size: size, textSize: dynamicTypeSize)
                 weightBaked = true
                 interFaceName = face
             } else {
                 // No numeric weight / family not registered (unit-test
                 // bundle) → the legacy Regular + `.weight()` path.
-                f = .custom("Inter", size: size)
+                f = .css("Inter", size: size, textSize: dynamicTypeSize)
                 interFaceName = "Inter"
             }
         } else {
@@ -6993,6 +7019,7 @@ private struct PlaceholderLabel: View {
         for (range, style) in pieces {
             let piece = String(chars[range])
             var t = stretchedText(piece, from: range.lowerBound, gaps: gaps)
+            if let strut = style?.strut { t = LineStrut.text(strut) }
             if let style {
                 // Wave 52 (lane L9, F2) — a GLYPH-LESS member's own band
                 // (css-backgrounds-3 §2.1: the inline box's background over

@@ -117,13 +117,16 @@ object HalfLeadingBaseline {
      * @return the integral baseline offset, or null for degenerate inputs
      *   (no font size, or no declared/calibrated box — `line-height: normal`
      *   has no leading to split, the face's own metrics ARE the answer).
+     * [ascentEm], [descentEm]: of the element's first font, Inter unless given.
      */
-    fun refBaselineFromLineTopPx(fontSizePx: Float, lineHeightPx: Float): Float? {
+    fun refBaselineFromLineTopPx(
+        fontSizePx: Float, lineHeightPx: Float, ascentEm: Float = ASCENT_EM, descentEm: Float = DESCENT_EM
+    ): Float? {
         if (!fontSizePx.isFinite() || fontSizePx <= 0f) return null
         if (!lineHeightPx.isFinite() || lineHeightPx <= 0f) return null
         // Blink rounds ascent and descent INDEPENDENTLY at face-load time…
-        val ascent = blinkRound(ASCENT_EM * fontSizePx)
-        val descent = blinkRound(DESCENT_EM * fontSizePx)
+        val ascent = blinkRound(ascentEm * fontSizePx)
+        val descent = blinkRound(descentEm * fontSizePx)
         // …and the content area is the sum of those two rounded numbers.
         val content = (ascent + descent).toFloat()
         // §10.8.1: leading = L − content area, split evenly above and below.

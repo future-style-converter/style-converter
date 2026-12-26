@@ -126,6 +126,9 @@ enum InlineSpanRing {
         /// Wave 59 (lane L3): the member is drawn in the monospaced face
         /// (a `<code>`: PhraseMember).
         var mono = false
+        /// Wave 59: an empty inline-block that stands here on the baseline
+        /// (LineStrut); it paints nothing and makes the line taller.
+        var strut: LineStrut.Size? = nil
 
         /// True when no attribute differs from plain inherited text.
         var isPlain: Bool { self == Style() }

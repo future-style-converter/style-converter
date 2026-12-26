@@ -127,6 +127,31 @@ final class WordBreakOpportunitiesTests: XCTestCase {
             ["xx", "imple-", "menta-", "tion"])
     }
 
+    /// Wave 59: the points of a word stay true for its rest. hyphenate-character-002
+    /// (4.5ch, no hyphen painted) with this Mac's points of the words; the rests
+    /// `tation` and `ation` have none when they are looked up as words, and
+    /// TextKit must not cut `ation`, which overflows.
+    func testTheRestOfAWordKeepsTheDictionaryPointsOfTheWord() {
+        let points = ["implementation": [2, 5, 8, 10], "hyphenation": [2, 6]]
+        let fold = { (word: String) in
+            GreedyLineBreaker.lines(text: word, maxWidth: 4.5, measure: self.charWidth,
+                                    hyphenate: { points[$0] ?? [] }, hyphenChar: "")
+        }
+        XCTAssertEqual(fold("implementation"), ["im", "ple", "men", "ta", "tion"])
+        XCTAssertEqual(fold("hyphenation"), ["hy", "phen", "ation"])
+        XCTAssertTrue(GreedyLineBreaker.hasUnbreakableOverflowingLine(
+            fold("hyphenation"), maxWidth: 4.5, tolerance: 0, spentHyphen: "", measure: charWidth))
+    }
+
+    /// The rest is not looked up again either: it is no word.
+    func testTheRestOfAWordIsNeverLookedUp() {
+        var asked: [String] = []
+        let lines = GreedyLineBreaker.lines(text: "hyphenation", maxWidth: 4.5, measure: charWidth,
+                                            hyphenate: { asked.append($0); return [2, 6] }, hyphenChar: "")
+        XCTAssertEqual(lines, ["hy", "phen", "ation"])
+        XCTAssertEqual(asked, ["hyphenation"])
+    }
+
     /// css-text-3 §5.3 PRIORITY: characters inside the word that
     /// explicitly suggest break points take priority over the
     /// hyphenation resource — the hyphens-auto-control ref breaks

@@ -233,4 +233,22 @@ enum ListMarkerRow {
     static func hangsOutside(position: ListMarkerPosition?) -> Bool {
         position == .outside
     }
+
+    /// Wave 59 — does the marker stand BESIDE the item in the row and take width
+    /// from it? Then the item cannot be filled to the list's content width. In every
+    /// other placement (hanging in the margin, painted over the item, on a line of
+    /// its own, written into the text; `ComponentRenderer.markerPlacement`) the item
+    /// is laid out as if it had no marker and fills the list like any block
+    /// (CSS 2.1 §10.3.3): css-cascade/scope-pseudo-element's third item, whose
+    /// background was as narrow as its text.
+    static func takesWidth(position: ListMarkerPosition?, type: ListMarkerType, marker: String,
+                           item: IRComponent, listProperties: [IRProperty]) -> Bool {
+        guard position == .inside else { return !hangsOutside(position: position) }
+        if ListMarkerLinePlacement.ownsFirstLine(position: position, item: item)
+            || ListMarkerEmptyItem.rendersInsideOverlay(position: position, item: item) { return false }
+        return InsideMarkerFirstLine.split(
+            position: position, item: item, marker: marker, listProperties: listProperties) == nil
+            && InsideMarkerText.join(
+                position: position, type: type, item: item, listProperties: listProperties) == nil
+    }
 }
