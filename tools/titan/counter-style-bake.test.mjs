@@ -495,14 +495,20 @@ foo_rule.pad = '3 "X" "Y"';
   // is now applied — see counter-style-setters.test.mjs.
 });
 
-test('T7: an author rule extending a bullet is out of scope like the bullet', () => {
-  // css-lists/content-property/marker-text-matches-disc: `my-disc { system:
-  // extends disc }` + `ol { list-style: my-disc inside }` — no stamp, no
-  // decline, not lossy (the natives keep their own disc).
-  const fx = { _wpt: { lossy: false, lossyReasons: [] }, components: { root: {
-    _tag: 'ol', properties: { 'list-style': 'my-disc inside' }, children: { a: { _tag: 'li', properties: {} } } } } };
-  const out = bakeCounterStyles(fx, `<style>@counter-style my-disc { system: extends disc; }</style>`);
-  assert.deepEqual([out.status, out.stamped, out.declined, fx._wpt.lossy], ['baked', 0, 0, false]);
+test('REAL corpus: an author rule extending a bullet gets the bullet its ref paints', (t) => {
+  // css-lists/content-property/marker-text-matches-*: `my-disc { system:
+  // extends disc }` + `ol { list-style: my-disc inside }`. No runtime knows the
+  // author name, so the bake writes the symbol as a <string> (wave 58).
+  for (const [kind, symbol] of [['disc', '\u2022'], ['circle', '\u25e6'], ['square', '\u25a0']]) {
+    const file = new URL(`../wpt/css/css-lists/content-property/marker-text-matches-${kind}.html`, import.meta.url);
+    if (!fs.existsSync(file)) { t.skip('corpus not present'); return; }
+    const li = { _tag: 'li', properties: {} };
+    const fx = { _wpt: { lossy: false, lossyReasons: [] }, components: { root: {
+      _tag: 'ol', properties: { 'list-style': `my-${kind} inside` }, children: { a: li } } } };
+    const out = bakeCounterStyles(fx, fs.readFileSync(file, 'utf8'));
+    assert.deepEqual([out.status, out.stamped, out.declined, fx._wpt.lossy], ['baked', 1, 0, false], kind);
+    assert.equal(li.properties['list-style-type'], `"${symbol} "`, kind);
+  }
 });
 
 test('T7: an INVALID author rule defines nothing — the name declines, never guesses', () => {

@@ -320,6 +320,15 @@ export function ordinalFor(liAttrs, running) {
   return Number.isFinite(parsed) ? parsed : running;
 }
 
+/** The §6.1 bullets as Chrome's counter() spells them (square is U+25A0 there;
+ *  the spec text says U+25AA), read off css-lists/content-property/marker-text-matches-*. */
+const BULLET_GLYPH = { disc: '\u2022', circle: '\u25e6', square: '\u25a0' };
+
+/** The symbol of an author style that `extends` a bullet; undefined otherwise. */
+function extendedBulletSymbol(bullet, flow) {
+  return isDisclosure(bullet) ? disclosureSymbol(bullet, flow) : BULLET_GLYPH[bullet];
+}
+
 /** The marker as a CSS <string>, for the two author styles whose marker text
  *  alone would be painted wrong (wave 57, L9 U6); null for every other:
  *   • a `tight` suffix in front of content: every runtime adds the space the
@@ -369,16 +378,16 @@ export function bakeNode(node, inherited, tally = { stamped: 0, declined: 0 }, a
       // §3.3) — nothing to bake, and not a failure either.
       const hasImage = child?.properties?.['list-style-image'] &&
         child.properties['list-style-image'] !== 'none';
-      // Bullets are out of scope BY DESIGN (see the header) — including an
-      // author rule that `extends` one (marker-text-matches-disc's
-      // `my-disc`); unsupported keywords are a real decline, counted.
+      // Plain bullet keywords are out of scope BY DESIGN (see the header);
+      // unsupported keywords are a real decline, counted.
       // A quoted type is a `<string>` marker (css-lists-3 §3.3): it carries its own
       // text, so there is no counter to resolve and nothing was declined.
       const isString = typeof type === 'string' && /^["']/.test(type);
-      // One bullet needs help: a style that `extends` a disclosure triangle. No
-      // runtime knows the author's name, and the web one painted "1." for it.
-      if (isDisclosure(author[type]?.bullet) && !hasImage) {
-        asString = asCssString(`${disclosureSymbol(author[type].bullet, flows.get(child))} `);
+      // An author name that `extends` a bullet does need help: no runtime knows
+      // it, and all three painted "1." for it.
+      const symbol = extendedBulletSymbol(author[type]?.bullet, flows.get(child));
+      if (symbol && !hasImage) {
+        asString = asCssString(`${symbol} `);
         tally.stamped++;
       } else if (!BULLET_STYLES.has(type) && !author[type]?.bullet && !hasImage && !isString) {
         const marker = markerStringFor(type, ordinal, author);
