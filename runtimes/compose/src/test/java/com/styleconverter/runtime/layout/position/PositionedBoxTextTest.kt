@@ -88,7 +88,7 @@ class PositionedBoxTextTest {
         val box = renderer.indexOf("Box(modifier = heightModifier.fillMaxSize())")
         val backdrop = renderer.indexOf(".background(negativeZBackdrop)")
         val text = renderer.indexOf("if (textInPositionedBox) leadingText()")
-        val children = renderer.indexOf("RenderAbsoluteChild(child, verticalFlowStart)")
+        val children = renderer.indexOf("RenderAbsoluteChild(child, verticalFlowStart,")
         assertTrue(box in 1 until backdrop && backdrop < text && text < children)
     }
 

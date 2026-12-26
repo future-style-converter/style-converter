@@ -3852,8 +3852,10 @@ object ComponentRenderer {
                         hasText = !component._text.isNullOrEmpty())
                 else null
                 // Render with Box to support absolute positioning.
-                // Wave 56 (L10 U6): out-of-flow children give a TRANSFORMED
-                // auto-height box no height, so its origin is the top edge.
+                // Wave 56 (L10 U6), 58 (L2 U2): out-of-flow children give an
+                // auto-height box no height, alone or beside in-flow ones.
+                val outOfFlowIsFlat = com.styleconverter.runtime.layout.position.OutOfFlowOnlyBox
+                    .autoHeight(component.properties)
                 val heightModifier: Modifier =
                     if (com.styleconverter.runtime.layout.position.OutOfFlowOnlyBox.collapses(
                             component.properties,
@@ -3878,7 +3880,7 @@ object ComponentRenderer {
                         val childPosition = extractPositionType(child.properties)
                         if (childPosition == PositionType.ABSOLUTE || childPosition == PositionType.FIXED) {
                             // Render absolutely positioned child with offset
-                            RenderAbsoluteChild(child, verticalFlowStart)
+                            RenderAbsoluteChild(child, verticalFlowStart, outOfFlowIsFlat)
                         } else if (isListParent && child._tag?.lowercase() == "li" && liKeepsItsMarker(child)) {
                             // Wave 43 (lane V4): the marker numbers from the
                             // HTML ordinal plan, not the raw loop index —
@@ -5177,6 +5179,8 @@ object ComponentRenderer {
         // Wave 56 (L16 U5a): the corner a vertical container's flow starts
         // from, for a child whose insets are all auto; null = top left.
         flowStart: com.styleconverter.runtime.layout.position.VerticalFlowStart.Corner? = null,
+        // Wave 58 (L2 U2): the container's height is its in-flow content's.
+        flat: Boolean = false,
     ) {
         // Read the insets through the SAME extractor the child's own style
         // chain will use, so the mount and the offset can never disagree
@@ -5210,7 +5214,7 @@ object ComponentRenderer {
             } else {
                 // The wave-8 mount, verbatim (A2/A3/A4 and every in-flow-
                 // anchored box).
-                absposOverflowMeasure(textWrap = textWrap)
+                absposOverflowMeasure(textWrap = textWrap, reportsNoHeight = flat)
             }
         RenderComponent(child, absposPaintOrder(child).then(mount))
     }
@@ -5377,6 +5381,9 @@ object ComponentRenderer {
         // Wave 57 (L3 U2): the shrink-to-fit clamp of an auto-width text box
         // (AbsposTextWrap); null = the wave-8 unbounded measure.
         textWrap: com.styleconverter.runtime.layout.position.AbsposTextWrap.Spec? = null,
+        // Wave 58 (L2 U2): true inside a box that is as high as its in-flow
+        // content (CSS 2.1 §10.6.3), see OutOfFlowOnlyBox.autoHeight.
+        reportsNoHeight: Boolean = false,
     ): Modifier = Modifier.layout { measurable, constraints ->
         // Unbounded measure: min 0 / max ∞ both axes — the child's own
         // size chain (width/height/padding/border modifiers) decides.
@@ -5388,7 +5395,7 @@ object ComponentRenderer {
         // envelope); the flow geometry is byte-identical to the clamped
         // behaviour, only the drawn ink now overflows.
         val reportedW = absposReportedAxis(placeable.width, constraints.minWidth, constraints.maxWidth)
-        val reportedH = absposReportedAxis(placeable.height, constraints.minHeight, constraints.maxHeight)
+        val reportedH = absposReportedAxis(if (reportsNoHeight) 0 else placeable.height, constraints.minHeight, constraints.maxHeight)
         layout(reportedW, reportedH) {
             // Cross-axis static-position shift for the overflow case —
             // the shared safe-fallback math (identically pinned on iOS).
