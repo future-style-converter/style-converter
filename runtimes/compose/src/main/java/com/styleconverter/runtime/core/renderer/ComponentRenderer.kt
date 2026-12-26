@@ -3069,7 +3069,10 @@ object ComponentRenderer {
                         VerticalBoxLineLayout(
                             VerticalBoxLine.plan(boxLine).orEmpty(),
                             rightToLeft = VerticalBoxLine.startsAtRight(component),
-                            modifier = modifier,
+                            ownSized = VerticalLineLimit.declaresLength(component.properties, "Height") ||
+                                VerticalLineLimit.declaresLength(component.properties, "MaxHeight"),
+                            // In a wider box the first line of `vertical-rl` is at the right.
+                            modifier = modifier.then(VerticalBoxLine.edge(component)),
                         ) {
                             RenderContent(boxLine, textColor, displayConfig)
                         }

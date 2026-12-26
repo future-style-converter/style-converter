@@ -46,6 +46,26 @@ final class VerticalBoxLineTests: XCTestCase {
         XCTAssertEqual(VerticalLineLimit.forChildren(own: nil, properties: [], inherited: 40), 40)
     }
 
+    /// css-text/hyphens/hyphens-vertical-001, second box: "hyphen‐<br>ation"
+    /// is two lines read downwards, the first at the right of the 48 px box.
+    @MainActor
+    func testForcedBreakStartsANewLine() throws {
+        let ink = try VerticalDocRaster.box(Self.hyphensBr, VerticalDocRaster.isBlack)
+        // One line was 12 letters (about 115 px) long; two are 7 letters long.
+        XCTAssertGreaterThan(ink.height, 55)
+        XCTAssertLessThan(ink.height, 80)
+        XCTAssertGreaterThan(ink.width, 24)
+        XCTAssertLessThan(ink.width, 42)
+        // margin 10 + border 1 + padding 2 + 48 px of content: the right edge.
+        XCTAssertGreaterThan(ink.maxX, 50)
+        let spaced = VerticalBoxLine.atoms([IRRun(text: "a "), IRRun(child: "br"), IRRun(text: " b")],
+                                           breaks: ["br"])
+        XCTAssertEqual(spaced.map(\.spaceBefore), [false, false])
+        XCTAssertEqual(spaced.map(\.breakBefore), [false, true])
+        // An empty line is not modelled.
+        XCTAssertTrue(VerticalBoxLine.atoms([IRRun(child: "br"), IRRun(text: "b")], breaks: ["br"]).isEmpty)
+    }
+
     func testRewriteTakesOnlyTheCoveredShape() throws {
         let doc = try JSONDecoder().decode(IRDocument.self, from: Data(
             #"{"irVersion":2,"minReaderVersion":2,"components":[\#(Self.size001)]}"#.utf8))
@@ -124,5 +144,10 @@ final class VerticalBoxLineTests: XCTestCase {
         {"id":"available-size-004__1__1-363","name":"available-size-004__1__1","properties":[{"type":"PaddingBottom","data":{"original":{"v":2,"u":"CH"}}}],"slot":{"parent":"wpt__css-writing-modes__available-size-004__1-361"}},
         {"id":"available-size-004__1__1__0-364","name":"available-size-004__1__1__0","properties":[{"type":"PaddingBottom","data":{"original":{"v":2,"u":"CH"}}},{"type":"WritingMode","data":"VERTICAL_RL"}],"slot":{"parent":"available-size-004__1__1-363"},"text":"0 0 0 0 0 0 0","meta":{"runs":[{"text":"0 0 0 0 "},{"child":"available-size-004__1__1__0__0"},{"text":" 0 0 0"}]}},
         {"id":"available-size-004__1__1__0__0-365","name":"available-size-004__1__1__0__0","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":1},"original":"white"}},{"type":"Display","data":"INLINE_BLOCK"}],"slot":{"parent":"available-size-004__1__1__0-364"},"text":"0","meta":{"sourceTag":"span"}}
+        """#
+    /// css-text/hyphens/hyphens-vertical-001, the second box and its `<br>`.
+    private static let hyphensBr = #"""
+        {"id":"wpt__css-text__hyphens__hyphens-vertical-001__2-386","name":"wpt__css-text__hyphens__hyphens-vertical-001__2","properties":[{"type":"FontSize","data":{"px":16,"original":{"type":"length","px":16}}},{"type":"FontFamily","data":["monospace"]},{"type":"LineHeight","data":{"multiplier":1.2,"original":"normal"}},{"type":"WritingMode","data":"VERTICAL_RL"},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderRightColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"MarginTop","data":{"px":10}},{"type":"MarginRight","data":{"px":10}},{"type":"MarginBottom","data":{"px":10}},{"type":"MarginLeft","data":{"px":10}},{"type":"PaddingTop","data":{"px":2}},{"type":"PaddingRight","data":{"px":2}},{"type":"PaddingBottom","data":{"px":2}},{"type":"PaddingLeft","data":{"px":2}},{"type":"Hyphens","data":"MANUAL"},{"type":"Width","data":{"type":"length","original":{"v":3,"u":"EM"}}},{"type":"Height","data":{"type":"length","original":{"v":9,"u":"CH"}}}],"text":"hyphen\u2010ation","meta":{"runs":[{"text":"hyphen\u2010"},{"child":"hyphens__hyphens-vertical-001__2__0"},{"text":"ation"}]}},
+        {"id":"hyphens__hyphens-vertical-001__2__0-387","name":"hyphens__hyphens-vertical-001__2__0","properties":[{"type":"Width","data":{"type":"length","px":0}},{"type":"Height","data":{"type":"length","px":0}}],"slot":{"parent":"wpt__css-text__hyphens__hyphens-vertical-001__2-386"},"meta":{"sourceTag":"br","role":"line-break"}}
         """#
 }

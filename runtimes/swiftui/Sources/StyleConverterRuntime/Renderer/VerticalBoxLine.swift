@@ -34,6 +34,8 @@ enum VerticalBoxLine {
         var box = false
         /// Collapsed white space stands before it.
         var spaceBefore = false
+        /// A forced line break (`<br>`) stands before it.
+        var breakBefore = false
         var text: String?
         var childKey: String?
     }
@@ -50,24 +52,43 @@ enum VerticalBoxLine {
         "WordSpacing", "TextIndent", "TextCombineUpright", "ColumnCount", "ColumnWidth",
     ]
 
-    /// The runs as atoms. White space collapses and is dropped at both ends.
-    static func atoms(_ runs: [IRRun]) -> [Atom] {
+    /// The runs as atoms. White space collapses and is dropped at the ends of
+    /// the paragraph and around a forced break (css-text-3 §4.1.2). `breaks`
+    /// names the children that are line breaks. Empty when the paragraph has
+    /// an empty line (two breaks in a row, or one at the start): not modelled.
+    static func atoms(_ runs: [IRRun], breaks: Set<String> = []) -> [Atom] {
         var out: [Atom] = []
         var space = false
+        var forced = false
         for run in runs {
-            if let key = run.child {
-                out.append(Atom(box: true, spaceBefore: space, childKey: key))
+            if let key = run.child, breaks.contains(key) {
+                if forced || out.isEmpty { return [] }
+                forced = true
                 space = false
+                continue
+            }
+            if let key = run.child {
+                out.append(Atom(box: true, spaceBefore: space, breakBefore: forced, childKey: key))
+                space = false
+                forced = false
                 continue
             }
             var word = ""
             for ch in run.text ?? "" {
                 let blank = ch == " " || ch == "\t" || ch == "\n" || ch == "\r" || ch == "\u{0C}"
                 if !blank { word.append(ch); continue }
-                if !word.isEmpty { out.append(Atom(spaceBefore: space, text: word)); word = ""; space = false }
-                space = !out.isEmpty
+                if !word.isEmpty {
+                    out.append(Atom(spaceBefore: space, breakBefore: forced, text: word))
+                    word = ""
+                    forced = false
+                }
+                space = !out.isEmpty && !forced
             }
-            if !word.isEmpty { out.append(Atom(spaceBefore: space, text: word)); space = false }
+            if !word.isEmpty {
+                out.append(Atom(spaceBefore: space, breakBefore: forced, text: word))
+                space = false
+                forced = false
+            }
         }
         return out
     }
@@ -94,9 +115,12 @@ enum VerticalBoxLine {
         guard ["", "BLOCK", "FLOW_ROOT", "INLINE_BLOCK"].contains(display),
               align == nil || align == .leading else { return nil }
         let orientation = TextOrientationExtractor.extract(from: effective)?.value ?? .mixed
-        let list = atoms(runs)
-        // Every child is on the line exactly once, as a leaf inline block.
-        guard list.filter(\.box).count == children.count, list.contains(where: { !$0.box }) else { return nil }
+        let breaks = Set(children.filter(isLineBreak).flatMap { [$0.name, $0.id] })
+        let list = atoms(runs, breaks: breaks)
+        // Every child is on the line exactly once: a leaf inline block or a `<br>`.
+        let lineBreaks = children.filter(isLineBreak).count
+        guard list.filter(\.box).count + lineBreaks == children.count,
+              list.contains(where: { !$0.box }) else { return nil }
         var parts: [IRComponent] = []
         for (i, atom) in list.enumerated() {
             if let key = atom.childKey {
@@ -110,7 +134,7 @@ enum VerticalBoxLine {
                 parts.append(leaf(component, "\(wordMark)\(i)", word, hidden: false))
             }
         }
-        let codes = list.map { $0.box ? ($0.spaceBefore ? "B" : "b") : ($0.spaceBefore ? "W" : "w") }.joined()
+        let codes = list.map(code).joined()
         parts.append(leaf(component, "\(probeMark)0:\(codes)", "n n", hidden: true))
         parts.append(leaf(component, "\(probeMark)1", "nn", hidden: true))
         let old = component.meta
@@ -121,6 +145,19 @@ enum VerticalBoxLine {
                            selectors: component.selectors, media: component.media, children: parts,
                            slot: component.slot, text: nil, pseudos: nil, meta: meta,
                            variables: component.variables)
+    }
+
+    /// One letter per atom: word or box, upper case after white space, `v`/`x`
+    /// after a forced break.
+    private static func code(_ atom: Atom) -> String {
+        if atom.breakBefore { return atom.box ? "x" : "v" }
+        if atom.box { return atom.spaceBefore ? "B" : "b" }
+        return atom.spaceBefore ? "W" : "w"
+    }
+
+    /// A `<br>`: the extractor writes it as an empty child with this role.
+    private static func isLineBreak(_ child: IRComponent) -> Bool {
+        child.meta?.role == "line-break" && child.children?.isEmpty != false && child.text?.isEmpty != false
     }
 
     private static func isLeafInlineBlock(_ child: IRComponent) -> Bool {
@@ -142,47 +179,9 @@ enum VerticalBoxLine {
               let range = children[children.count - 2].id.range(of: "\(probeMark)0:") else { return nil }
         let codes = children[children.count - 2].id[range.upperBound...]
         guard codes.count == children.count - 2 else { return nil }
-        return codes.map { Atom(box: $0 == "b" || $0 == "B", spaceBefore: $0 == "B" || $0 == "W") }
-    }
-
-    /// Greedy lines (CSS 2.1 §9.4.2). A line may break at white space and on
-    /// either side of an inline block; white space at a line end takes no room.
-    /// `rightToLeft`: the first line is the rightmost (`vertical-rl`).
-    static func place(_ atoms: [Atom], sizes: [CGSize], space: CGFloat, limit: CGFloat?,
-                      rightToLeft: Bool) -> Placement {
-        var lines: [[Int]] = [[]]
-        var tops = [CGFloat](repeating: 0, count: atoms.count)
-        var cursor: CGFloat = 0
-        var longest: CGFloat = 0
-        for i in atoms.indices where i < sizes.count {
-            let started = !(lines.last ?? []).isEmpty
-            var gap = started && atoms[i].spaceBefore ? space : 0
-            let breakable = atoms[i].spaceBefore || atoms[i].box || (i > 0 && atoms[i - 1].box)
-            // Half a pixel of slack: each atom was measured to a whole pixel.
-            if started, breakable, let limit, cursor + gap + sizes[i].height > limit + 0.5 {
-                lines.append([])
-                cursor = 0
-                gap = 0
-            }
-            tops[i] = cursor + gap
-            cursor = tops[i] + sizes[i].height
-            longest = max(longest, cursor)
-            lines[lines.count - 1].append(i)
+        return codes.map {
+            Atom(box: $0 == "b" || $0 == "B" || $0 == "x", spaceBefore: $0 == "B" || $0 == "W",
+                 breakBefore: $0 == "v" || $0 == "x")
         }
-        // Each line is as thick as its thickest atom; the atoms share its centre.
-        let thick = lines.map { line in line.map { sizes[$0].width }.max() ?? 0 }
-        let width = thick.reduce(0, +)
-        var origins = [CGPoint](repeating: .zero, count: atoms.count)
-        var before: CGFloat = 0
-        for (n, line) in lines.enumerated() {
-            let left = rightToLeft ? width - before - thick[n] : before
-            for i in line {
-                origins[i] = CGPoint(x: (left + (thick[n] - sizes[i].width) / 2).rounded(), y: tops[i].rounded())
-            }
-            before += thick[n]
-        }
-        // A wrapped paragraph fills the available length (fit-content, css-sizing-3 §5.1).
-        let height = lines.count > 1 ? max(longest, limit ?? 0) : longest
-        return Placement(origins: origins, size: CGSize(width: width.rounded(), height: height.rounded()))
     }
 }

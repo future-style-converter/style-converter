@@ -11,17 +11,75 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import kotlin.math.floor
 import kotlin.math.max
+
+/**
+ * Greedy lines (CSS 2.1 §9.4.2). A line may break at white space and on
+ * either side of an inline block; white space at a line end takes no room.
+ * [rightToLeft]: the first line is the rightmost (`vertical-rl`).
+ */
+internal fun VerticalBoxLine.place(
+    atoms: List<VerticalBoxLine.Atom>, widths: List<Double>, heights: List<Double>,
+    space: Double, limit: Double?, rightToLeft: Boolean,
+): VerticalBoxLine.Placement {
+    val lines = arrayListOf(ArrayList<Int>())
+    val tops = DoubleArray(atoms.size)
+    var cursor = 0.0
+    var longest = 0.0
+    var wrapped = false
+    for (i in atoms.indices) {
+        if (i >= heights.size) break
+        val started = lines.last().isNotEmpty()
+        var gap = if (started && atoms[i].spaceBefore) space else 0.0
+        val breakable = atoms[i].spaceBefore || atoms[i].box || (i > 0 && atoms[i - 1].box)
+        // Half a pixel of slack: each atom was measured to a whole pixel.
+        val over = breakable && limit != null && cursor + gap + heights[i] > limit + 0.5
+        wrapped = wrapped || (started && over)
+        if (started && (over || atoms[i].breakBefore)) {
+            lines += ArrayList<Int>()
+            cursor = 0.0
+            gap = 0.0
+        }
+        tops[i] = cursor + gap
+        cursor = tops[i] + heights[i]
+        longest = max(longest, cursor)
+        lines.last() += i
+    }
+    // Each line is as thick as its thickest atom; the atoms share its centre.
+    val thick = lines.map { line -> line.maxOfOrNull { widths[it] } ?: 0.0 }
+    val width = thick.sum()
+    val x = IntArray(atoms.size)
+    val y = IntArray(atoms.size)
+    var before = 0.0
+    lines.forEachIndexed { n, line ->
+        val left = if (rightToLeft) width - before - thick[n] else before
+        for (i in line) {
+            x[i] = whole(left + (thick[n] - widths[i]) / 2)
+            y[i] = whole(tops[i])
+        }
+        before += thick[n]
+    }
+    // A paragraph that had to wrap fills the available length (fit-content,
+    // css-sizing-3 §5.1); forced breaks alone leave it as long as its lines.
+    val height = if (wrapped) max(longest, limit ?: 0.0) else longest
+    return VerticalBoxLine.Placement(x.toList(), y.toList(), whole(width), whole(height))
+}
+
+/** Nearest pixel, halves up (Swift's `rounded()` agrees for positives). */
+private fun whole(v: Double): Int = floor(v + 0.5).toInt()
 
 /** The line as a layout: [content] emits one child per atom in order, then the two probes. */
 @Composable
 internal fun VerticalBoxLineLayout(
     atoms: List<VerticalBoxLine.Atom>,
     rightToLeft: Boolean,
+    /** The box declares its own height or max-height: that is its lines' limit. */
+    ownSized: Boolean,
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
-    val counts = VerticalLineLimit.LocalScope.current.own.counts
+    val counts = ownSized || VerticalLineLimit.LocalScope.current.own.counts
     // The initial containing block's height, in CSS px.
     val pagePx = LocalComposedViewport.current?.heightPx?.toDouble()
     VerticalBoxLineMeasure(atoms, rightToLeft, counts, pagePx, modifier, content)

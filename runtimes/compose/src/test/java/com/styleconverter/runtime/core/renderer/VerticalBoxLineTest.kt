@@ -102,6 +102,10 @@ class VerticalBoxLineTest {
         assertTrue(!usable(SIZE_001))
         // 003: the limit is a scroller's, further up than the parent.
         assertTrue(!usable(SIZE_003))
+        // hyphens-vertical-001: the paragraph's own height.
+        val own = SlotComposer.compose(IRDocumentDecoder.decode(
+            """{"irVersion":2,"minReaderVersion":2,"components":[$HYPHENS_BR]}""")).first()
+        assertTrue(usable(HYPHENS_BR) && VerticalLineLimit.declaresLength(own.properties, "Height"))
     }
 
     /** The flags the paragraph of [wire] reads, folded down from the test's root box. */
@@ -128,6 +132,26 @@ class VerticalBoxLineTest {
         val above = VerticalLineLimit.Scope(children = VerticalLineLimit.Flags(parent = true))
         assertTrue(VerticalLineLimit.publish(emptyList(), above).own.counts)
         assertTrue(!VerticalLineLimit.publish(emptyList(), above).children.counts)
+    }
+
+    @Test
+    fun `a forced break starts a new line`() {
+        // css-text/hyphens/hyphens-vertical-001, second box: "hyphen‐<br>ation".
+        val box = SlotComposer.compose(IRDocumentDecoder.decode(
+            """{"irVersion":2,"minReaderVersion":2,"components":[$HYPHENS_BR]}""")).first()
+        val line = VerticalBoxLine.rewrite(box)!!
+        // Two words and the probes; the `<br>` is in the plan, not a child.
+        assertEquals(4, line.children!!.size)
+        val atoms = VerticalBoxLine.plan(line)!!
+        assertEquals(listOf(false, true), atoms.map { it.breakBefore })
+        val at = VerticalBoxLine.place(atoms, listOf(19.0, 19.0), listOf(67.0, 48.0), 10.0, 86.0, rightToLeft = true)
+        assertEquals(listOf(19, 0, 0, 0), listOf(at.x[0], at.y[0], at.x[1], at.y[1]))
+        assertEquals(listOf(38, 67), listOf(at.width, at.height))
+        // White space around the break collapses away; an empty line is not modelled.
+        val spaced = VerticalBoxLine.atoms(
+            listOf(IRRun(text = "a "), IRRun(child = "br"), IRRun(text = " b")), setOf("br"))
+        assertEquals(listOf(false, false), spaced.map { it.spaceBefore })
+        assertTrue(VerticalBoxLine.atoms(listOf(IRRun(child = "br"), IRRun(text = "b")), setOf("br")).isEmpty())
     }
 
     private companion object {
@@ -164,6 +188,10 @@ class VerticalBoxLineTest {
 {"id":"available-size-004__1__1-363","name":"available-size-004__1__1","properties":[{"type":"PaddingBottom","data":{"original":{"v":2,"u":"CH"}}}],"slot":{"parent":"wpt__css-writing-modes__available-size-004__1-361"}},
 {"id":"available-size-004__1__1__0-364","name":"available-size-004__1__1__0","properties":[{"type":"PaddingBottom","data":{"original":{"v":2,"u":"CH"}}},{"type":"WritingMode","data":"VERTICAL_RL"}],"slot":{"parent":"available-size-004__1__1-363"},"text":"0 0 0 0 0 0 0","meta":{"runs":[{"text":"0 0 0 0 "},{"child":"available-size-004__1__1__0__0"},{"text":" 0 0 0"}]}},
 {"id":"available-size-004__1__1__0__0-365","name":"available-size-004__1__1__0__0","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":1,"b":1},"original":"white"}},{"type":"Display","data":"INLINE_BLOCK"}],"slot":{"parent":"available-size-004__1__1__0-364"},"text":"0","meta":{"sourceTag":"span"}}
+"""
+        const val HYPHENS_BR = """
+{"id":"wpt__css-text__hyphens__hyphens-vertical-001__2-386","name":"wpt__css-text__hyphens__hyphens-vertical-001__2","properties":[{"type":"FontSize","data":{"px":16,"original":{"type":"length","px":16}}},{"type":"FontFamily","data":["monospace"]},{"type":"LineHeight","data":{"multiplier":1.2,"original":"normal"}},{"type":"WritingMode","data":"VERTICAL_RL"},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderRightColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0.5019607843137255,"g":0.5019607843137255,"b":0.5019607843137255},"original":"gray"}},{"type":"MarginTop","data":{"px":10}},{"type":"MarginRight","data":{"px":10}},{"type":"MarginBottom","data":{"px":10}},{"type":"MarginLeft","data":{"px":10}},{"type":"PaddingTop","data":{"px":2}},{"type":"PaddingRight","data":{"px":2}},{"type":"PaddingBottom","data":{"px":2}},{"type":"PaddingLeft","data":{"px":2}},{"type":"Hyphens","data":"MANUAL"},{"type":"Width","data":{"type":"length","original":{"v":3,"u":"EM"}}},{"type":"Height","data":{"type":"length","original":{"v":9,"u":"CH"}}}],"text":"hyphen\u2010ation","meta":{"runs":[{"text":"hyphen\u2010"},{"child":"hyphens__hyphens-vertical-001__2__0"},{"text":"ation"}]}},
+{"id":"hyphens__hyphens-vertical-001__2__0-387","name":"hyphens__hyphens-vertical-001__2__0","properties":[{"type":"Width","data":{"type":"length","px":0}},{"type":"Height","data":{"type":"length","px":0}}],"slot":{"parent":"wpt__css-text__hyphens__hyphens-vertical-001__2-386"},"meta":{"sourceTag":"br","role":"line-break"}}
 """
     }
 }

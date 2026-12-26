@@ -2072,6 +2072,10 @@ public struct ComponentRenderer: View {
                 ) {
                     contentOrPlaceholder(style: style)
                 }
+                // In a wider box the first line of `vertical-rl` is at the right.
+                .modifier(VerticalRunEdgeModifier(atRight: VerticalRunEdge.standsAtRight(
+                    mode: WritingModeExtractor.extract(from: resolvedProperties)?.mode ?? .horizontalTb,
+                    properties: component.properties)))
             } else if let line = wptCaptureMode
                         ? VerticalInlineLine.of(component, effective: resolvedProperties) : nil {
                 // Wave 57 (L6 U2) — a check box / radio and its label on one
@@ -4594,7 +4598,9 @@ public struct ComponentRenderer: View {
                 // container (css-multicol-1 §6.1) — `spansColumns`.
                 .environment(\.wptBlockFlowFillWidth,
                              // Wave 56 (L16 U3): that child hugs its content.
-                             verticalBlockStartCorner != nil ? nil : Self.wptChildFillWidth(
+                             // Wave 58 (L5 U2): so do the words of a vertical line.
+                             verticalBlockStartCorner != nil || VerticalBoxLine.plan(component) != nil
+                             ? nil : Self.wptChildFillWidth(
                                 parentDisplay: style.layout.display,
                                 wptCaptureMode: wptCaptureMode,
                                 // Wave 56 (L13 U2) — a member of the body's
