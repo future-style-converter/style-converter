@@ -56,17 +56,23 @@ struct OutlineApplier: ViewModifier {
             return AnyView(content.overlay(
                 band.fill(colour, style: FillStyle(eoFill: true)).allowsHitTesting(false)))
         }
-        // Scale up the original radius by the outer distance so the
-        // outline curve stays parallel to the element's rounded corners.
-        let outlineRadius = grownRadius(radius, by: outer)
         return AnyView(
             content.overlay(
-                OutlineShape(radius: outlineRadius, style: cfg.style,
-                             strokeWidth: cfg.width, colour: colour)
+                // The reader's size is the element's border box, which the used
+                // radii (percentages, the §5.4 scaling) are taken on.
+                GeometryReader { box in
+                    // The shape below spans the outline's OUTER edge, so its
+                    // corners grow by offset + the whole width (wave 58: half
+                    // the width was missing, which left the inner edge square).
+                    let used = BorderRadiusShape(radius: radius ?? BorderRadiusConfig())
+                        .usedRadius(in: box.size)
+                    OutlineShape(radius: Self.grownRadius(used, by: outer + cfg.width / 2),
+                                 style: cfg.style, strokeWidth: cfg.width, colour: colour)
                     // Expand the overlay past the element's bounds via a
                     // negative padding — this is the SwiftUI equivalent of
                     // Android's `drawBehind { drawRect(-offset, ...) }`.
                     .padding(-outer - cfg.width / 2)
+                }
                     // Disable hit-testing so the outline never swallows
                     // taps on content behind it.
                     .allowsHitTesting(false)
@@ -76,8 +82,8 @@ struct OutlineApplier: ViewModifier {
 
     // Grow each corner radius by `amount`. A zero base radius stays zero
     // so rectangular elements keep rectangular outlines.
-    private func grownRadius(_ base: BorderRadiusConfig?,
-                             by amount: CGFloat) -> BorderRadiusConfig {
+    static func grownRadius(_ base: BorderRadiusConfig?,
+                            by amount: CGFloat) -> BorderRadiusConfig {
         guard let b = base, b.hasAny else { return BorderRadiusConfig() }
         var r = BorderRadiusConfig()
         let g: (BorderRadiusCorner) -> BorderRadiusCorner = { c in

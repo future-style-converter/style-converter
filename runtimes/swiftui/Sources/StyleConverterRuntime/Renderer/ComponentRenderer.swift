@@ -1025,6 +1025,9 @@ public struct ComponentRenderer: View {
             // Roman) beats the generic behind it (css-fonts-4 §5.2).
             InstalledNamedFonts.apply(to: &s.text, properties: displayProperties(now: now),
                                       enabled: wptCaptureMode)
+            // Wave 58 — collapsed table borders are painted after the cell's blocks.
+            s.borderStaysOnTop = s.borderSides != nil
+                && CollapsedBorderPaint.staysOnTop(component, effective: resolvedProperties)
             // Wave 46 (lane Y1) — a MARKER-LESS clamp (`line-clamp: 4
             // no-ellipsis` / `4 ""`, css-overflow-4 §5.1) cannot ride the
             // leaf's inner `.lineLimit`: SwiftUI tail truncation always
@@ -1206,6 +1209,10 @@ public struct ComponentRenderer: View {
                     if autoMargin.clearsTopMargin { s.spacing.margin?.top = .exact(px: 0) }
                     if autoMargin.clearsBottomMargin { s.spacing.margin?.bottom = .exact(px: 0) }
                 }
+                // Wave 58: an axis with an auto inset or size has no space for
+                // its auto margins to share, so they are 0 and must not push.
+                s.spacing.margin = AbsposDeadAutoMargin.zeroed(
+                    s.spacing.margin, size: s.size, properties: component.properties)
             }
             if let h = gridStretchHeight, s.size.height == nil {
                 // The injected row height is a border-box FRAME extent
@@ -1495,6 +1502,8 @@ public struct ComponentRenderer: View {
                     // (AllBordersConfig.bandInsets), so children and
                     // borders can never disagree about the band.
                     .physicalPadding(AllBordersConfig.bandInsets(style.borderSides))
+                    // Wave 58: a rounded box clips these children at its curve.
+                    .modifier(PositionedOverlayClip(style: style))
                 })
             // Stage 3: the group half of the style chain wraps box AND
             // overlay — parent opacity/filter/transform/margin apply to
@@ -2560,6 +2569,12 @@ public struct ComponentRenderer: View {
                 gapPx: multicolUsedGapPx(style: style),
                 ctx: style.spacing.context,
                 wptCaptureMode: wptCaptureMode)
+            // Wave 58 (L26): a block parent's padding, on the axes without an
+            // inset; excludes the three shifts above.
+            let blockShift = wptCaptureMode
+                ? AbsposBlockStaticPosition.staticOffset(parent: component, style: style,
+                                                         properties: resolvedProperties, child: child)
+                : .zero
             // v2: children render through ComponentHost (placement
             // parent-data attached; inert here — the overlay ZStack
             // reads no layout values).
@@ -2583,8 +2598,8 @@ public struct ComponentRenderer: View {
                 // Wave 56 (L16): a vertical flow's static position, which
                 // excludes the three shifts below; identity when nil.
                 .modifier(VerticalStaticModifier(origin: verticalStaticOrigin(child)))
-                .offset(x: staticShift.width + gridShift.width + multicolShift.width,
-                        y: staticShift.height + gridShift.height + multicolShift.height)
+                .offset(x: staticShift.width + gridShift.width + multicolShift.width + blockShift.width,
+                        y: staticShift.height + gridShift.height + multicolShift.height + blockShift.height)
                 // Reset the size-injection channels: an absolute child
                 // never stretch-inherits grid/flex geometry (it is not
                 // an item of the parent's formatting context).
