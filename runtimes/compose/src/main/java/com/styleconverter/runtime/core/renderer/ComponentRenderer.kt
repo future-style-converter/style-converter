@@ -8227,7 +8227,11 @@ object ComponentRenderer {
         // (LocalWptComposedMode is false → byte-identical). See
         // [composedPlaceholderTextPaddingDp].
         val placeholderPad = composedPlaceholderTextPaddingDp(LocalWptComposedMode.current).dp
-        val textModifier = if (placeholderFillsParentWidth(properties)) {
+        // Wave 58 (L11 U4): a `ch` width is definite too; without the fill an aligned clamped line stood at the start
+        // (block-ellipsis-032, second box).
+        val alignedInCh = LocalWptComposedMode.current && properties.any { it.type == "TextAlign" } &&
+            com.styleconverter.runtime.typography.inline.ClampReads.chWidth(properties.lastOrNull { it.type == "Width" }?.data) != null
+        val textModifier = if (placeholderFillsParentWidth(properties) || alignedInCh) {
             Modifier.fillMaxWidth().padding(placeholderPad).then(breakWordShim)
         } else {
             Modifier.padding(placeholderPad).then(breakWordShim)

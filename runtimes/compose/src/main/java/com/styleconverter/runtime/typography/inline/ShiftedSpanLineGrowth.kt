@@ -186,6 +186,9 @@ object ShiftedSpanLineGrowth {
         // Nothing shifted, or not laid out yet: the untouched path.
         val n = lineStarts.size
         if (ranges.isEmpty() || n == 0) return null
+        // A merely bigger word (wave 58, L11 U8) only on a line of its own: under another line its ink starts within
+        // that line's descenders, and [cut] left its uppermost row there (block-ellipsis-005). The line stays 20 px high then, as before.
+        if (n > 1 && ranges.all { it.style.shift == null }) return null
         val shifted = List(n) { i ->
             // A member split over two lines grows both (each has a fragment).
             ranges.filter { it.start < lineEnds[i] && it.end > lineStarts[i] }.map { it.style }
