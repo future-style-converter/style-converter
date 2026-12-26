@@ -180,15 +180,19 @@ struct GapDecorationsPainter: View {
         case .dotted:
             drawDots(&ctx, seg.rect, vertical: vertical, width: w,
                      length: len, colour: colour)
-        // groove/ridge/inset/outset are UA-defined 3D shading. css-gaps
-        // inherits the border grammar, but no WPT gap test exercises
-        // them; degrade to solid and say so rather than fall through.
-        case .groove, .ridge, .inset, .outset:
-            _ = PropertyTracker.logOnce(
-                key: "gapdec.style3d." + seg.style.rawValue,
-                message: "gap rule style \(seg.style.rawValue) → solid (no 3D shading yet)")
-            ctx.fill(Path(seg.rect), with: .color(colour))
-        // solid, sub-3px double, and none/hidden (already filtered by
+        // 3D styles (wave 58, L28): css-gaps-1 "column-row-rule-style": `inset`
+        // paints as `ridge` and `outset` as `groove`, in the two half bands a top
+        // border (row rule) or a left border (column rule) of that style has.
+        case .groove where w >= 2, .ridge where w >= 2, .inset where w >= 2, .outset where w >= 2:
+            let groove = seg.style == .groove || seg.style == .outset
+            let shades = BorderSideApplier.grooveRidgeBandColours(
+                style: groove ? .groove : .ridge, isTopLeft: true, base: colour)
+            let half = (w / 2).rounded(.up)
+            ctx.fill(Path(bandRect(seg.rect, vertical: vertical, offset: 0, thickness: half)),
+                     with: .color(shades.outer))
+            ctx.fill(Path(bandRect(seg.rect, vertical: vertical, offset: half, thickness: w - half)),
+                     with: .color(shades.inner))
+        // solid, sub-3px double, sub-2px 3D, and none/hidden (already filtered by
         // GapRuleSpec.paints) all land on one filled band.
         default:
             ctx.fill(Path(seg.rect), with: .color(colour))
