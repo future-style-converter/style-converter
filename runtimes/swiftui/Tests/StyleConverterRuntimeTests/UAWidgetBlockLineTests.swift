@@ -164,15 +164,32 @@ final class UAWidgetBlockLineTests: XCTestCase {
                                                wireMarginTopPx: 40, wireMarginBottomPx: 0))
     }
 
-    func testNonWidgetInputTypesAreVetoedRatherThanFoldedToTextField() {
-        // UAWidgetIntrinsics.kind maps these to .textField (the HTML
-        // invalid-type default), whose 21px control box does not describe
-        // them at all — appearance-auto-input-non-widget-001's assertion.
-        for t in ["hidden", "image", "file"] {
-            XCTAssertNil(UAWidgetBlockLine.leadFor(tag: "input", typeAttr: t,
-                                                   multiple: false, hasWireHeight: false,
-                                                   wireMarginTopPx: 0, wireMarginBottomPx: 0), t)
-        }
+    func testAHiddenInputIsVetoedRatherThanFoldedToTextField() {
+        // UAWidgetIntrinsics.kind maps it to .textField (the HTML
+        // invalid-type default), but it has no box at all.
+        XCTAssertNil(loneInput("hidden"))
+        // Wave 58: the image and file inputs have line boxes of their own
+        // (measured: a 16px icon 4px down a 20px line, a file row of 22).
+        XCTAssertEqual(loneInput("image")?.topPx, 4)
+        XCTAssertEqual(loneInput("image")?.bottomPx, 0)
+        XCTAssertEqual(loneInput("file")?.topPx, 1)
+        XCTAssertEqual(loneInput("file")?.bottomPx, 0)
+    }
+
+    func testALoneControlKeepsItsStartMargin() {
+        // Blink html.css: range `margin: 2px`, checkbox `3px 3px 3px 4px`,
+        // radio `3px 3px 0 5px`. Measured in Chrome at x + 2, + 4 and + 5.
+        XCTAssertEqual(loneInput("range")?.startPx, 2)
+        XCTAssertEqual(loneInput("checkbox")?.startPx, 4)
+        XCTAssertEqual(loneInput("radio")?.startPx, 5)
+        XCTAssertEqual(loneInput("text")?.startPx, 0)
+        // A margin-left on the wire replaces the browser's.
+        XCTAssertEqual(loneInput("radio", marginLeft: true)?.startPx, 0)
+    }
+
+    private func loneInput(_ type: String, marginLeft: Bool = false) -> UAWidgetBlockLine.Lead? {
+        UAWidgetBlockLine.leadFor(tag: "input", typeAttr: type, multiple: false, hasWireHeight: false,
+                                  wireMarginTopPx: 0, wireMarginBottomPx: 0, hasWireMarginLeft: marginLeft)
     }
 
     func testAnchorsAndUnknownTagsGetNoLead() {

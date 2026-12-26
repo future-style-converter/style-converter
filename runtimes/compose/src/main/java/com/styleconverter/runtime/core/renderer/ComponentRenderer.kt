@@ -906,6 +906,18 @@ object ComponentRenderer {
                 RenderComponent(fieldset, itemModifier)
                 return
             }
+            // Wave 58 (L29 U2) — the line space around a control with a baked size.
+            val lead = androidx.compose.runtime.remember(component) {
+                com.styleconverter.runtime.widgets.UADeclaredControlLead.of(component)
+            }
+            if (lead != null && !com.styleconverter.runtime.layout.LocalInlineAtomRunMember.current) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.styleconverter.runtime.layout.LocalInlineAtomRunMember provides true) {
+                    RenderComponent(component, itemModifier.padding(
+                        start = lead.startPx.dp, top = lead.topPx.dp, bottom = lead.bottomPx.dp))
+                }
+                return
+            }
         }
         // ── Wave-17 out-of-flow interception (css-position-3 §2.1) ──────
         // Under a CanvasRootHoist.Host (composed WPT capture only), a box
@@ -3540,7 +3552,7 @@ object ComponentRenderer {
                     // modifier chain already painted on the box) keeps its
                     // geometry, while the block advance grows to the line
                     // box height. CSS px == dp at the capture density.
-                    Box(Modifier.padding(top = lead.topPx.dp, bottom = lead.bottomPx.dp)) {
+                    Box(Modifier.padding(start = lead.startPx.dp, top = lead.topPx.dp, bottom = lead.bottomPx.dp)) {
                         com.styleconverter.runtime.widgets.UAWidgets.Render(spec)
                     }
                 }

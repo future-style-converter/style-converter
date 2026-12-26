@@ -268,7 +268,11 @@ object UAWidgetsResolve {
      *    the table's lead instead of being added twice.
      * Twin: Swift UAWidgetsResolve.blockLead(component:properties:).
      */
-    fun blockLead(component: IRComponent): com.styleconverter.runtime.layout.UAWidgetBlockLine.Lead? =
+    fun blockLead(
+        component: IRComponent,
+        // Set by UADeclaredControlLead only, which puts the lead outside the box.
+        heightIsNatural: Boolean = false,
+    ): com.styleconverter.runtime.layout.UAWidgetBlockLine.Lead? =
         com.styleconverter.runtime.layout.UAWidgetBlockLine.leadFor(
             tag = component._tag?.lowercase(),
             typeAttr = component.attrs?.type,
@@ -276,10 +280,11 @@ object UAWidgetsResolve {
             // Any Height declaration counts — auto/percentage/calc pin the
             // box just as firmly as a px value once the renderer honours
             // them, and this gate is deliberately the conservative one.
-            hasWireHeight = component.properties.any { it.type == "Height" },
+            hasWireHeight = !heightIsNatural && component.properties.any { it.type == "Height" },
             wireMarginTopPx = wireMarginPx(component, "MarginTop"),
             wireMarginBottomPx = wireMarginPx(component, "MarginBottom"),
             horizontalWritingMode = isHorizontalWritingMode(component),
+            hasWireMarginLeft = component.properties.any { it.type == "MarginLeft" || it.type == "MarginInlineStart" },
         )
 
     /**

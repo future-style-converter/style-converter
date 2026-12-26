@@ -924,6 +924,13 @@ public struct ComponentRenderer: View {
             FieldsetFrame(component: component)
         } else if wptCaptureMode, let boxed = FieldsetBox.resolve(component, hasBox: hasOwnBox) {
             ComponentRenderer(component: boxed)
+        } else if wptCaptureMode, !inlineAtomRunMember, let lead = UADeclaredControlLead.of(component) {
+            // Wave 58 (L29 U2) — the line space around a control with a baked size.
+            ComponentRenderer(component: component)
+                .environment(\.inlineAtomRunMember, true)
+                .padding(.top, CGFloat(lead.topPx))
+                .padding(.bottom, CGFloat(lead.bottomPx))
+                .padding(.leading, CGFloat(lead.startPx))
         } else {
             motionBody
         }
@@ -3736,6 +3743,7 @@ public struct ComponentRenderer: View {
                 UAWidgetView(spec: spec)
                     .padding(.top, CGFloat(lead.topPx))
                     .padding(.bottom, CGFloat(lead.bottomPx))
+                    .padding(.leading, CGFloat(lead.startPx))
             } else {
                 UAWidgetView(spec: spec)
             }
