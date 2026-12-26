@@ -25,7 +25,7 @@ enum LoneInlineBox {
         let m = NormalLineBox.faceMetrics(fontSizePx: fontPx, design: text.fontDesign, faceName: text.fontFaceName)
         let area = NormalLineBox.blinkLineSpacing(ascender: m.ascender, descender: m.descender, leading: 0)
         guard ClampReads.isMono(style) else { return (area, fontPx * 1.15) }
-        let font = text.fontFaceName.flatMap { UIFont(name: $0, size: fontPx) }
+        let font = text.fontFaceName.flatMap { SystemUiLine.uiFont(name: $0, size: fontPx) }
             ?? UIFont.monospacedSystemFont(ofSize: fontPx, weight: .regular)
         return (area, ("0" as NSString).size(withAttributes: [.font: font]).width)
     }

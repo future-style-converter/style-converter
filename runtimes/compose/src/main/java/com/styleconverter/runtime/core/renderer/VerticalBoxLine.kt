@@ -15,7 +15,11 @@ package com.styleconverter.runtime.core.renderer
 // whose length difference is the advance of one space in the used font.
 // [VerticalBoxLineLayout] then breaks and places them with [place].
 //
-// Scope, on purpose narrow: ltr, sideways glyphs, collapsing white space,
+// Wave 59 (lane L5, U1): a word of shapes ("▸") is an atom too. It stands
+// upright between sideways words, which one turned label cannot draw. And in
+// `direction: rtl` the line starts at the bottom (VerticalLineBidi).
+//
+// Scope, on purpose narrow: sideways glyphs and shapes, collapsing white space,
 // start alignment, leaf inline blocks. Everything else keeps its flow.
 // SwiftUI twin: Renderer/VerticalBoxLine.swift.
 
@@ -48,7 +52,10 @@ internal object VerticalBoxLine {
     /** One thing on the line: a word or an inline block. [spaceBefore]:
      *  collapsed white space stands before it. [breakBefore]: a forced line
      *  break (`<br>`) does. [softBefore]: a soft hyphen does, so the word may
-     *  break there; the [hyphen] atom before it then shows (css-text-3 §5.3). */
+     *  break there; the [hyphen] atom before it then shows (css-text-3 §5.3).
+     *  [leftToRight]: null in an ltr paragraph; in an rtl one, whose lines
+     *  stand at the bottom, whether the atom belongs to a left-to-right run
+     *  (VerticalLineBidi.resolve). */
     data class Atom(
         val box: Boolean = false,
         val spaceBefore: Boolean = false,
@@ -57,6 +64,7 @@ internal object VerticalBoxLine {
         val hyphen: Boolean = false,
         val text: String? = null,
         val childKey: String? = null,
+        val leftToRight: Boolean? = null,
     )
 
     /** Where each atom goes, and how big the lines are together (CSS px).
@@ -136,12 +144,14 @@ internal object VerticalBoxLine {
         val children = component.children.orEmpty()
         val effective = component.properties
         val text = component._text
-        if (text.isNullOrEmpty()) return null
+        // A word of a line is drawn as text: a shape would be taken apart without end.
+        if (text.isNullOrEmpty() || WORD_MARK in component.id) return null
         val soft = text.indexOf(SOFT_HYPHEN) >= 0
-        // A paragraph of text alone is a line here only for its soft hyphens:
-        // the turned label measures its text without them.
-        val runs = if (children.isEmpty() && soft) listOf(IRRun(text = text)) else component.runs.orEmpty()
-        if (runs.isEmpty() || (children.isEmpty() && !soft)) return null
+        val shapes = text.any { VerticalTextFlow.isShape(it.code) }
+        // A paragraph of text alone is a line here only for its soft hyphens
+        // (the turned label measures its text without them) and its shapes.
+        val runs = if (children.isEmpty() && (soft || shapes)) listOf(IRRun(text = text)) else component.runs.orEmpty()
+        if (runs.isEmpty() || (children.isEmpty() && !soft && !shapes)) return null
         // `hyphens: none` makes them no break opportunities (css-text-3 §5.3).
         if (soft && SoftHyphenPolicy.suppresses(keyword("Hyphens", effective))) return null
         if (component.pseudos != null || !component.decorations.isNullOrEmpty()) return null
@@ -150,13 +160,20 @@ internal object VerticalBoxLine {
         val axis = TextExtractor.extractWritingModeConfig(effective.map { it.type to it.data })
         val mode = axis.writingMode
         if (mode != WritingModeValue.VERTICAL_RL && mode != WritingModeValue.VERTICAL_LR) return null
-        if (axis.direction == DirectionValue.RTL || effective.any { it.type in REFUSED }) return null
+        val rtl = axis.direction == DirectionValue.RTL
+        if ((rtl && soft) || effective.any { it.type in REFUSED }) return null
         if (keyword("Display", effective) !in setOf("", "BLOCK", "FLOW_ROOT", "INLINE_BLOCK")) return null
-        if (keyword("TextAlign", effective) !in setOf("", "START", "LEFT")) return null
+        // `right` is where an rtl line starts.
+        if (keyword("TextAlign", effective) !in setOf("", "START", if (rtl) "RIGHT" else "LEFT")) return null
         val lineBreaks = children.filter(::isLineBreak)
         val list = atoms(runs, lineBreaks.flatMap { listOf(it.name, it.id) }.toSet())
         // Every child is on the line exactly once: a leaf inline block or a `<br>`.
         if (list.count { it.box } + lineBreaks.size != children.size || list.none { !it.box }) return null
+        // A box is a neutral for the words around it (css-writing-modes-4 §2.4).
+        val leftToRight = if (!rtl) null else VerticalLineBidi.resolve(list.map {
+            if (it.box) VerticalLineBidi.NEUTRAL
+            else VerticalLineBidi.classOf(it.text.orEmpty()) ?: return null
+        })
         val parts = ArrayList<IRComponent>()
         list.forEachIndexed { i, atom ->
             if (atom.childKey != null) {
@@ -165,14 +182,17 @@ internal object VerticalBoxLine {
                 parts += child
             } else {
                 val word = atom.text.orEmpty()
-                // Upright glyphs advance differently (UprightLineMetrics).
-                if (VerticalTextFlow.runOrientation(mode, axis.textOrientation, word) == GlyphOrientation.UPRIGHT) {
-                    return null
-                }
+                // Of the upright glyphs only the shapes are known here: they
+                // advance by the em box of the line's own font (UprightLineMetrics).
+                val shape = word.all { VerticalTextFlow.isShape(it.code) }
+                val turn = VerticalTextFlow.runOrientation(mode, axis.textOrientation, word)
+                if (turn == GlyphOrientation.UPRIGHT && !shape) return null
+                if (turn == GlyphOrientation.MIXED && shapes) return null
                 parts += leaf(component, "$WORD_MARK$i", word, hidden = false)
             }
         }
-        val codes = list.joinToString("", transform = ::code)
+        val codes = list.joinToString("", transform = ::code) +
+            leftToRight?.joinToString("", prefix = ":") { if (it) "l" else "r" }.orEmpty()
         parts += leaf(component, "${PROBE_MARK}0:$codes", "n n", hidden = true)
         parts += leaf(component, "${PROBE_MARK}1", "nn", hidden = true)
         // No `runs` and no text: the children are the whole content now.
@@ -221,10 +241,12 @@ internal object VerticalBoxLine {
         val id = children[children.size - 2].id
         val at = id.indexOf("${PROBE_MARK}0:")
         if (at < 0) return null
-        val codes = id.substring(at + PROBE_MARK.length + 2)
+        val codes = id.substring(at + PROBE_MARK.length + 2).substringBefore(':')
         if (codes.length != children.size - 2) return null
-        return codes.map {
-            Atom(box = it == 'b' || it == 'B' || it == 'x', spaceBefore = it == 'B' || it == 'W',
+        val order = id.substring(at + PROBE_MARK.length + 2).substringAfter(':', "")
+        return codes.mapIndexed { i, it ->
+            Atom(leftToRight = order.getOrNull(i)?.let { o -> o == 'l' },
+                box = it == 'b' || it == 'B' || it == 'x', spaceBefore = it == 'B' || it == 'W',
                 breakBefore = it == 'v' || it == 'x', softBefore = it == 's', hyphen = it == 'h')
         }
     }

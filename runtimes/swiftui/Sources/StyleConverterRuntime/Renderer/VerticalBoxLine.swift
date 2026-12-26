@@ -15,7 +15,11 @@
 //  whose length difference is the advance of one space in the used font.
 //  `VerticalBoxLineLayout` then breaks and places them with `place`.
 //
-//  Scope, on purpose narrow: ltr, sideways glyphs, collapsing white space,
+//  Wave 59 (lane L5, U1): a word of shapes ("▸") is an atom too. It stands
+//  upright between sideways words, which one turned label cannot draw. And in
+//  `direction: rtl` the line starts at the bottom (VerticalLineBidi).
+//
+//  Scope, on purpose narrow: sideways glyphs and shapes, collapsing white space,
 //  start alignment, leaf inline blocks. Everything else keeps its flow.
 //  Compose twin: core/renderer/VerticalBoxLine.kt.
 //
@@ -42,6 +46,10 @@ enum VerticalBoxLine {
         var hyphen = false
         var text: String?
         var childKey: String?
+        /// Nil in an ltr paragraph; in an rtl one, whose lines stand at the
+        /// bottom, whether the atom belongs to a left-to-right run
+        /// (VerticalLineBidi.resolve).
+        var leftToRight: Bool?
     }
 
     /// Where each atom goes, and how big the lines are together.
@@ -122,13 +130,17 @@ enum VerticalBoxLine {
     /// `component` with its inline content as children, or nil when it is not
     /// a covered line. `effective` = its merged properties.
     static func rewrite(_ component: IRComponent, effective: [IRProperty]) -> IRComponent? {
-        guard let text = component.text, !text.isEmpty else { return nil }
+        // A word of a line is drawn as text: a shape would be taken apart without end.
+        guard let text = component.text, !text.isEmpty, !component.id.contains(wordMark) else { return nil }
         let children = component.children ?? []
         let soft = text.contains(SoftHyphenPolicy.softHyphen)
-        // A paragraph of text alone is a line here only for its soft hyphens:
-        // the turned label breaks it at a letter of its own choice.
-        let runs = children.isEmpty && soft ? [IRRun(text: text)] : component.meta?.runs ?? []
-        guard !runs.isEmpty, soft || !children.isEmpty, component.pseudos == nil,
+        let shapes = text.unicodeScalars.contains(where: VerticalTextFlow.isShape)
+        // A paragraph of text alone is a line here only for its soft hyphens
+        // (the turned label breaks it at a letter of its own choice) and its shapes.
+        let alone = children.isEmpty && (soft || shapes)
+        let runs = alone ? [IRRun(text: text)] : component.meta?.runs ?? []
+        let rtl = keyword("Direction", effective) == "RTL"
+        guard !runs.isEmpty, alone || !children.isEmpty, component.pseudos == nil, !(rtl && soft),
               // `hyphens: none` makes them no break opportunities (css-text-3 §5.3).
               !soft || !SoftHyphenPolicy.suppresses(keyword("Hyphens", effective)),
               component.meta?.decorations?.isEmpty != false,
@@ -136,12 +148,12 @@ enum VerticalBoxLine {
               component.meta?.sourceTag?.lowercased() != "li",
               let mode = WritingModeExtractor.extract(from: effective)?.mode,
               mode == .verticalRl || mode == .verticalLr,
-              keyword("Direction", effective) != "RTL",
               !effective.contains(where: { refused.contains($0.type) }) else { return nil }
         let display = keyword("Display", component.properties)
-        let align = TextAlignExtractor.extract(from: effective)?.alignment
+        // `right` is where an rtl line starts.
+        let starts: Set<String> = rtl ? ["", "START", "RIGHT"] : ["", "START", "LEFT"]
         guard ["", "BLOCK", "FLOW_ROOT", "INLINE_BLOCK"].contains(display),
-              align == nil || align == .leading else { return nil }
+              starts.contains(keyword("TextAlign", effective)) else { return nil }
         let orientation = TextOrientationExtractor.extract(from: effective)?.value ?? .mixed
         let breaks = Set(children.filter(isLineBreak).flatMap { [$0.name, $0.id] })
         let list = atoms(runs, breaks: breaks)
@@ -149,6 +161,15 @@ enum VerticalBoxLine {
         let lineBreaks = children.filter(isLineBreak).count
         guard list.filter(\.box).count + lineBreaks == children.count,
               list.contains(where: { !$0.box }) else { return nil }
+        var order = ""
+        if rtl {
+            // A box is a neutral for the words around it (css-writing-modes-4 §2.4).
+            let kinds = list.map { atom -> VerticalLineBidi.Kind? in
+                atom.box ? .neutral : VerticalLineBidi.kind(atom.text ?? "")
+            }
+            guard !kinds.contains(where: { $0 == nil }) else { return nil }
+            order = ":" + VerticalLineBidi.resolve(kinds.compactMap { $0 }).map { $0 ? "l" : "r" }.joined()
+        }
         var parts: [IRComponent] = []
         for (i, atom) in list.enumerated() {
             if let key = atom.childKey {
@@ -156,13 +177,16 @@ enum VerticalBoxLine {
                       !parts.contains(where: { $0.id == child.id }), isLeafInlineBlock(child) else { return nil }
                 parts.append(child)
             } else if let word = atom.text {
-                // Upright glyphs advance differently (UprightLineMetrics).
-                guard VerticalTextFlow.runOrientation(writingMode: mode, textOrientation: orientation,
-                                                      text: word) != .upright else { return nil }
+                // Of the upright glyphs only the shapes are known here: they
+                // advance by the em box of the line's own font (UprightLineMetrics).
+                let shape = word.unicodeScalars.allSatisfy(VerticalTextFlow.isShape)
+                let turn = VerticalTextFlow.runOrientation(writingMode: mode, textOrientation: orientation, text: word)
+                if turn == .upright && !shape { return nil }
+                if turn == .mixed && shapes { return nil }
                 parts.append(leaf(component, "\(wordMark)\(i)", word, hidden: false))
             }
         }
-        let codes = list.map(code).joined()
+        let codes = list.map(code).joined() + order
         parts.append(leaf(component, "\(probeMark)0:\(codes)", "n n", hidden: true))
         parts.append(leaf(component, "\(probeMark)1", "nn", hidden: true))
         // No `runs` and no `text`: the children are the whole content now.
@@ -205,11 +229,14 @@ enum VerticalBoxLine {
     static func plan(_ component: IRComponent) -> [Atom]? {
         guard let children = component.children, children.count >= 3,
               let range = children[children.count - 2].id.range(of: "\(probeMark)0:") else { return nil }
-        let codes = children[children.count - 2].id[range.upperBound...]
-        guard codes.count == children.count - 2 else { return nil }
-        return codes.map {
+        let parts = children[children.count - 2].id[range.upperBound...].split(separator: ":")
+        guard let codes = parts.first, codes.count == children.count - 2 else { return nil }
+        var atoms = codes.map {
             Atom(box: $0 == "b" || $0 == "B" || $0 == "x", spaceBefore: $0 == "B" || $0 == "W",
                  breakBefore: $0 == "v" || $0 == "x", softBefore: $0 == "s", hyphen: $0 == "h")
         }
+        guard parts.count == 2, parts[1].count == atoms.count else { return atoms }
+        for (i, side) in parts[1].enumerated() { atoms[i].leftToRight = side == "l" }
+        return atoms
     }
 }

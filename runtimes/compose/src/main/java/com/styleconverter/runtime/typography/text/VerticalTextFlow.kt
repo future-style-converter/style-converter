@@ -102,6 +102,7 @@ object VerticalTextFlow {
      *
      * Ranges (UAX #50 Vertical_Orientation=U, abridged):
      *  - U+1100–U+11FF  Hangul Jamo
+     *  - U+25A0–U+25FF  Geometric Shapes (wave 59: the disclosure triangles)
      *  - U+2E80–U+303E  CJK Radicals, Kangxi, CJK Symbols & Punctuation
      *  - U+3041–U+33FF  Kana, Bopomofo, Hangul Compat Jamo, Kanbun,
      *                   CJK Strokes, Enclosed CJK, CJK Compatibility
@@ -123,6 +124,7 @@ object VerticalTextFlow {
      */
     fun isUprightOrientation(codePoint: Int): Boolean = when (codePoint) {
         in 0x1100..0x11FF -> true
+        in 0x25A0..0x25FF -> true
         in 0x2E80..0x303E -> true
         in 0x3041..0x33FF -> true
         in 0x3400..0x4DBF -> true
@@ -139,6 +141,10 @@ object VerticalTextFlow {
         in 0x30000..0x3FFFD -> true
         else -> false
     }
+
+    /** A geometric shape: upright like a CJK letter, but from a face without
+     *  vertical metrics, so it advances by the em box (UprightLineMetrics). */
+    fun isShape(codePoint: Int): Boolean = codePoint in 0x25A0..0x25FF
 
     /**
      * The glyph orientation for one run, or `null` when the mode is not

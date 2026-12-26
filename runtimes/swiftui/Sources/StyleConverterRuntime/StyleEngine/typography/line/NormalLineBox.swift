@@ -77,7 +77,7 @@ enum NormalLineBox {
         -> (ascender: CGFloat, descender: CGFloat, leading: CGFloat) {
         // 1. A document @font-face (wave-47 Z4) outranks every design: the
         //    monospace pin (DejaVu Sans Mono == Menlo metrics) rides here.
-        if let name = faceName, let f = UIFont(name: name, size: fontSizePx) {
+        if let name = faceName, let f = SystemUiLine.uiFont(name: name, size: fontSizePx) {
             // UIFont's own hhea-derived numbers — what TextKit lays out with.
             return (f.ascender, f.descender, f.leading)
         }

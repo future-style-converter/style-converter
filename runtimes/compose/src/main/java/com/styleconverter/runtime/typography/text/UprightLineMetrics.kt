@@ -64,8 +64,25 @@ internal data class UprightLineMetrics(val advancePx: Int? = null, val lineBoxPx
          */
         fun ofMixed(config: WritingModeConfig, text: String, emPx: Float, lineHeightPx: Float): UprightLineMetrics? {
             if (config.textOrientation != TextOrientationValue.MIXED || text.any(Char::isWhitespace)) return null
+            // Wave 59: a shape comes from a face without vertical metrics; [ofShape] has it.
+            if (text.any { VerticalTextFlow.isShape(it.code) }) return null
             return UprightLineMetrics(
                 advancePx = emPx.takeIf { it.isFinite() && it > 0f }?.let { Math.round(it) },
+                lineBoxPx = lineHeightPx.takeIf { it.isFinite() && it > 0f }?.let { Math.round(it) },
+            )
+        }
+
+        /**
+         * Wave 59 (L5 U1) — the metrics of geometric shapes under
+         * `text-orientation: mixed`: upright (UAX #50 `U`), but their face has
+         * no vertical metrics, so each advances by the em box of the line's
+         * font, as every glyph does under `upright`. Null for any other run.
+         */
+        fun ofShape(config: WritingModeConfig, text: String, emBoxPx: () -> Float?, lineHeightPx: Float): UprightLineMetrics? {
+            if (config.textOrientation != TextOrientationValue.MIXED || text.isEmpty()) return null
+            if (!text.all { VerticalTextFlow.isShape(it.code) }) return null
+            return UprightLineMetrics(
+                advancePx = emBoxPx()?.takeIf { it.isFinite() && it > 0f }?.let { Math.round(it) },
                 lineBoxPx = lineHeightPx.takeIf { it.isFinite() && it > 0f }?.let { Math.round(it) },
             )
         }

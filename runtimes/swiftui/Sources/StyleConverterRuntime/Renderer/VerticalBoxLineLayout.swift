@@ -45,6 +45,10 @@ extension VerticalBoxLine {
             longest = max(longest, cursor)
             lines[lines.count - 1].append(i)
         }
+        // A paragraph that had to wrap fills the available length (fit-content,
+        // css-sizing-3 §5.1); forced breaks alone leave it as long as its lines.
+        let height = wrapped ? max(longest, limit ?? 0) : longest
+        for line in lines { placeFromBottom(atoms, line, &tops, sizes, space: space, height: height) }
         // Each line is as thick as its thickest atom; the atoms share its centre.
         let thick = lines.map { line in line.map { sizes[$0].width }.max() ?? 0 }
         let width = thick.reduce(0, +)
@@ -57,13 +61,30 @@ extension VerticalBoxLine {
             }
             before += thick[n]
         }
-        // A paragraph that had to wrap fills the available length (fit-content,
-        // css-sizing-3 §5.1); forced breaks alone leave it as long as its lines.
-        let height = wrapped ? max(longest, limit ?? 0) : longest
         let shown = Set(lines.joined())
         let hidden = Set(atoms.indices.filter { atoms[$0].hyphen && !shown.contains($0) })
         return Placement(origins: origins, size: CGSize(width: width.rounded(), height: height.rounded()),
                          hidden: hidden)
+    }
+
+    /// An rtl or end-aligned `line` of a paragraph `height` long: it ends at the
+    /// bottom, its atoms in visual order (VerticalLineBidi). Else nothing to do.
+    private static func placeFromBottom(_ atoms: [Atom], _ line: [Int], _ tops: inout [CGFloat],
+                                        _ sizes: [CGSize], space: CGFloat, height: CGFloat) {
+        guard !line.contains(where: { atoms[$0].leftToRight == nil }) else { return }
+        // The white space before an atom stands on the side of its logical neighbour:
+        // above it inside a Latin run, below its group between two groups.
+        let gaps = CGFloat(line.dropFirst().filter { atoms[$0].spaceBefore }.count) * space
+        let length = line.map { sizes[$0].height }.reduce(0, +) + gaps
+        var cursor = height - length
+        for group in VerticalLineBidi.visual(line, left: atoms.map { $0.leftToRight == true }) {
+            for (n, i) in group.enumerated() {
+                if n > 0, atoms[i].spaceBefore { cursor += space }
+                tops[i] = cursor
+                cursor += sizes[i].height
+            }
+            if let first = group.first, atoms[first].spaceBefore { cursor += space }
+        }
     }
 
     /// The room atom `i` needs on a line: a piece of a word cut at soft hyphens
@@ -98,18 +119,30 @@ struct VerticalBoxLineLayout: Layout {
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
-        placement(subviews).size
+        var size = placement(subviews).size
+        // A line that stands at the bottom edge of the box needs the whole box.
+        if standsAtBottom, let offered = proposal.height, offered.isFinite { size.height = max(size.height, offered) }
+        return size
     }
+
+    private var standsAtBottom: Bool { atoms.contains { $0.leftToRight != nil } }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
         let placed = placement(subviews)
         let at = placed.origins
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let below = standsAtBottom ? max(0, bounds.height - placed.size.height) : 0
         for i in subviews.indices {
             // The probes are hidden; they rest at the origin.
             var origin = i < at.count ? at[i] : .zero
             // A layout must place every subview: an unused hyphen goes far outside.
             if placed.hidden.contains(i) { origin.x = -100_000 }
-            subviews[i].place(at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
+            // The lines stack along the writing mode, not along `direction`; SwiftUI
+            // mirrors every x under rtl, so it is given the mirrored one.
+            if subviews.layoutDirection == .rightToLeft, i < sizes.count {
+                origin.x = bounds.width - origin.x - sizes[i].width
+            }
+            subviews[i].place(at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y + (i < at.count ? below : 0)),
                               anchor: .topLeading, proposal: .unspecified)
         }
     }
