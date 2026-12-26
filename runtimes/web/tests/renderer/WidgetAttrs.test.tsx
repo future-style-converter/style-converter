@@ -235,6 +235,20 @@ describe('list-ordinal attrs (wave-27)', () => {
     expect(out).toContain('start="30"');
   });
 
+  // wave-58 lane L15 — css-lists/counter-list-item's third reversed list: a, b,
+  // `<li value=30>` c, d, `<li value=35>` e, f. Chrome alone writes 6. 5. 30.
+  it('starts a countdown at the number that reaches the first numbered item', () => {
+    const li = (value?: string) => node(comp({ meta: { sourceTag: 'li', ...(value ? { attrs: { value } } : {}) } }));
+    const items = [li(), li(), li('30'), li(), li('35'), li()];
+    const ol = (attrs: Record<string, string | boolean>, kids = items) =>
+      html(node(comp({ meta: { sourceTag: 'ol', attrs } }), kids), { mapTag: (t) => t ?? 'div' });
+    expect(ol({ reversed: true })).toContain('start="32"');
+    // The author's own start, a forward list and a list without a value stay as written.
+    expect(ol({ reversed: true, start: '9' })).toContain('start="9"');
+    expect(ol({})).not.toContain('start=');
+    expect(ol({ reversed: true }, [li(), li()])).not.toContain('start=');
+  });
+
   // ── wave-56 lane L14: the table-cell span lane ───────────────────────────
   // css-tables/border-conflict-resolution's `<td colspan="4">` and
   // border-collapse-rowspan-cell's `<td rowspan="2">`, verbatim wire attrs.
