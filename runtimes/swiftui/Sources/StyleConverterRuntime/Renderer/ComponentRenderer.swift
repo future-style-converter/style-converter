@@ -5968,8 +5968,10 @@ private struct PlaceholderLabel: View {
             // Wave 58 (L11 U6) — a browser keeps widths in 1/64 px, rounded down: the
             // 433.4766 px of 45 characters fit a `45ch` box of 433.469 px.
             let layoutUnit: CGFloat = wptCaptureMode ? 1.0 / 64.0 : 0
+            // One text and one width for both folds, the lines and their count per paragraph.
+            let folded = limited ?? faces?.text ?? transformedText
             let lines = GreedyLineBreaker.lines(
-                text: limited ?? faces?.text ?? transformedText,
+                text: folded,
                 maxWidth: avail + layoutUnit,
                 measure: measure,
                 // Wave 40 — the dictionary, or nil. CFStringGetHyphenation…
@@ -6000,9 +6002,9 @@ private struct PlaceholderLabel: View {
                 keepAll: textConfig.keepAll)
             if let justified = textConfig.justified {
                 // Each paragraph on its own and unclamped, for its last line.
-                let counts = (limited ?? transformedText).components(separatedBy: "\n").map { paragraph in
+                let counts = folded.components(separatedBy: "\n").map { paragraph in
                     GreedyLineBreaker.lines(
-                        text: paragraph, maxWidth: avail, measure: measure,
+                        text: paragraph, maxWidth: avail + layoutUnit, measure: measure,
                         hyphenate: limited != nil ? nil : hyphenLocale.map { loc in
                             { word in AutoHyphenation.breakOffsets(in: word, locale: loc) }
                         },
