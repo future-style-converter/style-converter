@@ -199,6 +199,63 @@ class OutOfFlowContainingBlockTest {
             "wpt__css-view-transitions__auto-name-from-id.json",
             "wpt__css-view-transitions__auto-name-from-id-shadow.json",
         )
+        // Nor these: wave 58 re-extracted them (scrolled and scripted pages with their live positions, top layers, `all`).
+        // On wave57-final's documents, which hold the old form, the same code left all of them alone.
+        val reExtracted58 = setOf(
+            "wpt__CSS2__floats-clear__clear-on-parent-and-child.json",
+            "wpt__css-anchor-position__anchor-center-overflow-001.json",
+            "wpt__css-anchor-position__anchor-center-overflow-002.json",
+            "wpt__css-anchor-position__anchor-center-overflow-003.json",
+            "wpt__css-anchor-position__anchor-center-overflow-004.json",
+            "wpt__css-anchor-position__anchor-center-scroll-001.json",
+            "wpt__css-anchor-position__anchor-center-scroll-002.json",
+            "wpt__css-anchor-position__anchor-center-scroll-003.json",
+            "wpt__css-anchor-position__anchor-fieldset-001.json",
+            "wpt__css-anchor-position__anchor-scope-scroll.json",
+            "wpt__css-anchor-position__anchor-scroll-chained-001.json",
+            "wpt__css-anchor-position__anchor-scroll-chained-002.json",
+            "wpt__css-anchor-position__anchor-scroll-chained-003.json",
+            "wpt__css-anchor-position__anchor-scroll-chained-004.json",
+            "wpt__css-anchor-position__anchor-scroll-chained-fallback.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-1.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-2.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-3.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-4.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-5.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-color-6.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-1.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-2.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-3.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-4.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-5.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-clipping-image-6.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-2.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-3.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-4.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-local-positioning-5.json",
+            "wpt__css-backgrounds__background-attachment-local__attachment-scroll-positioning-1.json",
+            "wpt__css-cascade__all-prop-001.json",
+            "wpt__css-overflow__column-style-change-triggers-relayout.json",
+            "wpt__css-position__containing-block-change-scrollframe.json",
+            "wpt__css-position__overlay__author-overlay-top-layer-removal.json",
+            "wpt__css-position__overlay__overlay-button-appearance.json",
+            "wpt__css-position__overlay__overlay-transition-backdrop-entry.json",
+            "wpt__css-position__overlay__overlay-transition-backdrop.json",
+            "wpt__css-position__overlay__overlay-transition-dialog.json",
+            "wpt__css-pseudo__backdrop-animate-002.json",
+            "wpt__css-view-transitions__capture-with-offscreen-child-translated.json",
+            "wpt__css-view-transitions__dialog-in-top-layer-during-transition-new.json",
+            "wpt__css-view-transitions__dialog-in-top-layer-during-transition-old.json",
+            "wpt__css-view-transitions__element-stops-grouping-after-animation.json",
+            "wpt__css-view-transitions__empty-render-target-capture.json",
+            "wpt__css-view-transitions__escaped-name.json",
+            "wpt__css-view-transitions__hit-test-unpainted-element.json",
+            "wpt__css-view-transitions__hit-test-unrelated-element.json",
+            "wpt__css-view-transitions__inline-child-with-overflow-shadow.json",
+            "wpt__filter-effects__backdrop-filter-edge-behavior.json",
+            "wpt__selectors__caret-color-visited-inheritance.json",
+        )
+        assertEquals("every document wave 58 re-extracted still differs", emptySet<String>(), reExtracted58 - moved.toSet())
         assertEquals("every document wave 57 re-extracted still differs", emptySet<String>(), reExtracted57 - moved.toSet())
         assertEquals("the generated boxes still count", emptySet<String>(), positionedPseudos - moved.toSet())
         assertEquals("the contents hosts still turn off", emptySet<String>(), contentsHosts - hostOff.toSet())
@@ -210,11 +267,11 @@ class OutOfFlowContainingBlockTest {
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
             "wpt__css-position__position-relative-003.json", "wpt__css-position__position-relative-004.json",
             "wpt__filter-effects__backdrop-filter-containing-block.json",
-        ), moved - reExtracted - reExtracted57 - positionedPseudos - contentsHosts)
+        ), moved - reExtracted - reExtracted57 - reExtracted58 - positionedPseudos - contentsHosts)
         assertEquals("every re-extracted document still differs from the base", emptySet<String>(), reExtracted - moved.toSet())
-        assertEquals(moved - reExtracted - reExtracted57 - positionedPseudos - contentsHosts - setOf(
+        assertEquals(moved - reExtracted - reExtracted57 - reExtracted58 - positionedPseudos - contentsHosts - setOf(
             "wpt__CSS2__abspos__static-fixed-inside-abspos.json",
             "wpt__css-position__position-fixed-scroll-nested-fixed.json",
-        ), hostOff - contentsHosts)
+        ), hostOff - contentsHosts - reExtracted58)
     }
 }

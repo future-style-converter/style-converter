@@ -27,9 +27,10 @@ class AbsposPaddingOriginTest {
 
     @Test
     fun `the corpus boxes move up by the padding`() {
-        // `padding-top: 100px` around a child with `top: 100px`.
-        assertEquals(listOf(DpOffset(0.dp, (-100).dp)),
-            shifts("css-backgrounds", "background-attachment-local__attachment-local-positioning-3") { it.word("Position") == "ABSOLUTE" })
+        // `padding-top: 100px` around a child with `top: 100px`: attachment-local-positioning-3 as wave57-final has it
+        // (since wave 58 the reader delivers that page scrolled, without the inner absolute box).
+        assertEquals(DpOffset(0.dp, (-100).dp), AbsposPaddingOrigin.shift(listOf(p("PaddingTop", """{"px":100}""")),
+            listOf(p("Position", "\"ABSOLUTE\""), p("Left", """{"px":44.66}"""), p("Top", """{"px":100}""")), parentRtl = false))
         assertEquals(listOf(DpOffset(0.dp, (-5).dp)),
             shifts("css-transforms", "3d-rendering-context-and-z-ordering-001") { it.word("Position") == "RELATIVE" })
     }

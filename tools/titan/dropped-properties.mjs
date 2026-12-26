@@ -44,6 +44,8 @@ const EMPTIED = /^\[CSS Parser\] Expanded '(.*)' → *$/s;
 // Each entry that holds a value: how it starts, and what it holds once whole.
 const VALUED = [
   [/^\[CSS Parser\] Dropped invalid declaration '/, DROPPED],
+  // `all: revert` beats the declarations before it (css-cascade-4 §3.2): no drop, so no row. `all: attr(x)` can be one.
+  [/^\[CSS Parser\] 'all: /, /' (?:overrides |is invalid at computed-value time)/s],
   [/^\[CSS Parser\] '/, COMPUTED],
   [/^\[CSS Parser\] \S+ shorthand: unrecognised component '/, PARTIAL],
   [/^\[CSS Parser\] Expanded '/, /' → /],              // whole with or without longhands behind the arrow

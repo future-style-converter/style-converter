@@ -171,24 +171,29 @@ test('summarize counts distinct tests, not cells', () => {
 
 // ── 3. the verbatim corpus run of record (local-only) ───────────────────────
 
-// The gate run local-only tests read (corpus-run.mjs). This layer was written
-// on wave49-final; that run was pruned on 2026-11-17 and the layer re-keyed
-// in wave 56 — the canonical cell is still red-passing on the run of record.
+// The gate run local-only tests read (corpus-run.mjs). The wave-49 headline cell, hit-test-unrelated-element, passed
+// with a red square on all three platforms until wave 58 fixed it: it is the control for "no red". The page that still
+// passes with red is a column flow the natives cannot lay out yet; when a wave fixes it, take another PASS line of
+// `node tools/titan/red-square-census.mjs <run>` (its module prints the cells).
 const RUN = corpusRunDir();
 
-test('corpus run: the canonical hit-test-unrelated-element cell is red-passing on all three platforms', (t) => {
+test('corpus run: a passing cell with red is found, the repaired headline cell is clean', (t) => {
   if (!existsSync(join(RUN, 'sections', 'css-view-transitions', 'manifest.json'))) {
     t.skip(`corpus run of record (${corpusRunId()}) not present on this machine`); return;
   }
-  // One section only (fast); the full census is behind TITAN_CENSUS_FULL below.
-  const { cells } = censusRun(RUN, { sections: ['css-view-transitions'] });
-  const canon = cells.filter((c) => c.test === 'css/css-view-transitions/hit-test-unrelated-element.html');
-  assert.equal(canon.length, 3, 'three scored platforms');
-  for (const c of canon) {
+  // Two sections only (fast); the full census is behind TITAN_CENSUS_FULL below.
+  const { cells } = censusRun(RUN, { sections: ['css-view-transitions', 'css-anchor-position'] });
+  const of = (test) => cells.filter((c) => c.test === `css/${test}.html`);
+  const clean = of('css-view-transitions/hit-test-unrelated-element');
+  assert.equal(clean.length, 3, 'three scored platforms');
+  for (const c of clean) assert.deepEqual([c.flagged, c.wptPass], [false, true], `${c.platform} paints red again`);
+  const red = of('css-anchor-position/anchor-position-multicol-013').filter((c) => c.platform !== 'web');
+  assert.equal(red.length, 2, 'both natives scored');
+  for (const c of red) {
     assert.equal(c.flagged, true, `${c.platform} paints red where the ref has none`);
-    assert.equal(c.wptPass, true, `${c.platform} is recorded as a PASS — the wave-49 headline`);
+    assert.equal(c.wptPass, true, `${c.platform} is recorded as a PASS`);
     assert.equal(c.refRedPct, 0);
-    assert.ok(c.capRedPct > 4, `capture red ${c.capRedPct}% (measured 4.27 %)`);
+    assert.ok(c.capRedPct > 2, `capture red ${c.capRedPct}% (measured 2.4 and 3.4 %)`);
   }
 });
 
@@ -230,6 +235,12 @@ const FULL_BANNERS = {
     scoredCells: 4097,
     passing: { total: 106, web: 4, ios: 47, android: 55, tests: 60 },
     failing: { total: 16, web: 1, ios: 8, android: 7, tests: 10 },
+  },
+  // Wave 58, 2026-12-26: the closing gate (corpus-v6.24's run). 4241 cells: 144 newly measured.
+  'wave58-final': {
+    scoredCells: 4241,
+    passing: { total: 23, web: 2, ios: 10, android: 11, tests: 13 },
+    failing: { total: 9, web: 1, ios: 5, android: 3, tests: 5 },
   },
 };
 
