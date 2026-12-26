@@ -6044,9 +6044,6 @@ private struct PlaceholderLabel: View {
             }
             let overlong = fillsUnit || GreedyLineBreaker.hasUnbreakableOverflowingLine(
                 lines, maxWidth: avail,
-                // Wave 57 (L4 U6): the limits left no point unspent, so TextKit may
-                // not cut what still overflows (css-text-3 §5.5).
-                dictionaryHyphenation: hyphenLocale != nil && limited == nil,
                 // Wave 54 (lane L3, U2-ios): a line overflowing only by the hyphen
                 // string its own break painted has no opportunity left (css-text-3
                 // §5.5, SpentHyphen) — so TextKit must not re-wrap `tial/-/`.

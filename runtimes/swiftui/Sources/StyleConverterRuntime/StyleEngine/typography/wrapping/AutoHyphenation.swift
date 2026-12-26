@@ -86,26 +86,6 @@ enum AutoHyphenation {
     /// Minikin MIN_PREFIX 2 / MIN_SUFFIX 3; five is the shared floor).
     private static let minHyphenatableWord = 5
 
-    /// Could a dictionary find a break inside `text`? The hyphenation
-    /// half of "is this line breakable?", the companion to
-    /// `DecorationOps.hasSoftWrapOpportunity`'s UAX #14 half. A digit run
-    /// (`00000`) has no letters and therefore nowhere to hyphenate, so a
-    /// line made of one still counts as unbreakable and keeps the §5.2
-    /// overflow rule — the Compose twin measured that on
-    /// css-text/hyphens-punctuation-001.
-    static func hasDictionaryOpportunity(_ text: String) -> Bool {
-        var run = 0
-        for c in text {
-            if c.isLetter {
-                run += 1
-                if run >= minHyphenatableWord { return true }
-            } else {
-                run = 0
-            }
-        }
-        return false
-    }
-
     // MARK: - The hyphenator (the half Minikin owns on Android)
 
     /// Cache of resolved locales: `CFLocale` construction plus the
