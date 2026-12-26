@@ -42,4 +42,21 @@ object BlinkDashRhythm {
         val takeWide = narrow <= 0f || kotlin.math.abs(wide - gap) < kotlin.math.abs(narrow - gap)
         return floatArrayOf(dash, if (takeWide) wide else narrow)
     }
+
+    /**
+     * `[dash, gap]` for a CLOSED line [len] long (a rounded border drawn in one
+     * stroke): the dash keeps its length and the gap is set so whole periods
+     * fill the line (Blink `SelectBestDashGap`, closed path). A line too short
+     * for one period keeps the nominal pair. Twin: `ClosedDashFit.swift`.
+     */
+    fun closed(len: Float, width: Float, zoom: Float = 1f): FloatArray {
+        val (dash, gap) = nominal(width, zoom).let { it[0] to it[1] }
+        val fewer = kotlin.math.floor(len / (dash + gap))
+        if (!len.isFinite() || fewer < 1f) return floatArrayOf(dash, gap)
+        val wide = len / fewer - dash
+        val narrow = len / (fewer + 1) - dash
+        // Whichever gap is nearer to the nominal one; a gap must stay a gap.
+        val takeWide = narrow <= 0f || kotlin.math.abs(wide - gap) < kotlin.math.abs(narrow - gap)
+        return floatArrayOf(dash, if (takeWide) wide else narrow)
+    }
 }

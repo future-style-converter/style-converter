@@ -10,6 +10,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.modifier.modifierLocalConsumer
+import com.styleconverter.runtime.rendering.ModifierLocalUsedZoom
 
 /**
  * Applies CSS outline styling to Compose modifiers.
@@ -63,7 +65,12 @@ object OutlineApplier {
     fun applyOutline(modifier: Modifier, config: OutlineConfig): Modifier {
         if (!config.hasOutline) return modifier
 
-        return modifier.drawWithContent {
+        // The CSS zoom around this box, read before the first draw (dash rhythm).
+        var usedZoom = 1f
+        val target = if (config.style == OutlineStyle.DASHED)
+            modifier.modifierLocalConsumer { usedZoom = ModifierLocalUsedZoom.current } else modifier
+
+        return target.drawWithContent {
             // Element content (background, borders, text) first — the CSS
             // painting order puts the outline above all of it.
             drawContent()
@@ -75,7 +82,7 @@ object OutlineApplier {
                 OutlineStyle.INSET -> drawFlatShadedRing(config, inset = true)
                 OutlineStyle.OUTSET -> drawFlatShadedRing(config, inset = false)
                 // Dashed: four fitted sides, as Chrome paints them.
-                OutlineStyle.DASHED -> with(OutlineDashedSides) { drawDashedOutline(config) }
+                OutlineStyle.DASHED -> with(OutlineDashedSides) { drawDashedOutline(config, usedZoom) }
                 // Uniform-color styles keep the single-stroke painter.
                 else -> drawStrokeRing(config)
             }

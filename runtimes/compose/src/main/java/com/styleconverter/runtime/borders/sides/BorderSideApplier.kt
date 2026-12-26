@@ -11,9 +11,12 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.modifier.modifierLocalConsumer
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.borders.behindContentBorder
 import com.styleconverter.runtime.borders.drawInOrder
+import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
+import com.styleconverter.runtime.rendering.ModifierLocalUsedZoom
 import com.styleconverter.runtime.core.types.ValueExtractors.LineStyle
 
 /**
@@ -74,7 +77,13 @@ object BorderSideApplier {
      * the band paints BEFORE the content (CSS 2.1 Appendix E §E.2); the
      * default false keeps every other caller's chain exactly as it was.
      */
-    fun applyBorders(modifier: Modifier, config: AllBordersConfig, behindContent: Boolean = false): Modifier {
+    fun applyBorders(
+        modifier: Modifier,
+        config: AllBordersConfig,
+        behindContent: Boolean = false,
+        /** The box's radius: a uniform dashed border then runs round it in one line. */
+        radius: BorderRadiusConfig? = null,
+    ): Modifier {
         if (!config.hasBorders) return modifier
 
         // Fast path: every side identical + DECLARED SOLID — delegates to
@@ -105,7 +114,18 @@ object BorderSideApplier {
         // of the background and lets it survive the cascade. Wave 55 (L6 U2):
         // with [behindContent] the node sits INNER of the background, so the
         // band can paint before the content (band → children, CSS 2.1 E.2).
-        val paintSides: DrawScope.() -> Unit = {
+        // The CSS zoom around this box, read before the first draw (dash rhythm).
+        var usedZoom = 1f
+        val dashed = listOf(config.top, config.end, config.bottom, config.start).any { it.style == LineStyle.DASHED }
+        val target = if (dashed) modifier.modifierLocalConsumer { usedZoom = ModifierLocalUsedZoom.current } else modifier
+        val paintSides: DrawScope.() -> Unit = paint@{
+            if (RoundedDashedBorder.applies(config, radius)) {
+                val width = config.top.width?.toPx() ?: 0f
+                if (width > 0f) with(RoundedDashedBorder) {
+                    strokeRing(width, config.top.color ?: Color.Black, radius!!, usedZoom)
+                }
+                return@paint
+            }
             // Pull each side's width once (absent = no border on that side).
             val topWidth = config.top.width?.toPx() ?: 0f
             val endWidth = config.end.width?.toPx() ?: 0f
@@ -116,23 +136,23 @@ object BorderSideApplier {
             // inset/outset can shade top/bottom differently from left/right.
             paintSide(
                 side = Side.TOP, width = topWidth,
-                style = config.top.style, color = config.top.color
+                style = config.top.style, color = config.top.color, zoom = usedZoom
             )
             paintSide(
                 side = Side.END, width = endWidth,
-                style = config.end.style, color = config.end.color
+                style = config.end.style, color = config.end.color, zoom = usedZoom
             )
             paintSide(
                 side = Side.BOTTOM, width = bottomWidth,
-                style = config.bottom.style, color = config.bottom.color
+                style = config.bottom.style, color = config.bottom.color, zoom = usedZoom
             )
             paintSide(
                 side = Side.START, width = startWidth,
-                style = config.start.style, color = config.start.color
+                style = config.start.style, color = config.start.color, zoom = usedZoom
             )
         }
         // Band then content through the shared drawInOrder (L6 U2), else the legacy content-then-band.
-        return modifier.drawWithContent { if (behindContent) drawInOrder({ paintSides() }, { drawContent() }) else { drawContent(); paintSides() } }
+        return target.drawWithContent { if (behindContent) drawInOrder({ paintSides() }, { drawContent() }) else { drawContent(); paintSides() } }
     }
 
     // Enum identifying which side is currently being painted — drives
@@ -150,7 +170,8 @@ object BorderSideApplier {
         side: Side,
         width: Float,
         style: LineStyle?,
-        color: Color?
+        color: Color?,
+        zoom: Float = 1f
     ) {
         // No border on this side — missing width, or the style is
         // none/hidden or ABSENT. CSS 2.1 §8.5.3: border-style initial is
@@ -177,7 +198,7 @@ object BorderSideApplier {
                 // `1 / density`: the 3px rhythm threshold is one of CSS px.
                 val dash = fittedDashIntervals(
                     kotlin.math.abs(end.x - start.x) + kotlin.math.abs(end.y - start.y),
-                    width, 1f / density,
+                    width, zoom / density,
                 )
                 // No gap means a side too short to dash: paint it solid.
                 drawStrokedLine(c, start, end, width, if (dash[1] <= 0f) null else PathEffect.dashPathEffect(dash))
