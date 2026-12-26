@@ -1,0 +1,10 @@
+# wave 59, phase 3: decisions taken while planning.
+expectations['planDecisions'] = [
+  {'id': 'D1', 'conflict': 'wave 58 wrote its forecasts after the trial drawings', 'resolution': 'the pass forecasts of this plan are written before any builder starts and never change afterwards.'},
+  {'id': 'D2', 'conflict': 'several lanes can change one picture', 'resolution': 'the picture belongs to the first lane that names it; pictures and documents no lane named are listed under the lane joined.'},
+  {'id': 'D3', 'conflict': 'no geometry probes', 'resolution': 'every changed picture is looked at beside its reference by a reader, and gained ones by a second reader.'},
+  {'id': 'D4', 'conflict': 'most repairs correct pictures that already passed', 'resolution': 'the review counts them as corrected, separately from gained cells.'},
+  {'id': 'D5', 'conflict': 'filter-effects/backdrop-filter-basic-blur is fenced off: never a target, never excused', 'resolution': 'no lane claims it, so it stays a cell that must not move. If a general rule moves its picture the report says so.'},
+  {'id': 'D6', 'conflict': 'a loss accepted after a trial drawing', 'resolution': 'it goes into expected.lost with its reason before the closing run starts, or the unit is taken out.'},
+  {'id': 'D7', 'conflict': 'faults of the reference, the harness or Chrome (queue part E)', 'resolution': 'left out: they change what is measured, not what is drawn, and need the owner.'},
+]

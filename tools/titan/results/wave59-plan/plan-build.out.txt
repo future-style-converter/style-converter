@@ -1,0 +1,26 @@
+generatedWith: argv [] · 14 input files (sha256 each in expectations.json generatedWith.inputs); decisions: reverted 0 · restate 0 · contingency 0
+watchlist.txt: 36 watch lines
+expectations.json: union capture carriers {'web': 2, 'ios': 15, 'android': 16} · wire carriers 0
+scored cells 4241 = carrier cells 33 + named must-not-move 0 + complement 4205 + ring-fenced 3
+stage-1 probe (11): CSS2,css-anchor-position,css-break,css-counter-styles,css-flexbox,css-multicol,css-text,css-text-decor,css-values,css-writing-modes,filter-effects
+probe sections (11): CSS2,css-anchor-position,css-break,css-counter-styles,css-flexbox,css-multicol,css-text,css-text-decor,css-values,css-writing-modes,filter-effects · not probed: css-backgrounds,css-cascade,css-color,css-contain,css-display,css-gaps,css-grid,css-images,css-lists,css-masking,css-overflow,css-position,css-pseudo,css-sizing,css-tables,css-transforms,css-ui,css-view-transitions,selectors
+geometry keys first read at the closing gate (section not probed): 0 []
+gating predictions (floor 0.95): 0
+revert units (commits): 45 (+ contingency 0)
+predicted f->P flips by tier (DEGENERATE ones included — the scorer counts them): {"web": {"HIGH/MED-HIGH": 0, "MED/MED-LOW": 0, "LOW": 0}, "ios": {"HIGH/MED-HIGH": 0, "MED/MED-LOW": 7, "LOW": 0}, "android": {"HIGH/MED-HIGH": 0, "MED/MED-LOW": 8, "LOW": 0}}
+  L1-columns-anchor: carriers [0, 3, 1] wire 0 predictions 4 mustNotMove 0 units ['q59-24a'] probeSections 1
+  L2-columns-break: carriers [0, 2, 3] wire 0 predictions 5 mustNotMove 0 units ['q59-24b', 'q59-11'] probeSections 2
+  L3-inline-boxes: carriers [0, 3, 3] wire 0 predictions 6 mustNotMove 0 units ['q59-13', 'q59-26'] probeSections 2
+  L4-backdrop-3d: carriers [0, 0, 0] wire 0 predictions 0 mustNotMove 0 units ['q59-6', 'q59-7', 'q59-29'] probeSections 0
+  L5-vertical: carriers [0, 3, 3] wire 0 predictions 6 mustNotMove 0 units ['q59-25'] probeSections 2
+  L6-page-reader: carriers [1, 2, 2] wire 0 predictions 5 mustNotMove 0 units ['q59-1', 'q59-2', 'q59-3', 'q59-4', 'q59-15', 'q59-16', 'q59-17', 'q59-30', 'q59-31', 'q59-36', 'q59-37', 'q59-40'] probeSections 2
+  L7-lines-lists: carriers [1, 1, 2] wire 0 predictions 4 mustNotMove 0 units ['q59-5', 'q59-8', 'q59-9', 'q59-10', 'q59-27', 'q59-41', 'q59-42', 'q59-43'] probeSections 2
+  L8-floats-grid-tables: carriers [0, 1, 2] wire 0 predictions 3 mustNotMove 0 units ['q59-14', 'q59-28', 'q59-32', 'q59-12', 'q59-18', 'q59-19', 'q59-35', 'q59-39', 'q59-34'] probeSections 2
+  L9-real-documents: carriers [0, 0, 0] wire 0 predictions 0 mustNotMove 0 units ['q59-38', 'q59-23', 'q59-23b', 'q59-20', 'q59-21', 'q59-22', 'q59-33'] probeSections 0
+undirected prediction rows (exempt from revert rule 2): 0: 
+down-preregistered rows: []
+f→f rows with floorNA: 18
+geometry keys: 0 = gating 0 + report 0 + control 0 + withdrawn 0; dropped (C4 / C6) 0; probes 0
+geometry gate: NOT APPLICABLE — 0 geometry keys in this plan (the read-outs record this and do not judge R6)
+A/B arms: 
+must-not-move exclusions (another lane's carrier on that platform, or the ring-fence): 0

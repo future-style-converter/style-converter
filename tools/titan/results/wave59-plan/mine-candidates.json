@@ -1,0 +1,227 @@
+[
+ {
+  "id": "L1.q59.24a",
+  "title": "Absolute boxes and mixed content in columns",
+  "confidence": "medium"
+ },
+ {
+  "id": "L2.q59.24b",
+  "title": "Absolute boxes and mixed content in columns",
+  "confidence": "medium"
+ },
+ {
+  "id": "L2.q59.11",
+  "title": "A grid in a balanced column container is not split between its rows",
+  "confidence": "low"
+ },
+ {
+  "id": "L3.q59.13",
+  "title": "The bordered word in a clamped text: no top and bottom border, and 4 to 5 px too high on Android",
+  "confidence": "low"
+ },
+ {
+  "id": "L3.q59.26",
+  "title": "A padded or bordered inline box has no drawing of its own",
+  "confidence": "low"
+ },
+ {
+  "id": "L4.q59.6",
+  "title": "`translate()` in percent is held back under a backdrop filter",
+  "confidence": "low"
+ },
+ {
+  "id": "L4.q59.7",
+  "title": "The backdrop of a rotated box is read from an upright rectangle",
+  "confidence": "low"
+ },
+ {
+  "id": "L4.q59.29",
+  "title": "No shared 3D space between a parent and its children",
+  "confidence": "low"
+ },
+ {
+  "id": "L5.q59.25",
+  "title": "Vertical writing: what is left",
+  "confidence": "medium"
+ },
+ {
+  "id": "L6.q59.1",
+  "title": "Style containment does not scope counters",
+  "confidence": "low"
+ },
+ {
+  "id": "L6.q59.2",
+  "title": "A closed `<details>` shows its content and no triangle",
+  "confidence": "low"
+ },
+ {
+  "id": "L6.q59.3",
+  "title": "Page text is closed too early behind an unclosed `<div>`",
+  "confidence": "low"
+ },
+ {
+  "id": "L6.q59.4",
+  "title": "View-transition groups are stacked in document order",
+  "confidence": "low"
+ },
+ {
+  "id": "L6.q59.15",
+  "title": "Web: the broken-image icon is missing",
+  "confidence": "low"
+ },
+ {
+  "id": "L6.q59.16",
+  "title": "`A <span>B</span>` in a flex container is merged into one text",
+  "confidence": "low"
+ },
+ {
+  "id": "L6.q59.17",
+  "title": "A slanted word in a text with a `<br>` stays upright",
+  "confidence": "low"
+ },
+ {
+  "id": "L6.q59.30",
+  "title": "An inline-block or inline-flex box beside text does not join the line",
+  "confidence": "low"
+ },
+ {
+  "id": "L6.q59.31",
+  "title": "Arabic words that touch are baked as separate boxes",
+  "confidence": "medium"
+ },
+ {
+  "id": "L6.q59.36",
+  "title": "Column-wrap flex box: the item is half as tall as in the reference",
+  "confidence": "low"
+ },
+ {
+  "id": "L6.q59.37",
+  "title": "The `::before` of a fixed box is not drawn on the natives",
+  "confidence": "low"
+ },
+ {
+  "id": "L6.q59.40",
+  "title": "Text that a script inserts is missing",
+  "confidence": "low"
+ },
+ {
+  "id": "L7.q59.5",
+  "title": "An empty inline-block does not make its line taller",
+  "confidence": "low"
+ },
+ {
+  "id": "L7.q59.8",
+  "title": "iOS looks up the rest of a hyphenated word as a new word",
+  "confidence": "low"
+ },
+ {
+  "id": "L7.q59.9",
+  "title": "iOS: a list item with a hanging marker is as narrow as its text",
+  "confidence": "low"
+ },
+ {
+  "id": "L7.q59.10",
+  "title": "List markers: digits of one width, and the gap after an inside marker",
+  "confidence": "low"
+ },
+ {
+  "id": "L7.q59.27",
+  "title": "Clamped lines: single pixels",
+  "confidence": "low"
+ },
+ {
+  "id": "L7.q59.41",
+  "title": "iOS: a word with a raised letter",
+  "confidence": "low"
+ },
+ {
+  "id": "L7.q59.42",
+  "title": "Both natives: the second heading line stands 1 px low",
+  "confidence": "low"
+ },
+ {
+  "id": "L7.q59.43",
+  "title": "Small shifts, one page each",
+  "confidence": "medium"
+ },
+ {
+  "id": "L8.q59.14",
+  "title": "An absolute inline box after a `<br>` stands in the wrong place",
+  "confidence": "low"
+ },
+ {
+  "id": "L8.q59.28",
+  "title": "Floats and clearance: what is left",
+  "confidence": "low"
+ },
+ {
+  "id": "L8.q59.32",
+  "title": "A float after text, and a positioned box over a float",
+  "confidence": "medium"
+ },
+ {
+  "id": "L8.q59.12",
+  "title": "`repeat(auto-fill, 90px)` is dropped by the natives",
+  "confidence": "low"
+ },
+ {
+  "id": "L8.q59.18",
+  "title": "Compose: a table column is 27 px wide for 26.2 px of text",
+  "confidence": "medium"
+ },
+ {
+  "id": "L8.q59.19",
+  "title": "`margin: auto` across a flex row",
+  "confidence": "low"
+ },
+ {
+  "id": "L8.q59.35",
+  "title": "Absolute children of a grid with `fr`, automatic or named tracks",
+  "confidence": "low"
+ },
+ {
+  "id": "L8.q59.39",
+  "title": "iOS: thin borders of empty grid items are missing",
+  "confidence": "low"
+ },
+ {
+  "id": "L8.q59.34",
+  "title": "Compose tables of several rows have no common column widths",
+  "confidence": "low"
+ },
+ {
+  "id": "L9.q59.38",
+  "title": "The ten known differences between the platforms in the fixture net",
+  "confidence": "low"
+ },
+ {
+  "id": "L9.q59.23",
+  "title": "Right-to-left boxes: what is left",
+  "confidence": "low"
+ },
+ {
+  "id": "L9.q59.23b",
+  "title": "Left by the last review of wave 58",
+  "confidence": "low"
+ },
+ {
+  "id": "L9.q59.20",
+  "title": "Small limits of text and lines, no page fails by them",
+  "confidence": "low"
+ },
+ {
+  "id": "L9.q59.21",
+  "title": "Small limits of boxes, no page fails by them",
+  "confidence": "low"
+ },
+ {
+  "id": "L9.q59.22",
+  "title": "Small limits of borders, backgrounds and shapes, no page fails by them",
+  "confidence": "low"
+ },
+ {
+  "id": "L9.q59.33",
+  "title": "`calc-size(auto, min(size, 100px))` never reaches the natives",
+  "confidence": "low"
+ }
+]
