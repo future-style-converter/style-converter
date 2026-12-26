@@ -76,8 +76,11 @@ export const migratedProperties = new Set<string>([
   'OutlineWidth', 'OutlineStyle', 'OutlineColor', 'OutlineOffset',
   // Shadow (1): BoxShadow mirrored under engine/effects/shadow/.
   'BoxShadow',
-  // Misc (3): BoxDecorationBreak / CornerShape / BorderBoundary.
-  'BoxDecorationBreak', 'CornerShape', 'BorderBoundary',
+  // Misc (2): BoxDecorationBreak / BorderBoundary.
+  'BoxDecorationBreak', 'BorderBoundary',
+  // Corner shapes (8, css-borders-4): 4 physical + 4 logical.
+  'CornerTopLeftShape', 'CornerTopRightShape', 'CornerBottomRightShape', 'CornerBottomLeftShape',
+  'CornerStartStartShape', 'CornerStartEndShape', 'CornerEndEndShape', 'CornerEndStartShape',
   // Typography — Phase 6 migration.  See engine/typography/*.  109 properties
   // (CaretColor was already migrated under engine/color/* in Phase 4, so it's
   // not re-added here).

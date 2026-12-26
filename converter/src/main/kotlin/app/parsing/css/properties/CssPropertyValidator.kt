@@ -95,6 +95,11 @@ object CssPropertyValidator {
         "border-bottom-left-radius", "border-bottom-right-radius",
         "border-start-start-radius", "border-start-end-radius",
         "border-end-start-radius", "border-end-end-radius",
+        // css-borders-4 corner shapes: the shorthands, then the longhands.
+        "corner-shape", "corner-top-shape", "corner-right-shape", "corner-bottom-shape", "corner-left-shape",
+        "corner-block-start-shape", "corner-block-end-shape", "corner-inline-start-shape", "corner-inline-end-shape",
+        "corner-top-left-shape", "corner-top-right-shape", "corner-bottom-right-shape", "corner-bottom-left-shape",
+        "corner-start-start-shape", "corner-start-end-shape", "corner-end-end-shape", "corner-end-start-shape",
         "border-image", "border-image-source", "border-image-slice",
         "border-image-width", "border-image-outset", "border-image-repeat",
         "border-collapse", "border-spacing", "border-boundary",
@@ -336,7 +341,7 @@ object CssPropertyValidator {
         // registry drift — pinned by ValidatorRegistryParityTest).
         "all", "field-sizing", "overlay", "reading-flow", "reading-order",
         "interpolate-size",
-        "zoom", "corner-shape", "block-ellipsis", "dynamic-range-limit",
+        "zoom", "block-ellipsis", "dynamic-range-limit",
         "object-view-box", "text-spacing",
 
         // Bookmarks & Footnotes

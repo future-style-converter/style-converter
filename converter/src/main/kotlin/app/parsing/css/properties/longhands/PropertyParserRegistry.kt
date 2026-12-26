@@ -828,8 +828,15 @@ object PropertyParserRegistry {
         "y" to YPropertyParser,
         "d" to DPropertyParser,
 
-        // Corner Shape (1 parser)
-        "corner-shape" to CornerShapePropertyParser,
+        // Corner shapes (css-borders-4; `corner-shape` and the side shorthands expand to these)
+        "corner-top-left-shape" to CornerShapeLonghandParser(::CornerTopLeftShapeProperty),
+        "corner-top-right-shape" to CornerShapeLonghandParser(::CornerTopRightShapeProperty),
+        "corner-bottom-right-shape" to CornerShapeLonghandParser(::CornerBottomRightShapeProperty),
+        "corner-bottom-left-shape" to CornerShapeLonghandParser(::CornerBottomLeftShapeProperty),
+        "corner-start-start-shape" to CornerShapeLonghandParser(::CornerStartStartShapeProperty),
+        "corner-start-end-shape" to CornerShapeLonghandParser(::CornerStartEndShapeProperty),
+        "corner-end-end-shape" to CornerShapeLonghandParser(::CornerEndEndShapeProperty),
+        "corner-end-start-shape" to CornerShapeLonghandParser(::CornerEndStartShapeProperty),
 
         // Dynamic Range (1 parser)
         "dynamic-range-limit" to DynamicRangeLimitPropertyParser,

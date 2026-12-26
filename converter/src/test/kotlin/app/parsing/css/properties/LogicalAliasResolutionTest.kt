@@ -194,17 +194,18 @@ class LogicalAliasResolutionTest {
             assertTrue(CssPropertyValidator.isValidProperty(n), "$n rejected by CssPropertyValidator")
             assertTrue(n in registered, "$n has no registered longhand parser")
         }
-        // 18 logical property groups, 54 flow-relative longhands:
+        // 19 logical property groups, 58 flow-relative longhands:
         //   3 sizing groups × 2 axes  (block-size/inline-size, min-, max-)      =  6
-        //   9 side groups × 4 sides   (margin, inset, padding, border-width /
+        //  10 side groups × 4 sides   (margin, inset, padding, border-width /
         //                              -style / -color, scroll-margin,
-        //                              scroll-padding, corner radius)           = 36
+        //                              scroll-padding, corner radius,
+        //                              corner shape)                            = 40
         //   6 axis groups × 2 axes    (overflow, overscroll-behavior,
         //                              contain-intrinsic-size, background-
         //                              position, scroll-start, scroll-start-
         //                              target)                                  = 12
         // Pinning the total keeps a silently-dropped table row visible.
-        assertEquals(54, LogicalAliasResolution.logicalNames().size, "18 logical groups → 54 flow-relative longhands")
+        assertEquals(58, LogicalAliasResolution.logicalNames().size, "19 logical groups → 58 flow-relative longhands")
     }
 
     // ── writing context ─────────────────────────────────────────────────────

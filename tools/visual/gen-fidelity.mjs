@@ -166,6 +166,9 @@ export function buildCategoryMap() {
     const full = join(IR_MODELS_ROOT, cat);
     if (statSync(full).isDirectory()) walk(full, cat);
   }
+  // A shorthand since wave 58, so without an IR model. It stays drawable: taking
+  // it out would re-roll the seeded draws and with them the committed baselines.
+  map.set('corner-shape', 'borders');
   return map;
 }
 

@@ -168,6 +168,7 @@ object LogicalAliasResolution {
         }
         for (corner in LOGICAL_CORNERS) {
             t["border-$corner-radius"] = "border-${cornerFor(corner, direction)}-radius" // css-logical-1 §4.6 flow-relative corner rounding
+            t["corner-$corner-shape"] = "corner-${cornerFor(corner, direction)}-shape"   // css-borders-4 flow-relative corner shapes
         }
         // Axis-only families: under horizontal-tb the block axis is y and the
         // inline axis is x regardless of direction (css-writing-modes-4 §6.4).

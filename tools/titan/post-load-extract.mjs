@@ -250,6 +250,11 @@ export const POST_LOAD_COMPUTED_PROPERTIES = [
   // already accepts, and only '0px' is delete-not-write (below).
   'border-top-left-radius', 'border-top-right-radius',
   'border-bottom-right-radius', 'border-bottom-left-radius',
+  // wave-58 L21: the SHAPE of those corners (css-borders-4). filter-effects/
+  // backdrop-filter-corner-shape-change sets `corner-shape: scoop` from a
+  // double-rAF after load, so no static declaration of it exists.
+  'corner-top-left-shape', 'corner-top-right-shape',
+  'corner-bottom-right-shape', 'corner-bottom-left-shape',
   // wave-40 lane T1: `transform-style` — the ANCESTOR property that decides
   // whether a 3D subtree flattens, and therefore whether a descendant's
   // `backface-visibility: hidden` hides it.
@@ -367,6 +372,12 @@ export const WRITE_RULES = {
   'border-top-right-radius':    { deleteWhen: '0px' },
   'border-bottom-right-radius': { deleteWhen: '0px' },
   'border-bottom-left-radius':  { deleteWhen: '0px' },
+  // wave-58 L21: `round`, the initial shape, as Chromium 155 computes it (every
+  // keyword comes back as its superellipse).
+  'corner-top-left-shape':     { deleteWhen: 'superellipse(1)' },
+  'corner-top-right-shape':    { deleteWhen: 'superellipse(1)' },
+  'corner-bottom-right-shape': { deleteWhen: 'superellipse(1)' },
+  'corner-bottom-left-shape':  { deleteWhen: 'superellipse(1)' },
   // wave-40 lane T1: `flat` is the css-transforms-2 §7 initial value and what
   // the pinned headless Chromium reports for every element that has not opted
   // into a 3D rendering context, so writing it would stamp a key onto
@@ -474,6 +485,13 @@ export const SHORTHAND_CONFLICTS = [
   // by the existing 'border' entry: the `border` shorthand does not include
   // radius (CSS Backgrounds 3 §4.5), so the strip has to be named.
   'border-radius',
+  // wave-58 L21: every spelling that sets a corner's shape, for the same reason.
+  'corner-shape',
+  'corner-top-shape', 'corner-right-shape', 'corner-bottom-shape', 'corner-left-shape',
+  'corner-block-start-shape', 'corner-block-end-shape',
+  'corner-inline-start-shape', 'corner-inline-end-shape',
+  'corner-start-start-shape', 'corner-start-end-shape',
+  'corner-end-start-shape', 'corner-end-end-shape',
 ];
 
 // ── Top-layer decline (static source scan) ───────────────────────────────────
