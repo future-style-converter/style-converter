@@ -33,14 +33,14 @@ data class HangingPunctuation(
     /**
      * The lines of [text] in a line box [width] wide, or null when nothing hangs
      * at a line end: Minikin, which knows the breaks but not the property, then
-     * keeps the run.
+     * keeps the run. [keepAll]: `word-break: keep-all`, see [IdeographBreaks.offsets].
      */
-    fun lines(text: String, width: Float, hyphenChar: String, measure: (String) -> Float): List<String>? {
+    fun lines(text: String, width: Float, hyphenChar: String, measure: (String) -> Float, keepAll: Boolean = false): List<String>? {
         if ((!end && !last) || width <= 0f) return null
         // The last mark can never be the reason for another line.
         val mark = if (last && text.length > 1 && isClosing(text.last())) text.takeLast(1) else ""
         val fit = { line: String -> measure(fitting(line)) }
-        val lines = IdeographBreaks.lines(text.dropLast(mark.length), width, hyphenChar, fit).toMutableList()
+        val lines = IdeographBreaks.lines(text.dropLast(mark.length), width, hyphenChar, fit, keepAll).toMutableList()
         lines[lines.size - 1] += mark
         val hangs = lines.withIndex().any { (i, line) ->
             val inside = if (i == lines.size - 1) line.dropLast(mark.length) else line

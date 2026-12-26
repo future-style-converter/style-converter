@@ -27,6 +27,14 @@ enum DevolvedTextField {
 
     private static let lengthPx = 145.0
 
+    /// The letters the field shows. A password shows a dot for each letter, as in
+    /// UAControlStretch.fieldText.
+    private static func shown(_ input: IRComponent) -> String? {
+        guard let attrs = input.meta?.attrs, let value = attrs.value, !value.isEmpty else { return input.text }
+        guard attrs.type?.lowercased() == "password" else { return value }
+        return String(repeating: "\u{2022}", count: value.utf16.count)
+    }
+
     /// `input` as the framed box with its value; nil for every other element, and
     /// for a box already rewritten.
     static func resolve(_ input: IRComponent) -> IRComponent? {
@@ -65,10 +73,9 @@ enum DevolvedTextField {
         ua.append(IRProperty(type: "OverflowX", data: .string("HIDDEN")))
         ua.append(IRProperty(type: "OverflowY", data: .string("HIDDEN")))
         let declared = Set(own.map(\.type))
-        let value = input.meta?.attrs?.value ?? ""
         return IRComponent(
             id: input.id, name: input.name, properties: ua.filter { !declared.contains($0.type) } + own,
             selectors: input.selectors, media: input.media, children: input.children, slot: input.slot,
-            text: value.isEmpty ? input.text : value, pseudos: input.pseudos, meta: input.meta, variables: input.variables)
+            text: shown(input), pseudos: input.pseudos, meta: input.meta, variables: input.variables)
     }
 }

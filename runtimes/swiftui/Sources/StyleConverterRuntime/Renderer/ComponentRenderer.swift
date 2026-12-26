@@ -3656,7 +3656,7 @@ public struct ComponentRenderer: View {
                                              hasChildren: child.children?.isEmpty == false,
                                              rtl: rtl)
             fact.lineBreak = child.meta?.role == "line-break"
-            fact.fixedWidth = child.properties.contains { $0.type == "Width" }
+            fact.fixedWidth = FloatRowPacking.hasFixedWidth(child.properties)
             return fact
         }
         // Segment once; only a plan with an actual run leaves the VStack.
@@ -5916,7 +5916,8 @@ private struct PlaceholderLabel: View {
                   !textConfig.preservesSpaces,
                   SoftHyphenPolicy.admitsPreBreak(transformedText,
                                                   dictionary: hyphenLocale != nil,
-                                                  horizontal: horizontalWritingMode)
+                                                  horizontal: horizontalWritingMode,
+                                                  keepAll: textConfig.keepAll)
             else { return (transformedText, false, false, false) }
             // Text width available inside the label: the content box
             // minus the 4px breathing inset each side (dropped in WPT
@@ -5972,7 +5973,8 @@ private struct PlaceholderLabel: View {
                 // so TypographyApplier's TruncationMod needs no change).
                 // nil = every pre-wave-52 run, byte-identical.
                 clamp: blockEllipsisClamp,
-                hanging: textConfig.hanging)
+                hanging: textConfig.hanging,
+                keepAll: textConfig.keepAll)
             if let justified = textConfig.justified {
                 // Each paragraph on its own and unclamped, for its last line.
                 let counts = (limited ?? transformedText).components(separatedBy: "\n").map { paragraph in
@@ -5982,7 +5984,7 @@ private struct PlaceholderLabel: View {
                             { word in AutoHyphenation.breakOffsets(in: word, locale: loc) }
                         },
                         hyphenChar: textConfig.hyphenateCharacter ?? AutoHyphenation.defaultHyphenCharacter,
-                        hanging: textConfig.hanging).count
+                        hanging: textConfig.hanging, keepAll: textConfig.keepAll).count
                 }
                 justifiedGaps = justified.gaps(lines: lines, paragraphLines: counts,
                                                maxWidth: avail, measure: measure)
@@ -6019,7 +6021,8 @@ private struct PlaceholderLabel: View {
                 // Wave 54 (lane L3, U2-ios): a line overflowing only by the hyphen
                 // string its own break painted has no opportunity left (css-text-3
                 // §5.5, SpentHyphen) — so TextKit must not re-wrap `tial/-/`.
-                spentHyphen: textConfig.hyphenateCharacter, measure: measure)
+                spentHyphen: textConfig.hyphenateCharacter,
+                keepAll: textConfig.keepAll, measure: measure)
             // Wave 56 (lane L18) — an over-wide line that is NOT taken out of
             // the constrained layout is wrapped again by TextKit, so our line
             // count is short (hyphenate-character-002 ios: `tation` in 4.5ch).
@@ -6065,7 +6068,7 @@ private struct PlaceholderLabel: View {
         // Wave 58: ideographs wrap without a space; the pre-break counts their
         // lines, but preserved white space keeps it out.
         let singleLineText = !displayText.contains { $0.isWhitespace }
-            && !(textConfig.preservesSpaces && IdeographBreaks.present(in: displayText))
+            && !(textConfig.preservesSpaces && IdeographBreaks.present(in: displayText, keepAll: textConfig.keepAll))
         // Wave 21 (lane TEXTDECOR, B-RC7) — unbreakable runs must NOT
         // emergency-wrap in WPT capture. CSS gives a run with no
         // soft-wrap opportunity (UAX #14 approximation:
@@ -6095,7 +6098,7 @@ private struct PlaceholderLabel: View {
         // untouched, so every wave-21 capture keeps its exact flag.
         let wptUnbreakableRun = wptCaptureMode
             && !broken.preBroken
-            && !DecorationOps.hasSoftWrapOpportunity(displayText)
+            && !DecorationOps.hasSoftWrapOpportunity(displayText, keepAll: textConfig.keepAll)
         // Wave 37 (lane W7, rule B) — the SAME contract for a run that
         // DOES have soft-wrap opportunities but still contains one word
         // wider than the box. wave 21's whole-run test misses it (a
@@ -6665,7 +6668,7 @@ private struct PlaceholderLabel: View {
                 wordSpacingPx: textConfig.wordSpacingPx, scriptFallback: wptCaptureMode),
             hyphenate: locale.map { loc in { AutoHyphenation.breakOffsets(in: $0, locale: loc) } },
             hyphenChar: textConfig.hyphenateCharacter ?? AutoHyphenation.defaultHyphenCharacter,
-            clamp: clamp, hanging: textConfig.hanging)
+            clamp: clamp, hanging: textConfig.hanging, keepAll: textConfig.keepAll)
     }
 
     /// The same build over any config: a folded member's segment has its own

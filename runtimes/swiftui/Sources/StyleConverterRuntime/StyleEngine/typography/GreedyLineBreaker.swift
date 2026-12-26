@@ -305,20 +305,22 @@ enum GreedyLineBreaker {
     ///     cap with the marker placed by `clampLines` (at the latest soft
     ///     wrap opportunity that fits — `clampHead`). Both twins take it
     ///     in the same position with the same default.
+    ///   - keepAll: wave 58 — `word-break: keep-all`, see IdeographBreaks.
     static func lines(text: String,
                       maxWidth: CGFloat,
                       measure: (String) -> CGFloat,
                       hyphenate: ((String) -> [Int])? = nil,
                       hyphenChar: String = AutoHyphenation.defaultHyphenCharacter,
                       clamp: Clamp? = nil,
-                      hanging: HangingPunctuation? = nil) -> [String] {
+                      hanging: HangingPunctuation? = nil,
+                      keepAll: Bool = false) -> [String] {
         // Wave 58: what hangs at a line end does not have to fit.
         func fit(_ line: String) -> CGFloat { measure(fitting(line, hanging)) }
         // The fold proper (below), then the wave-52 clamp trim over it —
         // identity when no clamp rides, byte-for-byte the wave-41 result.
         let body = hanging?.splitLast(text) ?? (text: text, mark: "")
         var folded = fold(text: body.text, maxWidth: maxWidth, measure: fit,
-                          hyphenate: hyphenate, hyphenChar: hyphenChar)
+                          hyphenate: hyphenate, hyphenChar: hyphenChar, keepAll: keepAll)
         folded[folded.count - 1] += body.mark
         // Hanging spaces that stick out are not drawn: TextKit would wrap there.
         folded = folded.map { measure($0) > maxWidth ? HangingSpaces.drawn($0) : $0 }
@@ -333,7 +335,8 @@ enum GreedyLineBreaker {
                              maxWidth: CGFloat,
                              measure: (String) -> CGFloat,
                              hyphenate: ((String) -> [Int])?,
-                             hyphenChar: String) -> [String] {
+                             hyphenChar: String,
+                             keepAll: Bool) -> [String] {
         var out: [String] = []
         // Hard breaks split paragraphs; each wraps independently.
         for para in text.components(separatedBy: "\n") {
@@ -341,7 +344,7 @@ enum GreedyLineBreaker {
             // empty visual line, preserved for count stability), then
             // decompose each into its display text + explicit ops.
             let words = para.split(separator: " ")
-                .map { IdeographBreaks.adding(to: WordBreakOpportunities.analyze(String($0))) }
+                .map { IdeographBreaks.adding(to: WordBreakOpportunities.analyze(String($0)), keepAll: keepAll) }
             guard !words.isEmpty else { out.append(""); continue }
             // Greedy fold. `line` is the committed-so-far content of the
             // current line. The first word always opens a line; an
@@ -515,10 +518,12 @@ enum GreedyLineBreaker {
                                               tolerance: CGFloat = 0.5,
                                               dictionaryHyphenation: Bool = false,
                                               spentHyphen: String? = nil,
+                                              keepAll: Bool = false,
                                               measure: (String) -> CGFloat) -> Bool {
         lines.contains {
             measure($0) > maxWidth + tolerance
-                && !DecorationOps.hasSoftWrapOpportunity(SpentHyphen.opportunityText($0, spentHyphen: spentHyphen))
+                && !DecorationOps.hasSoftWrapOpportunity(SpentHyphen.opportunityText($0, spentHyphen: spentHyphen),
+                                                         keepAll: keepAll)
                 && !(dictionaryHyphenation && AutoHyphenation.hasDictionaryOpportunity($0))
         }
     }

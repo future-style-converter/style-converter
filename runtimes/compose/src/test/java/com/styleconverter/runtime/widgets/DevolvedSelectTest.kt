@@ -56,6 +56,16 @@ class DevolvedSelectTest {
     }
 
     @Test
+    fun `a select that shows several rows stays`() {
+        fun sized(size: String) = select.copy(attrs = com.styleconverter.runtime.core.ir.IRAttrs(size = size))
+        for (size in listOf("2", " 4", "+3", "12 rows")) {
+            val list = sized(size)
+            assertSame(size, list, DevolvedSelect.resolve(list))
+        }
+        for (size in listOf("1", "0", "", "all", "-3")) assertEquals(size, 1, DevolvedSelect.resolve(sized(size)).children!!.size)
+    }
+
+    @Test
     fun `the renderer asks before it reads the children`() {
         val anchor = "runtimes/compose/src/main/java/com/styleconverter/runtime/core/renderer/ComponentRenderer.kt"
         var dir: File? = File(System.getProperty("user.dir") ?: ".").absoluteFile

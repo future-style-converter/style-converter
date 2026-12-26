@@ -20,14 +20,23 @@ import Foundation
 enum IdeographBreaks {
 
     /// Does `text` hold a character these rules are about?
-    static func present(in text: String) -> Bool {
-        text.unicodeScalars.contains { isIdeographic($0.value) }
+    /// Under `keepAll`: is there still a point to break at (see `offsets`)?
+    static func present(in text: String, keepAll: Bool = false) -> Bool {
+        if keepAll { return !offsets(in: text, keepAll: true).isEmpty }
+        return text.unicodeScalars.contains { isIdeographic($0.value) }
+    }
+
+    /// `word-break: keep-all`? `properties` is the merged list: the property is inherited.
+    static func keepsAll(_ properties: [IRProperty]) -> Bool {
+        let keyword = WordBreakExtractor.extract(from: properties)?.keyword
+        // The IR spells keywords with `_` or `-`.
+        return keyword?.replacingOccurrences(of: "_", with: "-") == "keep-all"
     }
 
     /// `word` with the ideographic break points added to its own ones.
     /// Identity for a word without ideographs and other spaces.
-    static func adding(to word: WordBreakOpportunities.Word) -> WordBreakOpportunities.Word {
-        let points = offsets(in: word.text)
+    static func adding(to word: WordBreakOpportunities.Word, keepAll: Bool = false) -> WordBreakOpportunities.Word {
+        let points = offsets(in: word.text, keepAll: keepAll)
         guard !points.isEmpty else { return word }
         // A point of the word itself wins: it may have a hyphen to paint.
         let own = Set(word.ops.map(\.offset))
@@ -36,20 +45,23 @@ enum IdeographBreaks {
         return .init(text: word.text, ops: (word.ops + extra).sorted { $0.offset < $1.offset })
     }
 
-    /// The UTF-16 offsets at which `text` may break, ascending.
-    static func offsets(in text: String) -> [Int] {
+    /// The UTF-16 offsets at which `text` may break, ascending. Under
+    /// `word-break: keep-all` (css-text-3 §5.2) there is no break between two
+    /// letters; the ones that punctuation gives, after a stop or before an
+    /// opening bracket, stay.
+    static func offsets(in text: String, keepAll: Bool = false) -> [Int] {
         var out: [Int] = []
         var at = 0
         var before: Unicode.Scalar?
         for scalar in text.unicodeScalars {
-            if let before, mayBreak(between: before, and: scalar) { out.append(at) }
+            if let before, mayBreak(between: before, and: scalar, keepAll: keepAll) { out.append(at) }
             at += UTF16.width(scalar)
             before = scalar
         }
         return out
     }
 
-    private static func mayBreak(between a: Unicode.Scalar, and b: Unicode.Scalar) -> Bool {
+    private static func mayBreak(between a: Unicode.Scalar, and b: Unicode.Scalar, keepAll: Bool) -> Bool {
         // A mark stays with its base (LB9), a joiner with both sides (LB8a, LB11).
         switch b.properties.generalCategory {
         case .nonspacingMark, .spacingMark, .enclosingMark, .format: return false
@@ -63,6 +75,8 @@ enum IdeographBreaks {
         if closes(b) || opens(a) { return false }
         // LB12, LB19: no-break space and undirected quotes hold on to both sides.
         if holds(a) || holds(b) { return false }
+        // An iteration mark (々) closes by class but is a letter.
+        if keepAll, !opens(b), !closes(a) || isLetter(a) { return false }
         return isIdeographic(a.value) || isIdeographic(b.value)
     }
 
@@ -70,6 +84,13 @@ enum IdeographBreaks {
         switch s.properties.generalCategory {
         case .closePunctuation, .finalPunctuation: return true
         default: return nonStarters.contains(s)
+        }
+    }
+
+    private static func isLetter(_ s: Unicode.Scalar) -> Bool {
+        switch s.properties.generalCategory {
+        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter: return true
+        default: return false
         }
     }
 

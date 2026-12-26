@@ -164,9 +164,19 @@ internal data class RoundedBox(val rect: Rect, val corners: BoxCorners) {
 }
 
 /** The common area of [parts] (see [RoundedBox.parts]) as one path. */
-internal fun commonPath(parts: List<RoundRect>): Path = parts
-    .map { part -> Path().apply { addRoundRect(part) } }
-    .reduce { common, next -> Path().apply { op(common, next, PathOperation.Intersect) } }
+internal fun commonPath(parts: List<RoundRect>): Path =
+    commonShape(parts.map { part -> Path().apply { addRoundRect(part) } }) { common, next ->
+        Path().takeIf { it.op(common, next, PathOperation.Intersect) }
+    }
+
+/**
+ * [shapes] cut with each other in turn. A null from [intersect] is a cut the platform could not
+ * compute (`Path.op` then answers false and leaves an empty path, which would fill the whole
+ * box with the border): that one cut is left out, so what remains is at worst the first shape,
+ * the plain inner box.
+ */
+internal fun <T : Any> commonShape(shapes: List<T>, intersect: (T, T) -> T?): T =
+    shapes.reduce { common, next -> intersect(common, next) ?: common }
 
 /** Runs [block] with everything outside [box] cut away. */
 internal fun DrawScope.clipToBox(box: RoundedBox, block: DrawScope.() -> Unit) {

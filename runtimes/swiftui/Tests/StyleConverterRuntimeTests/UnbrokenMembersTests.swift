@@ -79,13 +79,29 @@ final class UnbrokenMembersTests: XCTestCase {
     func testAPieceThatCanBreakWithoutASpaceIsLeftAlone() throws {
         let doc = e027.replacingOccurrences(of: "uncharacteristically", with: "well-known")
         XCTAssertNil(UnbrokenMembers.resolve(try root(doc)))
-        XCTAssertTrue(UnbrokenMembers.breaksWithoutSpace("\u{00AD}"))
-        XCTAssertTrue(UnbrokenMembers.breaksWithoutSpace("\u{200B}"))
-        XCTAssertTrue(UnbrokenMembers.breaksWithoutSpace("\u{4E2D}"))
-        XCTAssertTrue(UnbrokenMembers.breaksWithoutSpace("\u{0E01}"))
-        // U+2011 NON-BREAKING HYPHEN and the no-break space are no breaks.
-        XCTAssertFalse(UnbrokenMembers.breaksWithoutSpace("\u{2011}"))
-        XCTAssertFalse(UnbrokenMembers.breaksWithoutSpace("\u{00A0}"))
+    }
+
+    /// The same table as in UnbrokenMembersTest.kt.
+    func testTheCharactersALineMayBreakAtWithoutASpace() throws {
+        let breaks: [UInt32] = [
+            0x2D, 0xAD, 0x058A, 0x200B, 0x2010, 0x2012, 0x2013, 0x2014, 0x0E01, 0x0E81, 0x1000, 0x1780,
+            0x1100, 0x3042, 0x4E2D, 0xAC00, 0xF900, 0xFF21, 0x17000, 0x1B000, 0x1F1E6, 0x1F600, 0x1F9D1, 0x1FAE0,
+            0x20000, 0x30000,
+        ]
+        // U+2011 NON-BREAKING HYPHEN and the no-break space are no breaks; nor are
+        // the letters beyond the basic plane: Gothic, mathematical bold A, Adlam.
+        let none: [UInt32] = [0x20, 0x41, 0xA0, 0x2011, 0x2015, 0x05D0, 0x0DFF, 0x10330, 0x1D400, 0x1E900, 0x1FB00]
+        for c in breaks {
+            XCTAssertTrue(UnbrokenMembers.breaksWithoutSpace(try XCTUnwrap(Unicode.Scalar(c))), String(c, radix: 16))
+        }
+        for c in none {
+            XCTAssertFalse(UnbrokenMembers.breaksWithoutSpace(try XCTUnwrap(Unicode.Scalar(c))), String(c, radix: 16))
+        }
+        // A piece with an emoji stays, one with mathematical letters is rewritten.
+        let smile = e027.replacingOccurrences(of: "uncharacteristically", with: "smile \u{1F600}")
+        XCTAssertNil(UnbrokenMembers.resolve(try root(smile)))
+        let bold = e027.replacingOccurrences(of: "uncharacteristically", with: "bold \u{1D400}")
+        XCTAssertNotNil(UnbrokenMembers.resolve(try root(bold)))
     }
 
     /// 015: a wbr in a pre line is nothing, and the text is one run again.

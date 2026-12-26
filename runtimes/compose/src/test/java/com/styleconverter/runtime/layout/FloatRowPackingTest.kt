@@ -189,7 +189,8 @@ class FloatRowPackingTest {
     // Minimal IRComponent shells matching the live wire shapes.
     private fun floatChild(id: String) = IRComponent(
         id = id, name = id,
-        properties = listOf(kw("Float", "LEFT"), kw("Width", "IGNORED")),
+        properties = listOf(kw("Float", "LEFT"), com.styleconverter.runtime.core.ir.IRProperty("Width",
+            kotlinx.serialization.json.Json.parseToJsonElement("""{"type":"length","px":15}"""))),
     )
     private fun brChild(id: String) = IRComponent(
         id = id, name = id, properties = listOf(kw("Clear", "BOTH")),
@@ -210,6 +211,24 @@ class FloatRowPackingTest {
                 listOf(plainChild("a"), floatChild("lone"), brChild("br"))
             )
         )
+    }
+
+    /** Wave 58: the line of a `<br>` after ONE float. Only an absolute width is known to the
+     *  unbounded measure of a run. The wires are the converter's (Swift twin: the same rows). */
+    @Test
+    fun `a single float before a br needs an absolute width`() {
+        val rows = listOf(
+            """{"type":"length","px":22}""" to true,
+            """{"type":"percentage","value":50}""" to false,
+            """{"type":"expression","expr":"calc(10px + 5%)"}""" to false,
+            "\"auto\"" to false,
+        )
+        for ((wire, fixed) in rows) {
+            val float = IRComponent(id = "f", name = "f", properties = listOf(kw("Float", "LEFT"),
+                com.styleconverter.runtime.core.ir.IRProperty("Width", kotlinx.serialization.json.Json.parseToJsonElement(wire))))
+            val plan = ComponentRenderer.blockFloatSegments(listOf(float, brChild("br").copy(role = "line-break")))
+            assertEquals(wire, fixed, plan != null)
+        }
     }
 
     // ── Wave-20 W3 — right/inline-end float runs (P10-P14) ──

@@ -47,6 +47,15 @@ class DevolvedTextFieldTest {
     }
 
     @Test
+    fun `a password shows dots`() {
+        val out = DevolvedTextField.resolve(field.copy(attrs = field.attrs!!.copy(type = "password", value = "pass")))
+        assertEquals("\u2022\u2022\u2022\u2022", out._text)
+        // Without a value there is nothing to hide.
+        val empty = field.copy(_text = "Your password", attrs = field.attrs!!.copy(type = "password", value = ""))
+        assertEquals("Your password", DevolvedTextField.resolve(empty)._text)
+    }
+
+    @Test
     fun `a native field, a check box and any other element stay`() {
         val native = field.copy(properties = field.properties.filter { it.type != "Appearance" } +
             IRProperty("Appearance", buildJsonObject { put("type", "auto") }))

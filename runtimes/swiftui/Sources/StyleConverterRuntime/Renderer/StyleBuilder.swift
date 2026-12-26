@@ -173,6 +173,8 @@ struct TextConfig {
     // same pre-break: the label knows its lines, SwiftUI has neither. nil = off.
     var justified: JustifiedLines? = nil
     var hanging: HangingPunctuation? = nil
+    /// Wave 58 — `word-break: keep-all`: no break between ideographs (IdeographBreaks).
+    var keepAll = false
     // Lane IOS wave 5 (finding 4) — `text-decoration-line: overline`
     // (css-text-decor-3 §2.1). SwiftUI Text has no overline API, so
     // PlaceholderLabel overlays one Rectangle per rendered line at the
@@ -588,6 +590,7 @@ enum StyleBuilder {
         // Wave 58 (L27) — see TextConfig.
         s.text.justified = JustifiedLines.extract(from: properties)
         s.text.hanging = HangingPunctuation.extract(from: properties)
+        s.text.keepAll = IdeographBreaks.keepsAll(properties)
 
         // Compatibility bridge — ComponentRenderer reads `text.color`
         // and `backgroundColor` directly (PlaceholderLabel uses the

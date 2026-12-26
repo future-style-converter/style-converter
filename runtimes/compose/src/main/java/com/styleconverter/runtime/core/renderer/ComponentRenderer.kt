@@ -5919,7 +5919,7 @@ object ComponentRenderer {
                 hasChildren = !child.children.isNullOrEmpty(),
                 // css-logical mapping per the container's direction.
                 rtl = rtl,
-            ).copy(lineBreak = child.role == "line-break", fixedWidth = child.properties.any { it.type == "Width" })
+            ).copy(lineBreak = child.role == "line-break", fixedWidth = com.styleconverter.runtime.layout.FloatRowPacking.hasFixedWidth(child.properties))
         }
         // Segment once; only return a plan when a run actually exists so
         // run-free containers never leave the frozen loop.
@@ -8043,7 +8043,7 @@ object ComponentRenderer {
             displayText, wrapWidthPx.toFloat(),
             com.styleconverter.runtime.typography.wrapping.HyphenateCharacterApplier.preBreakString(
                 com.styleconverter.runtime.typography.wrapping.HyphenateCharacterExtractor.extract(properties), false),
-            lineAdvance) else null
+            lineAdvance, keepAll = wrapConfig.wordBreak == TextStyleApplier.WordBreakMode.KEEP_ALL) else null
         val hangingLeadPx = hanging?.leading(displayText)?.takeIf { it.isNotEmpty() }?.let(lineAdvance) ?: 0f
         // Wave 58 (L11 U6): a line that only the box's whole-pixel width made too long.
         val roundedLines = if (wptComposedWrap && effectiveSoftWrap && !wrapConfig.allowMidWordBreak &&

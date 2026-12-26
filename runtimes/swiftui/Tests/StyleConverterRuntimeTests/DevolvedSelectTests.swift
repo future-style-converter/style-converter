@@ -36,6 +36,22 @@ final class DevolvedSelectTests: XCTestCase {
         XCTAssertNil(DevolvedSelect.resolve(select.withProperties([])))
     }
 
+    func testASelectThatShowsSeveralRowsStays() throws {
+        let select = try XCTUnwrap(ComposedRaster.roots(Self.wire).first)
+        func with(_ attrs: IRAttrs) -> IRComponent {
+            IRComponent(id: select.id, name: select.name, properties: select.properties, selectors: select.selectors,
+                        media: select.media, children: select.children, slot: select.slot, text: select.text,
+                        pseudos: select.pseudos, meta: IRMeta(sourceTag: "select", attrs: attrs), variables: select.variables)
+        }
+        XCTAssertNil(DevolvedSelect.resolve(with(IRAttrs(multiple: true))))
+        for size in ["2", " 4", "+3", "12 rows"] {
+            XCTAssertNil(DevolvedSelect.resolve(with(IRAttrs(size: size))), size)
+        }
+        for size in ["1", "0", "", "all", "-3"] {
+            XCTAssertEqual(DevolvedSelect.resolve(with(IRAttrs(size: size)))?.children?.count, 1, size)
+        }
+    }
+
     private static let wire = #"""
 {"irVersion":2,"minReaderVersion":2,"components":[{"id":"n0","name":"n0","properties":[{"type":"WritingMode","data":"VERTICAL_LR"},{"type":"Appearance","data":{"type":"none"}}],"meta":{"sourceTag":"select"}},{"id":"n1","name":"n1","properties":[],"slot":{"parent":"n0"},"text":"Option 1","meta":{"sourceTag":"option","role":"ws-after"}},{"id":"n2","name":"n2","properties":[],"slot":{"parent":"n0"},"text":"Option 2","meta":{"sourceTag":"option","role":"ws-after"}},{"id":"n3","name":"n3","properties":[],"slot":{"parent":"n0"},"text":"Option 3","meta":{"sourceTag":"option","role":"ws-after"}},{"id":"n4","name":"n4","properties":[],"slot":{"parent":"n0"},"text":"Option 4","meta":{"sourceTag":"option","role":"ws-after"}},{"id":"n5","name":"n5","properties":[],"slot":{"parent":"n0"},"text":"Option 5","meta":{"sourceTag":"option"}}]}
 """#

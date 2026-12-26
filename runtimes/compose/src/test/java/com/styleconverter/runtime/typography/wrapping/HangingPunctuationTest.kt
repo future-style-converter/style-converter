@@ -74,4 +74,16 @@ class HangingPunctuationTest {
         // Words and ideographs in one text.
         assertEquals(listOf("ab 字", "字 cd"), IdeographBreaks.lines("ab 字字 cd", 240f, "", wide))
     }
+
+    @Test
+    fun `keep-all leaves only the breaks beside punctuation`() {
+        // css-text-3 §5.2.
+        val rows = listOf("字字字字" to emptyList(), "한국어" to emptyList(), "ab字" to emptyList(), "人々字" to emptyList(),
+            "字、字字「字」字" to listOf(2, 4, 7))
+        for ((text, breaks) in rows) assertEquals(text, breaks, IdeographBreaks.offsets(text, keepAll = true))
+        val kana = "まだよくています。しかし特"
+        assertEquals(listOf("まだよくています。", "しかし特"), IdeographBreaks.lines(kana, 240f, "", wide, keepAll = true))
+        // The stop hangs only where the line may break: here it ends a line that is too long anyway.
+        assertNull(HangingPunctuation(end = true).lines(kana, 240f, "", wide, keepAll = true))
+    }
 }

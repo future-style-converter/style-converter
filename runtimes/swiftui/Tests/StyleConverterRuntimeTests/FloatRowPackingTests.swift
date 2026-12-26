@@ -390,4 +390,20 @@ final class FloatRowPackingTests: XCTestCase {
         let auto = FloatRowPacking.ChildFacts(floatsLeft: true, clearBreaksLeft: false)
         XCTAssertFalse(FloatRowPacking.segment([auto, br])[0].isRun)
     }
+
+    /// Only an absolute width is known to an unbounded measure. The wires are
+    /// the converter's (Compose twin: the same rows).
+    func testOnlyAnAbsoluteWidthIsFixed() throws {
+        let rows: [(String, Bool)] = [
+            (#"{"type":"length","px":22}"#, true),
+            (#"{"type":"percentage","value":50}"#, false),
+            (#"{"type":"expression","expr":"calc(10px + 5%)"}"#, false),
+            (#""auto""#, false),
+        ]
+        for (wire, fixed) in rows {
+            let data = try JSONDecoder().decode(IRValue.self, from: Data(wire.utf8))
+            XCTAssertEqual(FloatRowPacking.hasFixedWidth([IRProperty(type: "Width", data: data)]), fixed, wire)
+        }
+        XCTAssertFalse(FloatRowPacking.hasFixedWidth([]))
+    }
 }

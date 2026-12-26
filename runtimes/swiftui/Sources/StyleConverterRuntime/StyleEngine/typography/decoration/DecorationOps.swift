@@ -307,8 +307,11 @@ enum DecorationOps {
     /// one overflowing line like the Chromium ref (which keeps each on
     /// ONE line at 92px inside a 390px canvas), instead of the engines'
     /// emergency mid-run wrap.
-    static func hasSoftWrapOpportunity(_ text: String) -> Bool {
-        text.unicodeScalars.contains { scalar in
+    /// `keepAll` (wave 58): under `word-break: keep-all` ideographs break only
+    /// beside punctuation (css-text-3 §5.2, IdeographBreaks).
+    static func hasSoftWrapOpportunity(_ text: String, keepAll: Bool = false) -> Bool {
+        if keepAll, IdeographBreaks.present(in: text, keepAll: true) { return true }
+        return text.unicodeScalars.contains { scalar in
             // Whitespace of any flavor (space, tab, newline; NBSP is in
             // no whitespace set here — correct: NBSP forbids breaks).
             // NEL U+0085 (UAX #14 class BK) IS in Swift's White_Space —
@@ -321,7 +324,7 @@ enum DecorationOps {
                 scalar.value == 0x2D || scalar.value == 0x2010 ||
                 scalar.value == 0x2013 || scalar.value == 0x2014 ||
                 // Ideographic (UAX #14 ID): breaks between any two.
-                isIdeographic(scalar.value)
+                (!keepAll && isIdeographic(scalar.value))
         }
     }
 
