@@ -2505,8 +2505,10 @@ object ComponentRenderer {
                     // toRowArrangement path. Hoisted so the intrinsic flex
                     // path inside RenderRowContent re-uses the same values.
                     val rowArrangement = axes.mainHorizontal
+                    // Wave 58 (L25 U3): an auto-height row measures its line for the items to fill.
+                    val autoLine = androidx.compose.runtime.remember(component) { autoLineStretch(component) }
                     Row(
-                        modifier = modifier,
+                        modifier = autoLine?.lineHeight(modifier) ?: modifier,
                         // Wave 57: out-of-flow children leave the line.
                         horizontalArrangement = com.styleconverter.runtime.layout.flexbox.OutOfFlowInLine
                             .horizontal(rowArrangement, linePlaces(component, rowAxis = true)),
@@ -2515,7 +2517,8 @@ object ComponentRenderer {
                         RenderRowContent(
                             component, textColor,
                             mainArrangement = rowArrangement,
-                            crossAlignment = flexDecision.verticalAlignment
+                            crossAlignment = flexDecision.verticalAlignment,
+                            autoLine = autoLine
                         )
                     }
                     return
@@ -5812,7 +5815,9 @@ object ComponentRenderer {
         component: IRComponent,
         textColor: Color?,
         mainArrangement: Arrangement.Horizontal = Arrangement.Start,
-        crossAlignment: Alignment.Vertical = Alignment.Top
+        crossAlignment: Alignment.Vertical = Alignment.Top,
+        // Wave 58 (L25 U3): set when the Row's height is its measured line.
+        autoLine: com.styleconverter.runtime.layout.flexbox.FlexAutoLineStretch? = null
     ) {
         if (!component.children.isNullOrEmpty()) {
             // css-flexbox-1 §9.7: flex-grow distributes the container's FREE
@@ -5841,7 +5846,8 @@ object ComponentRenderer {
             val containerItemsStretch = com.styleconverter.runtime.layout.flexbox
                 .FlexCrossStretch.containerAlignItemsStretches(component.properties)
             // Row cross axis = vertical → the container's HEIGHT is the gate.
-            val containerCrossDefinite = hasDefiniteSize(component.properties, widthAxis = false)
+            val containerCrossDefinite = autoLine != null ||
+                hasDefiniteSize(component.properties, widthAxis = false)
             // Sort children by order property
             val sortedChildren = sortByOrder(component.children)
             // Extract the line inputs once; run the static §9.7 pass when
@@ -6029,7 +6035,8 @@ object ComponentRenderer {
                     AlignSelf.CENTER -> childModifier.align(Alignment.CenterVertically)
                     // Definite-height stretch = flex-start (see above). The
                     // auto-height case fills below instead of aligning.
-                    AlignSelf.STRETCH -> if (stretches) childModifier.fillMaxHeight()
+                    AlignSelf.STRETCH -> if (stretches)
+                            autoLine?.fillLine(childModifier) ?: childModifier.fillMaxHeight()
                         else childModifier.align(Alignment.Top)
                     // Wave 47 (lane Z3): `auto` may now resolve to stretch
                     // through the container's align-items (composed-WPT arm
@@ -6039,7 +6046,7 @@ object ComponentRenderer {
                     // false for it by construction.
                     // Wave 58 (L25 U2): baseline items meet on their first lines.
                     else -> if (stretches)
-                            childModifier.fillMaxHeight()
+                            autoLine?.fillLine(childModifier) ?: childModifier.fillMaxHeight()
                         else with(com.styleconverter.runtime.layout.flexbox.FlexBaselineItem) {
                             if (aligns(component.properties, alignSelf, childIsOutOfFlow))
                                 alignFirstBaseline(childModifier) else childModifier
@@ -6850,6 +6857,20 @@ object ComponentRenderer {
      */
     fun extractJustifySelf(properties: List<IRProperty>): JustifySelf =
         com.styleconverter.runtime.core.placement.ItemPlacementExtractor.justifySelf(properties)
+
+    /** Wave 58 (L25 U3): the stretch of an auto-height row's items, or null when nothing
+     *  stretches or FlexIntrinsicRow lays the line out, which stretches its items itself. */
+    private fun autoLineStretch(
+        component: IRComponent
+    ): com.styleconverter.runtime.layout.flexbox.FlexAutoLineStretch? =
+        com.styleconverter.runtime.layout.flexbox.FlexAutoLineStretch().takeIf {
+            com.styleconverter.runtime.layout.flexbox.FlexAutoLineStretch.engages(
+                component, hasDefiniteSize(component.properties, widthAxis = false),
+                isOutOfFlow = ::isOutOfFlowChild,
+                hasDefiniteHeight = { hasDefiniteSize(it, widthAxis = false) },
+            ) && flexLineSpec(component, sortByOrder(component.children!!), rowAxis = true)
+                ?.items?.any { it.basisPx == null } != true
+        }
 
     /**
      * Sort children by their order property.
