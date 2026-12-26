@@ -110,6 +110,7 @@ import { assignSampled, constantAnimationBake, revertedFrames } from './settled-
 import { attributeSelectorMatches, readAttributeSelector } from './selector-attributes.mjs';
 import { nestedSelector, splitNestedRules } from './nested-rules.mjs';
 // wave 58 (L17): `pre-line`, what a `<br>` clears and how high its line is, the browser's style for `<th>`.
+import { collapseSpaces, dropFinalBreaks, trimEnd, trimStart, whiteSpaceMode } from './white-space-modes.mjs';
 import { brClearHint, inheritedLineBoxPx, standsInColumns } from './br-line-box.mjs';
 // wave-27 THE COUNTER-STYLE BAKE (the fifth bake): a list marker is a pure
 // function of (resolved list-style-type, <ol start>, item position) and
@@ -3476,11 +3477,9 @@ export function decodeCharacterReferences(text) {
 //
 // `white-space` values whose CSS Text §4.1.1 "Phase I" rules PRESERVE
 // segment breaks and preserve spaces/tabs — text under these must NOT go
-// through the collapse at the bottom of the scanners. `pre-line` is
-// deliberately absent: it preserves newlines but still collapses
-// spaces/tabs, which our binary collapse/preserve switch cannot express —
-// pre-line text takes the collapse path (documented approximation; zero
-// pre-line uses in the current css-text bidi family).
+// through the collapse at the bottom of the scanners. Elements also know
+// `pre-line` (white-space-modes.mjs, wave 58); text directly in the body
+// under it still takes the collapse path (no such page in the corpus).
 const WHITESPACE_PRESERVING = new Set(['pre', 'pre-wrap', 'break-spaces']);
 
 /**
@@ -3904,9 +3903,7 @@ function scanOwnText(innerHtml, mergeCtx, preserveWhitespace = false) {
   // `text` is `decodedBuf` there and `collapsed` is never consulted; the
   // single expression below keeps the two paths' own-text answer in ONE
   // place, which is what the interleave test needs to read.
-  const collapsed = preserveWhitespace ? decodedBuf : decodedBuf
-    .replace(/[ \t\n\r\f]+/g, ' ')
-    .replace(/^[ \t\n\r\f]+|[ \t\n\r\f]+$/g, '');
+  const collapsed = trimEnd(trimStart(collapseSpaces(decodedBuf, preserveWhitespace), preserveWhitespace), preserveWhitespace);
   // wave-34 lane R: the widened gate (see the banner above). Computed AFTER
   // the normalisation because "has own text" is a fact about the SHIPPED
   // `_text`, not about the raw buffer — a component whose only own text is
@@ -3954,15 +3951,15 @@ export function buildRunProto(segments, preserveWhitespace = false) {
   const normalised = segments.map((seg) => {
     if (seg.t !== 'text') return seg;
     const decoded = decodeCharacterReferences(seg.raw);
-    return { t: 'text', raw: preserveWhitespace ? decoded : decoded.replace(/[ \t\n\r\f]+/g, ' ') };
+    return { t: 'text', raw: collapseSpaces(decoded, preserveWhitespace) };
   });
   // Step 3b: the OUTER trim. Same ASCII class as the whole-buffer trim; the
   // pre family is exempt for the same reason it skips the collapse.
-  if (!preserveWhitespace) {
+  if (preserveWhitespace !== true) {
     const first = normalised[0];
-    if (first && first.t === 'text') first.raw = first.raw.replace(/^[ \t\n\r\f]+/, '');
+    if (first && first.t === 'text') first.raw = trimStart(first.raw, preserveWhitespace);
     const last = normalised[normalised.length - 1];
-    if (last && last.t === 'text') last.raw = last.raw.replace(/[ \t\n\r\f]+$/, '');
+    if (last && last.t === 'text') last.raw = trimEnd(last.raw, preserveWhitespace);
   }
   // Emit, numbering the element entries in scan order so alignRuns can key
   // them against the tree walker's kept-children array.
@@ -4487,7 +4484,7 @@ export function extractBodyTreeNested(html, maxDepth = BODY_WALK_MAX_DEPTH, merg
       // built above ownText now (harmless reorder — pos never depended on
       // the text; only its isEmpty patch below does).
       const preserve = mergeCtx?.resolveWhiteSpace
-        ? WHITESPACE_PRESERVING.has(mergeCtx.resolveWhiteSpace(k.tag, k.attrs, ancestors, pos))
+        ? whiteSpaceMode(mergeCtx.resolveWhiteSpace(k.tag, k.attrs, ancestors, pos))
         : false;
       // wave-12: with merging on, ownText absorbs this element's pure-
       // inline children in reading order (extractOwnTextMerged); the
@@ -12466,6 +12463,7 @@ async function main() {
         const bodyWrapped = wrapBodyRuns(result.fixture);
         const contentsJoined = joinContentsTexts(result.fixture);
         const spacesKept = keepGeneratedSpaces(result.fixture.components);
+        dropFinalBreaks(result.fixture.components);                           // wave 58 (L17): white-space-modes.mjs
         const joinNote = (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
           + (contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '')
           + (spacesKept ? ` [spaces beside generated text kept: ${spacesKept}]` : '');
