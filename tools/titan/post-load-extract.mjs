@@ -160,6 +160,7 @@ import { bareButtonSuppression, readBareButton } from './bare-button-bake.mjs';
 import { obeyedInsets } from './used-inset-side.mjs';
 import { unscrollPage } from './scroll-bake.mjs';           // wave 58: scrolled boxes
 import { inPageFloatsWrap } from './scroll-bake-page.mjs';
+import { lowerTopLayer, prepareTopLayerPage, settleTopLayerPage, stampFrame } from './top-layer-bake.mjs'; // wave 58: dialogs, popovers
 import { authorStyleUrls } from './live-style-urls.mjs';
 import { gradientToKeep, keepsPicture } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
 
@@ -1783,8 +1784,9 @@ async function postLoadAugmentOnce(fixture, testRel) {
   const html = await readSource(testAbs);
   // Static decline first — cheap, and avoids a browser launch for the
   // whole top-layer family.
+  // wave 58: except where the open box can be written as an ordinary one
+  // (top-layer-bake.mjs); whether it can is only known on the live page.
   const decline = postLoadDecline(html);
-  if (decline) return { status: 'declined', reason: decline };
   // Static traversal identity (paths + tags) for the mapping cross-check.
   const { paths: staticPaths, rules: staticRules } = await staticPathsForHtml(html, testAbs);
   // Live page under the browser-ref rendering contract.
@@ -1804,6 +1806,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
     await page.setViewport({
       width: REF_RENDER_WIDTH, height: REF_RENDER_MIN_HEIGHT, deviceScaleFactor: 1,
     });
+    if (decline) await prepareTopLayerPage(page);
     // file:// so relative resources resolve — same as capture-browser-ref.
     await page.goto('file://' + encodeURI(testAbs), { waitUntil: 'load', timeout: 30_000 });
     // The identical zero-specificity canvas frame the ref capture injects
@@ -1835,6 +1838,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
     await page.evaluate(() => document.fonts.ready.then(
       () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
     ));
+    if (decline && !await settleTopLayerPage(page)) return { status: 'declined', reason: `${decline} (never settled)` };
     // Walker params — the shared filter constants, serialized for the page.
     const params = {
       headOnly:   [...HEAD_ONLY_TAGS],
@@ -1877,13 +1881,17 @@ async function postLoadAugmentOnce(fixture, testRel) {
     // wave 58: what the wire has no word for is said in plain boxes instead, and the page is read again as a whole. A
     // pass that refuses leaves the old outcome; the page is thrown away with it.
     const scrolled = snap2.records.some((r) => r.scrollTop !== 0 || r.scrollLeft !== 0)
-      || (anchorInsetMismatch(snap2.records) && await page.evaluate(inPageFloatsWrap));
-    if (scrolled) {
-      const refused = await unscrollPage(page);
-      if (refused) return { status: 'bailed', reason: `scroll-offset-undeliverable (${refused})` };
+      || (anchorInsetMismatch(snap2.records) && (decline || await page.evaluate(inPageFloatsWrap)));
+    if (decline || scrolled) {
+      const { reason, frame } = decline ? await lowerTopLayer(page) : {};
+      if (reason) return { status: 'declined', reason: `${decline} (${reason})` };
+      const placed = scrolled ? await unscrollPage(page) : null;
+      if (placed) return { status: 'bailed', reason: `scroll-offset-undeliverable (${placed})` };
       const outcome = await structureExtractFromLivePage(page, fixture, testRel, testAbs, fixtureStem(testRel));
+      const taken = outcome.status === 'extracted';
+      if (taken && frame) await stampFrame(fixture, fixtureStem(testRel), frame);
       // `rewritten`: a later pass that opens the authored page again would find other elements there.
-      return { ...outcome, rewritten: outcome.status === 'extracted' };
+      return { ...outcome, rewritten: taken };
     }
     // wave-29 anchor guard: the resolved insets we are about to bake must
     // BE the anchored offsets. Checked before the mapping cross-check

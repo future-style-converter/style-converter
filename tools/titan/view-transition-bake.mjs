@@ -1613,6 +1613,9 @@ export function planViewTransitionBake(walk, solved, crossFadeNames = []) {
       name: g.name,
       bounds: transformedBounds(left, top, width, height, matrix),
       orphan: g.documentIndex < 0,
+      // wave 58: groups stand in the order of capture (css-view-transitions-1 §4.2), and the root element is captured
+      // before every other. So a root that was there in the OLD picture is the bottom one, whatever overlaps it.
+      bottom: g.name === walk.rootCaptureName && /px$/.test(String(g.old?.width ?? '')),
       props: {
         position: 'absolute',
         left:   px(left),
@@ -1638,7 +1641,7 @@ export function planViewTransitionBake(walk, solved, crossFadeNames = []) {
   for (let i = 0; i < boxes.length; i++) {
     if (!boxes[i].orphan) continue;
     for (let j = 0; j < boxes.length; j++) {
-      if (i === j) continue;
+      if (i === j || boxes[j].bottom) continue;
       if (boundsOverlap(boxes[i].bounds, boxes[j].bounds)) {
         return { bail: `ambiguous paint order: '${boxes[i].name}' has no document position and overlaps '${boxes[j].name}'` };
       }
@@ -1912,6 +1915,11 @@ export function inPageVtWalker(params) {
   for (const el of document.querySelectorAll('*')) {
     const n = getComputedStyle(el).viewTransitionName;
     if (n && n !== 'none') { names.add(n); if (!documentIndex.has(n)) documentIndex.set(n, idx); }
+    // wave 58: a backdrop is captured just before the open box it belongs to.
+    if (getComputedStyle(el).overlay === 'auto') {
+      const b = getComputedStyle(el, '::backdrop').viewTransitionName;
+      if (b && b !== 'none') { names.add(b); if (!documentIndex.has(b)) documentIndex.set(b, idx - 0.5); }
+    }
     idx++;
   }
   // (c) names written into the document's own `::view-transition-*(NAME)`
@@ -2227,7 +2235,8 @@ export async function viewTransitionBakeFixture(fixture, testRel) {
   // Cheap static gates first — neither needs a browser.
   const trigger = viewTransitionBakeTrigger(html);
   if (!trigger) return { status: 'skipped', reason: 'no view-transition trigger' };
-  const decline = postLoadDecline(html);
+  // wave 58: an open dialog and its backdrop have ordinary snapshots; only fullscreen changes the page itself.
+  const decline = /\.requestFullscreen\s*\(/.test(html) ? postLoadDecline(html) : null;
   if (decline) return { status: 'declined', reason: decline };
 
   // The re-drive loop proper. Unbounded `for` with an in-loop bound, so the
