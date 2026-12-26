@@ -14,14 +14,18 @@ package com.styleconverter.runtime.layout
 // under a float that takes no block space at all.
 //
 // The rewrite gives such roots one synthetic, property-less block as parent and
-// lets the existing machinery lay it out. Three shapes, everything else returns
+// lets the existing machinery lay it out. The shapes, everything else returns
 // the SAME list instance:
 //   A. a maximal run of ≥2 consecutive `float: left` roots → one float row
 //      (FloatRowPacking), wrapping at the real body width (§9.5.1 rule 7);
 //   B. a single floated root + the root after it, only when FloatClearance
 //      proves a §9.5.2 clearance plan for the pair;
 //   C. a floated text root + a BFC root of known width, the last two roots of the
-//      page → side by side (FloatAvoidTextPair, wave 57 L10 U2).
+//      page → side by side (FloatAvoidTextPair, wave 57 L10 U2);
+//   D. a member of shape A may also be a plain root that holds nothing but such
+//      floats (wave 58 L30, 58.26): it is 0 high and no formatting context of its
+//      own, so its floats stand in the body's row (CSS 2.1 §9.5). css-grid/abspos/
+//      grid-abspos-staticpos-*-last-baseline-*: the small box, right of the big one.
 // NOT modelled: in-flow roots after a row still start BELOW the row (today's
 // geometry for a lone float), and right-floated runs stay stacked.
 
@@ -43,7 +47,7 @@ object RootFloatForest {
     /** [roots] with floated body children regrouped, or [roots] itself when nothing qualifies. */
     fun rewrite(roots: List<IRComponent>): List<IRComponent> {
         // Cheap pre-gate: almost every document has no floated root at all.
-        if (roots.none { sideOf(it) != null }) return roots
+        if (roots.none { sideOf(it) != null || isFloatsOnly(it) }) return roots
         // A vertical body floats along the other axis (css-writing-modes-4 §6): not this row.
         if (roots.any { it.role == "body-root" && (keyword(it, "WritingMode") ?: HORIZONTAL) != HORIZONTAL }) return roots
         val out = mutableListOf<IRComponent>()
@@ -54,8 +58,8 @@ object RootFloatForest {
             when {
                 // A — a run counts only when EVERY member's size is provable without
                 // the container; packing half of a run would misplace the other half.
-                end - i >= 2 && (i until end).all { hasOwnSize(roots[it]) } -> {
-                    out += block(roots.subList(i, end).toList(), "#floats", FLOAT_ROW_ROLE)
+                end - i >= 2 && members(roots, i, end).all(::hasOwnSize) -> {
+                    out += block(members(roots, i, end), "#floats", FLOAT_ROW_ROLE)
                     i = end
                 }
                 // An unprovable run stays exactly as it was (stacked).
@@ -81,9 +85,19 @@ object RootFloatForest {
     /** One past the last root of the `float: left` run that starts at [from] ([from] itself if none). */
     private fun floatRunEnd(roots: List<IRComponent>, from: Int): Int {
         var e = from
-        while (e < roots.size && sideOf(roots[e]) == FloatValue.LEFT) e++
+        while (e < roots.size && (sideOf(roots[e]) == FloatValue.LEFT || isFloatsOnly(roots[e]))) e++
         return e
     }
+
+    /** The floats of a run: the roots themselves, and what shape D's roots hold. */
+    private fun members(roots: List<IRComponent>, from: Int, to: Int): List<IRComponent> =
+        roots.subList(from, to).flatMap { if (isFloatsOnly(it)) it.children.orEmpty() else listOf(it) }
+
+    /** Shape D: a root that declares nothing and holds only left floats. */
+    private fun isFloatsOnly(c: IRComponent): Boolean =
+        c.properties.isEmpty() && c.role != "body-root" && (c._tag == null || c._tag.lowercase() == "div") &&
+            c._text.isNullOrBlank() && c.pseudos == null &&
+            !c.children.isNullOrEmpty() && c.children.all { sideOf(it) == FloatValue.LEFT }
 
     /** The physical side an IN-FLOW root floats to, or null (absolute/fixed and `none` boxes do not float, §9.7). */
     private fun sideOf(c: IRComponent): FloatValue? {
