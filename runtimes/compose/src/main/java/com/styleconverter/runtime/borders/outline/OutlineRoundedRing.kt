@@ -16,9 +16,13 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.LayoutDirection
 import com.styleconverter.runtime.borders.radius.BorderRadiusConfig
+import com.styleconverter.runtime.borders.radius.CornerShapeOutline
+import com.styleconverter.runtime.borders.sides.BlinkDashRhythm
 import com.styleconverter.runtime.effects.clip.ClipReferenceBox
 
 internal object OutlineRoundedRing {
@@ -38,25 +42,39 @@ internal object OutlineRoundedRing {
         return RoundRect(box.inflate(by), r(radii[0]), r(radii[1]), r(radii[2]), r(radii[3]))
     }
 
-    /** Paint the ring of [config] around the node, whose corners are [radius]. */
-    fun DrawScope.drawRoundedRing(config: OutlineConfig, radius: BorderRadiusConfig) {
+    /** `[on, off]` for a closed ring [length] px long: Chrome's dashes, fitted (BlinkDashRhythm);
+     *  dots keep the 1:1 of OutlineApplier's square ring. [cssScale]: used CSS px per device px. */
+    fun rhythm(style: OutlineStyle, length: Float, width: Float, cssScale: Float): FloatArray =
+        if (style == OutlineStyle.DASHED) BlinkDashRhythm.closed(length, width, cssScale)
+        else floatArrayOf(width, width)
+
+    /** Paint the ring of [config] around the node, whose corners are [radius]; [zoom] is the CSS zoom around it. */
+    fun DrawScope.drawRoundedRing(config: OutlineConfig, radius: BorderRadiusConfig, zoom: Float = 1f) {
         val box = Rect(0f, 0f, size.width, size.height)
         val radii = ClipReferenceBox.borderRadii(radius, box, this)
         val offset = config.offset.toPx()
         val width = config.width.toPx()
         when (config.style) {
-            // The dash ratios of OutlineApplier's square ring, along the band's middle.
+            // Along the band's middle.
             OutlineStyle.DASHED, OutlineStyle.DOTTED -> {
-                val dash = if (config.style == OutlineStyle.DASHED) floatArrayOf(width * 3, width * 2)
-                    else floatArrayOf(width, width)
-                drawPath(Path().apply { addRoundRect(grown(box, radii, offset + width / 2f)) }, config.color,
-                    style = Stroke(width, pathEffect = PathEffect.dashPathEffect(dash, 0f)))
+                val line = Path().apply { addRoundRect(grown(box, radii, offset + width / 2f)) }
+                val length = PathMeasure().apply { setPath(line, false) }.length
+                // `zoom / density`: the 3px rhythm threshold is one of CSS px.
+                val dash = rhythm(config.style, length, width, zoom / density)
+                drawPath(line, config.color, style = Stroke(width, pathEffect = PathEffect.dashPathEffect(dash, 0f)))
             }
             // `double` is one full band here, as in the square ring.
             else -> drawPath(Path().apply {
                 fillType = PathFillType.EvenOdd
-                addRoundRect(grown(box, radii, offset + width))
-                addRoundRect(grown(box, radii, offset))
+                if (radius.isShaped) {
+                    // css-borders-4 corner shapes: the ring follows them, as CornerShapeBand does on iOS.
+                    val ltr = layoutDirection == LayoutDirection.Ltr
+                    CornerShapeOutline.addTo(this, radius, box, -(offset + width), this@drawRoundedRing, ltr)
+                    CornerShapeOutline.addTo(this, radius, box, -offset, this@drawRoundedRing, ltr)
+                } else {
+                    addRoundRect(grown(box, radii, offset + width))
+                    addRoundRect(grown(box, radii, offset))
+                }
             }, config.color)
         }
     }

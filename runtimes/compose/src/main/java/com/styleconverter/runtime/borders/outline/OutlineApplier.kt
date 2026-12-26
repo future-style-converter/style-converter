@@ -84,7 +84,7 @@ object OutlineApplier {
             drawContent()
 
             if (radius.hasRadius && OutlineRoundedRing.paints(config.style)) {
-                with(OutlineRoundedRing) { drawRoundedRing(config, radius) }
+                with(OutlineRoundedRing) { drawRoundedRing(config, radius, usedZoom) }
             } else when (config.style) {
                 // 3D styles need per-side shading → four-trapezoid painter.
                 OutlineStyle.RIDGE -> drawShadedRing(config, groove = false)
