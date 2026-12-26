@@ -59,6 +59,8 @@ enum MulticolBoxFlow {
         /// Lines of text directly in the box, all `linePx` high.
         var lineCount = 0
         var linePx = 0.0
+        /// The box is a multicol container itself; only counts, gaps and the fill are read.
+        var columns: Inner?
 
         var inFlow: [Box] { children.filter { !$0.absolute } }
         var contentSize: Double { inFlow.reduce(Double(lineCount) * linePx) { $0 + $1.blockSize } }
@@ -71,6 +73,17 @@ enum MulticolBoxFlow {
             let content = widthIsPercent ? width * available / 100 : width
             return content + left + right
         }
+    }
+
+    /// A multicol container of `auto` height inside a column (css-multicol-1 §2:
+    /// its columns end where the outer column ends, and go on in the next one).
+    struct Inner: Equatable {
+        var count: Int
+        var gapPx = 0.0
+        /// `column-height`, or nil for `auto`; `rowGapPx` stands between its rows.
+        var rowHeightPx: Double?
+        var rowGapPx = 0.0
+        var fillAuto = false
     }
 
     /// The container's used values.
@@ -153,9 +166,12 @@ enum MulticolBoxFlow {
             }
             let first = rowPx.map { rowTop + $0 - y } ?? definite.map { $0 - y }
             if let first, first <= eps { throw Refused(reason: "no room below a spanner") }
-            let heights = try rowHeights(segment, columns: columns, firstPx: first, rowPx: rowPx, balance: balance)
+            let heights = try rowHeights(segment, count: columns.count, columnWidthPx: columns.columnWidthPx,
+                                         wraps: rowPx != nil, balance: balance, balanceOpen: balance) {
+                $0 == 0 ? first ?? .infinity : rowPx ?? .infinity
+            }
             var pass = MulticolBoxPass(columnWidthPx: columns.columnWidthPx) {
-                heights[rowOf($0, columns, rowPx, heights.count)]
+                heights[rowPx == nil ? 0 : min($0 / columns.count, heights.count - 1)]
             }
             let placed = try pass.run(segment)
             let top = y, base = rowTop
@@ -183,34 +199,33 @@ enum MulticolBoxFlow {
         return Plan(pieces: pieces, rows: rows, heightPx: definite ?? end, columnWidthPx: columns.columnWidthPx)
     }
 
-    private static func rowOf(_ column: Int, _ columns: Columns, _ rowPx: Double?, _ rows: Int) -> Int {
-        rowPx == nil ? 0 : min(column / columns.count, rows - 1)
-    }
-
-    /// The used column height of every row this content needs; the last one is balanced.
-    private static func rowHeights(_ root: Box, columns: Columns, firstPx: Double?, rowPx: Double?,
-                                   balance: Bool) throws -> [Double] {
+    /// The used column height of every row this content needs; the last one is
+    /// balanced. `cap` is the most a row can have. Without `wraps` there is one
+    /// row, which overflows sideways (css-multicol-1 §8.2). `balanceOpen`: also
+    /// balance a row that has no height limit.
+    static func rowHeights(_ root: Box, count: Int, columnWidthPx: Double, wraps: Bool, balance: Bool,
+                           balanceOpen: Bool, cap: (Int) -> Double) throws -> [Double] {
         func pass(_ heights: [Double]) throws -> MulticolBoxPass {
-            var p = MulticolBoxPass(columnWidthPx: columns.columnWidthPx) {
-                heights[rowOf($0, columns, rowPx, heights.count)]
+            var p = MulticolBoxPass(columnWidthPx: columnWidthPx) {
+                heights[wraps ? min($0 / count, heights.count - 1) : 0]
             }
             _ = try p.run(root)
             return p
         }
         var full: [Double] = []
         while full.count < maxRows {
-            full.append(full.isEmpty ? firstPx ?? .infinity : rowPx ?? .infinity)
-            let limit = full.count * columns.count
+            full.append(cap(full.count))
+            let limit = full.count * count
             let fits = try pass(full).columnsUsed <= limit
-            // One row of columns overflows sideways instead (css-multicol-1 §8.2).
-            if !fits && rowPx != nil { continue }
-            if firstPx == nil && !balance { return [try pass(full).tallestPx] }
-            if !balance || !fits { return full }
+            if !fits && wraps { continue }
+            let isOpen = full[full.count - 1].isInfinite
+            if isOpen && !balanceOpen { return [try pass(full).tallestPx] }
+            if !fits || !(balance || isOpen) { return full }
             // How tall the runs of the last row are when nothing cuts them.
             let before = Array(full.dropLast())
             let open = try pass(before + [Double.infinity])
-            let from = before.count * columns.count
-            let last = try balanced(open.runs(from: from), count: columns.count, wholePx: open.whole(from: from),
+            let from = before.count * count
+            let last = try balanced(open.runs(from: from), count: count, wholePx: open.whole(from: from),
                                     limitPx: full[full.count - 1]) { h in
                 let p = try pass(before + [h])
                 return p.columnsUsed <= limit ? nil : p.shortagePx

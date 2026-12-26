@@ -58,7 +58,9 @@ internal object MulticolBoxFlow {
         /** The box paints something of its own. */
         val paints: Boolean = true,
         /** Lines of text directly in the box, all [linePx] high. */
-        val lineCount: Int = 0, val linePx: Double = 0.0
+        val lineCount: Int = 0, val linePx: Double = 0.0,
+        /** The box is a multicol container itself. */
+        val columns: Inner? = null
     ) {
         val inFlow: List<Box> get() = children.filter { !it.absolute }
 
@@ -73,6 +75,13 @@ internal object MulticolBoxFlow {
             else -> (if (widthIsPercent) width * available / 100 else width) + left + right
         }
     }
+
+    /** A multicol container of `auto` height in a column; [MulticolBoxNested] places it. */
+    data class Inner(
+        val count: Int, val gapPx: Double = 0.0,
+        /** `column-height`, or null for `auto`; [rowGapPx] stands between its rows. */
+        val rowHeightPx: Double? = null, val rowGapPx: Double = 0.0, val fillAuto: Boolean = false
+    )
 
     /** The container's used values. */
     data class Columns(
@@ -150,8 +159,13 @@ internal object MulticolBoxFlow {
             }
             val first = if (rowPx != null) rowTop + rowPx - y else if (definite != null) definite - y else null
             if (first != null && first <= EPS) throw Refused("no room below a spanner")
-            val heights = rowHeights(segment.root!!, columns, first, rowPx, balance)
-            val pass = MulticolBoxPass(columns.columnWidthPx) { c -> heights[rowOf(c, columns, rowPx, heights)] }
+            val heights = rowHeights(segment.root!!, columns.count, columns.columnWidthPx, wraps = rowPx != null,
+                balance = balance, balanceOpen = balance) { row ->
+                (if (row == 0) first else rowPx) ?: Double.POSITIVE_INFINITY
+            }
+            val pass = MulticolBoxPass(columns.columnWidthPx) { c ->
+                heights[if (rowPx == null) 0 else minOf(c / columns.count, heights.lastIndex)]
+            }
             val placed = pass.run(segment.root)
             fun topOf(row: Int) = if (row == 0) y else rowTop + row * periodPx
             for (p in placed) {
@@ -174,30 +188,33 @@ internal object MulticolBoxFlow {
         return Plan(pieces, rows, definite ?: end, columns.columnWidthPx)
     }
 
-    private fun rowOf(column: Int, columns: Columns, rowPx: Double?, heights: List<Double>) =
-        if (rowPx == null) 0 else minOf(column / columns.count, heights.lastIndex)
-
-    /** The used column height of every row this content needs; the last one is balanced. */
-    private fun rowHeights(
-        root: Box, columns: Columns, firstPx: Double?, rowPx: Double?, balance: Boolean
+    /**
+     * The used column height of every row this content needs; the last one is
+     * balanced. [cap] is the most a row can have. Without [wraps] there is one
+     * row, which overflows sideways (css-multicol-1 §8.2). [balanceOpen]: also
+     * balance a row that has no height limit.
+     */
+    fun rowHeights(
+        root: Box, count: Int, columnWidthPx: Double, wraps: Boolean, balance: Boolean, balanceOpen: Boolean,
+        cap: (Int) -> Double
     ): List<Double> {
-        fun pass(heights: List<Double>) = MulticolBoxPass(columns.columnWidthPx) { c ->
-            heights[rowOf(c, columns, rowPx, heights)]
+        fun pass(heights: List<Double>) = MulticolBoxPass(columnWidthPx) { c ->
+            heights[if (wraps) minOf(c / count, heights.lastIndex) else 0]
         }.also { it.run(root) }
         val full = ArrayList<Double>()
         while (full.size < MAX_ROWS) {
-            full += if (full.isEmpty()) firstPx ?: Double.POSITIVE_INFINITY else rowPx!!
-            val limit = full.size * columns.count
+            full += cap(full.size)
+            val limit = full.size * count
             val fits = pass(full).columnsUsed <= limit
-            // One row of columns overflows sideways instead (css-multicol-1 §8.2).
-            if (!fits && rowPx != null) continue
-            val before = full.dropLast(1)
-            if (firstPx == null && !balance) return listOf(pass(full).tallestPx)
-            if (!balance || !fits) return full
+            if (!fits && wraps) continue
+            val isOpen = full.last().isInfinite()
+            if (isOpen && !balanceOpen) return listOf(pass(full).tallestPx)
+            if (!fits || !(balance || isOpen)) return full
             // How tall the runs of the last row are when nothing cuts them.
+            val before = full.dropLast(1)
             val open = pass(before + Double.POSITIVE_INFINITY)
-            return before + balanced(open.runsFrom(before.size * columns.count), columns.count,
-                open.wholeFrom(before.size * columns.count), full.last()) { h ->
+            val from = before.size * count
+            return before + balanced(open.runsFrom(from), count, open.wholeFrom(from), full.last()) { h ->
                 pass(before + h).let { if (it.columnsUsed <= limit) null else it.shortagePx }
             }
         }

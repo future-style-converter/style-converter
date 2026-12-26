@@ -41,8 +41,9 @@ struct MulticolBoxTree {
     fileprivate static let child: Set<String> = any.union([
         "MinHeight", "MaxHeight", "BreakInside", "BreakBefore", "BreakAfter",
         "BoxDecorationBreak", "ColumnSpan", "Contain", "VerticalAlign"])
-    fileprivate static let container: Set<String> = any.union([
-        "ColumnCount", "ColumnGap", "RowGap", "ColumnFill", "ColumnHeight", "ColumnWrap",
+    fileprivate static let columnValues: Set<String> = [
+        "ColumnCount", "ColumnGap", "RowGap", "ColumnFill", "ColumnHeight", "ColumnWrap"]
+    fileprivate static let container: Set<String> = any.union(columnValues).union([
         "ColumnRuleWidth", "ColumnRuleStyle", "ColumnRuleColor", "Left", "Top"])
     fileprivate static let avoids: Set<String> = ["AVOID", "AVOID_COLUMN"]
     /// Inherited text values that no box size depends on.
@@ -108,25 +109,34 @@ private final class MulticolBoxReader {
         guard [nil, "NONE", "HIDDEN", "SOLID"].contains(v.word("ColumnRuleStyle")) else {
             throw Refused(reason: "rule style")
         }
+        let own = try self.columns(v)
+        let children = try self.children(of: container, top: true)
+        var columns = MulticolBoxFlow.Columns(widthPx: MulticolBoxTree.standInWidth, count: own.count)
+        columns.gapPx = own.gapPx
+        columns.rowGapPx = own.rowGapPx
+        columns.heightPx = try v.px("Height") ?? v.px("BlockSize")
+        columns.rowHeightPx = own.rowHeightPx
+        columns.wraps = own.rowHeightPx != nil || v.word("ColumnWrap") == "WRAP"
+        columns.fillAuto = own.fillAuto
+        return MulticolBoxTree(root: Box(id: "root", children: children), columns: columns,
+                               components: components, absolute: absolute)
+    }
+
+    /// The column values of the container, or of one in it.
+    private func columns(_ v: MulticolBoxValues) throws -> MulticolBoxFlow.Inner {
         let rowHeight = v.word("ColumnHeight") == "AUTO" ? nil : try v.px("ColumnHeight")
-        let wrap = v.word("ColumnWrap")
-        if rowHeight != nil && wrap == "NOWRAP" { throw Refused(reason: "column-height without rows") }
+        if rowHeight != nil && v.word("ColumnWrap") == "NOWRAP" { throw Refused(reason: "column-height without rows") }
         guard let count = v.number("ColumnCount") ?? (rowHeight != nil ? 1 : nil) else {
             throw Refused(reason: "no column-count")
         }
-        let em = try v.px("FontSize") ?? MulticolBoxTree.defaultFontPx
-        let children = try self.children(of: container, top: true)
-        var columns = MulticolBoxFlow.Columns(widthPx: MulticolBoxTree.standInWidth,
-                                              count: max(1, Int(count.rounded())))
         // `normal` is 1em in a multicol container (css-align-3 §8).
-        columns.gapPx = try v.px("ColumnGap") ?? em
-        columns.rowGapPx = try v.px("RowGap") ?? em
-        columns.heightPx = try v.px("Height") ?? v.px("BlockSize")
-        columns.rowHeightPx = rowHeight
-        columns.wraps = rowHeight != nil || wrap == "WRAP"
-        columns.fillAuto = v.word("ColumnFill") == "AUTO"
-        return MulticolBoxTree(root: Box(id: "root", children: children), columns: columns,
-                               components: components, absolute: absolute)
+        let em = try text.px("FontSize") ?? MulticolBoxTree.defaultFontPx
+        var own = MulticolBoxFlow.Inner(count: max(1, Int(count.rounded())))
+        own.gapPx = try v.px("ColumnGap") ?? em
+        own.rowHeightPx = rowHeight
+        own.rowGapPx = try v.px("RowGap") ?? em
+        own.fillAuto = v.word("ColumnFill") == "AUTO"
+        return own
     }
 
     /// Nothing generated, conditional or drawn by another rule.
@@ -167,7 +177,9 @@ private final class MulticolBoxReader {
     private func box(_ c: IRComponent) throws -> Box {
         try plain(c)
         let v = MulticolBoxValues(c.properties)
-        for type in v.types where !MulticolBoxTree.child.contains(type) {
+        let holdsColumns = v.has("ColumnCount") || v.has("ColumnHeight")
+        let known = holdsColumns ? MulticolBoxTree.child.union(MulticolBoxTree.columnValues) : MulticolBoxTree.child
+        for type in v.types where !known.contains(type) {
             throw Refused(reason: "\(c.name): \(type)")
         }
         for type in v.types where type.hasPrefix("Margin") {
@@ -206,6 +218,7 @@ private final class MulticolBoxReader {
         default: throw Refused(reason: "\(c.name): break-inside")
         }
         box.clone = v.word("BoxDecorationBreak") == "CLONE"
+        if holdsColumns { box.columns = try columns(v) }
         box.spanner = v.word("ColumnSpan") == "ALL"
         switch v.word("BreakBefore") {
         case nil, "AUTO", "AVOID", "AVOID_COLUMN": break

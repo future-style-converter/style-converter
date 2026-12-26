@@ -5,6 +5,7 @@ package com.styleconverter.runtime.columns
 import com.styleconverter.runtime.borders.sides.BorderSideExtractor
 import com.styleconverter.runtime.columns.MulticolBoxFlow.Box
 import com.styleconverter.runtime.columns.MulticolBoxFlow.Columns
+import com.styleconverter.runtime.columns.MulticolBoxFlow.Inner
 import com.styleconverter.runtime.columns.MulticolBoxFlow.Refused
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
@@ -44,8 +45,8 @@ internal class MulticolBoxTree private constructor(
             "OverflowX", "OverflowY", "Orphans", "Widows")
         private val CHILD = ANY + setOf("MinHeight", "MaxHeight", "BreakInside", "BreakBefore", "BreakAfter",
             "BoxDecorationBreak", "ColumnSpan", "Contain", "VerticalAlign")
-        private val CONTAINER = ANY + setOf("ColumnCount", "ColumnGap", "RowGap", "ColumnFill", "ColumnHeight",
-            "ColumnWrap", "ColumnRuleWidth", "ColumnRuleStyle", "ColumnRuleColor", "Left", "Top")
+        private val COLUMNS = setOf("ColumnCount", "ColumnGap", "RowGap", "ColumnFill", "ColumnHeight", "ColumnWrap")
+        private val CONTAINER = ANY + COLUMNS + setOf("ColumnRuleWidth", "ColumnRuleStyle", "ColumnRuleColor", "Left", "Top")
 
         private val AVOIDS = setOf("AVOID", "AVOID_COLUMN")
 
@@ -82,21 +83,26 @@ internal class MulticolBoxTree private constructor(
             // Out of flow a box without a width shrinks to its content.
             if (v.word("Position") in setOf("ABSOLUTE", "FIXED") && !v.has("Width")) throw Refused("container: width")
             if (v.word("ColumnRuleStyle") !in setOf(null, "NONE", "HIDDEN", "SOLID")) throw Refused("rule style")
-            val rowHeight = if (v.word("ColumnHeight") == "AUTO") null else v.px("ColumnHeight")
-            val wrap = v.word("ColumnWrap")
-            if (rowHeight != null && wrap == "NOWRAP") throw Refused("column-height without rows")
-            val count = v.number("ColumnCount") ?: if (rowHeight != null) 1.0 else throw Refused("no column-count")
-            val em = v.px("FontSize") ?: DEFAULT_FONT_PX
+            val own = columns(v)
             val children = children(container, top = true)
             return MulticolBoxTree(
                 Box("root", children),
                 Columns(
-                    widthPx = STAND_IN_WIDTH, count = maxOf(1, Math.round(count).toInt()),
-                    // `normal` is 1em in a multicol container (css-align-3 §8).
-                    gapPx = v.px("ColumnGap") ?: em, rowGapPx = v.px("RowGap") ?: em,
-                    heightPx = v.px("Height") ?: v.px("BlockSize"), rowHeightPx = rowHeight,
-                    wraps = rowHeight != null || wrap == "WRAP", fillAuto = v.word("ColumnFill") == "AUTO"),
+                    widthPx = STAND_IN_WIDTH, count = own.count, gapPx = own.gapPx, rowGapPx = own.rowGapPx,
+                    heightPx = v.px("Height") ?: v.px("BlockSize"), rowHeightPx = own.rowHeightPx,
+                    wraps = own.rowHeightPx != null || v.word("ColumnWrap") == "WRAP", fillAuto = own.fillAuto),
                 components, positioned)
+        }
+
+        /** The column values of the container, or of one in it. */
+        private fun columns(v: Values): Inner {
+            val rowHeight = if (v.word("ColumnHeight") == "AUTO") null else v.px("ColumnHeight")
+            if (rowHeight != null && v.word("ColumnWrap") == "NOWRAP") throw Refused("column-height without rows")
+            val count = v.number("ColumnCount") ?: if (rowHeight != null) 1.0 else throw Refused("no column-count")
+            // `normal` is 1em in a multicol container (css-align-3 §8).
+            val em = text.px("FontSize") ?: DEFAULT_FONT_PX
+            return Inner(maxOf(1, Math.round(count).toInt()), v.px("ColumnGap") ?: em, rowHeight,
+                v.px("RowGap") ?: em, v.word("ColumnFill") == "AUTO")
         }
 
         /** Nothing generated, conditional or drawn by another rule. */
@@ -133,7 +139,8 @@ internal class MulticolBoxTree private constructor(
         private fun box(c: IRComponent): Box {
             plain(c)
             val v = Values(c.properties)
-            v.types.firstOrNull { it !in CHILD }?.let { throw Refused("${c.name}: $it") }
+            val holdsColumns = v.has("ColumnCount") || v.has("ColumnHeight")
+            v.types.firstOrNull { it !in CHILD && !(holdsColumns && it in COLUMNS) }?.let { throw Refused("${c.name}: $it") }
             for (type in v.types) if (type.startsWith("Margin") && v.px(type) != 0.0) throw Refused("${c.name}: $type")
             val id = components.size.toString()
             components[id] = c
@@ -175,7 +182,8 @@ internal class MulticolBoxTree private constructor(
                     else -> throw Refused("${c.name}: break-before")
                 },
                 absolute = absolute, paints = paints, lineCount = lines,
-                linePx = if (lines > 0) linePx() else 0.0)
+                linePx = if (lines > 0) linePx() else 0.0,
+                columns = if (holdsColumns) columns(v) else null)
             if (v.word("BreakAfter") !in AVOIDS + setOf(null, "AUTO", "COLUMN")) throw Refused("${c.name}: break-after")
             if (absolute && (box.width == null || declared == null || children.isNotEmpty()))
                 throw Refused("${c.name}: an absolute box of unknown size")

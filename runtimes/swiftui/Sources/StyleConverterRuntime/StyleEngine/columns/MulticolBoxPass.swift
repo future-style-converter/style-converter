@@ -17,10 +17,10 @@ struct MulticolBoxPass {
     typealias Piece = MulticolBoxFlow.Piece
     typealias Refused = MulticolBoxFlow.Refused
 
-    private struct At { var column: Int, y: Double }
+    struct At { var column: Int, y: Double }
 
     /// The part of each column that content may use: less inside a cloned border.
-    private struct Room { var top: (Int) -> Double, bottom: (Int) -> Double }
+    struct Room { var top: (Int) -> Double, bottom: (Int) -> Double }
 
     /// A piece, with x and y counted from its column.
     struct Placed { var column: Int, piece: Piece }
@@ -54,12 +54,12 @@ struct MulticolBoxPass {
         return out
     }
 
-    private mutating func reach(_ column: Int, _ y: Double) {
+    mutating func reach(_ column: Int, _ y: Double) {
         columnsUsed = max(columnsUsed, column + 1)
         runs[column] = max(runs[column] ?? 0, y)
     }
 
-    private mutating func lacks(_ px: Double) {
+    mutating func lacks(_ px: Double) {
         if px > MulticolBoxFlow.eps { shortagePx = min(shortagePx, px) }
     }
 
@@ -91,6 +91,9 @@ struct MulticolBoxPass {
             reach(column, y + box.blockSize)
             out += Self.wholePieces(box, x: x, y: y, width: width).map { Placed(column: column, piece: $0) }
             return At(column: column, y: y + box.blockSize)
+        }
+        if let inner = box.columns {
+            return try nested(box, inner, At(column: column, y: y), x, width, room, &out)
         }
         let innerX = x + box.left, innerWidth = width - box.left - box.right
         let from = At(column: column, y: y + box.top)

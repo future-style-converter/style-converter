@@ -1,7 +1,7 @@
 //
 //  MulticolBoxTreeTests.swift — wave 58 lane L4.
 //
-//  Eight corpus documents, verbatim without their first paragraph, through the
+//  Ten corpus documents, verbatim without their first paragraph, through the
 //  reader, the planner and the pieces. The expected places are Chrome's. Same
 //  rows in MulticolBoxTreeTest.kt.
 //
@@ -42,6 +42,15 @@ final class MulticolBoxTreeTests: XCTestCase {
     /// wpt column-height-004
     private let further = #"""
 {"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-multicol__column-height-004__1-241","name":"wpt__css-multicol__column-height-004__1","properties":[{"type":"Position","data":"RELATIVE"},{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":100}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}}]},{"id":"column-height-004__1__0-242","name":"column-height-004__1__0","properties":[{"type":"ColumnCount","data":2},{"type":"ColumnFill","data":"AUTO"},{"type":"Height","data":{"type":"length","px":30}},{"type":"RowGap","data":{"type":"length","px":5}},{"type":"ColumnGap","data":{"type":"length","px":0}},{"type":"ColumnWrap","data":"WRAP"}],"slot":{"parent":"wpt__css-multicol__column-height-004__1-241"}},{"id":"column-height-004__1__0__0-243","name":"column-height-004__1__0__0","properties":[{"type":"Height","data":{"type":"length","px":180}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"column-height-004__1__0-242"},"meta":{"role":"ws-after"}},{"id":"column-height-004__1__0__1-244","name":"column-height-004__1__0__1","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"Left","data":{"px":0}},{"type":"Top","data":{"px":30}},{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":5}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"column-height-004__1__0-242"},"meta":{"role":"ws-after"}},{"id":"column-height-004__1__0__2-245","name":"column-height-004__1__0__2","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"Left","data":{"px":0}},{"type":"Top","data":{"px":65}},{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":5}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"column-height-004__1__0-242"}}]}
+"""#
+
+    /// wpt column-height-007
+    private let rowsInside = #"""
+{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-multicol__column-height-007__1-271","name":"wpt__css-multicol__column-height-007__1","properties":[{"type":"Position","data":"RELATIVE"},{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":100}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}}]},{"id":"column-height-007__1__0-272","name":"column-height-007__1__0","properties":[{"type":"ColumnCount","data":2},{"type":"ColumnFill","data":"AUTO"},{"type":"Height","data":{"type":"length","px":150}},{"type":"RowGap","data":{"type":"length","px":0}},{"type":"ColumnGap","data":{"type":"length","px":0}}],"slot":{"parent":"wpt__css-multicol__column-height-007__1-271"},"meta":{"role":"ws-after"}},{"id":"column-height-007__1__0__0-273","name":"column-height-007__1__0__0","properties":[{"type":"ColumnCount","data":2},{"type":"ColumnFill","data":"AUTO"},{"type":"ColumnHeight","data":{"px":100}},{"type":"ColumnWrap","data":"WRAP"},{"type":"RowGap","data":{"type":"length","px":10}},{"type":"ColumnGap","data":{"type":"length","px":0}}],"slot":{"parent":"column-height-007__1__0-272"}},{"id":"column-height-007__1__0__0__0-274","name":"column-height-007__1__0__0__0","properties":[{"type":"Height","data":{"type":"length","px":360}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"column-height-007__1__0__0-273"}},{"id":"column-height-007__1__1-275","name":"column-height-007__1__1","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"Top","data":{"px":60}},{"type":"Right","data":{"px":0}},{"type":"Width","data":{"type":"length","px":25}},{"type":"Height","data":{"type":"length","px":40}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"wpt__css-multicol__column-height-007__1-271"}}]}
+"""#
+    /// wpt column-height-008
+    private let columnsInRows = #"""
+{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-multicol__column-height-008__1-277","name":"wpt__css-multicol__column-height-008__1","properties":[{"type":"Position","data":"RELATIVE"},{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":100}},{"type":"BackgroundColor","data":{"srgb":{"r":1,"g":0,"b":0},"original":"red"}}]},{"id":"column-height-008__1__0-278","name":"column-height-008__1__0","properties":[{"type":"ColumnCount","data":2},{"type":"Height","data":{"type":"length","px":100}},{"type":"RowGap","data":{"type":"length","px":10}},{"type":"ColumnGap","data":{"type":"length","px":0}},{"type":"ColumnHeight","data":{"px":60}},{"type":"ColumnWrap","data":"WRAP"}],"slot":{"parent":"wpt__css-multicol__column-height-008__1-277"},"meta":{"role":"ws-after"}},{"id":"column-height-008__1__0__0-279","name":"column-height-008__1__0__0","properties":[{"type":"ColumnCount","data":2},{"type":"RowGap","data":{"type":"length","px":0}},{"type":"ColumnGap","data":{"type":"length","px":0}}],"slot":{"parent":"column-height-008__1__0-278"}},{"id":"column-height-008__1__0__0__0-280","name":"column-height-008__1__0__0__0","properties":[{"type":"Height","data":{"type":"length","px":360}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"column-height-008__1__0__0-279"}},{"id":"column-height-008__1__1-281","name":"column-height-008__1__1","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"Top","data":{"px":60}},{"type":"Left","data":{"px":0}},{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":10}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"wpt__css-multicol__column-height-008__1-277"}}]}
 """#
 
     private func find(_ boxes: [IRComponent]) -> IRComponent? {
@@ -163,6 +172,19 @@ final class MulticolBoxTreeTests: XCTestCase {
         XCTAssertEqual(green.map(\.x), [0, 50, 0, 50, 0, 50])
         XCTAssertEqual(green.map(\.y), [0, 0, 35, 35, 70, 70])
         XCTAssertTrue(tree.absolute.isEmpty)
+    }
+
+    func testT10ColumnsInAColumnGoOnInTheNextOne() throws {
+        let first = try XCTUnwrap(MulticolBoxTree.of(try container(rowsInside), inherited: []))
+        let green = try plan(first, 100).pieces.filter { $0.fullPx == 360 }
+        XCTAssertEqual(green.map(\.x), [0, 25, 50, 75])
+        XCTAssertEqual(green.map(\.y), [0, 0, 0, 0])
+        XCTAssertEqual(green.map(\.height), [100, 100, 100, 60])
+        let second = try XCTUnwrap(MulticolBoxTree.of(try container(columnsInRows), inherited: []))
+        let cut = try plan(second, 100).pieces.filter { $0.fullPx == 360 }
+        XCTAssertEqual(cut.map(\.x), [0, 25, 50, 75, 0, 25, 50, 75])
+        XCTAssertEqual(cut.map(\.y), [0, 0, 0, 0, 70, 70, 70, 70])
+        XCTAssertEqual(cut.map(\.height), [60, 60, 60, 60, 30, 30, 30, 30])
     }
 
     func testT7WhatTheReaderDoesNotKnowKeepsTheOldPath() throws {

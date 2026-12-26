@@ -23,7 +23,25 @@ internal object MulticolBoxGate {
         if (spanners && columns.heightPx != null && rowPx != null) throw Refused("a spanner in rows of a definite height")
         if (rowPx != null && endsWithSpanner) throw Refused("rows that end with a spanner")
         root.children.forEach { walk(it, Around(), columns, spanners) }
+        if (holdsColumns(root)) nested(root, columns, inColumns = false)
     }
+
+    /** Columns in a column are known for boxes that only have heights. */
+    private fun nested(box: Box, columns: Columns, inColumns: Boolean) {
+        if (box.avoid || box.whole || box.clone || box.lineCount > 0 || box.absolute || box.spanner ||
+            box.breakBefore || box.top + box.bottom > 0) throw Refused("more than heights around columns in a column")
+        box.columns?.let { inner ->
+            if (inColumns) throw Refused("columns three deep")
+            if (box.height != null) throw Refused("columns of a declared height in a column")
+            // Which height the outer balancing tries next depends on the inner one's.
+            val searched = !columns.fillAuto && (inner.fillAuto || inner.rowHeightPx != null)
+            if (searched || inner.fillAuto && inner.rowHeightPx != null && inner.rowGapPx == 0.0)
+                throw Refused("unbalanced columns in a column")
+        }
+        box.children.forEach { nested(it, columns, inColumns || box.columns != null) }
+    }
+
+    private fun holdsColumns(box: Box): Boolean = box.columns != null || box.children.any(::holdsColumns)
 
     private fun walk(box: Box, around: Around, columns: Columns, spanners: Boolean) {
         val overflows = box.height != null && box.contentSize > box.height

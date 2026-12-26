@@ -27,6 +27,29 @@ enum MulticolBoxGate {
         }
         if rowPx != nil && endsWithSpanner { throw Refused(reason: "rows that end with a spanner") }
         for child in root.children { try walk(child, Around(), columns, spanners) }
+        if holdsColumns(root) { try nested(root, columns, inColumns: false) }
+    }
+
+    /// Columns in a column are known for boxes that only have heights.
+    private static func nested(_ box: Box, _ columns: MulticolBoxFlow.Columns, inColumns: Bool) throws {
+        let cannotBeCut = box.avoid || box.whole || box.clone || box.lineCount > 0
+        if cannotBeCut || box.absolute || box.spanner || box.breakBefore || box.top + box.bottom > 0 {
+            throw Refused(reason: "more than heights around columns in a column")
+        }
+        if let inner = box.columns {
+            if inColumns { throw Refused(reason: "columns three deep") }
+            if box.height != nil { throw Refused(reason: "columns of a declared height in a column") }
+            // Which height the outer balancing tries next depends on the inner one's.
+            let searched = !columns.fillAuto && (inner.fillAuto || inner.rowHeightPx != nil)
+            if searched || (inner.fillAuto && inner.rowHeightPx != nil && inner.rowGapPx == 0) {
+                throw Refused(reason: "unbalanced columns in a column")
+            }
+        }
+        for child in box.children { try nested(child, columns, inColumns: inColumns || box.columns != nil) }
+    }
+
+    private static func holdsColumns(_ box: Box) -> Bool {
+        box.columns != nil || box.children.contains(where: holdsColumns)
     }
 
     private static func walk(_ box: Box, _ around: Around, _ columns: MulticolBoxFlow.Columns,

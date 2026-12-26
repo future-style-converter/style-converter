@@ -17,10 +17,10 @@ import com.styleconverter.runtime.columns.MulticolBoxFlow.Refused
  */
 internal class MulticolBoxPass(private val columnWidthPx: Double, private val heightOf: (Int) -> Double) {
 
-    private class At(val column: Int, val y: Double)
+    class At(val column: Int, val y: Double)
 
     /** The part of each column that content may use: less inside a cloned border. */
-    private class Room(val top: (Int) -> Double, val bottom: (Int) -> Double)
+    class Room(val top: (Int) -> Double, val bottom: (Int) -> Double)
 
     /** A piece, with x and y counted from its column. */
     class Placed(val column: Int, val piece: Piece)
@@ -46,12 +46,12 @@ internal class MulticolBoxPass(private val columnWidthPx: Double, private val he
         return out
     }
 
-    private fun reach(column: Int, y: Double) {
+    fun reach(column: Int, y: Double) {
         columnsUsed = maxOf(columnsUsed, column + 1)
         runs[column] = maxOf(runs[column] ?: 0.0, y)
     }
 
-    private fun lacks(px: Double) {
+    fun lacks(px: Double) {
         if (px > EPS) shortagePx = minOf(shortagePx, px)
     }
 
@@ -78,6 +78,7 @@ internal class MulticolBoxPass(private val columnWidthPx: Double, private val he
             wholePieces(box, x, y, width).forEach { out += Placed(column, it) }
             return At(column, y + box.blockSize)
         }
+        box.columns?.let { return MulticolBoxNested(it, room, At(column, y)).place(box, x, width, this, out) }
         val innerX = x + box.left
         val innerWidth = width - box.left - box.right
         val from = At(column, y + box.top)
