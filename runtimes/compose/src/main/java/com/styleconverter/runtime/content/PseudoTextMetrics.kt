@@ -20,10 +20,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.renderer.WPT_DEFAULT_TEXT_INK
 import com.styleconverter.runtime.lists.ListMarkerLineBox
 
 object PseudoTextMetrics {
+
+    /** The declarations a generated text shows and every element inherits. */
+    private val INHERITED = setOf(
+        "Color", "FontFamily", "FontSize", "FontWeight", "FontStyle", "LetterSpacing", "LineHeight")
+
+    /**
+     * Wave 58 (lane L15, U9) — CSS 2.1 §12.1: a `::before` inherits from its element.
+     * [own] with the text declarations of [element] it does not make itself; [own]
+     * alone outside WPT capture, where [parityStyle] is the identity too.
+     */
+    fun withInherited(own: List<IRProperty>, element: List<IRProperty>, wptCapture: Boolean): List<IRProperty> {
+        if (!wptCapture) return own
+        val declared = own.mapTo(HashSet()) { it.type }
+        return element.filter { it.type in INHERITED && it.type !in declared } + own
+    }
 
     /**
      * The style a pseudo-element text run paints with.
@@ -33,13 +49,14 @@ object PseudoTextMetrics {
      * its historical Material-default rendering, so every committed
      * dark-stage baseline is byte-identical by construction.
      *
-     * IN WPT capture the three browser bottom-outs apply, each only when
+     * IN WPT capture the four browser bottom-outs apply, each only when
      * the extracted style left the field Unspecified (a declared value
      * always wins, author > UA):
      *  - font-size → 16sp (the browser's inherited body default — the same
      *    bottom-out PlaceholderContent's effectiveFontSize applies);
      *  - color → the WPT CanvasText black ([WPT_DEFAULT_TEXT_INK], the
      *    same ink defaultTextInk hands every default-ink run);
+     *  - font-family → the bundled Inter (wave 58, L15 U9);
      *  - line-height → [ListMarkerLineBox.resolve]'s three-state pick
      *    (declared wins / declared-`normal` keeps face metrics / nothing
      *    declared takes the calibrated ref box — 20px @16px composed).
@@ -67,6 +84,9 @@ object PseudoTextMetrics {
             // UA CanvasText black (the ref injects `body { color:#000 }`).
             color = if (base.color == Color.Unspecified) WPT_DEFAULT_TEXT_INK
             else base.color,
+            // Face: the bundled Inter every other text run bottoms out at. Compose's
+            // own default is Roboto, so `30 ` was 2 px narrower than its reference.
+            fontFamily = base.fontFamily ?: com.styleconverter.runtime.typography.InterFontFamily,
             // Line box: the SAME shared three-state resolution the ::marker
             // takes, so pseudo, marker and item text share one line grid.
             lineHeight = ListMarkerLineBox.resolve(
