@@ -390,10 +390,10 @@ enum IRWireV2Reader {
                         // A text offset: a whole number, not negative.
                         func offset(_ key: String) throws -> Int? {
                             guard let raw = e[key] else { return nil }
-                            guard let d = raw.doubleValue, d >= 0, d == d.rounded() else {
+                            guard let offset = IRTextStyle.offset(raw) else {
                                 throw violation("meta.decorations '\(key)' must be a text offset", path: decoder.codingPath)
                             }
-                            return Int(d)
+                            return offset
                         }
                         let start = try offset("start")
                         let end = try offset("end")

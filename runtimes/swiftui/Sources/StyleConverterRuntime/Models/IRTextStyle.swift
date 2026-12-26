@@ -62,9 +62,10 @@ public struct IRTextStyle: Equatable {
                            bolder: e["fontWeight"] != nil, italic: e["fontStyle"] != nil)
     }
 
-    /// A whole number, not negative.
-    private static func offset(_ raw: IRValue?) -> Int? {
-        guard let d = raw?.doubleValue, d >= 0, d == d.rounded() else { return nil }
-        return Int(d)
+    /// A whole number, not negative, in the 32 bits the Kotlin reader has.
+    /// `Int(d)` would trap past the range of Int, which no `try` catches.
+    static func offset(_ raw: IRValue?) -> Int? {
+        guard let d = raw?.doubleValue, d >= 0, let n = Int32(exactly: d) else { return nil }
+        return Int(n)
     }
 }

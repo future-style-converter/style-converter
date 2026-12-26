@@ -814,7 +814,9 @@ public indirect enum IRValue: Decodable {
     public var intValue: Int? {
         switch self {
         case .int(let i): return i
-        case .double(let d): return Int(d)
+        // Not `Int(d)`: that traps on a number past the range, and the
+        // document may hold any.
+        case .double(let d): return Int(exactly: d.rounded(.towardZero))
         default: return nil
         }
     }

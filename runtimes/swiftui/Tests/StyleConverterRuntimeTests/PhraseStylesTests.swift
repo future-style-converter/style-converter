@@ -73,6 +73,18 @@ final class PhraseStylesTests: XCTestCase {
         }
     }
 
+    /// `Int(1e30)` traps, which no `try` catches: without the fix this test ends the process.
+    func testAnOffsetNoTextCanHaveIsADecodeError() {
+        for list in [#""textStyles":[{"start":0,"end":1e30,"fontWeight":"bolder"}]"#,
+                     #""textStyles":[{"start":0,"end":9223372036854775000,"fontWeight":"bolder"}]"#,
+                     #""decorations":[{"line":"underline","start":0,"end":1e30}]"#] {
+            let json = #"{"irVersion":2,"minReaderVersion":2,"components":[{"id":"a","name":"a","properties":[],"text":"x","meta":{\#(list)}}]}"#
+            XCTAssertThrowsError(try JSONDecoder().decode(IRDocument.self, from: Data(json.utf8)), list)
+        }
+        XCTAssertNil(IRValue.double(1e30).intValue)
+        XCTAssertEqual(IRValue.double(-2.5).intValue, -2)
+    }
+
     private func decode(_ list: String) throws -> IRDocument {
         let json = """
         { "irVersion": 2, "minReaderVersion": 2, "components": [
