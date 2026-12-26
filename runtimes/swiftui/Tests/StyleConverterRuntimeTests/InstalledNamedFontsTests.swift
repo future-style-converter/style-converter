@@ -55,7 +55,7 @@ final class InstalledNamedFontsTests: XCTestCase {
     /// `monospace`, which stands last in hyphens-auto-control's list: the
     /// installed Courier New in front of it wins, and loses behind it.
     func testADocumentFaceWinsOnlyWhenItsNameComesFirst() throws {
-        let source = "/System/Library/Fonts/Supplemental/Arial.ttf"
+        let source = "/System/Library/Fonts/Supplemental/Andale Mono.ttf"
         guard FileManager.default.fileExists(atPath: source) else { throw XCTSkip("no \(source)") }
         let base = FileManager.default.temporaryDirectory
             .appendingPathComponent("w58-\(UUID().uuidString)", isDirectory: true)
