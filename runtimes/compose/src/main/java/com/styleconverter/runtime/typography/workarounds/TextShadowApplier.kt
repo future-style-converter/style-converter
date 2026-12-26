@@ -90,11 +90,8 @@ object TextShadowApplier {
         shadow: TextShadowConfig
     ): TextStyle {
         return baseStyle.copy(
-            shadow = Shadow(
-                color = shadow.color,
-                offset = Offset(shadow.offsetX.value, shadow.offsetY.value),
-                blurRadius = shadow.blurRadius.value
-            )
+            // One conversion of the CSS radius for every caller.
+            shadow = shadow.toShadow()
         )
     }
 
@@ -105,11 +102,7 @@ object TextShadowApplier {
      * @return Compose Shadow
      */
     fun toComposeShadow(config: TextShadowConfig): Shadow {
-        return Shadow(
-            color = config.color,
-            offset = Offset(config.offsetX.value, config.offsetY.value),
-            blurRadius = config.blurRadius.value
-        )
+        return config.toShadow()
     }
 
     /**
