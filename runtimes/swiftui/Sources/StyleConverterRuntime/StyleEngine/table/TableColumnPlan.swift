@@ -24,22 +24,11 @@ enum TableColumnPlan {
         return solved(grid, properties, style, spacing, text) ?? (grid, nil)
     }
 
-    /// The grid with a width on every cell, or nil: the table fits, or a cell cannot be measured.
+    /// The grid with a width on every cell, or nil: the table fits, or a cell cannot be measured
+    /// (only with a span or resolved borders, TableSharedColumns; the widest cells then make the columns).
     private static func solved(_ grid: TableSpanGrid.Grid, _ properties: [IRProperty], _ style: ComponentStyle,
                                _ spacing: Double, _ text: @escaping TableCellExtents.Text) -> Plan? {
-        let handed = InheritedText.inheritable(from: properties)
-        let extents = TableCellExtents(text: text)
-        var cells: [TableFittedColumns.Want] = []
-        for cell in grid.cells {
-            // What a row or its group declares is handed down on the way.
-            var inherited = handed
-            for band in [grid.bands.groups.first { $0.range.contains(cell.row) }, grid.bands.rows.first { $0.range.contains(cell.row) }] {
-                guard let band else { continue }
-                inherited = InheritedText.inheritable(from: InheritedText.merge(own: band.box.properties, inherited: inherited))
-            }
-            guard let want = extents.of(cell.component, inherited: inherited) else { return nil }
-            cells.append(want)
-        }
+        guard let cells = TableCellExtents(text: text).cells(grid, properties: properties) else { return nil }
         let gaps = spacing * Double(grid.cols + 1)
         let block = Double(style.spacing.context.containingBlockWidth)
         let bands = grid.resolved ? 0 : ownBands(style)
