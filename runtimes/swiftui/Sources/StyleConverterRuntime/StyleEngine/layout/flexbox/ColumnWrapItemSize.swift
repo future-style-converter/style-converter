@@ -7,7 +7,8 @@
 //  THE RULE. css-flexbox-1 §9.2 step 3 takes an item's main size (here its
 //  height) with the item fitted into the CONTAINER. §9.4 then makes the line as
 //  wide as its widest item and fits the item into the LINE (steps 7 and 11);
-//  its height is not looked at again. In a line wider than the container, two
+//  its height is not looked at again. (A stretched item takes the whole
+//  line.) In a line wider than the container, two
 //  100px floats in a 100px container therefore stand side by side in a box
 //  that keeps the 200px they needed on top of each other. The runtimes size an
 //  item once, so it came out half as tall.
@@ -24,7 +25,7 @@ import Foundation
 
 enum ColumnWrapItemSize {
 
-    /// Declarations that change no size here; any other one refuses the box.
+    /// Declarations with no size of their own (`stretches` reads AlignSelf); any other one refuses the box.
     private static let paint: Set<String> = ["Display", "AlignSelf", "BackgroundColor", "BackgroundImage"]
 
     /// `container` with the sizes above declared on its items, or `container` itself.
@@ -41,13 +42,24 @@ enum ColumnWrapItemSize {
         var changed = false
         let sized = zip(children, items).map { child, item -> IRComponent in
             guard !item.floats.isEmpty else { return child }
-            let width = item.fit(line)
+            let width = stretches(container, child) ? line : item.fit(line)
             let height = item.height(item.fit(available))
             guard height != item.height(width) else { return child }
             changed = true
             return child.withProperties(child.properties + [length("Width", width), length("Height", height)])
         }
         return changed ? container.withChildren(sized) : container
+    }
+
+    /// css-align-3 §6.2: `align-self: auto` is the container's `align-items`, whose initial value stretches.
+    private static func stretches(_ container: IRComponent, _ item: IRComponent) -> Bool {
+        func value(_ c: IRComponent, _ type: String) -> String? {
+            guard c.properties.contains(where: { $0.type == type }) else { return nil }
+            return keyword(c, type) ?? "UNREAD"
+        }
+        var used = value(item, "AlignSelf") ?? "AUTO"
+        if used == "AUTO" { used = value(container, "AlignItems") ?? "NORMAL" }
+        return used == "NORMAL" || used == "STRETCH"
     }
 
     /// One item: a declared `width`, or the widths of its `floats`, all `floatHeight` tall.

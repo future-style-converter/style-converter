@@ -20,6 +20,9 @@
 // the width of every word is measured for the string that is sent, and the
 // right edge of the line's first word stays put.
 //
+// A span in the joined text carries a colour and nothing else. An inline box with
+// more than that (opacity, visibility, a border, ...) keeps its letters.
+//
 // `joinTouchingRuns` is pure; `measureJoinedRuns` asks the page for advances.
 
 /** Same tolerance as the run grouper: adjacent glyph boxes abut exactly. */
@@ -73,6 +76,30 @@ export function joinTextNodes(texts) {
   return out;
 }
 
+/**
+ * What an inline box does to its text beyond colour, font and place: the names
+ * of the computed properties that differ from a bare `<span>` in the same spot.
+ * A page function (bidi-bake.mjs passes it to its walker), so it stands alone.
+ */
+export function inlineExtras(el) {
+  // The run restates these, or its measured box holds them already.
+  const carried = /^(color|font-(family|size|style|weight)|(letter|word)-spacing|text-transform|direction|unicode-bidi|line-height|vertical-align|(margin|padding)-.*|(transform|perspective)-origin)$/;
+  const style = getComputedStyle(el);
+  // Read before the probe goes in: it could end a `:last-child`.
+  const mine = [...style].map((name) => [name, style.getPropertyValue(name)]);
+  const color = style.color;
+  const probe = document.createElement('span');
+  probe.style.setProperty('all', 'unset', 'important');
+  el.parentElement.append(probe);
+  const bare = getComputedStyle(probe);
+  // `currentcolor` values follow the colour.
+  const follows = (name, value) => value === color && bare.getPropertyValue(name) === bare.color;
+  const extras = mine.filter(([name, value]) =>
+    !carried.test(name) && value !== bare.getPropertyValue(name) && !follows(name, value)).map(([name]) => name);
+  probe.remove();
+  return extras;
+}
+
 /** The nearest box around a run that is not an inline box: its paragraph. */
 function paragraphOf(key, displays) {
   const path = key.split('.');
@@ -94,19 +121,29 @@ function linesOfRuns(runsByPath, elements) {
   return lines.map((l) => l.sort((a, b) => (b.run.x + b.run.width) - (a.run.x + a.run.width)));
 }
 
+/** Can the letters of these runs leave their boxes up to the common owner? */
+function canLeaveTheirBoxes(parts, extras) {
+  const owner = commonOwner(parts).split('.').length;
+  return parts.every((p) => {
+    const path = p.key.split('.');
+    return path.slice(owner).every((_, i) => !extras.get(path.slice(0, owner + i + 1).join('.'))?.length);
+  });
+}
+
 /** Does `b`, the next run to the left, belong to the same word as `a`? */
-const touches = (a, b) => Math.abs(a.run.x - (b.run.x + b.run.width)) <= TOUCH_EPS
-  && sameFont(a.style, b.style) && lettersJoin(a.run.text, b.run.text);
+const touches = (a, b, extras) => Math.abs(a.run.x - (b.run.x + b.run.width)) <= TOUCH_EPS
+  && sameFont(a.style, b.style) && lettersJoin(a.run.text, b.run.text) && canLeaveTheirBoxes([a, b], extras);
 
 /** Every line as words, `[[{ parts, text, gap, painted }]]`: `parts` are the
  *  runs of the word in reading order, `gap` the space to the word on its right,
  *  `painted` its width on the page. */
 function linesOfWords(runsByPath, elements) {
+  const extras = new Map(elements.map((e) => [e.path.join('.'), e.inlineExtras]));
   return linesOfRuns(runsByPath, elements).map((line) => {
     const words = [];
     line.forEach((e, i) => {
       const before = line[i - 1];
-      if (before && touches(before, e)) { words.at(-1).parts.push(e); return; }
+      if (before && touches(before, e, extras)) { words.at(-1).parts.push(e); return; }
       words.push({ parts: [e], gap: before ? before.run.x - (e.run.x + e.run.width) : 0 });
     });
     for (const w of words) {

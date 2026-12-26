@@ -154,7 +154,7 @@ import { splitWeakRtlRun } from './bidi-weak-rtl-run.mjs';
 // Wave-57 L2 U2: the hyphen drawn at a used soft hyphen, and its joined letters.
 import { endsInSoftHyphen, restoreUsedHyphens, measureHyphens } from './bidi-used-hyphen.mjs';
 // Wave-59 L6 U1: Arabic words that touch across an inline boundary are one word.
-import { joinTextNodes, joinTouchingRuns, measureJoinedRuns, nestSpans } from './bidi-joined-runs.mjs';
+import { inlineExtras, joinTextNodes, joinTouchingRuns, measureJoinedRuns, nestSpans } from './bidi-joined-runs.mjs';
 // Wave-56 L5 U4: several client rects on ONE line are one box, not a split.
 import { isOneLineInline } from './bidi-one-line-inline.mjs';
 // Wave-56 L5 U3: a nested box's margin is already inside its baked `left`/`top`.
@@ -746,7 +746,7 @@ export function runProperties(run, style, origin) {
 //     element (so a merged `<b>`'s characters are attributed to the component
 //     that absorbed them), with per-CODE-POINT client rects and the text
 //     node's own font/colour.
-function inPageBidiWalker(params, { isAloneInParagraph, offsetInLine }) {
+function inPageBidiWalker(params, { isAloneInParagraph, offsetInLine, inlineExtras }) {
   const { headOnly, inlineMerge, styledTags, maxDepth, rtlRanges, authorUnicodeBidi } = params;
   const elements = [];
   let bodyTextIsBidi = false;   // bidi text with no element to anchor it
@@ -887,6 +887,8 @@ function inPageBidiWalker(params, { isAloneInParagraph, offsetInLine }) {
         // bails rather than silently dropping an underline.
         decoration: cs.textDecorationLine,
         texts: [],
+        // Wave-59 L6: what keeps its Arabic letters from joining the text around it.
+        ...(cs.display === 'inline' && isRtlText(el.textContent) ? { inlineExtras: inlineExtras(el) } : {}),
         // The browser's own bidi verdict. Three author-level signals:
         //   - a `dir` attribute of ANY value (including `dir=ltr`) — an
         //     explicit bidi declaration, and the one that keeps
@@ -1282,7 +1284,7 @@ export async function bidiBakeFixture(fixture, testRel) {
       maxDepth: BODY_WALK_MAX_DEPTH,
       rtlRanges: RTL_CODEPOINT_RANGES,
       authorUnicodeBidi: AUTHOR_UNICODE_BIDI_VALUES,
-    }, await page.evaluateHandle(`({ isAloneInParagraph: ${isAloneInParagraph}, offsetInLine: ${offsetInLine} })`));   // a page function: the walker cannot import
+    }, await page.evaluateHandle(`({ isAloneInParagraph: ${isAloneInParagraph}, offsetInLine: ${offsetInLine}, inlineExtras: ${inlineExtras} })`));   // a page function: the walker cannot import
     await measureHyphens(page, walk, groupCharRuns);   // wave-57 L2 U2, a no-op without a soft hyphen
     walk.joinedWidths = await measureJoinedRuns(page, groupRunsByOwner(walk.elements), walk.elements);   // wave-59 L6 U1, null without an Arabic run
     // Element-mapping cross-check: the browser walk must agree with the

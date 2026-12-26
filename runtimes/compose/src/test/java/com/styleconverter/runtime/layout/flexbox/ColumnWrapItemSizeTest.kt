@@ -14,9 +14,10 @@ import org.junit.Test
 class ColumnWrapItemSizeTest {
 
     /** "width x height" the first item declares after the tree rules. */
-    private fun item(from: String = "", to: String = ""): String {
-        val text = if (from.isEmpty()) DOC else DOC.replace(from, to)
-        assertTrue(from, from.isEmpty() || text != DOC)
+    private fun item(from: String = "", to: String = "", align: String = """"START""""): String {
+        val changed = if (from.isEmpty()) DOC else DOC.replace(from, to)
+        assertTrue(from, from.isEmpty() || changed != DOC)
+        val text = changed.replace(""""AlignSelf","data":"START"""", """"AlignSelf","data":$align""")
         val first = SlotComposer.compose(IRDocumentDecoder.decode(text)).first().children!!.first()
         fun px(type: String) = ValueExtractors.extractDp(first.properties.lastOrNull { it.type == type }?.data)
             ?.value?.toInt()?.toString() ?: "auto"
@@ -31,6 +32,16 @@ class ColumnWrapItemSizeTest {
         // A container as wide as the line, too.
         assertEquals("auto x auto", item("""{"type":"Width","data":{"type":"length","px":100}},{"type":"BorderRight""",
             """{"type":"Width","data":{"type":"length","px":200}},{"type":"BorderRight"""))
+    }
+
+    @Test
+    fun `a stretched item takes the whole line`() {
+        // A line of 250: the floats need 200, and only an item that stretches is wider.
+        fun wide(align: String) = item(""""px":200""", """"px":250""", align)
+        assertEquals("200 x 200", wide(""""START""""))
+        for (align in listOf(""""AUTO"""", """"NORMAL"""", """"STRETCH"""")) assertEquals(align, "250 x 200", wide(align))
+        // `auto` is the container's align-items.
+        assertEquals("200 x 200", item(""""data":"WRAP"}""", """"data":"WRAP"},{"type":"AlignItems","data":"CENTER"}""", """"AUTO""""))
     }
 
     @Test

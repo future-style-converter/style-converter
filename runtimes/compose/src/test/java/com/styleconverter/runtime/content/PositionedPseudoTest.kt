@@ -66,6 +66,8 @@ class PositionedPseudoTest {
             .mapValues { """{"px":${it.value}}""" }, three)
         assertNull(PositionedPseudo.insets("0 auto"))
         assertNull(PositionedPseudo.insets("0 0 0 0 0"))
+        // Which of the two is later is not on the wire: no box, on both runtimes.
+        for (clash in listOf("$strip,\"bottom\":\"10px\"", "\"top\":\"7px\",$strip")) assertNull(claim(clash))
     }
 
     @Test

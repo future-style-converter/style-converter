@@ -166,6 +166,7 @@ object PseudoGeneratedBox {
                 }
                 "inset" -> {
                     if (position == null) return refuse(role, prop, "on a box in flow")
+                    if (PositionedPseudo.insetMeetsSide(decls)) return refuse(role, prop, "beside a side of its own")
                     properties += PositionedPseudo.insets(value)
                         ?: return refuse(role, prop, "not one to four absolute px lengths")
                 }

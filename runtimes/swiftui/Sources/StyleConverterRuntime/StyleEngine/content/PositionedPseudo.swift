@@ -85,6 +85,14 @@ enum PositionedPseudo {
                     variables: c.variables)
     }
 
+    /// Does the box declare `inset` and a side of its own as well? The later of the two holds, and the
+    /// wire does not say which that is: its keys stand in the order of their FIRST appearance.
+    static func insetMeetsSide(_ decls: [String: IRValue]) -> Bool {
+        let names = Set(decls.keys.map { $0.trimmingCharacters(in: .whitespaces).lowercased() })
+        let sides: Set<String> = ["top", "right", "bottom", "left"]
+        return names.contains("inset") && !names.isDisjoint(with: sides)
+    }
+
     /// `inset: 0 10px` as the four sides, in the shorthand's own order (CSS 2.1 §8.3 fill-in
     /// rule); nil when one of them is not in px (css-anchor-position/anchor-fixed-pos-descendant).
     static func insets(_ value: String) -> [IRProperty]? {

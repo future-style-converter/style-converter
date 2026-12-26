@@ -55,6 +55,8 @@ final class PositionedPseudoTests: XCTestCase {
         XCTAssertEqual([four?.top, four?.right, four?.bottom, four?.left], [1, 2, 3, 2])
         XCTAssertNil(PositionedPseudo.insets("0 auto"))
         XCTAssertNil(PositionedPseudo.insets("0 0 0 0 0"))
+        // Which of the two is later is not on the wire: no box, on both runtimes.
+        for clash in [strip + #","bottom":"10px""#, #""top":"7px","# + strip] { XCTAssertNil(try claim(clash)) }
     }
 
     func testTheBoxIsAChildOfItsHostBeforeAnythingIsRendered() throws {

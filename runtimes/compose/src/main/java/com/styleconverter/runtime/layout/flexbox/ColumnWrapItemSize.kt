@@ -6,7 +6,8 @@ package com.styleconverter.runtime.layout.flexbox
 // THE RULE. css-flexbox-1 §9.2 step 3 takes an item's main size (here its
 // height) with the item fitted into the CONTAINER. §9.4 then makes the line as
 // wide as its widest item and fits the item into the LINE (steps 7 and 11);
-// its height is not looked at again. In a line wider than the container, two
+// its height is not looked at again. (A stretched item takes the whole
+// line.) In a line wider than the container, two
 // 100px floats in a 100px container therefore stand side by side in a box
 // that keeps the 200px they needed on top of each other. The runtimes size an
 // item once, so it came out half as tall.
@@ -29,7 +30,7 @@ import kotlin.math.min
 
 internal object ColumnWrapItemSize {
 
-    /** Declarations that change no size here; any other one refuses the box. */
+    /** Declarations with no size of their own ([stretches] reads AlignSelf); any other one refuses the box. */
     private val PAINT = setOf("Display", "AlignSelf", "BackgroundColor", "BackgroundImage")
 
     /** [container] with the sizes above declared on its items, or [container] itself. */
@@ -43,12 +44,25 @@ internal object ColumnWrapItemSize {
         val line = max(available, items.maxOfOrNull { it.fit(available) } ?: return container)
         val sized = children.indices.map { i ->
             val item = items[i]
-            val width = if (item.floats.isEmpty()) available else item.fit(line)
+            val width = when {
+                item.floats.isEmpty() -> available
+                stretches(container, children[i]) -> line
+                else -> item.fit(line)
+            }
             if (item.height(item.fit(available)) == item.height(width)) children[i]
             else children[i].copy(properties = children[i].properties +
                 length("Width", width) + length("Height", item.height(item.fit(available))))
         }
         return if (sized.indices.all { sized[it] === children[it] }) container else container.copy(children = sized)
+    }
+
+    /** css-align-3 §6.2: `align-self: auto` is the container's `align-items`, whose initial value stretches. */
+    private fun stretches(container: IRComponent, item: IRComponent): Boolean {
+        fun value(c: IRComponent, type: String) =
+            if (c.properties.none { it.type == type }) null else keyword(c, type) ?: "UNREAD"
+        val own = value(item, "AlignSelf")
+        val used = if (own == null || own == "AUTO") value(container, "AlignItems") ?: "NORMAL" else own
+        return used == "NORMAL" || used == "STRETCH"
     }
 
     /** One item: a declared [width], or the widths of its [floats], all [floatHeight] tall. */
