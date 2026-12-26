@@ -16,18 +16,56 @@
 //  cell's text moves into one anonymous flex box of the cell's height that
 //  centres it (ChildlessFlexText already draws that on both runtimes).
 //
+//  Wave 58 (lane L7, U8) adds a fourth, for the width: see ColumnText. iOS only:
+//  the same box around the Compose Text did not change its table (still 2 px too wide).
+//
 //  SCOPE. Only an UNBAKED calc() height: a cell whose px height was read back
 //  from the page is as high as its line in every passing table, so the three
 //  rules would change nothing there but the rounding. Capture-gated by the
 //  caller. Twin of the Compose CalcHeightCells.kt.
 //
 
-import Foundation
+import SwiftUI
 
 enum CalcHeightCells {
 
     /// The suffix of the generated box.
     private static let suffix = "#middle"
+
+    /// Is `name` the name of the generated box?
+    static func isGenerated(_ name: String) -> Bool { name.hasSuffix(suffix) }
+
+    /// The whole px of a column that holds `advance` px of text.
+    static func columnWidth(_ advance: CGFloat) -> CGFloat { advance.rounded() }
+
+    /// Wave 58 (lane L7, U8) — a Text is rounded UP to whole px, so two columns of
+    /// 26.2 px of text made the table 2 px too wide. This reports the nearest px, where
+    /// Blink's own edges land. Nil (every other text): the view itself.
+    struct ColumnText: ViewModifier {
+        let advance: CGFloat?
+
+        func body(content: Content) -> some View {
+            if let advance {
+                OneLine(width: CalcHeightCells.columnWidth(advance)) { content }
+            } else {
+                content
+            }
+        }
+    }
+
+    /// One text on one line, in a box of `width` px or of its own width when that is less.
+    private struct OneLine: Layout {
+        let width: CGFloat
+
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+            guard let line = subviews.first?.sizeThatFits(.unspecified) else { return .zero }
+            return CGSize(width: min(line.width, width), height: line.height)
+        }
+
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+            subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: .unspecified)
+        }
+    }
 
     /// Declarations that pick another width or another place for the text.
     private static let bails: Set<String> = ["Width", "MinWidth", "MaxWidth", "VerticalAlign",

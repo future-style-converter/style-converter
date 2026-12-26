@@ -28,6 +28,15 @@ final class CalcHeightCellsTests: XCTestCase {
         XCTAssertTrue((75..<358).allSatisfy { img.rgb($0, 255) == ComposedRaster.white })
     }
 
+    /// Wave 58 (L7 U8): 26.2 px of Inter per cell, four edges of 1 px, spacing of 2: Chrome's
+    /// table is 68 px wide. Texts rounded up made it 70.
+    @MainActor
+    func testTheColumnsAreAsWideAsTheirText() throws {
+        VerticalDocRaster.inter(true); defer { VerticalDocRaster.inter(false) }
+        let img = try ComposedRaster(try XCTUnwrap(ComposedRaster.roots(Self.CALC_TABLE).last), height: 1100)
+        XCTAssertEqual((0..<120).last { img.rgb($0, 100) != ComposedRaster.white }, 67)
+    }
+
     func testPxHeightsKeepTheTable() throws {
         for root in try ComposedRaster.roots(Self.EMPTY_CELL) { XCTAssertFalse(CalcHeightCells.applies(root)) }
     }

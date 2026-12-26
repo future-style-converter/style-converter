@@ -6128,6 +6128,16 @@ private struct PlaceholderLabel: View {
             // on PlaceholderContent. Every non-WPT path keeps the 4px, so
             // the product renderer + 327-pair baseline are byte-identical.
             .padding(wptCaptureMode ? 0 : 4)
+            // Wave 58 (L7 U8) — a table column is no wider than its text.
+            .modifier(CalcHeightCells.ColumnText(advance: columnAdvance(displayText)))
+    }
+
+    /// The exact width of `text` in a generated box of CalcHeightCells, nil anywhere else.
+    private func columnAdvance(_ text: String) -> CGFloat? {
+        guard wptCaptureMode, CalcHeightCells.isGenerated(name) else { return nil }
+        let measure = GreedyLineBreaker.measurer(font: measurementUIFont, letterSpacingPx: textConfig.letterSpacing,
+                                                 wordSpacingPx: textConfig.wordSpacingPx)
+        return measure(text)
     }
 
     /// Horizontal frame alignment mirroring the CSS text-align keyword.
