@@ -30,13 +30,15 @@ internal object OnePixelPicture {
 
     /** The pixel of an 8-bit RGB or RGBA PNG (ISO 15948 §11.2.2); the filter of the first pixel changes nothing (§9.2). */
     private fun pixel(png: ByteArray): InlineSpanRing.Ink? {
+        if (png.size < 26) return null                                     // no bit depth and colour type (§11.2.2)
         val channels = when (png[25].toInt()) { 2 -> 3; 6 -> 4; else -> return null }
         if (png[24].toInt() != 8) return null
         val zipped = java.io.ByteArrayOutputStream()
         var at = 8
         while (at + 12 <= png.size) {
             val size = (0..3).fold(0) { n, i -> n shl 8 or (png[at + i].toInt() and 0xff) }
-            if (size < 0 || at + 12 + size > png.size) return null
+            // Not `at + 12 + size`: a length near the largest Int would wrap around.
+            if (size < 0 || size > png.size - at - 12) return null
             if (String(png, at + 4, 4, Charsets.ISO_8859_1) == "IDAT") zipped.write(png, at + 8, size)
             at += 12 + size
         }
