@@ -1739,6 +1739,9 @@ object ComponentRenderer {
                     containerRtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
             else null)
         val sizedModifier = itemModifier
+            // Wave 58 (L2 U4) — a fractional height fills whole-pixel edges.
+            .then(com.styleconverter.runtime.layout.FractionalStack.modifier(
+                com.styleconverter.runtime.layout.FractionalStack.LocalSlots.current[component.id]?.height))
             // Wave 57 (L6 U1) — an inline box's side borders stay outside its
             // vertical line (CSS 2.1 §10.8.1); composed WPT capture only.
             .verticalInlineOverhang(
