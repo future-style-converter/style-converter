@@ -1526,7 +1526,7 @@ object ComponentRenderer {
         // axes turned (VerticalFlexAxes); the same list for everything else.
         val flowProperties = if (LocalWptCaptureMode.current)
             // (Declared: the table layout still has to read the border the box lost.)
-            com.styleconverter.runtime.layout.flexbox.VerticalFlexAxes.turned(component, declaredProperties)
+            com.styleconverter.runtime.layout.flexbox.VerticalFlexAxes.flowList(component, declaredProperties)
         else effectiveProperties
 
         // Style-engine layout hook — LIVE, not the no-op short-circuit this

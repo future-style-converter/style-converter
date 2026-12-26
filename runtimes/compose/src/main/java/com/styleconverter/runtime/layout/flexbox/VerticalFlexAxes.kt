@@ -15,6 +15,7 @@ package com.styleconverter.runtime.layout.flexbox
 // SwiftUI twin: StyleEngine/layout/flexbox/VerticalFlexAxes.swift.
 
 import com.styleconverter.runtime.PropertyTracker
+import com.styleconverter.runtime.color.CurrentColorLayers
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
@@ -28,6 +29,14 @@ object VerticalFlexAxes {
 
     /** Cross alignments that stretch an auto-sized item. */
     private val STRETCHING = setOf(null, "NORMAL", "STRETCH")
+
+    /**
+     * What a component's layouts AND its own text read: the [declared] list,
+     * turned. The text shadow is painted from this list, so `currentcolor` is
+     * the element's colour here too (WPT css-color/currentcolor-003: grey words).
+     */
+    fun flowList(component: IRComponent, declared: List<IRProperty>): List<IRProperty> =
+        turned(component, CurrentColorLayers.resolve(declared))
 
     /**
      * [properties] (the used list of [component]) with its flex axes turned, or
