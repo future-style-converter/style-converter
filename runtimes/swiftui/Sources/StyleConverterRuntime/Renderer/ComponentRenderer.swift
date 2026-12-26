@@ -2614,7 +2614,8 @@ public struct ComponentRenderer: View {
                 parentStyle: style,
                 // Wave 57 (L11 U5): the child's grid lines pick its area.
                 containerProperties: resolvedProperties,
-                childProperties: child.properties)
+                childProperties: child.properties,
+                hasItems: !inFlowChildren.isEmpty)
             // Wave-21 wiring hook (lane MULTICOL, B-RC4b) — when THIS
             // ancestor is a MULTICOL container, an inset-less abspos
             // following a column-span:all sibling anchors at its
@@ -2653,7 +2654,8 @@ public struct ComponentRenderer: View {
                         containerH: flexContentSize(style: style, vertical: true))))
                 // Wave 58 (L30, 58.26): the same for a grid child of unknown size.
                 .modifier(AbsposGridMeasuredAlign(plan: AbsposGridMeasured.plan(
-                    parentStyle: style, containerProperties: resolvedProperties, childProperties: child.properties)))
+                    parentStyle: style, containerProperties: resolvedProperties, childProperties: child.properties,
+                    hasItems: !inFlowChildren.isEmpty)))
                 // The static-position offset — applied on the HOST so
                 // the child's own PositionApplier (which only runs for
                 // explicit insets, gated off above) never composes
