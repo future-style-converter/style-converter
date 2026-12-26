@@ -1447,6 +1447,8 @@ public struct ComponentRenderer: View {
                     // (AllBordersConfig.bandInsets), so children and
                     // borders can never disagree about the band.
                     .physicalPadding(AllBordersConfig.bandInsets(style.borderSides))
+                    // Wave 58: a rounded box clips these children at its curve.
+                    .modifier(PositionedOverlayClip(style: style))
                 })
             // Stage 3: the group half of the style chain wraps box AND
             // overlay — parent opacity/filter/transform/margin apply to
