@@ -1278,7 +1278,9 @@ extension View {
             .engineBoxShadow(style.boxShadow, radius: style.borderRadius,
                              opaqueFill: BoxShadowConfig.hasOpaqueFill(
                                 background: style.color?.background,
-                                hasImage: style.backgroundImage?.hasAny == true))
+                                hasImage: style.backgroundImage?.hasAny == true),
+                             // Wave 58 (L7 U1): an inset shadow starts at the padding edge.
+                             borderBands: AllBordersConfig.bandInsets(style.borderSides))
     }
 
     /// SECOND half of the style chain — GROUP effects that wrap the

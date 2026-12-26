@@ -1051,8 +1051,10 @@ object ComponentRenderer {
         // Wave 56 (L14) — read outside the remember below: a CompositionLocal
         // read is a composable call and its lambda is not.
         val tableRulesActive = LocalWptCaptureMode.current
+        val tableEm = (com.styleconverter.runtime.core.variables.DynamicValueResolver
+            .fontSizePxOf(LocalInheritedProperties.current) ?: 16f).toDouble()
         @Suppress("NAME_SHADOWING")
-        val component = androidx.compose.runtime.remember(pseudoTextFold, tableRulesActive) {
+        val component = androidx.compose.runtime.remember(pseudoTextFold, tableRulesActive, tableEm) {
             // ── Wave-49 lane A2: the ordinary-element generated-BOX seam ──
             // CSS 2.1 §12.1 / css-pseudo-4 §4.1 ("Generated Content
             // Pseudo-elements: ::before and ::after", a TREE-ABIDING
@@ -1078,7 +1080,8 @@ object ComponentRenderer {
             // child list.
             com.styleconverter.runtime.content.PseudoBoxFold.resolve(
                 pseudoTextFold.component
-            ).let { folded ->
+            // Wave 58 (L7 U6) — first of all, a table gets the rows and cells it lacks.
+            ).let { if (tableRulesActive) com.styleconverter.runtime.table.TableContentsFixup.resolve(it) else it }.let { folded ->
                 // Wave 56 (L14 U2) — §17.6.2: half of a collapsing table's own
                 // border lies inside its width. Same instance for all others.
                 // (L14 U3) — §17.2.1: table parts without a table get one.
@@ -1099,6 +1102,8 @@ object ComponentRenderer {
                     .let(com.styleconverter.runtime.widgets.DevolvedSelect::resolve)
                     // … and a text field keeps its frame and its value.
                     .let(com.styleconverter.runtime.widgets.DevolvedTextField::resolve)
+                    // Wave 58 (L7 U4) — an absolute table is no wider than its containing block.
+                    .let { com.styleconverter.runtime.table.AbsposTableLimit.resolve(it, tableEm) }
             }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)

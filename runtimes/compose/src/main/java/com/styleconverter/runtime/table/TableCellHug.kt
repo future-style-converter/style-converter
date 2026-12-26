@@ -74,8 +74,23 @@ object TableCellHug {
             stroke = fabricatedDefault && !anonymous,
             // D2: §17.5.2.2 — its columns take their max-content widths.
             // Wave 57 (L10 U6): so do those of a table CalcHeightCells rewrote.
-            hug = anonymous || CalcHeightCells.isRewritten(component),
+            hug = anonymous || CalcHeightCells.isRewritten(component) ||
+                (!fabricatedDefault && isAutoRow(component)),
         )
+    }
+
+    /**
+     * Wave 58 (L7 U7) — is [table] ONE row of several cells, some without a width, and
+     * without a width of its own? The first such cell took the whole row and pushed
+     * the next one out (css-tables/baseline-empty-cell-001 lost its second cell). The
+     * cells of several rows need one plan for all: not here.
+     */
+    private fun isAutoRow(table: IRComponent): Boolean {
+        fun IRComponent.declares(type: String) = properties.any { it.type == type }
+        val cells = TableRowBoxes.boxed(TableBoxTree.rowsOf(table.children, useUaTagDefaults = true))
+            .singleOrNull()?.children ?: return false
+        return cells.size > 1 && cells.any { !it.declares("Width") } &&
+            !table.declares("Width") && !table.declares("TableLayout")
     }
 
     /** What TableApplier.TableCell adds of its own around a cell. */

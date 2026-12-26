@@ -53,10 +53,11 @@ public enum RootFloatForest {
             if end - i >= 2 {
                 // A — a run counts only when EVERY member's size is provable without
                 // the container; packing half of a run would misplace the other half.
-                let run = Array(roots[i..<end])
+                // Wave 58 (L7 U3): a floated table of empty cells gets its size in px.
+                let run = roots[i..<end].map { FloatedTableSize.measured($0) ?? $0 }
                 if run.allSatisfy(hasOwnSize) {
                     out.append(block(run, "#floats", floatRowRole))
-                } else { out += run }                             // unprovable: exactly as it was (stacked)
+                } else { out += roots[i..<end] }                             // unprovable: exactly as it was (stacked)
                 i = end
             } else if i + 1 < roots.count, sideOf(roots[i]) != nil, clears(roots[i], roots[i + 1]) {
                 // B — one float and the root it shares the body's formatting context with.
@@ -92,6 +93,7 @@ public enum RootFloatForest {
 
     /// Shape A's member rule: a plain box that measures the same without its container.
     private static func hasOwnSize(_ c: IRComponent) -> Bool {
+        if FloatedTableSize.isMeasured(c) { return true }                            // its size is in px now
         if let tag = c.meta?.sourceTag, tag.lowercased() != "div" { return false }   // UA margins / table sizing
         if let clear = keyword(c, "Clear"), clear != "NONE" { return false }         // clears earlier floats: new row
         if sizeTypes.contains(where: { isPercent(c, $0) }) { return false }          // % needs the containing block

@@ -162,7 +162,8 @@ class ShadowMarginBoxTest {
     fun `facade threads the margin bands into the inset painter's draw node`() {
         val cfg = EffectsFacade.EffectsConfig(shadows = ShadowConfig(listOf(ShadowData(blurRadius = 6.dp, inset = true))))
         val threaded = EffectsFacade.apply(Modifier, cfg, marginInsets = m24)
-        assertEquals(listOf(m24), capturedMarginInsets(threaded))
+        // The second one is the border band (wave 58, L7 U1): none here.
+        assertEquals(listOf(m24, MarginInsets.NONE), capturedMarginInsets(threaded))
     }
 
     @Test

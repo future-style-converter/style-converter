@@ -322,19 +322,10 @@ struct BorderSideApplier: ViewModifier {
         n > 1 ? (len - w) / CGFloat(n - 1) : 0
     }
 
-    // Blink's Color::Dark()/Light() two-tone palette for the 3D border
-    // styles (groove/ridge/inset/outset) — the arithmetic lives in
-    // BlinkBorderShade (one pure helper per platform, byte-parallel with
-    // Compose's BlinkBorderShade.kt — retro R6, audit A7#2): dark band =
-    // Color::Dark()'s subtractive max-channel model; light band = the
-    // declared colour unless box_border_painter.cc CalculateBorderStyleColor's
-    // contrast gate lifts it via Color::Light(). This entry point stays so
-    // every caller (the per-side Canvas renderer below, grooveRidgeBandColours,
-    // OutlineShadedRing, the XCTest pins) keeps one name for "the border
-    // palette". The pre-retro body lifted pure black only, while the Compose
-    // twin lifted every max-channel ≤ 0.33 base — the two natives DID drift
-    // for 0 < v ≤ 0.33 (the old "cannot drift" claim here was wrong), and
-    // neither matched Blink; both now call the same gate.
+    // Chrome's two tones for the 3D border styles; the rule is in
+    // BlinkBorderShade. This entry point stays so every caller (the per-side
+    // Canvas renderer below, grooveRidgeBandColours, OutlineShadedRing, the
+    // tests) keeps one name for it.
     static func shade(_ base: Color, light: Bool) -> Color {
         BlinkBorderShade.shade(base, light: light)
     }

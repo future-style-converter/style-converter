@@ -67,7 +67,13 @@ internal object InsetShadowPainter {
         cornerRadius: Dp,
         positionOffset: DpOffset = DpOffset.Zero,
         marginInsets: MarginInsets = MarginInsets.NONE,
+        // Wave 58 (L7 U1): the shadow lives inside the PADDING edge, so the
+        // border widths come off the box exactly like the margin bands.
+        borderBands: MarginInsets = MarginInsets.NONE,
     ): Modifier {
+        // §5.2: the padding edge's corner is the outer radius less the border.
+        val innerRadius = (cornerRadius - minOf(borderBands.left, borderBands.top,
+            borderBands.right, borderBands.bottom)).coerceAtLeast(0.dp)
         return modifier.drawWithContent {
             // Draw the content first. NOT translated: the content chain
             // already contains step 4's absoluteOffset and absolutePadding,
@@ -76,7 +82,8 @@ internal object InsetShadowPainter {
             // margin-box local space.
             drawContent()
 
-            // The BORDER box in this node's space — its origin is what the
+            // The PADDING box in this node's space (the border box when there is
+            // no border; wave 58) — its origin is what the
             // block below translates to, its size is what it is authored
             // against (Dp→px is only legal inside draw, so the bands convert
             // here, as in OutsetShadowPainter and the backdrop node).
@@ -85,10 +92,10 @@ internal object InsetShadowPainter {
                 heightPx = size.height,
                 positionOffsetXPx = positionOffset.x.toPx(),
                 positionOffsetYPx = positionOffset.y.toPx(),
-                marginLeftPx = marginInsets.left.toPx(),
-                marginTopPx = marginInsets.top.toPx(),
-                marginRightPx = marginInsets.right.toPx(),
-                marginBottomPx = marginInsets.bottom.toPx(),
+                marginLeftPx = (marginInsets.left + borderBands.left).toPx(),
+                marginTopPx = (marginInsets.top + borderBands.top).toPx(),
+                marginRightPx = (marginInsets.right + borderBands.right).toPx(),
+                marginBottomPx = (marginInsets.bottom + borderBands.bottom).toPx(),
             )
 
             // One canvas transform shifts the whole inset block — bounds
@@ -104,14 +111,14 @@ internal object InsetShadowPainter {
 
                 // Create clip path for the element bounds
                 val clipPath = Path().apply {
-                    if (cornerRadius > 0.dp) {
+                    if (innerRadius > 0.dp) {
                         addRoundRect(
                             RoundRect(
                                 left = 0f,
                                 top = 0f,
                                 right = box.width,
                                 bottom = box.height,
-                                cornerRadius = CornerRadius(cornerRadius.toPx())
+                                cornerRadius = CornerRadius(innerRadius.toPx())
                             )
                         )
                     } else {
@@ -129,7 +136,7 @@ internal object InsetShadowPainter {
                             val offsetY = shadowData.offsetY.toPx()
                             val spread = shadowData.spreadRadius.toPx()
                             val blur = shadowData.blurRadius.toPx()
-                            val radius = cornerRadius.toPx()
+                            val radius = innerRadius.toPx()
 
                             val nativePaint = android.graphics.Paint().apply {
                                 isAntiAlias = true

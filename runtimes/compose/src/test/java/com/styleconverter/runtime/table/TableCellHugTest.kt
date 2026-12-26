@@ -31,7 +31,7 @@ import org.junit.Test
  * restored byte-exact, sha256 logged):
  *   T1 `stroke = fabricatedDefault` (drop `!anonymous`)     → the synthetic row red.
  *   T2 `hug = false`                                        → the synthetic row red.
- *   T3 `hug = true` for every table                         → the four declared/UA rows red.
+ *   T3 `hug = true` for every table                         → the declared/UA rows red.
  *   T4 hugColumn(false) no longer returns its receiver      → the identity pin red.
  *   T5 TableCell without `.hugColumn(…)`                    → the applier source pin red.
  *   T6 Table without the LocalTableCellsHugContent provider → the applier source pin red.
@@ -120,15 +120,23 @@ class TableCellHugTest {
 
     @Test
     fun everyRealTable_followsItsHost_noHug() {
-        // 006's own body-root (an empty declared TABLE), a declared `display: table` box, two UA `<table>`s:
+        // 006's own body-root (an empty declared TABLE), a declared `display: table` box, a UA `<table>`:
         // none is anonymous, so the host alone decides the stroke and none hugs.
         val body = rootsOf(s006)[0].also { assertEquals("body-root", it.role) }
         val declared = rootsOf(pct003).single { it.id.endsWith("__2-281") }
-        val ua = listOf(bec001, cc004).map { doc -> rootsOf(doc).single { it._tag == "table" } }
+        val ua = listOf(cc004).map { doc -> rootsOf(doc).single { it._tag == "table" } }
         for (table in listOf(body, declared) + ua) {
             assertEquals(table.id, TableCellHug.Chrome(stroke = false, hug = false), TableCellHug.chrome(table, captureHost))
             assertEquals(table.id, TableCellHug.Chrome(stroke = true, hug = false), TableCellHug.chrome(table, demoHost))
         }
+    }
+
+    @Test
+    fun oneRowOfAutoCells_hugs() {
+        // Wave 58 (L7 U7) — baseline-empty-cell-001: the first cell took the whole row and hid the second.
+        val table = rootsOf(bec001).single { it._tag == "table" }
+        assertEquals(TableCellHug.Chrome(stroke = false, hug = true), TableCellHug.chrome(table, captureHost))
+        assertEquals(TableCellHug.Chrome(stroke = true, hug = false), TableCellHug.chrome(table, demoHost))
     }
 
     @Test

@@ -1,9 +1,10 @@
 package com.styleconverter.runtime.table
 
 // Wave 57 (lane L11, U6) — the Compose adapter over TableSpanGrid: it measures
-// the cells of a table with spans and places them on the shared tracks. Two
+// the cells of a table with spans and places them on the shared tracks. Several
 // layers per cell: a box with the cell's background and borders in the final
-// size, and the cell's content above it (TableSpanGrid.contentLayer says why).
+// size, and the cell's content (TableSpanGrid.contentLayer says why;
+// TableCellLayers has the order).
 // Twin of the iOS TableSpanLayout.swift.
 
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,8 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import com.styleconverter.runtime.borders.BordersFacade
 import com.styleconverter.runtime.core.ir.IRComponent
+import com.styleconverter.runtime.effects.shadow.ShadowApplier
+import com.styleconverter.runtime.effects.shadow.ShadowExtractor
 import com.styleconverter.runtime.layout.IntrinsicChannel
 import kotlin.math.roundToInt
 
@@ -26,10 +29,23 @@ object TableSpanLayout {
         "CSS 2.1 §17.5.2 column widths — this cell has no intrinsic channel; it counts as an equal share"
 
     /** The background and the borders of [cell], for a box in the cell's final size. */
-    internal fun paint(cell: IRComponent): Modifier = BordersFacade.apply(
-        TableRowBoxes.paint(cell),                                              // the same colour rule as a row's
-        BordersFacade.extractConfig(cell.properties.map { it.type to it.data }, wptCaptureMode = true),
-    )
+    internal fun paint(cell: IRComponent, borders: Boolean = true): Modifier {
+        val ground = TableRowBoxes.paint(cell).then(shadow(cell))               // the same colour rule as a row's
+        return if (borders) ground.then(lines(cell)) else ground
+    }
+
+    /** The borders of [cell]. */
+    private fun lines(cell: IRComponent): Modifier = BordersFacade.apply(
+        Modifier, BordersFacade.extractConfig(cell.properties.map { it.type to it.data }, wptCaptureMode = true))
+
+    /** The box shadow of [cell]; an inset one starts at the padding edge. */
+    private fun shadow(cell: IRComponent): Modifier {
+        val pairs = cell.properties.map { it.type to it.data }
+        val config = ShadowExtractor.extractShadowConfig(pairs)
+        if (!config.hasShadow) return Modifier
+        return ShadowApplier.applyShadow(Modifier, config.withBorderBands(
+            BordersFacade.extractConfig(pairs, wptCaptureMode = true).sides))
+    }
 
     /** The table grid: [renderCell] draws one cell's content. */
     @Composable
@@ -37,20 +53,25 @@ object TableSpanLayout {
         grid: TableSpanGrid.Grid,
         spacing: TableSeparatedTracks.Spacing,
         modifier: Modifier,
+        layers: List<TableCellLayers.Layer> = TableCellLayers.order(grid),
         renderCell: @Composable (IRComponent) -> Unit,
     ) = Layout(
         modifier = modifier,
         content = {
-            grid.cells.forEach { Box(paint(it.component)) }                     // first, so the content is above
-            grid.cells.forEach {
-                // The column's width reaches the content, so its own blocks can fill it.
-                Box(propagateMinConstraints = true) { renderCell(TableSpanGrid.contentLayer(it.component)) }
+            layers.forEach { (part, i) ->
+                val cell = grid.cells[i].component
+                when (part) {
+                    TableCellLayers.Part.BOX -> Box(paint(cell, borders = !grid.resolved))
+                    TableCellLayers.Part.LINES -> Box(lines(cell))
+                    // The column's width reaches the content, so its own blocks can fill it.
+                    TableCellLayers.Part.CONTENT ->
+                        Box(propagateMinConstraints = true) { renderCell(TableSpanGrid.contentLayer(cell)) }
+                }
             }
         },
     ) { measurables, constraints ->
-        val n = grid.cells.size
-        val frames = measurables.take(n)
-        val contents = measurables.drop(n)
+        val contents = grid.cells.indices.map {
+            measurables[layers.indexOf(TableCellLayers.Layer(TableCellLayers.Part.CONTENT, it))] }
         val h = spacing.horizontalPx.dp.toPx().toDouble()
         val v = spacing.verticalPx.dp.toPx().toDouble()
         // An unreadable cell gets an equal share of what is there, never a crash (IntrinsicChannel).
@@ -72,13 +93,19 @@ object TableSpanLayout {
         val (ys, height) = TableSpanGrid.starts(heights, v)
         fun top(c: TableSpanGrid.Cell) = ys[c.row].roundToInt()
         fun bottom(c: TableSpanGrid.Cell) = (c.row + c.rowSpan - 1).let { (ys[it] + heights[it]).roundToInt() }
-        val boxes = frames.mapIndexed { i, m ->
+        val drops = TableCellLayers.offsets(grid, placed.map { it.height.toDouble() }, heights, v, 1.dp.toPx().toDouble())
+        // Every box takes the whole area; a content keeps its own height.
+        val views = layers.mapIndexed { k, (part, i) ->
             val c = grid.cells[i]
-            m.measure(Constraints.fixed(maxOf(0, right(c) - left(c)), maxOf(0, bottom(c) - top(c))))
+            if (part == TableCellLayers.Part.CONTENT) placed[i]
+            else measurables[k].measure(Constraints.fixed(maxOf(0, right(c) - left(c)), maxOf(0, bottom(c) - top(c))))
         }
         layout(constraints.constrainWidth(width.roundToInt()), constraints.constrainHeight(height.roundToInt())) {
-            boxes.forEachIndexed { i, p -> p.place(left(grid.cells[i]), top(grid.cells[i])) }
-            placed.forEachIndexed { i, p -> p.place(left(grid.cells[i]), top(grid.cells[i])) }
+            views.forEachIndexed { k, p ->                                      // back to front
+                val (part, i) = layers[k]
+                val drop = if (part == TableCellLayers.Part.CONTENT) drops[i].roundToInt() else 0
+                p.place(left(grid.cells[i]), top(grid.cells[i]) + drop)
+            }
         }
     }
 }

@@ -957,8 +957,13 @@ public struct ComponentRenderer: View {
         // become its children, for VerticalBoxLineLayout below.
         // Wave 58 (L6) — the same for a drop-down and a text field without
         // their native look.
-        if wptCaptureMode, let table = TableCaptionWrapper.wrap(component)
-            ?? CollapsedBorderConflict.resolve(component) ?? DevolvedSelect.resolve(component)
+        // Wave 58 (L7 U6): first of all, a table gets the rows and cells it lacks.
+        if wptCaptureMode, let table = TableContentsFixup.resolve(component)
+            ?? TableCaptionWrapper.wrap(component)
+            ?? CollapsedBorderConflict.resolve(component)
+            // Wave 58 (L7 U4): an absolute table is no wider than its containing block.
+            ?? AbsposTableLimit.resolve(component, em: Double(inheritedFontSizePx))
+            ?? DevolvedSelect.resolve(component)
             ?? DevolvedTextField.resolve(component)
             ?? VerticalBoxLine.rewrite(component, effective: resolvedProperties) {
             ComponentRenderer(component: table)
@@ -3342,10 +3347,14 @@ public struct ComponentRenderer: View {
     private func spannedTable(_ grid: TableSpanGrid.Grid) -> some View {
         let spacing = TableSeparatedTracks.usedSpacing(
             properties: resolvedProperties, sourceTag: component.meta?.sourceTag) ?? .zero
-        return asTableCells(TableSpanLayout(grid: grid, spacing: spacing) {
-            ForEach(grid.cells.indices, id: \.self) { TableCellBox(cell: grid.cells[$0].component) }
-            ForEach(grid.cells.indices, id: \.self) {
-                ComponentHost(component: TableSpanGrid.contentLayer(grid.cells[$0].component))
+        let layers = TableCellLayers.order(grid)
+        return asTableCells(TableSpanLayout(grid: grid, spacing: spacing, layers: layers) {
+            ForEach(layers.indices, id: \.self) { n in
+                switch layers[n] {
+                case .box(let i): TableCellBox(cell: grid.cells[i].component, borders: !grid.resolved)
+                case .lines(let i): TableCellBox(cell: grid.cells[i].component, ground: false)
+                case .content(let i): ComponentHost(component: TableSpanGrid.contentLayer(grid.cells[i].component))
+                }
             }
         })
     }
@@ -6213,6 +6222,16 @@ private struct PlaceholderLabel: View {
             // on PlaceholderContent. Every non-WPT path keeps the 4px, so
             // the product renderer + 327-pair baseline are byte-identical.
             .padding(wptCaptureMode ? 0 : 4)
+            // Wave 58 (L7 U8) — a table column is no wider than its text.
+            .modifier(CalcHeightCells.ColumnText(advance: columnAdvance(displayText)))
+    }
+
+    /// The exact width of `text` in a generated box of CalcHeightCells, nil anywhere else.
+    private func columnAdvance(_ text: String) -> CGFloat? {
+        guard wptCaptureMode, CalcHeightCells.isGenerated(name) else { return nil }
+        let measure = GreedyLineBreaker.measurer(font: measurementUIFont, letterSpacingPx: textConfig.letterSpacing,
+                                                 wordSpacingPx: textConfig.wordSpacingPx)
+        return measure(text)
     }
 
     /// Horizontal frame alignment mirroring the CSS text-align keyword.

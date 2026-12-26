@@ -632,6 +632,8 @@ object StyleApplier {
         val effects = com.styleconverter.runtime.effects.clip.ClipDeclaredWidth.attach(
             config.effects, config.layout.sizing,
         ) { buildSpacingContext(config, wptCaptureMode, lineHeightDeclaredNormal) }
+            // wave 58 L7: an inset shadow starts at the padding edge.
+            .let { it.copy(shadows = it.shadows.withBorderBands(config.borders.sides)) }
         result = EffectsFacade.apply(
             result, effects, config.borders.radius,
             elementAlpha = config.colors.opacity ?: 1f,
