@@ -63,9 +63,6 @@ enum WordBreakOpportunities {
     struct Word {
         let text: String
         let ops: [Op]
-        /// Wave 59: this is the rest of a word that was already cut. `ops` is
-        /// all that is left of it; the dictionary is never asked again.
-        var isRest = false
     }
 
     /// Decompose one raw space-split word: strip U+00AD (recording each
@@ -130,12 +127,12 @@ enum WordBreakOpportunities {
     /// were removed by `analyze`), which is why rebase — not re-analyze —
     /// is the only correct tail constructor. The same goes for the points of a
     /// dictionary: `implementation` breaks before `tion`, its rest `tation`
-    /// looked up as a word does not (css-text-3 §5.3 hyphenates words).
+    /// looked up as a word does not (css-text-3 §5.3 hyphenates words). Only a
+    /// rest without a point left is looked up (GreedyLineBreaker.split).
     static func tail(_ word: Word, splitAt offset: Int, suffix: String) -> Word {
         Word(text: suffix,
              ops: word.ops.filter { $0.offset > offset }
-                          .map { Op(offset: $0.offset - offset, paintsHyphen: $0.paintsHyphen) },
-             isRest: true)
+                          .map { Op(offset: $0.offset - offset, paintsHyphen: $0.paintsHyphen) })
     }
 
     /// The GREEDIEST split of `word` whose head — placed after `prefix`,

@@ -29,7 +29,11 @@
 //  T5  An item of a wrapping column keeps the height it had in the container's
 //      width when its line turns out wider (ColumnWrapItemSize).
 //
-//  Twin: core/renderer/ComposedTreeRules.kt on Compose, same rules.
+//  T6  The text a flex or grid box holds behind or between its children is one
+//      item per piece (FlexOwnTextItems).
+//
+//  Twin: core/renderer/ComposedTreeRules.kt on Compose, same rules; T6 stands in
+//  its ComponentRenderer.
 //
 
 import Foundation
@@ -53,6 +57,7 @@ enum ComposedTreeRules {
             out = out.withProperties(out.properties.map { $0.type == "Display" ? block : $0 })
         }
         if isItem { out = InlineNotTransformable.blockifiedItem(out) }
+        if fixed { out = FlexOwnTextItems.withTextItems(out) }                                        // T6
         guard let children = out.children else { return out }
         // A contents wrapper hands its own role on: its children are the items.
         let kidsAreItems = contents ? isItem : itemContainers.contains(display(out) ?? "")
