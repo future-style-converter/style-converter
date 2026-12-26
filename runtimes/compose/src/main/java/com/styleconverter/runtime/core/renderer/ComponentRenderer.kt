@@ -1095,6 +1095,10 @@ object ComponentRenderer {
                     .let(com.styleconverter.runtime.table.CellScrollerHeight::resolve)
                     // (L10 U6) — cells of one line under a calc() height.
                     .let(com.styleconverter.runtime.table.CalcHeightCells::resolve)
+                    // Wave 58 (L6) — a drop-down without its native look shows one option.
+                    .let(com.styleconverter.runtime.widgets.DevolvedSelect::resolve)
+                    // … and a text field keeps its frame and its value.
+                    .let(com.styleconverter.runtime.widgets.DevolvedTextField::resolve)
             }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)
@@ -1427,7 +1431,7 @@ object ComponentRenderer {
         // Sole carrier: css-transforms/css-transform-inherit-scale (android
         // f 0.9965 — the child's own scale(2) was dropped, 100×100 green
         // centred on the 200×200 red instead of covering it).
-        val effectiveProperties =
+        val declaredProperties =
             if (com.styleconverter.runtime.transforms.TransformInheritance
                     .carriesInherit(effectivePropertiesBeforeTransformInherit)) {
                 // Read the channel ONLY on the keyword's carrier: an
@@ -1441,13 +1445,19 @@ object ComponentRenderer {
                     com.styleconverter.runtime.transforms.TransformInheritance.LocalInheritedTransform.current,
                 )
             } else effectivePropertiesBeforeTransformInherit
+        // Wave 58 (L6) — a vertical table draws its collapsed border as grid lines.
+        val effectiveProperties = if (!LocalWptCaptureMode.current) declaredProperties
+            // Its flow-relative borders go to the sides of its writing mode.
+            else com.styleconverter.runtime.borders.sides.FlowBorderSides.physical(
+                com.styleconverter.runtime.table.VerticalTableFlow.paintedByTheBox(component, declaredProperties))
 
         // Extract property pairs for extractors
         val propertyPairs = effectiveProperties.map { it.type to it.data }
         // Wave 57 (L6 U3) — what the flex layouts read: a vertical container's
         // axes turned (VerticalFlexAxes); the same list for everything else.
         val flowProperties = if (LocalWptCaptureMode.current)
-            com.styleconverter.runtime.layout.flexbox.VerticalFlexAxes.turned(component, effectiveProperties)
+            // (Declared: the table layout still has to read the border the box lost.)
+            com.styleconverter.runtime.layout.flexbox.VerticalFlexAxes.turned(component, declaredProperties)
         else effectiveProperties
 
         // Style-engine layout hook — LIVE, not the no-op short-circuit this

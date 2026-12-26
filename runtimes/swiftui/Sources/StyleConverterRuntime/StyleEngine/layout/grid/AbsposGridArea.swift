@@ -121,8 +121,10 @@ enum AbsposGridArea {
         // Physical on a horizontal inline axis, start on a vertical one (§4.2).
         case "LEFT": return (leftIsEnd ? 1 : 0, safe)
         case "RIGHT": return (rightIsEnd ? 1 : 0, safe)
-        // §4.2 fallback of the baseline positions; the pages show the container's end for `last`.
-        case "LAST_BASELINE": return (1, true)
+        // §4.2 names `safe end` for `last baseline`, but the static position never
+        // applies the safety: Chrome and the reference pages (a plain `alignEnd`)
+        // let a mark that does not fit pass the start edge.
+        case "LAST_BASELINE": return (1, false)
         // start, flex-start, normal, stretch, baseline.
         default: return (0, safe)
         }

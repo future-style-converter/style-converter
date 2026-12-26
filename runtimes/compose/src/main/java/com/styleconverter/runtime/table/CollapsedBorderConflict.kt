@@ -54,7 +54,7 @@ object CollapsedBorderConflict {
     private val HIDDEN = Edge(0.0, "HIDDEN", null)
 
     /** The declared border of [c] on [side]; null when none is declared. */
-    private fun edge(c: IRComponent, side: String): Edge? {
+    internal fun edge(c: IRComponent, side: String): Edge? {
         fun value(part: String) = c.properties.lastOrNull { it.type == "Border$side$part" }?.data
         val style = ValueExtractors.extractKeyword(value("Style"))?.uppercase() ?: return null
         // A painted style without a readable width is `medium`: 3 px (css-backgrounds-3 §3.3).

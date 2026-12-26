@@ -36,6 +36,26 @@ final class GridSoleItemTests: XCTestCase {
         XCTAssertEqual(rows(GridSoleItem.resolve(two)), rows(two))
     }
 
+    /// Chrome: the orange frame fills the 150 px of the vertical grid; it was 100 px high.
+    @MainActor
+    func testTheLoneColumnOfAVerticalGridGivesItsItemItsHeight() throws {
+        let root = try XCTUnwrap(GridSoleItem.rewrite(ComposedRaster.roots(Self.UPRIGHT)).first)
+        let img = try ComposedRaster(root)
+        XCTAssertEqual(img.span([255, 165, 0], column: 1), 1...150)
+        XCTAssertEqual(img.span(ComposedRaster.blue, column: 0), 0...151)
+        // Not when the author places the item.
+        let start = try verticalWire(#"{"type":"JustifySelf","data":"START"}"#)
+        let grid = try XCTUnwrap(ComposedRaster.roots(Self.UPRIGHT).first)
+        let kid = try XCTUnwrap(grid.children?.first)
+        let placed = GridSoleItem.rewrite([grid.withChildren([kid.withProperties(kid.properties + start)])])
+        XCTAssertFalse(try XCTUnwrap(placed[0].children?.first).properties.contains { $0.type == "MinHeight" })
+    }
+
+    /// css-writing-modes/img-intrinsic-size-contribution-001, its grid.
+    static let UPRIGHT = #"""
+{"irVersion":2,"minReaderVersion":2,"components":[{"id":"n0","name":"n0","properties":[{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}},{"type":"Display","data":"GRID"},{"type":"Height","data":{"type":"length","px":150}},{"type":"WritingMode","data":"VERTICAL_LR"}]},{"id":"n1","name":"n1","properties":[{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderRightWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderLeftWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":1,"g":0.6470588235294118,"b":0},"original":"orange"}},{"type":"BorderRightColor","data":{"srgb":{"r":1,"g":0.6470588235294118,"b":0},"original":"orange"}},{"type":"BorderBottomColor","data":{"srgb":{"r":1,"g":0.6470588235294118,"b":0},"original":"orange"}},{"type":"BorderLeftColor","data":{"srgb":{"r":1,"g":0.6470588235294118,"b":0},"original":"orange"}}],"slot":{"parent":"n0"}},{"id":"n2","name":"n2","properties":[{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"PaddingTop","data":{"px":0}},{"type":"PaddingRight","data":{"px":0}},{"type":"PaddingBottom","data":{"px":0}},{"type":"PaddingLeft","data":{"px":0}}],"slot":{"parent":"n1"},"meta":{"sourceTag":"img","attrs":{"src":"css/css-writing-modes/support/blue-200x100.png"}}}]}
+"""#
+
     /// css-contain/contain-inline-size-grid-auto-fit.
     static let AUTO_FIT = #"""
 {"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-contain__contain-inline-size-grid-auto-fit__0-128","name":"wpt__css-contain__contain-inline-size-grid-auto-fit__0","properties":[],"text":"Test passes if there is a filled green square.","meta":{"sourceTag":"p","role":"ws-after"}},{"id":"wpt__css-contain__contain-inline-size-grid-auto-fit__1-129","name":"wpt__css-contain__contain-inline-size-grid-auto-fit__1","properties":[{"type":"Width","data":{"type":"length","px":100}}]},{"id":"contain-inline-size-grid-auto-fit__1__0-130","name":"contain-inline-size-grid-auto-fit__1__0","properties":[{"type":"Display","data":"GRID"},{"type":"Height","data":{"type":"length","px":100}},{"type":"GridTemplateColumns","data":{"expr":"repeat(auto-fit, minmax(0, 1fr))"}},{"type":"Contain","data":["INLINE_SIZE"]}],"slot":{"parent":"wpt__css-contain__contain-inline-size-grid-auto-fit__1-129"}},{"id":"contain-inline-size-grid-auto-fit__1__0__0-131","name":"contain-inline-size-grid-auto-fit__1__0__0","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"slot":{"parent":"contain-inline-size-grid-auto-fit__1__0-130"}}]}

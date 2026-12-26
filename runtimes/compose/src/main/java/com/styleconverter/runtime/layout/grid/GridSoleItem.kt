@@ -20,8 +20,10 @@ package com.styleconverter.runtime.layout.grid
 // written on the wire before rendering: the row as px, or, for the auto-fit
 // column, the grid as the plain block it is equal to. One rewrite over the
 // composed canvas's roots; whatever cannot be proven keeps its instance.
-// NOT modelled: more than one item, and an item whose content height is unknown
-// (css-writing-modes/img-intrinsic-size-contribution-001).
+// NOT modelled: more than one item, and an item whose content height is unknown.
+//
+// In a vertical writing mode the COLUMN runs down the page, so there the lone
+// column takes the height (wave 58, [upright]).
 
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
@@ -42,14 +44,54 @@ object GridSoleItem {
         return if (out.indices.all { out[it] === roots[it] }) roots else out
     }
 
-    /** One subtree. A vertical writing mode is inherited and turns the axes round: nothing below it is touched. */
+    /** One subtree. A vertical writing mode is inherited and turns the axes round: [upright] owns all below it. */
     private fun deep(c: IRComponent): IRComponent {
-        if ((keyword(c, "WritingMode") ?: "HORIZONTAL_TB") != "HORIZONTAL_TB") return c
-        val kids = c.children ?: return c
-        val deepKids = kids.map(::deep)
-        val self = if (deepKids.indices.all { deepKids[it] === kids[it] }) c else c.copy(children = deepKids)
-        return resolve(self)
+        val turned = (keyword(c, "WritingMode") ?: "HORIZONTAL_TB") != "HORIZONTAL_TB"
+        return withKids(c, if (turned) ::deepUpright else ::deep).let { if (turned) upright(it) else resolve(it) }
     }
+
+    /** The same below a vertical box; a box that turns back to horizontal is left alone, as before. */
+    private fun deepUpright(c: IRComponent): IRComponent =
+        if (keyword(c, "WritingMode") == "HORIZONTAL_TB") c else upright(withKids(c, ::deepUpright))
+
+    /** [c] with [f] over its children; the same instance when none of them changed. */
+    private fun withKids(c: IRComponent, f: (IRComponent) -> IRComponent): IRComponent {
+        val kids = c.children ?: return c
+        val done = kids.map(f)
+        return if (done.indices.all { done[it] === kids[it] }) c else c.copy(children = done)
+    }
+
+    /**
+     * Wave 58 (L6) — a one-column grid in a VERTICAL mode with a definite height:
+     * the column's size is a height, a lone `auto` or `fr` column takes all of it
+     * (css-grid-2 §12.7, §12.8), and `justify-self: normal` stretches the item to
+     * its column. The orange frame of css-writing-modes/
+     * img-intrinsic-size-contribution-001 stayed 100 px high in a 148 px column.
+     * A min-height, because content that is higher makes the column higher.
+     */
+    private fun upright(grid: IRComponent): IRComponent {
+        if (keyword(grid, "Display") != "GRID" || !plain(grid) || grid.properties.any { it.type in GRID_BAILS }) return grid
+        val item = grid.children.orEmpty().singleOrNull { !isOutOfFlow(it) } ?: return grid
+        if (item.properties.any { it.type in ITEM_BAILS && it.type != "WritingMode" || it.type.startsWith("Margin") && !isZero(it.data) }) return grid
+        // §11.1: an image keeps its own size; a declared height is the used one,
+        // and a declared width would change its meaning with `box-sizing` below.
+        if (SIZES.any { value(item, it) != null } || item._tag in REPLACED) return grid
+        if (keyword(grid, "JustifyContent") !in STRETCHY || !isOneFlexibleTrack(grid, "GridTemplateColumns")) return grid
+        val align = keyword(item, "JustifySelf").takeIf { it != "AUTO" } ?: keyword(grid, "JustifyItems")
+        if (align !in STRETCHY) return grid
+        val height = definiteHeight(grid) ?: return grid
+        if ((bands(item) ?: return grid) >= height) return grid
+        // The column holds the item's BORDER box; with no width of its own only the height reads this.
+        val filled = item.copy(properties = item.properties +
+            IRProperty("BoxSizing", JsonPrimitive("BORDER_BOX")) + IRProperty("MinHeight", px(height)))
+        return grid.copy(children = grid.children?.map { if (it === item) filled else it })
+    }
+
+    private fun isZero(data: JsonElement): Boolean = ValueExtractors.extractDp(data)?.value == 0f
+
+    private val SIZES = listOf("Height", "Width", "MinWidth", "MaxWidth")
+
+    private val REPLACED = setOf("img", "embed", "object", "video", "canvas", "iframe", "svg")
 
     /** [grid] with its one row (or its one auto-fit column) written out, or the same instance. */
     fun resolve(grid: IRComponent): IRComponent {
@@ -96,8 +138,10 @@ object GridSoleItem {
             if (it.type == "AlignSelf") IRProperty("AlignSelf", JsonPrimitive("END")) else it })
 
     /** Is the explicit row list absent, `auto`, or one `fr` of at least 1 (§12.7.1: less takes less)? */
-    private fun isOneFlexibleRow(grid: IRComponent): Boolean {
-        val rows = value(grid, "GridTemplateRows") ?: return true
+    private fun isOneFlexibleRow(grid: IRComponent): Boolean = isOneFlexibleTrack(grid, "GridTemplateRows")
+
+    private fun isOneFlexibleTrack(grid: IRComponent, template: String): Boolean {
+        val rows = value(grid, template) ?: return true
         if (rows is JsonPrimitive) return rows.contentOrNull?.lowercase() in setOf("auto", "none")
         val fr = ((rows as? JsonArray)?.singleOrNull() as? JsonObject)?.get("fr") as? JsonPrimitive
         return (fr?.doubleOrNull ?: 0.0) >= 1.0

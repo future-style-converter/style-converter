@@ -49,7 +49,7 @@ enum CollapsedBorderConflict {
     private static let nothing = Edge(px: 0, style: "NONE", color: nil)
 
     /// What resolve() replaces on the table and on every cell.
-    private static let borderTypes: Set<String> = Set(Side.allCases.flatMap { side in
+    static let borderTypes: Set<String> = Set(Side.allCases.flatMap { side in
         ["Width", "Style", "Color"].map { "Border\(side.rawValue)\($0)" }
     })
     /// The declarations of the collapsing model that end with this rewrite.
@@ -71,7 +71,7 @@ enum CollapsedBorderConflict {
     }
 
     /// The declared border of `c` on `side`; nil when none is declared.
-    private static func edge(_ c: IRComponent, _ side: Side) -> Edge? {
+    static func edge(_ c: IRComponent, _ side: Side) -> Edge? {
         let value = { (part: String) in
             c.properties.last(where: { $0.type == "Border\(side.rawValue)\(part)" })?.data
         }
