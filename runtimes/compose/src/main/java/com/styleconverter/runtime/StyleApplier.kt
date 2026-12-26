@@ -632,8 +632,10 @@ object StyleApplier {
         if (backdropSlot != null && backdropSlot.isOutside) result = backdropSlot.track(result)
         //    Wave 58 (L32 U2): a 3D transform under the parent's `perspective`
         //    is projected through it (css-transforms-2 §8); null otherwise.
-        result = perspective.applyChild(result, transforms, pivotShift)
-            ?: TransformApplier.applyTransforms(result, transforms, pivotShift)
+        //    Wave 59 (L4): and a box of a shared 3D space takes its place in it.
+        result = perspective.apply(result, transforms, pivotShift) {
+            TransformApplier.applyTransforms(it, transforms, pivotShift)
+        }
 
         // 2.2 CSS Motion Path (css-motion-1). Only the static ray() case is
         //     wired: it behaves like a whole-element transform (translate

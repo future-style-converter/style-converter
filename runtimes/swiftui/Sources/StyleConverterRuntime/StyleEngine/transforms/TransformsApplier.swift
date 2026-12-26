@@ -41,10 +41,14 @@ struct TransformsApplier: ViewModifier {
     @Environment(\.cssPerspectiveFromParent) private var perspectiveAbove: ParentPerspective?
     @Environment(\.cssPerspectiveOwn) private var perspectiveOwn: ParentPerspective?
     @State private var perspectivePlace = ParentPerspectivePlace()
+    // Wave 59 (L4): a box of a shared 3D space (Space3D.swift).
+    @Environment(\.cssPlaceInSpace) private var placeInSpace: ParentPerspectivePlace?
 
     func body(content: Content) -> some View {
         // Short-circuit: nothing to do, return content as-is.
-        guard let raw = config, raw.touched else { return AnyView(content) }
+        // A box of a shared 3D space has its place in it without any transform.
+        let plain = placeInSpace == nil ? nil : TransformsAggregate()
+        guard let raw = config ?? plain, raw.touched || placeInSpace != nil else { return AnyView(content) }
         // Resolve `transform: inherit` BEFORE anything reads `functions`
         // — Step 1's emission, Step 2b's singularity test and Step 4's
         // backface accumulation must all see the same list the element
@@ -70,11 +74,12 @@ struct TransformsApplier: ViewModifier {
         // Wave 58 (L32 U2): the declaring element marks its border box, inside
         // its own transform.
         var v: AnyView = perspectiveOwn.map { AnyView(content.cssPerspectiveBox($0)) } ?? AnyView(content)
+        if placeInSpace != nil { v = AnyView(v.cssSeenInSpace(placeInSpace)) }
         // …and a child with depth under a parent's perspective is drawn by ONE
         // projected matrix; `draw` then carries no transform for the steps below.
         var draw = c
-        if let above = perspectiveAbove, ParentPerspectiveMath.hasDepth(c) {
-            v = AnyView(v.cssProjected(c, by: above, place: perspectivePlace))
+        if let above = perspectiveAbove, above.reachesChildren, ParentPerspectiveMath.hasDepth(c) {
+            v = AnyView(v.cssProjected(c, by: above, place: placeInSpace ?? perspectivePlace))
             draw.functions = []; draw.translate = nil; draw.rotate = nil; draw.scale = nil
         }
         // NO seed from the `perspective` PROPERTY (retro F3, skeptic S2):
@@ -262,6 +267,7 @@ struct TransformsApplier: ViewModifier {
         // TransformsMath.perspectiveScale stays XCTest-pinned for the
         // record but the applier no longer draws with it.
 
+        if placeInSpace != nil { v = AnyView(v.cssNotesPlace(placeInSpace, agg: c)) }
         return v
     }
 
