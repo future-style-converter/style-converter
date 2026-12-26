@@ -42,7 +42,10 @@ test('adoptsUnclosedText: phrase elements with text only', () => {
   assert.equal(adoptsUnclosedText('span', '<span>green</i> x', 6), true);
   assert.equal(adoptsUnclosedText('span', '<span> \n', 6), false);     // nothing to adopt
   assert.equal(adoptsUnclosedText('span', '<span>a<b>c</b>', 6), false); // an element follows: the older gate decides
-  assert.equal(adoptsUnclosedText('div', '<div>a', 5), false);
+  assert.equal(adoptsUnclosedText('div', '<div>a', 5), true);               // wave 59: a block owns its text and plain phrases too
+  assert.equal(adoptsUnclosedText('div', '<div>\u0627\u0644<span>\u0633\u0644</span>\u0627\u0645\n', 5), true); // css-text/boundary-shaping-010
+  assert.equal(adoptsUnclosedText('div', '<div>a<p>b', 5), false);
+  assert.equal(adoptsUnclosedText('div', '<div>a<span class=x>b</span>', 5), false);
   assert.equal(adoptsUnclosedText('label', '<label>a</output>', 7), true); // wave 57: a label keeps its text too
 });
 
