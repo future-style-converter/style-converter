@@ -77,7 +77,7 @@ internal object TextAmongBlocks {
     }
 
     /** Only collapsible white space (css-text-3 4.1): U+00A0 is a real character. */
-    private fun isGap(text: String): Boolean = text.all { it in " \t\n\r\u000C" }
+    fun isGap(text: String): Boolean = text.all { it in " \t\n\r\u000C" }
 
     /** A block-level box that takes part in the flow (CSS 2.1 9.2.1, 9.3.1, 9.5). */
     private fun isInFlowBlock(c: IRComponent): Boolean =

@@ -61,6 +61,13 @@ class FloatLooseTextTest {
     }
 
     @Test
+    fun `a no-break space is a line of its own, other white space is not`() {
+        fun behind(space: String) = host(logo, menu, space).copy(_text = space)
+        assertEquals(listOf("logo", "menu", "'\u00A0'"), drawn(behind("\u00A0")))
+        assertEquals(listOf("logo", "menu"), drawn(behind(" \n")))
+    }
+
+    @Test
     fun `a relative box stacks the text below the floats, or keeps its old picture`() {
         val relative = listOf(IRProperty("Position", JsonPrimitive("RELATIVE")))
         val badge = box("badge", null, "Position" to "ABSOLUTE")
