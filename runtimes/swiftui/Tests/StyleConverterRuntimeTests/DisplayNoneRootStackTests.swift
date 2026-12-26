@@ -39,11 +39,33 @@ final class DisplayNoneRootStackTests: XCTestCase {
         XCTAssertEqual(spacing.trailing, 0)
     }
 
+    /// Wave 58 — the gap is spent on a root that DRAWS. A pad on nothing takes no
+    /// space, so a gap given to the `display: none` root was lost: the square of
+    /// selectors/dir-selector-auto-direction-change-001 (p, hidden div, 100-px
+    /// div) stood 16 px too high. The margins are that document's, verbatim.
+    /// Fails with the `noBox` line of stackedSpacing removed ([16, 16, 0]).
+    func testTheGapGoesPastTheHiddenRoot() throws {
+        func root(_ id: Int, _ margin: Int, _ extra: String) -> String {
+            """
+            {"id":"r\(id)","name":"r\(id)","properties":[\(extra){"type":"MarginTop","data":{"px":\(margin)}},
+            {"type":"MarginBottom","data":{"px":\(margin)}}]}
+            """
+        }
+        let list = [root(0, 16, #"{"type":"Height","data":{"type":"length","px":40}},"#),
+                    root(1, 0, #"{"type":"Display","data":"NONE"},"#),
+                    root(2, 0, #"{"type":"Height","data":{"type":"length","px":100}},"#)]
+        let doc = "{\"irVersion\":2,\"minReaderVersion\":2,\"components\":[\(list.joined(separator: ","))]}"
+        let roots = try JSONDecoder().decode(IRDocument.self, from: Data(doc.utf8)).components
+        let spacing = UABlockMargin.stackedSpacing(plans: roots.map { UABlockMargin.composedRootStackPlan($0) })
+        XCTAssertEqual(spacing.leading, [16, 0, 16])
+        XCTAssertEqual(spacing.trailing, 0)
+    }
+
     func testTheirPlanIsTransparentSoNeighboursStillCollapse() throws {
         // (0, 0) and transparent: a margined root on each side keeps ONE
         // max() gap (§8.3.1), exactly as if the element were not there.
         let none = UABlockMargin.composedRootStackPlan(try roots()[0])
-        XCTAssertEqual(none, .init(top: 0, bottom: 0, stripDeclared: true, marginTransparent: true))
+        XCTAssertEqual(none, .init(top: 0, bottom: 0, stripDeclared: true, marginTransparent: true, noBox: true))
         let sixteen = UABlockMargin.RootStackMargin(top: 16, bottom: 16, stripDeclared: false)
         XCTAssertEqual(UABlockMargin.stackedSpacing(plans: [sixteen, none, sixteen]).leading.dropFirst().reduce(0, +), 16)
     }

@@ -54,11 +54,15 @@ public extension UABlockMargin {
         /// neighbors share ONE 20px gap, not max(20,0)+max(0,20)=40.
         /// Defaulted false: every pre-existing caller/pin stays byte-stable.
         public let marginTransparent: Bool
+        /// Wave 58: a `display: none` root. It draws nothing at all, and a
+        /// padding on nothing takes no space, so no gap may be spent on it.
+        public let noBox: Bool
         /// Public memberwise init (the synthesized one is internal-only).
         public init(top: CGFloat, bottom: CGFloat, stripDeclared: Bool,
-                    marginTransparent: Bool = false) {
+                    marginTransparent: Bool = false, noBox: Bool = false) {
             self.top = top; self.bottom = bottom; self.stripDeclared = stripDeclared
             self.marginTransparent = marginTransparent
+            self.noBox = noBox
         }
     }
 
@@ -275,6 +279,8 @@ public extension UABlockMargin {
         // total contribution is emitted exactly once.
         var emitted: CGFloat = 0
         for i in plans.indices {
+            // No box, no slot: the open set goes on to the next root that has one.
+            if plans[i].noBox { continue }
             // This root's top margin joins the open set (negatives floored).
             runningMax = max(runningMax, max(plans[i].top, 0))
             // Pad above root i: prefix max through its top margin, minus
@@ -436,7 +442,7 @@ public extension UABlockMargin {
         // Shape 0 — no box at all: no margins, and the set stays open across it.
         // The LAST `Display` wins the cascade (the converter's bare enum string).
         if root.properties.last(where: { $0.type == "Display" })?.data.stringValue?.uppercased() == "NONE" {
-            return RootStackMargin(top: 0, bottom: 0, stripDeclared: true, marginTransparent: true)
+            return RootStackMargin(top: 0, bottom: 0, stripDeclared: true, marginTransparent: true, noBox: true)
         }
         // Shape 1 — the RC1 static-position slot (wave-52 L2 T1).
         if FixedHoist.rendersInFlowAsStaticPosition(root) {
