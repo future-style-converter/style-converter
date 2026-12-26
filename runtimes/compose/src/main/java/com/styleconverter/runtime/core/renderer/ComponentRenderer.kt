@@ -9101,7 +9101,9 @@ object ComponentRenderer {
             // (The rotated writing-mode branch above deliberately skips the
             // compensation: its glyph run is rotated ±90° and the corpus's
             // vertical fixtures are neither centered nor sub-natural.)
-            modifier = textModifier.then(composedLineBoxSnap).then(glyphPlacementCompensation)
+            // Wave 59 (L8 U3): a generated table cell's text is a column, not a rounded-up box.
+            modifier = com.styleconverter.runtime.table.ColumnText.modifier(name, unfilledText, paintedTextStyle)
+                .then(textModifier).then(composedLineBoxSnap).then(glyphPlacementCompensation)
                 // Wave 46 (lane Y5): the per-line re-pitch sits between the
                 // whole-run graphicsLayer and the per-line painters (see
                 // linePitchRepitch's banner for why exactly here).
