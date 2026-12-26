@@ -10,7 +10,7 @@
 //    length      → {"type":"length","px":20.0}
 //  and stores the two tokens by POSITION (`top left` is x:top, y:left). The
 //  old reader knew {"type":"keyword"} and the key "percentage" only and threw
-//  the px away, so every origin was the centre. css-transforms-2 §8.1: the
+//  the px away, so every origin was the centre. css-transforms-2 §9: the
 //  grammar is <position>, a keyword names its own axis.
 //  Twin: PerspectiveOriginReader.kt.
 //

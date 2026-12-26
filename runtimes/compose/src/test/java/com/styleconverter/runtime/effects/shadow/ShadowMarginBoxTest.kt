@@ -178,7 +178,7 @@ class ShadowMarginBoxTest {
         val config = StyleApplier.extractConfig(
             cell.map { (type, data) -> type to Json.parseToJsonElement(data) }, wptCaptureMode = true)
         val captured = capturedMarginInsets(StyleApplier.applyConfig(Modifier, config, wptCaptureMode = true))
-        // css-backgrounds-3 §7.1.1: an inset shadow is drawn inside the padding box.
+        // css-backgrounds-3 §6.1.1: an inset shadow is drawn inside the padding box.
         assertTrue(captured.toString(), MarginInsets(20.dp, 20.dp, 20.dp, 20.dp) in captured)
     }
 

@@ -17,7 +17,7 @@ import kotlinx.serialization.json.jsonPrimitive
  *   length      → {"type":"length","px":20.0}
  * and stores the two tokens by POSITION (`top left` is x:top, y:left). The
  * transform-origin readers know none of the keyword types, so a keyword
- * origin was drawn about the centre without a word. css-transforms-2 §8.1:
+ * origin was drawn about the centre without a word. css-transforms-2 §9:
  * the grammar is <position>, a keyword names its own axis.
  * Twin: PerspectiveOriginReader.swift.
  */
