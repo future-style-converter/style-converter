@@ -17,6 +17,7 @@ package com.styleconverter.runtime.widgets
 // SwiftUI twin: StyleEngine/widgets/DevolvedSelect.swift.
 
 import com.styleconverter.runtime.PropertyTracker
+import com.styleconverter.runtime.core.ir.IRAttrs
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
@@ -33,8 +34,12 @@ object DevolvedSelect {
 
     /** [select] as the framed box with one visible option, or the same instance. */
     fun resolve(select: IRComponent): IRComponent {
-        if (select._tag?.lowercase() != "select" || select.attrs?.multiple == true) return select
+        if (select._tag?.lowercase() != "select") return select
         if (UAWidgetsResolve.appearanceIsNative(select.properties)) return select
+        if (isList(select.attrs)) {
+            PropertyTracker.markUnhandled("Appearance:none on a select that shows several rows")
+            return select
+        }
         val options = select.children.orEmpty()
         // Groups and anything unknown keep their old rendering; so does a box already rewritten.
         if (options.isEmpty() || options.any { it._tag?.lowercase() != "option" || it.declares("Display") }) return select
@@ -57,6 +62,14 @@ object DevolvedSelect {
             children = listOf(shown.copy(properties = shown.properties + BLOCK)),
         )
     }
+
+    /** HTML §4.10.7: with `multiple`, or a display size above 1, the element is a list box, which shows several rows. */
+    internal fun isList(attrs: IRAttrs?): Boolean =
+        attrs?.multiple == true || (attrs?.size?.let(::displaySize) ?: 1) > 1
+
+    /** HTML §2.3.4.2 on `size`: leading spaces, a sign, digits, and whatever follows; null when it is no number. */
+    private fun displaySize(size: String): Int? =
+        Regex("^[ \\t\\n\\u000C\\r]*\\+?([0-9]+)").find(size)?.let { it.groupValues[1].toIntOrNull() ?: Int.MAX_VALUE }
 
     internal fun IRComponent.declares(type: String) = properties.any { it.type == type }
 

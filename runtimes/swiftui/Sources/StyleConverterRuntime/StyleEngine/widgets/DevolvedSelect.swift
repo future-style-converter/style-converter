@@ -24,12 +24,17 @@ enum DevolvedSelect {
     /// `select` as the framed box with one visible option; nil for every other
     /// element, and for a box already rewritten.
     static func resolve(_ select: IRComponent) -> IRComponent? {
-        guard select.meta?.sourceTag?.lowercased() == "select", select.meta?.attrs?.multiple != true,
+        guard select.meta?.sourceTag?.lowercased() == "select",
               !UAWidgetsResolve.appearanceIsNative(select.properties),
               let options = select.children, !options.isEmpty,
               // Groups and anything unknown keep their old rendering.
               options.allSatisfy({ $0.meta?.sourceTag?.lowercased() == "option" && !declares($0, "Display") })
         else { return nil }
+        guard !isList(select.meta?.attrs) else {
+            _ = PropertyTracker.logOnce(key: "devolved-select-list:\(select.id)",
+                                        message: "[Appearance] none on a select that shows several rows: not modelled")
+            return nil
+        }
         guard !select.properties.contains(where: { unmodelled.contains($0.type) }) else {
             _ = PropertyTracker.logOnce(key: "devolved-select:\(select.id)",
                                         message: "[Appearance] none on a select with its own font or size: not modelled")
@@ -51,6 +56,19 @@ enum DevolvedSelect {
         let ua = Self.ua.filter { !declares(select, $0.type) }
         return select.with(properties: ua + sizes + select.properties,
                            children: [shown.with(properties: shown.properties + [block], children: shown.children)])
+    }
+
+    /// HTML §4.10.7: with `multiple`, or a display size above 1, the element is
+    /// a list box, which shows several rows.
+    static func isList(_ attrs: IRAttrs?) -> Bool {
+        if attrs?.multiple == true { return true }
+        guard let size = attrs?.size else { return false }
+        // HTML §2.3.4.2: leading spaces, a sign, digits, and whatever follows.
+        var rest = size.unicodeScalars.drop { " \t\n\u{0C}\r".unicodeScalars.contains($0) }
+        if rest.first == "+" { rest = rest.dropFirst() }
+        let digits = String(String.UnicodeScalarView(rest.prefix { $0.value >= 48 && $0.value <= 57 }))
+        guard !digits.isEmpty else { return false }
+        return (Int(digits) ?? Int.max) > 1
     }
 
     /// The control face's line: ascent 12 and descent 3 at 13.3333 px.

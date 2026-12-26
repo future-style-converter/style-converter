@@ -31,6 +31,12 @@ object DevolvedTextField {
 
     private const val LENGTH_PX = 145.0
 
+    /** The letters the field shows. A password shows a dot for each letter, as in UAControlStretch.fieldText. */
+    private fun shown(input: IRComponent): String? {
+        val value = input.attrs?.value?.takeIf { it.isNotEmpty() } ?: return input._text
+        return if (input.attrs.type?.lowercase() == "password") "\u2022".repeat(value.length) else value
+    }
+
     /** [input] as the framed box with its value, or the same instance. */
     fun resolve(input: IRComponent): IRComponent {
         if (input._tag?.lowercase() != "input" || input.attrs?.type?.lowercase() !in TYPES) return input
@@ -62,7 +68,7 @@ object DevolvedTextField {
             )
         return input.copy(
             properties = ua.filterNot { u -> own.any { it.type == u.type } } + own,
-            _text = input.attrs?.value?.takeIf { it.isNotEmpty() } ?: input._text,
+            _text = shown(input),
         )
     }
 }

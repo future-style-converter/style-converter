@@ -35,6 +35,16 @@ final class DevolvedTextFieldTests: XCTestCase {
         XCTAssertNil(DevolvedTextField.resolve(field.withProperties([])))
     }
 
+    func testAPasswordShowsDots() throws {
+        let doc = Self.wire.replacingOccurrences(of: #""type":"number""#, with: #""type":"password""#)
+        let field = try XCTUnwrap(ComposedRaster.roots(doc).first)
+        XCTAssertEqual(DevolvedTextField.resolve(field)?.text, String(repeating: "\u{2022}", count: 35))
+        // Without a value there is nothing to hide.
+        let bare = doc.replacingOccurrences(of: String(repeating: "1", count: 35), with: "")
+        let empty = try XCTUnwrap(ComposedRaster.roots(bare).first)
+        XCTAssertEqual(DevolvedTextField.resolve(empty)?.text ?? "", "")
+    }
+
     private static let wire = #"""
 {"irVersion":2,"minReaderVersion":2,"components":[{"id":"n0","name":"n0","properties":[{"type":"WritingMode","data":"VERTICAL_LR"},{"type":"Color","data":{"srgb":{"r":0,"g":0,"b":0,"a":0},"original":"transparent"}},{"type":"Appearance","data":{"type":"none"}},{"type":"InlineSize","data":{"original":{"v":10,"u":"EM"}}}],"meta":{"sourceTag":"input","attrs":{"type":"number","value":"11111111111111111111111111111111111"}}}]}
 """#
