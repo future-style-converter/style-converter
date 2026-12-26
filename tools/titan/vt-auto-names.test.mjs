@@ -37,6 +37,13 @@ test('declaresAutoName: the keyword as a value, not in a comment or a longer nam
   }
 });
 
+test('declaresAutoName: several comments, and one that is never closed', () => {
+  const rule = 'view-transition-name: auto';
+  assert.equal(declaresAutoName(`<!-- a --><style>.a { ${rule} }</style><!-- b -->`), true);
+  assert.equal(declaresAutoName(`<!-- a <!-- ${rule} --> <p>`), false);
+  assert.equal(declaresAutoName(`<p> <!-- once: ${rule}`), false);
+});
+
 test('declaresAutoName: exactly three pages at the top of the section', { skip: !haveCorpus }, () => {
   const on = ['auto-name', 'auto-name-from-id', 'auto-name-from-id-shadow'];
   const off = ['match-element-name', 'escaped-name', 'content-with-transform-new-image'];

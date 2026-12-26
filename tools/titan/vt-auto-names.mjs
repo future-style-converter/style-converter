@@ -16,9 +16,19 @@
 /** Makes Chrome 155 accept `view-transition-name: auto`. */
 export const AUTO_NAME_LAUNCH_ARG = '--enable-blink-features=CSSViewTransitionAutoName';
 
+/** The source without its HTML comments. An unclosed comment runs to the end of the page, as in a browser. A scan, not a
+ *  pattern: the result is only searched, never written into a page. */
+function withoutHtmlComments(source) {
+  const [first, ...rest] = source.split('<!--');
+  return first + rest.map((part) => {
+    const end = part.indexOf('-->');
+    return end < 0 ? '' : part.slice(end + 3);
+  }).join('');
+}
+
 /** Does the source declare the keyword? A comment that mentions it does not count. */
 export function declaresAutoName(html) {
-  const code = String(html).replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
+  const code = withoutHtmlComments(String(html).replace(/\/\*[\s\S]*?\*\//g, ''));
   return /view-transition-name\s*:\s*auto\b(?!-)/i.test(code);
 }
 

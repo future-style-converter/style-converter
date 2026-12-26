@@ -168,7 +168,7 @@ export function compare(now, before) {
 }
 
 // "wpt__css-gaps__x" → "css-gaps/x": shorter, and still names the test.
-const short = (t) => t.replace(/^wpt__([^_]+(?:-[^_]+)*)__/, '$1/');
+const short = (t) => t.replace(/^wpt__([^_]+)__/, '$1/');
 
 /** The printed report. */
 export function formatReport(run, since, { rows, gone }) {
