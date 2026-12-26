@@ -6,6 +6,7 @@ package com.styleconverter.runtime.typography.inline
 import com.styleconverter.runtime.core.ir.IRComponent
 import com.styleconverter.runtime.core.ir.IRProperty
 import com.styleconverter.runtime.core.types.ValueExtractors
+import com.styleconverter.runtime.layout.position.OutOfFlowOnlyBox
 import com.styleconverter.runtime.typography.inline.FirstLetterLaneDocs as Docs
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -63,20 +64,25 @@ class EmptyInlineBoxTest {
         assertEquals("relative", LineBoxChildMetrics.keyword(box.properties, "Position"))
     }
 
-    @Test fun `an absolute child the box does not hold stands before it, where the line starts`() {
+    @Test fun `an absolute child the box does not hold stands before it, where the line starts, and adds no height`() {
         val root = Docs.root(CLIP_PATH_2)
         val box = root.children!!.single()
         val font = IRProperty("FontSize", Json.parseToJsonElement("""{"px":16}"""))
         val plain = box.copy(properties = box.properties.filterNot { it.type == "Position" || it.type == "ClipPath" } + font)
         val line = EmptyInlineBox.resolve(root.copy(children = listOf(plain)), emptyList(), face).children!!.single()
         // The box is pulled up by 100 px; its child must not go with it.
-        assertEquals(listOf(box.children!!.single().id, box.id), line.children!!.map { it.id })
-        assertEquals(null, line.children!!.last().children)
+        val child = box.children!!.single()
+        val (place, last) = line.children!!
+        assertEquals(listOf(child.id, box.id), listOf(place.children!!.single().id, last.id))
+        assertEquals(null, last.children)
+        // Only a positioned box gives an absolute child no line of its own; this one is 0 high.
+        assertTrue(OutOfFlowOnlyBox.collapses(place.properties, hasText = false, childrenOutOfFlow = listOf(true)))
         assertTrue("what the child inherits from the box", font in line.properties)
-        // Without an inset it stays in the block, and is painted over the box that comes after it.
-        val child = box.children!!.single().let { c -> c.copy(properties = c.properties.filterNot { it.type in setOf("Top", "Left") }) }
-        val stays = EmptyInlineBox.resolve(root.copy(children = listOf(plain.copy(children = listOf(child)))), emptyList(), face)
-        assertTrue(stays.children!!.single().children!!.first().properties.any { it.type == "ZIndex" })
+        // It is painted over the box that comes after it.
+        assertTrue(place.properties.any { it.type == "ZIndex" })
+        // One that is drawn over the page keeps its parents unpositioned, or it would be drawn here as well.
+        val lifted = EmptyInlineBox.resolve(root.copy(children = listOf(plain)), emptyList(), face, toPage = { true })
+        assertEquals(child, lifted.children!!.single().children!!.first())
     }
 
     @Test fun `one edge along the line makes the line, be it a margin`() {
