@@ -151,6 +151,7 @@ import { escapeQuotedGtInMeta } from './meta-quoted-gt.mjs';
 import { BODY_WALK_MAX_DEPTH } from './walk-depth.mjs';
 // wave-57: the used place of a generated box that hangs on an anchor.
 import { bakePseudoPlaces } from './post-load-pseudo-insets.mjs';
+import { readAreaPlaces } from './post-load-area-places.mjs'; // wave 58
 import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
 // wave-57 L2 U5: an unstyled text input keeps its native look and its placeholder.
 import { applyPlaceholderInk, bareFieldSuppression, readBareField } from './text-field-bake.mjs';
@@ -752,6 +753,12 @@ function inPageWalker(params) {
         if (ps.position !== 'absolute' && ps.position !== 'fixed') continue;
         pseudoPlaces = pseudoPlaces ?? {};
         pseudoPlaces[role] = { top: ps.top, left: ps.left, width: ps.width, height: ps.height };
+        // wave-58: under position-area those insets count from a cell of the
+        // anchor's grid; readAreaPlaces asks the browser for the box instead.
+        if ((ps.positionArea ?? 'none') !== 'none') {
+          pseudoPlaces[role].area = true;
+          (window.__areaHosts ??= {})[path.join('.')] = el;
+        }
       }
       // wave 58: where layout put a positioned box in its containing block
       // (used-inset-side.mjs). Nothing is claimed for a static offsetParent (a
@@ -1124,6 +1131,7 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
   // 5. Adopt the post-script tree, then bake the post-script state onto it —
   //    both structure AND state are now from the same settled live page.
   adoptReExtractedFixture(fixture, reResult.fixture);
+  await readAreaPlaces(page, snap3.records);
   const overlaid = mergePostLoadIntoFixture(fixture, stem, snap3.records,
     { bodyStyles: snap3.bodyStyles, bareField: await readBareField(page, snap3.records),
       bareButton: await readBareButton(page, snap3.records) });
@@ -1991,6 +1999,7 @@ async function postLoadAugmentOnce(fixture, testRel) {
     // reconstructs ids as `<stem>__N…`, so the stem must be the SAME
     // subdir-encoded fixtureStem() the fixture's ids were built from.
     const stem = fixtureStem(testRel);
+    await readAreaPlaces(page, snap2.records);
     const overlaid = mergePostLoadIntoFixture(fixture, stem, snap2.records,
       { bodyStyles: snap2.bodyStyles, bareField: await readBareField(page, snap2.records),
         bareButton: await readBareButton(page, snap2.records) });

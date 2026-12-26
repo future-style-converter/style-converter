@@ -137,6 +137,24 @@ class ZeroHeightOverflowTest {
         assertFalse("no text", applies(empty.properties, empty))
     }
 
+    /** Wave 58 (L9 U4): css-anchor-position/anchor-function-chain-pseudo-elements, a
+     *  500 by 0 box in flow whose `::after` was mounted as its only child. */
+    @Test
+    fun `a 0px box in flow that holds only placed boxes needs the rule`() {
+        val square = """{"position":"absolute","left":"0px","top":"0px","width":"50px","height":"50px",
+            "content":"\"\"","background-color":"#cce7cc"}"""
+        fun host(position: String, decls: String) = SlotComposer.compose(IRDocumentDecoder.decode(
+            """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"h","name":"h","properties":[
+                {"type":"Position","data":"$position"},{"type":"Width","data":{"type":"length","px":500}},
+                {"type":"Height","data":{"type":"length","px":0}},{"type":"Display","data":"BLOCK"}],
+                "pseudos":{"after":{"properties":$decls}}}]}"""))[0]
+        host("STATIC", square).let { assertTrue(applies(it.properties, it)) }
+        // A positioned box measures its own absolute boxes without a limit.
+        host("RELATIVE", square).let { assertFalse(applies(it.properties, it)) }
+        // At its static place the box is still laid out in the flow.
+        host("STATIC", square.replace("\"left\":\"0px\",", "")).let { assertFalse(applies(it.properties, it)) }
+    }
+
     @Test
     fun `the renderer chains it innermost, in capture mode only`() {
         assertTrue(rendererSource.contains(

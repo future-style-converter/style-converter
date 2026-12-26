@@ -66,7 +66,11 @@ internal object ZeroHeightOverflow {
         // second one would be stacked below the first; a positioned parent
         // gives its absolute children a slot without a limit already.
         if (flow.isEmpty()) return height == 0.0 && keyword(properties, "Position") in setOf(null, "STATIC") &&
-            component.children!!.singleOrNull()?.let { (px(it.properties, "Height") ?: 0.0) > 0.0 } == true
+            component.children!!.singleOrNull()?.let { c ->
+                (px(c.properties, "Height") ?: 0.0) > 0.0 &&
+                    // Without its own place it is still laid out in the flow (L9 U4).
+                    listOf("Left", "Top").all { side -> px(c.properties, side) != null }
+            } == true
         // Half a px is rounding, not overflow.
         return (ContentHeightFloor.of(properties, component.children!!) ?: 0.0) > height + 0.5
     }

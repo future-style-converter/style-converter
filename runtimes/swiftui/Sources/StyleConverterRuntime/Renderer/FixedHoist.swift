@@ -154,8 +154,11 @@ public enum FixedHoist {
         var hoisted: [IRComponent] = []
         // A positioned generated box is an ordinary child from here on, so the
         // walk can send it to the page like any other (PositionedPseudo).
+        // The body is a root of its own beside the others; they inherit from it.
+        let plain = !roots.contains { $0.meta?.role == "body-root" && !PseudoInlineBox.keepsPlainLine($0) }
         // So is generated text beside other content (ContentsPseudoText).
-        for root in roots.map(PositionedPseudo.mounted).map(ContentsPseudoText.mounted) {
+        let mounted = roots.map { PositionedPseudo.mounted($0, plainLine: plain) }
+        for root in mounted.map(ContentsPseudoText.mounted) {
             // Fixed descendants strip out of EVERY root (in-flow or not):
             // a fixed box inside a hoisted absolute root still anchors at
             // the viewport, not at that root's padding box — UNLESS a

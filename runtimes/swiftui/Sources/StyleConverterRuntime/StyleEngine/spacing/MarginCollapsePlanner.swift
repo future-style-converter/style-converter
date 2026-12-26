@@ -65,7 +65,12 @@ extension MarginCollapse {
         // renderer's VStack path; inline/flex/grid/none all bail here.
         // (CSS tables aren't a DisplayKeyword case — a `display: table`
         // declaration never reaches `.block`, so tables are covered.)
-        guard style.layout.display == .block else { return nil }
+        // Wave 58 (L9 U7) — an inline-block is a block container too (css-display-3
+        // §2.4: `inline flow-root`), whose children stack and collapse like any
+        // other's; only its own edges are closed, further down. WPT capture only,
+        // like every wave-56 / 57 widening of this plan.
+        let inlineBlock = uaBlockMargins && rawDisplayKeyword(component) == "INLINE_BLOCK"
+        guard style.layout.display == .block || inlineBlock else { return nil }
         // GATE 2 — a grid-template on a block-ish aggregate routes the
         // container through CSSGridLayout (flowContainer's gridKind
         // branch), where children are grid items: no collapsing.
@@ -220,10 +225,6 @@ extension MarginCollapse {
         // top is painted one level up (its own parent's plan, or the
         // composed root stack), so the band it adds for a `<p>` first
         // child must be max(16, 16) − 16 = 0, not the full 16.
-        guard let parentOwn = above.edges(component, enabled: uaBlockMargins) else {
-            logFallback(component, reason: "negative/auto/relative parent margin")
-            return nil
-        }
         // Fold with the parent-edge hoist gates (§8.3.1 adjoining
         // conditions — padding/border/BFC/definite-height, gates G1-G5)
         // and the declared parent-own margins for the hoist composition.
@@ -235,11 +236,23 @@ extension MarginCollapse {
         // well (§9.4.1). WPT capture only, like the plans of text containers,
         // the shape that needs it.
         let floats = uaBlockMargins && childIsFloated(component)
-        let flowRoot = FlowRoot.isDeclared(component.properties) || floats
+        let flowRoot = FlowRoot.isDeclared(component.properties) || floats || inlineBlock
+        let topOpen = !flowRoot && hoistAllowed(style: style, topEdge: true)
+        let bottomOpen = !flowRoot && hoistAllowed(style: style, topEdge: false)
+        // Wave 58 (L9 U6) — `parentOwn` is read by the hoist bands alone. With
+        // both edges closed no child margin meets the parent's, so an `em` or
+        // `auto` one no longer costs the children theirs: css-counter-styles/
+        // disclosure-styles has `div { margin: 1em; border: 1px solid }` around
+        // lists and paragraphs that lost their 1em gaps.
+        guard let parentOwn = above.edges(component, enabled: uaBlockMargins)
+            ?? (topOpen || bottomOpen ? nil : (top: 0, bottom: 0)) else {
+            logFallback(component, reason: "negative/auto/relative parent margin")
+            return nil
+        }
         return fold(edges: edges,
                     parentOwn: parentOwn,
-                    hoistTopAllowed: !flowRoot && hoistAllowed(style: style, topEdge: true),
-                    hoistBottomAllowed: !flowRoot && hoistAllowed(style: style, topEdge: false),
+                    hoistTopAllowed: topOpen,
+                    hoistBottomAllowed: bottomOpen,
                     breaks: textAt)
     }
 }

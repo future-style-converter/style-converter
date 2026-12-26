@@ -37,11 +37,22 @@ test('a box stretched between two sides keeps the size the deleted side gave it'
 test('everything the runtimes can read stays as written', () => {
   // anchor-name-multicol-003: percentages; the browser harness resolves them.
   assert.equal(withUsedPlace({ position: 'absolute', width: '100%', height: '50%', top: '50%' }, used), null);
-  // anchor-fieldset-001: position-area moves the containing block.
+  // position-area moves the containing block: insets from its grid cell are no place.
   assert.equal(withUsedPlace({ ...chain, 'position-area': 'bottom right' }, used), null);
   // No positioned box, or an unresolved value.
   assert.equal(withUsedPlace(chain, undefined), null);
   assert.equal(withUsedPlace(chain, { ...used, left: 'auto' }), null);
+});
+
+test('position-area: a place measured from the ordinary containing block replaces it', () => {
+  // The purple square of anchor-fieldset-001.
+  const square = { position: 'absolute', 'position-anchor': 'auto', 'position-area': 'bottom right',
+    width: '10px', height: '10px', content: '""', background: 'purple' };
+  const at = { top: '45.594px', left: '246px', width: '10px', height: '10px', area: true };
+  assert.deepEqual(withUsedPlace(square, at), { position: 'absolute', 'position-anchor': 'auto',
+    width: '10px', height: '10px', content: '""', background: 'purple', top: '45.594px', left: '246px' });
+  // The mark without the declaration: the two disagree, so nothing is touched.
+  assert.equal(withUsedPlace(chain, at), null);
 });
 
 test('the bag is rewritten in place, per role', () => {

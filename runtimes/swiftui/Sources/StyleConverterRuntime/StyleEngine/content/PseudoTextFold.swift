@@ -272,7 +272,7 @@ enum PseudoTextFold {
     /// this fold runs). `pseudos` is nil too — a generated box has no
     /// generated content of its own, which also makes the fold structurally
     /// non-recursive.
-    private static func boxComponent(
+    static func boxComponent(
         _ host: IRComponent, _ role: String, _ claim: PseudoBoxBridge.BoxClaim
     ) -> IRComponent {
         IRComponent(

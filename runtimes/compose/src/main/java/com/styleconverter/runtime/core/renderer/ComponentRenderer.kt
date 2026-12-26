@@ -631,8 +631,6 @@ object ComponentRenderer {
         // top is painted one level up (its own parent's plan, or the
         // composed root stack), so the band it adds for a `<p>` first
         // child must be max(16, 16) − 16 = 0, not the full 16.
-        val parentOwn = above.edges(component, enabled = uaBlockMargins)
-            ?: return CollapsePlanResult(null, "auto/negative/relative parent margin")
         // Edge gates (§8.3.1 adjoining conditions: padding/border/BFC/height).
         // Wave 57 (L9 U7): a float starts a formatting context of its own, so
         // its children's margins stay inside it (§8.3.1, §9.4.1). WPT capture
@@ -640,8 +638,15 @@ object ComponentRenderer {
         val floats = uaBlockMargins && component.properties.any {
             it.type == "Float" && ValueExtractors.extractKeyword(it.data)?.uppercase() != "NONE"
         }
-        val gates = if (floats) com.styleconverter.runtime.spacing.BlockMarginCollapse.HoistGates(false, false)
+        // Wave 58 (L9 U7): an inline-block (css-display-3 §2.4, `inline flow-root`) does too.
+        val gates = if (floats || (uaBlockMargins && isInlineBlock(component)))
+            com.styleconverter.runtime.spacing.BlockMarginCollapse.HoistGates(false, false)
             else com.styleconverter.runtime.spacing.BlockMarginCollapse.hoistGates(parentPairs)
+        // Wave 58 (L9 U6) — read by the hoist bands alone: with both edges closed
+        // no child margin meets the parent's, whatever its value is.
+        val parentOwn = above.edges(component, enabled = uaBlockMargins)
+            ?: com.styleconverter.runtime.spacing.CollapsedMargin(0f, 0f).takeIf { !gates.top && !gates.bottom }
+            ?: return CollapsePlanResult(null, "auto/negative/relative parent margin")
         // Pure collapse math — max rule between siblings + edge hoisting.
         return CollapsePlanResult(
             com.styleconverter.runtime.spacing.BlockMarginCollapse
@@ -649,6 +654,11 @@ object ComponentRenderer {
             null
         )
     }
+
+    /** Wave 58 (L9 U7): does [component] declare `display: inline-block`? */
+    private fun isInlineBlock(component: IRComponent): Boolean =
+        component.properties.lastOrNull { it.type == "Display" }?.data
+            ?.let { ValueExtractors.extractKeyword(it)?.uppercase()?.replace('-', '_') } == "INLINE_BLOCK"
 
     // Inline-level display keywords for bail B2 (css-display-3 §2.1's
     // inline-level outer display values), normalized to underscore form.
@@ -907,6 +917,9 @@ object ComponentRenderer {
                 return
             }
         }
+        // Wave 58 (L9 U5) — a box that is a list item by its own `display` hangs
+        // its outside marker before its border edge (OwnOutsideMarker).
+        if (RenderWithOwnOutsideMarker(component, itemModifier)) return
         // ── Wave-17 out-of-flow interception (css-position-3 §2.1) ──────
         // Under a CanvasRootHoist.Host (composed WPT capture only), a box
         // the shared hoist decision marks out-of-flow — FIXED always,
@@ -2088,7 +2101,11 @@ object ComponentRenderer {
         // Apply before/after pseudo-element wrapper if defined
         val wrappedContent: @Composable () -> Unit = if (beforeAfterConfig?.hasBeforeAfter == true) {
             {
-                ContentApplier.ContentWithPseudoElements(config = beforeAfterConfig) {
+                ContentApplier.ContentWithPseudoElements(
+                    config = beforeAfterConfig,
+                    beforeOnFirstLine = com.styleconverter.runtime.content.PseudoFirstLine
+                        .alignsByBaseline(component, flowProperties, LocalWptCaptureMode.current)
+                ) {
                     counterWrappedContent()
                 }
             }
@@ -3065,7 +3082,22 @@ object ComponentRenderer {
                 }
             }
             DisplayType.INLINE -> {
-                Row(
+                // Wave 58 (L9 U7) — an inline-block's children are block flow
+                // with margins (`<ul>` 1em in css-cascade/scope-pseudo-element):
+                // when a plan has some to give, it is the block branch's Column.
+                // Its edges are closed, so there is no hoist band.
+                val inlineBlockPlan = if (LocalWptCaptureMode.current && isInlineBlock(component))
+                    blockCollapsePlanFor(component, uaBlockMargins = true,
+                        com.styleconverter.runtime.spacing.UaBlockEdgeContext.above(component,
+                            com.styleconverter.runtime.spacing.UaBlockEdgeContext.LocalListDepth.current)).plan
+                    else null
+                if (inlineBlockPlan != null) {
+                    Column(modifier = modifier) {
+                        CompositionLocalProvider(LocalBlockCollapsePlan provides inlineBlockPlan) {
+                            RenderContent(component, textColor, displayConfig)
+                        }
+                    }
+                } else Row(
                     modifier = modifier,
                     horizontalArrangement = displayConfig.toRowArrangement()
                 ) {
@@ -4664,6 +4696,49 @@ object ComponentRenderer {
     }
 
     /**
+     * Wave 58 (L9 U5): renders [component] with its own outside marker and
+     * returns true, or returns false when it has none (OwnOutsideMarker). The
+     * marker goes through [RenderListItemMarker], the `<li>` path, so the two
+     * cannot differ in font, symbol or gap.
+     */
+    @Composable
+    private fun RenderWithOwnOutsideMarker(component: IRComponent, itemModifier: Modifier): Boolean {
+        // The item's own render, inside the hang below.
+        if (com.styleconverter.runtime.lists.LocalHungOwnMarker.current == component.id) return false
+        if (component.properties.none { it.type == "Display" }) return false
+        val inherited = LocalInheritedProperties.current
+        val merged = mergeInherited(component.properties, inherited)
+        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current ==
+            androidx.compose.ui.unit.LayoutDirection.Rtl
+        val insets = com.styleconverter.runtime.lists.OwnOutsideMarker
+            .insetsFor(component, merged, rtl) ?: return false
+        // The marker inherits from its element, which is the item itself.
+        val style = runCatching {
+            TextStyleApplier.extractTextStyle(merged,
+                com.styleconverter.runtime.core.variables.DynamicValueResolver.fontSizePxOf(inherited))
+        }.getOrDefault(TextStyle())
+        val lineBox = ListMarkerLineBox.resolve(
+            declaredLineHeight = style.lineHeight,
+            fontSize = style.fontSize,
+            declaredNormal = com.styleconverter.runtime.typography.LineHeightNormal.isDeclaredNormal(merged),
+            wptCapture = LocalWptCaptureMode.current,
+            composedWpt = LocalWptComposedMode.current)
+        CompositionLocalProvider(
+            com.styleconverter.runtime.lists.LocalHungOwnMarker provides component.id
+        ) {
+            // `ul` only selects the resolver's disc base, the initial value.
+            // TODO: a run of numbered own items restarts at 1 in every item; the
+            // wire carries no ordinal for them (none in the corpus has siblings).
+            RenderListItemMarker(component, index = 0, parentTag = "ul",
+                parentListPairs = inherited.map { it.type to it.data },
+                textColor = runCatching { TextStyleApplier.extractTextColor(merged) }.getOrNull(),
+                inheritedTextStyle = style.copy(lineHeight = lineBox),
+                own = insets, ownModifier = itemModifier)
+        }
+        return true
+    }
+
+    /**
      * Render a `<li>` child with its own synthesised marker. Compose has
      * no `::marker` pseudo, so we emit a Row(Text(marker) +
      * RenderComponent(child)). Marker counter uses the 1-based index from
@@ -4716,7 +4791,10 @@ object ComponentRenderer {
         // lists. css-lists-3 §3.1.1: the marker inherits from its originating
         // element, so this is the marker's font. Narrowed to the
         // character-level fields by ListMarkerTextStyle.forItem below.
-        inheritedTextStyle: TextStyle
+        inheritedTextStyle: TextStyle,
+        // Wave 58 (L9 U5): set when the item is marked by its own `display`.
+        own: com.styleconverter.runtime.lists.OwnOutsideMarker.Insets? = null,
+        ownModifier: Modifier = Modifier
     ) {
         // Resolve the item's OWN marker config. Null only if the caller's
         // isListParent gate and uaMarkerDefault ever disagreed — render
@@ -4815,6 +4893,15 @@ object ComponentRenderer {
                     markerRowPitch?.prefixFor(child.id, exact) ?: 0f
                 }
             )
+        } else Modifier
+        // Wave 58 (L9 U8): `line-height: normal` has no box to snap into, but a
+        // triangle from a symbol face must not outgrow the item's own line.
+        val markerFaceLine = if (LocalWptComposedMode.current && markerRefLineBoxPx <= 0f &&
+            com.styleconverter.runtime.lists.ListMarkerFaceLine.isShape(marker)) {
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val face = androidx.compose.runtime.remember(markerStyle) { measurer.measure("x", markerStyle) }
+            com.styleconverter.runtime.lists.ListMarkerFaceLine
+                .modifier(face.size.height, Math.round(face.firstBaseline))
         } else Modifier
         // Wave 39 (lane A1) — the ::marker's half of FIX 4. The item's own
         // text run gets a draw-time glyph translation in PlaceholderContent
@@ -4988,8 +5075,10 @@ object ComponentRenderer {
             // The same per-item baseline decision the Row makes (wave 28 /
             // wave 47 table on ListMarkerRow.alignsByBaseline): the Layout
             // reads both FirstBaselines only when it is true.
+            // Wave 58: tops are one line only for an `<li>` without margin,
+            // border and padding, so the own marker always reads the baselines.
             val hangAligns = ListMarkerRow.alignsByBaseline(
-                exposesBaseline, markerSharesSnappedLineGrid)
+                exposesBaseline && own?.onText != false, markerSharesSnappedLineGrid && own == null)
             com.styleconverter.runtime.lists.ListMarkerOutsideHang.Hang(
                 // The Row's end padding becomes the hang's offset. Wave 55
                 // (lane L5, U2o-android): it is the stand-in for the
@@ -5003,6 +5092,9 @@ object ComponentRenderer {
                 // An EMPTY item's one line box is the marker's (seam-3's
                 // ListMarkerEmptyItem rule, outside half).
                 itemIsEmpty = com.styleconverter.runtime.lists.ListMarkerEmptyItem.isEmpty(child),
+                insetStartPx = with(markerSnapDensity) { (own?.start ?: 0f).dp.roundToPx() },
+                insetTopPx = with(markerSnapDensity) { (own?.top ?: 0f).dp.roundToPx() },
+                modifier = ownModifier,
                 marker = {
                     // The Row's marker Text, minus the two Row-only parts:
                     // the RowScope baseline claim (the Layout aligns by
@@ -5019,6 +5111,7 @@ object ComponentRenderer {
                         modifier = Modifier
                             .then(markerSymbolPaint)
                             .then(markerLineBoxSnapModifier)
+                            .then(markerFaceLine)
                             .then(markerHalfLeadingCompensation)
                     )
                 },
@@ -5176,6 +5269,7 @@ object ComponentRenderer {
                     // 34px pitch against web's 31–32 and iOS's 31. Composed
                     // WPT only — every other capture path is untouched.
                     .then(markerLineBoxSnapModifier)
+                            .then(markerFaceLine)
                     // Wave 39 (lane A1) — AFTER the snap, deliberately: the
                     // snap decides the marker's BOX (height + the symmetric
                     // ½px re-centring inside it) and this layer then moves

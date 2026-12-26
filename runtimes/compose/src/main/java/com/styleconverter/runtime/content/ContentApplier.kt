@@ -148,11 +148,14 @@ object ContentApplier {
      * @param config The before/after configuration
      * @param counters Current counter state for counter() content
      * @param quoteLevel Current quote nesting level
+     * @param beforeOnFirstLine wave 58 (L9 U8): align ::before and content by
+     *   baseline instead of by their tops (PseudoFirstLine)
      * @param content The main content composable
      */
     @Composable
     fun ContentWithPseudoElements(
         config: BeforeAfterConfig,
+        beforeOnFirstLine: Boolean = false,
         counters: CounterState = LocalCounterState.current,
         quoteLevel: Int = 0,
         content: @Composable () -> Unit
@@ -170,17 +173,20 @@ object ContentApplier {
                 // ::before element
                 config.before?.let { beforeConfig ->
                     if (beforeConfig.hasContent) {
-                        PseudoElement(
-                            config = beforeConfig,
-                            counters = counters,
-                            quotesConfig = quotesConfig,
-                            quoteLevel = quoteLevel
-                        )
+                        val before: @Composable () -> Unit = {
+                            PseudoElement(
+                                config = beforeConfig,
+                                counters = counters,
+                                quotesConfig = quotesConfig,
+                                quoteLevel = quoteLevel
+                            )
+                        }
+                        if (beforeOnFirstLine) Box(Modifier.alignByBaseline()) { before() } else before()
                     }
                 }
 
                 // Main content
-                content()
+                if (beforeOnFirstLine) Box(Modifier.alignByBaseline()) { content() } else content()
 
                 // ::after element
                 config.after?.let { afterConfig ->
