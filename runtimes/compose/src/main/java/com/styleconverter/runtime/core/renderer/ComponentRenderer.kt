@@ -3873,7 +3873,11 @@ object ComponentRenderer {
                         val childPosition = extractPositionType(child.properties)
                         if (childPosition == PositionType.ABSOLUTE || childPosition == PositionType.FIXED) {
                             // Render absolutely positioned child with offset
-                            RenderAbsoluteChild(child, verticalFlowStart)
+                            RenderAbsoluteChild(child, verticalFlowStart,
+                                // Wave 58 (L24 U7): insets count from the padding edge.
+                                com.styleconverter.runtime.layout.position.AbsposPaddingOrigin.modifier(
+                                    component.properties, child.properties,
+                                    parentRtl = LocalLayoutDirection.current == LayoutDirection.Rtl))
                         } else if (isListParent && child._tag?.lowercase() == "li" && liKeepsItsMarker(child)) {
                             // Wave 43 (lane V4): the marker numbers from the
                             // HTML ordinal plan, not the raw loop index —
@@ -4022,6 +4026,14 @@ object ComponentRenderer {
                                 .then(if (LocalWptCaptureMode.current)
                                     com.styleconverter.runtime.table.NegativeTopInCell.mount(component, child)
                                 else Modifier)
+                        // Wave 58 (L24 U7): insets count from the padding edge.
+                        val paddingOrigin: Modifier =
+                            if (com.styleconverter.runtime.layout.position.PositionedParentFlowSlot
+                                    .applies(child.properties, component.properties)
+                            ) com.styleconverter.runtime.layout.position.AbsposPaddingOrigin.modifier(
+                                component.properties, child.properties,
+                                parentRtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
+                            else Modifier
                         // The child's style chain, with the margin override
                         // when one applies (§8.3.1 plan or §9.5.2 clearance —
                         // both ride the same LocalCollapsedMargin channel).
@@ -4035,10 +4047,10 @@ object ComponentRenderer {
                                     com.styleconverter.runtime.spacing.BlockMarginCollapse
                                         .LocalCollapsedMargin provides collapsed
                                 ) {
-                                    RenderComponent(child, outOfFlowSlotMount)
+                                    RenderComponent(child, paddingOrigin.then(outOfFlowSlotMount))
                                 }
                             } else {
-                                RenderComponent(child, outOfFlowSlotMount)
+                                RenderComponent(child, paddingOrigin.then(outOfFlowSlotMount))
                             }
                         }
                         // Lane W5 — floats are OUT OF FLOW (CSS 2.1 §9.5): a
@@ -5172,6 +5184,8 @@ object ComponentRenderer {
         // Wave 56 (L16 U5a): the corner a vertical container's flow starts
         // from, for a child whose insets are all auto; null = top left.
         flowStart: com.styleconverter.runtime.layout.position.VerticalFlowStart.Corner? = null,
+        // Wave 58 (L24 U7): the step from the content corner to the padding corner.
+        origin: Modifier = Modifier,
     ) {
         // Read the insets through the SAME extractor the child's own style
         // chain will use, so the mount and the offset can never disagree
@@ -5207,7 +5221,7 @@ object ComponentRenderer {
                 // anchored box).
                 absposOverflowMeasure(textWrap = textWrap)
             }
-        RenderComponent(child, absposPaintOrder(child).then(mount))
+        RenderComponent(child, absposPaintOrder(child).then(origin).then(mount))
     }
 
     /**
