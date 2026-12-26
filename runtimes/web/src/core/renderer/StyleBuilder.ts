@@ -72,6 +72,7 @@ import { applyBoxShadow } from '../../engine/effects/shadow/BoxShadowApplier';
 import { extractBoxShadow } from '../../engine/effects/shadow/BoxShadowExtractor';
 // Phase-6 typography engine — 109 properties (CaretColor migrated in Phase 4).
 import { applyTypographyPhase6 } from '../../engine/typography/_dispatch';
+import { collapseAtMaxHeight, keepClampBox } from '../../engine/typography/LineClampApplier';
 // Phase-7 layout engine — 55 properties (flexbox, grid, position, advanced
 // anchor + motion-path, plus root flow/top-layer keywords).
 import { applyLayoutPhase7 } from '../../engine/layout/_dispatch';
@@ -248,6 +249,10 @@ export function buildStyles(properties: IRProperty[]): CSSStyles {
     applyProperty(styles, prop);
   }
 
+  keepClampBox(styles as Record<string, unknown>);                    // a clamp needs its box back
+  collapseAtMaxHeight(styles as Record<string, unknown>, properties.some((p) => p.type === 'Generic'
+    && (p.data as Record<string, unknown> | null)?.propertyName === 'continue'
+    && (p.data as Record<string, unknown>).rawValue === 'collapse'));
   return styles;
 }
 

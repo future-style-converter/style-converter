@@ -397,12 +397,15 @@ enum InlineSpanRing {
         if let align {
             style.shift = MemberVerticalAlign.shift(align, sizePx: style.fontSizePx, sizeEm: style.fontSizeEm)
         }
+        // Wave 58 (L11 U7): the picture of one pixel is a colour, over the background colour.
+        let picture = imageBehind ? OnePixelPicture.ink(properties) : nil
+        if let picture { style.background = bandOver(picture, style.background) }
         // A styleless border never paints — only report a REAL box.
         var stated: [String] = borderStyleSeen ? ["border-box-ink(\(losses.joined(separator: ",")))"] : []
         // Wave 52 (lane L9): the un-hung punctuation, named per keyword so
         // the breadcrumb can tell `first` from `last` (css-text-3 §8.3).
         if let hangingKeywords { stated.append("hanging-punctuation(\(hangingKeywords))") }
-        if imageBehind { stated.append("background-image") }
+        if imageBehind, picture == nil { stated.append("background-image") }
         if let errorMarker { stated.append("error-marker(\(errorMarker))") }
         return .admitted(style, statedLossTypes: stated)
     }

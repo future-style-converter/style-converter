@@ -933,9 +933,28 @@ public struct ComponentRenderer: View {
             FieldsetFrame(component: component)
         } else if wptCaptureMode, let boxed = FieldsetBox.resolve(component, hasBox: hasOwnBox) {
             ComponentRenderer(component: boxed)
+        } else if wptCaptureMode, let cut = ClampCut.resolve(component, inherited: inheritedTextProperties,
+                                                             containingWidth: lineRoom) {
+            // Wave 58 (L11 U4) — css-overflow-4 §5: "…" behind line N of a clamped
+            // element and nothing after it, where the document proves the lines.
+            ComponentRenderer(component: cut)
+        } else if wptCaptureMode, let lone = LoneInlineBox.resolve(component, inherited: inheritedTextProperties,
+                                                                   containingWidth: lineRoom) {
+            // Wave 58 (L11 U5) — CSS 2.1 §10.8.1: a lone inline element is painted
+            // around its font, not its line.
+            ComponentRenderer(component: lone)
         } else {
             motionBody
         }
+    }
+
+    /// Wave 58 (L11 U4) — the width an auto-width element of this component's place fills: nobody publishes it to a root,
+    /// which stands in the host's containing block (the fallback of `resolvedProperties(now:)`). Unknown elsewhere.
+    private var lineRoom: CGFloat? {
+        if let containingBlockWidth { return containingBlockWidth }
+        guard component.slot?.parent == nil else { return nil }
+        let viewport = styleViewport?.width ?? 390
+        return CGFloat(styleViewport?.rootContainingBlock ?? (viewport - 32))
     }
 
     /// The renderer proper (the whole body before wave 57).
@@ -997,7 +1016,9 @@ public struct ComponentRenderer: View {
         // the IR declared no explicit height — an explicit height always
         // wins per css-align-3 §9's "auto block size" precondition).
         let style: ComponentStyle = {
-            var s = StyleBuilder.build(from: flowProperties(displayProperties(now: now)))
+            // Wave 58 (L11) — `currentcolor` in shadows, drop-shadow(), gradients.
+            var s = StyleBuilder.build(from: CurrentColorLayers.resolved(
+                flowProperties(displayProperties(now: now))))
             // Wave 56 (lane L18) — a named installed family (Arial, Times New
             // Roman) beats the generic behind it (css-fonts-4 §5.2).
             InstalledNamedFonts.apply(to: &s.text, properties: displayProperties(now: now),
@@ -5755,9 +5776,12 @@ private struct PlaceholderLabel: View {
                     AutoHyphenation.breakOffsets(in: $0, locale: loc)
                 }
             }
+            // Wave 58 (L11 U6) — a browser keeps widths in 1/64 px, rounded down: the
+            // 433.4766 px of 45 characters fit a `45ch` box of 433.469 px.
+            let layoutUnit: CGFloat = wptCaptureMode ? 1.0 / 64.0 : 0
             let lines = GreedyLineBreaker.lines(
                 text: limited ?? transformedText,
-                maxWidth: avail,
+                maxWidth: avail + layoutUnit,
                 measure: measure,
                 // Wave 40 — the dictionary, or nil. CFStringGetHyphenation…
                 // is a pure string query (no view, no layout manager), so
@@ -5788,7 +5812,12 @@ private struct PlaceholderLabel: View {
             // pre-broken line fits `avail` by construction EXCEPT the
             // overlong-word case rule B names (a single word wider than
             // the box). Probe for it with the same measurer.
-            let overlong = GreedyLineBreaker.hasUnbreakableOverflowingLine(
+            // Such a line must not be wrapped again by TextKit.
+            let fillsUnit = wptCaptureMode && lines.contains {
+                let w = measure($0)
+                return w > avail && w <= avail + layoutUnit
+            }
+            let overlong = fillsUnit || GreedyLineBreaker.hasUnbreakableOverflowingLine(
                 lines, maxWidth: avail,
                 // Wave 57 (L4 U6): the limits left no point unspent, so TextKit may
                 // not cut what still overflows (css-text-3 §5.5).

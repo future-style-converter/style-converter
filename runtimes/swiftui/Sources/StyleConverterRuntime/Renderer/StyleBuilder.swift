@@ -1274,9 +1274,12 @@ extension View {
                            currentColor: style.text.color)
             .engineBorderMisc(style.borderMisc)
             // A box that is not opaque needs the drawn silhouette: SwiftUI's
-            // `.shadow` only sees opaque pixels (wave 56, L10 U8).
+            // `.shadow` only sees opaque pixels (wave 56, L10 U8). It also sees
+            // the outline drawn just above, which casts no box-shadow
+            // (css-backgrounds-3 §6.1: the border box does; wave 58, L11 U11).
             .engineBoxShadow(style.boxShadow, radius: style.borderRadius,
-                             opaqueFill: BoxShadowConfig.hasOpaqueFill(
+                             opaqueFill: StyleBuilder.inChainOutline(style)?.hasOutline != true
+                                && BoxShadowConfig.hasOpaqueFill(
                                 background: style.color?.background,
                                 hasImage: style.backgroundImage?.hasAny == true),
                              // Wave 58 (L7 U1): an inset shadow starts at the padding edge.

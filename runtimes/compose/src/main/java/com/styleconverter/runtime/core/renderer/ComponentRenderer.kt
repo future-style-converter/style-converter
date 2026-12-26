@@ -1066,8 +1066,12 @@ object ComponentRenderer {
         val tableRulesActive = LocalWptCaptureMode.current
         val tableEm = (com.styleconverter.runtime.core.variables.DynamicValueResolver
             .fontSizePxOf(LocalInheritedProperties.current) ?: 16f).toDouble()
+        // Wave 58 (L11) — what the clamp and lone-inline rewrites below read.
+        val lineInherited = LocalInheritedProperties.current
+        val lineWidthPx = com.styleconverter.runtime.core.variables.LocalContainingBlock.current.widthPx
         @Suppress("NAME_SHADOWING")
-        val component = androidx.compose.runtime.remember(pseudoTextFold, tableRulesActive, tableEm) {
+        val component = androidx.compose.runtime.remember(
+            pseudoTextFold, tableRulesActive, tableEm, lineInherited, lineWidthPx) {
             // ── Wave-49 lane A2: the ordinary-element generated-BOX seam ──
             // CSS 2.1 §12.1 / css-pseudo-4 §4.1 ("Generated Content
             // Pseudo-elements: ::before and ::after", a TREE-ABIDING
@@ -1117,6 +1121,10 @@ object ComponentRenderer {
                     .let(com.styleconverter.runtime.widgets.DevolvedTextField::resolve)
                     // Wave 58 (L7 U4) — an absolute table is no wider than its containing block.
                     .let { com.styleconverter.runtime.table.AbsposTableLimit.resolve(it, tableEm) }
+                    // Wave 58 (L11 U4) — css-overflow-4 §5: "…" behind line N of a clamped element, nothing after it.
+                    .let { com.styleconverter.runtime.typography.inline.ClampCut.resolve(it, lineInherited, lineWidthPx) }
+                    // (L11 U5) — CSS 2.1 §10.6.1: a lone inline element is painted around its font, not its line.
+                    .let { com.styleconverter.runtime.typography.inline.LoneInlineBox.resolve(it, lineInherited, lineWidthPx) }
             }
         }
         // ── Wave-7 dynamic-styling resolution (schema/spec/06-dynamic-styling.md)
@@ -1464,10 +1472,13 @@ object ComponentRenderer {
                 )
             } else effectivePropertiesBeforeTransformInherit
         // Wave 58 (L6) — a vertical table draws its collapsed border as grid lines.
-        val effectiveProperties = if (!LocalWptCaptureMode.current) declaredProperties
+        val keywordInkProperties = if (!LocalWptCaptureMode.current) declaredProperties
             // Its flow-relative borders go to the sides of its writing mode.
             else com.styleconverter.runtime.borders.sides.FlowBorderSides.physical(
                 com.styleconverter.runtime.table.VerticalTableFlow.paintedByTheBox(component, declaredProperties))
+        // Wave 58 (L11) — `currentcolor` in shadows, drop-shadow() and gradients.
+        val effectiveProperties = com.styleconverter.runtime.color.CurrentColorLayers
+            .resolve(keywordInkProperties)
 
         // Extract property pairs for extractors
         val propertyPairs = effectiveProperties.map { it.type to it.data }
@@ -2121,7 +2132,7 @@ object ComponentRenderer {
         // parent's COMPUTED FontSize px (css-cascade-4 §7.3: inherited
         // values are computed values) — a parent `font-size: 1.5em` hands
         // 24px down, never the raw em that would compound per level.
-        val inheritableForChildren = effectiveProperties.filter {
+        val inheritableForChildren = keywordInkProperties.filter {
             it.type in INHERITED_PROPERTY_TYPES
         }.map { p ->
             // css-color-4 §6.4: the COMPUTED value of `color: currentColor`
@@ -7849,7 +7860,17 @@ object ComponentRenderer {
             { word -> com.styleconverter.runtime.typography.wrapping.MinikinDictionary.points(word, autoHyphenLang!!.trim()) },
             lineAdvance
         ) else null
-        val ownLines = minContentLines ?: dictionaryLines
+        // Wave 58 (L11 U6): a line that only the box's whole-pixel width made too long.
+        val roundedLines = if (wptComposedWrap && effectiveSoftWrap && !wrapConfig.allowMidWordBreak &&
+            minContentLines == null && dictionaryLines == null && inlineAtoms.isNullOrEmpty() &&
+            inlineSpans.isNullOrEmpty() && effectiveTextAlign != TextAlign.Justify &&
+            com.styleconverter.runtime.typography.wrapping.DrawnLineClamp.cap(properties) == null
+        ) com.styleconverter.runtime.typography.wrapping.RoundedWidthLine.monospaceLines(
+            properties, displayText, wrapWidthPx, androidx.compose.ui.platform.LocalDensity.current.density,
+            { com.styleconverter.runtime.spacing.ChUnitMetrics.measure(styledTextStyle.fontFamily, effectiveFontSize.value) },
+            lineAdvance
+        ) else null
+        val ownLines = minContentLines ?: dictionaryLines ?: roundedLines
         val preBroken = if (ownLines != null) {
             com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.Result(ownLines.joinToString("\n"), true)
         } else com.styleconverter.runtime.typography.wrapping.PreBreakPipeline.preBreak(
@@ -8366,7 +8387,11 @@ object ComponentRenderer {
         // (LocalWptComposedMode is false → byte-identical). See
         // [composedPlaceholderTextPaddingDp].
         val placeholderPad = composedPlaceholderTextPaddingDp(LocalWptComposedMode.current).dp
-        val textModifier = if (placeholderFillsParentWidth(properties)) {
+        // Wave 58 (L11 U4): a `ch` width is definite too; without the fill an aligned clamped line stood at the start
+        // (block-ellipsis-032, second box).
+        val alignedInCh = LocalWptComposedMode.current && properties.any { it.type == "TextAlign" } &&
+            com.styleconverter.runtime.typography.inline.ClampReads.chWidth(properties.lastOrNull { it.type == "Width" }?.data) != null
+        val textModifier = if (placeholderFillsParentWidth(properties) || alignedInCh) {
             Modifier.fillMaxWidth().padding(placeholderPad).then(breakWordShim)
         } else {
             Modifier.padding(placeholderPad).then(breakWordShim)

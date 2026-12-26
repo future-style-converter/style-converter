@@ -27,6 +27,7 @@ import { writeInlineItems } from './first-fragment-marker.mjs';
 import { writeCapitals, writeFirstLetters, completeFirstLetters } from './first-fragment-letter.mjs';
 import { writeSelectionInk } from './selection-ink-bake.mjs';
 import { installFirstFragment, materialisePseudos } from './first-fragment-page.mjs';
+import { dropClampedHeights } from './clamped-height.mjs'; // wave 58: the measuring browser ignores line-clamp
 
 // Same corpus root (and test override) as the sibling extraction modules.
 const WPT_DIR = process.env.WPT_DIR ?? join(fileURLToPath(new URL('.', import.meta.url)), '..', 'wpt');
@@ -179,8 +180,10 @@ async function bakeOnce(fixture, testRel, testAbs) {
         seen.add(key(way));
         continue;
       }
+      const authored = fixture.components;
       const outcome = await structureExtractFromLivePage(page, fixture, testRel, testAbs, fixtureStem(testRel));
       if (outcome.status !== 'extracted') return { status: 'bailed', reason: outcome.reason };
+      dropClampedHeights(fixture.components, authored);
       return { status: 'baked', reason: result.note, html: outcome.html };
     } finally {
       await page.close().catch(() => {});          // a dead browser cannot close

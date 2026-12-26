@@ -103,3 +103,34 @@ export function clampedBoxStyle(
   if (display === 'list-item') return { display: 'flow-root list-item' };
   return { display: authored as CSSProperties['display'], overflowX: 'hidden', overflowY: 'hidden' };
 }
+
+/**
+ * wave 58 — `continue: collapse` (css-overflow-4 §5.2) hides the lines that do
+ * not fit into the box, and no browser has it. With a `max-height` of whole
+ * line boxes every line either fits or starts below that edge, so a clip at the
+ * edge draws the same (css-overflow/line-clamp/continue-001: lines 4 and 5 were
+ * painted under the box). Another `max-height` would cut a line in half: the
+ * declaration stays without effect, and applyGeneric has logged it.
+ */
+export function collapseAtMaxHeight(styles: Record<string, unknown>, collapses: boolean): void {
+  if (!collapses || !/^\d+lh$/.test(String(styles.maxHeight))) return;
+  if (styles.overflowY === undefined || styles.overflowY === 'visible') styles.overflowY = 'clip';
+}
+
+/**
+ * wave 58 — line clamping applies to every block container (css-overflow-4
+ * §5.1), so `display: block` beside a clamp does not switch it off. The legacy
+ * property only acts in a `-webkit-box` whose overflow is hidden, and an
+ * explicit `Display: BLOCK` / `Overflow: VISIBLE` on the wire (the extractor
+ * writes both on pages it measures in a browser) used to overwrite that box:
+ * css-overflow/line-clamp/block-ellipsis-007 showed its second line and no "…".
+ * Any other display (flex, grid, inline…) is no block container and stays.
+ */
+export function keepClampBox(styles: Record<string, unknown>): void {
+  if (typeof styles.WebkitLineClamp !== 'number') return;             // no fixed-count clamp here
+  if (styles.display === 'block' || styles.display === 'flow-root') styles.display = '-webkit-box';
+  if (styles.display !== '-webkit-box') return;                       // the clamp does not apply
+  for (const axis of ['overflow', 'overflowX', 'overflowY']) {        // `visible` would paint the cut lines
+    if (styles[axis] === 'visible') styles[axis] = 'hidden';
+  }
+}

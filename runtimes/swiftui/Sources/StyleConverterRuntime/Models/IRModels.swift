@@ -578,6 +578,19 @@ public struct IRComponent: Decodable {
                     variables: variables)
     }
 
+    /// Copy with other content (text, children and their order), everything else verbatim.
+    func withContent(text: String?, children: [IRComponent]?, runs: [IRRun]?) -> IRComponent {
+        let kept = meta.map {
+            IRMeta(sourceTag: $0.sourceTag, role: $0.role, attrs: $0.attrs, decorations: $0.decorations,
+                   markerText: $0.markerText, lang: $0.lang, runs: runs)
+        }
+        return IRComponent(id: id, name: name, properties: properties,
+                           selectors: selectors, media: media,
+                           children: children, slot: slot,
+                           text: text, pseudos: pseudos, meta: kept ?? runs.map { IRMeta(runs: $0) },
+                           variables: variables)
+    }
+
     // public: hand-written Decodable witness on a public type must be
     // public (Swift access-control rule for protocol witnesses).
     //

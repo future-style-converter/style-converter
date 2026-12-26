@@ -148,9 +148,20 @@ class ShiftedSpanLineGrowthTest {
     }
 
     @Test
-    fun `nothing grows without a shifted member or without a line box`() {
-        // Every span un-shifted: no range, hence the caller's untouched path.
-        val flat = folded.spans.map { it.copy(style = it.style.copy(shift = null)) }
+    fun `block-ellipsis-007 - a 24 px word makes its 20 px line 30 px high`() {
+        // Strut 16 / 4; the word floor(23 + (30 − 29) / 2) = 23 / 7 (wave 58, L11 U8).
+        val big = InlineSpanRing.Style(fontSizePx = 24f)
+        assertEquals(ShiftedSpanLineGrowth.Edge(7f, 3f),
+            ShiftedSpanLineGrowth.edge(listOf(big), 16f, 20f, lineHeightScales = true))
+        val spans = listOf(InlineRunFold.Span(memberIndex = 0, start = 0, end = 6, style = big))
+        assertEquals(1, ShiftedSpanLineGrowth.ranges("Line 1 Line 2", "Line 1\nLine 2", spans).size)
+    }
+
+    @Test
+    fun `nothing grows without a shifted or resized member or without a line box`() {
+        // Every span on the line and of the host's size: no range, hence the caller's untouched path.
+        val flat = folded.spans.map {
+            it.copy(style = it.style.copy(shift = null, fontSizePx = null, fontSizeEm = null)) }
         assertTrue(ShiftedSpanLineGrowth.ranges(folded.text, folded.text, flat).isEmpty())
         assertNull(ShiftedSpanLineGrowth.layout(emptyList(), 32f, 40f, true,
             intArrayOf(0), intArrayOf(3), floatArrayOf(0f), floatArrayOf(40f), floatArrayOf(31f), 40))
