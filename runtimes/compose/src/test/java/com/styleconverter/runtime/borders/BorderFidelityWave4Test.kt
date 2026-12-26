@@ -18,7 +18,8 @@ package com.styleconverter.runtime.borders
 //     so mid-gray darkens ×0.343, not ×0.65. And when v ≤ 0.33 the dark
 //     band collapses to black, so Blink derives the LIGHT band via
 //     Color::Light() (black → kLightenedBlack rgb(84,84,84)) to keep the
-//     two-tone visible; normal bases keep light = base unchanged.
+//     two-tone visible. (Wave 58, L28: every light band is lighter than
+//     its base, and a base as dark as rgb(32,32,32) lightens both bands.)
 
 import androidx.compose.ui.graphics.Color
 import com.styleconverter.runtime.borders.sides.BorderSideApplier
@@ -36,7 +37,7 @@ class BorderFidelityWave4Test {
     private val crimson = Color(220 / 255f, 20 / 255f, 60 / 255f)
 
     // Shorthands for the two crimson bands the palette can produce —
-    // light band = base (crimson is a normal, v > 0.33 base).
+    // the base made darker and lighter.
     private val light = BorderSideApplier.shade(crimson, lighten = true)
     private val dark = BorderSideApplier.shade(crimson, lighten = false)
 
@@ -128,18 +129,18 @@ class BorderFidelityWave4Test {
 
     @Test
     fun `black keeps a visible two-tone via the lightened-black band`() {
-        // v = 0 → dark multiplier 0, so the dark band is black — and the
-        // light band lifts to Blink's kLightenedBlack rgb(84,84,84) so a
-        // black groove/ridge border does not vanish into a flat line.
+        // Black cannot get darker, so Chrome 155 paints its dark band
+        // rgb(84,84,84) and its light band rgb(168,168,168) (wave 58, L28;
+        // the old pin was 0 and 84).
         // (Alpha 0.4 is 8-bit exact — 0.4 × 255 = 102 — because sRGB
         // Color packs channels to 8 bits, like the wave-3 alpha pin.)
         val base = Color(0f, 0f, 0f, 0.4f)
         val darkBand = BorderSideApplier.shade(base, lighten = false)
         val lightBand = BorderSideApplier.shade(base, lighten = true)
-        assertEquals(0f, darkBand.red * 255f, 0.01f)     // dark band stays black
-        assertEquals(84f, lightBand.red * 255f, 0.5f)    // kLightenedBlack channel
-        assertEquals(84f, lightBand.green * 255f, 0.5f)
-        assertEquals(84f, lightBand.blue * 255f, 0.5f)
+        assertEquals(84f, darkBand.red * 255f, 0.5f)
+        assertEquals(168f, lightBand.red * 255f, 1f)
+        assertEquals(168f, lightBand.green * 255f, 1f)
+        assertEquals(168f, lightBand.blue * 255f, 1f)
         assertEquals(0.4f, lightBand.alpha, 0.001f)      // alpha untouched by the lift
         assertNotEquals(darkBand, lightBand)             // the 3D contract: two tones
     }

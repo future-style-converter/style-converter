@@ -52,12 +52,14 @@ class OutlineShadeDelegationTest {
     }
 
     @Test
-    fun `black outline gains the lightened-black band`() {
+    fun `black outline gains two grey bands`() {
         // `outline: 3px groove black` used to paint two indistinguishable
-        // black bands; the border painter (and Blink) lift one to (84,84,84).
+        // black bands. Chrome paints (84,84,84) and (168,168,168) (wave 58, L28;
+        // the light one was pinned at 84).
+        assertEquals(84f, OutlineApplier.darken(Color.Black).red * 255f, 0.5f)
         val light = OutlineApplier.lighten(Color.Black)
-        assertEquals(84f, light.red * 255f, 0.5f)
-        assertEquals(84f, light.green * 255f, 0.5f)
-        assertEquals(84f, light.blue * 255f, 0.5f)
+        assertEquals(168f, light.red * 255f, 0.5f)
+        assertEquals(168f, light.green * 255f, 0.5f)
+        assertEquals(168f, light.blue * 255f, 0.5f)
     }
 }

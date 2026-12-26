@@ -3,8 +3,8 @@ package com.styleconverter.runtime.borders
 // Fidelity wave 3 (applier campaign, lane B) — pinning tests for the
 // Android border-style + border-image divergence fixes:
 //
-//  1. Chromium 3D palette: shade() paints the LIGHT band as the declared
-//     color UNCHANGED and the DARK band per Blink Color::Dark()'s
+//  1. Chromium 3D palette: shade() paints the LIGHT band lighter than the
+//     declared color (wave 58, L28; it was the color itself) and the DARK band per Blink Color::Dark()'s
 //     subtractive model — RGB × max(0, (v − 0.33)/v), v = max(r,g,b) —
 //     which reproduces the measured 155/239 = 0.649 at v = 0.937. (Wave 4
 //     generalized the original single-point ×0.65 fit to this model and
@@ -36,13 +36,11 @@ class BorderFidelityWave3Test {
     // ── 1. Chromium 3D shade palette ─────────────────────────────────────
 
     @Test
-    fun `light band is the declared color unchanged`() {
-        // Chromium keeps the declared color for the light band of any
-        // normal (max channel > 0.33) base — any blend toward white
-        // diverges from the capture. (Near-black bases take the
-        // Color::Light() lift instead — pinned in Wave4.)
+    fun `light band is the declared color made lighter`() {
+        // Chrome 155 paints (255,107,53) for (239,100,50); the old pin was
+        // the declared color, from an older version (wave 58, L28).
         val base = Color(239 / 255f, 100 / 255f, 50 / 255f, 0.8f)
-        assertEquals(base, BorderSideApplier.shade(base, lighten = true))
+        assertEquals(Color(255, 107, 53, 204), BorderSideApplier.shade(base, lighten = true))
     }
 
     @Test
