@@ -4,6 +4,7 @@ package com.styleconverter.runtime.typography
 // 25px items of `line-height: 1.25`. Must fail with HalfLeadingBaseline.deltaY in
 // place of SystemFaceLine.deltaY, and with `up` left at 0.
 
+import androidx.compose.ui.text.font.FontFamily
 import com.styleconverter.runtime.CorpusTree
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,6 +32,20 @@ class SystemFaceLineTest {
         assertEquals(0f, delta(item, 29f, 29f), 0f)
         assertEquals(0f, delta(item, 27f, 24f, height = 63), 0f)
         assertEquals(0f, delta(item, 0f), 0f)
+    }
+
+    @Test
+    fun `a paragraph in the monospaced face takes that face's baseline`() {
+        // Wave 59 (lane L3), css-text/hanging-punctuation/hanging-punctuation-block-bound-001:
+        // 60px text in lines of 90px. Android's baseline is 71px down, Chrome's 66px.
+        val text = "まだよく\nています。\nしかし特"
+        val lines = listOf(71f, 71f, 71f)
+        assertEquals(-5f, SystemFaceLine.deltaY(text, 60f, 90f, lines, 270, mono = true), 0f)
+        assertEquals(56f to 14f, MonospaceFace.contentArea(60f))
+        assertTrue(MonospaceFace.isFirst(FontFamily.Monospace))
+        assertFalse(MonospaceFace.isFirst(InterFontFamily))
+        // Latin text there keeps the small step it had.
+        assertEquals(0f, SystemFaceLine.deltaY("Test passes", 60f, 90f, lines, 270, mono = true), 0f)
     }
 
     @Test

@@ -8081,17 +8081,20 @@ object ComponentRenderer {
         ) else null
         // Wave 58 (L27): lines that a hanging mark makes longer than the box, which
         // Minikin would break (HangingPunctuation). Null when nothing hangs.
-        val hanging = if (wptComposedWrap && inlineAtoms.isNullOrEmpty())
+        val strips = com.styleconverter.runtime.typography.wrapping.StripMarks.of(
+            inlineAtoms, displayText, androidx.compose.ui.platform.LocalDensity.current.density)
+        val hanging = if (wptComposedWrap && strips != null)
             com.styleconverter.runtime.typography.wrapping.HangingPunctuation.extract(properties) else null
         val hangingLines = if (hanging != null && wrapConfig.softWrap && !wrapConfig.allowMidWordBreak &&
             !dictionaryHyphenation && TextStyleApplier.extractWhiteSpace(properties).let {
                 it != TextStyleApplier.WhiteSpaceMode.PRE_WRAP && it != TextStyleApplier.WhiteSpaceMode.BREAK_SPACES
             }
         ) hanging.lines(
-            displayText, wrapWidthPx.toFloat(),
+            strips!!.mark(displayText), wrapWidthPx.toFloat(),
             com.styleconverter.runtime.typography.wrapping.HyphenateCharacterApplier.preBreakString(
                 com.styleconverter.runtime.typography.wrapping.HyphenateCharacterExtractor.extract(properties), false),
-            lineAdvance, keepAll = wrapConfig.wordBreak == TextStyleApplier.WordBreakMode.KEEP_ALL) else null
+            strips.measuring(lineAdvance), keepAll = wrapConfig.wordBreak == TextStyleApplier.WordBreakMode.KEEP_ALL)
+            ?.map(strips::unmark) else null
         val hangingLeadPx = hanging?.leading(displayText)?.takeIf { it.isNotEmpty() }?.let(lineAdvance) ?: 0f
         // Wave 58 (L11 U6): a line that only the box's whole-pixel width made too long.
         val roundedLines = if (wptComposedWrap && effectiveSoftWrap && !wrapConfig.allowMidWordBreak &&

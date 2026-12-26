@@ -86,23 +86,43 @@ enum LoneInlineBox {
         var base = ClampReads.fontPx(inherited, parent: 0) ?? 0
         if base <= 0 { base = CGFloat(MonospaceUAFontSize.resolvePx(from: style) ?? 16) }
         guard let font = ClampReads.fontPx(c.properties, parent: base),
-              let line = lineBox(style, font),
+              let (area, cell) = face(style, font), let sides = ClampReads.inlineBands(c.properties) else { return nil }
+        if CGFloat(text.count) * cell + sides > width { return paragraph(c, inherited) }
+        guard let line = lineBox(style, font),
               // The parent's own text style is on every line too (the strut): a higher one would decide the line.
               let strutFont = ClampReads.fontPx(inherited, parent: 16), let strut = lineBox(inherited, strutFont),
-              let (area, cell) = face(style, font), let sides = ClampReads.inlineBands(c.properties),
               let top = edge(c, "Top"), let bottom = edge(c, "Bottom") else { return nil }
-        if line < strut || CGFloat(text.count) * cell + sides > width { return nil }
+        if line < strut { return nil }
         // §10.8.1: half the leading above, Blink floors it; the box's own edges reach into it.
         let half = ((line - area) / 2).rounded(.down)
         let above = half - top
         let below = line - area - half - bottom
-        if above < 0 || below < 0 || (above == 0 && below == 0) { return nil }          // reaches over its line, or fills it
+        if above < 0 || below < 0 { return paragraph(c, inherited) }
+        if above == 0 && below == 0 { return nil }                                      // fills its line
         let drop: Set<String> = ["LineHeight", "MarginTop", "MarginBottom", "MarginBlockStart", "MarginBlockEnd"]
         let inner = c.withProperties(c.properties.filter { !drop.contains($0.type) } + [px("LineHeight", area)])
         return IRComponent(id: c.id, name: c.name,
                            properties: [IRProperty(type: "Display", data: .string("BLOCK")),
                                         px("PaddingTop", above), px("PaddingBottom", below)],
                            selectors: nil, media: nil, children: [inner], slot: c.slot, text: nil, pseudos: nil, meta: nil)
+    }
+
+    /// Wave 59 (lane L3): a box that needs several lines, or reaches over its one line, cannot be a block: it
+    /// becomes the one member of an anonymous paragraph (§9.2.1.1) and `MemberBox` paints it, line by line
+    /// (css-text/hanging-punctuation/hanging-punctuation-inline-bound-001 was one solid block behind four lines).
+    private static func paragraph(_ c: IRComponent, _ inherited: [IRProperty]) -> IRComponent? {
+        let paints = c.properties.contains { prop in
+            prop.type.hasPrefix("Padding") || (prop.type.hasPrefix("Border") && prop.type.hasSuffix("Style"))
+        }
+        guard paints else { return nil }
+        let display = IRProperty(type: "Display", data: .string("BLOCK"))
+        let runs = [IRRun(child: c.name)]
+        let folded = InlineRunFlow.fold(runs: runs, children: [c], totalChildCount: 1,
+                                        containerProperties: merged(inherited, [display]), containerLang: c.meta?.lang)
+        guard let folded, !folded.boxes.isEmpty else { return nil }
+        let meta = IRMeta(lang: c.meta?.lang, runs: runs)
+        return IRComponent(id: c.id + "-line", name: c.name + "-line", properties: [display],
+                           selectors: nil, media: nil, children: [c], slot: c.slot, text: nil, pseudos: nil, meta: meta)
     }
 
     private static func lineBox(_ style: [IRProperty], _ font: CGFloat) -> CGFloat? {

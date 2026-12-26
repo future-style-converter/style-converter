@@ -8,6 +8,7 @@ import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.typography.inline.FirstLetterLaneDocs as Docs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LoneInlineBoxTest {
@@ -36,5 +37,23 @@ class LoneInlineBoxTest {
     @Test fun `text that may take two lines is left alone`() {
         val root = Docs.root(Docs.firstLineLineHeight001.replace("433.469", "400"))
         assertSame(root, LoneInlineBox.resolve(root, emptyList(), 358f, face))
+    }
+
+    @Test fun `a lone box of several lines becomes the member of a paragraph`() {
+        // Wave 59 (lane L3): css-text/hanging-punctuation/hanging-punctuation-inline-bound-001, converter output.
+        val root = Docs.root(BOUND_001)
+        val line = LoneInlineBox.resolve(root, emptyList(), 358f, face).children!!.single()
+        val span = root.children!!.single()
+        assertEquals(listOf(span.name), line.runs!!.map { it.child })
+        // The span keeps its own declarations: the paragraph draws one box per line around it.
+        assertEquals(span.properties, line.children!!.single().properties)
+        assertTrue(line.properties.none { it.type.startsWith("Border") || it.type == "BackgroundColor" })
+        // Without a border or padding nothing about the block was wrong for this reason.
+        val bare = root.copy(children = listOf(span.copy(properties = span.properties.filter { it.type == "BackgroundColor" })))
+        assertSame(bare, LoneInlineBox.resolve(bare, emptyList(), 358f, face))
+    }
+
+    private companion object {
+        private const val BOUND_001 = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001__0-233","name":"wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001__0","properties":[{"type":"FontFamily","data":["monospace"]},{"type":"FontSize","data":{"px":60,"original":{"type":"length","px":60}}},{"type":"LineHeight","data":{"original":{"type":"length","original":{"v":1.5,"u":"EM"}}}},{"type":"HangingPunctuation","data":["ALLOW_END"]},{"type":"Width","data":{"type":"length","px":245}}],"meta":{"lang":"ja"}},{"id":"hanging-punctuation__hanging-punctuation-inline-bound-001__0__0-234","name":"hanging-punctuation__hanging-punctuation-inline-bound-001__0__0","properties":[{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":1,"b":0},"original":"lime"}},{"type":"BorderTopWidth","data":{"px":3}},{"type":"BorderRightWidth","data":{"px":3}},{"type":"BorderBottomWidth","data":{"px":3}},{"type":"BorderLeftWidth","data":{"px":3}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderRightStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"BorderLeftStyle","data":"SOLID"},{"type":"BorderTopColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderRightColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderBottomColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}},{"type":"BorderLeftColor","data":{"srgb":{"r":0,"g":0,"b":0},"original":"black"}}],"slot":{"parent":"wpt__css-text__hanging-punctuation__hanging-punctuation-inline-bound-001__0-233"},"text":"まだよくています。しかし特","meta":{"sourceTag":"span","lang":"ja"}}]}"""
     }
 }

@@ -70,7 +70,7 @@ object IdeographBreaks {
             Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK,
             Character.ENCLOSING_MARK, Character.FORMAT -> return false
         }
-        if (a == 0x200D || a == 0x2060) return false
+        if (a == 0x200D || a == 0x2060 || a == 0xFEFF) return false
         // LB13, LB14: a closing mark cannot open a line, an opening one not end it.
         if (closes(b) || opens(a)) return false
         // LB12, LB19: no-break space and undirected quotes hold on to both sides.
