@@ -20,9 +20,19 @@ import Foundation
 /// Decoding and painting rules of a `<string>` marker.
 enum ListMarkerString {
 
+    /// Wave 59 (L6) — the triangle of a `<summary>` (css-counter-styles-3 §6.1): a
+    /// symbol of its own with an empty suffix, so it is a string marker here.
+    /// DisclosureTriangle paints it where it can; other flows are not told apart.
+    private static let disclosure: [String: String] = [
+        "disclosure-closed": DisclosureTriangle.closed,
+        "disclosure-open": DisclosureTriangle.open,
+    ]
+
     /// The marker text of `keyword`, or nil when it is not a quoted string token —
     /// the caller then reads it as a counter-style keyword.
     static func decode(_ keyword: String?) -> String? {
+        if let name = keyword?.lowercased().replacingOccurrences(of: "_", with: "-"),
+           let triangle = disclosure[name] { return triangle }
         // The converter always writes double quotes; anything else is an identifier.
         guard let keyword, keyword.count >= 2,
               keyword.hasPrefix("\""), keyword.hasSuffix("\"") else { return nil }

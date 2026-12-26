@@ -91,6 +91,7 @@ import { LATIN1_CHARACTER_REFS } from './html-latin1-entities.mjs';
 import { calcLengthPx } from './mq-calc.mjs';
 // Stray end tags and unclosed text-only phrase elements, shared by the walker and the text scanners.
 import { adoptsUnclosedText, endTagIsTheChilds, skipStrayEndTag } from './unclosed-tags.mjs';
+import { closeDetails, noteDetails } from './closed-details.mjs';   // wave 59 (L6)
 // wave-25 THE ATTR BAKE (the fourth bake): css-values-5 §7 attr() reads the
 // element's OWN attributes, which this extractor already parses — so the
 // substitution is statically resolvable HERE and nowhere downstream. Static
@@ -11943,6 +11944,7 @@ export function buildComponents(cleaned, rules, idPrefix, ctx = null, keyframes 
     const tableDupText = isDuplicatedTableText(node);
     if (node.ownText && !tableDupText) cmp._text = node.ownText;
     noteTextStyles(node, cmp);
+    noteDetails(cmp, node.tag, node.attrs);
     passTextEdges(node, cmp);
     // wave-22 EX2 B-RC4a: the merged decoration list for a collapsed
     // inline chain — `_decorations` on the fixture wire, forwarded by the
@@ -12507,6 +12509,7 @@ async function main() {
         // result is byte-identical. The AUTHORED source is passed (not any
         // post-load rewrite) because the dynamic-counter gate is about what
         // the test SAYS, and a `<script>` is exactly what post-load ran.
+        const detailsClosed = closeDetails(result.fixture.components); // wave 59 (L6)
         const counterOutcome = counterBake.bakeCounterStyles(
           // A flattened page has no script and no shadow tree left: its own
           // source is the honest answer to both dynamic gates (wave-56 L2).
@@ -12525,7 +12528,8 @@ async function main() {
         const breaksHoisted = hoistClearingBreaks(result.fixture.components); // wave 58 (L17): clearing-break.mjs
         const floatsPlaced = placeWrappedFloats(result.fixture.components);   // wave 58 (L17): settled-float-rows.mjs
         const inlineOnly = markInlineOnlyParents(result.fixture.components);
-        const joinNote = (displaysInherited ? ` [all: inherit displays: ${displaysInherited}]` : '')
+        const joinNote = (detailsClosed ? ` [closed details: ${detailsClosed}]` : '')
+          + (displaysInherited ? ` [all: inherit displays: ${displaysInherited}]` : '')
           + (bodyWrapped ? ` [body runs wrapped: ${bodyWrapped}]` : '')
           + (contentsJoined ? ` [contents texts joined: ${contentsJoined}]` : '')
           + (spacesKept ? ` [spaces beside generated text kept: ${spacesKept}]` : '')

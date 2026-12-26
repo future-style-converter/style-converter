@@ -4629,6 +4629,8 @@ object ComponentRenderer {
             // Leaf branch — when _text is present render it verbatim
             // instead of the underscore-stripped component name. Matches
             // web PlaceholderContent.text and iOS rawText overrides.
+            // Wave 59 (L6): with the triangle of a <summary> over its first line.
+            WithDisclosureTriangle(component, textColor) {
             PlaceholderContent(
                 name = component.name,
                 textColor = textColor,
@@ -4648,6 +4650,7 @@ object ComponentRenderer {
                 decorations = com.styleconverter.runtime.typography.DecorationWire
                     .toDecorationLines(component.decorations)
             )
+            }
         }
     }
 
@@ -4728,6 +4731,20 @@ object ComponentRenderer {
         com.styleconverter.runtime.lists.ListMarkerLinePlacement.sameLinePrefix(
             component._tag, component._text, !component.children.isNullOrEmpty(),
             component.properties.map { it.type to it.data })
+
+    /** Wave 59 (L6) — [text], and the triangle of a `<summary>` where the item has one. */
+    @Composable
+    private fun WithDisclosureTriangle(component: IRComponent, textColor: Color?, text: @Composable () -> Unit) =
+        com.styleconverter.runtime.lists.DisclosureTriangle.Line(
+            marker = com.styleconverter.runtime.lists.ListItemMarkerGate
+                .ownMarkerText(component.properties.map { it.type to it.data }),
+            prefix = ownMarkerPrefix(component),
+            fontSizePx = com.styleconverter.runtime.core.variables.DynamicValueResolver
+                .fontSizePxOf(component.properties) ?: 16f,
+            color = textColor
+                ?: runCatching { TextStyleApplier.extractTextColor(component.properties) }.getOrNull()
+                ?: defaultTextInk(LocalWptCaptureMode.current, DEFAULT_TEXT_COLOR),
+            text = text)
 
     /** Wave 57 (L4 U5) — hands [RubyLine] the renderer's own label for the bases and the readings. */
     @Composable
