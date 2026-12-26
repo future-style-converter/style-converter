@@ -34,7 +34,7 @@ internal object VerticalTableLayout {
 
     fun layers(cell: VerticalTableGrid.Cell, lines: VerticalTableLines?, grid: VerticalTableGrid.Grid): Layers {
         val own = lines?.inset(cell, grid.sides) ?: cell.component
-        if (own.properties.any { it.type in WHOLE || it.type.endsWith("Radius") }) return Layers(cell.behind, own)
+        if (own.properties.any { it.type in WHOLE || it.type.endsWith("Radius") }) return Layers(cell.behind.map(::background), own)
         // Collapsed borders are the lines' work; the inset ones only keep room.
         val box = if (lines == null) own
             else own.copy(properties = VerticalTableLines.withoutBorder(own.properties))
