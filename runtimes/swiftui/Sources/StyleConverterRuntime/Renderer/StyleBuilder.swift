@@ -794,6 +794,10 @@ enum StyleBuilder {
     static func backgroundClipInsets(_ style: ComponentStyle) -> EdgeInsets {
         // Which band? border-box / text / absent → no shrink.
         let mode = style.backgroundClip?.mode
+        // Wave 58 (L28): a background that scrolls with the content ends at the padding edge.
+        if mode == nil || mode == .borderBox, BackgroundClipBox.localEndsAtPaddingBox(style) {
+            return backgroundBoxInsets(style, contentBox: false)
+        }
         guard mode == .paddingBox || mode == .contentBox else { return EdgeInsets() }
         return backgroundBoxInsets(style, contentBox: mode == .contentBox)
     }

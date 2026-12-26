@@ -774,7 +774,8 @@ object StyleApplier {
             // edge, never reaching the band, while step 7's clip sits at the
             // border box): there the band stays over the clipped content.
             result = BordersFacade.apply(result, paint.borders, sidesBehindContent = !config.overflow.shouldClip)
-            result = ColorApplier.applyColors(result, paint.colors)
+            result = ColorApplier.applyColors(result, paint.colors, paint.borders.radius,
+                cutImages = config.overflow.shouldClip)
             if (!config.overflow.shouldClip) result = BordersFacade.applySidesBehindContent(result, paint.borders)
         }
 
