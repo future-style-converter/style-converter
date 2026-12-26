@@ -79,8 +79,9 @@
 //     into the serialized value, so `left` can resolve "6px" on a box that
 //     paints 24px in. anchorInsetMismatch measures resolved-vs-painted per
 //     anchored box and bails (`anchor-inset-undeliverable`) rather than
-//     stamping a fixture "delivered" with the box in the wrong place —
-//     the test keeps its wall exclusion, which is the honest outcome.
+//     stamping a fixture "delivered" with the box in the wrong place.
+//     Wave 58 writes the PAINTED place instead (anchor-painted-places.mjs)
+//     and bails only for a box without one in px.
 //     Scoped to anchor-flavoured alignment so no pre-wave-29 population
 //     changes behaviour.
 //
@@ -153,6 +154,7 @@ import { bakePseudoPlaces } from './post-load-pseudo-insets.mjs';
 import { inPageBlockCaret, bakeBlockCaret } from './block-caret-bake.mjs';
 // wave-57 L2 U5: an unstyled text input keeps its native look and its placeholder.
 import { applyPlaceholderInk, bareFieldSuppression, readBareField } from './text-field-bake.mjs';
+import { dropAnchorAlignment, placeAnchoredBoxes } from './anchor-painted-places.mjs'; // wave 58 (L17)
 import { gradientToKeep } from './gradient-shorthand-keep.mjs'; // wave 57: a lone gradient outlives its shorthand
 
 const __filename = fileURLToPath(import.meta.url);
@@ -658,7 +660,13 @@ function inPageWalker(params) {
       let anchorInsetDelta = null;
       const oof = cs.position === 'absolute' || cs.position === 'fixed';
       const anchorAligned = /anchor/i.test(cs.alignSelf) || /anchor/i.test(cs.justifySelf);
-      if (oof && anchorAligned && cs.top !== 'auto' && cs.left !== 'auto') {
+      // wave 58 (L17): a plain `justify-self: end` box is measured too, for a page that has a displaced anchored box
+      // (anchor-painted-places.mjs). It never makes the page bail; a grid area is no padding edge, so none there.
+      let selfInsetDelta = null;
+      const opStyle = oof && el.offsetParent ? getComputedStyle(el.offsetParent) : null;
+      const plainAligned = !anchorAligned && /end|center|right/.test(`${cs.alignSelf} ${cs.justifySelf}`)
+        && opStyle && opStyle.position !== 'static' && !/grid/.test(opStyle.display);
+      if (oof && (anchorAligned || plainAligned) && cs.top !== 'auto' && cs.left !== 'auto') {
         // Containing block padding edge — what top/left are measured from.
         // offsetParent is null for fixed-position boxes (and for boxes in a
         // display:none subtree), whose CB is the initial containing block:
@@ -674,10 +682,11 @@ function inPageWalker(params) {
         // The rect is the BORDER box; `top`/`left` position the MARGIN box.
         const paintedTop  = r.top  - cbTop  - parseFloat(cs.marginTop);
         const paintedLeft = r.left - cbLeft - parseFloat(cs.marginLeft);
-        anchorInsetDelta = [
+        const delta = [
           +(parseFloat(cs.top)  - paintedTop).toFixed(2),
           +(parseFloat(cs.left) - paintedLeft).toFixed(2),
         ];
+        if (anchorAligned) anchorInsetDelta = delta; else selfInsetDelta = delta;
       }
       // wave-57: where a positioned ::before / ::after ended up. null for an
       // element without one, so the settle comparison is unaffected.
@@ -698,7 +707,7 @@ function inPageWalker(params) {
         scrollTop: el.scrollTop, scrollLeft: el.scrollLeft,
         // null on every non-anchor-aligned element (the whole pre-wave-29
         // corpus), so the settle-stability JSON comparison is unaffected.
-        anchorInsetDelta,
+        anchorInsetDelta, ...(selfInsetDelta ? { selfInsetDelta } : {}),
         // wave-57 L2 U5: a text input also reports its ::placeholder colours.
         ...(tag === 'input' && el.type === 'text' ? { field: {
           color: getComputedStyle(el, '::placeholder').color,
@@ -1046,7 +1055,7 @@ export async function structureExtractFromLivePage(page, fixture, testRel, testA
   //     positioning), and stamping it delivered on pre-alignment insets
   //     would be the same dishonesty by a different route.
   const anchorGap3 = anchorInsetMismatch(snap3.records);
-  if (anchorGap3) {
+  if (anchorGap3 && !placeAnchoredBoxes(snap3.records)) {
     return { status: 'bailed', reason: `anchor-inset-undeliverable (${anchorGap3})` };
   }
   // 5. Adopt the post-script tree, then bake the post-script state onto it —
@@ -1554,6 +1563,7 @@ export function mergePostLoadIntoFixture(fixture, stem, records, opts = {}) {
     overlayComputedOnComponent(cmp, rec.styles,
       { parentStyles: parentStylesOf(rec), tag: rec.tag, field: rec.field, bareField: opts.bareField });
     applyPlaceholderInk(cmp, rec.field, opts.bareField);
+    dropAnchorAlignment(cmp, rec);
     // wave-57: insets of a generated box that only an anchor layout resolves.
     bakePseudoPlaces(cmp, rec.pseudoPlaces);
     overlaid++;
@@ -1750,11 +1760,17 @@ async function postLoadAugmentOnce(fixture, testRel) {
     // wave-20: injected via evaluate (not addStyleTag) so the tag carries
     // CANVAS_FRAME_STYLE_ID — the structure serializer must strip it, since
     // the canvas frame belongs to the CAPTURE pipeline, never the fixture.
-    await page.evaluate(({ id, css }) => {
+    const bodyGone = await page.evaluate(({ id, css }) => {
+      // A script may have removed the body or moved the head away (css-pseudo/first-letter-of-html-root-refcrash,
+      // wave 58 L17). Empty ones paint nothing, and everything below reads the page through them.
+      const root = document.documentElement, bodyGone = !document.body;
+      if (!document.head) root.prepend(document.querySelector('head') ?? document.createElement('head'));
+      if (bodyGone) root.append(document.createElement('body'));
       const s = document.createElement('style'); // same effect as addStyleTag
       s.id = id;                                 // …but identifiable later
       s.textContent = css;                       // the shared frame contract
       document.head.appendChild(s);              // head, like addStyleTag did
+      return bodyGone;
     }, {
       id: CANVAS_FRAME_STYLE_ID,
       // wave-25 round 3: the SHARED factory, not a copy. Identical bytes to
@@ -1814,9 +1830,12 @@ async function postLoadAugmentOnce(fixture, testRel) {
     // maps perfectly but carries pre-alignment insets is the worse failure
     // (it would be stamped delivered and re-scored). See anchorInsetMismatch.
     const anchorGap = anchorInsetMismatch(snap2.records);
-    if (anchorGap) {
+    // Wave 58 (L17): such a box is delivered at the place it was painted; only one without a px place still bails.
+    if (anchorGap && !placeAnchoredBoxes(snap2.records)) {
       return { status: 'bailed', reason: `anchor-inset-undeliverable (${anchorGap})` };
     }
+    // The static tree is that of a body the page no longer has, so none of it stands.
+    if (bodyGone) return await structureExtractFromLivePage(page, fixture, testRel, testAbs, fixtureStem(testRel));
     // Element-mapping cross-check: static walk vs live walk.
     const mismatch = mappingMismatch(staticPaths, snap2.records);
     if (mismatch) {

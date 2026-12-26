@@ -12,7 +12,7 @@
 //   brs read [0,20,20,20,20,20] where the ref has one blank line per group.
 // U3b — a LINE-START br in a host that declares line-height ON ITSELF gets
 //   that line box (CSS 2.1 §10.8), `normal` → 1.2 × font-size: 19.2px in 001.
-//   An INHERITED line-height does not trigger it (baseline-002/-007 stay 20).
+//   Wave 58 (br-line-box.mjs): an INHERITED line-height does so as well (baseline-002/-007).
 //
 // Lives in its OWN file and ships INSIDE the lane's seam patch
 // (tools/titan/results/wave54-hyphenate-character/seam-3.patch), because its
@@ -28,7 +28,6 @@
 // MUTATIONS EXECUTED (tools/titan/results/wave54-hyphenate-character/_note.md):
 //   U3-a drop the re-arm                       → the 001 and revert-val-001 pins fail;
 //   U3-b count white-space-only runs as content → the white-space pin fails;
-//   U3b-a read the ANCESTOR's line box (the inherited reading) → the baseline-007 pin fails;
 //   U3b-b drop the host line box from the br rule                → the 001 (U3b) pin fails.
 
 import { test } from 'node:test';
@@ -256,9 +255,9 @@ test('U3b: brHostLineBoxPx reads only the host\'s OWN declaration', { skip: U3B 
   assert.equal(EF.brHostLineBoxPx(null), null);
 });
 
-test('U3b negative: an ANCESTOR\'s line-height does not resize a br (baseline-007 40px, baseline-002 2em)', { skip: U3B ? false : 'U3b (seam-3b) not on the tree' }, () => {
-  // line-height:40px sits on the flex container, not on the brs' parents.
-  assert.deepEqual(brHeights(BASELINE_007), [20, 20]);
-  // line-height:2em likewise on the container.
-  assert.deepEqual(brHeights(BASELINE_002), [20, 20, 20, 20]);
+test('wave 58: an inherited line-height sizes an empty line too (baseline-007 40px, baseline-002 2em)', () => {
+  // line-height:40px sits on the flex container, not on the brs' parents (CSS 2.1 §10.8.1: it is inherited).
+  assert.deepEqual(brHeights(BASELINE_007), [40, 40]);
+  // line-height:2em likewise on the container: 2 × 16.
+  assert.deepEqual(brHeights(BASELINE_002), [32, 32, 32, 32]);
 });
