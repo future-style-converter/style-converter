@@ -44,6 +44,12 @@ final class FontSizeOriginTests: XCTestCase {
         XCTAssertEqual(try codePx(resolved(rem())), 24)
     }
 
+    func testRlhIsRelativeToAFontRemIsNot() throws {
+        let rlh = try size(#"{"original":{"type":"length","original":{"v":1.5,"u":"RLH"}}}"#)
+        XCTAssertFalse(FontSizeOrigin.isAbsolute(rlh.data))
+        XCTAssertTrue(FontSizeOrigin.isAbsolute(try rem().data))
+    }
+
     func testAnEmOfAnAbsoluteSizeDoesNotEither() throws {
         XCTAssertEqual(try codePx(resolved(em(), parent: px16())), 24)
         XCTAssertEqual(try codePx(resolved(percent(), parent: px16())), 24)

@@ -18,9 +18,11 @@
 //  the two were seen to differ is refused (`Refused`). A plan can still differ:
 //  - now and then in the height of balanced columns, which Chrome finds by
 //    steps of its own;
-//  - for an absolute box in a containing block with an opening border: beside
-//    content that is cut, Chrome counts the insets from the border's outer
-//    edge. The planner counts from the padding edge (CSS 2.1 §10.1).
+//  - for an absolute box in a containing block with a border above or below:
+//    beside content that is cut, Chrome counts the insets from the border's
+//    outer edge. The planner counts from the padding edge (CSS 2.1 §10.1).
+//  Seen in 9 of 2489 and in 15 of 3106 plans of random pages with floats,
+//  absolute boxes and forced breaks; nothing says that no other shape differs.
 //  Compose twin: MulticolBoxFlow.kt, same test rows.
 //
 
@@ -82,6 +84,8 @@ enum MulticolBoxFlow {
 
         /// css-break-3 §3.1: a forced break before a first child is a break
         /// before its parent, and before the first box of all it does nothing.
+        /// A float or an absolute box does not move for one, its own or a lifted
+        /// one: break-before is for boxes in flow (§3.1).
         func liftingBreaks() -> Box {
             var out = lifted()
             out.breakBefore = breakBefore
@@ -89,13 +93,14 @@ enum MulticolBoxFlow {
         }
 
         private func lifted() -> Box {
-            if whole { return self }
             var out = self
+            if !takesRoom { out.breakBefore = false }
+            if whole { return out }
             out.children = children.map { $0.lifted() }
             guard let first = out.children.firstIndex(where: \.takesRoom),
                   out.children[first].breakBefore else { return out }
             out.children[first].breakBefore = false
-            out.breakBefore = true
+            out.breakBefore = takesRoom
             return out
         }
 

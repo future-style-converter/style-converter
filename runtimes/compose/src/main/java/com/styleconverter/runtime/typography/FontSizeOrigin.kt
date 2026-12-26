@@ -17,13 +17,14 @@ import kotlinx.serialization.json.JsonPrimitive
  *     24px, 18pt, 1.5rem                       24px
  *     1.5em, 150%, <h2> in a div of 16px       24px
  *
+ * `rlh` is a relative size in Chrome although `rem` is not (1.5rlh: 21.94px in 27px).
  * The bit rides in the wire shape: an absolute size is
  * `{"px":24,"original":{"type":"length","px":24}}`, as the converter writes `24px`.
  * Not covered: `calc()` and a keyword (`large`) count as relative.
  */
 internal object FontSizeOrigin {
 
-    private val FONT_RELATIVE = setOf("EM", "EX", "CH", "CAP", "IC", "LH")
+    private val FONT_RELATIVE = setOf("EM", "EX", "CH", "CAP", "IC", "LH", "RLH")
 
     /** [data] is a FontSize value, before or after it was resolved. */
     fun isAbsolute(data: JsonElement?): Boolean {

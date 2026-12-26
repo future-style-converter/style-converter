@@ -20,9 +20,11 @@ import kotlin.math.floor
  * the two were seen to differ is refused ([Refused]). A plan can still differ:
  * - now and then in the height of balanced columns, which Chrome finds by
  *   steps of its own;
- * - for an absolute box in a containing block with an opening border: beside
- *   content that is cut, Chrome counts the insets from the border's outer
- *   edge. The planner counts from the padding edge (CSS 2.1 §10.1).
+ * - for an absolute box in a containing block with a border above or below:
+ *   beside content that is cut, Chrome counts the insets from the border's
+ *   outer edge. The planner counts from the padding edge (CSS 2.1 §10.1).
+ * Seen in 9 of 2489 and in 15 of 3106 plans of random pages with floats,
+ * absolute boxes and forced breaks; nothing says that no other shape differs.
  *
  * SwiftUI twin: MulticolBoxFlow.swift, same test rows.
  */
@@ -88,15 +90,18 @@ internal object MulticolBoxFlow {
         /**
          * css-break-3 §3.1: a forced break before a first child is a break
          * before its parent, and before the first box of all it does nothing.
+         * A float or an absolute box does not move for one, its own or a lifted
+         * one: break-before is for boxes in flow (§3.1).
          */
         fun liftingBreaks(): Box = lifted().copy(breakBefore = breakBefore)
 
         private fun lifted(): Box {
-            if (whole) return this
+            val own = breakBefore && takesRoom
+            if (whole) return copy(breakBefore = own)
             val inner = children.map { it.lifted() }
             val first = inner.indexOfFirst { it.takesRoom }
-            if (first < 0 || !inner[first].breakBefore) return copy(children = inner)
-            return copy(breakBefore = true,
+            if (first < 0 || !inner[first].breakBefore) return copy(breakBefore = own, children = inner)
+            return copy(breakBefore = takesRoom,
                 children = inner.mapIndexed { i, b -> if (i == first) b.copy(breakBefore = false) else b })
         }
 

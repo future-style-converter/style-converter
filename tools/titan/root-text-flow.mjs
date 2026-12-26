@@ -6,8 +6,10 @@
 // `text-transform` and `overflow-wrap` on the body reached no paragraph.
 //
 // `list-style` stays off the list: the browser's own sheet gives every <ul> a value, which a copy would overrule.
-// So does `text-indent`: it indents the FIRST line of the body, and loose text behind a block is not that line
-// (CSS 2.1 §16.1), while a copy would indent every text. The SwiftUI runtime also moves all lines of a text by it.
+// So does `text-indent`, although it is inherited too (css-text-3 §7.1): of `text <div> text <p>` in an indented body
+// Chrome indents the first text, the div and the paragraph, and only the loose text behind a block is not. Here none
+// is indented. The SwiftUI runtime moves ALL lines of a text by the value (TextIndentApplier.swift), so a copy would
+// push every paragraph of more than one line off its place.
 
 import { collapseSpaces, trimEnd, trimStart } from './white-space-modes.mjs';
 

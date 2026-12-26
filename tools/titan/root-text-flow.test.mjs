@@ -42,7 +42,8 @@ test('the bold words of loose text are bold, alone and on a line with an element
   assert.equal(bold.properties['font-weight'], 'bolder');
 });
 
-test('text-indent of the body is not copied: loose text behind a block is not the first line', () => {
+// A known limit, not the browser's picture: Chrome indents three of the first four, all but 'Second loose text.'.
+test('text-indent of the body is not copied: none of its texts is indented', () => {
   const all = page('First loose text.<div>A div.</div>Second loose text.<p>A paragraph.</p><p class="own">Own.</p>',
     'body { text-indent: 30px; text-transform: uppercase } .own { text-indent: 10px }');
   assert.deepEqual(all.map((c) => c.properties['text-indent']), [undefined, undefined, undefined, undefined, '10px']);

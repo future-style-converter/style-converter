@@ -49,6 +49,12 @@ class FontSizeOriginTest {
     }
 
     @Test
+    fun `rlh is relative to a font, rem is not`() {
+        assertFalse(FontSizeOrigin.isAbsolute(size("""{"original":{"type":"length","original":{"v":1.5,"u":"RLH"}}}""").data))
+        assertTrue(FontSizeOrigin.isAbsolute(rem.data))
+    }
+
+    @Test
     fun `an em of an absolute size does not either`() {
         assertEquals(24f, codePx(resolved(em, px16)))
         assertEquals(24f, codePx(resolved(percent, px16)))

@@ -19,6 +19,7 @@ import com.styleconverter.runtime.core.renderer.InlineRunPlan
 import com.styleconverter.runtime.core.types.ValueExtractors
 import com.styleconverter.runtime.layout.position.InlineTagShrinkToFit
 import com.styleconverter.runtime.layout.position.PositionedBoxStack
+import com.styleconverter.runtime.spacing.TextAmongBlocks.isGap
 import com.styleconverter.runtime.typography.inline.StackedRunText
 import com.styleconverter.runtime.typography.inline.TextRanges
 import kotlinx.serialization.json.buildJsonObject
@@ -32,7 +33,7 @@ internal object FloatLooseText {
     /** [box] with its own text in anonymous blocks, or [box] itself when it holds no text behind a float. */
     fun resolve(box: IRComponent, inherited: List<IRProperty> = emptyList()): IRComponent {
         val children = box.children.orEmpty()
-        if (box._text.isNullOrBlank() || box.pseudos != null || children.none(::floats)) return box
+        if (isGap(box._text.orEmpty()) || box.pseudos != null || children.none(::floats)) return box
         val used = inherited + box.properties
         if (!isPlainBlock(box) || keyword(used, "WritingMode") !in setOf(null, "HORIZONTAL_TB")) return box
         val entries = InlineRunPlan.resolve(box.runs, children)?.entries ?: return box
@@ -40,7 +41,7 @@ internal object FloatLooseText {
         // The place of a child the runs do not name is unknown.
         if (order.sorted() != children.indices.toList()) return box
         val behind = entries.dropWhile { it !is InlineRunPlan.Entry.Child || !floats(children[it.index]) }
-        if (behind.none { it is InlineRunPlan.Entry.Text && it.text.isNotBlank() }) return box
+        if (behind.none { it is InlineRunPlan.Entry.Text && !isGap(it.text) }) return box
         val made = rebuilt(box, entries, children, StackedRunText.preservesSpaces(used))
         // An overlay would draw the text on top of the floats.
         return if (mayOverlay(box) && PositionedBoxStack.mode(made, clearanceCovers = false) == PositionedBoxStack.Mode.OVERLAY) box else made
@@ -56,7 +57,7 @@ internal object FloatLooseText {
         val later = mutableListOf<IRComponent>()                                   // absolute boxes on that line
         var opened = 0
         fun flush() {
-            if (line.any { it is String && (spaces || it.isNotBlank()) }) out += block(box, line, opened++, out.none { !floats(it) }, spaces)
+            if (line.any { it is String && (spaces || !isGap(it)) }) out += block(box, line, opened++, out.none { !floats(it) }, spaces)
             else out += line.filterIsInstance<IRComponent>()
             out += later
             line.clear()

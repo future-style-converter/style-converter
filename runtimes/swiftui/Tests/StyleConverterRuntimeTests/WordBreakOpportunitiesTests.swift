@@ -145,8 +145,10 @@ final class WordBreakOpportunitiesTests: XCTestCase {
 
     /// A rest without a point left is looked up: Apple's dictionary gives
     /// `international` its first point only (asked on macOS 27) and its rest has
-    /// more. The lines are Chrome's, 4.5ch and 7.5ch. A rest that still has a point
-    /// is not looked up.
+    /// more. The lines of `international` are Chrome's, 4.5ch and 7.5ch. A rest that
+    /// still has a point is not looked up: im/ple/men/ta/tion are the lines that the
+    /// reference of WPT hyphenate-character-002 writes. Chrome looks every rest up
+    /// and gives im/ple/men/tation (WordBreakOpportunities.tail).
     func testARestWithoutAPointIsLookedUp() {
         let points = ["international": [2], "ternational": [3, 5, 9], "implementation": [2, 5, 8, 10]]
         var asked: [String] = []

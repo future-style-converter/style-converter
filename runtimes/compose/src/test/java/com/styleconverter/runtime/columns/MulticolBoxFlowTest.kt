@@ -104,6 +104,13 @@ class MulticolBoxFlowTest {
         120 4 0 100 - - 0 balance | (80) (40 t10 b10) (30 t5 whole) | 0,0,30,51.25 30,0,30,28.75; 30,28.75,30,22.5 60,0,30,37.5; 90,0,30,35 | 100
         30 1 10 - - - 0 balance | (100) (auto) (80 t10 b5 break) (75) | 0,0,30,100; ; 40,0,30,95; 40,95,30,75 | 170
         80 4 0 50 - - 0 balance | (110) (auto break) | 0,0,20,36.67 20,0,20,36.67 40,0,20,36.66;  | 50
+        90 3 0 40 - - 0 auto | (45 float wp:100 (5 break)) | 0,0,30,40 30,0,30,5; 0,0,30,5 | 40
+        120 4 0 100 - - 0 auto | (50 float wp:100 (80 t5 break)) | 0,0,30,50; 0,0,30,85 | 100
+        120 4 0 - - - 0 balance | (30 float wp:100 (130 break)) (30) | 0,0,30,30; 0,0,30,32.5 30,0,30,32.5 60,0,30,32.5 90,0,30,32.5; 0,0,30,30 | 32.5
+        90 3 0 40 - - 0 auto | (10) (45 float break wp:100 (20 (5))) | 0,0,30,10; 0,10,30,30 30,0,30,15; 0,10,30,20; 0,10,30,5 | 40
+        90 3 0 40 - - 0 auto | (10) (30 rel (15) (25 wp:50 abs:5:-:- (5 (5 break)) (5 break))) | 0,0,30,10; 0,10,30,30; 0,10,30,15; 0,15,15,25; 0,15,15,5; 0,15,15,5; 30,0,15,5 | 40
+        60 3 0 75 - - 0 auto | (120 (60 whole) (auto rel (45 whole wp:50 abs:10:10:-)) (120 whole)) (45 b10 avoid float wp:100) | 0,0,20,75 20,0,20,45; 0,0,20,60; ; 0,70,10,45; 20,0,20,120; 40,0,20,55 | 75
+        20 1 0 40 - - 0 auto | (auto t5 (5) (80 rel (60 b10 whole wp:100 abs:0:-:-))) | 0,0,20,40 20,0,20,40 40,0,20,10; 0,5,20,5; 0,10,20,30 20,0,20,40 40,0,20,10; 0,10,20,70 | 40
     """.trimIndent().lines()
 
     /** Reads `(height words (child) ...)`; ids count in tree order from 1. */
@@ -198,6 +205,7 @@ class MulticolBoxFlowTest {
             30 1 10 40 - - 0 auto | (auto rel (auto (65 whole) (45)) (50 wp:50 abs:0:-:10))
             110 4 10 90 - - 0 auto | (50) (70 avoid (7) (auto break)) (7)
             110 4 10 90 - - 0 auto | (90) (125 (7)) (70 avoid (7) (auto t5 b10 break)) (7)
+            150 4 10 60 - - 0 auto | (80 whole) (45 rel (80 whole (20 whole) (50)) (60 rel (5) (25) (80 t5 wp:50 abs:0:-:-)) (45 t10 avoid wp:100 abs:-:-:-))
         """.trimIndent().lines()
         for (row in rows) {
             val (container, boxes) = row.split(" | ")
@@ -262,7 +270,7 @@ class MulticolBoxFlowTest {
     }
 
     private companion object {
-        const val ROWS = 85
+        const val ROWS = 92
         /** Chrome reports 64ths, and the rows are written with two digits. */
         const val TOLERANCE = 0.05
     }
