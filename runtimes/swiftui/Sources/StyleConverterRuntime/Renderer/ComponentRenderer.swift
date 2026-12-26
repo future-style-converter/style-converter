@@ -1364,6 +1364,11 @@ public struct ComponentRenderer: View {
             if wptBlockFlowFillWidth != nil, !verticalWmZ2, !Self.isOutOfFlow(component) {
                 s.spacing.margin = s.spacing.margin?.zeroingAutoTopAndBottom()
             }
+            // Wave 58 (L14 U5) — the label paints an inline box's background.
+            let fragments = InlineBoxFragments.take(
+                from: &s, component: component, properties: displayProperties(now: now),
+                enabled: wptCaptureMode)
+            s.inlineFragments = fragments
             return s
         }()
 
@@ -4835,6 +4840,7 @@ public struct ComponentRenderer: View {
                     from: component.meta?.decorations, text: component.text),
                 // Wave 57 (lane L3) — the lines of the boxes around this one.
                 receivedDecorations: receivedDecorations + DecorationPropagation.uaLine(component),
+                fragments: style.inlineFragments,
                 // Wave 52 (lane L9, F4) — the drawn-marker clamp the pre-break
                 // bakes; nil for no clamp / a suppressed marker / bare max-lines.
                 blockEllipsisClamp: GreedyLineBreaker.drawnClamp(
@@ -5438,6 +5444,9 @@ private struct PlaceholderLabel: View {
     // (DecorationPropagation), painted before its own.
     var receivedDecorations: [DecorationColorOps.DecorationLine] = []
 
+    // Wave 58 (L14 U5) — this inline box's own background, line by line.
+    var fragments: InlineBoxFragments? = nil
+
     // Wave 52 (lane L9, F4) — the drawn-marker `line-clamp` this label's
     // greedy pre-break bakes (css-overflow-4 §5.1 `line-clamp: <n>` ⇒
     // `block-ellipsis: auto`; §4.2 places the UA ellipsis so it FITS the
@@ -6000,6 +6009,16 @@ private struct PlaceholderLabel: View {
                 decorationOverlay(displayText: displayText,
                                   lineSpacing: leading.spacing,
                                   lineGrowth: lineGrowth)
+            }
+            // Wave 58 (L14 U5) — same space as the decorations, under the glyphs.
+            .background(alignment: .topLeading) {
+                fragments?.behind(
+                    lines: tightLines ?? displayText.components(separatedBy: "\n"),
+                    font: measurementUIFont, lineSpacing: leading.spacing,
+                    lineHeight: tightLines == nil ? nil : usedLineHeight, align: textConfig.textAlign,
+                    measure: GreedyLineBreaker.measurer(
+                        font: measurementUIFont, letterSpacingPx: textConfig.letterSpacing,
+                        wordSpacingPx: textConfig.wordSpacingPx, scriptFallback: wptCaptureMode))
             }
             .multilineTextAlignment(textConfig.textAlign)
             // No hard line cap — let the text wrap to fit the available

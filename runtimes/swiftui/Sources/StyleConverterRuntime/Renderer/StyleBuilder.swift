@@ -210,6 +210,8 @@ struct EffectConfig {
 
 /// Bundle of everything StyleBuilder extracts from a property list.
 struct ComponentStyle {
+    // Wave 58 (L14 U5) — an inline box's background, painted line by line.
+    var inlineFragments: InlineBoxFragments? = nil
     var layout: LayoutConfig    = LayoutConfig()
     var size: SizeConfig        = SizeConfig()
     var spacing: SpacingConfig  = SpacingConfig()

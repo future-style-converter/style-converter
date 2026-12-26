@@ -100,6 +100,7 @@ import com.styleconverter.runtime.interactions.forms.FormStylingExtractor
 import com.styleconverter.runtime.content.ContentApplier
 import com.styleconverter.runtime.content.ContentExtractor
 import com.styleconverter.runtime.content.CounterStateProvider
+import com.styleconverter.runtime.typography.inline.InlineBoxFragments
 
 /**
  * SDUI Component Renderer.
@@ -1538,9 +1539,12 @@ object ComponentRenderer {
             if (com.styleconverter.runtime.transforms.BackfaceAncestry.concerns(effectiveProperties))
                 com.styleconverter.runtime.transforms.BackfaceAncestry.Local.current
             else com.styleconverter.runtime.transforms.BackfaceAncestry.NONE
+        // Wave 58 (L14 U5) — an inline box's background is painted by its text, line by line.
+        val ownPaint = if (InlineBoxFragments.of(component, LocalWptCaptureMode.current) == null) effectiveProperties
+            else InlineBoxFragments.withoutOwnPaint(effectiveProperties)
         val baseModifier = try {
             StyleApplier.applyProperties(
-                effectiveProperties, collapsedMargin, wptCaptureModeForSizing, lineClampCapPx,
+                ownPaint, collapsedMargin, wptCaptureModeForSizing, lineClampCapPx,
                 backfaceAncestry,
             )
         } catch (e: Exception) {
@@ -4412,6 +4416,7 @@ object ComponentRenderer {
                 rawText = component._text,
                 // Wave 56 (R1) — a list item's own `inside` marker shares the line.
                 leadingMarker = ownMarkerPrefix(component),
+                fragments = InlineBoxFragments.of(component, LocalWptCaptureMode.current),
                 // Wave 22 (lane DECOR): the LEAF site — where a collapsed
                 // inline run lands (the extractor flattens the chain to one
                 // childless text component). `meta.decorations` reaches the
@@ -7001,6 +7006,8 @@ object ComponentRenderer {
         // Never passed together with [inlineAtoms] / [inlineSpans], whose
         // ranges count from the start of [rawText].
         leadingMarker: String = "",
+        // Wave 58 (L14 U5) — this inline box's own background, line by line.
+        fragments: InlineBoxFragments? = null,
     ) {
         // When rawText is supplied (the IR's `_text` channel), it wins
         // over the synthesised "Component Name" placeholder. For legacy
@@ -8674,6 +8681,7 @@ object ComponentRenderer {
                 // whole-run graphicsLayer and the per-line painters (see
                 // linePitchRepitch's banner for why exactly here).
                 .then(linePitchRepitch).then(emphasisModifier).then(decorationModifier)
+                .then(fragments?.behind(layoutResult) ?: Modifier)
         )
     }
 
