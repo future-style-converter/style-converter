@@ -14,6 +14,10 @@
 // ::before or ::after with any declaration besides `content`: a native runtime
 // may leave such a box out, and the space would then open the line.
 //
+// ONE MORE (wave 58), beside a text of one word: an `inline-block` with a px
+// size and a colour. That is a member of the line as well, and the natives draw
+// exactly this shape on it (PseudoInlineBox), scope-pseudo-element's "B Foo".
+//
 // NOT in a flex or grid container: there the generated box and the text are two
 // items (css-flexbox-1 §4, css-grid-2 §6), so the text opens a line of its own.
 
@@ -21,6 +25,18 @@ import { textEdges } from './text-edges.mjs';
 
 /** Text of a generated box that is nothing but text, else ''. */
 const plainText = (pseudo) => (Object.keys(pseudo?.properties ?? {}).every((k) => k === 'content') ? pseudo?._text ?? '' : '');
+
+/** The declarations of a sized box in the line; the natives' PseudoInlineBox reads the same. */
+const BOX_VALUES = { content: /[^"'\s]/, display: /^inline-block$/i, width: /^[\d.]+px$/i, height: /^[\d.]+px$/i,
+  'background-color': /./, background: /^[\w#]+$/ };
+function isSizedBox(pseudo) {
+  const own = pseudo?.properties ?? {};
+  return ['display', 'width', 'height'].every((k) => k in own)
+    && Object.entries(own).every(([k, v]) => BOX_VALUES[k]?.test(String(v).trim()));
+}
+
+/** What the text touches there: glyphs, or a box ('|', which is never white space). */
+const neighbour = (pseudo, text) => (isSizedBox(pseudo) && /^\S+$/.test(text) ? '|' : plainText(pseudo));
 
 /** A `display` whose generated boxes and text are separate items: `flex`,
  *  `inline-grid`, `block flex`, … Not `-webkit-box`: with a line clamp Chromium
@@ -38,8 +54,8 @@ export function keepGeneratedSpaces(components) {
     if (!edges || !c._text || !c._pseudo || Object.keys(c.children ?? {}).length) continue;
     // Two items, two lines: the space would open the text's line.
     if (SEPARATE_ITEMS.test(c.properties?.display ?? '')) continue;
-    const before = plainText(c._pseudo.before);
-    const after = plainText(c._pseudo.after);
+    const before = neighbour(c._pseudo.before, c._text);
+    const after = neighbour(c._pseudo.after, c._text);
     // A text that kept its white space (the pre family) already has its own.
     const lead = edges.before && /[^ \t\n\r\f]$/.test(before) && /^[^ \t\n\r\f]/.test(c._text) ? ' ' : '';
     const tail = edges.after && /^[^ \t\n\r\f]/.test(after) && /[^ \t\n\r\f]$/.test(c._text) ? ' ' : '';

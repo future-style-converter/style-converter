@@ -47,17 +47,21 @@ enum PositionedPseudo {
     /// §12.1 order. Done on the whole tree, before the renderer, because a box
     /// whose containing block is the page is lifted by a walk over the tree
     /// (FixedHoist.split) that a box made during rendering would miss.
-    static func mounted(_ root: IRComponent) -> IRComponent {
+    ///
+    /// - Parameter plainLine: no ancestor sets up its lines (PseudoInlineBox needs it).
+    static func mounted(_ root: IRComponent, plainLine: Bool = true) -> IRComponent {
         // Most trees carry no bucket: hand the same value back.
         guard carriesPseudos(root) else { return root }
-        let host = copy(root, children: root.children.map { $0.map(mounted) }, pseudos: root.pseudos)
+        let plain = plainLine && PseudoInlineBox.keepsPlainLine(root)
+        let kids = root.children.map { list in list.map { mounted($0, plainLine: plain) } }
+        let host = copy(root, children: kids, pseudos: root.pseudos)
         guard let bucket = host.pseudos?.objectValue else { return host }
         let pseudos = PseudoPercentages.resolved(host, bucket)
         let roles = ["before", "after"].filter { role in
             let claim = PseudoBoxBridge.claim(bucket: pseudos[role], role: role, hostRole: host.meta?.role)
             return claim?.properties.contains { $0.type == "Position" } ?? false
         }
-        guard !roles.isEmpty else { return host }
+        guard !roles.isEmpty else { return plain ? PseudoInlineBox.resolve(host) : host }
         let only = pseudos.filter { roles.contains($0.key) }
         let folded = PseudoTextFold.resolve(copy(host, children: host.children, pseudos: .object(only)))
         // The fold refuses a host with meta.runs (and says so): leave it whole.

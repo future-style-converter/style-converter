@@ -47,9 +47,12 @@ internal object PositionedPseudo {
      * §12.1 order. Done on the whole tree, before the renderer, because a box
      * whose containing block is the page is lifted by a walk over the tree
      * (CanvasRootHoist) that a box made during rendering would miss.
+     *
+     * @param plainLine no ancestor sets up its lines (PseudoInlineBox needs it).
      */
-    fun mounted(root: IRComponent): IRComponent {
-        val children = root.children?.map(::mounted)
+    fun mounted(root: IRComponent, plainLine: Boolean = true): IRComponent {
+        val plain = plainLine && PseudoInlineBox.keepsPlainLine(root)
+        val children = root.children?.map { mounted(it, plain) }
         // Untouched children keep the instance: render keys and frozen captures.
         val host = if (children == null || children.indices.all { children[it] === root.children!![it] }) root
         else root.copy(children = children)
@@ -59,7 +62,7 @@ internal object PositionedPseudo {
             PseudoGeneratedBox.claim(pseudos[role] as? JsonObject, role, host.role)
                 ?.properties?.any { it.type == "Position" } == true
         }
-        if (roles.isEmpty()) return host
+        if (roles.isEmpty()) return if (plain) PseudoInlineBox.resolve(host) else host
         val folded = PseudoBoxFold.resolve(host.copy(pseudos = JsonObject(pseudos.filterKeys { it in roles })))
         // The fold refuses a host with meta.runs (and says so): leave it whole.
         if (folded.children?.size == host.children?.size) return host
