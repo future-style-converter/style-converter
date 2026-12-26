@@ -472,6 +472,11 @@ public struct ComponentRenderer: View {
             .map { CGFloat($0) } ?? 16
     }
 
+    /// The declaration behind that size (FontSizeOrigin).
+    private var inheritedFontSize: IRValue? {
+        inheritedTextProperties.last(where: { $0.type == "FontSize" })?.data
+    }
+
     /// Wave 57 (L9 U2) — what the ancestors contribute to this element's own
     /// UA block margins; both collapse-plan calls pass it.
     private var blockEdgesAbove: UABlockEdgeContext {
@@ -500,7 +505,8 @@ public struct ComponentRenderer: View {
         let resolved = DynamicValueResolver.resolve(properties: mergedProperties(now: now),
                                                     variables: mergedVariables,
                                                     calc: ctx,
-                                                    inheritedFontSizePx: inheritedFs)
+                                                    inheritedFontSizePx: inheritedFs,
+                                                    inheritedFontSize: inheritedFontSize)
         // Wave 58 (L6) — flow-relative borders on the sides of the writing mode.
         // Wave 59 (L5 U1): `line-height: normal` of `system-ui` is the system font's.
         return wptCaptureMode ? FlowBorderSides.physical(SystemUiLine.apply(resolved, enabled: true)) : resolved

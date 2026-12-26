@@ -60,14 +60,13 @@ enum PhraseMember {
     /// Blink's step from the 16px to the 13px default size: 13/16 of the size a
     /// member would have, when its list starts with the generic `monospace` and
     /// the line's does not (FontBuilder::CheckForGenericFamilyChange). Not for a
-    /// size in absolute units, the member's or the inherited one: measured, a
-    /// `<code>` in a 24px paragraph is 24px, in a 1.5em one 19.5px.
+    /// size in absolute units, the member's or an inherited one (FontSizeOrigin).
     static func sizeFactor(family: IRProperty?, host: [IRProperty]) -> CGFloat {
         guard let family, MonospaceUAFontSize.appliesToFamily(family.data) else { return 1 }
         let inherited = host.last { $0.type == "FontFamily" }?.data
         if MonospaceUAFontSize.appliesToFamily(inherited) { return 1 }
-        if case .object(let size)? = host.last(where: { $0.type == "FontSize" })?.data,
-           case .object(let original)? = size["original"], case .string("length")? = original["type"] { return 1 }
+        // A nested member hands over its parent's list and the line's: an `em` keeps the bit.
+        if host.contains(where: { $0.type == "FontSize" && FontSizeOrigin.isAbsolute($0.data) }) { return 1 }
         return 13.0 / 16.0
     }
 

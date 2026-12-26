@@ -58,7 +58,8 @@ enum DynamicValueResolver {
     static func resolve(properties: [IRProperty],
                         variables: VariableStore,
                         calc baseCtx: CalcEvaluator.EvalContext,
-                        inheritedFontSizePx: Double = 16.0) -> [IRProperty] {
+                        inheritedFontSizePx: Double = 16.0,
+                        inheritedFontSize: IRValue? = nil) -> [IRProperty] {
         // Fast path: nothing dynamic AND nothing in scope → identity.
         // (Dynamic shapes can exist without variables: plain calc().)
         var out: [IRProperty] = []
@@ -121,8 +122,9 @@ enum DynamicValueResolver {
             if prop.type == "FontSize",
                let px = resolveFontSizeWire(prop.data,
                                             inheritedFontSizePx: inheritedFontSizePx) {
-                out.append(IRProperty(type: prop.type,
-                                      data: .object(["px": .double(px)])))
+                // Wave 59: and whether they count as an absolute size.
+                let size = FontSizeOrigin.resolved(px, from: prop.data, inherited: inheritedFontSize)
+                out.append(IRProperty(type: prop.type, data: size))
                 continue
             }
 

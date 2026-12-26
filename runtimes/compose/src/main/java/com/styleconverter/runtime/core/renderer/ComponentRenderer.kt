@@ -1381,6 +1381,7 @@ object ComponentRenderer {
             parentFontSizePx = com.styleconverter.runtime.core.variables.DynamicValueResolver
                 .fontSizePxOf(inheritedProperties)
                 ?: com.styleconverter.runtime.core.variables.DynamicValueResolver.DEFAULT_FONT_SIZE_PX,
+            parentFontSize = inheritedProperties.firstOrNull { it.type == "FontSize" }?.data,
             rootFontSizePx = com.styleconverter.runtime.core.variables.DynamicValueResolver
                 .DEFAULT_FONT_SIZE_PX,
             // Block-context gate for the guaranteed-invalid width emulation
