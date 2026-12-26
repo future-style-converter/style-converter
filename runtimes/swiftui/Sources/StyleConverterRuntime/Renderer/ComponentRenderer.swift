@@ -4784,7 +4784,9 @@ public struct ComponentRenderer: View {
                     viewport: styleViewport, wptCaptureMode: wptCaptureMode))
             PlaceholderLabel(
                 name: component.name,
-                rawText: component.text,
+                // Wave 58 (L9 U8): a folded ::before / ::after stands in the
+                // element's direction (PseudoTextBidi).
+                rawText: PseudoTextBidi.painted(component, properties: resolvedProperties),
                 // Wave 56 (R1) — a list item's own `inside` marker shares the line.
                 leadingMarker: ownMarkerPrefix,
                 // Wave-5 gate follow-up — a currentColor declaration

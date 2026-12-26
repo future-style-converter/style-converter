@@ -2083,7 +2083,11 @@ object ComponentRenderer {
         // Apply before/after pseudo-element wrapper if defined
         val wrappedContent: @Composable () -> Unit = if (beforeAfterConfig?.hasBeforeAfter == true) {
             {
-                ContentApplier.ContentWithPseudoElements(config = beforeAfterConfig) {
+                ContentApplier.ContentWithPseudoElements(
+                    config = beforeAfterConfig,
+                    beforeOnFirstLine = com.styleconverter.runtime.content.PseudoFirstLine
+                        .alignsByBaseline(component, flowProperties, LocalWptCaptureMode.current)
+                ) {
                     counterWrappedContent()
                 }
             }
@@ -4837,6 +4841,15 @@ object ComponentRenderer {
                 }
             )
         } else Modifier
+        // Wave 58 (L9 U8): `line-height: normal` has no box to snap into, but a
+        // triangle from a symbol face must not outgrow the item's own line.
+        val markerFaceLine = if (LocalWptComposedMode.current && markerRefLineBoxPx <= 0f &&
+            com.styleconverter.runtime.lists.ListMarkerFaceLine.isShape(marker)) {
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val face = androidx.compose.runtime.remember(markerStyle) { measurer.measure("x", markerStyle) }
+            com.styleconverter.runtime.lists.ListMarkerFaceLine
+                .modifier(face.size.height, Math.round(face.firstBaseline))
+        } else Modifier
         // Wave 39 (lane A1) — the ::marker's half of FIX 4. The item's own
         // text run gets a draw-time glyph translation in PlaceholderContent
         // that lands its baseline where Chromium puts it inside the line box
@@ -5045,6 +5058,7 @@ object ComponentRenderer {
                         modifier = Modifier
                             .then(markerSymbolPaint)
                             .then(markerLineBoxSnapModifier)
+                            .then(markerFaceLine)
                             .then(markerHalfLeadingCompensation)
                     )
                 },
@@ -5202,6 +5216,7 @@ object ComponentRenderer {
                     // 34px pitch against web's 31–32 and iOS's 31. Composed
                     // WPT only — every other capture path is untouched.
                     .then(markerLineBoxSnapModifier)
+                            .then(markerFaceLine)
                     // Wave 39 (lane A1) — AFTER the snap, deliberately: the
                     // snap decides the marker's BOX (height + the symmetric
                     // ½px re-centring inside it) and this layer then moves
