@@ -4,9 +4,11 @@ package com.styleconverter.runtime.typography
 // 25px items of `line-height: 1.25`. Must fail with HalfLeadingBaseline.deltaY in
 // place of SystemFaceLine.deltaY, and with `up` left at 0.
 
+import androidx.compose.ui.text.font.FontFamily
 import com.styleconverter.runtime.CorpusTree
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -31,6 +33,18 @@ class SystemFaceLineTest {
         assertEquals(0f, delta(item, 29f, 29f), 0f)
         assertEquals(0f, delta(item, 27f, 24f, height = 63), 0f)
         assertEquals(0f, delta(item, 0f), 0f)
+    }
+
+    /** Wave 59: css-text/hanging-punctuation/hanging-punctuation-block-bound-001, 60px in
+     *  90px lines. Must fail with `firstFont` back to null for monospace. */
+    @Test
+    fun `a CJK line of a monospace element stands on the baseline of the monospace font`() {
+        val text = CorpusTree.of("css-text", "hanging-punctuation__hanging-punctuation-block-bound-001")
+            .first { it._text?.startsWith("ま") == true }._text!!
+        val mono = SystemFaceLine.firstFont(FontFamily.Monospace)!!
+        // Android's baselines stand 72px down their 90px lines, Chrome's 66px.
+        assertEquals(-6f, SystemFaceLine.deltaY(text, 60f, 90f, listOf(72f, 72f, 72f), 270, mono), 0f)
+        assertNull(SystemFaceLine.firstFont(FontFamily.Serif))
     }
 
     @Test
