@@ -81,6 +81,18 @@ class ZeroHeightOverflowTest {
         assertFalse("no children", applies(p, container.copy(children = null)))
     }
 
+    /** Wave 58 (L2 U1). Seen failing with the rule for a lone absolute child removed. */
+    @Test
+    fun `a 0px block shows its positioned after box`() {
+        val host = box(CHAIN, "an__1__0-")
+        assertEquals(listOf("ABSOLUTE"), host.children!!.map { c ->
+            c.properties.first { it.type == "Position" }.data.toString().trim('"') })
+        assertTrue(applies(host.properties, host))
+        // Two of them would be stacked; a positioned host has its own slots.
+        assertFalse(applies(host.properties, host.copy(children = host.children!! + host.children!!)))
+        assertFalse(applies(host.properties + prop("Position", "\"ABSOLUTE\""), host))
+    }
+
     /** Wave 56 (R1): wave56-probe's css-pseudo/first-letter-list-item-dynamic-001,
      *  the div around the floated "X". Seen failing without the text rule. */
     @Test
@@ -104,6 +116,9 @@ class ZeroHeightOverflowTest {
     }
 
     private companion object {
+        // wave57-final per-test IR of the page, only the properties read here, names shortened.
+        const val CHAIN = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"an__1-529","name":"an__1","properties":[{"type":"Position","data":"RELATIVE"},{"type":"Width","data":{"type":"length","px":500}},{"type":"Height","data":{"type":"length","px":200}},{"type":"BorderTopWidth","data":{"px":1}},{"type":"BorderBottomWidth","data":{"px":1}},{"type":"BorderTopStyle","data":"SOLID"},{"type":"BorderBottomStyle","data":"SOLID"},{"type":"Display","data":"BLOCK"}]},{"id":"an__1__0-530","name":"an__1__0","properties":[{"type":"Position","data":"STATIC"},{"type":"Width","data":{"type":"length","px":500}},{"type":"Height","data":{"type":"length","px":0}},{"type":"Display","data":"BLOCK"}],"slot":{"parent":"an__1-529"},"meta":{"role":"ws-after"},"pseudos":{"after":{"properties":{"position":"absolute","left":"0px","anchor-name":"--box","width":"50px","height":"50px","content":"\"\"","background-color":"#cce7cc","top":"0px"}},"before":{"properties":{"background-color":"#cce7cc"}}}}]}"""
+
         /** wave56-probe per-test IR, the list item; names shortened, 0px borders and paddings left out. */
         const val DYNAMIC_X = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"r1-147","name":"r1","properties":[{"type":"Display","data":"LIST_ITEM"},{"type":"Position","data":"STATIC"},{"type":"Width","data":{"type":"length","px":358}},{"type":"Height","data":{"type":"length","px":20}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"OverflowX","data":"AUTO"},{"type":"OverflowY","data":"AUTO"}]},{"id":"x1__0-148","name":"x1__0","properties":[{"type":"Position","data":"FIXED"},{"type":"Top","data":{"px":52}},{"type":"Left","data":{"px":0}},{"type":"Width","data":{"type":"length","px":0}},{"type":"Height","data":{"type":"length","px":0}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"slot":{"parent":"r1-147"}},{"id":"x1__1-149","name":"x1__1","properties":[{"type":"Position","data":"STATIC"},{"type":"Width","data":{"type":"length","px":358}},{"type":"Height","data":{"type":"length","px":0}},{"type":"BoxSizing","data":"CONTENT_BOX"},{"type":"MarginTop","data":{"px":0}},{"type":"MarginRight","data":{"px":0}},{"type":"MarginBottom","data":{"px":0}},{"type":"MarginLeft","data":{"px":0}},{"type":"Display","data":"BLOCK"},{"type":"OverflowX","data":"VISIBLE"},{"type":"OverflowY","data":"VISIBLE"}],"slot":{"parent":"r1-147"},"text":"X"}]}"""
 

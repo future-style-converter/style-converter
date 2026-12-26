@@ -15,7 +15,7 @@ package com.styleconverter.runtime.sizing
 // The general rule would touch about 75 passing cells whose layout paths
 // (multicol fragments, scrollers, flex shrink) rely on the clamp; at 0px the
 // clamp has nothing to keep, because the content is gone. Corpus carriers: the
-// one test above — the other 0px parents hold floats, spanners or multicol
+// one test above and a lone absolute child (wave 58) — the other 0px parents hold floats, spanners or multicol
 // content, which the gate leaves to their own layout code.
 //
 // Wave 56 (repair R1) — a box that holds only TEXT needs the rule too. The text
@@ -57,9 +57,15 @@ internal object ZeroHeightOverflow {
         val flow = component.children.orEmpty().filter {
             keyword(it.properties, "Position") !in setOf("ABSOLUTE", "FIXED")
         }
+        // Wave 58 (L2 U1): one absolute child alone, as a positioned ::after
+        // is (css-anchor-position/anchor-function-chain-pseudo-elements). A
+        // second one would be stacked below the first; a positioned parent
+        // gives its absolute children a slot without a limit already.
+        if (flow.isEmpty()) return keyword(properties, "Position") in setOf(null, "STATIC") &&
+            component.children!!.singleOrNull()?.let { (exactPx(it.properties, "Height") ?: 0.0) > 0.0 } == true
         // Every in-flow child must state its own px height: an unbounded
         // measure would change the answer of a percentage or a fill.
-        return flow.isNotEmpty() && flow.all { c ->
+        return flow.all { c ->
             (exactPx(c.properties, "Height") ?: 0.0) > 0.0 &&
                 keyword(c.properties, "Float") in setOf(null, "NONE") &&
                 keyword(c.properties, "ColumnSpan") in setOf(null, "NONE")
