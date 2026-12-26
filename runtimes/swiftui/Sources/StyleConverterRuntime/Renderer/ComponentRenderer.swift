@@ -5602,6 +5602,20 @@ private struct PlaceholderLabel: View {
                         wordSpacingPx: textConfig.wordSpacingPx, scriptFallback: wptCaptureMode)) {
                 return (own.joined(separator: "\n"), true, true, false)
             }
+            // Wave 58 (L31) — a run that does not wrap, under a drawn clamp: its
+            // lines are its newlines and the marker is placed here
+            // (ClampedRunLines); `.lineLimit` draws none on such a line. In
+            // capture only, like the Compose twin: the fixture baselines stay.
+            if wptCaptureMode, let clamp = blockEllipsisClamp, textConfig.noWrap, horizontalWritingMode,
+               let cb = wrapWidth,
+               let own = ClampedRunLines.hard(
+                    transformedText, clamp: clamp,
+                    maxWidth: cb - (textConfig.textIndentPx ?? 0),
+                    measure: GreedyLineBreaker.measurer(
+                        font: measurementUIFont, letterSpacingPx: textConfig.letterSpacing,
+                        wordSpacingPx: textConfig.wordSpacingPx, scriptFallback: true)) {
+                return (own.joined(separator: "\n"), false, false, false)
+            }
             guard let cb = wrapWidth, !textConfig.noWrap,
                   !textConfig.preservesSpaces,
                   SoftHyphenPolicy.admitsPreBreak(transformedText,

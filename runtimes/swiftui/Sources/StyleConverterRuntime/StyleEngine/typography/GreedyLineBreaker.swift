@@ -55,6 +55,10 @@ enum GreedyLineBreaker {
         /// returned string, measured and rendered like any other glyph —
         /// the fit test is honest only because of that.
         var marker: String = blockEllipsisMarker
+        /// Wave 58 (lane L31) — content of the clamped element stands behind
+        /// this run (a later block, ClampHandoff), so a run of exactly N
+        /// lines is cut too: its line N is the last before the clamp.
+        var followed: Bool = false
     }
 
     /// Apply a drawn-marker `clamp` to greedy `lines`: keep lines 1…N and,
@@ -96,7 +100,9 @@ enum GreedyLineBreaker {
         // Nothing hidden → nothing to mark (a 4-line clamp on a 3-line
         // paragraph paints no ellipsis, css-overflow-4 §4.2 "if content
         // overflows").
-        guard clamp.lines > 0, lines.count > clamp.lines else { return lines }
+        // (wave 58: N lines with content behind the run are clamped as well.)
+        let exactlyFull = clamp.followed && lines.count == clamp.lines
+        guard clamp.lines > 0, lines.count > clamp.lines || exactlyFull else { return lines }
         var kept = Array(lines[0..<clamp.lines])
         let last = kept[clamp.lines - 1]
         // The whole of line N plus the marker fits: nothing to hide.
@@ -241,7 +247,8 @@ enum GreedyLineBreaker {
         guard let cfg = LineClampExtractor.extract(from: properties),
               cfg.lines != nil, !cfg.markerSuppressed else { return nil }
         // The label's effective cap (the tighter of max-lines / line-clamp).
-        return Clamp(lines: n)
+        // (wave 58) `followed`: ClampHandoff wrote it on a clamp it handed down.
+        return Clamp(lines: n, followed: ClampedRunLines.followed(properties))
     }
 
     // MARK: - Algorithm core (pure, measurer-injected)

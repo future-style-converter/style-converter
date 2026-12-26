@@ -54,4 +54,15 @@ object DrawnLineClamp {
         if (TextStyleApplier.extractLineClampMarkerSuppressed(clampOnly)) return null
         return count
     }
+
+    /**
+     * Wave 58 (lane L31) — does content of the clamped element stand behind
+     * this box? Never on the wire: ClampHandoff writes `followed` on the
+     * `line-clamp` it hands to the block that holds the first lines.
+     */
+    @JvmStatic
+    fun followed(properties: List<IRProperty>): Boolean {
+        val data = properties.lastOrNull { it.type == TYPE }?.data as? kotlinx.serialization.json.JsonObject ?: return false
+        return (data["followed"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true"
+    }
 }
