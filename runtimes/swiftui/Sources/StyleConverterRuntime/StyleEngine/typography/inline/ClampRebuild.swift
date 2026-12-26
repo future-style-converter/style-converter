@@ -35,7 +35,7 @@ enum ClampRebuild {
                 if i == stop, !here {
                     add(try cut(kid, at, marker, depth + 1))
                 } else if i == stop, let text = kid.text {
-                    add(unbroken(try head(kid, text, at.keep)))
+                    add(unbroken(try head(kid, text, at.keep, in: c)))
                 } else {
                     add(unbroken(kid))
                 }
@@ -64,14 +64,17 @@ enum ClampRebuild {
     }
 
     /// The first `keep` characters of an inline element with the text `text`.
-    private static func head(_ kid: IRComponent, _ text: String, _ keep: Int) throws -> IRComponent {
+    private static func head(_ kid: IRComponent, _ text: String, _ keep: Int, in host: IRComponent) throws -> IRComponent {
         if (kid.children ?? []).isEmpty {
-            return kid.withContent(text: String(text.prefix(keep)), children: kid.children, runs: kid.meta?.runs)
+            let kept = kid.withContent(text: String(text.prefix(keep)), children: kid.children, runs: kid.meta?.runs)
+            // (L43) A box that goes on behind the clamp has no end edge on this line.
+            return ClampSlice.open(kept, kid: kid, host: host, rest: String(text.dropFirst(keep)), breaks: false)
         }
         // It holds breaks: line N must end in front of the first one, for a break inside an element does not fold.
         guard case .text(let first)? = try ClampReads.pieces(of: kid).first, keep <= first.count
         else { throw ClampRefused("a break inside an inline element") }
-        return kid.withContent(text: String(first.prefix(keep)), children: nil, runs: nil)
+        let kept = kid.withContent(text: String(first.prefix(keep)), children: nil, runs: nil)
+        return ClampSlice.open(kept, kid: kid, host: host, rest: "", breaks: true)
     }
 
     /// An inline element with a `white-space: pre` of its own does not fold; without a line feed its text is the same with
