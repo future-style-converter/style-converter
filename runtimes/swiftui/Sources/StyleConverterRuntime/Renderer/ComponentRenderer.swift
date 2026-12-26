@@ -4795,6 +4795,16 @@ public struct ComponentRenderer: View {
                 // Wave 58 (L3 U1): cut by an outer edge without a plan — logged.
                 let _ = MulticolNestedRows.noteCutWithoutPlan(
                     cuts: multicolNestedCuts[component.id], hasPlan: fragPlan != nil)
+                // The sizes the environment below hands to the child, one typed value each: inside the modifier chain
+                // these choices between optionals cost the type checker 3 seconds, and a CI machine may give up.
+                let gridHeight: CGFloat? = gridStretch?.heights[index]
+                let gridWidth: CGFloat? = gridStretch?.widths[index]
+                // Main size of a column line, cross stretch of a row line.
+                let lineHeight: CGFloat? = isColumn ? flexMainSizes?[index] : flexStretch
+                // Cross stretch of a column line; else the main size, else the width of the grid cell.
+                let lineWidth: CGFloat? = isColumn ? flexStretch : (flexMainSizes?[index] ?? gridWidth)
+                // The width percentages count from: the column, else the grid cell, else the container.
+                let percentWidth: CGFloat? = spansColumns ? childCB : (multicolColumnCB ?? gridCellCB ?? childCB)
                 Group {
                     if let plan = fragPlan {
                         // Fragment pass — F clipped+translated clones of
@@ -4914,8 +4924,7 @@ public struct ComponentRenderer: View {
                 // row-flex MAIN size. The fold in `body` only fires when
                 // the child declared no explicit size on that axis.
                 .environment(\.gridStretchHeight,
-                             gridStretch?.heights[index]
-                                ?? (isColumn ? flexMainSizes?[index] : flexStretch)
+                             gridHeight ?? lineHeight
                                 // Wrap-flex §8.4 cross stretch (row
                                 // direction ⇒ the block axis, so this
                                 // channel). Nil for every other parent,
@@ -4923,7 +4932,7 @@ public struct ComponentRenderer: View {
                                 // line actually grew.
                                 ?? flexWrapStretch?[index])
                 .environment(\.flexStretchWidth,
-                             (isColumn ? flexStretch : flexMainSizes?[index] ?? gridStretch?.widths[index])
+                             lineWidth
                                 // Wave 48 (lane W7) — wrap-flex MAIN size
                                 // (row direction ⇒ the inline axis, so
                                 // this channel): the statically-resolved
@@ -4985,7 +4994,7 @@ public struct ComponentRenderer: View {
                 // when the distribution branch is active (nil otherwise —
                 // every non-distributing container keeps childCB).
                 .environment(\.containingBlockWidth,
-                             spansColumns ? childCB : multicolColumnCB ?? gridCellCB ?? childCB)
+                             percentWidth)
                 // Wave 9 — the height basis: always written (definite
                 // content height or nil), same reset discipline.
                 .environment(\.containingBlockHeight, childCBH)

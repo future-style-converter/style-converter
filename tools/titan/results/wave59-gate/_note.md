@@ -45,3 +45,6 @@ code and of the late repairs is in `checks/`.
   255 on a channel (`iOS__091`, `093`, `097`, `105`).
 - **Fixture net, second pass** (`final/fixture-net.txt`): exit 0 on all ten fixtures.
 - **What became of the old queue**: `old-queue.md`.
+- **After the closing run**: one edit of the iOS runtime. In `ComponentRenderer.swift` five choices between optional sizes are named
+  values now, with the same operators in the same order; the type checker needed 3.0 s for them in one expression (under 0.3 s before
+  this wave), which a CI machine may refuse. All 3219 SwiftUI tests pass. The devices were not run again.
