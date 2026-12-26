@@ -8,9 +8,9 @@
 //  that ancestor's own paint there is nothing: transparent, not the page.
 //
 //  In pass A such an element hands its finished content, without its own
-//  effects, to the collector. The host draws each one alone on an empty canvas,
-//  at its place (`capture`), and the backdrop elements below read that picture
-//  instead of the page.
+//  effects and its own transform, to the collector. The host draws each one alone
+//  on an empty picture (`capture`; BackdropRootPlace says where), and the backdrop
+//  elements below read that picture instead of the page.
 //
 //  THIS FILE IS A TWIN of effects/backdrop/BackdropRoot.kt (Compose).
 //
@@ -57,18 +57,21 @@ public final class BackdropRootCollector {
     private struct Entry {
         let view: AnyView
         let environment: EnvironmentValues
-        let frame: CGRect
+        let mapping: BackdropMapping?
+        let corner: CGPoint
+        let size: CGSize
     }
     private var entries: [String: Entry] = [:]
 
     public init() {}
 
     /// Called while the pass is laid out; the last layout of an element counts.
-    fileprivate func note(_ id: String, view: AnyView, environment: EnvironmentValues, frame: CGRect) {
-        entries[id] = Entry(view: view, environment: environment, frame: frame)
+    fileprivate func note(_ id: String, view: AnyView, environment: EnvironmentValues,
+                          mapping: BackdropMapping?, corner: CGPoint, size: CGSize) {
+        entries[id] = Entry(view: view, environment: environment, mapping: mapping, corner: corner, size: size)
     }
 
-    /// One transparent picture per root, on a canvas of the size of the page's.
+    /// One transparent picture per root, holding what `canvas` shows of it.
     @MainActor
     public func capture(canvas: CGSize, scale: CGFloat,
                         render: (AnyView) -> CGImage?) -> [String: BackdropPlate] {
@@ -77,23 +80,29 @@ public final class BackdropRootCollector {
             var env = entry.environment
             // The roots inside this one have reported themselves already.
             env.backdropRootCollector = nil
-            let alone = entry.view
+            let place = BackdropRootPlace.of(entry.mapping, box: entry.size, corner: entry.corner,
+                                             canvas: canvas, frame: env.backdropPageFrame)
+            let size = place.size
+            let upright = entry.view
                 .environment(\.self, env)
-                .frame(width: entry.frame.width, height: entry.frame.height)
-                .offset(x: entry.frame.minX, y: entry.frame.minY)
-                .frame(width: canvas.width, height: canvas.height, alignment: .topLeading)
+                .frame(width: entry.size.width, height: entry.size.height)
+                .offset(x: place.origin.x, y: place.origin.y)
+                .frame(width: size.width / place.scale, height: size.height / place.scale, alignment: .topLeading)
+            let alone = (place.scale == 1
+                         ? AnyView(upright) : AnyView(upright.scaleEffect(place.scale, anchor: .topLeading)))
+                .frame(width: size.width, height: size.height, alignment: .topLeading)
                 // One inked row below the canvas, cut off again: for a view that draws
                 // nothing at all ImageRenderer returns the pixels of an EARLIER picture.
                 .padding(.bottom, 1)
                 .background(alignment: .bottom) { Color.black.frame(height: 1) }
-            let whole = CGRect(x: 0, y: 0, width: canvas.width * scale, height: canvas.height * scale)
+            let whole = CGRect(x: 0, y: 0, width: size.width * scale, height: size.height * scale)
             guard let image = render(AnyView(alone))?.cropping(to: whole) else {
                 PropertyTracker.logOnce(key: "Backdrop[root-not-captured]",
                                         message: "backdrop root \(id): no picture, its descendants read the page")
                 continue
             }
-            plates[id] = BackdropPlate(image: image, scale: scale, opaque: false,
-                                       origin: entry.frame.origin)
+            plates[id] = BackdropPlate(image: image, scale: scale * place.scale, opaque: false,
+                                       origin: place.origin, onPage: place.onPage)
         }
         return plates
     }
@@ -141,10 +150,14 @@ private struct BackdropRootScope<Content: View>: View {
 
     var body: some View {
         if let collector = environment.backdropRootCollector {
-            content.background(GeometryReader { geo -> Color in
-                collector.note(id, view: AnyView(content), environment: environment,
-                               frame: geo.frame(in: .named(BackdropCanvas.spaceName)))
-                return Color.clear
+            content.background(GeometryReader { geo in
+                // The corner alone for a box without area, which has no mapping.
+                let corner = geo.frame(in: .named(BackdropCanvas.spaceName)).origin
+                BackdropCornerReader(space: BackdropCanvas.spaceName) { mapping, size -> Color in
+                    collector.note(id, view: AnyView(content), environment: environment,
+                                   mapping: mapping, corner: corner, size: size)
+                    return Color.clear
+                }
             })
         } else if let plate = environment.backdropRootPlates[id] {
             content

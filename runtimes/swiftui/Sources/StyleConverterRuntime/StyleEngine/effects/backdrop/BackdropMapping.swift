@@ -10,6 +10,10 @@
 //  turned box, filtered, and drawn back through the INVERSE of the box's own
 //  mapping, which the transform above then cancels.
 //
+//  LIMIT, named (the Compose twin has it too, BackdropSlot.mapping): a
+//  `perspective` of the parent (ParentPerspective) is drawn by an effect the
+//  layout does not see, so it is not in the mapping and turns the backdrop.
+//
 //  THIS FILE IS A TWIN of effects/backdrop/BackdropMapping.kt (Compose).
 //
 

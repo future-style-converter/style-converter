@@ -123,7 +123,7 @@ struct BackdropApplier: ViewModifier {
     private func straight(_ plate: BackdropPlate, at corner: CGPoint, size: CGSize) -> some View {
         let box = CGRect(x: corner.x + plate.origin.x, y: corner.y + plate.origin.y,
                          width: size.width, height: size.height)
-        if let crop = BackdropImageOps.crop(plate, elementFrame: box, pageFrame: pageFrame),
+        if let crop = BackdropImageOps.crop(plate, elementFrame: box, pageFrame: plate.onPage ? pageFrame : 0),
            let filtered = BackdropImageOps.filtered(crop, ops: plan.ops, scale: plate.scale,
                                                     opaque: plate.opaque) {
             picture(filtered, plate.scale, crop.localRect)
@@ -139,7 +139,7 @@ struct BackdropApplier: ViewModifier {
         if let bounds = mapping.bounds(size), let back = mapping.inverse(),
            let crop = BackdropImageOps.crop(plate,
                                             elementFrame: bounds.offsetBy(dx: plate.origin.x, dy: plate.origin.y),
-                                            pageFrame: pageFrame),
+                                            pageFrame: plate.onPage ? pageFrame : 0),
            // A blur length belongs to the box, so it grows with the box on the page.
            let filtered = BackdropImageOps.filtered(crop, ops: plan.ops,
                                                     scale: plate.scale * mapping.lengthScale(size),

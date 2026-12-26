@@ -7,11 +7,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.unit.IntSize
 import com.styleconverter.runtime.effects.EffectsFacade
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -25,9 +27,10 @@ import kotlinx.serialization.json.contentOrNull
 // Behind that ancestor's own paint there is nothing: transparent, not the page.
 //
 // In pass A such an element records its own finished content, without its own
-// effects, into a transparent layer as large as the canvas and at its place on
-// it. The host turns the layers into pictures (captureRoots), and the backdrop
-// elements below read that picture instead of the page.
+// effects and its own transform, into a transparent
+// layer that holds what the page shows of it (BackdropRootPlace). The host turns the
+// layers into pictures (captureRoots), and the backdrop elements below read that
+// picture instead of the page.
 //
 // THIS FILE IS A TWIN of StyleEngine/effects/backdrop/BackdropRoot.swift.
 
@@ -37,6 +40,8 @@ internal class BackdropRootSlot {
     var windowPosition: Offset by mutableStateOf(Offset.Zero)
     var coordinates: LayoutCoordinates? = null
     var layer: GraphicsLayer? = null
+    /** How [layer] lies in the element's own box; set with it. */
+    var place: BackdropRootPlace? = null
     /** The captured picture, in canvas pixels; null until pass A is read. */
     var plate: ImageBitmap? = null
 }
@@ -74,18 +79,44 @@ internal object BackdropRoot {
             .drawWithCache {
                 val layer = obtainGraphicsLayer()
                 onDrawWithContent {
-                    val size = coordinator.canvasSize
-                    if (coordinator.pass == BackdropPass.SAMPLE && size.width > 0 && size.height > 0) {
-                        val at = slot.windowPosition - coordinator.canvasOriginInWindow
-                        layer.record(size = size) {
-                            translate(at.x, at.y) { this@onDrawWithContent.drawContent() }
+                    val canvas = coordinator.canvasSize
+                    if (coordinator.pass == BackdropPass.SAMPLE && canvas.width > 0 && canvas.height > 0) {
+                        val place = placeOf(slot, coordinator, size.width.toDouble(), size.height.toDouble())
+                        layer.record(size = IntSize(place.width, place.height)) {
+                            scale(place.scale.toFloat(), pivot = Offset.Zero) {
+                                translate(place.left.toFloat(), place.top.toFloat()) {
+                                    this@onDrawWithContent.drawContent()
+                                }
+                            }
                         }
                         slot.layer = layer
+                        slot.place = place
                         coordinator.register(slot)
                     }
                     drawContent()
                 }
             }
+    }
+
+    /**
+     * LIMIT, named: a transform that TransformApplier draws through a canvas matrix
+     * (skew, perspective) does not show in the layout coordinates; such a root
+     * counts as untransformed, and content it brings onto the page from outside is missing.
+     */
+    private fun placeOf(slot: BackdropRootSlot, coordinator: BackdropPassCoordinator, w: Double, h: Double): BackdropRootPlace {
+        val at = slot.windowPosition - coordinator.canvasOriginInWindow
+        val own = slot.coordinates?.takeIf { it.isAttached }
+        val mapping = own?.let {
+            val q = listOf(0.0 to 0.0, w to 0.0, 0.0 to h, w to h).flatMap { (x, y) ->
+                val p = it.localToWindow(Offset(x.toFloat(), y.toFloat())) - coordinator.canvasOriginInWindow
+                listOf(p.x.toDouble(), p.y.toDouble())
+            }
+            BackdropMapping.fromCorners(w, h, q.toDoubleArray())
+        }
+        return BackdropRootPlace.of(
+            mapping, w, h, at.x.toDouble(), at.y.toDouble(),
+            coordinator.canvasSize.width, coordinator.canvasSize.height, coordinator.framePx.toDouble(),
+        )
     }
 
     /**

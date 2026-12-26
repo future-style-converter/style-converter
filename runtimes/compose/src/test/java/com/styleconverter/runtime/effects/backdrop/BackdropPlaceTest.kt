@@ -110,6 +110,30 @@ class BackdropPlaceTest {
         assertTrue(isRoot(roots(MISMATCH)[1]))
     }
 
+    @Test fun `the picture of a scaled or turned root lies upright in the space of its own box`() {
+        fun place(m: BackdropMapping?, w: Double, h: Double, x: Double, y: Double) =
+            BackdropRootPlace.of(m, w, h, x, y, 390, 600, 16.0)
+        // A root that only stands somewhere is drawn at its place on the canvas, frame included.
+        val still = place(BackdropMapping.translate(100.0, 140.0), 100.0, 100.0, 100.0, 140.0)
+        assertTrue(still.onPage)
+        assertEquals(listOf(100.0, 140.0, 1.0, 390, 600), listOf(still.left, still.top, still.scale, still.width, still.height))
+        // Twice as large about its middle (150, 190): the box starts at (50, 90). The page, from the end of
+        // the frame at 16, is 187 x 292 px in the space of the box, at the page's own fineness.
+        val twice = place(BackdropMapping(doubleArrayOf(2.0, 0.0, 50.0, 0.0, 2.0, 90.0, 0.0, 0.0, 1.0)), 100.0, 100.0, 50.0, 90.0)
+        assertFalse(twice.onPage)
+        assertEquals(listOf(17.0, 37.0, 2.0, 374, 584), listOf(twice.left, twice.top, twice.scale, twice.width, twice.height))
+        // Turned: every point of the page has a place on the picture.
+        val m = turned()
+        val t = place(m, 100.0, 100.0, 0.0, 0.0)
+        assertEquals(1.0, t.scale, 1e-6)
+        for ((x, y) in listOf(16.0 to 16.0, 390.0 to 16.0, 16.0 to 600.0, 390.0 to 600.0)) {
+            val p = m.inverse()!!.map(x, y)!!
+            assertTrue(p[0] + t.left in -1e-6..t.width + 1e-6 && p[1] + t.top in -1e-6..t.height + 1e-6)
+        }
+        // No area, or seen edge-on: as if it stood on the page.
+        assertTrue(place(null, 0.0, 0.0, 5.0, 6.0).onPage)
+    }
+
     private companion object {
         private const val TURNED = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__filter-effects__backdrop-filter-transform__0-216","name":"wpt__filter-effects__backdrop-filter-transform__0","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":100}},{"type":"Left","data":{"px":100}},{"type":"Top","data":{"px":100}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0.5019607843137255,"b":0},"original":"green"}}],"meta":{"role":"ws-after"}},{"id":"wpt__filter-effects__backdrop-filter-transform__1-217","name":"wpt__filter-effects__backdrop-filter-transform__1","properties":[{"type":"Position","data":"ABSOLUTE"},{"type":"Width","data":{"type":"length","px":100}},{"type":"Height","data":{"type":"length","px":100}},{"type":"Left","data":{"px":100}},{"type":"Top","data":{"px":140}},{"type":"BackdropFilter","data":[{"fn":"invert","v":100}]},{"type":"Transform","data":{"type":"functions","list":[{"fn":"rotate","a":{"deg":30}}]}},{"type":"BorderTopLeftRadius","data":{"px":10}},{"type":"BorderTopRightRadius","data":{"px":10}},{"type":"BorderBottomRightRadius","data":{"px":10}},{"type":"BorderBottomLeftRadius","data":{"px":10}}]}]}"""
         private const val MISMATCH = """{"irVersion":2,"minReaderVersion":2,"components":[{"id":"wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch__0-137","name":"wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch__0","properties":[],"meta":{"role":"ws-after"}},{"id":"backdrop-filter-image-size-filter-size-mismatch__0__0-138","name":"backdrop-filter-image-size-filter-size-mismatch__0__0","properties":[],"slot":{"parent":"wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch__0-137"},"text":"This test passes if the blue rectangle appears only slightly blurry on both sides, and fails if there if there is any pronounced 'extra' blur or other artifacts on the far side of the filter.","meta":{"sourceTag":"p"}},{"id":"wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch__1-139","name":"wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch__1","properties":[{"type":"Display","data":"INLINE_BLOCK"},{"type":"WillChange","data":[{"type":"property-name","name":"backdrop-filter"}]}]},{"id":"backdrop-filter-image-size-filter-size-mismatch__1__0-140","name":"backdrop-filter-image-size-filter-size-mismatch__1__0","properties":[{"type":"Width","data":{"type":"length","px":200}},{"type":"Height","data":{"type":"length","px":200}},{"type":"BackgroundColor","data":{"srgb":{"r":0,"g":0,"b":1},"original":"blue"}}],"slot":{"parent":"wpt__filter-effects__backdrop-filter-image-size-filter-size-mismatch__1-139"}},{"id":"backdrop-filter-image-size-filter-size-mismatch__1__0__0-141","name":"backdrop-filter-image-size-filter-size-mismatch__1__0__0","properties":[{"type":"Width","data":{"type":"percentage","value":200}},{"type":"Height","data":{"type":"percentage","value":100}},{"type":"BackdropFilter","data":[{"fn":"blur","r":{"px":10}}]},{"type":"Transform","data":{"type":"functions","list":[{"fn":"translate","x":{"original":{"v":-25,"u":"PERCENT"}},"y":{"px":0}}]}}],"slot":{"parent":"backdrop-filter-image-size-filter-size-mismatch__1__0-140"}}]}"""
